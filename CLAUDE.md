@@ -46,6 +46,10 @@ Toda la lógica de juego que modifica el mundo vive en `entidades/acciones/` y s
 - `vistas/gamescreen/GameScreenVC.tsx` contiene el game loop: un ticker de PIXI a 15 FPS que redibuja solo los tiles en `player.visionComp.tilesVisibles` y llama a `EventManager.avanzar()`. El estado del juego vive en singletons estáticos (`Mapa`, `EventManager`, `Tiempo`), no en React; React solo se re-renderiza por el store de Zustand (`src/store/store.ts`: player, mensajes de consola, centro de pantalla).
 - Input de teclado en `controllers/PlayerViewController.ts` (numpad para moverse, `<` / shift+`<` para subir/bajar). Clic en un tile calcula un camino con `utils/path-finding/AStar.ts`.
 
+## Especificaciones
+
+Las mejoras planificadas están en `specs/` y se implementan con spec driven development: tests de los criterios de aceptación primero, después la implementación, y actualizar el estado en la tabla de la especificación. Respetar el orden y las dependencias indicados ahí.
+
 ## Estilo
 
 Indentación con tabs, comillas simples, comas finales en literales multilínea (ver `.eslintrc.json` y `.prettierrc`).
