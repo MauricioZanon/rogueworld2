@@ -1,0 +1,51 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## Proyecto
+
+RogueWorld 2: roguelike por turnos con gráficos ASCII. Electron + React 19 + TypeScript, renderizado del mapa con PIXI.js 7, estado global con Zustand 3. Todo el código, los nombres y los commits están en español; mantener esa convención.
+
+## Comandos
+
+- `npm run dev`: levanta el dev server de webpack (puerto 4000) y, cuando responde, compila y abre Electron. Es la forma normal de correr el juego.
+- `npm run dev:react` / `npm run dev:electron`: las dos mitades por separado (siempre `dev:react` primero).
+- Compilar sin levantar nada (útil para verificar cambios): `npx webpack --config webpack/react.webpack.js --mode development` y lo mismo con `webpack/electron.webpack.js`.
+- `npm run lint`: ESLint con `--fix` sobre `src/`.
+- Instalar dependencias: `npm install --legacy-peer-deps`. Sin el flag npm falla por peer dependencies viejas (ts-jest 26 vs jest 29, @mui/styles vs React 19, etc.).
+
+### Tests: actualmente rotos
+
+`npm test` (jest con preset `ts-jest`, tests en `tests/`, un test puntual con `npx jest tests/mapa/Posicion.test.ts` o `-t "nombre"`) no funciona: ts-jest 26 no es compatible con jest 29 y TypeScript 3.9 es demasiado viejo para los tipos de React 19. Por el mismo motivo `tsc` no sirve para chequear tipos. La compilación real la hace Babel (`babel.config.js`), que solo quita los tipos, así que un error de tipos no rompe el build.
+
+## Arquitectura
+
+### Entidades (ECS simplificado)
+- `Entidad` es un contenedor: `id`, `tipo` (`Tipo` en `entidades/Tipos.ts`: ACTOR, TERRENO, FEATURE, ITEM...), `flags: Set<Flag>` (`INTRANSITABLE`, `OPACO`) y componentes opcionales (`nombreComp`, `renderComp`, `statsComp`, `visionComp`, `aiComp`, `movimientoComp`).
+- Los prototipos se definen en `src/assets/entidades.json`, leído con `fs` desde el renderer (por eso Electron corre con `nodeIntegration: true` y `contextIsolation: false`). La ruta es relativa al cwd: el juego debe lanzarse desde la raíz del repo.
+- Siempre crear entidades con `EntidadFactory.crearEntidad(nombre)`: clona el prototipo, randomiza levemente el color de fondo, instancia `AIComp` y registra en el `EventManager` a toda entidad con IA. El nombre debe existir en el tipo `NombreEntidad` de `src/types/types.ts`; al agregar entidades al JSON hay que agregar el nombre ahí.
+- Ojo: `flags` no se clona (se comparte el `Set` del prototipo), y en el JSON algunos stats están como strings.
+
+### Acciones
+Toda la lógica de juego que modifica el mundo vive en `entidades/acciones/` y se invoca vía el objeto `Acciones` (`Acciones.bump(actor, direccion)`, etc.). `bump` es la acción central: ataca si hay actor en el destino, si no avanza y recalcula el FOV. Toda acción que consume el turno debe terminar con `Acciones.terminarTurno(actor)`, que avanza el reloj del juego, reprograma al actor en el `EventManager` y maneja la espera del input del jugador.
+
+### Turnos e IA
+- `utils/event-manager/eventManager.ts`: cola de entidades ordenada por `aiComp.proximoTurno`. `EventManager.avanzar()` se llama una vez por frame desde el game loop; cuando le toca al player se queda esperando hasta que tenga un `path` (clic) o actúe por teclado.
+- `aiComp` tiene estados `idle` / `combat` / `seaching` (sic) mapeados a implementaciones de `AIState` por `AIStateFactory` según los strings del JSON. Solo existen `PlayerAI` (sigue `movimientoComp.path`) y `RandomWalkAI`; `meleeCombat` y `searching` todavía no están implementados.
+- `utils/tiempo/Tiempo.ts`: reloj global (cada acción ≈ 1 segundo) que también calcula la luz natural según la hora.
+
+### Mapa
+- Mundo infinito en chunks de 25×25 (`TAMAÑO_CHUNK`), generados bajo demanda por `Mapa.obtenerChunk` con ruido simplex (`RNG.getNoise`). `cz = 0` es superficie, `cz > 0` subsuelo (descender incrementa `cz`).
+- Hay tres sistemas de coordenadas en `mapa/Posicion.ts`: `PosicionLocal` (chunk `cx,cy,cz` + tile `tx,ty`, la que se usa en casi todo), `PosicionGlobal` (`x,y,z`, usada por FOV y A*) y `ChunkPos`. Para mover posiciones usar `aplicarDireccion` / `modificarTx` / `modificarTy`, que corrigen el desborde entre chunks; no sumar a `tx`/`ty` directamente.
+- `Tile` tiene tres slots: `terreno`, `feature` y `actor`. Los setters validan el `Tipo` de la entidad, recalculan el símbolo/colores cacheados y, en el caso de `actor`, asignan `actor.posicion = tile.posicion` (la posición del actor la define el tile en el que está).
+- Las `Direccion` (`NORTE`, `SUDESTE`...) se comparan por referencia en `Direcciones`; usar siempre las constantes exportadas, no crear objetos `{x, y}` nuevos.
+- Generación procedural: `mapa/builder/WorldBuilder.ts` arma el mundo inicial (actualmente una cueva con `CuevaFactory` + excavadores; `DungeonFactory` es la alternativa por habitaciones).
+
+### Vistas
+- Rutas en `src/App.tsx` (HashRouter, react-router v5): menú principal, `game screen`, `creador de entidades` (este último casi todo comentado).
+- `vistas/gamescreen/GameScreenVC.tsx` contiene el game loop: un ticker de PIXI a 15 FPS que redibuja solo los tiles en `player.visionComp.tilesVisibles` y llama a `EventManager.avanzar()`. El estado del juego vive en singletons estáticos (`Mapa`, `EventManager`, `Tiempo`), no en React; React solo se re-renderiza por el store de Zustand (`src/store/store.ts`: player, mensajes de consola, centro de pantalla).
+- Input de teclado en `controllers/PlayerViewController.ts` (numpad para moverse, `<` / shift+`<` para subir/bajar). Clic en un tile calcula un camino con `utils/path-finding/AStar.ts`.
+
+## Estilo
+
+Indentación con tabs, comillas simples, comas finales en literales multilínea (ver `.eslintrc.json` y `.prettierrc`).
