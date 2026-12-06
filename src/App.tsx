@@ -1,5 +1,5 @@
 import React from 'react';
-import ReactDOM from 'react-dom';
+import { createRoot } from 'react-dom/client';
 import MainScreen from './vistas/menuprincipal/MainScreen';
 import GameScreenVC from './vistas/gamescreen/GameScreenVC';
 import { HashRouter as Router, Route } from 'react-router-dom';
@@ -28,4 +28,4 @@ export class App extends React.Component {
 	}
 }
 
-ReactDOM.render(<App></App>, mainElement);
+createRoot(mainElement).render(<App></App>);

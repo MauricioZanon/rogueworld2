@@ -11,7 +11,9 @@ function createWindow() {
 		height: 700,
 		backgroundColor: 'white',
 		webPreferences: {
+			// El renderer usa 'fs' para leer entidades.json, así que necesita acceso a Node
 			nodeIntegration: true,
+			contextIsolation: false,
 		},
 	});
 
@@ -44,4 +46,3 @@ app.on('ready', createWindow)
 				.catch((err) => console.log('An error occurred: ', err));
 		}
 	});
-app.allowRendererProcessReuse = true;

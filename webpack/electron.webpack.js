@@ -1,4 +1,4 @@
-const path = require('path')
+﻿const path = require('path')
 const MiniCssExtractPlugin = require('mini-css-extract-plugin');
 
 const rootPath = path.resolve(__dirname, '..')
@@ -37,7 +37,7 @@ module.exports = {
 	},
 	plugins: [
 		new MiniCssExtractPlugin({
-			filename: "*.css"
+			filename: "[name].css"
 		}),
 	]
 }

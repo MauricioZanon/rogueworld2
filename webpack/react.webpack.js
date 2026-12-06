@@ -1,4 +1,4 @@
-const path = require('path');
+﻿const path = require('path');
 const HtmlWebpackPlugin = require('html-webpack-plugin');
 const MiniCssExtractPlugin = require('mini-css-extract-plugin');
 
@@ -30,13 +30,15 @@ module.exports = {
 		]
 	},
 	devServer: {
-		contentBase: path.join(rootPath, 'dist/renderer'),
+		static: path.join(rootPath, 'dist/renderer'),
 		historyApiFallback: true,
 		compress: true,
 		hot: true,
 		host: '0.0.0.0',
 		port: 4000,
-		publicPath: '/'
+		devMiddleware: {
+			publicPath: '/'
+		}
 	},
 	output: {
 		path: path.resolve(rootPath, 'dist/renderer'),
@@ -46,7 +48,7 @@ module.exports = {
 	plugins: [
 		new HtmlWebpackPlugin(),
 		new MiniCssExtractPlugin({
-			filename: "*.css"
+			filename: "[name].css"
 		})
 	]
 }
