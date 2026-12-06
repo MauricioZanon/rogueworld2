@@ -6,7 +6,7 @@ type FlagsFormProps = {
     entidad: Entidad;
 };
 
-export function FlagsForm(props: FlagsFormProps): JSX.Element {
+export function FlagsForm(props: FlagsFormProps): React.JSX.Element {
 
 	function actualizarState(nombreFlag: Flag): void {
 		const flags = props.entidad.flags;

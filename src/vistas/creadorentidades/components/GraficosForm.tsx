@@ -14,7 +14,7 @@ type GraficosFormProps = {
 // 	colorFondo?: string;
 // };
 
-export function GraficosForm(props: GraficosFormProps): JSX.Element {
+export function GraficosForm(props: GraficosFormProps): React.JSX.Element {
 
 	const [esVisible, setEsVisible] = useState(false);
 	const [tieneColorFondo, setTieneColorFondo] = useState(false);
@@ -61,4 +61,4 @@ export function GraficosForm(props: GraficosFormProps): JSX.Element {
 			</div>
 		</fieldset>
 	);
-}
+}

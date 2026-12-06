@@ -1,4 +1,4 @@
-import dayjs, { Dayjs, OpUnitType } from 'dayjs';
+import dayjs, { Dayjs, ManipulateType } from 'dayjs';
 
 export abstract class Tiempo {
 
@@ -9,7 +9,7 @@ export abstract class Tiempo {
 		return Tiempo.horaActual.format("HH:mm:ss");
 	}
 
-	public static avanzar(valor: number, unidad: OpUnitType = "millisecond"): Dayjs {
+	public static avanzar(valor: number, unidad: ManipulateType ="millisecond"): Dayjs {
 		Tiempo.horaActual = Tiempo.horaActual.add(valor, unidad);
 		this.recalcularLuzNatural();
 		return Tiempo.horaActual;

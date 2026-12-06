@@ -1,7 +1,8 @@
 import Mapa from '../Mapa';
 import { PosicionLocal } from '../Posicion';
 import Tile from '../Tile';
-import EntidadFactory, { NombreEntidad } from '../../entidades/EntidadFactory';
+import EntidadFactory from '../../entidades/EntidadFactory';
+import { NombreEntidad } from '../../types/types';
 import { Direccion, NORTE, SUR, OESTE, ESTE } from '../Direcciones';
 import { TamañoCueva } from './TamañoCueva';
 import Excavador from './Excavador';

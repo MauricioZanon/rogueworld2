@@ -17,7 +17,7 @@ Flujo por especificación: leer los requisitos → escribir los tests de los cri
 
 | # | Especificación | Estado | Depende de |
 |---|---|---|---|
-| 1 | Herramientas: tests y chequeo de tipos | Pendiente | — |
+| 1 | Herramientas: tests y chequeo de tipos | Hecho | — |
 | 2 | Generación reproducible (semilla) | Pendiente | 1 |
 | 3 | Direcciones y posiciones | Pendiente | 1 |
 | 4 | Datos de entidades | Pendiente | 1 |

@@ -17,7 +17,7 @@ type EntidadesPorTipo = {
 	[Tipo.TERRENO]: Entidad[];
 };
 
-export function ModalCargarEntidad(props: ModalCargarEntidadProps): JSX.Element {
+export function ModalCargarEntidad(props: ModalCargarEntidadProps): React.JSX.Element {
 
 	const { setEntidadSeleccionada, cargarEntidades } = useStore((state) => ({
 		entidades: state.entidades,
@@ -58,12 +58,12 @@ export function ModalCargarEntidad(props: ModalCargarEntidadProps): JSX.Element 
 		return texto.charAt(0).toUpperCase() + texto.slice(1);
 	}
 
-	function crearOpciones(listaEntidades: Entidad[]): JSX.Element[] {
+	function crearOpciones(listaEntidades: Entidad[]): React.JSX.Element[] {
 		console.log(listaEntidades);
 		return listaEntidades?.map(crearOpcion);
 	}
 
-	function crearOpcion(entidad: Entidad, index: number): JSX.Element {
+	function crearOpcion(entidad: Entidad, index: number): React.JSX.Element {
 		return <option value={ index } onClick={ () => setEntidad(entidad) } > { capitalize(entidad.nombreComp.nombre) }</option >;
 	}
 
@@ -100,4 +100,4 @@ export function ModalCargarEntidad(props: ModalCargarEntidadProps): JSX.Element 
 			</Modal.Body>
 		</Modal>
 	);
-}
+}

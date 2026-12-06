@@ -11,12 +11,15 @@ RogueWorld 2: roguelike por turnos con gráficos ASCII. Electron + React 19 + Ty
 - `npm run dev`: levanta el dev server de webpack (puerto 4000) y, cuando responde, compila y abre Electron. Es la forma normal de correr el juego.
 - `npm run dev:react` / `npm run dev:electron`: las dos mitades por separado (siempre `dev:react` primero).
 - Compilar sin levantar nada (útil para verificar cambios): `npx webpack --config webpack/react.webpack.js --mode development` y lo mismo con `webpack/electron.webpack.js`.
-- `npm run lint`: ESLint con `--fix` sobre `src/`.
-- Instalar dependencias: `npm install --legacy-peer-deps`. Sin el flag npm falla por peer dependencies viejas (ts-jest 26 vs jest 29, @mui/styles vs React 19, etc.).
+- `npm run lint`: ESLint con `--fix` sobre `src/` (modifica archivos). Para solo revisar: `npx eslint --ext .ts,.tsx src/`.
+- `npm test`: todos los tests de `tests/`. Un archivo: `npx jest tests/mapa/Posicion.test.ts`; un test por nombre: `npx jest -t "nombre del test"`.
+- `npm run typecheck`: `tsc --noEmit` sobre `src/`, `electron/` y `tests/`.
 
-### Tests: actualmente rotos
+### Tests y tipos
 
-`npm test` (jest con preset `ts-jest`, tests en `tests/`, un test puntual con `npx jest tests/mapa/Posicion.test.ts` o `-t "nombre"`) no funciona: ts-jest 26 no es compatible con jest 29 y TypeScript 3.9 es demasiado viejo para los tipos de React 19. Por el mismo motivo `tsc` no sirve para chequear tipos. La compilación real la hace Babel (`babel.config.js`), que solo quita los tipos, así que un error de tipos no rompe el build.
+- La compilación la hace Babel (`babel.config.js`), que solo quita los tipos: un error de tipos **no** rompe el build ni los tests. Después de cambiar código, correr `npm run typecheck` además de `npm test`.
+- Jest usa `babel-jest` (la misma configuración de Babel que el build) con entorno `jsdom`.
+- `EntidadFactory` carga los prototipos de `entidades.json` al importarse. Para usar entidades de prueba hay que mockear `EntidadRepository` con `jest.mock` a nivel de módulo (ver `tests/entidades/EntidadFactory.test.ts`); mockearlo dentro de un test no tiene efecto.
 
 ## Arquitectura
 

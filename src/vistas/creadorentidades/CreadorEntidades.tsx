@@ -5,7 +5,7 @@ import { ModalCargarEntidad } from "./components/modalCargarEntidad";
 import "./estilosCreadorDeEntidades.css";
 import { useStore } from "./store/creadorEntidadesStore";
 
-export function CreadorEntidades(): JSX.Element {
+export function CreadorEntidades(): React.JSX.Element {
 
 	const [modalCargarEntidadVisible, setModalCargarEntidadVisible] = useState(false);
 
@@ -18,7 +18,7 @@ export function CreadorEntidades(): JSX.Element {
 		setEntidadSeleccionada(new Entidad());
 	}
 
-	// function crearFormulario(): JSX.Element {
+	// function crearFormulario(): React.JSX.Element {
 	// 	if (entidadSeleccionada) {
 	// 		const properties = {
 	// 			data: entidadSeleccionada,

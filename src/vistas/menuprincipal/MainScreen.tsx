@@ -8,7 +8,7 @@ import { NombreVista } from '../../App';
 import { calcularFOV } from '../../utils/FOV/FOV';
 
 export default class MainScreen extends React.Component {
-	public render(): JSX.Element {
+	public render(): React.JSX.Element {
 		return (
 			<div className="menu">
 				{ this.crearBoton('New game', 'game screen', 'boton-new-game', this.comenzarNuevoJuego) }
@@ -19,7 +19,7 @@ export default class MainScreen extends React.Component {
 		);
 	}
 
-	private crearBoton(texto: string, path: NombreVista, clases: string, funcionOnclick?: MouseEventHandler): JSX.Element {
+	private crearBoton(texto: string, path: NombreVista, clases: string, funcionOnclick?: MouseEventHandler): React.JSX.Element {
 		return (
 			<button onClick={ funcionOnclick } className={ 'boton ' + clases }>
 				<Link to={ path }>

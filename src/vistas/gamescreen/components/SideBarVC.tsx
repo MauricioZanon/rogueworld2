@@ -5,7 +5,7 @@ import { useStore } from '../../../store/store';
 import Entidad from '../../../entidades/Entidad';
 import { Tiempo } from '../../../utils/tiempo/Tiempo';
 
-export default function SideBarVC(): JSX.Element {
+export default function SideBarVC(): React.JSX.Element {
 
 	const player: Entidad = useStore((state) => state.player);
 	const centroPantalla: PosicionLocal = useStore((state) => state.centroPantalla);

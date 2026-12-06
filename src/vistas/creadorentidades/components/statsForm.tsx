@@ -6,7 +6,7 @@ type StatsFormProps = {
 	entidad: Entidad;
 };
 
-export default function StatsForm(props: StatsFormProps): JSX.Element {
+export default function StatsForm(props: StatsFormProps): React.JSX.Element {
 
 	const minStatBase = 5;
 	const maxStatBase = 20;
@@ -66,7 +66,7 @@ export default function StatsForm(props: StatsFormProps): JSX.Element {
 	// 	return !tieneHP || props.entidad.statsComp.salud.max >= 1;
 	// }
 
-	function crearInputDeStat(): JSX.Element {
+	function crearInputDeStat(): React.JSX.Element {
 		return <input type="number" min={ minStatBase } max={ maxStatBase } disabled={ !tieneStatsBase } />;
 	}
 

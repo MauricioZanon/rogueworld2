@@ -4,7 +4,7 @@ import { MensajeConsola } from '../utils/MensajeConsola';
 export default class MensajeConsolaVC extends React.Component<{ mensaje: MensajeConsola; }> {
 	private componenteMensaje = null;
 
-	render(): JSX.Element {
+	render(): React.JSX.Element {
 		return (
 			<div className="mensaje-consola">
 				{ this.componenteMensaje ?? this.generarMensajeConsola() }
@@ -12,7 +12,7 @@ export default class MensajeConsolaVC extends React.Component<{ mensaje: Mensaje
 		);
 	}
 
-	private generarMensajeConsola(): JSX.Element[] {
+	private generarMensajeConsola(): React.JSX.Element[] {
 		this.componenteMensaje = this.props.mensaje.getMensaje().map((parteMensaje, index) => <span key={ index } style={ parteMensaje.estilos }> { parteMensaje.texto }</span>);
 		return this.componenteMensaje;
 	}

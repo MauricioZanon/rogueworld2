@@ -1,4 +1,4 @@
-import { CSSProperties } from 'styled-components';
+import { CSSProperties } from 'react';
 
 export class MensajeConsola {
 	private readonly mensaje: PalabrasEstiladas[] = [];

@@ -14,7 +14,7 @@ document.body.appendChild(mainElement);
 export type NombreVista = 'menu principal' | 'game screen' | 'creador de entidades';
 
 export class App extends React.Component {
-	render(): JSX.Element {
+	render(): React.JSX.Element {
 		return (
 			<Router>
 				<div>

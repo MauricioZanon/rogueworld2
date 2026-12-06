@@ -26,7 +26,7 @@ const luzBase = {
 	hexa: "",
 };
 
-export default function GameScreenVC(): JSX.Element {
+export default function GameScreenVC(): React.JSX.Element {
 
 	// Esto está como parche para que funcione el hot reload
 	if(!useStore((state) => state.player)) {
