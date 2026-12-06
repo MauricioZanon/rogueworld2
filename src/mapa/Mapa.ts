@@ -16,6 +16,16 @@ export default class Mapa {
 		return chunk;
 	}
 
+	/** Todos los chunks generados hasta ahora, en el orden en que se crearon. */
+	public static obtenerChunksGenerados (): Chunk[] {
+		return Array.from(this.mapas.values());
+	}
+
+	/** Descarta todo el mundo generado: los chunks se vuelven a crear al pedirlos. */
+	public static reiniciar (): void {
+		this.mapas.clear();
+	}
+
 	public static obtenerTile (posicion: PosicionLocal, direccion?: Direccion): Tile {
 		if (direccion) {
 			posicion = aplicarDireccion(posicion, direccion);

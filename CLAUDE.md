@@ -19,6 +19,7 @@ RogueWorld 2: roguelike por turnos con gráficos ASCII. Electron + React 19 + Ty
 
 - La compilación la hace Babel (`babel.config.js`), que solo quita los tipos: un error de tipos **no** rompe el build ni los tests. Después de cambiar código, correr `npm run typecheck` además de `npm test`.
 - Jest usa `babel-jest` (la misma configuración de Babel que el build) con entorno `jsdom`.
+- Para tests deterministas, fijar la semilla con `RNG.setSemilla(...)` y, si se regenera el mundo, llamar a `Mapa.reiniciar()` (ver `tests/mapa/GeneracionMundo.test.ts`).
 - `EntidadFactory` carga los prototipos de `entidades.json` al importarse. Para usar entidades de prueba hay que mockear `EntidadRepository` con `jest.mock` a nivel de módulo (ver `tests/entidades/EntidadFactory.test.ts`); mockearlo dentro de un test no tiene efecto.
 
 ## Arquitectura
@@ -35,6 +36,7 @@ Toda la lógica de juego que modifica el mundo vive en `entidades/acciones/` y s
 ### Turnos e IA
 - `utils/event-manager/eventManager.ts`: cola de entidades ordenada por `aiComp.proximoTurno`. `EventManager.avanzar()` se llama una vez por frame desde el game loop; cuando le toca al player se queda esperando hasta que tenga un `path` (clic) o actúe por teclado.
 - `aiComp` tiene estados `idle` / `combat` / `seaching` (sic) mapeados a implementaciones de `AIState` por `AIStateFactory` según los strings del JSON. Solo existen `PlayerAI` (sigue `movimientoComp.path`) y `RandomWalkAI`; `meleeCombat` y `searching` todavía no están implementados.
+- Todo el azar sale de `utils/RNG/RNG.ts`; nunca usar `Math.random` en otro lugar. Con la misma semilla (`RNG.setSemilla`) el mundo y la IA son reproducibles. El ruido del terreno usa un generador propio derivado de la semilla, así que el terreno de un chunk depende solo de la semilla y sus coordenadas, no del momento en que se genera.
 - `utils/tiempo/Tiempo.ts`: reloj global (cada acción ≈ 1 segundo) que también calcula la luz natural según la hora.
 
 ### Mapa

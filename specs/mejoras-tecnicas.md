@@ -18,7 +18,7 @@ Flujo por especificación: leer los requisitos → escribir los tests de los cri
 | # | Especificación | Estado | Depende de |
 |---|---|---|---|
 | 1 | Herramientas: tests y chequeo de tipos | Hecho | — |
-| 2 | Generación reproducible (semilla) | Pendiente | 1 |
+| 2 | Generación reproducible (semilla) | Hecho | 1 |
 | 3 | Direcciones y posiciones | Pendiente | 1 |
 | 4 | Datos de entidades | Pendiente | 1 |
 | 5 | Sistema de turnos | Pendiente | 3, 4 |
@@ -186,17 +186,21 @@ Archivos: `src/entidades/EntidadFactory.ts`, `src/entidades/EntidadRepository.ts
 - **Sin validación**: un error en el JSON (nombre repetido, tipo inválido, componente mal formado) solo aparece cuando se usa la entidad, a veces muy lejos de la causa.
 - **Nombres como lógica**: la lógica depende de nombres de entidad: `=== 'upstairs'`, `=== 'downstairs'`, `.includes('floor')` para saber si un tile es piso, y `.replace('wall', 'floor')` para obtener el piso equivalente a una pared. Renombrar una entidad rompe la lógica sin ningún error.
 - **Núcleo acoplado a la interfaz**: `EntidadRepository` (núcleo del juego) importa el store del creador de entidades (`vistas/creadorentidades/store`) para obtener la entidad a guardar.
+- **Estado de IA con nombre distinto**: el JSON define el estado `searching`, pero `AIComp` lee `infoEstados.seaching` (sin la "r"), así que ese estado nunca se carga y `AIStateFactory` recibe `undefined` (se ve en la consola de los tests: "No se encontró AIState para undefined").
+- **Colores que nunca varían**: `EntidadFactory.randomizarColores` usa `RNG.getRandomHasta(0.14)`, que siempre devuelve 0 (`Math.floor` de un número menor que 1). La variación de color del fondo nunca ocurre.
 
 ### Requisitos
 
 - **ENT-1**: Cada entidad creada tiene su propio `Set` de flags. Modificarlo no afecta al prototipo ni a otras entidades.
 - **ENT-2**: Todos los stats numéricos de una entidad creada son de tipo `number`.
 - **ENT-3**: `entidades.json` guarda los stats como números.
-- **ENT-4**: Al cargar las entidades se valida cada una: nombre único y no vacío, `tipo` válido de `Tipo`, `renderComp` con `simbolo` y `colorSimbolo`, stats numéricos (o strings convertibles a número), y estados de IA existentes en `AIStateFactory`. Una entidad inválida produce un error que indica el nombre de la entidad y el campo.
+- **ENT-4**: Al cargar las entidades se valida cada una: nombre único y no vacío, `tipo` válido de `Tipo`, `renderComp` con `simbolo` y `colorSimbolo`, y stats numéricos (o strings convertibles a número). Una entidad inválida produce un error que indica el nombre de la entidad y el campo.
 - **ENT-5**: Ninguna lógica de juego compara nombres de entidad. Las escaleras, los pisos y el piso equivalente a una pared se identifican con datos (flags o campos), no con el nombre.
 - **ENT-6**: Cada nombre de `NombreEntidad` (`src/types/types.ts`) existe en el JSON. *(Se verifica con un test.)*
 - **ENT-7**: `EntidadRepository.persistirEntidades` recibe la entidad y la lista como parámetros. Ningún archivo fuera de `src/vistas/` importa nada de `src/vistas/`, salvo `MensajeConsola` (o se mueve fuera de `vistas`).
 - **ENT-8**: Existe un flag `JUGADOR` en la entidad `player`, que la especificación de turnos usa para identificarlo.
+- **ENT-9**: Los nombres de los estados de IA son los mismos en el JSON y en `AIComp` (`searching`). Un estado no implementado en `AIStateFactory` (como `meleeCombat` hoy) produce un único aviso al cargar las entidades, no un `console.error` por cada entidad creada, y la entidad usa su estado `idle` en su lugar. No es un error, para que el juego pueda arrancar mientras haya estados pendientes de implementar.
+- **ENT-10**: Las entidades con `colorFondo` reciben un color de fondo variado entre `colorFondo` y `colorSimbolo` (hasta un 14 % hacia `colorSimbolo`), determinado por la semilla.
 
 ### Criterios de aceptación
 
@@ -207,6 +211,8 @@ Archivos: `src/entidades/EntidadFactory.ts`, `src/entidades/EntidadRepository.ts
 - Renombrar `upstairs` en el JSON (y en `NombreEntidad`) no rompe la subida de escaleras.
 - `grep -rn "nombreComp.nombre" src/` solo encuentra usos de presentación (mensajes, `toString`, el creador de entidades) y los usos de `"player"` que elimina la especificación de turnos.
 - `grep -rn "from '.*vistas" src/ --include=*.ts` fuera de `src/vistas/` solo encuentra `MensajeConsola`.
+- Un goblin creado tiene los tres estados de IA cargados (ninguno `undefined`).
+- Con una semilla fija, 50 `grass floor` creados no tienen todos el mismo `colorFondo`.
 
 ### Diseño propuesto
 
