@@ -5,6 +5,7 @@ import { Tipo } from '../../../src/entidades/Tipos';
 import Mapa from '../../../src/mapa/Mapa';
 import { PosicionLocal } from '../../../src/mapa/Posicion';
 import Tile from '../../../src/mapa/Tile';
+import { useStore } from '../../../src/store/store';
 import { Flag } from '../../../src/types/types';
 import RNG from '../../../src/utils/RNG/RNG';
 
@@ -30,6 +31,23 @@ describe('atacar', () => {
 
 		expect(objetivo.statsComp.salud.actual).toBe(4);
 		expect(typeof objetivo.statsComp.salud.actual).toBe('number');
+	});
+
+	test('el ataque mata al objetivo | aparece primero en la consola el mensaje de muerte', () => {
+		useStore.setState({ mensajesConsola: [] });
+		const atacante = EntidadFactory.crearEntidad('goblin');
+		const objetivo = EntidadFactory.crearEntidad('goblin');
+		new Tile({ cx: 0, cy: 0, cz: 0, tx: 1, ty: 1 }).actor = atacante;
+		const tileObjetivo = new Tile({ cx: 0, cy: 0, cz: 0, tx: 2, ty: 1 });
+		tileObjetivo.actor = objetivo;
+		objetivo.statsComp.salud.actual = 1;
+
+		Acciones.atacar(atacante, tileObjetivo);
+
+		const mensajes = useStore.getState().mensajesConsola;
+		expect(mensajes).toHaveLength(1);
+		const texto = mensajes[0].getMensaje().map((parte) => parte.texto).join('');
+		expect(texto).toBe('goblin ha matado al goblin!');
 	});
 
 });

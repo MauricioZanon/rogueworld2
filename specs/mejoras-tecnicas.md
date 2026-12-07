@@ -24,7 +24,7 @@ Flujo por especificación: leer los requisitos → escribir los tests de los cri
 | 5 | Sistema de turnos | Hecho | 3, 4 |
 | 6 | Búsqueda de caminos (A*) | Hecho | 3, 5 |
 | 7 | Rendimiento del FOV y el dibujado | Hecho | 1, 2 |
-| 8 | Consola de mensajes | Pendiente | 1 |
+| 8 | Consola de mensajes | Hecho | 1 |
 
 ### Por qué este orden
 
@@ -468,6 +468,12 @@ Archivo: `src/store/store.ts`.
 ### Diseño propuesto
 
 `set((state) => ({ mensajesConsola: [nuevoMensaje, ...state.mensajesConsola] }))`.
+
+### Notas de implementación
+
+- Tests en `tests/store/store.test.ts`. Antes del cambio fallaba el de CONS-1: Zustand 3 hace `Object.assign({}, state, undefined)`, así que el estado anterior quedaba con el array nuevo. CONS-2 ya se cumplía.
+- El criterio manual tiene además una versión automática en `tests/entidades/acciones/Acciones.test.ts`: al matar a un goblin, el mensaje de muerte queda primero en la consola.
+- Los mensajes no se borran al empezar una partida nueva. Queda pendiente, junto con el límite de mensajes.
 
 ### Fuera de alcance
 

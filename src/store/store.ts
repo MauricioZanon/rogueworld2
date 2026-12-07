@@ -19,9 +19,10 @@ export const useStore = create<State>((set) => ({
 	player: null as Entidad,
 	usarComoPlayer: (nuevoPlayer: Entidad) => set(() => ({ player: nuevoPlayer })),
 	mensajesConsola: [],
-	agregarMensajeALaConsola: (nuevoMensaje: MensajeConsola) => set((state) => {
-		state.mensajesConsola = [nuevoMensaje, ...state.mensajesConsola];
-	}),
+	// Devuelve el estado nuevo sin mutar el anterior: Zustand compara referencias para avisar a los suscriptores.
+	agregarMensajeALaConsola: (nuevoMensaje: MensajeConsola) => set((state) => ({
+		mensajesConsola: [nuevoMensaje, ...state.mensajesConsola],
+	})),
 	vistaActual: 'main screen' as NombreVista,
 
 	centroPantalla: { tx: 0, ty: 0, cx: 0, cy: 0, cz: 0 } as PosicionLocal,
