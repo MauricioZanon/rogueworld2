@@ -1,13 +1,14 @@
 import Tile from '../../mapa/Tile';
 import { useStore } from '../../store/store';
 import Entidad from '../Entidad';
-import Acciones from './Acciones';
 
-export default (actor: Entidad, tileOrigen: Tile, tileDestino: Tile): void => {
-	if (!tileDestino.terreno.flags.has('INTRANSITABLE')) {
-		tileOrigen.actor = null;
-		tileDestino.actor = actor;
-		useStore.getState().setCentroPantalla(tileDestino.posicion);
-		Acciones.terminarTurno(actor);
+/** Mueve al actor al tile de destino. Devuelve `false` (no consume el turno) si el destino es intransitable. */
+export default (actor: Entidad, tileOrigen: Tile, tileDestino: Tile): boolean => {
+	if (tileDestino.terreno.flags.has('INTRANSITABLE')) {
+		return false;
 	}
+	tileOrigen.actor = null;
+	tileDestino.actor = actor;
+	useStore.getState().setCentroPantalla(tileDestino.posicion);
+	return true;
 };

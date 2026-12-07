@@ -34,13 +34,16 @@ export default function GameScreenVC(): React.JSX.Element {
 		useStore.getState().usarComoPlayer(EntidadFactory.crearEntidad('player'));
 	}
 	
-	//TODO remover listener al destruir componente
-	window.addEventListener('keypress', PlayerViewController.resolverKeyDown);
-
 	// tamañoTiles debe ser un número par
 	const [tamañoTiles, setTamañoTiles] = useState(18);
 	const player: Entidad = useStore((state) => state.player);
 	
+	// El teclado solo controla al jugador mientras la pantalla de juego está montada.
+	useEffect(() => {
+		window.addEventListener('keypress', PlayerViewController.resolverKeyDown);
+		return () => window.removeEventListener('keypress', PlayerViewController.resolverKeyDown);
+	}, []);
+
 	useEffect(() => {
 		if (!app) {
 			crearApp();

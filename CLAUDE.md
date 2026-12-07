@@ -32,13 +32,14 @@ RogueWorld 2: roguelike por turnos con gráficos ASCII. Electron + React 19 + Ty
 - Siempre crear entidades con `EntidadFactory.crearEntidad(nombre)`: clona el prototipo (con su propio `Set` de flags), varía levemente el color de fondo según la semilla, instancia `AIComp` y registra en el `EventManager` a toda entidad con IA. Al agregar una entidad al JSON hay que agregar su nombre a `NOMBRES_ENTIDADES` en `src/types/types.ts` (un test lo verifica).
 
 ### Acciones
-Toda la lógica de juego que modifica el mundo vive en `entidades/acciones/` y se invoca vía el objeto `Acciones` (`Acciones.bump(actor, direccion)`, etc.). `bump` es la acción central: ataca si hay actor en el destino, si no avanza y recalcula el FOV. Toda acción que consume el turno debe terminar con `Acciones.terminarTurno(actor)`, que avanza el reloj del juego, reprograma al actor en el `EventManager` y maneja la espera del input del jugador.
+Toda la lógica de juego que modifica el mundo vive en `entidades/acciones/` y se invoca vía el objeto `Acciones` (`Acciones.bump(actor, direccion)`, etc.). `bump` es la acción central: ataca si hay actor en el destino, si no avanza y recalcula el FOV. Las acciones devuelven `true` si consumieron el turno (caminar contra una pared devuelve `false`) y no reprograman al actor ni avanzan el reloj: de eso se encarga el `EventManager`. `Acciones.esperar` consume el turno sin hacer nada.
 
 ### Turnos e IA
-- `utils/event-manager/eventManager.ts`: cola de entidades ordenada por `aiComp.proximoTurno`. `EventManager.avanzar()` se llama una vez por frame desde el game loop; cuando le toca al player se queda esperando hasta que tenga un `path` (clic) o actúe por teclado.
+- `utils/event-manager/eventManager.ts`: cola de turnos ordenada por `aiComp.proximoTurno` (estable a igual turno). Es lo único que reprograma entidades y avanza el reloj. `EventManager.avanzar()` se llama una vez por frame desde el game loop y hace actuar a las entidades hasta que le toca al jugador (flag `JUGADOR`); si el jugador tiene un `path` (clic), da un paso por frame. Una IA cuya acción no consume el turno reintenta un número limitado de veces y después espera.
+- El input del jugador pasa por `EventManager.accionDelJugador((jugador) => ...)`, que lo ignora si no es su turno. `crearEntidad` agrega a la cola a las entidades con IA y `Morir` las quita. En los tests, llamar a `EventManager.reiniciar()` y armar la cola con `agregar` (ver `tests/utils/event-manager/EventManager.test.ts`).
 - `aiComp` tiene estados `idle` / `combat` / `searching` mapeados a implementaciones de `AIState` por `AIStateFactory` según los strings del JSON. Solo existen `PlayerAI` (sigue `movimientoComp.path`) y `RandomWalkAI`; `meleeCombat` y `searching` todavía no existen: al cargar las entidades se avisa una vez por cada uno y esas entidades usan su estado `idle`. Al crear un estado, agregarlo en `AIStateFactory` y en `AI-states/estados.ts`.
 - Todo el azar sale de `utils/RNG/RNG.ts`; nunca usar `Math.random` en otro lugar. Con la misma semilla (`RNG.setSemilla`) el mundo y la IA son reproducibles. El ruido del terreno usa un generador propio derivado de la semilla, así que el terreno de un chunk depende solo de la semilla y sus coordenadas, no del momento en que se genera.
-- `utils/tiempo/Tiempo.ts`: reloj global (cada acción ≈ 1 segundo) que también calcula la luz natural según la hora.
+- `utils/tiempo/Tiempo.ts`: reloj global que también calcula la luz natural según la hora. Avanza según el `proximoTurno` de quien actúa (cada acción ≈ 1 segundo), así que no corre más rápido con más entidades.
 
 ### Mapa
 - Mundo infinito en chunks de 25×25 (`TAMAÑO_CHUNK`), generados bajo demanda por `Mapa.obtenerChunk` con ruido simplex (`RNG.getNoise`). `cz = 0` es superficie, `cz > 0` subsuelo (descender incrementa `cz`).
@@ -50,7 +51,7 @@ Toda la lógica de juego que modifica el mundo vive en `entidades/acciones/` y s
 ### Vistas
 - Rutas en `src/App.tsx` (HashRouter, react-router v5): menú principal, `game screen`, `creador de entidades` (este último casi todo comentado).
 - `vistas/gamescreen/GameScreenVC.tsx` contiene el game loop: un ticker de PIXI a 15 FPS que redibuja solo los tiles en `player.visionComp.tilesVisibles` y llama a `EventManager.avanzar()`. El estado del juego vive en singletons estáticos (`Mapa`, `EventManager`, `Tiempo`), no en React; React solo se re-renderiza por el store de Zustand (`src/store/store.ts`: player, mensajes de consola, centro de pantalla).
-- Input de teclado en `controllers/PlayerViewController.ts` (numpad para moverse, `<` / shift+`<` para subir/bajar). Clic en un tile calcula un camino con `utils/path-finding/AStar.ts`.
+- Input de teclado en `controllers/PlayerViewController.ts` (numpad para moverse, `<` / shift+`<` para subir/bajar), registrado en un `useEffect` de `GameScreenVC` que lo quita al salir de la pantalla. Clic en un tile calcula un camino con `utils/path-finding/AStar.ts`.
 
 ## Especificaciones
 

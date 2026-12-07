@@ -9,6 +9,10 @@ export abstract class Tiempo {
 		return Tiempo.horaActual.format("HH:mm:ss");
 	}
 
+	public static obtenerFecha(): Dayjs {
+		return Tiempo.horaActual;
+	}
+
 	public static avanzar(valor: number, unidad: ManipulateType ="millisecond"): Dayjs {
 		Tiempo.horaActual = Tiempo.horaActual.add(valor, unidad);
 		this.recalcularLuzNatural();

@@ -24,8 +24,8 @@ export default class RandomWalkAI implements AIState {
 		SUDESTE,
 	]
 
-	public actuar(entidad: Entidad): void {
-		Acciones.bump(entidad, RNG.getElementoRandom(this.direcciones));
+	public actuar(entidad: Entidad): boolean {
+		return Acciones.bump(entidad, RNG.getElementoRandom(this.direcciones));
 	}
 	
 }

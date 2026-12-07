@@ -19,14 +19,14 @@ function crearFeature(nombre: string, flag: Flag): Entidad {
 
 describe('atacar', () => {
 
-	test('goblin con STR 6 ataca a otro con vida 10 | le deja la vida en 4 (número)', () => {
+	test('goblin con STR 6 ataca a otro con vida 10 | le deja la vida en 4 (número) y consume el turno', () => {
 		const atacante = EntidadFactory.crearEntidad('goblin');
 		const objetivo = EntidadFactory.crearEntidad('goblin');
 		new Tile({ cx: 0, cy: 0, cz: 0, tx: 1, ty: 1 }).actor = atacante;
 		const tileObjetivo = new Tile({ cx: 0, cy: 0, cz: 0, tx: 2, ty: 1 });
 		tileObjetivo.actor = objetivo;
 
-		Acciones.atacar(atacante, tileObjetivo);
+		expect(Acciones.atacar(atacante, tileObjetivo)).toBe(true);
 
 		expect(objetivo.statsComp.salud.actual).toBe(4);
 		expect(typeof objetivo.statsComp.salud.actual).toBe('number');
@@ -48,7 +48,7 @@ describe('escaleras', () => {
 		const player = EntidadFactory.crearEntidad('player');
 		origen.actor = player;
 
-		Acciones.ascender(player);
+		expect(Acciones.ascender(player)).toBe(true);
 
 		expect(player.posicion.cz).toBe(0);
 		expect(Mapa.obtenerTile({ ...posicion, cz: 0 }).actor).toBe(player);
@@ -62,23 +62,58 @@ describe('escaleras', () => {
 		const player = EntidadFactory.crearEntidad('player');
 		origen.actor = player;
 
-		Acciones.descender(player);
+		expect(Acciones.descender(player)).toBe(true);
 
 		expect(player.posicion.cz).toBe(1);
 		expect(Mapa.obtenerTile({ ...posicion, cz: 1 }).actor).toBe(player);
 	});
 
-	test('ascender desde un feature sin SUBIDA | no se mueve', () => {
+	test('ascender desde un feature sin SUBIDA | no se mueve ni consume el turno', () => {
 		const posicion: PosicionLocal = { cx: 0, cy: 0, cz: 1, tx: 5, ty: 5 };
 		const origen = Mapa.obtenerTile(posicion);
 		origen.feature = crearFeature('upstairs', 'BAJADA');
 		const player = EntidadFactory.crearEntidad('player');
 		origen.actor = player;
 
-		Acciones.ascender(player);
+		expect(Acciones.ascender(player)).toBe(false);
 
 		expect(player.posicion.cz).toBe(1);
 		expect(origen.actor).toBe(player);
+	});
+
+});
+
+describe('avanzar', () => {
+
+	beforeEach(() => {
+		RNG.setSemilla('avanzar');
+		Mapa.reiniciar();
+	});
+
+	test('contra una pared | no se mueve ni consume el turno', () => {
+		const origen = Mapa.obtenerTile({ cx: 0, cy: 0, cz: 0, tx: 5, ty: 5 });
+		const destino = Mapa.obtenerTile({ cx: 0, cy: 0, cz: 0, tx: 5, ty: 4 });
+		origen.terreno = EntidadFactory.crearEntidad('dirt floor');
+		destino.terreno = EntidadFactory.crearEntidad('stone wall');
+		destino.actor = null;
+		const goblin = EntidadFactory.crearEntidad('goblin');
+		origen.actor = goblin;
+
+		expect(Acciones.avanzar(goblin, origen, destino)).toBe(false);
+		expect(origen.actor).toBe(goblin);
+	});
+
+	test('a un piso libre | se mueve y consume el turno', () => {
+		const origen = Mapa.obtenerTile({ cx: 0, cy: 0, cz: 0, tx: 5, ty: 5 });
+		const destino = Mapa.obtenerTile({ cx: 0, cy: 0, cz: 0, tx: 5, ty: 4 });
+		origen.terreno = EntidadFactory.crearEntidad('dirt floor');
+		destino.terreno = EntidadFactory.crearEntidad('dirt floor');
+		destino.actor = null;
+		const goblin = EntidadFactory.crearEntidad('goblin');
+		origen.actor = goblin;
+
+		expect(Acciones.avanzar(goblin, origen, destino)).toBe(true);
+		expect(destino.actor).toBe(goblin);
 	});
 
 });

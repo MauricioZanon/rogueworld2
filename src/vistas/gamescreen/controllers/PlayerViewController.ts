@@ -1,81 +1,63 @@
 import Acciones from '../../../entidades/acciones/Acciones';
+import Entidad from '../../../entidades/Entidad';
 import EntidadFactory from '../../../entidades/EntidadFactory';
-import { ESTE, NORESTE, NOROESTE, NORTE, OESTE, SUDESTE, SUDOESTE, SUR } from '../../../mapa/Direcciones';
+import { Direccion, ESTE, NORESTE, NOROESTE, NORTE, OESTE, SUDESTE, SUDOESTE, SUR } from '../../../mapa/Direcciones';
 import Mapa from '../../../mapa/Mapa';
 import { useStore } from '../../../store/store';
+import { EventManager } from '../../../utils/event-manager/eventManager';
 import { MensajeConsola } from '../utils/MensajeConsola';
 
+const DIRECCIONES_NUMPAD: Record<string, Direccion> = {
+	Numpad1: SUDOESTE,
+	Numpad2: SUR,
+	Numpad3: SUDESTE,
+	Numpad4: OESTE,
+	Numpad6: ESTE,
+	Numpad7: NOROESTE,
+	Numpad8: NORTE,
+	Numpad9: NORESTE,
+};
+
+/**
+ * Traduce el teclado en acciones del jugador. Las acciones pasan por `EventManager.accionDelJugador`,
+ * que las ignora si no es el turno del jugador.
+ */
 export default class PlayerViewController {
 
-	private static accionesHabilitadas = true;
-	
 	public static resolverKeyDown(evento: KeyboardEvent): void {
-		if (PlayerViewController.accionesHabilitadas) {
+		const direccion = DIRECCIONES_NUMPAD[evento.code];
+		if (direccion) {
+			EventManager.accionDelJugador((jugador) => Acciones.bump(jugador, direccion));
+			return;
+		}
 
-			PlayerViewController.accionesHabilitadas = false;
-			window.setTimeout(() => PlayerViewController.accionesHabilitadas = true, 32);
-
-			const mensaje: MensajeConsola = new MensajeConsola();
-			const player = useStore.getState().player;
-			const agregarMensajeConsola = useStore.getState().agregarMensajeALaConsola;
-
-			switch (evento.code) {
-				case 'Numpad1': {
-					Acciones.bump(player, SUDOESTE);
-					break;
-				}
-				case 'Numpad2': {
-					Acciones.bump(player, SUR);
-					break;
-				}
-				case 'Numpad3': {
-					Acciones.bump(player, SUDESTE);
-					break;
-				}
-				case 'Numpad4': {
-					Acciones.bump(player, OESTE);
-					break;
-				}
-				case 'Numpad6': {
-					Acciones.bump(player, ESTE);
-					break;
-				}
-				case 'Numpad7': {
-					Acciones.bump(player, NOROESTE);
-					break;
-				}
-				case 'Numpad8': {
-					Acciones.bump(player, NORTE);
-					break;
-				}
-				case 'Numpad9': {
-					Acciones.bump(player, NORESTE);
-					break;
-				}
-				case 'Space':
-					Mapa.obtenerTile(player.posicion).terreno = EntidadFactory.crearEntidad('brick wall');
-					mensaje.agregar({ texto: 'Mensaje', estilos: { color: 'red', fontWeight: 'bold' } },
-						{ texto: 'Mensaje', estilos: { color: 'purple', fontWeight: 'bold' } },
-						{ texto: 'Mensaje', estilos: { color: 'green', fontWeight: 'bold' } },
-						{ texto: 'Mensaje', estilos: { color: 'yellow', fontWeight: 'bold' } },
-						{ texto: 'Mensaje', estilos: { color: 'blue', fontWeight: 'bold' } },
-						{ texto: 'Mensaje' });
-					agregarMensajeConsola(mensaje);
-					break;
-				case 'Escape': {
-					// cambiarVista("menu principal");
-					break;
-				}
-				case 'IntlBackslash': {
-					if (evento.shiftKey) {
-						Acciones.descender(player);
-					} else {
-						Acciones.ascender(player);
-					}
-					break;
-				}
+		switch (evento.code) {
+			case 'Space':
+				EventManager.accionDelJugador(PlayerViewController.crearParedDePrueba);
+				break;
+			case 'Escape': {
+				// cambiarVista("menu principal");
+				break;
+			}
+			case 'IntlBackslash': {
+				EventManager.accionDelJugador(evento.shiftKey ? Acciones.descender : Acciones.ascender);
+				break;
 			}
 		}
+	}
+
+	/** Debug: pone una pared bajo el jugador y escribe mensajes de prueba. No consume el turno. */
+	private static crearParedDePrueba(jugador: Entidad): boolean {
+		Mapa.obtenerTile(jugador.posicion).terreno = EntidadFactory.crearEntidad('brick wall');
+		const mensaje: MensajeConsola = new MensajeConsola();
+		mensaje.agregar({ texto: 'Mensaje', estilos: { color: 'red', fontWeight: 'bold' } },
+			{ texto: 'Mensaje', estilos: { color: 'purple', fontWeight: 'bold' } },
+			{ texto: 'Mensaje', estilos: { color: 'green', fontWeight: 'bold' } },
+			{ texto: 'Mensaje', estilos: { color: 'yellow', fontWeight: 'bold' } },
+			{ texto: 'Mensaje', estilos: { color: 'blue', fontWeight: 'bold' } },
+			{ texto: 'Mensaje' });
+		useStore.getState().agregarMensajeALaConsola(mensaje);
+		return false;
 	}
 
 }

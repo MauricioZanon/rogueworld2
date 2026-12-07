@@ -4,7 +4,7 @@ import { MensajeConsola } from '../../vistas/gamescreen/utils/MensajeConsola';
 import Entidad from '../Entidad';
 import Acciones from './Acciones';
 
-export default (actor: Entidad, tileObjetivo: Tile): void => {
+export default (actor: Entidad, tileObjetivo: Tile): boolean => {
 
 	const actorObjetivo: Entidad = tileObjetivo.actor;
 	const dañoTotal = actor.statsComp.base.STR;
@@ -14,7 +14,7 @@ export default (actor: Entidad, tileObjetivo: Tile): void => {
 		const mensaje: MensajeConsola = crearMensajeDeMuerte(actor, actorObjetivo);
 		useStore.getState().agregarMensajeALaConsola(mensaje);
 	}
-	Acciones.terminarTurno(actor);
+	return true;
 
 };
 

@@ -21,7 +21,7 @@ Flujo por especificación: leer los requisitos → escribir los tests de los cri
 | 2 | Generación reproducible (semilla) | Hecho | 1 |
 | 3 | Direcciones y posiciones | Hecho | 1 |
 | 4 | Datos de entidades | Hecho | 1 |
-| 5 | Sistema de turnos | Pendiente | 3, 4 |
+| 5 | Sistema de turnos | Hecho | 3, 4 |
 | 6 | Búsqueda de caminos (A*) | Pendiente | 3, 5 |
 | 7 | Rendimiento del FOV y el dibujado | Pendiente | 1, 2 |
 | 8 | Consola de mensajes | Pendiente | 1 |
@@ -310,6 +310,18 @@ Archivos: `src/utils/event-manager/eventManager.ts`, `src/entidades/acciones/Ter
 4. Adaptar `PlayerViewController`, `TerminarTurno` y `Morir`.
 5. Reemplazar las comparaciones con `"player"` por el flag `JUGADOR`.
 6. Mover el listener de teclado a un `useEffect` con limpieza.
+
+### Notas de implementación
+
+- `TerminarTurno` se reemplazó por `Acciones.esperar`, que no hace nada y consume el turno. El costo de la acción (entre 900 y 1100 ms, como antes) lo cobra el `EventManager` al reprogramar a la entidad.
+- La espera del jugador ya no es una bandera: el `EventManager` espera cuando el primero de la cola es el jugador (flag `JUGADOR`) y no tiene camino. `EventManager.esTurnoDelJugador()` lo informa.
+- `avanzar()` procesa entidades hasta que le toca al jugador, con un tope de 500 acciones por llamada (`MAX_ACCIONES_POR_AVANZAR`) para no colgarse si no hay jugador. Si el jugador sigue un camino, da un solo paso por llamada, para que el movimiento se vea.
+- Una IA reintenta hasta 10 veces (`MAX_INTENTOS`) una acción que no consume el turno; después espera.
+- `agregar` sube el `proximoTurno` de una entidad nueva al turno actual, para que no actúe muchas veces seguidas.
+- Una acción por teclado cancela el camino que el jugador estuviera siguiendo.
+- Se quitó el límite de 32 ms entre teclas de `PlayerViewController`: ahora lo pone el sistema de turnos.
+- `MainScreen` reinicia el `EventManager` y el `Mapa` al empezar una partida, para que no queden entidades de la anterior en la cola.
+- Parte de ASTAR-7 ya está hecha: si el siguiente paso es intransitable, `PlayerAI` descarta el camino y no consume el turno. Si el paso está ocupado por un actor, todavía lo ataca.
 
 ### Fuera de alcance
 
