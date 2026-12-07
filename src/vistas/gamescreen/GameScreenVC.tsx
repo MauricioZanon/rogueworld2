@@ -3,7 +3,7 @@ import React, { useEffect, useState } from 'react';
 import Entidad from '../../entidades/Entidad';
 import EntidadFactory from '../../entidades/EntidadFactory';
 import Mapa from '../../mapa/Mapa';
-import { PosicionLocal, modificarTx, modificarTy } from '../../mapa/Posicion';
+import { PosicionLocal, modificarTx, modificarTy, obtenerGlobal } from '../../mapa/Posicion';
 import Tile from '../../mapa/Tile';
 import { crearMundoInicial } from '../../mapa/builder/WorldBuilder';
 import { useStore } from '../../store/store';
@@ -30,6 +30,10 @@ const luzBase = {
 };
 /** Color de los tiles que el jugador recuerda pero no ve. */
 const COLOR_RECORDADO = '#5a5a5a';
+/** El recuadro del modo mirar (tecla l) y la celda en la que está dibujado (`''` si no se dibuja). */
+let cursor: PIXI.Graphics;
+let celdaDelCursor = '';
+const COLOR_CURSOR = 0xffd700;
 /** Persiste como `app`: decide qué celdas redibujar en cada frame (ninguna si nada cambió en pantalla). */
 const planificadorDeDibujado = new PlanificadorDeDibujado();
 
@@ -49,9 +53,10 @@ export default function GameScreenVC(): React.JSX.Element {
 	// La consola muestra las muertes que ve el jugador mientras la pantalla de juego está montada.
 	useEffect(() => escucharCombate(), []);
 
+	// keydown y no keypress: Escape (para salir del modo mirar) no dispara keypress.
 	useEffect(() => {
-		window.addEventListener('keypress', PlayerViewController.resolverKeyDown);
-		return () => window.removeEventListener('keypress', PlayerViewController.resolverKeyDown);
+		window.addEventListener('keydown', PlayerViewController.resolverKeyDown);
+		return () => window.removeEventListener('keydown', PlayerViewController.resolverKeyDown);
 	}, []);
 
 	useEffect(() => {
@@ -60,6 +65,7 @@ export default function GameScreenVC(): React.JSX.Element {
 			calcularCantidadDeTiles();
 			inicializarFondos();
 			inicializarSimbolos();
+			inicializarCursor();
 			app.ticker.maxFPS = 15;
 			app.ticker.add(gameLoop);
 		}
@@ -67,6 +73,7 @@ export default function GameScreenVC(): React.JSX.Element {
 
 	function gameLoop(): void {
 		dibujarTiles();
+		dibujarCursor();
 		EventManager.avanzar();
 		// En cada frame y no solo al redibujar: el reloj puede avanzar sin que cambie nada en pantalla.
 		sincronizarSidebar();
@@ -131,6 +138,36 @@ export default function GameScreenVC(): React.JSX.Element {
 		}
 	}
 	
+	/** Encima de todas las celdas (se agrega al stage después de los fondos) y sin recibir clics. */
+	function inicializarCursor(): void {
+		cursor = new PIXI.Graphics();
+		cursor.eventMode = 'none';
+		app.stage.addChild(cursor);
+	}
+
+	/** El recuadro del modo mirar, sobre la celda del tile que se mira. Solo se redibuja si cambió de celda. */
+	function dibujarCursor(): void {
+		const { player, mirada } = useStore.getState();
+		let celda: { i: number; j: number } | null = null;
+		if (mirada) {
+			const origen = obtenerGlobal(calcularPos00(player));
+			const destino = obtenerGlobal(mirada.posicion);
+			const i = destino.x - origen.x;
+			const j = destino.y - origen.y;
+			if (destino.z === origen.z && i >= 0 && i < cantidadTilesX && j >= 0 && j < cantidadTilesY) {
+				celda = { i, j };
+			}
+		}
+		const clave = celda ? `${ celda.i },${ celda.j }` : '';
+		if (clave === celdaDelCursor) return;
+		celdaDelCursor = clave;
+		cursor.clear();
+		if (celda) {
+			cursor.lineStyle(2, COLOR_CURSOR)
+				.drawRect((tamañoTiles * celda.i) + 1, (tamañoTiles * celda.j) + 1, tamañoTiles - 2, tamañoTiles - 2);
+		}
+	}
+
 	function dibujarTiles(): void {
 		// Se lee del store en cada frame: el game loop vive más que el primer render (por ejemplo, en una segunda partida).
 		const player = useStore.getState().player;

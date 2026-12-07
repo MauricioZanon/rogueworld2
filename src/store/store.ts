@@ -6,6 +6,9 @@ import { Tiempo } from '../utils/tiempo/Tiempo';
 
 export type SaludJugador = { actual: number; max: number };
 
+/** El modo mirar: el tile bajo el cursor y lo que el jugador sabe de él (`describirTile`). */
+export type Mirada = { posicion: PosicionLocal; descripcion: string[] };
+
 type State = {
 	player: Entidad,
 	usarComoPlayer: (nuevoPlayer: Entidad) => void,
@@ -27,6 +30,10 @@ type State = {
 	/** Copia de `EventManager.partidaTerminada()`: murió el jugador. */
 	partidaTerminada: boolean;
 	setPartidaTerminada: (terminada: boolean) => void;
+
+	/** El modo mirar (tecla l), o `null` si no está activo. */
+	mirada: Mirada | null;
+	setMirada: (mirada: Mirada | null) => void;
 };
 
 export const useStore = create<State>((set) => ({
@@ -50,4 +57,7 @@ export const useStore = create<State>((set) => ({
 
 	partidaTerminada: false,
 	setPartidaTerminada: (terminada: boolean) => set(() => ({ partidaTerminada: terminada })),
+
+	mirada: null,
+	setMirada: (mirada: Mirada | null) => set(() => ({ mirada })),
 }));

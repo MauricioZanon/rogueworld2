@@ -33,6 +33,7 @@ beforeEach(() => {
 	jugador = EntidadFactory.crearEntidad('jugador');
 	tile(1, 1).actor = jugador;
 	useStore.getState().usarComoPlayer(jugador);
+	useStore.setState({ mirada: null });
 	// El jugador ve la habitación: solo puede ir a donde conoce.
 	calcularFOV(jugador);
 });
@@ -165,6 +166,95 @@ describe('teclado', () => {
 		EventManager.avanzar();
 
 		expect(Tiempo.obtenerFecha().isAfter(hora)).toBe(true);
+	});
+
+});
+
+describe('mirar (look)', () => {
+
+	function presionar(code: string, extra: Partial<KeyboardEvent> = {}): void {
+		PlayerViewController.resolverKeyDown({ code, ...extra } as KeyboardEvent);
+	}
+
+	beforeEach(() => {
+		EventManager.reiniciar();
+		EventManager.agregar(jugador);
+	});
+
+	test('l | entra en el modo mirar con el cursor sobre el jugador, que se describe a sí mismo', () => {
+		presionar('KeyL');
+
+		const { mirada } = useStore.getState();
+		expect(mirada.posicion).toEqual(jugador.posicion);
+		expect(mirada.descripcion[0]).toBe('Tú');
+	});
+
+	test('numpad mirando | mueve el cursor y describe el tile nuevo, sin mover al jugador ni gastar el turno', () => {
+		const goblin = EntidadFactory.crearEntidad('goblin');
+		EventManager.quitar(goblin);
+		tile(3, 1).actor = goblin;
+		calcularFOV(jugador);
+		const posicion = { ...jugador.posicion };
+		const turno = jugador.aiComp.proximoTurno;
+
+		presionar('KeyL');
+		presionar('Numpad6');
+		presionar('Numpad6');
+
+		expect(useStore.getState().mirada.posicion).toEqual(tile(3, 1).posicion);
+		expect(useStore.getState().mirada.descripcion[0]).toBe('Goblin');
+		expect(jugador.posicion).toEqual(posicion);
+		expect(jugador.aiComp.proximoTurno).toBe(turno);
+		expect(EventManager.esTurnoDelJugador()).toBe(true);
+	});
+
+	test('5 del numpad mirando | no pasa el turno', () => {
+		const turno = jugador.aiComp.proximoTurno;
+
+		presionar('KeyL');
+		presionar('Numpad5');
+
+		expect(jugador.aiComp.proximoTurno).toBe(turno);
+		expect(useStore.getState().mirada).not.toBeNull();
+	});
+
+	test.each(['KeyL', 'Escape'])('%s mirando | sale del modo mirar', (tecla) => {
+		presionar('KeyL');
+
+		presionar(tecla);
+
+		expect(useStore.getState().mirada).toBeNull();
+	});
+
+	test('después de salir | el numpad vuelve a mover al jugador', () => {
+		presionar('KeyL');
+		presionar('Escape');
+
+		presionar('Numpad6');
+
+		expect(jugador.posicion).toEqual(tile(2, 1).posicion);
+	});
+
+	test('ctrl+l | no entra en el modo mirar (no le quita los atajos al navegador)', () => {
+		presionar('KeyL', { ctrlKey: true });
+
+		expect(useStore.getState().mirada).toBeNull();
+	});
+
+	test('clic mirando | mueve el cursor a ese tile en vez de caminar hasta él', () => {
+		presionar('KeyL');
+
+		PlayerViewController.resolverClick(tile(5, 4));
+
+		expect(useStore.getState().mirada.posicion).toEqual(tile(5, 4).posicion);
+		expect(jugador.movimientoComp.path ?? []).toEqual([]);
+	});
+
+	test('mirar un tile que nunca se vio | no revela lo que hay', () => {
+		presionar('KeyL');
+		for (let i = 0; i < 12; i++) presionar('Numpad6');
+
+		expect(useStore.getState().mirada.descripcion).toEqual(['No sabes qué hay ahí.']);
 	});
 
 });

@@ -10,6 +10,7 @@ import { EventManager } from '../../src/utils/event-manager/eventManager';
 import RNG from '../../src/utils/RNG/RNG';
 import { Tiempo } from '../../src/utils/tiempo/Tiempo';
 import { sincronizarSidebar } from '../../src/vistas/gamescreen/utils/sincronizarSidebar';
+import { calcularFOV } from '../../src/utils/FOV/FOV';
 
 /** En `z = 1` todo es pared salvo lo que se excava. */
 function tile(x: number, y: number): Tile {
@@ -158,6 +159,45 @@ describe('hora del sidebar', () => {
 
 		expect(suscriptor).toHaveBeenCalled();
 		desuscribir();
+	});
+
+});
+
+describe('mirar (look) en el sidebar', () => {
+
+	test('algo cambia en el tile que se está mirando | actualiza la descripción', () => {
+		calcularFOV(jugador);
+		useStore.setState({ mirada: { posicion: tile(3, 1).posicion, descripcion: ['Dirt floor'] } });
+		const goblin = EntidadFactory.crearEntidad('goblin');
+
+		tile(3, 1).actor = goblin;
+		calcularFOV(jugador);
+		sincronizarSidebar();
+
+		expect(useStore.getState().mirada.descripcion).toEqual(['Goblin', 'Dirt floor']);
+	});
+
+	test('nada cambió en el tile que se está mirando | no notifica a los suscriptores', () => {
+		calcularFOV(jugador);
+		useStore.setState({ mirada: { posicion: tile(3, 1).posicion, descripcion: [] } });
+		sincronizarSidebar();
+		const suscriptor = jest.fn();
+		const desuscribir = useStore.subscribe(suscriptor);
+
+		sincronizarSidebar();
+
+		expect(suscriptor).not.toHaveBeenCalled();
+		desuscribir();
+	});
+
+	test('el jugador muere mirando | sale del modo mirar', () => {
+		EventManager.agregar(jugador);
+		useStore.setState({ mirada: { posicion: tile(3, 1).posicion, descripcion: [] } });
+
+		Acciones.morir(jugador);
+		sincronizarSidebar();
+
+		expect(useStore.getState().mirada).toBeNull();
 	});
 
 });

@@ -1,0 +1,55 @@
+import { VisionComp } from '../../../entidades/componentes/VisionComp';
+import Entidad from '../../../entidades/Entidad';
+import Mapa from '../../../mapa/Mapa';
+import { PosicionLocal } from '../../../mapa/Posicion';
+import Tile from '../../../mapa/Tile';
+import { queSeVe } from './queSeVe';
+
+/**
+ * Lo que el jugador sabe de un tile (el modo mirar), una línea por cosa: el actor, la feature y el terreno.
+ * Usa lo mismo que el dibujado (`queSeVe`): de un tile que no ve, solo describe lo que recuerda, y de uno que
+ * nunca vio, nada. El `jugador`, si está en el tile, se describe como "Tú".
+ */
+export function describirTile(tile: Tile, vision: VisionComp, jugador?: Entidad): string[] {
+	const vista = queSeVe(tile, vision);
+	if (vista.tipo === 'desconocido') {
+		return ['No sabes qué hay ahí.'];
+	}
+	if (vista.tipo === 'recordado') {
+		// La memoria guarda solo el símbolo: lo que haya ahora (un actor, un piso excavado) no se ve.
+		return ['No lo ves desde aquí.', `Lo recuerdas así: ${ vista.simbolo }`];
+	}
+	const lineas: string[] = [];
+	if (tile.actor) {
+		lineas.push(tile.actor === jugador ? 'Tú' : describirActor(tile.actor));
+	}
+	if (tile.feature) {
+		lineas.push(nombre(tile.feature));
+	}
+	if (tile.terreno) {
+		lineas.push(nombre(tile.terreno));
+	}
+	return lineas;
+}
+
+/** `describirTile` con lo que ve y recuerda el jugador, para el tile en esa posición. */
+export function describirParaElJugador(posicion: PosicionLocal, jugador: Entidad): string[] {
+	return describirTile(Mapa.obtenerTile(posicion), jugador.visionComp ?? { rango: 0 }, jugador);
+}
+
+function describirActor(actor: Entidad): string {
+	const estado = estadoDeSalud(actor);
+	return estado ? `${ nombre(actor) } (${ estado })` : nombre(actor);
+}
+
+/** Sin estado si está ileso; `herido` mientras le quede más de la mitad de la salud y `malherido` después. */
+function estadoDeSalud(actor: Entidad): string | null {
+	const salud = actor.statsComp?.salud;
+	if (!salud || salud.actual >= salud.max) return null;
+	return salud.actual > salud.max / 2 ? 'herido' : 'malherido';
+}
+
+function nombre(entidad: Entidad): string {
+	const texto = entidad.nombreComp?.nombre ?? entidad.id;
+	return texto.charAt(0).toUpperCase() + texto.slice(1);
+}

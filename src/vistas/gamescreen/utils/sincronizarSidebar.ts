@@ -2,10 +2,11 @@ import { sonIguales } from '../../../mapa/Posicion';
 import { useStore } from '../../../store/store';
 import { EventManager } from '../../../utils/event-manager/eventManager';
 import { Tiempo } from '../../../utils/tiempo/Tiempo';
+import { describirParaElJugador } from './describirTile';
 
 /**
  * Copia al store lo que muestra el sidebar y cambia fuera de React: la posición y la vida del jugador,
- * la hora del juego y si la partida terminó. Lo llama el game loop en cada frame.
+ * la hora del juego, si la partida terminó y lo que hay en el tile que se mira. Lo llama el game loop en cada frame.
  * Solo actualiza lo que cambió: así React no re-renderiza el sidebar en cada frame.
  */
 export function sincronizarSidebar(): void {
@@ -24,5 +25,23 @@ export function sincronizarSidebar(): void {
 	}
 	if (EventManager.partidaTerminada() !== estado.partidaTerminada) {
 		estado.setPartidaTerminada(EventManager.partidaTerminada());
+	}
+	sincronizarMirada();
+}
+
+/**
+ * Lo que hay en el tile que se está mirando puede cambiar sin mover el cursor (por ejemplo, si el jugador sigue
+ * un camino y cambia lo que ve). Si el jugador murió, sale del modo mirar.
+ */
+function sincronizarMirada(): void {
+	const { mirada, player, setMirada } = useStore.getState();
+	if (!mirada) return;
+	if (EventManager.partidaTerminada()) {
+		setMirada(null);
+		return;
+	}
+	const descripcion = describirParaElJugador(mirada.posicion, player);
+	if (descripcion.join('\n') !== mirada.descripcion.join('\n')) {
+		setMirada({ ...mirada, descripcion });
 	}
 }

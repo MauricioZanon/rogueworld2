@@ -28,6 +28,26 @@
     text-align: center;
 }
 
+/* MIRAR */
+
+.mirada {
+    margin: 8px 3%;
+    padding: 4px 8px;
+    border: 1px solid #ffd700;
+    border-radius: 6px;
+}
+
+.mirada-titulo {
+    color: #ffd700;
+    font-weight: bold;
+}
+
+.mirada-ayuda {
+    color: #888;
+    font-size: 0.75rem;
+    margin-top: 4px;
+}
+
 /* CONSOLA */
 
 ::-webkit-scrollbar {
