@@ -42,8 +42,8 @@ Toda la lógica de juego que modifica el mundo vive en `entidades/acciones/` y s
 ### Mapa
 - Mundo infinito en chunks de 25×25 (`TAMAÑO_CHUNK`), generados bajo demanda por `Mapa.obtenerChunk` con ruido simplex (`RNG.getNoise`). `cz = 0` es superficie, `cz > 0` subsuelo (descender incrementa `cz`).
 - Hay tres sistemas de coordenadas en `mapa/Posicion.ts`: `PosicionLocal` (chunk `cx,cy,cz` + tile `tx,ty`, la que se usa en casi todo), `PosicionGlobal` (`x,y,z`, usada por FOV y A*) y `ChunkPos`. Para mover posiciones usar `aplicarDireccion` / `modificarTx` / `modificarTy`, que corrigen el desborde entre chunks; no sumar a `tx`/`ty` directamente.
-- `Tile` tiene tres slots: `terreno`, `feature` y `actor`. Los setters validan el `Tipo` de la entidad, recalculan el símbolo/colores cacheados y, en el caso de `actor`, asignan `actor.posicion = tile.posicion` (la posición del actor la define el tile en el que está).
-- Las `Direccion` (`NORTE`, `SUDESTE`...) se comparan por referencia en `Direcciones`; usar siempre las constantes exportadas, no crear objetos `{x, y}` nuevos.
+- `Tile` tiene tres slots: `terreno`, `feature` y `actor`. Los setters validan el `Tipo` de la entidad, recalculan el símbolo/colores cacheados y, en el caso de `actor`, le asignan al actor una copia de la posición del tile (la posición del actor la define el tile en el que está). La posición de un tile está congelada: modificarla lanza `TypeError`; para calcular posiciones nuevas, copiarla (`{ ...tile.posicion }`) o usar `aplicarDireccion`.
+- Las `Direccion` (`NORTE`, `SUDESTE`...) son constantes congeladas. Las funciones de `Direcciones` aceptan cualquier `{x, y}` y devuelven siempre una de esas constantes (`Direcciones.buscar(x, y)` convierte valores sueltos), así que se pueden comparar con `===`. `obtenerDireccionDesde` devuelve `null` si las posiciones son iguales.
 - Generación procedural: `mapa/builder/WorldBuilder.ts` arma el mundo inicial (actualmente una cueva con `CuevaFactory` + excavadores; `DungeonFactory` es la alternativa por habitaciones).
 
 ### Vistas

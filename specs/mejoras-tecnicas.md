@@ -19,7 +19,7 @@ Flujo por especificación: leer los requisitos → escribir los tests de los cri
 |---|---|---|---|
 | 1 | Herramientas: tests y chequeo de tipos | Hecho | — |
 | 2 | Generación reproducible (semilla) | Hecho | 1 |
-| 3 | Direcciones y posiciones | Pendiente | 1 |
+| 3 | Direcciones y posiciones | Hecho | 1 |
 | 4 | Datos de entidades | Pendiente | 1 |
 | 5 | Sistema de turnos | Pendiente | 3, 4 |
 | 6 | Búsqueda de caminos (A*) | Pendiente | 3, 5 |
@@ -169,6 +169,12 @@ Archivos: `src/mapa/Direcciones.ts`, `src/mapa/Tile.ts`, `src/mapa/Posicion.ts`.
 2. Reescribir rotación y `obtenerDireccionDesde`.
 3. Copia y congelado de posiciones; revisar los usos que dependan de compartir la referencia (por ejemplo, comparaciones `===` de posiciones).
 
+### Notas de implementación
+
+- `Direcciones.buscar(x, y)` devuelve la constante con esos valores (o `null`); la rotación y `obtenerDireccionDesde` se apoyan en ella. Rotar algo que no es una dirección válida (por ejemplo `{x: 0, y: 0}`) lanza un error.
+- Las constantes de dirección y las posiciones de los tiles están congeladas (`Object.freeze`): modificarlas lanza `TypeError` (los módulos corren en modo estricto).
+- Como `obtenerDireccionDesde` ahora devuelve `null`, `PlayerAI` descarta los pasos del camino iguales a su posición y, si no queda ninguno, termina el turno sin moverse. Ver el efecto sobre la especificación 6.
+
 ### Fuera de alcance
 
 Unificar los sistemas de coordenadas (`PosicionLocal` / `PosicionGlobal`).
@@ -309,7 +315,7 @@ Nuevos estados de IA (`meleeCombat`, `searching`), velocidades distintas por ent
 Archivos: `src/utils/path-finding/AStar.ts`, `src/entidades/AI-states/PlayerAI.ts`, `src/vistas/gamescreen/GameScreenVC.tsx` (`onClick`).
 
 - **Bucle infinito**: el mundo es infinito y los chunks se generan al pedirlos. Si el destino es inalcanzable, A* nunca se queda sin nodos por revisar y genera chunks sin fin: el juego se cuelga.
-- **El jugador se ataca a sí mismo**: `reconstructPath` incluye la posición inicial. `PlayerAI` toma el primer elemento del camino, que es la casilla del propio jugador; `obtenerDireccionDesde` devuelve `{x: 0, y: 0}` y `bump` encuentra al propio jugador como actor en el destino y lo ataca.
+- **El camino incluye el origen**: `reconstructPath` incluye la posición inicial. Antes de la especificación 3, `PlayerAI` tomaba ese primer paso, `obtenerDireccionDesde` devolvía `{x: 0, y: 0}` y el jugador se atacaba a sí mismo. Desde la especificación 3, `PlayerAI` descarta los pasos iguales a su posición (y espera un turno si el camino solo contenía su propio tile), así que el síntoma desapareció, pero `aStar` sigue devolviendo el origen.
 - **Caminos no óptimos**: la heurística es Manhattan, pero las diagonales cuestan 1, así que la heurística sobrestima y A* puede devolver caminos más largos que el mínimo.
 - **Sin control de nulos**: `onClick` hace `path.map` sin comprobar si `aStar` devolvió `null`.
 - **Ignora el nivel**: la clave de los nodos es `x,y` sin `z`, y el `FIXME` de la línea de `Mapa.obtenerTile` menciona posiciones con `NaN`.

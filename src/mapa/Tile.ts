@@ -3,7 +3,8 @@ import { Tipo } from '../entidades/Tipos';
 import { PosicionLocal } from './Posicion';
 
 export default class Tile {
-	public readonly posicion: PosicionLocal;
+	/** Inmutable: al crear el tile se congela una copia de la posición recibida. */
+	public readonly posicion: Readonly<PosicionLocal>;
 	private _terreno?: Entidad = null;
 	private _feature?: Entidad = null;
 	private _actor: Entidad = null;
@@ -13,7 +14,7 @@ export default class Tile {
 	public colorFondo: string;
 
 	public constructor(posicion: PosicionLocal) {
-		this.posicion = posicion;
+		this.posicion = Object.freeze({ ...posicion });
 	}
 
 	public get actor(): Entidad {
@@ -25,7 +26,8 @@ export default class Tile {
 			this._actor = null;
 		} else if (actor.tipo === Tipo.ACTOR) {
 			this._actor = actor;
-			this._actor.posicion = this.posicion;
+			// Copia: el actor puede modificar su posición sin cambiar la del tile.
+			this._actor.posicion = { ...this.posicion };
 		} else {
 			console.log(actor);
 			throw new Error('Se intentó colocar una entidad no actor en el slot de actor ' + actor.nombreComp.nombre);

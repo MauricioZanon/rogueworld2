@@ -1,93 +1,56 @@
-import { TAMAÑO_CHUNK } from './Chunk';
-import { PosicionLocal } from './Posicion';
+import { obtenerGlobal, PosicionLocal } from './Posicion';
 
 export type Direccion = {
 	readonly x: -1 | 0 | 1,
 	readonly y: -1 | 0 | 1;
 };
 
-export const NOROESTE: Direccion = { x: -1, y: -1 };
-export const NORTE: Direccion = { x: 0, y: -1 };
-export const NORESTE: Direccion = { x: 1, y: -1 };
-export const OESTE: Direccion = { x: -1, y: 0 };
-export const ESTE: Direccion = { x: 1, y: 0 };
-export const SUDOESTE: Direccion = { x: -1, y: 1 };
-export const SUR: Direccion = { x: 0, y: 1 };
-export const SUDESTE: Direccion = { x: 1, y: 1 };
+export const NOROESTE: Direccion = Object.freeze({ x: -1, y: -1 });
+export const NORTE: Direccion = Object.freeze({ x: 0, y: -1 });
+export const NORESTE: Direccion = Object.freeze({ x: 1, y: -1 });
+export const OESTE: Direccion = Object.freeze({ x: -1, y: 0 });
+export const ESTE: Direccion = Object.freeze({ x: 1, y: 0 });
+export const SUDOESTE: Direccion = Object.freeze({ x: -1, y: 1 });
+export const SUR: Direccion = Object.freeze({ x: 0, y: 1 });
+export const SUDESTE: Direccion = Object.freeze({ x: 1, y: 1 });
+
+/** Las 8 direcciones en sentido horario, empezando por el norte. */
+const SENTIDO_HORARIO: readonly Direccion[] = [NORTE, NORESTE, ESTE, SUDESTE, SUR, SUDOESTE, OESTE, NOROESTE];
 
 export namespace Direcciones {
 
+	/** Devuelve la constante exportada con esos `x`/`y`, o `null` si no corresponden a ninguna (por ejemplo `{x: 0, y: 0}`). */
+	export function buscar(x: number, y: number): Direccion | null {
+		return SENTIDO_HORARIO.find((direccion) => direccion.x === x && direccion.y === y) ?? null;
+	}
+
+	/** Rota en octavos de vuelta. Acepta cualquier objeto `{x, y}` válido y devuelve siempre una constante. */
 	export function rotarEnSentidoHorario(direccion: Direccion, repeticiones = 1): Direccion {
-		let resultado: Direccion = direccion;
-		for (let i = 0; i < repeticiones; i++) {
-			switch (resultado) {
-				case NOROESTE:
-					resultado = NORTE;
-					break;
-				case NORTE:
-					resultado = NORESTE;
-					break;
-				case NORESTE:
-					resultado = ESTE;
-					break;
-				case ESTE:
-					resultado = SUDESTE;
-					break;
-				case SUDESTE:
-					resultado = SUR;
-					break;
-				case SUR:
-					resultado = SUDOESTE;
-					break;
-				case SUDOESTE:
-					resultado = OESTE;
-					break;
-				case OESTE:
-					resultado = NOROESTE;
-					break;
-			}
-		}
-		return resultado;
+		return rotar(direccion, repeticiones);
 	}
 
+	/** Rota en octavos de vuelta. Acepta cualquier objeto `{x, y}` válido y devuelve siempre una constante. */
 	export function rotarEnSentidoAntihorario(direccion: Direccion, repeticiones = 1): Direccion {
-		let resultado: Direccion = direccion;
-		for (let i = 0; i < repeticiones; i++) {
-			switch (resultado) {
-				case NOROESTE:
-					resultado = OESTE;
-					break;
-				case NORTE:
-					resultado = NOROESTE;
-					break;
-				case NORESTE:
-					resultado = NORTE;
-					break;
-				case ESTE:
-					resultado = NORESTE;
-					break;
-				case SUDESTE:
-					resultado = ESTE;
-					break;
-				case SUR:
-					resultado = SUDESTE;
-					break;
-				case SUDOESTE:
-					resultado = SUR;
-					break;
-				case OESTE:
-					resultado = SUDOESTE;
-					break;
-			}
-		}
-		return resultado;
+		return rotar(direccion, -repeticiones);
 	}
 
-	export function obtenerDireccionDesde(pos1: PosicionLocal, pos2: PosicionLocal): Direccion {
-		const dirX = Math.sign((pos2.cx * TAMAÑO_CHUNK) + pos2.tx - ((pos1.cx * TAMAÑO_CHUNK) + pos1.tx));
-		const dirY = Math.sign((pos2.cy * TAMAÑO_CHUNK) + pos2.ty - ((pos1.cy * TAMAÑO_CHUNK) + pos1.ty));
+	/**
+	 * Dirección (una de las 8 constantes) en la que hay que moverse para ir de `pos1` hacia `pos2`,
+	 * o `null` si están en el mismo tile. No tiene en cuenta el nivel (`cz`).
+	 */
+	export function obtenerDireccionDesde(pos1: PosicionLocal, pos2: PosicionLocal): Direccion | null {
+		const global1 = obtenerGlobal(pos1);
+		const global2 = obtenerGlobal(pos2);
+		return buscar(Math.sign(global2.x - global1.x), Math.sign(global2.y - global1.y));
+	}
 
-		return { x: dirX, y: dirY } as Direccion;
+	function rotar(direccion: Direccion, octavos: number): Direccion {
+		const indice = SENTIDO_HORARIO.indexOf(buscar(direccion.x, direccion.y));
+		if (indice < 0) {
+			throw new Error(`Dirección inválida: ${ JSON.stringify(direccion) }`);
+		}
+		const cantidad = SENTIDO_HORARIO.length;
+		return SENTIDO_HORARIO[(((indice + octavos) % cantidad) + cantidad) % cantidad];
 	}
 
 }
