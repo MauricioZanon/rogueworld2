@@ -1,5 +1,5 @@
+import { ARCHIVOS_DE_DATOS } from '../../src/datos';
 import EntidadRepository from '../../src/entidades/EntidadRepository';
-import { NOMBRES_ENTIDADES } from '../../src/types/types';
 
 // Con contextIsolation el renderer de Electron no tiene `fs`: las entidades tienen que llegar en el bundle.
 jest.mock('fs', () => ({
@@ -10,10 +10,20 @@ jest.mock('fs', () => ({
 
 describe('EntidadRepository', () => {
 
-	test('sin acceso a fs | carga todas las entidades de entidades.json', () => {
-		const nombres = EntidadRepository.obtenerEntidades().map((entidad) => entidad.nombreComp.nombre);
+	test('sin acceso a fs | carga todas las definiciones de los archivos de datos (las usables y las abstractas)', () => {
+		const { definiciones, abstractas } = EntidadRepository.obtenerDefiniciones();
+		const ids = [...definiciones.map((entidad) => entidad.id), ...abstractas];
+		const idsJson = ARCHIVOS_DE_DATOS.flatMap((archivo) => archivo.datos as { id: string }[]).map((entidad) => entidad.id);
 
-		expect([...nombres].sort()).toEqual([...NOMBRES_ENTIDADES].sort());
+		expect(definiciones.length).toBeGreaterThan(0);
+		expect(ids.sort()).toEqual(idsJson.sort());
+	});
+
+	test('obtenerEntidades | solo las usables, sin las abstractas', () => {
+		const ids = EntidadRepository.obtenerEntidades().map((entidad) => entidad.id);
+
+		expect(ids).toEqual(EntidadRepository.obtenerDefiniciones().definiciones.map((entidad) => entidad.id));
+		expect(ids).not.toContain('humanoide');
 	});
 
 	test('las entidades quedan normalizadas | flags como Set', () => {

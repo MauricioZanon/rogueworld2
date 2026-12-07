@@ -18,7 +18,7 @@ function tile(x: number, y: number): Tile {
 function excavarArea(x0: number, y0: number, x1: number, y1: number): void {
 	for (let x = x0; x <= x1; x++) {
 		for (let y = y0; y <= y1; y++) {
-			tile(x, y).terreno = EntidadFactory.crearEntidad('dirt floor');
+			tile(x, y).terreno = EntidadFactory.obtenerDefinicion('piso_tierra');
 			tile(x, y).actor = null;
 		}
 	}
@@ -30,7 +30,7 @@ beforeEach(() => {
 	RNG.setSemilla('clic');
 	Mapa.reiniciar();
 	excavarArea(0, 0, 6, 6);
-	jugador = EntidadFactory.crearEntidad('player');
+	jugador = EntidadFactory.crearEntidad('jugador');
 	tile(1, 1).actor = jugador;
 	useStore.getState().usarComoPlayer(jugador);
 	// El jugador ve la habitación: solo puede ir a donde conoce.
@@ -194,7 +194,7 @@ describe('clic y movimiento hasta el tile', () => {
 
 	test('clic rodeando una pared, con goblins en la cola | el jugador llega por el camino libre', () => {
 		for (let y = 0; y <= 5; y++) {
-			tile(3, y).terreno = EntidadFactory.crearEntidad('stone wall');
+			tile(3, y).terreno = EntidadFactory.obtenerDefinicion('pared_piedra');
 		}
 		const goblin = EntidadFactory.crearEntidad('goblin');
 		tile(0, 6).actor = goblin;

@@ -16,7 +16,7 @@ function tile(x: number, y: number): Tile {
 function excavarArea(x0: number, y0: number, x1: number, y1: number): void {
 	for (let x = x0; x <= x1; x++) {
 		for (let y = y0; y <= y1; y++) {
-			tile(x, y).terreno = EntidadFactory.crearEntidad('dirt floor');
+			tile(x, y).terreno = EntidadFactory.obtenerDefinicion('piso_tierra');
 			tile(x, y).actor = null;
 		}
 	}
@@ -33,7 +33,7 @@ beforeEach(() => {
 	RNG.setSemilla('player ai');
 	Mapa.reiniciar();
 	excavarArea(0, 0, 6, 6);
-	jugador = EntidadFactory.crearEntidad('player');
+	jugador = EntidadFactory.crearEntidad('jugador');
 	tile(2, 2).actor = jugador;
 });
 
@@ -61,7 +61,7 @@ describe('PlayerAI siguiendo un camino (ASTAR-7)', () => {
 	});
 
 	test('siguiente paso intransitable | descarta el camino y no consume el turno', () => {
-		tile(3, 2).terreno = EntidadFactory.crearEntidad('stone wall');
+		tile(3, 2).terreno = EntidadFactory.obtenerDefinicion('pared_piedra');
 		jugador.movimientoComp.path = [tile(3, 2)];
 
 		expect(playerAI.actuar(jugador)).toBe(false);

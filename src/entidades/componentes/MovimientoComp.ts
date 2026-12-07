@@ -1,8 +1,6 @@
+import { DatosMovimiento } from '../../datos/esquemas/componentes';
 import Tile from '../../mapa/Tile';
 import Entidad from '../Entidad';
-import Componente from './Componente';
-
-type Movimiento = "walk"
 
 export type Vigilancia = {
 	path: Tile[];
@@ -10,18 +8,13 @@ export type Vigilancia = {
 	salud: number;
 };
 
-export default class MovimientoComp implements Componente {
-
-	public path: Array<Tile> = [];
+/** El tipo de movimiento viene de los datos; el resto es estado de la partida. */
+export type MovimientoComp = DatosMovimiento & {
+	path?: Tile[],
 
 	/**
 	 * Lo que veía el jugador al empezar su turno anterior siguiendo `path` (ver `PlayerAI`). Solo vale para ese
 	 * camino: si `path` es otro array (un clic nuevo), se vuelve a empezar.
 	 */
-	public vigilancia?: Vigilancia;
-
-	public constructor (
-        public tipoMovimiento: Movimiento = "walk"
-	) {}
-
-}
+	vigilancia?: Vigilancia,
+};

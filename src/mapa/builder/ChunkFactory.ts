@@ -24,9 +24,9 @@ function crearChunkSubterraneo (posicion: ChunkPos): Chunk {
 				posY00 + nuevoTile.posicion.ty,
 				posicion.cz);
 			if (rand > 210) {
-				nuevoTile.terreno = EntidadFactory.crearEntidad('stone wall');
+				nuevoTile.terreno = EntidadFactory.obtenerDefinicion('pared_piedra');
 			} else {
-				nuevoTile.terreno = EntidadFactory.crearEntidad('dirt wall');
+				nuevoTile.terreno = EntidadFactory.obtenerDefinicion('pared_tierra');
 			}
 			tiles[i][j] = nuevoTile;
 		}
@@ -44,11 +44,11 @@ function crearChunkExterior (posicion: ChunkPos): Chunk {
 				(posicion.cy * TAMAÑO_CHUNK) + nuevoTile.posicion.ty,
 				posicion.cz);
 			if (rand < 75) {
-				nuevoTile.terreno = EntidadFactory.crearEntidad('dirt floor');
+				nuevoTile.terreno = EntidadFactory.obtenerDefinicion('piso_tierra');
 			} else if (rand > 210) {
-				nuevoTile.terreno = EntidadFactory.crearEntidad('stone wall');
+				nuevoTile.terreno = EntidadFactory.obtenerDefinicion('pared_piedra');
 			} else {
-				nuevoTile.terreno = EntidadFactory.crearEntidad('grass floor');
+				nuevoTile.terreno = EntidadFactory.obtenerDefinicion('piso_pasto');
 			}
 			tiles[i][j] = nuevoTile;
 		}

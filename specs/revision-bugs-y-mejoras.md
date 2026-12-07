@@ -257,6 +257,7 @@ Mediciones en jest antes y después (diciembre 2026):
 |---|---|---|
 | Turno del jugador con 20 goblins (`esperar` + `avanzar`) | 0,49 ms | 0,06–0,13 ms |
 | Generar un chunk | 10,7 ms | 7,5 ms |
+| Generar un chunk, flyweight (medido en otra sesión; el "antes" es el "después" de la fila anterior) | 6,3 ms | 4,6 ms |
 | Jugador quieto 100 turnos, goblins en otro nivel | 100 redibujos de 1.530 celdas | ninguno |
 
 1. **Los NPC calculan su FOV en cada paso** (`Bump.ts`). Cada goblin que se mueve calcula un FOV de rango 9, que nadie usa. Con 20 goblins son 20 cálculos por turno del jugador, y además generan chunks alrededor. Conviene calcular el FOV solo para el jugador hasta que la IA lo necesite; hay un TODO en `FOV.ts`.
@@ -272,10 +273,11 @@ Mediciones en jest antes y después (diciembre 2026):
      - Reemplaza a `Tile.version`.
      - Tests en `tests/vistas/PlanificadorDeDibujado.test.ts` y `tests/mapa/Tile.test.ts`.
 3. **Cada tile clona una entidad completa.** `ChunkFactory` llama a `crearEntidad` (clon profundo y `chroma.scale`) por cada tile: 625 por chunk. Los terrenos podrían compartir el prototipo, como un flyweight, y guardar en el `Tile` solo la variación de color. Generar sería mucho más rápido y usaría menos memoria.
-   - **Hecho en parte**:
-     - Se cachea una escala de `chroma` por par de colores (`EntidadFactory`), que era casi la mitad del costo.
-     - Los colores y el consumo de números aleatorios no cambian: hay un test que lo verifica, y los snapshots del FOV siguen iguales.
-     - **Pendiente**: el flyweight. Clonar sigue costando ≈2 ms por chunk, y es lo que más memoria usa. Requiere que la variación de color viva en el `Tile` y no en la entidad.
+   - **Hecho**:
+     - Se cachea una escala de `chroma` por par de colores (ahora en `utils/colores/colores.ts`), que era casi la mitad del costo.
+     - El flyweight, con la especificación 6 de `formato-de-datos.md`: los tiles guardan la definición compartida y congelada del terreno (`EntidadFactory.obtenerDefinicion`), sin clonarla, y la variación del color de fondo vive en el `Tile` (`variacionFondo`), calculada con la semilla y la posición (`RNG.getAleatorioDePosicion`). Generar un chunk no clona entidades ni consume números aleatorios.
+     - Por eso, con la misma semilla las cuevas salen distintas que antes: se regeneraron los snapshots del FOV de la cueva; el de la superficie no cambió.
+     - Lo que queda del costo es el ruido simplex y la mezcla de colores de cada tile.
 4. **Los chunks no se descargan nunca.** El `Map` de `Mapa` crece con todo lo explorado, y A* y el FOV también generan chunks. A largo plazo hay que descargar o serializar los chunks lejanos.
    - **Pendiente**. No es solo rendimiento: descargar un chunk pierde lo que pasó en él (excavaciones, goblins) si no se guarda. Necesita su propio diseño (serialización, qué pasa con las entidades de la cola de turnos), y el flyweight del punto 3 reduce mucho la memoria antes de llegar a eso.
 5. **El dibujado con PIXI es caro**:

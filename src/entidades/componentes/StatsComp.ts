@@ -1,21 +1,13 @@
-import Componente from './Componente';
+import { DatosSalud, DatosStats, DatosStatsBase } from '../../datos/esquemas/componentes';
 
-export default class StatsComp implements Componente {
-    public base?: BaseStats;
-    public salud?: HPStats;
-}
+export type BaseStats = DatosStatsBase;
 
-export type BaseStats = {
-    STR: number,
-    DEX: number,
-    INT: number,
-    CUN: number,
-    WIS: number,
-    CON: number
-}
+/** La salud de los datos más la actual, que es estado de la partida (la inicializa `crearEntidad` con `max`). */
+export type HPStats = Omit<DatosSalud, 'actual'> & {
+	actual: number,
+};
 
-export type HPStats = {
-    max: number,
-    actual: number,
-    regeneracion: number
-}
+/** Los stats de los datos, con la salud de la instancia. */
+export type StatsComp = Omit<DatosStats, 'salud'> & {
+	salud?: HPStats,
+};

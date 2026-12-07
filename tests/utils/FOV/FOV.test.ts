@@ -1,5 +1,6 @@
 import Entidad from '../../../src/entidades/Entidad';
 import EntidadFactory from '../../../src/entidades/EntidadFactory';
+import { Tipo } from '../../../src/entidades/Tipos';
 import Mapa from '../../../src/mapa/Mapa';
 import { PosicionGlobal, obtenerLocal } from '../../../src/mapa/Posicion';
 import Tile from '../../../src/mapa/Tile';
@@ -11,10 +12,15 @@ function tile({ x, y, z }: PosicionGlobal): Tile {
 	return Mapa.obtenerTile(obtenerLocal({ x, y, z }));
 }
 
-/** Ubica un observador con ese rango en la posición y calcula su FOV. */
+/**
+ * Ubica un observador con ese rango en la posición y calcula su FOV. Es una entidad armada a mano: el rango de un
+ * actor creado con `crearEntidad` viene de su definición y no se puede cambiar.
+ */
 function observarDesde(posicion: PosicionGlobal, rango: number): Entidad {
-	const observador = EntidadFactory.crearEntidad('player');
-	observador.visionComp.rango = rango;
+	const observador = new Entidad('observador', Tipo.ACTOR);
+	observador.nombreComp = { nombre: 'observador' };
+	observador.renderComp = { simbolo: '@', colorSimbolo: '#fff' };
+	observador.visionComp = { rango };
 	// Puede estar el jugador de `crearMundoInicial`: un tile no admite dos actores.
 	tile(posicion).actor = null;
 	tile(posicion).actor = observador;
@@ -48,6 +54,9 @@ function dibujarFOV(origen: PosicionGlobal, observador: Entidad): string {
  * El mundo con el que se grabaron los snapshots: la cueva con la entrada en (0,0), como era `crearMundoInicial`
  * antes de mover la cueva y agregar el dungeon y la zona inicial. Así los snapshots siguen comparando contra el
  * algoritmo original sin tener que regenerarlos.
+ * Los de la cueva se regeneraron con el flyweight de terrenos (especificación 6 de `formato-de-datos.md`): los
+ * terrenos dejaron de consumir números aleatorios, y con la misma semilla la cueva sale distinta. El de la
+ * superficie no depende del RNG y no cambió, lo que confirma que el FOV da lo mismo.
  */
 beforeEach(() => {
 	RNG.setSemilla('fov');
@@ -85,7 +94,7 @@ describe('FOV inicial', () => {
 
 	test('después de crearMundoInicial | el FOV del jugador está calculado desde su posición', () => {
 		Mapa.reiniciar();
-		const jugador = EntidadFactory.crearEntidad('player');
+		const jugador = EntidadFactory.crearEntidad('jugador');
 		crearMundoInicial(jugador);
 
 		expect(jugador.posicion).toEqual(tile({ x: 12, y: 12, z: 0 }).posicion);

@@ -1,0 +1,30 @@
+[
+	{
+		"id": "escalera_bajada",
+		"tipo": "FEATURE",
+		"nombreComp": {
+			"nombre": "downstairs"
+		},
+		"renderComp": {
+			"simbolo": ">",
+			"colorSimbolo": "#f0dc9c"
+		},
+		"flags": [
+			"BAJADA"
+		]
+	},
+	{
+		"id": "escalera_subida",
+		"tipo": "FEATURE",
+		"nombreComp": {
+			"nombre": "upstairs"
+		},
+		"renderComp": {
+			"simbolo": "<",
+			"colorSimbolo": "#f0dc9c"
+		},
+		"flags": [
+			"SUBIDA"
+		]
+	}
+]

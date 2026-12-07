@@ -1,30 +1,34 @@
 import { Tipo } from './Tipos';
-import NombreComp from './componentes/NombreComp';
-import RenderComp from './componentes/RenderComp';
-import StatsComp from './componentes/StatsComp';
+import { DatosNombre, DatosRender } from '../datos/esquemas/componentes';
+import { StatsComp } from './componentes/StatsComp';
 import { PosicionLocal } from '../mapa/Posicion';
-import { Flag, NombreEntidad } from '../types/types';
+import { Flag } from '../types/types';
 import { VisionComp } from './componentes/VisionComp';
 import AIComp from './componentes/AIComp';
-import MovimientoComp from './componentes/MovimientoComp';
+import { MovimientoComp } from './componentes/MovimientoComp';
 
 export default class Entidad {
-	public id: number;
+	/** Id de la definición (`pared_tierra`): identifica a la entidad. El nombre visible (`nombreComp`) solo se muestra. */
+	public id: string;
 	public tipo: Tipo;
 	public posicion: PosicionLocal;
 	public flags: Set<Flag>;
-	/** Terreno en el que se convierte esta entidad al excavarla (por ejemplo, una pared en su piso). */
-	public pisoEquivalente?: NombreEntidad;
+	/**
+	 * Id del terreno en el que se convierte esta entidad al excavarla (por ejemplo, una pared en su piso).
+	 * Se valida al cargar los datos; puede no estar en `IdEntidad`.
+	 */
+	public pisoEquivalente?: string;
 
-	// COMPONENTES
-	public nombreComp: NombreComp;
-	public renderComp?: RenderComp;
+	// COMPONENTES: los datos de cada uno se tipan con los esquemas (`datos/esquemas/componentes.ts`), más el estado
+	// de partida de la instancia (`componentes/`).
+	public nombreComp: DatosNombre;
+	public renderComp?: DatosRender;
 	public statsComp?: StatsComp;
 	public visionComp?: VisionComp;
 	public aiComp?: AIComp;
 	public movimientoComp?: MovimientoComp;
 
-	public constructor (id?: number, tipo?: Tipo) {
+	public constructor (id?: string, tipo?: Tipo) {
 		this.id = id;
 		this.tipo = tipo;
 		this.flags = new Set();

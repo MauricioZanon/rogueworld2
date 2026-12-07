@@ -2,7 +2,7 @@ import Entidad from '../../../src/entidades/Entidad';
 import Tile from '../../../src/mapa/Tile';
 import { Eventos } from '../../../src/utils/eventos/Eventos';
 
-const muerte = { atacante: new Entidad(1), objetivo: new Entidad(2), tile: new Tile({ cx: 0, cy: 0, cz: 0, tx: 1, ty: 1 }) };
+const muerte = { atacante: new Entidad('atacante_prueba'), objetivo: new Entidad('objetivo_prueba'), tile: new Tile({ cx: 0, cy: 0, cz: 0, tx: 1, ty: 1 }) };
 
 beforeEach(() => {
 	Eventos.reiniciar();

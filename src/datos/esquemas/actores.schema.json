@@ -1,0 +1,508 @@
+{
+	"$schema": "https://json-schema.org/draft/2020-12/schema",
+	"type": "array",
+	"items": {
+		"anyOf": [
+			{
+				"type": "object",
+				"properties": {
+					"id": {
+						"type": "string",
+						"pattern": "^[a-z][a-z0-9_]*$"
+					},
+					"nombreComp": {
+						"type": "object",
+						"properties": {
+							"nombre": {
+								"type": "string",
+								"pattern": "\\S"
+							}
+						},
+						"required": [
+							"nombre"
+						],
+						"additionalProperties": false
+					},
+					"renderComp": {
+						"type": "object",
+						"properties": {
+							"simbolo": {
+								"type": "string",
+								"minLength": 1
+							},
+							"colorSimbolo": {
+								"type": "string",
+								"pattern": "^#([0-9a-fA-F]{3,4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+							},
+							"colorFondo": {
+								"type": "string",
+								"pattern": "^#([0-9a-fA-F]{3,4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+							}
+						},
+						"required": [
+							"simbolo",
+							"colorSimbolo"
+						],
+						"additionalProperties": false
+					},
+					"flags": {
+						"type": "array",
+						"items": {
+							"type": "string",
+							"enum": [
+								"INTRANSITABLE",
+								"OPACO",
+								"PISO",
+								"SUBIDA",
+								"BAJADA",
+								"JUGADOR"
+							]
+						}
+					},
+					"tipo": {
+						"type": "string",
+						"const": "ACTOR"
+					},
+					"statsComp": {
+						"type": "object",
+						"properties": {
+							"base": {
+								"type": "object",
+								"properties": {
+									"STR": {
+										"type": "number"
+									},
+									"DEX": {
+										"type": "number"
+									},
+									"INT": {
+										"type": "number"
+									},
+									"CUN": {
+										"type": "number"
+									},
+									"WIS": {
+										"type": "number"
+									},
+									"CON": {
+										"type": "number"
+									}
+								},
+								"required": [
+									"STR",
+									"DEX",
+									"INT",
+									"CUN",
+									"WIS",
+									"CON"
+								],
+								"additionalProperties": false
+							},
+							"salud": {
+								"type": "object",
+								"properties": {
+									"max": {
+										"type": "number",
+										"exclusiveMinimum": 0
+									},
+									"regeneracion": {
+										"type": "number",
+										"minimum": 0
+									},
+									"actual": {
+										"not": {}
+									}
+								},
+								"required": [
+									"max",
+									"regeneracion"
+								],
+								"additionalProperties": false
+							}
+						},
+						"additionalProperties": false
+					},
+					"visionComp": {
+						"type": "object",
+						"properties": {
+							"rango": {
+								"type": "integer",
+								"exclusiveMinimum": 0,
+								"maximum": 9007199254740991
+							}
+						},
+						"required": [
+							"rango"
+						],
+						"additionalProperties": false
+					},
+					"aiComp": {
+						"type": "object",
+						"properties": {
+							"idle": {
+								"type": "string",
+								"enum": [
+									"playerIdle",
+									"playerCombat",
+									"playerSearching",
+									"randomWalk"
+								]
+							},
+							"combat": {
+								"type": "string"
+							},
+							"searching": {
+								"type": "string"
+							}
+						},
+						"required": [
+							"idle",
+							"combat",
+							"searching"
+						],
+						"additionalProperties": false
+					},
+					"movimientoComp": {
+						"type": "object",
+						"properties": {
+							"tipoMovimiento": {
+								"type": "string",
+								"enum": [
+									"walk"
+								]
+							}
+						},
+						"required": [
+							"tipoMovimiento"
+						],
+						"additionalProperties": false
+					}
+				},
+				"required": [
+					"id",
+					"nombreComp",
+					"renderComp",
+					"tipo"
+				],
+				"additionalProperties": false
+			},
+			{
+				"type": "object",
+				"properties": {
+					"id": {
+						"type": "string",
+						"pattern": "^[a-z][a-z0-9_]*$"
+					},
+					"nombreComp": {
+						"type": "object",
+						"properties": {
+							"nombre": {
+								"type": "string",
+								"pattern": "\\S"
+							}
+						},
+						"additionalProperties": false
+					},
+					"renderComp": {
+						"type": "object",
+						"properties": {
+							"simbolo": {
+								"type": "string",
+								"minLength": 1
+							},
+							"colorSimbolo": {
+								"type": "string",
+								"pattern": "^#([0-9a-fA-F]{3,4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+							},
+							"colorFondo": {
+								"type": "string",
+								"pattern": "^#([0-9a-fA-F]{3,4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+							}
+						},
+						"additionalProperties": false
+					},
+					"flags": {
+						"type": "array",
+						"items": {
+							"type": "string",
+							"enum": [
+								"INTRANSITABLE",
+								"OPACO",
+								"PISO",
+								"SUBIDA",
+								"BAJADA",
+								"JUGADOR"
+							]
+						}
+					},
+					"tipo": {
+						"type": "string",
+						"const": "ACTOR"
+					},
+					"statsComp": {
+						"type": "object",
+						"properties": {
+							"base": {
+								"type": "object",
+								"properties": {
+									"STR": {
+										"type": "number"
+									},
+									"DEX": {
+										"type": "number"
+									},
+									"INT": {
+										"type": "number"
+									},
+									"CUN": {
+										"type": "number"
+									},
+									"WIS": {
+										"type": "number"
+									},
+									"CON": {
+										"type": "number"
+									}
+								},
+								"additionalProperties": false
+							},
+							"salud": {
+								"type": "object",
+								"properties": {
+									"max": {
+										"type": "number",
+										"exclusiveMinimum": 0
+									},
+									"regeneracion": {
+										"type": "number",
+										"minimum": 0
+									},
+									"actual": {
+										"not": {}
+									}
+								},
+								"additionalProperties": false
+							}
+						},
+						"additionalProperties": false
+					},
+					"visionComp": {
+						"type": "object",
+						"properties": {
+							"rango": {
+								"type": "integer",
+								"exclusiveMinimum": 0,
+								"maximum": 9007199254740991
+							}
+						},
+						"additionalProperties": false
+					},
+					"aiComp": {
+						"type": "object",
+						"properties": {
+							"idle": {
+								"type": "string",
+								"enum": [
+									"playerIdle",
+									"playerCombat",
+									"playerSearching",
+									"randomWalk"
+								]
+							},
+							"combat": {
+								"type": "string"
+							},
+							"searching": {
+								"type": "string"
+							}
+						},
+						"additionalProperties": false
+					},
+					"movimientoComp": {
+						"type": "object",
+						"properties": {
+							"tipoMovimiento": {
+								"type": "string",
+								"enum": [
+									"walk"
+								]
+							}
+						},
+						"additionalProperties": false
+					},
+					"copiaDe": {
+						"type": "string",
+						"pattern": "^[a-z][a-z0-9_]*$"
+					},
+					"abstracto": {
+						"type": "boolean"
+					}
+				},
+				"required": [
+					"id",
+					"copiaDe"
+				],
+				"additionalProperties": false
+			},
+			{
+				"type": "object",
+				"properties": {
+					"id": {
+						"type": "string",
+						"pattern": "^[a-z][a-z0-9_]*$"
+					},
+					"nombreComp": {
+						"type": "object",
+						"properties": {
+							"nombre": {
+								"type": "string",
+								"pattern": "\\S"
+							}
+						},
+						"additionalProperties": false
+					},
+					"renderComp": {
+						"type": "object",
+						"properties": {
+							"simbolo": {
+								"type": "string",
+								"minLength": 1
+							},
+							"colorSimbolo": {
+								"type": "string",
+								"pattern": "^#([0-9a-fA-F]{3,4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+							},
+							"colorFondo": {
+								"type": "string",
+								"pattern": "^#([0-9a-fA-F]{3,4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+							}
+						},
+						"additionalProperties": false
+					},
+					"flags": {
+						"type": "array",
+						"items": {
+							"type": "string",
+							"enum": [
+								"INTRANSITABLE",
+								"OPACO",
+								"PISO",
+								"SUBIDA",
+								"BAJADA",
+								"JUGADOR"
+							]
+						}
+					},
+					"tipo": {
+						"type": "string",
+						"const": "ACTOR"
+					},
+					"statsComp": {
+						"type": "object",
+						"properties": {
+							"base": {
+								"type": "object",
+								"properties": {
+									"STR": {
+										"type": "number"
+									},
+									"DEX": {
+										"type": "number"
+									},
+									"INT": {
+										"type": "number"
+									},
+									"CUN": {
+										"type": "number"
+									},
+									"WIS": {
+										"type": "number"
+									},
+									"CON": {
+										"type": "number"
+									}
+								},
+								"additionalProperties": false
+							},
+							"salud": {
+								"type": "object",
+								"properties": {
+									"max": {
+										"type": "number",
+										"exclusiveMinimum": 0
+									},
+									"regeneracion": {
+										"type": "number",
+										"minimum": 0
+									},
+									"actual": {
+										"not": {}
+									}
+								},
+								"additionalProperties": false
+							}
+						},
+						"additionalProperties": false
+					},
+					"visionComp": {
+						"type": "object",
+						"properties": {
+							"rango": {
+								"type": "integer",
+								"exclusiveMinimum": 0,
+								"maximum": 9007199254740991
+							}
+						},
+						"additionalProperties": false
+					},
+					"aiComp": {
+						"type": "object",
+						"properties": {
+							"idle": {
+								"type": "string",
+								"enum": [
+									"playerIdle",
+									"playerCombat",
+									"playerSearching",
+									"randomWalk"
+								]
+							},
+							"combat": {
+								"type": "string"
+							},
+							"searching": {
+								"type": "string"
+							}
+						},
+						"additionalProperties": false
+					},
+					"movimientoComp": {
+						"type": "object",
+						"properties": {
+							"tipoMovimiento": {
+								"type": "string",
+								"enum": [
+									"walk"
+								]
+							}
+						},
+						"additionalProperties": false
+					},
+					"copiaDe": {
+						"type": "string",
+						"pattern": "^[a-z][a-z0-9_]*$"
+					},
+					"abstracto": {
+						"type": "boolean",
+						"const": true
+					}
+				},
+				"required": [
+					"id",
+					"abstracto"
+				],
+				"additionalProperties": false
+			}
+		]
+	}
+}

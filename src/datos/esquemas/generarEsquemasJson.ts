@@ -1,0 +1,19 @@
+import { esquemaActor, esquemaFeature, esquemaTerreno } from './definiciones';
+import { esquemaEntrada } from './plantillas';
+import { z } from './zod';
+
+/**
+ * Los JSON Schema que usa VS Code para autocompletar y marcar errores en los archivos de datos: uno por tipo de datos
+ * (`terrenos.json` y los archivos de `terrenos/`...), porque cada archivo es un array de definiciones de su tipo
+ * (completas, o que heredan de otra, o abstractas: ver `esquemaEntrada`). Se versionan en esta carpeta como
+ * `<tipo>.schema.json`; `npm run esquemas` los regenera y un test verifica que estén al día.
+ */
+const ARCHIVOS = {
+	terrenos: z.array(esquemaEntrada(esquemaTerreno)),
+	features: z.array(esquemaEntrada(esquemaFeature)),
+	actores: z.array(esquemaEntrada(esquemaActor)),
+};
+
+export function generarEsquemasJson(): Record<string, object> {
+	return Object.fromEntries(Object.entries(ARCHIVOS).map(([nombre, esquema]) => [nombre, z.toJSONSchema(esquema)]));
+}

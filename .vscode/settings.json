@@ -1,0 +1,19 @@
+{
+	// Autocompletado y validación de los datos del juego: un esquema por tipo de datos de src/datos/, para su archivo
+	// (terrenos.json) y para los de su carpeta, si se parte (terrenos/*.json).
+	// Los esquemas se generan con `npm run esquemas`.
+	"json.schemas": [
+		{
+			"fileMatch": ["/src/datos/terrenos.json", "/src/datos/terrenos/*.json"],
+			"url": "./src/datos/esquemas/terrenos.schema.json"
+		},
+		{
+			"fileMatch": ["/src/datos/features.json", "/src/datos/features/*.json"],
+			"url": "./src/datos/esquemas/features.schema.json"
+		},
+		{
+			"fileMatch": ["/src/datos/actores.json", "/src/datos/actores/*.json"],
+			"url": "./src/datos/esquemas/actores.schema.json"
+		}
+	]
+}

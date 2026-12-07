@@ -1,23 +1,22 @@
-import fs from 'fs';
 import EntidadFactory from '../../src/entidades/EntidadFactory';
-import { normalizarEntidades } from '../../src/entidades/normalizarEntidades';
-import { NOMBRES_ENTIDADES } from '../../src/types/types';
-import RNG from '../../src/utils/RNG/RNG';
+import { ARCHIVOS_DE_DATOS } from '../../src/datos';
+import { cargarDefiniciones } from '../../src/datos/cargarDefiniciones';
+import { IDS_ENTIDADES, IdEntidad } from '../../src/types/types';
 
-// Estos tests usan el entidades.json real (la ruta es relativa a la raíz del repo, igual que en el juego).
-const datosJson: any[] = JSON.parse(fs.readFileSync('./src/assets/entidades.json', 'utf8'));
+// Estos tests usan los datos reales de src/datos/, tal como los registra el índice.
+const datosJson: any[] = ARCHIVOS_DE_DATOS.flatMap((archivo) => archivo.datos);
 
-describe('entidades.json', () => {
+describe('datos de las entidades', () => {
 
-	test('pasa la validación al cargar', () => {
-		expect(() => normalizarEntidades(JSON.parse(fs.readFileSync('./src/assets/entidades.json', 'utf8')))).not.toThrow();
+	test('pasan la validación al cargar', () => {
+		expect(() => cargarDefiniciones(ARCHIVOS_DE_DATOS)).not.toThrow();
 	});
 
-	test('cada nombre de NombreEntidad existe en el JSON', () => {
-		const nombresJson = datosJson.map((entidad) => entidad.nombreComp.nombre);
+	test('cada id de IDS_ENTIDADES existe en los datos', () => {
+		const idsJson = datosJson.map((entidad) => entidad.id);
 
-		NOMBRES_ENTIDADES.forEach((nombre) => {
-			expect(nombresJson).toContain(nombre);
+		IDS_ENTIDADES.forEach((id) => {
+			expect(idsJson).toContain(id);
 		});
 	});
 
@@ -30,32 +29,90 @@ describe('entidades.json', () => {
 		});
 	});
 
-	test('player tiene el flag JUGADOR', () => {
-		expect(EntidadFactory.crearEntidad('player').flags.has('JUGADOR')).toBe(true);
+	test('las plantillas de los datos | abstractas, no se pueden usar', () => {
+		const { abstractas } = cargarDefiniciones(ARCHIVOS_DE_DATOS);
+
+		expect(abstractas).toEqual(expect.arrayContaining(['piso', 'pared', 'humanoide']));
+		abstractas.forEach((id) => {
+			expect(() => EntidadFactory.obtenerDefinicion(id as IdEntidad)).toThrow(/abstracta/);
+		});
+	});
+
+	test('con herencia | las paredes y los pisos conservan sus flags y su símbolo', () => {
+		const paredTierra = EntidadFactory.obtenerDefinicion('pared_tierra');
+		const pisoLadrillo = EntidadFactory.obtenerDefinicion('piso_ladrillo');
+
+		expect([...paredTierra.flags].sort()).toEqual(['INTRANSITABLE', 'OPACO']);
+		expect(paredTierra.renderComp.simbolo).toBe('#');
+		expect(paredTierra.pisoEquivalente).toBe('piso_tierra');
+		expect([...pisoLadrillo.flags]).toEqual(['PISO']);
+		expect(pisoLadrillo.renderComp.simbolo).toBe('·');
+		expect(EntidadFactory.crearEntidad('goblin').movimientoComp).toEqual({ tipoMovimiento: 'walk' });
+	});
+
+	test('jugador tiene el flag JUGADOR', () => {
+		expect(EntidadFactory.crearEntidad('jugador').flags.has('JUGADOR')).toBe(true);
 	});
 
 });
 
 describe('crearEntidad con los datos reales', () => {
 
+	test('goblin | inicializa la salud actual con la máxima, sin que el JSON tenga actual', () => {
+		expect(datosJson.find((entidad) => entidad.id === 'goblin').statsComp.salud.actual).toBeUndefined();
+
+		expect(EntidadFactory.crearEntidad('goblin').statsComp.salud).toEqual({ max: 10, actual: 10, regeneracion: 1 });
+	});
+
+	test('dos goblins, bajarle la salud a uno | la del otro no cambia', () => {
+		const herido = EntidadFactory.crearEntidad('goblin');
+		const sano = EntidadFactory.crearEntidad('goblin');
+
+		herido.statsComp.salud.actual -= 4;
+
+		expect(herido.statsComp.salud.actual).toBe(6);
+		expect(sano.statsComp.salud.actual).toBe(10);
+		expect(EntidadFactory.crearEntidad('goblin').statsComp.salud.actual).toBe(10);
+	});
+
+	test('los terrenos | no tienen statsComp', () => {
+		const terrenos = datosJson.filter((entidad) => entidad.tipo === 'TERRENO');
+
+		expect(terrenos.length).toBeGreaterThan(0);
+		terrenos.forEach((terreno) => expect(terreno.statsComp).toBeUndefined());
+	});
+
+	test('una entidad recién creada | no tiene posición hasta que un tile la coloca', () => {
+		expect(EntidadFactory.crearEntidad('goblin').posicion).toBeUndefined();
+		expect(EntidadFactory.obtenerDefinicion('pared_tierra').posicion).toBeUndefined();
+	});
+
+	test('pared_tierra | devuelve la entidad con nombre visible dirt wall', () => {
+		const pared = EntidadFactory.obtenerDefinicion('pared_tierra');
+
+		expect(pared.id).toBe('pared_tierra');
+		expect(pared.nombreComp.nombre).toBe('dirt wall');
+	});
+
+	test('con el nombre visible en vez del id | lanza un error que lo nombra', () => {
+		expect(() => EntidadFactory.crearEntidad('dirt wall' as IdEntidad)).toThrow('Entidad desconocida: dirt wall');
+	});
+
 	test('cada entidad con statsComp | todos sus stats son number', () => {
-		NOMBRES_ENTIDADES.forEach((nombre) => {
-			const { statsComp } = EntidadFactory.crearEntidad(nombre);
+		IDS_ENTIDADES.forEach((id) => {
+			const { statsComp } = EntidadFactory.obtenerDefinicion(id);
 			if (!statsComp) return;
 			const valores = [...Object.values(statsComp.base ?? {}), ...Object.values(statsComp.salud ?? {})];
 			valores.forEach((valor) => expect(typeof valor).toBe('number'));
 		});
 	});
 
-	test('dos stone wall, quitar OPACO a una | la otra y las nuevas lo conservan', () => {
-		const primera = EntidadFactory.crearEntidad('stone wall');
-		const segunda = EntidadFactory.crearEntidad('stone wall');
-
-		primera.flags.delete('OPACO');
-
-		expect(primera.flags.has('OPACO')).toBe(false);
-		expect(segunda.flags.has('OPACO')).toBe(true);
-		expect(EntidadFactory.crearEntidad('stone wall').flags.has('OPACO')).toBe(true);
+	test('cada definición | congelada, con flags que no se pueden modificar', () => {
+		IDS_ENTIDADES.forEach((id) => {
+			const definicion = EntidadFactory.obtenerDefinicion(id);
+			expect(Object.isFrozen(definicion)).toBe(true);
+			expect(() => definicion.flags.add('OPACO')).toThrow(TypeError);
+		});
 	});
 
 	test('goblin | tiene los tres estados de IA cargados', () => {
@@ -73,27 +130,10 @@ describe('crearEntidad con los datos reales', () => {
 		const errores = jest.spyOn(console, 'error').mockImplementation(() => undefined);
 
 		EntidadFactory.crearEntidad('goblin');
-		EntidadFactory.crearEntidad('player');
+		EntidadFactory.crearEntidad('jugador');
 
 		expect(errores).not.toHaveBeenCalled();
 		errores.mockRestore();
-	});
-
-	test('con semilla fija, 50 grass floor | no tienen todos el mismo color de fondo', () => {
-		RNG.setSemilla(7);
-		const colores = new Set(Array.from({ length: 50 }, () => EntidadFactory.crearEntidad('grass floor').renderComp.colorFondo));
-
-		expect(colores.size).toBeGreaterThan(1);
-	});
-
-	test('con la misma semilla | los colores de fondo se repiten', () => {
-		const crearColores = (): string[] => Array.from({ length: 20 }, () => EntidadFactory.crearEntidad('grass floor').renderComp.colorFondo);
-		RNG.setSemilla('colores');
-		const primera = crearColores();
-		RNG.setSemilla('colores');
-		const segunda = crearColores();
-
-		expect(segunda).toEqual(primera);
 	});
 
 });

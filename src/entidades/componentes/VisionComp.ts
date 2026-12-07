@@ -1,19 +1,14 @@
+import { DatosVision } from '../../datos/esquemas/componentes';
 import Tile from '../../mapa/Tile';
-import Componente from './Componente';
 
-export class VisionComp implements Componente {
-
+/** El rango viene de los datos; el resto es estado de la partida, que no está hasta que se calcula el FOV. */
+export type VisionComp = DatosVision & {
 	/** Se reemplaza por un `Set` nuevo cada vez que se recalcula el FOV. */
-	public tilesVisibles: Set<Tile> = new Set();
+	tilesVisibles?: Set<Tile>,
 
 	/**
 	 * Los tiles que se vieron alguna vez, con el símbolo que tenían la última vez que se vieron (feature o terreno,
-	 * nunca actores). Si un tile cambia mientras no se ve, se sigue recordando como era. La crea `calcularFOV`:
-	 * las entidades del JSON traen el componente sin ella.
+	 * nunca actores). Si un tile cambia mientras no se ve, se sigue recordando como era. La crea `calcularFOV`.
 	 */
-	public memoria?: Map<Tile, string>;
-
-	public constructor(
-		public rango: number
-	) { }
-}
+	memoria?: Map<Tile, string>,
+};

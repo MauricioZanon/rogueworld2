@@ -24,11 +24,11 @@ beforeEach(() => {
 	EventManager.reiniciar();
 	for (let x = 0; x <= 6; x++) {
 		for (let y = 0; y <= 6; y++) {
-			tile(x, y).terreno = EntidadFactory.crearEntidad('dirt floor');
+			tile(x, y).terreno = EntidadFactory.obtenerDefinicion('piso_tierra');
 			tile(x, y).actor = null;
 		}
 	}
-	jugador = EntidadFactory.crearEntidad('player');
+	jugador = EntidadFactory.crearEntidad('jugador');
 	tile(1, 1).actor = jugador;
 	useStore.getState().usarComoPlayer(jugador);
 	useStore.setState({ centroPantalla: { cx: 0, cy: 0, cz: 0, tx: 0, ty: 0 } });

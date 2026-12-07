@@ -1,3 +1,4 @@
+import { ContadorDeInstancias } from '../../entidades/contadorDeInstancias';
 import EntidadFactory from '../../entidades/EntidadFactory';
 import { crearMundoInicial } from '../../mapa/builder/WorldBuilder';
 import Mapa from '../../mapa/Mapa';
@@ -14,9 +15,10 @@ export function comenzarNuevaPartida(): void {
 	EventManager.reiniciar();
 	Mapa.reiniciar();
 	Tiempo.reiniciar();
+	ContadorDeInstancias.reiniciar();
 	useStore.getState().vaciarConsola();
 	// El jugador se crea después de reiniciar el EventManager: crearEntidad lo agrega a la cola.
-	const jugador = EntidadFactory.crearEntidad('player');
+	const jugador = EntidadFactory.crearEntidad('jugador');
 	useStore.getState().usarComoPlayer(jugador);
 	// Ubica al jugador y calcula su FOV.
 	crearMundoInicial(jugador);

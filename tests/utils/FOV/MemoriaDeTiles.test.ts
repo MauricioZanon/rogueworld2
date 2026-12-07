@@ -14,7 +14,7 @@ function tile(x: number, y: number): Tile {
 function excavarArea(x0: number, y0: number, x1: number, y1: number): void {
 	for (let x = x0; x <= x1; x++) {
 		for (let y = y0; y <= y1; y++) {
-			tile(x, y).terreno = EntidadFactory.crearEntidad('dirt floor');
+			tile(x, y).terreno = EntidadFactory.obtenerDefinicion('piso_tierra');
 		}
 	}
 }
@@ -34,7 +34,7 @@ beforeEach(() => {
 	// Una habitación y, lejos (fuera del rango de visión), otra.
 	excavarArea(0, 0, 6, 6);
 	excavarArea(40, 40, 42, 42);
-	jugador = EntidadFactory.crearEntidad('player');
+	jugador = EntidadFactory.crearEntidad('jugador');
 	tile(2, 2).actor = jugador;
 	calcularFOV(jugador);
 });
@@ -58,7 +58,7 @@ describe('memoria de los tiles explorados', () => {
 	});
 
 	test('tile con una escalera | se recuerda la escalera', () => {
-		tile(4, 4).feature = EntidadFactory.crearEntidad('downstairs');
+		tile(4, 4).feature = EntidadFactory.obtenerDefinicion('escalera_bajada');
 		calcularFOV(jugador);
 
 		expect(jugador.visionComp.memoria.get(tile(4, 4))).toBe('>');
@@ -79,14 +79,14 @@ describe('memoria de los tiles explorados', () => {
 	test('un tile recordado cambia mientras no se ve | se sigue recordando como era', () => {
 		moverJugador(41, 41);
 
-		tile(5, 5).terreno = EntidadFactory.crearEntidad('stone wall');
+		tile(5, 5).terreno = EntidadFactory.obtenerDefinicion('pared_piedra');
 
 		expect(jugador.visionComp.memoria.get(tile(5, 5))).toBe('.');
 	});
 
 	test('el jugador vuelve a ver un tile que cambió | la memoria se actualiza', () => {
 		moverJugador(41, 41);
-		tile(5, 5).terreno = EntidadFactory.crearEntidad('stone wall');
+		tile(5, 5).terreno = EntidadFactory.obtenerDefinicion('pared_piedra');
 
 		moverJugador(2, 2);
 
@@ -94,7 +94,7 @@ describe('memoria de los tiles explorados', () => {
 	});
 
 	test('dos jugadores | cada uno tiene su propia memoria', () => {
-		const otro = EntidadFactory.crearEntidad('player');
+		const otro = EntidadFactory.crearEntidad('jugador');
 		tile(41, 41).actor = otro;
 		calcularFOV(otro);
 

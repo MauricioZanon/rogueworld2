@@ -58,8 +58,8 @@ describe('PlanificadorDeDibujado', () => {
 		const grilla = crearGrilla();
 		planificador.planificar(estado, () => grilla);
 
-		grilla[1][2].terreno = EntidadFactory.crearEntidad('dirt floor');
-		grilla[3][0].terreno = EntidadFactory.crearEntidad('dirt floor');
+		grilla[1][2].terreno = EntidadFactory.obtenerDefinicion('piso_tierra');
+		grilla[3][0].terreno = EntidadFactory.obtenerDefinicion('piso_tierra');
 		const celdas = planificador.planificar(estado, () => grilla);
 
 		expect(posiciones(celdas)).toEqual(['1,2', '3,0']);
@@ -70,7 +70,7 @@ describe('PlanificadorDeDibujado', () => {
 		const estado = estadoBase();
 		planificador.planificar(estado, crearGrilla);
 
-		Mapa.obtenerTile({ cx: 3, cy: 3, cz: 1, tx: 0, ty: 0 }).terreno = EntidadFactory.crearEntidad('dirt floor');
+		Mapa.obtenerTile({ cx: 3, cy: 3, cz: 1, tx: 0, ty: 0 }).terreno = EntidadFactory.obtenerDefinicion('piso_tierra');
 
 		expect(planificador.planificar(estado, crearGrilla)).toEqual([]);
 	});
@@ -97,7 +97,7 @@ describe('PlanificadorDeDibujado', () => {
 		planificador.planificar(estado, crearGrilla);
 
 		for (let i = 0; i <= Tile.MAX_MODIFICADOS_REGISTRADOS; i++) {
-			new Tile({ cx: 50, cy: 50, cz: 1, tx: 0, ty: 0 }).terreno = EntidadFactory.crearEntidad('dirt floor');
+			new Tile({ cx: 50, cy: 50, cz: 1, tx: 0, ty: 0 }).terreno = EntidadFactory.obtenerDefinicion('piso_tierra');
 		}
 		const celdas = planificador.planificar(estado, crearGrilla);
 
@@ -137,7 +137,7 @@ describe('jugador quieto y goblins moviéndose', () => {
 	}
 
 	test('100 turnos en la superficie, con los goblins en la cueva | ningún redibujado después del primero', () => {
-		const jugador = EntidadFactory.crearEntidad('player');
+		const jugador = EntidadFactory.crearEntidad('jugador');
 		useStore.getState().usarComoPlayer(jugador);
 		crearMundoInicial(jugador);
 		const planificador = new PlanificadorDeDibujado();
@@ -156,10 +156,10 @@ describe('jugador quieto y goblins moviéndose', () => {
 	});
 
 	test('en la cueva, un goblin a la vista da un paso | solo se redibujan sus dos celdas', () => {
-		const jugador = EntidadFactory.crearEntidad('player');
+		const jugador = EntidadFactory.crearEntidad('jugador');
 		const piso = (tx: number, ty: number): Tile => {
 			const tile = Mapa.obtenerTile({ cx: 0, cy: 0, cz: 1, tx, ty });
-			tile.terreno = EntidadFactory.crearEntidad('dirt floor');
+			tile.terreno = EntidadFactory.obtenerDefinicion('piso_tierra');
 			return tile;
 		};
 		for (let tx = 2; tx <= 10; tx++) piso(tx, 5);

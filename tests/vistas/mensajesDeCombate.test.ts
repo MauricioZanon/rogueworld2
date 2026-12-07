@@ -21,7 +21,7 @@ describe('mensajes de muerte (B8)', () => {
 	/** En `z = 1` todo es pared salvo lo que se excava: el jugador solo ve el área excavada. */
 	function piso(tx: number, ty: number, cz = 1): Tile {
 		const tile = Mapa.obtenerTile({ cx: 0, cy: 0, cz, tx, ty });
-		tile.terreno = EntidadFactory.crearEntidad('dirt floor');
+		tile.terreno = EntidadFactory.obtenerDefinicion('piso_tierra');
 		tile.actor = null;
 		return tile;
 	}
@@ -51,7 +51,7 @@ describe('mensajes de muerte (B8)', () => {
 				piso(tx, ty);
 			}
 		}
-		jugador = EntidadFactory.crearEntidad('player');
+		jugador = EntidadFactory.crearEntidad('jugador');
 		Mapa.obtenerTile({ cx: 0, cy: 0, cz: 1, tx: 2, ty: 2 }).actor = jugador;
 		useStore.getState().usarComoPlayer(jugador);
 		calcularFOV(jugador);
@@ -95,7 +95,7 @@ describe('sin la pantalla de juego', () => {
 		RNG.setSemilla('sin pantalla');
 		Mapa.reiniciar();
 		useStore.setState({ mensajesConsola: [] });
-		const jugador = EntidadFactory.crearEntidad('player');
+		const jugador = EntidadFactory.crearEntidad('jugador');
 		new Tile({ cx: 0, cy: 0, cz: 0, tx: 1, ty: 1 }).actor = jugador;
 		useStore.getState().usarComoPlayer(jugador);
 		const tile = new Tile({ cx: 0, cy: 0, cz: 0, tx: 2, ty: 1 });

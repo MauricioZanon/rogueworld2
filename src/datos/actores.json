@@ -1,0 +1,80 @@
+[
+	{
+		"id": "humanoide",
+		"abstracto": true,
+		"tipo": "ACTOR",
+		"movimientoComp": {
+			"tipoMovimiento": "walk"
+		}
+	},
+	{
+		"id": "jugador",
+		"copiaDe": "humanoide",
+		"nombreComp": {
+			"nombre": "player"
+		},
+		"renderComp": {
+			"simbolo": "@",
+			"colorSimbolo": "#ffffff"
+		},
+		"flags": [
+			"JUGADOR"
+		],
+		"statsComp": {
+			"base": {
+				"STR": 10,
+				"DEX": 10,
+				"INT": 10,
+				"CUN": 10,
+				"WIS": 10,
+				"CON": 10
+			},
+			"salud": {
+				"max": 50,
+				"regeneracion": 0.1
+			}
+		},
+		"visionComp": {
+			"rango": 19
+		},
+		"aiComp": {
+			"idle": "playerIdle",
+			"combat": "playerCombat",
+			"searching": "playerSearching"
+		}
+	},
+	{
+		"id": "goblin",
+		"copiaDe": "humanoide",
+		"nombreComp": {
+			"nombre": "goblin"
+		},
+		"renderComp": {
+			"simbolo": "g",
+			"colorSimbolo": "#963955"
+		},
+		"flags": [],
+		"statsComp": {
+			"base": {
+				"STR": 6,
+				"DEX": 9,
+				"INT": 5,
+				"CUN": 9,
+				"WIS": 5,
+				"CON": 5
+			},
+			"salud": {
+				"max": 10,
+				"regeneracion": 1
+			}
+		},
+		"visionComp": {
+			"rango": 9
+		},
+		"aiComp": {
+			"idle": "randomWalk",
+			"combat": "meleeCombat",
+			"searching": "searching"
+		}
+	}
+]

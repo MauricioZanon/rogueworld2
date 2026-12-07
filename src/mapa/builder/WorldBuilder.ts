@@ -1,6 +1,6 @@
 import Entidad from '../../entidades/Entidad';
 import EntidadFactory from '../../entidades/EntidadFactory';
-import { NombreEntidad } from '../../types/types';
+import { IdEntidad } from '../../types/types';
 import Tile from '../Tile';
 import CuevaFactory, { PreferenciasCuevaConPasillos } from '../cueva/CuevaFactory';
 import { TamañoCueva } from '../cueva/TamañoCueva';
@@ -25,12 +25,12 @@ const ZONA_INICIAL = { tx0: 9, ty0: 8, tx1: 15, ty1: 13 };
  * Un tile de cada terreno, al norte del jugador: cada piso en la fila MUESTRARIO_TY y su pared justo detrás,
  * en la misma columna, para comparar los dos. El pasto no tiene pared.
  */
-const MUESTRARIO: [NombreEntidad, NombreEntidad | null][] = [
-	['grass floor', null],
-	['dirt floor', 'dirt wall'],
-	['stone floor', 'stone wall'],
-	['wooden floor', 'wooden wall'],
-	['brick floor', 'brick wall'],
+const MUESTRARIO: [IdEntidad, IdEntidad | null][] = [
+	['piso_pasto', null],
+	['piso_tierra', 'pared_tierra'],
+	['piso_piedra', 'pared_piedra'],
+	['piso_madera', 'pared_madera'],
+	['piso_ladrillo', 'pared_ladrillo'],
 ];
 const MUESTRARIO_TX = 10;
 const MUESTRARIO_TY = 9;
@@ -70,13 +70,13 @@ function crearZonaInicial(): void {
 	const tile = (tx: number, ty: number): Tile => Mapa.obtenerTile({ ...POSICION_INICIAL_JUGADOR, tx, ty });
 	for (let tx = tx0; tx <= tx1; tx++) {
 		for (let ty = ty0; ty <= ty1; ty++) {
-			tile(tx, ty).terreno = EntidadFactory.crearEntidad('grass floor');
+			tile(tx, ty).terreno = EntidadFactory.obtenerDefinicion('piso_pasto');
 		}
 	}
 	MUESTRARIO.forEach(([piso, pared], i) => {
-		tile(MUESTRARIO_TX + i, MUESTRARIO_TY).terreno = EntidadFactory.crearEntidad(piso);
+		tile(MUESTRARIO_TX + i, MUESTRARIO_TY).terreno = EntidadFactory.obtenerDefinicion(piso);
 		if (pared) {
-			tile(MUESTRARIO_TX + i, MUESTRARIO_TY - 1).terreno = EntidadFactory.crearEntidad(pared);
+			tile(MUESTRARIO_TX + i, MUESTRARIO_TY - 1).terreno = EntidadFactory.obtenerDefinicion(pared);
 		}
 	});
 }

@@ -17,14 +17,18 @@ export const FLAGS = [
 
 export type Flag = typeof FLAGS[number];
 
-/** Nombres de todas las entidades de `entidades.json`. Al agregar una entidad al JSON hay que agregarla acá. */
-export const NOMBRES_ENTIDADES = [
-	'grass floor', 'goblin', 'player', 'stone wall', 'dirt floor', 'downstairs', 'upstairs',
-	'dirt wall', 'wooden floor', 'wooden wall', 'stone floor', 'brick wall', 'brick floor',
+/**
+ * Ids de las entidades que el código usa directamente (`EntidadFactory.crearEntidad('...')` u `obtenerDefinicion('...')`).
+ * No son todos los de `entidades.json`: una definición que solo se referencia desde los datos (por ejemplo,
+ * desde `pisoEquivalente`) no hace falta agregarla acá. Un test verifica que cada id exista en los datos.
+ */
+export const IDS_ENTIDADES = [
+	'piso_pasto', 'piso_tierra', 'piso_piedra', 'piso_madera', 'piso_ladrillo',
+	'pared_tierra', 'pared_piedra', 'pared_madera', 'pared_ladrillo',
+	'escalera_bajada', 'escalera_subida', 'goblin', 'jugador',
 ] as const;
 
-export type NombreEntidad = typeof NOMBRES_ENTIDADES[number];
+export type IdEntidad = typeof IDS_ENTIDADES[number];
 
-export type ListaEntidades = {
-	[key in NombreEntidad]: Entidad
-};
+/** Prototipos por id. Es un `Map` de `string`: los datos pueden tener ids que no están en `IdEntidad`. */
+export type ListaEntidades = Map<string, Entidad>;

@@ -7,7 +7,7 @@ export namespace AIStateFactory {
 	/**
 	 * Devuelve el estado con ese nombre, o `null` si no existe.
 	 * Al agregar un caso, agregar el nombre en `estados.ts`.
-	 * Los estados inexistentes se avisan una sola vez al cargar las entidades (`normalizarEntidades`).
+	 * Los estados inexistentes se avisan una sola vez al cargar las entidades (`cargarDefiniciones`).
 	 */
 	export function getState(nombre: string): AIState | null {
 		switch(nombre) {

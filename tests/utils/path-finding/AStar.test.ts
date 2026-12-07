@@ -15,13 +15,13 @@ function tile(x: number, y: number, z = Z): Tile {
 
 function piso(x: number, y: number, z = Z): void {
 	const t = tile(x, y, z);
-	t.terreno = EntidadFactory.crearEntidad('dirt floor');
+	t.terreno = EntidadFactory.obtenerDefinicion('piso_tierra');
 	t.feature = null;
 	t.actor = null;
 }
 
 function pared(x: number, y: number, z = Z): void {
-	tile(x, y, z).terreno = EntidadFactory.crearEntidad('stone wall');
+	tile(x, y, z).terreno = EntidadFactory.obtenerDefinicion('pared_piedra');
 }
 
 function excavarArea(x0: number, y0: number, x1: number, y1: number): void {

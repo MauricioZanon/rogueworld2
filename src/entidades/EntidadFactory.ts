@@ -1,64 +1,45 @@
 import Entidad from './Entidad';
-import clone from 'fast-clone';
-import RenderComp from './componentes/RenderComp';
-import chroma, { Scale } from 'chroma-js';
-import EntidadRepository from './EntidadRepository';
+import Actor from './Actor';
+import Definiciones from './Definiciones';
 import RNG from '../utils/RNG/RNG';
-import { NombreEntidad, ListaEntidades } from '../types/types';
-import AIComp from './componentes/AIComp';
+import { IdEntidad } from '../types/types';
 import { EventManager } from '../utils/event-manager/eventManager';
+import { Tipo } from './Tipos';
+import { ContadorDeInstancias } from './contadorDeInstancias';
+import { mezclarColores, VARIACION_MAXIMA_FONDO } from '../utils/colores/colores';
 
 export default class EntidadFactory {
 
-	private static readonly prototipos: ListaEntidades = EntidadFactory.crearMapaDeEntidades();
-
-	private static crearMapaDeEntidades(): ListaEntidades {
-		const resultado = {} as ListaEntidades;
-		const entidades: Entidad[] = EntidadRepository.obtenerEntidades();
-		entidades.forEach((entidad) => {
-			entidad.posicion = { cx: 0, cy: 0, cz: 0, tx: 0, ty: 0 };
-			resultado[entidad.nombreComp.nombre] = entidad;
-		});
-
-		return resultado;
+	/**
+	 * La definición compartida e inmutable (modificarla lanza `TypeError`). Los terrenos y las features se usan así,
+	 * sin instanciarlos: todos los tiles de un mismo terreno guardan la misma definición.
+	 */
+	public static obtenerDefinicion(id: IdEntidad): Entidad {
+		return Definiciones.obtener(id);
 	}
 
-	public static crearEntidad(nombre: NombreEntidad): Entidad {
-		const entidadAClonar = EntidadFactory.prototipos[nombre];
-		if (!entidadAClonar) {
-			// Sin esto, el error sería un "Cannot read properties of undefined" lejos de la causa.
-			throw new Error(`Entidad desconocida: ${ nombre }`);
+	/**
+	 * Una instancia nueva de un actor (`Actor`): lee los datos de su definición y tiene su propio estado. La agrega a
+	 * la cola de turnos si tiene IA. Los terrenos y las features no se instancian.
+	 */
+	public static crearEntidad(id: IdEntidad): Actor {
+		const definicion = EntidadFactory.obtenerDefinicion(id);
+		if (definicion.tipo === Tipo.TERRENO || definicion.tipo === Tipo.FEATURE) {
+			throw new Error(`${ id } es un ${ definicion.tipo }: no se instancia, se comparte la definición (usar obtenerDefinicion)`);
 		}
-		const nuevaEntidad: Entidad = clone(entidadAClonar);
-		if (nuevaEntidad.renderComp?.colorFondo) {
-			this.randomizarColores(nuevaEntidad.renderComp);
+		const actor = new Actor(id, ContadorDeInstancias.siguiente(), EntidadFactory.variarColorFondo(definicion));
+		if (actor.aiComp) {
+			EventManager.agregar(actor);
 		}
-		if(nuevaEntidad.aiComp) {
-			this.crearAIComp(nuevaEntidad);
-		}
-		// Cada entidad tiene su propio Set: modificar sus flags no afecta al prototipo ni a otras entidades.
-		nuevaEntidad.flags = new Set(entidadAClonar.flags);
-		if(nuevaEntidad.aiComp) {
-			EventManager.agregar(nuevaEntidad);
-		}
-		return nuevaEntidad;
+		return actor;
 	}
 
-	private static crearAIComp(entidad:Entidad): void {
-		entidad.aiComp = new AIComp(entidad.aiComp as any);
-	}
-
-	/** Una escala por par de colores: crearla para cada tile era casi la mitad del costo de generar un chunk. */
-	private static readonly escalas = new Map<string, Scale>();
-
-	/** Desplaza el color de fondo entre 0 % y 14 % hacia el color del símbolo. */
-	private static randomizarColores(componente: RenderComp): void {
-		const clave = `${ componente.colorFondo }|${ componente.colorSimbolo }`;
-		let espectro = EntidadFactory.escalas.get(clave);
-		if (!espectro) {
-			espectro = chroma.scale([componente.colorFondo, componente.colorSimbolo]);
-			EntidadFactory.escalas.set(clave, espectro);
+	/** El color de fondo de la definición, desplazado entre 0 % y 14 % hacia el del símbolo, si tiene uno. */
+	private static variarColorFondo(definicion: Entidad): string | undefined {
+		const { colorFondo, colorSimbolo } = definicion.renderComp;
+		if (!colorFondo) {
+			return undefined;
 		}
-		componente.colorFondo = espectro(RNG.getRandom() * 0.14).hex('rgba');
+		return mezclarColores(colorFondo, colorSimbolo, RNG.getRandom() * VARIACION_MAXIMA_FONDO);
 	}
 }

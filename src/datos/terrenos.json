@@ -1,0 +1,130 @@
+[
+	{
+		"id": "piso",
+		"abstracto": true,
+		"tipo": "TERRENO",
+		"renderComp": {
+			"simbolo": "."
+		},
+		"flags": [
+			"PISO"
+		]
+	},
+	{
+		"id": "pared",
+		"abstracto": true,
+		"tipo": "TERRENO",
+		"renderComp": {
+			"simbolo": "#"
+		},
+		"flags": [
+			"INTRANSITABLE",
+			"OPACO"
+		]
+	},
+	{
+		"id": "piso_pasto",
+		"copiaDe": "piso",
+		"nombreComp": {
+			"nombre": "grass floor"
+		},
+		"renderComp": {
+			"simbolo": "\"",
+			"colorSimbolo": "#55863a",
+			"colorFondo": "#2b5226ff"
+		}
+	},
+	{
+		"id": "piso_tierra",
+		"copiaDe": "piso",
+		"nombreComp": {
+			"nombre": "dirt floor"
+		},
+		"renderComp": {
+			"colorSimbolo": "#7b6248",
+			"colorFondo": "#45362aff"
+		}
+	},
+	{
+		"id": "pared_tierra",
+		"copiaDe": "pared",
+		"nombreComp": {
+			"nombre": "dirt wall"
+		},
+		"renderComp": {
+			"colorSimbolo": "#a8835c",
+			"colorFondo": "#7a5b3eff"
+		},
+		"pisoEquivalente": "piso_tierra"
+	},
+	{
+		"id": "piso_piedra",
+		"copiaDe": "piso",
+		"nombreComp": {
+			"nombre": "stone floor"
+		},
+		"renderComp": {
+			"colorSimbolo": "#6f6e69",
+			"colorFondo": "#383836ff"
+		}
+	},
+	{
+		"id": "pared_piedra",
+		"copiaDe": "pared",
+		"nombreComp": {
+			"nombre": "stone wall"
+		},
+		"renderComp": {
+			"colorSimbolo": "#a3a4a6",
+			"colorFondo": "#717274ff"
+		},
+		"pisoEquivalente": "piso_piedra"
+	},
+	{
+		"id": "piso_madera",
+		"copiaDe": "piso",
+		"nombreComp": {
+			"nombre": "wooden floor"
+		},
+		"renderComp": {
+			"colorSimbolo": "#9a6d3d",
+			"colorFondo": "#553a1fff"
+		}
+	},
+	{
+		"id": "pared_madera",
+		"copiaDe": "pared",
+		"nombreComp": {
+			"nombre": "wooden wall"
+		},
+		"renderComp": {
+			"colorSimbolo": "#bf8a50",
+			"colorFondo": "#8a5b2dff"
+		},
+		"pisoEquivalente": "piso_madera"
+	},
+	{
+		"id": "piso_ladrillo",
+		"copiaDe": "piso",
+		"nombreComp": {
+			"nombre": "brick floor"
+		},
+		"renderComp": {
+			"simbolo": "·",
+			"colorSimbolo": "#ddddf4",
+			"colorFondo": "#bcb9c6ff"
+		}
+	},
+	{
+		"id": "pared_ladrillo",
+		"copiaDe": "pared",
+		"nombreComp": {
+			"nombre": "brick wall"
+		},
+		"renderComp": {
+			"colorSimbolo": "#b4b7df",
+			"colorFondo": "#868798ff"
+		},
+		"pisoEquivalente": "piso_ladrillo"
+	}
+]

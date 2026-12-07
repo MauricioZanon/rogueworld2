@@ -20,9 +20,9 @@ function describirChunk(chunk: Chunk): string[] {
 	for (let tx = 0; tx < TAMAÑO_CHUNK; tx++) {
 		for (let ty = 0; ty < TAMAÑO_CHUNK; ty++) {
 			const tile = chunk.obtenerTile({ tx, ty });
-			const terreno = tile.terreno?.nombreComp.nombre ?? '';
-			const feature = tile.feature?.nombreComp.nombre ?? '';
-			const actor = tile.actor?.nombreComp.nombre ?? '';
+			const terreno = tile.terreno?.id ?? '';
+			const feature = tile.feature?.id ?? '';
+			const actor = tile.actor?.id ?? '';
 			lineas.push(`${ toString(chunk.posicion) } ${ tx },${ ty }: ${ terreno }|${ feature }|${ actor }`);
 		}
 	}
@@ -84,7 +84,7 @@ describe('posición inicial del jugador (B5)', () => {
 		RNG.setSemilla(semilla);
 		Mapa.reiniciar();
 		EventManager.reiniciar();
-		const jugador = EntidadFactory.crearEntidad('player');
+		const jugador = EntidadFactory.crearEntidad('jugador');
 
 		crearMundoInicial(jugador);
 
@@ -100,27 +100,27 @@ describe('posición inicial del jugador (B5)', () => {
 		RNG.setSemilla('j0');
 		Mapa.reiniciar();
 		EventManager.reiniciar();
-		const delStore = EntidadFactory.crearEntidad('player');
+		const delStore = EntidadFactory.crearEntidad('jugador');
 		useStore.getState().usarComoPlayer(delStore);
-		const jugador = EntidadFactory.crearEntidad('player');
+		const jugador = EntidadFactory.crearEntidad('jugador');
 
 		crearMundoInicial(jugador);
 
 		expect(Mapa.obtenerTile(jugador.posicion).actor).toBe(jugador);
 		expect(jugador.visionComp.tilesVisibles.size).toBeGreaterThan(0);
-		expect(Mapa.obtenerTile(delStore.posicion).actor).not.toBe(delStore);
+		expect(delStore.posicion).toBeUndefined();
 	});
 
 	test('sin jugador | arma el mundo sin ubicar a nadie', () => {
 		RNG.setSemilla('j0');
 		Mapa.reiniciar();
 		EventManager.reiniciar();
-		const delStore = EntidadFactory.crearEntidad('player');
+		const delStore = EntidadFactory.crearEntidad('jugador');
 		useStore.getState().usarComoPlayer(delStore);
 
 		crearMundoInicial();
 
-		expect(Mapa.obtenerTile(delStore.posicion).actor).not.toBe(delStore);
+		expect(delStore.posicion).toBeUndefined();
 	});
 
 });
@@ -136,7 +136,7 @@ describe('buscarTileLibreCercano', () => {
 
 	test('el tile pedido está libre | lo devuelve', () => {
 		const tile = Mapa.obtenerTile(CENTRO);
-		tile.terreno = EntidadFactory.crearEntidad('dirt floor');
+		tile.terreno = EntidadFactory.obtenerDefinicion('piso_tierra');
 
 		expect(Mapa.buscarTileLibreCercano(CENTRO)).toBe(tile);
 	});
@@ -144,17 +144,17 @@ describe('buscarTileLibreCercano', () => {
 	test('el tile pedido es pared y hay un piso a dos tiles | devuelve ese piso', () => {
 		// En z = 1 todo es pared.
 		const piso = Mapa.obtenerTile({ ...CENTRO, tx: 7 });
-		piso.terreno = EntidadFactory.crearEntidad('dirt floor');
+		piso.terreno = EntidadFactory.obtenerDefinicion('piso_tierra');
 
 		expect(Mapa.buscarTileLibreCercano(CENTRO)).toBe(piso);
 	});
 
 	test('el piso más cercano tiene un actor | devuelve el siguiente libre', () => {
 		const ocupado = Mapa.obtenerTile({ ...CENTRO, tx: 6 });
-		ocupado.terreno = EntidadFactory.crearEntidad('dirt floor');
+		ocupado.terreno = EntidadFactory.obtenerDefinicion('piso_tierra');
 		ocupado.actor = EntidadFactory.crearEntidad('goblin');
 		const libre = Mapa.obtenerTile({ ...CENTRO, tx: 2 });
-		libre.terreno = EntidadFactory.crearEntidad('dirt floor');
+		libre.terreno = EntidadFactory.obtenerDefinicion('piso_tierra');
 
 		expect(Mapa.buscarTileLibreCercano(CENTRO)).toBe(libre);
 	});
@@ -232,7 +232,7 @@ describe('mundo inicial', () => {
 		RNG.setSemilla(semilla);
 		Mapa.reiniciar();
 		EventManager.reiniciar();
-		jugador = EntidadFactory.crearEntidad('player');
+		jugador = EntidadFactory.crearEntidad('jugador');
 		crearMundoInicial(jugador);
 	}
 
@@ -240,10 +240,10 @@ describe('mundo inicial', () => {
 		crearMundo(semilla);
 
 		expect(obtenerGlobal(jugador.posicion)).toEqual({ x: 12, y: 12, z: 0 });
-		const terrenosVisibles = new Set([...jugador.visionComp.tilesVisibles].map((tile) => tile.terreno.nombreComp.nombre));
+		const terrenosVisibles = new Set([...jugador.visionComp.tilesVisibles].map((tile) => tile.terreno.id));
 		const terrenos = EntidadRepository.obtenerEntidades().filter((entidad) => entidad.tipo === Tipo.TERRENO);
 		expect(terrenos.length).toBeGreaterThan(0);
-		terrenos.forEach((terreno) => expect(terrenosVisibles).toContain(terreno.nombreComp.nombre));
+		terrenos.forEach((terreno) => expect(terrenosVisibles).toContain(terreno.id));
 	});
 
 	test.each(SEMILLAS)('semilla %s | la entrada de la cueva está 4 chunks al norte de (0,0) y lleva a la cueva con los goblins', (semilla) => {
@@ -271,9 +271,9 @@ describe('mundo inicial', () => {
 		const { x, y } = obtenerGlobal(bajada.posicion);
 		const subida = tileGlobal(x, y, 1);
 		expect(subida.feature?.flags.has('SUBIDA')).toBe(true);
-		expect(subida.terreno.nombreComp.nombre).toBe('brick floor');
+		expect(subida.terreno.id).toBe('piso_ladrillo');
 		// Al menos 12 habitaciones de 3×3 por dentro, conectadas por puertas.
-		const pisosDelDungeon = alcanzables(subida).filter((tile) => tile.terreno.nombreComp.nombre === 'brick floor');
+		const pisosDelDungeon = alcanzables(subida).filter((tile) => tile.terreno.id === 'piso_ladrillo');
 		expect(pisosDelDungeon.length).toBeGreaterThanOrEqual(12 * 9);
 	});
 

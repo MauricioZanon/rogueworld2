@@ -37,7 +37,7 @@ export default function GameScreenVC(): React.JSX.Element {
 
 	// Esto está como parche para que funcione el hot reload
 	if(!useStore((state) => state.player)) {
-		const jugador = EntidadFactory.crearEntidad('player');
+		const jugador = EntidadFactory.crearEntidad('jugador');
 		useStore.getState().usarComoPlayer(jugador);
 		crearMundoInicial(jugador);
 	}

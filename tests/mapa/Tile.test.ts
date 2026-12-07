@@ -4,7 +4,7 @@ import { PosicionLocal } from '../../src/mapa/Posicion';
 import Tile from '../../src/mapa/Tile';
 
 function crearActor(): Entidad {
-	const actor = new Entidad(1, Tipo.ACTOR);
+	const actor = new Entidad('actor_prueba', Tipo.ACTOR);
 	actor.nombreComp = { nombre: 'goblin' } as Entidad['nombreComp'];
 	actor.renderComp = { simbolo: 'g', colorSimbolo: '#0f0', colorFondo: '#000' } as Entidad['renderComp'];
 	return actor;
@@ -93,7 +93,7 @@ describe('un actor por tile (B1)', () => {
 describe('tiles modificados (rendimiento: redibujar solo lo que cambió)', () => {
 
 	function crearEntidad(tipo: Tipo): Entidad {
-		const entidad = new Entidad(2, tipo);
+		const entidad = new Entidad('entidad_prueba', tipo);
 		entidad.nombreComp = { nombre: 'prueba' } as Entidad['nombreComp'];
 		entidad.renderComp = { simbolo: 'x', colorSimbolo: '#fff', colorFondo: '#000' } as Entidad['renderComp'];
 		return entidad;

@@ -36,11 +36,11 @@ export default class DungeonFactory {
 	private colocarEscaleras(): void {
 		const posicion = this.preferencias.posicionEntrada;
 		const tileEntrada: Tile = Mapa.obtenerTile(posicion);
-		tileEntrada.feature = EntidadFactory.crearEntidad('downstairs');
+		tileEntrada.feature = EntidadFactory.obtenerDefinicion('escalera_bajada');
 		posicion.cz++;
 
 		const tileSalida: Tile = Mapa.obtenerTile(posicion);
-		tileSalida.feature = EntidadFactory.crearEntidad('upstairs');
+		tileSalida.feature = EntidadFactory.obtenerDefinicion('escalera_subida');
 	}
 
 	/** La habitación que contiene a la escalera de subida, siempre en su interior (no en la pared). */
@@ -70,7 +70,7 @@ export default class DungeonFactory {
 
 		if (this.validarAreaParaHabitacion(areaHabitacion)) {
 			this.habitaciones.push(new HabitacionDungeon(areaHabitacion));
-			entrada.terreno = EntidadFactory.crearEntidad('brick floor');
+			entrada.terreno = EntidadFactory.obtenerDefinicion('piso_ladrillo');
 		}
 	}
 

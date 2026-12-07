@@ -1,5 +1,5 @@
 import EntidadFactory from '../../entidades/EntidadFactory';
-import { NombreEntidad } from '../../types/types';
+import { IdEntidad } from '../../types/types';
 import { PosicionLocal } from '../Posicion';
 import Tile from '../Tile';
 
@@ -14,8 +14,9 @@ export default abstract class Excavador {
 }
 
 export function excavar (tile: Tile): void {
-	const piso: NombreEntidad = tile.terreno?.pisoEquivalente;
+	const piso = tile.terreno?.pisoEquivalente;
 	if (piso) {
-		tile.terreno = EntidadFactory.crearEntidad(piso);
+		// Es un id de los datos, que puede no estar en IdEntidad: su existencia se valida al cargar.
+		tile.terreno = EntidadFactory.obtenerDefinicion(piso as IdEntidad);
 	}
 }

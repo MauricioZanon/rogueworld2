@@ -22,11 +22,11 @@ export default class CuevaFactory {
 
 	private excavarEntrada (posicionEntrada: PosicionLocal): void {
 		let tile: Tile = Mapa.obtenerTile(posicionEntrada);
-		tile.feature = EntidadFactory.crearEntidad('downstairs');
+		tile.feature = EntidadFactory.obtenerDefinicion('escalera_bajada');
 		posicionEntrada.cz++;
 
 		tile = Mapa.obtenerTile(posicionEntrada);
-		tile.feature = EntidadFactory.crearEntidad('upstairs');
+		tile.feature = EntidadFactory.obtenerDefinicion('escalera_subida');
 		excavar(tile);
 	}
 

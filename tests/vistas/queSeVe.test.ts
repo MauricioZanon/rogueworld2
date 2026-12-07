@@ -11,7 +11,7 @@ describe('queSeVe', () => {
 	const visible = nuevoTile(1);
 	const recordado = nuevoTile(2);
 	const desconocido = nuevoTile(3);
-	const vision = new VisionComp(9);
+	const vision: VisionComp = { rango: 9 };
 	vision.tilesVisibles = new Set([visible]);
 	vision.memoria = new Map([[visible, '.'], [recordado, '#']]);
 

@@ -1,0 +1,224 @@
+{
+	"$schema": "https://json-schema.org/draft/2020-12/schema",
+	"type": "array",
+	"items": {
+		"anyOf": [
+			{
+				"type": "object",
+				"properties": {
+					"id": {
+						"type": "string",
+						"pattern": "^[a-z][a-z0-9_]*$"
+					},
+					"nombreComp": {
+						"type": "object",
+						"properties": {
+							"nombre": {
+								"type": "string",
+								"pattern": "\\S"
+							}
+						},
+						"required": [
+							"nombre"
+						],
+						"additionalProperties": false
+					},
+					"renderComp": {
+						"type": "object",
+						"properties": {
+							"simbolo": {
+								"type": "string",
+								"minLength": 1
+							},
+							"colorSimbolo": {
+								"type": "string",
+								"pattern": "^#([0-9a-fA-F]{3,4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+							},
+							"colorFondo": {
+								"type": "string",
+								"pattern": "^#([0-9a-fA-F]{3,4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+							}
+						},
+						"required": [
+							"simbolo",
+							"colorSimbolo"
+						],
+						"additionalProperties": false
+					},
+					"flags": {
+						"type": "array",
+						"items": {
+							"type": "string",
+							"enum": [
+								"INTRANSITABLE",
+								"OPACO",
+								"PISO",
+								"SUBIDA",
+								"BAJADA",
+								"JUGADOR"
+							]
+						}
+					},
+					"tipo": {
+						"type": "string",
+						"const": "TERRENO"
+					},
+					"pisoEquivalente": {
+						"type": "string",
+						"pattern": "^[a-z][a-z0-9_]*$"
+					}
+				},
+				"required": [
+					"id",
+					"nombreComp",
+					"renderComp",
+					"tipo"
+				],
+				"additionalProperties": false
+			},
+			{
+				"type": "object",
+				"properties": {
+					"id": {
+						"type": "string",
+						"pattern": "^[a-z][a-z0-9_]*$"
+					},
+					"nombreComp": {
+						"type": "object",
+						"properties": {
+							"nombre": {
+								"type": "string",
+								"pattern": "\\S"
+							}
+						},
+						"additionalProperties": false
+					},
+					"renderComp": {
+						"type": "object",
+						"properties": {
+							"simbolo": {
+								"type": "string",
+								"minLength": 1
+							},
+							"colorSimbolo": {
+								"type": "string",
+								"pattern": "^#([0-9a-fA-F]{3,4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+							},
+							"colorFondo": {
+								"type": "string",
+								"pattern": "^#([0-9a-fA-F]{3,4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+							}
+						},
+						"additionalProperties": false
+					},
+					"flags": {
+						"type": "array",
+						"items": {
+							"type": "string",
+							"enum": [
+								"INTRANSITABLE",
+								"OPACO",
+								"PISO",
+								"SUBIDA",
+								"BAJADA",
+								"JUGADOR"
+							]
+						}
+					},
+					"tipo": {
+						"type": "string",
+						"const": "TERRENO"
+					},
+					"pisoEquivalente": {
+						"type": "string",
+						"pattern": "^[a-z][a-z0-9_]*$"
+					},
+					"copiaDe": {
+						"type": "string",
+						"pattern": "^[a-z][a-z0-9_]*$"
+					},
+					"abstracto": {
+						"type": "boolean"
+					}
+				},
+				"required": [
+					"id",
+					"copiaDe"
+				],
+				"additionalProperties": false
+			},
+			{
+				"type": "object",
+				"properties": {
+					"id": {
+						"type": "string",
+						"pattern": "^[a-z][a-z0-9_]*$"
+					},
+					"nombreComp": {
+						"type": "object",
+						"properties": {
+							"nombre": {
+								"type": "string",
+								"pattern": "\\S"
+							}
+						},
+						"additionalProperties": false
+					},
+					"renderComp": {
+						"type": "object",
+						"properties": {
+							"simbolo": {
+								"type": "string",
+								"minLength": 1
+							},
+							"colorSimbolo": {
+								"type": "string",
+								"pattern": "^#([0-9a-fA-F]{3,4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+							},
+							"colorFondo": {
+								"type": "string",
+								"pattern": "^#([0-9a-fA-F]{3,4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+							}
+						},
+						"additionalProperties": false
+					},
+					"flags": {
+						"type": "array",
+						"items": {
+							"type": "string",
+							"enum": [
+								"INTRANSITABLE",
+								"OPACO",
+								"PISO",
+								"SUBIDA",
+								"BAJADA",
+								"JUGADOR"
+							]
+						}
+					},
+					"tipo": {
+						"type": "string",
+						"const": "TERRENO"
+					},
+					"pisoEquivalente": {
+						"type": "string",
+						"pattern": "^[a-z][a-z0-9_]*$"
+					},
+					"copiaDe": {
+						"type": "string",
+						"pattern": "^[a-z][a-z0-9_]*$"
+					},
+					"abstracto": {
+						"type": "boolean",
+						"const": true
+					}
+				},
+				"required": [
+					"id",
+					"abstracto"
+				],
+				"additionalProperties": false
+			}
+		]
+	}
+}

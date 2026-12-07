@@ -1,0 +1,116 @@
+import { DatosIA, DatosRender } from '../datos/esquemas/componentes';
+import { PosicionLocal } from '../mapa/Posicion';
+import { Flag } from '../types/types';
+import AIComp from './componentes/AIComp';
+import { MovimientoComp } from './componentes/MovimientoComp';
+import { StatsComp } from './componentes/StatsComp';
+import { VisionComp } from './componentes/VisionComp';
+import Definiciones from './Definiciones';
+import Entidad from './Entidad';
+import { Tipo } from './Tipos';
+
+/**
+ * Un componente que mezcla datos de la definición con estado propio: los campos de `datos()` se exponen como getters
+ * de solo lectura (asignarlos lanza `TypeError`), y los del `estado`, como campos propios que se pueden modificar
+ * (si un campo está en los dos, gana el del estado). `datos` se llama en cada lectura, así que un cambio en la
+ * definición se ve en el acto.
+ */
+function componenteMixto<T>(datos: () => object, estado: object = {}): T {
+	const resultado = { ...estado };
+	Object.keys(datos()).filter((campo) => !(campo in resultado)).forEach((campo) => {
+		Object.defineProperty(resultado, campo, {
+			get: () => (datos() as Record<string, unknown>)[campo],
+			enumerable: true,
+		});
+	});
+	return resultado as T;
+}
+
+/**
+ * Una instancia de actor: una referencia a su definición (por id, ver `Definiciones`) más su estado propio.
+ * - Los datos de la definición se leen con la misma API que una `Entidad` (`renderComp`, `flags`,
+ *   `statsComp.base`...), sin copiarlos, y son de solo lectura: los `flags` y los stats base son los de la definición.
+ * - El estado propio es lo único que cambia durante la partida: la posición (la asigna el tile), la salud actual, el
+ *   estado de la IA y del movimiento, la memoria del FOV y el color de fondo, si la definición tiene uno (varía en
+ *   cada instancia).
+ * - Se crea con `EntidadFactory.crearEntidad`; se guarda y se reconstruye con `serializar` / `deserializar`.
+ */
+export default class Actor implements Entidad {
+
+	public readonly idDefinicion: string;
+	/** Único en la partida (ver `ContadorDeInstancias`). */
+	public readonly idInstancia: number;
+	public posicion: PosicionLocal;
+
+	// Componentes con estado propio: el mismo objeto durante toda la vida del actor.
+	public aiComp?: AIComp;
+	public readonly statsComp?: StatsComp;
+	public readonly visionComp?: VisionComp;
+	public readonly movimientoComp?: MovimientoComp;
+	/** El color de fondo de esta instancia, si la definición tiene uno. */
+	public readonly colorFondoPropio?: string;
+	private readonly renderPropio?: DatosRender;
+
+	public constructor(idDefinicion: string, idInstancia: number, colorFondoPropio?: string) {
+		this.idDefinicion = idDefinicion;
+		this.idInstancia = idInstancia;
+		const definicion = this.definicion;
+		if (definicion.tipo !== Tipo.ACTOR) {
+			throw new Error(`${ idDefinicion } es un ${ definicion.tipo }: solo los actores tienen instancias`);
+		}
+
+		const datosDe = <C extends keyof Entidad>(componente: C) => (): Entidad[C] => this.definicion[componente];
+		if (definicion.statsComp) {
+			// La salud es estado propio (la actual) con los datos de la definición (máxima y regeneración).
+			const salud = definicion.statsComp.salud
+				? { salud: componenteMixto(() => this.definicion.statsComp.salud, { actual: definicion.statsComp.salud.max }) }
+				: {};
+			this.statsComp = componenteMixto<StatsComp>(datosDe('statsComp'), salud);
+		}
+		if (definicion.visionComp) {
+			this.visionComp = componenteMixto<VisionComp>(datosDe('visionComp'));
+		}
+		if (definicion.movimientoComp) {
+			this.movimientoComp = componenteMixto<MovimientoComp>(datosDe('movimientoComp'));
+		}
+		if (definicion.aiComp) {
+			// La definición tiene los datos de la IA (los nombres de los estados); la instancia, su estado.
+			this.aiComp = new AIComp(definicion.aiComp as unknown as DatosIA);
+		}
+		if (colorFondoPropio) {
+			this.colorFondoPropio = colorFondoPropio;
+			this.renderPropio = componenteMixto<DatosRender>(datosDe('renderComp'), { colorFondo: colorFondoPropio });
+		}
+	}
+
+	/** La definición compartida e inmutable. Se busca por id en cada lectura: ve los datos recargados. */
+	public get definicion(): Entidad {
+		return Definiciones.obtener(this.idDefinicion);
+	}
+
+	/** El id de la definición, como en cualquier `Entidad`. El de la instancia es `idInstancia`. */
+	public get id(): string {
+		return this.idDefinicion;
+	}
+
+	public get tipo(): Tipo {
+		return this.definicion.tipo;
+	}
+
+	public get flags(): Set<Flag> {
+		return this.definicion.flags;
+	}
+
+	public get pisoEquivalente(): string | undefined {
+		return this.definicion.pisoEquivalente;
+	}
+
+	public get nombreComp(): Entidad['nombreComp'] {
+		return this.definicion.nombreComp;
+	}
+
+	public get renderComp(): DatosRender {
+		return this.renderPropio ?? this.definicion.renderComp;
+	}
+
+}

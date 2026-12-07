@@ -13,6 +13,8 @@ export default abstract class RNG {
 	private static semilla: Semilla;
 	private static generador: GeneradorAleatorio;
 	private static noiseGen: FastSimplexNoise;
+	/** Base de `getAleatorioDePosicion`, derivada de la semilla. */
+	private static semillaDePosiciones: number;
 
 	/**
 	 * Reinicia la secuencia de números aleatorios y el generador de ruido.
@@ -28,6 +30,7 @@ export default abstract class RNG {
 			frequency: 0.01, max: 255, min: 0, octaves: 8,
 			random: mulberry32(hashear(`${ semilla }-ruido`)),
 		});
+		RNG.semillaDePosiciones = hashear(`${ semilla }-posiciones`);
 	}
 
 	public static obtenerSemilla(): Semilla {
@@ -58,6 +61,20 @@ export default abstract class RNG {
 
 	public static getNoise(x: number, y: number, z: number): number {
 		return RNG.noiseGen.scaled([x, y, z]);
+	}
+
+	/**
+	 * Número entre 0 (incluido) y 1 (excluido) que depende solo de la semilla y de la posición global, como el ruido:
+	 * no consume números de la secuencia, así que no depende del momento en que se pide (por ejemplo, del orden en
+	 * que se generan los chunks). Sirve para detalles por tile, como la variación del color de fondo.
+	 */
+	public static getAleatorioDePosicion(x: number, y: number, z: number): number {
+		let hash = RNG.semillaDePosiciones ^ Math.imul(x, 0x27d4eb2d) ^ Math.imul(y, 0x165667b1) ^ Math.imul(z, 0x9e3779b1);
+		// Mezcla final de murmur3: cada bit de la entrada afecta a todos los de la salida.
+		hash = Math.imul(hash ^ (hash >>> 16), 0x85ebca6b);
+		hash = Math.imul(hash ^ (hash >>> 13), 0xc2b2ae35);
+		hash ^= hash >>> 16;
+		return (hash >>> 0) / 4294967296;
 	}
 }
 

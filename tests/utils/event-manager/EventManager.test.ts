@@ -35,7 +35,7 @@ function crearGoblinFalso(proximoTurno: number): Entidad {
 }
 
 function crearJugador(proximoTurno = 0): Entidad {
-	const jugador = EntidadFactory.crearEntidad('player');
+	const jugador = EntidadFactory.crearEntidad('jugador');
 	jugador.aiComp.proximoTurno = proximoTurno;
 	return jugador;
 }
@@ -49,7 +49,7 @@ function armarCola(...entidades: Entidad[]): void {
 /** Deja el tile transitable y vacío. */
 function prepararPiso(posicion: PosicionLocal): void {
 	const tile = Mapa.obtenerTile(posicion);
-	tile.terreno = EntidadFactory.crearEntidad('dirt floor');
+	tile.terreno = EntidadFactory.obtenerDefinicion('piso_tierra');
 	tile.feature = null;
 	tile.actor = null;
 }
@@ -120,7 +120,7 @@ describe('acciones que no consumen el turno (TURNO-2, TURNO-3)', () => {
 		const goblin = EntidadFactory.crearEntidad('goblin');
 		colocar(goblin, POSICION);
 		Mapa.obtenerTilesAdyacentes(POSICION).forEach((tile) => {
-			tile.terreno = EntidadFactory.crearEntidad('stone wall');
+			tile.terreno = EntidadFactory.obtenerDefinicion('pared_piedra');
 			tile.actor = null;
 		});
 		armarCola(goblin);
@@ -138,7 +138,7 @@ describe('acciones que no consumen el turno (TURNO-2, TURNO-3)', () => {
 		const jugador = crearJugador(0);
 		colocar(jugador, POSICION);
 		const norte = aplicarDireccion(POSICION, NORTE);
-		Mapa.obtenerTile(norte).terreno = EntidadFactory.crearEntidad('stone wall');
+		Mapa.obtenerTile(norte).terreno = EntidadFactory.obtenerDefinicion('pared_piedra');
 		jugador.movimientoComp.path = [Mapa.obtenerTile(norte)];
 		armarCola(jugador);
 
@@ -352,7 +352,7 @@ describe('muerte del jugador (B3)', () => {
 describe('tiempo del juego (TURNO-10)', () => {
 
 	test('10 turnos del jugador con 20 goblins | el reloj avanza unos 10 segundos', () => {
-		const jugador = EntidadFactory.crearEntidad('player');
+		const jugador = EntidadFactory.crearEntidad('jugador');
 		useStore.getState().usarComoPlayer(jugador);
 		crearMundoInicial(jugador);
 		expect(EventManager.obtenerCola()).toHaveLength(21);
