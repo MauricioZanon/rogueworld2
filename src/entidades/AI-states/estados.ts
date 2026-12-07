@@ -1,0 +1,14 @@
+/**
+ * Nombres de los estados de IA (los valores de `aiComp` en `entidades.json`) que existen en `AIStateFactory`.
+ * Está separado de la fábrica, sin imports, para que la validación de entidades pueda usarlo sin crear ciclos de imports.
+ */
+export const ESTADOS: readonly string[] = [
+	'playerIdle',
+	'playerCombat',
+	'playerSearching',
+	'randomWalk',
+];
+
+export function existeEstado(nombre: string): boolean {
+	return ESTADOS.includes(nombre);
+}

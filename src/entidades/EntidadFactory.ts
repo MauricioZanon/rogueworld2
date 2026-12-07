@@ -32,7 +32,8 @@ export default class EntidadFactory {
 		if(nuevaEntidad.aiComp) {
 			this.crearAIComp(nuevaEntidad);
 		}
-		nuevaEntidad.flags = entidadAClonar.flags;
+		// Cada entidad tiene su propio Set: modificar sus flags no afecta al prototipo ni a otras entidades.
+		nuevaEntidad.flags = new Set(entidadAClonar.flags);
 		if(nuevaEntidad.aiComp) {
 			EventManager.agregar(nuevaEntidad);
 		}
@@ -43,8 +44,9 @@ export default class EntidadFactory {
 		entidad.aiComp = new AIComp(entidad.aiComp as any);
 	}
 
+	/** Desplaza el color de fondo entre 0 % y 14 % hacia el color del símbolo. */
 	private static randomizarColores(componente: RenderComp): void {
 		const espectro: Scale = chroma.scale([componente.colorFondo, componente.colorSimbolo]);
-		componente.colorFondo = espectro(RNG.getRandomHasta(0.14)).hex('rgba');
+		componente.colorFondo = espectro(RNG.getRandom() * 0.14).hex('rgba');
 	}
 }

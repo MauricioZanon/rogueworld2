@@ -25,17 +25,18 @@ RogueWorld 2: roguelike por turnos con gráficos ASCII. Electron + React 19 + Ty
 ## Arquitectura
 
 ### Entidades (ECS simplificado)
-- `Entidad` es un contenedor: `id`, `tipo` (`Tipo` en `entidades/Tipos.ts`: ACTOR, TERRENO, FEATURE, ITEM...), `flags: Set<Flag>` (`INTRANSITABLE`, `OPACO`) y componentes opcionales (`nombreComp`, `renderComp`, `statsComp`, `visionComp`, `aiComp`, `movimientoComp`).
+- `Entidad` es un contenedor: `id`, `tipo` (`Tipo` en `entidades/Tipos.ts`: ACTOR, TERRENO, FEATURE, ITEM...), `flags: Set<Flag>`, `pisoEquivalente` opcional (en qué terreno se convierte al excavarlo) y componentes opcionales (`nombreComp`, `renderComp`, `statsComp`, `visionComp`, `aiComp`, `movimientoComp`).
+- La lógica de juego identifica entidades por flags o campos, **nunca por el nombre** (el nombre es solo presentación). Flags (`FLAGS` en `src/types/types.ts`): `INTRANSITABLE`, `OPACO`, `PISO`, `SUBIDA`, `BAJADA`, `JUGADOR`.
 - Los prototipos se definen en `src/assets/entidades.json`, leído con `fs` desde el renderer (por eso Electron corre con `nodeIntegration: true` y `contextIsolation: false`). La ruta es relativa al cwd: el juego debe lanzarse desde la raíz del repo.
-- Siempre crear entidades con `EntidadFactory.crearEntidad(nombre)`: clona el prototipo, randomiza levemente el color de fondo, instancia `AIComp` y registra en el `EventManager` a toda entidad con IA. El nombre debe existir en el tipo `NombreEntidad` de `src/types/types.ts`; al agregar entidades al JSON hay que agregar el nombre ahí.
-- Ojo: `flags` no se clona (se comparte el `Set` del prototipo), y en el JSON algunos stats están como strings.
+- Al cargarse, el JSON se valida y normaliza con `entidades/normalizarEntidades.ts`: un dato inválido (nombre repetido, tipo, flag o stat inválido…) lanza un error con la entidad y el campo, y los stats quedan como `number`.
+- Siempre crear entidades con `EntidadFactory.crearEntidad(nombre)`: clona el prototipo (con su propio `Set` de flags), varía levemente el color de fondo según la semilla, instancia `AIComp` y registra en el `EventManager` a toda entidad con IA. Al agregar una entidad al JSON hay que agregar su nombre a `NOMBRES_ENTIDADES` en `src/types/types.ts` (un test lo verifica).
 
 ### Acciones
 Toda la lógica de juego que modifica el mundo vive en `entidades/acciones/` y se invoca vía el objeto `Acciones` (`Acciones.bump(actor, direccion)`, etc.). `bump` es la acción central: ataca si hay actor en el destino, si no avanza y recalcula el FOV. Toda acción que consume el turno debe terminar con `Acciones.terminarTurno(actor)`, que avanza el reloj del juego, reprograma al actor en el `EventManager` y maneja la espera del input del jugador.
 
 ### Turnos e IA
 - `utils/event-manager/eventManager.ts`: cola de entidades ordenada por `aiComp.proximoTurno`. `EventManager.avanzar()` se llama una vez por frame desde el game loop; cuando le toca al player se queda esperando hasta que tenga un `path` (clic) o actúe por teclado.
-- `aiComp` tiene estados `idle` / `combat` / `seaching` (sic) mapeados a implementaciones de `AIState` por `AIStateFactory` según los strings del JSON. Solo existen `PlayerAI` (sigue `movimientoComp.path`) y `RandomWalkAI`; `meleeCombat` y `searching` todavía no están implementados.
+- `aiComp` tiene estados `idle` / `combat` / `searching` mapeados a implementaciones de `AIState` por `AIStateFactory` según los strings del JSON. Solo existen `PlayerAI` (sigue `movimientoComp.path`) y `RandomWalkAI`; `meleeCombat` y `searching` todavía no existen: al cargar las entidades se avisa una vez por cada uno y esas entidades usan su estado `idle`. Al crear un estado, agregarlo en `AIStateFactory` y en `AI-states/estados.ts`.
 - Todo el azar sale de `utils/RNG/RNG.ts`; nunca usar `Math.random` en otro lugar. Con la misma semilla (`RNG.setSemilla`) el mundo y la IA son reproducibles. El ruido del terreno usa un generador propio derivado de la semilla, así que el terreno de un chunk depende solo de la semilla y sus coordenadas, no del momento en que se genera.
 - `utils/tiempo/Tiempo.ts`: reloj global (cada acción ≈ 1 segundo) que también calcula la luz natural según la hora.
 

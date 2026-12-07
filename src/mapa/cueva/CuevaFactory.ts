@@ -2,10 +2,9 @@ import Mapa from '../Mapa';
 import { PosicionLocal } from '../Posicion';
 import Tile from '../Tile';
 import EntidadFactory from '../../entidades/EntidadFactory';
-import { NombreEntidad } from '../../types/types';
 import { Direccion, NORTE, SUR, OESTE, ESTE } from '../Direcciones';
 import { TamañoCueva } from './TamañoCueva';
-import Excavador from './Excavador';
+import Excavador, { excavar } from './Excavador';
 import ExcavadorPasillos from './ExcavadorPasillos';
 import ExcavadorHabitaciones from './ExcavadorHabitaciones';
 
@@ -26,8 +25,7 @@ export default class CuevaFactory {
 
 		tile = Mapa.obtenerTile(posicionEntrada);
 		tile.feature = EntidadFactory.crearEntidad('upstairs');
-		const nombreTerreno: NombreEntidad = <NombreEntidad> tile.terreno.nombreComp.nombre.replace('wall', 'floor');
-		tile.terreno = EntidadFactory.crearEntidad(nombreTerreno);
+		excavar(tile);
 	}
 
 	private excavarCueva (preferencias: PreferenciasCuevaConPasillos, tilesExcavados: Set<Tile>): void {

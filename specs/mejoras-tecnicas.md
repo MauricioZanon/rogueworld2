@@ -20,7 +20,7 @@ Flujo por especificación: leer los requisitos → escribir los tests de los cri
 | 1 | Herramientas: tests y chequeo de tipos | Hecho | — |
 | 2 | Generación reproducible (semilla) | Hecho | 1 |
 | 3 | Direcciones y posiciones | Hecho | 1 |
-| 4 | Datos de entidades | Pendiente | 1 |
+| 4 | Datos de entidades | Hecho | 1 |
 | 5 | Sistema de turnos | Pendiente | 3, 4 |
 | 6 | Búsqueda de caminos (A*) | Pendiente | 3, 5 |
 | 7 | Rendimiento del FOV y el dibujado | Pendiente | 1, 2 |
@@ -224,7 +224,7 @@ Archivos: `src/entidades/EntidadFactory.ts`, `src/entidades/EntidadRepository.ts
 
 - `flags = new Set(entidadAClonar.flags)` en `crearEntidad`.
 - Función de normalización en `EntidadRepository.obtenerEntidades` que convierte stats y valida; el JSON se corrige una vez.
-- Flags nuevos, por ejemplo `JUGADOR`, `ESCALERA_SUBIDA`, `ESCALERA_BAJADA`, `PISO`, y un campo en las paredes del tipo `pisoEquivalente: "dirt floor"` para la excavación. La forma exacta se decide al implementar.
+- Flags nuevos, por ejemplo `JUGADOR`, `SUBIDA`, `BAJADA`, `PISO`, y un campo en las paredes del tipo `pisoEquivalente: "dirt floor"` para la excavación. La forma exacta se decide al implementar.
 - El creador de entidades llama a `persistirEntidades(entidadSeleccionada, entidades)` con los datos de su store.
 
 ### Tareas
@@ -235,6 +235,15 @@ Archivos: `src/entidades/EntidadFactory.ts`, `src/entidades/EntidadRepository.ts
 4. Corregir `entidades.json`.
 5. Reemplazar las comparaciones de nombres por flags o campos (excepto `"player"`, que se reemplaza en la especificación de turnos).
 6. Desacoplar `EntidadRepository` del store de la interfaz.
+
+### Notas de implementación
+
+- Validación y normalización en `src/entidades/normalizarEntidades.ts` (función pura, la llama `EntidadRepository.obtenerEntidades`). También valida que los flags existan en `FLAGS`, que `pisoEquivalente` sea una entidad existente y que el estado `idle` exista.
+- `FLAGS` y `NOMBRES_ENTIDADES` en `src/types/types.ts` son listas en tiempo de ejecución de las que se derivan los tipos `Flag` y `NombreEntidad`.
+- Flags nuevos: `PISO` (todos los `* floor`), `SUBIDA`, `BAJADA` y `JUGADOR`. Las paredes tienen `pisoEquivalente` con el nombre del piso en el que se convierten al excavarlas.
+- Los estados de IA se listan en `AI-states/estados.ts`, separado de `AIStateFactory` para que la validación no genere un ciclo de imports. Al crear un estado nuevo hay que agregarlo ahí y en `AIStateFactory`.
+- Excavar un terreno sin `pisoEquivalente` (un piso) ya no lo recrea. Esto consume menos números aleatorios, así que con la misma semilla las cuevas son distintas a las de antes de esta especificación.
+- `persistirEntidades` ya no convierte los flags de las entidades en memoria a arrays; serializa copias.
 
 ### Fuera de alcance
 

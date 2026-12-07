@@ -4,20 +4,25 @@ import RandomWalkAI from './RandomWalkAI';
 
 export namespace AIStateFactory {
 
-	export function getState(nombre: string): AIState {
+	/**
+	 * Devuelve el estado con ese nombre, o `null` si no existe.
+	 * Al agregar un caso, agregar el nombre en `estados.ts`.
+	 * Los estados inexistentes se avisan una sola vez al cargar las entidades (`normalizarEntidades`).
+	 */
+	export function getState(nombre: string): AIState | null {
 		switch(nombre) {
-			case "playerIdle":
-			case "playerCombat":
-			case "playerSearching":
+			case 'playerIdle':
+			case 'playerCombat':
+			case 'playerSearching':
 				return new PlayerAI();
-			case "randomWalk":
+			case 'randomWalk':
 				return new RandomWalkAI();
-			// case "meleeCombat":
+			// case 'meleeCombat':
 			// 	return new MeleeCombatAI();
-			// case "searching":
+			// case 'searching':
 			// 	return new SearchingAI();
 			default:
-				console.error(`No se encontró AIState para ${nombre}`);
+				return null;
 		}
 	}
 

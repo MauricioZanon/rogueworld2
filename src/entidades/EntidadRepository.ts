@@ -1,36 +1,27 @@
 import fs from "fs";
-import { useStore } from '../vistas/creadorentidades/store/creadorEntidadesStore';
 import Entidad from './Entidad';
+import { normalizarEntidades } from './normalizarEntidades';
 
 const pathArchivoEntidades = './src/assets/entidades.json';
 
 export default class EntidadRepository {
 
+	/** Lee `entidades.json`, lo valida y lo normaliza (ver `normalizarEntidades`). */
 	public static obtenerEntidades(): Entidad[] {
 		const data: string = fs.readFileSync(pathArchivoEntidades, "utf8");
-		const resultado: Entidad[] = JSON.parse(data.toString());
-		resultado.forEach(EntidadRepository.parsearSetDeFlags);
-		return resultado;
+		return normalizarEntidades(JSON.parse(data.toString()));
 	}
 
-	private static parsearSetDeFlags(entidad: Entidad): void {
-		entidad.flags = new Set(entidad.flags);
-	}
-
-	public static persistirEntidades(): void {
-		const nuevaEntidad = useStore.getState().entidadSeleccionada;
-		const entidades: Entidad[] = useStore.getState().entidades;
+	/** Agrega `nuevaEntidad` a `entidades` (o la reemplaza si ya tiene id) y guarda la lista en `entidades.json`. */
+	public static persistirEntidades(nuevaEntidad: Entidad, entidades: Entidad[]): void {
 		if (nuevaEntidad.id >= 0) {
 			EntidadRepository.sobreescribirNuevaEntidadEnLista(entidades, nuevaEntidad);
 		} else {
 			EntidadRepository.agregarNuevaEntidadALaLista(entidades, nuevaEntidad);
 		}
-		// No se pueden guardar Sets en un JSON, entonces antes de guardar el Set de Flags lo convierto a un array y lo guardo en la misma variable.
-		// Para hacer esto necesito que 'flags' acepte también arrays, pero eso me obligaría a hacer type checks cada vez que lo uso,
-		// asi que fue mas fácil hacer que las entidades sean de tipo any antes de asignarles el array de flags y recién ahi persistirlas.
-		const entidadesSinTipo = Array.from(entidades) as any[];
-		entidadesSinTipo.forEach((entidad) => entidad.flags = Array.from(entidad.flags));
-		fs.writeFileSync(pathArchivoEntidades, JSON.stringify(entidadesSinTipo));
+		// Los Sets no se pueden guardar en JSON: se guardan los flags como array.
+		const entidadesSerializables = entidades.map((entidad) => ({ ...entidad, flags: Array.from(entidad.flags) }));
+		fs.writeFileSync(pathArchivoEntidades, JSON.stringify(entidadesSerializables, null, '\t'));
 	}
 
 	private static sobreescribirNuevaEntidadEnLista(entidades: Entidad[], entidad: Entidad): void {

@@ -8,7 +8,7 @@ import Acciones from './Acciones';
 export default (actor: Entidad): void => {
 	const origen: Tile = Mapa.obtenerTile(actor.posicion);
 	const destino: Tile = obtenerTileSuperior(origen);
-	if (origen.feature?.nombreComp.nombre === 'upstairs') {
+	if (origen.feature?.flags.has('SUBIDA')) {
 		origen.actor = null;
 		destino.actor = actor;
 		useStore.getState().setCentroPantalla(destino.posicion);

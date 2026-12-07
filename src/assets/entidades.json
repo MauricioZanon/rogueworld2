@@ -10,7 +10,9 @@
 		"nombreComp": {
 			"nombre": "grass floor"
 		},
-		"flags": []
+		"flags": [
+			"PISO"
+		]
 	},
 	{
 		"id": 1,
@@ -27,17 +29,17 @@
 		},
 		"statsComp": {
 			"base": {
-				"STR": "6",
-				"DEX": "9",
+				"STR": 6,
+				"DEX": 9,
 				"INT": 5,
-				"CUN": "9",
+				"CUN": 9,
 				"WIS": 5,
 				"CON": 5
 			},
 			"salud": {
-				"max": "10",
-				"actual": "10",
-				"regeneracion": "1"
+				"max": 10,
+				"actual": 10,
+				"regeneracion": 1
 			}
 		},
 		"flags": [],
@@ -65,20 +67,22 @@
 		"id": 2,
 		"statsComp": {
 			"base": {
-				"STR": "10",
-				"DEX": "10",
-				"INT": "10",
-				"CUN": "10",
-				"WIS": "10",
-				"CON": "10"
+				"STR": 10,
+				"DEX": 10,
+				"INT": 10,
+				"CUN": 10,
+				"WIS": 10,
+				"CON": 10
 			},
 			"salud": {
-				"max": "50",
-				"actual": "50",
-				"regeneracion": "0.1"
+				"max": 50,
+				"actual": 50,
+				"regeneracion": 0.1
 			}
 		},
-		"flags": [],
+		"flags": [
+			"JUGADOR"
+		],
 		"aiComp": {
 			"idle": "playerIdle",
 			"combat": "playerCombat",
@@ -103,7 +107,8 @@
 			"OPACO"
 		],
 		"id": 3,
-		"statsComp": {}
+		"statsComp": {},
+		"pisoEquivalente": "stone floor"
 	},
 	{
 		"tipo": "TERRENO",
@@ -116,7 +121,9 @@
 			"colorFondo": "#9c8340ff"
 		},
 		"id": 4,
-		"flags": []
+		"flags": [
+			"PISO"
+		]
 	},
 	{
 		"tipo": "FEATURE",
@@ -128,7 +135,9 @@
 			"colorSimbolo": "#444444"
 		},
 		"id": 5,
-		"flags": []
+		"flags": [
+			"BAJADA"
+		]
 	},
 	{
 		"tipo": "FEATURE",
@@ -140,7 +149,9 @@
 			"colorSimbolo": "#444444"
 		},
 		"id": 6,
-		"flags": []
+		"flags": [
+			"SUBIDA"
+		]
 	},
 	{
 		"tipo": "TERRENO",
@@ -157,7 +168,8 @@
 			"OPACO",
 			"INTRANSITABLE"
 		],
-		"statsComp": {}
+		"statsComp": {},
+		"pisoEquivalente": "dirt floor"
 	},
 	{
 		"id": 8,
@@ -170,7 +182,9 @@
 			"colorSimbolo": "#dbcc80",
 			"colorFondo": "#ccac66ff"
 		},
-		"flags": []
+		"flags": [
+			"PISO"
+		]
 	},
 	{
 		"id": 9,
@@ -186,7 +200,8 @@
 		"flags": [
 			"INTRANSITABLE",
 			"OPACO"
-		]
+		],
+		"pisoEquivalente": "wooden floor"
 	},
 	{
 		"id": 10,
@@ -199,7 +214,9 @@
 			"colorSimbolo": "#a2cfd7",
 			"colorFondo": "#98B1BDFF"
 		},
-		"flags": []
+		"flags": [
+			"PISO"
+		]
 	},
 	{
 		"id": 11,
@@ -216,12 +233,15 @@
 			"colorSimbolo": "#b4b7df",
 			"colorFondo": "#868798ff"
 		},
-		"statsComp": {}
+		"statsComp": {},
+		"pisoEquivalente": "brick floor"
 	},
 	{
 		"id": 12,
 		"tipo": "TERRENO",
-		"flags": [],
+		"flags": [
+			"PISO"
+		],
 		"nombreComp": {
 			"nombre": "brick floor"
 		},

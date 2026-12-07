@@ -75,7 +75,7 @@ export default class DungeonFactory {
 	}
 
 	private encontrarPos00DeNuevaHabitacion(entrada: Tile, ancho: number, alto: number): PosicionLocal {
-		const tileHabitacionAdyacente = Mapa.obtenerTilesAdyacentesOrtogonales(entrada.posicion).find((t) => t.terreno.nombreComp.nombre.includes('floor'));
+		const tileHabitacionAdyacente = Mapa.obtenerTilesAdyacentesOrtogonales(entrada.posicion).find((t) => t.terreno.flags.has('PISO'));
 		const direccionDeLaHabitacion = Direcciones.obtenerDireccionDesde(tileHabitacionAdyacente.posicion, entrada.posicion);
 		const pos00: PosicionLocal = { ...entrada.posicion };
 
@@ -98,13 +98,13 @@ export default class DungeonFactory {
 
 	private entradaAHabitacionValida(tile: Tile): boolean {
 		const adyacentes: Tile[] = Mapa.obtenerTilesAdyacentesOrtogonales(tile.posicion);
-		const pisosAdyacentes = adyacentes.filter((t) => t.terreno.nombreComp.nombre.includes('floor'));
+		const pisosAdyacentes = adyacentes.filter((t) => t.terreno.flags.has('PISO'));
 
 		return pisosAdyacentes.length === 1;
 	}
 
 	private validarAreaParaHabitacion(area: Tile[][]): boolean {
-		return !area.flat().some((tile) => tile.terreno?.nombreComp.nombre.includes('floor'));
+		return !area.flat().some((tile) => tile.terreno?.flags.has('PISO'));
 	}
 }
 

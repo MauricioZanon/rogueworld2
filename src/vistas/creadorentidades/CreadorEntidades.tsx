@@ -34,7 +34,8 @@ export function CreadorEntidades(): React.JSX.Element {
 
 	// function guardarEntidad(): void {
 	// 	if (esEntidadValida()) {
-	// 		EntidadRepository.persistirEntidades();
+	// 		const { entidadSeleccionada, entidades } = useStore.getState();
+	// 		EntidadRepository.persistirEntidades(entidadSeleccionada, entidades);
 	// 	} else {
 	// 		console.log("entidad invalida");
 	// 	}
