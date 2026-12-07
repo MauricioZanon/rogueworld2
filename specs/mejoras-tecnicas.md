@@ -23,7 +23,7 @@ Flujo por especificación: leer los requisitos → escribir los tests de los cri
 | 4 | Datos de entidades | Hecho | 1 |
 | 5 | Sistema de turnos | Hecho | 3, 4 |
 | 6 | Búsqueda de caminos (A*) | Hecho | 3, 5 |
-| 7 | Rendimiento del FOV y el dibujado | Pendiente | 1, 2 |
+| 7 | Rendimiento del FOV y el dibujado | Hecho | 1, 2 |
 | 8 | Consola de mensajes | Pendiente | 1 |
 
 ### Por qué este orden
@@ -425,6 +425,21 @@ Archivos: `src/entidades/componentes/VisionComp.ts`, `src/utils/FOV/FOV.ts`, `sr
 1. Capturar el resultado actual del FOV en un test.
 2. Cambiar a `Set` en `VisionComp`, `FOV` y `GameScreenVC`.
 3. *(Opcional)* Redibujado solo cuando cambia algo.
+
+### Notas de implementación
+
+- El resultado del algoritmo original quedó en snapshots (`tests/utils/FOV/__snapshots__/`), generados antes del cambio: grillas ASCII del FOV en la superficie y en la cueva, con rango 19 y 9.
+- Mediciones en jest (área abierta, rango 19, 1.521 tiles visibles):
+  - `calcularFOV`: 0,59 ms antes, 0,35 ms después.
+  - Comprobar la visibilidad de los 1.452 tiles de una pantalla: 0,28 ms con el array, 0,02 ms con el `Set`.
+- REND-4 está hecho:
+  - `Tile.version` aumenta con cada setter de `Tile`.
+  - `DetectorDeCambios` compara esa versión, la referencia de `tilesVisibles`, la posición del jugador y la luz. Si nada cambió, `dibujarTiles` no recorre la pantalla.
+  - Generar chunks nuevos también aumenta la versión, así que después de entrar en una zona nueva puede haber un redibujado extra.
+- Arreglos encontrados en la revisión:
+  - `Ascender` y `Descender` no recalculaban el FOV: la pantalla quedaba negra hasta moverse.
+  - El FOV inicial se calculaba antes de ubicar al jugador. Ahora lo calcula `crearMundoInicial`.
+  - El game loop usaba el jugador del primer render. Ahora lo lee del store en cada frame.
 
 ### Fuera de alcance
 

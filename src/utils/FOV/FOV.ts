@@ -20,10 +20,9 @@ type Slope = {
 //TODO hacer que los NPC solo calculen la vision de los tiles con alguna entidad importante
 export function calcularFOV(entity: Entidad): void {
 	const vc: VisionComp = entity.visionComp;
-	vc.tilesVisibles = [];
-	
 	const origen: Tile = Mapa.obtenerTile(entity.posicion);
-	vc.tilesVisibles.push(origen);
+	// Un Set nuevo en cada cálculo: quien dibuja detecta el cambio comparando la referencia.
+	vc.tilesVisibles = new Set([origen]);
 		
 	for(let i = 0; i < 8; i++) {
 		calcular(i, origen, vc, 1, {X: 1, Y: 1}, {X: 1, Y: 0});
@@ -84,9 +83,7 @@ function calcular(octante: number, origen: Tile, vc: VisionComp, x: number, top:
 			}
 			
 			const tileEvaluado: Tile = Mapa.obtenerTile(obtenerLocal(posGlobal));
-			if(!tilesVisibles.includes(tileEvaluado)) {
-				tilesVisibles.push(tileEvaluado);
-			}
+			tilesVisibles.add(tileEvaluado);
 
 			if (x <= rango) {
 				if (esOpaco(tileEvaluado)) {

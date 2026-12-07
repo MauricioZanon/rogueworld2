@@ -53,6 +53,8 @@ describe('escaleras', () => {
 		expect(player.posicion.cz).toBe(0);
 		expect(Mapa.obtenerTile({ ...posicion, cz: 0 }).actor).toBe(player);
 		expect(origen.actor).toBeNull();
+		// La vista corresponde al nivel nuevo sin tener que moverse.
+		expect(player.visionComp.tilesVisibles.has(Mapa.obtenerTile({ ...posicion, cz: 0 }))).toBe(true);
 	});
 
 	test('descender desde un feature con BAJADA de cualquier nombre | baja un nivel', () => {
@@ -66,6 +68,7 @@ describe('escaleras', () => {
 
 		expect(player.posicion.cz).toBe(1);
 		expect(Mapa.obtenerTile({ ...posicion, cz: 1 }).actor).toBe(player);
+		expect(player.visionComp.tilesVisibles.has(Mapa.obtenerTile({ ...posicion, cz: 1 }))).toBe(true);
 	});
 
 	test('ascender desde un feature sin SUBIDA | no se mueve ni consume el turno', () => {

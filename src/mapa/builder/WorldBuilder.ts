@@ -5,6 +5,7 @@ import DungeonFactory from '../dungeon/DungeonFactory';
 import Mapa from '../Mapa';
 import { PosicionLocal } from '../Posicion';
 import { useStore } from '../../store/store';
+import { calcularFOV } from '../../utils/FOV/FOV';
 
 export function crearMundoInicial(): void {
 	const chunk: Chunk = Mapa.obtenerChunk({ cx: 0, cy: 0, cz: 0 });
@@ -12,7 +13,11 @@ export function crearMundoInicial(): void {
 	// crearDungeon({ cx: 0, cy: 0, cz: 0, tx: 0, ty: 0 });
 	crearCueva({ cx: 0, cy: 0, cz: 0, tx: 0, ty: 0 });
 
-	chunk.obtenerTile({ tx: 12, ty: 12 }).actor = useStore.getState().player;
+	const player = useStore.getState().player;
+	if (player) {
+		chunk.obtenerTile({ tx: 12, ty: 12 }).actor = player;
+		calcularFOV(player);
+	}
 }
 
 export function crearCueva(positionEntrada: PosicionLocal): void {

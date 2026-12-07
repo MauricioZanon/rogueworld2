@@ -3,6 +3,9 @@ import { Tipo } from '../entidades/Tipos';
 import { PosicionLocal } from './Posicion';
 
 export default class Tile {
+	/** Aumenta cada vez que cambia el contenido de cualquier tile: la pantalla solo se redibuja si cambió. */
+	public static version = 0;
+
 	/** Inmutable: al crear el tile se congela una copia de la posición recibida. */
 	public readonly posicion: Readonly<PosicionLocal>;
 	private _terreno?: Entidad = null;
@@ -68,6 +71,7 @@ export default class Tile {
 	}
 
 	private actualizarGraficos(): void {
+		Tile.version++;
 		this.simbolo = (this._actor ?? this._feature ?? this._terreno)?.renderComp.simbolo ?? '¿';
 		this.colorSimbolo = (this._actor ?? this._feature ?? this._terreno)?.renderComp.colorSimbolo ?? '#fff';
 		this.colorFondo = this._terreno?.renderComp.colorFondo ?? '#000';

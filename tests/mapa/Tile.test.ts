@@ -52,3 +52,37 @@ describe('posición de un tile', () => {
 	});
 
 });
+
+describe('Tile.version (REND-4)', () => {
+
+	function crearEntidad(tipo: Tipo): Entidad {
+		const entidad = new Entidad(2, tipo);
+		entidad.nombreComp = { nombre: 'prueba' } as Entidad['nombreComp'];
+		entidad.renderComp = { simbolo: 'x', colorSimbolo: '#fff', colorFondo: '#000' } as Entidad['renderComp'];
+		return entidad;
+	}
+
+	test.each([
+		['actor', () => crearActor()],
+		['terreno', () => crearEntidad(Tipo.TERRENO)],
+		['feature', () => crearEntidad(Tipo.FEATURE)],
+	] as const)('asignar %s | aumenta la versión', (slot, crear) => {
+		const tile = new Tile({ cx: 0, cy: 0, cz: 0, tx: 1, ty: 1 });
+		const antes = Tile.version;
+
+		tile[slot] = crear();
+
+		expect(Tile.version).toBeGreaterThan(antes);
+	});
+
+	test('vaciar el actor | aumenta la versión', () => {
+		const tile = new Tile({ cx: 0, cy: 0, cz: 0, tx: 1, ty: 1 });
+		tile.actor = crearActor();
+		const antes = Tile.version;
+
+		tile.actor = null;
+
+		expect(Tile.version).toBeGreaterThan(antes);
+	});
+
+});

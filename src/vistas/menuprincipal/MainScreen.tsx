@@ -5,7 +5,6 @@ import './styles.css';
 import { Link } from 'react-router-dom';
 import { useStore } from '../../store/store';
 import { NombreVista } from '../../App';
-import { calcularFOV } from '../../utils/FOV/FOV';
 import { EventManager } from '../../utils/event-manager/eventManager';
 import Mapa from '../../mapa/Mapa';
 
@@ -37,8 +36,7 @@ export default class MainScreen extends React.Component {
 		Mapa.reiniciar();
 		const player = EntidadFactory.crearEntidad('player');
 		useStore.getState().usarComoPlayer(player);
-		calcularFOV(player);
-
+		// Ubica al jugador y calcula su FOV.
 		crearMundoInicial();
 	}
 }

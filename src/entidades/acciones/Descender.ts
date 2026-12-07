@@ -2,6 +2,7 @@ import Mapa from '../../mapa/Mapa';
 import { PosicionLocal } from '../../mapa/Posicion';
 import Tile from '../../mapa/Tile';
 import { useStore } from '../../store/store';
+import { calcularFOV } from '../../utils/FOV/FOV';
 import Entidad from '../Entidad';
 
 export default (actor: Entidad): boolean => {
@@ -11,6 +12,7 @@ export default (actor: Entidad): boolean => {
 		origen.actor = null;
 		destino.actor = actor;
 		useStore.getState().setCentroPantalla(destino.posicion);
+		calcularFOV(actor);
 		return true;
 	}
 	return false;

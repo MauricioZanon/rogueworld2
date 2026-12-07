@@ -12,6 +12,7 @@ import PlayerViewController from './controllers/PlayerViewController';
 import './estilosGameScreen.css';
 import { Tiempo } from '../../utils/tiempo/Tiempo';
 import { EventManager } from '../../utils/event-manager/eventManager';
+import DetectorDeCambios from './utils/DetectorDeCambios';
 
 let app: PIXI.Application;
 
@@ -24,6 +25,8 @@ const luzBase = {
 	decimal: 0,
 	hexa: "",
 };
+/** Persiste como `app`: evita redibujar la pantalla en los frames en los que nada cambió. */
+const detectorDeCambios = new DetectorDeCambios();
 
 export default function GameScreenVC(): React.JSX.Element {
 
@@ -35,7 +38,6 @@ export default function GameScreenVC(): React.JSX.Element {
 	
 	// tamañoTiles debe ser un número par
 	const [tamañoTiles, setTamañoTiles] = useState(18);
-	const player: Entidad = useStore((state) => state.player);
 	
 	// El teclado solo controla al jugador mientras la pantalla de juego está montada.
 	useEffect(() => {
@@ -118,12 +120,18 @@ export default function GameScreenVC(): React.JSX.Element {
 	}
 	
 	function dibujarTiles(): void {
-		calcularLuzBase();
-		tiles = obtenerMapa();
+		// Se lee del store en cada frame: el game loop vive más que el primer render (por ejemplo, en una segunda partida).
+		const player = useStore.getState().player;
+		calcularLuzBase(player);
+		const { tilesVisibles } = player.visionComp;
+		const estado = { versionTiles: Tile.version, tilesVisibles, posicion: player.posicion, luz: luzBase.decimal };
+		if (!detectorDeCambios.huboCambios(estado)) return;
+
+		tiles = obtenerMapa(player);
 		for (let i = 0; i < tiles.length; i++) {
 			for (let j = 0; j < tiles[0].length; j++) {
 				const tile = tiles[i][j];
-				if(player.visionComp.tilesVisibles?.includes(tile)) {
+				if(tilesVisibles?.has(tile)) {
 					actualizarFondo(tile, i, j);
 					actualizarSimbolo(tile, i, j);
 				} else {
@@ -133,18 +141,18 @@ export default function GameScreenVC(): React.JSX.Element {
 		}
 	}
 
-	function calcularLuzBase(): void {
+	function calcularLuzBase(player: Entidad): void {
 		const playerBajoTierra = player.posicion.cz > 0;
 		// TODO cambiar el 1 y FF a 0 y 00 cuando se implementen las fuentes de luz
 		luzBase.decimal = playerBajoTierra ? 1 : Tiempo.obtenerLuzNatural();
 		luzBase.hexa = playerBajoTierra ? "FF" : (Math.floor(luzBase.decimal * 255)).toString(16).replace("#", "");
 	}
 	
-	function obtenerMapa(): Tile[][] {
-		return Mapa.obtenerAreaCuadrada(calcularPos00(), cantidadTilesY, cantidadTilesX);
+	function obtenerMapa(player: Entidad): Tile[][] {
+		return Mapa.obtenerAreaCuadrada(calcularPos00(player), cantidadTilesY, cantidadTilesX);
 	}
 	
-	function calcularPos00(): PosicionLocal {
+	function calcularPos00(player: Entidad): PosicionLocal {
 		const resultado: PosicionLocal = { ...player.posicion };
 		const deltaX: number = Math.ceil(-(cantidadTilesX / 2));
 		const deltaY: number = Math.ceil(-(cantidadTilesY / 2));
