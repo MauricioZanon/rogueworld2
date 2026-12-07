@@ -3,8 +3,11 @@ import Entidad from '../../../entidades/Entidad';
 import EntidadFactory from '../../../entidades/EntidadFactory';
 import { Direccion, ESTE, NORESTE, NOROESTE, NORTE, OESTE, SUDESTE, SUDOESTE, SUR } from '../../../mapa/Direcciones';
 import Mapa from '../../../mapa/Mapa';
+import { obtenerGlobal, obtenerLocal } from '../../../mapa/Posicion';
+import Tile from '../../../mapa/Tile';
 import { useStore } from '../../../store/store';
 import { EventManager } from '../../../utils/event-manager/eventManager';
+import { aStar } from '../../../utils/path-finding/AStar';
 import { MensajeConsola } from '../utils/MensajeConsola';
 
 const DIRECCIONES_NUMPAD: Record<string, Direccion> = {
@@ -19,7 +22,7 @@ const DIRECCIONES_NUMPAD: Record<string, Direccion> = {
 };
 
 /**
- * Traduce el teclado en acciones del jugador. Las acciones pasan por `EventManager.accionDelJugador`,
+ * Traduce el teclado y los clics en acciones del jugador. Las acciones pasan por `EventManager.accionDelJugador`,
  * que las ignora si no es el turno del jugador.
  */
 export default class PlayerViewController {
@@ -43,6 +46,15 @@ export default class PlayerViewController {
 				EventManager.accionDelJugador(evento.shiftKey ? Acciones.descender : Acciones.ascender);
 				break;
 			}
+		}
+	}
+
+	/** Calcula un camino hasta el tile; el jugador lo sigue en sus próximos turnos. Si no hay camino, no hace nada. */
+	public static resolverClick(tileDestino: Tile): void {
+		const jugador = useStore.getState().player;
+		const camino = aStar(obtenerGlobal(jugador.posicion), obtenerGlobal(tileDestino.posicion));
+		if (camino) {
+			jugador.movimientoComp.path = camino.map((posicion) => Mapa.obtenerTile(obtenerLocal(posicion)));
 		}
 	}
 

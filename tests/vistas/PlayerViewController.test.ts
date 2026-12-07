@@ -1,0 +1,103 @@
+import Entidad from '../../src/entidades/Entidad';
+import EntidadFactory from '../../src/entidades/EntidadFactory';
+import Mapa from '../../src/mapa/Mapa';
+import { obtenerGlobal, obtenerLocal } from '../../src/mapa/Posicion';
+import Tile from '../../src/mapa/Tile';
+import { useStore } from '../../src/store/store';
+import { EventManager } from '../../src/utils/event-manager/eventManager';
+import RNG from '../../src/utils/RNG/RNG';
+import PlayerViewController from '../../src/vistas/gamescreen/controllers/PlayerViewController';
+
+/** En `z = 1` todo es pared salvo lo que se excava. */
+function tile(x: number, y: number): Tile {
+	return Mapa.obtenerTile(obtenerLocal({ x, y, z: 1 }));
+}
+
+function excavarArea(x0: number, y0: number, x1: number, y1: number): void {
+	for (let x = x0; x <= x1; x++) {
+		for (let y = y0; y <= y1; y++) {
+			tile(x, y).terreno = EntidadFactory.crearEntidad('dirt floor');
+			tile(x, y).actor = null;
+		}
+	}
+}
+
+let jugador: Entidad;
+
+beforeEach(() => {
+	RNG.setSemilla('clic');
+	Mapa.reiniciar();
+	excavarArea(0, 0, 6, 6);
+	jugador = EntidadFactory.crearEntidad('player');
+	tile(1, 1).actor = jugador;
+	useStore.getState().usarComoPlayer(jugador);
+});
+
+describe('clic en un tile (ASTAR-6)', () => {
+
+	test('tile alcanzable | el camino empieza en un tile adyacente al jugador y termina en el destino', () => {
+		PlayerViewController.resolverClick(tile(5, 4));
+
+		const camino = jugador.movimientoComp.path;
+		expect(camino).toHaveLength(4);
+		const primerPaso = obtenerGlobal(camino[0].posicion);
+		expect(Math.max(Math.abs(primerPaso.x - 1), Math.abs(primerPaso.y - 1))).toBe(1);
+		expect(camino[camino.length - 1]).toBe(tile(5, 4));
+	});
+
+	test('pared | no asigna camino ni lanza error', () => {
+		expect(() => PlayerViewController.resolverClick(tile(10, 10))).not.toThrow();
+		expect(jugador.movimientoComp.path ?? []).toEqual([]);
+	});
+
+	test('tile sin camino posible | no asigna camino ni lanza error', () => {
+		excavarArea(20, 20, 22, 22);
+
+		expect(() => PlayerViewController.resolverClick(tile(21, 21))).not.toThrow();
+		expect(jugador.movimientoComp.path ?? []).toEqual([]);
+	});
+
+});
+
+describe('clic y movimiento hasta el tile', () => {
+
+	/** Simula los frames del game loop hasta que el jugador termina el camino (con un tope para no colgarse). */
+	function avanzarHastaTerminarCamino(): number {
+		let frames = 0;
+		while (jugador.movimientoComp.path?.length && frames < 100) {
+			EventManager.avanzar();
+			frames++;
+		}
+		return frames;
+	}
+
+	test('clic en un tile alcanzable | el jugador camina hasta él, un paso por frame', () => {
+		EventManager.reiniciar();
+		EventManager.agregar(jugador);
+
+		PlayerViewController.resolverClick(tile(5, 4));
+		const frames = avanzarHastaTerminarCamino();
+
+		expect(jugador.posicion).toEqual(tile(5, 4).posicion);
+		expect(frames).toBe(4);
+	});
+
+	test('clic rodeando una pared, con goblins en la cola | el jugador llega por el camino libre', () => {
+		for (let y = 0; y <= 5; y++) {
+			tile(3, y).terreno = EntidadFactory.crearEntidad('stone wall');
+		}
+		const goblin = EntidadFactory.crearEntidad('goblin');
+		tile(0, 6).actor = goblin;
+		goblin.aiComp.estados.idle = { actuar: () => true, enterState: jest.fn(), exitState: jest.fn() };
+		EventManager.reiniciar();
+		EventManager.agregar(jugador);
+		EventManager.agregar(goblin);
+
+		PlayerViewController.resolverClick(tile(5, 1));
+		avanzarHastaTerminarCamino();
+
+		expect(jugador.posicion).toEqual(tile(5, 1).posicion);
+		expect(tile(1, 1).actor).toBeNull();
+	});
+
+});

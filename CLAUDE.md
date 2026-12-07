@@ -51,7 +51,7 @@ Toda la lógica de juego que modifica el mundo vive en `entidades/acciones/` y s
 ### Vistas
 - Rutas en `src/App.tsx` (HashRouter, react-router v5): menú principal, `game screen`, `creador de entidades` (este último casi todo comentado).
 - `vistas/gamescreen/GameScreenVC.tsx` contiene el game loop: un ticker de PIXI a 15 FPS que redibuja solo los tiles en `player.visionComp.tilesVisibles` y llama a `EventManager.avanzar()`. El estado del juego vive en singletons estáticos (`Mapa`, `EventManager`, `Tiempo`), no en React; React solo se re-renderiza por el store de Zustand (`src/store/store.ts`: player, mensajes de consola, centro de pantalla).
-- Input de teclado en `controllers/PlayerViewController.ts` (numpad para moverse, `<` / shift+`<` para subir/bajar), registrado en un `useEffect` de `GameScreenVC` que lo quita al salir de la pantalla. Clic en un tile calcula un camino con `utils/path-finding/AStar.ts`.
+- Input de teclado en `controllers/PlayerViewController.ts` (numpad para moverse, `<` / shift+`<` para subir/bajar), registrado en un `useEffect` de `GameScreenVC` que lo quita al salir de la pantalla. Clic en un tile: `PlayerViewController.resolverClick` calcula un camino con `utils/path-finding/AStar.ts` (8 direcciones, sin incluir el origen, con un límite de nodos porque el mundo es infinito: devuelve `null` si no hay camino). Siguiendo un camino, el jugador no ataca: si el siguiente paso está ocupado o bloqueado, `PlayerAI` descarta el camino sin perder el turno.
 
 ## Especificaciones
 

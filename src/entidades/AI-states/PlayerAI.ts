@@ -1,4 +1,5 @@
-import { Direccion, Direcciones } from '../../mapa/Direcciones';
+import { Direcciones } from '../../mapa/Direcciones';
+import { PosicionLocal, obtenerGlobal } from '../../mapa/Posicion';
 import Acciones from '../acciones/Acciones';
 import Entidad from '../Entidad';
 import AIState from './AIState';
@@ -13,25 +14,42 @@ export default class PlayerAI implements AIState {
 	}
 
 	/**
-	 * Da el próximo paso de `movimientoComp.path`. Si el paso está bloqueado, descarta el camino
-	 * y no consume el turno: el `EventManager` vuelve a esperar el input del jugador.
+	 * Da el próximo paso de `movimientoComp.path`. Si el paso no es adyacente, está ocupado por un actor o es
+	 * intransitable, descarta el camino sin atacar ni consumir el turno: el `EventManager` vuelve a esperar el input.
 	 */
 	public actuar(entidad: Entidad): boolean {
 		const path = entidad.movimientoComp.path;
-		// Los pasos iguales a la posición actual no son movimientos (el A* incluye el tile de partida).
-		let direccion: Direccion | null = null;
-		while (!direccion && path.length) {
-			direccion = Direcciones.obtenerDireccionDesde(entidad.posicion, path.shift().posicion);
+		// Un paso igual a la posición actual no es un movimiento.
+		while (path.length && distancia(entidad.posicion, path[0].posicion) === 0) {
+			path.shift();
 		}
-		if (!direccion) {
+		if (!path.length) {
 			// El camino terminaba en el propio tile: el jugador espera un turno.
 			return Acciones.esperar(entidad);
 		}
-		const consumioTurno = Acciones.bump(entidad, direccion);
-		if (!consumioTurno) {
-			entidad.movimientoComp.path = [];
+
+		const siguiente = path[0];
+		if (distancia(entidad.posicion, siguiente.posicion) !== 1 ||
+				siguiente.actor ||
+				siguiente.terreno.flags.has('INTRANSITABLE')) {
+			return this.descartarCamino(entidad);
 		}
-		return consumioTurno;
+		path.shift();
+		const direccion = Direcciones.obtenerDireccionDesde(entidad.posicion, siguiente.posicion);
+		return Acciones.bump(entidad, direccion) || this.descartarCamino(entidad);
 	}
-	
+
+	private descartarCamino(entidad: Entidad): false {
+		entidad.movimientoComp.path = [];
+		return false;
+	}
+
+}
+
+/** Distancia de Chebyshev entre dos posiciones; `Infinity` si están en distinto nivel. */
+function distancia(a: PosicionLocal, b: PosicionLocal): number {
+	const globalA = obtenerGlobal(a);
+	const globalB = obtenerGlobal(b);
+	if (globalA.z !== globalB.z) return Infinity;
+	return Math.max(Math.abs(globalA.x - globalB.x), Math.abs(globalA.y - globalB.y));
 }

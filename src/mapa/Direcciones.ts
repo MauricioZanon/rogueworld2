@@ -19,6 +19,9 @@ const SENTIDO_HORARIO: readonly Direccion[] = [NORTE, NORESTE, ESTE, SUDESTE, SU
 
 export namespace Direcciones {
 
+	/** Las 8 direcciones, en sentido horario empezando por el norte. */
+	export const TODAS = SENTIDO_HORARIO;
+
 	/** Devuelve la constante exportada con esos `x`/`y`, o `null` si no corresponden a ninguna (por ejemplo `{x: 0, y: 0}`). */
 	export function buscar(x: number, y: number): Direccion | null {
 		return SENTIDO_HORARIO.find((direccion) => direccion.x === x && direccion.y === y) ?? null;

@@ -3,7 +3,7 @@ import React, { useEffect, useState } from 'react';
 import Entidad from '../../entidades/Entidad';
 import EntidadFactory from '../../entidades/EntidadFactory';
 import Mapa from '../../mapa/Mapa';
-import { PosicionLocal, modificarTx, modificarTy, obtenerGlobal, obtenerLocal } from '../../mapa/Posicion';
+import { PosicionLocal, modificarTx, modificarTy } from '../../mapa/Posicion';
 import Tile from '../../mapa/Tile';
 import { crearMundoInicial } from '../../mapa/builder/WorldBuilder';
 import { useStore } from '../../store/store';
@@ -11,7 +11,6 @@ import SideBarVC from './components/SideBarVC';
 import PlayerViewController from './controllers/PlayerViewController';
 import './estilosGameScreen.css';
 import { Tiempo } from '../../utils/tiempo/Tiempo';
-import { aStar } from '../../utils/path-finding/AStar';
 import { EventManager } from '../../utils/event-manager/eventManager';
 
 let app: PIXI.Application;
@@ -85,15 +84,9 @@ export default function GameScreenVC(): React.JSX.Element {
 				fondos[i][j] = fondo;
 
 				fondo.eventMode = 'static';
-				fondo.on("click", () => onClick(i, j));
+				fondo.on("click", () => PlayerViewController.resolverClick(tiles[i][j]));
 			}
 		}
-	}
-
-	function onClick(i: number, j: number): void {
-		const path = aStar(obtenerGlobal(player.posicion), obtenerGlobal(tiles[i][j].posicion));
-		player.movimientoComp.path = path.map((t) => Mapa.obtenerTile(obtenerLocal(t)));
-		// EventManager.avanzar();
 	}
 
 	function inicializarSimbolos(): void {
@@ -104,6 +97,8 @@ export default function GameScreenVC(): React.JSX.Element {
 				const simbolo = new PIXI.Text("");
 				simbolo.position.set(tamañoTiles * i, tamañoTiles * j);
 				simbolo.anchor.set(0.5);
+				// El texto es más alto que el tile: si recibiera clics, un clic cerca del borde caería en el tile vecino.
+				simbolo.eventMode = 'none';
 				simbolo.x += tamañoTiles / 2;
 				simbolo.y += tamañoTiles / 2;
 				simbolo.style = {

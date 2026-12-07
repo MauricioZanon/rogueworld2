@@ -1,0 +1,175 @@
+import EntidadFactory from '../../../src/entidades/EntidadFactory';
+import Chunk from '../../../src/mapa/Chunk';
+import Mapa from '../../../src/mapa/Mapa';
+import { ChunkPos, PosicionGlobal, obtenerLocal, toString } from '../../../src/mapa/Posicion';
+import Tile from '../../../src/mapa/Tile';
+import { aStar } from '../../../src/utils/path-finding/AStar';
+import RNG from '../../../src/utils/RNG/RNG';
+
+/** Los chunks subterráneos son todo pared: en `z = 1` solo es transitable lo que se excava. */
+const Z = 1;
+
+function tile(x: number, y: number, z = Z): Tile {
+	return Mapa.obtenerTile(obtenerLocal({ x, y, z }));
+}
+
+function piso(x: number, y: number, z = Z): void {
+	const t = tile(x, y, z);
+	t.terreno = EntidadFactory.crearEntidad('dirt floor');
+	t.feature = null;
+	t.actor = null;
+}
+
+function pared(x: number, y: number, z = Z): void {
+	tile(x, y, z).terreno = EntidadFactory.crearEntidad('stone wall');
+}
+
+function excavarArea(x0: number, y0: number, x1: number, y1: number): void {
+	for (let x = x0; x <= x1; x++) {
+		for (let y = y0; y <= y1; y++) {
+			piso(x, y);
+		}
+	}
+}
+
+function distancia(a: PosicionGlobal, b: PosicionGlobal): number {
+	return Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y));
+}
+
+/** Cada paso es adyacente al anterior (empezando por el origen), transitable y del mismo nivel; el último es el destino. */
+function verificarCamino(camino: PosicionGlobal[], origen: PosicionGlobal, destino: PosicionGlobal): void {
+	let anterior = origen;
+	for (const paso of camino) {
+		expect(Number.isFinite(paso.x) && Number.isFinite(paso.y)).toBe(true);
+		expect(paso.z).toBe(origen.z);
+		expect(distancia(anterior, paso)).toBe(1);
+		expect(tile(paso.x, paso.y, paso.z).terreno.flags.has('INTRANSITABLE')).toBe(false);
+		anterior = paso;
+	}
+	expect(camino[camino.length - 1]).toEqual(destino);
+}
+
+beforeEach(() => {
+	RNG.setSemilla('a estrella');
+	Mapa.reiniciar();
+});
+
+describe('caminos encontrados', () => {
+
+	test('área abierta de (0,0) a (5,3) | 5 pasos y el primero es adyacente al origen (ASTAR-2)', () => {
+		excavarArea(-5, -5, 10, 8);
+		const origen = { x: 0, y: 0, z: Z };
+		const destino = { x: 5, y: 3, z: Z };
+
+		const camino = aStar(origen, destino);
+
+		expect(camino).toHaveLength(5);
+		expect(camino[0]).not.toEqual(origen);
+		verificarCamino(camino, origen, destino);
+	});
+
+	test.each([
+		[7, 2],
+		[-6, 4],
+		[3, -8],
+		[10, 10],
+	])('área abierta hasta (%i,%i) | largo igual a la distancia de Chebyshev (ASTAR-3)', (x, y) => {
+		excavarArea(-12, -12, 12, 12);
+		const origen = { x: 0, y: 0, z: Z };
+		const destino = { x, y, z: Z };
+
+		const camino = aStar(origen, destino);
+
+		expect(camino).toHaveLength(distancia(origen, destino));
+		verificarCamino(camino, origen, destino);
+	});
+
+	test('pared con un hueco entre origen y destino | el camino pasa por el hueco', () => {
+		excavarArea(0, 0, 10, 10);
+		for (let y = 0; y <= 10; y++) {
+			if (y !== 8) pared(5, y);
+		}
+		const origen = { x: 2, y: 2, z: Z };
+		const destino = { x: 8, y: 2, z: Z };
+
+		const camino = aStar(origen, destino);
+
+		expect(camino).toContainEqual({ x: 5, y: 8, z: Z });
+		verificarCamino(camino, origen, destino);
+	});
+
+	test('cruzando chunks en coordenadas negativas | posiciones válidas', () => {
+		excavarArea(-30, -30, 5, 5);
+		const origen = { x: -3, y: -3, z: Z };
+		const destino = { x: 3, y: 3, z: Z };
+
+		const camino = aStar(origen, destino);
+
+		expect(camino).toHaveLength(6);
+		verificarCamino(camino, origen, destino);
+
+		const lejos = { x: -28, y: -27, z: Z };
+		const caminoLejos = aStar(destino, lejos);
+		expect(caminoLejos).toHaveLength(distancia(destino, lejos));
+		verificarCamino(caminoLejos, destino, lejos);
+	});
+
+});
+
+describe('sin camino (ASTAR-1, ASTAR-4, ASTAR-5)', () => {
+
+	test('destino igual al origen | null', () => {
+		excavarArea(0, 0, 3, 3);
+		expect(aStar({ x: 1, y: 1, z: Z }, { x: 1, y: 1, z: Z })).toBeNull();
+	});
+
+	test('destino intransitable | null', () => {
+		excavarArea(0, 0, 3, 3);
+		pared(3, 3);
+		expect(aStar({ x: 1, y: 1, z: Z }, { x: 3, y: 3, z: Z })).toBeNull();
+	});
+
+	test('destino en otro nivel | null', () => {
+		excavarArea(0, 0, 3, 3);
+		piso(2, 2, 2);
+		expect(aStar({ x: 1, y: 1, z: Z }, { x: 2, y: 2, z: 2 })).toBeNull();
+	});
+
+	test('destino encerrado por paredes en la superficie | null, generando una cantidad acotada de chunks', () => {
+		const obtenerChunk = Mapa.obtenerChunk.bind(Mapa);
+		const chunksPedidos = new Set<string>();
+		const espia = jest.spyOn(Mapa, 'obtenerChunk').mockImplementation((posicion: ChunkPos): Chunk => {
+			chunksPedidos.add(toString(posicion));
+			if (chunksPedidos.size > 50) {
+				// Sin este corte, una búsqueda que no termina colgaría el test en vez de fallar.
+				throw new Error('aStar generó más de 50 chunks');
+			}
+			return obtenerChunk(posicion);
+		});
+		const destino = { x: 10, y: 10, z: 0 };
+		piso(0, 0, 0);
+		piso(destino.x, destino.y, 0);
+		for (let dx = -1; dx <= 1; dx++) {
+			for (let dy = -1; dy <= 1; dy++) {
+				if (dx || dy) pared(destino.x + dx, destino.y + dy, 0);
+			}
+		}
+
+		const camino = aStar({ x: 0, y: 0, z: 0 }, destino);
+
+		expect(camino).toBeNull();
+		expect(chunksPedidos.size).toBeLessThanOrEqual(50);
+		espia.mockRestore();
+	});
+
+	test('destino alcanzable pero más lejos que el máximo de nodos | null', () => {
+		excavarArea(0, 0, 30, 0);
+		expect(aStar({ x: 0, y: 0, z: Z }, { x: 30, y: 0, z: Z }, 10)).toBeNull();
+		expect(aStar({ x: 0, y: 0, z: Z }, { x: 30, y: 0, z: Z })).toHaveLength(30);
+	});
+
+	test('coordenadas inválidas | error que lo indica', () => {
+		expect(() => aStar({ x: NaN, y: 0, z: Z }, { x: 1, y: 1, z: Z })).toThrow(/NaN/);
+	});
+
+});

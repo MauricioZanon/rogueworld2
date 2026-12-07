@@ -1,131 +1,144 @@
+import { Direcciones } from '../../mapa/Direcciones';
 import Mapa from '../../mapa/Mapa';
-import { PosicionGlobal, obtenerGlobal, obtenerLocal } from '../../mapa/Posicion';
+import { PosicionGlobal, obtenerLocal } from '../../mapa/Posicion';
 
-export function aStar(start: PosicionGlobal, goal: PosicionGlobal): PosicionGlobal[] | null {
+/** Alcanza para cruzar la pantalla con desvíos. El mundo es infinito: sin un límite, un destino inalcanzable cuelga el juego. */
+export const MAX_NODOS_POR_DEFECTO = 2000;
 
-	const openSet = new MinHeap();
-	openSet.insert(start, 0);
+/**
+ * Camino más corto entre dos posiciones del mismo nivel, moviéndose en 8 direcciones con costo 1 por paso.
+ * Solo atraviesa tiles sin `INTRANSITABLE`; ignora a los actores.
+ * @returns los pasos sin incluir el origen (el primero es adyacente a él), o `null` si no hay camino,
+ * si el destino es el origen o es intransitable, o si la búsqueda revisa más de `maxNodos` tiles.
+ */
+export function aStar(origen: PosicionGlobal, destino: PosicionGlobal, maxNodos = MAX_NODOS_POR_DEFECTO): PosicionGlobal[] | null {
+	validar(origen, 'origen');
+	validar(destino, 'destino');
+	if (origen.z !== destino.z || distancia(origen, destino) === 0 || esIntransitable(destino)) {
+		return null;
+	}
 
-	const cameFrom: Record<string, PosicionGlobal | null> = {};
-	const gScore: Record<string, number> = {};
-	const fScore: Record<string, number> = {};
+	const abiertos = new MinHeap();
+	const cerrados = new Set<string>();
+	const vieneDe = new Map<string, PosicionGlobal>();
+	const costos = new Map<string, number>([[clave(origen), 0]]);
+	abiertos.insertar(origen, distancia(origen, destino));
 
-	cameFrom[pointToKey(start)] = null;
-	gScore[pointToKey(start)] = 0;
-	fScore[pointToKey(start)] = heuristic(start, goal);
-
-	while (!openSet.isEmpty()) {
-		const current = openSet.extractMin().point;
-
-		if (current.x === goal.x && current.y === goal.y) {
-			return reconstructPath(cameFrom, current);
+	let nodosRevisados = 0;
+	while (!abiertos.estaVacio()) {
+		const actual = abiertos.extraerMinimo();
+		const claveActual = clave(actual);
+		// El heap admite duplicados: una posición ya cerrada se saltea.
+		if (cerrados.has(claveActual)) continue;
+		if (actual.x === destino.x && actual.y === destino.y) {
+			return reconstruirCamino(vieneDe, actual);
 		}
+		if (++nodosRevisados > maxNodos) {
+			return null;
+		}
+		cerrados.add(claveActual);
 
-		const neighbors = Mapa.obtenerTilesAdyacentes(obtenerLocal(current)).map((t) => obtenerGlobal(t.posicion));
-		for (const neighbor of neighbors) {
-			const tile = Mapa.obtenerTile(obtenerLocal(neighbor)); // FIXME se está enviando una posición llena de NaNs
-			if (tile.terreno.flags.has("INTRANSITABLE")) continue; // Celda bloqueada
-
-			const tentativeGScore = gScore[pointToKey(current)] + 1;
-
-			if (tentativeGScore < (gScore[pointToKey(neighbor)] ?? Infinity)) {
-				cameFrom[pointToKey(neighbor)] = current;
-				gScore[pointToKey(neighbor)] = tentativeGScore;
-				fScore[pointToKey(neighbor)] = tentativeGScore + heuristic(neighbor, goal);
-
-				if (!openSet.has(neighbor)) {
-					openSet.insert(neighbor, fScore[pointToKey(neighbor)]);
-				}
-			}
+		const costoVecino = costos.get(claveActual) + 1;
+		for (const direccion of Direcciones.TODAS) {
+			const vecino: PosicionGlobal = { x: actual.x + direccion.x, y: actual.y + direccion.y, z: actual.z };
+			const claveVecino = clave(vecino);
+			if (cerrados.has(claveVecino) || costoVecino >= (costos.get(claveVecino) ?? Infinity)) continue;
+			if (esIntransitable(vecino)) continue;
+			costos.set(claveVecino, costoVecino);
+			vieneDe.set(claveVecino, actual);
+			abiertos.insertar(vecino, costoVecino + distancia(vecino, destino));
 		}
 	}
 
 	return null;
-	
 }
 
-// Heurística de Manhattan
-function heuristic(a: PosicionGlobal, b: PosicionGlobal): number {
-	return Math.abs(a.x - b.x) + Math.abs(a.y - b.y);
-}
-
-function pointToKey(point: PosicionGlobal): string {
-	return `${point.x},${point.y}`;
-}
-
-function reconstructPath(cameFrom: Record<string, PosicionGlobal | null>, current: PosicionGlobal): PosicionGlobal[] {
-	const path = [current];
-	while (cameFrom[pointToKey(current)] !== null) {
-		current = cameFrom[pointToKey(current)]!;
-		path.push(current);
+function validar(posicion: PosicionGlobal, nombre: string): void {
+	if (![posicion.x, posicion.y, posicion.z].every(Number.isFinite)) {
+		throw new Error(`aStar: posición de ${nombre} inválida: ${JSON.stringify(posicion)} (x: ${posicion.x}, y: ${posicion.y}, z: ${posicion.z})`);
 	}
-	return path.reverse();
+}
+
+function esIntransitable(posicion: PosicionGlobal): boolean {
+	return Mapa.obtenerTile(obtenerLocal(posicion)).terreno.flags.has('INTRANSITABLE');
+}
+
+/** Distancia de Chebyshev: con diagonales de costo 1 es la cantidad mínima de pasos, así que no sobrestima. */
+function distancia(a: PosicionGlobal, b: PosicionGlobal): number {
+	return Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y));
+}
+
+function clave(posicion: PosicionGlobal): string {
+	return `${posicion.x},${posicion.y},${posicion.z}`;
+}
+
+/** Los pasos desde el origen (excluido) hasta `actual`. */
+function reconstruirCamino(vieneDe: Map<string, PosicionGlobal>, actual: PosicionGlobal): PosicionGlobal[] {
+	const camino = [actual];
+	let anterior = vieneDe.get(clave(actual));
+	while (anterior && vieneDe.has(clave(anterior))) {
+		camino.push(anterior);
+		anterior = vieneDe.get(clave(anterior));
+	}
+	return camino.reverse();
 }
 
 class MinHeap {
-	private heap: { point: PosicionGlobal; priority: number }[] = [];
+	private readonly heap: { posicion: PosicionGlobal; prioridad: number }[] = [];
 
-	insert(point: PosicionGlobal, priority: number) {
-		this.heap.push({ point, priority });
-		this.bubbleUp();
+	public insertar(posicion: PosicionGlobal, prioridad: number): void {
+		this.heap.push({ posicion, prioridad });
+		this.subir();
 	}
 
-	extractMin(): { point: PosicionGlobal; priority: number } {
-		const min = this.heap[0];
-		const end = this.heap.pop()!;
+	public extraerMinimo(): PosicionGlobal {
+		const minimo = this.heap[0];
+		const ultimo = this.heap.pop();
 		if (this.heap.length > 0) {
-			this.heap[0] = end;
-			this.bubbleDown();
+			this.heap[0] = ultimo;
+			this.bajar();
 		}
-		return min;
+		return minimo.posicion;
 	}
 
-	isEmpty(): boolean {
+	public estaVacio(): boolean {
 		return this.heap.length === 0;
 	}
 
-	has(point: PosicionGlobal): boolean {
-		return this.heap.some((node) => node.point.x === point.x && node.point.y === point.y);
-	}
-
-	private bubbleUp() {
-		let index = this.heap.length - 1;
-		const element = this.heap[index];
-		while (index > 0) {
-			const parentIndex = Math.floor((index - 1) / 2);
-			const parent = this.heap[parentIndex];
-			if (element.priority >= parent.priority) break;
-			this.heap[index] = parent;
-			index = parentIndex;
+	private subir(): void {
+		let indice = this.heap.length - 1;
+		const elemento = this.heap[indice];
+		while (indice > 0) {
+			const indicePadre = Math.floor((indice - 1) / 2);
+			const padre = this.heap[indicePadre];
+			if (elemento.prioridad >= padre.prioridad) break;
+			this.heap[indice] = padre;
+			indice = indicePadre;
 		}
-		this.heap[index] = element;
+		this.heap[indice] = elemento;
 	}
 
-	private bubbleDown() {
-		let index = 0;
-		const length = this.heap.length;
-		const element = this.heap[0];
+	private bajar(): void {
+		let indice = 0;
+		const largo = this.heap.length;
+		const elemento = this.heap[0];
 		while (true) {
-			const leftChildIndex = (2 * index) + 1;
-			const rightChildIndex = (2 * index) + 2;
-			let swap = null;
+			const izquierdo = (2 * indice) + 1;
+			const derecho = (2 * indice) + 2;
+			let menor = indice;
+			let prioridadMenor = elemento.prioridad;
 
-			if (leftChildIndex < length) {
-				const leftChild = this.heap[leftChildIndex];
-				if (leftChild.priority < element.priority) {
-					swap = leftChildIndex;
-				}
+			if (izquierdo < largo && this.heap[izquierdo].prioridad < prioridadMenor) {
+				menor = izquierdo;
+				prioridadMenor = this.heap[izquierdo].prioridad;
 			}
-			if (rightChildIndex < length) {
-				const rightChild = this.heap[rightChildIndex];
-				if (rightChild.priority < (swap === null ? element.priority : this.heap[leftChildIndex].priority)) {
-					swap = rightChildIndex;
-				}
+			if (derecho < largo && this.heap[derecho].prioridad < prioridadMenor) {
+				menor = derecho;
 			}
-			if (swap === null) break;
-			this.heap[index] = this.heap[swap];
-			index = swap;
+			if (menor === indice) break;
+			this.heap[indice] = this.heap[menor];
+			indice = menor;
 		}
-		this.heap[index] = element;
+		this.heap[indice] = elemento;
 	}
 }

@@ -22,7 +22,7 @@ Flujo por especificación: leer los requisitos → escribir los tests de los cri
 | 3 | Direcciones y posiciones | Hecho | 1 |
 | 4 | Datos de entidades | Hecho | 1 |
 | 5 | Sistema de turnos | Hecho | 3, 4 |
-| 6 | Búsqueda de caminos (A*) | Pendiente | 3, 5 |
+| 6 | Búsqueda de caminos (A*) | Hecho | 3, 5 |
 | 7 | Rendimiento del FOV y el dibujado | Pendiente | 1, 2 |
 | 8 | Consola de mensajes | Pendiente | 1 |
 
@@ -376,6 +376,15 @@ Archivos: `src/utils/path-finding/AStar.ts`, `src/entidades/AI-states/PlayerAI.t
 2. Límite de nodos, heurística, exclusión del origen, `z` en las claves.
 3. Manejo de `null` en `onClick` y validación del paso en `PlayerAI`.
 4. Investigar y resolver el `FIXME` de posiciones con `NaN`.
+
+### Notas de implementación
+
+- `aStar(origen, destino, maxNodos = 2000)`: el tercer parámetro es el límite de nodos (`MAX_NODOS_POR_DEFECTO`). Los vecinos se calculan en coordenadas globales con `Direcciones.TODAS` (las 8 direcciones), sin pasar por `Mapa.obtenerTilesAdyacentes`.
+- El heap admite duplicados y los nodos ya cerrados se saltean al extraerlos; se eliminó `has`.
+- `FIXME` del `NaN`: no se pudo reproducir. Con la implementación nueva, un test cruza chunks en coordenadas negativas sin problemas, y `aStar` lanza un error que muestra la posición si recibe coordenadas que no son números finitos, para encontrar el origen si vuelve a pasar.
+- El clic pasó a `PlayerViewController.resolverClick(tile)`, que toma al jugador del store (antes usaba el del primer render) y no hace nada si no hay camino.
+- `PlayerAI` descarta el camino sin consumir el turno si el siguiente paso no es adyacente, tiene un actor o es intransitable.
+- ASTAR-8 (dejar de seguir el camino al recibir daño o ver un enemigo) queda pendiente.
 
 ### Fuera de alcance
 
