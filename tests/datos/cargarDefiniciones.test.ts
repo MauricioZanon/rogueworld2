@@ -211,10 +211,10 @@ describe('cargarDefiniciones', () => {
 	describe('estados de IA', () => {
 
 		test('con un estado de IA inexistente en varias entidades | un único aviso', () => {
-			cargar([actorConIA('goblin', 'meleeCombat'), actorConIA('orco', 'meleeCombat')]);
+			cargar([actorConIA('goblin', 'rangedCombat'), actorConIA('orco', 'rangedCombat')]);
 
 			expect(avisos).toHaveBeenCalledTimes(1);
-			expect(avisos.mock.calls[0][0]).toMatch(/meleeCombat/);
+			expect(avisos.mock.calls[0][0]).toMatch(/rangedCombat/);
 		});
 
 		test('con todos los estados de IA existentes | sin avisos', () => {

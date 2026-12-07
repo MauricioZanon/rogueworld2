@@ -90,6 +90,11 @@ export namespace EventManager {
 		return terminada;
 	}
 
+	/** El jugador (la entidad con el flag `JUGADOR`) si está en la cola, o `null`. */
+	export function obtenerJugador(): Entidad | null {
+		return cola.find(esJugador) ?? null;
+	}
+
 	/** Copia de la cola, en orden de actuación. */
 	export function obtenerCola(): Entidad[] {
 		return [...cola];

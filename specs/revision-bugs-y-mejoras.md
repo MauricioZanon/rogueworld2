@@ -326,6 +326,7 @@ Mediciones en jest antes y después (diciembre 2026):
    - `regeneracion` está en los datos pero no se usa.
 6. **El costo de las acciones** es siempre 900–1100 ms. Podría depender de la acción y de `DEX`.
 7. **IA**: no existen `meleeCombat` ni `searching`, así que los goblins nunca persiguen al jugador. Solo pelean si chocan caminando al azar.
+   - **Hecho (`meleeCombat`)**: `MeleeCombatAI` persigue y ataca al jugador cuando lo ve (visión simétrica con el FOV del jugador, `puedeVer`), y `RandomWalkAI` pasa a combate al verlo. Si lo pierde de vista va a la última posición donde lo vio y después pasa a `searching`, que sigue sin existir (usa `randomWalk`). Tests en `tests/entidades/AI-states/MeleeCombatAI.test.ts`.
 8. **La consola no tiene límite de mensajes**: ya figura como fuera de alcance en la spec 8.
 
 ### Código y arquitectura

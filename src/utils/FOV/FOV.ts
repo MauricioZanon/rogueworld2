@@ -1,7 +1,7 @@
 import Entidad from '../../entidades/Entidad';
 import { VisionComp } from '../../entidades/componentes/VisionComp';
 import Mapa from '../../mapa/Mapa';
-import { obtenerGlobal, obtenerLocal } from '../../mapa/Posicion';
+import { distanciaEntre, obtenerGlobal, obtenerLocal } from '../../mapa/Posicion';
 import Tile from '../../mapa/Tile';
 
 type Slope = {
@@ -19,13 +19,29 @@ type Slope = {
 
 /**
  * Recalcula el FOV después de que el actor se movió, solo si alguien lo usa. Hoy solo se usa el del jugador:
- * calcular el de cada NPC en cada paso era casi todo el costo de un turno.
- * Cuando la IA necesite ver (perseguir al jugador), decidir acá qué NPC lo calculan.
+ * calcular el de cada NPC en cada paso era casi todo el costo de un turno. Los NPC ven al jugador con `puedeVer`,
+ * que usa el FOV del jugador.
  */
 export function actualizarVision(actor: Entidad): void {
 	if (actor.flags.has('JUGADOR')) {
 		calcularFOV(actor);
 	}
+}
+
+/**
+ * Si `observador` ve a `objetivo`: están en el mismo nivel, a una distancia dentro del rango de visión del
+ * observador, y el objetivo ve el tile del observador. Usa el FOV del objetivo (la visión es simétrica), así que
+ * el objetivo tiene que tener su FOV calculado: hoy, solo el jugador. Así un NPC nunca ve al jugador sin que el
+ * jugador lo vea a él, y no hace falta calcular el FOV de cada NPC.
+ */
+export function puedeVer(observador: Entidad, objetivo: Entidad): boolean {
+	const rango = observador.visionComp?.rango;
+	const visiblesDelObjetivo = objetivo.visionComp?.tilesVisibles;
+	if (!rango || !visiblesDelObjetivo || !observador.posicion || !objetivo.posicion) {
+		return false;
+	}
+	return distanciaEntre(observador.posicion, objetivo.posicion) <= rango &&
+		visiblesDelObjetivo.has(Mapa.obtenerTile(observador.posicion));
 }
 
 export function calcularFOV(entity: Entidad): void {

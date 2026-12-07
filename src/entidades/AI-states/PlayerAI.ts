@@ -1,5 +1,5 @@
 import { Direcciones } from '../../mapa/Direcciones';
-import { PosicionLocal, obtenerGlobal } from '../../mapa/Posicion';
+import { distanciaEntre as distancia } from '../../mapa/Posicion';
 import Acciones from '../acciones/Acciones';
 import Entidad from '../Entidad';
 import { Vigilancia } from '../componentes/MovimientoComp';
@@ -78,12 +78,4 @@ function enemigosVisibles(entidad: Entidad): Set<Entidad> {
 		if (tile.actor && tile.actor !== entidad) enemigos.add(tile.actor);
 	});
 	return enemigos;
-}
-
-/** Distancia de Chebyshev entre dos posiciones; `Infinity` si están en distinto nivel. */
-function distancia(a: PosicionLocal, b: PosicionLocal): number {
-	const globalA = obtenerGlobal(a);
-	const globalB = obtenerGlobal(b);
-	if (globalA.z !== globalB.z) return Infinity;
-	return Math.max(Math.abs(globalA.x - globalB.x), Math.abs(globalA.y - globalB.y));
 }

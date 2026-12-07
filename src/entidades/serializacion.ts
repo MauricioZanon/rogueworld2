@@ -20,6 +20,8 @@ export type ActorSerializado = {
 		estadoActual: AIComp['estadoActual'],
 		proximoTurno: number,
 		estaActivo: boolean,
+		/** Dónde vio al jugador por última vez, si lo está persiguiendo. */
+		ultimaPosicionVista?: PosicionLocal,
 	},
 	/** Las posiciones de los tiles del camino que está siguiendo. */
 	camino?: PosicionLocal[],
@@ -41,8 +43,11 @@ export function serializar(actor: Actor): ActorSerializado {
 		datos.salud = actor.statsComp.salud.actual;
 	}
 	if (actor.aiComp) {
-		const { estadoActual, proximoTurno, estaActivo } = actor.aiComp;
+		const { estadoActual, proximoTurno, estaActivo, ultimaPosicionVista } = actor.aiComp;
 		datos.ia = { estadoActual, proximoTurno, estaActivo };
+		if (ultimaPosicionVista) {
+			datos.ia.ultimaPosicionVista = { ...ultimaPosicionVista };
+		}
 	}
 	if (actor.movimientoComp?.path) {
 		datos.camino = actor.movimientoComp.path.map((tile) => ({ ...tile.posicion }));

@@ -29,6 +29,14 @@ export function sonIguales(a: PosicionLocal, b: PosicionLocal): boolean {
 	return a.cx === b.cx && a.cy === b.cy && a.cz === b.cz && a.tx === b.tx && a.ty === b.ty;
 }
 
+/** Distancia de Chebyshev (la cantidad de pasos, con diagonales); `Infinity` si están en distinto nivel. */
+export function distanciaEntre(a: PosicionLocal, b: PosicionLocal): number {
+	const globalA = obtenerGlobal(a);
+	const globalB = obtenerGlobal(b);
+	if (globalA.z !== globalB.z) return Infinity;
+	return Math.max(Math.abs(globalA.x - globalB.x), Math.abs(globalA.y - globalB.y));
+}
+
 export function aplicarDireccion (posicion: PosicionLocal, direccion: Direccion): PosicionLocal {
 	const resultado: PosicionLocal = { ...posicion };
 	resultado.tx += direccion.x;

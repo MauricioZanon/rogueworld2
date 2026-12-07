@@ -141,6 +141,7 @@ describe('serialización', () => {
 		goblin.posicion = { cx: 1, cy: -2, cz: 1, tx: 4, ty: 5 };
 		goblin.aiComp.proximoTurno = 42;
 		goblin.aiComp.estadoActual = 'combat';
+		goblin.aiComp.ultimaPosicionVista = { cx: 1, cy: -2, cz: 1, tx: 9, ty: 5 };
 
 		const copia = deserializar(JSON.parse(JSON.stringify(serializar(goblin))));
 
@@ -150,6 +151,7 @@ describe('serialización', () => {
 		expect(copia.posicion).toEqual(goblin.posicion);
 		expect(copia.aiComp.proximoTurno).toBe(42);
 		expect(copia.aiComp.estadoActual).toBe('combat');
+		expect(copia.aiComp.ultimaPosicionVista).toEqual(goblin.aiComp.ultimaPosicionVista);
 		// Los estados se arman desde la definición: el mismo tipo de estado, no el mismo objeto.
 		expect(copia.aiComp.estados.idle.constructor).toBe(goblin.aiComp.estados.idle.constructor);
 		expect(copia.renderComp).toBe(goblin.renderComp);

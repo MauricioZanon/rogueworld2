@@ -1,8 +1,9 @@
 import { DatosIA } from '../../datos/esquemas/componentes';
+import { PosicionLocal } from '../../mapa/Posicion';
 import AIState from '../AI-states/AIState';
 import { AIStateFactory } from '../AI-states/AIStateFactory';
 
-type Estado = keyof DatosIA;
+export type Estado = keyof DatosIA;
 
 export type ColeccionEstados = {
 	[key in Estado]: AIState
@@ -14,6 +15,8 @@ export default class AIComp {
 	public estados = {} as ColeccionEstados;
 	public estaActivo = true;
 	public proximoTurno = 0;
+	/** En combate: dónde vio al jugador por última vez. Si lo pierde de vista, va hasta ahí a buscarlo. */
+	public ultimaPosicionVista?: PosicionLocal;
 
 	/** Los estados que no existen usan el estado `idle` en su lugar. */
 	public constructor (infoEstados: DatosIA) {
