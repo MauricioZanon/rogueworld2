@@ -1,23 +1,18 @@
 import React from 'react';
 import ConsolaVC from './ConsolaVC';
 import { PosicionLocal } from '../../../mapa/Posicion';
-import { useStore } from '../../../store/store';
-import Entidad from '../../../entidades/Entidad';
+import { SaludJugador, useStore } from '../../../store/store';
 
+/**
+ * Todo sale del store y no de las entidades o de `Tiempo`: cambian fuera de React y no provocarían un re-render.
+ * El game loop los copia con `sincronizarSidebar`.
+ */
 export default function SideBarVC(): React.JSX.Element {
 
-	const player: Entidad = useStore((state) => state.player);
 	const centroPantalla: PosicionLocal = useStore((state) => state.centroPantalla);
-	// Del store y no de `Tiempo`: el reloj avanza fuera de React y no provocaría un re-render.
+	const salud: SaludJugador = useStore((state) => state.saludJugador);
 	const hora: string = useStore((state) => state.hora);
-
-	function playercurrentHp(): number {
-		return player.statsComp.salud.actual;
-	}
-
-	function playerMaxHp(): number {
-		return player.statsComp.salud.max;
-	}
+	const partidaTerminada: boolean = useStore((state) => state.partidaTerminada);
 
 	function posicion(): string {
 		const {cx, cy, cz, tx, ty} = centroPantalla;
@@ -26,9 +21,10 @@ export default function SideBarVC(): React.JSX.Element {
 
 	return (
 		<div className="side-bar">
+			{ partidaTerminada && <div className="partida-terminada">Has muerto</div> }
 			{ posicion() }
 			<br />
-			{ playercurrentHp() } / { playerMaxHp() }
+			{ salud.actual } / { salud.max }
 			<br />
 			{ hora }
 			<br />

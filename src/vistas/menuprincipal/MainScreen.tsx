@@ -1,12 +1,8 @@
 import React, { MouseEventHandler } from 'react';
-import EntidadFactory from '../../entidades/EntidadFactory';
-import { crearMundoInicial } from '../../mapa/builder/WorldBuilder';
 import './styles.css';
 import { Link } from 'react-router-dom';
-import { useStore } from '../../store/store';
 import { NombreVista } from '../../App';
-import { EventManager } from '../../utils/event-manager/eventManager';
-import Mapa from '../../mapa/Mapa';
+import { comenzarNuevaPartida } from '../../utils/partida/nuevaPartida';
 
 export default class MainScreen extends React.Component {
 	public render(): React.JSX.Element {
@@ -31,12 +27,6 @@ export default class MainScreen extends React.Component {
 	}
 
 	private comenzarNuevoJuego(): void {
-		// Sin esto, el jugador y los goblins de una partida anterior seguirían en la cola de turnos.
-		EventManager.reiniciar();
-		Mapa.reiniciar();
-		const player = EntidadFactory.crearEntidad('player');
-		useStore.getState().usarComoPlayer(player);
-		// Ubica al jugador y calcula su FOV.
-		crearMundoInicial();
+		comenzarNuevaPartida();
 	}
 }

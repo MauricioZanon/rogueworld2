@@ -1,4 +1,3 @@
-import Chunk from '../Chunk';
 import CuevaFactory, { PreferenciasCuevaConPasillos } from '../cueva/CuevaFactory';
 import { TamañoCueva } from '../cueva/TamañoCueva';
 import DungeonFactory from '../dungeon/DungeonFactory';
@@ -7,15 +6,21 @@ import { PosicionLocal } from '../Posicion';
 import { useStore } from '../../store/store';
 import { calcularFOV } from '../../utils/FOV/FOV';
 
-export function crearMundoInicial(): void {
-	const chunk: Chunk = Mapa.obtenerChunk({ cx: 0, cy: 0, cz: 0 });
+/** Donde se intenta ubicar al jugador al empezar: el centro del chunk 0,0 de la superficie. */
+const POSICION_INICIAL_JUGADOR: PosicionLocal = { cx: 0, cy: 0, cz: 0, tx: 12, ty: 12 };
 
+export function crearMundoInicial(): void {
 	// crearDungeon({ cx: 0, cy: 0, cz: 0, tx: 0, ty: 0 });
 	crearCueva({ cx: 0, cy: 0, cz: 0, tx: 0, ty: 0 });
 
 	const player = useStore.getState().player;
 	if (player) {
-		chunk.obtenerTile({ tx: 12, ty: 12 }).actor = player;
+		// El terreno de la superficie es aleatorio: la posición inicial puede ser una pared.
+		const tile = Mapa.buscarTileLibreCercano(POSICION_INICIAL_JUGADOR);
+		if (!tile) {
+			throw new Error('No hay un tile libre cerca de la posición inicial del jugador');
+		}
+		tile.actor = player;
 		calcularFOV(player);
 	}
 }

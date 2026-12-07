@@ -12,7 +12,7 @@ import PlayerViewController from './controllers/PlayerViewController';
 import './estilosGameScreen.css';
 import { Tiempo } from '../../utils/tiempo/Tiempo';
 import { EventManager } from '../../utils/event-manager/eventManager';
-import DetectorDeCambios from './utils/DetectorDeCambios';
+import PlanificadorDeDibujado from './utils/PlanificadorDeDibujado';
 import { sincronizarSidebar } from './utils/sincronizarSidebar';
 
 let app: PIXI.Application;
@@ -26,8 +26,8 @@ const luzBase = {
 	decimal: 0,
 	hexa: "",
 };
-/** Persiste como `app`: evita redibujar la pantalla en los frames en los que nada cambió. */
-const detectorDeCambios = new DetectorDeCambios();
+/** Persiste como `app`: decide qué celdas redibujar en cada frame (ninguna si nada cambió en pantalla). */
+const planificadorDeDibujado = new PlanificadorDeDibujado();
 
 export default function GameScreenVC(): React.JSX.Element {
 
@@ -72,8 +72,9 @@ export default function GameScreenVC(): React.JSX.Element {
 	}
 	
 	function calcularCantidadDeTiles() {
-		cantidadTilesX = app.view.width / tamañoTiles;
-		cantidadTilesY = app.view.height / tamañoTiles;
+		// Enteros: la última columna o fila puede quedar cortada por el borde del canvas.
+		cantidadTilesX = Math.ceil(app.view.width / tamañoTiles);
+		cantidadTilesY = Math.ceil(app.view.height / tamañoTiles);
 	}
 	
 	function inicializarFondos(): void {
@@ -127,19 +128,15 @@ export default function GameScreenVC(): React.JSX.Element {
 		const player = useStore.getState().player;
 		calcularLuzBase(player);
 		const { tilesVisibles } = player.visionComp;
-		const estado = { versionTiles: Tile.version, tilesVisibles, posicion: player.posicion, luz: luzBase.decimal };
-		if (!detectorDeCambios.huboCambios(estado)) return;
-
-		tiles = obtenerMapa(player);
-		for (let i = 0; i < tiles.length; i++) {
-			for (let j = 0; j < tiles[0].length; j++) {
-				const tile = tiles[i][j];
-				if(tilesVisibles?.has(tile)) {
-					actualizarFondo(tile, i, j);
-					actualizarSimbolo(tile, i, j);
-				} else {
-					borrarTile(i, j);
-				}
+		const estado = { tilesVisibles, posicion: player.posicion, luz: luzBase.decimal };
+		// Solo se redibujan las celdas que cambiaron: todas si se movió el jugador, ninguna si no pasó nada en pantalla.
+		const celdas = planificadorDeDibujado.planificar(estado, () => tiles = obtenerMapa(player));
+		for (const { i, j, tile } of celdas) {
+			if (tilesVisibles?.has(tile)) {
+				actualizarFondo(tile, i, j);
+				actualizarSimbolo(tile, i, j);
+			} else {
+				borrarTile(i, j);
 			}
 		}
 	}

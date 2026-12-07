@@ -21,6 +21,7 @@ let jugador: Entidad;
 beforeEach(() => {
 	RNG.setSemilla('sidebar');
 	Mapa.reiniciar();
+	EventManager.reiniciar();
 	for (let x = 0; x <= 6; x++) {
 		for (let y = 0; y <= 6; y++) {
 			tile(x, y).terreno = EntidadFactory.crearEntidad('dirt floor');
@@ -86,6 +87,47 @@ describe('posición del sidebar', () => {
 
 });
 
+describe('vida del sidebar (B7)', () => {
+
+	test('al empezar | muestra la vida del jugador', () => {
+		sincronizarSidebar();
+
+		expect(useStore.getState().saludJugador).toEqual({ actual: 50, max: 50 });
+	});
+
+	test('un goblin ataca al jugador quieto | el store tiene la vida nueva y avisa al sidebar', () => {
+		const goblin = EntidadFactory.crearEntidad('goblin');
+		tile(2, 1).actor = goblin;
+		sincronizarSidebar();
+		const suscriptor = jest.fn();
+		const desuscribir = useStore.subscribe(suscriptor);
+
+		Acciones.atacar(goblin, tile(1, 1));
+		sincronizarSidebar();
+
+		expect(useStore.getState().saludJugador).toEqual({ actual: 44, max: 50 });
+		expect(suscriptor).toHaveBeenCalled();
+		desuscribir();
+	});
+
+});
+
+describe('muerte del jugador en el sidebar (B3)', () => {
+
+	test('el jugador muere | el store indica que la partida terminó', () => {
+		EventManager.reiniciar();
+		EventManager.agregar(jugador);
+		sincronizarSidebar();
+		expect(useStore.getState().partidaTerminada).toBe(false);
+
+		Acciones.morir(jugador);
+		sincronizarSidebar();
+
+		expect(useStore.getState().partidaTerminada).toBe(true);
+	});
+
+});
+
 describe('hora del sidebar', () => {
 
 	test('el jugador pasa el turno y avanza el reloj | el store tiene la hora nueva', () => {
@@ -95,8 +137,11 @@ describe('hora del sidebar', () => {
 		sincronizarSidebar();
 		const horaAnterior = useStore.getState().hora;
 
-		EventManager.accionDelJugador(Acciones.esperar);
-		EventManager.avanzar();
+		// Un turno dura entre 0,9 y 1,1 s: puede no cambiar el segundo que se muestra. Tres turnos seguro lo cambian.
+		for (let i = 0; i < 3; i++) {
+			EventManager.accionDelJugador(Acciones.esperar);
+			EventManager.avanzar();
+		}
 		sincronizarSidebar();
 
 		expect(useStore.getState().hora).toBe(Tiempo.obtenerHora());

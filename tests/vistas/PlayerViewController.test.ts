@@ -66,6 +66,18 @@ describe('teclado', () => {
 		PlayerViewController.resolverKeyDown({ code } as KeyboardEvent);
 	}
 
+	test('Espacio | no construye nada bajo el jugador ni escribe en la consola (B10)', () => {
+		EventManager.reiniciar();
+		EventManager.agregar(jugador);
+		useStore.setState({ mensajesConsola: [] });
+		const terreno = tile(1, 1).terreno;
+
+		presionar('Space');
+
+		expect(tile(1, 1).terreno).toBe(terreno);
+		expect(useStore.getState().mensajesConsola).toEqual([]);
+	});
+
 	test('5 del numpad en el turno del jugador | no se mueve y pierde el turno', () => {
 		EventManager.reiniciar();
 		EventManager.agregar(jugador);

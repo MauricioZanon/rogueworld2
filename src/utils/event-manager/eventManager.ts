@@ -16,6 +16,8 @@ export namespace EventManager {
 	const cola: Entidad[] = [];
 	/** El `proximoTurno` de la última entidad que tuvo el turno, en milisegundos. */
 	let turnoActual = 0;
+	/** Murió el jugador: nadie más actúa hasta `reiniciar`. */
+	let terminada = false;
 
 	/** Agrega una entidad a la cola. Si ya está, no hace nada. */
 	export function agregar(entidad: Entidad): void {
@@ -37,6 +39,8 @@ export namespace EventManager {
 	 * Si el jugador tiene un camino, da un paso por llamada (para que se vea el movimiento) y siguen los demás.
 	 */
 	export function avanzar(): void {
+		// Sin este corte, sin jugador en la cola los demás harían MAX_ACCIONES_POR_AVANZAR acciones por frame.
+		if (terminada) return;
 		let jugadorActuo = false;
 		for (let i = 0; i < MAX_ACCIONES_POR_AVANZAR; i++) {
 			const entidad = cola[0];
@@ -74,7 +78,16 @@ export namespace EventManager {
 	}
 
 	export function esTurnoDelJugador(): boolean {
-		return !!cola[0] && esJugador(cola[0]);
+		return !terminada && !!cola[0] && esJugador(cola[0]);
+	}
+
+	/** Detiene el juego: lo llama `Morir` cuando muere el jugador. */
+	export function terminarPartida(): void {
+		terminada = true;
+	}
+
+	export function partidaTerminada(): boolean {
+		return terminada;
 	}
 
 	/** Copia de la cola, en orden de actuación. */
@@ -82,10 +95,11 @@ export namespace EventManager {
 		return [...cola];
 	}
 
-	/** Vacía la cola y vuelve el turno a 0. Para empezar una partida nueva y en los tests. */
+	/** Vacía la cola, vuelve el turno a 0 y reactiva la partida. Para empezar una partida nueva y en los tests. */
 	export function reiniciar(): void {
 		cola.length = 0;
 		turnoActual = 0;
+		terminada = false;
 	}
 
 	function actuarIA(entidad: Entidad): void {

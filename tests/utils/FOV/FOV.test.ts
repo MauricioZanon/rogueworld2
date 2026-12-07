@@ -16,6 +16,8 @@ function tile({ x, y, z }: PosicionGlobal): Tile {
 function observarDesde(posicion: PosicionGlobal, rango: number): Entidad {
 	const observador = EntidadFactory.crearEntidad('player');
 	observador.visionComp.rango = rango;
+	// Puede estar el jugador de `crearMundoInicial`: un tile no admite dos actores.
+	tile(posicion).actor = null;
 	tile(posicion).actor = observador;
 	calcularFOV(observador);
 	return observador;

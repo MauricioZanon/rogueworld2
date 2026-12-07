@@ -48,24 +48,27 @@ export function modificarTy (posicion: PosicionLocal, delta: number): void {
 	corregirY(posicion);
 }
 
+/**
+ * Separa una coordenada (en tiles, relativa a algún chunk) en cuántos chunks hay que moverse y el tile dentro del chunk.
+ * Vale para cualquier desborde, también de varios chunks hacia los negativos, y nunca devuelve `-0`.
+ */
+function separarEnChunkYTile (coordenada: number): { chunk: number, tile: number } {
+	return {
+		chunk: Math.floor(coordenada / TAMAÑO_CHUNK),
+		tile: (((coordenada % TAMAÑO_CHUNK) + TAMAÑO_CHUNK) % TAMAÑO_CHUNK) || 0,
+	};
+}
+
 function corregirX (posicion: PosicionLocal): void {
-	if (posicion.tx < 0) {
-		posicion.cx += Math.floor(posicion.tx / TAMAÑO_CHUNK);
-		posicion.tx = Math.abs((TAMAÑO_CHUNK + posicion.tx) % TAMAÑO_CHUNK);
-	} else if (posicion.tx >= TAMAÑO_CHUNK) {
-		posicion.cx += Math.floor(posicion.tx / TAMAÑO_CHUNK);
-		posicion.tx = posicion.tx % TAMAÑO_CHUNK;
-	}
+	const { chunk, tile } = separarEnChunkYTile(posicion.tx);
+	posicion.cx += chunk;
+	posicion.tx = tile;
 }
 
 function corregirY (posicion: PosicionLocal): void {
-	if (posicion.ty < 0) {
-		posicion.cy += Math.floor(posicion.ty / TAMAÑO_CHUNK);
-		posicion.ty = Math.abs((TAMAÑO_CHUNK + posicion.ty) % TAMAÑO_CHUNK);
-	} else if (posicion.ty >= TAMAÑO_CHUNK) {
-		posicion.cy += Math.floor(posicion.ty / TAMAÑO_CHUNK);
-		posicion.ty = posicion.ty % TAMAÑO_CHUNK;
-	}
+	const { chunk, tile } = separarEnChunkYTile(posicion.ty);
+	posicion.cy += chunk;
+	posicion.ty = tile;
 }
 
 export function obtenerGlobal(pos: PosicionLocal): PosicionGlobal {
@@ -79,21 +82,7 @@ export function obtenerGlobal(pos: PosicionLocal): PosicionGlobal {
 
 export function obtenerLocal(globalPos: PosicionGlobal): PosicionLocal {
 	const {x, y, z} = globalPos;
-
-	const res: PosicionLocal = {
-		tx: x % TAMAÑO_CHUNK,
-		ty: y % TAMAÑO_CHUNK,
-		cx: Math.floor(x / TAMAÑO_CHUNK),
-		cy: Math.floor(y / TAMAÑO_CHUNK),
-		cz: z,
-	};
-
-	if(res.tx < 0){
-		res.tx = TAMAÑO_CHUNK + res.tx;
-	}
-	if(res.ty < 0){
-		res.ty = TAMAÑO_CHUNK + res.ty;
-	}
-
-	return res;
+	const enX = separarEnChunkYTile(x);
+	const enY = separarEnChunkYTile(y);
+	return { tx: enX.tile, ty: enY.tile, cx: enX.chunk, cy: enY.chunk, cz: z };
 }

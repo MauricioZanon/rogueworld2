@@ -282,6 +282,73 @@ describe('la cola (TURNO-6, TURNO-9)', () => {
 
 });
 
+describe('muerte del jugador (B3)', () => {
+
+	/** Jugador con 1 de vida y un goblin al norte, listo para atacarlo. */
+	function prepararJugadorAPuntoDeMorir(): { jugador: Entidad; goblin: Entidad } {
+		const jugador = crearJugador(1000);
+		const goblin = EntidadFactory.crearEntidad('goblin');
+		colocar(jugador, POSICION);
+		colocar(goblin, aplicarDireccion(POSICION, NORTE));
+		jugador.statsComp.salud.actual = 1;
+		return { jugador, goblin };
+	}
+
+	test('un goblin mata al jugador | la partida termina', () => {
+		const { jugador, goblin } = prepararJugadorAPuntoDeMorir();
+		armarCola(jugador, goblin);
+
+		Acciones.atacar(goblin, Mapa.obtenerTile(POSICION));
+
+		expect(EventManager.partidaTerminada()).toBe(true);
+	});
+
+	test('jugador muerto | avanzar no hace actuar a nadie ni mueve el reloj', () => {
+		const { jugador } = prepararJugadorAPuntoDeMorir();
+		const goblinA = crearGoblinFalso(0);
+		const goblinB = crearGoblinFalso(0);
+		armarCola(jugador, goblinA, goblinB);
+		Acciones.morir(jugador);
+		const hora = Tiempo.obtenerFecha();
+
+		EventManager.avanzar();
+
+		expect(ordenDeActuacion).toEqual([]);
+		expect(Tiempo.obtenerFecha().isSame(hora)).toBe(true);
+	});
+
+	test('jugador muerto | ignora las acciones del jugador', () => {
+		const { jugador } = prepararJugadorAPuntoDeMorir();
+		armarCola(jugador);
+		Acciones.morir(jugador);
+		const accion = jest.fn(() => true);
+
+		expect(EventManager.accionDelJugador(accion)).toBe(false);
+		expect(accion).not.toHaveBeenCalled();
+	});
+
+	test('muere un goblin | la partida sigue', () => {
+		const goblin = crearGoblinFalso(0);
+		colocar(goblin, POSICION);
+		armarCola(goblin);
+
+		Acciones.morir(goblin);
+
+		expect(EventManager.partidaTerminada()).toBe(false);
+	});
+
+	test('reiniciar después de morir | la partida vuelve a estar activa', () => {
+		const { jugador } = prepararJugadorAPuntoDeMorir();
+		armarCola(jugador);
+		Acciones.morir(jugador);
+
+		EventManager.reiniciar();
+
+		expect(EventManager.partidaTerminada()).toBe(false);
+	});
+
+});
+
 describe('tiempo del juego (TURNO-10)', () => {
 
 	test('10 turnos del jugador con 20 goblins | el reloj avanza unos 10 segundos', () => {

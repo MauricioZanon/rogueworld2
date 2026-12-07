@@ -53,7 +53,44 @@ describe('posición de un tile', () => {
 
 });
 
-describe('Tile.version (REND-4)', () => {
+describe('un actor por tile (B1)', () => {
+
+	test('tile ocupado, se asigna otro actor | lanza un error y el tile conserva al primero', () => {
+		const tile = new Tile({ cx: 0, cy: 0, cz: 0, tx: 3, ty: 4 });
+		const primero = crearActor();
+		const segundo = crearActor();
+		tile.actor = primero;
+
+		expect(() => {
+			tile.actor = segundo;
+		}).toThrow(/ocupado/);
+		expect(tile.actor).toBe(primero);
+	});
+
+	test('se vuelve a asignar el mismo actor | no lanza', () => {
+		const tile = new Tile({ cx: 0, cy: 0, cz: 0, tx: 3, ty: 4 });
+		const actor = crearActor();
+		tile.actor = actor;
+
+		expect(() => {
+			tile.actor = actor;
+		}).not.toThrow();
+	});
+
+	test('se vacía el tile y se asigna otro actor | no lanza', () => {
+		const tile = new Tile({ cx: 0, cy: 0, cz: 0, tx: 3, ty: 4 });
+		tile.actor = crearActor();
+		const segundo = crearActor();
+
+		tile.actor = null;
+		tile.actor = segundo;
+
+		expect(tile.actor).toBe(segundo);
+	});
+
+});
+
+describe('tiles modificados (rendimiento: redibujar solo lo que cambió)', () => {
 
 	function crearEntidad(tipo: Tipo): Entidad {
 		const entidad = new Entidad(2, tipo);
@@ -62,27 +99,55 @@ describe('Tile.version (REND-4)', () => {
 		return entidad;
 	}
 
+	beforeEach(() => {
+		Tile.tomarCambios();
+	});
+
 	test.each([
 		['actor', () => crearActor()],
 		['terreno', () => crearEntidad(Tipo.TERRENO)],
 		['feature', () => crearEntidad(Tipo.FEATURE)],
-	] as const)('asignar %s | aumenta la versión', (slot, crear) => {
+	] as const)('asignar %s | el tile queda entre los modificados', (slot, crear) => {
 		const tile = new Tile({ cx: 0, cy: 0, cz: 0, tx: 1, ty: 1 });
-		const antes = Tile.version;
+		Tile.tomarCambios();
 
 		tile[slot] = crear();
 
-		expect(Tile.version).toBeGreaterThan(antes);
+		const cambios = Tile.tomarCambios();
+		expect(cambios.todos).toBe(false);
+		expect([...cambios.tiles]).toEqual([tile]);
 	});
 
-	test('vaciar el actor | aumenta la versión', () => {
+	test('vaciar el actor | el tile queda entre los modificados', () => {
 		const tile = new Tile({ cx: 0, cy: 0, cz: 0, tx: 1, ty: 1 });
 		tile.actor = crearActor();
-		const antes = Tile.version;
+		Tile.tomarCambios();
 
 		tile.actor = null;
 
-		expect(Tile.version).toBeGreaterThan(antes);
+		expect(Tile.tomarCambios().tiles.has(tile)).toBe(true);
+	});
+
+	test('tomar los cambios dos veces | la segunda vez no hay ninguno', () => {
+		new Tile({ cx: 0, cy: 0, cz: 0, tx: 1, ty: 1 }).actor = crearActor();
+		Tile.tomarCambios();
+
+		const cambios = Tile.tomarCambios();
+
+		expect(cambios.todos).toBe(false);
+		expect(cambios.tiles.size).toBe(0);
+	});
+
+	test('más modificaciones que el máximo (por ejemplo, al generar chunks) | indica que cambió todo, sin guardar los tiles', () => {
+		for (let i = 0; i <= Tile.MAX_MODIFICADOS_REGISTRADOS; i++) {
+			new Tile({ cx: 0, cy: 0, cz: 0, tx: 1, ty: 1 }).terreno = crearEntidad(Tipo.TERRENO);
+		}
+
+		const cambios = Tile.tomarCambios();
+
+		expect(cambios.todos).toBe(true);
+		expect(cambios.tiles.size).toBe(0);
+		expect(Tile.tomarCambios().todos).toBe(false);
 	});
 
 });

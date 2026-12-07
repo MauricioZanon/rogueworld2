@@ -10,6 +10,8 @@ import ExcavadorHabitaciones from './ExcavadorHabitaciones';
 
 import RNG from '../../utils/RNG/RNG';
 
+const CANTIDAD_GOBLINS = 20;
+
 export default class CuevaFactory {
 	public crearCueva (preferencias: PreferenciasCuevaConPasillos): void {
 		const tilesExcavados: Set<Tile> = new Set<Tile>();
@@ -58,10 +60,15 @@ export default class CuevaFactory {
 			new ExcavadorHabitaciones(posicion, preferencias)];
 	}
 
+	/**
+	 * Ubica goblins en tiles libres distintos. Cada goblin se crea recién cuando ya tiene tile:
+	 * `crearEntidad` lo agrega a la cola de turnos, y uno que no quedara en el mapa actuaría como "fantasma".
+	 */
 	private crearActores (tilesExcavados: Set<Tile>): void {
-		const tilesArray: Tile[] = Array.from(tilesExcavados);
-		for (let i = 0;i < 20;i++) {
-			RNG.getElementoRandom(tilesArray).actor = EntidadFactory.crearEntidad('goblin');
+		const tilesLibres: Tile[] = Array.from(tilesExcavados).filter((tile) => tile.estaLibre());
+		for (let i = 0; i < CANTIDAD_GOBLINS && tilesLibres.length; i++) {
+			const [tile] = tilesLibres.splice(RNG.getRandomHasta(tilesLibres.length), 1);
+			tile.actor = EntidadFactory.crearEntidad('goblin');
 		}
 	}
 }

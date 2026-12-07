@@ -1,7 +1,7 @@
 import { crearChunk } from './builder/ChunkFactory';
-import Chunk from './Chunk';
+import Chunk, { TAMAÑO_CHUNK } from './Chunk';
 import { Direccion, NORTE, OESTE, ESTE, SUR, NOROESTE, NORESTE, SUDESTE, SUDOESTE } from './Direcciones';
-import { toString, aplicarDireccion, ChunkPos, modificarTx, modificarTy, PosicionLocal } from './Posicion';
+import { toString, aplicarDireccion, ChunkPos, modificarTx, modificarTy, obtenerGlobal, obtenerLocal, PosicionLocal } from './Posicion';
 import Tile from './Tile';
 
 export default class Mapa {
@@ -31,6 +31,25 @@ export default class Mapa {
 			posicion = aplicarDireccion(posicion, direccion);
 		}
 		return this.obtenerChunk(posicion).obtenerTile(posicion);
+	}
+
+	/**
+	 * El tile libre (`Tile.estaLibre`) más cercano a la posición, en el mismo nivel, buscando en anillos cada vez
+	 * más grandes (distancia de Chebyshev). Devuelve `null` si no hay ninguno a `radioMaximo` tiles o menos.
+	 */
+	public static buscarTileLibreCercano (posicion: PosicionLocal, radioMaximo = TAMAÑO_CHUNK): Tile | null {
+		const centro = obtenerGlobal(posicion);
+		for (let radio = 0; radio <= radioMaximo; radio++) {
+			for (let dx = -radio; dx <= radio; dx++) {
+				for (let dy = -radio; dy <= radio; dy++) {
+					// Solo el borde del anillo: el interior ya se revisó con radios menores.
+					if (Math.max(Math.abs(dx), Math.abs(dy)) !== radio) continue;
+					const tile = this.obtenerTile(obtenerLocal({ x: centro.x + dx, y: centro.y + dy, z: centro.z }));
+					if (tile.estaLibre()) return tile;
+				}
+			}
+		}
+		return null;
 	}
 
 	public static obtenerTilesAdyacentesOrtogonales (posicion: PosicionLocal): Tile[] {

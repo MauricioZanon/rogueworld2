@@ -1,23 +1,19 @@
 import Mapa from '../../mapa/Mapa';
-import { PosicionLocal } from '../../mapa/Posicion';
 import Tile from '../../mapa/Tile';
-import { calcularFOV } from '../../utils/FOV/FOV';
+import { actualizarVision } from '../../utils/FOV/FOV';
 import Entidad from '../Entidad';
+import Acciones from './Acciones';
 
+/** Baja un nivel desde un feature con `BAJADA`. No consume el turno si el otro extremo está bloqueado u ocupado. */
 export default (actor: Entidad): boolean => {
 	const origen: Tile = Mapa.obtenerTile(actor.posicion);
-	const destino: Tile = obtenerTileInferior(origen);
-	if (origen.feature?.flags.has('BAJADA')) {
-		origen.actor = null;
-		destino.actor = actor;
-		calcularFOV(actor);
-		return true;
+	if (!origen.feature?.flags.has('BAJADA')) {
+		return false;
 	}
-	return false;
+	const destino: Tile = Mapa.obtenerTile({ ...origen.posicion, cz: origen.posicion.cz + 1 });
+	const bajo = Acciones.avanzar(actor, origen, destino);
+	if (bajo) {
+		actualizarVision(actor);
+	}
+	return bajo;
 };
-
-function obtenerTileInferior (origen: Tile): Tile {
-	const posicionDestino: PosicionLocal = { ...origen.posicion };
-	posicionDestino.cz++;
-	return Mapa.obtenerTile(posicionDestino);
-}

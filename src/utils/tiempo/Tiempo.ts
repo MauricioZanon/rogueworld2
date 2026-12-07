@@ -1,8 +1,11 @@
 import dayjs, { Dayjs, ManipulateType } from 'dayjs';
 
+/** Fija, para que el juego no dependa del día en que se abre. */
+const FECHA_INICIAL = dayjs('2000-01-01T06:00:00');
+
 export abstract class Tiempo {
 
-	private static horaActual = dayjs().set("hour", 6).set("minute", 0).set("second", 0);
+	private static horaActual = FECHA_INICIAL;
 	/** Se calcula para la hora inicial: si arrancara con un valor fijo, el primer frame se vería con otra luz. */
 	private static luzNatural = calcularLuzNatural(Tiempo.horaActual);
 
@@ -22,6 +25,12 @@ export abstract class Tiempo {
 
 	public static obtenerLuzNatural(): number {
 		return Tiempo.luzNatural;
+	}
+
+	/** Vuelve a la fecha inicial. Para empezar una partida nueva. */
+	public static reiniciar(): void {
+		Tiempo.horaActual = FECHA_INICIAL;
+		Tiempo.luzNatural = calcularLuzNatural(Tiempo.horaActual);
 	}
 
 }

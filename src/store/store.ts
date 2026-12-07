@@ -5,11 +5,14 @@ import { MensajeConsola } from '../vistas/gamescreen/utils/MensajeConsola';
 import { PosicionLocal } from '../mapa/Posicion';
 import { Tiempo } from '../utils/tiempo/Tiempo';
 
+export type SaludJugador = { actual: number; max: number };
+
 type State = {
 	player: Entidad,
 	usarComoPlayer: (nuevoPlayer: Entidad) => void,
 	mensajesConsola: Array<MensajeConsola>,
 	agregarMensajeALaConsola: (nuevoMensaje: MensajeConsola) => void,
+	vaciarConsola: () => void,
 	vistaActual: NombreVista;
 
 	centroPantalla: PosicionLocal;
@@ -18,6 +21,14 @@ type State = {
 	/** La hora del juego que muestra el sidebar (`Tiempo.obtenerHora()`), copiada por el game loop. */
 	hora: string;
 	setHora: (nuevaHora: string) => void;
+
+	/** Copia de `player.statsComp.salud`, que cambia fuera de React (por ejemplo, cuando lo atacan). */
+	saludJugador: SaludJugador;
+	setSaludJugador: (salud: SaludJugador) => void;
+
+	/** Copia de `EventManager.partidaTerminada()`: murió el jugador. */
+	partidaTerminada: boolean;
+	setPartidaTerminada: (terminada: boolean) => void;
 };
 
 export const useStore = create<State>((set) => ({
@@ -28,6 +39,7 @@ export const useStore = create<State>((set) => ({
 	agregarMensajeALaConsola: (nuevoMensaje: MensajeConsola) => set((state) => ({
 		mensajesConsola: [nuevoMensaje, ...state.mensajesConsola],
 	})),
+	vaciarConsola: () => set(() => ({ mensajesConsola: [] })),
 	vistaActual: 'main screen' as NombreVista,
 
 	centroPantalla: { tx: 0, ty: 0, cx: 0, cy: 0, cz: 0 } as PosicionLocal,
@@ -35,4 +47,10 @@ export const useStore = create<State>((set) => ({
 
 	hora: Tiempo.obtenerHora(),
 	setHora: (nuevaHora: string) => set(() => ({ hora: nuevaHora })),
+
+	saludJugador: { actual: 0, max: 0 },
+	setSaludJugador: (salud: SaludJugador) => set(() => ({ saludJugador: salud })),
+
+	partidaTerminada: false,
+	setPartidaTerminada: (terminada: boolean) => set(() => ({ partidaTerminada: terminada })),
 }));

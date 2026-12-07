@@ -1,6 +1,4 @@
 import Acciones from '../../../entidades/acciones/Acciones';
-import Entidad from '../../../entidades/Entidad';
-import EntidadFactory from '../../../entidades/EntidadFactory';
 import { Direccion, ESTE, NORESTE, NOROESTE, NORTE, OESTE, SUDESTE, SUDOESTE, SUR } from '../../../mapa/Direcciones';
 import Mapa from '../../../mapa/Mapa';
 import { obtenerGlobal, obtenerLocal } from '../../../mapa/Posicion';
@@ -8,7 +6,6 @@ import Tile from '../../../mapa/Tile';
 import { useStore } from '../../../store/store';
 import { EventManager } from '../../../utils/event-manager/eventManager';
 import { aStar } from '../../../utils/path-finding/AStar';
-import { MensajeConsola } from '../utils/MensajeConsola';
 
 const DIRECCIONES_NUMPAD: Record<string, Direccion> = {
 	Numpad1: SUDOESTE,
@@ -38,9 +35,6 @@ export default class PlayerViewController {
 			case 'Numpad5':
 				EventManager.accionDelJugador(Acciones.esperar);
 				break;
-			case 'Space':
-				EventManager.accionDelJugador(PlayerViewController.crearParedDePrueba);
-				break;
 			case 'Escape': {
 				// cambiarVista("menu principal");
 				break;
@@ -59,20 +53,6 @@ export default class PlayerViewController {
 		if (camino) {
 			jugador.movimientoComp.path = camino.map((posicion) => Mapa.obtenerTile(obtenerLocal(posicion)));
 		}
-	}
-
-	/** Debug: pone una pared bajo el jugador y escribe mensajes de prueba. No consume el turno. */
-	private static crearParedDePrueba(jugador: Entidad): boolean {
-		Mapa.obtenerTile(jugador.posicion).terreno = EntidadFactory.crearEntidad('brick wall');
-		const mensaje: MensajeConsola = new MensajeConsola();
-		mensaje.agregar({ texto: 'Mensaje', estilos: { color: 'red', fontWeight: 'bold' } },
-			{ texto: 'Mensaje', estilos: { color: 'purple', fontWeight: 'bold' } },
-			{ texto: 'Mensaje', estilos: { color: 'green', fontWeight: 'bold' } },
-			{ texto: 'Mensaje', estilos: { color: 'yellow', fontWeight: 'bold' } },
-			{ texto: 'Mensaje', estilos: { color: 'blue', fontWeight: 'bold' } },
-			{ texto: 'Mensaje' });
-		useStore.getState().agregarMensajeALaConsola(mensaje);
-		return false;
 	}
 
 }

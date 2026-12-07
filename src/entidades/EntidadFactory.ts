@@ -44,9 +44,17 @@ export default class EntidadFactory {
 		entidad.aiComp = new AIComp(entidad.aiComp as any);
 	}
 
+	/** Una escala por par de colores: crearla para cada tile era casi la mitad del costo de generar un chunk. */
+	private static readonly escalas = new Map<string, Scale>();
+
 	/** Desplaza el color de fondo entre 0 % y 14 % hacia el color del símbolo. */
 	private static randomizarColores(componente: RenderComp): void {
-		const espectro: Scale = chroma.scale([componente.colorFondo, componente.colorSimbolo]);
+		const clave = `${ componente.colorFondo }|${ componente.colorSimbolo }`;
+		let espectro = EntidadFactory.escalas.get(clave);
+		if (!espectro) {
+			espectro = chroma.scale([componente.colorFondo, componente.colorSimbolo]);
+			EntidadFactory.escalas.set(clave, espectro);
+		}
 		componente.colorFondo = espectro(RNG.getRandom() * 0.14).hex('rgba');
 	}
 }

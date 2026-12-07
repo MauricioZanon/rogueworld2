@@ -4,13 +4,13 @@ import DetectorDeCambios, { EstadoPantalla } from '../../src/vistas/gamescreen/u
 
 function estadoBase(): EstadoPantalla {
 	return {
-		versionTiles: 10,
 		tilesVisibles: new Set<Tile>(),
 		posicion: { cx: 0, cy: 0, cz: 0, tx: 5, ty: 5 },
 		luz: 1,
 	};
 }
 
+// Los tiles modificados no pasan por acá: los maneja `PlanificadorDeDibujado` con `Tile.tomarCambios()`.
 describe('DetectorDeCambios (REND-4)', () => {
 
 	test('primer llamado | hay cambios', () => {
@@ -26,7 +26,6 @@ describe('DetectorDeCambios (REND-4)', () => {
 	});
 
 	const cambios: [string, (estado: EstadoPantalla) => EstadoPantalla][] = [
-		['cambió algún tile', (e) => ({ ...e, versionTiles: e.versionTiles + 1 })],
 		['se recalculó el FOV', (e) => ({ ...e, tilesVisibles: new Set<Tile>() })],
 		['el jugador se movió', (e) => ({ ...e, posicion: { ...e.posicion, tx: 6 } })],
 		['el jugador cambió de nivel', (e) => ({ ...e, posicion: { ...e.posicion, cz: 1 } as PosicionLocal })],

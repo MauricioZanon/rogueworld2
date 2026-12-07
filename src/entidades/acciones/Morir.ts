@@ -3,9 +3,15 @@ import { EventManager } from '../../utils/event-manager/eventManager';
 import Entidad from '../Entidad';
 
 export default (entidad: Entidad): void => {
-	Mapa.obtenerTile(entidad.posicion).actor = null;
+	const tile = Mapa.obtenerTile(entidad.posicion);
+	if (tile.actor === entidad) {
+		tile.actor = null;
+	}
 	if(entidad.aiComp) {
 		entidad.aiComp.estaActivo = false;
 	}
 	EventManager.quitar(entidad);
+	if (entidad.flags.has('JUGADOR')) {
+		EventManager.terminarPartida();
+	}
 };

@@ -8,7 +8,8 @@ export default function ConsolaVC(): React.JSX.Element {
 
 	function crearMensajes(): React.JSX.Element[] | React.JSX.Element {
 		if (mensajes.length) {
-			return mensajes.map((mensaje, index) => <MensajeConsolaVC key={ index } mensaje={ mensaje }></MensajeConsolaVC>);
+			// El key es el id y no el índice: los mensajes nuevos van al principio y correrían todos los índices.
+			return mensajes.map((mensaje) => <MensajeConsolaVC key={ mensaje.id } mensaje={ mensaje }></MensajeConsolaVC>);
 		}
 		return <></>;
 	}
@@ -18,4 +19,4 @@ export default function ConsolaVC(): React.JSX.Element {
 			{ crearMensajes() }
 		</div>
 	);
-}
+}

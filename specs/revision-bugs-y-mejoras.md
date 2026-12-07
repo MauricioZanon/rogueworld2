@@ -11,16 +11,16 @@ Las rutas apuntan a `src/` salvo que se indique otra cosa.
 
 | # | Problema | Tipo | Gravedad | Estado |
 |---|---|---|---|---|
-| B1 | Dos actores en el mismo tile: actores "fantasma" | Bug | Alta | Confirmado |
-| B2 | Un fantasma que se mueve saca al jugador del mapa | Bug | Alta | Confirmado |
-| B3 | Si el jugador muere, el juego sigue sin él a 500 acciones por frame | Bug | Alta | Confirmado |
-| B4 | La consola muestra mensajes repetidos o viejos | Bug | Media | Confirmado |
-| B5 | El jugador puede aparecer dentro de una pared | Bug | Media | Confirmado |
-| B6 | `modificarTx` / `modificarTy` fallan con desbordes negativos de más de un chunk | Bug | Media | Confirmado |
-| B7 | La vida del sidebar no se actualiza si el jugador no se mueve | Bug | Media | Confirmado |
-| B8 | La consola muestra muertes que el jugador no ve | Bug | Baja | Confirmado (en juego) |
-| B9 | Una partida nueva no reinicia el reloj ni la consola | Bug | Baja | Confirmado (código) |
-| B10 | `Espacio` construye una pared bajo el jugador (código de debug) | Bug | Baja | Confirmado (código) |
+| B1 | Dos actores en el mismo tile: actores "fantasma" | Bug | Alta | **Arreglado** |
+| B2 | Un fantasma que se mueve saca al jugador del mapa | Bug | Alta | **Arreglado** |
+| B3 | Si el jugador muere, el juego sigue sin él a 500 acciones por frame | Bug | Alta | **Arreglado** |
+| B4 | La consola muestra mensajes repetidos o viejos | Bug | Media | **Arreglado** |
+| B5 | El jugador puede aparecer dentro de una pared | Bug | Media | **Arreglado** |
+| B6 | `modificarTx` / `modificarTy` fallan con desbordes negativos de más de un chunk | Bug | Media | **Arreglado** |
+| B7 | La vida del sidebar no se actualiza si el jugador no se mueve | Bug | Media | **Arreglado** |
+| B8 | La consola muestra muertes que el jugador no ve | Bug | Baja | **Arreglado** |
+| B9 | Una partida nueva no reinicia el reloj ni la consola | Bug | Baja | **Arreglado** |
+| B10 | `Espacio` construye una pared bajo el jugador (código de debug) | Bug | Baja | **Arreglado** |
 | B11 | Volver a la pantalla de juego deja el canvas sin montar | Bug latente | Baja | Probable |
 | B12 | `enterState` / `exitState` lanzan error | Bug latente | Baja | Confirmado (código) |
 | B13 | Detalles de generación (`CuevaFactory`, `DungeonFactory`) | Bug menor | Baja | Confirmado (código) |
@@ -50,6 +50,13 @@ Las mejoras están después de los bugs, agrupadas por tema.
 - `crearActores`: elegir sin reposición (mezclar `tilesArray` y tomar los primeros 20) o saltear los tiles ocupados.
 - Escaleras: si el destino está ocupado, no moverse (devolver `false`) o atacar.
 
+**Arreglado**:
+- El setter de `actor` lanza un error si el tile tiene otro actor. `Tile.estaLibre()` dice si un actor puede entrar.
+- `crearActores` elige sin reposición entre tiles libres, y crea cada goblin recién cuando ya tiene tile.
+- `Ascender` y `Descender` delegan en `Acciones.avanzar`: si el otro extremo está ocupado o es intransitable, no se mueven ni consumen el turno.
+- Tests en `tests/mapa/Tile.test.ts`, `tests/entidades/acciones/Acciones.test.ts` y `tests/mapa/GeneracionMundo.test.ts` (30 semillas, todas con 20 goblins en tiles distintos).
+- Al aplicar el cambio apareció el mismo error en un helper de `tests/utils/FOV/FOV.test.ts`, que ponía un observador encima del jugador.
+
 ### B2. Un fantasma que se mueve saca al jugador del mapa
 
 **Dónde**: `entidades/acciones/Avanzar.ts`, `Bump.ts`.
@@ -59,6 +66,8 @@ Las mejoras están después de los bugs, agrupadas por tema.
 - Cuando el fantasma avanza, hace `tileOrigen.actor = null` y borra del mapa al actor real.
 - **Confirmado**: el jugador desciende sobre un goblin, el goblin avanza, y el tile del jugador queda vacío. El jugador pasa a ser invisible e intocable.
 - Se arregla al arreglar B1. Como defensa extra, `Avanzar` puede comprobar `tileOrigen.actor === actor` antes de vaciarlo.
+
+**Arreglado**: además de B1, `Avanzar` solo vacía el tile de origen si el actor está en él, y no entra a tiles ocupados. Test en `Acciones.test.ts` con un fantasma simulado.
 
 ### B3. Si el jugador muere, el juego sigue sin él
 
@@ -74,6 +83,13 @@ Las mejoras están después de los bugs, agrupadas por tema.
 - `avanzar` no hace nada si la partida terminó.
 - La vista muestra un mensaje y vuelve al menú.
 
+**Arreglado**:
+- `Morir` sobre una entidad con `JUGADOR` llama a `EventManager.terminarPartida()`. Desde ahí `avanzar` y `accionDelJugador` no hacen nada (ni mueven el reloj) hasta `reiniciar`.
+- `sincronizarSidebar` copia el estado al store (`partidaTerminada`) y el sidebar muestra "Has muerto".
+- `Morir` solo vacía el tile si el muerto está en él (misma defensa que en B2).
+- Tests en `tests/utils/event-manager/EventManager.test.ts` y `tests/vistas/sincronizarSidebar.test.ts`.
+- **Pendiente**: volver al menú después de morir. Depende de B11: hoy, al volver a montar la pantalla de juego, el canvas no aparece.
+
 ### B4. La consola muestra mensajes repetidos o viejos
 
 **Dónde**: `vistas/gamescreen/components/ConsolaVC.tsx`, `MensajeConsolaVC.tsx`.
@@ -88,6 +104,11 @@ Las mejoras están después de los bugs, agrupadas por tema.
 - Sacar el caché de `MensajeConsolaVC`: puede ser un componente de función que mapea `getMensaje()` en cada render.
 - Agregar un test con `@testing-library/react`, que ya está instalada.
 
+**Arreglado**:
+- Cada `MensajeConsola` tiene un `id` único, y `ConsolaVC` lo usa como `key`.
+- `MensajeConsolaVC` pasó a ser un componente de función, sin caché.
+- Test de componente en `tests/vistas/ConsolaVC.test.tsx`.
+
 ### B5. El jugador puede aparecer dentro de una pared
 
 **Dónde**: `mapa/builder/WorldBuilder.ts`, `crearMundoInicial`.
@@ -97,6 +118,11 @@ Las mejoras están después de los bugs, agrupadas por tema.
 - **Confirmado**: en 28 de 200 semillas (14 %) ese tile es una pared de piedra. El jugador puede salir porque `Avanzar` solo revisa el destino, pero empieza dentro de una pared.
 
 **Arreglo sugerido**: buscar el tile transitable y libre más cercano a `(12, 12)`, con una búsqueda en anillos o BFS.
+
+**Arreglado**:
+- `Mapa.buscarTileLibreCercano(posicion, radioMaximo)` busca en anillos cada vez más grandes.
+- `crearMundoInicial` ubica al jugador en el tile libre más cercano a `(12, 12)`.
+- Tests en `tests/mapa/GeneracionMundo.test.ts`: 50 semillas, de las que 2 fallaban antes del arreglo, y casos de la búsqueda.
 
 ### B6. `modificarTx` / `modificarTy` fallan con desbordes negativos de más de un chunk
 
@@ -109,6 +135,11 @@ Las mejoras están después de los bugs, agrupadas por tema.
 
 **Arreglo sugerido**: `posicion.tx = ((tx % N) + N) % N` y `posicion.cx += Math.floor(tx / N)`. También se puede convertir a global, sumar y volver a local. Agregar casos con `-26` y `-60` a `tests/mapa/Posicion.test.ts`.
 
+**Arreglado**:
+- `corregirX`, `corregirY` y `obtenerLocal` usan la misma función (`separarEnChunkYTile`), correcta para cualquier desborde.
+- De paso, `obtenerLocal` ya no devuelve `-0` (mejora 7 de "Código y arquitectura").
+- Tests en `tests/mapa/Posicion.test.ts`, comparados contra la conversión a coordenadas globales.
+
 ### B7. La vida del sidebar no se actualiza si el jugador no se mueve
 
 **Dónde**: `vistas/gamescreen/components/SideBarVC.tsx`.
@@ -119,6 +150,11 @@ Las mejoras están después de los bugs, agrupadas por tema.
 - Es el mismo problema que tenían la hora y la posición.
 
 **Arreglo sugerido**: agregar la vida al store y copiarla en `vistas/gamescreen/utils/sincronizarSidebar.ts`.
+
+**Arreglado**:
+- El store tiene `saludJugador`, que `sincronizarSidebar` copia en cada frame solo si cambió.
+- `SideBarVC` ya no lee nada de las entidades.
+- Tests en `tests/vistas/sincronizarSidebar.test.ts`.
 
 ### B8. La consola muestra muertes que el jugador no ve
 
@@ -133,6 +169,11 @@ Las mejoras están después de los bugs, agrupadas por tema.
 - Publicar solo si el jugador ve el tile (`player.visionComp.tilesVisibles.has(tile)`) o si participa en el combate.
 - Para el combate entre goblins: facciones, o que `RandomWalkAI` no camine hacia tiles con actores.
 
+**Arreglado**:
+- `Atacar` publica el mensaje de muerte solo si el jugador participa o ve el tile del objetivo.
+- Tests en `Acciones.test.ts`: el jugador mata, una muerte a la vista y una muerte en otro nivel.
+- **Pendiente**: los goblins se siguen atacando entre ellos (falta el sistema de facciones o de IA).
+
 ### B9. Una partida nueva no reinicia el reloj ni la consola
 
 **Dónde**: `vistas/menuprincipal/MainScreen.tsx` (`comenzarNuevoJuego`), `utils/tiempo/Tiempo.ts`, `store/store.ts`.
@@ -145,6 +186,13 @@ Las mejoras están después de los bugs, agrupadas por tema.
 - Agregar `Tiempo.reiniciar()`, con una fecha fija y la luz recalculada, y una acción del store para vaciar la consola.
 - Llamar a las dos desde `comenzarNuevoJuego`.
 
+**Arreglado**:
+- `Tiempo.reiniciar()` vuelve a una fecha fija (`2000-01-01 06:00`), que también es la fecha inicial. El juego ya no depende del día real.
+- La acción `vaciarConsola` del store vacía la consola.
+- La lógica de nueva partida pasó de `MainScreen` a `utils/partida/nuevaPartida.ts` (`comenzarNuevaPartida`), que se puede testear: reinicia `EventManager`, `Mapa`, `Tiempo` y la consola, y arma el mundo.
+- Tests en `tests/utils/nuevaPartida.test.ts`.
+- Al fijar la fecha apareció un test de la hora del sidebar que dependía de los milisegundos del reloj real (un turno de 0,9 s no siempre cambia el segundo que se muestra). Ahora espera tres turnos.
+
 ### B10. `Espacio` construye una pared bajo el jugador
 
 **Dónde**: `vistas/gamescreen/controllers/PlayerViewController.ts`, `case 'Space'` y `crearParedDePrueba`.
@@ -152,6 +200,8 @@ Las mejoras están después de los bugs, agrupadas por tema.
 **Qué pasa**: es código de debug que quedó activo. Apretar `Espacio` jugando pone una pared de ladrillo bajo el jugador y llena la consola de "Mensaje".
 
 **Arreglo sugerido**: borrarlo, o activarlo solo con `process.env.NODE_ENV === 'development'` y una tecla menos accidental.
+
+**Arreglado**: se borró la tecla y `crearParedDePrueba`. Test en `tests/vistas/PlayerViewController.test.ts`.
 
 ### B11. Volver a la pantalla de juego deja el canvas sin montar
 
@@ -194,15 +244,45 @@ Las mejoras están después de los bugs, agrupadas por tema.
 
 ### Rendimiento
 
+Mediciones en jest antes y después (diciembre 2026):
+
+| Medición | Antes | Después |
+|---|---|---|
+| Turno del jugador con 20 goblins (`esperar` + `avanzar`) | 0,49 ms | 0,06–0,13 ms |
+| Generar un chunk | 10,7 ms | 7,5 ms |
+| Jugador quieto 100 turnos, goblins en otro nivel | 100 redibujos de 1.530 celdas | ninguno |
+
 1. **Los NPC calculan su FOV en cada paso** (`Bump.ts`). Cada goblin que se mueve calcula un FOV de rango 9, que nadie usa. Con 20 goblins son 20 cálculos por turno del jugador, y además generan chunks alrededor. Conviene calcular el FOV solo para el jugador hasta que la IA lo necesite; hay un TODO en `FOV.ts`.
+   - **Hecho**:
+     - `actualizarVision` (en `FOV.ts`) recalcula el FOV solo si el actor es el jugador; la usan `Bump`, `Ascender` y `Descender`.
+     - Test en `Acciones.test.ts`.
+     - Cuando la IA necesite ver, decidir ahí qué NPC calculan su FOV.
 2. **El redibujado casi nunca se saltea.** `Tile.version` es global, así que cualquier goblin que se mueva en la cueva (aunque no se vea) fuerza un redibujado completo. Opciones: una versión por chunk, y comparar solo los chunks visibles; o que los setters de `Tile` marquen el tile como "sucio" y redibujar solo esos.
+   - **Hecho**, con tiles sucios:
+     - Los setters de `Tile` registran el tile modificado, y `Tile.tomarCambios()` los consume. Tiene un tope de 2.000: por encima indica "cambió todo", para no crecer sin límite.
+     - `PlanificadorDeDibujado` (sin PIXI) devuelve todas las celdas si cambió el FOV, la posición o la luz; si no, solo las de los tiles modificados que están en pantalla.
+     - Descarta los tiles generados al pedir la grilla, que ya se dibujan en ese frame.
+     - Reemplaza a `Tile.version`.
+     - Tests en `tests/vistas/PlanificadorDeDibujado.test.ts` y `tests/mapa/Tile.test.ts`.
 3. **Cada tile clona una entidad completa.** `ChunkFactory` llama a `crearEntidad` (clon profundo y `chroma.scale`) por cada tile: 625 por chunk. Los terrenos podrían compartir el prototipo, como un flyweight, y guardar en el `Tile` solo la variación de color. Generar sería mucho más rápido y usaría menos memoria.
+   - **Hecho en parte**:
+     - Se cachea una escala de `chroma` por par de colores (`EntidadFactory`), que era casi la mitad del costo.
+     - Los colores y el consumo de números aleatorios no cambian: hay un test que lo verifica, y los snapshots del FOV siguen iguales.
+     - **Pendiente**: el flyweight. Clonar sigue costando ≈2 ms por chunk, y es lo que más memoria usa. Requiere que la variación de color viva en el `Tile` y no en la entidad.
 4. **Los chunks no se descargan nunca.** El `Map` de `Mapa` crece con todo lo explorado, y A* y el FOV también generan chunks. A largo plazo hay que descargar o serializar los chunks lejanos.
+   - **Pendiente**. No es solo rendimiento: descargar un chunk pierde lo que pasó en él (excavaciones, goblins) si no se guarda. Necesita su propio diseño (serialización, qué pasa con las entidades de la cola de turnos), y el flyweight del punto 3 reduce mucho la memoria antes de llegar a eso.
 5. **El dibujado con PIXI es caro**:
    - hay un `PIXI.Text` por tile (más de 1.400), y cada cambio de texto vuelve a rasterizar su textura;
    - cada fondo se redibuja con `clear()` + `drawRect`.
    - `BitmapText`, o sprites de una fuente en textura con `tint`, son mucho más rápidos.
+   - **Pendiente**:
+     - Con los redibujos parciales, esto solo pesa cuando cambia toda la pantalla (cuando el jugador se mueve).
+     - PIXI ya evita volver a rasterizar un `Text` si el texto y el estilo no cambian.
+     - Pasar a `BitmapText` cambia cómo se ve (no tiene la sombra que hoy marca a los actores), y hay que validarlo jugando: no se puede testear en jsdom.
 6. **El canvas tiene tamaño fijo** (800×600 por defecto). Además, `cantidadTilesX = app.view.width / tamañoTiles` da números con decimales (44,4). Conviene ajustar el canvas al contenedor (`resizeTo`) y redondear la cantidad de tiles.
+   - **Hecho en parte**:
+     - La cantidad de tiles se redondea hacia arriba. Las celdas dibujadas son las mismas: los bucles ya llegaban al entero siguiente.
+     - **Pendiente**: `resizeTo`. Cambia cuántos tiles entran y cómo se ve (hoy el canvas de 800×600 se estira por CSS), así que es un cambio de presentación para decidir aparte.
 
 ### Jugabilidad
 
@@ -234,7 +314,7 @@ Las mejoras están después de los bugs, agrupadas por tema.
 4. **El creador de entidades** está casi todo comentado. Conviene terminarlo o sacarlo del menú, y sacar `GraficosForm`, `FlagsForm` y `StatsForm` si no se van a usar.
 5. **`EntidadFactory.crearEntidad` con un nombre inexistente** falla con un error confuso de `fast-clone`. Conviene lanzar `Entidad desconocida: ${nombre}`. TypeScript lo evita en el código, pero no con nombres que vienen del JSON (`pisoEquivalente` se valida, pero no otros usos futuros).
 6. **`RNG.getRandomEntre(min, max)` excluye `max`.** No está documentado, y quien lo usa con `(tamañoMinimo, tamañoMaximo)` probablemente espera incluirlo.
-7. **`obtenerLocal` puede devolver `-0`** (por ejemplo, para `x = -25`). Es inofensivo con `===`, pero aparece en snapshots y `JSON.stringify` lo escribe como `0`, lo que puede confundir al depurar.
+7. *(Hecho junto con B6.)* **`obtenerLocal` puede devolver `-0`** (por ejemplo, para `x = -25`). Es inofensivo con `===`, pero aparece en snapshots y `JSON.stringify` lo escribe como `0`, lo que puede confundir al depurar.
 8. **Electron**:
    - se instala `REDUX_DEVTOOLS`, pero el proyecto usa Zustand;
    - corre con `nodeIntegration: true` y `contextIsolation: false` (necesario hoy para `fs`). A futuro, mover la lectura de `entidades.json` a un `preload`, o importar el JSON con webpack, permitiría aislar el renderer.

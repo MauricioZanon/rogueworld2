@@ -1,7 +1,7 @@
 import { Direccion } from '../../mapa/Direcciones';
 import Mapa from '../../mapa/Mapa';
 import Tile from '../../mapa/Tile';
-import { calcularFOV } from '../../utils/FOV/FOV';
+import { actualizarVision } from '../../utils/FOV/FOV';
 import Entidad from '../Entidad';
 import Acciones from './Acciones';
 
@@ -14,7 +14,7 @@ export default (actor: Entidad, direccion: Direccion): boolean => {
 	}
 	const avanzo = Acciones.avanzar(actor, tileOrigen, tileDestino);
 	if (avanzo) {
-		calcularFOV(actor);
+		actualizarVision(actor);
 	}
 	return avanzo;
 };

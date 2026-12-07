@@ -17,7 +17,17 @@ type Slope = {
 	 /5 6\		  /> <\
 */
 
-//TODO hacer que los NPC solo calculen la vision de los tiles con alguna entidad importante
+/**
+ * Recalcula el FOV después de que el actor se movió, solo si alguien lo usa. Hoy solo se usa el del jugador:
+ * calcular el de cada NPC en cada paso era casi todo el costo de un turno.
+ * Cuando la IA necesite ver (perseguir al jugador), decidir acá qué NPC lo calculan.
+ */
+export function actualizarVision(actor: Entidad): void {
+	if (actor.flags.has('JUGADOR')) {
+		calcularFOV(actor);
+	}
+}
+
 export function calcularFOV(entity: Entidad): void {
 	const vc: VisionComp = entity.visionComp;
 	const origen: Tile = Mapa.obtenerTile(entity.posicion);

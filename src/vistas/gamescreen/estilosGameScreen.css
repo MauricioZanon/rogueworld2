@@ -21,6 +21,13 @@
     width: 25%;
 }
 
+.partida-terminada {
+    color: #e33;
+    font-size: 2rem;
+    font-weight: bold;
+    text-align: center;
+}
+
 /* CONSOLA */
 
 ::-webkit-scrollbar {

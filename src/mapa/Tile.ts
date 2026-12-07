@@ -2,9 +2,25 @@ import Entidad from '../entidades/Entidad';
 import { Tipo } from '../entidades/Tipos';
 import { PosicionLocal } from './Posicion';
 
+/** Los tiles cuyo contenido cambió desde la última vez que se pidieron, o `todos` si fueron demasiados para guardarlos. */
+export type CambiosDeTiles = { todos: boolean; tiles: Set<Tile> };
+
 export default class Tile {
-	/** Aumenta cada vez que cambia el contenido de cualquier tile: la pantalla solo se redibuja si cambió. */
-	public static version = 0;
+	/**
+	 * Más modificaciones que esto entre dos frames (por ejemplo, al generar chunks) se tratan como "cambió todo".
+	 * Es mayor que la cantidad de celdas de la pantalla, y evita que el registro crezca sin límite si nadie lo consume.
+	 */
+	public static readonly MAX_MODIFICADOS_REGISTRADOS = 2000;
+	private static modificados = new Set<Tile>();
+	private static demasiadosModificados = false;
+
+	/** Devuelve los tiles modificados desde la llamada anterior y empieza a registrar de nuevo. La pantalla redibuja solo esos. */
+	public static tomarCambios(): CambiosDeTiles {
+		const cambios = { todos: Tile.demasiadosModificados, tiles: Tile.modificados };
+		Tile.modificados = new Set();
+		Tile.demasiadosModificados = false;
+		return cambios;
+	}
 
 	/** Inmutable: al crear el tile se congela una copia de la posición recibida. */
 	public readonly posicion: Readonly<PosicionLocal>;
@@ -27,6 +43,9 @@ export default class Tile {
 	public set actor(actor: Entidad) {
 		if (!actor) {
 			this._actor = null;
+		} else if (this._actor && this._actor !== actor) {
+			// Pisar a otro actor lo dejaría en la cola de turnos sin estar en el mapa (un "fantasma").
+			throw new Error(`El tile ${ JSON.stringify(this.posicion) } está ocupado por ${ this._actor.nombreComp.nombre }: no se puede colocar a ${ actor.nombreComp.nombre }`);
 		} else if (actor.tipo === Tipo.ACTOR) {
 			this._actor = actor;
 			// Copia: el actor puede modificar su posición sin cambiar la del tile.
@@ -70,8 +89,22 @@ export default class Tile {
 		this.actualizarGraficos();
 	}
 
+	/** Un actor puede entrar: el terreno es transitable y no hay otro actor. */
+	public estaLibre(): boolean {
+		return !this._actor && !this._terreno?.flags.has('INTRANSITABLE');
+	}
+
+	private registrarModificacion(): void {
+		if (Tile.demasiadosModificados) return;
+		Tile.modificados.add(this);
+		if (Tile.modificados.size > Tile.MAX_MODIFICADOS_REGISTRADOS) {
+			Tile.modificados.clear();
+			Tile.demasiadosModificados = true;
+		}
+	}
+
 	private actualizarGraficos(): void {
-		Tile.version++;
+		this.registrarModificacion();
 		this.simbolo = (this._actor ?? this._feature ?? this._terreno)?.renderComp.simbolo ?? '¿';
 		this.colorSimbolo = (this._actor ?? this._feature ?? this._terreno)?.renderComp.colorSimbolo ?? '#fff';
 		this.colorFondo = this._terreno?.renderComp.colorFondo ?? '#000';

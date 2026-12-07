@@ -1,17 +1,18 @@
 import { PosicionLocal, sonIguales } from '../../../mapa/Posicion';
 import Tile from '../../../mapa/Tile';
 
-/** Lo que determina qué se ve en pantalla. */
+/**
+ * Lo que obliga a redibujar toda la pantalla: si cambia, cambian los tiles en pantalla o cómo se ven todos.
+ * Los tiles modificados no están acá: se redibujan de a uno (ver `PlanificadorDeDibujado`).
+ */
 export type EstadoPantalla = {
-	/** `Tile.version`: cambia al modificar cualquier tile. */
-	versionTiles: number;
 	/** `calcularFOV` crea un `Set` nuevo cada vez, así que alcanza con comparar la referencia. */
 	tilesVisibles: Set<Tile>;
 	posicion: PosicionLocal;
 	luz: number;
 };
 
-/** Recuerda el último estado dibujado para no redibujar la pantalla si nada cambió. */
+/** Recuerda el último estado dibujado para no redibujar toda la pantalla si no cambió. */
 export default class DetectorDeCambios {
 
 	private ultimo: EstadoPantalla | null = null;
@@ -19,7 +20,6 @@ export default class DetectorDeCambios {
 	/** Devuelve si el estado difiere del de la llamada anterior, y lo guarda para la próxima. */
 	public huboCambios(estado: EstadoPantalla): boolean {
 		const hubo = !this.ultimo ||
-			this.ultimo.versionTiles !== estado.versionTiles ||
 			this.ultimo.tilesVisibles !== estado.tilesVisibles ||
 			this.ultimo.luz !== estado.luz ||
 			!sonIguales(this.ultimo.posicion, estado.posicion);

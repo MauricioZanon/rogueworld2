@@ -1,5 +1,5 @@
 import { TAMAÑO_CHUNK } from '../../src/mapa/Chunk';
-import { PosicionGlobal, PosicionLocal, obtenerGlobal, obtenerLocal } from '../../src/mapa/Posicion';
+import { PosicionGlobal, PosicionLocal, modificarTx, modificarTy, obtenerGlobal, obtenerLocal } from '../../src/mapa/Posicion';
 
 describe("obtenerGlobal", () => {
 	
@@ -85,4 +85,51 @@ describe("obtenerLocal", () => {
 		expect(resultado).toStrictEqual(posLocalEsperada);
 
 	});
+});
+describe('modificarTx / modificarTy (B6)', () => {
+
+	const ORIGEN: PosicionLocal = { cx: 0, cy: 0, cz: 0, tx: 0, ty: 0 };
+
+	// Cada caso: tx inicial, delta → cx y tx esperados. Se compara contra la conversión global, que es la referencia.
+	test.each([
+		[0, -1, -1, 24],
+		[0, -25, -1, 0],
+		[0, -26, -2, 24],
+		[0, -60, -3, 15],
+		[10, -60, -2, 0],
+		[24, 1, 1, 0],
+		[0, 60, 2, 10],
+		[5, 0, 0, 5],
+	])('tx %i con delta %i | cx %i, tx %i', (txInicial, delta, cxEsperado, txEsperado) => {
+		const posicion = { ...ORIGEN, tx: txInicial };
+		const esperada = obtenerLocal({ x: txInicial + delta, y: 0, z: 0 });
+
+		modificarTx(posicion, delta);
+
+		expect(posicion).toEqual({ ...ORIGEN, cx: cxEsperado, tx: txEsperado });
+		expect(posicion).toEqual(esperada);
+	});
+
+	test.each([
+		[0, -26, -2, 24],
+		[0, -60, -3, 15],
+		[3, 50, 2, 3],
+	])('ty %i con delta %i | cy %i, ty %i', (tyInicial, delta, cyEsperado, tyEsperado) => {
+		const posicion = { ...ORIGEN, ty: tyInicial };
+
+		modificarTy(posicion, delta);
+
+		expect(posicion).toEqual({ ...ORIGEN, cy: cyEsperado, ty: tyEsperado });
+	});
+
+	test('desde un chunk negativo | el resultado coincide con la conversión a global', () => {
+		const posicion: PosicionLocal = { cx: -3, cy: 2, cz: 1, tx: 7, ty: 19 };
+		const global = obtenerGlobal(posicion);
+
+		modificarTx(posicion, -83);
+		modificarTy(posicion, -71);
+
+		expect(posicion).toEqual(obtenerLocal({ x: global.x - 83, y: global.y - 71, z: 1 }));
+	});
+
 });
