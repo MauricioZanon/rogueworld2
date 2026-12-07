@@ -16,7 +16,8 @@ export function comenzarNuevaPartida(): void {
 	Tiempo.reiniciar();
 	useStore.getState().vaciarConsola();
 	// El jugador se crea después de reiniciar el EventManager: crearEntidad lo agrega a la cola.
-	useStore.getState().usarComoPlayer(EntidadFactory.crearEntidad('player'));
+	const jugador = EntidadFactory.crearEntidad('player');
+	useStore.getState().usarComoPlayer(jugador);
 	// Ubica al jugador y calcula su FOV.
-	crearMundoInicial();
+	crearMundoInicial(jugador);
 }

@@ -1,17 +1,29 @@
 import { Direcciones } from '../../mapa/Direcciones';
 import Mapa from '../../mapa/Mapa';
 import { PosicionGlobal, obtenerLocal } from '../../mapa/Posicion';
+import Tile from '../../mapa/Tile';
 
 /** Alcanza para cruzar la pantalla con desvíos. El mundo es infinito: sin un límite, un destino inalcanzable cuelga el juego. */
 export const MAX_NODOS_POR_DEFECTO = 2000;
 
 /**
  * Camino más corto entre dos posiciones del mismo nivel, moviéndose en 8 direcciones con costo 1 por paso.
- * Solo atraviesa tiles sin `INTRANSITABLE`; ignora a los actores.
+ * Solo atraviesa tiles sin `INTRANSITABLE` que además acepte `puedePasar` (por ejemplo, los que el jugador conoce);
+ * ignora a los actores.
  * @returns los pasos sin incluir el origen (el primero es adyacente a él), o `null` si no hay camino,
  * si el destino es el origen o es intransitable, o si la búsqueda revisa más de `maxNodos` tiles.
  */
-export function aStar(origen: PosicionGlobal, destino: PosicionGlobal, maxNodos = MAX_NODOS_POR_DEFECTO): PosicionGlobal[] | null {
+export function aStar(
+	origen: PosicionGlobal,
+	destino: PosicionGlobal,
+	maxNodos = MAX_NODOS_POR_DEFECTO,
+	puedePasar: (tile: Tile) => boolean = () => true
+): PosicionGlobal[] | null {
+	const esIntransitable = (posicion: PosicionGlobal): boolean => {
+		const tile = Mapa.obtenerTile(obtenerLocal(posicion));
+		return tile.terreno.flags.has('INTRANSITABLE') || !puedePasar(tile);
+	};
+
 	validar(origen, 'origen');
 	validar(destino, 'destino');
 	if (origen.z !== destino.z || distancia(origen, destino) === 0 || esIntransitable(destino)) {
@@ -57,10 +69,6 @@ function validar(posicion: PosicionGlobal, nombre: string): void {
 	if (![posicion.x, posicion.y, posicion.z].every(Number.isFinite)) {
 		throw new Error(`aStar: posición de ${nombre} inválida: ${JSON.stringify(posicion)} (x: ${posicion.x}, y: ${posicion.y}, z: ${posicion.z})`);
 	}
-}
-
-function esIntransitable(posicion: PosicionGlobal): boolean {
-	return Mapa.obtenerTile(obtenerLocal(posicion)).terreno.flags.has('INTRANSITABLE');
 }
 
 /** Distancia de Chebyshev: con diagonales de costo 1 es la cantidad mínima de pasos, así que no sobrestima. */

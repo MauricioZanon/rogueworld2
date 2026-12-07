@@ -39,12 +39,14 @@ export default abstract class RNG {
 		return RNG.generador();
 	}
 
+	/** Entero entre 0 (incluido) y `maximo` (excluido): sirve como índice de una lista de largo `maximo`. */
 	public static getRandomHasta(maximo: number): number {
 		return Math.floor(RNG.getRandom() * maximo);
 	}
 
+	/** Entero entre `minimo` y `maximo`, los dos incluidos. */
 	public static getRandomEntre(minimo: number, maximo: number): number {
-		return RNG.getRandomHasta(maximo - minimo) + minimo;
+		return RNG.getRandomHasta(maximo - minimo + 1) + minimo;
 	}
 
 	public static getElementoRandom<T>(lista: T[] | Set<T>): T {

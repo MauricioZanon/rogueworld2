@@ -25,6 +25,10 @@ export default class EntidadFactory {
 
 	public static crearEntidad(nombre: NombreEntidad): Entidad {
 		const entidadAClonar = EntidadFactory.prototipos[nombre];
+		if (!entidadAClonar) {
+			// Sin esto, el error sería un "Cannot read properties of undefined" lejos de la causa.
+			throw new Error(`Entidad desconocida: ${ nombre }`);
+		}
 		const nuevaEntidad: Entidad = clone(entidadAClonar);
 		if (nuevaEntidad.renderComp?.colorFondo) {
 			this.randomizarColores(nuevaEntidad.renderComp);

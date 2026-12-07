@@ -10,7 +10,9 @@ module.exports = {
 		mainFields: ['main', 'module', 'browser']
 	},
 	entry: path.resolve(rootPath, 'src', 'App.tsx'),
-	target: 'electron-renderer',
+	// 'web' y no 'electron-renderer': el renderer corre sin Node (nodeIntegration: false), así que si algo
+	// necesita un módulo de Node tiene que fallar al compilar y no al abrir la ventana.
+	target: 'web',
 	devtool: 'source-map',
 	module: {
 		rules: [

@@ -3,8 +3,7 @@ import EntidadFactory from '../../../src/entidades/EntidadFactory';
 import Mapa from '../../../src/mapa/Mapa';
 import { PosicionGlobal, obtenerLocal } from '../../../src/mapa/Posicion';
 import Tile from '../../../src/mapa/Tile';
-import { crearMundoInicial } from '../../../src/mapa/builder/WorldBuilder';
-import { useStore } from '../../../src/store/store';
+import { crearCueva, crearMundoInicial } from '../../../src/mapa/builder/WorldBuilder';
 import { calcularFOV } from '../../../src/utils/FOV/FOV';
 import RNG from '../../../src/utils/RNG/RNG';
 
@@ -45,11 +44,15 @@ function dibujarFOV(origen: PosicionGlobal, observador: Entidad): string {
 	return '\n' + filas.join('\n') + '\n';
 }
 
+/**
+ * El mundo con el que se grabaron los snapshots: la cueva con la entrada en (0,0), como era `crearMundoInicial`
+ * antes de mover la cueva y agregar el dungeon y la zona inicial. Así los snapshots siguen comparando contra el
+ * algoritmo original sin tener que regenerarlos.
+ */
 beforeEach(() => {
 	RNG.setSemilla('fov');
 	Mapa.reiniciar();
-	useStore.getState().usarComoPlayer(EntidadFactory.crearEntidad('player'));
-	crearMundoInicial();
+	crearCueva({ cx: 0, cy: 0, cz: 0, tx: 0, ty: 0 });
 });
 
 describe('calcularFOV: mismo resultado que el algoritmo original (REND-3)', () => {
@@ -81,7 +84,9 @@ describe('estructura de los tiles visibles (REND-1)', () => {
 describe('FOV inicial', () => {
 
 	test('después de crearMundoInicial | el FOV del jugador está calculado desde su posición', () => {
-		const jugador = useStore.getState().player;
+		Mapa.reiniciar();
+		const jugador = EntidadFactory.crearEntidad('player');
+		crearMundoInicial(jugador);
 
 		expect(jugador.posicion).toEqual(tile({ x: 12, y: 12, z: 0 }).posicion);
 		expect(jugador.visionComp.tilesVisibles.has(tile({ x: 12, y: 12, z: 0 }))).toBe(true);

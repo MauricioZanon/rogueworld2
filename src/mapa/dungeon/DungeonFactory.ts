@@ -6,6 +6,17 @@ import RNG from '../../utils/RNG/RNG';
 import { Direcciones } from '../Direcciones';
 import Mapa from '../Mapa';
 
+/**
+ * Topes para los bucles de generación: si no hay lugar, el dungeon queda con menos habitaciones en vez de
+ * colgar el juego.
+ */
+const MAX_INTENTOS_HABITACION = 1000;
+const MAX_INTENTOS_ENTRADA = 1000;
+
+/**
+ * Un dungeon de habitaciones rectangulares conectadas por puertas, bajo la escalera de `posicionEntrada`.
+ * En todo el archivo, `ancho` es la extensión en x y `alto` en y.
+ */
 export default class DungeonFactory {
 	public habitaciones: HabitacionDungeon[] = [];
 
@@ -17,7 +28,7 @@ export default class DungeonFactory {
 
 		const { minimo, maximo } = this.preferencias.preferenciasHabitacion;
 		const cantidadHabitaciones = RNG.getRandomEntre(minimo, maximo);
-		while (this.habitaciones.length < cantidadHabitaciones) {
+		for (let intento = 0; this.habitaciones.length < cantidadHabitaciones && intento < MAX_INTENTOS_HABITACION; intento++) {
 			this.crearHabitacion();
 		}
 	}
@@ -32,28 +43,30 @@ export default class DungeonFactory {
 		tileSalida.feature = EntidadFactory.crearEntidad('upstairs');
 	}
 
-	// FIXME a veces la escalera de subida queda dentro de una pared
+	/** La habitación que contiene a la escalera de subida, siempre en su interior (no en la pared). */
 	private crearHabitacionDeEntrada(posicion: PosicionLocal): void {
 		const { tamañoMaximo, tamañoMinimo } = this.preferencias.preferenciasHabitacion;
 		const ancho = RNG.getRandomEntre(tamañoMinimo, tamañoMaximo);
 		const alto = RNG.getRandomEntre(tamañoMinimo, tamañoMaximo);
 
-		modificarTx(posicion, -RNG.getRandomHasta(ancho - 2));
-		modificarTy(posicion, -RNG.getRandomHasta(alto - 2));
+		// La escalera queda entre la columna 1 y la ancho - 2 (y lo mismo en y): la 0 y la última son pared.
+		modificarTx(posicion, -RNG.getRandomEntre(1, ancho - 2));
+		modificarTy(posicion, -RNG.getRandomEntre(1, alto - 2));
 
-		const areaHabitacion: Tile[][] = Mapa.obtenerAreaCuadrada(posicion, ancho, alto);
+		const areaHabitacion: Tile[][] = Mapa.obtenerAreaCuadrada(posicion, alto, ancho);
 
 		this.habitaciones.push(new HabitacionDungeon(areaHabitacion));
 	}
 
 	private crearHabitacion(): void {
-		const entrada: Tile = this.encontrarPosibleEntrada();
+		const entrada: Tile | null = this.encontrarPosibleEntrada();
+		if (!entrada) return;
 		const { tamañoMaximo, tamañoMinimo } = this.preferencias.preferenciasHabitacion;
 		const ancho = RNG.getRandomEntre(tamañoMinimo, tamañoMaximo);
 		const alto = RNG.getRandomEntre(tamañoMinimo, tamañoMaximo);
 		const pos00 = this.encontrarPos00DeNuevaHabitacion(entrada, ancho, alto);
 
-		const areaHabitacion: Tile[][] = Mapa.obtenerAreaCuadrada(pos00, ancho, alto);
+		const areaHabitacion: Tile[][] = Mapa.obtenerAreaCuadrada(pos00, alto, ancho);
 
 		if (this.validarAreaParaHabitacion(areaHabitacion)) {
 			this.habitaciones.push(new HabitacionDungeon(areaHabitacion));
@@ -61,17 +74,16 @@ export default class DungeonFactory {
 		}
 	}
 
-	private encontrarPosibleEntrada(): Tile {
-		let entradaEncontrada: Tile;
-		while (!entradaEncontrada) {
+	/** Una pared de alguna habitación que da a un solo piso, o `null` si no aparece ninguna en `MAX_INTENTOS_ENTRADA`. */
+	private encontrarPosibleEntrada(): Tile | null {
+		for (let intento = 0; intento < MAX_INTENTOS_ENTRADA; intento++) {
 			const habitacion: HabitacionDungeon = RNG.getElementoRandom(this.habitaciones);
 			const entrada: Tile = RNG.getElementoRandom(habitacion.paredes);
 			if (this.entradaAHabitacionValida(entrada)) {
-				entradaEncontrada = entrada;
-				break;
+				return entrada;
 			}
 		}
-		return entradaEncontrada;
+		return null;
 	}
 
 	private encontrarPos00DeNuevaHabitacion(entrada: Tile, ancho: number, alto: number): PosicionLocal {
@@ -80,16 +92,16 @@ export default class DungeonFactory {
 		const pos00: PosicionLocal = { ...entrada.posicion };
 
 		if (direccionDeLaHabitacion.x < 0) {
-			modificarTx(pos00, -(alto - 1));
-			modificarTy(pos00, -(RNG.getRandomHasta(ancho - 3) + 1));
+			modificarTx(pos00, -(ancho - 1));
+			modificarTy(pos00, -(RNG.getRandomHasta(alto - 3) + 1));
 		} else if (direccionDeLaHabitacion.x > 0) {
-			const y = -RNG.getRandomEntre(1, ancho - 3);
+			const y = -RNG.getRandomEntre(1, alto - 3);
 			modificarTy(pos00, y);
 		} else if (direccionDeLaHabitacion.y < 0) {
-			modificarTy(pos00, -(ancho - 1));
-			modificarTx(pos00, -(RNG.getRandomHasta(alto - 3) + 1));
+			modificarTy(pos00, -(alto - 1));
+			modificarTx(pos00, -(RNG.getRandomHasta(ancho - 3) + 1));
 		} else if (direccionDeLaHabitacion.y > 0) {
-			const x = -RNG.getRandomEntre(1, alto - 3);
+			const x = -RNG.getRandomEntre(1, ancho - 3);
 			modificarTx(pos00, x);
 		}
 		

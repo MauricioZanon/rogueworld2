@@ -11,14 +11,23 @@ describe("randomHasta", () => {
 });
 
 describe("randomEntre", () => {
-	test("con mínimo menor que el máximo | devuelve números entre mínimo y máximo", () => {
+	test("con mínimo menor que el máximo | devuelve enteros entre mínimo y máximo, los dos incluidos", () => {
+		RNG.setSemilla('entre');
 		const min = -2;
 		const max = 6;
-		for (let i = 0; i < 100; i++) {
+		const obtenidos = new Set<number>();
+		for (let i = 0; i < 1000; i++) {
 			const rand = RNG.getRandomEntre(min, max);
+			expect(Number.isInteger(rand)).toBe(true);
 			expect(rand).toBeGreaterThanOrEqual(min);
-			expect(rand).toBeLessThan(max);
+			expect(rand).toBeLessThanOrEqual(max);
+			obtenidos.add(rand);
 		}
+		expect([...obtenidos].sort((a, b) => a - b)).toEqual([-2, -1, 0, 1, 2, 3, 4, 5, 6]);
+	});
+
+	test("con mínimo igual al máximo | devuelve ese número", () => {
+		expect(RNG.getRandomEntre(4, 4)).toBe(4);
 	});
 });
 

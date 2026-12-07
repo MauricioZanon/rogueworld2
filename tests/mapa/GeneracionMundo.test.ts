@@ -1,12 +1,18 @@
 import EntidadFactory from '../../src/entidades/EntidadFactory';
 import Chunk, { TAMAÑO_CHUNK } from '../../src/mapa/Chunk';
 import Mapa from '../../src/mapa/Mapa';
-import { PosicionLocal, obtenerGlobal, toString } from '../../src/mapa/Posicion';
+import { PosicionLocal, obtenerGlobal, obtenerLocal, toString } from '../../src/mapa/Posicion';
 import { useStore } from '../../src/store/store';
 import { crearChunk } from '../../src/mapa/builder/ChunkFactory';
 import { crearMundoInicial } from '../../src/mapa/builder/WorldBuilder';
 import { EventManager } from '../../src/utils/event-manager/eventManager';
 import RNG from '../../src/utils/RNG/RNG';
+import Entidad from '../../src/entidades/Entidad';
+import EntidadRepository from '../../src/entidades/EntidadRepository';
+import { Tipo } from '../../src/entidades/Tipos';
+import Tile from '../../src/mapa/Tile';
+import { Direcciones } from '../../src/mapa/Direcciones';
+import { Flag } from '../../src/types/types';
 
 /** Una línea por tile: posición, terreno, feature y actor. */
 function describirChunk(chunk: Chunk): string[] {
@@ -79,9 +85,8 @@ describe('posición inicial del jugador (B5)', () => {
 		Mapa.reiniciar();
 		EventManager.reiniciar();
 		const jugador = EntidadFactory.crearEntidad('player');
-		useStore.getState().usarComoPlayer(jugador);
 
-		crearMundoInicial();
+		crearMundoInicial(jugador);
 
 		const tile = Mapa.obtenerTile(jugador.posicion);
 		expect(tile.actor).toBe(jugador);
@@ -89,6 +94,33 @@ describe('posición inicial del jugador (B5)', () => {
 		const { x, y, z } = obtenerGlobal(jugador.posicion);
 		expect(z).toBe(0);
 		expect(Math.max(Math.abs(x - 12), Math.abs(y - 12))).toBeLessThanOrEqual(TAMAÑO_CHUNK);
+	});
+
+	test('el store tiene otro jugador | ubica al recibido y no lee el store', () => {
+		RNG.setSemilla('j0');
+		Mapa.reiniciar();
+		EventManager.reiniciar();
+		const delStore = EntidadFactory.crearEntidad('player');
+		useStore.getState().usarComoPlayer(delStore);
+		const jugador = EntidadFactory.crearEntidad('player');
+
+		crearMundoInicial(jugador);
+
+		expect(Mapa.obtenerTile(jugador.posicion).actor).toBe(jugador);
+		expect(jugador.visionComp.tilesVisibles.size).toBeGreaterThan(0);
+		expect(Mapa.obtenerTile(delStore.posicion).actor).not.toBe(delStore);
+	});
+
+	test('sin jugador | arma el mundo sin ubicar a nadie', () => {
+		RNG.setSemilla('j0');
+		Mapa.reiniciar();
+		EventManager.reiniciar();
+		const delStore = EntidadFactory.crearEntidad('player');
+		useStore.getState().usarComoPlayer(delStore);
+
+		crearMundoInicial();
+
+		expect(Mapa.obtenerTile(delStore.posicion).actor).not.toBe(delStore);
 	});
 
 });
@@ -151,6 +183,98 @@ describe('goblins de la cueva (B1)', () => {
 			expect(tile.terreno.flags.has('INTRANSITABLE')).toBe(false);
 		});
 		expect(new Set(tiles).size).toBe(20);
+	});
+
+});
+
+describe('mundo inicial', () => {
+
+	const SEMILLAS = Array.from({ length: 10 }, (_, i) => `inicio${ i }`);
+
+	function tileGlobal(x: number, y: number, z: number): Tile {
+		return Mapa.obtenerTile(obtenerLocal({ x, y, z }));
+	}
+
+	/** El tile más cercano a (x, y, z), dentro del radio, con una feature que tiene el flag. */
+	function buscarFeature(x: number, y: number, z: number, radio: number, flag: Flag): Tile | null {
+		for (let r = 0; r <= radio; r++) {
+			for (let dx = -r; dx <= r; dx++) {
+				for (let dy = -r; dy <= r; dy++) {
+					if (Math.max(Math.abs(dx), Math.abs(dy)) !== r) continue;
+					const tile = tileGlobal(x + dx, y + dy, z);
+					if (tile.feature?.flags.has(flag)) return tile;
+				}
+			}
+		}
+		return null;
+	}
+
+	/** Los tiles transitables alcanzables desde el tile, caminando en 8 direcciones (con un tope). */
+	function alcanzables(desde: Tile, tope = 20000): Tile[] {
+		const vistos = new Set<Tile>([desde]);
+		const pendientes = [desde];
+		while (pendientes.length && vistos.size < tope) {
+			const { x, y, z } = obtenerGlobal(pendientes.pop().posicion);
+			Direcciones.TODAS.forEach((d) => {
+				const vecino = tileGlobal(x + d.x, y + d.y, z);
+				if (!vistos.has(vecino) && !vecino.terreno.flags.has('INTRANSITABLE')) {
+					vistos.add(vecino);
+					pendientes.push(vecino);
+				}
+			});
+		}
+		return [...vistos];
+	}
+
+	let jugador: Entidad;
+
+	function crearMundo(semilla: string): void {
+		RNG.setSemilla(semilla);
+		Mapa.reiniciar();
+		EventManager.reiniciar();
+		jugador = EntidadFactory.crearEntidad('player');
+		crearMundoInicial(jugador);
+	}
+
+	test.each(SEMILLAS)('semilla %s | el jugador empieza en (12,12) y ve un tile de cada terreno', (semilla) => {
+		crearMundo(semilla);
+
+		expect(obtenerGlobal(jugador.posicion)).toEqual({ x: 12, y: 12, z: 0 });
+		const terrenosVisibles = new Set([...jugador.visionComp.tilesVisibles].map((tile) => tile.terreno.nombreComp.nombre));
+		const terrenos = EntidadRepository.obtenerEntidades().filter((entidad) => entidad.tipo === Tipo.TERRENO);
+		expect(terrenos.length).toBeGreaterThan(0);
+		terrenos.forEach((terreno) => expect(terrenosVisibles).toContain(terreno.nombreComp.nombre));
+	});
+
+	test.each(SEMILLAS)('semilla %s | la entrada de la cueva está 4 chunks al norte de (0,0) y lleva a la cueva con los goblins', (semilla) => {
+		crearMundo(semilla);
+
+		expect(buscarFeature(0, 0, 0, 5, 'BAJADA')).toBeNull();
+		const bajada = buscarFeature(0, -4 * TAMAÑO_CHUNK, 0, TAMAÑO_CHUNK, 'BAJADA');
+		expect(bajada).not.toBeNull();
+		expect(bajada.estaLibre()).toBe(true);
+		const { x, y } = obtenerGlobal(bajada.posicion);
+		const subida = tileGlobal(x, y, 1);
+		expect(subida.feature?.flags.has('SUBIDA')).toBe(true);
+		const cueva = new Set(alcanzables(subida));
+		const goblins = EventManager.obtenerCola().filter((actor) => !actor.flags.has('JUGADOR'));
+		expect(goblins).toHaveLength(20);
+		goblins.forEach((goblin) => expect(cueva.has(Mapa.obtenerTile(goblin.posicion))).toBe(true));
+	});
+
+	test.each(SEMILLAS)('semilla %s | la entrada del dungeon está 4 chunks al sur del jugador y lleva a sus habitaciones', (semilla) => {
+		crearMundo(semilla);
+
+		const bajada = buscarFeature(12, 12 + 4 * TAMAÑO_CHUNK, 0, TAMAÑO_CHUNK, 'BAJADA');
+		expect(bajada).not.toBeNull();
+		expect(bajada.estaLibre()).toBe(true);
+		const { x, y } = obtenerGlobal(bajada.posicion);
+		const subida = tileGlobal(x, y, 1);
+		expect(subida.feature?.flags.has('SUBIDA')).toBe(true);
+		expect(subida.terreno.nombreComp.nombre).toBe('brick floor');
+		// Al menos 12 habitaciones de 3×3 por dentro, conectadas por puertas.
+		const pisosDelDungeon = alcanzables(subida).filter((tile) => tile.terreno.nombreComp.nombre === 'brick floor');
+		expect(pisosDelDungeon.length).toBeGreaterThanOrEqual(12 * 9);
 	});
 
 });

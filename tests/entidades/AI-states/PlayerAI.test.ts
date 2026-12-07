@@ -4,6 +4,8 @@ import EntidadFactory from '../../../src/entidades/EntidadFactory';
 import Mapa from '../../../src/mapa/Mapa';
 import { PosicionGlobal, PosicionLocal, obtenerLocal } from '../../../src/mapa/Posicion';
 import Tile from '../../../src/mapa/Tile';
+import Acciones from '../../../src/entidades/acciones/Acciones';
+import { calcularFOV } from '../../../src/utils/FOV/FOV';
 import RNG from '../../../src/utils/RNG/RNG';
 
 /** En `z = 1` todo es pared salvo lo que se excava. */
@@ -83,6 +85,96 @@ describe('PlayerAI siguiendo un camino (ASTAR-7)', () => {
 		expect(playerAI.actuar(jugador)).toBe(true);
 
 		expect(jugador.posicion).toEqual(local({ x: 2, y: 2 }));
+	});
+
+});
+
+describe('interrumpir el camino', () => {
+
+	/** Un goblin quieto en el tile: su IA no actúa en estos tests. */
+	function ponerGoblin(x: number, y: number): Entidad {
+		const goblin = EntidadFactory.crearEntidad('goblin');
+		tile(x, y).actor = goblin;
+		return goblin;
+	}
+
+	beforeEach(() => {
+		// La habitación (0..6, 0..6) se ve entera; el tile (30, 30) está lejos y no se ve.
+		excavarArea(30, 30, 30, 30);
+		calcularFOV(jugador);
+		jugador.movimientoComp.path = [tile(3, 2), tile(4, 2), tile(5, 2)];
+	});
+
+	test('aparece un goblin a la vista | descarta el camino sin moverse ni consumir el turno', () => {
+		playerAI.actuar(jugador);
+
+		ponerGoblin(6, 6);
+
+		expect(playerAI.actuar(jugador)).toBe(false);
+		expect(jugador.posicion).toEqual(local({ x: 3, y: 2 }));
+		expect(jugador.movimientoComp.path).toEqual([]);
+	});
+
+	test('el goblin ya estaba a la vista al empezar | sigue caminando', () => {
+		ponerGoblin(6, 6);
+
+		expect(playerAI.actuar(jugador)).toBe(true);
+		expect(playerAI.actuar(jugador)).toBe(true);
+		expect(jugador.posicion).toEqual(local({ x: 4, y: 2 }));
+	});
+
+	test('un goblin a la vista se mueve sin salir de ella | sigue caminando', () => {
+		const goblin = ponerGoblin(6, 6);
+		playerAI.actuar(jugador);
+
+		Acciones.avanzar(goblin, tile(6, 6), tile(6, 5));
+
+		expect(playerAI.actuar(jugador)).toBe(true);
+	});
+
+	test('aparece un goblin donde el jugador no ve | sigue caminando', () => {
+		playerAI.actuar(jugador);
+
+		ponerGoblin(30, 30);
+
+		expect(playerAI.actuar(jugador)).toBe(true);
+	});
+
+	test('el goblin sale de la vista y vuelve a entrar | descarta el camino', () => {
+		const goblin = ponerGoblin(6, 6);
+		playerAI.actuar(jugador);
+		tile(6, 6).actor = null;
+		tile(30, 30).actor = goblin;
+		expect(playerAI.actuar(jugador)).toBe(true);
+
+		tile(30, 30).actor = null;
+		tile(6, 6).actor = goblin;
+
+		expect(playerAI.actuar(jugador)).toBe(false);
+		expect(jugador.movimientoComp.path).toEqual([]);
+	});
+
+	test('el jugador recibe daño | descarta el camino sin moverse ni consumir el turno', () => {
+		// A la vista desde el principio: lo único que cambia es la vida.
+		const goblin = ponerGoblin(4, 3);
+		playerAI.actuar(jugador);
+
+		Acciones.atacar(goblin, tile(3, 2));
+
+		expect(playerAI.actuar(jugador)).toBe(false);
+		expect(jugador.posicion).toEqual(local({ x: 3, y: 2 }));
+		expect(jugador.movimientoComp.path).toEqual([]);
+	});
+
+	test('después de una interrupción, un camino nuevo con el goblin a la vista | camina', () => {
+		playerAI.actuar(jugador);
+		ponerGoblin(6, 6);
+		playerAI.actuar(jugador);
+
+		jugador.movimientoComp.path = [tile(4, 2)];
+
+		expect(playerAI.actuar(jugador)).toBe(true);
+		expect(jugador.posicion).toEqual(local({ x: 4, y: 2 }));
 	});
 
 });

@@ -139,7 +139,7 @@ describe('jugador quieto y goblins moviéndose', () => {
 	test('100 turnos en la superficie, con los goblins en la cueva | ningún redibujado después del primero', () => {
 		const jugador = EntidadFactory.crearEntidad('player');
 		useStore.getState().usarComoPlayer(jugador);
-		crearMundoInicial();
+		crearMundoInicial(jugador);
 		const planificador = new PlanificadorDeDibujado();
 		const estado = (): EstadoPantalla => ({ tilesVisibles: jugador.visionComp.tilesVisibles, posicion: jugador.posicion, luz: 1 });
 		const grilla = (): Tile[][] => grillaAlrededor(jugador.posicion, 45, 34);

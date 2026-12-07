@@ -1,5 +1,4 @@
 import create from 'zustand';
-import { NombreVista } from '../App';
 import Entidad from '../entidades/Entidad';
 import { MensajeConsola } from '../vistas/gamescreen/utils/MensajeConsola';
 import { PosicionLocal } from '../mapa/Posicion';
@@ -13,7 +12,6 @@ type State = {
 	mensajesConsola: Array<MensajeConsola>,
 	agregarMensajeALaConsola: (nuevoMensaje: MensajeConsola) => void,
 	vaciarConsola: () => void,
-	vistaActual: NombreVista;
 
 	centroPantalla: PosicionLocal;
 	setCentroPantalla: (nuevoCentro: PosicionLocal) => void;
@@ -40,7 +38,6 @@ export const useStore = create<State>((set) => ({
 		mensajesConsola: [nuevoMensaje, ...state.mensajesConsola],
 	})),
 	vaciarConsola: () => set(() => ({ mensajesConsola: [] })),
-	vistaActual: 'main screen' as NombreVista,
 
 	centroPantalla: { tx: 0, ty: 0, cx: 0, cy: 0, cz: 0 } as PosicionLocal,
 	setCentroPantalla: (nuevoCentro: PosicionLocal) => set(() => ({ centroPantalla: nuevoCentro })),

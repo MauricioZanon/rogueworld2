@@ -14,6 +14,8 @@ import { Tiempo } from '../../utils/tiempo/Tiempo';
 import { EventManager } from '../../utils/event-manager/eventManager';
 import PlanificadorDeDibujado from './utils/PlanificadorDeDibujado';
 import { sincronizarSidebar } from './utils/sincronizarSidebar';
+import { queSeVe } from './utils/queSeVe';
+import { escucharCombate } from './utils/mensajesDeCombate';
 
 let app: PIXI.Application;
 
@@ -26,6 +28,8 @@ const luzBase = {
 	decimal: 0,
 	hexa: "",
 };
+/** Color de los tiles que el jugador recuerda pero no ve. */
+const COLOR_RECORDADO = '#5a5a5a';
 /** Persiste como `app`: decide qué celdas redibujar en cada frame (ninguna si nada cambió en pantalla). */
 const planificadorDeDibujado = new PlanificadorDeDibujado();
 
@@ -33,14 +37,18 @@ export default function GameScreenVC(): React.JSX.Element {
 
 	// Esto está como parche para que funcione el hot reload
 	if(!useStore((state) => state.player)) {
-		crearMundoInicial();
-		useStore.getState().usarComoPlayer(EntidadFactory.crearEntidad('player'));
+		const jugador = EntidadFactory.crearEntidad('player');
+		useStore.getState().usarComoPlayer(jugador);
+		crearMundoInicial(jugador);
 	}
 	
 	// tamañoTiles debe ser un número par
 	const [tamañoTiles, setTamañoTiles] = useState(18);
 	
 	// El teclado solo controla al jugador mientras la pantalla de juego está montada.
+	// La consola muestra las muertes que ve el jugador mientras la pantalla de juego está montada.
+	useEffect(() => escucharCombate(), []);
+
 	useEffect(() => {
 		window.addEventListener('keypress', PlayerViewController.resolverKeyDown);
 		return () => window.removeEventListener('keypress', PlayerViewController.resolverKeyDown);
@@ -132,9 +140,12 @@ export default function GameScreenVC(): React.JSX.Element {
 		// Solo se redibujan las celdas que cambiaron: todas si se movió el jugador, ninguna si no pasó nada en pantalla.
 		const celdas = planificadorDeDibujado.planificar(estado, () => tiles = obtenerMapa(player));
 		for (const { i, j, tile } of celdas) {
-			if (tilesVisibles?.has(tile)) {
+			const vista = queSeVe(tile, player.visionComp);
+			if (vista.tipo === 'visible') {
 				actualizarFondo(tile, i, j);
 				actualizarSimbolo(tile, i, j);
+			} else if (vista.tipo === 'recordado') {
+				dibujarRecordado(vista.simbolo, i, j);
 			} else {
 				borrarTile(i, j);
 			}
@@ -176,6 +187,21 @@ export default function GameScreenVC(): React.JSX.Element {
 		simbolo.style.dropShadow = !!tile.actor;
 	}
 	
+	/**
+	 * Fondo negro y sin actores. Con la misma luz que el resto: de noche lo recordado no brilla más que lo visible.
+	 * El fondo se dibuja (no alcanza con `clear()`): un `Graphics` vacío no recibe clics, y se puede caminar hasta un tile recordado.
+	 */
+	function dibujarRecordado(simbolo: string, x: number, y: number): void {
+		fondos[x][y].clear()
+			.beginFill(0x000000)
+			.drawRect(tamañoTiles * x, tamañoTiles * y, tamañoTiles, tamañoTiles)
+			.endFill();
+		const texto = simbolos[x][y];
+		texto.text = simbolo;
+		texto.style.fill = COLOR_RECORDADO + luzBase.hexa;
+		texto.style.dropShadow = false;
+	}
+
 	function borrarTile(x: number, y: number): void {
 		fondos[x][y].clear();
 		simbolos[x][y].text = "";

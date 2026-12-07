@@ -1,7 +1,7 @@
 import { app, BrowserWindow } from 'electron';
 import * as path from 'path';
 import * as url from 'url';
-import installExtension, { REACT_DEVELOPER_TOOLS, REDUX_DEVTOOLS } from 'electron-devtools-installer';
+import installExtension, { REACT_DEVELOPER_TOOLS } from 'electron-devtools-installer';
 
 let mainWindow: Electron.BrowserWindow | null;
 
@@ -11,9 +11,9 @@ function createWindow() {
 		height: 700,
 		backgroundColor: 'white',
 		webPreferences: {
-			// El renderer usa 'fs' para leer entidades.json, así que necesita acceso a Node
-			nodeIntegration: true,
-			contextIsolation: false,
+			// El renderer no tiene acceso a Node: entidades.json viene en el bundle (ver EntidadRepository).
+			nodeIntegration: false,
+			contextIsolation: true,
 		},
 	});
 
@@ -39,9 +39,6 @@ app.on('ready', createWindow)
 	.then(() => {
 		if (process.env.NODE_ENV === 'development') {
 			installExtension(REACT_DEVELOPER_TOOLS)
-				.then((name) => console.log(`Added Extension:  ${ name }`))
-				.catch((err) => console.log('An error occurred: ', err));
-			installExtension(REDUX_DEVTOOLS)
 				.then((name) => console.log(`Added Extension:  ${ name }`))
 				.catch((err) => console.log('An error occurred: ', err));
 		}

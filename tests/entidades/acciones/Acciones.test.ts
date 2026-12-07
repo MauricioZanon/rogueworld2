@@ -8,7 +8,7 @@ import { PosicionLocal } from '../../../src/mapa/Posicion';
 import Tile from '../../../src/mapa/Tile';
 import { useStore } from '../../../src/store/store';
 import { Flag } from '../../../src/types/types';
-import { calcularFOV } from '../../../src/utils/FOV/FOV';
+import { Eventos } from '../../../src/utils/eventos/Eventos';
 import RNG from '../../../src/utils/RNG/RNG';
 
 /** Un feature con un nombre que ninguna lógica conoce: solo los flags dicen qué es. */
@@ -37,73 +37,49 @@ describe('atacar', () => {
 
 });
 
-describe('mensajes de muerte (B8)', () => {
+describe('eventos de combate', () => {
 
-	/** En `z = 1` todo es pared salvo lo que se excava: el jugador solo ve el área excavada. */
-	function piso(tx: number, ty: number, cz = 1): Tile {
-		const tile = Mapa.obtenerTile({ cx: 0, cy: 0, cz, tx, ty });
-		tile.terreno = EntidadFactory.crearEntidad('dirt floor');
-		tile.actor = null;
-		return tile;
-	}
-
-	function textoDelUltimoMensaje(): string {
-		return useStore.getState().mensajesConsola[0].getMensaje().map((parte) => parte.texto).join('');
-	}
-
-	/** Un goblin a punto de morir en `objetivo` y otro que lo ataca desde `desde`. */
-	function peleaDeGoblins(desde: Tile, objetivo: Tile): Entidad {
-		const atacante = EntidadFactory.crearEntidad('goblin');
-		const victima = EntidadFactory.crearEntidad('goblin');
-		desde.actor = atacante;
-		objetivo.actor = victima;
-		victima.statsComp.salud.actual = 1;
-		return atacante;
-	}
-
-	let jugador: Entidad;
+	let eventos: { tipo: string; datos: unknown }[];
 
 	beforeEach(() => {
-		RNG.setSemilla('mensajes');
-		Mapa.reiniciar();
+		Eventos.reiniciar();
+		eventos = [];
+		Eventos.suscribir('daño', (datos) => eventos.push({ tipo: 'daño', datos }));
+		Eventos.suscribir('muerte', (datos) => eventos.push({ tipo: 'muerte', datos }));
+	});
+
+	function pelea(vidaObjetivo: number): { atacante: Entidad; objetivo: Entidad; tile: Tile } {
+		const atacante = EntidadFactory.crearEntidad('goblin');
+		const objetivo = EntidadFactory.crearEntidad('goblin');
+		new Tile({ cx: 0, cy: 0, cz: 0, tx: 1, ty: 1 }).actor = atacante;
+		const tile = new Tile({ cx: 0, cy: 0, cz: 0, tx: 2, ty: 1 });
+		tile.actor = objetivo;
+		objetivo.statsComp.salud.actual = vidaObjetivo;
+		return { atacante, objetivo, tile };
+	}
+
+	test('un golpe que no mata | emite daño con la cantidad', () => {
+		const { atacante, objetivo, tile } = pelea(10);
+
+		Acciones.atacar(atacante, tile);
+
+		expect(eventos).toEqual([{ tipo: 'daño', datos: { atacante, objetivo, tile, cantidad: 6 } }]);
+	});
+
+	test('un golpe que mata | emite daño y después muerte', () => {
+		const { atacante, objetivo, tile } = pelea(1);
+
+		Acciones.atacar(atacante, tile);
+
+		expect(eventos.map(({ tipo }) => tipo)).toEqual(['daño', 'muerte']);
+		expect(eventos[1].datos).toEqual({ atacante, objetivo, tile });
+	});
+
+	test('un golpe que mata | la lógica de juego no escribe en la consola (lo hace la vista, escuchando el evento)', () => {
 		useStore.setState({ mensajesConsola: [] });
-		for (let tx = 1; tx <= 8; tx++) {
-			for (let ty = 1; ty <= 8; ty++) {
-				piso(tx, ty);
-			}
-		}
-		jugador = EntidadFactory.crearEntidad('player');
-		Mapa.obtenerTile({ cx: 0, cy: 0, cz: 1, tx: 2, ty: 2 }).actor = jugador;
-		useStore.getState().usarComoPlayer(jugador);
-		calcularFOV(jugador);
-	});
+		const { atacante, tile } = pelea(1);
 
-	test('el jugador mata a un goblin | aparece el mensaje', () => {
-		const tileGoblin = Mapa.obtenerTile({ cx: 0, cy: 0, cz: 1, tx: 3, ty: 2 });
-		const goblin = EntidadFactory.crearEntidad('goblin');
-		tileGoblin.actor = goblin;
-		goblin.statsComp.salud.actual = 1;
-
-		Acciones.atacar(jugador, tileGoblin);
-
-		expect(textoDelUltimoMensaje()).toBe('player ha matado al goblin!');
-	});
-
-	test('un goblin mata a otro a la vista del jugador | aparece el mensaje', () => {
-		const objetivo = Mapa.obtenerTile({ cx: 0, cy: 0, cz: 1, tx: 6, ty: 6 });
-		const atacante = peleaDeGoblins(Mapa.obtenerTile({ cx: 0, cy: 0, cz: 1, tx: 6, ty: 5 }), objetivo);
-		expect(jugador.visionComp.tilesVisibles.has(objetivo)).toBe(true);
-
-		Acciones.atacar(atacante, objetivo);
-
-		expect(textoDelUltimoMensaje()).toBe('goblin ha matado al goblin!');
-	});
-
-	test('un goblin mata a otro en un nivel que el jugador no ve | no aparece ningún mensaje', () => {
-		const objetivo = piso(6, 6, 2);
-		const atacante = peleaDeGoblins(piso(6, 5, 2), objetivo);
-
-		Acciones.atacar(atacante, objetivo);
+		Acciones.atacar(atacante, tile);
 
 		expect(useStore.getState().mensajesConsola).toEqual([]);
 	});

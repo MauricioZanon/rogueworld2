@@ -55,7 +55,7 @@ describe('Tiempo.reiniciar', () => {
 
 		Tiempo.reiniciar();
 
-		expect(Tiempo.obtenerFecha().format('YYYY-MM-DD HH:mm:ss')).toBe('2000-01-01 06:00:00');
+		expect(Tiempo.obtenerFecha().format('YYYY-MM-DD HH:mm:ss')).toBe('2000-01-01 12:00:00');
 	});
 
 });

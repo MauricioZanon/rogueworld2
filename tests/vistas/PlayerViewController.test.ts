@@ -7,6 +7,7 @@ import { useStore } from '../../src/store/store';
 import { EventManager } from '../../src/utils/event-manager/eventManager';
 import RNG from '../../src/utils/RNG/RNG';
 import { Tiempo } from '../../src/utils/tiempo/Tiempo';
+import { calcularFOV } from '../../src/utils/FOV/FOV';
 import PlayerViewController from '../../src/vistas/gamescreen/controllers/PlayerViewController';
 
 /** En `z = 1` todo es pared salvo lo que se excava. */
@@ -32,6 +33,8 @@ beforeEach(() => {
 	jugador = EntidadFactory.crearEntidad('player');
 	tile(1, 1).actor = jugador;
 	useStore.getState().usarComoPlayer(jugador);
+	// El jugador ve la habitación: solo puede ir a donde conoce.
+	calcularFOV(jugador);
 });
 
 describe('clic en un tile (ASTAR-6)', () => {
@@ -56,6 +59,50 @@ describe('clic en un tile (ASTAR-6)', () => {
 
 		expect(() => PlayerViewController.resolverClick(tile(21, 21))).not.toThrow();
 		expect(jugador.movimientoComp.path ?? []).toEqual([]);
+	});
+
+});
+
+describe('clic solo por tiles conocidos', () => {
+
+	/** Un pasillo desde la habitación hacia el este, más largo que el rango de visión del jugador (19). */
+	function excavarPasillo(): void {
+		excavarArea(7, 1, 30, 1);
+	}
+
+	test('tile alcanzable que nunca se vio | no asigna camino', () => {
+		excavarPasillo();
+		calcularFOV(jugador);
+		expect(jugador.visionComp.memoria.has(tile(28, 1))).toBe(false);
+
+		PlayerViewController.resolverClick(tile(28, 1));
+
+		expect(jugador.movimientoComp.path ?? []).toEqual([]);
+	});
+
+	test('el único camino pasa por tiles que no se vieron | no asigna camino', () => {
+		for (let y = 0; y <= 6; y++) {
+			jugador.visionComp.memoria.delete(tile(3, y));
+		}
+
+		PlayerViewController.resolverClick(tile(5, 1));
+
+		expect(jugador.movimientoComp.path ?? []).toEqual([]);
+	});
+
+	test('tile recordado que ya no se ve | camina hasta él solo por tiles conocidos', () => {
+		excavarPasillo();
+		calcularFOV(jugador);
+		tile(1, 1).actor = null;
+		tile(25, 1).actor = jugador;
+		calcularFOV(jugador);
+		expect(jugador.visionComp.tilesVisibles.has(tile(1, 5))).toBe(false);
+
+		PlayerViewController.resolverClick(tile(1, 5));
+
+		const camino = jugador.movimientoComp.path;
+		expect(camino[camino.length - 1]).toBe(tile(1, 5));
+		camino.forEach((paso) => expect(jugador.visionComp.memoria.has(paso)).toBe(true));
 	});
 
 });

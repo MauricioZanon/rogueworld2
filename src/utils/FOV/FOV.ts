@@ -37,6 +37,16 @@ export function calcularFOV(entity: Entidad): void {
 	for(let i = 0; i < 8; i++) {
 		calcular(i, origen, vc, 1, {X: 1, Y: 1}, {X: 1, Y: 0});
 	}
+	recordar(vc);
+}
+
+/** Guarda en la memoria cómo se ve ahora cada tile visible (ver `VisionComp.memoria`). */
+function recordar(vc: VisionComp): void {
+	vc.memoria ??= new Map();
+	vc.tilesVisibles.forEach((tile) => {
+		const simbolo = (tile.feature ?? tile.terreno)?.renderComp.simbolo;
+		if (simbolo) vc.memoria.set(tile, simbolo);
+	});
 }
 
 function esOpaco(tile: Tile): boolean {
@@ -95,24 +105,22 @@ function calcular(octante: number, origen: Tile, vc: VisionComp, x: number, top:
 			const tileEvaluado: Tile = Mapa.obtenerTile(obtenerLocal(posGlobal));
 			tilesVisibles.add(tileEvaluado);
 
-			if (x <= rango) {
-				if (esOpaco(tileEvaluado)) {
-					if (interrumpeVision == 0) {
-						const newBottom: Slope = {X: (x) + correccionNuevoSlope, Y: (y) + correccionNuevoSlope};
-						if (y == bottomY) {
-							bottom = newBottom;
-							break;
-						} else {
-							calcular(octante, origen, vc, x+1, top, newBottom);
-						}
+			if (esOpaco(tileEvaluado)) {
+				if (interrumpeVision == 0) {
+					const newBottom: Slope = {X: (x) + correccionNuevoSlope, Y: (y) + correccionNuevoSlope};
+					if (y == bottomY) {
+						bottom = newBottom;
+						break;
+					} else {
+						calcular(octante, origen, vc, x+1, top, newBottom);
 					}
-					interrumpeVision = 1;
-				} else {
-					if (interrumpeVision == 1){
-						top = {X: (x) + correccionNuevoSlope, Y: (y) + correccionNuevoSlope};
-					}
-					interrumpeVision = 0;
 				}
+				interrumpeVision = 1;
+			} else {
+				if (interrumpeVision == 1){
+					top = {X: (x) + correccionNuevoSlope, Y: (y) + correccionNuevoSlope};
+				}
+				interrumpeVision = 0;
 			}
 		}
 

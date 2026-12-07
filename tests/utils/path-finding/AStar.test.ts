@@ -1,9 +1,9 @@
 import EntidadFactory from '../../../src/entidades/EntidadFactory';
 import Chunk from '../../../src/mapa/Chunk';
 import Mapa from '../../../src/mapa/Mapa';
-import { ChunkPos, PosicionGlobal, obtenerLocal, toString } from '../../../src/mapa/Posicion';
+import { ChunkPos, PosicionGlobal, obtenerGlobal, obtenerLocal, toString } from '../../../src/mapa/Posicion';
 import Tile from '../../../src/mapa/Tile';
-import { aStar } from '../../../src/utils/path-finding/AStar';
+import { MAX_NODOS_POR_DEFECTO, aStar } from '../../../src/utils/path-finding/AStar';
 import RNG from '../../../src/utils/RNG/RNG';
 
 /** Los chunks subterráneos son todo pared: en `z = 1` solo es transitable lo que se excava. */
@@ -170,6 +170,40 @@ describe('sin camino (ASTAR-1, ASTAR-4, ASTAR-5)', () => {
 
 	test('coordenadas inválidas | error que lo indica', () => {
 		expect(() => aStar({ x: NaN, y: 0, z: Z }, { x: 1, y: 1, z: Z })).toThrow(/NaN/);
+	});
+
+});
+
+describe('con un filtro de tiles (puedePasar)', () => {
+
+	beforeEach(() => {
+		RNG.setSemilla('astar filtro');
+		Mapa.reiniciar();
+		excavarArea(0, 0, 6, 6);
+	});
+
+	// La columna x = 3 solo se puede cruzar por abajo, en y = 6.
+	const columnaCerrada = (t: Tile): boolean => obtenerGlobal(t.posicion).x !== 3 || obtenerGlobal(t.posicion).y === 6;
+
+	test('el filtro rechaza tiles transitables | el camino los esquiva', () => {
+		const origen = { x: 1, y: 1, z: Z };
+		const destino = { x: 5, y: 1, z: Z };
+
+		const camino = aStar(origen, destino, MAX_NODOS_POR_DEFECTO, columnaCerrada);
+
+		verificarCamino(camino, origen, destino);
+		camino.forEach((paso) => expect(columnaCerrada(tile(paso.x, paso.y))).toBe(true));
+		expect(camino).toContainEqual({ x: 3, y: 6, z: Z });
+	});
+
+	test('el filtro rechaza el destino | null', () => {
+		expect(aStar({ x: 1, y: 1, z: Z }, { x: 3, y: 1, z: Z }, MAX_NODOS_POR_DEFECTO, columnaCerrada)).toBeNull();
+	});
+
+	test('el filtro rechaza el único paso posible | null', () => {
+		const cerrada = (t: Tile): boolean => obtenerGlobal(t.posicion).x !== 3;
+
+		expect(aStar({ x: 1, y: 1, z: Z }, { x: 5, y: 1, z: Z }, MAX_NODOS_POR_DEFECTO, cerrada)).toBeNull();
 	});
 
 });

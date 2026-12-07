@@ -23,7 +23,7 @@ Las rutas apuntan a `src/` salvo que se indique otra cosa.
 | B10 | `Espacio` construye una pared bajo el jugador (código de debug) | Bug | Baja | **Arreglado** |
 | B11 | Volver a la pantalla de juego deja el canvas sin montar | Bug latente | Baja | Probable |
 | B12 | `enterState` / `exitState` lanzan error | Bug latente | Baja | Confirmado (código) |
-| B13 | Detalles de generación (`CuevaFactory`, `DungeonFactory`) | Bug menor | Baja | Confirmado (código) |
+| B13 | Detalles de generación (`CuevaFactory`, `DungeonFactory`) | Bug menor | Baja | **Arreglado en parte** (dungeon) |
 
 Las mejoras están después de los bugs, agrupadas por tema.
 
@@ -171,6 +171,7 @@ Las mejoras están después de los bugs, agrupadas por tema.
 
 **Arreglado**:
 - `Atacar` publica el mensaje de muerte solo si el jugador participa o ve el tile del objetivo.
+- Después, con el bus de eventos (mejora 2 de "Código y arquitectura"), ese criterio pasó a `vistas/gamescreen/utils/mensajesDeCombate.ts`, y sus tests a `tests/vistas/mensajesDeCombate.test.ts`.
 - Tests en `Acciones.test.ts`: el jugador mata, una muerte a la vista y una muerte en otro nivel.
 - **Pendiente**: los goblins se siguen atacando entre ellos (falta el sistema de facciones o de IA).
 
@@ -237,6 +238,12 @@ Las mejoras están después de los bugs, agrupadas por tema.
   - `encontrarPosibleEntrada` puede quedar en un bucle infinito si ninguna pared es una entrada válida;
   - `obtenerAreaCuadrada(posicion, ancho, alto)` recibe los argumentos en el orden inverso a su firma (`alto, ancho`);
   - tiene un FIXME conocido sobre la escalera dentro de una pared.
+- **Arreglado lo del dungeon**, al activarlo en el mundo inicial (4 chunks al sur del jugador):
+  - La escalera de subida quedaba en la pared de la habitación de entrada, o fuera de ella, en 16 de 30 semillas. Ahora queda siempre en el interior. Tests en `tests/mapa/DungeonFactory.test.ts`.
+  - Se corrigió el orden de `ancho` y `alto` en todo `DungeonFactory`: `ancho` es la extensión en x.
+  - Los dos bucles tienen un tope (`MAX_INTENTOS_HABITACION`, `MAX_INTENTOS_ENTRADA`): si no hay lugar, el dungeon queda con menos habitaciones en vez de colgar el juego.
+  - Las entradas de la cueva y del dungeon van en el tile libre más cercano a la posición pedida. Antes, la escalera podía caer sobre una roca de la superficie y quedar inaccesible.
+- **Pendiente**: lo de `CuevaFactory` (los excavadores descartados y el `cz++` sobre el parámetro).
 
 ---
 
@@ -287,8 +294,26 @@ Mediciones en jest antes y después (diciembre 2026):
 ### Jugabilidad
 
 1. **Interrumpir el camino del clic** cuando aparece un enemigo en el FOV o cuando el jugador recibe daño. Hoy sigue caminando.
+   - **Hecho**:
+     - Al empezar cada turno siguiendo un camino, `PlayerAI` compara los enemigos a la vista y la vida con los del turno anterior (`movimientoComp.vigilancia`). Si apareció un enemigo o bajó la vida, descarta el camino sin moverse ni consumir el turno.
+     - Un enemigo que ya estaba a la vista al hacer clic no interrumpe: si no, no se podría caminar con un goblin a la vista. Uno que sale de la vista y vuelve a entrar, sí.
+     - La vigilancia vale solo para el camino en el que se tomó: un clic nuevo empieza de cero.
+     - Mientras no haya facciones, cualquier otro actor cuenta como enemigo.
+     - Tests en `tests/entidades/AI-states/PlayerAI.test.ts`.
+     - **Pendiente**: un mensaje en la consola que diga por qué se detuvo ("Ves un goblin").
 2. **El clic calcula caminos por tiles no vistos.** `resolverClick` acepta cualquier tile, aunque esté negro, y A* revela el terreno. Conviene limitarlo a tiles visibles o explorados, que todavía no existen.
+   - **Hecho** (con el punto 3):
+     - `resolverClick` ignora los tiles que el jugador nunca vio.
+     - A* recibe un filtro opcional (`puedePasar`) y el clic lo usa para pasar solo por tiles de la memoria del jugador.
+     - La transitabilidad se sigue leyendo del terreno actual: si un tile recordado como piso ahora es pared, A* lo esquiva. Si el camino choca con algo que no estaba, `PlayerAI` lo descarta.
+     - Tests en `tests/utils/path-finding/AStar.test.ts` y `tests/vistas/PlayerViewController.test.ts`.
 3. **Memoria de tiles explorados**: mostrar en gris los tiles vistos antes. Es la base para el punto anterior.
+   - **Hecho**:
+     - `calcularFOV` guarda en `visionComp.memoria` (`Map<Tile, string>`) el símbolo de cada tile visible: el de la feature o el terreno, nunca el de los actores.
+     - Si un tile cambia mientras no se ve, se sigue recordando como era hasta volver a verlo.
+     - `vistas/gamescreen/utils/queSeVe.ts` decide si una celda se dibuja visible, recordada o vacía. `GameScreenVC` dibuja las recordadas en gris, sobre fondo negro (así reciben clics) y con la luz del momento, para que de noche no brillen más que lo visible.
+     - Tests en `tests/utils/FOV/MemoriaDeTiles.test.ts` y `tests/vistas/queSeVe.test.ts`.
+     - La memoria crece con lo explorado, igual que los chunks (ver Rendimiento 4).
 4. **Teclas**:
    - `keypress` está deprecado, y con NumLock apagado el numpad no dispara eventos. Conviene usar `keydown` y aceptar `Home`, `PageUp`, etc. como alternativa, o las flechas y `vi-keys`.
    - `<` (`IntlBackslash`) no existe en los teclados US: agregar `,` / `.` o `Shift+,` / `Shift+.` para las escaleras.
@@ -304,21 +329,48 @@ Mediciones en jest antes y después (diciembre 2026):
 ### Código y arquitectura
 
 1. **Las escaleras no comprueban el destino** (ver B1): ni actor ni terreno transitable. Tampoco hay un test de "bajar con un goblin en la escalera".
+   - **Hecho con B1**: `Ascender` y `Descender` delegan en `Acciones.avanzar`. Hay tests de "descender con un goblin en el otro extremo" y "ascender a un tile intransitable" en `Acciones.test.ts`.
 2. **Sacar el store de la lógica de juego.** `Atacar` escribe directamente en el store de React. Un pequeño bus de eventos (`mensaje`, `muerte`, `daño`) que la vista escuche desacoplaría la lógica de la UI, como ya se hizo con la posición y la hora.
+   - **Hecho**:
+     - `utils/eventos/Eventos.ts` es un bus de eventos tipado: `suscribir` devuelve la función para desuscribirse, y tiene `emitir` y `reiniciar`.
+     - `Atacar` emite `daño` (`atacante`, `objetivo`, `tile`, `cantidad`) en cada golpe y `muerte` si mata. Ya no importa el store ni `MensajeConsola`.
+     - `vistas/gamescreen/utils/mensajesDeCombate.ts` (`escucharCombate`) publica en la consola las muertes de las que el jugador se entera (el criterio de B8). `GameScreenVC` se suscribe en un `useEffect` y se desuscribe al desmontarse.
+     - `crearMundoInicial(jugador?)` recibe al jugador en lugar de leerlo del store. Ningún archivo de `entidades/` ni `mapa/` importa el store.
+     - No hay un evento `mensaje`: los mensajes son cosa de la vista, que decide qué mostrar de cada evento.
+     - Tests en `tests/utils/eventos/Eventos.test.ts`, `tests/vistas/mensajesDeCombate.test.ts` (los de B8 pasaron ahí) y `Acciones.test.ts` (los eventos que emite `Atacar`).
 3. **Código muerto**:
    - `entidades/Flags.ts` está vacío;
    - `esSubTipoDe` (`Tipos.ts`) no se usa y devuelve `true` para un tipo desconocido;
    - `Mapa.obtenerChunksGenerados` solo se usa en tests;
    - `vistaActual` del store no se usa y su valor inicial (`'main screen'`) no es un `NombreVista` válido (el cast lo oculta);
    - `FOV.ts` tiene `if (x <= rango)` dentro de un `while (x <= rango)`, una condición siempre verdadera.
+   - **Hecho**:
+     - Se borraron `Flags.ts`, `esSubTipoDe` (con `jerarquiaDeTipos`) y `vistaActual`.
+     - Se sacó el `if` del FOV; los snapshots del FOV siguen iguales.
+     - `Mapa.obtenerChunksGenerados` queda: los tests de generación lo usan para comparar mundos. Lo dice su comentario.
 4. **El creador de entidades** está casi todo comentado. Conviene terminarlo o sacarlo del menú, y sacar `GraficosForm`, `FlagsForm` y `StatsForm` si no se van a usar.
+   - **Hecho**:
+     - Se sacó: `vistas/creadorentidades/` (la vista, sus formularios y su store), la ruta, el botón del menú y `EntidadRepository.persistirEntidades`.
+     - Las entidades se editan en `entidades.json`, que se valida al cargar.
+     - `react-bootstrap` solo lo usaba el creador; quedó en `package.json`, sin usar.
 5. **`EntidadFactory.crearEntidad` con un nombre inexistente** falla con un error confuso de `fast-clone`. Conviene lanzar `Entidad desconocida: ${nombre}`. TypeScript lo evita en el código, pero no con nombres que vienen del JSON (`pisoEquivalente` se valida, pero no otros usos futuros).
+   - **Hecho**, con un test en `EntidadFactory.test.ts`.
 6. **`RNG.getRandomEntre(min, max)` excluye `max`.** No está documentado, y quien lo usa con `(tamañoMinimo, tamañoMaximo)` probablemente espera incluirlo.
+   - **Hecho**:
+     - Ahora incluye `max`, y está documentado (también que `getRandomHasta` excluye su máximo).
+     - Las direcciones este y sur de `DungeonFactory` usaban `getRandomEntre(1, ancho - 3)`, y las oeste y norte `getRandomHasta(ancho - 3) + 1`: ahora dan el mismo rango.
+     - Los costos de turno pasan de 900–1099 a 900–1100. Consume los mismos números aleatorios, y ningún test determinista cambió.
 7. *(Hecho junto con B6.)* **`obtenerLocal` puede devolver `-0`** (por ejemplo, para `x = -25`). Es inofensivo con `===`, pero aparece en snapshots y `JSON.stringify` lo escribe como `0`, lo que puede confundir al depurar.
 8. **Electron**:
    - se instala `REDUX_DEVTOOLS`, pero el proyecto usa Zustand;
    - corre con `nodeIntegration: true` y `contextIsolation: false` (necesario hoy para `fs`). A futuro, mover la lectura de `entidades.json` a un `preload`, o importar el JSON con webpack, permitiría aislar el renderer.
    - la ruta a `entidades.json` es relativa al cwd, así que el juego empaquetado no la va a encontrar. Importar el JSON (`import datos from '../assets/entidades.json'`) lo resuelve y saca `fs` del renderer.
+   - **Hecho**:
+     - `EntidadRepository` importa el JSON (va en el bundle) y lo copia en cada lectura.
+     - El renderer corre con `nodeIntegration: false` y `contextIsolation: true`.
+     - Su target de webpack pasó de `electron-renderer` a `web`: si algo vuelve a necesitar Node, falla al compilar y no al abrir la ventana.
+     - Se sacó `REDUX_DEVTOOLS`.
+     - Test en `tests/entidades/EntidadRepository.test.ts`: carga las entidades con `fs` mockeado para que falle.
 
 ### Herramientas y tests
 

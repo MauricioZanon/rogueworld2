@@ -4,8 +4,8 @@
 		"tipo": "TERRENO",
 		"renderComp": {
 			"simbolo": "\"",
-			"colorSimbolo": "#44ab60",
-			"colorFondo": "#358849ff"
+			"colorSimbolo": "#55863a",
+			"colorFondo": "#2b5226ff"
 		},
 		"nombreComp": {
 			"nombre": "grass floor"
@@ -99,8 +99,8 @@
 		},
 		"renderComp": {
 			"simbolo": "#",
-			"colorSimbolo": "#82a0ba",
-			"colorFondo": "#688082ff"
+			"colorSimbolo": "#a3a4a6",
+			"colorFondo": "#717274ff"
 		},
 		"flags": [
 			"INTRANSITABLE",
@@ -117,8 +117,8 @@
 		},
 		"renderComp": {
 			"simbolo": ".",
-			"colorSimbolo": "#c1a250",
-			"colorFondo": "#9c8340ff"
+			"colorSimbolo": "#7b6248",
+			"colorFondo": "#45362aff"
 		},
 		"id": 4,
 		"flags": [
@@ -132,7 +132,7 @@
 		},
 		"renderComp": {
 			"simbolo": ">",
-			"colorSimbolo": "#444444"
+			"colorSimbolo": "#f0dc9c"
 		},
 		"id": 5,
 		"flags": [
@@ -146,7 +146,7 @@
 		},
 		"renderComp": {
 			"simbolo": "<",
-			"colorSimbolo": "#444444"
+			"colorSimbolo": "#f0dc9c"
 		},
 		"id": 6,
 		"flags": [
@@ -160,8 +160,8 @@
 		},
 		"renderComp": {
 			"simbolo": "#",
-			"colorSimbolo": "#877137",
-			"colorFondo": "#615127ff"
+			"colorSimbolo": "#a8835c",
+			"colorFondo": "#7a5b3eff"
 		},
 		"id": 7,
 		"flags": [
@@ -179,8 +179,8 @@
 		},
 		"renderComp": {
 			"simbolo": ".",
-			"colorSimbolo": "#dbcc80",
-			"colorFondo": "#ccac66ff"
+			"colorSimbolo": "#9a6d3d",
+			"colorFondo": "#553a1fff"
 		},
 		"flags": [
 			"PISO"
@@ -194,8 +194,8 @@
 		},
 		"renderComp": {
 			"simbolo": "#",
-			"colorSimbolo": "#9a8560",
-			"colorFondo": "#746044ff"
+			"colorSimbolo": "#bf8a50",
+			"colorFondo": "#8a5b2dff"
 		},
 		"flags": [
 			"INTRANSITABLE",
@@ -211,8 +211,8 @@
 		},
 		"renderComp": {
 			"simbolo": ".",
-			"colorSimbolo": "#a2cfd7",
-			"colorFondo": "#98B1BDFF"
+			"colorSimbolo": "#6f6e69",
+			"colorFondo": "#383836ff"
 		},
 		"flags": [
 			"PISO"

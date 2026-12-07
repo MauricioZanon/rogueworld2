@@ -6,7 +6,7 @@ describe("Tiempo.ts", () => {
 	describe('obtenerHora', () => {
 
 		it('Sin cambiar la hora inicial | devuelve la hora inicial', () => {
-			const expectedTime = '06:00:00';
+			const expectedTime = '12:00:00';
 			expect(Tiempo.obtenerHora()).toBe(expectedTime);
 		});
 
@@ -15,13 +15,13 @@ describe("Tiempo.ts", () => {
 	describe('obtenerLuzNatural', () => {
 
 		// Tiene que correr antes que cualquier `avanzar`: el reloj es estático.
-		it('sin avanzar el reloj | la luz ya corresponde a la hora inicial (amanecer, no pleno día)', () => {
+		it('sin avanzar el reloj | la luz ya corresponde a la hora inicial (mediodía: pleno día)', () => {
 			const luzInicial = Tiempo.obtenerLuzNatural();
 
 			Tiempo.avanzar(0);
 
 			expect(luzInicial).toBeCloseTo(Tiempo.obtenerLuzNatural());
-			expect(luzInicial).toBeLessThan(1);
+			expect(luzInicial).toBe(1);
 		});
 
 	});
@@ -57,7 +57,9 @@ describe("Tiempo.ts", () => {
 		});
 		
 		it('avanzando hasta horario nocturno | se modifica el valor de luz natural', () => {
-			Tiempo.avanzar(1, "hour");
+			// Desde la hora inicial (12:00) hasta las 22:00, sin depender de lo que avanzaron los tests anteriores.
+			Tiempo.reiniciar();
+			Tiempo.avanzar(10, "hour");
 	
 			expect(Tiempo.obtenerLuzNatural()).toBe(0.1);
 		});

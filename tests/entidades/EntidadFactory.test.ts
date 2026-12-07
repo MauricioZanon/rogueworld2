@@ -33,6 +33,11 @@ describe('crearEntidad', () => {
 		expect(entidadCreada.nombreComp?.nombre).toBe('grass floor');
 	});
 
+	test('con un nombre que no está en el JSON | lanza un error que lo nombra', () => {
+		// Un nombre de NOMBRES_ENTIDADES que el repositorio mockeado no tiene.
+		expect(() => EntidadFactory.crearEntidad('goblin')).toThrow('Entidad desconocida: goblin');
+	});
+
 	// Al optimizar la generación de chunks, los colores (y el consumo de números aleatorios) no deben cambiar.
 	test('20 entidades con la misma semilla | los mismos colores que calcular la escala a mano con un número aleatorio cada una', () => {
 		RNG.setSemilla('colores');

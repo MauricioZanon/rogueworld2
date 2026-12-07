@@ -1,7 +1,7 @@
 import dayjs, { Dayjs, ManipulateType } from 'dayjs';
 
-/** Fija, para que el juego no dependa del día en que se abre. */
-const FECHA_INICIAL = dayjs('2000-01-01T06:00:00');
+/** Fija, para que el juego no dependa del día en que se abre. Mediodía: la partida empieza a plena luz. */
+const FECHA_INICIAL = dayjs('2000-01-01T12:00:00');
 
 export abstract class Tiempo {
 

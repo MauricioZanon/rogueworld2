@@ -354,7 +354,7 @@ describe('tiempo del juego (TURNO-10)', () => {
 	test('10 turnos del jugador con 20 goblins | el reloj avanza unos 10 segundos', () => {
 		const jugador = EntidadFactory.crearEntidad('player');
 		useStore.getState().usarComoPlayer(jugador);
-		crearMundoInicial();
+		crearMundoInicial(jugador);
 		expect(EventManager.obtenerCola()).toHaveLength(21);
 		const inicio = Tiempo.obtenerFecha();
 

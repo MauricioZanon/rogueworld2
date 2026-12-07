@@ -16,7 +16,10 @@ export default class Mapa {
 		return chunk;
 	}
 
-	/** Todos los chunks generados hasta ahora, en el orden en que se crearon. */
+	/**
+	 * Todos los chunks generados hasta ahora, en el orden en que se crearon.
+	 * Hoy solo lo usan los tests (para comparar mundos generados con la misma semilla).
+	 */
 	public static obtenerChunksGenerados (): Chunk[] {
 		return Array.from(this.mapas.values());
 	}
