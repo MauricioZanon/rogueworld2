@@ -26,5 +26,49 @@
 		"flags": [
 			"SUBIDA"
 		]
+	},
+	{
+		"id": "tumba",
+		"tipo": "FEATURE",
+		"nombreComp": {
+			"nombre": "grave"
+		},
+		"renderComp": {
+			"simbolo": "†",
+			"colorSimbolo": "#b9b6ad"
+		}
+	},
+	{
+		"id": "sarcofago",
+		"tipo": "FEATURE",
+		"nombreComp": {
+			"nombre": "sarcophagus"
+		},
+		"renderComp": {
+			"simbolo": "=",
+			"colorSimbolo": "#c8c0a8"
+		}
+	},
+	{
+		"id": "huesos",
+		"tipo": "FEATURE",
+		"nombreComp": {
+			"nombre": "pile of bones"
+		},
+		"renderComp": {
+			"simbolo": "%",
+			"colorSimbolo": "#e3dcc2"
+		}
+	},
+	{
+		"id": "altar",
+		"tipo": "FEATURE",
+		"nombreComp": {
+			"nombre": "altar"
+		},
+		"renderComp": {
+			"simbolo": "_",
+			"colorSimbolo": "#b05cd6"
+		}
 	}
 ]

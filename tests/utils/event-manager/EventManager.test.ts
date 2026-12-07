@@ -351,11 +351,11 @@ describe('muerte del jugador (B3)', () => {
 
 describe('tiempo del juego (TURNO-10)', () => {
 
-	test('10 turnos del jugador con 20 goblins | el reloj avanza unos 10 segundos', () => {
+	test('10 turnos del jugador con los NPC del mundo inicial (más de 20) | el reloj avanza unos 10 segundos', () => {
 		const jugador = EntidadFactory.crearEntidad('jugador');
 		useStore.getState().usarComoPlayer(jugador);
 		crearMundoInicial(jugador);
-		expect(EventManager.obtenerCola()).toHaveLength(21);
+		expect(EventManager.obtenerCola().length).toBeGreaterThan(21);
 		const inicio = Tiempo.obtenerFecha();
 
 		for (let i = 0; i < 10; i++) {

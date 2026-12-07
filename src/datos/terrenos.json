@@ -126,5 +126,19 @@
 			"colorFondo": "#868798ff"
 		},
 		"pisoEquivalente": "piso_ladrillo"
+	},
+	{
+		"id": "reja_hierro",
+		"copiaDe": "pared",
+		"nombreComp": {
+			"nombre": "iron fence"
+		},
+		"renderComp": {
+			"colorSimbolo": "#7a7f88",
+			"colorFondo": "#2b2d31ff"
+		},
+		"flags": [
+			"INTRANSITABLE"
+		]
 	}
 ]

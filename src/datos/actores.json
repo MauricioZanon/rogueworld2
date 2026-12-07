@@ -8,6 +8,17 @@
 		}
 	},
 	{
+		"id": "no_muerto",
+		"abstracto": true,
+		"copiaDe": "humanoide",
+		"flags": [],
+		"aiComp": {
+			"idle": "quieto",
+			"combat": "meleeCombat",
+			"searching": "searching"
+		}
+	},
+	{
 		"id": "jugador",
 		"copiaDe": "humanoide",
 		"nombreComp": {
@@ -70,6 +81,67 @@
 		},
 		"visionComp": {
 			"rango": 9
+		},
+		"aiComp": {
+			"idle": "randomWalk",
+			"combat": "meleeCombat",
+			"searching": "searching"
+		}
+	},
+	{
+		"id": "esqueleto",
+		"copiaDe": "no_muerto",
+		"nombreComp": {
+			"nombre": "skeleton"
+		},
+		"renderComp": {
+			"simbolo": "s",
+			"colorSimbolo": "#e8e4d4"
+		},
+		"statsComp": {
+			"base": {
+				"STR": 5,
+				"DEX": 8,
+				"INT": 3,
+				"CUN": 4,
+				"WIS": 3,
+				"CON": 6
+			},
+			"salud": {
+				"max": 12,
+				"regeneracion": 0
+			}
+		},
+		"visionComp": {
+			"rango": 7
+		}
+	},
+	{
+		"id": "zombi",
+		"copiaDe": "no_muerto",
+		"nombreComp": {
+			"nombre": "zombie"
+		},
+		"renderComp": {
+			"simbolo": "z",
+			"colorSimbolo": "#7f9c5a"
+		},
+		"statsComp": {
+			"base": {
+				"STR": 7,
+				"DEX": 3,
+				"INT": 1,
+				"CUN": 1,
+				"WIS": 1,
+				"CON": 12
+			},
+			"salud": {
+				"max": 20,
+				"regeneracion": 0
+			}
+		},
+		"visionComp": {
+			"rango": 6
 		},
 		"aiComp": {
 			"idle": "randomWalk",

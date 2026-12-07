@@ -5,6 +5,7 @@ import Tile from '../Tile';
 import CuevaFactory, { PreferenciasCuevaConPasillos } from '../cueva/CuevaFactory';
 import { TamañoCueva } from '../cueva/TamañoCueva';
 import DungeonFactory from '../dungeon/DungeonFactory';
+import CementerioFactory from '../cementerio/CementerioFactory';
 import Mapa from '../Mapa';
 import { PosicionLocal } from '../Posicion';
 import { calcularFOV } from '../../utils/FOV/FOV';
@@ -15,6 +16,11 @@ const POSICION_INICIAL_JUGADOR: PosicionLocal = { cx: 0, cy: 0, cz: 0, tx: 12, t
 const ENTRADA_CUEVA: PosicionLocal = { cx: 0, cy: -4, cz: 0, tx: 0, ty: 0 };
 /** 4 chunks al sur del jugador. */
 const ENTRADA_DUNGEON: PosicionLocal = { cx: 0, cy: 4, cz: 0, tx: 12, ty: 12 };
+/**
+ * 4 chunks al oeste del jugador. El cementerio pisa el terreno de la superficie, así que la escalera va justo acá,
+ * sin buscar un tile libre.
+ */
+const ENTRADA_CEMENTERIO: PosicionLocal = { cx: -4, cy: 0, cz: 0, tx: 12, ty: 12 };
 
 /**
  * Un claro de pasto alrededor del inicio (columnas y filas del chunk 0,0, incluidas): así nada tapa el muestrario
@@ -23,7 +29,8 @@ const ENTRADA_DUNGEON: PosicionLocal = { cx: 0, cy: 4, cz: 0, tx: 12, ty: 12 };
 const ZONA_INICIAL = { tx0: 9, ty0: 8, tx1: 15, ty1: 13 };
 /**
  * Un tile de cada terreno, al norte del jugador: cada piso en la fila MUESTRARIO_TY y su pared justo detrás,
- * en la misma columna, para comparar los dos. El pasto no tiene pared.
+ * en la misma columna, para comparar los dos. El pasto no tiene pared, y la reja (que no tiene piso) va detrás
+ * de un piso de tierra.
  */
 const MUESTRARIO: [IdEntidad, IdEntidad | null][] = [
 	['piso_pasto', null],
@@ -31,18 +38,20 @@ const MUESTRARIO: [IdEntidad, IdEntidad | null][] = [
 	['piso_piedra', 'pared_piedra'],
 	['piso_madera', 'pared_madera'],
 	['piso_ladrillo', 'pared_ladrillo'],
+	['piso_tierra', 'reja_hierro'],
 ];
 const MUESTRARIO_TX = 10;
 const MUESTRARIO_TY = 9;
 
 /**
- * Arma el mundo inicial: la cueva con los goblins (4 chunks al norte), el dungeon (4 chunks al sur del jugador)
- * y la zona inicial con un tile de cada terreno. Si se recibe un jugador, lo ubica en el centro del chunk 0,0
- * y calcula su FOV. No lee el store: la lógica de juego no depende de la vista.
+ * Arma el mundo inicial: la cueva con los goblins (4 chunks al norte), el dungeon (4 chunks al sur del jugador),
+ * el cementerio con su cripta (4 chunks al oeste del jugador) y la zona inicial con un tile de cada terreno. Si se
+ * recibe un jugador, lo ubica en el centro del chunk 0,0 y calcula su FOV. No lee el store: la lógica de juego no depende de la vista.
  */
 export function crearMundoInicial(jugador?: Entidad): void {
 	crearCueva(entradaLibreCerca(ENTRADA_CUEVA));
 	crearDungeon(entradaLibreCerca(ENTRADA_DUNGEON));
+	crearCementerio({ ...ENTRADA_CEMENTERIO });
 	crearZonaInicial();
 
 	if (jugador) {
@@ -102,4 +111,15 @@ export function crearDungeon(posicionEntrada: PosicionLocal): void {
 			tamañoMinimo: 5,
 		},
 	}).crearDungeon();
+}
+
+export function crearCementerio(posicionEntrada: PosicionLocal): CementerioFactory {
+	const cementerio = new CementerioFactory({
+		posicionEntrada,
+		celdasCripta: { minimo: 16, maximo: 24 },
+		cantidadZombis: 6,
+		chanceEsqueletoEnNicho: 0.3,
+	});
+	cementerio.crearCementerio();
+	return cementerio;
 }

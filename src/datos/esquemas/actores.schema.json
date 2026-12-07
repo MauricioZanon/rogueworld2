@@ -146,7 +146,8 @@
 									"playerCombat",
 									"playerSearching",
 									"randomWalk",
-									"meleeCombat"
+									"meleeCombat",
+									"quieto"
 								]
 							},
 							"combat": {
@@ -308,7 +309,8 @@
 									"playerCombat",
 									"playerSearching",
 									"randomWalk",
-									"meleeCombat"
+									"meleeCombat",
+									"quieto"
 								]
 							},
 							"combat": {
@@ -467,7 +469,8 @@
 									"playerCombat",
 									"playerSearching",
 									"randomWalk",
-									"meleeCombat"
+									"meleeCombat",
+									"quieto"
 								]
 							},
 							"combat": {

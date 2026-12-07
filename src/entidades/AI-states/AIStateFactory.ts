@@ -1,6 +1,7 @@
 import AIState from './AIState';
 import MeleeCombatAI from './MeleeCombatAI';
 import PlayerAI from './PlayerAI';
+import QuietoAI from './QuietoAI';
 import RandomWalkAI from './RandomWalkAI';
 
 export namespace AIStateFactory {
@@ -20,6 +21,8 @@ export namespace AIStateFactory {
 				return new RandomWalkAI();
 			case 'meleeCombat':
 				return new MeleeCombatAI();
+			case 'quieto':
+				return new QuietoAI();
 			// case 'searching':
 			// 	return new SearchingAI();
 			default:

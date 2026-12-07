@@ -25,7 +25,9 @@ export type Flag = typeof FLAGS[number];
 export const IDS_ENTIDADES = [
 	'piso_pasto', 'piso_tierra', 'piso_piedra', 'piso_madera', 'piso_ladrillo',
 	'pared_tierra', 'pared_piedra', 'pared_madera', 'pared_ladrillo',
-	'escalera_bajada', 'escalera_subida', 'goblin', 'jugador',
+	'reja_hierro',
+	'escalera_bajada', 'escalera_subida', 'tumba', 'sarcofago', 'huesos', 'altar',
+	'goblin', 'esqueleto', 'zombi', 'jugador',
 ] as const;
 
 export type IdEntidad = typeof IDS_ENTIDADES[number];

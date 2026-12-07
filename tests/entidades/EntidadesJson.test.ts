@@ -32,7 +32,7 @@ describe('datos de las entidades', () => {
 	test('las plantillas de los datos | abstractas, no se pueden usar', () => {
 		const { abstractas } = cargarDefiniciones(ARCHIVOS_DE_DATOS);
 
-		expect(abstractas).toEqual(expect.arrayContaining(['piso', 'pared', 'humanoide']));
+		expect(abstractas).toEqual(expect.arrayContaining(['piso', 'pared', 'humanoide', 'no_muerto']));
 		abstractas.forEach((id) => {
 			expect(() => EntidadFactory.obtenerDefinicion(id as IdEntidad)).toThrow(/abstracta/);
 		});

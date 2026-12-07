@@ -1,0 +1,396 @@
+import Entidad from '../../entidades/Entidad';
+import EntidadFactory from '../../entidades/EntidadFactory';
+import { IdEntidad } from '../../types/types';
+import RNG from '../../utils/RNG/RNG';
+import Mapa from '../Mapa';
+import { PosicionGlobal, PosicionLocal, obtenerGlobal, obtenerLocal } from '../Posicion';
+import Tile from '../Tile';
+
+/**
+ * La cerca del cementerio, relativa a la escalera de bajada (que está en el centro del mausoleo). Los bordes son
+ * la reja; el portón es el hueco de la reja sur, en la columna de la escalera.
+ */
+const CERCA = { x0: -10, x1: 10, y0: -6, y1: 9 };
+/** Alrededor de la cerca, las rocas se convierten en pasto: así siempre se puede rodear y llegar al portón. */
+const MARGEN_DESPEJADO = 2;
+/** El mausoleo es un cuadrado de piedra de 5 × 5 con la escalera en el centro y la puerta al sur. */
+const RADIO_MAUSOLEO = 2;
+/** Las tumbas van en filas, a los costados del mausoleo y del sendero. */
+const COLUMNAS_TUMBAS = [-8, -6, -4, 4, 6, 8];
+const FILAS_TUMBAS = [-4, -2, 0, 2, 4, 6];
+const CHANCE_TUMBA = 0.75;
+
+/**
+ * Las catacumbas son una grilla de celdas de LADO_GRILLA × LADO_GRILLA, con la escalera de subida en la del centro.
+ * Los centros de dos celdas vecinas están a SEPARACION_CELDAS tiles: entre ellos queda un pasillo de 3 tiles, y
+ * entre dos pasillos paralelos, una pared de 3 tiles en la que caben los nichos.
+ */
+const LADO_GRILLA = 7;
+const SEPARACION_CELDAS = 4;
+const CELDA_CENTRAL = Math.floor(LADO_GRILLA / 2);
+/** Cuánto se aleja la cripta de la escalera, como máximo: hasta el borde de las salas de las celdas del borde. */
+const RADIO_SALA = 2;
+const RADIO_CRIPTA = (CELDA_CENTRAL * SEPARACION_CELDAS) + RADIO_SALA + 1;
+/** Chance de unir dos celdas vecinas que el árbol dejó sin conectar: las catacumbas tienen algunos circuitos. */
+const CHANCE_CONEXION_EXTRA = 0.12;
+/** La sala del fondo (el osario) tiene que estar al menos a estas celdas de la entrada, por el camino. */
+const DISTANCIA_MINIMA_OSARIO = 2;
+const ESQUELETOS_EN_EL_OSARIO = 3;
+const CANTIDAD_HUESOS = 10;
+
+type Celda = { i: number, j: number };
+
+/**
+ * Un cementerio cercado en la superficie, con tumbas y un mausoleo, y bajo el mausoleo una cripta: catacumbas de
+ * piedra con nichos (algunos con un esqueleto que espera), zombis que deambulan y, en la sala más alejada de la
+ * entrada, un osario con un altar.
+ *
+ * Pisa el terreno de la superficie, pero no el de abajo: en la cripta solo cambia paredes, así que si otra
+ * estructura llegó hasta ahí, sus pisos y sus actores siguen en su lugar (y quedan comunicadas).
+ */
+export default class CementerioFactory {
+	/** Los tiles de la superficie con una tumba. */
+	public readonly tumbas: Tile[] = [];
+	/** Los pisos de la cripta, en el orden en que se excavaron. */
+	public readonly pisosCripta = new Set<Tile>();
+	/** Los nichos de las paredes de los pasillos, cada uno con un sarcófago. */
+	public readonly nichos: Tile[] = [];
+	/** Los no muertos de la cripta. */
+	public readonly actores: Entidad[] = [];
+	/** El centro del osario, o `null` si la cripta quedó demasiado chica para tenerlo. */
+	public osario: Tile | null = null;
+
+	private readonly entrada: PosicionGlobal;
+	private readonly zCripta: number;
+
+	public constructor(private readonly preferencias: PreferenciasCementerio) {
+		this.entrada = obtenerGlobal(preferencias.posicionEntrada);
+		this.zCripta = this.entrada.z + 1;
+	}
+
+	public crearCementerio(): void {
+		this.crearSuperficie();
+		this.crearCripta();
+	}
+
+	// --- Superficie ---
+
+	private crearSuperficie(): void {
+		const { x0, x1, y0, y1 } = CERCA;
+		const m = MARGEN_DESPEJADO;
+		for (let dx = x0 - m; dx <= x1 + m; dx++) {
+			for (let dy = y0 - m; dy <= y1 + m; dy++) {
+				const tile = this.superficie(dx, dy);
+				const enLaCerca = dx === x0 || dx === x1 || dy === y0 || dy === y1;
+				const adentro = dx > x0 && dx < x1 && dy > y0 && dy < y1;
+				if (enLaCerca) {
+					tile.terreno = this.definicion(dx === 0 && dy === y1 ? 'piso_tierra' : 'reja_hierro');
+				} else if (adentro) {
+					tile.terreno = this.definicion('piso_pasto');
+				} else if (tile.terreno.flags.has('INTRANSITABLE')) {
+					tile.terreno = this.definicion('piso_pasto');
+				}
+			}
+		}
+		// El sendero de tierra, del portón a la puerta del mausoleo.
+		for (let dy = RADIO_MAUSOLEO + 1; dy < y1; dy++) {
+			this.superficie(0, dy).terreno = this.definicion('piso_tierra');
+		}
+		this.crearMausoleo();
+		this.crearTumbas();
+	}
+
+	private crearMausoleo(): void {
+		const r = RADIO_MAUSOLEO;
+		for (let dx = -r; dx <= r; dx++) {
+			for (let dy = -r; dy <= r; dy++) {
+				const esPared = Math.abs(dx) === r || Math.abs(dy) === r;
+				const esPuerta = dx === 0 && dy === r;
+				this.superficie(dx, dy).terreno = this.definicion(esPared && !esPuerta ? 'pared_piedra' : 'piso_piedra');
+			}
+		}
+		this.superficie(0, 0).feature = this.definicion('escalera_bajada');
+	}
+
+	private crearTumbas(): void {
+		COLUMNAS_TUMBAS.forEach((dx) => {
+			FILAS_TUMBAS.forEach((dy) => {
+				if (RNG.getRandom() < CHANCE_TUMBA) {
+					const tile = this.superficie(dx, dy);
+					tile.feature = this.definicion('tumba');
+					this.tumbas.push(tile);
+				}
+			});
+		});
+	}
+
+	// --- Cripta ---
+
+	private crearCripta(): void {
+		this.revestirDePiedra();
+
+		const { celdas, conexiones } = this.generarGrilla();
+		const inicio = celdas[0];
+		celdas.forEach((celda) => this.excavar(this.centro(celda)));
+		conexiones.forEach(([a, b]) => this.excavarPasillo(a, b));
+		this.excavarSala(this.centro(inicio));
+		this.cripta(0, 0).feature = this.definicion('escalera_subida');
+
+		const fondo = this.buscarCeldaMasLejana(inicio, celdas, conexiones);
+		if (fondo) {
+			this.osario = this.cripta(this.centro(fondo).dx, this.centro(fondo).dy);
+			this.excavarSala(this.centro(fondo));
+		}
+		// Los nichos van después de las salas: así no se abren dentro de una.
+		conexiones.forEach(([a, b]) => this.excavarNichos(a, b));
+
+		this.decorarConHuesos();
+		this.poblarOsario();
+		this.poblarNichos();
+		this.poblarPasillos();
+	}
+
+	/** Las paredes del área de la cripta pasan a ser de piedra. Los pisos (de otra estructura) no se tocan. */
+	private revestirDePiedra(): void {
+		const r = RADIO_CRIPTA;
+		for (let dx = -r; dx <= r; dx++) {
+			for (let dy = -r; dy <= r; dy++) {
+				const tile = this.cripta(dx, dy);
+				if (tile.terreno.flags.has('INTRANSITABLE')) {
+					tile.terreno = this.definicion('pared_piedra');
+				}
+			}
+		}
+	}
+
+	/**
+	 * Un árbol de celdas que crece desde la central hasta tener entre `minimo` y `maximo` celdas (o hasta que no
+	 * haya lugar), más algunas conexiones extra entre celdas vecinas. La primera celda es la central.
+	 */
+	private generarGrilla(): { celdas: Celda[], conexiones: [Celda, Celda][] } {
+		const { minimo, maximo } = this.preferencias.celdasCripta;
+		const objetivo = RNG.getRandomEntre(minimo, maximo);
+		const inicio: Celda = { i: CELDA_CENTRAL, j: CELDA_CENTRAL };
+		const incluidas = new Map<string, Celda>([[clave(inicio), inicio]]);
+		const conexiones: [Celda, Celda][] = [];
+		const conectadas = new Set<string>();
+		const conectar = (a: Celda, b: Celda): void => {
+			conexiones.push([a, b]);
+			conectadas.add(claveConexion(a, b));
+		};
+
+		// Árbol creciente: a veces sigue desde la última celda (pasillos largos), a veces desde cualquiera (ramas).
+		const activas: Celda[] = [inicio];
+		while (activas.length && incluidas.size < objetivo) {
+			const indice = RNG.getRandom() < 0.5 ? activas.length - 1 : RNG.getRandomHasta(activas.length);
+			const actual = activas[indice];
+			const libres = vecinas(actual).filter((celda) => !incluidas.has(clave(celda)));
+			if (!libres.length) {
+				activas.splice(indice, 1);
+				continue;
+			}
+			const nueva = RNG.getElementoRandom(libres);
+			incluidas.set(clave(nueva), nueva);
+			conectar(actual, nueva);
+			activas.push(nueva);
+		}
+
+		const celdas = Array.from(incluidas.values());
+		celdas.forEach((celda) => {
+			// Solo hacia el este y el sur: cada par de vecinas se considera una vez.
+			[{ i: celda.i + 1, j: celda.j }, { i: celda.i, j: celda.j + 1 }].forEach((vecina) => {
+				const incluida = incluidas.get(clave(vecina));
+				if (incluida && !conectadas.has(claveConexion(celda, incluida)) && RNG.getRandom() < CHANCE_CONEXION_EXTRA) {
+					conectar(celda, incluida);
+				}
+			});
+		});
+		return { celdas, conexiones };
+	}
+
+	/** La celda más alejada del inicio por los pasillos, si está a `DISTANCIA_MINIMA_OSARIO` o más; si no, `null`. */
+	private buscarCeldaMasLejana(inicio: Celda, celdas: Celda[], conexiones: [Celda, Celda][]): Celda | null {
+		const distancias = new Map<string, number>([[clave(inicio), 0]]);
+		const pendientes = [inicio];
+		while (pendientes.length) {
+			const actual = pendientes.shift();
+			const distancia = distancias.get(clave(actual));
+			conexiones.forEach(([a, b]) => {
+				let otra: Celda | null = null;
+				if (clave(a) === clave(actual)) otra = b;
+				if (clave(b) === clave(actual)) otra = a;
+				if (otra && !distancias.has(clave(otra))) {
+					distancias.set(clave(otra), distancia + 1);
+					pendientes.push(otra);
+				}
+			});
+		}
+		let masLejana: Celda | null = null;
+		let maxima = DISTANCIA_MINIMA_OSARIO - 1;
+		celdas.forEach((celda) => {
+			const distancia = distancias.get(clave(celda)) ?? 0;
+			if (distancia > maxima) {
+				maxima = distancia;
+				masLejana = celda;
+			}
+		});
+		return masLejana;
+	}
+
+	private excavarPasillo(a: Celda, b: Celda): void {
+		const desde = this.centro(a);
+		const hasta = this.centro(b);
+		const pasoX = Math.sign(hasta.dx - desde.dx);
+		const pasoY = Math.sign(hasta.dy - desde.dy);
+		for (let k = 1; k < SEPARACION_CELDAS; k++) {
+			this.excavar({ dx: desde.dx + (k * pasoX), dy: desde.dy + (k * pasoY) });
+		}
+	}
+
+	private excavarSala({ dx, dy }: Relativa): void {
+		for (let x = dx - RADIO_SALA; x <= dx + RADIO_SALA; x++) {
+			for (let y = dy - RADIO_SALA; y <= dy + RADIO_SALA; y++) {
+				this.excavar({ dx: x, dy: y });
+			}
+		}
+	}
+
+	/**
+	 * Un nicho a cada lado del tile del medio del pasillo, si cabe: tiene que ser pared y no tocar otro piso que el
+	 * del pasillo, para no comunicar dos pasillos.
+	 */
+	private excavarNichos(a: Celda, b: Celda): void {
+		const desde = this.centro(a);
+		const hasta = this.centro(b);
+		const pasoX = Math.sign(hasta.dx - desde.dx);
+		const pasoY = Math.sign(hasta.dy - desde.dy);
+		const medio = SEPARACION_CELDAS / 2;
+		const pasillo = { dx: desde.dx + (medio * pasoX), dy: desde.dy + (medio * pasoY) };
+		// Los costados del pasillo: perpendiculares a su dirección.
+		[1, -1].forEach((lado) => {
+			const nicho = { dx: pasillo.dx + (lado * pasoY), dy: pasillo.dy + (lado * pasoX) };
+			if (this.cabeNicho(nicho, pasillo)) {
+				const tile = this.excavar(nicho);
+				tile.feature = this.definicion('sarcofago');
+				this.nichos.push(tile);
+			}
+		});
+	}
+
+	private cabeNicho(nicho: Relativa, pasillo: Relativa): boolean {
+		if (!this.cripta(nicho.dx, nicho.dy).terreno.flags.has('INTRANSITABLE')) return false;
+		return [[1, 0], [-1, 0], [0, 1], [0, -1]]
+			.map(([x, y]) => ({ dx: nicho.dx + x, dy: nicho.dy + y }))
+			.filter((vecino) => vecino.dx !== pasillo.dx || vecino.dy !== pasillo.dy)
+			.every((vecino) => !this.cripta(vecino.dx, vecino.dy).terreno.flags.has('PISO'));
+	}
+
+	private decorarConHuesos(): void {
+		const candidatos = Array.from(this.pisosCripta).filter((tile) => !tile.feature);
+		for (let i = 0; i < CANTIDAD_HUESOS && candidatos.length; i++) {
+			const [tile] = candidatos.splice(RNG.getRandomHasta(candidatos.length), 1);
+			tile.feature = this.definicion('huesos');
+		}
+	}
+
+	/** El altar en el centro del osario y esqueletos que lo custodian. */
+	private poblarOsario(): void {
+		if (!this.osario) return;
+		this.osario.feature = this.definicion('altar');
+		const { x, y } = obtenerGlobal(this.osario.posicion);
+		const alrededor = Array.from(this.pisosCripta).filter((tile) => {
+			const otro = obtenerGlobal(tile.posicion);
+			return tile !== this.osario && Math.max(Math.abs(otro.x - x), Math.abs(otro.y - y)) <= RADIO_SALA;
+		});
+		this.colocarActores('esqueleto', alrededor, ESQUELETOS_EN_EL_OSARIO);
+	}
+
+	private poblarNichos(): void {
+		this.nichos.forEach((nicho) => {
+			if (RNG.getRandom() < this.preferencias.chanceEsqueletoEnNicho) {
+				this.colocarActores('esqueleto', [nicho], 1);
+			}
+		});
+	}
+
+	/** Los zombis deambulan por la cripta, pero no empiezan en la sala de la escalera. */
+	private poblarPasillos(): void {
+		const lejosDeLaEntrada = Array.from(this.pisosCripta).filter((tile) => {
+			const { x, y } = obtenerGlobal(tile.posicion);
+			return Math.max(Math.abs(x - this.entrada.x), Math.abs(y - this.entrada.y)) > RADIO_SALA;
+		});
+		this.colocarActores('zombi', lejosDeLaEntrada, this.preferencias.cantidadZombis);
+	}
+
+	/**
+	 * Crea hasta `cantidad` actores en tiles libres distintos de `tiles`. Cada actor se crea recién cuando ya tiene
+	 * tile: `crearEntidad` lo agrega a la cola de turnos, y uno que no quedara en el mapa actuaría como "fantasma".
+	 */
+	private colocarActores(id: IdEntidad, tiles: Tile[], cantidad: number): void {
+		const libres = tiles.filter((tile) => tile.estaLibre());
+		for (let i = 0; i < cantidad && libres.length; i++) {
+			const [tile] = libres.splice(RNG.getRandomHasta(libres.length), 1);
+			const actor = EntidadFactory.crearEntidad(id);
+			tile.actor = actor;
+			this.actores.push(actor);
+		}
+	}
+
+	// --- Utilidades ---
+
+	/** El centro de una celda, relativo a la escalera. */
+	private centro({ i, j }: Celda): Relativa {
+		return { dx: (i - CELDA_CENTRAL) * SEPARACION_CELDAS, dy: (j - CELDA_CENTRAL) * SEPARACION_CELDAS };
+	}
+
+	private excavar({ dx, dy }: Relativa): Tile {
+		const tile = this.cripta(dx, dy);
+		if (!tile.terreno.flags.has('PISO')) {
+			tile.terreno = this.definicion('piso_piedra');
+		}
+		this.pisosCripta.add(tile);
+		return tile;
+	}
+
+	private superficie(dx: number, dy: number): Tile {
+		return this.tile(dx, dy, this.entrada.z);
+	}
+
+	private cripta(dx: number, dy: number): Tile {
+		return this.tile(dx, dy, this.zCripta);
+	}
+
+	private tile(dx: number, dy: number, z: number): Tile {
+		return Mapa.obtenerTile(obtenerLocal({ x: this.entrada.x + dx, y: this.entrada.y + dy, z }));
+	}
+
+	private definicion(id: IdEntidad): Entidad {
+		return EntidadFactory.obtenerDefinicion(id);
+	}
+}
+
+/** Un desplazamiento desde la escalera. */
+type Relativa = { dx: number, dy: number };
+
+function clave({ i, j }: Celda): string {
+	return `${ i },${ j }`;
+}
+
+function claveConexion(a: Celda, b: Celda): string {
+	return [clave(a), clave(b)].sort().join('|');
+}
+
+function vecinas({ i, j }: Celda): Celda[] {
+	return [{ i: i + 1, j }, { i: i - 1, j }, { i, j: j + 1 }, { i, j: j - 1 }]
+		.filter((celda) => celda.i >= 0 && celda.i < LADO_GRILLA && celda.j >= 0 && celda.j < LADO_GRILLA);
+}
+
+export type PreferenciasCementerio = {
+	/** Donde va la escalera de bajada, en el centro del mausoleo. La cripta queda justo debajo. */
+	posicionEntrada: PosicionLocal,
+	/** Cuántas celdas de la grilla ocupan las catacumbas (de 1 a 49). */
+	celdasCripta: { minimo: number, maximo: number },
+	cantidadZombis: number,
+	/** Probabilidad de que un nicho tenga un esqueleto. */
+	chanceEsqueletoEnNicho: number,
+};

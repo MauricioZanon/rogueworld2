@@ -175,7 +175,8 @@ describe('goblins de la cueva (B1)', () => {
 
 		crearMundoInicial();
 
-		const goblins = EventManager.obtenerCola();
+		// En la cola también están los no muertos de la cripta.
+		const goblins = EventManager.obtenerCola().filter((actor) => actor.id === 'goblin');
 		expect(goblins).toHaveLength(20);
 		const tiles = goblins.map((goblin) => Mapa.obtenerTile(goblin.posicion));
 		tiles.forEach((tile, i) => {
@@ -257,7 +258,7 @@ describe('mundo inicial', () => {
 		const subida = tileGlobal(x, y, 1);
 		expect(subida.feature?.flags.has('SUBIDA')).toBe(true);
 		const cueva = new Set(alcanzables(subida));
-		const goblins = EventManager.obtenerCola().filter((actor) => !actor.flags.has('JUGADOR'));
+		const goblins = EventManager.obtenerCola().filter((actor) => actor.id === 'goblin');
 		expect(goblins).toHaveLength(20);
 		goblins.forEach((goblin) => expect(cueva.has(Mapa.obtenerTile(goblin.posicion))).toBe(true));
 	});
@@ -275,6 +276,21 @@ describe('mundo inicial', () => {
 		// Al menos 12 habitaciones de 3×3 por dentro, conectadas por puertas.
 		const pisosDelDungeon = alcanzables(subida).filter((tile) => tile.terreno.id === 'piso_ladrillo');
 		expect(pisosDelDungeon.length).toBeGreaterThanOrEqual(12 * 9);
+	});
+
+	test.each(SEMILLAS)('semilla %s | el cementerio está 4 chunks al oeste del jugador y su cripta tiene a los no muertos', (semilla) => {
+		crearMundo(semilla);
+
+		const x = 12 - (4 * TAMAÑO_CHUNK);
+		const bajada = tileGlobal(x, 12, 0);
+		expect(bajada.feature?.flags.has('BAJADA')).toBe(true);
+		expect(tileGlobal(x - 10, 12, 0).terreno.id).toBe('reja_hierro');
+		const subida = tileGlobal(x, 12, 1);
+		expect(subida.feature?.flags.has('SUBIDA')).toBe(true);
+		const cripta = new Set(alcanzables(subida));
+		const noMuertos = EventManager.obtenerCola().filter((actor) => actor.id === 'esqueleto' || actor.id === 'zombi');
+		expect(noMuertos.length).toBeGreaterThan(6);
+		noMuertos.forEach((actor) => expect(cripta.has(Mapa.obtenerTile(actor.posicion))).toBe(true));
 	});
 
 });
