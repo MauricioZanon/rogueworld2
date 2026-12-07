@@ -1,0 +1,118 @@
+import Acciones from '../../src/entidades/acciones/Acciones';
+import Entidad from '../../src/entidades/Entidad';
+import EntidadFactory from '../../src/entidades/EntidadFactory';
+import { ESTE } from '../../src/mapa/Direcciones';
+import Mapa from '../../src/mapa/Mapa';
+import { obtenerLocal } from '../../src/mapa/Posicion';
+import Tile from '../../src/mapa/Tile';
+import { useStore } from '../../src/store/store';
+import { EventManager } from '../../src/utils/event-manager/eventManager';
+import RNG from '../../src/utils/RNG/RNG';
+import { Tiempo } from '../../src/utils/tiempo/Tiempo';
+import { sincronizarSidebar } from '../../src/vistas/gamescreen/utils/sincronizarSidebar';
+
+/** En `z = 1` todo es pared salvo lo que se excava. */
+function tile(x: number, y: number): Tile {
+	return Mapa.obtenerTile(obtenerLocal({ x, y, z: 1 }));
+}
+
+let jugador: Entidad;
+
+beforeEach(() => {
+	RNG.setSemilla('sidebar');
+	Mapa.reiniciar();
+	for (let x = 0; x <= 6; x++) {
+		for (let y = 0; y <= 6; y++) {
+			tile(x, y).terreno = EntidadFactory.crearEntidad('dirt floor');
+			tile(x, y).actor = null;
+		}
+	}
+	jugador = EntidadFactory.crearEntidad('player');
+	tile(1, 1).actor = jugador;
+	useStore.getState().usarComoPlayer(jugador);
+	useStore.setState({ centroPantalla: { cx: 0, cy: 0, cz: 0, tx: 0, ty: 0 } });
+});
+
+describe('posición del sidebar', () => {
+
+	test('al empezar | muestra la posición del jugador', () => {
+		sincronizarSidebar();
+
+		expect(useStore.getState().centroPantalla).toEqual(jugador.posicion);
+	});
+
+	test('se mueve un goblin después del jugador | sigue mostrando la posición del jugador', () => {
+		const goblin = EntidadFactory.crearEntidad('goblin');
+		tile(5, 5).actor = goblin;
+
+		Acciones.bump(jugador, ESTE);
+		Acciones.bump(goblin, ESTE);
+		sincronizarSidebar();
+
+		expect(useStore.getState().centroPantalla).toEqual(tile(2, 1).posicion);
+	});
+
+	test('mover a un goblin no cambia el estado del store', () => {
+		sincronizarSidebar();
+		const goblin = EntidadFactory.crearEntidad('goblin');
+		tile(5, 5).actor = goblin;
+		const centro = useStore.getState().centroPantalla;
+
+		Acciones.bump(goblin, ESTE);
+
+		expect(useStore.getState().centroPantalla).toBe(centro);
+	});
+
+	test('el jugador no se movió | no notifica a los suscriptores (no re-renderiza el sidebar)', () => {
+		sincronizarSidebar();
+		const suscriptor = jest.fn();
+		const desuscribir = useStore.subscribe(suscriptor);
+
+		sincronizarSidebar();
+
+		expect(suscriptor).not.toHaveBeenCalled();
+		desuscribir();
+	});
+
+	test('guarda una copia: mover al jugador después no cambia el centro hasta volver a sincronizar', () => {
+		sincronizarSidebar();
+
+		Acciones.bump(jugador, ESTE);
+
+		expect(useStore.getState().centroPantalla).toEqual(tile(1, 1).posicion);
+		sincronizarSidebar();
+		expect(useStore.getState().centroPantalla).toEqual(tile(2, 1).posicion);
+	});
+
+});
+
+describe('hora del sidebar', () => {
+
+	test('el jugador pasa el turno y avanza el reloj | el store tiene la hora nueva', () => {
+		EventManager.reiniciar();
+		EventManager.agregar(jugador);
+		EventManager.avanzar();
+		sincronizarSidebar();
+		const horaAnterior = useStore.getState().hora;
+
+		EventManager.accionDelJugador(Acciones.esperar);
+		EventManager.avanzar();
+		sincronizarSidebar();
+
+		expect(useStore.getState().hora).toBe(Tiempo.obtenerHora());
+		expect(useStore.getState().hora).not.toBe(horaAnterior);
+	});
+
+	test('el reloj avanza sin que el jugador se mueva | notifica a los suscriptores (re-renderiza el sidebar)', () => {
+		sincronizarSidebar();
+		const suscriptor = jest.fn();
+		const desuscribir = useStore.subscribe(suscriptor);
+
+		Tiempo.avanzar(1, 'second');
+		sincronizarSidebar();
+
+		expect(suscriptor).toHaveBeenCalled();
+		desuscribir();
+	});
+
+});

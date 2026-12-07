@@ -6,6 +6,7 @@ import Tile from '../../src/mapa/Tile';
 import { useStore } from '../../src/store/store';
 import { EventManager } from '../../src/utils/event-manager/eventManager';
 import RNG from '../../src/utils/RNG/RNG';
+import { Tiempo } from '../../src/utils/tiempo/Tiempo';
 import PlayerViewController from '../../src/vistas/gamescreen/controllers/PlayerViewController';
 
 /** En `z = 1` todo es pared salvo lo que se excava. */
@@ -55,6 +56,56 @@ describe('clic en un tile (ASTAR-6)', () => {
 
 		expect(() => PlayerViewController.resolverClick(tile(21, 21))).not.toThrow();
 		expect(jugador.movimientoComp.path ?? []).toEqual([]);
+	});
+
+});
+
+describe('teclado', () => {
+
+	function presionar(code: string): void {
+		PlayerViewController.resolverKeyDown({ code } as KeyboardEvent);
+	}
+
+	test('5 del numpad en el turno del jugador | no se mueve y pierde el turno', () => {
+		EventManager.reiniciar();
+		EventManager.agregar(jugador);
+		const posicion = { ...jugador.posicion };
+		const turno = jugador.aiComp.proximoTurno;
+
+		presionar('Numpad5');
+
+		expect(jugador.posicion).toEqual(posicion);
+		expect(jugador.aiComp.proximoTurno).toBeGreaterThan(turno);
+	});
+
+	test('5 del numpad con un goblin antes en la cola | el goblin actúa y vuelve a tocarle al jugador', () => {
+		const goblin = EntidadFactory.crearEntidad('goblin');
+		tile(5, 5).actor = goblin;
+		const actuar = jest.fn(() => true);
+		goblin.aiComp.estados.idle = { actuar, enterState: jest.fn(), exitState: jest.fn() };
+		EventManager.reiniciar();
+		EventManager.agregar(jugador);
+		EventManager.agregar(goblin);
+		EventManager.avanzar();
+		const accionesDelGoblin = actuar.mock.calls.length;
+
+		presionar('Numpad5');
+		EventManager.avanzar();
+
+		expect(actuar.mock.calls.length).toBeGreaterThan(accionesDelGoblin);
+		expect(EventManager.esTurnoDelJugador()).toBe(true);
+	});
+
+	test('5 del numpad y el siguiente frame | el reloj del juego avanza', () => {
+		EventManager.reiniciar();
+		EventManager.agregar(jugador);
+		EventManager.avanzar();
+		const hora = Tiempo.obtenerFecha();
+
+		presionar('Numpad5');
+		EventManager.avanzar();
+
+		expect(Tiempo.obtenerFecha().isAfter(hora)).toBe(true);
 	});
 
 });

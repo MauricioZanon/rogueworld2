@@ -13,6 +13,7 @@ import './estilosGameScreen.css';
 import { Tiempo } from '../../utils/tiempo/Tiempo';
 import { EventManager } from '../../utils/event-manager/eventManager';
 import DetectorDeCambios from './utils/DetectorDeCambios';
+import { sincronizarSidebar } from './utils/sincronizarSidebar';
 
 let app: PIXI.Application;
 
@@ -59,6 +60,8 @@ export default function GameScreenVC(): React.JSX.Element {
 	function gameLoop(): void {
 		dibujarTiles();
 		EventManager.avanzar();
+		// En cada frame y no solo al redibujar: el reloj puede avanzar sin que cambie nada en pantalla.
+		sincronizarSidebar();
 	}
 	
 	function crearApp() {
@@ -145,7 +148,8 @@ export default function GameScreenVC(): React.JSX.Element {
 		const playerBajoTierra = player.posicion.cz > 0;
 		// TODO cambiar el 1 y FF a 0 y 00 cuando se implementen las fuentes de luz
 		luzBase.decimal = playerBajoTierra ? 1 : Tiempo.obtenerLuzNatural();
-		luzBase.hexa = playerBajoTierra ? "FF" : (Math.floor(luzBase.decimal * 255)).toString(16).replace("#", "");
+		// Dos dígitos siempre: con uno solo el color quedaría inválido (#rrggbb + a).
+		luzBase.hexa = playerBajoTierra ? "FF" : Math.floor(luzBase.decimal * 255).toString(16).padStart(2, "0");
 	}
 	
 	function obtenerMapa(player: Entidad): Tile[][] {

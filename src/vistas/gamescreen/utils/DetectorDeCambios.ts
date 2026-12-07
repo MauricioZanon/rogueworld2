@@ -1,4 +1,4 @@
-import { PosicionLocal } from '../../../mapa/Posicion';
+import { PosicionLocal, sonIguales } from '../../../mapa/Posicion';
 import Tile from '../../../mapa/Tile';
 
 /** Lo que determina qué se ve en pantalla. */
@@ -22,13 +22,9 @@ export default class DetectorDeCambios {
 			this.ultimo.versionTiles !== estado.versionTiles ||
 			this.ultimo.tilesVisibles !== estado.tilesVisibles ||
 			this.ultimo.luz !== estado.luz ||
-			!mismaPosicion(this.ultimo.posicion, estado.posicion);
+			!sonIguales(this.ultimo.posicion, estado.posicion);
 		this.ultimo = { ...estado, posicion: { ...estado.posicion } };
 		return hubo;
 	}
 
-}
-
-function mismaPosicion(a: PosicionLocal, b: PosicionLocal): boolean {
-	return a.cx === b.cx && a.cy === b.cy && a.cz === b.cz && a.tx === b.tx && a.ty === b.ty;
 }

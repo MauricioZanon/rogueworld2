@@ -3,12 +3,13 @@ import ConsolaVC from './ConsolaVC';
 import { PosicionLocal } from '../../../mapa/Posicion';
 import { useStore } from '../../../store/store';
 import Entidad from '../../../entidades/Entidad';
-import { Tiempo } from '../../../utils/tiempo/Tiempo';
 
 export default function SideBarVC(): React.JSX.Element {
 
 	const player: Entidad = useStore((state) => state.player);
 	const centroPantalla: PosicionLocal = useStore((state) => state.centroPantalla);
+	// Del store y no de `Tiempo`: el reloj avanza fuera de React y no provocaría un re-render.
+	const hora: string = useStore((state) => state.hora);
 
 	function playercurrentHp(): number {
 		return player.statsComp.salud.actual;
@@ -29,7 +30,7 @@ export default function SideBarVC(): React.JSX.Element {
 			<br />
 			{ playercurrentHp() } / { playerMaxHp() }
 			<br />
-			{ Tiempo.obtenerHora() }
+			{ hora }
 			<br />
 			<ConsolaVC></ConsolaVC>
 		</div>

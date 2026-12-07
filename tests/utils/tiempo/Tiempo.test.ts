@@ -12,8 +12,22 @@ describe("Tiempo.ts", () => {
 
 	});
 	
+	describe('obtenerLuzNatural', () => {
+
+		// Tiene que correr antes que cualquier `avanzar`: el reloj es estático.
+		it('sin avanzar el reloj | la luz ya corresponde a la hora inicial (amanecer, no pleno día)', () => {
+			const luzInicial = Tiempo.obtenerLuzNatural();
+
+			Tiempo.avanzar(0);
+
+			expect(luzInicial).toBeCloseTo(Tiempo.obtenerLuzNatural());
+			expect(luzInicial).toBeLessThan(1);
+		});
+
+	});
+
 	describe('avanzar', () => {
-	
+
 		it('con valor correcto | llama a dayjs.add con los valores correctos', () => {
 			const spyDayJsAdd = jest.spyOn(dayjs.prototype, "add");
 			Tiempo.avanzar(1000);

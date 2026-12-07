@@ -35,6 +35,9 @@ export default class PlayerViewController {
 		}
 
 		switch (evento.code) {
+			case 'Numpad5':
+				EventManager.accionDelJugador(Acciones.esperar);
+				break;
 			case 'Space':
 				EventManager.accionDelJugador(PlayerViewController.crearParedDePrueba);
 				break;

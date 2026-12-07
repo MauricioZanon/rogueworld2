@@ -25,6 +25,10 @@ export function toString (posicion: ChunkPos): string {
 	return posicion.cx + '-' + posicion.cy + '-' + posicion.cz;
 }
 
+export function sonIguales(a: PosicionLocal, b: PosicionLocal): boolean {
+	return a.cx === b.cx && a.cy === b.cy && a.cz === b.cz && a.tx === b.tx && a.ty === b.ty;
+}
+
 export function aplicarDireccion (posicion: PosicionLocal, direccion: Direccion): PosicionLocal {
 	const resultado: PosicionLocal = { ...posicion };
 	resultado.tx += direccion.x;

@@ -3,6 +3,7 @@ import { NombreVista } from '../App';
 import Entidad from '../entidades/Entidad';
 import { MensajeConsola } from '../vistas/gamescreen/utils/MensajeConsola';
 import { PosicionLocal } from '../mapa/Posicion';
+import { Tiempo } from '../utils/tiempo/Tiempo';
 
 type State = {
 	player: Entidad,
@@ -13,6 +14,10 @@ type State = {
 
 	centroPantalla: PosicionLocal;
 	setCentroPantalla: (nuevoCentro: PosicionLocal) => void;
+
+	/** La hora del juego que muestra el sidebar (`Tiempo.obtenerHora()`), copiada por el game loop. */
+	hora: string;
+	setHora: (nuevaHora: string) => void;
 };
 
 export const useStore = create<State>((set) => ({
@@ -27,4 +32,7 @@ export const useStore = create<State>((set) => ({
 
 	centroPantalla: { tx: 0, ty: 0, cx: 0, cy: 0, cz: 0 } as PosicionLocal,
 	setCentroPantalla: (nuevoCentro: PosicionLocal) => set(() => ({ centroPantalla: nuevoCentro })),
+
+	hora: Tiempo.obtenerHora(),
+	setHora: (nuevaHora: string) => set(() => ({ hora: nuevaHora })),
 }));
