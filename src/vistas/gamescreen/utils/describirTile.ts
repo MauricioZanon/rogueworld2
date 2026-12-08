@@ -1,6 +1,7 @@
 import { VisionComp } from '../../../entidades/componentes/VisionComp';
 import Entidad from '../../../entidades/Entidad';
 import Item from '../../../entidades/Item';
+import { Stats } from '../../../entidades/stats/stats';
 import Mapa from '../../../mapa/Mapa';
 import { PosicionLocal } from '../../../mapa/Posicion';
 import Tile from '../../../mapa/Tile';
@@ -62,8 +63,10 @@ function describirActor(actor: Entidad): string {
 /** Sin estado si está ileso; `herido` mientras le quede más de la mitad de la salud y `malherido` después. */
 function estadoDeSalud(actor: Entidad): string | null {
 	const salud = actor.statsComp?.salud;
-	if (!salud || salud.actual >= salud.max) return null;
-	return salud.actual > salud.max / 2 ? 'herido' : 'malherido';
+	if (!salud) return null;
+	const maxima = Stats.valor(actor, 'saludMaxima');
+	if (salud.actual >= maxima) return null;
+	return salud.actual > maxima / 2 ? 'herido' : 'malherido';
 }
 
 function nombre(entidad: Entidad | Item): string {

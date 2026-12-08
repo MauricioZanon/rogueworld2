@@ -20,8 +20,8 @@ jest.mock('../../src/entidades/EntidadRepository', () => ({
 				renderComp: { simbolo: 'g', colorSimbolo: '#963955' },
 				flags: new Set(),
 				statsComp: {
-					base: { STR: mockFuerza, DEX: 9, INT: 5, CUN: 9, WIS: 5, CON: 5 },
-					salud: { max: 10, regeneracion: 1 },
+					base: { STR: mockFuerza, DEX: 9, INT: 5, CUN: 9, WIS: 5, CON: 2 },
+					salud: { regeneracion: 1 },
 				},
 				visionComp: { rango: 9 },
 				aiComp: { idle: 'randomWalk', combat: 'randomWalk', searching: 'randomWalk' },
@@ -63,7 +63,7 @@ describe('instancias de actores', () => {
 	});
 
 	test('la salud | empieza en la máxima, con los datos de la definición', () => {
-		expect(EntidadFactory.crearEntidad('goblin').statsComp.salud).toEqual({ max: 10, actual: 10, regeneracion: 1 });
+		expect(EntidadFactory.crearEntidad('goblin').statsComp.salud).toEqual({ actual: 10, regeneracion: 1 });
 	});
 
 	test('dos goblins, bajarle la salud a uno | la del otro no cambia', () => {
@@ -147,7 +147,7 @@ describe('serialización', () => {
 
 		expect(copia).not.toBe(goblin);
 		expect(copia.idInstancia).toBe(goblin.idInstancia);
-		expect(copia.statsComp.salud).toEqual({ max: 10, actual: 3, regeneracion: 1 });
+		expect(copia.statsComp.salud).toEqual({ actual: 3, regeneracion: 1 });
 		expect(copia.posicion).toEqual(goblin.posicion);
 		expect(copia.aiComp.proximoTurno).toBe(42);
 		expect(copia.aiComp.estadoActual).toBe('combat');

@@ -45,7 +45,7 @@ export default function VentanaInventario({ vista }: Props): React.JSX.Element {
 			alCerrar={ cerrarInventario }
 			alPresionarTecla={ (tecla) => resolverTeclaDelInventario(tecla, vista.modo) }
 		>
-			<div className="inventario-peso">Peso: { redondear(vista.peso) } / { vista.pesoMaximo } kg</div>
+			<div className="inventario-peso" title={ vista.explicacionPeso }>Peso: { redondear(vista.peso) } / { vista.pesoMaximo } kg</div>
 			{ vista.items.length === 0
 				? <div>No llevas nada.</div>
 				: <ListaDeOpciones etiqueta="Items" opciones={ opciones } alElegir={ elegirItem } /> }

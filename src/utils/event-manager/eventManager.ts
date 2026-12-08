@@ -1,5 +1,7 @@
 import Entidad from '../../entidades/Entidad';
 import { regenerar } from '../../entidades/regeneracion';
+import { VELOCIDAD_BASE } from '../../entidades/stats/derivados';
+import { Stats } from '../../entidades/stats/stats';
 import RNG from '../RNG/RNG';
 import { Tiempo } from '../tiempo/Tiempo';
 
@@ -131,7 +133,8 @@ export namespace EventManager {
 
 	/**
 	 * Le cobra el costo de la acción (≈ 1 segundo, por el multiplicador que haya fijado la acción, por ejemplo al
-	 * entrar al agua) y la reubica en la cola, salvo que haya muerto. Durante la acción regenera salud.
+	 * entrar al agua, y por `VELOCIDAD_BASE / velocidad`) y la reubica en la cola, salvo que haya muerto. Durante la
+	 * acción regenera salud.
 	 */
 	function reprogramar(entidad: Entidad): void {
 		quitar(entidad);
@@ -139,7 +142,8 @@ export namespace EventManager {
 		const multiplicador = ia.multiplicadorDeCosto ?? 1;
 		ia.multiplicadorDeCosto = 1;
 		if (!ia.estaActivo) return;
-		const costo = Math.round(RNG.getRandomEntre(900, 1100) * multiplicador);
+		const porVelocidad = VELOCIDAD_BASE / Stats.valor(entidad, 'velocidad');
+		const costo = Math.round(RNG.getRandomEntre(900, 1100) * multiplicador * porVelocidad);
 		ia.proximoTurno += costo;
 		regenerar(entidad, costo);
 		insertarOrdenado(entidad);

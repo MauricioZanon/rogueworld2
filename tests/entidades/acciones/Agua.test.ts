@@ -10,6 +10,7 @@ import { EventManager } from '../../../src/utils/event-manager/eventManager';
 import { calcularFOV } from '../../../src/utils/FOV/FOV';
 import { aStar } from '../../../src/utils/path-finding/AStar';
 import RNG from '../../../src/utils/RNG/RNG';
+import { Stats } from '../../../src/entidades/stats/stats';
 
 const Z = 1;
 
@@ -103,7 +104,7 @@ describe('el costo de moverse (AGUA-3)', () => {
 
 		const costo = costoDe((j) => Acciones.bump(j, ESTE));
 
-		expect(goblin.statsComp.salud.actual).toBeLessThan(goblin.statsComp.salud.max);
+		expect(goblin.statsComp.salud.actual).toBeLessThan(Stats.valor(goblin, 'saludMaxima'));
 		expect(goblin.posicion).toEqual(enemigo);
 		expect(costo).toBeGreaterThanOrEqual(900);
 		expect(costo).toBeLessThanOrEqual(1100);

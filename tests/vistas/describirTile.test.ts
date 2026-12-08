@@ -1,5 +1,6 @@
 import { VisionComp } from '../../src/entidades/componentes/VisionComp';
 import Entidad from '../../src/entidades/Entidad';
+import { Stats } from '../../src/entidades/stats/stats';
 import EntidadFactory from '../../src/entidades/EntidadFactory';
 import Tile from '../../src/mapa/Tile';
 import { describirTile } from '../../src/vistas/gamescreen/utils/describirTile';
@@ -36,10 +37,11 @@ describe('describirTile (look)', () => {
 		tile.actor = goblin;
 		const salud = goblin.statsComp.salud;
 
-		salud.actual = salud.max - 1;
+		const maxima = Stats.valor(goblin, 'saludMaxima');
+		salud.actual = maxima - 1;
 		expect(describirTile(tile, verTodo(tile))[0]).toBe('Goblin (herido)');
 
-		salud.actual = Math.floor(salud.max / 4);
+		salud.actual = Math.floor(maxima / 4);
 		expect(describirTile(tile, verTodo(tile))[0]).toBe('Goblin (malherido)');
 	});
 

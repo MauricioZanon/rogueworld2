@@ -4,6 +4,7 @@ import {
 import Actor from '../../../src/entidades/Actor';
 import Entidad from '../../../src/entidades/Entidad';
 import EntidadFactory from '../../../src/entidades/EntidadFactory';
+import { Stats } from '../../../src/entidades/stats/stats';
 import { Tipo } from '../../../src/entidades/Tipos';
 import Mapa from '../../../src/mapa/Mapa';
 import { obtenerGlobal, obtenerLocal } from '../../../src/mapa/Posicion';
@@ -39,7 +40,7 @@ function aldeanoEn(x: number, y: number): Entidad {
 	aldeano.nombreComp = { nombre: 'villager' };
 	aldeano.renderComp = { simbolo: 'v', colorSimbolo: '#fff' };
 	aldeano.faccion = 'aldeanos';
-	aldeano.statsComp = { salud: { max: 10, actual: 10, regeneracion: 0 } };
+	aldeano.statsComp = { base: { STR: 5, DEX: 5, INT: 5, CUN: 5, WIS: 5, CON: 2 }, salud: { actual: 10, regeneracion: 0 } };
 	tile(x, y).actor = aldeano;
 	return aldeano;
 }
@@ -82,7 +83,7 @@ describe('atacar (ACC-4, ACC-6)', () => {
 		expect(accionPorDefecto(acciones)?.id).toBe('atacar');
 		expect(accion(acciones, 'atacar').texto).toMatch(/goblin/);
 		expect(ejecutarAccion(jugador, tile(3, 3), 'atacar')).toBe(true);
-		expect(goblin.statsComp.salud.actual).toBeLessThan(goblin.statsComp.salud.max);
+		expect(goblin.statsComp.salud.actual).toBeLessThan(Stats.valor(goblin, 'saludMaxima'));
 	});
 
 	test('un neutral adyacente | atacar bloqueada, y no hay acción por defecto', () => {
@@ -190,7 +191,7 @@ describe('el tile del jugador (ACC-3)', () => {
 
 	test('un item que pesa demasiado | recoger bloqueada con el peso cargado y el máximo', () => {
 		const espada = EntidadFactory.crearItem('espada_corta');
-		while (jugador.inventarioComp.items.reduce((t, i) => t + i.peso, 0) + espada.peso <= jugador.inventarioComp.pesoMaximo) {
+		while (jugador.inventarioComp.items.reduce((t, i) => t + i.peso, 0) + espada.peso <= Stats.valor(jugador, 'pesoMaximo')) {
 			jugador.inventarioComp.items.push(EntidadFactory.crearItem('espada_corta'));
 		}
 		tile(2, 3).agregarItem(espada);
@@ -198,6 +199,17 @@ describe('el tile del jugador (ACC-3)', () => {
 		const recoger = accion(accionesEn(2, 3), 'recoger');
 
 		expect(recoger.motivo).toMatch(/^No puedes cargar short sword: [\d.]+\/30 kg\.$/);
+	});
+
+	test('con -2 de STR | el motivo usa el peso máximo efectivo, 24 kg (DER-5)', () => {
+		Stats.agregarModificador(jugador, { fuente: 'prueba', nombre: 'prueba', stat: 'STR', tipo: 'suma', valor: -2 });
+		jugador.inventarioComp.items.length = 0;
+		for (let i = 0; i < 8; i++) {
+			jugador.inventarioComp.items.push(EntidadFactory.crearItem('escudo_madera'));
+		}
+		tile(2, 3).agregarItem(EntidadFactory.crearItem('escudo_madera'));
+
+		expect(accion(accionesEn(2, 3), 'recoger').motivo).toMatch(/: 24\/24 kg\.$/);
 	});
 
 	test('una escalera de bajada | bajar disponible y por defecto; no hay subir', () => {

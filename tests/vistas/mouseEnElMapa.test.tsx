@@ -18,6 +18,7 @@ import TooltipDelMapa from '../../src/vistas/gamescreen/components/TooltipDelMap
 import PlayerViewController from '../../src/vistas/gamescreen/controllers/PlayerViewController';
 import { celdaEn, posicionEnCanvas } from '../../src/vistas/gamescreen/utils/celdas';
 import { sincronizarTooltip } from '../../src/vistas/gamescreen/utils/tooltip';
+import { Stats } from '../../src/entidades/stats/stats';
 
 /** En `z = 1` todo es pared salvo lo que se excava. */
 function tile(x: number, y: number): Tile {
@@ -38,7 +39,7 @@ function aldeano(): Entidad {
 	actor.nombreComp = { nombre: 'villager' };
 	actor.renderComp = { simbolo: 'v', colorSimbolo: '#fff' };
 	actor.faccion = 'aldeanos';
-	actor.statsComp = { salud: { max: 10, actual: 10, regeneracion: 0 } };
+	actor.statsComp = { base: { STR: 5, DEX: 5, INT: 5, CUN: 5, WIS: 5, CON: 2 }, salud: { actual: 10, regeneracion: 0 } };
 	return actor;
 }
 
@@ -328,7 +329,7 @@ describe('el tooltip al pasar el mouse (MOUSE-3)', () => {
 
 	test('sobre un goblin herido | dice "Goblin (herido)"', () => {
 		const goblin = goblinQuieto();
-		goblin.statsComp.salud.actual = goblin.statsComp.salud.max - 1;
+		goblin.statsComp.salud.actual = Stats.valor(goblin, 'saludMaxima') - 1;
 		tile(3, 1).actor = goblin;
 		calcularFOV(jugador);
 

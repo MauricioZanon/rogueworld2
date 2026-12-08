@@ -43,7 +43,7 @@ function actorConIA(id: string, combat: string): Record<string, unknown> {
 
 const STATS = {
 	base: { STR: 6, DEX: 9, INT: 5, CUN: 9, WIS: 5, CON: 5 },
-	salud: { max: 10, regeneracion: 0.1 },
+	salud: { regeneracion: 0.1 },
 };
 
 describe('cargarDefiniciones', () => {
@@ -66,7 +66,6 @@ describe('cargarDefiniciones', () => {
 			expect(entidad.flags).toBeInstanceOf(Set);
 			expect(entidad.flags.has('OPACO')).toBe(true);
 			expect(entidad.statsComp.base.STR).toBe(6);
-			expect(entidad.statsComp.salud.max).toBe(10);
 			expect(entidad.statsComp.salud.regeneracion).toBe(0.1);
 		});
 
@@ -143,7 +142,7 @@ describe('cargarDefiniciones', () => {
 		});
 
 		test('con salud.actual | error: es estado de la partida', () => {
-			const conActual = actor('goblin', { statsComp: { ...STATS, salud: { max: 10, actual: 10, regeneracion: 1 } } });
+			const conActual = actor('goblin', { statsComp: { ...STATS, salud: { actual: 10, regeneracion: 1 } } });
 
 			expect(() => cargar([conActual])).toThrow(/goblin: statsComp\.salud\.actual: .*estado de la partida/);
 		});
@@ -230,11 +229,11 @@ describe('cargarDefiniciones', () => {
 		test('un item con peso y un actor con inventario inicial de ese item | los acepta (ITEM-1, ITEM-4)', () => {
 			const [daga, goblin] = cargar([
 				item('daga'),
-				actor('goblin', { inventarioComp: { pesoMaximo: 10, inicial: ['daga'] } }),
+				actor('goblin', { statsComp: STATS, inventarioComp: { inicial: ['daga'] } }),
 			]);
 
 			expect(daga.peso).toBe(0.5);
-			expect(goblin.inventarioComp).toEqual({ pesoMaximo: 10, inicial: ['daga'] });
+			expect(goblin.inventarioComp).toEqual({ inicial: ['daga'] });
 		});
 
 		test('un item sin peso, con peso negativo o con componentes de actor | error que nombra el campo (ITEM-1)', () => {
@@ -244,14 +243,28 @@ describe('cargarDefiniciones', () => {
 		});
 
 		test('un inventario inicial con un id que no es un item | error con el actor, el campo y el id (ITEM-4)', () => {
-			expect(() => cargar([actor('goblin', { inventarioComp: { pesoMaximo: 10, inicial: ['no_existe'] } })]))
+			expect(() => cargar([actor('goblin', { statsComp: STATS, inventarioComp: { inicial: ['no_existe'] } })]))
 				.toThrow(/goblin: inventarioComp.inicial: .*no_existe/);
-			expect(() => cargar([actor('goblin', { inventarioComp: { pesoMaximo: 10, inicial: ['piso'] } }), piso('piso')]))
+			expect(() => cargar([actor('goblin', { statsComp: STATS, inventarioComp: { inicial: ['piso'] } }), piso('piso')]))
 				.toThrow(/goblin: inventarioComp.inicial: .*piso.*no es un item/);
 		});
 
-		test('un inventario sin peso máximo | error (ITEM-4)', () => {
-			expect(() => cargar([actor('goblin', { inventarioComp: { inicial: [] } })])).toThrow(/goblin: inventarioComp.pesoMaximo/);
+		test('con salud.max o inventarioComp.pesoMaximo | error: salen de los atributos (DER-2)', () => {
+			expect(() => cargar([actor('goblin', { statsComp: { ...STATS, salud: { max: 10, regeneracion: 1 } } })]))
+				.toThrow(/actores\.json: goblin: statsComp\.salud\.max: .*CON/);
+			expect(() => cargar([actor('goblin', { statsComp: STATS, inventarioComp: { pesoMaximo: 10 } })]))
+				.toThrow(/actores\.json: goblin: inventarioComp\.pesoMaximo: .*STR/);
+		});
+
+		test('salud o inventario sin statsComp.base | error (DER-3)', () => {
+			expect(() => cargar([actor('goblin', { statsComp: { salud: { regeneracion: 1 } } })]))
+				.toThrow(/goblin: statsComp\.base: .*salud/);
+			expect(() => cargar([actor('goblin', { inventarioComp: { inicial: [] } })]))
+				.toThrow(/goblin: statsComp\.base: .*peso/);
+		});
+
+		test('solo los atributos, sin salud ni inventario | lo acepta', () => {
+			expect(cargar([actor('goblin', { statsComp: { base: STATS.base } })])[0].statsComp.base.CON).toBe(5);
 		});
 
 		test('con costoMovimiento 2 | lo acepta (AGUA-1)', () => {

@@ -107,8 +107,7 @@
 								"type": "object",
 								"properties": {
 									"max": {
-										"type": "number",
-										"exclusiveMinimum": 0
+										"not": {}
 									},
 									"regeneracion": {
 										"type": "number",
@@ -119,7 +118,6 @@
 									}
 								},
 								"required": [
-									"max",
 									"regeneracion"
 								],
 								"additionalProperties": false
@@ -189,8 +187,7 @@
 						"type": "object",
 						"properties": {
 							"pesoMaximo": {
-								"type": "number",
-								"exclusiveMinimum": 0
+								"not": {}
 							},
 							"inicial": {
 								"type": "array",
@@ -199,9 +196,6 @@
 								}
 							}
 						},
-						"required": [
-							"pesoMaximo"
-						],
 						"additionalProperties": false
 					}
 				},
@@ -302,8 +296,7 @@
 								"type": "object",
 								"properties": {
 									"max": {
-										"type": "number",
-										"exclusiveMinimum": 0
+										"not": {}
 									},
 									"regeneracion": {
 										"type": "number",
@@ -369,8 +362,7 @@
 						"type": "object",
 						"properties": {
 							"pesoMaximo": {
-								"type": "number",
-								"exclusiveMinimum": 0
+								"not": {}
 							},
 							"inicial": {
 								"type": "array",
@@ -484,8 +476,7 @@
 								"type": "object",
 								"properties": {
 									"max": {
-										"type": "number",
-										"exclusiveMinimum": 0
+										"not": {}
 									},
 									"regeneracion": {
 										"type": "number",
@@ -551,8 +542,7 @@
 						"type": "object",
 						"properties": {
 							"pesoMaximo": {
-								"type": "number",
-								"exclusiveMinimum": 0
+								"not": {}
 							},
 							"inicial": {
 								"type": "array",

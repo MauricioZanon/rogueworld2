@@ -1,6 +1,7 @@
 import Tile from '../../mapa/Tile';
 import { Eventos } from '../../utils/eventos/Eventos';
 import Entidad from '../Entidad';
+import { Stats } from '../stats/stats';
 import Acciones from './Acciones';
 
 /**
@@ -9,7 +10,7 @@ import Acciones from './Acciones';
  */
 export default (actor: Entidad, tileObjetivo: Tile): boolean => {
 	const actorObjetivo: Entidad = tileObjetivo.actor;
-	const dañoTotal = actor.statsComp.base.STR;
+	const dañoTotal = Stats.valor(actor, 'STR');
 	actorObjetivo.statsComp.salud.actual -= dañoTotal;
 	Eventos.emitir('daño', { atacante: actor, objetivo: actorObjetivo, tile: tileObjetivo, cantidad: dañoTotal });
 	if (actorObjetivo.statsComp.salud.actual <= 0) {

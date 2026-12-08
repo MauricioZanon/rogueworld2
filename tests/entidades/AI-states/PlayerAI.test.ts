@@ -8,6 +8,7 @@ import Acciones from '../../../src/entidades/acciones/Acciones';
 import { calcularFOV } from '../../../src/utils/FOV/FOV';
 import RNG from '../../../src/utils/RNG/RNG';
 import { Eventos, EventosDeJuego } from '../../../src/utils/eventos/Eventos';
+import { Stats } from '../../../src/entidades/stats/stats';
 
 /** En `z = 1` todo es pared salvo lo que se excava. */
 function tile(x: number, y: number): Tile {
@@ -56,7 +57,7 @@ describe('PlayerAI siguiendo un camino (ASTAR-7)', () => {
 
 		expect(playerAI.actuar(jugador)).toBe(false);
 
-		expect(goblin.statsComp.salud.actual).toBe(goblin.statsComp.salud.max);
+		expect(goblin.statsComp.salud.actual).toBe(Stats.valor(goblin, 'saludMaxima'));
 		expect(jugador.posicion).toEqual(local({ x: 2, y: 2 }));
 		expect(jugador.movimientoComp.path).toEqual([]);
 	});

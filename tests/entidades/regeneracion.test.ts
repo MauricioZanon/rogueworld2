@@ -5,6 +5,7 @@ import Mapa from '../../src/mapa/Mapa';
 import { obtenerLocal } from '../../src/mapa/Posicion';
 import { EventManager } from '../../src/utils/event-manager/eventManager';
 import RNG from '../../src/utils/RNG/RNG';
+import { Stats } from '../../src/entidades/stats/stats';
 
 const MINUTO = 60_000;
 
@@ -20,7 +21,8 @@ beforeEach(() => {
 describe('regenerar', () => {
 
 	test('un minuto de juego | suma `regeneracion` puntos de salud', () => {
-		const { regeneracion, max } = jugador.statsComp.salud;
+		const { regeneracion } = jugador.statsComp.salud;
+		const max = Stats.valor(jugador, 'saludMaxima');
 		jugador.statsComp.salud.actual = max - 5;
 
 		regenerar(jugador, MINUTO);
@@ -29,7 +31,7 @@ describe('regenerar', () => {
 	});
 
 	test('el doble de tiempo | regenera el doble', () => {
-		const { max } = jugador.statsComp.salud;
+		const max = Stats.valor(jugador, 'saludMaxima');
 		jugador.statsComp.salud.actual = max - 5;
 		regenerar(jugador, MINUTO);
 		const enUnMinuto = jugador.statsComp.salud.actual - (max - 5);
@@ -45,7 +47,7 @@ describe('regenerar', () => {
 
 		regenerar(jugador, 1000 * MINUTO);
 
-		expect(jugador.statsComp.salud.actual).toBe(jugador.statsComp.salud.max);
+		expect(jugador.statsComp.salud.actual).toBe(Stats.valor(jugador, 'saludMaxima'));
 	});
 
 	test('un actor muerto | no revive', () => {
@@ -73,7 +75,8 @@ describe('regeneración en la cola de turnos', () => {
 		Mapa.obtenerTile(obtenerLocal({ x: 0, y: 0, z: 1 })).terreno = EntidadFactory.obtenerDefinicion('piso_tierra');
 		Mapa.obtenerTile(obtenerLocal({ x: 0, y: 0, z: 1 })).actor = jugador;
 		EventManager.agregar(jugador);
-		const { max, regeneracion } = jugador.statsComp.salud;
+		const { regeneracion } = jugador.statsComp.salud;
+		const max = Stats.valor(jugador, 'saludMaxima');
 		jugador.statsComp.salud.actual = max - 20;
 		const inicio = jugador.aiComp.proximoTurno;
 

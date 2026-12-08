@@ -34,7 +34,8 @@ export const esquemaStatsBase = z.strictObject({
 });
 
 export const esquemaSalud = z.strictObject({
-	max: z.number().positive(),
+	/** La salud máxima no va en los datos: es un stat derivado (`saludMaxima`, de `CON`). */
+	max: z.never({ error: 'no va en los datos: la salud máxima se deriva de CON (ver entidades/stats/derivados.ts)' }).optional(),
 	/** Puntos de salud por minuto de juego (ver `entidades/regeneracion.ts`). */
 	regeneracion: z.number().nonnegative(),
 	/** La salud actual es estado de la partida: la inicializa `crearEntidad` con `max`. */
@@ -66,8 +67,8 @@ export const esquemaMovimiento = z.strictObject({
 });
 
 export const esquemaInventario = z.strictObject({
-	/** Cuántos kg puede cargar. */
-	pesoMaximo: z.number().positive(),
+	/** El peso máximo no va en los datos: es un stat derivado (`pesoMaximo`, de `STR`). */
+	pesoMaximo: z.never({ error: 'no va en los datos: el peso máximo se deriva de STR (ver entidades/stats/derivados.ts)' }).optional(),
 	/** Los ids de los items con los que se crea cada instancia (tienen que ser items existentes). */
 	inicial: z.array(z.string()).optional(),
 });

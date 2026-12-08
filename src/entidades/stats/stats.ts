@@ -1,0 +1,78 @@
+import type Entidad from '../Entidad';
+import { DERIVADOS } from './derivados';
+import { ExplicacionDeStat, Modificador, ParteDeStat, Stat, esAtributo } from './tipos';
+
+export * from './tipos';
+
+/** Margen para los errores de redondeo al multiplicar decimales (12 × 1.15...). */
+const EPSILON = 1e-9;
+
+/**
+ * La única puerta de entrada a los stats: todo lo que usa un stat lo lee con `Stats.valor`, que suma los
+ * modificadores de la instancia a la base (la de los datos, o la fórmula de un derivado). Funciona con cualquier
+ * `Entidad`, así que también con las armadas a mano en los tests.
+ */
+export const Stats = {
+
+	/** El valor efectivo: `(base + sumas) × multiplicadores`, redondeado hacia abajo y nunca menor que el mínimo. */
+	valor(entidad: Entidad, stat: Stat): number {
+		return explicar(entidad, stat).valor;
+	},
+
+	/** El valor y de dónde sale: la base y cada modificador, en el orden en que se agregaron. */
+	explicar,
+
+	/** Agrega el modificador al estado de la entidad. Si la vida máxima baja de la actual, la actual baja con ella. */
+	agregarModificador(entidad: Entidad, modificador: Modificador): void {
+		entidad.modificadores = [...(entidad.modificadores ?? []), { ...modificador }];
+		ajustarSalud(entidad);
+	},
+
+	/** Quita todos los modificadores de la fuente y devuelve cuántos quitó. */
+	quitarModificadores(entidad: Entidad, fuente: string): number {
+		const antes = entidad.modificadores ?? [];
+		entidad.modificadores = antes.filter((modificador) => modificador.fuente !== fuente);
+		ajustarSalud(entidad);
+		return antes.length - entidad.modificadores.length;
+	},
+
+};
+
+function explicar(entidad: Entidad, stat: Stat): ExplicacionDeStat {
+	const { valor: base, descripcion, minimo } = baseDe(entidad, stat);
+	const partes: ParteDeStat[] = [{ tipo: 'base', valor: base, descripcion }];
+	let suma = base;
+	let producto = 1;
+	(entidad.modificadores ?? []).filter((modificador) => modificador.stat === stat).forEach((modificador) => {
+		partes.push({ tipo: modificador.tipo, valor: modificador.valor, nombre: modificador.nombre, fuente: modificador.fuente });
+		if (modificador.tipo === 'suma') {
+			suma += modificador.valor;
+		} else {
+			producto *= modificador.valor;
+		}
+	});
+	const calculado = Math.floor((suma * producto) + EPSILON);
+	if (calculado < minimo) {
+		partes.push({ tipo: 'minimo', valor: minimo });
+	}
+	return { stat, valor: Math.max(minimo, calculado), base: Math.max(minimo, Math.floor(base + EPSILON)), partes };
+}
+
+function baseDe(entidad: Entidad, stat: Stat): { valor: number, descripcion: string, minimo: number } {
+	if (esAtributo(stat)) {
+		const valor = entidad.statsComp?.base?.[stat] ?? 0;
+		return { valor, descripcion: `base ${ valor }`, minimo: 0 };
+	}
+	const derivado = DERIVADOS[stat];
+	return { ...derivado.base(entidad, (atributo) => Stats.valor(entidad, atributo)), minimo: derivado.minimo };
+}
+
+/** La salud actual no puede pasar de la máxima: si un modificador la bajó, la actual baja con ella. */
+function ajustarSalud(entidad: Entidad): void {
+	const salud = entidad.statsComp?.salud;
+	if (!salud) return;
+	const maxima = Stats.valor(entidad, 'saludMaxima');
+	if (salud.actual > maxima) {
+		salud.actual = maxima;
+	}
+}

@@ -113,7 +113,7 @@ describe('herencia al cargar las definiciones', () => {
 		flags: [],
 		statsComp: {
 			base: { STR: 6, DEX: 9, INT: 5, CUN: 9, WIS: 5, CON: 5 },
-			salud: { max: 10, regeneracion: 1 },
+			salud: { regeneracion: 1 },
 		},
 	};
 	const ARQUERO = { id: 'goblin_arquero', copiaDe: 'goblin', renderComp: { colorSimbolo: '#3c8f3c' } };

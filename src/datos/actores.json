@@ -47,7 +47,6 @@
 				"CON": 10
 			},
 			"salud": {
-				"max": 50,
 				"regeneracion": 0.1
 			}
 		},
@@ -55,7 +54,6 @@
 			"rango": 19
 		},
 		"inventarioComp": {
-			"pesoMaximo": 30,
 			"inicial": [
 				"pan"
 			]
@@ -84,10 +82,9 @@
 				"INT": 5,
 				"CUN": 9,
 				"WIS": 5,
-				"CON": 5
+				"CON": 2
 			},
 			"salud": {
-				"max": 10,
 				"regeneracion": 1
 			}
 		},
@@ -95,7 +92,6 @@
 			"rango": 9
 		},
 		"inventarioComp": {
-			"pesoMaximo": 10,
 			"inicial": [
 				"daga_oxidada"
 			]
@@ -123,10 +119,9 @@
 				"INT": 3,
 				"CUN": 4,
 				"WIS": 3,
-				"CON": 6
+				"CON": 2
 			},
 			"salud": {
-				"max": 12,
 				"regeneracion": 0
 			}
 		},
@@ -134,7 +129,6 @@
 			"rango": 7
 		},
 		"inventarioComp": {
-			"pesoMaximo": 5,
 			"inicial": [
 				"hueso"
 			]
@@ -157,10 +151,9 @@
 				"INT": 1,
 				"CUN": 1,
 				"WIS": 1,
-				"CON": 12
+				"CON": 4
 			},
 			"salud": {
-				"max": 20,
 				"regeneracion": 0
 			}
 		},

@@ -6,7 +6,7 @@ import {
 } from './teclas';
 
 /**
- * Cambiar las teclas de los comandos desde las opciones (AYUDA-2, AYUDA-3 de `specs/interfaz-accesible.md`). Cada
+ * Cambiar las teclas de los comandos desde las opciones (AYUDA-2, AYUDA-3 de `specs/archivo/interfaz-accesible.md`). Cada
  * cambio se usa enseguida y se guarda (`Opciones.guardarTeclas`). La ayuda y Escape no se pueden cambiar.
  */
 

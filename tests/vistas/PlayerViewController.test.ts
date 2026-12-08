@@ -12,6 +12,7 @@ import { calcularFOV } from '../../src/utils/FOV/FOV';
 import PlayerViewController from '../../src/vistas/gamescreen/controllers/PlayerViewController';
 import { seccionesDeLaAyuda } from '../../src/vistas/gamescreen/controllers/ayuda';
 import { pesoCargado } from '../../src/entidades/inventario';
+import { Stats } from '../../src/entidades/stats/stats';
 
 /** En `z = 1` todo es pared salvo lo que se excava. */
 function tile(x: number, y: number): Tile {
@@ -429,7 +430,7 @@ describe('items: recoger (g) (ITEM-9; el inventario y soltar, en ventanasDelJueg
 	});
 
 	test('g con un item demasiado pesado | lo avisa en la consola, no lo recoge y no consume el turno', () => {
-		while (pesoCargado(jugador) + 3 <= jugador.inventarioComp.pesoMaximo) {
+		while (pesoCargado(jugador) + 3 <= Stats.valor(jugador, 'pesoMaximo')) {
 			jugador.inventarioComp.items.push(EntidadFactory.crearItem('escudo_madera'));
 		}
 		const escudo = EntidadFactory.crearItem('escudo_madera');
@@ -495,7 +496,7 @@ describe('las teclas explican por qué no se puede (ACC-8)', () => {
 		aldeano.nombreComp = { nombre: 'villager' };
 		aldeano.renderComp = { simbolo: 'v', colorSimbolo: '#fff' };
 		aldeano.faccion = 'aldeanos';
-		aldeano.statsComp = { salud: { max: 10, actual: 10, regeneracion: 0 } };
+		aldeano.statsComp = { base: { STR: 5, DEX: 5, INT: 5, CUN: 5, WIS: 5, CON: 2 }, salud: { actual: 10, regeneracion: 0 } };
 		tile(2, 1).actor = aldeano;
 		calcularFOV(jugador);
 		const turno = jugador.aiComp.proximoTurno;

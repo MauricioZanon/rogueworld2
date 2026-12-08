@@ -1,5 +1,5 @@
 /**
- * El teclado tiene un dueño por vez (VENT-4 de `specs/interfaz-accesible.md`): una pila de manejadores y un único
+ * El teclado tiene un dueño por vez (VENT-4 de `specs/archivo/interfaz-accesible.md`): una pila de manejadores y un único
  * `keydown` en `window` que llama solo al de arriba. El controlador del jugador es el de abajo; cada ventana captura
  * el teclado al montarse y lo suelta al desmontarse, así que mientras hay una abierta el juego no recibe ninguna tecla,
  * tampoco la que la cierra. Para los componentes, ver `useTeclado`.

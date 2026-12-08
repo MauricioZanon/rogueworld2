@@ -7,6 +7,7 @@ import { VisionComp } from './componentes/VisionComp';
 import AIComp from './componentes/AIComp';
 import { MovimientoComp } from './componentes/MovimientoComp';
 import { InventarioComp } from './componentes/InventarioComp';
+import type { Modificador } from './stats/tipos';
 
 export default class Entidad {
 	/** Id de la definición (`pared_tierra`): identifica a la entidad. El nombre visible (`nombreComp`) solo se muestra. */
@@ -29,6 +30,8 @@ export default class Entidad {
 	public faccion?: string;
 	/** Un item: su peso en kg. */
 	public peso?: number;
+	/** Un actor: los modificadores de sus stats, estado de la instancia (se leen con `Stats`). */
+	public modificadores?: Modificador[];
 
 	// COMPONENTES: los datos de cada uno se tipan con los esquemas (`datos/esquemas/componentes.ts`), más el estado
 	// de partida de la instancia (`componentes/`).

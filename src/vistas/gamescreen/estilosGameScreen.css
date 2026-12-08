@@ -139,6 +139,27 @@
     color: #7fb3ff;
 }
 
+/* STATS DEL JUGADOR: la marca (▲/▼) dice lo mismo que el color, para no depender solo de él */
+
+.stats-jugador {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 0.75rem;
+    margin: 0.25rem 0;
+}
+
+.stat {
+    cursor: help;
+}
+
+.stat-mayor {
+    color: #6d6;
+}
+
+.stat-menor {
+    color: #e77;
+}
+
 /* ITEMS */
 
 .items-aqui {

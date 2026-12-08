@@ -15,6 +15,7 @@ import { capturarTeclado, reiniciarTeclado } from '../../src/vistas/componentes/
 import CapaDeVentanas from '../../src/vistas/gamescreen/components/CapaDeVentanas';
 import PlayerViewController from '../../src/vistas/gamescreen/controllers/PlayerViewController';
 import { avanzarElJuego } from '../../src/vistas/gamescreen/utils/avanzarElJuego';
+import { Stats } from '../../src/entidades/stats/stats';
 
 /** En `z = 1` todo es pared salvo lo que se excava. */
 function tile(x: number, y: number): Tile {
@@ -78,7 +79,8 @@ describe('el inventario en una ventana (VENT-5)', () => {
 
 		const ventana = ventanaInventario();
 		expect(within(ventana).getByRole('option', { name: /bread/ })).toHaveTextContent('a)');
-		expect(ventana).toHaveTextContent(`${ Math.round(pesoCargado(jugador) * 10) / 10 } / ${ jugador.inventarioComp.pesoMaximo } kg`);
+		expect(ventana).toHaveTextContent(`${ Math.round(pesoCargado(jugador) * 10) / 10 } / ${ Stats.valor(jugador, 'pesoMaximo') } kg`);
+		expect(within(ventana).getByText(/^Peso:/)).toHaveAttribute('title', 'Peso máximo 30: 3 × STR 10');
 		expect(jugador.aiComp.proximoTurno).toBe(turno);
 	});
 

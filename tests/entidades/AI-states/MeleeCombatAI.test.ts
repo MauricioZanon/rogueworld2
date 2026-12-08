@@ -8,6 +8,7 @@ import Tile from '../../../src/mapa/Tile';
 import { EventManager } from '../../../src/utils/event-manager/eventManager';
 import { calcularFOV } from '../../../src/utils/FOV/FOV';
 import RNG from '../../../src/utils/RNG/RNG';
+import { Stats } from '../../../src/entidades/stats/stats';
 
 /** En `z = 1` todo es pared salvo lo que se excava. */
 function tile(x: number, y: number): Tile {
@@ -126,7 +127,7 @@ describe('combate', () => {
 
 		expect(turno(goblin)).toBe(true);
 
-		expect(jugador.statsComp.salud.actual).toBe(jugador.statsComp.salud.max - goblin.statsComp.base.STR);
+		expect(jugador.statsComp.salud.actual).toBe(Stats.valor(jugador, 'saludMaxima') - goblin.statsComp.base.STR);
 		expect(goblin.posicion).toEqual(local(3, 3));
 	});
 
@@ -141,7 +142,7 @@ describe('combate', () => {
 
 		expect(turno(bloqueado)).toBe(true);
 
-		expect(enElMedio.statsComp.salud.actual).toBe(enElMedio.statsComp.salud.max);
+		expect(enElMedio.statsComp.salud.actual).toBe(Stats.valor(enElMedio, 'saludMaxima'));
 		expect(bloqueado.posicion).toEqual(local(5, 3));
 	});
 
@@ -186,7 +187,7 @@ describe('con el EventManager', () => {
 			EventManager.accionDelJugador((actor) => Acciones.esperar(actor));
 		}
 
-		expect(jugador.statsComp.salud.actual).toBeLessThan(jugador.statsComp.salud.max);
+		expect(jugador.statsComp.salud.actual).toBeLessThan(Stats.valor(jugador, 'saludMaxima'));
 	});
 
 	test('un goblin detrás de una pared | nunca ataca al jugador', () => {
@@ -199,7 +200,7 @@ describe('con el EventManager', () => {
 			EventManager.accionDelJugador((actor) => Acciones.esperar(actor));
 		}
 
-		expect(jugador.statsComp.salud.actual).toBe(jugador.statsComp.salud.max);
+		expect(jugador.statsComp.salud.actual).toBe(Stats.valor(jugador, 'saludMaxima'));
 	});
 
 });

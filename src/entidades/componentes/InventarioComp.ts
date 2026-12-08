@@ -1,7 +1,10 @@
 import { DatosInventario } from '../../datos/esquemas/componentes';
 import type Item from '../Item';
 
-/** El peso máximo (y los items iniciales) vienen de los datos; los items que lleva son estado de la partida. */
-export type InventarioComp = DatosInventario & {
+/**
+ * Los items iniciales vienen de los datos; los items que lleva son estado de la partida. El peso máximo es un stat
+ * derivado (`Stats.valor(actor, 'pesoMaximo')`).
+ */
+export type InventarioComp = Omit<DatosInventario, 'pesoMaximo'> & {
 	items: Item[],
 };

@@ -5,6 +5,7 @@ import { aStar } from '../../utils/path-finding/AStar';
 import Entidad from '../Entidad';
 import { Facciones } from '../Facciones';
 import { pesoCargado, puedeCargar } from '../inventario';
+import { Stats } from '../stats/stats';
 import Acciones from './Acciones';
 import { motivoParaNoCerrar } from './Cerrar';
 import { puedeAbrir } from './puertas';
@@ -175,7 +176,7 @@ function motivoParaNoRecoger(actor: Entidad, tile: Tile): string | undefined {
 	const item = tile.itemDeArriba;
 	if (!actor.inventarioComp) return 'No puedes llevar cosas.';
 	if (puedeCargar(actor, item)) return undefined;
-	return `No puedes cargar ${ item.nombreComp.nombre }: ${ redondear(pesoCargado(actor)) }/${ actor.inventarioComp.pesoMaximo } kg.`;
+	return `No puedes cargar ${ item.nombreComp.nombre }: ${ redondear(pesoCargado(actor)) }/${ Stats.valor(actor, 'pesoMaximo') } kg.`;
 }
 
 /** `cambioDeNivel`: -1 para subir, 1 para bajar (como `Ascender` y `Descender`). */

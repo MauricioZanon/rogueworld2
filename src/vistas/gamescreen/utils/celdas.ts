@@ -1,5 +1,5 @@
 /**
- * La grilla del mapa (TAM-2 de `specs/interfaz-accesible.md`) y la celda bajo el puntero (MOUSE-5): se calcula a partir
+ * La grilla del mapa (TAM-2 de `specs/archivo/interfaz-accesible.md`) y la celda bajo el puntero (MOUSE-5): se calcula a partir
  * de las coordenadas del puntero sobre el canvas, no con un evento por celda, así que funciona también en las celdas
  * negras y con cualquier tamaño de celda.
  */

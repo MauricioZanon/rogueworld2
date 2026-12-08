@@ -59,8 +59,8 @@ Los sistemas que necesitan las locaciones nuevas (aldea, castillo, pantano, camp
 
 ### Fuera de alcance
 
-- Puertas con llave o trabadas (necesitan items de llave y la acción de forzar).
-- Romper puertas (los zombis, por ahora, no pasan).
+- Puertas con llave o trabadas (necesitan items de llave y la acción de forzar): punto 20 de la hoja de ruta.
+- Romper puertas (los zombis, por ahora, no pasan): punto 20 de la hoja de ruta.
 - Que la IA cierre las puertas detrás de sí.
 
 ---

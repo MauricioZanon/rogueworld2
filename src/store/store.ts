@@ -4,8 +4,13 @@ import { MensajeConsola } from '../vistas/gamescreen/utils/MensajeConsola';
 import { PosicionLocal } from '../mapa/Posicion';
 import { Tiempo } from '../utils/tiempo/Tiempo';
 import { IdComando } from '../vistas/gamescreen/controllers/teclas';
+import { Atributo } from '../entidades/stats/tipos';
 
-export type SaludJugador = { actual: number; max: number };
+/** La vida del jugador como la muestra el sidebar, con la explicación de la máxima (`describirStat`). */
+export type SaludJugador = { actual: number; max: number; explicacion: string };
+
+/** Un atributo del jugador como lo muestra el sidebar: el valor efectivo, la base y de dónde sale (`describirStat`). */
+export type StatMostrado = { stat: Atributo; valor: number; base: number; explicacion: string };
 
 /** El modo mirar: el tile bajo el cursor y lo que el jugador sabe de él (`describirTile`). */
 export type Mirada = { posicion: PosicionLocal; descripcion: string[] };
@@ -17,7 +22,14 @@ export type ItemMostrado = { letra?: string; nombre: string; simbolo: string; co
  * El inventario abierto: `ver` (tecla i) o `soltar` (tecla d: elegir un item lo suelta), con lo que muestra. Mientras
  * está abierto el juego está en pausa, así que su contenido solo cambia por lo que se haga en la ventana.
  */
-export type VistaInventario = { modo: 'ver' | 'soltar'; items: ItemMostrado[]; peso: number; pesoMaximo: number };
+export type VistaInventario = {
+	modo: 'ver' | 'soltar';
+	items: ItemMostrado[];
+	peso: number;
+	pesoMaximo: number;
+	/** De dónde sale el peso máximo, para el `title` del peso (`describirStat`). */
+	explicacionPeso: string;
+};
 
 /**
  * Un punto del mapa en píxeles, relativo a su esquina superior izquierda, con el tamaño del mapa: para ubicar junto al
@@ -67,6 +79,10 @@ type State = {
 	saludJugador: SaludJugador;
 	setSaludJugador: (salud: SaludJugador) => void;
 
+	/** Los atributos del jugador (`statsParaElSidebar`), copiados por el game loop cuando cambian. */
+	statsJugador: StatMostrado[];
+	setStatsJugador: (stats: StatMostrado[]) => void;
+
 	/** Copia de `EventManager.partidaTerminada()`: murió el jugador. */
 	partidaTerminada: boolean;
 	setPartidaTerminada: (terminada: boolean) => void;
@@ -115,8 +131,11 @@ export const useStore = create<State>((set) => ({
 	hora: Tiempo.obtenerHora(),
 	setHora: (nuevaHora: string) => set(() => ({ hora: nuevaHora })),
 
-	saludJugador: { actual: 0, max: 0 },
+	saludJugador: { actual: 0, max: 0, explicacion: '' },
 	setSaludJugador: (salud: SaludJugador) => set(() => ({ saludJugador: salud })),
+
+	statsJugador: [],
+	setStatsJugador: (stats: StatMostrado[]) => set(() => ({ statsJugador: stats })),
 
 	partidaTerminada: false,
 	setPartidaTerminada: (terminada: boolean) => set(() => ({ partidaTerminada: terminada })),

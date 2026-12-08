@@ -1,8 +1,10 @@
 import Acciones from '../../../entidades/acciones/Acciones';
 import Entidad from '../../../entidades/Entidad';
 import { pesoCargado } from '../../../entidades/inventario';
+import { Stats } from '../../../entidades/stats/stats';
 import { VistaInventario, useStore } from '../../../store/store';
 import { EventManager } from '../../../utils/event-manager/eventManager';
+import { describirStat } from '../utils/describirStat';
 import { MensajeConsola } from '../utils/MensajeConsola';
 import { Tecla, comandoDeTecla, teclasDe } from './teclas';
 
@@ -72,6 +74,7 @@ function vistaDelInventario(jugador: Entidad, modo: VistaInventario['modo']): Vi
 			color: item.renderComp.colorSimbolo,
 		})),
 		peso: pesoCargado(jugador),
-		pesoMaximo: jugador.inventarioComp?.pesoMaximo ?? 0,
+		pesoMaximo: Stats.valor(jugador, 'pesoMaximo'),
+		explicacionPeso: describirStat(jugador, 'pesoMaximo'),
 	};
 }

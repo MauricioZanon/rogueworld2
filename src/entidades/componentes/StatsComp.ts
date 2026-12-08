@@ -2,8 +2,11 @@ import { DatosSalud, DatosStats, DatosStatsBase } from '../../datos/esquemas/com
 
 export type BaseStats = DatosStatsBase;
 
-/** La salud de los datos más la actual, que es estado de la partida (la inicializa `crearEntidad` con `max`). */
-export type HPStats = Omit<DatosSalud, 'actual'> & {
+/**
+ * La salud de los datos (la regeneración) más la actual, que es estado de la partida: empieza en la máxima, que es un
+ * stat derivado (`Stats.valor(actor, 'saludMaxima')`).
+ */
+export type HPStats = Omit<DatosSalud, 'actual' | 'max'> & {
 	actual: number,
 };
 

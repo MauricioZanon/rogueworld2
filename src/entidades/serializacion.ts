@@ -5,6 +5,7 @@ import AIComp from './componentes/AIComp';
 import { ContadorDeInstancias } from './contadorDeInstancias';
 import Definiciones from './Definiciones';
 import Item from './Item';
+import { Modificador } from './stats/stats';
 import { Tipo } from './Tipos';
 
 /**
@@ -33,6 +34,8 @@ export type ActorSerializado = {
 	colorFondo?: string,
 	/** Los items del inventario, en orden. */
 	inventario?: ItemSerializado[],
+	/** Los modificadores de los stats, en orden (sin el campo, ninguno). */
+	modificadores?: Modificador[],
 };
 
 /** Un item guardado: el id de su definición y su id de instancia. */
@@ -75,6 +78,9 @@ export function serializar(actor: Actor): ActorSerializado {
 	if (actor.inventarioComp) {
 		datos.inventario = actor.inventarioComp.items.map((item) => ({ definicion: item.idDefinicion, idInstancia: item.idInstancia }));
 	}
+	if (actor.modificadores.length > 0) {
+		datos.modificadores = actor.modificadores.map((modificador) => ({ ...modificador }));
+	}
 	return datos;
 }
 
@@ -111,6 +117,9 @@ export function deserializar(datos: ActorSerializado): Actor {
 	}
 	if (datos.memoria && actor.visionComp) {
 		actor.visionComp.memoria = new Map(datos.memoria.map(([posicion, simbolo]) => [Mapa.obtenerTile(posicion), simbolo]));
+	}
+	if (datos.modificadores) {
+		actor.modificadores = datos.modificadores.map((modificador) => ({ ...modificador }));
 	}
 	if (datos.inventario && actor.inventarioComp) {
 		actor.inventarioComp.items.push(...datos.inventario.map((item) => deserializarItem(item, datos.idInstancia)));

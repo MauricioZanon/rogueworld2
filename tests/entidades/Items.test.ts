@@ -12,6 +12,7 @@ import { EventManager } from '../../src/utils/event-manager/eventManager';
 import { Eventos } from '../../src/utils/eventos/Eventos';
 import { calcularFOV } from '../../src/utils/FOV/FOV';
 import RNG from '../../src/utils/RNG/RNG';
+import { Stats } from '../../src/entidades/stats/stats';
 
 /** En `z = 1` todo es pared salvo lo que se excava. */
 function tile(x: number, y: number): Tile {
@@ -142,13 +143,11 @@ describe('inventario (ITEM-4)', () => {
 		expect(uno.inventarioComp.items).not.toBe(otro.inventarioComp.items);
 	});
 
-	test('el peso máximo viene de los datos y no se puede modificar', () => {
+	test('el peso máximo es un stat derivado: no está en el inventario', () => {
 		const jugador = EntidadFactory.crearEntidad('jugador');
 
-		expect(jugador.inventarioComp.pesoMaximo).toBeGreaterThan(0);
-		expect(() => {
-			(jugador.inventarioComp as { pesoMaximo: number }).pesoMaximo = 1000;
-		}).toThrow(TypeError);
+		expect(Stats.valor(jugador, 'pesoMaximo')).toBeGreaterThan(0);
+		expect(jugador.inventarioComp).not.toHaveProperty('pesoMaximo');
 	});
 
 	test('pesoCargado | la suma de los pesos de los items', () => {
@@ -197,7 +196,7 @@ describe('recoger y soltar (ITEM-5)', () => {
 		expect(Acciones.recoger(jugador, otro)).toBe(false);
 
 		expect(tile(2, 2).items).toEqual([otro]);
-		expect(pesoCargado(jugador)).toBeLessThanOrEqual(jugador.inventarioComp.pesoMaximo);
+		expect(pesoCargado(jugador)).toBeLessThanOrEqual(Stats.valor(jugador, 'pesoMaximo'));
 	});
 
 	test('un actor sin inventario | no recoge nada', () => {

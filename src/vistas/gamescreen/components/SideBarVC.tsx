@@ -2,7 +2,8 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import ConsolaVC from './ConsolaVC';
 import { PosicionLocal } from '../../../mapa/Posicion';
-import { AccionPendiente, Mirada, SaludJugador, useStore } from '../../../store/store';
+import { AccionPendiente, Mirada, SaludJugador, StatMostrado, useStore } from '../../../store/store';
+import { marcaDeCambio } from '../utils/describirStat';
 import { TECLA_SALIR, mostrarTecla, teclaVisible } from '../controllers/teclas';
 
 const ESC = mostrarTecla(TECLA_SALIR);
@@ -15,6 +16,7 @@ export default function SideBarVC(): React.JSX.Element {
 
 	const centroPantalla: PosicionLocal = useStore((state) => state.centroPantalla);
 	const salud: SaludJugador = useStore((state) => state.saludJugador);
+	const stats: StatMostrado[] = useStore((state) => state.statsJugador);
 	const hora: string = useStore((state) => state.hora);
 	const partidaTerminada: boolean = useStore((state) => state.partidaTerminada);
 	const mirada: Mirada | null = useStore((state) => state.mirada);
@@ -36,8 +38,12 @@ export default function SideBarVC(): React.JSX.Element {
 			) }
 			{ posicion() }
 			<br />
-			{ salud.actual } / { salud.max }
-			<br />
+			<div title={ salud.explicacion }>Vida { salud.actual } / { salud.max }</div>
+			{ stats.length > 0 && (
+				<div className="stats-jugador">
+					{ stats.map((stat) => <Atributo key={ stat.stat } stat={ stat } />) }
+				</div>
+			) }
 			{ hora }
 			<br />
 			{ itemsAqui.length > 0 && <div className="items-aqui">Aquí hay: { itemsAqui.join(', ') }</div> }
@@ -56,5 +62,16 @@ export default function SideBarVC(): React.JSX.Element {
 			) }
 			<ConsolaVC></ConsolaVC>
 		</div>
+	);
+}
+
+/** Un atributo con su sigla y su valor; si está modificado, una marca (`▲`/`▼`) además del color. */
+function Atributo({ stat }: { stat: StatMostrado }): React.JSX.Element {
+	const marca = marcaDeCambio(stat);
+	const clase = { '▲': 'stat stat-mayor', '▼': 'stat stat-menor', '': 'stat' }[marca];
+	return (
+		<span className={ clase } title={ stat.explicacion }>
+			{ `${ stat.stat } ${ stat.valor }${ marca ? ` ${ marca }` : '' }` }
+		</span>
 	);
 }

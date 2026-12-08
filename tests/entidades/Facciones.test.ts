@@ -11,6 +11,7 @@ import Tile from '../../src/mapa/Tile';
 import { EventManager } from '../../src/utils/event-manager/eventManager';
 import { calcularFOV, hayLineaDeVision, puedeVer } from '../../src/utils/FOV/FOV';
 import RNG from '../../src/utils/RNG/RNG';
+import { Stats } from '../../src/entidades/stats/stats';
 
 /** En `z = 1` todo es pared salvo lo que se excava. */
 function tile(x: number, y: number): Tile {
@@ -38,7 +39,7 @@ function aldeanoEn(x: number, y: number): Entidad {
 	aldeano.nombreComp = { nombre: 'villager' };
 	aldeano.renderComp = { simbolo: 'v', colorSimbolo: '#fff' };
 	aldeano.faccion = 'aldeanos';
-	aldeano.statsComp = { salud: { max: 10, actual: 10, regeneracion: 0 } };
+	aldeano.statsComp = { base: { STR: 5, DEX: 5, INT: 5, CUN: 5, WIS: 5, CON: 2 }, salud: { actual: 10, regeneracion: 0 } };
 	tile(x, y).actor = aldeano;
 	return aldeano;
 }
@@ -105,7 +106,7 @@ describe('bump contra otro actor (FACC-4)', () => {
 
 		expect(Acciones.bump(goblin, ESTE)).toBe(false);
 
-		expect(otro.statsComp.salud.actual).toBe(otro.statsComp.salud.max);
+		expect(otro.statsComp.salud.actual).toBe(Stats.valor(otro, 'saludMaxima'));
 	});
 
 	test('un goblin contra un zombi | lo ataca', () => {
@@ -114,7 +115,7 @@ describe('bump contra otro actor (FACC-4)', () => {
 
 		expect(Acciones.bump(goblin, ESTE)).toBe(true);
 
-		expect(zombi.statsComp.salud.actual).toBeLessThan(zombi.statsComp.salud.max);
+		expect(zombi.statsComp.salud.actual).toBeLessThan(Stats.valor(zombi, 'saludMaxima'));
 	});
 
 	test('el jugador contra un aldeano | no lo ataca y no consume el turno', () => {
@@ -189,7 +190,7 @@ describe('la IA pelea con otras facciones (FACC-5, FACC-6)', () => {
 
 		turno(goblin);
 
-		expect(zombi.statsComp.salud.actual).toBeLessThan(zombi.statsComp.salud.max);
+		expect(zombi.statsComp.salud.actual).toBeLessThan(Stats.valor(zombi, 'saludMaxima'));
 	});
 
 	test('un esqueleto quieto ve a un goblin | pasa a combate', () => {
@@ -225,7 +226,7 @@ describe('la IA pelea con otras facciones (FACC-5, FACC-6)', () => {
 		expect(turno(goblin)).toBe(true);
 
 		expect(x(goblin)).toBe(1);
-		expect(aliado.statsComp.salud.actual).toBe(aliado.statsComp.salud.max);
+		expect(aliado.statsComp.salud.actual).toBe(Stats.valor(aliado, 'saludMaxima'));
 	});
 
 	test('un goblin con el camino al jugador bloqueado por un zombi | ataca al zombi', () => {
@@ -240,7 +241,7 @@ describe('la IA pelea con otras facciones (FACC-5, FACC-6)', () => {
 
 		turno(goblin);
 
-		expect(zombi.statsComp.salud.actual).toBeLessThan(zombi.statsComp.salud.max);
+		expect(zombi.statsComp.salud.actual).toBeLessThan(Stats.valor(zombi, 'saludMaxima'));
 	});
 
 	test('dos goblins que se ven | no pasan a combate', () => {

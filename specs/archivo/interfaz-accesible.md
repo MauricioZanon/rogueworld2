@@ -1,6 +1,6 @@
 # Especificación: interfaz accesible (base)
 
-El punto 2 de la hoja de ruta (`hoja-de-ruta.md`): lo que hace falta para cumplir el principio transversal de controles accesibles con las acciones que ya existen. Al terminar, todo lo que hoy se hace con el teclado se puede hacer con el mouse, ninguna tecla hay que memorizarla y el juego explica por qué una acción no se puede hacer. Cada especificación se implementa por separado, en el orden de la tabla. Mismo formato y flujo que `archivo/mejoras-tecnicas.md`: requisitos con identificador, criterios de aceptación que se convierten en tests de jest antes de implementar (salvo los marcados *(manual)*), diseño propuesto y fuera de alcance.
+El punto 2 de la hoja de ruta (`specs/hoja-de-ruta.md`): lo que hace falta para cumplir el principio transversal de controles accesibles con las acciones que ya existen. Al terminar, todo lo que hoy se hace con el teclado se puede hacer con el mouse, ninguna tecla hay que memorizarla y el juego explica por qué una acción no se puede hacer. Cada especificación se implementa por separado, en el orden de la tabla. Mismo formato y flujo que `mejoras-tecnicas.md`: requisitos con identificador, criterios de aceptación que se convierten en tests de jest antes de implementar (salvo los marcados *(manual)*), diseño propuesto y fuera de alcance.
 
 | # | Especificación | Estado | Depende de |
 |---|---|---|---|
@@ -10,7 +10,7 @@ El punto 2 de la hoja de ruta (`hoja-de-ruta.md`): lo que hace falta para cumpli
 | 4 | El mouse en el mapa | Hecho | 1, 3 |
 | 5 | Distribución de la pantalla y barra de acciones | Hecho | 2, 4 |
 | 6 | Ayuda y teclas reasignables | Hecho | 3, 5 |
-| 7 | Tamaño del texto y del mapa | Hecho salvo TAM-5 (medir en la app) | 5, 6 |
+| 7 | Tamaño del texto y del mapa | Hecho (TAM-5 pasó a la hoja de ruta) | 5, 6 |
 
 ### Decisiones de diseño (diciembre 2026)
 
@@ -292,7 +292,7 @@ Iconos en los botones (texto por ahora). Barras configurables por el usuario. Pa
 
 ### Fuera de alcance
 
-Ayuda de otras pantallas (el menú principal tiene dos botones). Ayuda contextual por tile (la da el menú contextual). La enciclopedia y los consejos de primera vez (punto 24).
+Ayuda de otras pantallas (el menú principal tiene dos botones). Ayuda contextual por tile (la da el menú contextual). La enciclopedia y los consejos de primera vez (punto 25 de la hoja de ruta).
 
 ---
 
@@ -312,7 +312,7 @@ Ayuda de otras pantallas (el menú principal tiene dos botones). Ayuda contextua
 - **TAM-2**: El mapa tiene siempre `CELDAS_DEL_MAPA` (51×35: impares, así el jugador queda en la celda del centro) celdas, sea cual sea el tamaño de la ventana. Cada celda es cuadrada y mide el mayor número par de píxeles con que la grilla entra en el espacio del mapa (2 como mínimo); la grilla queda centrada y lo que sobra es un margen negro. Al redimensionar, si cambia el tamaño de la celda, se rearma la grilla como en PANT-2 (el jugador sigue en el centro); si solo cambia el margen, se mueve.
 - **TAM-3**: El tamaño del texto escala el sidebar, la consola, la barra, las ventanas y el tooltip (todo en `rem`), no el mapa. Como la barra crece con el texto, el espacio del mapa se achica y sus celdas también, pero no su cantidad.
 - **TAM-4**: El tamaño del texto se guarda con las teclas (AYUDA-4), con la misma validación: un valor inválido se ignora con un aviso y se usa 100%.
-- **TAM-5**: Se evalúa `BitmapText` (o sprites de una fuente en textura con `tint`) contra `PIXI.Text`: tiempo de un redibujo completo con celdas de 12 y de 28 px. Se cambia solo si la diferencia se nota jugando y si los actores siguen distinguiéndose sin la sombra (por ejemplo, con un fondo o un borde). La decisión y las medidas se anotan en esta especificación. Como la cantidad de celdas ya no depende de la resolución, la cantidad de textos que se redibujan es siempre la misma (1785).
+- ~~**TAM-5**~~ *(pasó a la hoja de ruta, "Después: ideas sin orden")*: Se evalúa `BitmapText` (o sprites de una fuente en textura con `tint`) contra `PIXI.Text`: tiempo de un redibujo completo con celdas de 12 y de 28 px. Se cambia solo si la diferencia se nota jugando y si los actores siguen distinguiéndose sin la sombra (por ejemplo, con un fondo o un borde). La decisión y las medidas se anotan en esta especificación. Como la cantidad de celdas ya no depende de la resolución, la cantidad de textos que se redibujan es siempre la misma (1785).
 
 ### Criterios de aceptación
 
@@ -324,13 +324,12 @@ Ayuda de otras pantallas (el menú principal tiene dos botones). Ayuda contextua
 - Un tamaño del texto inválido guardado en `localStorage` (fuera de rango, que no sea de a 25 o que no sea un número) se ignora con un aviso y se usa 100%; las teclas guardadas se siguen usando.
 - En la ventana de opciones, la sección Pantalla muestra el tamaño del texto; "Agrandar el texto" (o `+`) y "Achicar el texto" (o `-`) lo cambian, y en el extremo el botón está deshabilitado con el motivo.
 - *(manual)* Redimensionar la ventana de Electron, o cambiar el tamaño del texto con la partida en curso, mantiene la cantidad de celdas y redibuja el mapa con el jugador en el centro.
-- *(manual)* TAM-5: medidas y decisión anotadas.
 
 ### Diseño propuesto
 
 - `utils/celdas.ts`: `CELDAS_DEL_MAPA` y `ajustarGrilla(ancho, alto)`, pura, que devuelve el tamaño de la celda y los márgenes. `GameScreenVC` usa el tamaño que devuelve en vez de la constante `tamañoTiles`, corre el stage por los márgenes y se los descuenta a la posición del puntero.
 - El texto: el `font-size` de `html` (lo pone `Opciones`), y las hojas de estilo en `rem`.
-- *Implementado así*: `cantidadDeCeldas` (PANT-2) se reemplazó por `ajustarGrilla` y `celdaEnLaGrilla` (que descuenta el margen; `null` en el margen). `GameScreenVC` arma siempre `CELDAS_DEL_MAPA` celdas del tamaño de `ajustarGrilla` y corre el stage por el margen; al redimensionar (`ajustarAlTamaño`) rearma la grilla solo si cambió el tamaño de la celda, y si no, solo la recentra. `Opciones` guarda `{ version: 1, teclas, pantalla: { tamañoTexto } }`, con `pantalla` solo si difiere de lo de por defecto (compatible con lo guardado antes: sigue siendo la versión 1), y valida `pantalla` aparte de las teclas: un tamaño inválido no descarta las teclas. `Opciones.tamañoDelTexto()`, `Opciones.cambiarTamañoDelTexto(porcentaje)` (lanza con uno que no está en `TAMAÑOS_DEL_TEXTO`) y `Opciones.cargar()` ponen el `font-size` de `document.documentElement`. La sección Pantalla de `VentanaOpciones` son dos botones que no toman el foco, deshabilitados en el extremo con el motivo en el `title` (no una lista: dos listas en la ventana se disputarían las flechas); sus teclas, `+` y `-`, fijas, solo valen con la lista de comandos a la vista (pidiendo una tecla, `+` se asigna al comando). La consola pasó de `14px` a `0.875rem`. TAM-5 queda pendiente: hay que medirlo en la app.
+- *Implementado así*: `cantidadDeCeldas` (PANT-2) se reemplazó por `ajustarGrilla` y `celdaEnLaGrilla` (que descuenta el margen; `null` en el margen). `GameScreenVC` arma siempre `CELDAS_DEL_MAPA` celdas del tamaño de `ajustarGrilla` y corre el stage por el margen; al redimensionar (`ajustarAlTamaño`) rearma la grilla solo si cambió el tamaño de la celda, y si no, solo la recentra. `Opciones` guarda `{ version: 1, teclas, pantalla: { tamañoTexto } }`, con `pantalla` solo si difiere de lo de por defecto (compatible con lo guardado antes: sigue siendo la versión 1), y valida `pantalla` aparte de las teclas: un tamaño inválido no descarta las teclas. `Opciones.tamañoDelTexto()`, `Opciones.cambiarTamañoDelTexto(porcentaje)` (lanza con uno que no está en `TAMAÑOS_DEL_TEXTO`) y `Opciones.cargar()` ponen el `font-size` de `document.documentElement`. La sección Pantalla de `VentanaOpciones` son dos botones que no toman el foco, deshabilitados en el extremo con el motivo en el `title` (no una lista: dos listas en la ventana se disputarían las flechas); sus teclas, `+` y `-`, fijas, solo valen con la lista de comandos a la vista (pidiendo una tecla, `+` se asigna al comando). La consola pasó de `14px` a `0.875rem`. TAM-5 no se hizo: medirlo pide la app corriendo y hoy el redibujo no se nota lento jugando, así que pasó a la hoja de ruta como mejora de rendimiento para más adelante.
 
 ### Fuera de alcance
 

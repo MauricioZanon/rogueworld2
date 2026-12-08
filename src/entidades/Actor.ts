@@ -4,10 +4,11 @@ import { Flag } from '../types/types';
 import AIComp from './componentes/AIComp';
 import { MovimientoComp } from './componentes/MovimientoComp';
 import { InventarioComp } from './componentes/InventarioComp';
-import { StatsComp } from './componentes/StatsComp';
+import { HPStats, StatsComp } from './componentes/StatsComp';
 import { VisionComp } from './componentes/VisionComp';
 import Definiciones from './Definiciones';
 import Entidad from './Entidad';
+import { Modificador, Stats } from './stats/stats';
 import { Tipo } from './Tipos';
 
 /**
@@ -31,6 +32,7 @@ function componenteMixto<T>(datos: () => object, estado: object = {}): T {
  * Una instancia de actor: una referencia a su definición (por id, ver `Definiciones`) más su estado propio.
  * - Los datos de la definición se leen con la misma API que una `Entidad` (`renderComp`, `flags`,
  *   `statsComp.base`...), sin copiarlos, y son de solo lectura: los `flags` y los stats base son los de la definición.
+ *   Los stats se leen con `Stats.valor`, que les suma los modificadores de la instancia (`modificadores`).
  * - El estado propio es lo único que cambia durante la partida: la posición (la asigna el tile), la salud actual, el
  *   estado de la IA y del movimiento, la memoria del FOV, los items del inventario y el color de fondo, si la
  *   definición tiene uno (varía en cada instancia).
@@ -50,6 +52,8 @@ export default class Actor implements Entidad {
 	public readonly movimientoComp?: MovimientoComp;
 	/** Los items que lleva (estado) con el peso máximo de la definición. `EntidadFactory.crearEntidad` le da los iniciales. */
 	public readonly inventarioComp?: InventarioComp;
+	/** Los modificadores de sus stats, en el orden en que se agregaron (ver `Stats`). */
+	public modificadores: Modificador[] = [];
 	/** El color de fondo de esta instancia, si la definición tiene uno. */
 	public readonly colorFondoPropio?: string;
 	private readonly renderPropio?: DatosRender;
@@ -64,11 +68,15 @@ export default class Actor implements Entidad {
 
 		const datosDe = <C extends keyof Entidad>(componente: C) => (): Entidad[C] => this.definicion[componente];
 		if (definicion.statsComp) {
-			// La salud es estado propio (la actual) con los datos de la definición (máxima y regeneración).
+			// La salud es estado propio (la actual) con los datos de la definición (la regeneración). Empieza en la
+			// máxima, que se deriva de los stats: por eso se calcula después de armar el componente.
 			const salud = definicion.statsComp.salud
-				? { salud: componenteMixto(() => this.definicion.statsComp.salud, { actual: definicion.statsComp.salud.max }) }
+				? { salud: componenteMixto<HPStats>(() => this.definicion.statsComp.salud, { actual: 0 }) }
 				: {};
 			this.statsComp = componenteMixto<StatsComp>(datosDe('statsComp'), salud);
+			if (this.statsComp.salud) {
+				this.statsComp.salud.actual = Stats.valor(this, 'saludMaxima');
+			}
 		}
 		if (definicion.visionComp) {
 			this.visionComp = componenteMixto<VisionComp>(datosDe('visionComp'));

@@ -1,4 +1,5 @@
 import Entidad from '../../entidades/Entidad';
+import { Stats } from '../../entidades/stats/stats';
 import { VisionComp } from '../../entidades/componentes/VisionComp';
 import Mapa from '../../mapa/Mapa';
 import { PosicionGlobal, PosicionLocal, distanciaEntre, obtenerGlobal, obtenerLocal } from '../../mapa/Posicion';
@@ -50,7 +51,8 @@ export function refrescarVisionDelJugador(tile: Tile): void {
  *   NPC en cada paso era casi todo el costo de un turno.
  */
 export function puedeVer(observador: Entidad, objetivo: Entidad): boolean {
-	const rango = observador.visionComp?.rango;
+	// Sin `visionComp` no ve nada; con rango 0, tampoco.
+	const rango = observador.visionComp ? Stats.valor(observador, 'rangoVision') : 0;
 	if (!rango || !observador.posicion || !objetivo.posicion) {
 		return false;
 	}
@@ -107,9 +109,10 @@ export function calcularFOV(entity: Entidad): void {
 	const origen: Tile = Mapa.obtenerTile(entity.posicion);
 	// Un Set nuevo en cada cálculo: quien dibuja detecta el cambio comparando la referencia.
 	vc.tilesVisibles = new Set([origen]);
+	const rango = Stats.valor(entity, 'rangoVision');
 		
 	for(let i = 0; i < 8; i++) {
-		calcular(i, origen, vc, 1, {X: 1, Y: 1}, {X: 1, Y: 0});
+		calcular(i, origen, vc, rango, 1, {X: 1, Y: 1}, {X: 1, Y: 0});
 	}
 	recordar(vc);
 }
@@ -130,8 +133,8 @@ function esOpaco(tile: Tile): boolean {
 const correccionSlopeInicial = 0.15;
 const correccionNuevoSlope = 0.25;
 	
-function calcular(octante: number, origen: Tile, vc: VisionComp, x: number, top: Slope, bottom: Slope) {
-	const {rango, tilesVisibles} = vc;
+function calcular(octante: number, origen: Tile, vc: VisionComp, rango: number, x: number, top: Slope, bottom: Slope) {
+	const {tilesVisibles} = vc;
 
 	while(x <= rango) {
 		const topY = top.X == 1 ? x : Math.round(((((x * 2) + correccionSlopeInicial) * top.Y) + top.X - correccionSlopeInicial) / (top.X * 2));
@@ -186,7 +189,7 @@ function calcular(octante: number, origen: Tile, vc: VisionComp, x: number, top:
 						bottom = newBottom;
 						break;
 					} else {
-						calcular(octante, origen, vc, x+1, top, newBottom);
+						calcular(octante, origen, vc, rango, x+1, top, newBottom);
 					}
 				}
 				interrumpeVision = 1;

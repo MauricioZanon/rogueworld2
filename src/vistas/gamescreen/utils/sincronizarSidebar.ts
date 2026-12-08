@@ -1,13 +1,15 @@
+import { Stats } from '../../../entidades/stats/stats';
 import Mapa from '../../../mapa/Mapa';
 import { sonIguales } from '../../../mapa/Posicion';
-import { useStore } from '../../../store/store';
+import { StatMostrado, useStore } from '../../../store/store';
 import { EventManager } from '../../../utils/event-manager/eventManager';
 import { Tiempo } from '../../../utils/tiempo/Tiempo';
 import { motivosDeLaBarra, sonLosMismosMotivos } from '../controllers/barraDeAcciones';
+import { describirStat, statsParaElSidebar } from './describirStat';
 import { describirParaElJugador } from './describirTile';
 
 /**
- * Copia al store lo que muestra el sidebar y cambia fuera de React: la posición y la vida del jugador,
+ * Copia al store lo que muestra el sidebar y cambia fuera de React: la posición, la vida y los atributos del jugador,
  * la hora del juego, si la partida terminó, los items del tile del jugador, lo que hay en el tile que se mira y qué
  * botones de la barra de acciones se pueden usar. Lo llama el game loop en cada frame.
  * Solo actualiza lo que cambió: así React no re-renderiza el sidebar en cada frame.
@@ -21,9 +23,15 @@ export function sincronizarSidebar(): void {
 	const salud = player?.statsComp?.salud;
 	// Hacia arriba: con la regeneración la salud tiene decimales, y un jugador vivo nunca muestra 0.
 	const saludVisible = salud ? Math.ceil(salud.actual) : 0;
-	if (salud && (saludVisible !== estado.saludJugador.actual || salud.max !== estado.saludJugador.max)) {
-		estado.setSaludJugador({ actual: saludVisible, max: salud.max });
+	if (salud) {
+		const maxima = Stats.valor(player, 'saludMaxima');
+		const explicacion = describirStat(player, 'saludMaxima');
+		const { saludJugador } = estado;
+		if (saludVisible !== saludJugador.actual || maxima !== saludJugador.max || explicacion !== saludJugador.explicacion) {
+			estado.setSaludJugador({ actual: saludVisible, max: maxima, explicacion });
+		}
 	}
+	sincronizarStats();
 	const horaActual = Tiempo.obtenerHora();
 	if (horaActual !== estado.hora) {
 		estado.setHora(horaActual);
@@ -34,6 +42,21 @@ export function sincronizarSidebar(): void {
 	sincronizarItemsAqui();
 	sincronizarMirada();
 	sincronizarBarra();
+}
+
+/** Los atributos del jugador, con su explicación: cambian con los modificadores. */
+function sincronizarStats(): void {
+	const { player, statsJugador, setStatsJugador } = useStore.getState();
+	if (!player?.statsComp) return;
+	const stats = statsParaElSidebar(player);
+	if (!sonLosMismosStats(stats, statsJugador)) {
+		setStatsJugador(stats);
+	}
+}
+
+function sonLosMismosStats(a: StatMostrado[], b: StatMostrado[]): boolean {
+	return a.length === b.length && a.every((stat, i) => stat.stat === b[i].stat && stat.valor === b[i].valor
+		&& stat.base === b[i].base && stat.explicacion === b[i].explicacion);
 }
 
 /** Por qué no se puede usar cada botón de la barra: cambia con lo que hay en el tile del jugador y a su lado. */

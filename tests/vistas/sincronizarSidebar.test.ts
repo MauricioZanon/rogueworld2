@@ -5,6 +5,7 @@ import { ESTE } from '../../src/mapa/Direcciones';
 import Mapa from '../../src/mapa/Mapa';
 import { obtenerLocal } from '../../src/mapa/Posicion';
 import Tile from '../../src/mapa/Tile';
+import { Modificador, Stats } from '../../src/entidades/stats/stats';
 import { useStore } from '../../src/store/store';
 import { EventManager } from '../../src/utils/event-manager/eventManager';
 import RNG from '../../src/utils/RNG/RNG';
@@ -93,7 +94,7 @@ describe('vida del sidebar (B7)', () => {
 	test('al empezar | muestra la vida del jugador', () => {
 		sincronizarSidebar();
 
-		expect(useStore.getState().saludJugador).toEqual({ actual: 50, max: 50 });
+		expect(useStore.getState().saludJugador).toEqual({ actual: 50, max: 50, explicacion: 'Vida máxima 50: 5 × CON 10' });
 	});
 
 	test('un goblin ataca al jugador quieto | el store tiene la vida nueva y avisa al sidebar', () => {
@@ -106,7 +107,7 @@ describe('vida del sidebar (B7)', () => {
 		Acciones.atacar(goblin, tile(1, 1));
 		sincronizarSidebar();
 
-		expect(useStore.getState().saludJugador).toEqual({ actual: 44, max: 50 });
+		expect(useStore.getState().saludJugador).toEqual({ actual: 44, max: 50, explicacion: 'Vida máxima 50: 5 × CON 10' });
 		expect(suscriptor).toHaveBeenCalled();
 		desuscribir();
 	});
@@ -232,7 +233,51 @@ describe('vida con decimales (regeneración)', () => {
 
 		sincronizarSidebar();
 
-		expect(useStore.getState().saludJugador).toEqual({ actual: 44, max: 50 });
+		expect(useStore.getState().saludJugador).toEqual({ actual: 44, max: 50, explicacion: 'Vida máxima 50: 5 × CON 10' });
+	});
+
+});
+
+describe('stats del sidebar (EXP-3, EXP-5)', () => {
+
+	const FUERZA: Modificador = { fuente: 'efecto:gigante', nombre: 'fuerza de gigante', stat: 'STR', tipo: 'suma', valor: 2 };
+
+	test('al empezar | copia los seis atributos del jugador', () => {
+		sincronizarSidebar();
+
+		const stats = useStore.getState().statsJugador;
+		expect(stats.map((stat) => `${ stat.stat } ${ stat.valor }`)).toEqual(['STR 10', 'DEX 10', 'INT 10', 'CUN 10', 'WIS 10', 'CON 10']);
+		expect(stats[0].explicacion).toBe('Fuerza 10: base 10');
+	});
+
+	test('dos veces sin cambios | no vuelve a escribir los stats', () => {
+		sincronizarSidebar();
+		const antes = useStore.getState().statsJugador;
+
+		sincronizarSidebar();
+
+		expect(useStore.getState().statsJugador).toBe(antes);
+	});
+
+	test('después de agregar un modificador | copia el valor y la explicación nuevos', () => {
+		sincronizarSidebar();
+
+		Stats.agregarModificador(jugador, FUERZA);
+		sincronizarSidebar();
+
+		expect(useStore.getState().statsJugador[0]).toEqual({
+			stat: 'STR', valor: 12, base: 10, explicacion: 'Fuerza 12: base 10, +2 (fuerza de gigante)',
+		});
+	});
+
+	test('un modificador de CON | cambia la vida máxima y su explicación', () => {
+		Stats.agregarModificador(jugador, { ...FUERZA, stat: 'CON' });
+
+		sincronizarSidebar();
+
+		expect(useStore.getState().saludJugador).toEqual({
+			actual: 50, max: 60, explicacion: 'Vida máxima 60: 5 × CON 12',
+		});
 	});
 
 });

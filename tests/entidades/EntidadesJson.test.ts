@@ -61,7 +61,7 @@ describe('crearEntidad con los datos reales', () => {
 	test('goblin | inicializa la salud actual con la máxima, sin que el JSON tenga actual', () => {
 		expect(datosJson.find((entidad) => entidad.id === 'goblin').statsComp.salud.actual).toBeUndefined();
 
-		expect(EntidadFactory.crearEntidad('goblin').statsComp.salud).toEqual({ max: 10, actual: 10, regeneracion: 1 });
+		expect(EntidadFactory.crearEntidad('goblin').statsComp.salud).toEqual({ actual: 10, regeneracion: 1 });
 	});
 
 	test('dos goblins, bajarle la salud a uno | la del otro no cambia', () => {

@@ -54,6 +54,15 @@ export const esquemaActor = z.strictObject({
 	movimientoComp: esquemaMovimiento.optional(),
 	/** Puede cargar items (y empieza con los de `inicial`). */
 	inventarioComp: esquemaInventario.optional(),
+}).superRefine((actor, contexto) => {
+	// La salud máxima y el peso máximo se derivan de los atributos (ver `entidades/stats/derivados.ts`).
+	if (actor.statsComp?.base) return;
+	if (actor.statsComp?.salud) {
+		contexto.addIssue({ code: 'custom', path: ['statsComp', 'base'], message: 'falta: la salud máxima se deriva de CON' });
+	}
+	if (actor.inventarioComp) {
+		contexto.addIssue({ code: 'custom', path: ['statsComp', 'base'], message: 'falta: el peso máximo que puede cargar se deriva de STR' });
+	}
 });
 
 export const esquemaItem = z.strictObject({

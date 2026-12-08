@@ -4,7 +4,7 @@ import {
 } from '../../vistas/gamescreen/controllers/teclas';
 
 /**
- * Las opciones del jugador (AYUDA-4 y TAM-4 de `specs/interfaz-accesible.md`): sus teclas y el tamaño del texto. Se
+ * Las opciones del jugador (AYUDA-4 y TAM-4 de `specs/archivo/interfaz-accesible.md`): sus teclas y el tamaño del texto. Se
  * guardan en `localStorage`, separadas de la partida, y se cargan al iniciar el juego (`App.tsx`). Solo se guardan las
  * diferencias con los valores por defecto: así un comando nuevo o una tecla por defecto nueva llegan solos en la
  * próxima versión.
