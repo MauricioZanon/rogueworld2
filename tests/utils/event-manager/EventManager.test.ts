@@ -21,8 +21,6 @@ function estadoFalso(): AIState {
 			ordenDeActuacion.push(entidad);
 			return true;
 		}),
-		enterState: jest.fn(),
-		exitState: jest.fn(),
 	};
 }
 

@@ -1,3 +1,4 @@
+import Mapa from '../../../mapa/Mapa';
 import { sonIguales } from '../../../mapa/Posicion';
 import { useStore } from '../../../store/store';
 import { EventManager } from '../../../utils/event-manager/eventManager';
@@ -6,7 +7,7 @@ import { describirParaElJugador } from './describirTile';
 
 /**
  * Copia al store lo que muestra el sidebar y cambia fuera de React: la posición y la vida del jugador,
- * la hora del juego, si la partida terminó y lo que hay en el tile que se mira. Lo llama el game loop en cada frame.
+ * la hora del juego, si la partida terminó, los items del tile del jugador y lo que hay en el tile que se mira. Lo llama el game loop en cada frame.
  * Solo actualiza lo que cambió: así React no re-renderiza el sidebar en cada frame.
  */
 export function sincronizarSidebar(): void {
@@ -16,8 +17,10 @@ export function sincronizarSidebar(): void {
 		estado.setCentroPantalla({ ...player.posicion });
 	}
 	const salud = player?.statsComp?.salud;
-	if (salud && (salud.actual !== estado.saludJugador.actual || salud.max !== estado.saludJugador.max)) {
-		estado.setSaludJugador({ actual: salud.actual, max: salud.max });
+	// Hacia arriba: con la regeneración la salud tiene decimales, y un jugador vivo nunca muestra 0.
+	const saludVisible = salud ? Math.ceil(salud.actual) : 0;
+	if (salud && (saludVisible !== estado.saludJugador.actual || salud.max !== estado.saludJugador.max)) {
+		estado.setSaludJugador({ actual: saludVisible, max: salud.max });
 	}
 	const horaActual = Tiempo.obtenerHora();
 	if (horaActual !== estado.hora) {
@@ -26,7 +29,18 @@ export function sincronizarSidebar(): void {
 	if (EventManager.partidaTerminada() !== estado.partidaTerminada) {
 		estado.setPartidaTerminada(EventManager.partidaTerminada());
 	}
+	sincronizarItemsAqui();
 	sincronizarMirada();
+}
+
+/** Los nombres de los items del tile del jugador, el de arriba primero: el jugador se dibuja encima y los tapa. */
+function sincronizarItemsAqui(): void {
+	const { player, itemsAqui, setItemsAqui } = useStore.getState();
+	if (!player?.posicion) return;
+	const nombres = [...Mapa.obtenerTile(player.posicion).items].reverse().map((item) => item.nombreComp.nombre);
+	if (nombres.join('\n') !== itemsAqui.join('\n')) {
+		setItemsAqui(nombres);
+	}
 }
 
 /**

@@ -23,14 +23,15 @@ const ENTRADA_DUNGEON: PosicionLocal = { cx: 0, cy: 4, cz: 0, tx: 12, ty: 12 };
 const ENTRADA_CEMENTERIO: PosicionLocal = { cx: -4, cy: 0, cz: 0, tx: 12, ty: 12 };
 
 /**
- * Un claro de pasto alrededor del inicio (columnas y filas del chunk 0,0, incluidas): así nada tapa el muestrario
- * y el jugador empieza siempre en POSICION_INICIAL_JUGADOR.
+ * Un claro alrededor del inicio (columnas y filas del chunk 0,0, incluidas): así nada tapa el muestrario y el jugador
+ * empieza siempre en POSICION_INICIAL_JUGADOR. Conserva el terreno natural: solo convierte en piso lo intransitable
+ * (si no, sobre la tierra se vería un rectángulo de pasto alrededor del jugador).
  */
-const ZONA_INICIAL = { tx0: 9, ty0: 8, tx1: 15, ty1: 13 };
+const ZONA_INICIAL = { tx0: 8, ty0: 8, tx1: 17, ty1: 13 };
 /**
  * Un tile de cada terreno, al norte del jugador: cada piso en la fila MUESTRARIO_TY y su pared justo detrás,
- * en la misma columna, para comparar los dos. El pasto no tiene pared, y la reja (que no tiene piso) va detrás
- * de un piso de tierra.
+ * en la misma columna, para comparar los dos. El pasto no tiene pared, la reja (que no tiene piso) va detrás
+ * de un piso de tierra, la puerta cerrada detrás de la abierta y el agua profunda detrás de la poco profunda.
  */
 const MUESTRARIO: [IdEntidad, IdEntidad | null][] = [
 	['piso_pasto', null],
@@ -39,8 +40,10 @@ const MUESTRARIO: [IdEntidad, IdEntidad | null][] = [
 	['piso_madera', 'pared_madera'],
 	['piso_ladrillo', 'pared_ladrillo'],
 	['piso_tierra', 'reja_hierro'],
+	['puerta_abierta', 'puerta_cerrada'],
+	['agua_poco_profunda', 'agua_profunda'],
 ];
-const MUESTRARIO_TX = 10;
+const MUESTRARIO_TX = 9;
 const MUESTRARIO_TY = 9;
 
 /**
@@ -79,7 +82,11 @@ function crearZonaInicial(): void {
 	const tile = (tx: number, ty: number): Tile => Mapa.obtenerTile({ ...POSICION_INICIAL_JUGADOR, tx, ty });
 	for (let tx = tx0; tx <= tx1; tx++) {
 		for (let ty = ty0; ty <= ty1; ty++) {
-			tile(tx, ty).terreno = EntidadFactory.obtenerDefinicion('piso_pasto');
+			const { terreno } = tile(tx, ty);
+			if (terreno.flags.has('INTRANSITABLE')) {
+				// La referencia de pisoEquivalente ya se validó al cargar los datos.
+				tile(tx, ty).terreno = EntidadFactory.obtenerDefinicion((terreno.pisoEquivalente ?? 'piso_pasto') as IdEntidad);
+			}
 		}
 	}
 	MUESTRARIO.forEach(([piso, pared], i) => {

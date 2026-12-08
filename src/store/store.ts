@@ -9,6 +9,18 @@ export type SaludJugador = { actual: number; max: number };
 /** El modo mirar: el tile bajo el cursor y lo que el jugador sabe de él (`describirTile`). */
 export type Mirada = { posicion: PosicionLocal; descripcion: string[] };
 
+/** Un item del inventario, como lo muestra el sidebar. */
+export type ItemMostrado = { letra: string; nombre: string; simbolo: string; color: string };
+
+/**
+ * El inventario abierto: `ver` (tecla i) o `soltar` (tecla d, espera la letra del item), con lo que muestra. Mientras
+ * está abierto, el jugador no puede actuar de otra forma, así que su contenido no cambia.
+ */
+export type VistaInventario = { modo: 'ver' | 'soltar'; items: ItemMostrado[]; peso: number; pesoMaximo: number };
+
+/** Una acción del jugador que espera una dirección del numpad (por ejemplo, qué puerta cerrar), con lo que se le pide. */
+export type AccionPendiente = { accion: 'cerrar'; pregunta: string };
+
 type State = {
 	player: Entidad,
 	usarComoPlayer: (nuevoPlayer: Entidad) => void,
@@ -34,7 +46,22 @@ type State = {
 	/** El modo mirar (tecla l), o `null` si no está activo. */
 	mirada: Mirada | null;
 	setMirada: (mirada: Mirada | null) => void;
+
+	/** La acción que espera una dirección, o `null`. Mientras hay una, el numpad elige la dirección. */
+	accionPendiente: AccionPendiente | null;
+	setAccionPendiente: (accion: AccionPendiente | null) => void;
+
+	/** El inventario abierto, o `null`. */
+	inventario: VistaInventario | null;
+	setInventario: (inventario: VistaInventario | null) => void;
+
+	/** Los nombres de los items del tile del jugador (el de arriba primero), copiados por el game loop. */
+	itemsAqui: string[];
+	setItemsAqui: (items: string[]) => void;
 };
+
+/** Los mensajes más viejos que estos se descartan: la consola no crece sin límite. */
+export const MAX_MENSAJES_CONSOLA = 100;
 
 export const useStore = create<State>((set) => ({
 	player: null as Entidad,
@@ -42,7 +69,7 @@ export const useStore = create<State>((set) => ({
 	mensajesConsola: [],
 	// Devuelve el estado nuevo sin mutar el anterior: Zustand compara referencias para avisar a los suscriptores.
 	agregarMensajeALaConsola: (nuevoMensaje: MensajeConsola) => set((state) => ({
-		mensajesConsola: [nuevoMensaje, ...state.mensajesConsola],
+		mensajesConsola: [nuevoMensaje, ...state.mensajesConsola.slice(0, MAX_MENSAJES_CONSOLA - 1)],
 	})),
 	vaciarConsola: () => set(() => ({ mensajesConsola: [] })),
 
@@ -60,4 +87,13 @@ export const useStore = create<State>((set) => ({
 
 	mirada: null,
 	setMirada: (mirada: Mirada | null) => set(() => ({ mirada })),
+
+	accionPendiente: null,
+	setAccionPendiente: (accionPendiente: AccionPendiente | null) => set(() => ({ accionPendiente })),
+
+	inventario: null,
+	setInventario: (inventario: VistaInventario | null) => set(() => ({ inventario })),
+
+	itemsAqui: [],
+	setItemsAqui: (itemsAqui: string[]) => set(() => ({ itemsAqui })),
 }));

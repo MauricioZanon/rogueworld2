@@ -1,4 +1,5 @@
 import Entidad from '../entidades/Entidad';
+import type Item from '../entidades/Item';
 import { Tipo } from '../entidades/Tipos';
 import { mezclarColores, VARIACION_MAXIMA_FONDO } from '../utils/colores/colores';
 import RNG from '../utils/RNG/RNG';
@@ -35,6 +36,8 @@ export default class Tile {
 	private _terreno?: Entidad = null;
 	private _feature?: Entidad = null;
 	private _actor: Entidad = null;
+	/** La pila de items: el último es el de arriba (el que se ve). */
+	private readonly _items: Item[] = [];
 
 	public simbolo: string;
 	public colorSimbolo: string;
@@ -104,6 +107,31 @@ export default class Tile {
 		this.actualizarGraficos();
 	}
 
+	/** Los items del tile, de abajo hacia arriba. Para cambiarlos, `agregarItem` y `quitarItem`. */
+	public get items(): readonly Item[] {
+		return this._items;
+	}
+
+	/** El item que se ve: el último que se agregó. */
+	public get itemDeArriba(): Item | undefined {
+		return this._items[this._items.length - 1];
+	}
+
+	/** Pone el item arriba de la pila. */
+	public agregarItem(item: Item): void {
+		this._items.push(item);
+		this.actualizarGraficos();
+	}
+
+	/** Saca el item de la pila. Devuelve `false` si no estaba. */
+	public quitarItem(item: Item): boolean {
+		const indice = this._items.indexOf(item);
+		if (indice < 0) return false;
+		this._items.splice(indice, 1);
+		this.actualizarGraficos();
+		return true;
+	}
+
 	/** Un actor puede entrar: el terreno es transitable y no hay otro actor. */
 	public estaLibre(): boolean {
 		return !this._actor && !this._terreno?.flags.has('INTRANSITABLE');
@@ -118,13 +146,19 @@ export default class Tile {
 		}
 	}
 
+	/** Lo que se ve del tile: el actor; si no hay, el item de arriba; si no, la feature; si no, el terreno. */
+	private loQueSeVe(): Entidad | Item | null {
+		return this._actor ?? this.itemDeArriba ?? this._feature ?? this._terreno;
+	}
+
 	private actualizarGraficos(): void {
 		this.registrarModificacion();
-		this.simbolo = (this._actor ?? this._feature ?? this._terreno)?.renderComp.simbolo ?? '¿';
-		this.colorSimbolo = (this._actor ?? this._feature ?? this._terreno)?.renderComp.colorSimbolo ?? '#fff';
+		const visible = this.loQueSeVe();
+		this.simbolo = visible?.renderComp.simbolo ?? '¿';
+		this.colorSimbolo = visible?.renderComp.colorSimbolo ?? '#fff';
 	}
 
 	public toString(): string {
-		return (this._actor ?? this._feature ?? this._terreno)?.nombreComp.nombre || "There's nothing here";
+		return this.loQueSeVe()?.nombreComp.nombre || "There's nothing here";
 	}
 }

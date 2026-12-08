@@ -7,8 +7,8 @@ export type VisionComp = DatosVision & {
 	tilesVisibles?: Set<Tile>,
 
 	/**
-	 * Los tiles que se vieron alguna vez, con el símbolo que tenían la última vez que se vieron (feature o terreno,
-	 * nunca actores). Si un tile cambia mientras no se ve, se sigue recordando como era. La crea `calcularFOV`.
+	 * Los tiles que se vieron alguna vez, con el símbolo que tenían la última vez que se vieron (el item de arriba, la
+	 * feature o el terreno; nunca actores). Si un tile cambia mientras no se ve, se sigue recordando como era. La crea `calcularFOV`.
 	 */
 	memoria?: Map<Tile, string>,
 };

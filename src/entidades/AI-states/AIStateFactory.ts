@@ -1,4 +1,5 @@
 import AIState from './AIState';
+import BuscandoAI from './BuscandoAI';
 import MeleeCombatAI from './MeleeCombatAI';
 import PlayerAI from './PlayerAI';
 import QuietoAI from './QuietoAI';
@@ -23,8 +24,8 @@ export namespace AIStateFactory {
 				return new MeleeCombatAI();
 			case 'quieto':
 				return new QuietoAI();
-			// case 'searching':
-			// 	return new SearchingAI();
+			case 'searching':
+				return new BuscandoAI();
 			default:
 				return null;
 		}

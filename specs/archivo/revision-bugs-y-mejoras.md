@@ -7,6 +7,8 @@ Revisión completa del código (diciembre 2026), hecha después de las especific
 
 Las rutas apuntan a `src/` salvo que se indique otra cosa.
 
+**Cerrada** (diciembre 2026): todos los bugs están arreglados. De las mejoras, las que eran un sistema nuevo y no un arreglo (descargar chunks, `BitmapText`, `resizeTo`, teclas alternativas, combate con stats, costo de las acciones por `DEX`) pasaron a la hoja de ruta (`specs/hoja-de-ruta.md`), y cada una lo indica con el punto correspondiente.
+
 ## Resumen
 
 | # | Problema | Tipo | Gravedad | Estado |
@@ -21,9 +23,9 @@ Las rutas apuntan a `src/` salvo que se indique otra cosa.
 | B8 | La consola muestra muertes que el jugador no ve | Bug | Baja | **Arreglado** |
 | B9 | Una partida nueva no reinicia el reloj ni la consola | Bug | Baja | **Arreglado** |
 | B10 | `Espacio` construye una pared bajo el jugador (código de debug) | Bug | Baja | **Arreglado** |
-| B11 | Volver a la pantalla de juego deja el canvas sin montar | Bug latente | Baja | Probable |
-| B12 | `enterState` / `exitState` lanzan error | Bug latente | Baja | Confirmado (código) |
-| B13 | Detalles de generación (`CuevaFactory`, `DungeonFactory`) | Bug menor | Baja | **Arreglado en parte** (dungeon) |
+| B11 | Volver a la pantalla de juego deja el canvas sin montar | Bug latente | Baja | **Arreglado** |
+| B12 | `enterState` / `exitState` lanzan error | Bug latente | Baja | **Arreglado** |
+| B13 | Detalles de generación (`CuevaFactory`, `DungeonFactory`) | Bug menor | Baja | **Arreglado** |
 
 Las mejoras están después de los bugs, agrupadas por tema.
 
@@ -88,7 +90,7 @@ Las mejoras están después de los bugs, agrupadas por tema.
 - `sincronizarSidebar` copia el estado al store (`partidaTerminada`) y el sidebar muestra "Has muerto".
 - `Morir` solo vacía el tile si el muerto está en él (misma defensa que en B2).
 - Tests en `tests/utils/event-manager/EventManager.test.ts` y `tests/vistas/sincronizarSidebar.test.ts`.
-- **Pendiente**: volver al menú después de morir. Depende de B11: hoy, al volver a montar la pantalla de juego, el canvas no aparece.
+- **Hecho, con B11**: volver al menú después de morir. El sidebar muestra "Volver al menú (Esc)" debajo de "Has muerto", y Escape hace lo mismo. Test en `tests/vistas/SideBarVC.test.tsx`.
 
 ### B4. La consola muestra mensajes repetidos o viejos
 
@@ -173,7 +175,7 @@ Las mejoras están después de los bugs, agrupadas por tema.
 - `Atacar` publica el mensaje de muerte solo si el jugador participa o ve el tile del objetivo.
 - Después, con el bus de eventos (mejora 2 de "Código y arquitectura"), ese criterio pasó a `vistas/gamescreen/utils/mensajesDeCombate.ts`, y sus tests a `tests/vistas/mensajesDeCombate.test.ts`.
 - Tests en `Acciones.test.ts`: el jugador mata, una muerte a la vista y una muerte en otro nivel.
-- **Pendiente**: los goblins se siguen atacando entre ellos (falta el sistema de facciones o de IA).
+- **Hecho, con las facciones** (`sistemas-del-mundo.md`, spec 3): los goblins son aliados entre ellos y `bump` no ataca a un aliado. Test en `tests/entidades/Facciones.test.ts`.
 
 ### B9. Una partida nueva no reinicia el reloj ni la consola
 
@@ -220,6 +222,13 @@ Las mejoras están después de los bugs, agrupadas por tema.
 - Usar una `ref` en lugar de `document.getElementById`.
 - Mover la creación del mundo fuera del render.
 
+**Arreglado**:
+- La app de PIXI se crea en un `useEffect(..., [])` y el cleanup la destruye (`app.destroy(true, { children: true })`), así que el canvas se va con la pantalla y el game loop no sigue corriendo en el menú. El planificador de dibujado es nuevo en cada montaje: la primera vez dibuja todo.
+- El canvas va en un `div` con una `ref` (con `display: contents`, como el `<slot>` que había), no por `getElementById`.
+- El parche para hot reload pasó al mismo efecto: si no hay jugador, llama a `comenzarNuevaPartida()`, que reinicia todo y ubica al jugador.
+- `tamañoTiles` pasó a ser una constante (el `setTamañoTiles` no se usaba).
+- No hay test del canvas: PIXI no corre en jsdom. Verificarlo jugando: morir, volver al menú y empezar otra partida.
+
 ### B12. `enterState` / `exitState` lanzan error
 
 **Dónde**: `entidades/AI-states/PlayerAI.ts`, `RandomWalkAI.ts`.
@@ -227,6 +236,8 @@ Las mejoras están después de los bugs, agrupadas por tema.
 **Qué pasa**: los dos métodos hacen `throw new Error('Method not implemented.')`. Hoy nadie los llama, porque `estadoActual` nunca cambia. El día que se implemente el cambio de estado (idle → combat), el juego se va a romper.
 
 **Arreglo sugerido**: implementarlos vacíos, o hacerlos opcionales en `AIState`.
+
+**Arreglado**: se sacaron de `AIState` y de los estados. Nadie los llamaba, y el cambio de estado ya tiene su lugar: `cambiarEstado` (`AI-states/percepcion.ts`). Si un estado necesita preparar algo al entrar, lo hace en su primer `actuar` (como `BuscandoAI`).
 
 ### B13. Detalles de generación
 
@@ -243,7 +254,10 @@ Las mejoras están después de los bugs, agrupadas por tema.
   - Se corrigió el orden de `ancho` y `alto` en todo `DungeonFactory`: `ancho` es la extensión en x.
   - Los dos bucles tienen un tope (`MAX_INTENTOS_HABITACION`, `MAX_INTENTOS_ENTRADA`): si no hay lugar, el dungeon queda con menos habitaciones en vez de colgar el juego.
   - Las entradas de la cueva y del dungeon van en el tile libre más cercano a la posición pedida. Antes, la escalera podía caer sobre una roca de la superficie y quedar inaccesible.
-- **Pendiente**: lo de `CuevaFactory` (los excavadores descartados y el `cz++` sobre el parámetro).
+- **Arreglado lo de `CuevaFactory`**:
+  - Se borró la segunda llamada a `crearNuevosExcavadores`. El constructor no consume números aleatorios, así que la cueva sale igual (los snapshots del FOV no cambiaron).
+  - Reemplazar los excavadores de habitaciones es intencional: no terminan nunca, así que lo que limita cada zona de habitaciones es que la reemplace la siguiente. Lo dice el comentario de `excavarCueva`.
+  - `excavarEntrada` ya no modifica la posición que recibe: devuelve la de la escalera de subida, y la cueva se excava desde ahí. Tests en `tests/mapa/CuevaFactory.test.ts`.
 
 ---
 
@@ -279,19 +293,19 @@ Mediciones en jest antes y después (diciembre 2026):
      - Por eso, con la misma semilla las cuevas salen distintas que antes: se regeneraron los snapshots del FOV de la cueva; el de la superficie no cambió.
      - Lo que queda del costo es el ruido simplex y la mezcla de colores de cada tile.
 4. **Los chunks no se descargan nunca.** El `Map` de `Mapa` crece con todo lo explorado, y A* y el FOV también generan chunks. A largo plazo hay que descargar o serializar los chunks lejanos.
-   - **Pendiente**. No es solo rendimiento: descargar un chunk pierde lo que pasó en él (excavaciones, goblins) si no se guarda. Necesita su propio diseño (serialización, qué pasa con las entidades de la cola de turnos), y el flyweight del punto 3 reduce mucho la memoria antes de llegar a eso.
+   - **Pasa a la hoja de ruta** (puntos 7, simulación por cercanía, y 8, guardar solo los chunks modificados). No es solo rendimiento: descargar un chunk pierde lo que pasó en él (excavaciones, goblins) si no se guarda. Necesita su propio diseño (serialización, qué pasa con las entidades de la cola de turnos), y el flyweight del punto 3 reduce mucho la memoria antes de llegar a eso.
 5. **El dibujado con PIXI es caro**:
    - hay un `PIXI.Text` por tile (más de 1.400), y cada cambio de texto vuelve a rasterizar su textura;
    - cada fondo se redibuja con `clear()` + `drawRect`.
    - `BitmapText`, o sprites de una fuente en textura con `tint`, son mucho más rápidos.
-   - **Pendiente**:
+   - **Pasa a la hoja de ruta** (punto 2, con el tamaño de los tiles):
      - Con los redibujos parciales, esto solo pesa cuando cambia toda la pantalla (cuando el jugador se mueve).
      - PIXI ya evita volver a rasterizar un `Text` si el texto y el estilo no cambian.
      - Pasar a `BitmapText` cambia cómo se ve (no tiene la sombra que hoy marca a los actores), y hay que validarlo jugando: no se puede testear en jsdom.
 6. **El canvas tiene tamaño fijo** (800×600 por defecto). Además, `cantidadTilesX = app.view.width / tamañoTiles` da números con decimales (44,4). Conviene ajustar el canvas al contenedor (`resizeTo`) y redondear la cantidad de tiles.
    - **Hecho en parte**:
      - La cantidad de tiles se redondea hacia arriba. Las celdas dibujadas son las mismas: los bucles ya llegaban al entero siguiente.
-     - **Pendiente**: `resizeTo`. Cambia cuántos tiles entran y cómo se ve (hoy el canvas de 800×600 se estira por CSS), así que es un cambio de presentación para decidir aparte.
+     - **Pasa a la hoja de ruta** (punto 2, con el tamaño de los tiles): `resizeTo`. Cambia cuántos tiles entran y cómo se ve (hoy el canvas de 800×600 se estira por CSS), así que es un cambio de presentación para decidir aparte.
 
 ### Jugabilidad
 
@@ -302,7 +316,7 @@ Mediciones en jest antes y después (diciembre 2026):
      - La vigilancia vale solo para el camino en el que se tomó: un clic nuevo empieza de cero.
      - Mientras no haya facciones, cualquier otro actor cuenta como enemigo.
      - Tests en `tests/entidades/AI-states/PlayerAI.test.ts`.
-     - **Pendiente**: un mensaje en la consola que diga por qué se detuvo ("Ves un goblin").
+     - **Hecho**: un mensaje en la consola que dice por qué se detuvo. `PlayerAI` emite `caminoInterrumpido` (con el enemigo nuevo más cercano, o sin enemigo si fue por daño; no por un obstáculo), y `vistas/gamescreen/utils/mensajesDeCamino.ts` publica "Te detienes: ves un goblin." o "Te detienes: te hirieron.". Tests en `PlayerAI.test.ts` y `tests/vistas/mensajesDeCamino.test.ts`.
 2. **El clic calcula caminos por tiles no vistos.** `resolverClick` acepta cualquier tile, aunque esté negro, y A* revela el terreno. Conviene limitarlo a tiles visibles o explorados, que todavía no existen.
    - **Hecho** (con el punto 3):
      - `resolverClick` ignora los tiles que el jugador nunca vio.
@@ -319,15 +333,21 @@ Mediciones en jest antes y después (diciembre 2026):
 4. **Teclas**:
    - `keypress` está deprecado, y con NumLock apagado el numpad no dispara eventos. Conviene usar `keydown` y aceptar `Home`, `PageUp`, etc. como alternativa, o las flechas y `vi-keys`.
    - `<` (`IntlBackslash`) no existe en los teclados US: agregar `,` / `.` o `Shift+,` / `Shift+.` para las escaleras.
+   - **Hecho en parte**: el input usa `keydown`. **Pasa a la hoja de ruta** (punto 2): flechas, vi-keys y `,` / `.` para las escaleras, con teclas reasignables.
 5. **Combate**:
    - el daño es igual a `STR`, sin chance de fallar;
    - no hay mensaje cuando el golpe no mata;
    - el jugador mata a un goblin de un golpe (STR 10 contra 10 de vida);
    - `regeneracion` está en los datos pero no se usa.
+   - **Hecho**: la regeneración. `regeneracion` son puntos de salud por minuto de juego (`entidades/regeneracion.ts`), y el `EventManager` la aplica al reprogramar con el costo de la acción, así que depende del reloj y no de los turnos. La salud puede tener decimales, y el sidebar la redondea hacia arriba. Tests en `tests/entidades/regeneracion.test.ts` y `sincronizarSidebar.test.ts`.
+   - **Pasa a la hoja de ruta** (punto 9, combate con stats): chance de fallar, daño variable, mensajes de golpes que no matan y balance.
 6. **El costo de las acciones** es siempre 900–1100 ms. Podría depender de la acción y de `DEX`.
+   - Ya depende del terreno (`multiplicadorDeCosto`, con el agua). **Pasa a la hoja de ruta** (punto 3, la velocidad como stat derivado).
 7. **IA**: no existen `meleeCombat` ni `searching`, así que los goblins nunca persiguen al jugador. Solo pelean si chocan caminando al azar.
    - **Hecho (`meleeCombat`)**: `MeleeCombatAI` persigue y ataca al jugador cuando lo ve (visión simétrica con el FOV del jugador, `puedeVer`), y `RandomWalkAI` pasa a combate al verlo. Si lo pierde de vista va a la última posición donde lo vio y después pasa a `searching`, que sigue sin existir (usa `randomWalk`). Tests en `tests/entidades/AI-states/MeleeCombatAI.test.ts`.
+   - **Hecho (`searching`)**: `BuscandoAI`. Al perder al enemigo, `MeleeCombatAI` deja en `aiComp.busqueda` el lugar donde lo perdió y `TURNOS_DE_BUSQUEDA` (20). Durante esos turnos camina al azar sin alejarse más de `RADIO_DE_BUSQUEDA` (4) de ahí, y después vuelve a `idle`. Si ve a un enemigo, pasa a `combat` en el mismo turno. La búsqueda se serializa. Tests en `tests/entidades/AI-states/BuscandoAI.test.ts`.
 8. **La consola no tiene límite de mensajes**: ya figura como fuera de alcance en la spec 8.
+   - **Hecho**: el store guarda los últimos `MAX_MENSAJES_CONSOLA` (100) y descarta los más viejos. Test en `tests/store/store.test.ts`.
 
 ### Código y arquitectura
 
@@ -378,9 +398,13 @@ Mediciones en jest antes y después (diciembre 2026):
 ### Herramientas y tests
 
 1. **Tests de componentes**: `@testing-library/react` está instalada pero no se usa. B4 y B7 se hubieran detectado con un test de `ConsolaVC` y `SideBarVC`.
+   - **Hecho**: `tests/vistas/ConsolaVC.test.tsx` y `tests/vistas/SideBarVC.test.tsx` (la vida y el botón para volver al menú).
 2. **Avisos de ESLint pendientes**: `setTamañoTiles` sin usar, un punto y coma en `AIState` y `semi-spacing` en `ChunkFactory`. Conviene limpiarlos y hacer que el lint falle con avisos en CI (`--max-warnings 0`).
+   - **Hecho**: `src/` no tiene avisos. El `no-shadow` de ESLint daba falsos positivos con los `enum` de TypeScript: se reemplazó por `@typescript-eslint/no-shadow`. `AIState` separa el `export default` de la interfaz, porque la regla `semi` pedía un punto y coma después de `export default interface` (y `--fix` los agregaba en bucle).
 3. **Falta CI**: no hay un workflow que corra `npm test`, `npm run typecheck` y el lint en cada push.
+   - **Hecho**: `.github/workflows/ci.yml` corre `typecheck`, `test` y ESLint sobre `src/` con `--max-warnings 0` en cada push y pull request.
 4. **Dependencias**: GitHub informa 274 vulnerabilidades en la rama por defecto (12 críticas). Conviene revisar `npm audit` en la rama de trabajo; muchas suelen ser de dependencias de desarrollo.
+   - **Hecho en parte**: `npm audit fix` (sin `--force`). Las dependencias de producción no tienen vulnerabilidades. Quedan 56 en dependencias de desarrollo (ninguna crítica), y arreglarlas requiere actualizaciones incompatibles (`electron-builder` y su cadena). **Pasa a la hoja de ruta** (punto 1).
 
 ---
 

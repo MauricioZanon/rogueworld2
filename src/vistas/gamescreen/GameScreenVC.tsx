@@ -1,12 +1,12 @@
 import * as PIXI from "pixi.js";
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef } from 'react';
+import { useHistory } from 'react-router-dom';
 import Entidad from '../../entidades/Entidad';
-import EntidadFactory from '../../entidades/EntidadFactory';
 import Mapa from '../../mapa/Mapa';
 import { PosicionLocal, modificarTx, modificarTy, obtenerGlobal } from '../../mapa/Posicion';
 import Tile from '../../mapa/Tile';
-import { crearMundoInicial } from '../../mapa/builder/WorldBuilder';
 import { useStore } from '../../store/store';
+import { comenzarNuevaPartida } from '../../utils/partida/nuevaPartida';
 import SideBarVC from './components/SideBarVC';
 import PlayerViewController from './controllers/PlayerViewController';
 import './estilosGameScreen.css';
@@ -16,9 +16,14 @@ import PlanificadorDeDibujado from './utils/PlanificadorDeDibujado';
 import { sincronizarSidebar } from './utils/sincronizarSidebar';
 import { queSeVe } from './utils/queSeVe';
 import { escucharCombate } from './utils/mensajesDeCombate';
+import { escucharItems } from './utils/mensajesDeItems';
+import { escucharCamino } from './utils/mensajesDeCamino';
 
-let app: PIXI.Application;
+/** La app de PIXI de la pantalla montada: se crea al montarla y se destruye al desmontarla. */
+let app: PIXI.Application | null = null;
 
+/** Debe ser un número par. */
+const tamañoTiles = 18;
 let cantidadTilesX: number;
 let cantidadTilesY: number;
 let fondos: PIXI.Graphics[][];
@@ -34,24 +39,20 @@ const COLOR_RECORDADO = '#5a5a5a';
 let cursor: PIXI.Graphics;
 let celdaDelCursor = '';
 const COLOR_CURSOR = 0xffd700;
-/** Persiste como `app`: decide qué celdas redibujar en cada frame (ninguna si nada cambió en pantalla). */
-const planificadorDeDibujado = new PlanificadorDeDibujado();
+/** Decide qué celdas redibujar en cada frame (ninguna si nada cambió en pantalla). Uno nuevo por cada app: la primera vez dibuja todo. */
+let planificadorDeDibujado: PlanificadorDeDibujado;
 
 export default function GameScreenVC(): React.JSX.Element {
 
-	// Esto está como parche para que funcione el hot reload
-	if(!useStore((state) => state.player)) {
-		const jugador = EntidadFactory.crearEntidad('jugador');
-		useStore.getState().usarComoPlayer(jugador);
-		crearMundoInicial(jugador);
-	}
-	
-	// tamañoTiles debe ser un número par
-	const [tamañoTiles, setTamañoTiles] = useState(18);
-	
+	const contenedor = useRef<HTMLDivElement>(null);
+	const history = useHistory();
+
 	// El teclado solo controla al jugador mientras la pantalla de juego está montada.
-	// La consola muestra las muertes que ve el jugador mientras la pantalla de juego está montada.
+	// La consola muestra las muertes que ve el jugador, los items que recoge y suelta, y por qué deja de seguir un
+	// camino, mientras la pantalla de juego está montada.
 	useEffect(() => escucharCombate(), []);
+	useEffect(() => escucharItems(), []);
+	useEffect(() => escucharCamino(), []);
 
 	// keydown y no keypress: Escape (para salir del modo mirar) no dispara keypress.
 	useEffect(() => {
@@ -59,17 +60,36 @@ export default function GameScreenVC(): React.JSX.Element {
 		return () => window.removeEventListener('keydown', PlayerViewController.resolverKeyDown);
 	}, []);
 
+	// Con la partida terminada, Escape vuelve al menú (el sidebar también tiene el botón).
 	useEffect(() => {
-		if (!app) {
-			crearApp();
-			calcularCantidadDeTiles();
-			inicializarFondos();
-			inicializarSimbolos();
-			inicializarCursor();
-			app.ticker.maxFPS = 15;
-			app.ticker.add(gameLoop);
+		function volverAlMenuConEscape(evento: KeyboardEvent): void {
+			if (evento.key === 'Escape' && useStore.getState().partidaTerminada) history.push('/');
 		}
-	});
+		window.addEventListener('keydown', volverAlMenuConEscape);
+		return () => window.removeEventListener('keydown', volverAlMenuConEscape);
+	}, [history]);
+
+	// La app se crea en cada montaje y se destruye al desmontar: así una segunda partida tiene su canvas, y el game
+	// loop no sigue corriendo en el menú.
+	useEffect(() => {
+		// Sin jugador (por ejemplo, después de un hot reload que vació el store): una partida nueva, con todo reiniciado.
+		if (!useStore.getState().player) {
+			comenzarNuevaPartida();
+		}
+		crearApp(contenedor.current);
+		calcularCantidadDeTiles();
+		inicializarFondos();
+		inicializarSimbolos();
+		inicializarCursor();
+		planificadorDeDibujado = new PlanificadorDeDibujado();
+		celdaDelCursor = '';
+		app.ticker.maxFPS = 15;
+		app.ticker.add(gameLoop);
+		return () => {
+			app.destroy(true, { children: true });
+			app = null;
+		};
+	}, []);
 
 	function gameLoop(): void {
 		dibujarTiles();
@@ -79,11 +99,11 @@ export default function GameScreenVC(): React.JSX.Element {
 		sincronizarSidebar();
 	}
 	
-	function crearApp() {
+	function crearApp(contenedorDelCanvas: HTMLDivElement) {
 		app = new PIXI.Application({
 			antialias: true,
 		});
-		document.getElementById("player-view-container").appendChild(app.view as unknown as Node);
+		contenedorDelCanvas.appendChild(app.view as unknown as Node);
 	}
 	
 	function calcularCantidadDeTiles() {
@@ -246,7 +266,7 @@ export default function GameScreenVC(): React.JSX.Element {
 	
 	return (
 		<>
-			<slot id='player-view-container' />
+			<div id='player-view-container' ref={ contenedor } />
 			<SideBarVC />
 		</>
 	);

@@ -21,11 +21,11 @@ export default class HabitacionDungeon {
 		const anchoMax = area.length - 1;
 		const altoMax = area[0].length - 1;
 	
-		for (let i = 1;i < area.length-1;i++) {
+		for (let i = 1; i < area.length-1; i++) {
 			this.crearPared(area[i][0]);
 			this.crearPared(area[i][altoMax]);
 		}
-		for (let i = 0;i < area[0].length;i++) {
+		for (let i = 0; i < area[0].length; i++) {
 			this.crearPared(area[0][i]);
 			this.crearPared(area[anchoMax][i]);
 		}

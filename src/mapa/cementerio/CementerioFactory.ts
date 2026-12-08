@@ -13,7 +13,7 @@ import Tile from '../Tile';
 const CERCA = { x0: -10, x1: 10, y0: -6, y1: 9 };
 /** Alrededor de la cerca, las rocas se convierten en pasto: así siempre se puede rodear y llegar al portón. */
 const MARGEN_DESPEJADO = 2;
-/** El mausoleo es un cuadrado de piedra de 5 × 5 con la escalera en el centro y la puerta al sur. */
+/** El mausoleo es un cuadrado de piedra de 5 × 5 con la escalera en el centro y una puerta cerrada al sur. */
 const RADIO_MAUSOLEO = 2;
 /** Las tumbas van en filas, a los costados del mausoleo y del sendero. */
 const COLUMNAS_TUMBAS = [-8, -6, -4, 4, 6, 8];
@@ -43,7 +43,7 @@ type Celda = { i: number, j: number };
 /**
  * Un cementerio cercado en la superficie, con tumbas y un mausoleo, y bajo el mausoleo una cripta: catacumbas de
  * piedra con nichos (algunos con un esqueleto que espera), zombis que deambulan y, en la sala más alejada de la
- * entrada, un osario con un altar.
+ * entrada, un osario con un altar y una espada corta sobre él.
  *
  * Pisa el terreno de la superficie, pero no el de abajo: en la cripta solo cambia paredes, así que si otra
  * estructura llegó hasta ahí, sus pisos y sus actores siguen en su lugar (y quedan comunicadas).
@@ -106,7 +106,9 @@ export default class CementerioFactory {
 			for (let dy = -r; dy <= r; dy++) {
 				const esPared = Math.abs(dx) === r || Math.abs(dy) === r;
 				const esPuerta = dx === 0 && dy === r;
-				this.superficie(dx, dy).terreno = this.definicion(esPared && !esPuerta ? 'pared_piedra' : 'piso_piedra');
+				let terreno: IdEntidad = esPared ? 'pared_piedra' : 'piso_piedra';
+				if (esPuerta) terreno = 'puerta_cerrada';
+				this.superficie(dx, dy).terreno = this.definicion(terreno);
 			}
 		}
 		this.superficie(0, 0).feature = this.definicion('escalera_bajada');
@@ -293,10 +295,11 @@ export default class CementerioFactory {
 		}
 	}
 
-	/** El altar en el centro del osario y esqueletos que lo custodian. */
+	/** El altar en el centro del osario, con una espada corta encima, y esqueletos que lo custodian. */
 	private poblarOsario(): void {
 		if (!this.osario) return;
 		this.osario.feature = this.definicion('altar');
+		this.osario.agregarItem(EntidadFactory.crearItem('espada_corta'));
 		const { x, y } = obtenerGlobal(this.osario.posicion);
 		const alrededor = Array.from(this.pisosCripta).filter((tile) => {
 			const otro = obtenerGlobal(tile.posicion);

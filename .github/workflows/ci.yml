@@ -1,0 +1,21 @@
+# Tests, chequeo de tipos y lint en cada push y pull request.
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  verificar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      # Solo revisa (sin --fix) y falla con cualquier aviso.
+      - run: npx eslint --ext .ts,.tsx --max-warnings 0 src/

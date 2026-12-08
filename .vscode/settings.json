@@ -14,6 +14,14 @@
 		{
 			"fileMatch": ["/src/datos/actores.json", "/src/datos/actores/*.json"],
 			"url": "./src/datos/esquemas/actores.schema.json"
+		},
+		{
+			"fileMatch": ["/src/datos/items.json", "/src/datos/items/*.json"],
+			"url": "./src/datos/esquemas/items.schema.json"
+		},
+		{
+			"fileMatch": ["/src/datos/facciones.json", "/src/datos/facciones/*.json"],
+			"url": "./src/datos/esquemas/facciones.schema.json"
 		}
 	]
 }

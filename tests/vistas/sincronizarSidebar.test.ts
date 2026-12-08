@@ -201,3 +201,38 @@ describe('mirar (look) en el sidebar', () => {
 	});
 
 });
+
+describe('items en el tile del jugador (ITEM-9)', () => {
+
+	test('el jugador está sobre items | el sidebar los nombra, el de arriba primero', () => {
+		tile(1, 1).agregarItem(EntidadFactory.crearItem('pan'));
+		tile(1, 1).agregarItem(EntidadFactory.crearItem('daga_oxidada'));
+
+		sincronizarSidebar();
+
+		expect(useStore.getState().itemsAqui).toEqual(['rusty dagger', 'bread']);
+	});
+
+	test('sin items | la lista queda vacía, y no se reemplaza si no cambió', () => {
+		sincronizarSidebar();
+		const antes = useStore.getState().itemsAqui;
+
+		sincronizarSidebar();
+
+		expect(useStore.getState().itemsAqui).toEqual([]);
+		expect(useStore.getState().itemsAqui).toBe(antes);
+	});
+
+});
+
+describe('vida con decimales (regeneración)', () => {
+
+	test('el jugador tiene 43,2 de vida | el sidebar muestra 44', () => {
+		jugador.statsComp.salud.actual = 43.2;
+
+		sincronizarSidebar();
+
+		expect(useStore.getState().saludJugador).toEqual({ actual: 44, max: 50 });
+	});
+
+});

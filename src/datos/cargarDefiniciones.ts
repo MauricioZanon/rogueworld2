@@ -1,9 +1,11 @@
 import { existeEstado } from '../entidades/AI-states/estados';
 import Entidad from '../entidades/Entidad';
 import { Tipo } from '../entidades/Tipos';
-import { Definicion, esquemaActor, esquemaDefinicion, esquemaFeature, esquemaTerreno } from './esquemas/definiciones';
+import { Definicion, esquemaActor, esquemaDefinicion, esquemaFeature, esquemaItem, esquemaTerreno } from './esquemas/definiciones';
 import { esquemaAbstracta } from './esquemas/plantillas';
 import { z } from './esquemas/zod';
+import { cargarFacciones, TIPO_FACCIONES } from './cargarFacciones';
+import { DatosFaccion } from './esquemas/facciones';
 import { resolverHerencia } from './herencia';
 import type { ArchivoDeDatos } from './index';
 
@@ -16,6 +18,7 @@ export const TIPOS_DE_DATOS: Record<string, { tipo: Tipo, esquema: z.ZodObject }
 	terrenos: { tipo: Tipo.TERRENO, esquema: esquemaTerreno },
 	features: { tipo: Tipo.FEATURE, esquema: esquemaFeature },
 	actores: { tipo: Tipo.ACTOR, esquema: esquemaActor },
+	items: { tipo: Tipo.ITEM, esquema: esquemaItem },
 };
 
 /** Una definición con el archivo del que viene, para los mensajes de error. */
@@ -33,6 +36,8 @@ export type DefinicionesCargadas = {
 	definiciones: Entidad[],
 	/** Los ids de las definiciones abstractas: existen solo para heredar de ellas (`copiaDe`). */
 	abstractas: string[],
+	/** Las facciones de `facciones.json` (ver `cargarFacciones`). */
+	facciones: DatosFaccion[],
 };
 
 /**
@@ -41,11 +46,14 @@ export type DefinicionesCargadas = {
  * - Primero resuelve la herencia (`copiaDe`, ver `herencia.ts`), en cualquier orden y entre archivos.
  * - Valida cada definición resuelta con su esquema (`esquemas/definiciones.ts`), que el tipo coincida con el del
  *   archivo (ver `TIPOS_DE_DATOS`), que los ids no se repitan entre todos los archivos y las referencias entre definiciones
- *   (`pisoEquivalente` tiene que ser un terreno existente, no abstracto, con el flag `PISO`).
+ *   (`pisoEquivalente` tiene que ser un terreno existente, no abstracto, con el flag `PISO`; `abrir` y `cerrar`,
+ *   terrenos existentes y no abstractos; los de `inventarioComp.inicial`, items).
  * - Las definiciones abstractas (`abstracto: true`) pueden estar incompletas: se validan con el esquema parcial de
  *   su tipo y no quedan entre las definiciones.
  * - Si hay errores, lanza uno solo que los lista todos, cada uno con el archivo, el id de la definición y la ruta
  *   del campo (`actores.json: goblin: statsComp.base.STR: ...`).
+ * - Los archivos de facciones (`facciones.json`) no son definiciones: los valida `cargarFacciones`, y el `faccion` de
+ *   cada actor tiene que ser una de ellas.
  * - Convierte `flags` en `Set`.
  * - Avisa una sola vez por cada estado de IA inexistente; esas entidades usan su estado `idle` en su lugar.
  */
@@ -53,10 +61,14 @@ export function cargarDefiniciones(archivos: ArchivoDeDatos[]): DefinicionesCarg
 	const errores: string[] = [];
 	const ubicados: DatoUbicado[] = [];
 
-	archivos.forEach(({ ruta, datos }) => {
+	const esDeFacciones = ({ ruta }: ArchivoDeDatos): boolean => tipoDeRuta(ruta) === TIPO_FACCIONES;
+	const { facciones, errores: erroresDeFacciones } = cargarFacciones(archivos.filter(esDeFacciones));
+	errores.push(...erroresDeFacciones);
+
+	archivos.filter((archivo) => !esDeFacciones(archivo)).forEach(({ ruta, datos }) => {
 		const nombre = tipoDeRuta(ruta);
 		if (!(nombre in TIPOS_DE_DATOS)) {
-			const esperados = Object.keys(TIPOS_DE_DATOS).map((tipo) => `${ tipo }.json`).join(', ');
+			const esperados = [...Object.keys(TIPOS_DE_DATOS), TIPO_FACCIONES].map((tipo) => `${ tipo }.json`).join(', ');
 			errores.push(`${ ruta }: tipo de datos desconocido "${ nombre }" (se esperaba ${ esperados }, o un archivo en esa carpeta)`);
 			return;
 		}
@@ -105,6 +117,7 @@ export function cargarDefiniciones(archivos: ArchivoDeDatos[]): DefinicionesCarg
 	});
 
 	errores.push(...idsRepetidos(ubicados), ...referenciasInvalidas(ubicados, validos, new Set(abstractas)));
+	errores.push(...faccionesInexistentes(validos, new Set(facciones.map(({ id }) => id))));
 
 	if (errores.length) {
 		throw new Error(`Datos de entidades inválidos (${ errores.length } errores):\n${ errores.map((error) => `- ${ error }`).join('\n') }`);
@@ -116,7 +129,15 @@ export function cargarDefiniciones(archivos: ArchivoDeDatos[]): DefinicionesCarg
 		// La definición tiene los datos de `aiComp`: `EntidadFactory.crearEntidad` los convierte en un `AIComp`.
 		definiciones: definiciones.map((definicion) => ({ ...definicion, flags: new Set(definicion.flags ?? []) }) as unknown as Entidad),
 		abstractas,
+		facciones,
 	};
+}
+
+/** El `faccion` de cada actor tiene que ser una facción de `facciones.json`. */
+function faccionesInexistentes(validos: DefinicionUbicada[], facciones: Set<string>): string[] {
+	return validos
+		.filter(({ definicion }) => definicion.tipo === Tipo.ACTOR && definicion.faccion !== undefined && !facciones.has(definicion.faccion))
+		.map(({ definicion, ruta }) => `${ ruta }: ${ definicion.id }: faccion: no es una facción existente: ${ (definicion as { faccion: string }).faccion }`);
 }
 
 /** El tipo de datos de un archivo: su nombre (`actores.json`) o el de su carpeta (`actores/goblins.json`). */
@@ -154,26 +175,51 @@ function referenciasInvalidas(ubicados: DatoUbicado[], validos: DefinicionUbicad
 	const porId = new Map(validos.map(({ definicion }) => [definicion.id, definicion]));
 	const errores: string[] = [];
 
-	validos.forEach(({ definicion, ruta }) => {
-		if (definicion.tipo !== Tipo.TERRENO || definicion.pisoEquivalente === undefined) return;
-		const referido = definicion.pisoEquivalente;
+	/**
+	 * Valida que `referido` (el valor de `campo`, si está) sea el id de una definición existente, no abstracta y del
+	 * tipo esperado. Devuelve la definición referida si es válida hasta ahí, para que quien llama haga sus propias
+	 * comprobaciones.
+	 */
+	const validarReferencia = (definicion: Definicion, ruta: string, campo: string, referido: unknown, tipoEsperado: Tipo): Definicion | null => {
+		if (typeof referido !== 'string') return null;
 		const error = (detalle: string): void => {
-			errores.push(`${ ruta }: ${ definicion.id }: pisoEquivalente: ${ detalle }`);
+			errores.push(`${ ruta }: ${ definicion.id }: ${ campo }: ${ detalle }`);
 		};
-		const piso = porId.get(referido);
+		const destino = porId.get(referido);
 		if (!idsExistentes.has(referido)) {
 			error(`no es una entidad existente: ${ referido }`);
 		} else if (abstractas.has(referido)) {
 			error(`${ referido } es abstracta: solo sirve para heredar de ella`);
-		} else if (!piso) {
+		} else if (!destino) {
 			// Existe pero no pasó la validación: ya tiene su propio error.
-		} else if (piso.tipo !== Tipo.TERRENO) {
-			error(`${ referido } no es un terreno (es ${ piso.tipo })`);
-		} else if (!piso.flags?.includes('PISO')) {
-			error(`${ referido } no es un piso (le falta el flag PISO)`);
+		} else if (destino.tipo !== tipoEsperado) {
+			error(`${ referido } no es un ${ nombreSingular(tipoEsperado) } (es ${ destino.tipo })`);
+		} else {
+			return destino;
 		}
+		return null;
+	};
+
+	validos.forEach(({ definicion, ruta }) => {
+		if (definicion.tipo === Tipo.ACTOR) {
+			(definicion.inventarioComp?.inicial ?? []).forEach((id) => {
+				validarReferencia(definicion, ruta, 'inventarioComp.inicial', id, Tipo.ITEM);
+			});
+		}
+		if (definicion.tipo !== Tipo.TERRENO) return;
+		const piso = validarReferencia(definicion, ruta, 'pisoEquivalente', definicion.pisoEquivalente, Tipo.TERRENO);
+		if (piso && !piso.flags?.includes('PISO')) {
+			errores.push(`${ ruta }: ${ definicion.id }: pisoEquivalente: ${ piso.id } no es un piso (le falta el flag PISO)`);
+		}
+		validarReferencia(definicion, ruta, 'abrir', definicion.abrir, Tipo.TERRENO);
+		validarReferencia(definicion, ruta, 'cerrar', definicion.cerrar, Tipo.TERRENO);
 	});
 	return errores;
+}
+
+function nombreSingular(tipo: Tipo): string {
+	const nombres: Partial<Record<Tipo, string>> = { [Tipo.TERRENO]: 'terreno', [Tipo.FEATURE]: 'feature', [Tipo.ACTOR]: 'actor', [Tipo.ITEM]: 'item' };
+	return nombres[tipo] ?? tipo;
 }
 
 function avisarEstadosInexistentes(definiciones: Definicion[]): void {

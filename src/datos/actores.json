@@ -3,6 +3,9 @@
 		"id": "humanoide",
 		"abstracto": true,
 		"tipo": "ACTOR",
+		"flags": [
+			"ABRE_PUERTAS"
+		],
 		"movimientoComp": {
 			"tipoMovimiento": "walk"
 		}
@@ -11,6 +14,7 @@
 		"id": "no_muerto",
 		"abstracto": true,
 		"copiaDe": "humanoide",
+		"faccion": "no_muertos",
 		"flags": [],
 		"aiComp": {
 			"idle": "quieto",
@@ -21,6 +25,7 @@
 	{
 		"id": "jugador",
 		"copiaDe": "humanoide",
+		"faccion": "jugador",
 		"nombreComp": {
 			"nombre": "player"
 		},
@@ -29,7 +34,8 @@
 			"colorSimbolo": "#ffffff"
 		},
 		"flags": [
-			"JUGADOR"
+			"JUGADOR",
+			"ABRE_PUERTAS"
 		],
 		"statsComp": {
 			"base": {
@@ -48,6 +54,12 @@
 		"visionComp": {
 			"rango": 19
 		},
+		"inventarioComp": {
+			"pesoMaximo": 30,
+			"inicial": [
+				"pan"
+			]
+		},
 		"aiComp": {
 			"idle": "playerIdle",
 			"combat": "playerCombat",
@@ -57,6 +69,7 @@
 	{
 		"id": "goblin",
 		"copiaDe": "humanoide",
+		"faccion": "goblins",
 		"nombreComp": {
 			"nombre": "goblin"
 		},
@@ -64,7 +77,6 @@
 			"simbolo": "g",
 			"colorSimbolo": "#963955"
 		},
-		"flags": [],
 		"statsComp": {
 			"base": {
 				"STR": 6,
@@ -81,6 +93,12 @@
 		},
 		"visionComp": {
 			"rango": 9
+		},
+		"inventarioComp": {
+			"pesoMaximo": 10,
+			"inicial": [
+				"daga_oxidada"
+			]
 		},
 		"aiComp": {
 			"idle": "randomWalk",
@@ -114,6 +132,12 @@
 		},
 		"visionComp": {
 			"rango": 7
+		},
+		"inventarioComp": {
+			"pesoMaximo": 5,
+			"inicial": [
+				"hueso"
+			]
 		}
 	},
 	{

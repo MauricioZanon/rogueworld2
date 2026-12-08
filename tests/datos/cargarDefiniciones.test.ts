@@ -1,7 +1,7 @@
 import { cargarDefiniciones } from '../../src/datos/cargarDefiniciones';
 import Entidad from '../../src/entidades/Entidad';
 
-const ARCHIVOS: Record<string, string> = { TERRENO: 'terrenos.json', FEATURE: 'features.json', ACTOR: 'actores.json' };
+const ARCHIVOS: Record<string, string> = { TERRENO: 'terrenos.json', FEATURE: 'features.json', ACTOR: 'actores.json', ITEM: 'items.json' };
 
 /** Carga las definiciones como si estuvieran en el archivo de su tipo (`terrenos.json`...). */
 function cargar(definiciones: Record<string, unknown>[]): Entidad[] {
@@ -31,6 +31,10 @@ function piso(id: string): Record<string, unknown> {
 
 function actor(id: string, extra: Record<string, unknown> = {}): Record<string, unknown> {
 	return datos(id, { tipo: 'ACTOR', ...extra });
+}
+
+function item(id: string, extra: Record<string, unknown> = {}): Record<string, unknown> {
+	return datos(id, { tipo: 'ITEM', peso: 0.5, ...extra });
 }
 
 function actorConIA(id: string, combat: string): Record<string, unknown> {
@@ -178,6 +182,100 @@ describe('cargarDefiniciones', () => {
 			const paredPiedra = datos('pared_piedra', { flags: ['OPACO', 'INTRANSITABLE'] });
 
 			expect(() => cargar([pared, paredPiedra])).toThrow(/pared: pisoEquivalente: .*pared_piedra.*no es un piso/);
+		});
+
+		test('una puerta con abrir y cerrar entre terrenos existentes | la acepta (PUERTA-2)', () => {
+			const [cerrada, abierta] = cargar([
+				datos('cerrada', { flags: ['INTRANSITABLE', 'OPACO'], abrir: 'abierta' }),
+				datos('abierta', { cerrar: 'cerrada' }),
+			]);
+
+			expect(cerrada.abrir).toBe('abierta');
+			expect(abierta.cerrar).toBe('cerrada');
+		});
+
+		test('un actor con una facción existente | la acepta, y devuelve las facciones (FACC-2)', () => {
+			const { definiciones, facciones } = cargarDefiniciones([
+				{ ruta: 'actores.json', datos: [actor('goblin', { faccion: 'goblins' })] },
+				{ ruta: 'facciones.json', datos: [{ id: 'goblins', nombre: 'goblins', relaciones: { jugador: 'hostil' } }, { id: 'jugador', nombre: 'player' }] },
+			]);
+
+			expect(definiciones[0].faccion).toBe('goblins');
+			expect(facciones.map((faccion) => faccion.id)).toEqual(['goblins', 'jugador']);
+		});
+
+		test('un actor con una facción inexistente | error con el actor, el campo y el id (FACC-2)', () => {
+			expect(() => cargarDefiniciones([
+				{ ruta: 'actores.json', datos: [actor('goblin', { faccion: 'no_existe' })] },
+				{ ruta: 'facciones.json', datos: [{ id: 'goblins', nombre: 'goblins' }] },
+			])).toThrow(/actores.json: goblin: faccion: .*no_existe/);
+		});
+
+		test('una relación con una facción inexistente | error con la facción y el id (FACC-2)', () => {
+			expect(() => cargarDefiniciones([
+				{ ruta: 'facciones.json', datos: [{ id: 'goblins', nombre: 'goblins', relaciones: { no_existe: 'hostil' } }] },
+			])).toThrow(/facciones.json: goblins: relaciones: .*no_existe/);
+		});
+
+		test('una facción con una actitud inválida, un campo desconocido o un id repetido | error (FACC-1)', () => {
+			const cargarFacciones = (datos: unknown[]): unknown => cargarDefiniciones([{ ruta: 'facciones.json', datos }]);
+
+			expect(() => cargarFacciones([{ id: 'goblins', nombre: 'goblins', actitudPorDefecto: 'enojado' }]))
+				.toThrow(/goblins: actitudPorDefecto/);
+			expect(() => cargarFacciones([{ id: 'goblins', nombre: 'goblins', colr: 'rojo' }])).toThrow(/goblins/);
+			expect(() => cargarFacciones([{ id: 'goblins', nombre: 'a' }, { id: 'goblins', nombre: 'b' }]))
+				.toThrow(/goblins: id repetido/);
+		});
+
+		test('un item con peso y un actor con inventario inicial de ese item | los acepta (ITEM-1, ITEM-4)', () => {
+			const [daga, goblin] = cargar([
+				item('daga'),
+				actor('goblin', { inventarioComp: { pesoMaximo: 10, inicial: ['daga'] } }),
+			]);
+
+			expect(daga.peso).toBe(0.5);
+			expect(goblin.inventarioComp).toEqual({ pesoMaximo: 10, inicial: ['daga'] });
+		});
+
+		test('un item sin peso, con peso negativo o con componentes de actor | error que nombra el campo (ITEM-1)', () => {
+			expect(() => cargar([item('daga', { peso: undefined })])).toThrow(/daga: peso/);
+			expect(() => cargar([item('daga', { peso: -1 })])).toThrow(/daga: peso/);
+			expect(() => cargar([item('daga', { statsComp: STATS })])).toThrow(/daga/);
+		});
+
+		test('un inventario inicial con un id que no es un item | error con el actor, el campo y el id (ITEM-4)', () => {
+			expect(() => cargar([actor('goblin', { inventarioComp: { pesoMaximo: 10, inicial: ['no_existe'] } })]))
+				.toThrow(/goblin: inventarioComp.inicial: .*no_existe/);
+			expect(() => cargar([actor('goblin', { inventarioComp: { pesoMaximo: 10, inicial: ['piso'] } }), piso('piso')]))
+				.toThrow(/goblin: inventarioComp.inicial: .*piso.*no es un item/);
+		});
+
+		test('un inventario sin peso máximo | error (ITEM-4)', () => {
+			expect(() => cargar([actor('goblin', { inventarioComp: { inicial: [] } })])).toThrow(/goblin: inventarioComp.pesoMaximo/);
+		});
+
+		test('con costoMovimiento 2 | lo acepta (AGUA-1)', () => {
+			expect(cargar([datos('agua', { costoMovimiento: 2 })])[0].costoMovimiento).toBe(2);
+		});
+
+		test('con costoMovimiento menor que 1 o como texto | error que nombra el campo (AGUA-1)', () => {
+			expect(() => cargar([datos('agua', { costoMovimiento: 0.5 })])).toThrow(/agua: costoMovimiento/);
+			expect(() => cargar([datos('agua', { costoMovimiento: '2' })])).toThrow(/agua: costoMovimiento/);
+		});
+
+		test('con abrir inexistente | error con la entidad, el campo y el id (PUERTA-2)', () => {
+			expect(() => cargar([datos('cerrada', { abrir: 'no_existe' })]))
+				.toThrow(/cerrada: abrir: .*no_existe/);
+		});
+
+		test('con cerrar a una feature | error: no es un terreno (PUERTA-2)', () => {
+			expect(() => cargar([datos('abierta', { cerrar: 'tumba' }), datos('tumba', { tipo: 'FEATURE' })]))
+				.toThrow(/abierta: cerrar: .*tumba.*no es un terreno/);
+		});
+
+		test('con abrir a una abstracta | error (PUERTA-2)', () => {
+			expect(() => cargar([datos('cerrada', { abrir: 'puerta' }), { id: 'puerta', abstracto: true, tipo: 'TERRENO' }]))
+				.toThrow(/cerrada: abrir: .*puerta.*abstracta/);
 		});
 
 	});

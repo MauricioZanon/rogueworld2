@@ -1,8 +1,9 @@
 import Entidad from '../../entidades/Entidad';
 import { VisionComp } from '../../entidades/componentes/VisionComp';
 import Mapa from '../../mapa/Mapa';
-import { distanciaEntre, obtenerGlobal, obtenerLocal } from '../../mapa/Posicion';
+import { PosicionGlobal, PosicionLocal, distanciaEntre, obtenerGlobal, obtenerLocal } from '../../mapa/Posicion';
 import Tile from '../../mapa/Tile';
+import { EventManager } from '../event-manager/eventManager';
 
 type Slope = {
 	X: number
@@ -29,19 +30,76 @@ export function actualizarVision(actor: Entidad): void {
 }
 
 /**
+ * Recalcula el FOV del jugador si ve el tile, después de que el tile cambió de opacidad (por ejemplo, al abrir o
+ * cerrar una puerta). Un tile que el jugador no ve no le cambia lo que ve: lo que hay detrás tampoco se ve.
+ */
+export function refrescarVisionDelJugador(tile: Tile): void {
+	const jugador = EventManager.obtenerJugador();
+	if (jugador?.visionComp?.tilesVisibles?.has(tile)) {
+		calcularFOV(jugador);
+	}
+}
+
+/**
  * Si `observador` ve a `objetivo`: están en el mismo nivel, a una distancia dentro del rango de visión del
- * observador, y el objetivo ve el tile del observador. Usa el FOV del objetivo (la visión es simétrica), así que
- * el objetivo tiene que tener su FOV calculado: hoy, solo el jugador. Así un NPC nunca ve al jugador sin que el
- * jugador lo vea a él, y no hace falta calcular el FOV de cada NPC.
+ * observador, y además:
+ * - si el objetivo tiene su FOV calculado (hoy, solo el jugador), el objetivo ve el tile del observador. La visión
+ *   es simétrica: así un NPC nunca ve al jugador sin que el jugador lo vea a él;
+ * - si el que lo tiene es el observador, el observador ve el tile del objetivo;
+ * - si ninguno lo tiene (dos NPC), hay línea de visión entre los dos (`hayLineaDeVision`). Calcular el FOV de cada
+ *   NPC en cada paso era casi todo el costo de un turno.
  */
 export function puedeVer(observador: Entidad, objetivo: Entidad): boolean {
 	const rango = observador.visionComp?.rango;
-	const visiblesDelObjetivo = objetivo.visionComp?.tilesVisibles;
-	if (!rango || !visiblesDelObjetivo || !observador.posicion || !objetivo.posicion) {
+	if (!rango || !observador.posicion || !objetivo.posicion) {
 		return false;
 	}
-	return distanciaEntre(observador.posicion, objetivo.posicion) <= rango &&
-		visiblesDelObjetivo.has(Mapa.obtenerTile(observador.posicion));
+	if (distanciaEntre(observador.posicion, objetivo.posicion) > rango) {
+		return false;
+	}
+	const visiblesDelObjetivo = objetivo.visionComp?.tilesVisibles;
+	if (visiblesDelObjetivo) {
+		return visiblesDelObjetivo.has(Mapa.obtenerTile(observador.posicion));
+	}
+	const visiblesDelObservador = observador.visionComp?.tilesVisibles;
+	if (visiblesDelObservador) {
+		return visiblesDelObservador.has(Mapa.obtenerTile(objetivo.posicion));
+	}
+	return hayLineaDeVision(observador.posicion, objetivo.posicion);
+}
+
+/**
+ * Si no hay tiles opacos entre las dos posiciones (sin contar los extremos), por una línea de Bresenham. Es simétrica:
+ * prueba la línea en los dos sentidos, que pueden pasar por tiles distintos, y alcanza con que una esté libre.
+ * Las posiciones tienen que estar en el mismo nivel.
+ */
+export function hayLineaDeVision(a: PosicionLocal, b: PosicionLocal): boolean {
+	const desde = obtenerGlobal(a);
+	const hasta = obtenerGlobal(b);
+	if (desde.z !== hasta.z) return false;
+	return lineaLibre(desde, hasta) || lineaLibre(hasta, desde);
+}
+
+function lineaLibre(desde: PosicionGlobal, hasta: PosicionGlobal): boolean {
+	const dx = Math.abs(hasta.x - desde.x);
+	const dy = -Math.abs(hasta.y - desde.y);
+	const pasoX = desde.x < hasta.x ? 1 : -1;
+	const pasoY = desde.y < hasta.y ? 1 : -1;
+	let error = dx + dy;
+	let { x, y } = desde;
+	while (true) {
+		const doble = 2 * error;
+		if (doble >= dy) {
+			error += dy;
+			x += pasoX;
+		}
+		if (doble <= dx) {
+			error += dx;
+			y += pasoY;
+		}
+		if (x === hasta.x && y === hasta.y) return true;
+		if (esOpaco(Mapa.obtenerTile(obtenerLocal({ x, y, z: desde.z })))) return false;
+	}
 }
 
 export function calcularFOV(entity: Entidad): void {
@@ -60,7 +118,7 @@ export function calcularFOV(entity: Entidad): void {
 function recordar(vc: VisionComp): void {
 	vc.memoria ??= new Map();
 	vc.tilesVisibles.forEach((tile) => {
-		const simbolo = (tile.feature ?? tile.terreno)?.renderComp.simbolo;
+		const simbolo = (tile.itemDeArriba ?? tile.feature ?? tile.terreno)?.renderComp.simbolo;
 		if (simbolo) vc.memoria.set(tile, simbolo);
 	});
 }

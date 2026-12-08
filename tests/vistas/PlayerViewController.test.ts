@@ -9,6 +9,7 @@ import RNG from '../../src/utils/RNG/RNG';
 import { Tiempo } from '../../src/utils/tiempo/Tiempo';
 import { calcularFOV } from '../../src/utils/FOV/FOV';
 import PlayerViewController from '../../src/vistas/gamescreen/controllers/PlayerViewController';
+import { pesoCargado } from '../../src/entidades/inventario';
 
 /** En `z = 1` todo es pared salvo lo que se excava. */
 function tile(x: number, y: number): Tile {
@@ -142,7 +143,7 @@ describe('teclado', () => {
 		const goblin = EntidadFactory.crearEntidad('goblin');
 		tile(5, 5).actor = goblin;
 		const actuar = jest.fn(() => true);
-		goblin.aiComp.estados.idle = { actuar, enterState: jest.fn(), exitState: jest.fn() };
+		goblin.aiComp.estados.idle = { actuar };
 		EventManager.reiniciar();
 		EventManager.agregar(jugador);
 		EventManager.agregar(goblin);
@@ -166,6 +167,87 @@ describe('teclado', () => {
 		EventManager.avanzar();
 
 		expect(Tiempo.obtenerFecha().isAfter(hora)).toBe(true);
+	});
+
+});
+
+describe('cerrar puertas (c) (PUERTA-9)', () => {
+
+	function presionar(code: string): void {
+		PlayerViewController.resolverKeyDown({ code } as KeyboardEvent);
+	}
+
+	function abrirPuerta(x: number, y: number): void {
+		tile(x, y).terreno = EntidadFactory.obtenerDefinicion('puerta_abierta');
+	}
+
+	beforeEach(() => {
+		EventManager.reiniciar();
+		EventManager.agregar(jugador);
+		useStore.setState({ mensajesConsola: [], accionPendiente: null });
+	});
+
+	test('con una puerta abierta al lado | la cierra y consume el turno', () => {
+		abrirPuerta(1, 0);
+		const turno = jugador.aiComp.proximoTurno;
+
+		presionar('KeyC');
+
+		expect(tile(1, 0).terreno.id).toBe('puerta_cerrada');
+		expect(jugador.aiComp.proximoTurno).toBeGreaterThan(turno);
+		expect(useStore.getState().accionPendiente).toBeNull();
+	});
+
+	test('con dos puertas abiertas al lado | pide la dirección y cierra la que se elige', () => {
+		abrirPuerta(1, 0);
+		abrirPuerta(0, 1);
+
+		presionar('KeyC');
+
+		expect(useStore.getState().accionPendiente).not.toBeNull();
+		expect(tile(1, 0).terreno.id).toBe('puerta_abierta');
+
+		presionar('Numpad8');
+
+		expect(tile(1, 0).terreno.id).toBe('puerta_cerrada');
+		expect(tile(0, 1).terreno.id).toBe('puerta_abierta');
+		expect(useStore.getState().accionPendiente).toBeNull();
+	});
+
+	test('pidiendo la dirección, Escape | cancela sin cerrar ni consumir el turno', () => {
+		abrirPuerta(1, 0);
+		abrirPuerta(0, 1);
+		const turno = jugador.aiComp.proximoTurno;
+		presionar('KeyC');
+
+		presionar('Escape');
+
+		expect(useStore.getState().accionPendiente).toBeNull();
+		expect(tile(1, 0).terreno.id).toBe('puerta_abierta');
+		expect(jugador.aiComp.proximoTurno).toBe(turno);
+	});
+
+	test('pidiendo la dirección, una dirección sin puerta | no cierra nada ni consume el turno', () => {
+		abrirPuerta(1, 0);
+		abrirPuerta(0, 1);
+		const turno = jugador.aiComp.proximoTurno;
+		presionar('KeyC');
+
+		presionar('Numpad3');
+
+		expect(tile(1, 0).terreno.id).toBe('puerta_abierta');
+		expect(jugador.aiComp.proximoTurno).toBe(turno);
+		expect(useStore.getState().accionPendiente).toBeNull();
+	});
+
+	test('sin puertas abiertas al lado | lo avisa en la consola y no consume el turno', () => {
+		const turno = jugador.aiComp.proximoTurno;
+
+		presionar('KeyC');
+
+		expect(useStore.getState().mensajesConsola).toHaveLength(1);
+		expect(jugador.aiComp.proximoTurno).toBe(turno);
+		expect(useStore.getState().accionPendiente).toBeNull();
 	});
 
 });
@@ -288,7 +370,7 @@ describe('clic y movimiento hasta el tile', () => {
 		}
 		const goblin = EntidadFactory.crearEntidad('goblin');
 		tile(0, 6).actor = goblin;
-		goblin.aiComp.estados.idle = { actuar: () => true, enterState: jest.fn(), exitState: jest.fn() };
+		goblin.aiComp.estados.idle = { actuar: () => true };
 		EventManager.reiniciar();
 		EventManager.agregar(jugador);
 		EventManager.agregar(goblin);
@@ -298,6 +380,124 @@ describe('clic y movimiento hasta el tile', () => {
 
 		expect(jugador.posicion).toEqual(tile(5, 1).posicion);
 		expect(tile(1, 1).actor).toBeNull();
+	});
+
+});
+
+describe('items: recoger (g), inventario (i) y soltar (d) (ITEM-9)', () => {
+
+	function presionar(code: string): void {
+		PlayerViewController.resolverKeyDown({ code } as KeyboardEvent);
+	}
+
+	beforeEach(() => {
+		EventManager.reiniciar();
+		EventManager.agregar(jugador);
+		useStore.setState({ mensajesConsola: [], inventario: null, accionPendiente: null });
+	});
+
+	test('g con un item en el tile del jugador | lo recoge y consume el turno', () => {
+		const daga = EntidadFactory.crearItem('daga_oxidada');
+		tile(1, 1).agregarItem(daga);
+		const turno = jugador.aiComp.proximoTurno;
+
+		presionar('KeyG');
+
+		expect(jugador.inventarioComp.items).toContain(daga);
+		expect(tile(1, 1).items).toEqual([]);
+		expect(jugador.aiComp.proximoTurno).toBeGreaterThan(turno);
+	});
+
+	test('g sin items | lo avisa en la consola y no consume el turno', () => {
+		const turno = jugador.aiComp.proximoTurno;
+
+		presionar('KeyG');
+
+		expect(useStore.getState().mensajesConsola).toHaveLength(1);
+		expect(jugador.aiComp.proximoTurno).toBe(turno);
+	});
+
+	test('g con un item demasiado pesado | lo avisa en la consola, no lo recoge y no consume el turno', () => {
+		while (pesoCargado(jugador) + 3 <= jugador.inventarioComp.pesoMaximo) {
+			jugador.inventarioComp.items.push(EntidadFactory.crearItem('escudo_madera'));
+		}
+		const escudo = EntidadFactory.crearItem('escudo_madera');
+		tile(1, 1).agregarItem(escudo);
+		const turno = jugador.aiComp.proximoTurno;
+
+		presionar('KeyG');
+
+		expect(tile(1, 1).items).toEqual([escudo]);
+		expect(useStore.getState().mensajesConsola).toHaveLength(1);
+		expect(jugador.aiComp.proximoTurno).toBe(turno);
+	});
+
+	test('i | muestra el inventario con letras y el peso, sin consumir el turno; i otra vez lo cierra', () => {
+		const turno = jugador.aiComp.proximoTurno;
+
+		presionar('KeyI');
+
+		const inventario = useStore.getState().inventario;
+		expect(inventario.modo).toBe('ver');
+		expect(inventario.items).toEqual([expect.objectContaining({ letra: 'a', nombre: 'bread' })]);
+		expect(inventario.peso).toBeCloseTo(pesoCargado(jugador));
+		expect(inventario.pesoMaximo).toBe(jugador.inventarioComp.pesoMaximo);
+		expect(jugador.aiComp.proximoTurno).toBe(turno);
+
+		presionar('KeyI');
+
+		expect(useStore.getState().inventario).toBeNull();
+	});
+
+	test('d y la letra de un item | lo suelta en el tile del jugador, consume el turno y cierra el inventario', () => {
+		const pan = jugador.inventarioComp.items[0];
+		const turno = jugador.aiComp.proximoTurno;
+
+		presionar('KeyD');
+		expect(useStore.getState().inventario.modo).toBe('soltar');
+
+		presionar('KeyA');
+
+		expect(tile(1, 1).itemDeArriba).toBe(pan);
+		expect(jugador.inventarioComp.items).toEqual([]);
+		expect(jugador.aiComp.proximoTurno).toBeGreaterThan(turno);
+		expect(useStore.getState().inventario).toBeNull();
+	});
+
+	test('d y una letra sin item | no suelta nada y sigue esperando', () => {
+		presionar('KeyD');
+
+		presionar('KeyZ');
+
+		expect(jugador.inventarioComp.items).toHaveLength(1);
+		expect(useStore.getState().inventario.modo).toBe('soltar');
+	});
+
+	test('d y Escape | cancela sin soltar nada', () => {
+		presionar('KeyD');
+
+		presionar('Escape');
+
+		expect(useStore.getState().inventario).toBeNull();
+		expect(jugador.inventarioComp.items).toHaveLength(1);
+	});
+
+	test('d sin nada en el inventario | lo avisa en la consola y no abre el inventario', () => {
+		jugador.inventarioComp.items.length = 0;
+
+		presionar('KeyD');
+
+		expect(useStore.getState().inventario).toBeNull();
+		expect(useStore.getState().mensajesConsola).toHaveLength(1);
+	});
+
+	test('con el inventario abierto | el numpad no mueve al jugador', () => {
+		const posicion = { ...jugador.posicion };
+		presionar('KeyI');
+
+		presionar('Numpad6');
+
+		expect(jugador.posicion).toEqual(posicion);
 	});
 
 });

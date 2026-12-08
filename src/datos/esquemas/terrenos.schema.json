@@ -55,7 +55,8 @@
 								"PISO",
 								"SUBIDA",
 								"BAJADA",
-								"JUGADOR"
+								"JUGADOR",
+								"ABRE_PUERTAS"
 							]
 						}
 					},
@@ -66,6 +67,18 @@
 					"pisoEquivalente": {
 						"type": "string",
 						"pattern": "^[a-z][a-z0-9_]*$"
+					},
+					"abrir": {
+						"type": "string",
+						"pattern": "^[a-z][a-z0-9_]*$"
+					},
+					"cerrar": {
+						"type": "string",
+						"pattern": "^[a-z][a-z0-9_]*$"
+					},
+					"costoMovimiento": {
+						"type": "number",
+						"minimum": 1
 					}
 				},
 				"required": [
@@ -121,7 +134,8 @@
 								"PISO",
 								"SUBIDA",
 								"BAJADA",
-								"JUGADOR"
+								"JUGADOR",
+								"ABRE_PUERTAS"
 							]
 						}
 					},
@@ -132,6 +146,18 @@
 					"pisoEquivalente": {
 						"type": "string",
 						"pattern": "^[a-z][a-z0-9_]*$"
+					},
+					"abrir": {
+						"type": "string",
+						"pattern": "^[a-z][a-z0-9_]*$"
+					},
+					"cerrar": {
+						"type": "string",
+						"pattern": "^[a-z][a-z0-9_]*$"
+					},
+					"costoMovimiento": {
+						"type": "number",
+						"minimum": 1
 					},
 					"copiaDe": {
 						"type": "string",
@@ -192,7 +218,8 @@
 								"PISO",
 								"SUBIDA",
 								"BAJADA",
-								"JUGADOR"
+								"JUGADOR",
+								"ABRE_PUERTAS"
 							]
 						}
 					},
@@ -203,6 +230,18 @@
 					"pisoEquivalente": {
 						"type": "string",
 						"pattern": "^[a-z][a-z0-9_]*$"
+					},
+					"abrir": {
+						"type": "string",
+						"pattern": "^[a-z][a-z0-9_]*$"
+					},
+					"cerrar": {
+						"type": "string",
+						"pattern": "^[a-z][a-z0-9_]*$"
+					},
+					"costoMovimiento": {
+						"type": "number",
+						"minimum": 1
 					},
 					"copiaDe": {
 						"type": "string",

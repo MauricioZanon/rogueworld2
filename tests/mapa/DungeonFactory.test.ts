@@ -1,5 +1,6 @@
 import DungeonFactory from '../../src/mapa/dungeon/DungeonFactory';
 import Mapa from '../../src/mapa/Mapa';
+import Tile from '../../src/mapa/Tile';
 import RNG from '../../src/utils/RNG/RNG';
 
 const PREFERENCIAS_HABITACION = { minimo: 12, maximo: 20, tamañoMinimo: 5, tamañoMaximo: 10 };
@@ -32,6 +33,52 @@ describe('DungeonFactory', () => {
 
 		expect(factory.habitaciones.length).toBeGreaterThanOrEqual(PREFERENCIAS_HABITACION.minimo);
 		expect(factory.habitaciones.length).toBeLessThanOrEqual(PREFERENCIAS_HABITACION.maximo);
+	});
+
+	test('con varias semillas | hay items en algunas habitaciones, sobre el piso (ITEM-11)', () => {
+		let conItems = 0;
+		for (let i = 0; i < 10; i++) {
+			RNG.setSemilla(`items${ i }`);
+			Mapa.reiniciar();
+			const factory = new DungeonFactory({ posicionEntrada: { cx: 0, cy: 0, cz: 0, tx: 12, ty: 12 }, preferenciasHabitacion: PREFERENCIAS_HABITACION });
+			factory.crearDungeon();
+			factory.tilesConItems.forEach((tile) => {
+				expect(tile.items.length).toBeGreaterThan(0);
+				expect(tile.terreno.flags.has('PISO')).toBe(true);
+			});
+			conItems += factory.tilesConItems.length;
+		}
+
+		expect(conItems).toBeGreaterThan(10);
+	});
+
+	test.each(Array.from({ length: 10 }, (_, i) => `p${ i }`))('semilla %s | las entradas entre habitaciones son puertas cerradas, y abriéndolas se llega a todas (PUERTA-10)', (semilla) => {
+		RNG.setSemilla(semilla);
+		Mapa.reiniciar();
+		const entrada = { cx: 0, cy: 0, cz: 0, tx: 12, ty: 12 };
+		const factory = new DungeonFactory({ posicionEntrada: { ...entrada }, preferenciasHabitacion: PREFERENCIAS_HABITACION });
+
+		factory.crearDungeon();
+
+		expect(factory.puertas.length).toBe(factory.habitaciones.length - 1);
+		factory.puertas.forEach((puerta) => expect(puerta.terreno.id).toBe('puerta_cerrada'));
+		// Recorre los pisos y las puertas desde la escalera, en 4 direcciones.
+		const subida = Mapa.obtenerTile({ ...entrada, cz: 1 });
+		const vistos = new Set<Tile>([subida]);
+		const pendientes = [subida];
+		while (pendientes.length) {
+			Mapa.obtenerTilesAdyacentesOrtogonales(pendientes.pop().posicion).forEach((vecino) => {
+				const transitable = !vecino.terreno.flags.has('INTRANSITABLE') || vecino.terreno.abrir;
+				if (!vistos.has(vecino) && transitable) {
+					vistos.add(vecino);
+					pendientes.push(vecino);
+				}
+			});
+		}
+		factory.habitaciones.forEach((habitacion) => {
+			const interior = [...habitacion.pisos].filter((tile) => !habitacion.paredes.has(tile));
+			expect(interior.some((tile) => vistos.has(tile))).toBe(true);
+		});
 	});
 
 });

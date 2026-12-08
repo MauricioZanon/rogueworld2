@@ -1,0 +1,45 @@
+{
+	"$schema": "https://json-schema.org/draft/2020-12/schema",
+	"type": "array",
+	"items": {
+		"type": "object",
+		"properties": {
+			"id": {
+				"type": "string",
+				"pattern": "^[a-z][a-z0-9_]*$"
+			},
+			"nombre": {
+				"type": "string",
+				"pattern": "\\S"
+			},
+			"actitudPorDefecto": {
+				"type": "string",
+				"enum": [
+					"aliado",
+					"neutral",
+					"hostil"
+				]
+			},
+			"relaciones": {
+				"type": "object",
+				"propertyNames": {
+					"type": "string",
+					"pattern": "^[a-z][a-z0-9_]*$"
+				},
+				"additionalProperties": {
+					"type": "string",
+					"enum": [
+						"aliado",
+						"neutral",
+						"hostil"
+					]
+				}
+			}
+		},
+		"required": [
+			"id",
+			"nombre"
+		],
+		"additionalProperties": false
+	}
+}

@@ -5,6 +5,7 @@ import Entidad from '../entidades/Entidad';
  * - `PISO`: terreno transitable sobre el que se puede construir (lo usa la generación de dungeons).
  * - `SUBIDA` / `BAJADA`: features que permiten cambiar de nivel.
  * - `JUGADOR`: la entidad controlada por el jugador.
+ * - `ABRE_PUERTAS`: actores que pueden abrir y cerrar puertas (terrenos con `abrir` / `cerrar`).
  */
 export const FLAGS = [
 	'INTRANSITABLE',
@@ -13,6 +14,7 @@ export const FLAGS = [
 	'SUBIDA',
 	'BAJADA',
 	'JUGADOR',
+	'ABRE_PUERTAS',
 ] as const;
 
 export type Flag = typeof FLAGS[number];
@@ -25,8 +27,9 @@ export type Flag = typeof FLAGS[number];
 export const IDS_ENTIDADES = [
 	'piso_pasto', 'piso_tierra', 'piso_piedra', 'piso_madera', 'piso_ladrillo',
 	'pared_tierra', 'pared_piedra', 'pared_madera', 'pared_ladrillo',
-	'reja_hierro',
+	'reja_hierro', 'puerta_cerrada', 'puerta_abierta', 'agua_poco_profunda', 'agua_profunda',
 	'escalera_bajada', 'escalera_subida', 'tumba', 'sarcofago', 'huesos', 'altar',
+	'daga_oxidada', 'espada_corta', 'escudo_madera', 'hueso', 'pan',
 	'goblin', 'esqueleto', 'zombi', 'jugador',
 ] as const;
 

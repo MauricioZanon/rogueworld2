@@ -1,4 +1,5 @@
-import { esquemaActor, esquemaFeature, esquemaTerreno } from './definiciones';
+import { esquemaActor, esquemaFeature, esquemaItem, esquemaTerreno } from './definiciones';
+import { esquemaFaccion } from './facciones';
 import { esquemaEntrada } from './plantillas';
 import { z } from './zod';
 
@@ -12,6 +13,9 @@ const ARCHIVOS = {
 	terrenos: z.array(esquemaEntrada(esquemaTerreno)),
 	features: z.array(esquemaEntrada(esquemaFeature)),
 	actores: z.array(esquemaEntrada(esquemaActor)),
+	items: z.array(esquemaEntrada(esquemaItem)),
+	// Las facciones no son definiciones: no heredan.
+	facciones: z.array(esquemaFaccion),
 };
 
 export function generarEsquemasJson(): Record<string, object> {

@@ -14,6 +14,13 @@ export class MensajeConsola {
 	public getMensaje (): PalabrasEstiladas[] {
 		return this.mensaje;
 	}
+
+	/** Un mensaje de una sola parte, en el color de los avisos. */
+	public static aviso (texto: string): MensajeConsola {
+		const mensaje = new MensajeConsola();
+		mensaje.agregar({ texto, estilos: { color: '#bbb' } });
+		return mensaje;
+	}
 }
 
 export type PalabrasEstiladas = {

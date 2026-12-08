@@ -1,4 +1,5 @@
 import Entidad from '../../entidades/Entidad';
+import type Item from '../../entidades/Item';
 import Tile from '../../mapa/Tile';
 
 /** Los eventos de juego y los datos que lleva cada uno. */
@@ -7,6 +8,15 @@ export type EventosDeJuego = {
 	daño: { atacante: Entidad; objetivo: Entidad; tile: Tile; cantidad: number };
 	/** Un actor mató a otro, que ya no está en el mapa ni en la cola de turnos. */
 	muerte: { atacante: Entidad; objetivo: Entidad; tile: Tile };
+	/** Un actor recogió un item del tile: ya está en su inventario. */
+	recoger: { actor: Entidad; item: Item; tile: Tile };
+	/** Un actor soltó un item de su inventario: ya está en el tile. */
+	soltar: { actor: Entidad; item: Item; tile: Tile };
+	/**
+	 * El actor dejó de seguir su camino porque apareció un enemigo a la vista (`enemigo`, el nuevo más cercano) o
+	 * porque recibió daño (sin `enemigo`). No se emite cuando el camino se descarta por un obstáculo.
+	 */
+	caminoInterrumpido: { actor: Entidad; enemigo?: Entidad };
 };
 
 export type TipoEvento = keyof EventosDeJuego;

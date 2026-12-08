@@ -5,8 +5,11 @@ import { PosicionLocal, aplicarDireccion, obtenerGlobal, obtenerLocal } from '..
 import Tile from '../../../mapa/Tile';
 import { useStore } from '../../../store/store';
 import { EventManager } from '../../../utils/event-manager/eventManager';
-import { MAX_NODOS_POR_DEFECTO, aStar } from '../../../utils/path-finding/AStar';
+import { aStar } from '../../../utils/path-finding/AStar';
 import { describirParaElJugador } from '../utils/describirTile';
+import { MensajeConsola } from '../utils/MensajeConsola';
+import { puertasParaCerrar } from '../../../entidades/acciones/Cerrar';
+import { abrirInventario, recogerItem, resolverKeyDownInventario } from './controlInventario';
 
 const DIRECCIONES_NUMPAD: Record<string, Direccion> = {
 	Numpad1: SUDOESTE,
@@ -21,7 +24,8 @@ const DIRECCIONES_NUMPAD: Record<string, Direccion> = {
 
 /**
  * Traduce el teclado y los clics en acciones del jugador. Las acciones pasan por `EventManager.accionDelJugador`,
- * que las ignora si no es el turno del jugador.
+ * que las ignora si no es el turno del jugador. Los modos (mirar, una dirección pendiente, el inventario abierto) se
+ * quedan con todas las teclas mientras están activos. Lo del inventario está en `controlInventario.ts`.
  */
 export default class PlayerViewController {
 
@@ -31,6 +35,14 @@ export default class PlayerViewController {
 
 		if (useStore.getState().mirada) {
 			PlayerViewController.resolverKeyDownMirando(evento);
+			return;
+		}
+		if (useStore.getState().accionPendiente) {
+			PlayerViewController.resolverDireccionPendiente(evento);
+			return;
+		}
+		if (useStore.getState().inventario) {
+			resolverKeyDownInventario(evento);
 			return;
 		}
 
@@ -57,7 +69,49 @@ export default class PlayerViewController {
 				PlayerViewController.mirar(useStore.getState().player.posicion);
 				break;
 			}
+			case 'KeyC': {
+				PlayerViewController.cerrarPuerta();
+				break;
+			}
+			case 'KeyG': {
+				recogerItem();
+				break;
+			}
+			case 'KeyI': {
+				abrirInventario('ver');
+				break;
+			}
+			case 'KeyD': {
+				abrirInventario('soltar');
+				break;
+			}
 		}
+	}
+
+	/**
+	 * Cierra la única puerta abierta adyacente al jugador. Si hay varias, pide la dirección (ver
+	 * `resolverDireccionPendiente`); si no hay ninguna, lo avisa en la consola.
+	 */
+	private static cerrarPuerta(): void {
+		if (!EventManager.esTurnoDelJugador()) return;
+		const { player, agregarMensajeALaConsola, setAccionPendiente } = useStore.getState();
+		const puertas = puertasParaCerrar(player);
+		if (puertas.length === 0) {
+			agregarMensajeALaConsola(MensajeConsola.aviso('No hay ninguna puerta abierta al lado.'));
+		} else if (puertas.length === 1) {
+			EventManager.accionDelJugador((jugador) => Acciones.cerrar(jugador, puertas[0]));
+		} else {
+			setAccionPendiente({ accion: 'cerrar', pregunta: '¿Qué puerta cierras?' });
+		}
+	}
+
+	/** Pidiendo una dirección: el numpad la elige y ejecuta la acción; Escape (o cualquier otra tecla) la cancela. */
+	private static resolverDireccionPendiente(evento: KeyboardEvent): void {
+		const { accionPendiente, setAccionPendiente } = useStore.getState();
+		setAccionPendiente(null);
+		const direccion = DIRECCIONES_NUMPAD[evento.code];
+		if (!direccion || accionPendiente.accion !== 'cerrar') return;
+		EventManager.accionDelJugador((jugador) => Acciones.cerrar(jugador, Mapa.obtenerTile(jugador.posicion, direccion)));
 	}
 
 	/**
@@ -93,12 +147,10 @@ export default class PlayerViewController {
 		const jugador = useStore.getState().player;
 		const memoria = jugador.visionComp?.memoria;
 		if (!memoria?.has(tileDestino)) return;
-		const camino = aStar(
-			obtenerGlobal(jugador.posicion),
-			obtenerGlobal(tileDestino.posicion),
-			MAX_NODOS_POR_DEFECTO,
-			(tile) => memoria.has(tile)
-		);
+		const camino = aStar(obtenerGlobal(jugador.posicion), obtenerGlobal(tileDestino.posicion), {
+			puedePasar: (tile) => memoria.has(tile),
+			abrePuertas: jugador.flags.has('ABRE_PUERTAS'),
+		});
 		if (camino) {
 			jugador.movimientoComp.path = camino.map((posicion) => Mapa.obtenerTile(obtenerLocal(posicion)));
 		}

@@ -3,6 +3,7 @@ import { PosicionLocal } from '../mapa/Posicion';
 import { Flag } from '../types/types';
 import AIComp from './componentes/AIComp';
 import { MovimientoComp } from './componentes/MovimientoComp';
+import { InventarioComp } from './componentes/InventarioComp';
 import { StatsComp } from './componentes/StatsComp';
 import { VisionComp } from './componentes/VisionComp';
 import Definiciones from './Definiciones';
@@ -31,8 +32,8 @@ function componenteMixto<T>(datos: () => object, estado: object = {}): T {
  * - Los datos de la definición se leen con la misma API que una `Entidad` (`renderComp`, `flags`,
  *   `statsComp.base`...), sin copiarlos, y son de solo lectura: los `flags` y los stats base son los de la definición.
  * - El estado propio es lo único que cambia durante la partida: la posición (la asigna el tile), la salud actual, el
- *   estado de la IA y del movimiento, la memoria del FOV y el color de fondo, si la definición tiene uno (varía en
- *   cada instancia).
+ *   estado de la IA y del movimiento, la memoria del FOV, los items del inventario y el color de fondo, si la
+ *   definición tiene uno (varía en cada instancia).
  * - Se crea con `EntidadFactory.crearEntidad`; se guarda y se reconstruye con `serializar` / `deserializar`.
  */
 export default class Actor implements Entidad {
@@ -47,6 +48,8 @@ export default class Actor implements Entidad {
 	public readonly statsComp?: StatsComp;
 	public readonly visionComp?: VisionComp;
 	public readonly movimientoComp?: MovimientoComp;
+	/** Los items que lleva (estado) con el peso máximo de la definición. `EntidadFactory.crearEntidad` le da los iniciales. */
+	public readonly inventarioComp?: InventarioComp;
 	/** El color de fondo de esta instancia, si la definición tiene uno. */
 	public readonly colorFondoPropio?: string;
 	private readonly renderPropio?: DatosRender;
@@ -72,6 +75,9 @@ export default class Actor implements Entidad {
 		}
 		if (definicion.movimientoComp) {
 			this.movimientoComp = componenteMixto<MovimientoComp>(datosDe('movimientoComp'));
+		}
+		if (definicion.inventarioComp) {
+			this.inventarioComp = componenteMixto<InventarioComp>(datosDe('inventarioComp'), { items: [] });
 		}
 		if (definicion.aiComp) {
 			// La definición tiene los datos de la IA (los nombres de los estados); la instancia, su estado.
@@ -99,6 +105,10 @@ export default class Actor implements Entidad {
 
 	public get flags(): Set<Flag> {
 		return this.definicion.flags;
+	}
+
+	public get faccion(): string | undefined {
+		return this.definicion.faccion;
 	}
 
 	public get pisoEquivalente(): string | undefined {

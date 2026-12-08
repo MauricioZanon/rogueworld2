@@ -5,6 +5,7 @@ import HabitacionDungeon from './HabitacionDungeon';
 import RNG from '../../utils/RNG/RNG';
 import { Direcciones } from '../Direcciones';
 import Mapa from '../Mapa';
+import { IdEntidad } from '../../types/types';
 
 /**
  * Topes para los bucles de generación: si no hay lugar, el dungeon queda con menos habitaciones en vez de
@@ -12,6 +13,9 @@ import Mapa from '../Mapa';
  */
 const MAX_INTENTOS_HABITACION = 1000;
 const MAX_INTENTOS_ENTRADA = 1000;
+/** Cada habitación, salvo la de entrada, tiene esta probabilidad de tener un item, elegido de ITEMS_DEL_DUNGEON. */
+const CHANCE_ITEM_POR_HABITACION = 0.4;
+const ITEMS_DEL_DUNGEON: IdEntidad[] = ['daga_oxidada', 'espada_corta', 'escudo_madera', 'pan'];
 
 /**
  * Un dungeon de habitaciones rectangulares conectadas por puertas, bajo la escalera de `posicionEntrada`.
@@ -19,6 +23,10 @@ const MAX_INTENTOS_ENTRADA = 1000;
  */
 export default class DungeonFactory {
 	public habitaciones: HabitacionDungeon[] = [];
+	/** Las puertas entre habitaciones: una por cada habitación, salvo la de entrada. */
+	public puertas: Tile[] = [];
+	/** Los tiles donde dejó un item. */
+	public tilesConItems: Tile[] = [];
 
 	public constructor(private readonly preferencias: PreferenciasDungeon) { }
 
@@ -31,6 +39,19 @@ export default class DungeonFactory {
 		for (let intento = 0; this.habitaciones.length < cantidadHabitaciones && intento < MAX_INTENTOS_HABITACION; intento++) {
 			this.crearHabitacion();
 		}
+		this.colocarItems();
+	}
+
+	/** Al final, con todas las habitaciones hechas: una habitación posterior puede pisar las paredes de otra. */
+	private colocarItems(): void {
+		this.habitaciones.slice(1).forEach((habitacion) => {
+			if (RNG.getRandom() >= CHANCE_ITEM_POR_HABITACION) return;
+			const pisos = [...habitacion.pisos].filter((tile) => tile.terreno.flags.has('PISO') && !tile.feature);
+			if (!pisos.length) return;
+			const tile = RNG.getElementoRandom(pisos);
+			tile.agregarItem(EntidadFactory.crearItem(RNG.getElementoRandom(ITEMS_DEL_DUNGEON)));
+			this.tilesConItems.push(tile);
+		});
 	}
 
 	private colocarEscaleras(): void {
@@ -70,7 +91,8 @@ export default class DungeonFactory {
 
 		if (this.validarAreaParaHabitacion(areaHabitacion)) {
 			this.habitaciones.push(new HabitacionDungeon(areaHabitacion));
-			entrada.terreno = EntidadFactory.obtenerDefinicion('piso_ladrillo');
+			entrada.terreno = EntidadFactory.obtenerDefinicion('puerta_cerrada');
+			this.puertas.push(entrada);
 		}
 	}
 
@@ -115,8 +137,9 @@ export default class DungeonFactory {
 		return pisosAdyacentes.length === 1;
 	}
 
+	/** El área no pisa pisos ni puertas de otra habitación: taparía la puerta y dejaría habitaciones sin salida. */
 	private validarAreaParaHabitacion(area: Tile[][]): boolean {
-		return !area.flat().some((tile) => tile.terreno?.flags.has('PISO'));
+		return !area.flat().some(({ terreno }) => terreno?.flags.has('PISO') || terreno?.abrir || terreno?.cerrar);
 	}
 }
 

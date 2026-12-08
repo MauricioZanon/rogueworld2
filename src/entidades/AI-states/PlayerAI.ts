@@ -1,27 +1,27 @@
 import { Direcciones } from '../../mapa/Direcciones';
 import { distanciaEntre as distancia } from '../../mapa/Posicion';
+import { puedeAbrir } from '../acciones/puertas';
 import Acciones from '../acciones/Acciones';
 import Entidad from '../Entidad';
+import { sonEnemigos } from '../Facciones';
 import { Vigilancia } from '../componentes/MovimientoComp';
+import { Eventos } from '../../utils/eventos/Eventos';
 import AIState from './AIState';
 
 export default class PlayerAI implements AIState {
 
-	public exitState(): void {
-		throw new Error('Method not implemented.');
-	}
-	enterState(): void {
-		throw new Error('Method not implemented.');
-	}
-
 	/**
 	 * Da el próximo paso de `movimientoComp.path`. Descarta el camino sin atacar ni consumir el turno (el
 	 * `EventManager` vuelve a esperar el input) si el paso no es adyacente, está ocupado por un actor o es
-	 * intransitable, o si desde el turno anterior apareció un enemigo a la vista o el jugador recibió daño.
+	 * intransitable, o si desde el turno anterior apareció un enemigo a la vista o el jugador recibió daño. Si el paso
+	 * es una puerta cerrada que puede abrir, la abre (consume el turno) y da el paso en el turno siguiente. Si lo
+	 * interrumpe un enemigo o el daño, emite `caminoInterrumpido` con el motivo.
 	 */
 	public actuar(entidad: Entidad): boolean {
 		const path = entidad.movimientoComp.path;
-		if (this.hayQueInterrumpir(entidad)) {
+		const interrupcion = this.buscarInterrupcion(entidad);
+		if (interrupcion) {
+			Eventos.emitir('caminoInterrumpido', { actor: entidad, ...interrupcion });
 			return this.descartarCamino(entidad);
 		}
 		// Un paso igual a la posición actual no es un movimiento.
@@ -34,9 +34,14 @@ export default class PlayerAI implements AIState {
 		}
 
 		const siguiente = path[0];
-		if (distancia(entidad.posicion, siguiente.posicion) !== 1 ||
-				siguiente.actor ||
-				siguiente.terreno.flags.has('INTRANSITABLE')) {
+		if (distancia(entidad.posicion, siguiente.posicion) !== 1 || siguiente.actor) {
+			return this.descartarCamino(entidad);
+		}
+		if (puedeAbrir(entidad, siguiente)) {
+			// Abrir la puerta consume el turno; el paso queda para el turno siguiente.
+			return Acciones.abrir(entidad, siguiente) || this.descartarCamino(entidad);
+		}
+		if (siguiente.terreno.flags.has('INTRANSITABLE')) {
 			return this.descartarCamino(entidad);
 		}
 		path.shift();
@@ -53,9 +58,10 @@ export default class PlayerAI implements AIState {
 	/**
 	 * Compara lo que ve el jugador ahora con lo que veía al empezar su turno anterior en este mismo camino, y lo
 	 * guarda para el próximo. Un enemigo que ya estaba a la vista al hacer clic no interrumpe; uno que sale de la
-	 * vista y vuelve a entrar, sí. En el primer turno de un camino solo se guarda.
+	 * vista y vuelve a entrar, sí. En el primer turno de un camino solo se guarda. Devuelve el motivo para
+	 * interrumpir el camino (el enemigo nuevo más cercano tiene prioridad sobre el daño), o `null` si no hay.
 	 */
-	private hayQueInterrumpir(entidad: Entidad): boolean {
+	private buscarInterrupcion(entidad: Entidad): { enemigo?: Entidad } | null {
 		const movimiento = entidad.movimientoComp;
 		const anterior = movimiento.vigilancia?.path === movimiento.path ? movimiento.vigilancia : undefined;
 		const actual: Vigilancia = {
@@ -64,18 +70,22 @@ export default class PlayerAI implements AIState {
 			salud: entidad.statsComp?.salud.actual,
 		};
 		movimiento.vigilancia = actual;
-		if (!anterior) return false;
-		const aparecioUnEnemigo = [...actual.enemigosVisibles].some((enemigo) => !anterior.enemigosVisibles.has(enemigo));
-		return aparecioUnEnemigo || actual.salud < anterior.salud;
+		if (!anterior) return null;
+		const nuevos = [...actual.enemigosVisibles].filter((enemigo) => !anterior.enemigosVisibles.has(enemigo));
+		if (nuevos.length) {
+			const masCercano = nuevos.reduce((a, b) => (distancia(entidad.posicion, b.posicion) < distancia(entidad.posicion, a.posicion) ? b : a));
+			return { enemigo: masCercano };
+		}
+		return actual.salud < anterior.salud ? {} : null;
 	}
 
 }
 
-/** Los actores que ve la entidad. Mientras no haya facciones, cualquier otro actor es un enemigo. */
+/** Los enemigos (`sonEnemigos`) que ve la entidad: los neutrales y los aliados no interrumpen el camino. */
 function enemigosVisibles(entidad: Entidad): Set<Entidad> {
 	const enemigos = new Set<Entidad>();
 	entidad.visionComp?.tilesVisibles?.forEach((tile) => {
-		if (tile.actor && tile.actor !== entidad) enemigos.add(tile.actor);
+		if (tile.actor && sonEnemigos(entidad, tile.actor)) enemigos.add(tile.actor);
 	});
 	return enemigos;
 }

@@ -1,10 +1,11 @@
 import Entidad from '../Entidad';
 
-export default interface AIState {
+/** Un estado de IA (`idle`, `combat`, `searching`). Para pasar de uno a otro, `cambiarEstado` (`percepcion.ts`). */
+interface AIState {
 
 	/** Ejecuta la acción del turno. Devuelve `true` si consumió el turno. */
 	actuar(entidad: Entidad): boolean;
-	exitState();
-	enterState();
-	
+
 }
+
+export default AIState;

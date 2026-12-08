@@ -6,23 +6,34 @@ import Tile from '../../mapa/Tile';
 /** Alcanza para cruzar la pantalla con desvíos. El mundo es infinito: sin un límite, un destino inalcanzable cuelga el juego. */
 export const MAX_NODOS_POR_DEFECTO = 2000;
 
+export type OpcionesAStar = {
+	/** Cuántos tiles revisa, como máximo, antes de darse por vencido. Por defecto, `MAX_NODOS_POR_DEFECTO`. */
+	maxNodos?: number,
+	/** Un filtro extra: solo pasa por los tiles que acepta (por ejemplo, los que el jugador conoce). */
+	puedePasar?: (tile: Tile) => boolean,
+	/** Las puertas cerradas son transitables, con un paso extra de costo: el turno de abrirlas. */
+	abrePuertas?: boolean,
+};
+
 /**
- * Camino más corto entre dos posiciones del mismo nivel, moviéndose en 8 direcciones con costo 1 por paso.
- * Solo atraviesa tiles sin `INTRANSITABLE` que además acepte `puedePasar` (por ejemplo, los que el jugador conoce);
+ * Camino más barato entre dos posiciones del mismo nivel, moviéndose en 8 direcciones. Cada paso cuesta el
+ * `costoMovimiento` del terreno (1 si no tiene), más 1 si hay que abrir una puerta.
+ * Solo atraviesa tiles sin `INTRANSITABLE` (o puertas cerradas, con `abrePuertas`) que además acepte `puedePasar`;
  * ignora a los actores.
  * @returns los pasos sin incluir el origen (el primero es adyacente a él), o `null` si no hay camino,
  * si el destino es el origen o es intransitable, o si la búsqueda revisa más de `maxNodos` tiles.
  */
-export function aStar(
-	origen: PosicionGlobal,
-	destino: PosicionGlobal,
-	maxNodos = MAX_NODOS_POR_DEFECTO,
-	puedePasar: (tile: Tile) => boolean = () => true
-): PosicionGlobal[] | null {
-	const esIntransitable = (posicion: PosicionGlobal): boolean => {
+export function aStar(origen: PosicionGlobal, destino: PosicionGlobal, opciones: OpcionesAStar = {}): PosicionGlobal[] | null {
+	const { maxNodos = MAX_NODOS_POR_DEFECTO, puedePasar = () => true, abrePuertas = false } = opciones;
+	/** El costo de entrar al tile, o `null` si no se puede. */
+	const costoDeEntrar = (posicion: PosicionGlobal): number | null => {
 		const tile = Mapa.obtenerTile(obtenerLocal(posicion));
-		return tile.terreno.flags.has('INTRANSITABLE') || !puedePasar(tile);
+		if (!puedePasar(tile)) return null;
+		const costo = tile.terreno.costoMovimiento ?? 1;
+		if (abrePuertas && tile.terreno.abrir) return costo + 1;
+		return tile.terreno.flags.has('INTRANSITABLE') ? null : costo;
 	};
+	const esIntransitable = (posicion: PosicionGlobal): boolean => costoDeEntrar(posicion) === null;
 
 	validar(origen, 'origen');
 	validar(destino, 'destino');
@@ -50,12 +61,15 @@ export function aStar(
 		}
 		cerrados.add(claveActual);
 
-		const costoVecino = costos.get(claveActual) + 1;
+		const costoActual = costos.get(claveActual);
 		for (const direccion of Direcciones.TODAS) {
 			const vecino: PosicionGlobal = { x: actual.x + direccion.x, y: actual.y + direccion.y, z: actual.z };
 			const claveVecino = clave(vecino);
-			if (cerrados.has(claveVecino) || costoVecino >= (costos.get(claveVecino) ?? Infinity)) continue;
-			if (esIntransitable(vecino)) continue;
+			if (cerrados.has(claveVecino)) continue;
+			const costoPaso = costoDeEntrar(vecino);
+			if (costoPaso === null) continue;
+			const costoVecino = costoActual + costoPaso;
+			if (costoVecino >= (costos.get(claveVecino) ?? Infinity)) continue;
 			costos.set(claveVecino, costoVecino);
 			vieneDe.set(claveVecino, actual);
 			abiertos.insertar(vecino, costoVecino + distancia(vecino, destino));
@@ -71,7 +85,7 @@ function validar(posicion: PosicionGlobal, nombre: string): void {
 	}
 }
 
-/** Distancia de Chebyshev: con diagonales de costo 1 es la cantidad mínima de pasos, así que no sobrestima. */
+/** Distancia de Chebyshev: la cantidad mínima de pasos. Ningún paso cuesta menos de 1, así que no sobrestima. */
 function distancia(a: PosicionGlobal, b: PosicionGlobal): number {
 	return Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y));
 }

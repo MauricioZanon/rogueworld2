@@ -1,5 +1,10 @@
 /* GAME SCREEN */
 
+/* Como el <slot> que había antes: el canvas se ubica como si el contenedor no existiera. */
+#player-view-container {
+    display: contents;
+}
+
 #player-view-container>canvas {
     width: 75%;
     height: 100vh;
@@ -28,6 +33,14 @@
     text-align: center;
 }
 
+.volver-al-menu {
+    display: block;
+    margin: 4px auto 8px;
+    font-size: 1rem;
+    font-weight: normal;
+    color: white;
+}
+
 /* MIRAR */
 
 .mirada {
@@ -46,6 +59,40 @@
     color: #888;
     font-size: 0.75rem;
     margin-top: 4px;
+}
+
+/* PREGUNTA (una acción que espera una dirección) */
+
+.pregunta {
+    margin: 8px 3%;
+    padding: 4px 8px;
+    border: 1px solid #7fb3ff;
+    border-radius: 6px;
+    color: #7fb3ff;
+}
+
+/* ITEMS */
+
+.items-aqui {
+    margin: 4px 3%;
+    color: #ddd;
+}
+
+.inventario {
+    margin: 8px 3%;
+    padding: 4px 8px;
+    border: 1px solid #b9d98c;
+    border-radius: 6px;
+}
+
+.inventario-titulo {
+    color: #b9d98c;
+    font-weight: bold;
+}
+
+.inventario-peso {
+    color: #888;
+    font-weight: normal;
 }
 
 /* CONSOLA */

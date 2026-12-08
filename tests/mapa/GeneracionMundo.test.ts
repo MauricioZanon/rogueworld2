@@ -210,7 +210,7 @@ describe('mundo inicial', () => {
 		return null;
 	}
 
-	/** Los tiles transitables alcanzables desde el tile, caminando en 8 direcciones (con un tope). */
+	/** Los tiles transitables alcanzables desde el tile, caminando en 8 direcciones y abriendo puertas (con un tope). */
 	function alcanzables(desde: Tile, tope = 20000): Tile[] {
 		const vistos = new Set<Tile>([desde]);
 		const pendientes = [desde];
@@ -218,7 +218,7 @@ describe('mundo inicial', () => {
 			const { x, y, z } = obtenerGlobal(pendientes.pop().posicion);
 			Direcciones.TODAS.forEach((d) => {
 				const vecino = tileGlobal(x + d.x, y + d.y, z);
-				if (!vistos.has(vecino) && !vecino.terreno.flags.has('INTRANSITABLE')) {
+				if (!vistos.has(vecino) && (!vecino.terreno.flags.has('INTRANSITABLE') || vecino.terreno.abrir)) {
 					vistos.add(vecino);
 					pendientes.push(vecino);
 				}
@@ -245,6 +245,36 @@ describe('mundo inicial', () => {
 		const terrenos = EntidadRepository.obtenerEntidades().filter((entidad) => entidad.tipo === Tipo.TERRENO);
 		expect(terrenos.length).toBeGreaterThan(0);
 		terrenos.forEach((terreno) => expect(terrenosVisibles).toContain(terreno.id));
+	});
+
+	test.each(SEMILLAS)('semilla %s | el claro inicial conserva el terreno natural y solo convierte en piso lo intransitable', (semilla) => {
+		crearMundo(semilla);
+		// El terreno de un chunk depende solo de la semilla y sus coordenadas: este es el de antes del claro.
+		const natural = crearChunk({ cx: 0, cy: 0, cz: 0 });
+
+		// Las filas 8 y 9 son el muestrario; el claro va de (8,8) a (17,13).
+		for (let tx = 8; tx <= 17; tx++) {
+			for (let ty = 10; ty <= 13; ty++) {
+				const antes = natural.obtenerTile({ tx, ty }).terreno;
+				const ahora = Mapa.obtenerTile({ cx: 0, cy: 0, cz: 0, tx, ty }).terreno;
+				expect(ahora.flags.has('INTRANSITABLE')).toBe(false);
+				if (!antes.flags.has('INTRANSITABLE')) {
+					expect(ahora).toBe(antes);
+				}
+			}
+		}
+	});
+
+	test('el claro inicial no es un rectángulo de pasto si el terreno natural es otro', () => {
+		// Con esta semilla, el terreno alrededor del jugador es tierra.
+		const semilla = SEMILLAS.find((s) => {
+			RNG.setSemilla(s);
+			return crearChunk({ cx: 0, cy: 0, cz: 0 }).obtenerTile({ tx: 12, ty: 12 }).terreno.id === 'piso_tierra';
+		});
+		expect(semilla).toBeDefined();
+		crearMundo(semilla);
+
+		expect(Mapa.obtenerTile(jugador.posicion).terreno.id).toBe('piso_tierra');
 	});
 
 	test.each(SEMILLAS)('semilla %s | la entrada de la cueva está 4 chunks al norte de (0,0) y lleva a la cueva con los goblins', (semilla) => {

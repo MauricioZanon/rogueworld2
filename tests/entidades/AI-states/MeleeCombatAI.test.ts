@@ -160,6 +160,7 @@ describe('combate', () => {
 		turno(goblin);
 		expect(goblin.aiComp.estadoActual).toBe('searching');
 		expect(goblin.aiComp.ultimaPosicionVista).toBeUndefined();
+		expect(goblin.aiComp.busqueda?.centro).toEqual(local(9, 3));
 	});
 
 	test('en combate, ve al jugador | recuerda dónde lo vio', () => {

@@ -1,6 +1,6 @@
 import { Tipo } from '../../entidades/Tipos';
 import { FLAGS } from '../../types/types';
-import { esquemaIA, esquemaMovimiento, esquemaNombre, esquemaRender, esquemaStats, esquemaVision } from './componentes';
+import { esquemaIA, esquemaInventario, esquemaMovimiento, esquemaNombre, esquemaRender, esquemaStats, esquemaVision } from './componentes';
 import { z } from './zod';
 
 /** Formato de los ids de las definiciones: minúsculas, dígitos y guiones bajos, empezando por una letra. */
@@ -27,6 +27,15 @@ export const esquemaTerreno = z.strictObject({
 	tipo: z.literal(Tipo.TERRENO),
 	/** Id del terreno en que se convierte al excavarlo: tiene que ser un terreno con el flag `PISO`. */
 	pisoEquivalente: esquemaId.optional(),
+	/** Una puerta cerrada: el id del terreno en que se convierte al abrirla (la puerta abierta). */
+	abrir: esquemaId.optional(),
+	/** Una puerta abierta: el id del terreno en que se convierte al cerrarla (la puerta cerrada). */
+	cerrar: esquemaId.optional(),
+	/**
+	 * Cuánto más tarda el próximo turno de un actor que entra en este terreno (por ejemplo, 2 en el agua poco
+	 * profunda). Sin el campo, 1. No puede ser menor que 1: el A* supone que ningún paso cuesta menos.
+	 */
+	costoMovimiento: z.number().min(1).optional(),
 });
 
 export const esquemaFeature = z.strictObject({
@@ -37,16 +46,27 @@ export const esquemaFeature = z.strictObject({
 export const esquemaActor = z.strictObject({
 	...camposComunes,
 	tipo: z.literal(Tipo.ACTOR),
+	/** El id de su facción (`facciones.json`): decide a quién ataca. Sin facción, es neutral con quien no le sea hostil. */
+	faccion: esquemaId.optional(),
 	statsComp: esquemaStats.optional(),
 	visionComp: esquemaVision.optional(),
 	aiComp: esquemaIA.optional(),
 	movimientoComp: esquemaMovimiento.optional(),
+	/** Puede cargar items (y empieza con los de `inicial`). */
+	inventarioComp: esquemaInventario.optional(),
 });
 
-const TIPOS_DEFINIDOS = [Tipo.TERRENO, Tipo.FEATURE, Tipo.ACTOR];
+export const esquemaItem = z.strictObject({
+	...camposComunes,
+	tipo: z.literal(Tipo.ITEM),
+	/** En kg. */
+	peso: z.number().nonnegative(),
+});
+
+const TIPOS_DEFINIDOS = [Tipo.TERRENO, Tipo.FEATURE, Tipo.ACTOR, Tipo.ITEM];
 
 /** Cualquier definición: el campo `tipo` decide con qué esquema se valida el resto. */
-export const esquemaDefinicion = z.discriminatedUnion('tipo', [esquemaTerreno, esquemaFeature, esquemaActor], {
+export const esquemaDefinicion = z.discriminatedUnion('tipo', [esquemaTerreno, esquemaFeature, esquemaActor, esquemaItem], {
 	error: (problema) => problema.code === 'invalid_union'
 		? `inválido: se esperaba ${ TIPOS_DEFINIDOS.join(', ') }`
 		: undefined,
@@ -55,4 +75,5 @@ export const esquemaDefinicion = z.discriminatedUnion('tipo', [esquemaTerreno, e
 export type DefinicionTerreno = z.infer<typeof esquemaTerreno>;
 export type DefinicionFeature = z.infer<typeof esquemaFeature>;
 export type DefinicionActor = z.infer<typeof esquemaActor>;
+export type DefinicionItem = z.infer<typeof esquemaItem>;
 export type Definicion = z.infer<typeof esquemaDefinicion>;

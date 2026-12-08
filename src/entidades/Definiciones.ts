@@ -1,9 +1,10 @@
 import { congelarDefinicion } from './congelarDefinicion';
 import Entidad from './Entidad';
 import EntidadRepository from './EntidadRepository';
+import { Facciones } from './Facciones';
 
 /**
- * Registro de las definiciones de los datos, compartidas y congeladas, por id. Las carga al importarse: un error en
+ * Registro de las definiciones de los datos, compartidas y congeladas, por id (y, al recargar, de las facciones). Las carga al importarse: un error en
  * los datos aparece al arrancar. Las instancias de actores (`Actor`) buscan acá su definición cada vez que leen un
  * dato, así que `recargar` (por ejemplo, después de rebalancear los datos) llega también a los actores existentes.
  */
@@ -17,9 +18,11 @@ export default class Definiciones {
 	 * guardando las definiciones de terreno y feature que tenían hasta que se les asigne otra.
 	 */
 	public static recargar(): void {
-		const { definiciones, abstractas } = EntidadRepository.obtenerDefiniciones();
+		const { definiciones, abstractas, facciones } = EntidadRepository.obtenerDefiniciones();
 		Definiciones.definiciones = new Map(definiciones.map((definicion) => [definicion.id, congelarDefinicion(definicion)]));
 		Definiciones.abstractas = new Set(abstractas);
+		// Un repositorio de prueba puede no tener facciones.
+		Facciones.cargar(facciones ?? []);
 	}
 
 	/** La definición compartida e inmutable. Lanza un error si el id no existe o es de una definición abstracta. */

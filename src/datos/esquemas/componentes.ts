@@ -35,6 +35,7 @@ export const esquemaStatsBase = z.strictObject({
 
 export const esquemaSalud = z.strictObject({
 	max: z.number().positive(),
+	/** Puntos de salud por minuto de juego (ver `entidades/regeneracion.ts`). */
 	regeneracion: z.number().nonnegative(),
 	/** La salud actual es estado de la partida: la inicializa `crearEntidad` con `max`. */
 	actual: z.never({ error: 'es estado de la partida, no va en los datos: la salud inicial es la máxima' }).optional(),
@@ -64,6 +65,13 @@ export const esquemaMovimiento = z.strictObject({
 	tipoMovimiento: z.enum(['walk']),
 });
 
+export const esquemaInventario = z.strictObject({
+	/** Cuántos kg puede cargar. */
+	pesoMaximo: z.number().positive(),
+	/** Los ids de los items con los que se crea cada instancia (tienen que ser items existentes). */
+	inicial: z.array(z.string()).optional(),
+});
+
 export type DatosNombre = z.infer<typeof esquemaNombre>;
 export type DatosRender = z.infer<typeof esquemaRender>;
 export type DatosStatsBase = z.infer<typeof esquemaStatsBase>;
@@ -72,3 +80,4 @@ export type DatosStats = z.infer<typeof esquemaStats>;
 export type DatosVision = z.infer<typeof esquemaVision>;
 export type DatosIA = z.infer<typeof esquemaIA>;
 export type DatosMovimiento = z.infer<typeof esquemaMovimiento>;
+export type DatosInventario = z.infer<typeof esquemaInventario>;

@@ -1,0 +1,62 @@
+[
+	{
+		"id": "daga_oxidada",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "rusty dagger"
+		},
+		"renderComp": {
+			"simbolo": ")",
+			"colorSimbolo": "#a8836a"
+		},
+		"peso": 0.5
+	},
+	{
+		"id": "espada_corta",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "short sword"
+		},
+		"renderComp": {
+			"simbolo": ")",
+			"colorSimbolo": "#d6dde4"
+		},
+		"peso": 1.5
+	},
+	{
+		"id": "escudo_madera",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "wooden shield"
+		},
+		"renderComp": {
+			"simbolo": "[",
+			"colorSimbolo": "#b07a43"
+		},
+		"peso": 3
+	},
+	{
+		"id": "hueso",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "bone"
+		},
+		"renderComp": {
+			"simbolo": "-",
+			"colorSimbolo": "#e3dcc2"
+		},
+		"peso": 0.2
+	},
+	{
+		"id": "pan",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "bread"
+		},
+		"renderComp": {
+			"simbolo": "%",
+			"colorSimbolo": "#d9a35b"
+		},
+		"peso": 0.3
+	}
+]

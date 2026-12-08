@@ -17,8 +17,8 @@ function tileGlobal(x: number, y: number, z: number): Tile {
 }
 
 /**
- * Los tiles transitables alcanzables desde el tile, caminando en 8 direcciones, sin alejarse más de `radio` tiles
- * de la entrada: afuera, el pasto sigue indefinidamente.
+ * Los tiles transitables alcanzables desde el tile, caminando en 8 direcciones y abriendo puertas, sin alejarse más
+ * de `radio` tiles de la entrada: afuera, el pasto sigue indefinidamente.
  */
 function alcanzables(desde: Tile, radio = 20): Set<Tile> {
 	const vistos = new Set<Tile>([desde]);
@@ -28,7 +28,7 @@ function alcanzables(desde: Tile, radio = 20): Set<Tile> {
 		Direcciones.TODAS.forEach((d) => {
 			if (Math.max(Math.abs(x + d.x - X), Math.abs(y + d.y - Y)) > radio) return;
 			const vecino = tileGlobal(x + d.x, y + d.y, z);
-			if (!vistos.has(vecino) && !vecino.terreno.flags.has('INTRANSITABLE')) {
+			if (!vistos.has(vecino) && (!vecino.terreno.flags.has('INTRANSITABLE') || vecino.terreno.abrir)) {
 				vistos.add(vecino);
 				pendientes.push(vecino);
 			}
@@ -54,6 +54,8 @@ describe('cementerio en la superficie', () => {
 		const bajada = tileGlobal(X, Y, 0);
 		expect(bajada.feature?.flags.has('BAJADA')).toBe(true);
 		expect(bajada.terreno.id).toBe('piso_piedra');
+		// La puerta del mausoleo, al sur de la escalera (PUERTA-10).
+		expect(tileGlobal(X, Y + 2, 0).terreno.id).toBe('puerta_cerrada');
 		// Afuera de la cerca, en una esquina del margen despejado.
 		const afuera = tileGlobal(X - 12, Y - 8, 0);
 		expect(afuera.estaLibre()).toBe(true);
@@ -125,6 +127,8 @@ describe('cripta', () => {
 
 		expect(cementerio.osario).not.toBeNull();
 		expect(cementerio.osario.feature.id).toBe('altar');
+		// Sobre el altar, una espada corta (ITEM-11).
+		expect(cementerio.osario.items.map((item) => item.id)).toEqual(['espada_corta']);
 		const { x, y } = obtenerGlobal(cementerio.osario.posicion);
 		expect(Math.abs(x - X) + Math.abs(y - Y)).toBeGreaterThanOrEqual(8);
 	});

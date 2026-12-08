@@ -10,12 +10,13 @@ jest.mock('fs', () => ({
 
 describe('EntidadRepository', () => {
 
-	test('sin acceso a fs | carga todas las definiciones de los archivos de datos (las usables y las abstractas)', () => {
-		const { definiciones, abstractas } = EntidadRepository.obtenerDefiniciones();
-		const ids = [...definiciones.map((entidad) => entidad.id), ...abstractas];
+	test('sin acceso a fs | carga todas las definiciones de los archivos de datos (las usables y las abstractas) y las facciones', () => {
+		const { definiciones, abstractas, facciones } = EntidadRepository.obtenerDefiniciones();
+		const ids = [...definiciones.map((entidad) => entidad.id), ...abstractas, ...facciones.map((faccion) => faccion.id)];
 		const idsJson = ARCHIVOS_DE_DATOS.flatMap((archivo) => archivo.datos as { id: string }[]).map((entidad) => entidad.id);
 
 		expect(definiciones.length).toBeGreaterThan(0);
+		expect(facciones.length).toBeGreaterThan(0);
 		expect(ids.sort()).toEqual(idsJson.sort());
 	});
 

@@ -1,4 +1,5 @@
 import Entidad from '../../entidades/Entidad';
+import { regenerar } from '../../entidades/regeneracion';
 import RNG from '../RNG/RNG';
 import { Tiempo } from '../tiempo/Tiempo';
 
@@ -49,6 +50,7 @@ export namespace EventManager {
 			if (esJugador(entidad)) {
 				if (jugadorActuo || !tieneCamino(entidad)) return;
 				jugadorActuo = true;
+				entidad.aiComp.multiplicadorDeCosto = 1;
 				const { estadoActual, estados } = entidad.aiComp;
 				if (estados[estadoActual].actuar(entidad)) {
 					reprogramar(entidad);
@@ -70,6 +72,7 @@ export namespace EventManager {
 		if (jugador.movimientoComp) {
 			jugador.movimientoComp.path = [];
 		}
+		jugador.aiComp.multiplicadorDeCosto = 1;
 		const consumioTurno = accion(jugador);
 		if (consumioTurno) {
 			reprogramar(jugador);
@@ -109,6 +112,7 @@ export namespace EventManager {
 
 	function actuarIA(entidad: Entidad): void {
 		const { estadoActual, estados } = entidad.aiComp;
+		entidad.aiComp.multiplicadorDeCosto = 1;
 		for (let intento = 0; intento < MAX_INTENTOS; intento++) {
 			if (estados[estadoActual].actuar(entidad)) break;
 		}
@@ -125,11 +129,19 @@ export namespace EventManager {
 		}
 	}
 
-	/** Le cobra el costo de la acción y la reubica en la cola, salvo que haya muerto. */
+	/**
+	 * Le cobra el costo de la acción (≈ 1 segundo, por el multiplicador que haya fijado la acción, por ejemplo al
+	 * entrar al agua) y la reubica en la cola, salvo que haya muerto. Durante la acción regenera salud.
+	 */
 	function reprogramar(entidad: Entidad): void {
 		quitar(entidad);
-		if (!entidad.aiComp.estaActivo) return;
-		entidad.aiComp.proximoTurno += RNG.getRandomEntre(900, 1100);
+		const ia = entidad.aiComp;
+		const multiplicador = ia.multiplicadorDeCosto ?? 1;
+		ia.multiplicadorDeCosto = 1;
+		if (!ia.estaActivo) return;
+		const costo = Math.round(RNG.getRandomEntre(900, 1100) * multiplicador);
+		ia.proximoTurno += costo;
+		regenerar(entidad, costo);
 		insertarOrdenado(entidad);
 	}
 

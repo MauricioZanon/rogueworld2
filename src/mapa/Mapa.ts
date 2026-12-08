@@ -89,9 +89,9 @@ export default class Mapa {
 			modificarTy(copiaPos, -Math.floor(alto/2));
 		}
 		const auxPos = {...copiaPos};
-		for (let i = 0;i < ancho;i++) {
+		for (let i = 0; i < ancho; i++) {
 			resultado[i] = [];
-			for (let j = 0;j < alto;j++) {
+			for (let j = 0; j < alto; j++) {
 				resultado[i][j] = this.obtenerTile(auxPos);
 				modificarTy(auxPos, 1);
 			}

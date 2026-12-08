@@ -35,7 +35,8 @@
 		"no-lone-blocks": "warn",
 		"no-lonely-if": "warn",
 		"no-nested-ternary": "warn",
-		"no-shadow": "warn",
+		"no-shadow": "off",
+		"@typescript-eslint/no-shadow": "warn",
 		"no-unneeded-ternary": "warn",
 		"no-useless-return": "warn",
 		"no-var": "warn",
@@ -157,6 +158,9 @@
 		"@typescript-eslint/no-unused-vars": "warn"
 	},
 	"settings": {
+		"react": {
+			"version": "detect"
+		},
 		"import/resolver": {
 			"typescript": {}
 		}

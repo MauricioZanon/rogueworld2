@@ -3,7 +3,7 @@ import Chunk from '../../../src/mapa/Chunk';
 import Mapa from '../../../src/mapa/Mapa';
 import { ChunkPos, PosicionGlobal, obtenerGlobal, obtenerLocal, toString } from '../../../src/mapa/Posicion';
 import Tile from '../../../src/mapa/Tile';
-import { MAX_NODOS_POR_DEFECTO, aStar } from '../../../src/utils/path-finding/AStar';
+import { aStar } from '../../../src/utils/path-finding/AStar';
 import RNG from '../../../src/utils/RNG/RNG';
 
 /** Los chunks subterráneos son todo pared: en `z = 1` solo es transitable lo que se excava. */
@@ -164,7 +164,7 @@ describe('sin camino (ASTAR-1, ASTAR-4, ASTAR-5)', () => {
 
 	test('destino alcanzable pero más lejos que el máximo de nodos | null', () => {
 		excavarArea(0, 0, 30, 0);
-		expect(aStar({ x: 0, y: 0, z: Z }, { x: 30, y: 0, z: Z }, 10)).toBeNull();
+		expect(aStar({ x: 0, y: 0, z: Z }, { x: 30, y: 0, z: Z }, { maxNodos: 10 })).toBeNull();
 		expect(aStar({ x: 0, y: 0, z: Z }, { x: 30, y: 0, z: Z })).toHaveLength(30);
 	});
 
@@ -189,7 +189,7 @@ describe('con un filtro de tiles (puedePasar)', () => {
 		const origen = { x: 1, y: 1, z: Z };
 		const destino = { x: 5, y: 1, z: Z };
 
-		const camino = aStar(origen, destino, MAX_NODOS_POR_DEFECTO, columnaCerrada);
+		const camino = aStar(origen, destino, { puedePasar: columnaCerrada });
 
 		verificarCamino(camino, origen, destino);
 		camino.forEach((paso) => expect(columnaCerrada(tile(paso.x, paso.y))).toBe(true));
@@ -197,13 +197,50 @@ describe('con un filtro de tiles (puedePasar)', () => {
 	});
 
 	test('el filtro rechaza el destino | null', () => {
-		expect(aStar({ x: 1, y: 1, z: Z }, { x: 3, y: 1, z: Z }, MAX_NODOS_POR_DEFECTO, columnaCerrada)).toBeNull();
+		expect(aStar({ x: 1, y: 1, z: Z }, { x: 3, y: 1, z: Z }, { puedePasar: columnaCerrada })).toBeNull();
 	});
 
 	test('el filtro rechaza el único paso posible | null', () => {
 		const cerrada = (t: Tile): boolean => obtenerGlobal(t.posicion).x !== 3;
 
-		expect(aStar({ x: 1, y: 1, z: Z }, { x: 5, y: 1, z: Z }, MAX_NODOS_POR_DEFECTO, cerrada)).toBeNull();
+		expect(aStar({ x: 1, y: 1, z: Z }, { x: 5, y: 1, z: Z }, { puedePasar: cerrada })).toBeNull();
+	});
+
+});
+
+describe('con puertas (PUERTA-7)', () => {
+
+	beforeEach(() => {
+		RNG.setSemilla('astar puertas');
+		Mapa.reiniciar();
+		excavarArea(0, 0, 6, 4);
+		// La columna x = 3 es pared, salvo una puerta cerrada en (3, 2).
+		for (let y = 0; y <= 4; y++) pared(3, y);
+		tile(3, 2).terreno = EntidadFactory.obtenerDefinicion('puerta_cerrada');
+	});
+
+	test('sin abrePuertas | la puerta cerrada es una pared: no hay camino', () => {
+		expect(aStar({ x: 1, y: 2, z: Z }, { x: 5, y: 2, z: Z })).toBeNull();
+	});
+
+	test('con abrePuertas | el camino pasa por la puerta', () => {
+		const camino = aStar({ x: 1, y: 2, z: Z }, { x: 5, y: 2, z: Z }, { abrePuertas: true });
+
+		expect(camino).toContainEqual({ x: 3, y: 2, z: Z });
+		expect(camino[camino.length - 1]).toEqual({ x: 5, y: 2, z: Z });
+	});
+
+	test('con abrePuertas y la puerta como destino | llega a la puerta', () => {
+		expect(aStar({ x: 1, y: 2, z: Z }, { x: 3, y: 2, z: Z }, { abrePuertas: true })).toHaveLength(2);
+	});
+
+	test('con abrePuertas y un hueco a los mismos pasos | prefiere el hueco: abrir la puerta cuesta un turno', () => {
+		piso(3, 4);
+
+		const camino = aStar({ x: 2, y: 3, z: Z }, { x: 4, y: 3, z: Z }, { abrePuertas: true });
+
+		expect(camino).toContainEqual({ x: 3, y: 4, z: Z });
+		expect(camino).not.toContainEqual({ x: 3, y: 2, z: Z });
 	});
 
 });

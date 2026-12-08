@@ -55,13 +55,18 @@
 								"PISO",
 								"SUBIDA",
 								"BAJADA",
-								"JUGADOR"
+								"JUGADOR",
+								"ABRE_PUERTAS"
 							]
 						}
 					},
 					"tipo": {
 						"type": "string",
 						"const": "ACTOR"
+					},
+					"faccion": {
+						"type": "string",
+						"pattern": "^[a-z][a-z0-9_]*$"
 					},
 					"statsComp": {
 						"type": "object",
@@ -147,7 +152,8 @@
 									"playerSearching",
 									"randomWalk",
 									"meleeCombat",
-									"quieto"
+									"quieto",
+									"searching"
 								]
 							},
 							"combat": {
@@ -176,6 +182,25 @@
 						},
 						"required": [
 							"tipoMovimiento"
+						],
+						"additionalProperties": false
+					},
+					"inventarioComp": {
+						"type": "object",
+						"properties": {
+							"pesoMaximo": {
+								"type": "number",
+								"exclusiveMinimum": 0
+							},
+							"inicial": {
+								"type": "array",
+								"items": {
+									"type": "string"
+								}
+							}
+						},
+						"required": [
+							"pesoMaximo"
 						],
 						"additionalProperties": false
 					}
@@ -233,13 +258,18 @@
 								"PISO",
 								"SUBIDA",
 								"BAJADA",
-								"JUGADOR"
+								"JUGADOR",
+								"ABRE_PUERTAS"
 							]
 						}
 					},
 					"tipo": {
 						"type": "string",
 						"const": "ACTOR"
+					},
+					"faccion": {
+						"type": "string",
+						"pattern": "^[a-z][a-z0-9_]*$"
 					},
 					"statsComp": {
 						"type": "object",
@@ -310,7 +340,8 @@
 									"playerSearching",
 									"randomWalk",
 									"meleeCombat",
-									"quieto"
+									"quieto",
+									"searching"
 								]
 							},
 							"combat": {
@@ -330,6 +361,22 @@
 								"enum": [
 									"walk"
 								]
+							}
+						},
+						"additionalProperties": false
+					},
+					"inventarioComp": {
+						"type": "object",
+						"properties": {
+							"pesoMaximo": {
+								"type": "number",
+								"exclusiveMinimum": 0
+							},
+							"inicial": {
+								"type": "array",
+								"items": {
+									"type": "string"
+								}
 							}
 						},
 						"additionalProperties": false
@@ -393,13 +440,18 @@
 								"PISO",
 								"SUBIDA",
 								"BAJADA",
-								"JUGADOR"
+								"JUGADOR",
+								"ABRE_PUERTAS"
 							]
 						}
 					},
 					"tipo": {
 						"type": "string",
 						"const": "ACTOR"
+					},
+					"faccion": {
+						"type": "string",
+						"pattern": "^[a-z][a-z0-9_]*$"
 					},
 					"statsComp": {
 						"type": "object",
@@ -470,7 +522,8 @@
 									"playerSearching",
 									"randomWalk",
 									"meleeCombat",
-									"quieto"
+									"quieto",
+									"searching"
 								]
 							},
 							"combat": {
@@ -490,6 +543,22 @@
 								"enum": [
 									"walk"
 								]
+							}
+						},
+						"additionalProperties": false
+					},
+					"inventarioComp": {
+						"type": "object",
+						"properties": {
+							"pesoMaximo": {
+								"type": "number",
+								"exclusiveMinimum": 0
+							},
+							"inicial": {
+								"type": "array",
+								"items": {
+									"type": "string"
+								}
 							}
 						},
 						"additionalProperties": false

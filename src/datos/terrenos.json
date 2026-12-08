@@ -140,5 +140,63 @@
 		"flags": [
 			"INTRANSITABLE"
 		]
+	},
+	{
+		"id": "puerta_cerrada",
+		"tipo": "TERRENO",
+		"nombreComp": {
+			"nombre": "closed door"
+		},
+		"renderComp": {
+			"simbolo": "+",
+			"colorSimbolo": "#d39b55",
+			"colorFondo": "#5a3a1cff"
+		},
+		"flags": [
+			"INTRANSITABLE",
+			"OPACO"
+		],
+		"abrir": "puerta_abierta"
+	},
+	{
+		"id": "puerta_abierta",
+		"tipo": "TERRENO",
+		"nombreComp": {
+			"nombre": "open door"
+		},
+		"renderComp": {
+			"simbolo": "'",
+			"colorSimbolo": "#d39b55",
+			"colorFondo": "#3f2914ff"
+		},
+		"cerrar": "puerta_cerrada"
+	},
+	{
+		"id": "agua_poco_profunda",
+		"tipo": "TERRENO",
+		"nombreComp": {
+			"nombre": "shallow water"
+		},
+		"renderComp": {
+			"simbolo": "~",
+			"colorSimbolo": "#7cc0e8",
+			"colorFondo": "#235a7dff"
+		},
+		"costoMovimiento": 2
+	},
+	{
+		"id": "agua_profunda",
+		"tipo": "TERRENO",
+		"nombreComp": {
+			"nombre": "deep water"
+		},
+		"renderComp": {
+			"simbolo": "~",
+			"colorSimbolo": "#4f86c9",
+			"colorFondo": "#102c55ff"
+		},
+		"flags": [
+			"INTRANSITABLE"
+		]
 	}
 ]

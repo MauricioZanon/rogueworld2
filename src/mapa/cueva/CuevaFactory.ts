@@ -15,24 +15,31 @@ const CANTIDAD_GOBLINS = 20;
 export default class CuevaFactory {
 	public crearCueva (preferencias: PreferenciasCuevaConPasillos): void {
 		const tilesExcavados: Set<Tile> = new Set<Tile>();
-		this.excavarEntrada(preferencias.posicionInicial);
-		this.excavarCueva(preferencias, tilesExcavados);
+		const inicioDeLaCueva = this.excavarEntrada(preferencias.posicionInicial);
+		this.excavarCueva(inicioDeLaCueva, preferencias, tilesExcavados);
 		this.crearActores(tilesExcavados);
 	}
 
-	private excavarEntrada (posicionEntrada: PosicionLocal): void {
-		let tile: Tile = Mapa.obtenerTile(posicionEntrada);
-		tile.feature = EntidadFactory.obtenerDefinicion('escalera_bajada');
-		posicionEntrada.cz++;
+	/** Pone la escalera de bajada en la entrada y la de subida debajo, y devuelve la posición de esta última. No modifica la entrada. */
+	private excavarEntrada (posicionEntrada: PosicionLocal): PosicionLocal {
+		const bajada: Tile = Mapa.obtenerTile(posicionEntrada);
+		bajada.feature = EntidadFactory.obtenerDefinicion('escalera_bajada');
 
-		tile = Mapa.obtenerTile(posicionEntrada);
-		tile.feature = EntidadFactory.obtenerDefinicion('escalera_subida');
-		excavar(tile);
+		const debajo: PosicionLocal = { ...posicionEntrada, cz: posicionEntrada.cz + 1 };
+		const subida: Tile = Mapa.obtenerTile(debajo);
+		subida.feature = EntidadFactory.obtenerDefinicion('escalera_subida');
+		excavar(subida);
+		return debajo;
 	}
 
-	private excavarCueva (preferencias: PreferenciasCuevaConPasillos, tilesExcavados: Set<Tile>): void {
+	/**
+	 * Un excavador de pasillos avanza hasta completar el tamaño de la cueva y, cada tanto, abre una zona de habitaciones: seis
+	 * excavadores que salen de donde está. Los de la zona anterior se descartan a propósito: un excavador de habitaciones no
+	 * termina nunca, así que lo que limita el tamaño de cada zona es que la reemplace la siguiente.
+	 */
+	private excavarCueva (posicionInicial: PosicionLocal, preferencias: PreferenciasCuevaConPasillos, tilesExcavados: Set<Tile>): void {
 		const direccionInicial: Direccion = preferencias.direccionInicial || RNG.getElementoRandom([NORTE, ESTE, SUR, OESTE]);
-		const { posicionInicial, tamaño } = preferencias;
+		const { tamaño } = preferencias;
 		let excavadores: Excavador[] = [new ExcavadorPasillos(posicionInicial, direccionInicial, preferencias)];
 
 		let turnosDesdeUltimoExcavadorNuevo = 0;
@@ -43,7 +50,6 @@ export default class CuevaFactory {
 					turnosDesdeUltimoExcavadorNuevo++;
 					if (turnosDesdeUltimoExcavadorNuevo > 25 && RNG.getRandom() > 0.9) {
 						excavadores = [excavador, ...this.crearNuevosExcavadores(excavador.posicion, preferencias)];
-						this.crearNuevosExcavadores(excavador.posicion, preferencias);
 						turnosDesdeUltimoExcavadorNuevo = 0;
 					}
 				}

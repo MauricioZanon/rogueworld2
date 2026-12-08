@@ -6,6 +6,7 @@ import { Flag } from '../types/types';
 import { VisionComp } from './componentes/VisionComp';
 import AIComp from './componentes/AIComp';
 import { MovimientoComp } from './componentes/MovimientoComp';
+import { InventarioComp } from './componentes/InventarioComp';
 
 export default class Entidad {
 	/** Id de la definición (`pared_tierra`): identifica a la entidad. El nombre visible (`nombreComp`) solo se muestra. */
@@ -18,6 +19,16 @@ export default class Entidad {
 	 * Se valida al cargar los datos; puede no estar en `IdEntidad`.
 	 */
 	public pisoEquivalente?: string;
+	/** Una puerta cerrada: el id del terreno en que se convierte al abrirla (ver `Acciones.abrir`). */
+	public abrir?: string;
+	/** Una puerta abierta: el id del terreno en que se convierte al cerrarla (ver `Acciones.cerrar`). */
+	public cerrar?: string;
+	/** Un terreno: cuánto más tarda el próximo turno de quien entra en él (sin el campo, 1). */
+	public costoMovimiento?: number;
+	/** Un actor: el id de su facción (ver `Facciones`). */
+	public faccion?: string;
+	/** Un item: su peso en kg. */
+	public peso?: number;
 
 	// COMPONENTES: los datos de cada uno se tipan con los esquemas (`datos/esquemas/componentes.ts`), más el estado
 	// de partida de la instancia (`componentes/`).
@@ -27,6 +38,7 @@ export default class Entidad {
 	public visionComp?: VisionComp;
 	public aiComp?: AIComp;
 	public movimientoComp?: MovimientoComp;
+	public inventarioComp?: InventarioComp;
 
 	public constructor (id?: string, tipo?: Tipo) {
 		this.id = id;

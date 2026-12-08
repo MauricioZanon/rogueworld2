@@ -63,6 +63,22 @@ describe('describirTile (look)', () => {
 		expect(descripcion).toEqual(['No lo ves desde aquí.', 'Lo recuerdas así: .']);
 	});
 
+	test('tile visible con items | los nombra después del actor, de arriba hacia abajo (ITEM-10)', () => {
+		const tile = nuevoTile(1);
+		tile.agregarItem(EntidadFactory.crearItem('pan'));
+		tile.agregarItem(EntidadFactory.crearItem('daga_oxidada'));
+		tile.actor = EntidadFactory.crearEntidad('goblin');
+
+		expect(describirTile(tile, verTodo(tile))).toEqual(['Goblin', 'Rusty dagger', 'Bread', 'Dirt floor']);
+	});
+
+	test('más de tres items | nombra los tres de arriba y cuántos más hay (ITEM-10)', () => {
+		const tile = nuevoTile(1);
+		['pan', 'hueso', 'pan', 'daga_oxidada', 'escudo_madera'].forEach((id: 'pan') => tile.agregarItem(EntidadFactory.crearItem(id)));
+
+		expect(describirTile(tile, verTodo(tile))).toEqual(['Wooden shield', 'Rusty dagger', 'Bread', 'Y 2 cosas más', 'Dirt floor']);
+	});
+
 	test('tile que nunca se vio | no revela nada', () => {
 		const tile = nuevoTile(1);
 		tile.actor = EntidadFactory.crearEntidad('goblin');

@@ -7,6 +7,7 @@ import Tile from '../../../src/mapa/Tile';
 import Acciones from '../../../src/entidades/acciones/Acciones';
 import { calcularFOV } from '../../../src/utils/FOV/FOV';
 import RNG from '../../../src/utils/RNG/RNG';
+import { Eventos, EventosDeJuego } from '../../../src/utils/eventos/Eventos';
 
 /** En `z = 1` todo es pared salvo lo que se excava. */
 function tile(x: number, y: number): Tile {
@@ -175,6 +176,54 @@ describe('interrumpir el camino', () => {
 
 		expect(playerAI.actuar(jugador)).toBe(true);
 		expect(jugador.posicion).toEqual(local({ x: 4, y: 2 }));
+	});
+
+});
+
+describe('avisar por qué se interrumpe el camino', () => {
+
+	let eventos: EventosDeJuego['caminoInterrumpido'][];
+
+	function ponerGoblin(x: number, y: number): Entidad {
+		const goblin = EntidadFactory.crearEntidad('goblin');
+		tile(x, y).actor = goblin;
+		return goblin;
+	}
+
+	beforeEach(() => {
+		Eventos.reiniciar();
+		eventos = [];
+		Eventos.suscribir('caminoInterrumpido', (datos) => eventos.push(datos));
+		calcularFOV(jugador);
+		jugador.movimientoComp.path = [tile(3, 2), tile(4, 2), tile(5, 2)];
+	});
+
+	test('aparecen dos goblins | emite caminoInterrumpido con el más cercano', () => {
+		playerAI.actuar(jugador);
+		ponerGoblin(6, 6);
+		const cercano = ponerGoblin(5, 3);
+
+		playerAI.actuar(jugador);
+
+		expect(eventos).toEqual([{ actor: jugador, enemigo: cercano }]);
+	});
+
+	test('el jugador recibe daño | emite caminoInterrumpido sin enemigo', () => {
+		const goblin = ponerGoblin(4, 3);
+		playerAI.actuar(jugador);
+		Acciones.atacar(goblin, tile(3, 2));
+
+		playerAI.actuar(jugador);
+
+		expect(eventos).toEqual([{ actor: jugador }]);
+	});
+
+	test('el camino choca con una pared | no emite nada', () => {
+		jugador.movimientoComp.path = [tile(2, 7)];
+
+		playerAI.actuar(jugador);
+
+		expect(eventos).toEqual([]);
 	});
 
 });

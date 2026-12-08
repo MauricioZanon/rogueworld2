@@ -1,0 +1,24 @@
+[
+	{
+		"id": "jugador",
+		"nombre": "player"
+	},
+	{
+		"id": "goblins",
+		"nombre": "goblins",
+		"relaciones": {
+			"jugador": "hostil",
+			"no_muertos": "hostil",
+			"aldeanos": "hostil"
+		}
+	},
+	{
+		"id": "no_muertos",
+		"nombre": "undead",
+		"actitudPorDefecto": "hostil"
+	},
+	{
+		"id": "aldeanos",
+		"nombre": "villagers"
+	}
+]

@@ -1,12 +1,14 @@
 import { VisionComp } from '../../../entidades/componentes/VisionComp';
 import Entidad from '../../../entidades/Entidad';
+import Item from '../../../entidades/Item';
 import Mapa from '../../../mapa/Mapa';
 import { PosicionLocal } from '../../../mapa/Posicion';
 import Tile from '../../../mapa/Tile';
 import { queSeVe } from './queSeVe';
 
 /**
- * Lo que el jugador sabe de un tile (el modo mirar), una línea por cosa: el actor, la feature y el terreno.
+ * Lo que el jugador sabe de un tile (el modo mirar), una línea por cosa: el actor, los items (los de arriba primero,
+ * hasta MAX_ITEMS_DESCRITOS), la feature y el terreno.
  * Usa lo mismo que el dibujado (`queSeVe`): de un tile que no ve, solo describe lo que recuerda, y de uno que
  * nunca vio, nada. El `jugador`, si está en el tile, se describe como "Tú".
  */
@@ -23,6 +25,7 @@ export function describirTile(tile: Tile, vision: VisionComp, jugador?: Entidad)
 	if (tile.actor) {
 		lineas.push(tile.actor === jugador ? 'Tú' : describirActor(tile.actor));
 	}
+	lineas.push(...describirItems(tile.items));
 	if (tile.feature) {
 		lineas.push(nombre(tile.feature));
 	}
@@ -37,6 +40,20 @@ export function describirParaElJugador(posicion: PosicionLocal, jugador: Entidad
 	return describirTile(Mapa.obtenerTile(posicion), jugador.visionComp ?? { rango: 0 }, jugador);
 }
 
+/** Más items que estos en un tile se resumen en una línea con cuántos más hay. */
+const MAX_ITEMS_DESCRITOS = 3;
+
+/** Los items de arriba hacia abajo, hasta MAX_ITEMS_DESCRITOS. */
+function describirItems(items: readonly Item[]): string[] {
+	const deArriba = [...items].reverse();
+	const lineas = deArriba.slice(0, MAX_ITEMS_DESCRITOS).map(nombre);
+	const resto = deArriba.length - MAX_ITEMS_DESCRITOS;
+	if (resto > 0) {
+		lineas.push(`Y ${ resto } ${ resto === 1 ? 'cosa' : 'cosas' } más`);
+	}
+	return lineas;
+}
+
 function describirActor(actor: Entidad): string {
 	const estado = estadoDeSalud(actor);
 	return estado ? `${ nombre(actor) } (${ estado })` : nombre(actor);
@@ -49,7 +66,7 @@ function estadoDeSalud(actor: Entidad): string | null {
 	return salud.actual > salud.max / 2 ? 'herido' : 'malherido';
 }
 
-function nombre(entidad: Entidad): string {
+function nombre(entidad: Entidad | Item): string {
 	const texto = entidad.nombreComp?.nombre ?? entidad.id;
 	return texto.charAt(0).toUpperCase() + texto.slice(1);
 }
