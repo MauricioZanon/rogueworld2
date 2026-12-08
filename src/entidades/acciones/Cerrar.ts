@@ -25,6 +25,18 @@ export function puertasParaCerrar(actor: Entidad): Tile[] {
 	return Mapa.obtenerTilesAdyacentes(actor.posicion).filter((tile) => tile.terreno?.cerrar && estaDespejada(tile));
 }
 
+/**
+ * Por qué el actor no puede cerrar la puerta abierta del tile, en una frase para el jugador, o `undefined` si puede.
+ * No mira la distancia (eso lo hace `accionesPosibles`).
+ */
+export function motivoParaNoCerrar(actor: Entidad, tile: Tile): string | undefined {
+	if (!tile.terreno?.cerrar) return 'No hay una puerta abierta ahí.';
+	if (!actor.flags.has('ABRE_PUERTAS')) return 'No puedes abrir puertas.';
+	if (tile.actor) return 'Hay alguien en la puerta.';
+	if (tile.items.length) return 'Hay cosas en la puerta.';
+	return undefined;
+}
+
 function estaDespejada(tile: Tile): boolean {
 	return !tile.actor && tile.items.length === 0;
 }

@@ -5,6 +5,7 @@ import GameScreenVC from './vistas/gamescreen/GameScreenVC';
 import { HashRouter as Router, Route } from 'react-router-dom';
 import './styles.css';
 import 'bootstrap/dist/css/bootstrap.min.css';
+import './vistas/componentes/componentes.css';
 
 const mainElement = document.createElement('div');
 mainElement.setAttribute('id', 'root');

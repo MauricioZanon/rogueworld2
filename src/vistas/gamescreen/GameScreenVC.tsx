@@ -11,7 +11,9 @@ import SideBarVC from './components/SideBarVC';
 import PlayerViewController from './controllers/PlayerViewController';
 import './estilosGameScreen.css';
 import { Tiempo } from '../../utils/tiempo/Tiempo';
-import { EventManager } from '../../utils/event-manager/eventManager';
+import { capturarTeclado } from '../componentes/teclado';
+import CapaDeVentanas from './components/CapaDeVentanas';
+import { avanzarElJuego } from './utils/avanzarElJuego';
 import PlanificadorDeDibujado from './utils/PlanificadorDeDibujado';
 import { sincronizarSidebar } from './utils/sincronizarSidebar';
 import { queSeVe } from './utils/queSeVe';
@@ -47,27 +49,20 @@ export default function GameScreenVC(): React.JSX.Element {
 	const contenedor = useRef<HTMLDivElement>(null);
 	const history = useHistory();
 
-	// El teclado solo controla al jugador mientras la pantalla de juego está montada.
 	// La consola muestra las muertes que ve el jugador, los items que recoge y suelta, y por qué deja de seguir un
 	// camino, mientras la pantalla de juego está montada.
 	useEffect(() => escucharCombate(), []);
 	useEffect(() => escucharItems(), []);
 	useEffect(() => escucharCamino(), []);
 
-	// keydown y no keypress: Escape (para salir del modo mirar) no dispara keypress.
-	useEffect(() => {
-		window.addEventListener('keydown', PlayerViewController.resolverKeyDown);
-		return () => window.removeEventListener('keydown', PlayerViewController.resolverKeyDown);
-	}, []);
-
-	// Con la partida terminada, Escape vuelve al menú (el sidebar también tiene el botón).
-	useEffect(() => {
-		function volverAlMenuConEscape(evento: KeyboardEvent): void {
-			if (evento.key === 'Escape' && useStore.getState().partidaTerminada) history.push('/');
-		}
-		window.addEventListener('keydown', volverAlMenuConEscape);
-		return () => window.removeEventListener('keydown', volverAlMenuConEscape);
-	}, [history]);
+	// Mientras la pantalla está montada, el controlador del jugador es el dueño del teclado de abajo: las ventanas que se abren encima se lo quitan
+	// mientras están abiertas. Con la partida terminada, Escape vuelve al menú (el sidebar también tiene el botón).
+	const historyActual = useRef(history);
+	historyActual.current = history;
+	useEffect(() => capturarTeclado(
+		(evento) => PlayerViewController.resolverKeyDown(evento, () => historyActual.current.push('/')),
+		{ alFondo: true }
+	), []);
 
 	// La app se crea en cada montaje y se destruye al desmontar: así una segunda partida tiene su canvas, y el game
 	// loop no sigue corriendo en el menú.
@@ -94,7 +89,8 @@ export default function GameScreenVC(): React.JSX.Element {
 	function gameLoop(): void {
 		dibujarTiles();
 		dibujarCursor();
-		EventManager.avanzar();
+		// Con una ventana abierta, el juego está en pausa.
+		avanzarElJuego();
 		// En cada frame y no solo al redibujar: el reloj puede avanzar sin que cambie nada en pantalla.
 		sincronizarSidebar();
 	}
@@ -266,7 +262,11 @@ export default function GameScreenVC(): React.JSX.Element {
 	
 	return (
 		<>
-			<div id='player-view-container' ref={ contenedor } />
+			{ /* Las ventanas se dibujan sobre el mapa, centradas, y su fondo lo tapa: el mapa no recibe clics. */ }
+			<div className="zona-del-mapa">
+				<div id='player-view-container' ref={ contenedor } />
+				<CapaDeVentanas />
+			</div>
 			<SideBarVC />
 		</>
 	);

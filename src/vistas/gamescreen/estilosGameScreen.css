@@ -1,18 +1,22 @@
 /* GAME SCREEN */
 
+/* El mapa y, encima, las ventanas (`CapaDeVentanas`), que se ubican respecto de esta zona. */
+.zona-del-mapa {
+    position: relative;
+    width: 75%;
+    height: 100vh;
+    float: left;
+}
+
 /* Como el <slot> que había antes: el canvas se ubica como si el contenedor no existiera. */
 #player-view-container {
     display: contents;
 }
 
 #player-view-container>canvas {
-    width: 75%;
-    height: 100vh;
-    float: left;
-    border-right: 1px gray;
-    display: flex;
-    flex-wrap: wrap;
-    flex-direction: column;
+    display: block;
+    width: 100%;
+    height: 100%;
 }
 
 /* SIDE BAR */
@@ -78,21 +82,21 @@
     color: #ddd;
 }
 
-.inventario {
-    margin: 8px 3%;
-    padding: 4px 8px;
-    border: 1px solid #b9d98c;
-    border-radius: 6px;
-}
-
-.inventario-titulo {
-    color: #b9d98c;
-    font-weight: bold;
-}
+/* INVENTARIO (una ventana) */
 
 .inventario-peso {
     color: #888;
-    font-weight: normal;
+    margin-bottom: 4px;
+}
+
+.inventario-acciones {
+    margin-top: 8px;
+    padding-top: 4px;
+    border-top: 1px solid #333;
+}
+
+.inventario-acciones-titulo {
+    color: #b9d98c;
 }
 
 /* CONSOLA */

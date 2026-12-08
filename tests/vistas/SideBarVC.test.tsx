@@ -19,6 +19,15 @@ beforeEach(() => {
 
 describe('sidebar', () => {
 
+	test('en el modo mirar | la ayuda muestra la tecla de mirar del mapa de teclas (TECLA-5)', () => {
+		renderizar();
+
+		act(() => useStore.getState().setMirada({ posicion: { cx: 0, cy: 0, cz: 0, tx: 0, ty: 0 }, descripcion: ['Tú'] }));
+
+		expect(screen.getByText(/x \/ Esc: salir/)).toBeInTheDocument();
+		act(() => useStore.getState().setMirada(null));
+	});
+
 	test('cambia la vida en el store | la muestra sin otro cambio (B7)', () => {
 		renderizar();
 

@@ -1,0 +1,109 @@
+import { Direccion, ESTE, NORESTE, NOROESTE, NORTE, OESTE, SUDESTE, SUDOESTE, SUR } from '../../../mapa/Direcciones';
+
+/**
+ * Los comandos que el jugador puede pedir con una tecla, un botón o un menú. Lo que hace cada uno está en
+ * `comandos.ts`; acá, solo los ids y sus teclas, para que el registro y el teclado no dependan uno del otro.
+ */
+export const IDS_COMANDOS = [
+	'mover_norte', 'mover_noreste', 'mover_este', 'mover_sudeste',
+	'mover_sur', 'mover_sudoeste', 'mover_oeste', 'mover_noroeste',
+	'esperar', 'recoger', 'inventario', 'soltar', 'mirar', 'cerrar', 'subir', 'bajar',
+	'ayuda',
+] as const;
+
+export type IdComando = typeof IDS_COMANDOS[number];
+
+/**
+ * Una tecla: `evento.key` (lo que dice la tecla en el layout del usuario: `g`, `<`, `?`, `ArrowUp`), salvo las del
+ * numpad, que son `evento.code` (`Numpad8`): con Bloq Num apagado, `key` no distingue los números. Ver `teclaDeEvento`.
+ */
+export type Tecla = string;
+
+/** La dirección de cada comando de movimiento. */
+export const DIRECCION_DE_COMANDO: Partial<Record<IdComando, Direccion>> = {
+	mover_norte: NORTE,
+	mover_noreste: NORESTE,
+	mover_este: ESTE,
+	mover_sudeste: SUDESTE,
+	mover_sur: SUR,
+	mover_sudoeste: SUDOESTE,
+	mover_oeste: OESTE,
+	mover_noroeste: NOROESTE,
+};
+
+/**
+ * Las teclas de cada comando; la primera es la que se muestra en botones y menús (`teclaVisible`). Para moverse:
+ * el numpad, las flechas (solo las cuatro direcciones) y las vi-keys (`h j k l y u b n`), porque muchas notebooks no
+ * tienen numpad. Las escaleras usan `key` y no `code`: `<` es una tecla en un teclado español y shift + coma en uno de
+ * EE. UU.
+ */
+export const TECLAS_POR_DEFECTO: Readonly<Record<IdComando, readonly Tecla[]>> = {
+	mover_norte: ['Numpad8', 'ArrowUp', 'k'],
+	mover_noreste: ['Numpad9', 'u'],
+	mover_este: ['Numpad6', 'ArrowRight', 'l'],
+	mover_sudeste: ['Numpad3', 'n'],
+	mover_sur: ['Numpad2', 'ArrowDown', 'j'],
+	mover_sudoeste: ['Numpad1', 'b'],
+	mover_oeste: ['Numpad4', 'ArrowLeft', 'h'],
+	mover_noroeste: ['Numpad7', 'y'],
+	esperar: ['Numpad5', 's'],
+	recoger: ['g'],
+	inventario: ['i'],
+	soltar: ['d'],
+	mirar: ['x'],
+	cerrar: ['c'],
+	subir: ['<', ','],
+	bajar: ['>', '.'],
+	ayuda: ['?'],
+};
+
+/** Escape no es de ningún comando: siempre sale del modo o de la ventana en que se está. */
+export const TECLA_SALIR: Tecla = 'Escape';
+
+/**
+ * La tecla de un `keydown`: `code` para los números del numpad y `key` para el resto. Una letra sin shift va en
+ * minúscula, aunque esté activado Bloq Mayús.
+ */
+export function teclaDeEvento(evento: Pick<KeyboardEvent, 'key' | 'code' | 'shiftKey'>): Tecla {
+	if (/^Numpad\d$/.test(evento.code ?? '')) return evento.code;
+	const { key } = evento;
+	return key?.length === 1 && !evento.shiftKey ? key.toLowerCase() : key;
+}
+
+/** Las teclas del comando, la principal primero. */
+export function teclasDe(id: IdComando): readonly Tecla[] {
+	return TECLAS_POR_DEFECTO[id];
+}
+
+/** El comando de la tecla, o `null` si no tiene. */
+export function comandoDeTecla(tecla: Tecla): IdComando | null {
+	return IDS_COMANDOS.find((id) => teclasDe(id).includes(tecla)) ?? null;
+}
+
+/** La dirección de una tecla de movimiento, o `null` si no lo es. Para los modos que piden una dirección. */
+export function direccionDeTecla(tecla: Tecla): Direccion | null {
+	const comando = comandoDeTecla(tecla);
+	return (comando && DIRECCION_DE_COMANDO[comando]) ?? null;
+}
+
+const NOMBRES_DE_TECLAS: Record<string, string> = {
+	ArrowUp: '↑',
+	ArrowDown: '↓',
+	ArrowLeft: '←',
+	ArrowRight: '→',
+	Escape: 'Esc',
+	' ': 'Espacio',
+};
+
+/** Cómo se muestra una tecla: `Num 8`, `↑`, `Esc`, `g`. */
+export function mostrarTecla(tecla: Tecla): string {
+	const numpad = /^Numpad(\d)$/.exec(tecla);
+	if (numpad) return `Num ${ numpad[1] }`;
+	return NOMBRES_DE_TECLAS[tecla] ?? tecla;
+}
+
+/** La tecla principal del comando como se muestra en botones y menús, o `''` si no tiene. */
+export function teclaVisible(id: IdComando): string {
+	const [principal] = teclasDe(id);
+	return principal === undefined ? '' : mostrarTecla(principal);
+}

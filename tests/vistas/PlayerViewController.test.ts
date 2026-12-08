@@ -1,5 +1,6 @@
 import Entidad from '../../src/entidades/Entidad';
 import EntidadFactory from '../../src/entidades/EntidadFactory';
+import { Tipo } from '../../src/entidades/Tipos';
 import Mapa from '../../src/mapa/Mapa';
 import { obtenerGlobal, obtenerLocal } from '../../src/mapa/Posicion';
 import Tile from '../../src/mapa/Tile';
@@ -26,6 +27,13 @@ function excavarArea(x0: number, y0: number, x1: number, y1: number): void {
 }
 
 let jugador: Entidad;
+
+/** Un `keydown` como lo da el navegador: el numpad se reconoce por `code` y el resto por `key`. */
+function teclear(tecla: string, extra: Partial<KeyboardEvent> = {}): void {
+	const numpad = /^Numpadd$/.test(tecla);
+	const evento = { key: numpad ? tecla.slice(-1) : tecla, code: numpad ? tecla : '', ...extra };
+	PlayerViewController.resolverKeyDown(evento as KeyboardEvent);
+}
 
 beforeEach(() => {
 	RNG.setSemilla('clic');
@@ -111,8 +119,8 @@ describe('clic solo por tiles conocidos', () => {
 
 describe('teclado', () => {
 
-	function presionar(code: string): void {
-		PlayerViewController.resolverKeyDown({ code } as KeyboardEvent);
+	function presionar(tecla: string): void {
+		teclear(tecla);
 	}
 
 	test('Espacio | no construye nada bajo el jugador ni escribe en la consola (B10)', () => {
@@ -121,7 +129,7 @@ describe('teclado', () => {
 		useStore.setState({ mensajesConsola: [] });
 		const terreno = tile(1, 1).terreno;
 
-		presionar('Space');
+		presionar(' ');
 
 		expect(tile(1, 1).terreno).toBe(terreno);
 		expect(useStore.getState().mensajesConsola).toEqual([]);
@@ -173,8 +181,8 @@ describe('teclado', () => {
 
 describe('cerrar puertas (c) (PUERTA-9)', () => {
 
-	function presionar(code: string): void {
-		PlayerViewController.resolverKeyDown({ code } as KeyboardEvent);
+	function presionar(tecla: string): void {
+		teclear(tecla);
 	}
 
 	function abrirPuerta(x: number, y: number): void {
@@ -191,7 +199,7 @@ describe('cerrar puertas (c) (PUERTA-9)', () => {
 		abrirPuerta(1, 0);
 		const turno = jugador.aiComp.proximoTurno;
 
-		presionar('KeyC');
+		presionar('c');
 
 		expect(tile(1, 0).terreno.id).toBe('puerta_cerrada');
 		expect(jugador.aiComp.proximoTurno).toBeGreaterThan(turno);
@@ -202,7 +210,7 @@ describe('cerrar puertas (c) (PUERTA-9)', () => {
 		abrirPuerta(1, 0);
 		abrirPuerta(0, 1);
 
-		presionar('KeyC');
+		presionar('c');
 
 		expect(useStore.getState().accionPendiente).not.toBeNull();
 		expect(tile(1, 0).terreno.id).toBe('puerta_abierta');
@@ -218,7 +226,7 @@ describe('cerrar puertas (c) (PUERTA-9)', () => {
 		abrirPuerta(1, 0);
 		abrirPuerta(0, 1);
 		const turno = jugador.aiComp.proximoTurno;
-		presionar('KeyC');
+		presionar('c');
 
 		presionar('Escape');
 
@@ -231,7 +239,7 @@ describe('cerrar puertas (c) (PUERTA-9)', () => {
 		abrirPuerta(1, 0);
 		abrirPuerta(0, 1);
 		const turno = jugador.aiComp.proximoTurno;
-		presionar('KeyC');
+		presionar('c');
 
 		presionar('Numpad3');
 
@@ -243,7 +251,7 @@ describe('cerrar puertas (c) (PUERTA-9)', () => {
 	test('sin puertas abiertas al lado | lo avisa en la consola y no consume el turno', () => {
 		const turno = jugador.aiComp.proximoTurno;
 
-		presionar('KeyC');
+		presionar('c');
 
 		expect(useStore.getState().mensajesConsola).toHaveLength(1);
 		expect(jugador.aiComp.proximoTurno).toBe(turno);
@@ -254,8 +262,8 @@ describe('cerrar puertas (c) (PUERTA-9)', () => {
 
 describe('mirar (look)', () => {
 
-	function presionar(code: string, extra: Partial<KeyboardEvent> = {}): void {
-		PlayerViewController.resolverKeyDown({ code, ...extra } as KeyboardEvent);
+	function presionar(tecla: string, extra: Partial<KeyboardEvent> = {}): void {
+		teclear(tecla, extra);
 	}
 
 	beforeEach(() => {
@@ -263,8 +271,8 @@ describe('mirar (look)', () => {
 		EventManager.agregar(jugador);
 	});
 
-	test('l | entra en el modo mirar con el cursor sobre el jugador, que se describe a sí mismo', () => {
-		presionar('KeyL');
+	test('x | entra en el modo mirar con el cursor sobre el jugador, que se describe a sí mismo', () => {
+		presionar('x');
 
 		const { mirada } = useStore.getState();
 		expect(mirada.posicion).toEqual(jugador.posicion);
@@ -279,7 +287,7 @@ describe('mirar (look)', () => {
 		const posicion = { ...jugador.posicion };
 		const turno = jugador.aiComp.proximoTurno;
 
-		presionar('KeyL');
+		presionar('x');
 		presionar('Numpad6');
 		presionar('Numpad6');
 
@@ -293,15 +301,15 @@ describe('mirar (look)', () => {
 	test('5 del numpad mirando | no pasa el turno', () => {
 		const turno = jugador.aiComp.proximoTurno;
 
-		presionar('KeyL');
+		presionar('x');
 		presionar('Numpad5');
 
 		expect(jugador.aiComp.proximoTurno).toBe(turno);
 		expect(useStore.getState().mirada).not.toBeNull();
 	});
 
-	test.each(['KeyL', 'Escape'])('%s mirando | sale del modo mirar', (tecla) => {
-		presionar('KeyL');
+	test.each(['x', 'Escape'])('%s mirando | sale del modo mirar', (tecla) => {
+		presionar('x');
 
 		presionar(tecla);
 
@@ -309,7 +317,7 @@ describe('mirar (look)', () => {
 	});
 
 	test('después de salir | el numpad vuelve a mover al jugador', () => {
-		presionar('KeyL');
+		presionar('x');
 		presionar('Escape');
 
 		presionar('Numpad6');
@@ -317,14 +325,14 @@ describe('mirar (look)', () => {
 		expect(jugador.posicion).toEqual(tile(2, 1).posicion);
 	});
 
-	test('ctrl+l | no entra en el modo mirar (no le quita los atajos al navegador)', () => {
-		presionar('KeyL', { ctrlKey: true });
+	test('ctrl+x | no entra en el modo mirar (no le quita los atajos al navegador)', () => {
+		presionar('x', { ctrlKey: true });
 
 		expect(useStore.getState().mirada).toBeNull();
 	});
 
 	test('clic mirando | mueve el cursor a ese tile en vez de caminar hasta él', () => {
-		presionar('KeyL');
+		presionar('x');
 
 		PlayerViewController.resolverClick(tile(5, 4));
 
@@ -333,7 +341,7 @@ describe('mirar (look)', () => {
 	});
 
 	test('mirar un tile que nunca se vio | no revela lo que hay', () => {
-		presionar('KeyL');
+		presionar('x');
 		for (let i = 0; i < 12; i++) presionar('Numpad6');
 
 		expect(useStore.getState().mirada.descripcion).toEqual(['No sabes qué hay ahí.']);
@@ -384,16 +392,16 @@ describe('clic y movimiento hasta el tile', () => {
 
 });
 
-describe('items: recoger (g), inventario (i) y soltar (d) (ITEM-9)', () => {
+describe('items: recoger (g) (ITEM-9; el inventario y soltar, en ventanasDelJuego.test.tsx)', () => {
 
-	function presionar(code: string): void {
-		PlayerViewController.resolverKeyDown({ code } as KeyboardEvent);
+	function presionar(tecla: string): void {
+		teclear(tecla);
 	}
 
 	beforeEach(() => {
 		EventManager.reiniciar();
 		EventManager.agregar(jugador);
-		useStore.setState({ mensajesConsola: [], inventario: null, accionPendiente: null });
+		useStore.setState({ mensajesConsola: [], ventana: null, accionPendiente: null });
 	});
 
 	test('g con un item en el tile del jugador | lo recoge y consume el turno', () => {
@@ -401,7 +409,7 @@ describe('items: recoger (g), inventario (i) y soltar (d) (ITEM-9)', () => {
 		tile(1, 1).agregarItem(daga);
 		const turno = jugador.aiComp.proximoTurno;
 
-		presionar('KeyG');
+		presionar('g');
 
 		expect(jugador.inventarioComp.items).toContain(daga);
 		expect(tile(1, 1).items).toEqual([]);
@@ -411,7 +419,7 @@ describe('items: recoger (g), inventario (i) y soltar (d) (ITEM-9)', () => {
 	test('g sin items | lo avisa en la consola y no consume el turno', () => {
 		const turno = jugador.aiComp.proximoTurno;
 
-		presionar('KeyG');
+		presionar('g');
 
 		expect(useStore.getState().mensajesConsola).toHaveLength(1);
 		expect(jugador.aiComp.proximoTurno).toBe(turno);
@@ -425,79 +433,155 @@ describe('items: recoger (g), inventario (i) y soltar (d) (ITEM-9)', () => {
 		tile(1, 1).agregarItem(escudo);
 		const turno = jugador.aiComp.proximoTurno;
 
-		presionar('KeyG');
+		presionar('g');
 
 		expect(tile(1, 1).items).toEqual([escudo]);
 		expect(useStore.getState().mensajesConsola).toHaveLength(1);
 		expect(jugador.aiComp.proximoTurno).toBe(turno);
 	});
 
-	test('i | muestra el inventario con letras y el peso, sin consumir el turno; i otra vez lo cierra', () => {
+});
+
+describe('las teclas explican por qué no se puede (ACC-8)', () => {
+
+	function presionar(tecla: string, extra: Partial<KeyboardEvent> = {}): void {
+		teclear(tecla, extra);
+	}
+
+	function ultimoMensaje(): string | undefined {
+		return useStore.getState().mensajesConsola[0]?.getMensaje().map((parte) => parte.texto).join('');
+	}
+
+	beforeEach(() => {
+		EventManager.reiniciar();
+		EventManager.agregar(jugador);
+		useStore.setState({ mensajesConsola: [], ventana: null, accionPendiente: null });
+	});
+
+	test.each([
+		['<', 'Aquí no hay una escalera que suba.'],
+		['>', 'Aquí no hay una escalera que baje.'],
+	])('%s sin escalera | lo dice en la consola y no consume el turno', (tecla, mensaje) => {
 		const turno = jugador.aiComp.proximoTurno;
 
-		presionar('KeyI');
+		presionar(tecla);
 
-		const inventario = useStore.getState().inventario;
-		expect(inventario.modo).toBe('ver');
-		expect(inventario.items).toEqual([expect.objectContaining({ letra: 'a', nombre: 'bread' })]);
-		expect(inventario.peso).toBeCloseTo(pesoCargado(jugador));
-		expect(inventario.pesoMaximo).toBe(jugador.inventarioComp.pesoMaximo);
+		expect(ultimoMensaje()).toBe(mensaje);
 		expect(jugador.aiComp.proximoTurno).toBe(turno);
-
-		presionar('KeyI');
-
-		expect(useStore.getState().inventario).toBeNull();
 	});
 
-	test('d y la letra de un item | lo suelta en el tile del jugador, consume el turno y cierra el inventario', () => {
-		const pan = jugador.inventarioComp.items[0];
+	test('g sin items | "No hay nada para recoger aquí."', () => {
+		presionar('g');
+
+		expect(ultimoMensaje()).toBe('No hay nada para recoger aquí.');
+	});
+
+	test('c con la única puerta abierta ocupada por un item | dice por qué no la cierra', () => {
+		tile(1, 0).terreno = EntidadFactory.obtenerDefinicion('puerta_abierta');
+		tile(1, 0).agregarItem(EntidadFactory.crearItem('hueso'));
+		calcularFOV(jugador);
+
+		presionar('c');
+
+		expect(ultimoMensaje()).toBe('Hay cosas en la puerta.');
+		expect(tile(1, 0).terreno.id).toBe('puerta_abierta');
+	});
+
+	test('moverse contra un neutral | dice que no es un enemigo y no consume el turno', () => {
+		const aldeano = new Entidad('aldeano_prueba', Tipo.ACTOR);
+		aldeano.nombreComp = { nombre: 'villager' };
+		aldeano.renderComp = { simbolo: 'v', colorSimbolo: '#fff' };
+		aldeano.faccion = 'aldeanos';
+		aldeano.statsComp = { salud: { max: 10, actual: 10, regeneracion: 0 } };
+		tile(2, 1).actor = aldeano;
+		calcularFOV(jugador);
 		const turno = jugador.aiComp.proximoTurno;
-
-		presionar('KeyD');
-		expect(useStore.getState().inventario.modo).toBe('soltar');
-
-		presionar('KeyA');
-
-		expect(tile(1, 1).itemDeArriba).toBe(pan);
-		expect(jugador.inventarioComp.items).toEqual([]);
-		expect(jugador.aiComp.proximoTurno).toBeGreaterThan(turno);
-		expect(useStore.getState().inventario).toBeNull();
-	});
-
-	test('d y una letra sin item | no suelta nada y sigue esperando', () => {
-		presionar('KeyD');
-
-		presionar('KeyZ');
-
-		expect(jugador.inventarioComp.items).toHaveLength(1);
-		expect(useStore.getState().inventario.modo).toBe('soltar');
-	});
-
-	test('d y Escape | cancela sin soltar nada', () => {
-		presionar('KeyD');
-
-		presionar('Escape');
-
-		expect(useStore.getState().inventario).toBeNull();
-		expect(jugador.inventarioComp.items).toHaveLength(1);
-	});
-
-	test('d sin nada en el inventario | lo avisa en la consola y no abre el inventario', () => {
-		jugador.inventarioComp.items.length = 0;
-
-		presionar('KeyD');
-
-		expect(useStore.getState().inventario).toBeNull();
-		expect(useStore.getState().mensajesConsola).toHaveLength(1);
-	});
-
-	test('con el inventario abierto | el numpad no mueve al jugador', () => {
-		const posicion = { ...jugador.posicion };
-		presionar('KeyI');
 
 		presionar('Numpad6');
 
-		expect(jugador.posicion).toEqual(posicion);
+		expect(ultimoMensaje()).toBe('No es tu enemigo.');
+		expect(jugador.aiComp.proximoTurno).toBe(turno);
+		expect(aldeano.statsComp.salud.actual).toBe(10);
+	});
+
+	test('moverse contra una pared | sin mensaje', () => {
+		presionar('Numpad7');
+
+		expect(useStore.getState().mensajesConsola).toEqual([]);
+	});
+
+});
+
+describe('teclas alternativas (TECLA-3, TECLA-4)', () => {
+
+	beforeEach(() => {
+		EventManager.reiniciar();
+		EventManager.agregar(jugador);
+		useStore.setState({ mensajesConsola: [], ventana: null, accionPendiente: null, mirada: null });
+	});
+
+	test.each(['ArrowDown', 'j', 'Numpad2'])('%s | mueve al jugador al sur', (tecla) => {
+		teclear(tecla);
+
+		expect(jugador.posicion).toEqual(tile(1, 2).posicion);
+	});
+
+	test('ctrl+j | no mueve al jugador', () => {
+		teclear('j', { ctrlKey: true });
+
+		expect(jugador.posicion).toEqual(tile(1, 1).posicion);
+	});
+
+	test.each(['<', ','])('%s sobre una escalera de subida | sube', (tecla) => {
+		tile(1, 1).feature = EntidadFactory.obtenerDefinicion('escalera_subida');
+
+		teclear(tecla);
+
+		expect(jugador.posicion.cz).toBe(0);
+	});
+
+	test('< con cualquier code (teclado de EE. UU.: shift + coma) | sube', () => {
+		tile(1, 1).feature = EntidadFactory.obtenerDefinicion('escalera_subida');
+
+		teclear('<', { code: 'Comma', shiftKey: true });
+
+		expect(jugador.posicion.cz).toBe(0);
+	});
+
+	test('s | espera', () => {
+		const turno = jugador.aiComp.proximoTurno;
+
+		teclear('s');
+
+		expect(jugador.aiComp.proximoTurno).toBeGreaterThan(turno);
+		expect(jugador.posicion).toEqual(tile(1, 1).posicion);
+	});
+
+	test('en el modo mirar, j | mueve el cursor al sur', () => {
+		teclear('x');
+		teclear('j');
+
+		expect(useStore.getState().mirada.posicion).toEqual(tile(1, 2).posicion);
+		expect(jugador.posicion).toEqual(tile(1, 1).posicion);
+	});
+
+	test('con una dirección pendiente, la flecha izquierda | cierra la puerta del oeste', () => {
+		tile(0, 1).terreno = EntidadFactory.obtenerDefinicion('puerta_abierta');
+		tile(1, 0).terreno = EntidadFactory.obtenerDefinicion('puerta_abierta');
+		calcularFOV(jugador);
+
+		teclear('c');
+		teclear('ArrowLeft');
+
+		expect(tile(0, 1).terreno.id).toBe('puerta_cerrada');
+		expect(tile(1, 0).terreno.id).toBe('puerta_abierta');
+	});
+
+	test('? | escribe en la consola las teclas, entre ellas la de mirar', () => {
+		teclear('?');
+
+		const textos = useStore.getState().mensajesConsola.map((m) => m.getMensaje().map((p) => p.texto).join(''));
+		expect(textos.join('\n')).toMatch(/Mirar: x/);
 	});
 
 });

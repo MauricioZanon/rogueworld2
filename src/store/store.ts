@@ -9,14 +9,20 @@ export type SaludJugador = { actual: number; max: number };
 /** El modo mirar: el tile bajo el cursor y lo que el jugador sabe de él (`describirTile`). */
 export type Mirada = { posicion: PosicionLocal; descripcion: string[] };
 
-/** Un item del inventario, como lo muestra el sidebar. */
-export type ItemMostrado = { letra: string; nombre: string; simbolo: string; color: string };
+/** Un item del inventario, como lo muestra su ventana; la letra, si tiene (no alcanzan para todos). */
+export type ItemMostrado = { letra?: string; nombre: string; simbolo: string; color: string };
 
 /**
- * El inventario abierto: `ver` (tecla i) o `soltar` (tecla d, espera la letra del item), con lo que muestra. Mientras
- * está abierto, el jugador no puede actuar de otra forma, así que su contenido no cambia.
+ * El inventario abierto: `ver` (tecla i) o `soltar` (tecla d: elegir un item lo suelta), con lo que muestra. Mientras
+ * está abierto el juego está en pausa, así que su contenido solo cambia por lo que se haga en la ventana.
  */
 export type VistaInventario = { modo: 'ver' | 'soltar'; items: ItemMostrado[]; peso: number; pesoMaximo: number };
+
+/**
+ * La ventana abierta sobre el mapa (`CapaDeVentanas`): el inventario o la pregunta de si abandonar la partida
+ * (Escape). Mientras hay una, el juego está en pausa (`avanzarElJuego`) y la ventana es la dueña del teclado.
+ */
+export type VentanaAbierta = ({ tipo: 'inventario' } & VistaInventario) | { tipo: 'abandonar' };
 
 /** Una acción del jugador que espera una dirección del numpad (por ejemplo, qué puerta cerrar), con lo que se le pide. */
 export type AccionPendiente = { accion: 'cerrar'; pregunta: string };
@@ -51,9 +57,9 @@ type State = {
 	accionPendiente: AccionPendiente | null;
 	setAccionPendiente: (accion: AccionPendiente | null) => void;
 
-	/** El inventario abierto, o `null`. */
-	inventario: VistaInventario | null;
-	setInventario: (inventario: VistaInventario | null) => void;
+	/** La ventana abierta, o `null`. */
+	ventana: VentanaAbierta | null;
+	setVentana: (ventana: VentanaAbierta | null) => void;
 
 	/** Los nombres de los items del tile del jugador (el de arriba primero), copiados por el game loop. */
 	itemsAqui: string[];
@@ -91,8 +97,8 @@ export const useStore = create<State>((set) => ({
 	accionPendiente: null,
 	setAccionPendiente: (accionPendiente: AccionPendiente | null) => set(() => ({ accionPendiente })),
 
-	inventario: null,
-	setInventario: (inventario: VistaInventario | null) => set(() => ({ inventario })),
+	ventana: null,
+	setVentana: (ventana: VentanaAbierta | null) => set(() => ({ ventana })),
 
 	itemsAqui: [],
 	setItemsAqui: (itemsAqui: string[]) => set(() => ({ itemsAqui })),
