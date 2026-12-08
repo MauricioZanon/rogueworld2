@@ -19,7 +19,7 @@ export default class RandomWalkAI implements AIState {
 		SUDOESTE,
 		SUR,
 		SUDESTE,
-	]
+	];
 
 	public actuar(entidad: Entidad): boolean {
 		// En combate no vuelve a cambiar: pasa si el estado de combate de la entidad es también `randomWalk`.

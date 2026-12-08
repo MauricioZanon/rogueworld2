@@ -1,4 +1,4 @@
-// Jest Snapshot v1, https://goo.gl/fbAQLP
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
 exports[`calcularFOV: mismo resultado que el algoritmo original (REND-3) cueva, rango 9 1`] = `
 "

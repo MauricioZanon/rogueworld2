@@ -1,0 +1,107 @@
+// Configuración plana de ESLint (la única que acepta desde la versión 9).
+const globals = require('globals');
+const react = require('eslint-plugin-react');
+const tseslint = require('typescript-eslint');
+
+module.exports = tseslint.config(
+	{
+		ignores: ['dist/', 'packages/', 'webpack/'],
+	},
+	{
+		files: ['**/*.{ts,tsx}'],
+		extends: [
+			react.configs.flat.recommended,
+			tseslint.configs.recommended,
+		],
+		languageOptions: {
+			ecmaVersion: 2020,
+			sourceType: 'module',
+			parserOptions: {
+				ecmaFeatures: {
+					jsx: true,
+				},
+			},
+			globals: {
+				...globals.browser,
+				...globals.node,
+				...globals.jest,
+			},
+		},
+		settings: {
+			react: {
+				version: 'detect',
+			},
+		},
+		rules: {
+			/* Lista completa de reglas:
+			https://eslint.org/docs/latest/rules/ */
+			'no-constructor-return': 'warn',
+			'no-duplicate-imports': 'warn',
+			'no-self-compare': 'warn',
+			'no-unreachable-loop': 'warn',
+			'default-param-last': 'warn',
+			'no-lone-blocks': 'warn',
+			'no-lonely-if': 'warn',
+			'no-nested-ternary': 'warn',
+			'no-shadow': 'off',
+			'@typescript-eslint/no-shadow': 'warn',
+			'no-unneeded-ternary': 'warn',
+			'no-useless-return': 'warn',
+			'no-var': 'warn',
+			'prefer-const': 'warn',
+			'array-bracket-spacing': ['warn', 'never'],
+			'arrow-parens': ['warn', 'always'],
+			'arrow-spacing': 'warn',
+			'brace-style': ['warn', '1tbs'],
+			'comma-spacing': ['warn', { before: false, after: true }],
+			'func-call-spacing': ['warn', 'never'],
+			'indent': ['warn', 'tab', { SwitchCase: 1 }],
+			'key-spacing': ['warn', { beforeColon: false, afterColon: true, mode: 'minimum' }],
+			'max-statements-per-line': ['warn', { max: 1 }],
+			'no-multi-spaces': ['warn', { ignoreEOLComments: false }],
+			'no-multiple-empty-lines': ['warn', { max: 1, maxEOF: 1 }],
+			'no-trailing-spaces': ['warn', { skipBlankLines: true, ignoreComments: true }],
+			'semi-spacing': ['warn', { before: false, after: true }],
+			'no-plusplus': 'off',
+			'no-continue': 'off',
+			'no-console': 'off',
+			'no-undef': 'error',
+			'prefer-template': 'off',
+			'max-len': 'off',
+			'arrow-body-style': 'off',
+			'object-curly-newline': 'off',
+			'no-tabs': 'off',
+			'no-mixed-spaces-and-tabs': 'warn',
+			'comma-dangle': ['warn', {
+				arrays: 'always-multiline',
+				exports: 'always-multiline',
+				objects: 'always-multiline',
+			}],
+			'no-unused-expressions': 'warn',
+			'no-mixed-operators': 'warn',
+			'prefer-destructuring': 'off',
+			'no-prototype-builtins': 'off',
+			'no-useless-escape': 'off',
+			'no-case-declarations': 'warn',
+			'no-redeclare': 'off',
+			'no-irregular-whitespace': 'warn',
+			'use-isnan': 'warn',
+			'no-dupe-keys': 'warn',
+			'no-misleading-character-class': 'warn',
+			'no-unreachable': 'warn',
+			'no-fallthrough': 'warn',
+			'no-duplicate-case': 'warn',
+			'no-empty': 'warn',
+			'no-const-assign': 'error',
+			'no-self-assign': 'error',
+			'no-ex-assign': 'error',
+			'no-async-promise-executor': 'off',
+			'react/prop-types': 'off',
+			'semi': 'warn',
+			'react/display-name': 'off',
+			'@typescript-eslint/no-namespace': 'off',
+			'@typescript-eslint/no-explicit-any': 'warn',
+			'@typescript-eslint/no-unused-vars': 'warn',
+		},
+	},
+);

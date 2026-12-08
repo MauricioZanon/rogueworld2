@@ -11,9 +11,10 @@ RogueWorld 2: roguelike por turnos con gráficos ASCII. Electron + React 19 + Ty
 - `npm run dev`: levanta el dev server de webpack (puerto 4000) y, cuando responde, compila y abre Electron. Es la forma normal de correr el juego.
 - `npm run dev:react` / `npm run dev:electron`: las dos mitades por separado (siempre `dev:react` primero).
 - Compilar sin levantar nada (útil para verificar cambios): `npx webpack --config webpack/react.webpack.js --mode development` y lo mismo con `webpack/electron.webpack.js`.
-- `npm run lint`: ESLint con `--fix` sobre `src/` (modifica archivos). Para solo revisar: `npx eslint --ext .ts,.tsx src/`.
+- `npm run lint`: ESLint con `--fix` sobre `src/` (modifica archivos). Para solo revisar: `npx eslint src/`. La configuración es `eslint.config.js` (configuración plana de ESLint 9, con typescript-eslint 8).
 - `npm test`: todos los tests de `tests/`. Un archivo: `npx jest tests/mapa/Posicion.test.ts`; un test por nombre: `npx jest -t "nombre del test"`.
 - `npm run typecheck`: `tsc --noEmit` sobre `src/`, `electron/` y `tests/`.
+- `npm run empaquetar`: compila en modo producción y arma la app, sin instalador, en `packages/` (en Windows, `packages/win-unpacked/`) con electron-builder. Sirve para comprobar que el empaquetado sigue funcionando después de actualizar dependencias.
 - `npm run esquemas`: regenera los JSON Schema de los datos (`src/datos/esquemas/*.schema.json`) después de cambiar un esquema.
 - CI (`.github/workflows/ci.yml`): en cada push corre `typecheck`, `test` y ESLint sobre `src/` con `--max-warnings 0`, así que un aviso de lint lo hace fallar.
 
@@ -95,4 +96,4 @@ Las mejoras planificadas están en `specs/` y se implementan con spec driven dev
 
 ## Estilo
 
-Indentación con tabs, comillas simples, comas finales en literales multilínea (ver `.eslintrc.json` y `.prettierrc`).
+Indentación con tabs, comillas simples, comas finales en literales multilínea (ver `eslint.config.js` y `.prettierrc`).

@@ -159,7 +159,7 @@ describe("semilla", () => {
 
 	test("sin semilla explícita | genera una, la expone y usarla reproduce la secuencia", () => {
 		jest.isolateModules(() => {
-			// eslint-disable-next-line @typescript-eslint/no-var-requires
+			// eslint-disable-next-line @typescript-eslint/no-require-imports
 			const RNGNuevo: typeof RNG = require('../../../src/utils/RNG/RNG').default;
 			const semilla = RNGNuevo.obtenerSemilla();
 			const primera = [RNGNuevo.getRandom(), RNGNuevo.getRandomHasta(1000), RNGNuevo.getNoise(1, 2, 3)];
