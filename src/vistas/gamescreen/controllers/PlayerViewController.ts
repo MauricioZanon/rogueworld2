@@ -1,13 +1,13 @@
 import Acciones from '../../../entidades/acciones/Acciones';
-import { ejecutarAccion } from '../../../entidades/acciones/accionesPosibles';
 import Mapa from '../../../mapa/Mapa';
 import { aplicarDireccion } from '../../../mapa/Posicion';
 import Tile from '../../../mapa/Tile';
-import { useStore } from '../../../store/store';
+import { PuntoEnElMapa, useStore } from '../../../store/store';
 import { EventManager } from '../../../utils/event-manager/eventManager';
-import { mirar } from './accionesDelJugador';
+import { hacerAccionPorDefecto, mirar } from './accionesDelJugador';
 import { COMANDOS } from './comandos';
-import { TECLA_SALIR, comandoDeTecla, direccionDeTecla, teclaDeEvento } from './teclas';
+import { abrirMenuContextual } from './menuContextual';
+import { IdComando, TECLA_SALIR, comandoDeTecla, direccionDeTecla, teclaDeEvento } from './teclas';
 
 /**
  * Traduce el teclado y los clics en acciones del jugador. Cada tecla es de un comando (`teclas.ts`), y lo que hace
@@ -72,17 +72,36 @@ export default class PlayerViewController {
 	}
 
 	/**
-	 * Camina hasta el tile (`ejecutarAccion` con `caminar`): el jugador sigue el camino en sus próximos turnos. Si no
-	 * hay camino, no hace nada. Solo por tiles que el jugador vio alguna vez (`visionComp.memoria`, que incluye los
-	 * visibles): un clic en la oscuridad no hace nada, y el camino no revela el terreno que no se vio.
-	 * En el modo mirar, en cambio, mueve el cursor a ese tile.
+	 * El clic izquierdo (MOUSE-1): la acción por defecto del tile (atacar al lado, abrir una puerta, recoger, caminar
+	 * hasta ahí...) o, si no hay, el motivo en la consola. Caminar asigna el camino, que el jugador sigue en sus próximos
+	 * turnos, solo por tiles que vio alguna vez: un clic en la oscuridad no hace nada, y el camino no revela el terreno
+	 * que no se vio. En el modo mirar, en cambio, mueve el cursor a ese tile.
 	 */
 	public static resolverClick(tileDestino: Tile): void {
 		if (useStore.getState().mirada) {
 			mirar(tileDestino.posicion);
 			return;
 		}
-		ejecutarAccion(useStore.getState().player, tileDestino, 'caminar');
+		hacerAccionPorDefecto(tileDestino);
+	}
+
+	/**
+	 * Un botón de la barra de acciones (PANT-3): el mismo comando que su tecla. Un clic sale del modo en que se está
+	 * (mirar, una dirección pendiente) y hace el comando, salvo Mirar en el modo mirar, que solo sale (como su tecla).
+	 */
+	public static resolverBoton(id: IdComando): void {
+		const { mirada, accionPendiente, setMirada, setAccionPendiente } = useStore.getState();
+		if (accionPendiente) setAccionPendiente(null);
+		if (mirada) {
+			setMirada(null);
+			if (id === 'mirar') return;
+		}
+		COMANDOS[id].ejecutar();
+	}
+
+	/** El clic derecho (MOUSE-2): el menú contextual del tile, junto al cursor (`punto`). */
+	public static resolverClickDerecho(tile: Tile, punto: PuntoEnElMapa): void {
+		abrirMenuContextual(tile, punto);
 	}
 
 }

@@ -13,6 +13,8 @@ export type Opcion = {
 	teclas?: readonly Tecla[];
 	/** Si no se puede elegir ahora, por qué, en una frase para el jugador. */
 	motivo?: string;
+	/** El grupo de la opción: se muestra un encabezado antes de la primera de cada grupo. */
+	grupo?: string;
 };
 
 type Props = {
@@ -20,6 +22,8 @@ type Props = {
 	etiqueta: string;
 	opciones: Opcion[];
 	alElegir: (opcion: Opcion) => void;
+	/** La opción resaltada al montarse; por defecto, la primera. */
+	inicial?: number;
 };
 
 const ARRIBA: Tecla[] = ['ArrowUp', 'Numpad8'];
@@ -30,9 +34,9 @@ const ABAJO: Tecla[] = ['ArrowDown', 'Numpad2'];
  * del numpad) y Enter. La opción resaltada sigue al mouse y a las flechas. Una opción con `motivo` está deshabilitada:
  * el motivo se ve a su lado, en gris, y elegirla no la elige, solo lo repite debajo de la lista.
  */
-export default function ListaDeOpciones({ etiqueta, opciones, alElegir }: Props): React.JSX.Element {
+export default function ListaDeOpciones({ etiqueta, opciones, alElegir, inicial = 0 }: Props): React.JSX.Element {
 
-	const [resaltada, setResaltada] = useState(0);
+	const [resaltada, setResaltada] = useState(inicial);
 	const [motivo, setMotivo] = useState<string | null>(null);
 	// Si la lista se achicó, la resaltada pasa a la última.
 	const indice = Math.max(0, Math.min(resaltada, opciones.length - 1));
@@ -82,21 +86,25 @@ export default function ListaDeOpciones({ etiqueta, opciones, alElegir }: Props)
 		<div className="lista-de-opciones">
 			<ul role="listbox" aria-label={ etiqueta }>
 				{ opciones.map((opcion, i) => (
-					<li
-						key={ opcion.id }
-						role="option"
-						aria-selected={ i === indice }
-						aria-disabled={ opcion.motivo ? true : undefined }
-						title={ opcion.motivo }
-						className={ 'opcion' + (i === indice ? ' resaltada' : '') + (opcion.motivo ? ' deshabilitada' : '') }
-						onMouseEnter={ () => resaltar(i) }
-						onClick={ () => elegir(i) }
-					>
-						{ opcion.letra && <span className="opcion-letra">{ opcion.letra }) </span> }
-						<span className="opcion-texto">{ opcion.texto }</span>
-						{ opcion.teclas?.length > 0 && <span className="opcion-tecla"> ({ mostrarTecla(opcion.teclas[0]) })</span> }
-						{ opcion.motivo && <span className="opcion-motivo"> { opcion.motivo }</span> }
-					</li>
+					<React.Fragment key={ opcion.id }>
+						{ opcion.grupo && opcion.grupo !== opciones[i - 1]?.grupo && (
+							<li role="presentation" className="opcion-grupo">{ opcion.grupo }</li>
+						) }
+						<li
+							role="option"
+							aria-selected={ i === indice }
+							aria-disabled={ opcion.motivo ? true : undefined }
+							title={ opcion.motivo }
+							className={ 'opcion' + (i === indice ? ' resaltada' : '') + (opcion.motivo ? ' deshabilitada' : '') }
+							onMouseEnter={ () => resaltar(i) }
+							onClick={ () => elegir(i) }
+						>
+							{ opcion.letra && <span className="opcion-letra">{ opcion.letra }) </span> }
+							<span className="opcion-texto">{ opcion.texto }</span>
+							{ opcion.teclas?.length > 0 && <span className="opcion-tecla"> ({ mostrarTecla(opcion.teclas[0]) })</span> }
+							{ opcion.motivo && <span className="opcion-motivo"> { opcion.motivo }</span> }
+						</li>
+					</React.Fragment>
 				)) }
 			</ul>
 			{ motivo && <div role="status" className="lista-motivo">{ motivo }</div> }

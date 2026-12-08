@@ -2,7 +2,10 @@ import React from 'react';
 import { useHistory } from 'react-router-dom';
 import { VentanaAbierta, useStore } from '../../../store/store';
 import DialogoDeConfirmacion from '../../componentes/DialogoDeConfirmacion';
+import MenuContextual from './MenuContextual';
+import VentanaAyuda from './VentanaAyuda';
 import VentanaInventario from './VentanaInventario';
+import VentanaOpciones from './VentanaOpciones';
 
 const PREGUNTA_ABANDONAR = '¿Abandonar la partida? Todavía no se puede guardar: se pierde.';
 
@@ -17,6 +20,12 @@ export default function CapaDeVentanas(): React.JSX.Element | null {
 	switch (ventana.tipo) {
 		case 'inventario':
 			return <VentanaInventario vista={ ventana } />;
+		case 'menuContextual':
+			return <MenuContextual menu={ ventana } />;
+		case 'ayuda':
+			return <VentanaAyuda />;
+		case 'opciones':
+			return <VentanaOpciones />;
 		case 'abandonar':
 			return (
 				<DialogoDeConfirmacion

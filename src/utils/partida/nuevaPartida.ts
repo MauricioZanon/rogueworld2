@@ -20,6 +20,7 @@ export function comenzarNuevaPartida(): void {
 	useStore.getState().setMirada(null);
 	useStore.getState().setAccionPendiente(null);
 	useStore.getState().setVentana(null);
+	useStore.getState().setTooltip(null);
 	// El jugador se crea después de reiniciar el EventManager: crearEntidad lo agrega a la cola.
 	const jugador = EntidadFactory.crearEntidad('jugador');
 	useStore.getState().usarComoPlayer(jugador);

@@ -3,11 +3,13 @@ import { sonIguales } from '../../../mapa/Posicion';
 import { useStore } from '../../../store/store';
 import { EventManager } from '../../../utils/event-manager/eventManager';
 import { Tiempo } from '../../../utils/tiempo/Tiempo';
+import { motivosDeLaBarra, sonLosMismosMotivos } from '../controllers/barraDeAcciones';
 import { describirParaElJugador } from './describirTile';
 
 /**
  * Copia al store lo que muestra el sidebar y cambia fuera de React: la posición y la vida del jugador,
- * la hora del juego, si la partida terminó, los items del tile del jugador y lo que hay en el tile que se mira. Lo llama el game loop en cada frame.
+ * la hora del juego, si la partida terminó, los items del tile del jugador, lo que hay en el tile que se mira y qué
+ * botones de la barra de acciones se pueden usar. Lo llama el game loop en cada frame.
  * Solo actualiza lo que cambió: así React no re-renderiza el sidebar en cada frame.
  */
 export function sincronizarSidebar(): void {
@@ -31,6 +33,16 @@ export function sincronizarSidebar(): void {
 	}
 	sincronizarItemsAqui();
 	sincronizarMirada();
+	sincronizarBarra();
+}
+
+/** Por qué no se puede usar cada botón de la barra: cambia con lo que hay en el tile del jugador y a su lado. */
+function sincronizarBarra(): void {
+	const estado = useStore.getState();
+	const motivos = motivosDeLaBarra();
+	if (!sonLosMismosMotivos(motivos, estado.motivosDeLaBarra)) {
+		estado.setMotivosDeLaBarra(motivos);
+	}
 }
 
 /** Los nombres de los items del tile del jugador, el de arriba primero: el jugador se dibuja encima y los tapa. */

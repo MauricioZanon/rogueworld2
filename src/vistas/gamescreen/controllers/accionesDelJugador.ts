@@ -1,6 +1,7 @@
 import Acciones from '../../../entidades/acciones/Acciones';
-import { IdAccion, buscarAccion, ejecutarAccion } from '../../../entidades/acciones/accionesPosibles';
+import { IdAccion, accionPorDefecto, accionesPosibles, buscarAccion, ejecutarAccion } from '../../../entidades/acciones/accionesPosibles';
 import { motivoParaNoCerrar } from '../../../entidades/acciones/Cerrar';
+import Entidad from '../../../entidades/Entidad';
 import { Direccion } from '../../../mapa/Direcciones';
 import Mapa from '../../../mapa/Mapa';
 import { PosicionLocal } from '../../../mapa/Posicion';
@@ -9,15 +10,20 @@ import { useStore } from '../../../store/store';
 import { EventManager } from '../../../utils/event-manager/eventManager';
 import { describirParaElJugador } from '../utils/describirTile';
 import { MensajeConsola } from '../utils/MensajeConsola';
+import { queSeVe } from '../utils/queSeVe';
 
 /**
  * Lo que pide el jugador, sea con una tecla, un botón o un menú. Las acciones pasan por
  * `EventManager.accionDelJugador`, que las ignora si no es su turno; si una no se puede, la consola dice por qué.
  */
 
+/** El motivo de todo lo que no se puede hacer con la partida terminada (el menú contextual, los botones). */
+export const PARTIDA_TERMINADA = 'La partida terminó.';
+
 /**
  * Hace la acción del jugador sobre el tile (ver `accionesPosibles`) o, si no se puede, dice por qué en la consola,
- * sin consumir el turno. Fuera del turno del jugador no hace nada.
+ * sin consumir el turno. Fuera del turno del jugador no hace nada. Caminar no consume el turno: asigna el camino, y el
+ * jugador lo sigue en sus próximos turnos.
  */
 export function intentar(tile: Tile, id: IdAccion): void {
 	if (!EventManager.esTurnoDelJugador()) return;
@@ -26,7 +32,26 @@ export function intentar(tile: Tile, id: IdAccion): void {
 		avisar(motivo);
 		return;
 	}
-	EventManager.accionDelJugador((jugador) => ejecutarAccion(jugador, tile, id));
+	EventManager.accionDelJugador((jugador) => ejecutarAccion(jugador, tile, id) && id !== 'caminar');
+}
+
+/**
+ * El clic izquierdo en un tile (MOUSE-1): hace su acción por defecto (`accionPorDefecto`). Si no hay ninguna, dice en
+ * la consola por qué no se puede la primera, salvo en un tile que el jugador nunca vio (ahí no hay nada que explicar).
+ * Fuera del turno del jugador no hace nada.
+ */
+export function hacerAccionPorDefecto(tile: Tile): void {
+	if (!EventManager.esTurnoDelJugador()) return;
+	const { player } = useStore.getState();
+	if (queSeVe(tile, player.visionComp ?? { rango: 0 }).tipo === 'desconocido') return;
+	const acciones = accionesPosibles(player, tile);
+	const accion = accionPorDefecto(acciones);
+	if (accion) {
+		intentar(tile, accion.id);
+		return;
+	}
+	const bloqueada = acciones.find((posible) => posible.motivo);
+	if (bloqueada) avisar(bloqueada.motivo);
 }
 
 /** `intentar` sobre el tile del jugador (recoger, subir, bajar, esperar). */
@@ -57,15 +82,25 @@ export function moverse(direccion: Direccion): void {
 export function cerrarPuerta(): void {
 	if (!EventManager.esTurnoDelJugador()) return;
 	const { player, setAccionPendiente } = useStore.getState();
-	const abiertas = Mapa.obtenerTilesAdyacentes(player.posicion).filter((tile) => tile.terreno?.cerrar);
-	const puertas = abiertas.filter((tile) => !motivoParaNoCerrar(player, tile));
+	const { puertas, motivo } = puertasParaCerrar(player);
 	if (puertas.length === 0) {
-		avisar(abiertas.length ? motivoParaNoCerrar(player, abiertas[0]) : 'No hay ninguna puerta abierta al lado.');
+		avisar(motivo);
 	} else if (puertas.length === 1) {
 		EventManager.accionDelJugador((jugador) => Acciones.cerrar(jugador, puertas[0]));
 	} else {
 		setAccionPendiente({ accion: 'cerrar', pregunta: '¿Qué puerta cierras?' });
 	}
+}
+
+/**
+ * Las puertas abiertas adyacentes al jugador que puede cerrar y, si no hay ninguna, por qué: el motivo de la primera
+ * que no se puede cerrar (por ejemplo, con items) o que no hay ninguna. Lo usan la tecla y el botón de cerrar.
+ */
+export function puertasParaCerrar(jugador: Entidad): { puertas: Tile[]; motivo?: string } {
+	const abiertas = Mapa.obtenerTilesAdyacentes(jugador.posicion).filter((tile) => tile.terreno?.cerrar);
+	const puertas = abiertas.filter((tile) => !motivoParaNoCerrar(jugador, tile));
+	if (puertas.length) return { puertas };
+	return { puertas, motivo: abiertas.length ? motivoParaNoCerrar(jugador, abiertas[0]) : 'No hay ninguna puerta abierta al lado.' };
 }
 
 /** Pone el cursor del modo mirar en esa posición (y entra en el modo si no estaba) con lo que el jugador sabe del tile. */

@@ -7,10 +7,10 @@ El punto 2 de la hoja de ruta (`hoja-de-ruta.md`): lo que hace falta para cumpli
 | 1 | Acciones posibles | Hecho | — |
 | 2 | Comandos y teclado | Hecho | 1 |
 | 3 | Ventanas, listas y confirmación | Hecho | 2 |
-| 4 | El mouse en el mapa | Pendiente | 1, 3 |
-| 5 | Distribución de la pantalla y barra de acciones | Pendiente | 2, 4 |
-| 6 | Ayuda y teclas reasignables | Pendiente | 3, 5 |
-| 7 | Tamaño del texto y de los tiles | Pendiente | 5, 6 |
+| 4 | El mouse en el mapa | Hecho | 1, 3 |
+| 5 | Distribución de la pantalla y barra de acciones | Hecho | 2, 4 |
+| 6 | Ayuda y teclas reasignables | Hecho | 3, 5 |
+| 7 | Tamaño del texto y del mapa | Hecho salvo TAM-5 (medir en la app) | 5, 6 |
 
 ### Decisiones de diseño (diciembre 2026)
 
@@ -42,7 +42,7 @@ La hoja de ruta dejaba pendiente la distribución de la pantalla. Se decidió:
 4. **El mouse en el mapa**: clic izquierdo con la acción por defecto, clic derecho con el menú, y la descripción al pasar el mouse.
 5. **Distribución y barra de acciones**: cambia la pantalla, y con ella el tamaño del canvas (`resizeTo`).
 6. **Ayuda y teclas reasignables**: necesitan las ventanas y el registro de comandos, y son la última pieza para no tener que memorizar nada.
-7. **Tamaños**: cambiar el tamaño de los tiles es rearmar la grilla, lo mismo que hace falta al redimensionar la ventana (5). Las opciones se guardan junto a las teclas (6).
+7. **Tamaños**: ajustar las celdas del mapa al espacio es rearmar la grilla, lo mismo que hace falta al redimensionar la ventana (5). Las opciones se guardan junto a las teclas (6).
 
 ---
 
@@ -217,6 +217,7 @@ Acciones de items que no existen todavía (usar, equipar, examinar: punto 11 de 
 - `vistas/gamescreen/utils/celdas.ts` con `celdaEn` (puro, testeable). `GameScreenVC` escucha `pointermove`, `pointerdown` y `contextmenu` en el canvas y traduce la celda a un tile con la grilla `tiles`.
 - El menú contextual es una `Ventana` sin fondo, posicionada (no centrada), con `ListaDeOpciones`: reusa la captura del teclado y la pausa.
 - El tooltip está en el store (`tooltip: { posicion, x, y, descripcion } | null`) y `sincronizarSidebar` lo actualiza como a `mirada`. Es HTML encima del canvas, sin recibir eventos.
+- *Implementado así*: `celdas.ts` tiene además `posicionEnCanvas` (el canvas se estira por CSS: la celda se calcula en sus píxeles). Los clics ya no los atiende PIXI (no hay un evento por celda): `GameScreenVC` escucha `pointermove`, `pointerleave`, `pointerdown` (botón izquierdo) y `contextmenu` en el canvas. El clic izquierdo es `hacerAccionPorDefecto` (`accionesDelJugador.ts`), que pasa por `intentar`; caminar no consume el turno (asigna el camino). El menú es `ventana: { tipo: 'menuContextual', posicion, punto }` (`controllers/menuContextual.ts` y `components/MenuContextual.tsx`); `Ventana` acepta `junto` para abrirse junto al cursor, con un fondo transparente que igual tapa los clics, y un clic derecho en el fondo también la cierra (sin el menú del navegador). Atacar, abrir y caminar no muestran tecla en el menú: con el teclado se hacen moviéndose hacia el tile. El tooltip es `tooltip: { punto, descripcion } | null`, y no lo actualiza `sincronizarSidebar` sino `sincronizarTooltip` (`utils/tooltip.ts`), que el game loop llama con el tile que está ahora bajo el puntero (solo `GameScreenVC` conoce la grilla): si el jugador se mueve sin mover el mouse, describe el tile nuevo. `punto` (`PuntoEnElMapa`: el puntero y el tamaño del mapa) sirve para abrir el menú y el tooltip hacia el lado con más lugar (`componentes/juntoAlCursor.ts`).
 
 ### Fuera de alcance
 
@@ -245,13 +246,14 @@ Arrastrar para seleccionar un área. Doble clic. Confirmar acciones peligrosas (
 - Sin items en el tile del jugador, "Recoger" está deshabilitado y su `title` dice el motivo; con un item, un clic lo recoge.
 - Un clic en "Subir" sobre una escalera de subida sube al jugador.
 - Con la partida terminada, "Esperar" está deshabilitado.
-- Con el contenedor del mapa de 900×540 px y tiles de 18 px, la grilla tiene 50×30 celdas; al cambiarlo a 540×540, 30×30.
+- Con el contenedor del mapa de 900×540 px y tiles de 18 px, la grilla tiene 50×30 celdas; al cambiarlo a 540×540, 30×30. *(Reemplazado por TAM-2: la cantidad de celdas es fija y lo que cambia es su tamaño.)*
 - *(manual)* Redimensionar la ventana de Electron no deforma los tiles y no reinicia la partida.
 
 ### Diseño propuesto
 
 - `vistas/gamescreen/components/BarraDeAcciones.tsx`, que lee del store lo que está habilitado. `sincronizarSidebar` copia al store las acciones posibles en el tile del jugador (`accionesAqui`), solo si cambiaron.
 - `GameScreenVC`: separar "armar la grilla" (`calcularCantidadDeTiles`, `inicializarFondos`, `inicializarSimbolos`) en una función que se pueda volver a llamar; escuchar el `resize` del renderer de PIXI. La cantidad de celdas sale de una función pura (`cantidadDeCeldas(ancho, alto, tamaño)`).
+- *Implementado así*: la pantalla es una grilla CSS (`.pantalla-de-juego`), y la consola ocupa el resto del sidebar. El canvas está en un contenedor absoluto dentro de `.zona-del-mapa` (así el tamaño lo decide la grilla y no el canvas) y no se estira. El `resize` del renderer solo marca que cambió el tamaño: el game loop, una vez por frame, rearma la grilla (`armarGrilla`) si cambió la cantidad de celdas (`cantidadDeCeldas`, en `utils/celdas.ts`), con un `PlanificadorDeDibujado` nuevo, que redibuja todo. En el store no están las acciones posibles sino `motivosDeLaBarra` (comando → motivo; los que no están se pueden usar), que calcula `controllers/barraDeAcciones.ts`: esperar, recoger, subir y bajar con `buscarAccion` en el tile del jugador, y cerrar con `puertasParaCerrar` (`accionesDelJugador.ts`, la misma búsqueda que la tecla). El botón Opciones se agregó con la especificación 6. Con una ventana abierta, los botones están deshabilitados ("Hay una ventana abierta.": la barra no queda bajo el fondo de la ventana, y el juego está en pausa). Un clic en un botón (`PlayerViewController.resolverBoton`) sale del modo en que se está y hace el comando, salvo Mirar en el modo mirar, que solo sale, como su tecla. Los botones no toman el foco al hacer clic (si no, Enter o Espacio los volverían a pulsar). Para el criterio de cambiar la tecla, `teclas.ts` tiene un mapa de teclas en uso (`usarTeclas`), que la especificación 6 completa con las del usuario (y con el que la barra se re-renderiza).
 
 ### Fuera de alcance
 
@@ -286,6 +288,7 @@ Iconos en los botones (texto por ahora). Barras configurables por el usuario. Pa
 
 - `utils/opciones/Opciones.ts`: lee y escribe `localStorage` (`rogueworld2.opciones`), validado con un esquema zod (`z` de `datos/esquemas/zod.ts`). Guarda solo las diferencias con el mapa por defecto.
 - La ventana de opciones tiene secciones; la especificación 7 agrega la de pantalla.
+- *Implementado así*: lo guardado es `{ version: 1, teclas: { <comando>: [teclas] } }`, con solo los comandos cuyas teclas difieren de las de por defecto (`diferenciasConElDefecto`); `Opciones.cargar()` (llamado en `App.tsx`) arma el mapa con `mapaDesdeGuardado`, que valida cada comando por separado: ignora con un `console.warn` los comandos desconocidos, los fijos, las teclas fijas y una tecla repetida (queda en el primer comando), y a los comandos sin teclas guardadas les quita las que el usuario les dio a otros. Otra versión, JSON roto o `localStorage` no disponible: los valores por defecto. No hay comando `menu`: Escape sigue siendo `TECLA_SALIR` (TECLA-1), y es fija como la ayuda (`COMANDOS_FIJOS`, `esTeclaFija` en `teclas.ts`). Reasignar está en `controllers/reasignarTeclas.ts` (`evaluarTecla`, `asignarTecla`, que suma la tecla al final, así la principal no cambia, `quitarTecla`, `restaurarTeclas`), y cada cambio se usa enseguida y se guarda (`Opciones.guardarTeclas`). `usarTeclas` avisa a los suscriptores (`suscribirseATeclas`): la barra se re-renderiza con `useMapaDeTeclas`. La ayuda (`components/VentanaAyuda.tsx`) sale de `seccionesDeLaAyuda` (`controllers/ayuda.ts`): los grupos del registro, "Ventanas y modos" (Escape, las listas) y el mouse, y tiene la opción "Cambiar las teclas" (`o`), que abre las opciones; `?` la cierra. Las opciones (`components/VentanaOpciones.tsx`, `ventana: { tipo: 'opciones' }`) son una `ListaDeOpciones` de los comandos por grupo (las opciones aceptan `grupo`, que muestra un encabezado) con sus teclas, Ayuda y Salir deshabilitadas con el motivo, y "Restaurar las teclas por defecto"; elegir un comando muestra sus teclas ("Agregar una tecla", "Quitar g", "Volver (Esc)"). Para que Escape cancele un paso sin cerrar la ventana, `Ventana` les pasa las teclas a su contenido antes de usar Escape, y `DialogoDeConfirmacion` se queda con todas las teclas (salvo Tab), así que dentro de una ventana tapa la lista de debajo. Ayuda y Opciones están en la barra y se pueden usar con la partida terminada.
 
 ### Fuera de alcance
 
@@ -293,34 +296,42 @@ Ayuda de otras pantallas (el menú principal tiene dos botones). Ayuda contextua
 
 ---
 
-## 7. Tamaño del texto y de los tiles
+## 7. Tamaño del texto y del mapa
 
 ### Problema
 
 - Los tiles miden 18 px fijos y el texto de la interfaz, el del navegador: en un monitor grande se ven chicos, y no se pueden agrandar.
-- Cada tile es un `PIXI.Text`, que se rasteriza por separado. Pesa cuando se redibuja toda la pantalla (al moverse), y con tiles más chicos hay más celdas.
+- Cuántos tiles se ven depende de la resolución: con una pantalla más grande se ve más mapa (y se ve antes lo que se acerca), y con una chica, menos. El juego no debería dar ventaja ni desventaja por el monitor.
+- Cada tile es un `PIXI.Text`, que se rasteriza por separado. Pesa cuando se redibuja toda la pantalla (al moverse), y con tiles más chicos había más celdas.
+
+*Decisión (diciembre 2026)*: el tamaño de los tiles no es una opción. El mapa muestra **siempre la misma cantidad de celdas**, y lo que cambia con la resolución es cuántos píxeles mide cada una.
 
 ### Requisitos
 
-- **TAM-1**: En las opciones, una sección Pantalla con el tamaño de los tiles (de 12 a 32 px, de a 2, por defecto 18) y el del texto de la interfaz (de 75% a 150%, de a 25, por defecto 100%). Los cambios se ven enseguida, sin reiniciar la partida.
-- **TAM-2**: Cambiar el tamaño de los tiles rearma la grilla como un redimensionado (PANT-2): el jugador sigue en el centro.
-- **TAM-3**: El tamaño del texto escala el sidebar, la consola, la barra, las ventanas y el tooltip (todo en `rem`), no el mapa.
-- **TAM-4**: Se guardan con las teclas (AYUDA-4), con la misma validación.
-- **TAM-5**: Se evalúa `BitmapText` (o sprites de una fuente en textura con `tint`) contra `PIXI.Text`: tiempo de un redibujo completo con tiles de 12 y de 18 px. Se cambia solo si la diferencia se nota jugando y si los actores siguen distinguiéndose sin la sombra (por ejemplo, con un fondo o un borde). La decisión y las medidas se anotan en esta especificación.
+- **TAM-1**: En las opciones, una sección Pantalla con el tamaño del texto de la interfaz (de 75% a 150%, de a 25, por defecto 100%). Los cambios se ven enseguida, sin reiniciar la partida.
+- **TAM-2**: El mapa tiene siempre `CELDAS_DEL_MAPA` (51×35: impares, así el jugador queda en la celda del centro) celdas, sea cual sea el tamaño de la ventana. Cada celda es cuadrada y mide el mayor número par de píxeles con que la grilla entra en el espacio del mapa (2 como mínimo); la grilla queda centrada y lo que sobra es un margen negro. Al redimensionar, si cambia el tamaño de la celda, se rearma la grilla como en PANT-2 (el jugador sigue en el centro); si solo cambia el margen, se mueve.
+- **TAM-3**: El tamaño del texto escala el sidebar, la consola, la barra, las ventanas y el tooltip (todo en `rem`), no el mapa. Como la barra crece con el texto, el espacio del mapa se achica y sus celdas también, pero no su cantidad.
+- **TAM-4**: El tamaño del texto se guarda con las teclas (AYUDA-4), con la misma validación: un valor inválido se ignora con un aviso y se usa 100%.
+- **TAM-5**: Se evalúa `BitmapText` (o sprites de una fuente en textura con `tint`) contra `PIXI.Text`: tiempo de un redibujo completo con celdas de 12 y de 28 px. Se cambia solo si la diferencia se nota jugando y si los actores siguen distinguiéndose sin la sombra (por ejemplo, con un fondo o un borde). La decisión y las medidas se anotan en esta especificación. Como la cantidad de celdas ya no depende de la resolución, la cantidad de textos que se redibujan es siempre la misma (1785).
 
 ### Criterios de aceptación
 
-- Con tiles de 24 px y el contenedor de 960×600, la grilla tiene 40×25 celdas.
-- Un tamaño de tile fuera de rango o impar guardado en `localStorage` se ignora y se usa 18.
-- El tamaño del texto al 125% pone `font-size: 125%` en la raíz del documento.
-- *(manual)* Cambiar el tamaño de los tiles con la partida en curso redibuja el mapa con el jugador en el centro.
+- Con el espacio del mapa de 960×600, las celdas miden 16 px (17 entra, pero no es par) y la grilla de 51×35 queda con un margen de 72 px a los lados y 20 arriba y abajo.
+- Con el espacio de 1530×1050 miden 30 px, sin margen; con 1531×1051, también (el píxel que sobra queda a la derecha y abajo).
+- Con un espacio más chico que la grilla, las celdas miden 2 px.
+- La celda bajo el puntero descuenta el margen: en el espacio de 960×600, el punto (72, 20) es la celda 0,0 y el (71, 20) no es ninguna.
+- El tamaño del texto al 125% pone `font-size: 125%` en la raíz del documento, y se guarda.
+- Un tamaño del texto inválido guardado en `localStorage` (fuera de rango, que no sea de a 25 o que no sea un número) se ignora con un aviso y se usa 100%; las teclas guardadas se siguen usando.
+- En la ventana de opciones, la sección Pantalla muestra el tamaño del texto; "Agrandar el texto" (o `+`) y "Achicar el texto" (o `-`) lo cambian, y en el extremo el botón está deshabilitado con el motivo.
+- *(manual)* Redimensionar la ventana de Electron, o cambiar el tamaño del texto con la partida en curso, mantiene la cantidad de celdas y redibuja el mapa con el jugador en el centro.
 - *(manual)* TAM-5: medidas y decisión anotadas.
 
 ### Diseño propuesto
 
-- `tamañoTiles` deja de ser una constante en `GameScreenVC`: sale de las opciones, y la grilla se rearma al cambiar (la misma función que el redimensionado).
-- El texto: una variable CSS o el `font-size` de `html`, y las hojas de estilo en `rem`.
+- `utils/celdas.ts`: `CELDAS_DEL_MAPA` y `ajustarGrilla(ancho, alto)`, pura, que devuelve el tamaño de la celda y los márgenes. `GameScreenVC` usa el tamaño que devuelve en vez de la constante `tamañoTiles`, corre el stage por los márgenes y se los descuenta a la posición del puntero.
+- El texto: el `font-size` de `html` (lo pone `Opciones`), y las hojas de estilo en `rem`.
+- *Implementado así*: `cantidadDeCeldas` (PANT-2) se reemplazó por `ajustarGrilla` y `celdaEnLaGrilla` (que descuenta el margen; `null` en el margen). `GameScreenVC` arma siempre `CELDAS_DEL_MAPA` celdas del tamaño de `ajustarGrilla` y corre el stage por el margen; al redimensionar (`ajustarAlTamaño`) rearma la grilla solo si cambió el tamaño de la celda, y si no, solo la recentra. `Opciones` guarda `{ version: 1, teclas, pantalla: { tamañoTexto } }`, con `pantalla` solo si difiere de lo de por defecto (compatible con lo guardado antes: sigue siendo la versión 1), y valida `pantalla` aparte de las teclas: un tamaño inválido no descarta las teclas. `Opciones.tamañoDelTexto()`, `Opciones.cambiarTamañoDelTexto(porcentaje)` (lanza con uno que no está en `TAMAÑOS_DEL_TEXTO`) y `Opciones.cargar()` ponen el `font-size` de `document.documentElement`. La sección Pantalla de `VentanaOpciones` son dos botones que no toman el foco, deshabilitados en el extremo con el motivo en el `title` (no una lista: dos listas en la ventana se disputarían las flechas); sus teclas, `+` y `-`, fijas, solo valen con la lista de comandos a la vista (pidiendo una tecla, `+` se asigna al comando). La consola pasó de `14px` a `0.875rem`. TAM-5 queda pendiente: hay que medirlo en la app.
 
 ### Fuera de alcance
 
-Fuentes elegibles, temas de color, un modo de alto contraste o para daltonismo (cuando haya información que dependa del color, cada spec agrega su texto o símbolo).
+Elegir el tamaño de los tiles o la cantidad de celdas. Fuentes elegibles, temas de color, un modo de alto contraste o para daltonismo (cuando haya información que dependa del color, cada spec agrega su texto o símbolo).

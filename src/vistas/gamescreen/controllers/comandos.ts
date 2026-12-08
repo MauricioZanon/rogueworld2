@@ -1,8 +1,8 @@
-import { useStore } from '../../../store/store';
+import { VentanaAbierta, useStore } from '../../../store/store';
 import { EventManager } from '../../../utils/event-manager/eventManager';
-import { cerrarPuerta, avisar, intentarAqui, mirar, moverse } from './accionesDelJugador';
+import { cerrarPuerta, intentarAqui, mirar, moverse } from './accionesDelJugador';
 import { abrirInventario } from './controlInventario';
-import { DIRECCION_DE_COMANDO, IDS_COMANDOS, IdComando, mostrarTecla, teclasDe } from './teclas';
+import { DIRECCION_DE_COMANDO, IDS_COMANDOS, IdComando } from './teclas';
 
 export type GrupoDeComandos = 'Moverse' | 'Acciones' | 'Interfaz';
 
@@ -36,8 +36,17 @@ export const COMANDOS: Readonly<Record<IdComando, Comando>> = {
 	bajar: { id: 'bajar', nombre: 'Bajar', grupo: 'Acciones', ejecutar: () => intentarAqui('bajar') },
 	inventario: { id: 'inventario', nombre: 'Inventario', grupo: 'Interfaz', ejecutar: () => abrirInventario('ver') },
 	mirar: { id: 'mirar', nombre: 'Mirar', grupo: 'Interfaz', ejecutar: mirarDesdeElJugador },
-	ayuda: { id: 'ayuda', nombre: 'Ayuda', grupo: 'Interfaz', ejecutar: mostrarAyuda },
+	ayuda: { id: 'ayuda', nombre: 'Ayuda', grupo: 'Interfaz', ejecutar: () => abrirVentana({ tipo: 'ayuda' }) },
+	opciones: { id: 'opciones', nombre: 'Opciones', grupo: 'Interfaz', ejecutar: () => abrirVentana({ tipo: 'opciones' }) },
 };
+
+/** Los grupos en el orden en que se muestran (la ayuda, las opciones). */
+export const GRUPOS_DE_COMANDOS: readonly GrupoDeComandos[] = ['Moverse', 'Acciones', 'Interfaz'];
+
+/** Los comandos del grupo, en el orden del registro (`IDS_COMANDOS`). */
+export function comandosDelGrupo(grupo: GrupoDeComandos): Comando[] {
+	return IDS_COMANDOS.map((id) => COMANDOS[id]).filter((comando) => comando.grupo === grupo);
+}
 
 /** Entra en el modo mirar con el cursor sobre el jugador. Con la partida terminada, no. */
 function mirarDesdeElJugador(): void {
@@ -45,18 +54,7 @@ function mirarDesdeElJugador(): void {
 	mirar(useStore.getState().player.posicion);
 }
 
-const GRUPOS: GrupoDeComandos[] = ['Moverse', 'Acciones', 'Interfaz'];
-
-/**
- * Por ahora, la ayuda escribe las teclas en la consola, un mensaje por grupo (la ventana de ayuda llega con la
- * especificación 6 de `specs/interfaz-accesible.md`). Sale del registro: un comando nuevo aparece solo.
- */
-function mostrarAyuda(): void {
-	const lineas = GRUPOS.map((grupo) => {
-		const comandos = IDS_COMANDOS.map((id) => COMANDOS[id]).filter((comando) => comando.grupo === grupo);
-		return `${ grupo }: ${ comandos.map((c) => `${ c.nombre }: ${ teclasDe(c.id).map(mostrarTecla).join(' ') }`).join(' · ') }`;
-	});
-	lineas.unshift('Teclas (con el mouse: clic en el mapa para caminar; Esc sale de cualquier modo o ventana y, si no hay ninguno, abandona la partida):');
-	// Los mensajes nuevos van arriba: se agregan al revés para que se lean en orden.
-	[...lineas].reverse().forEach(avisar);
+/** La ayuda y las opciones se abren también con la partida terminada (PANT-4). */
+function abrirVentana(ventana: VentanaAbierta): void {
+	useStore.getState().setVentana(ventana);
 }

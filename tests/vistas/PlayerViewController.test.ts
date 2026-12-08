@@ -10,6 +10,7 @@ import RNG from '../../src/utils/RNG/RNG';
 import { Tiempo } from '../../src/utils/tiempo/Tiempo';
 import { calcularFOV } from '../../src/utils/FOV/FOV';
 import PlayerViewController from '../../src/vistas/gamescreen/controllers/PlayerViewController';
+import { seccionesDeLaAyuda } from '../../src/vistas/gamescreen/controllers/ayuda';
 import { pesoCargado } from '../../src/entidades/inventario';
 
 /** En `z = 1` todo es pared salvo lo que se excava. */
@@ -39,6 +40,8 @@ beforeEach(() => {
 	RNG.setSemilla('clic');
 	Mapa.reiniciar();
 	excavarArea(0, 0, 6, 6);
+	// Los clics, como las teclas, solo hacen algo en el turno del jugador (MOUSE-4): es el único en la cola.
+	EventManager.reiniciar();
 	jugador = EntidadFactory.crearEntidad('jugador');
 	tile(1, 1).actor = jugador;
 	useStore.getState().usarComoPlayer(jugador);
@@ -577,11 +580,18 @@ describe('teclas alternativas (TECLA-3, TECLA-4)', () => {
 		expect(tile(1, 0).terreno.id).toBe('puerta_abierta');
 	});
 
-	test('? | escribe en la consola las teclas, entre ellas la de mirar', () => {
+	test('? | abre la ayuda, que tiene la tecla de mirar', () => {
 		teclear('?');
 
-		const textos = useStore.getState().mensajesConsola.map((m) => m.getMensaje().map((p) => p.texto).join(''));
-		expect(textos.join('\n')).toMatch(/Mirar: x/);
+		expect(useStore.getState().ventana).toEqual({ tipo: 'ayuda' });
+		const lineas = seccionesDeLaAyuda().flatMap((seccion) => seccion.lineas);
+		expect(lineas).toContainEqual({ nombre: 'Mirar', teclas: ['x'] });
+	});
+
+	test('o | abre las opciones', () => {
+		teclear('o');
+
+		expect(useStore.getState().ventana).toEqual({ tipo: 'opciones' });
 	});
 
 });

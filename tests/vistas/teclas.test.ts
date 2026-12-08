@@ -46,6 +46,7 @@ describe('el mapa de teclas por defecto (TECLA-1, TECLA-3)', () => {
 		['Numpad5', 'esperar'], ['s', 'esperar'],
 		['<', 'subir'], [',', 'subir'], ['>', 'bajar'], ['.', 'bajar'],
 		['x', 'mirar'], ['g', 'recoger'], ['i', 'inventario'], ['d', 'soltar'], ['c', 'cerrar'], ['?', 'ayuda'],
+		['o', 'opciones'],
 	])('%s | %s', (tecla, comando) => {
 		expect(comandoDeTecla(tecla)).toBe(comando);
 	});

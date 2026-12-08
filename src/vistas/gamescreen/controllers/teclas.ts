@@ -8,7 +8,7 @@ export const IDS_COMANDOS = [
 	'mover_norte', 'mover_noreste', 'mover_este', 'mover_sudeste',
 	'mover_sur', 'mover_sudoeste', 'mover_oeste', 'mover_noroeste',
 	'esperar', 'recoger', 'inventario', 'soltar', 'mirar', 'cerrar', 'subir', 'bajar',
-	'ayuda',
+	'ayuda', 'opciones',
 ] as const;
 
 export type IdComando = typeof IDS_COMANDOS[number];
@@ -18,6 +18,9 @@ export type IdComando = typeof IDS_COMANDOS[number];
  * numpad, que son `evento.code` (`Numpad8`): con Bloq Num apagado, `key` no distingue los números. Ver `teclaDeEvento`.
  */
 export type Tecla = string;
+
+/** Las teclas de cada comando, la principal primero. */
+export type MapaDeTeclas = Readonly<Record<IdComando, readonly Tecla[]>>;
 
 /** La dirección de cada comando de movimiento. */
 export const DIRECCION_DE_COMANDO: Partial<Record<IdComando, Direccion>> = {
@@ -37,7 +40,7 @@ export const DIRECCION_DE_COMANDO: Partial<Record<IdComando, Direccion>> = {
  * tienen numpad. Las escaleras usan `key` y no `code`: `<` es una tecla en un teclado español y shift + coma en uno de
  * EE. UU.
  */
-export const TECLAS_POR_DEFECTO: Readonly<Record<IdComando, readonly Tecla[]>> = {
+export const TECLAS_POR_DEFECTO: MapaDeTeclas = {
 	mover_norte: ['Numpad8', 'ArrowUp', 'k'],
 	mover_noreste: ['Numpad9', 'u'],
 	mover_este: ['Numpad6', 'ArrowRight', 'l'],
@@ -55,10 +58,26 @@ export const TECLAS_POR_DEFECTO: Readonly<Record<IdComando, readonly Tecla[]>> =
 	subir: ['<', ','],
 	bajar: ['>', '.'],
 	ayuda: ['?'],
+	opciones: ['o'],
 };
 
 /** Escape no es de ningún comando: siempre sale del modo o de la ventana en que se está. */
 export const TECLA_SALIR: Tecla = 'Escape';
+
+/**
+ * Los comandos cuyas teclas no se pueden cambiar (AYUDA-3): así siempre hay una ayuda conocida. Tampoco Escape
+ * (`TECLA_SALIR`), que no es de ningún comando: así siempre hay una salida.
+ */
+export const COMANDOS_FIJOS: readonly IdComando[] = ['ayuda'];
+
+export function esComandoFijo(id: IdComando): boolean {
+	return COMANDOS_FIJOS.includes(id);
+}
+
+/** Si la tecla es Escape o de un comando fijo: no se le puede dar a otro comando. */
+export function esTeclaFija(tecla: Tecla): boolean {
+	return tecla === TECLA_SALIR || COMANDOS_FIJOS.some((id) => TECLAS_POR_DEFECTO[id].includes(tecla));
+}
 
 /**
  * La tecla de un `keydown`: `code` para los números del numpad y `key` para el resto. Una letra sin shift va en
@@ -70,9 +89,39 @@ export function teclaDeEvento(evento: Pick<KeyboardEvent, 'key' | 'code' | 'shif
 	return key?.length === 1 && !evento.shiftKey ? key.toLowerCase() : key;
 }
 
+/** El mapa de teclas en uso: el de por defecto con las teclas del usuario (`utils/opciones/Opciones.ts`). */
+let mapaDeTeclas: MapaDeTeclas = TECLAS_POR_DEFECTO;
+
+const oyentes = new Set<() => void>();
+
+/**
+ * Cambia el mapa de teclas en uso y avisa a los suscriptores (`suscribirseATeclas`). No lo valida ni lo guarda: para
+ * eso están `Opciones.guardarTeclas` y las funciones de `reasignarTeclas.ts`.
+ */
+export function usarTeclas(mapa: MapaDeTeclas): void {
+	mapaDeTeclas = mapa;
+	oyentes.forEach((oyente) => oyente());
+}
+
+/** El mapa de teclas en uso. Es otro objeto después de cada `usarTeclas`. */
+export function mapaDeTeclasEnUso(): MapaDeTeclas {
+	return mapaDeTeclas;
+}
+
+/**
+ * Avisa cada vez que cambia el mapa de teclas en uso; devuelve la función para desuscribirse. Los componentes que
+ * muestran teclas fuera de una ventana (la barra) se re-renderizan con `useMapaDeTeclas`.
+ */
+export function suscribirseATeclas(oyente: () => void): () => void {
+	oyentes.add(oyente);
+	return () => {
+		oyentes.delete(oyente);
+	};
+}
+
 /** Las teclas del comando, la principal primero. */
 export function teclasDe(id: IdComando): readonly Tecla[] {
-	return TECLAS_POR_DEFECTO[id];
+	return mapaDeTeclas[id];
 }
 
 /** El comando de la tecla, o `null` si no tiene. */

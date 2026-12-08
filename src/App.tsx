@@ -3,9 +3,13 @@ import { createRoot } from 'react-dom/client';
 import MainScreen from './vistas/menuprincipal/MainScreen';
 import GameScreenVC from './vistas/gamescreen/GameScreenVC';
 import { HashRouter as Router, Route } from 'react-router-dom';
+import { Opciones } from './utils/opciones/Opciones';
 import './styles.css';
 import 'bootstrap/dist/css/bootstrap.min.css';
 import './vistas/componentes/componentes.css';
+
+// Las teclas del jugador y el tamaño del texto, guardados fuera de la partida (AYUDA-4, TAM-4).
+Opciones.cargar();
 
 const mainElement = document.createElement('div');
 mainElement.setAttribute('id', 'root');

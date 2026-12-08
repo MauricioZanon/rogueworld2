@@ -5,7 +5,7 @@ import Entidad from '../../entidades/Entidad';
 import Mapa from '../../mapa/Mapa';
 import { PosicionLocal, modificarTx, modificarTy, obtenerGlobal } from '../../mapa/Posicion';
 import Tile from '../../mapa/Tile';
-import { useStore } from '../../store/store';
+import { PuntoEnElMapa, useStore } from '../../store/store';
 import { comenzarNuevaPartida } from '../../utils/partida/nuevaPartida';
 import SideBarVC from './components/SideBarVC';
 import PlayerViewController from './controllers/PlayerViewController';
@@ -13,6 +13,8 @@ import './estilosGameScreen.css';
 import { Tiempo } from '../../utils/tiempo/Tiempo';
 import { capturarTeclado } from '../componentes/teclado';
 import CapaDeVentanas from './components/CapaDeVentanas';
+import TooltipDelMapa from './components/TooltipDelMapa';
+import BarraDeAcciones from './components/BarraDeAcciones';
 import { avanzarElJuego } from './utils/avanzarElJuego';
 import PlanificadorDeDibujado from './utils/PlanificadorDeDibujado';
 import { sincronizarSidebar } from './utils/sincronizarSidebar';
@@ -20,14 +22,20 @@ import { queSeVe } from './utils/queSeVe';
 import { escucharCombate } from './utils/mensajesDeCombate';
 import { escucharItems } from './utils/mensajesDeItems';
 import { escucharCamino } from './utils/mensajesDeCamino';
+import { CELDAS_DEL_MAPA, Grilla, ajustarGrilla, celdaEnLaGrilla, posicionEnCanvas } from './utils/celdas';
+import { sincronizarTooltip } from './utils/tooltip';
 
 /** La app de PIXI de la pantalla montada: se crea al montarla y se destruye al desmontarla. */
 let app: PIXI.Application | null = null;
 
-/** Debe ser un número par. */
-const tamañoTiles = 18;
-let cantidadTilesX: number;
-let cantidadTilesY: number;
+/**
+ * El mapa muestra siempre las mismas celdas (TAM-2): la resolución decide cuánto mide cada una (par) y el margen que
+ * sobra alrededor de la grilla, que queda centrada.
+ */
+const cantidadTilesX = CELDAS_DEL_MAPA.x;
+const cantidadTilesY = CELDAS_DEL_MAPA.y;
+let grilla: Grilla = { tamaño: 18, margenX: 0, margenY: 0 };
+let tamañoTiles = grilla.tamaño;
 let fondos: PIXI.Graphics[][];
 let simbolos: PIXI.Text[][];
 let tiles: Tile[][];
@@ -41,8 +49,18 @@ const COLOR_RECORDADO = '#5a5a5a';
 let cursor: PIXI.Graphics;
 let celdaDelCursor = '';
 const COLOR_CURSOR = 0xffd700;
+/** La celda bajo el mouse (`null` si no está sobre el mapa) y el punto del mapa en que está el puntero. */
+type CeldaSeñalada = { i: number; j: number; punto: PuntoEnElMapa };
+let señalada: CeldaSeñalada | null = null;
+/** El recuadro tenue de la celda bajo el mouse (MOUSE-3) y la celda en la que está dibujado. */
+let recuadroDelPuntero: PIXI.Graphics;
+let celdaDelRecuadro = '';
+const COLOR_RECUADRO_PUNTERO = 0xffffff;
+const ALFA_RECUADRO_PUNTERO = 0.35;
 /** Decide qué celdas redibujar en cada frame (ninguna si nada cambió en pantalla). Uno nuevo por cada app: la primera vez dibuja todo. */
 let planificadorDeDibujado: PlanificadorDeDibujado;
+/** Cambió el tamaño del canvas: el game loop ajusta la grilla (una vez por frame, no por evento). */
+let tamañoCambiado = false;
 
 export default function GameScreenVC(): React.JSX.Element {
 
@@ -72,23 +90,32 @@ export default function GameScreenVC(): React.JSX.Element {
 			comenzarNuevaPartida();
 		}
 		crearApp(contenedor.current);
-		calcularCantidadDeTiles();
-		inicializarFondos();
-		inicializarSimbolos();
-		inicializarCursor();
-		planificadorDeDibujado = new PlanificadorDeDibujado();
-		celdaDelCursor = '';
+		armarGrilla();
+		tamañoCambiado = false;
+		// El canvas sigue el tamaño de su contenedor (`resizeTo`): al redimensionar la ventana cambia el tamaño de las
+		// celdas, no su cantidad (TAM-2).
+		app.renderer.on('resize', () => tamañoCambiado = true);
+		escucharPuntero(app.view as HTMLCanvasElement);
 		app.ticker.maxFPS = 15;
 		app.ticker.add(gameLoop);
 		return () => {
 			app.destroy(true, { children: true });
 			app = null;
+			señalada = null;
+			useStore.getState().setTooltip(null);
 		};
 	}, []);
 
 	function gameLoop(): void {
+		if (tamañoCambiado) {
+			tamañoCambiado = false;
+			ajustarAlTamaño();
+		}
 		dibujarTiles();
 		dibujarCursor();
+		// El tile bajo el mouse puede cambiar sin moverlo (se mueve el jugador, o lo que hay en el tile).
+		sincronizarTooltip(señalada && tiles?.[señalada.i]?.[señalada.j] ? { tile: tiles[señalada.i][señalada.j], punto: señalada.punto } : null);
+		dibujarRecuadroDelPuntero();
 		// Con una ventana abierta, el juego está en pausa.
 		avanzarElJuego();
 		// En cada frame y no solo al redibujar: el reloj puede avanzar sin que cambie nada en pantalla.
@@ -98,14 +125,44 @@ export default function GameScreenVC(): React.JSX.Element {
 	function crearApp(contenedorDelCanvas: HTMLDivElement) {
 		app = new PIXI.Application({
 			antialias: true,
+			resizeTo: contenedorDelCanvas,
 		});
 		contenedorDelCanvas.appendChild(app.view as unknown as Node);
 	}
-	
-	function calcularCantidadDeTiles() {
-		// Enteros: la última columna o fila puede quedar cortada por el borde del canvas.
-		cantidadTilesX = Math.ceil(app.view.width / tamañoTiles);
-		cantidadTilesY = Math.ceil(app.view.height / tamañoTiles);
+
+	/**
+	 * Arma la grilla de celdas para el tamaño actual del canvas: borra la anterior, crea los fondos, los símbolos y los
+	 * recuadros del tamaño que entra, y redibuja todo en el próximo frame (con el jugador en el centro). La partida no se
+	 * toca.
+	 */
+	function armarGrilla(): void {
+		app.stage.removeChildren().forEach((hijo) => hijo.destroy({ children: true }));
+		grilla = ajustarGrilla(app.screen.width, app.screen.height);
+		tamañoTiles = grilla.tamaño;
+		app.stage.position.set(grilla.margenX, grilla.margenY);
+		inicializarFondos();
+		inicializarSimbolos();
+		inicializarCursor();
+		// Uno nuevo dibuja todo la primera vez, y vuelve a pedir los tiles en pantalla.
+		planificadorDeDibujado = new PlanificadorDeDibujado();
+		tiles = [];
+		celdaDelCursor = '';
+		celdaDelRecuadro = '';
+		señalada = null;
+	}
+
+	/**
+	 * Al redimensionar: si cambió el tamaño de las celdas, rearma la grilla; si no, solo la vuelve a centrar (el margen
+	 * pudo cambiar).
+	 */
+	function ajustarAlTamaño(): void {
+		const nueva = ajustarGrilla(app.screen.width, app.screen.height);
+		if (nueva.tamaño !== grilla.tamaño) {
+			armarGrilla();
+		} else {
+			grilla = nueva;
+			app.stage.position.set(grilla.margenX, grilla.margenY);
+		}
 	}
 	
 	function inicializarFondos(): void {
@@ -119,9 +176,6 @@ export default function GameScreenVC(): React.JSX.Element {
 				fondo.endFill();
 				app.stage.addChild(fondo);
 				fondos[i][j] = fondo;
-
-				fondo.eventMode = 'static';
-				fondo.on("click", () => PlayerViewController.resolverClick(tiles[i][j]));
 			}
 		}
 	}
@@ -134,7 +188,7 @@ export default function GameScreenVC(): React.JSX.Element {
 				const simbolo = new PIXI.Text("");
 				simbolo.position.set(tamañoTiles * i, tamañoTiles * j);
 				simbolo.anchor.set(0.5);
-				// El texto es más alto que el tile: si recibiera clics, un clic cerca del borde caería en el tile vecino.
+				// Los clics no los atiende PIXI: la celda sale de la posición del puntero (`escucharPuntero`).
 				simbolo.eventMode = 'none';
 				simbolo.x += tamañoTiles / 2;
 				simbolo.y += tamañoTiles / 2;
@@ -154,11 +208,70 @@ export default function GameScreenVC(): React.JSX.Element {
 		}
 	}
 	
-	/** Encima de todas las celdas (se agrega al stage después de los fondos) y sin recibir clics. */
+	/** Los recuadros, encima de todas las celdas (se agregan al stage después de los fondos) y sin recibir clics. */
 	function inicializarCursor(): void {
+		recuadroDelPuntero = new PIXI.Graphics();
+		recuadroDelPuntero.eventMode = 'none';
+		app.stage.addChild(recuadroDelPuntero);
 		cursor = new PIXI.Graphics();
 		cursor.eventMode = 'none';
 		app.stage.addChild(cursor);
+	}
+
+	/**
+	 * El mouse en el mapa (MOUSE-5): la celda sale de la posición del puntero sobre el canvas, no de un evento por
+	 * celda, así que también funciona en las celdas negras. Clic izquierdo: la acción por defecto; clic derecho: el
+	 * menú contextual (y no el del navegador); pasar el mouse: el tooltip, que actualiza el game loop.
+	 */
+	function escucharPuntero(lienzo: HTMLCanvasElement): void {
+		lienzo.addEventListener('pointermove', (evento) => {
+			señalada = celdaDelEvento(lienzo, evento);
+		});
+		lienzo.addEventListener('pointerleave', () => {
+			señalada = null;
+		});
+		lienzo.addEventListener('pointerdown', (evento) => {
+			if (evento.button !== 0) return;
+			const tile = tileDeLaCelda(celdaDelEvento(lienzo, evento));
+			if (tile) PlayerViewController.resolverClick(tile);
+		});
+		lienzo.addEventListener('contextmenu', (evento) => {
+			evento.preventDefault();
+			const celda = celdaDelEvento(lienzo, evento);
+			const tile = tileDeLaCelda(celda);
+			if (tile) PlayerViewController.resolverClickDerecho(tile, celda.punto);
+		});
+	}
+
+	function celdaDelEvento(lienzo: HTMLCanvasElement, evento: MouseEvent): CeldaSeñalada | null {
+		const rect = lienzo.getBoundingClientRect();
+		const x = evento.clientX - rect.left;
+		const y = evento.clientY - rect.top;
+		// Por si el CSS estira el canvas: la celda se calcula en sus píxeles, no en los de la pantalla.
+		const enCanvas = posicionEnCanvas(x, y, rect.width, rect.height, lienzo.width, lienzo.height);
+		// La grilla está centrada: el margen no es ninguna celda.
+		const celda = celdaEnLaGrilla(enCanvas.x, enCanvas.y, grilla);
+		if (!celda) return null;
+		return { ...celda, punto: { x, y, ancho: rect.width, alto: rect.height } };
+	}
+
+	/** El tile de la pantalla en esa celda, o `null` (fuera del mapa, o antes del primer frame). */
+	function tileDeLaCelda(celda: CeldaSeñalada | null): Tile | null {
+		return (celda && tiles?.[celda.i]?.[celda.j]) ?? null;
+	}
+
+	/** El recuadro tenue de la celda bajo el mouse: solo si hay tooltip (un tile conocido) y ninguna ventana abierta. */
+	function dibujarRecuadroDelPuntero(): void {
+		const { tooltip, ventana } = useStore.getState();
+		const celda = tooltip && !ventana ? señalada : null;
+		const clave = celda ? `${ celda.i },${ celda.j }` : '';
+		if (clave === celdaDelRecuadro) return;
+		celdaDelRecuadro = clave;
+		recuadroDelPuntero.clear();
+		if (celda) {
+			recuadroDelPuntero.lineStyle(1, COLOR_RECUADRO_PUNTERO, ALFA_RECUADRO_PUNTERO)
+				.drawRect((tamañoTiles * celda.i) + 0.5, (tamañoTiles * celda.j) + 0.5, tamañoTiles - 1, tamañoTiles - 1);
+		}
 	}
 
 	/** El recuadro del modo mirar, sobre la celda del tile que se mira. Solo se redibuja si cambió de celda. */
@@ -240,15 +353,9 @@ export default function GameScreenVC(): React.JSX.Element {
 		simbolo.style.dropShadow = !!tile.actor;
 	}
 	
-	/**
-	 * Fondo negro y sin actores. Con la misma luz que el resto: de noche lo recordado no brilla más que lo visible.
-	 * El fondo se dibuja (no alcanza con `clear()`): un `Graphics` vacío no recibe clics, y se puede caminar hasta un tile recordado.
-	 */
+	/** Fondo negro y sin actores. Con la misma luz que el resto: de noche lo recordado no brilla más que lo visible. */
 	function dibujarRecordado(simbolo: string, x: number, y: number): void {
-		fondos[x][y].clear()
-			.beginFill(0x000000)
-			.drawRect(tamañoTiles * x, tamañoTiles * y, tamañoTiles, tamañoTiles)
-			.endFill();
+		fondos[x][y].clear();
 		const texto = simbolos[x][y];
 		texto.text = simbolo;
 		texto.style.fill = COLOR_RECORDADO + luzBase.hexa;
@@ -261,14 +368,17 @@ export default function GameScreenVC(): React.JSX.Element {
 	}
 	
 	return (
-		<>
+		// Mapa a la izquierda, la barra de acciones debajo y el sidebar a la derecha (PANT-1).
+		<div className="pantalla-de-juego">
 			{ /* Las ventanas se dibujan sobre el mapa, centradas, y su fondo lo tapa: el mapa no recibe clics. */ }
 			<div className="zona-del-mapa">
 				<div id='player-view-container' ref={ contenedor } />
+				<TooltipDelMapa />
 				<CapaDeVentanas />
 			</div>
+			<BarraDeAcciones />
 			<SideBarVC />
-		</>
+		</div>
 	);
 
 }

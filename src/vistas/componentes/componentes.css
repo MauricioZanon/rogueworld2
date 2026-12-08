@@ -105,3 +105,95 @@
     justify-content: flex-end;
     gap: 8px;
 }
+
+/* VENTANA JUNTO AL CURSOR (el menú contextual): el mapa se sigue viendo, y el fondo igual tapa los clics. */
+
+.fondo-de-ventana.transparente {
+    background-color: transparent;
+}
+
+.ventana.junto-al-cursor {
+    position: absolute;
+    min-width: 200px;
+    max-width: 45%;
+    max-height: 60%;
+}
+
+/* GRUPOS EN UNA LISTA DE OPCIONES (las opciones) */
+
+.opcion-grupo {
+    margin-top: 6px;
+    padding: 0 6px;
+    color: #b9d98c;
+    font-size: 0.85rem;
+}
+
+/* TECLAS dentro de las ventanas (la ayuda, las opciones) */
+
+.ventana kbd {
+    padding: 0 4px;
+    color: #ddd;
+    background-color: #222;
+    border: 1px solid #555;
+    border-radius: 3px;
+    font-size: 0.85rem;
+}
+
+.ventana h3 {
+    margin: 6px 0 2px;
+    color: #b9d98c;
+    font-size: 0.95rem;
+}
+
+/* AYUDA */
+
+.ayuda {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 4px 20px;
+    margin-bottom: 8px;
+}
+
+.ayuda ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.ayuda-texto,
+.sin-teclas {
+    color: #aaa;
+}
+
+/* OPCIONES */
+
+.opciones-comando {
+    margin-bottom: 4px;
+}
+
+.opciones-pidiendo {
+    margin-top: 6px;
+    padding: 4px 6px;
+    border: 1px dashed #e3b341;
+    border-radius: 3px;
+}
+
+.opciones-motivo {
+    color: #e3b341;
+    font-size: 0.85rem;
+}
+
+/* El tamaño del texto (sección Pantalla). */
+.opciones-tamaño {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 8px;
+    margin-bottom: 4px;
+}
+
+.boton-dialogo:disabled {
+    color: #777;
+    background-color: #151515;
+    border-color: #333;
+}

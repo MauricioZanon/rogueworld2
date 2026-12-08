@@ -13,7 +13,8 @@ const TECLA_SI = 'Enter';
 
 /**
  * Una pregunta con dos botones (VENT-3): "Sí (Enter)" y "No (Esc)". Escape o un clic fuera cuentan como "No".
- * Mientras está abierto es el dueño del teclado: las demás teclas no hacen nada.
+ * Mientras está abierto es el dueño del teclado: las demás teclas no hacen nada. Se puede abrir dentro de una `Ventana`
+ * (una confirmación en las opciones): tapa la ventana, y Escape responde que no sin cerrarla.
  */
 export default function DialogoDeConfirmacion({ pregunta, alResponder }: Props): React.JSX.Element {
 
@@ -27,7 +28,8 @@ export default function DialogoDeConfirmacion({ pregunta, alResponder }: Props):
 			alResponder(false);
 			return true;
 		}
-		return false;
+		// Las demás no hacen nada, tampoco en lo que está debajo (dentro de una ventana, su lista). Tab, sí: mueve el foco.
+		return tecla !== 'Tab';
 	});
 
 	return (

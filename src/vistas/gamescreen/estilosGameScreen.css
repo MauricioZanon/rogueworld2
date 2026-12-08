@@ -1,33 +1,97 @@
-/* GAME SCREEN */
+/* GAME SCREEN: el mapa a la izquierda, la barra de acciones debajo y el sidebar a la derecha (PANT-1). */
+
+.pantalla-de-juego {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(240px, 25%);
+    grid-template-rows: minmax(0, 1fr) auto;
+    grid-template-areas:
+        "mapa  sidebar"
+        "barra sidebar";
+    height: 100vh;
+    overflow: hidden;
+    background-color: black;
+}
 
 /* El mapa y, encima, las ventanas (`CapaDeVentanas`), que se ubican respecto de esta zona. */
 .zona-del-mapa {
+    grid-area: mapa;
     position: relative;
-    width: 75%;
-    height: 100vh;
-    float: left;
+    min-width: 0;
+    min-height: 0;
 }
 
-/* Como el <slot> que había antes: el canvas se ubica como si el contenedor no existiera. */
+/*
+ * El canvas toma el tamaño de este contenedor (`resizeTo`) sin estirarse: sus píxeles son los de la pantalla, y los
+ * tiles no se deforman. Absoluto, para que el tamaño lo decida la grilla y no el canvas (si no, nunca se achicaría).
+ */
 #player-view-container {
-    display: contents;
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
 }
 
 #player-view-container>canvas {
     display: block;
-    width: 100%;
-    height: 100%;
+}
+
+/* BARRA DE ACCIONES */
+
+.barra-de-acciones {
+    grid-area: barra;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    padding: 4px;
+    background-color: #0a0a0a;
+    border-top: 1px solid #333;
+}
+
+.boton-de-accion {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    padding: 2px 8px;
+    color: white;
+    font-size: 0.9rem;
+    background-color: #222;
+    border: 1px solid #555;
+    border-radius: 4px;
+}
+
+.boton-de-accion:hover:enabled {
+    background-color: #333;
+    border-color: #b9d98c;
+}
+
+.boton-de-accion:disabled {
+    color: #777;
+    background-color: #151515;
+    border-color: #333;
+}
+
+.boton-de-accion-tecla {
+    padding: 0 4px;
+    color: #b9d98c;
+    font-size: 0.8rem;
+    background-color: #111;
+    border: 1px solid #444;
+    border-radius: 3px;
+}
+
+.boton-de-accion:disabled .boton-de-accion-tecla {
+    color: #666;
 }
 
 /* SIDE BAR */
 
 .side-bar {
+    grid-area: sidebar;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
     color: white;
     font-size: 1rem;
     background-color: black;
-    height: 100vh;
-    float: right;
-    width: 25%;
 }
 
 .partida-terminada {
@@ -114,12 +178,14 @@
     border-radius: 20px;
 }
 
+/* Ocupa el resto del sidebar. */
 .consola {
     width: auto;
-    height: 30%;
+    flex: 1;
+    min-height: 0;
 
     padding: 0 5px;
-    margin: 0 3%;
+    margin: 0 3% 4px;
     color: white;
     background-color: black;
     text-align: left;
@@ -133,5 +199,19 @@
 /* MENSAJE CONSOLA */
 
 .mensaje-consola {
-    font-size: 14px;
+    font-size: 0.875rem;
+}
+/* TOOLTIP (lo que hay en el tile bajo el mouse): encima del canvas, sin recibir eventos. */
+
+.tooltip-del-mapa {
+    position: absolute;
+    z-index: 5;
+    pointer-events: none;
+    max-width: 40%;
+    padding: 2px 6px;
+    color: white;
+    font-size: 0.85rem;
+    background-color: rgba(17, 17, 17, 0.9);
+    border: 1px solid #555;
+    border-radius: 4px;
 }

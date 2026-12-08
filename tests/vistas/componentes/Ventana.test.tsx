@@ -97,6 +97,38 @@ describe('Ventana (VENT-2, VENT-4)', () => {
 		expect(elegirItem).toHaveBeenCalledTimes(1);
 	});
 
+	test('un paso del contenido que usa Escape (cancelar) | lo recibe antes que la ventana, que no se cierra', () => {
+		const alCerrar = jest.fn();
+		const cancelar = jest.fn();
+		render(
+			<Ventana titulo="Opciones" alCerrar={ alCerrar }>
+				<ListaDeOpciones etiqueta="Acciones" opciones={ [{ id: 'volver', texto: 'Volver', teclas: ['Escape'] }] } alElegir={ cancelar } />
+			</Ventana>
+		);
+
+		teclear('Escape');
+
+		expect(cancelar).toHaveBeenCalledTimes(1);
+		expect(alCerrar).not.toHaveBeenCalled();
+	});
+
+	test('un diálogo dentro de la ventana | se queda con las teclas: no llegan a la lista de debajo', () => {
+		const alElegir = jest.fn();
+		const alResponder = jest.fn();
+		render(
+			<Ventana titulo="Opciones" alCerrar={ jest.fn() }>
+				<ListaDeOpciones etiqueta="Items" opciones={ [{ id: 'pan', texto: 'Pan', letra: 'a' }] } alElegir={ alElegir } />
+				<DialogoDeConfirmacion pregunta="¿Seguro?" alResponder={ alResponder } />
+			</Ventana>
+		);
+
+		teclear('a');
+		teclear('Escape');
+
+		expect(alElegir).not.toHaveBeenCalled();
+		expect(alResponder).toHaveBeenCalledWith(false);
+	});
+
 	test('las teclas que no usa ninguna lista | van a la ventana (alPresionarTecla)', () => {
 		const alPresionarTecla = jest.fn(() => true);
 		render(<Ventana titulo="Inventario" alCerrar={ jest.fn() } alPresionarTecla={ alPresionarTecla }>contenido</Ventana>);

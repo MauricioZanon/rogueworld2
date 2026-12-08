@@ -3,6 +3,7 @@ import Entidad from '../entidades/Entidad';
 import { MensajeConsola } from '../vistas/gamescreen/utils/MensajeConsola';
 import { PosicionLocal } from '../mapa/Posicion';
 import { Tiempo } from '../utils/tiempo/Tiempo';
+import { IdComando } from '../vistas/gamescreen/controllers/teclas';
 
 export type SaludJugador = { actual: number; max: number };
 
@@ -19,10 +20,31 @@ export type ItemMostrado = { letra?: string; nombre: string; simbolo: string; co
 export type VistaInventario = { modo: 'ver' | 'soltar'; items: ItemMostrado[]; peso: number; pesoMaximo: number };
 
 /**
- * La ventana abierta sobre el mapa (`CapaDeVentanas`): el inventario o la pregunta de si abandonar la partida
- * (Escape). Mientras hay una, el juego está en pausa (`avanzarElJuego`) y la ventana es la dueña del teclado.
+ * Un punto del mapa en píxeles, relativo a su esquina superior izquierda, con el tamaño del mapa: para ubicar junto al
+ * cursor el menú contextual y el tooltip hacia el lado donde hay más lugar (`estiloJuntoAlCursor`).
  */
-export type VentanaAbierta = ({ tipo: 'inventario' } & VistaInventario) | { tipo: 'abandonar' };
+export type PuntoEnElMapa = { x: number; y: number; ancho: number; alto: number };
+
+/** El menú del clic derecho (MOUSE-2): las acciones sobre el tile en esa posición, junto al cursor. */
+export type MenuContextual = { posicion: PosicionLocal; punto: PuntoEnElMapa };
+
+/**
+ * La ventana abierta sobre el mapa (`CapaDeVentanas`): el inventario, la pregunta de si abandonar la partida (Escape),
+ * el menú contextual, la ayuda o las opciones. Mientras hay una, el juego está en pausa (`avanzarElJuego`) y la ventana
+ * es la dueña del teclado.
+ */
+export type VentanaAbierta =
+	| ({ tipo: 'inventario' } & VistaInventario)
+	| { tipo: 'abandonar' }
+	| ({ tipo: 'menuContextual' } & MenuContextual)
+	| { tipo: 'ayuda' }
+	| { tipo: 'opciones' };
+
+/** Lo que el jugador sabe del tile bajo el mouse (`describirTile`) y dónde mostrarlo (MOUSE-3). */
+export type Tooltip = { punto: PuntoEnElMapa; descripcion: string[] };
+
+/** Por qué no se puede usar ahora cada botón de la barra de acciones; los que no están, se pueden (PANT-4). */
+export type MotivosDeLaBarra = Partial<Record<IdComando, string>>;
 
 /** Una acción del jugador que espera una dirección del numpad (por ejemplo, qué puerta cerrar), con lo que se le pide. */
 export type AccionPendiente = { accion: 'cerrar'; pregunta: string };
@@ -64,6 +86,14 @@ type State = {
 	/** Los nombres de los items del tile del jugador (el de arriba primero), copiados por el game loop. */
 	itemsAqui: string[];
 	setItemsAqui: (items: string[]) => void;
+
+	/** El tooltip del tile bajo el mouse, o `null` (fuera del mapa o sobre un tile desconocido). Lo copia el game loop. */
+	tooltip: Tooltip | null;
+	setTooltip: (tooltip: Tooltip | null) => void;
+
+	/** Por qué no se puede usar cada botón de la barra de acciones (`motivosDeLaBarra`). Lo copia el game loop. */
+	motivosDeLaBarra: MotivosDeLaBarra;
+	setMotivosDeLaBarra: (motivos: MotivosDeLaBarra) => void;
 };
 
 /** Los mensajes más viejos que estos se descartan: la consola no crece sin límite. */
@@ -102,4 +132,10 @@ export const useStore = create<State>((set) => ({
 
 	itemsAqui: [],
 	setItemsAqui: (itemsAqui: string[]) => set(() => ({ itemsAqui })),
+
+	tooltip: null,
+	setTooltip: (tooltip: Tooltip | null) => set(() => ({ tooltip })),
+
+	motivosDeLaBarra: {},
+	setMotivosDeLaBarra: (motivosDeLaBarra: MotivosDeLaBarra) => set(() => ({ motivosDeLaBarra })),
 }));
