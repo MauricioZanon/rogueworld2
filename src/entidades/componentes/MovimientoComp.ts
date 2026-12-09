@@ -1,11 +1,10 @@
 import { DatosMovimiento } from '../../datos/esquemas/componentes';
 import Tile from '../../mapa/Tile';
-import Entidad from '../Entidad';
+import type { Observacion } from '../vigilancia';
 
-export type Vigilancia = {
+/** Lo que veía el jugador en su turno anterior siguiendo ese camino (ver `vigilancia.ts`). */
+export type Vigilancia = Observacion & {
 	path: Tile[];
-	enemigosVisibles: Set<Entidad>;
-	salud: number;
 };
 
 /** El tipo de movimiento viene de los datos; el resto es estado de la partida. */

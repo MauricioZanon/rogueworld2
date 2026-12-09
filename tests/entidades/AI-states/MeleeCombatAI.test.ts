@@ -9,6 +9,7 @@ import { EventManager } from '../../../src/utils/event-manager/eventManager';
 import { calcularFOV } from '../../../src/utils/FOV/FOV';
 import RNG from '../../../src/utils/RNG/RNG';
 import { Stats } from '../../../src/entidades/stats/stats';
+import { Eventos, EventosDeJuego } from '../../../src/utils/eventos/Eventos';
 
 /** En `z = 1` todo es pared salvo lo que se excava. */
 function tile(x: number, y: number): Tile {
@@ -125,9 +126,13 @@ describe('combate', () => {
 		goblin.aiComp.estadoActual = 'combat';
 		verDesdeElJugador();
 
+		Eventos.reiniciar();
+		const ataques: EventosDeJuego['ataque'][] = [];
+		Eventos.suscribir('ataque', (datos) => ataques.push(datos));
+
 		expect(turno(goblin)).toBe(true);
 
-		expect(jugador.statsComp.salud.actual).toBe(Stats.valor(jugador, 'saludMaxima') - goblin.statsComp.base.STR);
+		expect(ataques).toEqual([expect.objectContaining({ atacante: goblin, objetivo: jugador })]);
 		expect(goblin.posicion).toEqual(local(3, 3));
 	});
 

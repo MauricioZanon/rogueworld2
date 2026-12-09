@@ -1,9 +1,8 @@
 import React from 'react';
-import { IdAccion } from '../../../entidades/acciones/accionesPosibles';
 import { MenuContextual as DatosDelMenu } from '../../../store/store';
 import ListaDeOpciones from '../../componentes/ListaDeOpciones';
 import Ventana from '../../componentes/Ventana';
-import { cerrarMenuContextual, elegirDelMenu, opcionesDelMenu, tituloDelMenu } from '../controllers/menuContextual';
+import { IdOpcionDelMenu, cerrarMenuContextual, elegirDelMenu, opcionesDelMenu, tituloDelMenu } from '../controllers/menuContextual';
 
 /** Separación entre el cursor y el menú, en píxeles. */
 const SEPARACION = 2;
@@ -25,7 +24,7 @@ export default function MenuContextual({ menu }: Props): React.JSX.Element {
 			<ListaDeOpciones
 				etiqueta="Acciones"
 				opciones={ opcionesDelMenu(menu.posicion) }
-				alElegir={ (opcion) => elegirDelMenu(menu.posicion, opcion.id as IdAccion) }
+				alElegir={ (opcion) => elegirDelMenu(menu.posicion, opcion.id as IdOpcionDelMenu) }
 			/>
 		</Ventana>
 	);

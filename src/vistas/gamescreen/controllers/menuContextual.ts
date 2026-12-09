@@ -1,4 +1,7 @@
+import Acciones from '../../../entidades/acciones/Acciones';
 import { IdAccion, accionesPosibles } from '../../../entidades/acciones/accionesPosibles';
+import { cantidadQuePuedeCargar } from '../../../entidades/inventario';
+import type Item from '../../../entidades/Item';
 import Mapa from '../../../mapa/Mapa';
 import { PosicionLocal } from '../../../mapa/Posicion';
 import Tile from '../../../mapa/Tile';
@@ -13,6 +16,12 @@ import { IdComando, teclasDe } from './teclas';
  * El menú del clic derecho (MOUSE-2): todas las acciones posibles sobre un tile, con la tecla de su comando y las
  * bloqueadas con su motivo. Es una ventana: mientras está abierto, el juego está en pausa.
  */
+
+/**
+ * Lo que se puede elegir en el menú: una acción de la lógica o `recogerParte`, que no es una acción: abre el selector
+ * de cantidad para recoger parte de una pila (PILI-4 de `specs/archivo/pilas-de-items.md`).
+ */
+export type IdOpcionDelMenu = IdAccion | 'recogerParte';
 
 /**
  * El comando que hace lo mismo que cada acción, para mostrar su tecla en el menú. Atacar, abrir y caminar no tienen:
@@ -43,31 +52,65 @@ export function tituloDelMenu(posicion: PosicionLocal): string {
 
 /**
  * Las opciones del menú, en el orden de `accionesPosibles`. Con la partida terminada, todas deshabilitadas (MOUSE-4).
- * El id de cada opción es el de su acción.
+ * El id de cada opción es el de su acción. Si se puede recoger una pila de la que le entra más de una unidad, después
+ * de recoger va `recogerParte`.
  */
 export function opcionesDelMenu(posicion: PosicionLocal): Opcion[] {
 	const { player } = useStore.getState();
 	const terminada = EventManager.partidaTerminada();
-	return accionesPosibles(player, Mapa.obtenerTile(posicion)).map((accion) => {
+	const tile = Mapa.obtenerTile(posicion);
+	return accionesPosibles(player, tile).flatMap((accion) => {
 		const comando = COMANDO_DE_ACCION[accion.id];
-		return {
+		const opcion: Opcion = {
 			id: accion.id,
 			texto: accion.texto,
 			teclas: comando ? teclasDe(comando) : undefined,
 			motivo: terminada ? PARTIDA_TERMINADA : accion.motivo,
 		};
+		if (accion.id !== 'recoger' || accion.motivo || !pilaParaRecogerParte(posicion)) return [opcion];
+		return [opcion, { id: 'recogerParte', texto: 'Recoger una parte…', motivo: terminada ? PARTIDA_TERMINADA : undefined }];
 	});
 }
 
 /**
- * Cierra el menú y hace la acción elegida: mirar entra en el modo mirar con el cursor en ese tile; el resto pasa por
- * `intentar`, como las teclas (fuera del turno del jugador no hace nada).
+ * Cierra el menú y hace la acción elegida: mirar entra en el modo mirar con el cursor en ese tile; recoger una parte
+ * abre el selector de cantidad; el resto pasa por `intentar`, como las teclas (fuera del turno del jugador no hace
+ * nada).
  */
-export function elegirDelMenu(posicion: PosicionLocal, id: IdAccion): void {
+export function elegirDelMenu(posicion: PosicionLocal, id: IdOpcionDelMenu): void {
 	cerrarMenuContextual();
 	if (id === 'mirar') {
 		if (!EventManager.partidaTerminada()) mirar(posicion);
 		return;
 	}
+	if (id === 'recogerParte') {
+		useStore.getState().setVentana({ tipo: 'recogerParte', posicion: { ...posicion } });
+		return;
+	}
 	intentar(Mapa.obtenerTile(posicion), id);
+}
+
+/**
+ * La pila de arriba del tile del jugador en esa posición y cuántas unidades le entran, si puede recoger más de una de
+ * ella (para elegir cuántas); si no, `null`.
+ */
+export function pilaParaRecogerParte(posicion: PosicionLocal): { item: Item; maximo: number } | null {
+	const { player } = useStore.getState();
+	const tile = Mapa.obtenerTile(posicion);
+	const item = tile.itemDeArriba;
+	if (!item || item.cantidad < 2 || tile.actor !== player) return null;
+	const maximo = cantidadQuePuedeCargar(player, item);
+	return maximo > 1 ? { item, maximo } : null;
+}
+
+export function cerrarRecogerParte(): void {
+	useStore.getState().setVentana(null);
+}
+
+/** Cierra la ventana y recoge esa cantidad de la pila de arriba del tile, si es el turno del jugador. */
+export function recogerParte(posicion: PosicionLocal, cantidad: number): void {
+	cerrarRecogerParte();
+	const item = Mapa.obtenerTile(posicion).itemDeArriba;
+	if (!item || !EventManager.esTurnoDelJugador()) return;
+	EventManager.accionDelJugador((jugador) => Acciones.recoger(jugador, item, cantidad));
 }

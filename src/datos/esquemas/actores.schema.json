@@ -16,6 +16,10 @@
 							"nombre": {
 								"type": "string",
 								"pattern": "\\S"
+							},
+							"plural": {
+								"type": "string",
+								"pattern": "\\S"
 							}
 						},
 						"required": [
@@ -139,6 +143,40 @@
 						],
 						"additionalProperties": false
 					},
+					"combateComp": {
+						"type": "object",
+						"properties": {
+							"dañoDesarmado": {
+								"type": "object",
+								"properties": {
+									"min": {
+										"type": "integer",
+										"minimum": 0,
+										"maximum": 9007199254740991
+									},
+									"max": {
+										"type": "integer",
+										"minimum": 0,
+										"maximum": 9007199254740991
+									}
+								},
+								"required": [
+									"min",
+									"max"
+								],
+								"additionalProperties": false
+							},
+							"armaduraNatural": {
+								"type": "integer",
+								"minimum": 0,
+								"maximum": 9007199254740991
+							}
+						},
+						"required": [
+							"dañoDesarmado"
+						],
+						"additionalProperties": false
+					},
 					"aiComp": {
 						"type": "object",
 						"properties": {
@@ -192,7 +230,29 @@
 							"inicial": {
 								"type": "array",
 								"items": {
-									"type": "string"
+									"anyOf": [
+										{
+											"type": "string"
+										},
+										{
+											"type": "object",
+											"properties": {
+												"id": {
+													"type": "string"
+												},
+												"cantidad": {
+													"type": "integer",
+													"exclusiveMinimum": 0,
+													"maximum": 9007199254740991
+												}
+											},
+											"required": [
+												"id",
+												"cantidad"
+											],
+											"additionalProperties": false
+										}
+									]
 								}
 							}
 						},
@@ -218,6 +278,10 @@
 						"type": "object",
 						"properties": {
 							"nombre": {
+								"type": "string",
+								"pattern": "\\S"
+							},
+							"plural": {
 								"type": "string",
 								"pattern": "\\S"
 							}
@@ -322,6 +386,33 @@
 						},
 						"additionalProperties": false
 					},
+					"combateComp": {
+						"type": "object",
+						"properties": {
+							"dañoDesarmado": {
+								"type": "object",
+								"properties": {
+									"min": {
+										"type": "integer",
+										"minimum": 0,
+										"maximum": 9007199254740991
+									},
+									"max": {
+										"type": "integer",
+										"minimum": 0,
+										"maximum": 9007199254740991
+									}
+								},
+								"additionalProperties": false
+							},
+							"armaduraNatural": {
+								"type": "integer",
+								"minimum": 0,
+								"maximum": 9007199254740991
+							}
+						},
+						"additionalProperties": false
+					},
 					"aiComp": {
 						"type": "object",
 						"properties": {
@@ -367,7 +458,29 @@
 							"inicial": {
 								"type": "array",
 								"items": {
-									"type": "string"
+									"anyOf": [
+										{
+											"type": "string"
+										},
+										{
+											"type": "object",
+											"properties": {
+												"id": {
+													"type": "string"
+												},
+												"cantidad": {
+													"type": "integer",
+													"exclusiveMinimum": 0,
+													"maximum": 9007199254740991
+												}
+											},
+											"required": [
+												"id",
+												"cantidad"
+											],
+											"additionalProperties": false
+										}
+									]
 								}
 							}
 						},
@@ -400,6 +513,10 @@
 							"nombre": {
 								"type": "string",
 								"pattern": "\\S"
+							},
+							"plural": {
+								"type": "string",
+								"pattern": "\\S"
 							}
 						},
 						"additionalProperties": false
@@ -502,6 +619,33 @@
 						},
 						"additionalProperties": false
 					},
+					"combateComp": {
+						"type": "object",
+						"properties": {
+							"dañoDesarmado": {
+								"type": "object",
+								"properties": {
+									"min": {
+										"type": "integer",
+										"minimum": 0,
+										"maximum": 9007199254740991
+									},
+									"max": {
+										"type": "integer",
+										"minimum": 0,
+										"maximum": 9007199254740991
+									}
+								},
+								"additionalProperties": false
+							},
+							"armaduraNatural": {
+								"type": "integer",
+								"minimum": 0,
+								"maximum": 9007199254740991
+							}
+						},
+						"additionalProperties": false
+					},
 					"aiComp": {
 						"type": "object",
 						"properties": {
@@ -547,7 +691,29 @@
 							"inicial": {
 								"type": "array",
 								"items": {
-									"type": "string"
+									"anyOf": [
+										{
+											"type": "string"
+										},
+										{
+											"type": "object",
+											"properties": {
+												"id": {
+													"type": "string"
+												},
+												"cantidad": {
+													"type": "integer",
+													"exclusiveMinimum": 0,
+													"maximum": 9007199254740991
+												}
+											},
+											"required": [
+												"id",
+												"cantidad"
+											],
+											"additionalProperties": false
+										}
+									]
 								}
 							}
 						},

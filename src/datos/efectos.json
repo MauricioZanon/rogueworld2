@@ -1,0 +1,36 @@
+[
+	{
+		"id": "veneno",
+		"nombre": "envenenado",
+		"descripcion": "Pierdes 1 de vida cada 2 segundos.",
+		"perjudicial": true,
+		"duracion": 20,
+		"periodico": {
+			"cada": 2,
+			"daño": 1
+		}
+	},
+	{
+		"id": "regeneracion",
+		"nombre": "regenerándose",
+		"descripcion": "Recuperas 1 de vida cada 3 segundos.",
+		"duracion": 30,
+		"periodico": {
+			"cada": 3,
+			"curacion": 1
+		}
+	},
+	{
+		"id": "fuerza_de_gigante",
+		"nombre": "fuerza de gigante",
+		"descripcion": "Eres mucho más fuerte: +4 de fuerza.",
+		"duracion": 60,
+		"modificadores": [
+			{
+				"stat": "STR",
+				"tipo": "suma",
+				"valor": 4
+			}
+		]
+	}
+]

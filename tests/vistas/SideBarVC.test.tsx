@@ -1,7 +1,11 @@
-import { act, fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import React from 'react';
 import { MemoryRouter, Route } from 'react-router-dom';
+import Acciones from '../../src/entidades/acciones/Acciones';
 import { useStore } from '../../src/store/store';
+import { almacenEnMemoria, usarAlmacen } from '../../src/utils/partida/almacen';
+import { Partida } from '../../src/utils/partida/Partida';
+import RNG from '../../src/utils/RNG/RNG';
 import SideBarVC from '../../src/vistas/gamescreen/components/SideBarVC';
 
 function renderizar(): void {
@@ -84,6 +88,52 @@ describe('sidebar', () => {
 		fireEvent.click(screen.getByText(/Volver al menú/));
 
 		expect(screen.getByText('menú principal')).toBeInTheDocument();
+	});
+
+});
+
+describe('el modo de la partida en el sidebar (PART-6, PART-7)', () => {
+
+	afterEach(() => {
+		usarAlmacen(null);
+		useStore.setState({ modoDePartida: 'normal' });
+	});
+
+	test('en el modo explorador | lo dice; en el normal, nada', () => {
+		renderizar();
+		expect(screen.queryByText(/Modo explorador/)).not.toBeInTheDocument();
+
+		act(() => useStore.getState().setModoDePartida('explorador'));
+
+		expect(screen.getByText(/Modo explorador/)).toBeInTheDocument();
+	});
+
+	test('muerto en el modo normal | dice que la partida se borró, sin cargar el último guardado', () => {
+		renderizar();
+
+		act(() => useStore.getState().setPartidaTerminada(true));
+
+		expect(screen.getByText(/La partida guardada se borró/)).toBeInTheDocument();
+		expect(screen.queryByRole('button', { name: /Cargar el último guardado/ })).not.toBeInTheDocument();
+	});
+
+	test('muerto en el explorador | Cargar el último guardado vuelve al estado guardado', async () => {
+		usarAlmacen(almacenEnMemoria());
+		RNG.setSemilla('sidebar');
+		await Partida.empezarNueva('explorador');
+		const posicion = { ...useStore.getState().player.posicion };
+		const muerto = useStore.getState().player;
+		Acciones.morir(muerto);
+		await Partida.alTerminar();
+		renderizar();
+		act(() => useStore.getState().setPartidaTerminada(true));
+
+		fireEvent.click(screen.getByRole('button', { name: /Cargar el último guardado/ }));
+
+		await waitFor(() => expect(useStore.getState().partidaTerminada).toBe(false));
+		expect(useStore.getState().player).not.toBe(muerto);
+		expect(useStore.getState().player.posicion).toEqual(posicion);
+		expect(screen.queryByText(/Has muerto/)).not.toBeInTheDocument();
 	});
 
 });

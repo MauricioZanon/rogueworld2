@@ -53,11 +53,14 @@ export function resolverTeclaDelInventario(tecla: Tecla, modo: VistaInventario['
 	return false;
 }
 
-/** Suelta el item en esa posición del inventario. Si consumió el turno, cierra la ventana para que el juego siga. */
-export function soltarItem(indice: number): void {
+/**
+ * Suelta esa cantidad (por defecto, todo) del item en esa posición del inventario. Si consumió el turno, cierra la
+ * ventana para que el juego siga.
+ */
+export function soltarItem(indice: number, cantidad?: number): void {
 	const item = useStore.getState().player.inventarioComp?.items[indice];
 	if (!item) return;
-	if (EventManager.accionDelJugador((jugador) => Acciones.soltar(jugador, item))) {
+	if (EventManager.accionDelJugador((jugador) => Acciones.soltar(jugador, item, cantidad ?? item.cantidad))) {
 		cerrarInventario();
 	}
 }
@@ -69,9 +72,11 @@ function vistaDelInventario(jugador: Entidad, modo: VistaInventario['modo']): Vi
 		modo,
 		items: items.map((item, i) => ({
 			letra: letras[i],
-			nombre: item.nombreComp.nombre,
+			nombre: item.nombreConCantidad(),
 			simbolo: item.renderComp.simbolo,
 			color: item.renderComp.colorSimbolo,
+			cantidad: item.cantidad,
+			pesoUnitario: item.pesoUnitario,
 		})),
 		peso: pesoCargado(jugador),
 		pesoMaximo: Stats.valor(jugador, 'pesoMaximo'),

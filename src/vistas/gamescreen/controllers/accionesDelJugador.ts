@@ -1,5 +1,8 @@
 import Acciones from '../../../entidades/acciones/Acciones';
-import { IdAccion, accionPorDefecto, accionesPosibles, buscarAccion, ejecutarAccion } from '../../../entidades/acciones/accionesPosibles';
+import {
+	ACCIONES_SIN_TURNO, IdAccion, accionPorDefecto, accionesPosibles, buscarAccion, ejecutarAccion
+} from '../../../entidades/acciones/accionesPosibles';
+import { Actividades } from '../../../entidades/actividades/Actividades';
 import { motivoParaNoCerrar } from '../../../entidades/acciones/Cerrar';
 import Entidad from '../../../entidades/Entidad';
 import { Direccion } from '../../../mapa/Direcciones';
@@ -22,8 +25,8 @@ export const PARTIDA_TERMINADA = 'La partida terminó.';
 
 /**
  * Hace la acción del jugador sobre el tile (ver `accionesPosibles`) o, si no se puede, dice por qué en la consola,
- * sin consumir el turno. Fuera del turno del jugador no hace nada. Caminar no consume el turno: asigna el camino, y el
- * jugador lo sigue en sus próximos turnos.
+ * sin consumir el turno. Fuera del turno del jugador no hace nada. Caminar y descansar no consumen el turno: asignan el
+ * camino o empiezan la actividad, que el jugador sigue en sus próximos turnos.
  */
 export function intentar(tile: Tile, id: IdAccion): void {
 	if (!EventManager.esTurnoDelJugador()) return;
@@ -32,7 +35,49 @@ export function intentar(tile: Tile, id: IdAccion): void {
 		avisar(motivo);
 		return;
 	}
-	EventManager.accionDelJugador((jugador) => ejecutarAccion(jugador, tile, id) && id !== 'caminar');
+	EventManager.accionDelJugador((jugador) => ejecutarAccion(jugador, tile, id) && !ACCIONES_SIN_TURNO.includes(id));
+}
+
+/**
+ * Empieza a descansar (ACTI-4): un rato (`duracion`, en milisegundos de juego) o, sin duración, hasta curarse. No
+ * consume el turno: los pasos los da el `EventManager`. Si no se puede, dice por qué en la consola.
+ */
+export function descansar(duracion?: number): void {
+	if (!EventManager.esTurnoDelJugador()) return;
+	const opciones = duracion === undefined ? {} : { duracion };
+	const motivo = Actividades.motivoParaEmpezar(useStore.getState().player, 'descansar', opciones);
+	if (motivo) {
+		avisar(motivo);
+		return;
+	}
+	EventManager.accionDelJugador((jugador) => {
+		Actividades.empezar(jugador, 'descansar', opciones);
+		return false;
+	});
+}
+
+/** Detiene la actividad en curso del jugador (Escape, el botón del panel): queda pausada. No consume el turno. */
+export function detenerActividad(): void {
+	Actividades.detener(useStore.getState().player);
+}
+
+/** Retoma la actividad pausada del jugador o, si no se puede, dice por qué en la consola. */
+export function retomarActividad(): void {
+	if (!EventManager.esTurnoDelJugador()) return;
+	const motivo = Actividades.motivoParaRetomar(useStore.getState().player);
+	if (motivo) {
+		avisar(motivo);
+		return;
+	}
+	EventManager.accionDelJugador((jugador) => {
+		Actividades.retomar(jugador);
+		return false;
+	});
+}
+
+/** Olvida la actividad pausada del jugador (el botón Descartar del panel). */
+export function descartarActividad(): void {
+	Actividades.descartar(useStore.getState().player);
 }
 
 /**

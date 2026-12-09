@@ -1,4 +1,4 @@
-import { CLAVE_OPCIONES, Opciones, TAMAÑOS_DEL_TEXTO } from '../../../src/utils/opciones/Opciones';
+import { CLAVE_OPCIONES, Opciones, PASOS_POR_VELOCIDAD, TAMAÑOS_DEL_TEXTO } from '../../../src/utils/opciones/Opciones';
 import {
 	asignarTecla, evaluarTecla, quitarTecla, restaurarTeclas
 } from '../../../src/vistas/gamescreen/controllers/reasignarTeclas';
@@ -268,6 +268,59 @@ describe('el tamaño del texto (TAM-1, TAM-3, TAM-4)', () => {
 
 		expect(Opciones.tamañoDelTexto()).toBe(100);
 		expect(aviso).toHaveBeenCalled();
+	});
+
+});
+
+describe('la velocidad de las actividades (RIT-4)', () => {
+
+	afterEach(() => {
+		localStorage.clear();
+		recargar();
+	});
+
+	test('por defecto | normal, con 4, 20 y 100 pasos por frame', () => {
+		recargar();
+
+		expect(Opciones.velocidadDeActividades()).toBe('normal');
+		expect(PASOS_POR_VELOCIDAD).toEqual({ lenta: 4, normal: 20, rapida: 100 });
+	});
+
+	test('cambiarla | se guarda con la pantalla y sobrevive a recargar', () => {
+		Opciones.cambiarVelocidadDeActividades('rapida');
+
+		expect(guardado()).toEqual({ version: 1, teclas: {}, pantalla: { velocidadActividades: 'rapida' } });
+		recargar();
+		expect(Opciones.velocidadDeActividades()).toBe('rapida');
+	});
+
+	test('junto con el tamaño del texto | se guardan los dos', () => {
+		Opciones.cambiarTamañoDelTexto(125);
+		Opciones.cambiarVelocidadDeActividades('lenta');
+
+		expect(guardado()).toEqual({ version: 1, teclas: {}, pantalla: { tamañoTexto: 125, velocidadActividades: 'lenta' } });
+	});
+
+	test('la de por defecto | no se guarda', () => {
+		Opciones.cambiarVelocidadDeActividades('lenta');
+		Opciones.cambiarVelocidadDeActividades('normal');
+
+		expect(guardado()).toEqual({ version: 1, teclas: {} });
+	});
+
+	test('una que no existe | lanza, y no cambia nada', () => {
+		expect(() => Opciones.cambiarVelocidadDeActividades('turbo')).toThrow();
+		expect(Opciones.velocidadDeActividades()).toBe('normal');
+	});
+
+	test('una guardada que no existe | se ignora con un aviso; el tamaño del texto guardado se sigue usando', () => {
+		localStorage.setItem(CLAVE_OPCIONES, JSON.stringify({ version: 1, pantalla: { tamañoTexto: 125, velocidadActividades: 'turbo' } }));
+
+		recargar();
+
+		expect(Opciones.velocidadDeActividades()).toBe('normal');
+		expect(Opciones.tamañoDelTexto()).toBe(125);
+		expect(aviso).toHaveBeenCalledWith(expect.stringMatching(/velocidad/));
 	});
 
 });

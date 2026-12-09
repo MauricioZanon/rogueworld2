@@ -197,3 +197,34 @@
     background-color: #151515;
     border-color: #333;
 }
+
+/* SELECTOR DE CANTIDAD (soltar o recoger parte de una pila) */
+
+.selector-fila {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem;
+    margin-bottom: 0.4rem;
+}
+
+.selector-campo {
+    width: 4rem;
+    padding: 0.1rem 0.3rem;
+    color: white;
+    background-color: #000;
+    border: 1px solid #b9d98c;
+    border-radius: 0.2rem;
+    font-size: 1rem;
+    text-align: right;
+}
+
+.selector-maximo,
+.selector-detalle {
+    color: #aaa;
+}
+
+.selector-detalle {
+    margin-bottom: 0.4rem;
+    font-size: 0.85rem;
+}

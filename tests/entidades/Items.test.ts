@@ -128,9 +128,9 @@ describe('items en un tile (ITEM-3)', () => {
 
 describe('inventario (ITEM-4)', () => {
 
-	test('el jugador empieza con pan; un goblin, con una daga oxidada; un esqueleto, con un hueso; un zombi no tiene inventario', () => {
+	test('el jugador empieza con pan; un goblin, con una daga oxidada y monedas; un esqueleto, con un hueso; un zombi no tiene inventario', () => {
 		expect(EntidadFactory.crearEntidad('jugador').inventarioComp.items.map((item) => item.id)).toEqual(['pan']);
-		expect(EntidadFactory.crearEntidad('goblin').inventarioComp.items.map((item) => item.id)).toEqual(['daga_oxidada']);
+		expect(EntidadFactory.crearEntidad('goblin').inventarioComp.items.map((item) => item.id)).toEqual(['daga_oxidada', 'moneda']);
 		expect(EntidadFactory.crearEntidad('esqueleto').inventarioComp.items.map((item) => item.id)).toEqual(['hueso']);
 		expect(EntidadFactory.crearEntidad('zombi').inventarioComp).toBeUndefined();
 	});
@@ -243,14 +243,14 @@ describe('recoger y soltar (ITEM-5)', () => {
 
 describe('al morir (ITEM-6)', () => {
 
-	test('muere un goblin | su daga queda en el tile donde murió', () => {
+	test('muere un goblin | su daga y sus monedas quedan en el tile donde murió', () => {
 		const goblin = crearEn('goblin', 3, 3);
-		const daga = goblin.inventarioComp.items[0];
+		const [daga, monedas] = goblin.inventarioComp.items;
 
 		Acciones.morir(goblin);
 
 		expect(tile(3, 3).actor).toBeNull();
-		expect(tile(3, 3).items).toEqual([daga]);
+		expect(tile(3, 3).items).toEqual([daga, monedas]);
 		expect(goblin.inventarioComp.items).toEqual([]);
 	});
 

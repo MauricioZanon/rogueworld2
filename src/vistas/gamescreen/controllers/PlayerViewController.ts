@@ -4,7 +4,8 @@ import { aplicarDireccion } from '../../../mapa/Posicion';
 import Tile from '../../../mapa/Tile';
 import { PuntoEnElMapa, useStore } from '../../../store/store';
 import { EventManager } from '../../../utils/event-manager/eventManager';
-import { hacerAccionPorDefecto, mirar } from './accionesDelJugador';
+import { Actividades } from '../../../entidades/actividades/Actividades';
+import { detenerActividad, hacerAccionPorDefecto, mirar } from './accionesDelJugador';
 import { COMANDOS } from './comandos';
 import { abrirMenuContextual } from './menuContextual';
 import { IdComando, TECLA_SALIR, comandoDeTecla, direccionDeTecla, teclaDeEvento } from './teclas';
@@ -18,7 +19,8 @@ import { IdComando, TECLA_SALIR, comandoDeTecla, direccionDeTecla, teclaDeEvento
 export default class PlayerViewController {
 
 	/**
-	 * Escape sale del modo en que se está; sin ninguno, pregunta si abandonar la partida (VENT-6) y, con la partida
+	 * Escape sale del modo en que se está; sin ninguno, detiene la actividad en curso (ACTI-5) o, si no hay, pregunta si
+	 * guardar la partida y volver al menú (VENT-6, PART-4) y, con la partida
 	 * terminada, vuelve al menú sin preguntar (`volverAlMenu`, que da la pantalla: el controlador no conoce el router).
 	 */
 	public static resolverKeyDown(evento: KeyboardEvent, volverAlMenu: () => void = () => undefined): void {
@@ -39,7 +41,12 @@ export default class PlayerViewController {
 			return;
 		}
 		if (tecla === TECLA_SALIR) {
-			useStore.getState().setVentana({ tipo: 'abandonar' });
+			// Con una actividad en curso, Escape la detiene (ACTI-5); si no, pregunta si guardar la partida y volver al menú.
+			if (Actividades.enCurso(useStore.getState().player)) {
+				detenerActividad();
+			} else {
+				useStore.getState().setVentana({ tipo: 'abandonar' });
+			}
 			return;
 		}
 

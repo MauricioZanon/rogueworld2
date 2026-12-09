@@ -4,7 +4,8 @@ import {
 } from '../../vistas/gamescreen/controllers/teclas';
 
 /**
- * Las opciones del jugador (AYUDA-4 y TAM-4 de `specs/archivo/interfaz-accesible.md`): sus teclas y el tamaño del texto. Se
+ * Las opciones del jugador (AYUDA-4 y TAM-4 de `specs/archivo/interfaz-accesible.md`, RIT-4 de
+ * `specs/archivo/acciones-de-varios-turnos.md`): sus teclas, el tamaño del texto y la velocidad de las actividades. Se
  * guardan en `localStorage`, separadas de la partida, y se cargan al iniciar el juego (`App.tsx`). Solo se guardan las
  * diferencias con los valores por defecto: así un comando nuevo o una tecla por defecto nueva llegan solos en la
  * próxima versión.
@@ -30,13 +31,29 @@ export const TAMAÑOS_DEL_TEXTO = [75, 100, 125, 150] as const;
 export type TamañoDelTexto = typeof TAMAÑOS_DEL_TEXTO[number];
 const TAMAÑO_DEL_TEXTO_POR_DEFECTO: TamañoDelTexto = 100;
 
-const esquemaPantalla = z.object({ tamañoTexto: z.unknown().optional() });
+/**
+ * Las velocidades de las acciones de varios turnos (RIT-4 de `specs/archivo/acciones-de-varios-turnos.md`): cuántos pasos da el
+ * jugador por frame. A 15 frames por segundo, 1, 5 y hasta 25 minutos de juego por segundo (la rápida, si la máquina
+ * llega: el game loop también tiene un tope de tiempo real por frame).
+ */
+export const PASOS_POR_VELOCIDAD = { lenta: 4, normal: 20, rapida: 100 } as const;
+export type VelocidadDeActividades = keyof typeof PASOS_POR_VELOCIDAD;
+export const VELOCIDADES_DE_ACTIVIDADES = Object.keys(PASOS_POR_VELOCIDAD) as VelocidadDeActividades[];
+const VELOCIDAD_POR_DEFECTO: VelocidadDeActividades = 'normal';
+
+const esquemaPantalla = z.object({ tamañoTexto: z.unknown().optional(), velocidadActividades: z.unknown().optional() });
 
 /** Las opciones de la pantalla que difieren de las de por defecto. */
-type PantallaGuardada = { tamañoTexto?: TamañoDelTexto };
+type PantallaGuardada = { tamañoTexto?: TamañoDelTexto; velocidadActividades?: VelocidadDeActividades };
 
 /** El tamaño del texto en uso. */
 let tamañoDelTexto: TamañoDelTexto = TAMAÑO_DEL_TEXTO_POR_DEFECTO;
+/** La velocidad de las actividades en uso. */
+let velocidadDeActividades: VelocidadDeActividades = VELOCIDAD_POR_DEFECTO;
+
+function esVelocidad(valor: unknown): valor is VelocidadDeActividades {
+	return (VELOCIDADES_DE_ACTIVIDADES as unknown[]).includes(valor);
+}
 
 function esTamañoDelTexto(valor: unknown): valor is TamañoDelTexto {
 	return (TAMAÑOS_DEL_TEXTO as readonly unknown[]).includes(valor);
@@ -51,25 +68,42 @@ function usarTamañoDelTexto(tamaño: TamañoDelTexto): void {
 	document.documentElement.style.fontSize = `${ tamaño }%`;
 }
 
-/** El tamaño del texto de lo guardado, o el de por defecto (con un aviso) si no sirve. */
-function tamañoDesdeGuardado(pantalla: unknown): TamañoDelTexto {
-	if (pantalla === undefined) return TAMAÑO_DEL_TEXTO_POR_DEFECTO;
+/**
+ * Las opciones de la pantalla de lo guardado: cada una, o la de por defecto (con un aviso) si no sirve. Se validan por
+ * separado: una inválida no descarta las demás.
+ */
+function pantallaDesdeGuardado(pantalla: unknown): { tamañoTexto: TamañoDelTexto; velocidad: VelocidadDeActividades } {
+	const porDefecto = { tamañoTexto: TAMAÑO_DEL_TEXTO_POR_DEFECTO, velocidad: VELOCIDAD_POR_DEFECTO };
+	if (pantalla === undefined) return porDefecto;
 	const datos = esquemaPantalla.safeParse(pantalla);
 	if (!datos.success) {
 		avisar('las opciones de pantalla no tienen el formato esperado: se usan las de por defecto.');
-		return TAMAÑO_DEL_TEXTO_POR_DEFECTO;
+		return porDefecto;
 	}
-	const { tamañoTexto } = datos.data;
-	if (tamañoTexto === undefined) return TAMAÑO_DEL_TEXTO_POR_DEFECTO;
-	if (!esTamañoDelTexto(tamañoTexto)) {
-		avisar(`el tamaño del texto ${ JSON.stringify(tamañoTexto) } no es uno de ${ TAMAÑOS_DEL_TEXTO.join(', ') }: se usa ${ TAMAÑO_DEL_TEXTO_POR_DEFECTO }.`);
-		return TAMAÑO_DEL_TEXTO_POR_DEFECTO;
+	const { tamañoTexto, velocidadActividades } = datos.data;
+	const resultado = { ...porDefecto };
+	if (tamañoTexto !== undefined) {
+		if (esTamañoDelTexto(tamañoTexto)) {
+			resultado.tamañoTexto = tamañoTexto;
+		} else {
+			avisar(`el tamaño del texto ${ JSON.stringify(tamañoTexto) } no es uno de ${ TAMAÑOS_DEL_TEXTO.join(', ') }: se usa ${ TAMAÑO_DEL_TEXTO_POR_DEFECTO }.`);
+		}
 	}
-	return tamañoTexto;
+	if (velocidadActividades !== undefined) {
+		if (esVelocidad(velocidadActividades)) {
+			resultado.velocidad = velocidadActividades;
+		} else {
+			avisar(`la velocidad de las actividades ${ JSON.stringify(velocidadActividades) } no es una de ${ VELOCIDADES_DE_ACTIVIDADES.join(', ') }: se usa ${ VELOCIDAD_POR_DEFECTO }.`);
+		}
+	}
+	return resultado;
 }
 
 function pantallaParaGuardar(): PantallaGuardada {
-	return tamañoDelTexto === TAMAÑO_DEL_TEXTO_POR_DEFECTO ? {} : { tamañoTexto: tamañoDelTexto };
+	const pantalla: PantallaGuardada = {};
+	if (tamañoDelTexto !== TAMAÑO_DEL_TEXTO_POR_DEFECTO) pantalla.tamañoTexto = tamañoDelTexto;
+	if (velocidadDeActividades !== VELOCIDAD_POR_DEFECTO) pantalla.velocidadActividades = velocidadDeActividades;
+	return pantalla;
 }
 
 const esquemaTeclas = z.array(z.string().min(1));
@@ -189,7 +223,9 @@ export const Opciones = {
 	cargar(): void {
 		const guardado = leer();
 		usarTeclas(mapaDesdeGuardado(guardado?.teclas ?? {}));
-		usarTamañoDelTexto(tamañoDesdeGuardado(guardado?.pantalla));
+		const pantalla = pantallaDesdeGuardado(guardado?.pantalla);
+		usarTamañoDelTexto(pantalla.tamañoTexto);
+		velocidadDeActividades = pantalla.velocidad;
 	},
 
 	/** Empieza a usar este mapa de teclas y lo guarda. El mapa tiene que ser válido (ver `reasignarTeclas.ts`). */
@@ -209,6 +245,20 @@ export const Opciones = {
 			throw new Error(`Tamaño del texto inválido: ${ tamaño }. Tiene que ser uno de ${ TAMAÑOS_DEL_TEXTO.join(', ') }.`);
 		}
 		usarTamañoDelTexto(tamaño);
+		escribir();
+	},
+
+	/** La velocidad de las acciones de varios turnos en uso (RIT-4). */
+	velocidadDeActividades(): VelocidadDeActividades {
+		return velocidadDeActividades;
+	},
+
+	/** Empieza a usar esta velocidad y la guarda. Lanza un error si no es una de `VELOCIDADES_DE_ACTIVIDADES`. */
+	cambiarVelocidadDeActividades(velocidad: string): void {
+		if (!esVelocidad(velocidad)) {
+			throw new Error(`Velocidad de las actividades inválida: ${ velocidad }. Tiene que ser una de ${ VELOCIDADES_DE_ACTIVIDADES.join(', ') }.`);
+		}
+		velocidadDeActividades = velocidad;
 		escribir();
 	},
 

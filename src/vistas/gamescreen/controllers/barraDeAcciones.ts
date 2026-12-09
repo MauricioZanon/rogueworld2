@@ -1,4 +1,6 @@
 import { IdAccion, buscarAccion } from '../../../entidades/acciones/accionesPosibles';
+import { Actividades } from '../../../entidades/actividades/Actividades';
+import { DURACIONES_DE_DESCANSO } from '../../../entidades/actividades/descansar';
 import Mapa from '../../../mapa/Mapa';
 import { MotivosDeLaBarra, useStore } from '../../../store/store';
 import { EventManager } from '../../../utils/event-manager/eventManager';
@@ -7,7 +9,7 @@ import { IdComando } from './teclas';
 
 /** La barra de acciones debajo del mapa (PANT-3): un botón por comando común, que hace lo mismo que su tecla. */
 export const COMANDOS_DE_LA_BARRA: readonly IdComando[] = [
-	'esperar', 'recoger', 'inventario', 'mirar', 'cerrar', 'subir', 'bajar', 'ayuda', 'opciones',
+	'esperar', 'descansar', 'recoger', 'inventario', 'mirar', 'cerrar', 'subir', 'bajar', 'ayuda', 'opciones',
 ];
 
 /** Los que se pueden usar con la partida terminada (PANT-4). */
@@ -44,6 +46,9 @@ export function motivosDeLaBarra(): MotivosDeLaBarra {
 	}
 	const { motivo } = puertasParaCerrar(player);
 	if (motivo) motivos.cerrar = motivo;
+	// Descansar un rato no pide estar herido: si no se puede, es por un motivo general (un enemigo a la vista).
+	const motivoParaDescansar = Actividades.motivoParaEmpezar(player, 'descansar', { duracion: DURACIONES_DE_DESCANSO[0] });
+	if (motivoParaDescansar) motivos.descansar = motivoParaDescansar;
 	return motivos;
 }
 

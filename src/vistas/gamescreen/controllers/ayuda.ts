@@ -34,7 +34,7 @@ export function seccionesDeLaAyuda(): SeccionDeAyuda[] {
 			{
 				nombre: 'Salir',
 				teclas: [mostrarTecla(TECLA_SALIR)],
-				texto: 'cierra la ventana o sale del modo en que estás; si no hay ninguno, pregunta si abandonar la partida.',
+				texto: 'cierra la ventana o sale del modo en que estás; si no hay ninguno, pregunta si guardar la partida y volver al menú.',
 			},
 			{ nombre: 'En una lista', teclas: ['↑', '↓', 'Enter'], texto: 'o la letra de la opción, o un clic.' },
 		],

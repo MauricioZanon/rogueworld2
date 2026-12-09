@@ -33,7 +33,7 @@ describe('Eventos', () => {
 
 	test('un oyente de otro evento | no lo recibe', () => {
 		const oyente = jest.fn();
-		Eventos.suscribir('daño', oyente);
+		Eventos.suscribir('ataque', oyente);
 
 		Eventos.emitir('muerte', muerte);
 

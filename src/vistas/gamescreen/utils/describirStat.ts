@@ -14,6 +14,10 @@ export const NOMBRES_DE_STATS: Record<Stat, string> = {
 	pesoMaximo: 'Peso máximo',
 	velocidad: 'Velocidad',
 	rangoVision: 'Visión',
+	punteria: 'Puntería',
+	esquiva: 'Esquiva',
+	armadura: 'Armadura',
+	critico: 'Crítico',
 };
 
 /** De dónde sale el valor del stat, en una línea: `Fuerza 12: base 10, +2 (fuerza de gigante), ×1.5 (bendecido)`. */

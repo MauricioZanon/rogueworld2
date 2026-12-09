@@ -1,0 +1,38 @@
+import { DatosEfecto } from '../../datos/esquemas/efectos';
+
+/**
+ * Los efectos de `efectos.json`, por id, congelados. Los carga `Definiciones.recargar`. No depende de nada más que de
+ * los tipos de los datos: así `Definiciones` lo importa sin ciclos (las operaciones sobre los actores, que necesitan el
+ * mapa y la cola de turnos, están en `Efectos`).
+ */
+export class RegistroDeEfectos {
+
+	private static efectos = new Map<string, DatosEfecto>();
+
+	public static cargar(efectos: DatosEfecto[]): void {
+		RegistroDeEfectos.efectos = new Map(efectos.map((efecto) => [efecto.id, congelar(copiar(efecto))]));
+	}
+
+	/** Lanza `Efecto desconocido: <id>` si no existe. */
+	public static obtener(id: string): DatosEfecto {
+		const efecto = RegistroDeEfectos.efectos.get(id);
+		if (!efecto) {
+			throw new Error(`Efecto desconocido: ${ id }`);
+		}
+		return efecto;
+	}
+
+}
+
+/** Una copia de datos planos (JSON): quien cargó los efectos puede seguir modificando los suyos. */
+function copiar<T>(datos: T): T {
+	return JSON.parse(JSON.stringify(datos)) as T;
+}
+
+function congelar<T>(valor: T): T {
+	if (valor && typeof valor === 'object') {
+		Object.values(valor).forEach(congelar);
+		Object.freeze(valor);
+	}
+	return valor;
+}

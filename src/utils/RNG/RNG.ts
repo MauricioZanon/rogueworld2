@@ -4,6 +4,12 @@ export type Semilla = number | string;
 
 type GeneradorAleatorio = () => number;
 
+/** Lo que hace falta para seguir la secuencia desde donde estaba (el guardado de la partida). */
+export type EstadoDelRNG = { semilla: Semilla, estado: number };
+
+/** Un mulberry32 cuyo estado se puede leer y fijar. */
+type Mulberry32 = { estado: number, siguiente: GeneradorAleatorio };
+
 /**
  * Fuente única de azar del juego. Todo número aleatorio debe salir de acá (nunca de Math.random),
  * para que con la misma semilla el mundo y el comportamiento de la IA sean reproducibles.
@@ -11,7 +17,7 @@ type GeneradorAleatorio = () => number;
 export default abstract class RNG {
 
 	private static semilla: Semilla;
-	private static generador: GeneradorAleatorio;
+	private static generador: Mulberry32;
 	private static noiseGen: FastSimplexNoise;
 	/** Base de `getAleatorioDePosicion`, derivada de la semilla. */
 	private static semillaDePosiciones: number;
@@ -23,12 +29,12 @@ export default abstract class RNG {
 	public static setSemilla(semilla: Semilla): void {
 		const semillaNumerica = hashear(String(semilla));
 		RNG.semilla = semilla;
-		RNG.generador = mulberry32(semillaNumerica);
+		RNG.generador = crearMulberry32(semillaNumerica);
 		// El ruido usa su propio generador: así el terreno depende solo de la semilla y las coordenadas,
 		// y no de cuántos números aleatorios se pidieron antes de generar cada chunk.
 		RNG.noiseGen = new FastSimplexNoise({
 			frequency: 0.01, max: 255, min: 0, octaves: 8,
-			random: mulberry32(hashear(`${ semilla }-ruido`)),
+			random: crearMulberry32(hashear(`${ semilla }-ruido`)).siguiente,
 		});
 		RNG.semillaDePosiciones = hashear(`${ semilla }-posiciones`);
 	}
@@ -37,9 +43,20 @@ export default abstract class RNG {
 		return RNG.semilla;
 	}
 
+	/** La semilla y el punto de la secuencia en que está: con `restaurarEstado`, la secuencia sigue igual. */
+	public static obtenerEstado(): EstadoDelRNG {
+		return { semilla: RNG.semilla, estado: RNG.generador.estado };
+	}
+
+	/** Fija la semilla (y con ella el ruido) y sigue la secuencia desde el estado guardado con `obtenerEstado`. */
+	public static restaurarEstado({ semilla, estado }: EstadoDelRNG): void {
+		RNG.setSemilla(semilla);
+		RNG.generador.estado = estado;
+	}
+
 	/** Número entre 0 (incluido) y 1 (excluido). */
 	public static getRandom(): number {
-		return RNG.generador();
+		return RNG.generador.siguiente();
 	}
 
 	/** Entero entre 0 (incluido) y `maximo` (excluido): sirve como índice de una lista de largo `maximo`. */
@@ -79,14 +96,18 @@ export default abstract class RNG {
 }
 
 /** Generador pseudoaleatorio de 32 bits (mulberry32): rápido y suficiente para un juego. */
-function mulberry32(estadoInicial: number): GeneradorAleatorio {
-	let estado = estadoInicial;
-	return () => {
-		estado = (estado + 0x6D2B79F5) | 0;
-		let t = Math.imul(estado ^ (estado >>> 15), 1 | estado);
-		t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-		return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+function crearMulberry32(estadoInicial: number): Mulberry32 {
+	const generador: Mulberry32 = {
+		estado: estadoInicial,
+		siguiente: () => {
+			generador.estado = (generador.estado + 0x6D2B79F5) | 0;
+			const estado = generador.estado;
+			let t = Math.imul(estado ^ (estado >>> 15), 1 | estado);
+			t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+			return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+		},
 	};
+	return generador;
 }
 
 /** Convierte un texto en un entero de 32 bits (FNV-1a). */

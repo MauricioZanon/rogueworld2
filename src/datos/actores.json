@@ -8,6 +8,12 @@
 		],
 		"movimientoComp": {
 			"tipoMovimiento": "walk"
+		},
+		"combateComp": {
+			"dañoDesarmado": {
+				"min": 1,
+				"max": 4
+			}
 		}
 	},
 	{
@@ -91,9 +97,19 @@
 		"visionComp": {
 			"rango": 9
 		},
+		"combateComp": {
+			"dañoDesarmado": {
+				"min": 2,
+				"max": 6
+			}
+		},
 		"inventarioComp": {
 			"inicial": [
-				"daga_oxidada"
+				"daga_oxidada",
+				{
+					"id": "moneda",
+					"cantidad": 3
+				}
 			]
 		},
 		"aiComp": {
@@ -114,7 +130,7 @@
 		},
 		"statsComp": {
 			"base": {
-				"STR": 5,
+				"STR": 8,
 				"DEX": 8,
 				"INT": 3,
 				"CUN": 4,
@@ -127,6 +143,13 @@
 		},
 		"visionComp": {
 			"rango": 7
+		},
+		"combateComp": {
+			"dañoDesarmado": {
+				"min": 2,
+				"max": 5
+			},
+			"armaduraNatural": 1
 		},
 		"inventarioComp": {
 			"inicial": [
@@ -146,7 +169,7 @@
 		},
 		"statsComp": {
 			"base": {
-				"STR": 7,
+				"STR": 12,
 				"DEX": 3,
 				"INT": 1,
 				"CUN": 1,
@@ -159,6 +182,12 @@
 		},
 		"visionComp": {
 			"rango": 6
+		},
+		"combateComp": {
+			"dañoDesarmado": {
+				"min": 2,
+				"max": 6
+			}
 		},
 		"aiComp": {
 			"idle": "randomWalk",

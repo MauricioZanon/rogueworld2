@@ -1,0 +1,17 @@
+import { ContadorDeInstancias } from '../../entidades/contadorDeInstancias';
+import Mapa from '../../mapa/Mapa';
+import { EventManager } from '../event-manager/eventManager';
+import { Tiempo } from '../tiempo/Tiempo';
+
+/**
+ * Descarta el estado de la partida en curso que vive en los singletons: la cola de turnos (y la partida terminada), el
+ * mundo generado, el reloj y los ids de instancia. No toca la vista (el store) ni el `RNG`. Al agregar estado global
+ * de la partida, reiniciarlo acá y guardarlo en `guardado.ts`.
+ */
+export function reiniciarEstadoDePartida(): void {
+	// Sin esto, el jugador y los goblins de una partida anterior seguirían en la cola de turnos.
+	EventManager.reiniciar();
+	Mapa.reiniciar();
+	Tiempo.reiniciar();
+	ContadorDeInstancias.reiniciar();
+}

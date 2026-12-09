@@ -22,6 +22,10 @@
 		{
 			"fileMatch": ["/src/datos/facciones.json", "/src/datos/facciones/*.json"],
 			"url": "./src/datos/esquemas/facciones.schema.json"
+		},
+		{
+			"fileMatch": ["/src/datos/efectos.json", "/src/datos/efectos/*.json"],
+			"url": "./src/datos/esquemas/efectos.schema.json"
 		}
 	]
 }

@@ -5,6 +5,8 @@ import { Atributo, StatDerivado } from './tipos';
 export const VIDA_POR_CON = 5;
 /** Cuántos kg puede cargar por cada punto de `STR`. */
 export const KG_POR_STR = 3;
+/** La chance de crítico, en %, con `CUN` 10. Cada punto de `CUN` suma (o resta) 1 %. */
+export const CRITICO_BASE = 5;
 /** La velocidad de todos los actores: una acción cuesta ≈ 1 segundo por `VELOCIDAD_BASE / velocidad`. */
 export const VELOCIDAD_BASE = 100;
 
@@ -41,6 +43,35 @@ export const DERIVADOS: Record<StatDerivado, Derivado> = {
 		base: (entidad) => {
 			const rango = entidad.visionComp?.rango ?? 0;
 			return { valor: rango, descripcion: `base ${ rango }` };
+		},
+		minimo: 0,
+	},
+	// Los de combate (ver `entidades/combate.ts`).
+	punteria: {
+		base: (_entidad, atributo) => {
+			const dex = atributo('DEX');
+			return { valor: dex, descripcion: `DEX ${ dex }` };
+		},
+		minimo: 0,
+	},
+	esquiva: {
+		base: (_entidad, atributo) => {
+			const dex = atributo('DEX');
+			return { valor: dex, descripcion: `DEX ${ dex }` };
+		},
+		minimo: 0,
+	},
+	armadura: {
+		base: (entidad) => {
+			const natural = entidad.combateComp?.armaduraNatural ?? 0;
+			return { valor: natural, descripcion: `natural ${ natural }` };
+		},
+		minimo: 0,
+	},
+	critico: {
+		base: (_entidad, atributo) => {
+			const cun = atributo('CUN');
+			return { valor: CRITICO_BASE + cun - 10, descripcion: `${ CRITICO_BASE } + (CUN ${ cun } − 10)` };
 		},
 		minimo: 0,
 	},

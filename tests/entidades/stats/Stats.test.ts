@@ -98,23 +98,6 @@ describe('agregar y quitar modificadores', () => {
 
 });
 
-describe('atacar con el STR efectivo', () => {
-
-	test('el jugador con +3 de STR | le saca 13 a un zombi', () => {
-		const zombi = EntidadFactory.crearEntidad('zombi');
-		new Tile({ cx: 0, cy: 0, cz: 0, tx: 1, ty: 1 }).actor = jugador;
-		const tileZombi = new Tile({ cx: 0, cy: 0, cz: 0, tx: 2, ty: 1 });
-		tileZombi.actor = zombi;
-		const vidaInicial = zombi.statsComp.salud.actual;
-		Stats.agregarModificador(jugador, modificador('x', 'x', { valor: 3 }));
-
-		Acciones.atacar(jugador, tileZombi);
-
-		expect(zombi.statsComp.salud.actual).toBe(vidaInicial - 13);
-	});
-
-});
-
 describe('guardar y cargar', () => {
 
 	test('serializar y deserializar | conserva los modificadores y su orden', () => {

@@ -1,0 +1,152 @@
+import { z } from '../../datos/esquemas/zod';
+import Actor from '../../entidades/Actor';
+import { ContadorDeInstancias } from '../../entidades/contadorDeInstancias';
+import { ActorSerializado, deserializar, serializar } from '../../entidades/serializacion';
+import { TAMAÑO_CHUNK } from '../../mapa/Chunk';
+import Mapa from '../../mapa/Mapa';
+import { ChunkSerializado, restaurarChunks, serializarChunks } from '../../mapa/serializacionMapa';
+import { EventManager } from '../event-manager/eventManager';
+import { calcularFOV } from '../FOV/FOV';
+import RNG, { EstadoDelRNG } from '../RNG/RNG';
+import { Tiempo } from '../tiempo/Tiempo';
+import { MODOS_DE_PARTIDA, ModoDePartida, obtenerModo, usarModo } from './modo';
+import { reiniciarEstadoDePartida } from './reiniciarPartida';
+
+/**
+ * Capturar y restaurar la partida en memoria (parte 1 de `specs/archivo/guardar-y-cargar.md`). Dónde se guarda el texto es
+ * cosa de `almacen.ts`; cuándo, de `Partida.ts`.
+ */
+
+/** Cambia si lo guardado deja de ser compatible: lo guardado con otra versión no se carga (EST-7). */
+export const VERSION_DEL_GUARDADO = 1;
+
+/** La partida como datos planos (EST-1). */
+export type PartidaGuardada = {
+	version: number,
+	modo: ModoDePartida,
+	/** La semilla (de la que salen el terreno y el ruido) y el punto de la secuencia en que estaba. */
+	rng: EstadoDelRNG,
+	/** Los milisegundos de juego desde la fecha inicial. */
+	transcurrido: number,
+	/** El turno actual del `EventManager`: los dormidos se ponen al día hasta él al despertar. */
+	turnoActual: number,
+	/** El id de la próxima instancia: puede ser mayor que todos los guardados (un item que se juntó con otra pila). */
+	siguienteId: number,
+	/** `EventManager.obtenerActores()`: los activos en el orden de la cola y después los dormidos, por chunk. */
+	actores: ActorSerializado[],
+	/** Las diferencias de los chunks modificados con lo que genera la semilla. */
+	chunks: ChunkSerializado[],
+};
+
+const entero = z.number().int();
+const esquemaPosicion = z.object({
+	cx: entero, cy: entero, cz: entero,
+	tx: entero.min(0).max(TAMAÑO_CHUNK - 1), ty: entero.min(0).max(TAMAÑO_CHUNK - 1),
+});
+const esquemaItem = z.object({
+	definicion: z.string(),
+	idInstancia: entero.positive(),
+	cantidad: entero.positive().optional(),
+});
+/** Solo lo que necesita la carga para ubicar al actor: el resto lo revisa `deserializar`. */
+const esquemaActor = z.looseObject({
+	definicion: z.string(),
+	idInstancia: entero.positive(),
+	posicion: esquemaPosicion,
+	inventario: z.array(esquemaItem).optional(),
+});
+const esquemaTile = z.object({
+	tx: entero.min(0).max(TAMAÑO_CHUNK - 1),
+	ty: entero.min(0).max(TAMAÑO_CHUNK - 1),
+	terreno: z.string().optional(),
+	feature: z.string().nullable().optional(),
+	items: z.array(esquemaItem).optional(),
+});
+const esquemaPartida = z.object({
+	version: z.literal(VERSION_DEL_GUARDADO),
+	modo: z.enum(MODOS_DE_PARTIDA),
+	rng: z.object({ semilla: z.union([z.string(), z.number()]), estado: entero }),
+	transcurrido: z.number().min(0),
+	turnoActual: z.number().min(0),
+	siguienteId: entero.positive(),
+	actores: z.array(esquemaActor),
+	chunks: z.array(z.object({ cx: entero, cy: entero, cz: entero, tiles: z.array(esquemaTile) })),
+});
+
+/** La partida en curso como datos planos, listos para `JSON.stringify` (EST-1). */
+export function capturarPartida(): PartidaGuardada {
+	return {
+		version: VERSION_DEL_GUARDADO,
+		modo: obtenerModo(),
+		rng: RNG.obtenerEstado(),
+		transcurrido: Tiempo.obtenerTranscurrido(),
+		turnoActual: EventManager.obtenerTurnoActual(),
+		siguienteId: ContadorDeInstancias.obtenerSiguiente(),
+		// Todos los actores con IA son instancias de `Actor` (los crea `crearEntidad` o `deserializar`).
+		actores: EventManager.obtenerActores().map((actor) => serializar(actor as Actor)),
+		chunks: serializarChunks(),
+	};
+}
+
+/**
+ * Valida los datos (EST-7) sin cambiar nada: devuelve la partida, o lanza un error que dice qué falla. Sirve para
+ * saber si se puede cargar sin cargarla (el menú).
+ */
+export function validarPartida(datos: unknown): PartidaGuardada {
+	if (typeof datos !== 'object' || datos === null || Array.isArray(datos)) {
+		throw new Error('Los datos de la partida guardada no tienen el formato esperado');
+	}
+	const { version } = datos as { version?: unknown };
+	if (version !== VERSION_DEL_GUARDADO) {
+		throw new Error(`La partida se guardó con otra versión del formato (${ String(version) }); esta versión del juego carga la ${ VERSION_DEL_GUARDADO }`);
+	}
+	const resultado = esquemaPartida.safeParse(datos);
+	if (!resultado.success) {
+		const problemas = resultado.error.issues.map((problema) => `${ problema.path.join('.') }: ${ problema.message }`);
+		throw new Error(`La partida guardada no tiene el formato esperado: ${ problemas.join('; ') }`);
+	}
+	return resultado.data as PartidaGuardada;
+}
+
+/**
+ * Reemplaza la partida en curso por la guardada (EST-4) y devuelve el jugador, con su FOV calculado. Si los datos no
+ * sirven (EST-7), lanza un error que dice qué falla y la partida queda reiniciada, vacía: nunca a medio cargar. No toca
+ * la vista (ver `cargarPartida`).
+ */
+export function restaurarPartida(datos: unknown): Actor {
+	try {
+		const partida = validarPartida(datos);
+		reiniciarEstadoDePartida();
+		// La semilla primero: los chunks se generan con ella antes de aplicarles las diferencias.
+		RNG.setSemilla(partida.rng.semilla);
+		restaurarChunks(partida.chunks);
+		const actores = partida.actores.map(ubicarActor);
+		const jugador = actores.find((actor) => actor.flags.has('JUGADOR'));
+		if (!jugador) {
+			throw new Error('La partida guardada no tiene jugador');
+		}
+		EventManager.restaurar(actores, partida.turnoActual);
+		Tiempo.fijarTranscurrido(partida.transcurrido);
+		// `deserializar` reservó los ids que reconstruyó; el guardado puede tener uno mayor.
+		ContadorDeInstancias.fijarSiguiente(Math.max(partida.siguienteId, ContadorDeInstancias.obtenerSiguiente()));
+		usarModo(partida.modo);
+		calcularFOV(jugador);
+		// Al final: nada de lo anterior puede mover la secuencia.
+		RNG.restaurarEstado(partida.rng);
+		return jugador;
+	} catch (error) {
+		reiniciarEstadoDePartida();
+		throw error;
+	}
+}
+
+/** Reconstruye al actor y lo pone en su tile (que le asigna la posición). */
+function ubicarActor(datos: ActorSerializado): Actor {
+	const actor = deserializar(datos);
+	const tile = Mapa.obtenerTile(datos.posicion);
+	if (tile.actor) {
+		throw new Error(`No se puede reconstruir el actor ${ datos.idInstancia }: su tile ya tiene al actor ${ (tile.actor as Actor).idInstancia }`);
+	}
+	tile.actor = actor;
+	return actor;
+}

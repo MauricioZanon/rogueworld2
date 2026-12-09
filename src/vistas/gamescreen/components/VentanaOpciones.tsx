@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useStore } from '../../../store/store';
-import { Opciones, TAMAÑOS_DEL_TEXTO } from '../../../utils/opciones/Opciones';
+import { Opciones, TAMAÑOS_DEL_TEXTO, VELOCIDADES_DE_ACTIVIDADES, VelocidadDeActividades } from '../../../utils/opciones/Opciones';
 import DialogoDeConfirmacion from '../../componentes/DialogoDeConfirmacion';
 import ListaDeOpciones, { Opcion } from '../../componentes/ListaDeOpciones';
 import { useMapaDeTeclas } from '../../componentes/useMapaDeTeclas';
@@ -69,38 +69,76 @@ function tamañoVecino(sentido: 1 | -1): number | null {
 	return TAMAÑOS_DEL_TEXTO[i] ?? null;
 }
 
+/** Las teclas de la velocidad de las actividades, como las del tamaño del texto. */
+const MAS_LENTA: Tecla = '[';
+const MAS_RAPIDA: Tecla = ']';
+
+/** Cómo se muestra cada velocidad de las actividades. */
+const NOMBRE_DE_LA_VELOCIDAD: Record<VelocidadDeActividades, string> = { lenta: 'lenta', normal: 'normal', rapida: 'rápida' };
+
+/** La velocidad de las actividades que sigue (`sentido` 1, más rápida) o la anterior (-1), o `null` en el extremo. */
+function velocidadVecina(sentido: 1 | -1): VelocidadDeActividades | null {
+	const i = VELOCIDADES_DE_ACTIVIDADES.indexOf(Opciones.velocidadDeActividades()) + sentido;
+	return VELOCIDADES_DE_ACTIVIDADES[i] ?? null;
+}
+
+type BotonDeOpcion = { sentido: 1 | -1; nombre: string; tecla: Tecla; motivo: string; deshabilitado: boolean };
+
+/** Una opción de la sección Pantalla: su valor y los botones para cambiarlo, con su tecla y el motivo en el extremo. */
+function FilaDeOpcion({ texto, botones, alCambiar }: { texto: string; botones: BotonDeOpcion[]; alCambiar: (sentido: 1 | -1) => void }): React.JSX.Element {
+	return (
+		<div className="opciones-tamaño">
+			<span>{ texto }</span>
+			{ botones.map(({ sentido, nombre, tecla, motivo, deshabilitado }) => (
+				<button
+					key={ nombre }
+					type="button"
+					className="boton-dialogo"
+					disabled={ deshabilitado }
+					title={ deshabilitado ? motivo : undefined }
+					// Sin tomar el foco: si no, Enter lo volvería a pulsar en vez de llegar a la lista.
+					onMouseDown={ (evento) => evento.preventDefault() }
+					onClick={ () => alCambiar(sentido) }
+				>
+					{ nombre } <kbd>{ mostrarTecla(tecla) }</kbd>
+				</button>
+			)) }
+		</div>
+	);
+}
+
+type PropsPantalla = {
+	tamaño: number;
+	alCambiarTamaño: (sentido: 1 | -1) => void;
+	velocidad: VelocidadDeActividades;
+	alCambiarVelocidad: (sentido: 1 | -1) => void;
+};
+
 /**
- * La sección Pantalla (TAM-1): el tamaño del texto de la interfaz, con un botón para agrandarlo y otro para achicarlo.
- * Son botones y no una lista: dos listas en la ventana se disputarían las flechas.
+ * La sección Pantalla: el tamaño del texto de la interfaz (TAM-1) y la velocidad con que se ve pasar el mundo durante
+ * una acción larga (RIT-4), cada uno con un botón para cada lado. Son botones y no una lista: dos listas en la ventana
+ * se disputarían las flechas.
  */
-function SeccionPantalla({ tamaño, alCambiar }: { tamaño: number; alCambiar: (sentido: 1 | -1) => void }): React.JSX.Element {
-	const botones: { sentido: 1 | -1; nombre: string; tecla: Tecla; motivo: string }[] = [
-		{ sentido: -1, nombre: 'Achicar el texto', tecla: ACHICAR, motivo: 'Ya es el texto más chico.' },
-		{ sentido: 1, nombre: 'Agrandar el texto', tecla: AGRANDAR, motivo: 'Ya es el texto más grande.' },
-	];
+function SeccionPantalla({ tamaño, alCambiarTamaño, velocidad, alCambiarVelocidad }: PropsPantalla): React.JSX.Element {
 	return (
 		<section className="opciones-seccion">
 			<h3>Pantalla</h3>
-			<div className="opciones-tamaño">
-				<span>Tamaño del texto: { tamaño }%</span>
-				{ botones.map(({ sentido, nombre, tecla, motivo }) => {
-					const deshabilitado = tamañoVecino(sentido) === null;
-					return (
-						<button
-							key={ nombre }
-							type="button"
-							className="boton-dialogo"
-							disabled={ deshabilitado }
-							title={ deshabilitado ? motivo : undefined }
-							// Sin tomar el foco: si no, Enter lo volvería a pulsar en vez de llegar a la lista.
-							onMouseDown={ (evento) => evento.preventDefault() }
-							onClick={ () => alCambiar(sentido) }
-						>
-							{ nombre } <kbd>{ mostrarTecla(tecla) }</kbd>
-						</button>
-					);
-				}) }
-			</div>
+			<FilaDeOpcion
+				texto={ `Tamaño del texto: ${ tamaño }%` }
+				alCambiar={ alCambiarTamaño }
+				botones={ [
+					{ sentido: -1, nombre: 'Achicar el texto', tecla: ACHICAR, motivo: 'Ya es el texto más chico.', deshabilitado: tamañoVecino(-1) === null },
+					{ sentido: 1, nombre: 'Agrandar el texto', tecla: AGRANDAR, motivo: 'Ya es el texto más grande.', deshabilitado: tamañoVecino(1) === null },
+				] }
+			/>
+			<FilaDeOpcion
+				texto={ `Velocidad de las acciones largas: ${ NOMBRE_DE_LA_VELOCIDAD[velocidad] }` }
+				alCambiar={ alCambiarVelocidad }
+				botones={ [
+					{ sentido: -1, nombre: 'Más lenta', tecla: MAS_LENTA, motivo: 'Ya es la más lenta.', deshabilitado: velocidadVecina(-1) === null },
+					{ sentido: 1, nombre: 'Más rápida', tecla: MAS_RAPIDA, motivo: 'Ya es la más rápida.', deshabilitado: velocidadVecina(1) === null },
+				] }
+			/>
 		</section>
 	);
 }
@@ -120,7 +158,8 @@ function PedirTecla({ id, motivo, alPulsar }: { id: IdComando; motivo?: string; 
 }
 
 /**
- * Las opciones (AYUDA-2, TAM-1): la sección Pantalla, con el tamaño del texto, y la sección Teclas. Se elige un comando y, en sus teclas, se agrega una (el juego
+ * Las opciones (AYUDA-2, TAM-1, RIT-4): la sección Pantalla, con el tamaño del texto y la velocidad de las acciones
+ * largas, y la sección Teclas. Se elige un comando y, en sus teclas, se agrega una (el juego
  * pide que se pulse) o se quita una. Si la tecla es de otro comando, pide confirmación para moverla; restaurar las de
  * por defecto, también. Cada cambio se usa enseguida y se guarda. Escape vuelve al paso anterior; en la lista de
  * comandos, cierra la ventana, como la tecla de las opciones.
@@ -140,6 +179,16 @@ export default function VentanaOpciones(): React.JSX.Element {
 		if (tamaño === null) return;
 		Opciones.cambiarTamañoDelTexto(tamaño);
 		setTamañoDelTexto(Opciones.tamañoDelTexto());
+	}
+
+	const [velocidad, setVelocidad] = useState(Opciones.velocidadDeActividades());
+
+	/** Una velocidad de las actividades más rápida (1) o más lenta (-1), si no está en el extremo. Se guarda. */
+	function cambiarVelocidad(sentido: 1 | -1): void {
+		const nueva = velocidadVecina(sentido);
+		if (nueva === null) return;
+		Opciones.cambiarVelocidadDeActividades(nueva);
+		setVelocidad(Opciones.velocidadDeActividades());
 	}
 
 	const comandos = opcionesDeComandos();
@@ -212,10 +261,14 @@ export default function VentanaOpciones(): React.JSX.Element {
 					cambiarTamaño(tecla === AGRANDAR ? 1 : -1);
 					return true;
 				}
+				if (tecla === MAS_RAPIDA || tecla === MAS_LENTA) {
+					cambiarVelocidad(tecla === MAS_RAPIDA ? 1 : -1);
+					return true;
+				}
 				return false;
 			} }
 		>
-			<SeccionPantalla tamaño={ tamañoDelTexto } alCambiar={ cambiarTamaño } />
+			<SeccionPantalla tamaño={ tamañoDelTexto } alCambiarTamaño={ cambiarTamaño } velocidad={ velocidad } alCambiarVelocidad={ cambiarVelocidad } />
 			<section className="opciones-seccion">
 				<h3>Teclas</h3>
 				{ seccionDeTeclas() }

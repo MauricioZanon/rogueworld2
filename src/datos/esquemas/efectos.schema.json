@@ -1,0 +1,98 @@
+{
+	"$schema": "https://json-schema.org/draft/2020-12/schema",
+	"type": "array",
+	"items": {
+		"type": "object",
+		"properties": {
+			"id": {
+				"type": "string",
+				"pattern": "^[a-z][a-z0-9_]*$"
+			},
+			"nombre": {
+				"type": "string",
+				"pattern": "\\S"
+			},
+			"descripcion": {
+				"type": "string",
+				"pattern": "\\S"
+			},
+			"perjudicial": {
+				"type": "boolean"
+			},
+			"duracion": {
+				"type": "number",
+				"exclusiveMinimum": 0
+			},
+			"modificadores": {
+				"type": "array",
+				"items": {
+					"type": "object",
+					"properties": {
+						"stat": {
+							"type": "string",
+							"enum": [
+								"STR",
+								"DEX",
+								"INT",
+								"CUN",
+								"WIS",
+								"CON",
+								"saludMaxima",
+								"pesoMaximo",
+								"velocidad",
+								"rangoVision",
+								"punteria",
+								"esquiva",
+								"armadura",
+								"critico"
+							]
+						},
+						"tipo": {
+							"type": "string",
+							"enum": [
+								"suma",
+								"multiplicador"
+							]
+						},
+						"valor": {
+							"type": "number"
+						}
+					},
+					"required": [
+						"stat",
+						"tipo",
+						"valor"
+					],
+					"additionalProperties": false
+				}
+			},
+			"periodico": {
+				"type": "object",
+				"properties": {
+					"cada": {
+						"type": "number",
+						"exclusiveMinimum": 0
+					},
+					"daño": {
+						"type": "number",
+						"exclusiveMinimum": 0
+					},
+					"curacion": {
+						"type": "number",
+						"exclusiveMinimum": 0
+					}
+				},
+				"required": [
+					"cada"
+				],
+				"additionalProperties": false
+			}
+		},
+		"required": [
+			"id",
+			"nombre",
+			"descripcion"
+		],
+		"additionalProperties": false
+	}
+}

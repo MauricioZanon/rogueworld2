@@ -1,4 +1,7 @@
+import { Actividades } from '../../entidades/actividades/Actividades';
+import { Efectos } from '../../entidades/efectos/Efectos';
 import Entidad from '../../entidades/Entidad';
+import { ChunkPos, toString } from '../../mapa/Posicion';
 import { regenerar } from '../../entidades/regeneracion';
 import { VELOCIDAD_BASE } from '../../entidades/stats/derivados';
 import { Stats } from '../../entidades/stats/stats';
@@ -8,64 +11,143 @@ import { Tiempo } from '../tiempo/Tiempo';
 /**
  * Cola de turnos. Las entidades actúan en orden creciente de `aiComp.proximoTurno` (a igual turno, la que
  * entró primero). Es el único lugar que reprograma entidades y que avanza el reloj del juego.
+ *
+ * Solo están en la cola los actores cercanos al jugador (simulación por cercanía, spec
+ * `specs/archivo/simulacion-por-cercania.md`): los que están en otro nivel o a más de `RADIO_DE_SIMULACION` chunks quedan
+ * dormidos, guardados por chunk, y al despertar se ponen al día con el tiempo que pasó.
  */
 export namespace EventManager {
 
 	/** Veces que una IA puede intentar una acción que no consume el turno antes de esperar. */
 	export const MAX_INTENTOS = 10;
-	/** Tope de acciones por llamada a `avanzar`, para no colgar el juego si no hay jugador en la cola. */
+	/**
+	 * Tope de acciones de los demás entre dos pasos del jugador en una llamada a `avanzar`, para no colgar el juego si no
+	 * hay jugador en la cola (RIT-3). No limita los pasos de una actividad.
+	 */
 	export const MAX_ACCIONES_POR_AVANZAR = 500;
+	/** Los pasos de una actividad por llamada a `avanzar` si no se dice otra cosa (la velocidad normal). */
+	export const PASOS_DE_ACTIVIDAD_POR_DEFECTO = 20;
+	/**
+	 * A cuántos chunks del chunk del jugador (distancia de Chebyshev, en su mismo nivel) actúan los actores (SIM-1). Con
+	 * 2, un actor dormido está a más de 50 tiles: fuera de la pantalla y de la visión del jugador.
+	 */
+	export const RADIO_DE_SIMULACION = 2;
+
+	/**
+	 * Cuánto avanza una llamada con el jugador en una actividad (RIT-1): hasta `pasosDeActividad` pasos, y ninguno más
+	 * después de `presupuestoMs` milisegundos de tiempo real (siempre da al menos uno).
+	 */
+	export type OpcionesDeAvanzar = { pasosDeActividad?: number; presupuestoMs?: number };
 
 	const cola: Entidad[] = [];
 	/** El `proximoTurno` de la última entidad que tuvo el turno, en milisegundos. */
 	let turnoActual = 0;
 	/** Murió el jugador: nadie más actúa hasta `reiniciar`. */
 	let terminada = false;
+	/** Los actores dormidos, por la clave de su chunk (`toString`). No se mueven mientras duermen. */
+	const dormidos = new Map<string, Entidad[]>();
+	/** El chunk del jugador en la última revisión, o `null` si no había jugador con posición (todos activos). */
+	let centro: ChunkPos | null = null;
+	/** Entró alguien a la cola desde la última revisión: puede estar lejos. */
+	let revisionPendiente = false;
 
-	/** Agrega una entidad a la cola. Si ya está, no hace nada. */
+	/** Agrega una entidad a la cola. Si ya está (o está dormida), no hace nada. */
 	export function agregar(entidad: Entidad): void {
-		if (cola.includes(entidad)) return;
+		if (cola.includes(entidad) || estaDormido(entidad)) return;
 		// Una entidad nueva no puede tener turnos en el pasado: actuaría muchas veces seguidas.
 		entidad.aiComp.proximoTurno = Math.max(entidad.aiComp.proximoTurno, turnoActual);
 		insertarOrdenado(entidad);
+		revisionPendiente = true;
 	}
 
+	/** Saca a la entidad de la cola o de los dormidos. */
 	export function quitar(entidad: Entidad): void {
 		const indice = cola.indexOf(entidad);
 		if (indice >= 0) {
 			cola.splice(indice, 1);
+			return;
 		}
+		if (!entidad.posicion) return;
+		const clave = toString(entidad.posicion);
+		const lista = dormidos.get(clave);
+		const enLista = lista ? lista.indexOf(entidad) : -1;
+		if (enLista < 0) return;
+		lista.splice(enLista, 1);
+		if (lista.length === 0) dormidos.delete(clave);
+	}
+
+	/** Si el actor está dormido: lejos del jugador, fuera de la cola (SIM-1). */
+	export function estaDormido(entidad: Entidad): boolean {
+		if (!entidad.posicion) return false;
+		return dormidos.get(toString(entidad.posicion))?.includes(entidad) ?? false;
+	}
+
+	/**
+	 * Duerme a los activos que están lejos del jugador y despierta a los dormidos que están cerca (SIM-2). Se hace sola
+	 * cuando el jugador termina un turno en otro chunk o al empezar `avanzar` si entró alguien a la cola; también la
+	 * llama `crearMundoInicial`. Recorre los activos y los chunks del radio, no a todos los actores del mundo (SIM-4).
+	 */
+	export function actualizarCercania(): void {
+		revisionPendiente = false;
+		const jugador = obtenerJugador();
+		centro = jugador?.posicion ? chunkDe(jugador.posicion) : null;
+		for (const entidad of [...cola]) {
+			if (!estaCerca(entidad)) dormir(entidad);
+		}
+		if (!centro) {
+			despertarChunks([...dormidos.keys()]);
+			return;
+		}
+		const claves: string[] = [];
+		for (let dx = -RADIO_DE_SIMULACION; dx <= RADIO_DE_SIMULACION; dx++) {
+			for (let dy = -RADIO_DE_SIMULACION; dy <= RADIO_DE_SIMULACION; dy++) {
+				claves.push(toString({ cx: centro.cx + dx, cy: centro.cy + dy, cz: centro.cz }));
+			}
+		}
+		despertarChunks(claves);
 	}
 
 	/**
 	 * Hace actuar a las entidades en orden hasta que le toca al jugador. Se llama una vez por frame.
-	 * Si el jugador tiene un camino, da un paso por llamada (para que se vea el movimiento) y siguen los demás.
+	 * Si el jugador sigue un camino, da un paso por llamada (para que se vea el movimiento) y siguen los demás. Si está en
+	 * una actividad, da varios (`opciones`), con los demás actuando entre paso y paso: el mundo se ve pasar acelerado. Si
+	 * la actividad o el camino se interrumpen, la llamada termina ahí.
 	 */
-	export function avanzar(): void {
-		// Sin este corte, sin jugador en la cola los demás harían MAX_ACCIONES_POR_AVANZAR acciones por frame.
+	export function avanzar(opciones: OpcionesDeAvanzar = {}): void {
 		if (terminada) return;
-		let jugadorActuo = false;
-		for (let i = 0; i < MAX_ACCIONES_POR_AVANZAR; i++) {
+		revisarSiHaceFalta();
+		const pasosDeActividad = opciones.pasosDeActividad ?? PASOS_DE_ACTIVIDAD_POR_DEFECTO;
+		const presupuestoMs = opciones.presupuestoMs ?? Infinity;
+		const inicio = presupuestoMs === Infinity ? 0 : performance.now();
+		let pasosDelJugador = 0;
+		// Sin este corte, sin jugador en la cola los demás actuarían sin fin.
+		let accionesDeLosDemas = 0;
+		while (accionesDeLosDemas < MAX_ACCIONES_POR_AVANZAR) {
 			const entidad = cola[0];
 			if (!entidad) return;
 			avanzarRelojHasta(entidad);
-			if (esJugador(entidad)) {
-				if (jugadorActuo || !tieneCamino(entidad)) return;
-				jugadorActuo = true;
-				entidad.aiComp.multiplicadorDeCosto = 1;
-				const { estadoActual, estados } = entidad.aiComp;
-				if (estados[estadoActual].actuar(entidad)) {
-					reprogramar(entidad);
-				}
-			} else {
+			if (!esJugador(entidad)) {
 				actuarIA(entidad);
+				accionesDeLosDemas++;
+				continue;
 			}
+			const enActividad = Actividades.enCurso(entidad);
+			if (pasosDelJugador >= pasosPermitidos(entidad, enActividad, pasosDeActividad)) return;
+			if (pasosDelJugador > 0 && performance.now() - inicio >= presupuestoMs) return;
+			pasosDelJugador++;
+			accionesDeLosDemas = 0;
+			entidad.aiComp.multiplicadorDeCosto = 1;
+			const { estadoActual, estados } = entidad.aiComp;
+			const consumioTurno = enActividad ? Actividades.continuar(entidad) : estados[estadoActual].actuar(entidad);
+			// Interrumpido (o terminado sin dar el paso): el jugador decide qué hacer.
+			if (!consumioTurno) return;
+			reprogramar(entidad);
 		}
 	}
 
 	/**
 	 * Ejecuta una acción del jugador (por ejemplo, desde el teclado). Si no es su turno, la ignora.
-	 * La acción cancela el camino que estuviera siguiendo.
+	 * La acción cancela el camino que estuviera siguiendo y detiene la actividad en curso (que queda pausada).
 	 * @returns si la acción se ejecutó y consumió el turno.
 	 */
 	export function accionDelJugador(accion: (jugador: Entidad) => boolean): boolean {
@@ -74,6 +156,7 @@ export namespace EventManager {
 		if (jugador.movimientoComp) {
 			jugador.movimientoComp.path = [];
 		}
+		Actividades.detener(jugador);
 		jugador.aiComp.multiplicadorDeCosto = 1;
 		const consumioTurno = accion(jugador);
 		if (consumioTurno) {
@@ -100,16 +183,52 @@ export namespace EventManager {
 		return cola.find(esJugador) ?? null;
 	}
 
-	/** Copia de la cola, en orden de actuación. */
+	/** Copia de la cola, en orden de actuación: solo los actores activos (SIM-7). */
 	export function obtenerCola(): Entidad[] {
 		return [...cola];
 	}
 
-	/** Vacía la cola, vuelve el turno a 0 y reactiva la partida. Para empezar una partida nueva y en los tests. */
+	/** Todos los actores con IA: los activos (en orden de actuación) y los dormidos. */
+	export function obtenerActores(): Entidad[] {
+		return [...cola, ...[...dormidos.values()].flat()];
+	}
+
+	/** El `proximoTurno` de la última entidad que tuvo el turno, en milisegundos de juego. */
+	export function obtenerTurnoActual(): number {
+		return turnoActual;
+	}
+
+	/**
+	 * Vacía la cola y los dormidos, vuelve el turno a 0 y reactiva la partida. Para empezar una partida nueva y en los
+	 * tests.
+	 */
 	export function reiniciar(): void {
 		cola.length = 0;
+		dormidos.clear();
 		turnoActual = 0;
 		terminada = false;
+		centro = null;
+		revisionPendiente = false;
+	}
+
+	/**
+	 * Arma la cola de una partida guardada (EST-5 de `specs/archivo/guardar-y-cargar.md`) con los actores ya ubicados en el mapa,
+	 * en el orden de `obtenerActores` al guardar: los cercanos al jugador, a la cola, y los demás, a los dormidos de su
+	 * chunk, los dos en ese orden. No cambia ningún `proximoTurno` ni pone al día a nadie: un dormido se pone al día al
+	 * despertar, como si no se hubiera guardado.
+	 */
+	export function restaurar(actores: Entidad[], turno: number): void {
+		reiniciar();
+		turnoActual = turno;
+		const jugador = actores.find(esJugador);
+		centro = jugador?.posicion ? chunkDe(jugador.posicion) : null;
+		for (const actor of actores) {
+			if (estaCerca(actor)) {
+				insertarOrdenado(actor);
+			} else {
+				dormir(actor);
+			}
+		}
 	}
 
 	function actuarIA(entidad: Entidad): void {
@@ -134,7 +253,7 @@ export namespace EventManager {
 	/**
 	 * Le cobra el costo de la acción (≈ 1 segundo, por el multiplicador que haya fijado la acción, por ejemplo al
 	 * entrar al agua, y por `VELOCIDAD_BASE / velocidad`) y la reubica en la cola, salvo que haya muerto. Durante la
-	 * acción regenera salud.
+	 * acción regenera salud y pasa el tiempo de sus efectos, que lo pueden matar (el veneno): entonces no vuelve a la cola.
 	 */
 	function reprogramar(entidad: Entidad): void {
 		quitar(entidad);
@@ -146,7 +265,80 @@ export namespace EventManager {
 		const costo = Math.round(RNG.getRandomEntre(900, 1100) * multiplicador * porVelocidad);
 		ia.proximoTurno += costo;
 		regenerar(entidad, costo);
-		insertarOrdenado(entidad);
+		Efectos.avanzar(entidad, costo);
+		// Un efecto (el veneno) lo puede haber matado: `Morir` lo desactivó.
+		if (!ia.estaActivo) return;
+		// Después de la regeneración: descansar hasta curarse termina con la vida que se recuperó en este paso.
+		Actividades.avanzar(entidad, costo);
+		if (esJugador(entidad)) {
+			insertarOrdenado(entidad);
+			revisarSiHaceFalta();
+		} else if (estaCerca(entidad)) {
+			insertarOrdenado(entidad);
+		} else {
+			// Terminó su turno lejos del jugador (SIM-3).
+			dormir(entidad);
+		}
+	}
+
+	/** Revisa la cercanía si el jugador cambió de chunk o de nivel desde la última revisión, o si entró alguien a la cola. */
+	function revisarSiHaceFalta(): void {
+		const jugador = obtenerJugador();
+		const actual = jugador?.posicion ? chunkDe(jugador.posicion) : null;
+		const mismoCentro = actual && centro ? toString(actual) === toString(centro) : actual === centro;
+		if (revisionPendiente || !mismoCentro) actualizarCercania();
+	}
+
+	/** El jugador, un actor sin posición o cualquiera sin jugador, cerca; en otro nivel, lejos; si no, según la distancia en chunks. */
+	function estaCerca(entidad: Entidad): boolean {
+		if (esJugador(entidad) || !entidad.posicion || !centro) return true;
+		const { cx, cy, cz } = entidad.posicion;
+		if (cz !== centro.cz) return false;
+		return Math.max(Math.abs(cx - centro.cx), Math.abs(cy - centro.cy)) <= RADIO_DE_SIMULACION;
+	}
+
+	/** La saca de la cola y la guarda con los dormidos de su chunk. Su `proximoTurno` queda como estaba. */
+	function dormir(entidad: Entidad): void {
+		quitar(entidad);
+		const clave = toString(entidad.posicion);
+		const lista = dormidos.get(clave);
+		if (lista) {
+			lista.push(entidad);
+		} else {
+			dormidos.set(clave, [entidad]);
+		}
+	}
+
+	/** Despierta a los dormidos de esos chunks, en orden: se ponen al día y vuelven a la cola (SIM-5, DIA-1). */
+	function despertarChunks(claves: string[]): void {
+		for (const clave of claves) {
+			const lista = dormidos.get(clave);
+			if (!lista) continue;
+			dormidos.delete(clave);
+			for (const entidad of lista) {
+				ponerAlDia(entidad);
+				// Un efecto (el veneno) lo puede haber matado al ponerse al día: `Morir` lo desactivó (DIA-2).
+				if (!entidad.aiComp.estaActivo) continue;
+				// Como uno nuevo: sus turnos no pueden quedar en el pasado.
+				entidad.aiComp.proximoTurno = Math.max(entidad.aiComp.proximoTurno, turnoActual);
+				insertarOrdenado(entidad);
+			}
+		}
+	}
+
+	/**
+	 * Lo que depende del reloj, por el tiempo que estuvo dormido (desde su `proximoTurno`, hasta donde ya se le cobró):
+	 * regenera y avanzan sus efectos, en el mismo orden que al reprogramar. No consume números aleatorios (DIA-3).
+	 */
+	function ponerAlDia(entidad: Entidad): void {
+		const transcurrido = turnoActual - entidad.aiComp.proximoTurno;
+		if (transcurrido <= 0) return;
+		regenerar(entidad, transcurrido);
+		Efectos.avanzar(entidad, transcurrido);
+	}
+
+	function chunkDe({ cx, cy, cz }: ChunkPos): ChunkPos {
+		return { cx, cy, cz };
 	}
 
 	/** Inserta después de todas las entidades con un turno menor o igual, para que el orden sea estable. */
@@ -161,6 +353,12 @@ export namespace EventManager {
 
 	function esJugador(entidad: Entidad): boolean {
 		return entidad.flags.has('JUGADOR');
+	}
+
+	/** Cuántos pasos da el jugador solo en una llamada a `avanzar`: los de su actividad, uno de su camino o ninguno. */
+	function pasosPermitidos(jugador: Entidad, enActividad: boolean, pasosDeActividad: number): number {
+		if (enActividad) return pasosDeActividad;
+		return tieneCamino(jugador) ? 1 : 0;
 	}
 
 	function tieneCamino(entidad: Entidad): boolean {

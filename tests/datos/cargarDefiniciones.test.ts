@@ -155,6 +155,18 @@ describe('cargarDefiniciones', () => {
 			expect(() => cargar([actor('goblin', { visionComp: {} })])).toThrow(/goblin: visionComp/);
 		});
 
+		test('con dañoDesarmado.min mayor que el max | error con el campo (COM-1)', () => {
+			const combateComp = { dañoDesarmado: { min: 5, max: 2 } };
+
+			expect(() => cargar([actor('goblin', { combateComp })])).toThrow(/goblin: combateComp.dañoDesarmado.min: .*mayor que el máximo/);
+		});
+
+		test('con armaduraNatural negativa | error con el campo', () => {
+			const combateComp = { dañoDesarmado: { min: 1, max: 2 }, armaduraNatural: -1 };
+
+			expect(() => cargar([actor('goblin', { combateComp })])).toThrow(/goblin: combateComp.armaduraNatural/);
+		});
+
 	});
 
 	describe('referencias', () => {

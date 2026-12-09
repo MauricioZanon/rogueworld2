@@ -20,71 +20,7 @@ function crearFeature(nombre: string, flag: Flag): Entidad {
 	return feature;
 }
 
-describe('atacar', () => {
-
-	test('goblin con STR 6 ataca a otro con vida 10 | le deja la vida en 4 (número) y consume el turno', () => {
-		const atacante = EntidadFactory.crearEntidad('goblin');
-		const objetivo = EntidadFactory.crearEntidad('goblin');
-		new Tile({ cx: 0, cy: 0, cz: 0, tx: 1, ty: 1 }).actor = atacante;
-		const tileObjetivo = new Tile({ cx: 0, cy: 0, cz: 0, tx: 2, ty: 1 });
-		tileObjetivo.actor = objetivo;
-
-		expect(Acciones.atacar(atacante, tileObjetivo)).toBe(true);
-
-		expect(objetivo.statsComp.salud.actual).toBe(4);
-		expect(typeof objetivo.statsComp.salud.actual).toBe('number');
-	});
-
-});
-
-describe('eventos de combate', () => {
-
-	let eventos: { tipo: string; datos: unknown }[];
-
-	beforeEach(() => {
-		Eventos.reiniciar();
-		eventos = [];
-		Eventos.suscribir('daño', (datos) => eventos.push({ tipo: 'daño', datos }));
-		Eventos.suscribir('muerte', (datos) => eventos.push({ tipo: 'muerte', datos }));
-	});
-
-	function pelea(vidaObjetivo: number): { atacante: Entidad; objetivo: Entidad; tile: Tile } {
-		const atacante = EntidadFactory.crearEntidad('goblin');
-		const objetivo = EntidadFactory.crearEntidad('goblin');
-		new Tile({ cx: 0, cy: 0, cz: 0, tx: 1, ty: 1 }).actor = atacante;
-		const tile = new Tile({ cx: 0, cy: 0, cz: 0, tx: 2, ty: 1 });
-		tile.actor = objetivo;
-		objetivo.statsComp.salud.actual = vidaObjetivo;
-		return { atacante, objetivo, tile };
-	}
-
-	test('un golpe que no mata | emite daño con la cantidad', () => {
-		const { atacante, objetivo, tile } = pelea(10);
-
-		Acciones.atacar(atacante, tile);
-
-		expect(eventos).toEqual([{ tipo: 'daño', datos: { atacante, objetivo, tile, cantidad: 6 } }]);
-	});
-
-	test('un golpe que mata | emite daño y después muerte', () => {
-		const { atacante, objetivo, tile } = pelea(1);
-
-		Acciones.atacar(atacante, tile);
-
-		expect(eventos.map(({ tipo }) => tipo)).toEqual(['daño', 'muerte']);
-		expect(eventos[1].datos).toEqual({ atacante, objetivo, tile });
-	});
-
-	test('un golpe que mata | la lógica de juego no escribe en la consola (lo hace la vista, escuchando el evento)', () => {
-		useStore.setState({ mensajesConsola: [] });
-		const { atacante, tile } = pelea(1);
-
-		Acciones.atacar(atacante, tile);
-
-		expect(useStore.getState().mensajesConsola).toEqual([]);
-	});
-
-});
+// Atacar y sus eventos: ver tests/entidades/combate.test.ts.
 
 describe('escaleras', () => {
 

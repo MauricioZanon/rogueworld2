@@ -353,7 +353,7 @@ describe('tiempo del juego (TURNO-10)', () => {
 		const jugador = EntidadFactory.crearEntidad('jugador');
 		useStore.getState().usarComoPlayer(jugador);
 		crearMundoInicial(jugador);
-		expect(EventManager.obtenerCola().length).toBeGreaterThan(21);
+		expect(EventManager.obtenerActores().length).toBeGreaterThan(21);
 		const inicio = Tiempo.obtenerFecha();
 
 		for (let i = 0; i < 10; i++) {

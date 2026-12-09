@@ -1,4 +1,4 @@
-import { DatosIA, DatosRender } from '../datos/esquemas/componentes';
+import { DatosCombate, DatosIA, DatosRender } from '../datos/esquemas/componentes';
 import { PosicionLocal } from '../mapa/Posicion';
 import { Flag } from '../types/types';
 import AIComp from './componentes/AIComp';
@@ -7,6 +7,8 @@ import { InventarioComp } from './componentes/InventarioComp';
 import { HPStats, StatsComp } from './componentes/StatsComp';
 import { VisionComp } from './componentes/VisionComp';
 import Definiciones from './Definiciones';
+import type { EfectoActivo } from './efectos/Efectos';
+import type { Actividad } from './actividades/Actividades';
 import Entidad from './Entidad';
 import { Modificador, Stats } from './stats/stats';
 import { Tipo } from './Tipos';
@@ -34,8 +36,8 @@ function componenteMixto<T>(datos: () => object, estado: object = {}): T {
  *   `statsComp.base`...), sin copiarlos, y son de solo lectura: los `flags` y los stats base son los de la definición.
  *   Los stats se leen con `Stats.valor`, que les suma los modificadores de la instancia (`modificadores`).
  * - El estado propio es lo único que cambia durante la partida: la posición (la asigna el tile), la salud actual, el
- *   estado de la IA y del movimiento, la memoria del FOV, los items del inventario y el color de fondo, si la
- *   definición tiene uno (varía en cada instancia).
+ *   estado de la IA y del movimiento, la memoria del FOV, los items del inventario, los modificadores y los efectos, y
+ *   el color de fondo, si la definición tiene uno (varía en cada instancia).
  * - Se crea con `EntidadFactory.crearEntidad`; se guarda y se reconstruye con `serializar` / `deserializar`.
  */
 export default class Actor implements Entidad {
@@ -54,6 +56,10 @@ export default class Actor implements Entidad {
 	public readonly inventarioComp?: InventarioComp;
 	/** Los modificadores de sus stats, en el orden en que se agregaron (ver `Stats`). */
 	public modificadores: Modificador[] = [];
+	/** Los efectos que tiene, en el orden en que se aplicaron (ver `Efectos`). */
+	public efectos: EfectoActivo[] = [];
+	/** La acción de varios turnos que está haciendo o que dejó pausada (ver `Actividades`). */
+	public actividad?: Actividad;
 	/** El color de fondo de esta instancia, si la definición tiene uno. */
 	public readonly colorFondoPropio?: string;
 	private readonly renderPropio?: DatosRender;
@@ -125,6 +131,10 @@ export default class Actor implements Entidad {
 
 	public get nombreComp(): Entidad['nombreComp'] {
 		return this.definicion.nombreComp;
+	}
+
+	public get combateComp(): DatosCombate | undefined {
+		return this.definicion.combateComp;
 	}
 
 	public get renderComp(): DatosRender {

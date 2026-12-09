@@ -9,6 +9,7 @@ import { calcularFOV } from '../../../src/utils/FOV/FOV';
 import RNG from '../../../src/utils/RNG/RNG';
 import { Eventos, EventosDeJuego } from '../../../src/utils/eventos/Eventos';
 import { Stats } from '../../../src/entidades/stats/stats';
+import { dadosFijos } from '../../dadosFijos';
 
 /** En `z = 1` todo es pared salvo lo que se excava. */
 function tile(x: number, y: number): Tile {
@@ -161,7 +162,7 @@ describe('interrumpir el camino', () => {
 		const goblin = ponerGoblin(4, 3);
 		playerAI.actuar(jugador);
 
-		Acciones.atacar(goblin, tile(3, 2));
+		Acciones.atacar(goblin, tile(3, 2), dadosFijos());
 
 		expect(playerAI.actuar(jugador)).toBe(false);
 		expect(jugador.posicion).toEqual(local({ x: 3, y: 2 }));
@@ -212,7 +213,7 @@ describe('avisar por qué se interrumpe el camino', () => {
 	test('el jugador recibe daño | emite caminoInterrumpido sin enemigo', () => {
 		const goblin = ponerGoblin(4, 3);
 		playerAI.actuar(jugador);
-		Acciones.atacar(goblin, tile(3, 2));
+		Acciones.atacar(goblin, tile(3, 2), dadosFijos());
 
 		playerAI.actuar(jugador);
 

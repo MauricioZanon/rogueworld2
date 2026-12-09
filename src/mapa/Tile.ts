@@ -3,6 +3,7 @@ import type Item from '../entidades/Item';
 import { Tipo } from '../entidades/Tipos';
 import { mezclarColores, VARIACION_MAXIMA_FONDO } from '../utils/colores/colores';
 import RNG from '../utils/RNG/RNG';
+import type Chunk from './Chunk';
 import { obtenerGlobal, PosicionLocal } from './Posicion';
 
 /** Los tiles cuyo contenido cambió desde la última vez que se pidieron, o `todos` si fueron demasiados para guardarlos. */
@@ -38,6 +39,8 @@ export default class Tile {
 	private _actor: Entidad = null;
 	/** La pila de items: el último es el de arriba (el que se ve). */
 	private readonly _items: Item[] = [];
+	/** El chunk al que pertenece: se lo asigna el chunk al crearse, después de generar el tile. */
+	private _chunk: Chunk | null = null;
 
 	public simbolo: string;
 	public colorSimbolo: string;
@@ -47,6 +50,14 @@ export default class Tile {
 		this.posicion = Object.freeze({ ...posicion });
 		const { x, y, z } = obtenerGlobal(this.posicion);
 		this.variacionFondo = RNG.getAleatorioDePosicion(x, y, z) * VARIACION_MAXIMA_FONDO;
+	}
+
+	/**
+	 * Lo llama el `Chunk` al crearse. Desde ahí, cambiar el terreno, la feature o los items lo marca como modificado
+	 * (para el guardado); lo que se hace al generar el tile, antes, no.
+	 */
+	public asignarChunk(chunk: Chunk): void {
+		this._chunk = chunk;
 	}
 
 	public get actor(): Entidad {
@@ -88,6 +99,7 @@ export default class Tile {
 		this.colorFondo = render?.colorFondo
 			? mezclarColores(render.colorFondo, render.colorSimbolo, this.variacionFondo)
 			: '#000';
+		this._chunk?.marcarModificado();
 		this.actualizarGraficos();
 	}
 
@@ -104,6 +116,7 @@ export default class Tile {
 			console.log(feature);
 			throw new Error('Se intentó colocar una entidad no feature en el slot de feature ' + feature.nombreComp.nombre);
 		}
+		this._chunk?.marcarModificado();
 		this.actualizarGraficos();
 	}
 
@@ -117,19 +130,38 @@ export default class Tile {
 		return this._items[this._items.length - 1];
 	}
 
-	/** Pone el item arriba de la pila. */
-	public agregarItem(item: Item): void {
-		this._items.push(item);
+	/**
+	 * Pone el item arriba de la pila de items. Si es apilable y ya hay una pila igual, se junta con ella (que conserva
+	 * su id) y esa pila pasa arriba: lo último que se dejó es lo que se ve. Devuelve el item en que quedó.
+	 */
+	public agregarItem(item: Item): Item {
+		const igual = this._items.find((otro) => otro.apilaCon(item));
+		let arriba = item;
+		if (igual) {
+			igual.juntar(item);
+			this._items.splice(this._items.indexOf(igual), 1);
+			arriba = igual;
+		}
+		this._items.push(arriba);
+		this._chunk?.marcarModificado();
 		this.actualizarGraficos();
+		return arriba;
 	}
 
-	/** Saca el item de la pila. Devuelve `false` si no estaba. */
-	public quitarItem(item: Item): boolean {
+	/**
+	 * Saca esa cantidad del item (por defecto, todo): el item entero o, con menos, una parte separada (un item nuevo; el
+	 * resto queda en el tile). Devuelve lo que sacó, o `null` si el item no estaba o la cantidad no es válida.
+	 */
+	public quitarItem(item: Item, cantidad = item.cantidad): Item | null {
 		const indice = this._items.indexOf(item);
-		if (indice < 0) return false;
-		this._items.splice(indice, 1);
+		if (indice < 0 || !item.esCantidadValida(cantidad)) return null;
+		const parte = item.separar(cantidad);
+		if (parte === item) {
+			this._items.splice(indice, 1);
+		}
+		this._chunk?.marcarModificado();
 		this.actualizarGraficos();
-		return true;
+		return parte;
 	}
 
 	/** Un actor puede entrar: el terreno es transitable y no hay otro actor. */

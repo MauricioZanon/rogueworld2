@@ -8,7 +8,11 @@ module.exports = {
 		extensions: ['.tsx', '.ts', '.js']
 	},
 	devtool: 'source-map',
-	entry: path.resolve(rootPath, 'electron', 'main.ts'),
+	// El proceso principal y el preload, que expone la API de la partida guardada al renderer (ALM-2).
+	entry: {
+		main: path.resolve(rootPath, 'electron', 'main.ts'),
+		preload: path.resolve(rootPath, 'electron', 'preload.ts'),
+	},
 	target: 'electron-main',
 	module: {
 		rules: [

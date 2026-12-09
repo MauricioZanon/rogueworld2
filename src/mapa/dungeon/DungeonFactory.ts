@@ -15,7 +15,15 @@ const MAX_INTENTOS_HABITACION = 1000;
 const MAX_INTENTOS_ENTRADA = 1000;
 /** Cada habitación, salvo la de entrada, tiene esta probabilidad de tener un item, elegido de ITEMS_DEL_DUNGEON. */
 const CHANCE_ITEM_POR_HABITACION = 0.4;
-const ITEMS_DEL_DUNGEON: IdEntidad[] = ['daga_oxidada', 'espada_corta', 'escudo_madera', 'pan'];
+/** Los items apilables tienen `cantidad`: la pila tiene entre esas dos cantidades (incluidas). */
+const ITEMS_DEL_DUNGEON: { id: IdEntidad; cantidad?: [number, number] }[] = [
+	{ id: 'daga_oxidada' },
+	{ id: 'espada_corta' },
+	{ id: 'escudo_madera' },
+	{ id: 'pan' },
+	{ id: 'flecha', cantidad: [5, 20] },
+	{ id: 'moneda', cantidad: [3, 15] },
+];
 
 /**
  * Un dungeon de habitaciones rectangulares conectadas por puertas, bajo la escalera de `posicionEntrada`.
@@ -49,7 +57,8 @@ export default class DungeonFactory {
 			const pisos = [...habitacion.pisos].filter((tile) => tile.terreno.flags.has('PISO') && !tile.feature);
 			if (!pisos.length) return;
 			const tile = RNG.getElementoRandom(pisos);
-			tile.agregarItem(EntidadFactory.crearItem(RNG.getElementoRandom(ITEMS_DEL_DUNGEON)));
+			const { id, cantidad } = RNG.getElementoRandom(ITEMS_DEL_DUNGEON);
+			tile.agregarItem(EntidadFactory.crearItem(id, cantidad ? RNG.getRandomEntre(...cantidad) : 1));
 			this.tilesConItems.push(tile);
 		});
 	}

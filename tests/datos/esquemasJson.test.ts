@@ -32,8 +32,8 @@ describe('JSON Schema de los datos', () => {
 		expect(versionados.sort()).toEqual(Object.keys(esquemas).map((nombre) => `${ nombre }.schema.json`).sort());
 	});
 
-	test('uno por tipo de datos, más el de las facciones', () => {
-		expect(Object.keys(esquemas).sort()).toEqual(['actores', 'facciones', 'features', 'items', 'terrenos']);
+	test('uno por tipo de datos, más el de las facciones y el de los efectos', () => {
+		expect(Object.keys(esquemas).sort()).toEqual(['actores', 'efectos', 'facciones', 'features', 'items', 'terrenos']);
 	});
 
 	test('el de los terrenos | rechaza campos desconocidos y exige el formato del id', () => {

@@ -1,10 +1,15 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import ConsolaVC from './ConsolaVC';
+import PanelDeActividad from './PanelDeActividad';
 import { PosicionLocal } from '../../../mapa/Posicion';
-import { AccionPendiente, Mirada, SaludJugador, StatMostrado, useStore } from '../../../store/store';
+import { AccionPendiente, EfectoMostrado, Mirada, SaludJugador, StatMostrado, useStore } from '../../../store/store';
+import { textoDelEfecto } from '../utils/describirEfecto';
 import { marcaDeCambio } from '../utils/describirStat';
 import { TECLA_SALIR, mostrarTecla, teclaVisible } from '../controllers/teclas';
+import { MensajeConsola } from '../utils/MensajeConsola';
+import { ModoDePartida } from '../../../utils/partida/modo';
+import { Partida } from '../../../utils/partida/Partida';
 
 const ESC = mostrarTecla(TECLA_SALIR);
 
@@ -17,11 +22,20 @@ export default function SideBarVC(): React.JSX.Element {
 	const centroPantalla: PosicionLocal = useStore((state) => state.centroPantalla);
 	const salud: SaludJugador = useStore((state) => state.saludJugador);
 	const stats: StatMostrado[] = useStore((state) => state.statsJugador);
+	const efectos: EfectoMostrado[] = useStore((state) => state.efectosJugador);
 	const hora: string = useStore((state) => state.hora);
 	const partidaTerminada: boolean = useStore((state) => state.partidaTerminada);
 	const mirada: Mirada | null = useStore((state) => state.mirada);
 	const accionPendiente: AccionPendiente | null = useStore((state) => state.accionPendiente);
 	const itemsAqui: string[] = useStore((state) => state.itemsAqui);
+	const modo: ModoDePartida = useStore((state) => state.modoDePartida);
+
+	/** En el modo explorador, después de morir (PART-6). Si no se puede, la consola dice por qué. */
+	function cargarUltimoGuardado(): void {
+		Partida.continuar().catch((error: Error) => useStore.getState().agregarMensajeALaConsola(
+			MensajeConsola.aviso(`No se pudo cargar el último guardado: ${ error.message }`)
+		));
+	}
 
 	function posicion(): string {
 		const {cx, cy, cz, tx, ty} = centroPantalla;
@@ -33,9 +47,14 @@ export default function SideBarVC(): React.JSX.Element {
 			{ partidaTerminada && (
 				<div className="partida-terminada">
 					Has muerto
+					{ modo === 'normal' && <div className="partida-borrada">La partida guardada se borró.</div> }
+					{ modo === 'explorador' && (
+						<button className="cargar-ultimo-guardado" onClick={ cargarUltimoGuardado }>Cargar el último guardado</button>
+					) }
 					<Link to="/" className="volver-al-menu">Volver al menú ({ ESC })</Link>
 				</div>
 			) }
+			{ modo === 'explorador' && <div className="modo-de-partida" title="Si mueres, puedes volver al último guardado.">Modo explorador</div> }
 			{ posicion() }
 			<br />
 			<div title={ salud.explicacion }>Vida { salud.actual } / { salud.max }</div>
@@ -44,8 +63,18 @@ export default function SideBarVC(): React.JSX.Element {
 					{ stats.map((stat) => <Atributo key={ stat.stat } stat={ stat } />) }
 				</div>
 			) }
+			{ efectos.length > 0 && (
+				<div className="efectos-jugador">
+					{ efectos.map((efecto) => (
+						<span key={ efecto.id } className={ efecto.perjudicial ? 'efecto efecto-perjudicial' : 'efecto efecto-beneficioso' } title={ efecto.descripcion }>
+							{ textoDelEfecto(efecto) }
+						</span>
+					)) }
+				</div>
+			) }
 			{ hora }
 			<br />
+			<PanelDeActividad />
 			{ itemsAqui.length > 0 && <div className="items-aqui">Aquí hay: { itemsAqui.join(', ') }</div> }
 			{ mirada && (
 				<div className="mirada">

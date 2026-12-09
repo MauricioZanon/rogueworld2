@@ -7,6 +7,7 @@ import { PosicionLocal, modificarTx, modificarTy, obtenerGlobal } from '../../ma
 import Tile from '../../mapa/Tile';
 import { PuntoEnElMapa, useStore } from '../../store/store';
 import { comenzarNuevaPartida } from '../../utils/partida/nuevaPartida';
+import { Partida } from '../../utils/partida/Partida';
 import SideBarVC from './components/SideBarVC';
 import PlayerViewController from './controllers/PlayerViewController';
 import './estilosGameScreen.css';
@@ -22,6 +23,8 @@ import { queSeVe } from './utils/queSeVe';
 import { escucharCombate } from './utils/mensajesDeCombate';
 import { escucharItems } from './utils/mensajesDeItems';
 import { escucharCamino } from './utils/mensajesDeCamino';
+import { escucharEfectos } from './utils/mensajesDeEfectos';
+import { escucharActividades } from './utils/mensajesDeActividades';
 import { CELDAS_DEL_MAPA, Grilla, ajustarGrilla, celdaEnLaGrilla, posicionEnCanvas } from './utils/celdas';
 import { sincronizarTooltip } from './utils/tooltip';
 
@@ -67,11 +70,15 @@ export default function GameScreenVC(): React.JSX.Element {
 	const contenedor = useRef<HTMLDivElement>(null);
 	const history = useHistory();
 
-	// La consola muestra las muertes que ve el jugador, los items que recoge y suelta, y por qué deja de seguir un
-	// camino, mientras la pantalla de juego está montada.
+	// La consola muestra las muertes que ve el jugador, los items que recoge y suelta, por qué deja de seguir un
+	// camino, sus efectos y sus actividades, mientras la pantalla de juego está montada.
 	useEffect(() => escucharCombate(), []);
 	useEffect(() => escucharItems(), []);
 	useEffect(() => escucharCamino(), []);
+	useEffect(() => escucharEfectos(), []);
+	useEffect(() => escucharActividades(), []);
+	// Cerrar la ventana guarda la partida en curso (PART-4).
+	useEffect(() => Partida.guardarAlCerrar(), []);
 
 	// Mientras la pantalla está montada, el controlador del jugador es el dueño del teclado de abajo: las ventanas que se abren encima se lo quitan
 	// mientras están abiertas. Con la partida terminada, Escape vuelve al menú (el sidebar también tiene el botón).
@@ -118,6 +125,10 @@ export default function GameScreenVC(): React.JSX.Element {
 		dibujarRecuadroDelPuntero();
 		// Con una ventana abierta, el juego está en pausa.
 		avanzarElJuego();
+		// En el mismo frame en que muere el jugador, en el modo normal se borra la partida guardada (PART-6); si sigue,
+		// el autoguardado (PART-5).
+		Partida.alTerminar().catch((error) => console.error('No se pudo borrar la partida guardada:', error));
+		Partida.autoguardarSiHaceFalta(performance.now());
 		// En cada frame y no solo al redibujar: el reloj puede avanzar sin que cambie nada en pantalla.
 		sincronizarSidebar();
 	}

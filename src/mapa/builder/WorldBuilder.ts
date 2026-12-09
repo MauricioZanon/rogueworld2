@@ -9,6 +9,7 @@ import CementerioFactory from '../cementerio/CementerioFactory';
 import Mapa from '../Mapa';
 import { PosicionLocal } from '../Posicion';
 import { calcularFOV } from '../../utils/FOV/FOV';
+import { EventManager } from '../../utils/event-manager/eventManager';
 
 /** Donde empieza el jugador: el centro del chunk 0,0 de la superficie. */
 const POSICION_INICIAL_JUGADOR: PosicionLocal = { cx: 0, cy: 0, cz: 0, tx: 12, ty: 12 };
@@ -45,11 +46,14 @@ const MUESTRARIO: [IdEntidad, IdEntidad | null][] = [
 ];
 const MUESTRARIO_TX = 9;
 const MUESTRARIO_TY = 9;
+/** Un montón de piedras dos tiles al este del jugador: una pila para probar recoger y soltar cantidades. */
+const PIEDRAS_INICIALES = { tx: 14, ty: 12, cantidad: 5 };
 
 /**
  * Arma el mundo inicial: la cueva con los goblins (4 chunks al norte), el dungeon (4 chunks al sur del jugador),
  * el cementerio con su cripta (4 chunks al oeste del jugador) y la zona inicial con un tile de cada terreno. Si se
- * recibe un jugador, lo ubica en el centro del chunk 0,0 y calcula su FOV. No lee el store: la lógica de juego no depende de la vista.
+ * recibe un jugador, lo ubica en el centro del chunk 0,0, calcula su FOV y duerme a los actores lejanos
+ * (`EventManager.actualizarCercania`). No lee el store: la lógica de juego no depende de la vista.
  */
 export function crearMundoInicial(jugador?: Entidad): void {
 	crearCueva(entradaLibreCerca(ENTRADA_CUEVA));
@@ -65,6 +69,8 @@ export function crearMundoInicial(jugador?: Entidad): void {
 		}
 		tile.actor = jugador;
 		calcularFOV(jugador);
+		// Los actores lejanos del jugador (hoy, todos: están en el nivel 1) se duermen hasta que se acerque.
+		EventManager.actualizarCercania();
 	}
 }
 
@@ -95,6 +101,8 @@ function crearZonaInicial(): void {
 			tile(MUESTRARIO_TX + i, MUESTRARIO_TY - 1).terreno = EntidadFactory.obtenerDefinicion(pared);
 		}
 	});
+	const { tx, ty, cantidad } = PIEDRAS_INICIALES;
+	tile(tx, ty).agregarItem(EntidadFactory.crearItem('piedra', cantidad));
 }
 
 export function crearCueva(positionEntrada: PosicionLocal): void {

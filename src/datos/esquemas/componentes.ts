@@ -15,6 +15,8 @@ export const esquemaColor = z.string().regex(/^#([0-9a-fA-F]{3,4}|[0-9a-fA-F]{6}
 export const esquemaNombre = z.strictObject({
 	/** Nombre visible: solo se muestra, no identifica a la entidad. */
 	nombre: z.string().regex(/\S/, { error: 'no puede estar vacío' }),
+	/** El nombre de más de una unidad de un item apilable (`arrows`); sin él, se usa `nombre`. Solo se muestra. */
+	plural: z.string().regex(/\S/, { error: 'no puede estar vacío' }).optional(),
 });
 
 export const esquemaRender = z.strictObject({
@@ -49,6 +51,17 @@ export const esquemaStats = z.strictObject({
 	error: 'está vacío: si la entidad no tiene el componente, hay que quitarlo',
 });
 
+/** El ataque natural del actor (sin armas) y su armadura natural (ver `entidades/combate.ts`). */
+export const esquemaCombate = z.strictObject({
+	/** La tirada de daño de su ataque natural, antes de la bonificación de fuerza. */
+	dañoDesarmado: z.strictObject({
+		min: z.number().int().nonnegative(),
+		max: z.number().int().nonnegative(),
+	}).refine((daño) => daño.min <= daño.max, { error: 'el mínimo no puede ser mayor que el máximo', path: ['min'] }),
+	/** Lo que la piel, el hueso o las escamas le restan a cada golpe. Sin él, 0. */
+	armaduraNatural: z.number().int().nonnegative().optional(),
+});
+
 export const esquemaVision = z.strictObject({
 	rango: z.number().int().positive(),
 });
@@ -66,11 +79,20 @@ export const esquemaMovimiento = z.strictObject({
 	tipoMovimiento: z.enum(['walk']),
 });
 
+/** Una pila del inventario inicial: el id del item y cuántas unidades. */
+export const esquemaItemInicial = z.strictObject({
+	id: z.string(),
+	cantidad: z.number().int().positive(),
+});
+
 export const esquemaInventario = z.strictObject({
 	/** El peso máximo no va en los datos: es un stat derivado (`pesoMaximo`, de `STR`). */
 	pesoMaximo: z.never({ error: 'no va en los datos: el peso máximo se deriva de STR (ver entidades/stats/derivados.ts)' }).optional(),
-	/** Los ids de los items con los que se crea cada instancia (tienen que ser items existentes). */
-	inicial: z.array(z.string()).optional(),
+	/**
+	 * Los items con los que se crea cada instancia: un id o `{ id, cantidad }` (tienen que ser items existentes y, con
+	 * una cantidad mayor que 1, apilables).
+	 */
+	inicial: z.array(z.union([z.string(), esquemaItemInicial])).optional(),
 });
 
 export type DatosNombre = z.infer<typeof esquemaNombre>;
@@ -79,6 +101,8 @@ export type DatosStatsBase = z.infer<typeof esquemaStatsBase>;
 export type DatosSalud = z.infer<typeof esquemaSalud>;
 export type DatosStats = z.infer<typeof esquemaStats>;
 export type DatosVision = z.infer<typeof esquemaVision>;
+export type DatosCombate = z.infer<typeof esquemaCombate>;
 export type DatosIA = z.infer<typeof esquemaIA>;
 export type DatosMovimiento = z.infer<typeof esquemaMovimiento>;
 export type DatosInventario = z.infer<typeof esquemaInventario>;
+export type DatosItemInicial = z.infer<typeof esquemaItemInicial>;

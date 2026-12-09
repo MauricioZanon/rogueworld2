@@ -7,6 +7,7 @@ import { IdEntidad } from '../types/types';
 import { EventManager } from '../utils/event-manager/eventManager';
 import { Tipo } from './Tipos';
 import { ContadorDeInstancias } from './contadorDeInstancias';
+import { agregarAlInventario } from './inventario';
 import { mezclarColores, VARIACION_MAXIMA_FONDO } from '../utils/colores/colores';
 
 export default class EntidadFactory {
@@ -33,9 +34,10 @@ export default class EntidadFactory {
 			throw new Error(`${ id } es un item: se crea con crearItem`);
 		}
 		const actor = new Actor(id, ContadorDeInstancias.siguiente(), EntidadFactory.variarColorFondo(definicion));
-		// Los ids de `inicial` se validaron al cargar los datos: son items.
-		definicion.inventarioComp?.inicial?.forEach((idItem) => {
-			actor.inventarioComp.items.push(EntidadFactory.crearItem(idItem as IdEntidad));
+		// Los ids de `inicial` se validaron al cargar los datos: son items, y apilables si hay más de uno.
+		definicion.inventarioComp?.inicial?.forEach((inicial) => {
+			const { id: idItem, cantidad } = typeof inicial === 'string' ? { id: inicial, cantidad: 1 } : inicial;
+			agregarAlInventario(actor, EntidadFactory.crearItem(idItem as IdEntidad, cantidad));
 		});
 		if (actor.aiComp) {
 			EventManager.agregar(actor);
@@ -43,9 +45,12 @@ export default class EntidadFactory {
 		return actor;
 	}
 
-	/** Una instancia nueva de un item (`Item`). Lanza un error si el id no es de un item. */
-	public static crearItem(id: IdEntidad): Item {
-		return new Item(id, ContadorDeInstancias.siguiente());
+	/**
+	 * Una instancia nueva de un item (`Item`), con esa cantidad (una pila, si es apilable). Lanza un error si el id no es
+	 * de un item, o si la cantidad no es un entero mayor que 0, o es mayor que 1 en un item que no es apilable.
+	 */
+	public static crearItem(id: IdEntidad, cantidad = 1): Item {
+		return new Item(id, ContadorDeInstancias.siguiente(), cantidad);
 	}
 
 	/** El color de fondo de la definición, desplazado entre 0 % y 14 % hacia el del símbolo, si tiene uno. */

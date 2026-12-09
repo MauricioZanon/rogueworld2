@@ -12,6 +12,7 @@ import RNG from '../../src/utils/RNG/RNG';
 import { Tiempo } from '../../src/utils/tiempo/Tiempo';
 import { sincronizarSidebar } from '../../src/vistas/gamescreen/utils/sincronizarSidebar';
 import { calcularFOV } from '../../src/utils/FOV/FOV';
+import { dadosFijos } from '../dadosFijos';
 
 /** En `z = 1` todo es pared salvo lo que se excava. */
 function tile(x: number, y: number): Tile {
@@ -104,10 +105,11 @@ describe('vida del sidebar (B7)', () => {
 		const suscriptor = jest.fn();
 		const desuscribir = useStore.subscribe(suscriptor);
 
-		Acciones.atacar(goblin, tile(1, 1));
+		// Tirada 6 con STR 6 (−2): 4 de daño.
+		Acciones.atacar(goblin, tile(1, 1), dadosFijos({ tirada: 6 }));
 		sincronizarSidebar();
 
-		expect(useStore.getState().saludJugador).toEqual({ actual: 44, max: 50, explicacion: 'Vida máxima 50: 5 × CON 10' });
+		expect(useStore.getState().saludJugador).toEqual({ actual: 46, max: 50, explicacion: 'Vida máxima 50: 5 × CON 10' });
 		expect(suscriptor).toHaveBeenCalled();
 		desuscribir();
 	});
@@ -175,7 +177,7 @@ describe('mirar (look) en el sidebar', () => {
 		calcularFOV(jugador);
 		sincronizarSidebar();
 
-		expect(useStore.getState().mirada.descripcion).toEqual(['Goblin', 'Dirt floor']);
+		expect(useStore.getState().mirada.descripcion).toEqual(['Goblin', 'Parece más débil que tú', 'Dirt floor']);
 	});
 
 	test('nada cambió en el tile que se está mirando | no notifica a los suscriptores', () => {

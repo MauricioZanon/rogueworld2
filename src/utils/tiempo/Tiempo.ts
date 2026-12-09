@@ -27,6 +27,17 @@ export abstract class Tiempo {
 		return Tiempo.luzNatural;
 	}
 
+	/** Los milisegundos de juego desde la fecha inicial (lo que se guarda de la partida). */
+	public static obtenerTranscurrido(): number {
+		return Tiempo.horaActual.diff(FECHA_INICIAL);
+	}
+
+	/** Pone el reloj en la fecha inicial más esos milisegundos: para cargar una partida. */
+	public static fijarTranscurrido(milisegundos: number): void {
+		Tiempo.horaActual = FECHA_INICIAL.add(milisegundos, 'millisecond');
+		Tiempo.luzNatural = calcularLuzNatural(Tiempo.horaActual);
+	}
+
 	/** Vuelve a la fecha inicial. Para empezar una partida nueva. */
 	public static reiniciar(): void {
 		Tiempo.horaActual = FECHA_INICIAL;

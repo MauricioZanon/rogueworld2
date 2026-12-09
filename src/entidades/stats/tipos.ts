@@ -2,7 +2,9 @@
 export const ATRIBUTOS = ['STR', 'DEX', 'INT', 'CUN', 'WIS', 'CON'] as const;
 
 /** Los stats que se calculan con una fórmula (ver `derivados.ts`). */
-export const STATS_DERIVADOS = ['saludMaxima', 'pesoMaximo', 'velocidad', 'rangoVision'] as const;
+export const STATS_DERIVADOS = [
+	'saludMaxima', 'pesoMaximo', 'velocidad', 'rangoVision', 'punteria', 'esquiva', 'armadura', 'critico',
+] as const;
 
 export type Atributo = typeof ATRIBUTOS[number];
 export type StatDerivado = typeof STATS_DERIVADOS[number];

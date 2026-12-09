@@ -53,6 +53,32 @@ describe('describirTile (look)', () => {
 		expect(describirTile(tile, verTodo(tile), jugador)).toEqual(['Tú', 'Dirt floor']);
 	});
 
+	test('un goblin a la vista, con el jugador | agrega qué tan peligroso parece (PEL-2)', () => {
+		const tile = nuevoTile(1);
+		const jugador = EntidadFactory.crearEntidad('jugador');
+		nuevoTile(2).actor = jugador;
+		tile.actor = EntidadFactory.crearEntidad('goblin');
+
+		expect(describirTile(tile, verTodo(tile), jugador)).toEqual(['Goblin', 'Parece más débil que tú', 'Dirt floor']);
+	});
+
+	test('un goblin con el jugador malherido | parece más fuerte', () => {
+		const tile = nuevoTile(1);
+		const jugador = EntidadFactory.crearEntidad('jugador');
+		jugador.statsComp.salud.actual = 3;
+		tile.actor = EntidadFactory.crearEntidad('goblin');
+
+		expect(describirTile(tile, verTodo(tile), jugador)[1]).toMatch(/^Parece (más fuerte que tú|mortal)$/);
+	});
+
+	test('el tile del jugador | no dice qué tan peligroso parece', () => {
+		const tile = nuevoTile(1);
+		const jugador = EntidadFactory.crearEntidad('jugador');
+		tile.actor = jugador;
+
+		expect(describirTile(tile, verTodo(tile), jugador).some((linea) => linea.startsWith('Parece'))).toBe(false);
+	});
+
 	test('tile recordado que ya no se ve | no muestra lo que hay ahora, solo lo que se recuerda', () => {
 		const tile = nuevoTile(1);
 		const vision = verTodo(tile);

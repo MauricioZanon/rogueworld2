@@ -57,7 +57,8 @@ describe('ids de instancia', () => {
 
 		comenzarNuevaPartida();
 
-		expect(EventManager.obtenerCola().every((actor) => (actor as Actor).idInstancia < 1000)).toBe(true);
+		expect(EventManager.obtenerActores().length).toBeGreaterThan(1);
+		expect(EventManager.obtenerActores().every((actor) => (actor as Actor).idInstancia < 1000)).toBe(true);
 	});
 
 });

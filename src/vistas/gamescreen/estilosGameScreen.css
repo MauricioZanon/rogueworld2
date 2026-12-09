@@ -109,6 +109,32 @@
     color: white;
 }
 
+.partida-borrada {
+    font-size: 1rem;
+    font-weight: normal;
+    color: #ccc;
+}
+
+.cargar-ultimo-guardado {
+    display: block;
+    margin: 4px auto;
+    font-size: 1rem;
+    font-weight: normal;
+    color: white;
+    background-color: #222;
+    border: 1px solid #555;
+    border-radius: 4px;
+}
+
+.cargar-ultimo-guardado:hover {
+    background-color: #333;
+}
+
+/* El modo explorador: con texto, no solo con un color. */
+.modo-de-partida {
+    color: #b9d98c;
+}
+
 /* MIRAR */
 
 .mirada {
@@ -158,6 +184,77 @@
 
 .stat-menor {
     color: #e77;
+}
+
+/* EFECTOS DEL JUGADOR: los perjudiciales llevan además la marca "!" en el texto */
+
+.efectos-jugador {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 0.75rem;
+    margin: 0.25rem 0;
+}
+
+.efecto {
+    cursor: help;
+}
+
+.efecto-beneficioso {
+    color: #6d6;
+}
+
+.efecto-perjudicial {
+    color: #e77;
+}
+
+/* ACTIVIDAD DEL JUGADOR (descansar...): pausada, el estado también se dice en el texto, no solo con el color */
+
+.actividad {
+    margin: 0.25rem 3%;
+    padding: 0.25rem 0.5rem;
+    border: 1px solid #555;
+    border-radius: 4px;
+}
+
+.actividad-titulo {
+    font-weight: bold;
+}
+
+.actividad-pausa,
+.actividad-motivo {
+    color: #e9b96e;
+}
+
+.actividad-progreso {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.barra-de-progreso {
+    flex: 1;
+    height: 0.6rem;
+    background-color: #222;
+    border: 1px solid #555;
+}
+
+.barra-de-progreso-relleno {
+    height: 100%;
+    background-color: #6d6;
+}
+
+.barra-de-progreso-relleno.pausada {
+    background-color: #888;
+}
+
+.actividad-detalle {
+    color: #bbb;
+}
+
+.actividad-botones {
+    display: flex;
+    gap: 0.5rem;
+    margin-top: 0.25rem;
 }
 
 /* ITEMS */

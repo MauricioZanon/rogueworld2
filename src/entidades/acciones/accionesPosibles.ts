@@ -2,16 +2,24 @@ import Mapa from '../../mapa/Mapa';
 import { distanciaEntre, obtenerGlobal, obtenerLocal } from '../../mapa/Posicion';
 import Tile from '../../mapa/Tile';
 import { aStar } from '../../utils/path-finding/AStar';
+import { Actividades } from '../actividades/Actividades';
 import Entidad from '../Entidad';
 import { Facciones } from '../Facciones';
-import { pesoCargado, puedeCargar } from '../inventario';
+import { cantidadQuePuedeCargar, pesoCargado } from '../inventario';
+import type Item from '../Item';
 import { Stats } from '../stats/stats';
 import Acciones from './Acciones';
 import { motivoParaNoCerrar } from './Cerrar';
 import { puedeAbrir } from './puertas';
 
 /** Lo que el jugador puede intentar sobre un tile. `mirar` es un modo de la vista: la lógica no lo ejecuta. */
-export type IdAccion = 'caminar' | 'atacar' | 'abrir' | 'cerrar' | 'recoger' | 'subir' | 'bajar' | 'esperar' | 'mirar';
+export type IdAccion = 'caminar' | 'atacar' | 'abrir' | 'cerrar' | 'recoger' | 'subir' | 'bajar' | 'esperar' | 'descansar' | 'mirar';
+
+/**
+ * Las acciones que no consumen el turno al ejecutarse: preparan algo que el jugador hace en sus próximos turnos (el
+ * camino del clic, una actividad).
+ */
+export const ACCIONES_SIN_TURNO: readonly IdAccion[] = ['caminar', 'descansar'];
 
 /**
  * Una acción sobre un tile, con el texto para mostrarla. Si tiene `motivo`, no se puede hacer ahora, y el motivo
@@ -32,6 +40,7 @@ const NO_HAY: Record<IdAccion, AccionPosible> = {
 	subir: { id: 'subir', texto: 'Subir la escalera', motivo: 'Aquí no hay una escalera que suba.' },
 	bajar: { id: 'bajar', texto: 'Bajar la escalera', motivo: 'Aquí no hay una escalera que baje.' },
 	esperar: { id: 'esperar', texto: 'Esperar un turno', motivo: 'Solo puedes esperar en tu lugar.' },
+	descansar: { id: 'descansar', texto: 'Descansar hasta curarte', motivo: 'Solo puedes descansar en tu lugar.' },
 	mirar: { id: 'mirar', texto: 'Mirar' },
 };
 
@@ -72,9 +81,9 @@ export function buscarAccion(actor: Entidad, tile: Tile, id: IdAccion): AccionPo
 }
 
 /**
- * Hace la acción si está disponible. Devuelve si consumió el turno o, para `caminar`, si asignó el camino (el
- * jugador lo sigue en sus próximos turnos). Una acción bloqueada o que el tile no tiene no hace nada. `mirar` no la
- * ejecuta la lógica: devuelve `false`.
+ * Hace la acción si está disponible. Devuelve si consumió el turno o, para las `ACCIONES_SIN_TURNO`, si asignó el
+ * camino o empezó la actividad (el jugador los sigue en sus próximos turnos). Una acción bloqueada o que el tile no
+ * tiene no hace nada. `mirar` no la ejecuta la lógica: devuelve `false`.
  */
 export function ejecutarAccion(actor: Entidad, tile: Tile, id: IdAccion): boolean {
 	if (buscarAccion(actor, tile, id).motivo) return false;
@@ -88,10 +97,11 @@ export function ejecutarAccion(actor: Entidad, tile: Tile, id: IdAccion): boolea
 		case 'atacar': return Acciones.atacar(actor, tile);
 		case 'abrir': return Acciones.abrir(actor, tile);
 		case 'cerrar': return Acciones.cerrar(actor, tile);
-		case 'recoger': return Acciones.recoger(actor, tile.itemDeArriba);
+		case 'recoger': return Acciones.recoger(actor, tile.itemDeArriba, cantidadQuePuedeCargar(actor, tile.itemDeArriba));
 		case 'subir': return Acciones.ascender(actor);
 		case 'bajar': return Acciones.descender(actor);
 		case 'esperar': return Acciones.esperar(actor);
+		case 'descansar': return Actividades.empezar(actor, 'descansar');
 		case 'mirar': return false;
 	}
 }
@@ -100,7 +110,7 @@ function enElPropioTile(actor: Entidad, tile: Tile): AccionPosible[] {
 	const acciones: AccionPosible[] = [];
 	const item = tile.itemDeArriba;
 	if (item) {
-		acciones.push({ id: 'recoger', texto: `Recoger ${ item.nombreComp.nombre }`, motivo: motivoParaNoRecoger(actor, tile) });
+		acciones.push(recoger(actor, item));
 	}
 	if (tile.feature?.flags.has('SUBIDA')) {
 		acciones.push({ ...NO_HAY.subir, motivo: motivoParaNoUsarEscalera(tile, -1) });
@@ -109,6 +119,8 @@ function enElPropioTile(actor: Entidad, tile: Tile): AccionPosible[] {
 		acciones.push({ ...NO_HAY.bajar, motivo: motivoParaNoUsarEscalera(tile, 1) });
 	}
 	acciones.push({ id: 'esperar', texto: NO_HAY.esperar.texto });
+	// Después de esperar: el clic sobre uno mismo sigue siendo esperar un turno.
+	acciones.push({ id: 'descansar', texto: NO_HAY.descansar.texto, motivo: Actividades.motivoParaEmpezar(actor, 'descansar') });
 	return acciones;
 }
 
@@ -130,7 +142,7 @@ function enOtroTile(actor: Entidad, tile: Tile, distancia: number): AccionPosibl
 		acciones.push(caminar(actor, tile));
 	}
 	if (!adyacente && tile.items.length) {
-		acciones.push({ id: 'recoger', texto: `Recoger ${ tile.itemDeArriba.nombreComp.nombre }`, motivo: ENCIMA });
+		acciones.push({ id: 'recoger', texto: `Recoger ${ tile.itemDeArriba.nombreConCantidad() }`, motivo: ENCIMA });
 	}
 	return acciones;
 }
@@ -172,11 +184,21 @@ function motivoParaNoAtacar(actor: Entidad, otro: Entidad): string | undefined {
 	return undefined;
 }
 
-function motivoParaNoRecoger(actor: Entidad, tile: Tile): string | undefined {
-	const item = tile.itemDeArriba;
-	if (!actor.inventarioComp) return 'No puedes llevar cosas.';
-	if (puedeCargar(actor, item)) return undefined;
-	return `No puedes cargar ${ item.nombreComp.nombre }: ${ redondear(pesoCargado(actor)) }/${ Stats.valor(actor, 'pesoMaximo') } kg.`;
+/**
+ * Recoger el item de arriba del tile del actor: toda la pila si le entra; si no, la parte que le entra (el texto lo
+ * dice, y `ejecutarAccion` recoge esa parte); si no le entra ninguna, bloqueada con el peso que lleva.
+ */
+function recoger(actor: Entidad, item: Item): AccionPosible {
+	if (!actor.inventarioComp) {
+		return { id: 'recoger', texto: `Recoger ${ item.nombreConCantidad() }`, motivo: 'No puedes llevar cosas.' };
+	}
+	const entran = cantidadQuePuedeCargar(actor, item);
+	if (entran === 0) {
+		const motivo = `No puedes cargar ${ item.nombreConCantidad(1) }: ${ redondear(pesoCargado(actor)) }/${ Stats.valor(actor, 'pesoMaximo') } kg.`;
+		return { id: 'recoger', texto: `Recoger ${ item.nombreConCantidad() }`, motivo };
+	}
+	const texto = `Recoger ${ item.nombreConCantidad(entran) }${ entran < item.cantidad ? ' (no puedes cargar más)' : '' }`;
+	return { id: 'recoger', texto };
 }
 
 /** `cambioDeNivel`: -1 para subir, 1 para bajar (como `Ascender` y `Descender`). */

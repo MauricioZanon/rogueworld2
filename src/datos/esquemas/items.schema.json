@@ -16,6 +16,10 @@
 							"nombre": {
 								"type": "string",
 								"pattern": "\\S"
+							},
+							"plural": {
+								"type": "string",
+								"pattern": "\\S"
 							}
 						},
 						"required": [
@@ -67,6 +71,9 @@
 					"peso": {
 						"type": "number",
 						"minimum": 0
+					},
+					"apilable": {
+						"type": "boolean"
 					}
 				},
 				"required": [
@@ -89,6 +96,10 @@
 						"type": "object",
 						"properties": {
 							"nombre": {
+								"type": "string",
+								"pattern": "\\S"
+							},
+							"plural": {
 								"type": "string",
 								"pattern": "\\S"
 							}
@@ -135,6 +146,9 @@
 					"peso": {
 						"type": "number",
 						"minimum": 0
+					},
+					"apilable": {
+						"type": "boolean"
 					},
 					"copiaDe": {
 						"type": "string",
@@ -163,6 +177,10 @@
 							"nombre": {
 								"type": "string",
 								"pattern": "\\S"
+							},
+							"plural": {
+								"type": "string",
+								"pattern": "\\S"
 							}
 						},
 						"additionalProperties": false
@@ -207,6 +225,9 @@
 					"peso": {
 						"type": "number",
 						"minimum": 0
+					},
+					"apilable": {
+						"type": "boolean"
 					},
 					"copiaDe": {
 						"type": "string",

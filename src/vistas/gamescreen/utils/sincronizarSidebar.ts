@@ -1,16 +1,18 @@
 import { Stats } from '../../../entidades/stats/stats';
 import Mapa from '../../../mapa/Mapa';
 import { sonIguales } from '../../../mapa/Posicion';
-import { StatMostrado, useStore } from '../../../store/store';
+import { EfectoMostrado, StatMostrado, useStore } from '../../../store/store';
 import { EventManager } from '../../../utils/event-manager/eventManager';
 import { Tiempo } from '../../../utils/tiempo/Tiempo';
 import { motivosDeLaBarra, sonLosMismosMotivos } from '../controllers/barraDeAcciones';
+import { actividadParaElSidebar, sonLaMismaActividad } from './describirActividad';
+import { efectosParaElSidebar } from './describirEfecto';
 import { describirStat, statsParaElSidebar } from './describirStat';
 import { describirParaElJugador } from './describirTile';
 
 /**
- * Copia al store lo que muestra el sidebar y cambia fuera de React: la posición, la vida y los atributos del jugador,
- * la hora del juego, si la partida terminó, los items del tile del jugador, lo que hay en el tile que se mira y qué
+ * Copia al store lo que muestra el sidebar y cambia fuera de React: la posición, la vida, los atributos, los efectos y
+ * la actividad del jugador, la hora del juego, si la partida terminó, los items del tile del jugador, lo que hay en el tile que se mira y qué
  * botones de la barra de acciones se pueden usar. Lo llama el game loop en cada frame.
  * Solo actualiza lo que cambió: así React no re-renderiza el sidebar en cada frame.
  */
@@ -32,6 +34,8 @@ export function sincronizarSidebar(): void {
 		}
 	}
 	sincronizarStats();
+	sincronizarEfectos();
+	sincronizarActividad();
 	const horaActual = Tiempo.obtenerHora();
 	if (horaActual !== estado.hora) {
 		estado.setHora(horaActual);
@@ -59,6 +63,31 @@ function sonLosMismosStats(a: StatMostrado[], b: StatMostrado[]): boolean {
 		&& stat.base === b[i].base && stat.explicacion === b[i].explicacion);
 }
 
+/** Los efectos del jugador con el tiempo que les queda: cambian con cada acción. */
+function sincronizarEfectos(): void {
+	const { player, efectosJugador, setEfectosJugador } = useStore.getState();
+	if (!player) return;
+	const efectos = efectosParaElSidebar(player);
+	if (!sonLosMismosEfectos(efectos, efectosJugador)) {
+		setEfectosJugador(efectos);
+	}
+}
+
+function sonLosMismosEfectos(a: EfectoMostrado[], b: EfectoMostrado[]): boolean {
+	return a.length === b.length && a.every((efecto, i) => efecto.id === b[i].id && efecto.nombre === b[i].nombre
+		&& efecto.descripcion === b[i].descripcion && efecto.perjudicial === b[i].perjudicial && efecto.restante === b[i].restante);
+}
+
+/** La actividad del jugador, con su progreso: cambia con cada paso, pero el porcentaje solo cada tanto. */
+function sincronizarActividad(): void {
+	const { player, actividadJugador, setActividadJugador } = useStore.getState();
+	if (!player) return;
+	const actividad = actividadParaElSidebar(player);
+	if (!sonLaMismaActividad(actividad, actividadJugador)) {
+		setActividadJugador(actividad);
+	}
+}
+
 /** Por qué no se puede usar cada botón de la barra: cambia con lo que hay en el tile del jugador y a su lado. */
 function sincronizarBarra(): void {
 	const estado = useStore.getState();
@@ -72,7 +101,7 @@ function sincronizarBarra(): void {
 function sincronizarItemsAqui(): void {
 	const { player, itemsAqui, setItemsAqui } = useStore.getState();
 	if (!player?.posicion) return;
-	const nombres = [...Mapa.obtenerTile(player.posicion).items].reverse().map((item) => item.nombreComp.nombre);
+	const nombres = [...Mapa.obtenerTile(player.posicion).items].reverse().map((item) => item.nombreConCantidad());
 	if (nombres.join('\n') !== itemsAqui.join('\n')) {
 		setItemsAqui(nombres);
 	}

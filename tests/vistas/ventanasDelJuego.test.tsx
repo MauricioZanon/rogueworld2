@@ -11,6 +11,7 @@ import { useStore } from '../../src/store/store';
 import { EventManager } from '../../src/utils/event-manager/eventManager';
 import { calcularFOV } from '../../src/utils/FOV/FOV';
 import RNG from '../../src/utils/RNG/RNG';
+import { AlmacenDePartida, almacenEnMemoria, usarAlmacen } from '../../src/utils/partida/almacen';
 import { capturarTeclado, reiniciarTeclado } from '../../src/vistas/componentes/teclado';
 import CapaDeVentanas from '../../src/vistas/gamescreen/components/CapaDeVentanas';
 import PlayerViewController from '../../src/vistas/gamescreen/controllers/PlayerViewController';
@@ -239,7 +240,18 @@ describe('el inventario en una ventana (VENT-5)', () => {
 
 });
 
-describe('abandonar la partida (VENT-6)', () => {
+describe('guardar y volver al menú (VENT-6, PART-4)', () => {
+
+	let almacen: AlmacenDePartida;
+
+	beforeEach(() => {
+		almacen = almacenEnMemoria();
+		usarAlmacen(almacen);
+	});
+
+	afterEach(() => {
+		usarAlmacen(null);
+	});
 
 	test('Escape en el juego | pregunta, sin consumir el turno', () => {
 		renderizar();
@@ -247,7 +259,7 @@ describe('abandonar la partida (VENT-6)', () => {
 
 		teclear('Escape');
 
-		expect(screen.getByRole('alertdialog')).toHaveTextContent('¿Abandonar la partida? Todavía no se puede guardar: se pierde.');
+		expect(screen.getByRole('alertdialog')).toHaveTextContent('¿Guardar la partida y volver al menú?');
 		expect(jugador.aiComp.proximoTurno).toBe(turno);
 	});
 
@@ -274,14 +286,25 @@ describe('abandonar la partida (VENT-6)', () => {
 		expect(screen.queryByText('menú principal')).not.toBeInTheDocument();
 	});
 
-	test('Sí | vuelve al menú principal', () => {
+	test('No | no guarda', async () => {
+		renderizar();
+		teclear('Escape');
+
+		fireEvent.click(screen.getByRole('button', { name: /No/ }));
+
+		expect(await almacen.leer()).toBeNull();
+	});
+
+	test('Sí | guarda la partida y vuelve al menú principal', async () => {
 		renderizar();
 		teclear('Escape');
 
 		fireEvent.click(screen.getByRole('button', { name: /Sí/ }));
 
-		expect(screen.getByText('menú principal')).toBeInTheDocument();
+		expect(await screen.findByText('menú principal')).toBeInTheDocument();
 		expect(useStore.getState().ventana).toBeNull();
+		const guardada = JSON.parse(await almacen.leer());
+		expect(guardada.actores.find((actor: { definicion: string }) => actor.definicion === 'jugador').posicion).toEqual(jugador.posicion);
 	});
 
 	test('con la partida terminada | Escape vuelve al menú sin preguntar', () => {

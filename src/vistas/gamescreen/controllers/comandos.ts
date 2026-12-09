@@ -1,6 +1,6 @@
 import { VentanaAbierta, useStore } from '../../../store/store';
 import { EventManager } from '../../../utils/event-manager/eventManager';
-import { cerrarPuerta, intentarAqui, mirar, moverse } from './accionesDelJugador';
+import { cerrarPuerta, intentarAqui, mirar, moverse, retomarActividad } from './accionesDelJugador';
 import { abrirInventario } from './controlInventario';
 import { DIRECCION_DE_COMANDO, IDS_COMANDOS, IdComando } from './teclas';
 
@@ -29,6 +29,8 @@ export const COMANDOS: Readonly<Record<IdComando, Comando>> = {
 	mover_oeste: { id: 'mover_oeste', nombre: 'Oeste', grupo: 'Moverse', ejecutar: moverseCon('mover_oeste') },
 	mover_noroeste: { id: 'mover_noroeste', nombre: 'Noroeste', grupo: 'Moverse', ejecutar: moverseCon('mover_noroeste') },
 	esperar: { id: 'esperar', nombre: 'Esperar', grupo: 'Acciones', ejecutar: () => intentarAqui('esperar') },
+	descansar: { id: 'descansar', nombre: 'Descansar', grupo: 'Acciones', ejecutar: abrirDescansar },
+	retomar: { id: 'retomar', nombre: 'Retomar', grupo: 'Acciones', ejecutar: retomarActividad },
 	recoger: { id: 'recoger', nombre: 'Recoger', grupo: 'Acciones', ejecutar: () => intentarAqui('recoger') },
 	soltar: { id: 'soltar', nombre: 'Soltar', grupo: 'Acciones', ejecutar: () => abrirInventario('soltar') },
 	cerrar: { id: 'cerrar', nombre: 'Cerrar una puerta', grupo: 'Acciones', ejecutar: cerrarPuerta },
@@ -52,6 +54,12 @@ export function comandosDelGrupo(grupo: GrupoDeComandos): Comando[] {
 function mirarDesdeElJugador(): void {
 	if (EventManager.partidaTerminada()) return;
 	mirar(useStore.getState().player.posicion);
+}
+
+/** La ventana para elegir cuánto descansar (ACTI-4). Con la partida terminada, no. */
+function abrirDescansar(): void {
+	if (EventManager.partidaTerminada()) return;
+	abrirVentana({ tipo: 'descansar' });
 }
 
 /** La ayuda y las opciones se abren también con la partida terminada (PANT-4). */

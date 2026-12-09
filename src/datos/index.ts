@@ -1,4 +1,5 @@
 import actores from './actores.json';
+import efectos from './efectos.json';
 import facciones from './facciones.json';
 import features from './features.json';
 import items from './items.json';
@@ -12,8 +13,8 @@ export type ArchivoDeDatos = {
 
 /**
  * Todos los archivos de datos del juego. Hay un archivo por tipo de definición (`terrenos.json`, `features.json`,
- * `actores.json`, `items.json`), con un array de definiciones de ese tipo, más las facciones (`facciones.json`). Si
- * uno crece demasiado, se puede partir en archivos de una carpeta con el mismo nombre (`actores/goblins.json`), que
+ * `actores.json`, `items.json`), con un array de definiciones de ese tipo, más las facciones (`facciones.json`) y los
+ * efectos (`efectos.json`). Si uno crece demasiado, se puede partir en archivos de una carpeta con el mismo nombre (`actores/goblins.json`), que
  * conviven con él (ver `TIPOS_DE_DATOS`).
  *
  * Al agregar un archivo hay que importarlo y registrarlo acá, con su ruta: los imports explícitos funcionan igual en
@@ -27,4 +28,6 @@ export const ARCHIVOS_DE_DATOS: ArchivoDeDatos[] = [
 	{ ruta: 'items.json', datos: items },
 	// No son definiciones: las valida `cargarFacciones`.
 	{ ruta: 'facciones.json', datos: facciones },
+	// Tampoco: los valida `cargarEfectos`.
+	{ ruta: 'efectos.json', datos: efectos },
 ];

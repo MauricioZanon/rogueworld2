@@ -7,7 +7,9 @@ import { useStore } from '../../src/store/store';
 import { Eventos } from '../../src/utils/eventos/Eventos';
 import { calcularFOV } from '../../src/utils/FOV/FOV';
 import RNG from '../../src/utils/RNG/RNG';
+import { Stats } from '../../src/entidades/stats/stats';
 import { escucharCombate } from '../../src/vistas/gamescreen/utils/mensajesDeCombate';
+import { dadosFijos } from '../dadosFijos';
 
 let dejarDeEscuchar: () => void;
 
@@ -63,7 +65,7 @@ describe('mensajes de muerte (B8)', () => {
 		tileGoblin.actor = goblin;
 		goblin.statsComp.salud.actual = 1;
 
-		Acciones.atacar(jugador, tileGoblin);
+		Acciones.atacar(jugador, tileGoblin, dadosFijos());
 
 		expect(textoDelUltimoMensaje()).toBe('player ha matado al goblin!');
 	});
@@ -73,7 +75,7 @@ describe('mensajes de muerte (B8)', () => {
 		const atacante = peleaDeGoblins(Mapa.obtenerTile({ cx: 0, cy: 0, cz: 1, tx: 6, ty: 5 }), objetivo);
 		expect(jugador.visionComp.tilesVisibles.has(objetivo)).toBe(true);
 
-		Acciones.atacar(atacante, objetivo);
+		Acciones.atacar(atacante, objetivo, dadosFijos({ tirada: 6 }));
 
 		expect(textoDelUltimoMensaje()).toBe('goblin ha matado al goblin!');
 	});
@@ -82,9 +84,138 @@ describe('mensajes de muerte (B8)', () => {
 		const objetivo = piso(6, 6, 2);
 		const atacante = peleaDeGoblins(piso(6, 5, 2), objetivo);
 
-		Acciones.atacar(atacante, objetivo);
+		Acciones.atacar(atacante, objetivo, dadosFijos({ tirada: 6 }));
 
 		expect(useStore.getState().mensajesConsola).toEqual([]);
+	});
+
+});
+
+describe('mensajes de ataque (MSJ-1, MSJ-2, MSJ-3)', () => {
+
+	let jugador: Entidad;
+
+	function textos(): string[] {
+		return useStore.getState().mensajesConsola.map((mensaje) => mensaje.getMensaje().map((parte) => parte.texto).join(''));
+	}
+
+	/** Un piso en `z = 1`, con el actor `id` (si no, vacío). */
+	function con(tx: number, ty: number, id?: 'goblin' | 'esqueleto' | 'zombi'): Tile {
+		const tile = Mapa.obtenerTile({ cx: 0, cy: 0, cz: 1, tx, ty });
+		tile.terreno = EntidadFactory.obtenerDefinicion('piso_tierra');
+		tile.actor = id ? EntidadFactory.crearEntidad(id) : null;
+		return tile;
+	}
+
+	beforeEach(() => {
+		RNG.setSemilla('mensajes de ataque');
+		Mapa.reiniciar();
+		useStore.setState({ mensajesConsola: [] });
+		for (let tx = 1; tx <= 8; tx++) {
+			for (let ty = 1; ty <= 8; ty++) {
+				con(tx, ty);
+			}
+		}
+		jugador = EntidadFactory.crearEntidad('jugador');
+		Mapa.obtenerTile({ cx: 0, cy: 0, cz: 1, tx: 2, ty: 2 }).actor = jugador;
+		useStore.getState().usarComoPlayer(jugador);
+		calcularFOV(jugador);
+	});
+
+	test('el jugador golpea | Golpeas al goblin: 3 de daño.', () => {
+		Acciones.atacar(jugador, con(3, 2, 'goblin'), dadosFijos());
+
+		expect(textos()).toEqual(['Golpeas al goblin: 3 de daño.']);
+	});
+
+	test('un goblin golpea al jugador | El goblin te golpea: 2 de daño.', () => {
+		const goblin = con(3, 2, 'goblin').actor;
+
+		Acciones.atacar(goblin, Mapa.obtenerTile(jugador.posicion), dadosFijos({ tirada: 4 }));
+
+		expect(textos()).toEqual(['El goblin te golpea: 2 de daño.']);
+	});
+
+	test('un goblin golpea a un zombie a la vista | El goblin golpea al zombie: 4 de daño.', () => {
+		const goblin = con(5, 5, 'goblin').actor;
+
+		Acciones.atacar(goblin, con(6, 5, 'zombi'), dadosFijos({ tirada: 6 }));
+
+		expect(textos()).toEqual(['El goblin golpea al zombie: 4 de daño.']);
+	});
+
+	test('los fallos | Fallas al goblin. / El goblin te falla. / El goblin falla al zombie.', () => {
+		const tileGoblin = con(3, 2, 'goblin');
+		const falla = dadosFijos({ acierto: 0.99 });
+
+		Acciones.atacar(jugador, tileGoblin, falla);
+		Acciones.atacar(tileGoblin.actor, Mapa.obtenerTile(jugador.posicion), falla);
+		Acciones.atacar(tileGoblin.actor, con(4, 2, 'zombi'), falla);
+
+		expect(textos()).toEqual(['El goblin falla al zombie.', 'El goblin te falla.', 'Fallas al goblin.']);
+	});
+
+	test('un crítico | el mensaje empieza con ¡Crítico!', () => {
+		const goblin = con(3, 2, 'goblin').actor;
+		goblin.statsComp.salud.actual = 100;
+
+		Acciones.atacar(jugador, Mapa.obtenerTile(goblin.posicion), dadosFijos({ critico: 0 }));
+
+		expect(textos()).toEqual(['¡Crítico! Golpeas al goblin: 6 de daño.']);
+	});
+
+	test('la armadura absorbe todo el golpe | pero no le haces daño', () => {
+		const tileEsqueleto = con(3, 2, 'esqueleto');
+
+		Acciones.atacar(jugador, tileEsqueleto, dadosFijos({ tirada: 1 }));
+		Acciones.atacar(con(4, 3, 'goblin').actor, tileEsqueleto, dadosFijos({ tirada: 3 }));
+
+		expect(textos()).toEqual([
+			'El goblin golpea al skeleton, pero no le hace daño.',
+			'Golpeas al skeleton, pero no le haces daño.',
+		]);
+	});
+
+	test('el jugador no recibe daño | El goblin te golpea, pero no te hace daño.', () => {
+		Stats.agregarModificador(jugador, { fuente: 'test', nombre: 'test', stat: 'armadura', tipo: 'suma', valor: 10 });
+
+		Acciones.atacar(con(3, 2, 'goblin').actor, Mapa.obtenerTile(jugador.posicion), dadosFijos());
+
+		expect(textos()).toEqual(['El goblin te golpea, pero no te hace daño.']);
+	});
+
+	test('un golpe que mata | solo el mensaje de la muerte', () => {
+		const tileGoblin = con(3, 2, 'goblin');
+		tileGoblin.actor.statsComp.salud.actual = 1;
+
+		Acciones.atacar(jugador, tileGoblin, dadosFijos());
+
+		expect(textos()).toEqual(['player ha matado al goblin!']);
+	});
+
+	test('dos goblins pelean donde el jugador no ve | no deja mensaje; a la vista, sí', () => {
+		const lejos = Mapa.obtenerTile({ cx: 0, cy: 0, cz: 2, tx: 6, ty: 6 });
+		lejos.terreno = EntidadFactory.obtenerDefinicion('piso_tierra');
+		lejos.actor = EntidadFactory.crearEntidad('goblin');
+		const otro = Mapa.obtenerTile({ cx: 0, cy: 0, cz: 2, tx: 6, ty: 5 });
+		otro.terreno = EntidadFactory.obtenerDefinicion('piso_tierra');
+		otro.actor = EntidadFactory.crearEntidad('goblin');
+
+		Acciones.atacar(otro.actor, lejos, dadosFijos());
+		expect(textos()).toEqual([]);
+
+		Acciones.atacar(con(5, 5, 'goblin').actor, con(5, 6, 'goblin'), dadosFijos({ tirada: 6 }));
+		expect(textos()).toEqual(['El goblin golpea al goblin: 4 de daño.']);
+	});
+
+	test('lo que le pasa al jugador | se distingue por el texto, en segunda persona, y además por el color', () => {
+		const goblin = con(3, 2, 'goblin').actor;
+
+		Acciones.atacar(jugador, Mapa.obtenerTile(goblin.posicion), dadosFijos());
+		Acciones.atacar(goblin, Mapa.obtenerTile(jugador.posicion), dadosFijos({ tirada: 4 }));
+
+		const [recibido, hecho] = useStore.getState().mensajesConsola.map((mensaje) => mensaje.getMensaje()[0].estilos.color);
+		expect(recibido).not.toBe(hecho);
 	});
 
 });
@@ -104,7 +235,7 @@ describe('sin la pantalla de juego', () => {
 		goblin.statsComp.salud.actual = 1;
 
 		dejarDeEscuchar();
-		Acciones.atacar(jugador, tile);
+		Acciones.atacar(jugador, tile, dadosFijos());
 
 		expect(useStore.getState().mensajesConsola).toEqual([]);
 	});

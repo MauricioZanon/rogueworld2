@@ -7,6 +7,7 @@ import { Opciones } from './utils/opciones/Opciones';
 import './styles.css';
 import 'bootstrap/dist/css/bootstrap.min.css';
 import './vistas/componentes/componentes.css';
+import './vistas/menuprincipal/styles.css';
 
 // Las teclas del jugador y el tamaño del texto, guardados fuera de la partida (AYUDA-4, TAM-4).
 Opciones.cargar();

@@ -16,6 +16,10 @@
 							"nombre": {
 								"type": "string",
 								"pattern": "\\S"
+							},
+							"plural": {
+								"type": "string",
+								"pattern": "\\S"
 							}
 						},
 						"required": [
@@ -102,6 +106,10 @@
 							"nombre": {
 								"type": "string",
 								"pattern": "\\S"
+							},
+							"plural": {
+								"type": "string",
+								"pattern": "\\S"
 							}
 						},
 						"additionalProperties": false
@@ -184,6 +192,10 @@
 						"type": "object",
 						"properties": {
 							"nombre": {
+								"type": "string",
+								"pattern": "\\S"
+							},
+							"plural": {
 								"type": "string",
 								"pattern": "\\S"
 							}

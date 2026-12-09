@@ -1,6 +1,6 @@
 import { Tipo } from '../../entidades/Tipos';
 import { FLAGS } from '../../types/types';
-import { esquemaIA, esquemaInventario, esquemaMovimiento, esquemaNombre, esquemaRender, esquemaStats, esquemaVision } from './componentes';
+import { esquemaCombate, esquemaIA, esquemaInventario, esquemaMovimiento, esquemaNombre, esquemaRender, esquemaStats, esquemaVision } from './componentes';
 import { z } from './zod';
 
 /** Formato de los ids de las definiciones: minúsculas, dígitos y guiones bajos, empezando por una letra. */
@@ -50,6 +50,8 @@ export const esquemaActor = z.strictObject({
 	faccion: esquemaId.optional(),
 	statsComp: esquemaStats.optional(),
 	visionComp: esquemaVision.optional(),
+	/** Su ataque natural y su armadura natural; sin él, pelea con `DAÑO_DESARMADO_POR_DEFECTO` y sin armadura. */
+	combateComp: esquemaCombate.optional(),
 	aiComp: esquemaIA.optional(),
 	movimientoComp: esquemaMovimiento.optional(),
 	/** Puede cargar items (y empieza con los de `inicial`). */
@@ -68,8 +70,10 @@ export const esquemaActor = z.strictObject({
 export const esquemaItem = z.strictObject({
 	...camposComunes,
 	tipo: z.literal(Tipo.ITEM),
-	/** En kg. */
+	/** En kg: el de una unidad (una pila pesa esto por su cantidad). */
 	peso: z.number().nonnegative(),
+	/** Varias unidades forman una pila: un solo item con `cantidad`. Sin el campo, no. */
+	apilable: z.boolean().optional(),
 });
 
 const TIPOS_DEFINIDOS = [Tipo.TERRENO, Tipo.FEATURE, Tipo.ACTOR, Tipo.ITEM];

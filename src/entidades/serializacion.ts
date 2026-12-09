@@ -1,9 +1,12 @@
 import Mapa from '../mapa/Mapa';
 import { PosicionLocal } from '../mapa/Posicion';
+import { Actividad, Actividades } from './actividades/Actividades';
 import Actor from './Actor';
 import AIComp from './componentes/AIComp';
 import { ContadorDeInstancias } from './contadorDeInstancias';
 import Definiciones from './Definiciones';
+import { RegistroDeEfectos } from './efectos/RegistroDeEfectos';
+import type { EfectoActivo } from './efectos/Efectos';
 import Item from './Item';
 import { Modificador } from './stats/stats';
 import { Tipo } from './Tipos';
@@ -36,12 +39,19 @@ export type ActorSerializado = {
 	inventario?: ItemSerializado[],
 	/** Los modificadores de los stats, en orden (sin el campo, ninguno). */
 	modificadores?: Modificador[],
+	/** Los efectos, en orden (sin el campo, ninguno). Sus modificadores van en `modificadores`. */
+	efectos?: EfectoActivo[],
+	/** La actividad en curso o pausada, sin la vigilancia (sin el campo, ninguna). */
+	actividad?: ActividadSerializada,
 };
 
-/** Un item guardado: el id de su definición y su id de instancia. */
+export type ActividadSerializada = Omit<Actividad, 'vigilancia'>;
+
+/** Un item guardado: el id de su definición, su id de instancia y, si es una pila de más de uno, su cantidad. */
 export type ItemSerializado = {
 	definicion: string,
 	idInstancia: number,
+	cantidad?: number,
 };
 
 /**
@@ -76,10 +86,18 @@ export function serializar(actor: Actor): ActorSerializado {
 		datos.colorFondo = actor.colorFondoPropio;
 	}
 	if (actor.inventarioComp) {
-		datos.inventario = actor.inventarioComp.items.map((item) => ({ definicion: item.idDefinicion, idInstancia: item.idInstancia }));
+		datos.inventario = actor.inventarioComp.items.map(serializarItem);
 	}
 	if (actor.modificadores.length > 0) {
 		datos.modificadores = actor.modificadores.map((modificador) => ({ ...modificador }));
+	}
+	if (actor.efectos.length > 0) {
+		datos.efectos = actor.efectos.map((efecto) => ({ ...efecto }));
+	}
+	if (actor.actividad) {
+		// eslint-disable-next-line @typescript-eslint/no-unused-vars
+		const { vigilancia, ...actividad } = actor.actividad;
+		datos.actividad = actividad;
 	}
 	return datos;
 }
@@ -121,19 +139,50 @@ export function deserializar(datos: ActorSerializado): Actor {
 	if (datos.modificadores) {
 		actor.modificadores = datos.modificadores.map((modificador) => ({ ...modificador }));
 	}
+	if (datos.efectos) {
+		// No se aplican con `Efectos.aplicar`: sus modificadores ya vienen en `modificadores`.
+		datos.efectos.forEach(({ id }) => {
+			try {
+				RegistroDeEfectos.obtener(id);
+			} catch (error) {
+				throw new Error(`No se puede reconstruir el actor ${ datos.idInstancia }: ${ (error as Error).message }`);
+			}
+		});
+		actor.efectos = datos.efectos.map((efecto) => ({ ...efecto }));
+	}
+	if (datos.actividad) {
+		try {
+			Actividades.obtener(datos.actividad.id);
+		} catch (error) {
+			throw new Error(`No se puede reconstruir el actor ${ datos.idInstancia }: ${ (error as Error).message }`);
+		}
+		actor.actividad = { ...datos.actividad };
+	}
 	if (datos.inventario && actor.inventarioComp) {
-		actor.inventarioComp.items.push(...datos.inventario.map((item) => deserializarItem(item, datos.idInstancia)));
+		actor.inventarioComp.items.push(...datos.inventario.map((item) => deserializarItem(item, `del actor ${ datos.idInstancia }`)));
 	}
 	return actor;
 }
 
-/** Reconstruye un item del inventario de un actor y reserva su id. Lanza un error que nombra el id si ya no es un item. */
-function deserializarItem(datos: ItemSerializado, idActor: number): Item {
+export function serializarItem(item: Item): ItemSerializado {
+	const datos: ItemSerializado = { definicion: item.idDefinicion, idInstancia: item.idInstancia };
+	if (item.cantidad > 1) {
+		datos.cantidad = item.cantidad;
+	}
+	return datos;
+}
+
+/**
+ * Reconstruye un item (de un inventario o del piso), con su cantidad, y reserva su id. Lanza un error que nombra el id
+ * y `donde` está (`del actor 3`, `del tile 0-0-0 4,5`) si ya no es un item o si la cantidad ya no es válida (un item que
+ * dejó de ser apilable).
+ */
+export function deserializarItem(datos: ItemSerializado, donde: string): Item {
 	let item: Item;
 	try {
-		item = new Item(datos.definicion, datos.idInstancia);
+		item = new Item(datos.definicion, datos.idInstancia, datos.cantidad ?? 1);
 	} catch (error) {
-		throw new Error(`No se puede reconstruir el item ${ datos.idInstancia } del actor ${ idActor }: ${ (error as Error).message }`);
+		throw new Error(`No se puede reconstruir el item ${ datos.idInstancia } ${ donde }: ${ (error as Error).message }`);
 	}
 	ContadorDeInstancias.reservar(datos.idInstancia);
 	return item;

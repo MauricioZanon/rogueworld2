@@ -58,5 +58,61 @@
 			"colorSimbolo": "#d9a35b"
 		},
 		"peso": 0.3
+	},
+	{
+		"id": "flecha",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "arrow",
+			"plural": "arrows"
+		},
+		"renderComp": {
+			"simbolo": "|",
+			"colorSimbolo": "#c8b48a"
+		},
+		"peso": 0.02,
+		"apilable": true
+	},
+	{
+		"id": "moneda",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "coin",
+			"plural": "coins"
+		},
+		"renderComp": {
+			"simbolo": "$",
+			"colorSimbolo": "#f2c94c"
+		},
+		"peso": 0.01,
+		"apilable": true
+	},
+	{
+		"id": "piedra",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "stone",
+			"plural": "stones"
+		},
+		"renderComp": {
+			"simbolo": "*",
+			"colorSimbolo": "#9a9a9a"
+		},
+		"peso": 0.5,
+		"apilable": true
+	},
+	{
+		"id": "baya",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "berry",
+			"plural": "berries"
+		},
+		"renderComp": {
+			"simbolo": "%",
+			"colorSimbolo": "#c2335a"
+		},
+		"peso": 0.01,
+		"apilable": true
 	}
 ]

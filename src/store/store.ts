@@ -5,6 +5,7 @@ import { PosicionLocal } from '../mapa/Posicion';
 import { Tiempo } from '../utils/tiempo/Tiempo';
 import { IdComando } from '../vistas/gamescreen/controllers/teclas';
 import { Atributo } from '../entidades/stats/tipos';
+import type { ModoDePartida } from '../utils/partida/modo';
 
 /** La vida del jugador como la muestra el sidebar, con la explicación de la máxima (`describirStat`). */
 export type SaludJugador = { actual: number; max: number; explicacion: string };
@@ -12,11 +13,34 @@ export type SaludJugador = { actual: number; max: number; explicacion: string };
 /** Un atributo del jugador como lo muestra el sidebar: el valor efectivo, la base y de dónde sale (`describirStat`). */
 export type StatMostrado = { stat: Atributo; valor: number; base: number; explicacion: string };
 
+/**
+ * Un efecto del jugador como lo muestra el sidebar: su nombre, su descripción (para el `title`), si es perjudicial y
+ * el tiempo que le queda (`tiempoRestante`), o `null` si es permanente.
+ */
+export type EfectoMostrado = { id: string; nombre: string; descripcion: string; perjudicial: boolean; restante: string | null };
+
+/**
+ * La actividad del jugador como la muestra el sidebar (`actividadParaElSidebar`): el nombre (`Descansando` en curso,
+ * `Descansar` pausada), el porcentaje (entero), el detalle del progreso (`12 min de 30 min`) y, pausada, por qué
+ * (`ves un goblin`) y por qué no se puede retomar, si no se puede.
+ */
+export type ActividadMostrada = {
+	nombre: string;
+	enCurso: boolean;
+	porcentaje: number;
+	detalle: string;
+	pausa?: string;
+	motivoParaRetomar?: string;
+};
+
 /** El modo mirar: el tile bajo el cursor y lo que el jugador sabe de él (`describirTile`). */
 export type Mirada = { posicion: PosicionLocal; descripcion: string[] };
 
-/** Un item del inventario, como lo muestra su ventana; la letra, si tiene (no alcanzan para todos). */
-export type ItemMostrado = { letra?: string; nombre: string; simbolo: string; color: string };
+/**
+ * Un item del inventario, como lo muestra su ventana: la letra, si tiene (no alcanzan para todos), el nombre con la
+ * cantidad (`20 arrows`), y la cantidad y el peso de una unidad, para el selector de cantidad al soltar una parte.
+ */
+export type ItemMostrado = { letra?: string; nombre: string; simbolo: string; color: string; cantidad: number; pesoUnitario: number };
 
 /**
  * El inventario abierto: `ver` (tecla i) o `soltar` (tecla d: elegir un item lo suelta), con lo que muestra. Mientras
@@ -41,14 +65,16 @@ export type PuntoEnElMapa = { x: number; y: number; ancho: number; alto: number 
 export type MenuContextual = { posicion: PosicionLocal; punto: PuntoEnElMapa };
 
 /**
- * La ventana abierta sobre el mapa (`CapaDeVentanas`): el inventario, la pregunta de si abandonar la partida (Escape),
- * el menú contextual, la ayuda o las opciones. Mientras hay una, el juego está en pausa (`avanzarElJuego`) y la ventana
- * es la dueña del teclado.
+ * La ventana abierta sobre el mapa (`CapaDeVentanas`): el inventario, la pregunta de si guardar y volver al menú (Escape),
+ * el menú contextual, cuántas unidades recoger de la pila del tile en esa posición (`recogerParte`), la ayuda o las
+ * opciones. Mientras hay una, el juego está en pausa (`avanzarElJuego`) y la ventana es la dueña del teclado.
  */
 export type VentanaAbierta =
 	| ({ tipo: 'inventario' } & VistaInventario)
 	| { tipo: 'abandonar' }
 	| ({ tipo: 'menuContextual' } & MenuContextual)
+	| { tipo: 'recogerParte'; posicion: PosicionLocal }
+	| { tipo: 'descansar' }
 	| { tipo: 'ayuda' }
 	| { tipo: 'opciones' };
 
@@ -83,9 +109,21 @@ type State = {
 	statsJugador: StatMostrado[];
 	setStatsJugador: (stats: StatMostrado[]) => void;
 
+	/** Los efectos del jugador (`efectosParaElSidebar`), copiados por el game loop cuando cambian. */
+	efectosJugador: EfectoMostrado[];
+	setEfectosJugador: (efectos: EfectoMostrado[]) => void;
+
+	/** La actividad del jugador (`actividadParaElSidebar`), o `null`. La copia el game loop cuando cambia. */
+	actividadJugador: ActividadMostrada | null;
+	setActividadJugador: (actividad: ActividadMostrada | null) => void;
+
 	/** Copia de `EventManager.partidaTerminada()`: murió el jugador. */
 	partidaTerminada: boolean;
 	setPartidaTerminada: (terminada: boolean) => void;
+
+	/** El modo de la partida en curso (PART-7): lo fijan `comenzarNuevaPartida` y `cargarPartida`. */
+	modoDePartida: ModoDePartida;
+	setModoDePartida: (modo: ModoDePartida) => void;
 
 	/** El modo mirar (tecla l), o `null` si no está activo. */
 	mirada: Mirada | null;
@@ -137,8 +175,17 @@ export const useStore = create<State>((set) => ({
 	statsJugador: [],
 	setStatsJugador: (stats: StatMostrado[]) => set(() => ({ statsJugador: stats })),
 
+	efectosJugador: [],
+	setEfectosJugador: (efectos: EfectoMostrado[]) => set(() => ({ efectosJugador: efectos })),
+
+	actividadJugador: null,
+	setActividadJugador: (actividadJugador: ActividadMostrada | null) => set(() => ({ actividadJugador })),
+
 	partidaTerminada: false,
 	setPartidaTerminada: (terminada: boolean) => set(() => ({ partidaTerminada: terminada })),
+
+	modoDePartida: 'normal',
+	setModoDePartida: (modoDePartida: ModoDePartida) => set(() => ({ modoDePartida })),
 
 	mirada: null,
 	setMirada: (mirada: Mirada | null) => set(() => ({ mirada })),

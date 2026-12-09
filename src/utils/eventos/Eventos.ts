@@ -1,22 +1,44 @@
+import type { DatosEfecto } from '../../datos/esquemas/efectos';
+import type { DefinicionDeActividad } from '../../entidades/actividades/Actividades';
 import Entidad from '../../entidades/Entidad';
 import type Item from '../../entidades/Item';
 import Tile from '../../mapa/Tile';
 
 /** Los eventos de juego y los datos que lleva cada uno. */
 export type EventosDeJuego = {
-	/** Un actor golpeó a otro. Se emite antes que `muerte` si el golpe es letal. */
-	daño: { atacante: Entidad; objetivo: Entidad; tile: Tile; cantidad: number };
-	/** Un actor mató a otro, que ya no está en el mapa ni en la cola de turnos. */
-	muerte: { atacante: Entidad; objetivo: Entidad; tile: Tile };
-	/** Un actor recogió un item del tile: ya está en su inventario. */
-	recoger: { actor: Entidad; item: Item; tile: Tile };
-	/** Un actor soltó un item de su inventario: ya está en el tile. */
-	soltar: { actor: Entidad; item: Item; tile: Tile };
+	/**
+	 * Un actor atacó a otro (ver `combate.ts`): si acertó, el daño que hizo (0 si la armadura lo absorbió entero), si
+	 * fue crítico y cuánto absorbió la armadura, y si lo mató (después se emite `muerte`).
+	 */
+	ataque: {
+		atacante: Entidad; objetivo: Entidad; tile: Tile;
+		acerto: boolean; critico: boolean; daño: number; absorbido: number; mata: boolean;
+	};
+	/**
+	 * Murió un actor, que ya no está en el mapa ni en la cola de turnos: lo mató `atacante` o, sin atacante, la
+	 * `causa` (el nombre del efecto que lo mató, como "envenenado").
+	 */
+	muerte: { atacante?: Entidad; objetivo: Entidad; tile: Tile; causa?: string };
+	/** El actor recibió un efecto, o se le renovó (ver `Efectos.aplicar`). */
+	efectoAplicado: { actor: Entidad; efecto: DatosEfecto };
+	/** Al actor se le terminó un efecto: venció o se lo quitaron. */
+	efectoTerminado: { actor: Entidad; efecto: DatosEfecto };
+	/** Un actor recogió `cantidad` unidades de un item del tile: `item` es la pila de su inventario en que quedaron. */
+	recoger: { actor: Entidad; item: Item; cantidad: number; tile: Tile };
+	/** Un actor soltó `cantidad` unidades de un item de su inventario: `item` es la pila del tile en que quedaron. */
+	soltar: { actor: Entidad; item: Item; cantidad: number; tile: Tile };
 	/**
 	 * El actor dejó de seguir su camino porque apareció un enemigo a la vista (`enemigo`, el nuevo más cercano) o
 	 * porque recibió daño (sin `enemigo`). No se emite cuando el camino se descarta por un obstáculo.
 	 */
 	caminoInterrumpido: { actor: Entidad; enemigo?: Entidad };
+	/** El actor terminó una actividad (ver `Actividades`): ya no la tiene. */
+	actividadTerminada: { actor: Entidad; actividad: DefinicionDeActividad };
+	/**
+	 * La actividad del actor quedó pausada: `motivo` es la frase de la pausa (`ves un goblin`, `pierdes vida`), con el
+	 * enemigo nuevo a la vista si fue por eso, o `porElJugador` si la detuvo él (con Escape o haciendo otra cosa).
+	 */
+	actividadInterrumpida: { actor: Entidad; actividad: DefinicionDeActividad; motivo: string; enemigo?: Entidad; porElJugador?: true };
 };
 
 export type TipoEvento = keyof EventosDeJuego;
