@@ -1,0 +1,26 @@
+import { Eventos } from '../../utils/eventos/Eventos';
+import Entidad from '../Entidad';
+import { costoDeEquipar, ponerEquipo, ranuraDe } from '../equipo';
+import Item from '../Item';
+
+/**
+ * Le pone al actor un item de su inventario (spec `specs/archivo/equipo.md`, EQA-1): lo que ocupaba sus ranuras vuelve al
+ * inventario en la misma acción. Devuelve `false` (no consume el turno) si no lleva el item o si no se equipa. El
+ * turno cuesta el de la ranura del item más el de las de lo que se quitó (`COSTO_DE_RANURA`). Avisa por `Eventos`
+ * (`equipar`).
+ */
+export default (actor: Entidad, item: Item): boolean => {
+	const items = actor.inventarioComp?.items;
+	const ranura = ranuraDe(item);
+	const indice = items?.indexOf(item) ?? -1;
+	if (indice < 0 || !ranura) {
+		return false;
+	}
+	items.splice(indice, 1);
+	const quitados = ponerEquipo(actor, item);
+	if (actor.aiComp) {
+		actor.aiComp.multiplicadorDeCosto = costoDeEquipar(item, quitados);
+	}
+	Eventos.emitir('equipar', { actor, item, ranura, quitados });
+	return true;
+};

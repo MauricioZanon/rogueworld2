@@ -26,6 +26,10 @@
 		{
 			"fileMatch": ["/src/datos/efectos.json", "/src/datos/efectos/*.json"],
 			"url": "./src/datos/esquemas/efectos.schema.json"
+		},
+		{
+			"fileMatch": ["/src/datos/skills.json", "/src/datos/skills/*.json"],
+			"url": "./src/datos/esquemas/skills.schema.json"
 		}
 	]
 }

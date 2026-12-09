@@ -97,19 +97,15 @@
 		"visionComp": {
 			"rango": 9
 		},
-		"combateComp": {
-			"dañoDesarmado": {
-				"min": 2,
-				"max": 6
-			}
-		},
 		"inventarioComp": {
 			"inicial": [
-				"daga_oxidada",
 				{
 					"id": "moneda",
 					"cantidad": 3
 				}
+			],
+			"equipoInicial": [
+				"daga_oxidada"
 			]
 		},
 		"aiComp": {
@@ -145,15 +141,14 @@
 			"rango": 7
 		},
 		"combateComp": {
-			"dañoDesarmado": {
-				"min": 2,
-				"max": 5
-			},
 			"armaduraNatural": 1
 		},
 		"inventarioComp": {
 			"inicial": [
 				"hueso"
+			],
+			"equipoInicial": [
+				"garrote"
 			]
 		}
 	},

@@ -32,5 +32,15 @@
 				"valor": 4
 			}
 		]
+	},
+	{
+		"id": "saciado",
+		"nombre": "saciado",
+		"descripcion": "Recuperas 1 de vida cada 10 segundos.",
+		"duracion": 120,
+		"periodico": {
+			"cada": 10,
+			"curacion": 1
+		}
 	}
 ]

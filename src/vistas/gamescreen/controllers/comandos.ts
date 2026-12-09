@@ -1,6 +1,7 @@
 import { VentanaAbierta, useStore } from '../../../store/store';
 import { EventManager } from '../../../utils/event-manager/eventManager';
 import { cerrarPuerta, intentarAqui, mirar, moverse, retomarActividad } from './accionesDelJugador';
+import { abrirEquipo } from './controlEquipo';
 import { abrirInventario } from './controlInventario';
 import { DIRECCION_DE_COMANDO, IDS_COMANDOS, IdComando } from './teclas';
 
@@ -32,11 +33,15 @@ export const COMANDOS: Readonly<Record<IdComando, Comando>> = {
 	descansar: { id: 'descansar', nombre: 'Descansar', grupo: 'Acciones', ejecutar: abrirDescansar },
 	retomar: { id: 'retomar', nombre: 'Retomar', grupo: 'Acciones', ejecutar: retomarActividad },
 	recoger: { id: 'recoger', nombre: 'Recoger', grupo: 'Acciones', ejecutar: () => intentarAqui('recoger') },
+	usar: { id: 'usar', nombre: 'Usar', grupo: 'Acciones', ejecutar: () => abrirInventario('usar') },
+	comer: { id: 'comer', nombre: 'Comer o beber', grupo: 'Acciones', ejecutar: () => abrirInventario('comer') },
 	soltar: { id: 'soltar', nombre: 'Soltar', grupo: 'Acciones', ejecutar: () => abrirInventario('soltar') },
 	cerrar: { id: 'cerrar', nombre: 'Cerrar una puerta', grupo: 'Acciones', ejecutar: cerrarPuerta },
 	subir: { id: 'subir', nombre: 'Subir', grupo: 'Acciones', ejecutar: () => intentarAqui('subir') },
 	bajar: { id: 'bajar', nombre: 'Bajar', grupo: 'Acciones', ejecutar: () => intentarAqui('bajar') },
 	inventario: { id: 'inventario', nombre: 'Inventario', grupo: 'Interfaz', ejecutar: () => abrirInventario('ver') },
+	equipo: { id: 'equipo', nombre: 'Equipo', grupo: 'Interfaz', ejecutar: abrirEquipo },
+	personaje: { id: 'personaje', nombre: 'Personaje', grupo: 'Interfaz', ejecutar: () => abrirVentana({ tipo: 'personaje' }) },
 	mirar: { id: 'mirar', nombre: 'Mirar', grupo: 'Interfaz', ejecutar: mirarDesdeElJugador },
 	ayuda: { id: 'ayuda', nombre: 'Ayuda', grupo: 'Interfaz', ejecutar: () => abrirVentana({ tipo: 'ayuda' }) },
 	opciones: { id: 'opciones', nombre: 'Opciones', grupo: 'Interfaz', ejecutar: () => abrirVentana({ tipo: 'opciones' }) },
@@ -62,7 +67,7 @@ function abrirDescansar(): void {
 	abrirVentana({ tipo: 'descansar' });
 }
 
-/** La ayuda y las opciones se abren también con la partida terminada (PANT-4). */
+/** La ayuda, las opciones y el personaje se abren también con la partida terminada (PANT-4): solo muestran. */
 function abrirVentana(ventana: VentanaAbierta): void {
 	useStore.getState().setVentana(ventana);
 }

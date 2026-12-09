@@ -1,0 +1,75 @@
+import { Eventos } from '../../utils/eventos/Eventos';
+import type Entidad from '../Entidad';
+import { Stats } from '../stats/stats';
+import { NIVEL_MAXIMO_DE_SKILL, experienciaParaNivel, nivelDeExperiencia } from './niveles';
+import { RegistroDeSkills } from './RegistroDeSkills';
+
+export { NIVEL_MAXIMO_DE_SKILL, experienciaParaNivel, nivelDeExperiencia };
+export { skillDelAtaque, aplicaAhora, modificadoresDeLaSkill } from './bonificaciones';
+
+/** Cuánta experiencia da cada práctica antes del `aprendizaje`. */
+export const PRACTICA_POR_USO = 1;
+
+/** Dónde está una skill: su nivel, su experiencia y el tramo hacia el próximo nivel. */
+export type ProgresoDeSkill = {
+	nivel: number,
+	experiencia: number,
+	/** La experiencia del nivel actual. */
+	desde: number,
+	/** La del próximo; en el máximo, `null`. */
+	hasta: number | null,
+	/** De 0 a 1, cuánto del tramo hizo; en el máximo, 1. */
+	fraccion: number,
+};
+
+/** Sin errores de redondeo al sumar prácticas de 1.2... */
+function redondear(valor: number): number {
+	return Math.round(valor * 1e6) / 1e6;
+}
+
+/**
+ * Las skills de un actor (spec `specs/archivo/skills-y-practica.md`): suben al usarlas. El estado es solo la experiencia de
+ * cada una (`actor.skills`); el nivel se deduce de ella (`niveles.ts`) y lo que dan, de su nivel y del equipo
+ * (`bonificaciones.ts`, que `Stats` suma en cada lectura).
+ */
+export const Skills = {
+
+	/** La experiencia de la skill (0 si nunca la practicó). */
+	experiencia(entidad: Entidad, id: string): number {
+		return entidad.skills?.[id] ?? 0;
+	},
+
+	nivel(entidad: Entidad, id: string): number {
+		return nivelDeExperiencia(Skills.experiencia(entidad, id));
+	},
+
+	progreso(entidad: Entidad, id: string): ProgresoDeSkill {
+		const experiencia = Skills.experiencia(entidad, id);
+		const nivel = nivelDeExperiencia(experiencia);
+		const desde = experienciaParaNivel(nivel);
+		if (nivel >= NIVEL_MAXIMO_DE_SKILL) {
+			return { nivel, experiencia, desde, hasta: null, fraccion: 1 };
+		}
+		const hasta = experienciaParaNivel(nivel + 1);
+		return { nivel, experiencia, desde, hasta, fraccion: (experiencia - desde) / (hasta - desde) };
+	},
+
+	/**
+	 * El actor practica la skill (SKM-3): suma `puntos × aprendizaje / 100` a su experiencia, sin pasar de la del nivel
+	 * máximo. Si subió de nivel, emite `skillSubio` una vez, con el nivel nuevo, y lo devuelve; si no, `null`. No usa el
+	 * `RNG`. Lanza `Skill desconocida` si la skill no existe.
+	 */
+	practicar(actor: Entidad, id: string, puntos = PRACTICA_POR_USO): number | null {
+		const skill = RegistroDeSkills.obtener(id);
+		const antes = Skills.nivel(actor, id);
+		if (antes >= NIVEL_MAXIMO_DE_SKILL) return null;
+		const ganancia = puntos * Stats.valor(actor, 'aprendizaje') / 100;
+		const tope = experienciaParaNivel(NIVEL_MAXIMO_DE_SKILL);
+		actor.skills = { ...(actor.skills ?? {}), [id]: Math.min(tope, redondear(Skills.experiencia(actor, id) + ganancia)) };
+		const despues = Skills.nivel(actor, id);
+		if (despues === antes) return null;
+		Eventos.emitir('skillSubio', { actor, skill, nivel: despues });
+		return despues;
+	},
+
+};

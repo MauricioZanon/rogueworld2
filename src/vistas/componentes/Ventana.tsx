@@ -51,6 +51,8 @@ type Props = {
 	alPresionarTecla?: (tecla: Tecla) => boolean;
 	/** Para abrirla junto al cursor (el menú contextual) en vez de centrada, sin oscurecer el mapa. */
 	junto?: { punto: PuntoEnElMapa; separacion: number };
+	/** Una clase más para la ventana, para darle un tamaño propio (`ventana-personaje`). */
+	clase?: string;
 	children: React.ReactNode;
 };
 
@@ -63,7 +65,7 @@ type Props = {
  * Ninguna tecla llega al juego. La pausa del juego depende de que la ventana esté en el store (`avanzarElJuego`), no de
  * este componente.
  */
-export default function Ventana({ titulo, alCerrar, alPresionarTecla, junto, children }: Props): React.JSX.Element {
+export default function Ventana({ titulo, alCerrar, alPresionarTecla, junto, clase, children }: Props): React.JSX.Element {
 
 	const delContenido = useRef<ManejadorDeTecla[]>([]);
 	const capturarParaElContenido: Capturar = useCallback((manejador) => {
@@ -88,7 +90,7 @@ export default function Ventana({ titulo, alCerrar, alPresionarTecla, junto, chi
 	return (
 		<FondoDeVentana alClic={ alCerrar } transparente={ !!junto }>
 			<div
-				className={ 'ventana' + (junto ? ' junto-al-cursor' : '') }
+				className={ 'ventana' + (junto ? ' junto-al-cursor' : '') + (clase ? ` ${ clase }` : '') }
 				style={ junto ? estiloJuntoAlCursor(junto.punto, junto.separacion) : undefined }
 				role="dialog"
 				aria-modal="true"

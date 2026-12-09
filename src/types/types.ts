@@ -29,7 +29,8 @@ export const IDS_ENTIDADES = [
 	'pared_tierra', 'pared_piedra', 'pared_madera', 'pared_ladrillo',
 	'reja_hierro', 'puerta_cerrada', 'puerta_abierta', 'agua_poco_profunda', 'agua_profunda',
 	'escalera_bajada', 'escalera_subida', 'tumba', 'sarcofago', 'huesos', 'altar',
-	'daga_oxidada', 'espada_corta', 'escudo_madera', 'hueso', 'pan', 'flecha', 'moneda', 'piedra',
+	'daga_oxidada', 'espada_corta', 'espada_larga', 'escudo_madera', 'garrote', 'hacha', 'lanza', 'armadura_cuero', 'cota_malla', 'hueso', 'pan', 'flecha', 'moneda', 'piedra',
+	'pocion_curacion', 'hierba_curativa', 'antidoto',
 	'goblin', 'esqueleto', 'zombi', 'jugador',
 ] as const;
 

@@ -254,6 +254,12 @@
 										}
 									]
 								}
+							},
+							"equipoInicial": {
+								"type": "array",
+								"items": {
+									"type": "string"
+								}
 							}
 						},
 						"additionalProperties": false
@@ -481,6 +487,12 @@
 											"additionalProperties": false
 										}
 									]
+								}
+							},
+							"equipoInicial": {
+								"type": "array",
+								"items": {
+									"type": "string"
 								}
 							}
 						},
@@ -714,6 +726,12 @@
 											"additionalProperties": false
 										}
 									]
+								}
+							},
+							"equipoInicial": {
+								"type": "array",
+								"items": {
+									"type": "string"
 								}
 							}
 						},

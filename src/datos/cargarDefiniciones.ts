@@ -1,13 +1,18 @@
 import { existeEstado } from '../entidades/AI-states/estados';
 import Entidad from '../entidades/Entidad';
+import { Ranura } from '../entidades/ranuras';
 import { Tipo } from '../entidades/Tipos';
-import { Definicion, esquemaActor, esquemaDefinicion, esquemaFeature, esquemaItem, esquemaTerreno } from './esquemas/definiciones';
+import {
+	Definicion, DefinicionActor, DefinicionItem, esquemaActor, esquemaDefinicion, esquemaFeature, esquemaItem, esquemaTerreno
+} from './esquemas/definiciones';
 import { esquemaAbstracta } from './esquemas/plantillas';
 import { z } from './esquemas/zod';
 import { cargarEfectos, TIPO_EFECTOS } from './cargarEfectos';
 import { cargarFacciones, TIPO_FACCIONES } from './cargarFacciones';
+import { cargarSkills, TIPO_SKILLS } from './cargarSkills';
 import { DatosEfecto } from './esquemas/efectos';
 import { DatosFaccion } from './esquemas/facciones';
+import { AplicaDeSkill, DatosSkill } from './esquemas/skills';
 import { resolverHerencia } from './herencia';
 import type { ArchivoDeDatos } from './index';
 
@@ -42,6 +47,8 @@ export type DefinicionesCargadas = {
 	facciones: DatosFaccion[],
 	/** Los efectos de `efectos.json` (ver `cargarEfectos`). */
 	efectos: DatosEfecto[],
+	/** Las skills de `skills.json` (ver `cargarSkills`), en orden. */
+	skills: DatosSkill[],
 };
 
 /**
@@ -58,7 +65,10 @@ export type DefinicionesCargadas = {
  * - Si hay errores, lanza uno solo que los lista todos, cada uno con el archivo, el id de la definición y la ruta
  *   del campo (`actores.json: goblin: statsComp.base.STR: ...`).
  * - Los archivos de facciones (`facciones.json`) no son definiciones: los valida `cargarFacciones`, y el `faccion` de
- *   cada actor tiene que ser una de ellas. Los de efectos (`efectos.json`) tampoco: los valida `cargarEfectos`.
+ *   cada actor tiene que ser una de ellas. Los de efectos (`efectos.json`) tampoco: los valida `cargarEfectos`, y los
+ *   de `usoComp.efectos` y `usoComp.quitaEfectos` de cada item tienen que ser de ellos. Los de skills (`skills.json`)
+ *   tampoco: los valida `cargarSkills`, y la `skill` de cada arma tiene que ser una de ataque, y la de cada armadura,
+ *   una de equipo.
  * - Convierte `flags` en `Set`.
  * - Avisa una sola vez por cada estado de IA inexistente; esas entidades usan su estado `idle` en su lugar.
  */
@@ -69,13 +79,16 @@ export function cargarDefiniciones(archivos: ArchivoDeDatos[]): DefinicionesCarg
 	const esDeFacciones = ({ ruta }: ArchivoDeDatos): boolean => tipoDeRuta(ruta) === TIPO_FACCIONES;
 	const esDeEfectos = ({ ruta }: ArchivoDeDatos): boolean => tipoDeRuta(ruta) === TIPO_EFECTOS;
 	const { facciones, errores: erroresDeFacciones } = cargarFacciones(archivos.filter(esDeFacciones));
+	const esDeSkills = ({ ruta }: ArchivoDeDatos): boolean => tipoDeRuta(ruta) === TIPO_SKILLS;
 	const { efectos, errores: erroresDeEfectos } = cargarEfectos(archivos.filter(esDeEfectos));
-	errores.push(...erroresDeFacciones, ...erroresDeEfectos);
+	const { skills, errores: erroresDeSkills } = cargarSkills(archivos.filter(esDeSkills));
+	errores.push(...erroresDeFacciones, ...erroresDeEfectos, ...erroresDeSkills);
 
-	archivos.filter((archivo) => !esDeFacciones(archivo) && !esDeEfectos(archivo)).forEach(({ ruta, datos }) => {
+	const esDeDefiniciones = (archivo: ArchivoDeDatos): boolean => !esDeFacciones(archivo) && !esDeEfectos(archivo) && !esDeSkills(archivo);
+	archivos.filter(esDeDefiniciones).forEach(({ ruta, datos }) => {
 		const nombre = tipoDeRuta(ruta);
 		if (!(nombre in TIPOS_DE_DATOS)) {
-			const esperados = [...Object.keys(TIPOS_DE_DATOS), TIPO_FACCIONES, TIPO_EFECTOS].map((tipo) => `${ tipo }.json`).join(', ');
+			const esperados = [...Object.keys(TIPOS_DE_DATOS), TIPO_FACCIONES, TIPO_EFECTOS, TIPO_SKILLS].map((tipo) => `${ tipo }.json`).join(', ');
 			errores.push(`${ ruta }: tipo de datos desconocido "${ nombre }" (se esperaba ${ esperados }, o un archivo en esa carpeta)`);
 			return;
 		}
@@ -125,6 +138,8 @@ export function cargarDefiniciones(archivos: ArchivoDeDatos[]): DefinicionesCarg
 
 	errores.push(...idsRepetidos(ubicados), ...referenciasInvalidas(ubicados, validos, new Set(abstractas)));
 	errores.push(...faccionesInexistentes(validos, new Set(facciones.map(({ id }) => id))));
+	errores.push(...efectosDeUsoInexistentes(validos, new Set(efectos.map(({ id }) => id))));
+	errores.push(...skillsDeEquipoInvalidas(validos, new Map(skills.map((skill) => [skill.id, skill]))));
 
 	if (errores.length) {
 		throw new Error(`Datos de entidades inválidos (${ errores.length } errores):\n${ errores.map((error) => `- ${ error }`).join('\n') }`);
@@ -138,7 +153,31 @@ export function cargarDefiniciones(archivos: ArchivoDeDatos[]): DefinicionesCarg
 		abstractas,
 		facciones,
 		efectos,
+		skills,
 	};
+}
+
+/**
+ * La `skill` de un arma (`armaComp`) tiene que ser una skill de ataque, y la de una armadura (`armaduraComp`), una de
+ * equipo (ver `entidades/skills/bonificaciones.ts`).
+ */
+function skillsDeEquipoInvalidas(validos: DefinicionUbicada[], skills: Map<string, DatosSkill>): string[] {
+	const errores: string[] = [];
+	validos.forEach(({ definicion, ruta }) => {
+		if (definicion.tipo !== Tipo.ITEM) return;
+		const revisar = (campo: string, id: string | undefined, esperado: AplicaDeSkill): void => {
+			if (id === undefined) return;
+			const skill = skills.get(id);
+			if (!skill) {
+				errores.push(`${ ruta }: ${ definicion.id }: ${ campo }: no existe la skill: ${ id }`);
+			} else if (skill.aplica !== esperado) {
+				errores.push(`${ ruta }: ${ definicion.id }: ${ campo }: ${ id } no es una skill de ${ esperado } (es de ${ skill.aplica })`);
+			}
+		};
+		revisar('armaComp.skill', definicion.armaComp?.skill, 'ataque');
+		revisar('armaduraComp.skill', definicion.armaduraComp?.skill, 'equipo');
+	});
+	return errores;
 }
 
 /** El `faccion` de cada actor tiene que ser una facción de `facciones.json`. */
@@ -146,6 +185,22 @@ function faccionesInexistentes(validos: DefinicionUbicada[], facciones: Set<stri
 	return validos
 		.filter(({ definicion }) => definicion.tipo === Tipo.ACTOR && definicion.faccion !== undefined && !facciones.has(definicion.faccion))
 		.map(({ definicion, ruta }) => `${ ruta }: ${ definicion.id }: faccion: no es una facción existente: ${ (definicion as { faccion: string }).faccion }`);
+}
+
+/** Los efectos que aplica o quita un item al usarse (`usoComp`) tienen que ser de `efectos.json`. */
+function efectosDeUsoInexistentes(validos: DefinicionUbicada[], efectos: Set<string>): string[] {
+	const errores: string[] = [];
+	validos.forEach(({ definicion, ruta }) => {
+		if (definicion.tipo !== Tipo.ITEM || !definicion.usoComp) return;
+		(['efectos', 'quitaEfectos'] as const).forEach((campo) => {
+			(definicion.usoComp[campo] ?? []).forEach((id, i) => {
+				if (!efectos.has(id)) {
+					errores.push(`${ ruta }: ${ definicion.id }: usoComp.${ campo }.${ i }: no existe el efecto: ${ id }`);
+				}
+			});
+		});
+	});
+	return errores;
 }
 
 /**
@@ -232,6 +287,7 @@ function referenciasInvalidas(ubicados: DatoUbicado[], validos: DefinicionUbicad
 					errores.push(`${ ruta }: ${ definicion.id }: inventarioComp.inicial.${ i }.cantidad: ${ id } no es apilable: no puede haber más de 1`);
 				}
 			});
+			errores.push(...equipoInicialInvalido(definicion, ruta, (id) => validarReferencia(definicion, ruta, 'inventarioComp.equipoInicial', id, Tipo.ITEM)));
 		}
 		if (definicion.tipo !== Tipo.TERRENO) return;
 		const piso = validarReferencia(definicion, ruta, 'pisoEquivalente', definicion.pisoEquivalente, Tipo.TERRENO);
@@ -242,6 +298,37 @@ function referenciasInvalidas(ubicados: DatoUbicado[], validos: DefinicionUbicad
 		validarReferencia(definicion, ruta, 'cerrar', definicion.cerrar, Tipo.TERRENO);
 	});
 	return errores;
+}
+
+/**
+ * Los items de `inventarioComp.equipoInicial` tienen que ser equipables (`referido` valida que sean items existentes)
+ * y no pueden ocupar la misma ranura, contando las dos manos de un arma a dos manos.
+ */
+function equipoInicialInvalido(actor: DefinicionActor, ruta: string, referido: (id: string) => Definicion | null): string[] {
+	const errores: string[] = [];
+	const ocupadas = new Map<Ranura, string>();
+	(actor.inventarioComp?.equipoInicial ?? []).forEach((id) => {
+		const item = referido(id);
+		if (item?.tipo !== Tipo.ITEM) return;
+		const ranuras = ranurasDeLosDatos(item);
+		if (ranuras.length === 0) {
+			errores.push(`${ ruta }: ${ actor.id }: inventarioComp.equipoInicial: ${ id } no se puede equipar (no tiene armaComp ni armaduraComp)`);
+		}
+		ranuras.forEach((ranura) => {
+			const otro = ocupadas.get(ranura);
+			if (otro) {
+				errores.push(`${ ruta }: ${ actor.id }: inventarioComp.equipoInicial: ${ id } y ${ otro } ocupan la misma ranura (${ ranura })`);
+			}
+			ocupadas.set(ranura, id);
+		});
+	});
+	return errores;
+}
+
+/** Las ranuras que ocupa un item según sus datos (las mismas que `ranurasQueOcupa` en `entidades/equipo.ts`). */
+function ranurasDeLosDatos(item: DefinicionItem): Ranura[] {
+	if (item.armaComp) return item.armaComp.dosManos ? ['manoPrincipal', 'manoSecundaria'] : ['manoPrincipal'];
+	return item.armaduraComp ? [item.armaduraComp.ranura] : [];
 }
 
 function nombreSingular(tipo: Tipo): string {

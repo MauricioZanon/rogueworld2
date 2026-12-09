@@ -8,6 +8,7 @@ import { EventManager } from '../utils/event-manager/eventManager';
 import { Tipo } from './Tipos';
 import { ContadorDeInstancias } from './contadorDeInstancias';
 import { agregarAlInventario } from './inventario';
+import { ponerEquipo } from './equipo';
 import { mezclarColores, VARIACION_MAXIMA_FONDO } from '../utils/colores/colores';
 
 export default class EntidadFactory {
@@ -22,7 +23,7 @@ export default class EntidadFactory {
 
 	/**
 	 * Una instancia nueva de un actor (`Actor`): lee los datos de su definición y tiene su propio estado. La agrega a
-	 * la cola de turnos si tiene IA y le da los items iniciales de su inventario. Los terrenos y las features no se
+	 * la cola de turnos si tiene IA y le da los items iniciales de su inventario y su equipo inicial, puesto. Los terrenos y las features no se
 	 * instancian, y los items se crean con `crearItem`.
 	 */
 	public static crearEntidad(id: IdEntidad): Actor {
@@ -38,6 +39,10 @@ export default class EntidadFactory {
 		definicion.inventarioComp?.inicial?.forEach((inicial) => {
 			const { id: idItem, cantidad } = typeof inicial === 'string' ? { id: inicial, cantidad: 1 } : inicial;
 			agregarAlInventario(actor, EntidadFactory.crearItem(idItem as IdEntidad, cantidad));
+		});
+		// Los del equipo inicial también: son equipables y no comparten ranura. Se ponen sin costo ni eventos.
+		definicion.inventarioComp?.equipoInicial?.forEach((idItem) => {
+			ponerEquipo(actor, EntidadFactory.crearItem(idItem as IdEntidad));
 		});
 		if (actor.aiComp) {
 			EventManager.agregar(actor);

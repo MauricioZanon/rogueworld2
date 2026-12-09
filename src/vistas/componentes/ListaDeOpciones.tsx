@@ -15,6 +15,11 @@ export type Opcion = {
 	motivo?: string;
 	/** El grupo de la opción: se muestra un encabezado antes de la primera de cada grupo. */
 	grupo?: string;
+	/**
+	 * Más información sobre la opción (qué cambia si se equipa un item): se ve debajo de la lista mientras está
+	 * resaltada, con el mouse o con las flechas.
+	 */
+	detalle?: readonly string[];
 };
 
 type Props = {
@@ -24,6 +29,12 @@ type Props = {
 	alElegir: (opcion: Opcion) => void;
 	/** La opción resaltada al montarse; por defecto, la primera. */
 	inicial?: number;
+	/**
+	 * El detalle va en una columna al lado de la lista, siempre visible (también vacío, para que el tamaño no cambie), y la
+	 * lista se desplaza sola: para listas largas con detalles largos (la pantalla del personaje). La ventana tiene que
+	 * darle una altura (ver `.ventana-personaje`).
+	 */
+	detalleAlLado?: boolean;
 };
 
 const ARRIBA: Tecla[] = ['ArrowUp', 'Numpad8'];
@@ -32,9 +43,10 @@ const ABAJO: Tecla[] = ['ArrowDown', 'Numpad2'];
 /**
  * Una lista para elegir (VENT-1): con un clic, con la letra o la tecla de una opción, o con las flechas (y el 8 y el 2
  * del numpad) y Enter. La opción resaltada sigue al mouse y a las flechas. Una opción con `motivo` está deshabilitada:
- * el motivo se ve a su lado, en gris, y elegirla no la elige, solo lo repite debajo de la lista.
+ * el motivo se ve a su lado, en gris, y elegirla no la elige, solo lo repite debajo de la lista. El `detalle` de la
+ * opción resaltada se ve debajo de la lista.
  */
-export default function ListaDeOpciones({ etiqueta, opciones, alElegir, inicial = 0 }: Props): React.JSX.Element {
+export default function ListaDeOpciones({ etiqueta, opciones, alElegir, inicial = 0, detalleAlLado = false }: Props): React.JSX.Element {
 
 	const [resaltada, setResaltada] = useState(inicial);
 	const [motivo, setMotivo] = useState<string | null>(null);
@@ -43,6 +55,7 @@ export default function ListaDeOpciones({ etiqueta, opciones, alElegir, inicial 
 	// Las teclas pueden llegar antes de que React vuelva a renderizar: la resaltada se lee de acá.
 	const indiceActual = useRef(indice);
 	indiceActual.current = indice;
+	const lista = useRef<HTMLUListElement>(null);
 
 	function resaltar(i: number): void {
 		indiceActual.current = i;
@@ -57,9 +70,13 @@ export default function ListaDeOpciones({ etiqueta, opciones, alElegir, inicial 
 		if (!opcion.motivo) alElegir(opcion);
 	}
 
+	/** Con las flechas, la resaltada se lleva a la vista si la lista se desplaza (con el mouse ya se ve). */
 	function mover(paso: number): void {
 		if (opciones.length === 0) return;
-		resaltar((indiceActual.current + paso + opciones.length) % opciones.length);
+		const i = (indiceActual.current + paso + opciones.length) % opciones.length;
+		resaltar(i);
+		// jsdom no tiene `scrollIntoView`.
+		lista.current?.querySelectorAll('[role="option"]')[i]?.scrollIntoView?.({ block: 'nearest' });
 	}
 
 	useTeclado((evento) => {
@@ -83,8 +100,8 @@ export default function ListaDeOpciones({ etiqueta, opciones, alElegir, inicial 
 	});
 
 	return (
-		<div className="lista-de-opciones">
-			<ul role="listbox" aria-label={ etiqueta }>
+		<div className={ 'lista-de-opciones' + (detalleAlLado ? ' detalle-al-lado' : '') }>
+			<ul role="listbox" aria-label={ etiqueta } ref={ lista }>
 				{ opciones.map((opcion, i) => (
 					<React.Fragment key={ opcion.id }>
 						{ opcion.grupo && opcion.grupo !== opciones[i - 1]?.grupo && (
@@ -107,6 +124,11 @@ export default function ListaDeOpciones({ etiqueta, opciones, alElegir, inicial 
 					</React.Fragment>
 				)) }
 			</ul>
+			{ (detalleAlLado || opciones[indice]?.detalle?.length > 0) && (
+				<div className="lista-detalle" aria-live="polite">
+					{ (opciones[indice]?.detalle ?? []).map((linea) => <div key={ linea }>{ linea }</div>) }
+				</div>
+			) }
 			{ motivo && <div role="status" className="lista-motivo">{ motivo }</div> }
 		</div>
 	);

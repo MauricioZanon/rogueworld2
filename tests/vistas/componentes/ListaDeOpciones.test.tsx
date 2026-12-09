@@ -147,3 +147,58 @@ describe('ListaDeOpciones (VENT-1)', () => {
 	});
 
 });
+
+describe('el detalle al lado de la lista', () => {
+
+	const CON_DETALLE: Opcion[] = [
+		{ id: 'fuerza', texto: 'Fuerza', detalle: ['Suma al daño.'] },
+		{ id: 'nada', texto: 'Nada' },
+		{ id: 'esquiva', texto: 'Esquiva', detalle: ['Te aparta de los golpes.', 'Esquiva 10: DEX 10'] },
+	];
+
+	function renderizarAlLado(): HTMLElement {
+		const { container } = render(<ListaDeOpciones etiqueta="Stats" opciones={ CON_DETALLE } alElegir={ alElegir } detalleAlLado />);
+		return container;
+	}
+
+	test('el panel del detalle siempre está, también vacío, para que el tamaño no cambie', () => {
+		const container = renderizarAlLado();
+
+		expect(container.querySelector('.lista-de-opciones.detalle-al-lado')).not.toBeNull();
+		expect(container.querySelector('.lista-detalle')).toHaveTextContent('Suma al daño.');
+
+		teclear('ArrowDown');
+
+		expect(container.querySelector('.lista-detalle')).not.toBeNull();
+		expect(container.querySelector('.lista-detalle')).toHaveTextContent('');
+
+		fireEvent.mouseEnter(screen.getByRole('option', { name: 'Esquiva' }));
+
+		expect(container.querySelector('.lista-detalle')).toHaveTextContent('Te aparta de los golpes.Esquiva 10: DEX 10');
+	});
+
+	test('sin detalleAlLado y sin detalle | no dibuja el panel', () => {
+		const { container } = render(<ListaDeOpciones etiqueta="Items" opciones={ OPCIONES } alElegir={ alElegir } />);
+
+		expect(container.querySelector('.lista-detalle')).toBeNull();
+	});
+
+});
+
+describe('la opción resaltada con las flechas se ve', () => {
+
+	test('moverse con las flechas | la lleva a la vista de la lista', () => {
+		// jsdom no lo tiene: sin él, la lista no lo llama.
+		const original = Element.prototype.scrollIntoView;
+		const scrollIntoView = jest.fn();
+		Element.prototype.scrollIntoView = scrollIntoView;
+		renderizar();
+
+		teclear('ArrowDown');
+
+		expect(scrollIntoView).toHaveBeenCalledWith({ block: 'nearest' });
+		expect(scrollIntoView.mock.contexts[scrollIntoView.mock.contexts.length - 1]).toHaveTextContent('Daga');
+		Element.prototype.scrollIntoView = original;
+	});
+
+});

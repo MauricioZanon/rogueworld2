@@ -229,10 +229,10 @@ describe('pilas en el inventario (PILE-7, PILE-8)', () => {
 		expect(jugador.inventarioComp.items).not.toContain(monedas);
 	});
 
-	test('un goblin | empieza con la daga y una pila de 3 monedas', () => {
+	test('un goblin | empieza con una pila de 3 monedas (y la daga puesta)', () => {
 		const goblin = EntidadFactory.crearEntidad('goblin');
 
-		expect(goblin.inventarioComp.items.map((i) => [i.id, i.cantidad])).toEqual([['daga_oxidada', 1], ['moneda', 3]]);
+		expect(goblin.inventarioComp.items.map((i) => [i.id, i.cantidad])).toEqual([['moneda', 3]]);
 	});
 
 	test('muere un goblin con 3 monedas sobre un tile con 2 monedas | el tile tiene una pila de 5', () => {

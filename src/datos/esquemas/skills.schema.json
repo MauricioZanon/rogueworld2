@@ -1,0 +1,74 @@
+{
+	"$schema": "https://json-schema.org/draft/2020-12/schema",
+	"type": "array",
+	"items": {
+		"type": "object",
+		"properties": {
+			"id": {
+				"type": "string",
+				"pattern": "^[a-z][a-z0-9_]*$"
+			},
+			"nombre": {
+				"type": "string",
+				"pattern": "\\S"
+			},
+			"descripcion": {
+				"type": "string",
+				"pattern": "\\S"
+			},
+			"aplica": {
+				"type": "string",
+				"enum": [
+					"ataque",
+					"equipo",
+					"siempre"
+				]
+			},
+			"porNivel": {
+				"minItems": 1,
+				"type": "array",
+				"items": {
+					"type": "object",
+					"properties": {
+						"stat": {
+							"type": "string",
+							"enum": [
+								"STR",
+								"DEX",
+								"INT",
+								"CUN",
+								"WIS",
+								"CON",
+								"saludMaxima",
+								"pesoMaximo",
+								"velocidad",
+								"rangoVision",
+								"punteria",
+								"esquiva",
+								"armadura",
+								"critico",
+								"aprendizaje"
+							]
+						},
+						"valor": {
+							"type": "number"
+						}
+					},
+					"required": [
+						"stat",
+						"valor"
+					],
+					"additionalProperties": false
+				}
+			}
+		},
+		"required": [
+			"id",
+			"nombre",
+			"descripcion",
+			"aplica",
+			"porNivel"
+		],
+		"additionalProperties": false
+	}
+}

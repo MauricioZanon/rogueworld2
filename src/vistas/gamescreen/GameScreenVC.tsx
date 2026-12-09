@@ -25,6 +25,7 @@ import { escucharItems } from './utils/mensajesDeItems';
 import { escucharCamino } from './utils/mensajesDeCamino';
 import { escucharEfectos } from './utils/mensajesDeEfectos';
 import { escucharActividades } from './utils/mensajesDeActividades';
+import { escucharSkills } from './utils/mensajesDeSkills';
 import { CELDAS_DEL_MAPA, Grilla, ajustarGrilla, celdaEnLaGrilla, posicionEnCanvas } from './utils/celdas';
 import { sincronizarTooltip } from './utils/tooltip';
 
@@ -77,6 +78,7 @@ export default function GameScreenVC(): React.JSX.Element {
 	useEffect(() => escucharCamino(), []);
 	useEffect(() => escucharEfectos(), []);
 	useEffect(() => escucharActividades(), []);
+	useEffect(() => escucharSkills(), []);
 	// Cerrar la ventana guarda la partida en curso (PART-4).
 	useEffect(() => Partida.guardarAlCerrar(), []);
 

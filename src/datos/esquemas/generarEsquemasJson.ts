@@ -1,6 +1,7 @@
 import { esquemaActor, esquemaFeature, esquemaItem, esquemaTerreno } from './definiciones';
 import { esquemaEfecto } from './efectos';
 import { esquemaFaccion } from './facciones';
+import { esquemaSkill } from './skills';
 import { esquemaEntrada } from './plantillas';
 import { z } from './zod';
 
@@ -19,6 +20,8 @@ const ARCHIVOS = {
 	facciones: z.array(esquemaFaccion),
 	// Los efectos tampoco.
 	efectos: z.array(esquemaEfecto),
+	// Ni las skills.
+	skills: z.array(esquemaSkill),
 };
 
 export function generarEsquemasJson(): Record<string, object> {

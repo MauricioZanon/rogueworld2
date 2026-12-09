@@ -5,8 +5,10 @@ import DialogoDeConfirmacion from '../../componentes/DialogoDeConfirmacion';
 import MenuContextual from './MenuContextual';
 import VentanaAyuda from './VentanaAyuda';
 import VentanaDescansar from './VentanaDescansar';
+import VentanaEquipo from './VentanaEquipo';
 import VentanaInventario from './VentanaInventario';
 import VentanaOpciones from './VentanaOpciones';
+import VentanaPersonaje from './VentanaPersonaje';
 import VentanaRecogerParte from './VentanaRecogerParte';
 import { Partida } from '../../../utils/partida/Partida';
 import { MensajeConsola } from '../utils/MensajeConsola';
@@ -30,6 +32,10 @@ export default function CapaDeVentanas(): React.JSX.Element | null {
 			return <VentanaRecogerParte posicion={ ventana.posicion } />;
 		case 'descansar':
 			return <VentanaDescansar />;
+		case 'equipo':
+			return <VentanaEquipo />;
+		case 'personaje':
+			return <VentanaPersonaje />;
 		case 'ayuda':
 			return <VentanaAyuda />;
 		case 'opciones':

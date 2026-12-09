@@ -1,6 +1,9 @@
 import { Tipo } from '../../entidades/Tipos';
 import { FLAGS } from '../../types/types';
-import { esquemaCombate, esquemaIA, esquemaInventario, esquemaMovimiento, esquemaNombre, esquemaRender, esquemaStats, esquemaVision } from './componentes';
+import {
+	esquemaArma, esquemaArmadura, esquemaCombate, esquemaIA, esquemaInventario, esquemaMovimiento, esquemaNombre, esquemaRender, esquemaStats, esquemaUso,
+	esquemaVision
+} from './componentes';
 import { z } from './zod';
 
 /** Formato de los ids de las definiciones: minúsculas, dígitos y guiones bajos, empezando por una letra. */
@@ -74,6 +77,19 @@ export const esquemaItem = z.strictObject({
 	peso: z.number().nonnegative(),
 	/** Varias unidades forman una pila: un solo item con `cantidad`. Sin el campo, no. */
 	apilable: z.boolean().optional(),
+	/** Se empuña en la mano principal (ver `entidades/equipo.ts`). */
+	armaComp: esquemaArma.optional(),
+	/** Se lleva puesto en su ranura (ver `entidades/equipo.ts`). */
+	armaduraComp: esquemaArmadura.optional(),
+	/** Se come, se bebe o se usa, y se gasta (ver `acciones/Usar.ts`). */
+	usoComp: esquemaUso.optional(),
+}).superRefine((item, contexto) => {
+	if (item.armaComp && item.armaduraComp) {
+		contexto.addIssue({ code: 'custom', path: ['armaduraComp'], message: 'un item no puede tener armaComp y armaduraComp: va en una sola ranura' });
+	}
+	if (item.apilable && (item.armaComp || item.armaduraComp)) {
+		contexto.addIssue({ code: 'custom', path: ['apilable'], message: 'un item apilable no se puede equipar (no puede tener armaComp ni armaduraComp)' });
+	}
 });
 
 const TIPOS_DEFINIDOS = [Tipo.TERRENO, Tipo.FEATURE, Tipo.ACTOR, Tipo.ITEM];

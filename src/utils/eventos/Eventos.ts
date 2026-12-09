@@ -1,7 +1,10 @@
+import type { VerboDeUso } from '../../datos/esquemas/componentes';
 import type { DatosEfecto } from '../../datos/esquemas/efectos';
+import type { DatosSkill } from '../../datos/esquemas/skills';
 import type { DefinicionDeActividad } from '../../entidades/actividades/Actividades';
 import Entidad from '../../entidades/Entidad';
 import type Item from '../../entidades/Item';
+import type { Ranura } from '../../entidades/ranuras';
 import Tile from '../../mapa/Tile';
 
 /** Los eventos de juego y los datos que lleva cada uno. */
@@ -27,6 +30,17 @@ export type EventosDeJuego = {
 	recoger: { actor: Entidad; item: Item; cantidad: number; tile: Tile };
 	/** Un actor soltó `cantidad` unidades de un item de su inventario: `item` es la pila del tile en que quedaron. */
 	soltar: { actor: Entidad; item: Item; cantidad: number; tile: Tile };
+	/** Un actor se puso un item de su inventario en `ranura`; `quitados` es lo que se quitó para eso (volvió al inventario). */
+	equipar: { actor: Entidad; item: Item; ranura: Ranura; quitados: Item[] };
+	/** Un actor se quitó el item que tenía en `ranura`: volvió a su inventario. */
+	desequipar: { actor: Entidad; item: Item; ranura: Ranura };
+	/**
+	 * Un actor comió, bebió o usó (`verbo`) una unidad de un item de su inventario: `item` es la unidad gastada, y
+	 * `curado`, la vida que recuperó de verdad (sin pasar de la máxima). Los efectos que aplica o quita avisan después.
+	 */
+	usar: { actor: Entidad; item: Item; verbo: VerboDeUso; curado: number };
+	/** Una skill del actor subió de nivel al practicarla (ver `Skills.practicar`): `nivel` es el nuevo. */
+	skillSubio: { actor: Entidad; skill: DatosSkill; nivel: number };
 	/**
 	 * El actor dejó de seguir su camino porque apareció un enemigo a la vista (`enemigo`, el nuevo más cercano) o
 	 * porque recibió daño (sin `enemigo`). No se emite cuando el camino se descarta por un obstáculo.

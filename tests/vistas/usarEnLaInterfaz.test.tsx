@@ -1,0 +1,270 @@
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
+import React from 'react';
+import { MemoryRouter, Route } from 'react-router-dom';
+import Actor from '../../src/entidades/Actor';
+import { Efectos } from '../../src/entidades/efectos/Efectos';
+import EntidadFactory from '../../src/entidades/EntidadFactory';
+import Item from '../../src/entidades/Item';
+import Mapa from '../../src/mapa/Mapa';
+import { obtenerLocal } from '../../src/mapa/Posicion';
+import Tile from '../../src/mapa/Tile';
+import { useStore } from '../../src/store/store';
+import { IdEntidad } from '../../src/types/types';
+import { EventManager } from '../../src/utils/event-manager/eventManager';
+import { Eventos } from '../../src/utils/eventos/Eventos';
+import { calcularFOV } from '../../src/utils/FOV/FOV';
+import RNG from '../../src/utils/RNG/RNG';
+import { capturarTeclado, reiniciarTeclado } from '../../src/vistas/componentes/teclado';
+import BarraDeAcciones from '../../src/vistas/gamescreen/components/BarraDeAcciones';
+import CapaDeVentanas from '../../src/vistas/gamescreen/components/CapaDeVentanas';
+import PlayerViewController from '../../src/vistas/gamescreen/controllers/PlayerViewController';
+import { TECLAS_POR_DEFECTO, usarTeclas } from '../../src/vistas/gamescreen/controllers/teclas';
+import { describirItem } from '../../src/vistas/gamescreen/utils/describirItem';
+import { escucharItems } from '../../src/vistas/gamescreen/utils/mensajesDeItems';
+import { sincronizarSidebar } from '../../src/vistas/gamescreen/utils/sincronizarSidebar';
+
+/** Usar items en la interfaz (spec `specs/archivo/usar-items.md`, punto 3). */
+
+/** En `z = 1` todo es pared salvo lo que se excava. */
+function tile(x: number, y: number): Tile {
+	return Mapa.obtenerTile(obtenerLocal({ x, y, z: 1 }));
+}
+
+function darle(id: string, cantidad = 1): Item {
+	const item = EntidadFactory.crearItem(id as IdEntidad, cantidad);
+	jugador.inventarioComp.items.push(item);
+	return item;
+}
+
+let jugador: Actor;
+let dejarDeEscuchar: () => void;
+
+/** Como `GameScreenVC`: el controlador del jugador es el dueño del teclado de abajo, y las ventanas se dibujan encima. */
+function renderizar(): void {
+	capturarTeclado((evento) => PlayerViewController.resolverKeyDown(evento, jest.fn()), { alFondo: true });
+	render(
+		<MemoryRouter initialEntries={ ['/game screen'] }>
+			<Route path="/game screen" component={ CapaDeVentanas } />
+		</MemoryRouter>
+	);
+}
+
+function teclear(tecla: string): void {
+	fireEvent.keyDown(window, { key: tecla, code: '', shiftKey: tecla !== tecla.toLowerCase() });
+}
+
+function mensajes(): string[] {
+	return useStore.getState().mensajesConsola.map((mensaje) => mensaje.getMensaje().map((parte) => parte.texto).join(''));
+}
+
+function ventana(nombre: string): HTMLElement {
+	return screen.getByRole('dialog', { name: nombre });
+}
+
+function opcionDelItem(nombre: RegExp): HTMLElement {
+	return within(screen.getByRole('listbox', { name: 'Items' })).getByRole('option', { name: nombre });
+}
+
+beforeEach(() => {
+	RNG.setSemilla('usar en la interfaz');
+	Mapa.reiniciar();
+	for (let x = 0; x <= 4; x++) {
+		for (let y = 0; y <= 4; y++) {
+			tile(x, y).terreno = EntidadFactory.obtenerDefinicion('piso_tierra');
+			tile(x, y).actor = null;
+		}
+	}
+	EventManager.reiniciar();
+	Eventos.reiniciar();
+	jugador = EntidadFactory.crearEntidad('jugador');
+	tile(1, 1).actor = jugador;
+	useStore.getState().usarComoPlayer(jugador);
+	useStore.setState({ mirada: null, accionPendiente: null, ventana: null, mensajesConsola: [], partidaTerminada: false });
+	calcularFOV(jugador);
+	reiniciarTeclado();
+	usarTeclas(TECLAS_POR_DEFECTO);
+	dejarDeEscuchar = escucharItems();
+});
+
+afterEach(() => dejarDeEscuchar());
+
+describe('el comando usar (USOI-1, USOI-2)', () => {
+
+	test('a | abre ¿Qué usas? con la poción y el pan, sin la daga; con la vida llena, la poción tiene su motivo', () => {
+		darle('pocion_curacion');
+		darle('daga_oxidada');
+		renderizar();
+
+		teclear('a');
+
+		const lista = within(ventana('¿Qué usas?'));
+		expect(lista.getAllByRole('option')).toHaveLength(2);
+		expect(opcionDelItem(/healing potion/)).toHaveAttribute('aria-disabled', 'true');
+		expect(opcionDelItem(/healing potion/)).toHaveTextContent('No te haría nada: ya tienes toda la vida.');
+		expect(lista.queryByRole('option', { name: /rusty dagger/ })).not.toBeInTheDocument();
+	});
+
+	test('elegir el pan | lo come, consume el turno, cierra la ventana y lo dice', () => {
+		renderizar();
+		const turno = jugador.aiComp.proximoTurno;
+		teclear('a');
+
+		fireEvent.click(opcionDelItem(/bread/));
+
+		expect(jugador.inventarioComp.items).toEqual([]);
+		expect(Efectos.tiene(jugador, 'saciado')).toBe(true);
+		expect(jugador.aiComp.proximoTurno).toBeGreaterThan(turno);
+		expect(useStore.getState().ventana).toBeNull();
+		expect(mensajes()).toContain('Comes: bread.');
+	});
+
+	test('E | abre ¿Qué comes o bebes? con lo que se come o se bebe', () => {
+		darle('pocion_curacion');
+		renderizar();
+
+		teclear('E');
+
+		expect(within(ventana('¿Qué comes o bebes?')).getAllByRole('option')).toHaveLength(2);
+	});
+
+	test('E sin nada para comer ni beber | no abre la ventana y lo dice', () => {
+		jugador.inventarioComp.items = [];
+		renderizar();
+
+		teclear('E');
+
+		expect(useStore.getState().ventana).toBeNull();
+		expect(mensajes()[0]).toBe('No llevas nada para comer ni beber.');
+	});
+
+	test('a sin nada que usar | no abre la ventana y lo dice', () => {
+		jugador.inventarioComp.items = [];
+		renderizar();
+
+		teclear('a');
+
+		expect(useStore.getState().ventana).toBeNull();
+		expect(mensajes()[0]).toBe('No llevas nada que se pueda usar.');
+	});
+
+});
+
+describe('la acción de uso en el inventario (USOI-3, USOI-5)', () => {
+
+	test('la poción con 30 de vida | Beber, con la tecla E, antes de Soltar; elegirla la bebe y lo dice', () => {
+		jugador.statsComp.salud.actual = 30;
+		darle('pocion_curacion');
+		renderizar();
+		teclear('i');
+
+		fireEvent.click(opcionDelItem(/healing potion/));
+		const acciones = within(screen.getByRole('listbox', { name: 'Acciones' })).getAllByRole('option');
+		expect(acciones.map((accion) => accion.textContent)).toEqual([expect.stringMatching(/^Beber.*E/), expect.stringMatching(/^Soltar/)]);
+		fireEvent.click(acciones[0]);
+
+		expect(jugador.statsComp.salud.actual).toBe(50);
+		expect(useStore.getState().ventana).toBeNull();
+		expect(mensajes()[0]).toBe('Bebes: healing potion. Recuperas 20 de vida.');
+	});
+
+	test('la tecla de la acción | la elige', () => {
+		renderizar();
+		teclear('i');
+		fireEvent.click(opcionDelItem(/bread/));
+
+		teclear('E');
+
+		expect(Efectos.tiene(jugador, 'saciado')).toBe(true);
+	});
+
+	test('la poción con la vida llena | Beber deshabilitado con el motivo', () => {
+		darle('pocion_curacion');
+		renderizar();
+		teclear('i');
+
+		fireEvent.click(opcionDelItem(/healing potion/));
+
+		const beber = screen.getByRole('option', { name: /Beber/ });
+		expect(beber).toHaveAttribute('aria-disabled', 'true');
+		expect(beber).toHaveTextContent('No te haría nada: ya tienes toda la vida.');
+	});
+
+	test('la daga | no tiene acción de uso', () => {
+		darle('daga_oxidada');
+		renderizar();
+		teclear('i');
+
+		fireEvent.click(opcionDelItem(/rusty dagger/));
+
+		expect(screen.queryByRole('option', { name: /Usar|Comer|Beber/ })).not.toBeInTheDocument();
+	});
+
+});
+
+describe('la descripción de los items (USOI-4)', () => {
+
+	test('al resaltar la poción en el inventario | se ve lo que hace y su peso', () => {
+		darle('pocion_curacion');
+		renderizar();
+		teclear('i');
+
+		fireEvent.mouseEnter(opcionDelItem(/healing potion/));
+
+		expect(ventana('Inventario')).toHaveTextContent('Cura 20 de vida.');
+		expect(ventana('Inventario')).toHaveTextContent(/Pesa [\d.]+ kg\./);
+	});
+
+	test('la cota de malla | dónde se lleva, la armadura y la esquiva', () => {
+		const descripcion = describirItem(EntidadFactory.crearItem('cota_malla' as IdEntidad));
+
+		expect(descripcion).toEqual(expect.arrayContaining(['Se lleva en el torso.', 'Armadura +2.', 'Esquiva -1.']));
+	});
+
+	test('el pan | el efecto, con su duración y su descripción', () => {
+		const descripcion = describirItem(EntidadFactory.crearItem('pan'));
+
+		expect(descripcion[0]).toMatch(/^Te deja saciado 2 min: /);
+	});
+
+	test('el antídoto | lo que quita', () => {
+		expect(describirItem(EntidadFactory.crearItem('antidoto' as IdEntidad))).toContain('Quita: envenenado.');
+	});
+
+	test('las armas | de una o de dos manos, con su daño y sus modificadores', () => {
+		expect(describirItem(EntidadFactory.crearItem('espada_corta'))).toContain('Arma de una mano: daño 3–7.');
+		expect(describirItem(EntidadFactory.crearItem('lanza'))).toContain('Arma a dos manos: daño 4–9.');
+		expect(describirItem(EntidadFactory.crearItem('hacha'))).toContain('Puntería -1.');
+	});
+
+	test('una pila | el peso de cada uno y el total', () => {
+		expect(describirItem(EntidadFactory.crearItem('flecha', 20))).toContain('Pesa 0.02 kg cada uno (0.4 kg en total).');
+	});
+
+});
+
+describe('la barra y la ayuda (USOI-1)', () => {
+
+	test('"Usar" | abre el modo usar; sin items usables, deshabilitado con el motivo', () => {
+		render(<BarraDeAcciones />);
+		act(() => sincronizarSidebar());
+
+		fireEvent.click(screen.getByRole('button', { name: /^Usar/ }));
+		expect(useStore.getState().ventana).toMatchObject({ tipo: 'inventario', modo: 'usar' });
+		act(() => useStore.getState().setVentana(null));
+
+		jugador.inventarioComp.items = [];
+		act(() => sincronizarSidebar());
+		expect(screen.getByRole('button', { name: /^Usar/ })).toBeDisabled();
+		expect(screen.getByRole('button', { name: /^Usar/ })).toHaveAttribute('title', expect.stringContaining('No llevas nada que se pueda usar.'));
+	});
+
+	test('la ayuda | muestra los dos comandos con sus teclas', () => {
+		renderizar();
+
+		teclear('?');
+
+		expect(ventana('Ayuda')).toHaveTextContent('Usar: a');
+		expect(ventana('Ayuda')).toHaveTextContent('Comer o beber: E');
+	});
+
+});

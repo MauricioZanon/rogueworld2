@@ -1,6 +1,7 @@
 import { z } from '../../datos/esquemas/zod';
 import Actor from '../../entidades/Actor';
 import { ContadorDeInstancias } from '../../entidades/contadorDeInstancias';
+import { RANURAS } from '../../entidades/ranuras';
 import { ActorSerializado, deserializar, serializar } from '../../entidades/serializacion';
 import { TAMAÑO_CHUNK } from '../../mapa/Chunk';
 import Mapa from '../../mapa/Mapa';
@@ -54,6 +55,7 @@ const esquemaActor = z.looseObject({
 	idInstancia: entero.positive(),
 	posicion: esquemaPosicion,
 	inventario: z.array(esquemaItem).optional(),
+	equipo: z.partialRecord(z.enum(RANURAS), esquemaItem).optional(),
 });
 const esquemaTile = z.object({
 	tx: entero.min(0).max(TAMAÑO_CHUNK - 1),

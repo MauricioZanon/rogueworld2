@@ -90,6 +90,63 @@
     font-size: 0.85rem;
 }
 
+/* Lo que cambia la opción resaltada (la comparación de un item con lo equipado). */
+.lista-detalle {
+    margin-top: 0.25rem;
+    padding-left: 0.5rem;
+    border-left: 0.125rem solid #555;
+    font-size: 0.85rem;
+    color: #cfc8a8;
+}
+
+/*
+ * EL DETALLE AL LADO DE LA LISTA (`detalleAlLado`): la lista se desplaza en su columna y el detalle queda fijo a su
+ * lado, siempre visible. La lista toma la altura que le da la ventana.
+ */
+
+.lista-de-opciones.detalle-al-lado {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
+    grid-template-rows: minmax(0, 1fr) auto;
+    column-gap: 1rem;
+    height: 100%;
+    min-height: 0;
+}
+
+.detalle-al-lado ul {
+    grid-row: 1 / 3;
+    overflow-y: auto;
+    min-height: 0;
+    padding-right: 0.25rem;
+}
+
+.detalle-al-lado .lista-detalle {
+    margin-top: 0;
+    align-self: start;
+    max-height: 100%;
+    overflow-y: auto;
+    font-size: 0.95rem;
+    line-height: 1.4;
+}
+
+.detalle-al-lado .lista-detalle > div + div {
+    margin-top: 0.4rem;
+}
+
+/* La pantalla del personaje: siempre del mismo tamaño, sea cual sea la línea resaltada. */
+.ventana.ventana-personaje {
+    display: flex;
+    flex-direction: column;
+    width: 46rem;
+    max-width: 90%;
+    height: 80%;
+    overflow: hidden;
+}
+
+.ventana-personaje .lista-de-opciones {
+    flex: 1;
+}
+
 /* DIÁLOGO DE CONFIRMACIÓN */
 
 .dialogo {

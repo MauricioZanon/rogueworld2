@@ -1,0 +1,337 @@
+import Acciones from '../../src/entidades/acciones/Acciones';
+import Actor from '../../src/entidades/Actor';
+import { ataqueDe, peligrosidad, rangoDeDaño, resolverAtaque } from '../../src/entidades/combate';
+import EntidadFactory from '../../src/entidades/EntidadFactory';
+import { COSTO_DE_RANURA, RANURAS, itemEn, ranuraDe, ranurasQueOcupa } from '../../src/entidades/equipo';
+import { pesoCargado } from '../../src/entidades/inventario';
+import Item from '../../src/entidades/Item';
+import { deserializar, serializar } from '../../src/entidades/serializacion';
+import { Stats } from '../../src/entidades/stats/stats';
+import Mapa from '../../src/mapa/Mapa';
+import { obtenerLocal } from '../../src/mapa/Posicion';
+import Tile from '../../src/mapa/Tile';
+import { IdEntidad } from '../../src/types/types';
+import { EventManager } from '../../src/utils/event-manager/eventManager';
+import { Eventos, EventosDeJuego } from '../../src/utils/eventos/Eventos';
+import RNG from '../../src/utils/RNG/RNG';
+import { dadosFijos } from '../dadosFijos';
+
+/** El equipo (spec `specs/archivo/equipo.md`, puntos 1 a 3). */
+
+/** En `z = 1` todo es pared salvo lo que se excava. */
+function tile(x: number, y: number): Tile {
+	return Mapa.obtenerTile(obtenerLocal({ x, y, z: 1 }));
+}
+
+/** Crea el item y lo pone en el inventario del actor. */
+function darle(actor: Actor, id: string): Item {
+	const item = EntidadFactory.crearItem(id as IdEntidad);
+	actor.inventarioComp.items.push(item);
+	return item;
+}
+
+function idsDelInventario(actor: Actor): string[] {
+	return actor.inventarioComp.items.map((item) => item.id);
+}
+
+let jugador: Actor;
+
+beforeEach(() => {
+	RNG.setSemilla('equipo');
+	Mapa.reiniciar();
+	EventManager.reiniciar();
+	Eventos.reiniciar();
+	for (let x = 0; x <= 4; x++) {
+		for (let y = 0; y <= 4; y++) {
+			tile(x, y).terreno = EntidadFactory.obtenerDefinicion('piso_tierra');
+			tile(x, y).actor = null;
+		}
+	}
+	jugador = EntidadFactory.crearEntidad('jugador');
+	tile(1, 1).actor = jugador;
+});
+
+describe('las ranuras de cada item (EQD-3)', () => {
+
+	test('siete ranuras', () => {
+		expect(RANURAS).toEqual(['manoPrincipal', 'manoSecundaria', 'cabeza', 'torso', 'piernas', 'pies', 'espalda']);
+	});
+
+	test('un arma va en la mano principal; una a dos manos ocupa las dos; una armadura, su ranura; el pan, ninguna', () => {
+		const espada = EntidadFactory.crearItem('espada_corta');
+		const lanza = EntidadFactory.crearItem('lanza' as IdEntidad);
+		const escudo = EntidadFactory.crearItem('escudo_madera');
+		const cota = EntidadFactory.crearItem('cota_malla' as IdEntidad);
+
+		expect(ranuraDe(espada)).toBe('manoPrincipal');
+		expect(ranurasQueOcupa(espada)).toEqual(['manoPrincipal']);
+		expect(ranuraDe(lanza)).toBe('manoPrincipal');
+		expect(ranurasQueOcupa(lanza)).toEqual(['manoPrincipal', 'manoSecundaria']);
+		expect(ranuraDe(escudo)).toBe('manoSecundaria');
+		expect(ranuraDe(cota)).toBe('torso');
+		expect(ranuraDe(EntidadFactory.crearItem('pan'))).toBeNull();
+		expect(ranurasQueOcupa(EntidadFactory.crearItem('pan'))).toEqual([]);
+	});
+
+});
+
+describe('el equipo inicial (EQD-4, EQD-5, EQC-3)', () => {
+
+	test('un goblin nuevo tiene la daga en la mano principal, no entre los items, y su peso la cuenta', () => {
+		const goblin = EntidadFactory.crearEntidad('goblin');
+		const daga = itemEn(goblin, 'manoPrincipal');
+
+		expect(daga?.id).toBe('daga_oxidada');
+		expect(idsDelInventario(goblin)).not.toContain('daga_oxidada');
+		expect(pesoCargado(goblin)).toBeCloseTo(daga.peso + goblin.inventarioComp.items.reduce((total, item) => total + item.peso, 0));
+	});
+
+	test('un esqueleto nuevo tiene un garrote; el jugador, nada', () => {
+		expect(itemEn(EntidadFactory.crearEntidad('esqueleto'), 'manoPrincipal')?.id).toBe('garrote');
+		RANURAS.forEach((ranura) => expect(itemEn(jugador, ranura)).toBeUndefined());
+	});
+
+	test('equipar al crear no emite eventos', () => {
+		const oyente = jest.fn();
+		Eventos.suscribir('equipar', oyente);
+
+		EntidadFactory.crearEntidad('goblin');
+
+		expect(oyente).not.toHaveBeenCalled();
+	});
+
+});
+
+describe('equipar (EQA-1, EQA-3)', () => {
+
+	test('la espada corta | queda en la mano principal, sale de los items y cuesta un turno', () => {
+		const espada = darle(jugador, 'espada_corta');
+
+		expect(Acciones.equipar(jugador, espada)).toBe(true);
+
+		expect(itemEn(jugador, 'manoPrincipal')).toBe(espada);
+		expect(jugador.inventarioComp.items).not.toContain(espada);
+		expect(jugador.aiComp.multiplicadorDeCosto).toBe(COSTO_DE_RANURA.manoPrincipal);
+		expect(COSTO_DE_RANURA.manoPrincipal).toBe(1);
+	});
+
+	test('la daga con la espada puesta | la espada vuelve al final del inventario', () => {
+		const espada = darle(jugador, 'espada_corta');
+		const daga = darle(jugador, 'daga_oxidada');
+		Acciones.equipar(jugador, espada);
+
+		Acciones.equipar(jugador, daga);
+
+		expect(itemEn(jugador, 'manoPrincipal')).toBe(daga);
+		expect(jugador.inventarioComp.items[jugador.inventarioComp.items.length - 1]).toBe(espada);
+	});
+
+	test('emite equipar con la ranura y lo que quitó', () => {
+		const espada = darle(jugador, 'espada_corta');
+		const daga = darle(jugador, 'daga_oxidada');
+		Acciones.equipar(jugador, espada);
+		const eventos: EventosDeJuego['equipar'][] = [];
+		Eventos.suscribir('equipar', (datos) => eventos.push(datos));
+
+		Acciones.equipar(jugador, daga);
+
+		expect(eventos).toEqual([{ actor: jugador, item: daga, ranura: 'manoPrincipal', quitados: [espada] }]);
+	});
+
+	test('la cota de malla | +2 a armadura y -1 a esquiva con su nombre; cuesta 5 turnos', () => {
+		const cota = darle(jugador, 'cota_malla');
+		const esquiva = Stats.valor(jugador, 'esquiva');
+
+		Acciones.equipar(jugador, cota);
+
+		expect(Stats.valor(jugador, 'armadura')).toBe(2);
+		expect(Stats.valor(jugador, 'esquiva')).toBe(esquiva - 1);
+		expect(Stats.explicar(jugador, 'armadura').partes).toContainEqual(expect.objectContaining({ tipo: 'suma', valor: 2, nombre: cota.nombreComp.nombre }));
+		expect(jugador.aiComp.multiplicadorDeCosto).toBe(5);
+	});
+
+	test('la lanza con el escudo puesto | el escudo vuelve al inventario y pierde su modificador', () => {
+		const escudo = darle(jugador, 'escudo_madera');
+		const lanza = darle(jugador, 'lanza');
+		const esquiva = Stats.valor(jugador, 'esquiva');
+		Acciones.equipar(jugador, escudo);
+		expect(Stats.valor(jugador, 'esquiva')).toBe(esquiva + 2);
+
+		Acciones.equipar(jugador, lanza);
+
+		expect(itemEn(jugador, 'manoPrincipal')).toBe(lanza);
+		expect(itemEn(jugador, 'manoSecundaria')).toBeUndefined();
+		expect(jugador.inventarioComp.items).toContain(escudo);
+		expect(Stats.valor(jugador, 'esquiva')).toBe(esquiva);
+		// Las dos manos: la de la lanza y la del escudo que quitó.
+		expect(jugador.aiComp.multiplicadorDeCosto).toBe(COSTO_DE_RANURA.manoPrincipal + COSTO_DE_RANURA.manoSecundaria);
+	});
+
+	test('el escudo con la lanza puesta | la lanza vuelve al inventario', () => {
+		const escudo = darle(jugador, 'escudo_madera');
+		const lanza = darle(jugador, 'lanza');
+		Acciones.equipar(jugador, lanza);
+
+		Acciones.equipar(jugador, escudo);
+
+		expect(itemEn(jugador, 'manoSecundaria')).toBe(escudo);
+		expect(itemEn(jugador, 'manoPrincipal')).toBeUndefined();
+		expect(jugador.inventarioComp.items).toContain(lanza);
+	});
+
+	test('un item que no lleva o que no es equipable | false, sin cambiar nada', () => {
+		const espada = EntidadFactory.crearItem('espada_corta');
+		const pan = jugador.inventarioComp.items.find((item) => item.id === 'pan');
+
+		expect(Acciones.equipar(jugador, espada)).toBe(false);
+		expect(Acciones.equipar(jugador, pan)).toBe(false);
+		expect(itemEn(jugador, 'manoPrincipal')).toBeUndefined();
+		expect(jugador.inventarioComp.items).toContain(pan);
+	});
+
+	test('equipar no cambia el peso cargado', () => {
+		const cota = darle(jugador, 'cota_malla');
+		const peso = pesoCargado(jugador);
+
+		Acciones.equipar(jugador, cota);
+
+		expect(pesoCargado(jugador)).toBeCloseTo(peso);
+	});
+
+});
+
+describe('quitar (EQA-2, EQA-3)', () => {
+
+	test('la cota de malla | vuelve al inventario, los stats quedan como estaban y cuesta 5 turnos', () => {
+		const cota = darle(jugador, 'cota_malla');
+		const esquiva = Stats.valor(jugador, 'esquiva');
+		Acciones.equipar(jugador, cota);
+		jugador.aiComp.multiplicadorDeCosto = 1;
+		const eventos: EventosDeJuego['desequipar'][] = [];
+		Eventos.suscribir('desequipar', (datos) => eventos.push(datos));
+
+		expect(Acciones.desequipar(jugador, 'torso')).toBe(true);
+
+		expect(itemEn(jugador, 'torso')).toBeUndefined();
+		expect(jugador.inventarioComp.items[jugador.inventarioComp.items.length - 1]).toBe(cota);
+		expect(Stats.valor(jugador, 'armadura')).toBe(0);
+		expect(Stats.valor(jugador, 'esquiva')).toBe(esquiva);
+		expect(jugador.aiComp.multiplicadorDeCosto).toBe(COSTO_DE_RANURA.torso);
+		expect(eventos).toEqual([{ actor: jugador, item: cota, ranura: 'torso' }]);
+	});
+
+	test('una ranura vacía | false', () => {
+		expect(Acciones.desequipar(jugador, 'cabeza')).toBe(false);
+	});
+
+});
+
+describe('al morir (EQA-4)', () => {
+
+	test('un goblin que muere deja su daga en el tile', () => {
+		const goblin = EntidadFactory.crearEntidad('goblin');
+		tile(3, 3).actor = goblin;
+
+		Acciones.morir(goblin);
+
+		expect(tile(3, 3).items.map((item) => item.id)).toContain('daga_oxidada');
+		expect(itemEn(goblin, 'manoPrincipal')).toBeUndefined();
+	});
+
+});
+
+describe('el arma en el combate (EQC-1, EQC-3)', () => {
+
+	test('ataqueDe | sin arma, el natural; con arma, la del arma', () => {
+		expect(ataqueDe(jugador)).toEqual({ daño: { min: 1, max: 4 } });
+		const espada = darle(jugador, 'espada_corta');
+		Acciones.equipar(jugador, espada);
+
+		expect(ataqueDe(jugador)).toEqual({ daño: { min: 3, max: 7 }, arma: espada });
+	});
+
+	test('con dados fijos, un acierto con la espada corta y tirada 7 hace 7', () => {
+		const goblin = EntidadFactory.crearEntidad('goblin');
+		Acciones.equipar(jugador, darle(jugador, 'espada_corta'));
+		const tiradas: [number, number][] = [];
+		const dados = { ...dadosFijos({ tirada: 7 }), daño: (min: number, max: number) => {
+			tiradas.push([min, max]);
+			return 7;
+		} };
+
+		const resultado = resolverAtaque(jugador, goblin, dados);
+
+		expect(tiradas).toEqual([[3, 7]]);
+		expect(resultado.daño).toBe(7);
+	});
+
+	test('sin arma, la tirada es la de los puños: de 1 a 4', () => {
+		const goblin = EntidadFactory.crearEntidad('goblin');
+		const tiradas: [number, number][] = [];
+		const dados = { ...dadosFijos(), daño: (min: number, max: number) => {
+			tiradas.push([min, max]);
+			return min;
+		} };
+
+		resolverAtaque(jugador, goblin, dados);
+
+		expect(tiradas).toEqual([[1, 4]]);
+	});
+
+	test('el goblin pega lo mismo que antes del equipo: de 1 a 4 con la daga y STR 6', () => {
+		expect(rangoDeDaño(EntidadFactory.crearEntidad('goblin'))).toEqual({ min: 1, max: 4 });
+	});
+
+	test('el hacha resta 1 a la puntería', () => {
+		const punteria = Stats.valor(jugador, 'punteria');
+
+		Acciones.equipar(jugador, darle(jugador, 'hacha'));
+
+		expect(Stats.valor(jugador, 'punteria')).toBe(punteria - 1);
+	});
+
+	test('la peligrosidad de un goblin baja con la cota de malla y la espada', () => {
+		const goblin = EntidadFactory.crearEntidad('goblin');
+		jugador.statsComp.salud.actual = 8;
+		const antes = peligrosidad(goblin, jugador);
+
+		Acciones.equipar(jugador, darle(jugador, 'cota_malla'));
+		Acciones.equipar(jugador, darle(jugador, 'espada_corta'));
+
+		const orden = ['inofensivo', 'masDebil', 'parejo', 'masFuerte', 'mortal'];
+		expect(orden.indexOf(peligrosidad(goblin, jugador))).toBeLessThan(orden.indexOf(antes));
+	});
+
+});
+
+describe('guardar y cargar conserva el equipo (EQD-6)', () => {
+
+	test('cada item en su ranura, con su id, y los stats que da', () => {
+		const espada = darle(jugador, 'espada_corta');
+		const cota = darle(jugador, 'cota_malla');
+		Acciones.equipar(jugador, espada);
+		Acciones.equipar(jugador, cota);
+
+		const datos = JSON.parse(JSON.stringify(serializar(jugador)));
+		const copia = deserializar(datos);
+
+		expect(itemEn(copia, 'manoPrincipal')).toMatchObject({ id: 'espada_corta', idInstancia: espada.idInstancia });
+		expect(itemEn(copia, 'torso')).toMatchObject({ id: 'cota_malla', idInstancia: cota.idInstancia });
+		expect(Stats.valor(copia, 'armadura')).toBe(2);
+		expect(Stats.valor(copia, 'esquiva')).toBe(Stats.valor(jugador, 'esquiva'));
+		expect(ataqueDe(copia).daño).toEqual({ min: 3, max: 7 });
+		expect(pesoCargado(copia)).toBeCloseTo(pesoCargado(jugador));
+	});
+
+	test('un actor sin equipo no guarda el campo', () => {
+		expect(serializar(jugador).equipo).toBeUndefined();
+	});
+
+	test('un item guardado en una ranura que no es la suya | error que nombra el item', () => {
+		const datos = serializar(jugador);
+		datos.equipo = { cabeza: { definicion: 'espada_corta', idInstancia: 999 } };
+
+		expect(() => deserializar(datos)).toThrow(/999.*espada_corta|espada_corta.*999/);
+	});
+
+});

@@ -74,6 +74,191 @@
 					},
 					"apilable": {
 						"type": "boolean"
+					},
+					"armaComp": {
+						"type": "object",
+						"properties": {
+							"daño": {
+								"type": "object",
+								"properties": {
+									"min": {
+										"type": "integer",
+										"minimum": 0,
+										"maximum": 9007199254740991
+									},
+									"max": {
+										"type": "integer",
+										"minimum": 0,
+										"maximum": 9007199254740991
+									}
+								},
+								"required": [
+									"min",
+									"max"
+								],
+								"additionalProperties": false
+							},
+							"skill": {
+								"type": "string"
+							},
+							"dosManos": {
+								"type": "boolean"
+							},
+							"modificadores": {
+								"type": "array",
+								"items": {
+									"type": "object",
+									"properties": {
+										"stat": {
+											"type": "string",
+											"enum": [
+												"STR",
+												"DEX",
+												"INT",
+												"CUN",
+												"WIS",
+												"CON",
+												"saludMaxima",
+												"pesoMaximo",
+												"velocidad",
+												"rangoVision",
+												"punteria",
+												"esquiva",
+												"armadura",
+												"critico",
+												"aprendizaje"
+											]
+										},
+										"tipo": {
+											"type": "string",
+											"enum": [
+												"suma",
+												"multiplicador"
+											]
+										},
+										"valor": {
+											"type": "number"
+										}
+									},
+									"required": [
+										"stat",
+										"tipo",
+										"valor"
+									],
+									"additionalProperties": false
+								}
+							}
+						},
+						"required": [
+							"daño",
+							"skill"
+						],
+						"additionalProperties": false
+					},
+					"armaduraComp": {
+						"type": "object",
+						"properties": {
+							"ranura": {
+								"type": "string",
+								"enum": [
+									"manoSecundaria",
+									"cabeza",
+									"torso",
+									"piernas",
+									"pies",
+									"espalda"
+								]
+							},
+							"armadura": {
+								"type": "integer",
+								"minimum": 0,
+								"maximum": 9007199254740991
+							},
+							"modificadores": {
+								"type": "array",
+								"items": {
+									"type": "object",
+									"properties": {
+										"stat": {
+											"type": "string",
+											"enum": [
+												"STR",
+												"DEX",
+												"INT",
+												"CUN",
+												"WIS",
+												"CON",
+												"saludMaxima",
+												"pesoMaximo",
+												"velocidad",
+												"rangoVision",
+												"punteria",
+												"esquiva",
+												"armadura",
+												"critico",
+												"aprendizaje"
+											]
+										},
+										"tipo": {
+											"type": "string",
+											"enum": [
+												"suma",
+												"multiplicador"
+											]
+										},
+										"valor": {
+											"type": "number"
+										}
+									},
+									"required": [
+										"stat",
+										"tipo",
+										"valor"
+									],
+									"additionalProperties": false
+								}
+							},
+							"skill": {
+								"type": "string"
+							}
+						},
+						"required": [
+							"ranura"
+						],
+						"additionalProperties": false
+					},
+					"usoComp": {
+						"type": "object",
+						"properties": {
+							"verbo": {
+								"type": "string",
+								"enum": [
+									"comer",
+									"beber",
+									"usar"
+								]
+							},
+							"curacion": {
+								"type": "number",
+								"exclusiveMinimum": 0
+							},
+							"efectos": {
+								"type": "array",
+								"items": {
+									"type": "string"
+								}
+							},
+							"quitaEfectos": {
+								"type": "array",
+								"items": {
+									"type": "string"
+								}
+							}
+						},
+						"required": [
+							"verbo"
+						],
+						"additionalProperties": false
 					}
 				},
 				"required": [
@@ -149,6 +334,177 @@
 					},
 					"apilable": {
 						"type": "boolean"
+					},
+					"armaComp": {
+						"type": "object",
+						"properties": {
+							"daño": {
+								"type": "object",
+								"properties": {
+									"min": {
+										"type": "integer",
+										"minimum": 0,
+										"maximum": 9007199254740991
+									},
+									"max": {
+										"type": "integer",
+										"minimum": 0,
+										"maximum": 9007199254740991
+									}
+								},
+								"additionalProperties": false
+							},
+							"skill": {
+								"type": "string"
+							},
+							"dosManos": {
+								"type": "boolean"
+							},
+							"modificadores": {
+								"type": "array",
+								"items": {
+									"type": "object",
+									"properties": {
+										"stat": {
+											"type": "string",
+											"enum": [
+												"STR",
+												"DEX",
+												"INT",
+												"CUN",
+												"WIS",
+												"CON",
+												"saludMaxima",
+												"pesoMaximo",
+												"velocidad",
+												"rangoVision",
+												"punteria",
+												"esquiva",
+												"armadura",
+												"critico",
+												"aprendizaje"
+											]
+										},
+										"tipo": {
+											"type": "string",
+											"enum": [
+												"suma",
+												"multiplicador"
+											]
+										},
+										"valor": {
+											"type": "number"
+										}
+									},
+									"required": [
+										"stat",
+										"tipo",
+										"valor"
+									],
+									"additionalProperties": false
+								}
+							}
+						},
+						"additionalProperties": false
+					},
+					"armaduraComp": {
+						"type": "object",
+						"properties": {
+							"ranura": {
+								"type": "string",
+								"enum": [
+									"manoSecundaria",
+									"cabeza",
+									"torso",
+									"piernas",
+									"pies",
+									"espalda"
+								]
+							},
+							"armadura": {
+								"type": "integer",
+								"minimum": 0,
+								"maximum": 9007199254740991
+							},
+							"modificadores": {
+								"type": "array",
+								"items": {
+									"type": "object",
+									"properties": {
+										"stat": {
+											"type": "string",
+											"enum": [
+												"STR",
+												"DEX",
+												"INT",
+												"CUN",
+												"WIS",
+												"CON",
+												"saludMaxima",
+												"pesoMaximo",
+												"velocidad",
+												"rangoVision",
+												"punteria",
+												"esquiva",
+												"armadura",
+												"critico",
+												"aprendizaje"
+											]
+										},
+										"tipo": {
+											"type": "string",
+											"enum": [
+												"suma",
+												"multiplicador"
+											]
+										},
+										"valor": {
+											"type": "number"
+										}
+									},
+									"required": [
+										"stat",
+										"tipo",
+										"valor"
+									],
+									"additionalProperties": false
+								}
+							},
+							"skill": {
+								"type": "string"
+							}
+						},
+						"additionalProperties": false
+					},
+					"usoComp": {
+						"type": "object",
+						"properties": {
+							"verbo": {
+								"type": "string",
+								"enum": [
+									"comer",
+									"beber",
+									"usar"
+								]
+							},
+							"curacion": {
+								"type": "number",
+								"exclusiveMinimum": 0
+							},
+							"efectos": {
+								"type": "array",
+								"items": {
+									"type": "string"
+								}
+							},
+							"quitaEfectos": {
+								"type": "array",
+								"items": {
+									"type": "string"
+								}
+							}
+						},
+						"additionalProperties": false
 					},
 					"copiaDe": {
 						"type": "string",
@@ -228,6 +584,177 @@
 					},
 					"apilable": {
 						"type": "boolean"
+					},
+					"armaComp": {
+						"type": "object",
+						"properties": {
+							"daño": {
+								"type": "object",
+								"properties": {
+									"min": {
+										"type": "integer",
+										"minimum": 0,
+										"maximum": 9007199254740991
+									},
+									"max": {
+										"type": "integer",
+										"minimum": 0,
+										"maximum": 9007199254740991
+									}
+								},
+								"additionalProperties": false
+							},
+							"skill": {
+								"type": "string"
+							},
+							"dosManos": {
+								"type": "boolean"
+							},
+							"modificadores": {
+								"type": "array",
+								"items": {
+									"type": "object",
+									"properties": {
+										"stat": {
+											"type": "string",
+											"enum": [
+												"STR",
+												"DEX",
+												"INT",
+												"CUN",
+												"WIS",
+												"CON",
+												"saludMaxima",
+												"pesoMaximo",
+												"velocidad",
+												"rangoVision",
+												"punteria",
+												"esquiva",
+												"armadura",
+												"critico",
+												"aprendizaje"
+											]
+										},
+										"tipo": {
+											"type": "string",
+											"enum": [
+												"suma",
+												"multiplicador"
+											]
+										},
+										"valor": {
+											"type": "number"
+										}
+									},
+									"required": [
+										"stat",
+										"tipo",
+										"valor"
+									],
+									"additionalProperties": false
+								}
+							}
+						},
+						"additionalProperties": false
+					},
+					"armaduraComp": {
+						"type": "object",
+						"properties": {
+							"ranura": {
+								"type": "string",
+								"enum": [
+									"manoSecundaria",
+									"cabeza",
+									"torso",
+									"piernas",
+									"pies",
+									"espalda"
+								]
+							},
+							"armadura": {
+								"type": "integer",
+								"minimum": 0,
+								"maximum": 9007199254740991
+							},
+							"modificadores": {
+								"type": "array",
+								"items": {
+									"type": "object",
+									"properties": {
+										"stat": {
+											"type": "string",
+											"enum": [
+												"STR",
+												"DEX",
+												"INT",
+												"CUN",
+												"WIS",
+												"CON",
+												"saludMaxima",
+												"pesoMaximo",
+												"velocidad",
+												"rangoVision",
+												"punteria",
+												"esquiva",
+												"armadura",
+												"critico",
+												"aprendizaje"
+											]
+										},
+										"tipo": {
+											"type": "string",
+											"enum": [
+												"suma",
+												"multiplicador"
+											]
+										},
+										"valor": {
+											"type": "number"
+										}
+									},
+									"required": [
+										"stat",
+										"tipo",
+										"valor"
+									],
+									"additionalProperties": false
+								}
+							},
+							"skill": {
+								"type": "string"
+							}
+						},
+						"additionalProperties": false
+					},
+					"usoComp": {
+						"type": "object",
+						"properties": {
+							"verbo": {
+								"type": "string",
+								"enum": [
+									"comer",
+									"beber",
+									"usar"
+								]
+							},
+							"curacion": {
+								"type": "number",
+								"exclusiveMinimum": 0
+							},
+							"efectos": {
+								"type": "array",
+								"items": {
+									"type": "string"
+								}
+							},
+							"quitaEfectos": {
+								"type": "array",
+								"items": {
+									"type": "string"
+								}
+							}
+						},
+						"additionalProperties": false
 					},
 					"copiaDe": {
 						"type": "string",

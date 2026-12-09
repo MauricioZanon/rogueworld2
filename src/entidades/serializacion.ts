@@ -8,6 +8,8 @@ import Definiciones from './Definiciones';
 import { RegistroDeEfectos } from './efectos/RegistroDeEfectos';
 import type { EfectoActivo } from './efectos/Efectos';
 import Item from './Item';
+import { RANURAS, Ranura, itemEn, ranuraDe } from './equipo';
+import { RegistroDeSkills } from './skills/RegistroDeSkills';
 import { Modificador } from './stats/stats';
 import { Tipo } from './Tipos';
 
@@ -37,12 +39,16 @@ export type ActorSerializado = {
 	colorFondo?: string,
 	/** Los items del inventario, en orden. */
 	inventario?: ItemSerializado[],
+	/** Lo que tiene puesto, por ranura (sin el campo, nada). Sus modificadores van en `modificadores`. */
+	equipo?: Partial<Record<Ranura, ItemSerializado>>,
 	/** Los modificadores de los stats, en orden (sin el campo, ninguno). */
 	modificadores?: Modificador[],
 	/** Los efectos, en orden (sin el campo, ninguno). Sus modificadores van en `modificadores`. */
 	efectos?: EfectoActivo[],
 	/** La actividad en curso o pausada, sin la vigilancia (sin el campo, ninguna). */
 	actividad?: ActividadSerializada,
+	/** La experiencia de cada skill que practicó (sin el campo, ninguna). Lo que dan se calcula: no va en `modificadores`. */
+	skills?: Record<string, number>,
 };
 
 export type ActividadSerializada = Omit<Actividad, 'vigilancia'>;
@@ -87,6 +93,10 @@ export function serializar(actor: Actor): ActorSerializado {
 	}
 	if (actor.inventarioComp) {
 		datos.inventario = actor.inventarioComp.items.map(serializarItem);
+		const equipados = RANURAS.filter((ranura) => itemEn(actor, ranura));
+		if (equipados.length > 0) {
+			datos.equipo = Object.fromEntries(equipados.map((ranura) => [ranura, serializarItem(itemEn(actor, ranura))]));
+		}
 	}
 	if (actor.modificadores.length > 0) {
 		datos.modificadores = actor.modificadores.map((modificador) => ({ ...modificador }));
@@ -98,6 +108,9 @@ export function serializar(actor: Actor): ActorSerializado {
 		// eslint-disable-next-line @typescript-eslint/no-unused-vars
 		const { vigilancia, ...actividad } = actor.actividad;
 		datos.actividad = actividad;
+	}
+	if (Object.keys(actor.skills).length > 0) {
+		datos.skills = { ...actor.skills };
 	}
 	return datos;
 }
@@ -158,10 +171,37 @@ export function deserializar(datos: ActorSerializado): Actor {
 		}
 		actor.actividad = { ...datos.actividad };
 	}
+	if (datos.skills) {
+		Object.keys(datos.skills).forEach((id) => {
+			if (!RegistroDeSkills.existe(id)) {
+				throw new Error(`No se puede reconstruir el actor ${ datos.idInstancia }: Skill desconocida: ${ id }`);
+			}
+		});
+		actor.skills = { ...datos.skills };
+	}
 	if (datos.inventario && actor.inventarioComp) {
 		actor.inventarioComp.items.push(...datos.inventario.map((item) => deserializarItem(item, `del actor ${ datos.idInstancia }`)));
 	}
+	if (datos.equipo && actor.inventarioComp) {
+		actor.inventarioComp.equipo = deserializarEquipo(datos.equipo, datos.idInstancia);
+	}
 	return actor;
+}
+
+/**
+ * Reconstruye lo que tenía puesto. No se pone con `ponerEquipo`: sus modificadores ya vienen en `modificadores`. Lanza
+ * un error que nombra el item si ya no va en la ranura en que estaba (los datos cambiaron).
+ */
+function deserializarEquipo(equipo: Partial<Record<Ranura, ItemSerializado>>, idActor: number): Partial<Record<Ranura, Item>> {
+	const resultado: Partial<Record<Ranura, Item>> = {};
+	Object.entries(equipo).forEach(([ranura, datosItem]) => {
+		const item = deserializarItem(datosItem, `del actor ${ idActor }`);
+		if (ranuraDe(item) !== ranura) {
+			throw new Error(`No se puede reconstruir el item ${ item.idInstancia } (${ item.idDefinicion }) del actor ${ idActor }: ya no va en la ranura ${ ranura }`);
+		}
+		resultado[ranura as Ranura] = item;
+	});
+	return resultado;
 }
 
 export function serializarItem(item: Item): ItemSerializado {

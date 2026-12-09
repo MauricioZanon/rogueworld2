@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import ConsolaVC from './ConsolaVC';
 import PanelDeActividad from './PanelDeActividad';
 import { PosicionLocal } from '../../../mapa/Posicion';
-import { AccionPendiente, EfectoMostrado, Mirada, SaludJugador, StatMostrado, useStore } from '../../../store/store';
+import { AccionPendiente, CombateMostrado, EfectoMostrado, Mirada, SaludJugador, StatMostrado, useStore } from '../../../store/store';
 import { textoDelEfecto } from '../utils/describirEfecto';
 import { marcaDeCambio } from '../utils/describirStat';
 import { TECLA_SALIR, mostrarTecla, teclaVisible } from '../controllers/teclas';
@@ -23,6 +23,7 @@ export default function SideBarVC(): React.JSX.Element {
 	const salud: SaludJugador = useStore((state) => state.saludJugador);
 	const stats: StatMostrado[] = useStore((state) => state.statsJugador);
 	const efectos: EfectoMostrado[] = useStore((state) => state.efectosJugador);
+	const combate: CombateMostrado | null = useStore((state) => state.combateJugador);
 	const hora: string = useStore((state) => state.hora);
 	const partidaTerminada: boolean = useStore((state) => state.partidaTerminada);
 	const mirada: Mirada | null = useStore((state) => state.mirada);
@@ -61,6 +62,11 @@ export default function SideBarVC(): React.JSX.Element {
 			{ stats.length > 0 && (
 				<div className="stats-jugador">
 					{ stats.map((stat) => <Atributo key={ stat.stat } stat={ stat } />) }
+				</div>
+			) }
+			{ combate && (
+				<div className="combate-jugador">
+					<span>{ combate.ataque }</span> · <span title={ combate.explicacionArmadura }>{ combate.armadura }</span>
 				</div>
 			) }
 			{ efectos.length > 0 && (

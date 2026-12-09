@@ -13,6 +13,7 @@ import { Eventos } from '../../src/utils/eventos/Eventos';
 import { calcularFOV } from '../../src/utils/FOV/FOV';
 import RNG from '../../src/utils/RNG/RNG';
 import { Stats } from '../../src/entidades/stats/stats';
+import { itemEn } from '../../src/entidades/equipo';
 
 /** En `z = 1` todo es pared salvo lo que se excava. */
 function tile(x: number, y: number): Tile {
@@ -128,9 +129,9 @@ describe('items en un tile (ITEM-3)', () => {
 
 describe('inventario (ITEM-4)', () => {
 
-	test('el jugador empieza con pan; un goblin, con una daga oxidada y monedas; un esqueleto, con un hueso; un zombi no tiene inventario', () => {
+	test('el jugador empieza con pan; un goblin, con monedas (y la daga puesta); un esqueleto, con un hueso; un zombi no tiene inventario', () => {
 		expect(EntidadFactory.crearEntidad('jugador').inventarioComp.items.map((item) => item.id)).toEqual(['pan']);
-		expect(EntidadFactory.crearEntidad('goblin').inventarioComp.items.map((item) => item.id)).toEqual(['daga_oxidada', 'moneda']);
+		expect(EntidadFactory.crearEntidad('goblin').inventarioComp.items.map((item) => item.id)).toEqual(['moneda']);
 		expect(EntidadFactory.crearEntidad('esqueleto').inventarioComp.items.map((item) => item.id)).toEqual(['hueso']);
 		expect(EntidadFactory.crearEntidad('zombi').inventarioComp).toBeUndefined();
 	});
@@ -139,7 +140,7 @@ describe('inventario (ITEM-4)', () => {
 		const uno = EntidadFactory.crearEntidad('goblin');
 		const otro = EntidadFactory.crearEntidad('goblin');
 
-		expect(uno.inventarioComp.items[0]).not.toBe(otro.inventarioComp.items[0]);
+		expect(itemEn(uno, 'manoPrincipal')).not.toBe(itemEn(otro, 'manoPrincipal'));
 		expect(uno.inventarioComp.items).not.toBe(otro.inventarioComp.items);
 	});
 
@@ -245,12 +246,14 @@ describe('al morir (ITEM-6)', () => {
 
 	test('muere un goblin | su daga y sus monedas quedan en el tile donde murió', () => {
 		const goblin = crearEn('goblin', 3, 3);
-		const [daga, monedas] = goblin.inventarioComp.items;
+		const [monedas] = goblin.inventarioComp.items;
+		const daga = itemEn(goblin, 'manoPrincipal');
 
 		Acciones.morir(goblin);
 
 		expect(tile(3, 3).actor).toBeNull();
-		expect(tile(3, 3).items).toEqual([daga, monedas]);
+		expect(tile(3, 3).items).toEqual(expect.arrayContaining([daga, monedas]));
+		expect(tile(3, 3).items).toHaveLength(2);
 		expect(goblin.inventarioComp.items).toEqual([]);
 	});
 

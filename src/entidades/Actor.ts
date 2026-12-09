@@ -60,6 +60,8 @@ export default class Actor implements Entidad {
 	public efectos: EfectoActivo[] = [];
 	/** La acción de varios turnos que está haciendo o que dejó pausada (ver `Actividades`). */
 	public actividad?: Actividad;
+	/** La experiencia de cada skill que practicó, por id (ver `Skills`). */
+	public skills: Record<string, number> = {};
 	/** El color de fondo de esta instancia, si la definición tiene uno. */
 	public readonly colorFondoPropio?: string;
 	private readonly renderPropio?: DatosRender;
@@ -91,7 +93,7 @@ export default class Actor implements Entidad {
 			this.movimientoComp = componenteMixto<MovimientoComp>(datosDe('movimientoComp'));
 		}
 		if (definicion.inventarioComp) {
-			this.inventarioComp = componenteMixto<InventarioComp>(datosDe('inventarioComp'), { items: [] });
+			this.inventarioComp = componenteMixto<InventarioComp>(datosDe('inventarioComp'), { items: [], equipo: {} });
 		}
 		if (definicion.aiComp) {
 			// La definición tiene los datos de la IA (los nombres de los estados); la instancia, su estado.

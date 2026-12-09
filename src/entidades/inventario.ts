@@ -5,9 +5,10 @@ import { Stats } from './stats/stats';
 /** Un margen para los errores de redondeo de sumar decimales (0.1 + 0.2...). */
 const MARGEN = 1e-9;
 
-/** La suma de los pesos de los items que lleva el actor, en kg (0 si no tiene inventario). */
+/** La suma de los pesos de los items que lleva el actor, también los que tiene puestos, en kg (0 si no tiene inventario). */
 export function pesoCargado(actor: Entidad): number {
-	return (actor.inventarioComp?.items ?? []).reduce((total, item) => total + item.peso, 0);
+	const equipados = Object.values(actor.inventarioComp?.equipo ?? {});
+	return [...(actor.inventarioComp?.items ?? []), ...equipados].reduce((total, item) => total + item.peso, 0);
 }
 
 /** Si el actor tiene inventario y le queda lugar para esa cantidad del item (por defecto, toda la pila). */

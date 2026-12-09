@@ -6,6 +6,7 @@ import { Tiempo } from '../utils/tiempo/Tiempo';
 import { IdComando } from '../vistas/gamescreen/controllers/teclas';
 import { Atributo } from '../entidades/stats/tipos';
 import type { ModoDePartida } from '../utils/partida/modo';
+import type { VerboDeUso } from '../datos/esquemas/componentes';
 
 /** La vida del jugador como la muestra el sidebar, con la explicación de la máxima (`describirStat`). */
 export type SaludJugador = { actual: number; max: number; explicacion: string };
@@ -37,17 +38,24 @@ export type ActividadMostrada = {
 export type Mirada = { posicion: PosicionLocal; descripcion: string[] };
 
 /**
- * Un item del inventario, como lo muestra su ventana: la letra, si tiene (no alcanzan para todos), el nombre con la
- * cantidad (`20 arrows`), y la cantidad y el peso de una unidad, para el selector de cantidad al soltar una parte.
+ * Un item del inventario, como lo muestra su ventana: su posición en el inventario (`indice`), la letra, si tiene (no
+ * alcanzan para todos), el nombre con la cantidad (`20 arrows`), y la cantidad y el peso de una unidad, para el
+ * selector de cantidad al soltar una parte. `descripcion` es lo que es y lo que hace (`describirItem`), que se ve al
+ * resaltarlo. Un item equipable tiene `comparacion`: qué cambia si se lo pone (`compararConLoEquipado`), para la
+ * acción Equipar. Uno usable tiene `uso`: su verbo y, si no se puede usar ahora, por qué (`motivoParaNoUsar`).
  */
-export type ItemMostrado = { letra?: string; nombre: string; simbolo: string; color: string; cantidad: number; pesoUnitario: number };
+export type ItemMostrado = {
+	indice: number; letra?: string; nombre: string; simbolo: string; color: string; cantidad: number; pesoUnitario: number;
+	descripcion: string[]; comparacion?: string[]; uso?: { verbo: VerboDeUso; motivo?: string };
+};
 
 /**
- * El inventario abierto: `ver` (tecla i) o `soltar` (tecla d: elegir un item lo suelta), con lo que muestra. Mientras
+ * El inventario abierto: `ver` (tecla i), `soltar` (tecla d: elegir un item lo suelta), `usar` (tecla a: solo los
+ * usables; elegir uno lo usa) o `comer` (tecla E: solo lo que se come o se bebe), con lo que muestra. Mientras
  * está abierto el juego está en pausa, así que su contenido solo cambia por lo que se haga en la ventana.
  */
 export type VistaInventario = {
-	modo: 'ver' | 'soltar';
+	modo: 'ver' | 'soltar' | 'usar' | 'comer';
 	items: ItemMostrado[];
 	peso: number;
 	pesoMaximo: number;
@@ -66,7 +74,8 @@ export type MenuContextual = { posicion: PosicionLocal; punto: PuntoEnElMapa };
 
 /**
  * La ventana abierta sobre el mapa (`CapaDeVentanas`): el inventario, la pregunta de si guardar y volver al menú (Escape),
- * el menú contextual, cuántas unidades recoger de la pila del tile en esa posición (`recogerParte`), la ayuda o las
+ * el menú contextual, cuántas unidades recoger de la pila del tile en esa posición (`recogerParte`), cuánto descansar, el
+ * equipo del jugador (`equipo`, que lee al jugador al dibujarse), el personaje (`personaje`, también), la ayuda o las
  * opciones. Mientras hay una, el juego está en pausa (`avanzarElJuego`) y la ventana es la dueña del teclado.
  */
 export type VentanaAbierta =
@@ -75,8 +84,16 @@ export type VentanaAbierta =
 	| ({ tipo: 'menuContextual' } & MenuContextual)
 	| { tipo: 'recogerParte'; posicion: PosicionLocal }
 	| { tipo: 'descansar' }
+	| { tipo: 'equipo' }
+	| { tipo: 'personaje' }
 	| { tipo: 'ayuda' }
 	| { tipo: 'opciones' };
+
+/**
+ * El ataque y la armadura del jugador como los muestra el sidebar (EQI-6): `Ataque 3–7 (short sword)`, `Armadura 2`,
+ * con la explicación de la armadura (`describirStat`).
+ */
+export type CombateMostrado = { ataque: string; armadura: string; explicacionArmadura: string };
 
 /** Lo que el jugador sabe del tile bajo el mouse (`describirTile`) y dónde mostrarlo (MOUSE-3). */
 export type Tooltip = { punto: PuntoEnElMapa; descripcion: string[] };
@@ -112,6 +129,10 @@ type State = {
 	/** Los efectos del jugador (`efectosParaElSidebar`), copiados por el game loop cuando cambian. */
 	efectosJugador: EfectoMostrado[];
 	setEfectosJugador: (efectos: EfectoMostrado[]) => void;
+
+	/** El ataque y la armadura del jugador (`combateParaElSidebar`), o `null`. Los copia el game loop cuando cambian. */
+	combateJugador: CombateMostrado | null;
+	setCombateJugador: (combate: CombateMostrado | null) => void;
 
 	/** La actividad del jugador (`actividadParaElSidebar`), o `null`. La copia el game loop cuando cambia. */
 	actividadJugador: ActividadMostrada | null;
@@ -177,6 +198,9 @@ export const useStore = create<State>((set) => ({
 
 	efectosJugador: [],
 	setEfectosJugador: (efectos: EfectoMostrado[]) => set(() => ({ efectosJugador: efectos })),
+
+	combateJugador: null,
+	setCombateJugador: (combateJugador: CombateMostrado | null) => set(() => ({ combateJugador })),
 
 	actividadJugador: null,
 	setActividadJugador: (actividadJugador: ActividadMostrada | null) => set(() => ({ actividadJugador })),

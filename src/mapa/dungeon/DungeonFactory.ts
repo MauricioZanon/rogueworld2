@@ -19,8 +19,17 @@ const CHANCE_ITEM_POR_HABITACION = 0.4;
 const ITEMS_DEL_DUNGEON: { id: IdEntidad; cantidad?: [number, number] }[] = [
 	{ id: 'daga_oxidada' },
 	{ id: 'espada_corta' },
+	{ id: 'espada_larga' },
 	{ id: 'escudo_madera' },
+	{ id: 'garrote' },
+	{ id: 'hacha' },
+	{ id: 'lanza' },
+	{ id: 'armadura_cuero' },
+	{ id: 'cota_malla' },
 	{ id: 'pan' },
+	{ id: 'pocion_curacion' },
+	{ id: 'hierba_curativa', cantidad: [1, 3] },
+	{ id: 'antidoto' },
 	{ id: 'flecha', cantidad: [5, 20] },
 	{ id: 'moneda', cantidad: [3, 15] },
 ];

@@ -7,6 +7,7 @@ import { Tiempo } from '../../../utils/tiempo/Tiempo';
 import { motivosDeLaBarra, sonLosMismosMotivos } from '../controllers/barraDeAcciones';
 import { actividadParaElSidebar, sonLaMismaActividad } from './describirActividad';
 import { efectosParaElSidebar } from './describirEfecto';
+import { combateParaElSidebar } from './describirEquipo';
 import { describirStat, statsParaElSidebar } from './describirStat';
 import { describirParaElJugador } from './describirTile';
 
@@ -34,6 +35,7 @@ export function sincronizarSidebar(): void {
 		}
 	}
 	sincronizarStats();
+	sincronizarCombate();
 	sincronizarEfectos();
 	sincronizarActividad();
 	const horaActual = Tiempo.obtenerHora();
@@ -61,6 +63,17 @@ function sincronizarStats(): void {
 function sonLosMismosStats(a: StatMostrado[], b: StatMostrado[]): boolean {
 	return a.length === b.length && a.every((stat, i) => stat.stat === b[i].stat && stat.valor === b[i].valor
 		&& stat.base === b[i].base && stat.explicacion === b[i].explicacion);
+}
+
+/** El ataque y la armadura del jugador: cambian con el equipo y los modificadores (EQI-6). */
+function sincronizarCombate(): void {
+	const { player, combateJugador, setCombateJugador } = useStore.getState();
+	if (!player?.statsComp) return;
+	const combate = combateParaElSidebar(player);
+	if (combate.ataque !== combateJugador?.ataque || combate.armadura !== combateJugador?.armadura
+		|| combate.explicacionArmadura !== combateJugador?.explicacionArmadura) {
+		setCombateJugador(combate);
+	}
 }
 
 /** Los efectos del jugador con el tiempo que les queda: cambian con cada acción. */

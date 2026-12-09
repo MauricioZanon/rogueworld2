@@ -1,5 +1,7 @@
 import RNG from '../utils/RNG/RNG';
 import type Entidad from './Entidad';
+import { itemEn } from './equipo';
+import type Item from './Item';
 import { Stats } from './stats/stats';
 
 /**
@@ -60,6 +62,18 @@ export function dañoDesarmado(atacante: Entidad): RangoDeDaño {
 	return atacante.combateComp?.dañoDesarmado ?? DAÑO_DESARMADO_POR_DEFECTO;
 }
 
+/** Con qué ataca: la tirada de daño (antes de la fuerza) y el arma, si tiene una puesta. */
+export type Ataque = { daño: RangoDeDaño, arma?: Item };
+
+/**
+ * El ataque del actor (spec `specs/archivo/equipo.md`, EQC-1): el del arma que tiene en la mano principal o, sin arma, el
+ * natural.
+ */
+export function ataqueDe(atacante: Entidad): Ataque {
+	const arma = itemEn(atacante, 'manoPrincipal');
+	return arma?.armaComp ? { daño: arma.armaComp.daño, arma } : { daño: dañoDesarmado(atacante) };
+}
+
 /** Lo que la fuerza suma (o resta) a cada golpe: `⌊(STR − 10) / 2⌋`. */
 export function bonificacionDeFuerza(atacante: Entidad): number {
 	return Math.floor((Stats.valor(atacante, 'STR') - 10) / 2);
@@ -83,7 +97,7 @@ function dañoDelGolpe(tirada: number, bonificacion: number): number {
 
 /** El daño de un golpe que acierta, sin crítico ni armadura. */
 export function rangoDeDaño(atacante: Entidad): RangoDeDaño {
-	const { min, max } = dañoDesarmado(atacante);
+	const { min, max } = ataqueDe(atacante).daño;
 	const bonificacion = bonificacionDeFuerza(atacante);
 	return { min: dañoDelGolpe(min, bonificacion), max: dañoDelGolpe(max, bonificacion) };
 }
@@ -102,7 +116,7 @@ export function resolverAtaque(atacante: Entidad, defensor: Entidad, dados: Dado
 	if (dados.acierto() >= chanceDeAcertar(atacante, defensor)) {
 		return { acerto: false, critico: false, tirada: 0, daño: 0, absorbido: 0 };
 	}
-	const { min, max } = dañoDesarmado(atacante);
+	const { min, max } = ataqueDe(atacante).daño;
 	const tirada = dados.daño(min, max);
 	const critico = dados.critico() < chanceDeCritico(atacante);
 	const golpe = dañoDelGolpe(tirada, bonificacionDeFuerza(atacante)) * (critico ? MULTIPLICADOR_DE_CRITICO : 1);
@@ -111,7 +125,7 @@ export function resolverAtaque(atacante: Entidad, defensor: Entidad, dados: Dado
 
 /** El daño promedio de un ataque (contando los fallos, los críticos y la armadura), sin azar. */
 export function dañoEsperado(atacante: Entidad, defensor: Entidad): number {
-	const { min, max } = dañoDesarmado(atacante);
+	const { min, max } = ataqueDe(atacante).daño;
 	const bonificacion = bonificacionDeFuerza(atacante);
 	const armadura = Stats.valor(defensor, 'armadura');
 	const chanceCritico = chanceDeCritico(atacante);

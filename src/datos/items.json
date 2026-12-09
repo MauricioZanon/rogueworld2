@@ -9,7 +9,14 @@
 			"simbolo": ")",
 			"colorSimbolo": "#a8836a"
 		},
-		"peso": 0.5
+		"peso": 0.5,
+		"armaComp": {
+			"daño": {
+				"min": 2,
+				"max": 6
+			},
+			"skill": "armas_cortas"
+		}
 	},
 	{
 		"id": "espada_corta",
@@ -21,7 +28,33 @@
 			"simbolo": ")",
 			"colorSimbolo": "#d6dde4"
 		},
-		"peso": 1.5
+		"peso": 1.5,
+		"armaComp": {
+			"daño": {
+				"min": 3,
+				"max": 7
+			},
+			"skill": "armas_cortas"
+		}
+	},
+	{
+		"id": "espada_larga",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "long sword"
+		},
+		"renderComp": {
+			"simbolo": ")",
+			"colorSimbolo": "#e8eef4"
+		},
+		"peso": 3,
+		"armaComp": {
+			"daño": {
+				"min": 3,
+				"max": 8
+			},
+			"skill": "armas_largas"
+		}
 	},
 	{
 		"id": "escudo_madera",
@@ -33,7 +66,122 @@
 			"simbolo": "[",
 			"colorSimbolo": "#b07a43"
 		},
-		"peso": 3
+		"peso": 3,
+		"armaduraComp": {
+			"ranura": "manoSecundaria",
+			"modificadores": [
+				{
+					"stat": "esquiva",
+					"tipo": "suma",
+					"valor": 2
+				}
+			],
+			"skill": "escudos"
+		}
+	},
+	{
+		"id": "garrote",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "club"
+		},
+		"renderComp": {
+			"simbolo": ")",
+			"colorSimbolo": "#8a5a32"
+		},
+		"peso": 1.5,
+		"armaComp": {
+			"daño": {
+				"min": 2,
+				"max": 5
+			},
+			"skill": "contundentes"
+		}
+	},
+	{
+		"id": "hacha",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "axe"
+		},
+		"renderComp": {
+			"simbolo": ")",
+			"colorSimbolo": "#b5bcc4"
+		},
+		"peso": 2,
+		"armaComp": {
+			"daño": {
+				"min": 3,
+				"max": 8
+			},
+			"skill": "hachas",
+			"modificadores": [
+				{
+					"stat": "punteria",
+					"tipo": "suma",
+					"valor": -1
+				}
+			]
+		}
+	},
+	{
+		"id": "lanza",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "spear"
+		},
+		"renderComp": {
+			"simbolo": "/",
+			"colorSimbolo": "#c9a46b"
+		},
+		"peso": 2.5,
+		"armaComp": {
+			"daño": {
+				"min": 4,
+				"max": 9
+			},
+			"skill": "lanzas",
+			"dosManos": true
+		}
+	},
+	{
+		"id": "armadura_cuero",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "leather armor"
+		},
+		"renderComp": {
+			"simbolo": "[",
+			"colorSimbolo": "#9c6b3f"
+		},
+		"peso": 4,
+		"armaduraComp": {
+			"ranura": "torso",
+			"armadura": 1
+		}
+	},
+	{
+		"id": "cota_malla",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "chain mail"
+		},
+		"renderComp": {
+			"simbolo": "[",
+			"colorSimbolo": "#aeb6bf"
+		},
+		"peso": 10,
+		"armaduraComp": {
+			"ranura": "torso",
+			"armadura": 2,
+			"modificadores": [
+				{
+					"stat": "esquiva",
+					"tipo": "suma",
+					"valor": -1
+				}
+			]
+		}
 	},
 	{
 		"id": "hueso",
@@ -57,7 +205,67 @@
 			"simbolo": "%",
 			"colorSimbolo": "#d9a35b"
 		},
-		"peso": 0.3
+		"peso": 0.3,
+		"usoComp": {
+			"verbo": "comer",
+			"efectos": [
+				"saciado"
+			]
+		}
+	},
+	{
+		"id": "hierba_curativa",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "healing herb",
+			"plural": "healing herbs"
+		},
+		"renderComp": {
+			"simbolo": "%",
+			"colorSimbolo": "#5fae4f"
+		},
+		"peso": 0.05,
+		"apilable": true,
+		"usoComp": {
+			"verbo": "comer",
+			"efectos": [
+				"regeneracion"
+			]
+		}
+	},
+	{
+		"id": "pocion_curacion",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "healing potion"
+		},
+		"renderComp": {
+			"simbolo": "!",
+			"colorSimbolo": "#e0475b"
+		},
+		"peso": 0.3,
+		"usoComp": {
+			"verbo": "beber",
+			"curacion": 20
+		}
+	},
+	{
+		"id": "antidoto",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "antidote"
+		},
+		"renderComp": {
+			"simbolo": "!",
+			"colorSimbolo": "#6fd18a"
+		},
+		"peso": 0.3,
+		"usoComp": {
+			"verbo": "beber",
+			"quitaEfectos": [
+				"veneno"
+			]
+		}
 	},
 	{
 		"id": "flecha",
@@ -113,6 +321,10 @@
 			"colorSimbolo": "#c2335a"
 		},
 		"peso": 0.01,
-		"apilable": true
+		"apilable": true,
+		"usoComp": {
+			"verbo": "comer",
+			"curacion": 1
+		}
 	}
 ]

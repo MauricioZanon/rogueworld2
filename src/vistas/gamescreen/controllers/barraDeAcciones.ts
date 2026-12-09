@@ -5,15 +5,16 @@ import Mapa from '../../../mapa/Mapa';
 import { MotivosDeLaBarra, useStore } from '../../../store/store';
 import { EventManager } from '../../../utils/event-manager/eventManager';
 import { PARTIDA_TERMINADA, puertasParaCerrar } from './accionesDelJugador';
+import { motivoParaNoAbrir } from './controlInventario';
 import { IdComando } from './teclas';
 
 /** La barra de acciones debajo del mapa (PANT-3): un botón por comando común, que hace lo mismo que su tecla. */
 export const COMANDOS_DE_LA_BARRA: readonly IdComando[] = [
-	'esperar', 'descansar', 'recoger', 'inventario', 'mirar', 'cerrar', 'subir', 'bajar', 'ayuda', 'opciones',
+	'esperar', 'descansar', 'recoger', 'usar', 'inventario', 'equipo', 'personaje', 'mirar', 'cerrar', 'subir', 'bajar', 'ayuda', 'opciones',
 ];
 
-/** Los que se pueden usar con la partida terminada (PANT-4). */
-const SIEMPRE_DISPONIBLES: readonly IdComando[] = ['ayuda', 'opciones'];
+/** Los que se pueden usar con la partida terminada (PANT-4): solo muestran. */
+const SIEMPRE_DISPONIBLES: readonly IdComando[] = ['personaje', 'ayuda', 'opciones'];
 
 /** Los comandos que son una acción sobre el tile del jugador: su motivo sale de `accionesPosibles`. */
 const ACCIONES_AQUI: Partial<Record<IdComando, IdAccion>> = {
@@ -46,6 +47,8 @@ export function motivosDeLaBarra(): MotivosDeLaBarra {
 	}
 	const { motivo } = puertasParaCerrar(player);
 	if (motivo) motivos.cerrar = motivo;
+	const motivoParaUsar = motivoParaNoAbrir(player, 'usar');
+	if (motivoParaUsar) motivos.usar = motivoParaUsar;
 	// Descansar un rato no pide estar herido: si no se puede, es por un motivo general (un enemigo a la vista).
 	const motivoParaDescansar = Actividades.motivoParaEmpezar(player, 'descansar', { duracion: DURACIONES_DE_DESCANSO[0] });
 	if (motivoParaDescansar) motivos.descansar = motivoParaDescansar;

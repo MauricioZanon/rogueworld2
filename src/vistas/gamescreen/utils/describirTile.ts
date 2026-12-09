@@ -6,14 +6,15 @@ import { Stats } from '../../../entidades/stats/stats';
 import Mapa from '../../../mapa/Mapa';
 import { PosicionLocal } from '../../../mapa/Posicion';
 import Tile from '../../../mapa/Tile';
+import { loQueLleva } from './describirEquipo';
 import { queSeVe } from './queSeVe';
 
 /**
  * Lo que el jugador sabe de un tile (el modo mirar), una línea por cosa: el actor, los items (los de arriba primero,
  * hasta MAX_ITEMS_DESCRITOS), la feature y el terreno.
  * Usa lo mismo que el dibujado (`queSeVe`): de un tile que no ve, solo describe lo que recuerda, y de uno que
- * nunca vio, nada. El `jugador`, si está en el tile, se describe como "Tú"; otro actor, con qué tan peligroso parece
- * para él (si se pasa el jugador).
+ * nunca vio, nada. El `jugador`, si está en el tile, se describe como "Tú"; otro actor, con lo que lleva puesto y qué
+ * tan peligroso parece para él (si se pasa el jugador).
  */
 export function describirTile(tile: Tile, vision: VisionComp, jugador?: Entidad): string[] {
 	const vista = queSeVe(tile, vision);
@@ -27,6 +28,10 @@ export function describirTile(tile: Tile, vision: VisionComp, jugador?: Entidad)
 	const lineas: string[] = [];
 	if (tile.actor) {
 		lineas.push(tile.actor === jugador ? 'Tú' : describirActor(tile.actor));
+		const lleva = tile.actor === jugador ? null : loQueLleva(tile.actor);
+		if (lleva) {
+			lineas.push(lleva);
+		}
 		if (jugador && tile.actor !== jugador && tile.actor.statsComp?.salud && jugador.statsComp?.salud) {
 			lineas.push(TEXTOS_DE_PELIGROSIDAD[peligrosidad(tile.actor, jugador)]);
 		}

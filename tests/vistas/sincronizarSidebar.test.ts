@@ -177,7 +177,7 @@ describe('mirar (look) en el sidebar', () => {
 		calcularFOV(jugador);
 		sincronizarSidebar();
 
-		expect(useStore.getState().mirada.descripcion).toEqual(['Goblin', 'Parece más débil que tú', 'Dirt floor']);
+		expect(useStore.getState().mirada.descripcion).toEqual(['Goblin', 'Lleva: rusty dagger', 'Parece más débil que tú', 'Dirt floor']);
 	});
 
 	test('nada cambió en el tile que se está mirando | no notifica a los suscriptores', () => {

@@ -1,4 +1,5 @@
 import type Entidad from '../Entidad';
+import { modificadoresDeSkills } from '../skills/bonificaciones';
 import { DERIVADOS } from './derivados';
 import { ExplicacionDeStat, Modificador, ParteDeStat, Stat, esAtributo } from './tipos';
 
@@ -28,7 +29,7 @@ export const Stats = {
 		ajustarSalud(entidad);
 	},
 
-	/** Quita todos los modificadores de la fuente y devuelve cuántos quitó. */
+	/** Quita todos los modificadores guardados de la fuente y devuelve cuántos quitó (los de las skills no se quitan). */
 	quitarModificadores(entidad: Entidad, fuente: string): number {
 		const antes = entidad.modificadores ?? [];
 		entidad.modificadores = antes.filter((modificador) => modificador.fuente !== fuente);
@@ -43,7 +44,8 @@ function explicar(entidad: Entidad, stat: Stat): ExplicacionDeStat {
 	const partes: ParteDeStat[] = [{ tipo: 'base', valor: base, descripcion }];
 	let suma = base;
 	let producto = 1;
-	(entidad.modificadores ?? []).filter((modificador) => modificador.stat === stat).forEach((modificador) => {
+	// Los de las skills no se guardan: salen del nivel y del equipo en cada lectura (ver `skills/bonificaciones.ts`).
+	[...(entidad.modificadores ?? []), ...modificadoresDeSkills(entidad)].filter((modificador) => modificador.stat === stat).forEach((modificador) => {
 		partes.push({ tipo: modificador.tipo, valor: modificador.valor, nombre: modificador.nombre, fuente: modificador.fuente });
 		if (modificador.tipo === 'suma') {
 			suma += modificador.valor;

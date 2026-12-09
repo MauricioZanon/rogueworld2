@@ -1,5 +1,5 @@
 import { Tipo } from './Tipos';
-import { DatosCombate, DatosNombre, DatosRender } from '../datos/esquemas/componentes';
+import { DatosArma, DatosArmadura, DatosCombate, DatosNombre, DatosRender, DatosUso } from '../datos/esquemas/componentes';
 import { StatsComp } from './componentes/StatsComp';
 import { PosicionLocal } from '../mapa/Posicion';
 import { Flag } from '../types/types';
@@ -34,12 +34,20 @@ export default class Entidad {
 	public peso?: number;
 	/** Un item: si varias unidades forman una pila (ver `Item.cantidad`). */
 	public apilable?: boolean;
+	/** Un item: se empuña en la mano principal (ver `equipo.ts`). */
+	public armaComp?: DatosArma;
+	/** Un item: se lleva puesto en su ranura (ver `equipo.ts`). */
+	public armaduraComp?: DatosArmadura;
+	/** Un item: se come, se bebe o se usa, y se gasta (ver `acciones/Usar.ts`). */
+	public usoComp?: DatosUso;
 	/** Un actor: los modificadores de sus stats, estado de la instancia (se leen con `Stats`). */
 	public modificadores?: Modificador[];
 	/** Un actor: los efectos que tiene, estado de la instancia (se manejan con `Efectos`). */
 	public efectos?: EfectoActivo[];
 	/** Un actor: la acción de varios turnos que está haciendo o que dejó pausada (ver `Actividades`). */
 	public actividad?: Actividad;
+	/** Un actor: la experiencia de cada skill que practicó, por id (sin la skill, 0). Estado de la instancia (ver `Skills`). */
+	public skills?: Record<string, number>;
 
 	// COMPONENTES: los datos de cada uno se tipan con los esquemas (`datos/esquemas/componentes.ts`), más el estado
 	// de partida de la instancia (`componentes/`).

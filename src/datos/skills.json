@@ -1,0 +1,80 @@
+[
+	{
+		"id": "desarmado",
+		"nombre": "desarmado",
+		"descripcion": "Pelear sin armas, con los puños. Sube al atacar sin un arma en la mano.",
+		"aplica": "ataque",
+		"porNivel": [
+			{ "stat": "punteria", "valor": 1 },
+			{ "stat": "critico", "valor": 1 }
+		]
+	},
+	{
+		"id": "armas_cortas",
+		"nombre": "armas cortas",
+		"descripcion": "Dagas, cuchillos y espadas cortas. Sube al atacar con ellas.",
+		"aplica": "ataque",
+		"porNivel": [
+			{ "stat": "punteria", "valor": 1 },
+			{ "stat": "critico", "valor": 1 }
+		]
+	},
+	{
+		"id": "armas_largas",
+		"nombre": "armas largas",
+		"descripcion": "Espadas largas. Sube al atacar con ellas.",
+		"aplica": "ataque",
+		"porNivel": [
+			{ "stat": "punteria", "valor": 1 },
+			{ "stat": "critico", "valor": 1 }
+		]
+	},
+	{
+		"id": "hachas",
+		"nombre": "hachas",
+		"descripcion": "Hachas de guerra y de leñador. Sube al atacar con ellas.",
+		"aplica": "ataque",
+		"porNivel": [
+			{ "stat": "punteria", "valor": 1 },
+			{ "stat": "critico", "valor": 1 }
+		]
+	},
+	{
+		"id": "contundentes",
+		"nombre": "contundentes",
+		"descripcion": "Garrotes, mazas y martillos. Sube al atacar con ellos.",
+		"aplica": "ataque",
+		"porNivel": [
+			{ "stat": "punteria", "valor": 1 },
+			{ "stat": "critico", "valor": 1 }
+		]
+	},
+	{
+		"id": "lanzas",
+		"nombre": "lanzas",
+		"descripcion": "Lanzas y armas de asta. Sube al atacar con ellas.",
+		"aplica": "ataque",
+		"porNivel": [
+			{ "stat": "punteria", "valor": 1 },
+			{ "stat": "critico", "valor": 1 }
+		]
+	},
+	{
+		"id": "escudos",
+		"nombre": "escudos",
+		"descripcion": "Desviar los golpes con un escudo. Sube cuando te atacan con un escudo puesto.",
+		"aplica": "equipo",
+		"porNivel": [
+			{ "stat": "esquiva", "valor": 1 }
+		]
+	},
+	{
+		"id": "esquiva",
+		"nombre": "esquiva",
+		"descripcion": "Apartarse de los golpes. Sube cuando te atacan.",
+		"aplica": "siempre",
+		"porNivel": [
+			{ "stat": "esquiva", "valor": 1 }
+		]
+	}
+]

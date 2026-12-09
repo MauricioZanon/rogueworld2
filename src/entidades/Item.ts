@@ -1,4 +1,4 @@
-import { DatosNombre, DatosRender } from '../datos/esquemas/componentes';
+import { DatosArma, DatosArmadura, DatosNombre, DatosRender, DatosUso } from '../datos/esquemas/componentes';
 import { Flag } from '../types/types';
 import { ContadorDeInstancias } from './contadorDeInstancias';
 import Definiciones from './Definiciones';
@@ -54,6 +54,21 @@ export default class Item {
 
 	public get renderComp(): DatosRender {
 		return this.definicion.renderComp;
+	}
+
+	/** Si se empuña: el daño del arma (ver `equipo.ts`). */
+	public get armaComp(): DatosArma | undefined {
+		return this.definicion.armaComp;
+	}
+
+	/** Si se lleva puesto: su ranura y lo que da (ver `equipo.ts`). */
+	public get armaduraComp(): DatosArmadura | undefined {
+		return this.definicion.armaduraComp;
+	}
+
+	/** Si se come, se bebe o se usa: lo que hace (ver `acciones/Usar.ts`). */
+	public get usoComp(): DatosUso | undefined {
+		return this.definicion.usoComp;
 	}
 
 	/** Si varias unidades forman una pila. */

@@ -281,6 +281,25 @@
     color: #b9d98c;
 }
 
+/* EQUIPO */
+
+.equipo-resumen {
+    color: #cfc8a8;
+    margin-bottom: 0.25rem;
+}
+
+.equipo-ranura {
+    color: #aaa;
+}
+
+.equipo-vacia {
+    color: #666;
+}
+
+.combate-jugador {
+    color: #cfc8a8;
+}
+
 /* CONSOLA */
 
 ::-webkit-scrollbar {

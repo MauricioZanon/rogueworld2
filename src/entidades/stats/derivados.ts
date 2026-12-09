@@ -7,6 +7,9 @@ export const VIDA_POR_CON = 5;
 export const KG_POR_STR = 3;
 /** La chance de crítico, en %, con `CUN` 10. Cada punto de `CUN` suma (o resta) 1 %. */
 export const CRITICO_BASE = 5;
+/** El aprendizaje, en %, con `INT` 10. Cada punto de `INT` suma (o resta) `APRENDIZAJE_POR_INT` %. */
+export const APRENDIZAJE_BASE = 100;
+export const APRENDIZAJE_POR_INT = 5;
 /** La velocidad de todos los actores: una acción cuesta ≈ 1 segundo por `VELOCIDAD_BASE / velocidad`. */
 export const VELOCIDAD_BASE = 100;
 
@@ -74,5 +77,16 @@ export const DERIVADOS: Record<StatDerivado, Derivado> = {
 			return { valor: CRITICO_BASE + cun - 10, descripcion: `${ CRITICO_BASE } + (CUN ${ cun } − 10)` };
 		},
 		minimo: 0,
+	},
+	// Multiplica la experiencia de cada práctica (ver `entidades/skills/Skills.ts`), en %.
+	aprendizaje: {
+		base: (_entidad, atributo) => {
+			const int = atributo('INT');
+			return {
+				valor: APRENDIZAJE_BASE + (APRENDIZAJE_POR_INT * (int - 10)),
+				descripcion: `${ APRENDIZAJE_BASE } + ${ APRENDIZAJE_POR_INT } × (INT ${ int } − 10)`,
+			};
+		},
+		minimo: 10,
 	},
 };

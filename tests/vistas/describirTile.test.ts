@@ -28,7 +28,7 @@ describe('describirTile (look)', () => {
 		tile.feature = EntidadFactory.obtenerDefinicion('tumba');
 		tile.actor = EntidadFactory.crearEntidad('goblin');
 
-		expect(describirTile(tile, verTodo(tile))).toEqual(['Goblin', 'Grave', 'Dirt floor']);
+		expect(describirTile(tile, verTodo(tile))).toEqual(['Goblin', 'Lleva: rusty dagger', 'Grave', 'Dirt floor']);
 	});
 
 	test('actor herido | lo indica según la salud que le queda', () => {
@@ -59,7 +59,7 @@ describe('describirTile (look)', () => {
 		nuevoTile(2).actor = jugador;
 		tile.actor = EntidadFactory.crearEntidad('goblin');
 
-		expect(describirTile(tile, verTodo(tile), jugador)).toEqual(['Goblin', 'Parece más débil que tú', 'Dirt floor']);
+		expect(describirTile(tile, verTodo(tile), jugador)).toEqual(['Goblin', 'Lleva: rusty dagger', 'Parece más débil que tú', 'Dirt floor']);
 	});
 
 	test('un goblin con el jugador malherido | parece más fuerte', () => {
@@ -68,7 +68,7 @@ describe('describirTile (look)', () => {
 		jugador.statsComp.salud.actual = 3;
 		tile.actor = EntidadFactory.crearEntidad('goblin');
 
-		expect(describirTile(tile, verTodo(tile), jugador)[1]).toMatch(/^Parece (más fuerte que tú|mortal)$/);
+		expect(describirTile(tile, verTodo(tile), jugador)[2]).toMatch(/^Parece (más fuerte que tú|mortal)$/);
 	});
 
 	test('el tile del jugador | no dice qué tan peligroso parece', () => {
@@ -97,7 +97,7 @@ describe('describirTile (look)', () => {
 		tile.agregarItem(EntidadFactory.crearItem('daga_oxidada'));
 		tile.actor = EntidadFactory.crearEntidad('goblin');
 
-		expect(describirTile(tile, verTodo(tile))).toEqual(['Goblin', 'Rusty dagger', 'Bread', 'Dirt floor']);
+		expect(describirTile(tile, verTodo(tile))).toEqual(['Goblin', 'Lleva: rusty dagger', 'Rusty dagger', 'Bread', 'Dirt floor']);
 	});
 
 	test('más de tres items | nombra los tres de arriba y cuántos más hay (ITEM-10)', () => {

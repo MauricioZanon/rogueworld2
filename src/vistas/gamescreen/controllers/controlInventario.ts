@@ -1,11 +1,16 @@
 import Acciones from '../../../entidades/acciones/Acciones';
+import { motivoParaNoUsar } from '../../../entidades/acciones/Usar';
 import Entidad from '../../../entidades/Entidad';
+import { ranuraDe } from '../../../entidades/equipo';
 import { pesoCargado } from '../../../entidades/inventario';
+import type Item from '../../../entidades/Item';
 import { Stats } from '../../../entidades/stats/stats';
 import { VistaInventario, useStore } from '../../../store/store';
 import { EventManager } from '../../../utils/event-manager/eventManager';
+import { describirItem } from '../utils/describirItem';
 import { describirStat } from '../utils/describirStat';
 import { MensajeConsola } from '../utils/MensajeConsola';
+import { abrirEquipo, comparacionParaMostrar } from './controlEquipo';
 import { Tecla, comandoDeTecla, teclasDe } from './teclas';
 
 /**
@@ -18,15 +23,42 @@ function letrasDeItems(): string[] {
 	return [...'abcdefghijklmnopqrstuvwxyz'].filter((letra) => !reservadas.includes(letra));
 }
 
+type Modo = VistaInventario['modo'];
+
+/** Por qué no se abre el inventario en cada modo si no hay ningún item que mostrar. */
+const SIN_ITEMS: Record<Modo, string | undefined> = {
+	ver: undefined,
+	soltar: 'No llevas nada.',
+	usar: 'No llevas nada que se pueda usar.',
+	comer: 'No llevas nada para comer ni beber.',
+};
+
+/** Los items que muestra cada modo: todos, o solo los que se pueden usar (`usar`) o comer y beber (`comer`). */
+function seMuestraEn(modo: Modo, item: Item): boolean {
+	if (modo === 'usar') return !!item.usoComp;
+	if (modo === 'comer') return item.usoComp?.verbo === 'comer' || item.usoComp?.verbo === 'beber';
+	return true;
+}
+
 /**
- * Comandos `inventario` (`ver`) y `soltar`: abre la ventana del inventario. Para soltar, si no lleva nada, lo avisa en
- * la consola y no la abre.
+ * Por qué no se abre el inventario del actor en ese modo (no lleva nada que mostrar en él), o `undefined` si se
+ * abre. La barra lo usa para el motivo del botón Usar.
  */
-export function abrirInventario(modo: VistaInventario['modo']): void {
+export function motivoParaNoAbrir(actor: Entidad, modo: Modo): string | undefined {
+	const items = actor.inventarioComp?.items ?? [];
+	return items.some((item) => seMuestraEn(modo, item)) ? undefined : SIN_ITEMS[modo];
+}
+
+/**
+ * Comandos `inventario` (`ver`), `soltar`, `usar` y `comer`: abre la ventana del inventario en ese modo. Si no
+ * lleva nada que mostrar en él (para soltar, nada; para usar, nada usable...), lo avisa en la consola y no la abre.
+ */
+export function abrirInventario(modo: Modo): void {
 	if (EventManager.partidaTerminada()) return;
 	const { player, agregarMensajeALaConsola, setVentana } = useStore.getState();
-	if (modo === 'soltar' && !player.inventarioComp?.items.length) {
-		agregarMensajeALaConsola(MensajeConsola.aviso('No llevas nada.'));
+	const motivo = motivoParaNoAbrir(player, modo);
+	if (motivo) {
+		agregarMensajeALaConsola(MensajeConsola.aviso(motivo));
 		return;
 	}
 	setVentana({ tipo: 'inventario', ...vistaDelInventario(player, modo) });
@@ -37,8 +69,8 @@ export function cerrarInventario(): void {
 }
 
 /**
- * Las teclas que no usó ninguna lista de la ventana del inventario: la del inventario la cierra y, viendo, la de
- * soltar pasa a soltar. Devuelve si la usó.
+ * Las teclas que no usó ninguna lista de la ventana del inventario: la del inventario la cierra; viendo, la de soltar
+ * pasa a soltar, y la del equipo abre el equipo. Devuelve si la usó.
  */
 export function resolverTeclaDelInventario(tecla: Tecla, modo: VistaInventario['modo']): boolean {
 	const comando = comandoDeTecla(tecla);
@@ -48,6 +80,10 @@ export function resolverTeclaDelInventario(tecla: Tecla, modo: VistaInventario['
 	}
 	if (comando === 'soltar' && modo === 'ver') {
 		abrirInventario('soltar');
+		return true;
+	}
+	if (comando === 'equipo' && modo === 'ver') {
+		abrirEquipo();
 		return true;
 	}
 	return false;
@@ -65,19 +101,39 @@ export function soltarItem(indice: number, cantidad?: number): void {
 	}
 }
 
-function vistaDelInventario(jugador: Entidad, modo: VistaInventario['modo']): VistaInventario {
+/**
+ * El jugador come, bebe o usa el item en esa posición del inventario (USOI-2, USOI-3). Si consumió el turno, cierra la
+ * ventana para que el juego siga.
+ */
+export function usarItem(indice: number): void {
+	const item = useStore.getState().player.inventarioComp?.items[indice];
+	if (!item) return;
+	if (EventManager.accionDelJugador((jugador) => Acciones.usar(jugador, item))) {
+		cerrarInventario();
+	}
+}
+
+/**
+ * Lo que muestra la ventana: los items del modo, cada uno con la letra de su posición en el inventario (así no cambia
+ * entre modos), su descripción y, según lo que sea, la comparación con lo equipado y su uso.
+ */
+function vistaDelInventario(jugador: Entidad, modo: Modo): VistaInventario {
 	const items = jugador.inventarioComp?.items ?? [];
 	const letras = letrasDeItems();
 	return {
 		modo,
-		items: items.map((item, i) => ({
+		items: items.flatMap((item, i) => (seMuestraEn(modo, item) ? [{
+			indice: i,
 			letra: letras[i],
 			nombre: item.nombreConCantidad(),
 			simbolo: item.renderComp.simbolo,
 			color: item.renderComp.colorSimbolo,
 			cantidad: item.cantidad,
 			pesoUnitario: item.pesoUnitario,
-		})),
+			descripcion: describirItem(item),
+			...(ranuraDe(item) ? { comparacion: comparacionParaMostrar(jugador, item) } : {}),
+			...(item.usoComp ? { uso: { verbo: item.usoComp.verbo, motivo: motivoParaNoUsar(jugador, item) } } : {}),
+		}] : [])),
 		peso: pesoCargado(jugador),
 		pesoMaximo: Stats.valor(jugador, 'pesoMaximo'),
 		explicacionPeso: describirStat(jugador, 'pesoMaximo'),

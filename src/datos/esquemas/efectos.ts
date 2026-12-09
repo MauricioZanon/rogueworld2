@@ -1,24 +1,8 @@
-import { ATRIBUTOS, STATS_DERIVADOS } from '../../entidades/stats/tipos';
+import { esquemaModificador } from './componentes';
 import { esquemaId } from './definiciones';
 import { z } from './zod';
 
-const STATS = [...ATRIBUTOS, ...STATS_DERIVADOS] as const;
-
 const textoNoVacio = z.string().regex(/\S/, { error: 'no puede estar vacío' });
-
-/** Un modificador que aplica el efecto mientras dura: la fuente y el nombre son los del efecto. */
-export const esquemaModificadorDeEfecto = z.strictObject({
-	stat: z.enum(STATS, {
-		error: (problema) => `stat desconocido: ${ String(problema.input) } (se esperaba ${ STATS.join(', ') })`,
-	}),
-	/** Las sumas se aplican antes que los multiplicadores (ver `Stats`). */
-	tipo: z.enum(['suma', 'multiplicador']),
-	valor: z.number(),
-}).superRefine((modificador, contexto) => {
-	if (modificador.tipo === 'multiplicador' && modificador.valor < 0) {
-		contexto.addIssue({ code: 'custom', path: ['valor'], message: 'un multiplicador no puede ser negativo' });
-	}
-});
 
 /** Lo que hace el efecto cada `cada` segundos de juego: daño o curación, uno de los dos. */
 export const esquemaPeriodico = z.strictObject({
@@ -46,7 +30,8 @@ export const esquemaEfecto = z.strictObject({
 	perjudicial: z.boolean().optional(),
 	/** Segundos de juego. Sin el campo, es permanente: dura hasta que su fuente lo quita. */
 	duracion: z.number().positive().optional(),
-	modificadores: z.array(esquemaModificadorDeEfecto).optional(),
+	/** Los que aplica mientras dura: su fuente es `efecto:<id>` y su nombre, el del efecto. */
+	modificadores: z.array(esquemaModificador).optional(),
 	periodico: esquemaPeriodico.optional(),
 });
 

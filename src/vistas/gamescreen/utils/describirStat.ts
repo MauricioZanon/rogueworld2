@@ -18,6 +18,7 @@ export const NOMBRES_DE_STATS: Record<Stat, string> = {
 	esquiva: 'Esquiva',
 	armadura: 'Armadura',
 	critico: 'Crítico',
+	aprendizaje: 'Aprendizaje',
 };
 
 /** De dónde sale el valor del stat, en una línea: `Fuerza 12: base 10, +2 (fuerza de gigante), ×1.5 (bendecido)`. */
