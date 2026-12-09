@@ -58,7 +58,7 @@ function opcion(nombre: RegExp): HTMLElement {
 function agregarTecla(comando: RegExp, tecla: string): void {
 	teclear('o');
 	fireEvent.click(opcion(comando));
-	fireEvent.click(opcion(/Agregar una tecla/));
+	fireEvent.click(opcion(/Add a key/));
 	teclear(tecla);
 }
 
@@ -95,11 +95,11 @@ describe('la ayuda (AYUDA-1)', () => {
 
 		teclear('?');
 
-		const ayuda = ventana('Ayuda');
-		expect(within(ayuda).getByRole('heading', { name: 'Moverse' })).toBeInTheDocument();
-		expect(within(ayuda).getByRole('heading', { name: 'Acciones' })).toBeInTheDocument();
-		expect(ayuda).toHaveTextContent('Recoger: g');
-		expect(ayuda).toHaveTextContent('Norte: Num 8 ↑ k');
+		const ayuda = ventana('Help');
+		expect(within(ayuda).getByRole('heading', { name: 'Movement' })).toBeInTheDocument();
+		expect(within(ayuda).getByRole('heading', { name: 'Actions' })).toBeInTheDocument();
+		expect(ayuda).toHaveTextContent('Pick up: g');
+		expect(ayuda).toHaveTextContent('North: Num 8 ↑ k');
 		expect(jugador.aiComp.proximoTurno).toBe(turno);
 	});
 
@@ -108,10 +108,10 @@ describe('la ayuda (AYUDA-1)', () => {
 
 		teclear('?');
 
-		const ayuda = ventana('Ayuda');
+		const ayuda = ventana('Help');
 		expect(within(ayuda).getByRole('heading', { name: 'Mouse' })).toBeInTheDocument();
-		expect(ayuda).toHaveTextContent(/Clic derecho/);
-		expect(ayuda).toHaveTextContent(/Pasar el mouse/);
+		expect(ayuda).toHaveTextContent(/Right click/);
+		expect(ayuda).toHaveTextContent(/Hover/);
 		expect(ayuda).toHaveTextContent(/Esc/);
 	});
 
@@ -127,30 +127,30 @@ describe('la ayuda (AYUDA-1)', () => {
 	test('el botón Ayuda de la barra | la abre', () => {
 		renderizar();
 
-		fireEvent.click(screen.getByRole('button', { name: /^Ayuda/ }));
+		fireEvent.click(screen.getByRole('button', { name: /^Help/ }));
 
-		expect(ventana('Ayuda')).toBeInTheDocument();
+		expect(ventana('Help')).toBeInTheDocument();
 	});
 
 	test('desde la ayuda, "Cambiar las teclas" | abre las opciones', () => {
 		renderizar();
 		teclear('?');
 
-		fireEvent.click(opcion(/Cambiar las teclas/));
+		fireEvent.click(opcion(/Change the keys/));
 
-		expect(ventana('Opciones')).toBeInTheDocument();
+		expect(ventana('Options')).toBeInTheDocument();
 	});
 
 	test('después de reasignar recoger a p | la ayuda dice "Recoger: p" y p recoge', () => {
 		renderizar();
-		agregarTecla(/^Recoger/, 'p');
-		fireEvent.click(opcion(/Quitar g/));
+		agregarTecla(/^Pick up/, 'p');
+		fireEvent.click(opcion(/Remove g/));
 		teclear('Escape');
 		teclear('Escape');
 		expect(useStore.getState().ventana).toBeNull();
 
 		teclear('?');
-		expect(ventana('Ayuda')).toHaveTextContent('Recoger: p');
+		expect(ventana('Help')).toHaveTextContent('Pick up: p');
 		teclear('Escape');
 
 		const daga = EntidadFactory.crearItem('daga_oxidada');
@@ -169,10 +169,10 @@ describe('las opciones: teclas (AYUDA-2, AYUDA-3)', () => {
 
 		teclear('o');
 
-		const opciones = ventana('Opciones');
-		expect(within(opciones).getByRole('heading', { name: 'Teclas' })).toBeInTheDocument();
-		expect(opcion(/^Recoger/)).toHaveTextContent('g');
-		expect(opcion(/^Esperar/)).toHaveTextContent('Num 5 s');
+		const opciones = ventana('Options');
+		expect(within(opciones).getByRole('heading', { name: 'Keys' })).toBeInTheDocument();
+		expect(opcion(/^Pick up/)).toHaveTextContent('g');
+		expect(opcion(/^Wait/)).toHaveTextContent('Num 5 s');
 	});
 
 	test.each(['o', 'Escape'])('%s con las opciones abiertas | las cierra', (tecla) => {
@@ -191,68 +191,68 @@ describe('las opciones: teclas (AYUDA-2, AYUDA-3)', () => {
 			sincronizarSidebar();
 		});
 
-		const boton = screen.getByRole('button', { name: /^Opciones/ });
+		const boton = screen.getByRole('button', { name: /^Options/ });
 		expect(boton).toBeEnabled();
 		expect(boton).toHaveTextContent('o');
 		fireEvent.click(boton);
 
-		expect(ventana('Opciones')).toBeInTheDocument();
+		expect(ventana('Options')).toBeInTheDocument();
 	});
 
 	test('Escape y ? no aparecen como reasignables', () => {
 		renderizar();
 		teclear('o');
 
-		expect(opcion(/^Ayuda/)).toHaveAttribute('aria-disabled', 'true');
-		expect(opcion(/^Ayuda/)).toHaveTextContent('?');
-		expect(opcion(/^Salir/)).toHaveAttribute('aria-disabled', 'true');
-		expect(opcion(/^Salir/)).toHaveTextContent('Esc');
+		expect(opcion(/^Help/)).toHaveAttribute('aria-disabled', 'true');
+		expect(opcion(/^Help/)).toHaveTextContent('?');
+		expect(opcion(/^Exit/)).toHaveAttribute('aria-disabled', 'true');
+		expect(opcion(/^Exit/)).toHaveTextContent('Esc');
 	});
 
 	test('agregar una tecla | pide que se pulse una, y la suma al comando', () => {
 		renderizar();
 		teclear('o');
-		fireEvent.click(opcion(/^Recoger/));
-		fireEvent.click(opcion(/Agregar una tecla/));
+		fireEvent.click(opcion(/^Pick up/));
+		fireEvent.click(opcion(/Add a key/));
 
-		expect(ventana('Opciones')).toHaveTextContent('Pulsa una tecla');
+		expect(ventana('Options')).toHaveTextContent('Press a key');
 		teclear('p');
 
 		expect(teclasDe('recoger')).toEqual(['g', 'p']);
-		expect(ventana('Opciones')).not.toHaveTextContent('Pulsa una tecla');
-		expect(opcion(/Quitar p/)).toBeInTheDocument();
+		expect(ventana('Options')).not.toHaveTextContent('Press a key');
+		expect(opcion(/Remove p/)).toBeInTheDocument();
 	});
 
 	test('pidiendo una tecla, Escape | cancela sin cerrar las opciones', () => {
 		renderizar();
 		teclear('o');
-		fireEvent.click(opcion(/^Recoger/));
-		fireEvent.click(opcion(/Agregar una tecla/));
+		fireEvent.click(opcion(/^Pick up/));
+		fireEvent.click(opcion(/Add a key/));
 
 		teclear('Escape');
 
-		expect(ventana('Opciones')).not.toHaveTextContent('Pulsa una tecla');
+		expect(ventana('Options')).not.toHaveTextContent('Press a key');
 		expect(teclasDe('recoger')).toEqual(['g']);
-		expect(opcion(/Agregar una tecla/)).toBeInTheDocument();
+		expect(opcion(/Add a key/)).toBeInTheDocument();
 	});
 
 	test('pidiendo una tecla, ? | dice que es de la ayuda y sigue esperando', () => {
 		renderizar();
 		teclear('o');
-		fireEvent.click(opcion(/^Recoger/));
-		fireEvent.click(opcion(/Agregar una tecla/));
+		fireEvent.click(opcion(/^Pick up/));
+		fireEvent.click(opcion(/Add a key/));
 
 		teclear('?');
 
-		expect(ventana('Opciones')).toHaveTextContent(/Ayuda/);
-		expect(ventana('Opciones')).toHaveTextContent('Pulsa una tecla');
+		expect(ventana('Options')).toHaveTextContent(/Help/);
+		expect(ventana('Options')).toHaveTextContent('Press a key');
 		expect(comandoDeTecla('?')).toBe('ayuda');
 	});
 
 	test('con el teclado: flechas, Enter y la tecla | también se reasigna', () => {
 		renderizar();
 		teclear('o');
-		const indice = screen.getAllByRole('option').findIndex((o) => /^Recoger/.test(o.textContent));
+		const indice = screen.getAllByRole('option').findIndex((o) => /^Pick up/.test(o.textContent));
 		for (let i = 0; i < indice; i++) teclear('ArrowDown');
 		teclear('Enter');
 		teclear('Enter');
@@ -264,20 +264,20 @@ describe('las opciones: teclas (AYUDA-2, AYUDA-3)', () => {
 	test('Escape en las teclas de un comando | vuelve a la lista de comandos', () => {
 		renderizar();
 		teclear('o');
-		fireEvent.click(opcion(/^Recoger/));
+		fireEvent.click(opcion(/^Pick up/));
 
 		teclear('Escape');
 
-		expect(ventana('Opciones')).toBeInTheDocument();
-		expect(opcion(/^Esperar/)).toBeInTheDocument();
+		expect(ventana('Options')).toBeInTheDocument();
+		expect(opcion(/^Wait/)).toBeInTheDocument();
 	});
 
 	test('asignar g a esperar | pide confirmación; con Sí, g espera y recoger queda sin g', () => {
 		renderizar();
-		agregarTecla(/^Esperar/, 'g');
+		agregarTecla(/^Wait/, 'g');
 
-		expect(screen.getByRole('alertdialog')).toHaveTextContent(/Recoger/);
-		fireEvent.click(screen.getByRole('button', { name: /Sí/ }));
+		expect(screen.getByRole('alertdialog')).toHaveTextContent(/Pick up/);
+		fireEvent.click(screen.getByRole('button', { name: /Yes/ }));
 		teclear('Escape');
 		teclear('Escape');
 		const turno = jugador.aiComp.proximoTurno;
@@ -290,18 +290,18 @@ describe('las opciones: teclas (AYUDA-2, AYUDA-3)', () => {
 
 	test('asignar g a esperar y No | no cambia nada y las opciones siguen abiertas', () => {
 		renderizar();
-		agregarTecla(/^Esperar/, 'g');
+		agregarTecla(/^Wait/, 'g');
 
 		teclear('Escape');
 
 		expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
 		expect(comandoDeTecla('g')).toBe('recoger');
-		expect(ventana('Opciones')).toBeInTheDocument();
+		expect(ventana('Options')).toBeInTheDocument();
 	});
 
 	test('con la confirmación abierta | las demás teclas no llegan a la lista', () => {
 		renderizar();
-		agregarTecla(/^Esperar/, 'g');
+		agregarTecla(/^Wait/, 'g');
 
 		teclear('ArrowDown');
 		teclear('p');
@@ -312,23 +312,23 @@ describe('las opciones: teclas (AYUDA-2, AYUDA-3)', () => {
 
 	test('"Restaurar las teclas por defecto" | pide confirmación y vuelve al mapa por defecto', () => {
 		renderizar();
-		agregarTecla(/^Esperar/, 'p');
+		agregarTecla(/^Wait/, 'p');
 		teclear('Escape');
 
-		fireEvent.click(opcion(/Restaurar/));
-		expect(screen.getByRole('alertdialog')).toHaveTextContent(/Restaurar/);
-		fireEvent.click(screen.getByRole('button', { name: /Sí/ }));
+		fireEvent.click(opcion(/Restore/));
+		expect(screen.getByRole('alertdialog')).toHaveTextContent(/Restore/);
+		fireEvent.click(screen.getByRole('button', { name: /Yes/ }));
 
 		expect(teclasDe('esperar')).toEqual(['Numpad5', 's']);
-		expect(opcion(/^Esperar/)).not.toHaveTextContent(/\bp\b/);
+		expect(opcion(/^Wait/)).not.toHaveTextContent(/\bp\b/);
 	});
 
 	test('la barra de acciones | muestra la tecla nueva enseguida', () => {
 		renderizar();
-		agregarTecla(/^Recoger/, 'p');
-		fireEvent.click(opcion(/Quitar g/));
+		agregarTecla(/^Pick up/, 'p');
+		fireEvent.click(opcion(/Remove g/));
 
-		expect(screen.getByRole('button', { name: /^Recoger/ })).toHaveTextContent('p');
+		expect(screen.getByRole('button', { name: /^Pick up/ })).toHaveTextContent('p');
 	});
 
 });
@@ -341,7 +341,7 @@ describe('las opciones: pantalla (TAM-1)', () => {
 	});
 
 	function tamaño(): HTMLElement {
-		return within(ventana('Opciones')).getByText(/Tamaño del texto/);
+		return within(ventana('Options')).getByText(/Text size/);
 	}
 
 	test('o | la sección Pantalla muestra el tamaño del texto', () => {
@@ -350,7 +350,7 @@ describe('las opciones: pantalla (TAM-1)', () => {
 
 		teclear('o');
 
-		expect(within(ventana('Opciones')).getByRole('heading', { name: 'Pantalla' })).toBeInTheDocument();
+		expect(within(ventana('Options')).getByRole('heading', { name: 'Display' })).toBeInTheDocument();
 		expect(tamaño()).toHaveTextContent('100%');
 	});
 
@@ -359,7 +359,7 @@ describe('las opciones: pantalla (TAM-1)', () => {
 		renderizar();
 		teclear('o');
 
-		fireEvent.click(screen.getByRole('button', { name: /Agrandar el texto/ }));
+		fireEvent.click(screen.getByRole('button', { name: /Larger text/ }));
 
 		expect(Opciones.tamañoDelTexto()).toBe(125);
 		expect(document.documentElement.style.fontSize).toBe('125%');
@@ -377,7 +377,7 @@ describe('las opciones: pantalla (TAM-1)', () => {
 		teclear('-');
 
 		expect(Opciones.tamañoDelTexto()).toBe(125);
-		expect(ventana('Opciones')).toBeInTheDocument();
+		expect(ventana('Options')).toBeInTheDocument();
 	});
 
 	test('en el extremo | el botón está deshabilitado con el motivo, y la tecla no hace nada', () => {
@@ -385,20 +385,20 @@ describe('las opciones: pantalla (TAM-1)', () => {
 		renderizar();
 		teclear('o');
 
-		const agrandar = screen.getByRole('button', { name: /Agrandar el texto/ });
+		const agrandar = screen.getByRole('button', { name: /Larger text/ });
 		expect(agrandar).toBeDisabled();
-		expect(agrandar).toHaveAttribute('title', expect.stringMatching(/más grande/));
+		expect(agrandar).toHaveAttribute('title', expect.stringMatching(/largest/));
 		teclear('+');
 		expect(Opciones.tamañoDelTexto()).toBe(150);
-		expect(screen.getByRole('button', { name: /Achicar el texto/ })).toBeEnabled();
+		expect(screen.getByRole('button', { name: /Smaller text/ })).toBeEnabled();
 	});
 
 	test('pidiendo una tecla | + se asigna al comando y no cambia el texto', () => {
 		Opciones.cargar();
 		renderizar();
 		teclear('o');
-		fireEvent.click(opcion(/^Recoger/));
-		fireEvent.click(opcion(/Agregar una tecla/));
+		fireEvent.click(opcion(/^Pick up/));
+		fireEvent.click(opcion(/Add a key/));
 
 		teclear('+');
 

@@ -16,6 +16,12 @@
 				"max": 6
 			},
 			"skill": "armas_cortas"
+		},
+		"arrojadizoComp": {
+			"daño": {
+				"min": 1,
+				"max": 4
+			}
 		}
 	},
 	{
@@ -142,6 +148,71 @@
 			},
 			"skill": "lanzas",
 			"dosManos": true
+		},
+		"arrojadizoComp": {
+			"daño": {
+				"min": 2,
+				"max": 7
+			}
+		}
+	},
+	{
+		"id": "arco_corto",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "short bow"
+		},
+		"renderComp": {
+			"simbolo": "}",
+			"colorSimbolo": "#b8864b"
+		},
+		"peso": 1,
+		"armaComp": {
+			"daño": {
+				"min": 1,
+				"max": 2
+			},
+			"skill": "arcos",
+			"dosManos": true,
+			"disparo": {
+				"daño": {
+					"min": 3,
+					"max": 7
+				},
+				"alcance": 8,
+				"municion": [
+					"flecha"
+				]
+			}
+		}
+	},
+	{
+		"id": "honda",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "sling"
+		},
+		"renderComp": {
+			"simbolo": "}",
+			"colorSimbolo": "#9c7a55"
+		},
+		"peso": 0.2,
+		"armaComp": {
+			"daño": {
+				"min": 1,
+				"max": 1
+			},
+			"skill": "arrojar",
+			"disparo": {
+				"daño": {
+					"min": 2,
+					"max": 5
+				},
+				"alcance": 6,
+				"municion": [
+					"piedra"
+				]
+			}
 		}
 	},
 	{
@@ -307,7 +378,13 @@
 			"colorSimbolo": "#9a9a9a"
 		},
 		"peso": 0.5,
-		"apilable": true
+		"apilable": true,
+		"arrojadizoComp": {
+			"daño": {
+				"min": 1,
+				"max": 3
+			}
+		}
 	},
 	{
 		"id": "baya",

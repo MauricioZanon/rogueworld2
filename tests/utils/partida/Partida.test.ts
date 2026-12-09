@@ -90,13 +90,13 @@ describe('empezar y continuar (PART-3)', () => {
 	});
 
 	test('continuar sin partida guardada | error', async () => {
-		await expect(Partida.continuar()).rejects.toThrow(/No hay ninguna partida guardada/);
+		await expect(Partida.continuar()).rejects.toThrow(/There is no saved game/);
 	});
 
 	test('continuar con una partida inválida | error que lo dice, y la guardada sigue ahí', async () => {
 		await almacen.escribir('{"version": 999}');
 
-		await expect(Partida.continuar()).rejects.toThrow(/versión/);
+		await expect(Partida.continuar()).rejects.toThrow(/version/);
 		expect(await almacen.leer()).toBe('{"version": 999}');
 	});
 
@@ -120,8 +120,8 @@ describe('la partida guardada para el menú (PART-1)', () => {
 		await almacen.escribir('{"version": 999}');
 		const vieja = await Partida.leerGuardada();
 
-		expect(rota).toEqual({ tipo: 'invalida', motivo: expect.stringMatching(/no se puede leer/) });
-		expect(vieja).toEqual({ tipo: 'invalida', motivo: expect.stringMatching(/versión/) });
+		expect(rota).toEqual({ tipo: 'invalida', motivo: expect.stringMatching(/can't be read/) });
+		expect(vieja).toEqual({ tipo: 'invalida', motivo: expect.stringMatching(/version/) });
 	});
 
 });

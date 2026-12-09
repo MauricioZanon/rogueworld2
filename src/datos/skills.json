@@ -1,8 +1,8 @@
 [
 	{
 		"id": "desarmado",
-		"nombre": "desarmado",
-		"descripcion": "Pelear sin armas, con los puños. Sube al atacar sin un arma en la mano.",
+		"nombre": "unarmed",
+		"descripcion": "Fighting with your fists. Improves when you attack without a weapon in hand.",
 		"aplica": "ataque",
 		"porNivel": [
 			{ "stat": "punteria", "valor": 1 },
@@ -11,8 +11,8 @@
 	},
 	{
 		"id": "armas_cortas",
-		"nombre": "armas cortas",
-		"descripcion": "Dagas, cuchillos y espadas cortas. Sube al atacar con ellas.",
+		"nombre": "short blades",
+		"descripcion": "Daggers, knives and short swords. Improves when you attack with them.",
 		"aplica": "ataque",
 		"porNivel": [
 			{ "stat": "punteria", "valor": 1 },
@@ -21,8 +21,8 @@
 	},
 	{
 		"id": "armas_largas",
-		"nombre": "armas largas",
-		"descripcion": "Espadas largas. Sube al atacar con ellas.",
+		"nombre": "long blades",
+		"descripcion": "Long swords. Improves when you attack with them.",
 		"aplica": "ataque",
 		"porNivel": [
 			{ "stat": "punteria", "valor": 1 },
@@ -31,8 +31,8 @@
 	},
 	{
 		"id": "hachas",
-		"nombre": "hachas",
-		"descripcion": "Hachas de guerra y de leñador. Sube al atacar con ellas.",
+		"nombre": "axes",
+		"descripcion": "Battle axes and woodcutter's axes. Improves when you attack with them.",
 		"aplica": "ataque",
 		"porNivel": [
 			{ "stat": "punteria", "valor": 1 },
@@ -41,8 +41,8 @@
 	},
 	{
 		"id": "contundentes",
-		"nombre": "contundentes",
-		"descripcion": "Garrotes, mazas y martillos. Sube al atacar con ellos.",
+		"nombre": "blunt weapons",
+		"descripcion": "Clubs, maces and hammers. Improves when you attack with them.",
 		"aplica": "ataque",
 		"porNivel": [
 			{ "stat": "punteria", "valor": 1 },
@@ -51,8 +51,28 @@
 	},
 	{
 		"id": "lanzas",
-		"nombre": "lanzas",
-		"descripcion": "Lanzas y armas de asta. Sube al atacar con ellas.",
+		"nombre": "spears",
+		"descripcion": "Spears and polearms. Improves when you attack with them.",
+		"aplica": "ataque",
+		"porNivel": [
+			{ "stat": "punteria", "valor": 1 },
+			{ "stat": "critico", "valor": 1 }
+		]
+	},
+	{
+		"id": "arcos",
+		"nombre": "bows",
+		"descripcion": "Shooting arrows with a bow. Improves when you shoot with one.",
+		"aplica": "ataque",
+		"porNivel": [
+			{ "stat": "punteria", "valor": 1 },
+			{ "stat": "critico", "valor": 1 }
+		]
+	},
+	{
+		"id": "arrojar",
+		"nombre": "throwing",
+		"descripcion": "Throwing stones, knives and spears, by hand or with a sling. Improves when you throw something or shoot a sling.",
 		"aplica": "ataque",
 		"porNivel": [
 			{ "stat": "punteria", "valor": 1 },
@@ -61,8 +81,8 @@
 	},
 	{
 		"id": "escudos",
-		"nombre": "escudos",
-		"descripcion": "Desviar los golpes con un escudo. Sube cuando te atacan con un escudo puesto.",
+		"nombre": "shields",
+		"descripcion": "Deflecting blows with a shield. Improves when you are attacked with a shield equipped.",
 		"aplica": "equipo",
 		"porNivel": [
 			{ "stat": "esquiva", "valor": 1 }
@@ -70,8 +90,8 @@
 	},
 	{
 		"id": "esquiva",
-		"nombre": "esquiva",
-		"descripcion": "Apartarse de los golpes. Sube cuando te atacan.",
+		"nombre": "dodge",
+		"descripcion": "Getting out of the way of blows. Improves when you are attacked.",
 		"aplica": "siempre",
 		"porNivel": [
 			{ "stat": "esquiva", "valor": 1 }

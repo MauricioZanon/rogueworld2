@@ -1,5 +1,5 @@
 import { Tipo } from './Tipos';
-import { DatosArma, DatosArmadura, DatosCombate, DatosNombre, DatosRender, DatosUso } from '../datos/esquemas/componentes';
+import { DatosArma, DatosArmadura, DatosArrojadizo, DatosCombate, DatosNombre, DatosRender, DatosUso } from '../datos/esquemas/componentes';
 import { StatsComp } from './componentes/StatsComp';
 import { PosicionLocal } from '../mapa/Posicion';
 import { Flag } from '../types/types';
@@ -40,6 +40,8 @@ export default class Entidad {
 	public armaduraComp?: DatosArmadura;
 	/** Un item: se come, se bebe o se usa, y se gasta (ver `acciones/Usar.ts`). */
 	public usoComp?: DatosUso;
+	/** Un item: se arroja bien, con este daño (ver `distancia.ts`). */
+	public arrojadizoComp?: DatosArrojadizo;
 	/** Un actor: los modificadores de sus stats, estado de la instancia (se leen con `Stats`). */
 	public modificadores?: Modificador[];
 	/** Un actor: los efectos que tiene, estado de la instancia (se manejan con `Efectos`). */
@@ -48,6 +50,11 @@ export default class Entidad {
 	public actividad?: Actividad;
 	/** Un actor: la experiencia de cada skill que practicó, por id (sin la skill, 0). Estado de la instancia (ver `Skills`). */
 	public skills?: Record<string, number>;
+	/**
+	 * Solo en la vista de lectura de un ataque arrojado (`vistaDelAtaque` en `distancia.ts`): con ella, la skill del
+	 * ataque es la de arrojar y no la del arma de la mano. No es estado ni se guarda.
+	 */
+	public arrojando?: true;
 
 	// COMPONENTES: los datos de cada uno se tipan con los esquemas (`datos/esquemas/componentes.ts`), más el estado
 	// de partida de la instancia (`componentes/`).

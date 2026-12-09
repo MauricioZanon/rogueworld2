@@ -48,7 +48,7 @@ function mensajes(): string[] {
 }
 
 function ventanaPersonaje(): HTMLElement {
-	return screen.getByRole('dialog', { name: 'Personaje' });
+	return screen.getByRole('dialog', { name: 'Character' });
 }
 
 function linea(nombre: RegExp): HTMLElement {
@@ -86,14 +86,14 @@ describe('la ventana del personaje (SKI-1, SKI-2)', () => {
 
 		teclear('C');
 
-		expect(linea(/Fuerza 10/)).toBeInTheDocument();
-		expect(linea(/Puntería 10/)).toBeInTheDocument();
-		expect(linea(/Aprendizaje 100/)).toBeInTheDocument();
-		expect(linea(/Armas cortas 0 · 0 %/)).toBeInTheDocument();
-		['Atributos', 'Combate', 'Otros', 'Habilidades'].forEach((grupo) => {
+		expect(linea(/Strength 10/)).toBeInTheDocument();
+		expect(linea(/Accuracy 10/)).toBeInTheDocument();
+		expect(linea(/Learning 100/)).toBeInTheDocument();
+		expect(linea(/Short blades 0 · 0 %/)).toBeInTheDocument();
+		['Attributes', 'Combat', 'Other', 'Skills'].forEach((grupo) => {
 			expect(ventanaPersonaje()).toHaveTextContent(grupo);
 		});
-		expect(within(ventanaPersonaje()).getAllByRole('option')).toHaveLength(6 + 4 + 5 + 8);
+		expect(within(ventanaPersonaje()).getAllByRole('option')).toHaveLength(6 + 4 + 5 + 10);
 		expect(jugador.aiComp.proximoTurno).toBe(turno);
 
 		teclear('Escape');
@@ -106,13 +106,13 @@ describe('la ventana del personaje (SKI-1, SKI-2)', () => {
 		renderizar();
 		teclear('C');
 
-		fireEvent.mouseEnter(linea(/Armas cortas 1 · 50 %/));
+		fireEvent.mouseEnter(linea(/Short blades 1 · 50 %/));
 
-		expect(ventanaPersonaje()).toHaveTextContent('Práctica: 40 de 60 para el nivel 2.');
-		expect(ventanaPersonaje()).toHaveTextContent('Por nivel: +1 a Puntería, +1 a Crítico, al pelear con ella.');
-		expect(ventanaPersonaje()).toHaveTextContent('Con el nivel 1: +1 a Puntería, +1 a Crítico.');
+		expect(ventanaPersonaje()).toHaveTextContent('Practice: 40 of 60 for level 2.');
+		expect(ventanaPersonaje()).toHaveTextContent('Per level: +1 to Accuracy, +1 to Critical, when fighting with it.');
+		expect(ventanaPersonaje()).toHaveTextContent('At level 1: +1 to Accuracy, +1 to Critical.');
 		// Sin un arma corta en la mano, no la usa.
-		expect(ventanaPersonaje()).toHaveTextContent('Ahora no la usas.');
+		expect(ventanaPersonaje()).toHaveTextContent('You aren\'t using it now.');
 	});
 
 	test('una skill que aplica siempre | no dice que no la usa', () => {
@@ -120,10 +120,10 @@ describe('la ventana del personaje (SKI-1, SKI-2)', () => {
 		renderizar();
 		teclear('C');
 
-		fireEvent.mouseEnter(linea(/Esquiva 2/));
+		fireEvent.mouseEnter(linea(/Dodge 2/));
 
-		expect(ventanaPersonaje()).toHaveTextContent('Con el nivel 2: +2 a Esquiva.');
-		expect(ventanaPersonaje()).not.toHaveTextContent('Ahora no la usas.');
+		expect(ventanaPersonaje()).toHaveTextContent('At level 2: +2 to Dodge.');
+		expect(ventanaPersonaje()).not.toHaveTextContent('You aren\'t using it now.');
 	});
 
 	test('una skill en el máximo | lo dice', () => {
@@ -131,19 +131,19 @@ describe('la ventana del personaje (SKI-1, SKI-2)', () => {
 		renderizar();
 		teclear('C');
 
-		fireEvent.mouseEnter(linea(/Esquiva 10 · máximo/));
+		fireEvent.mouseEnter(linea(/Dodge 10 · max/));
 
-		expect(ventanaPersonaje()).toHaveTextContent('Nivel máximo.');
+		expect(ventanaPersonaje()).toHaveTextContent('Max level.');
 	});
 
 	test('al resaltar Fuerza | qué hace y de dónde sale', () => {
 		renderizar();
 		teclear('C');
 
-		fireEvent.mouseEnter(linea(/Fuerza 10/));
+		fireEvent.mouseEnter(linea(/Strength 10/));
 
-		expect(ventanaPersonaje()).toHaveTextContent('Fuerza 10: base 10');
-		expect(ventanaPersonaje()).toHaveTextContent(/daño/);
+		expect(ventanaPersonaje()).toHaveTextContent('Strength 10: base 10');
+		expect(ventanaPersonaje()).toHaveTextContent(/damage/);
 	});
 
 	test('un atributo modificado | con la marca', () => {
@@ -151,7 +151,7 @@ describe('la ventana del personaje (SKI-1, SKI-2)', () => {
 		renderizar();
 		teclear('C');
 
-		expect(linea(/Fuerza 12 ▲/)).toBeInTheDocument();
+		expect(linea(/Strength 12 ▲/)).toBeInTheDocument();
 	});
 
 	test('el detalle va al lado de la lista, en una ventana de tamaño fijo', () => {
@@ -166,7 +166,7 @@ describe('la ventana del personaje (SKI-1, SKI-2)', () => {
 		renderizar();
 		teclear('C');
 
-		fireEvent.click(linea(/Fuerza 10/));
+		fireEvent.click(linea(/Strength 10/));
 
 		expect(useStore.getState().ventana).toEqual({ tipo: 'personaje' });
 	});
@@ -179,13 +179,13 @@ describe('la barra y la ayuda (SKI-1)', () => {
 		render(<BarraDeAcciones />);
 		act(() => sincronizarSidebar());
 
-		fireEvent.click(screen.getByRole('button', { name: /^Personaje/ }));
+		fireEvent.click(screen.getByRole('button', { name: /^Character/ }));
 		expect(useStore.getState().ventana).toEqual({ tipo: 'personaje' });
 		act(() => useStore.getState().setVentana(null));
 
 		EventManager.terminarPartida();
 		act(() => sincronizarSidebar());
-		expect(screen.getByRole('button', { name: /^Personaje/ })).toBeEnabled();
+		expect(screen.getByRole('button', { name: /^Character/ })).toBeEnabled();
 	});
 
 	test('la ayuda | muestra el comando con su tecla', () => {
@@ -193,7 +193,7 @@ describe('la barra y la ayuda (SKI-1)', () => {
 
 		teclear('?');
 
-		expect(screen.getByRole('dialog', { name: 'Ayuda' })).toHaveTextContent('Personaje: C');
+		expect(screen.getByRole('dialog', { name: 'Help' })).toHaveTextContent('Character: C');
 	});
 
 });
@@ -203,7 +203,7 @@ describe('los avisos en la consola (SKI-3)', () => {
 	test('el jugador sube desarmado a 1 | lo dice', () => {
 		Skills.practicar(jugador, 'desarmado', 20);
 
-		expect(mensajes()).toContain('Tu habilidad en desarmado sube a 1.');
+		expect(mensajes()).toContain('Your unarmed skill rises to 1.');
 	});
 
 	test('un goblin sube una skill | no dice nada', () => {
@@ -218,10 +218,10 @@ describe('los avisos en la consola (SKI-3)', () => {
 
 describe('la skill en la descripción de un item (SKI-4)', () => {
 
-	test('la daga | Habilidad: armas cortas.; el escudo | escudos; el pan | nada', () => {
-		expect(describirItem(EntidadFactory.crearItem('daga_oxidada'))).toContain('Habilidad: armas cortas.');
-		expect(describirItem(EntidadFactory.crearItem('escudo_madera'))).toContain('Habilidad: escudos.');
-		expect(describirItem(EntidadFactory.crearItem('pan')).join(' ')).not.toMatch(/Habilidad/);
+	test('la daga | Skill: short blades.; el escudo | escudos; el pan | nada', () => {
+		expect(describirItem(EntidadFactory.crearItem('daga_oxidada'))).toContain('Skill: short blades.');
+		expect(describirItem(EntidadFactory.crearItem('escudo_madera'))).toContain('Skill: shields.');
+		expect(describirItem(EntidadFactory.crearItem('pan')).join(' ')).not.toMatch(/Skill/);
 	});
 
 });

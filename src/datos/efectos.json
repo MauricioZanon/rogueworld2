@@ -1,8 +1,8 @@
 [
 	{
 		"id": "veneno",
-		"nombre": "envenenado",
-		"descripcion": "Pierdes 1 de vida cada 2 segundos.",
+		"nombre": "poisoned",
+		"descripcion": "You lose 1 health every 2 seconds.",
 		"perjudicial": true,
 		"duracion": 20,
 		"periodico": {
@@ -12,8 +12,8 @@
 	},
 	{
 		"id": "regeneracion",
-		"nombre": "regenerándose",
-		"descripcion": "Recuperas 1 de vida cada 3 segundos.",
+		"nombre": "regenerating",
+		"descripcion": "You recover 1 health every 3 seconds.",
 		"duracion": 30,
 		"periodico": {
 			"cada": 3,
@@ -22,8 +22,8 @@
 	},
 	{
 		"id": "fuerza_de_gigante",
-		"nombre": "fuerza de gigante",
-		"descripcion": "Eres mucho más fuerte: +4 de fuerza.",
+		"nombre": "giant strength",
+		"descripcion": "You are much stronger: +4 strength.",
 		"duracion": 60,
 		"modificadores": [
 			{
@@ -35,8 +35,8 @@
 	},
 	{
 		"id": "saciado",
-		"nombre": "saciado",
-		"descripcion": "Recuperas 1 de vida cada 10 segundos.",
+		"nombre": "well fed",
+		"descripcion": "You recover 1 health every 10 seconds.",
 		"duracion": 120,
 		"periodico": {
 			"cada": 10,

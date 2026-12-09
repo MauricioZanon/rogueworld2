@@ -1,4 +1,5 @@
 import Abrir from './Abrir';
+import Arrojar from './Arrojar';
 import Ascender from './Ascender';
 import Atacar from './Atacar';
 import Avanzar from './Avanzar';
@@ -6,6 +7,7 @@ import Bump from './Bump';
 import Cerrar from './Cerrar';
 import Descender from './Descender';
 import Desequipar from './Desequipar';
+import Disparar from './Disparar';
 import Equipar from './Equipar';
 import Esperar from './Esperar';
 import Morir from './Morir';
@@ -19,6 +21,7 @@ import Usar from './Usar';
  */
 export default {
 	abrir: Abrir,
+	arrojar: Arrojar,
 	ascender: Ascender,
 	atacar: Atacar,
 	avanzar: Avanzar,
@@ -26,6 +29,7 @@ export default {
 	cerrar: Cerrar,
 	descender: Descender,
 	desequipar: Desequipar,
+	disparar: Disparar,
 	equipar: Equipar,
 	esperar: Esperar,
 	morir: Morir,

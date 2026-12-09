@@ -9,12 +9,12 @@ import Ventana from '../componentes/Ventana';
 
 const PANTALLA_DE_JUEGO: NombreVista = 'game screen';
 
-const PREGUNTA_REEMPLAZAR = 'Ya hay una partida guardada: empezar una nueva la reemplaza. ¿Seguir?';
+const PREGUNTA_REEMPLAZAR = 'There is already a saved game: starting a new one replaces it. Continue?';
 
 /** Los modos de una partida nueva (PART-2), con lo que pasa al morir. */
 const OPCIONES_DE_MODO: (Opcion & { id: ModoDePartida })[] = [
-	{ id: 'normal', letra: 'n', texto: 'Normal: si mueres, la partida se borra.' },
-	{ id: 'explorador', letra: 'e', texto: 'Explorador: si mueres, puedes volver al último guardado.' },
+	{ id: 'normal', letra: 'n', texto: 'Normal: if you die, the saved game is deleted.' },
+	{ id: 'explorador', letra: 'e', texto: 'Explorer: if you die, you can go back to the last save.' },
 ];
 
 type Paso = 'menu' | 'confirmarReemplazo' | 'elegirModo';
@@ -52,11 +52,11 @@ export default function MainScreen(): React.JSX.Element {
 		...(hayGuardada ? [{
 			id: 'continuar',
 			letra: 'c',
-			texto: 'Continuar',
-			motivo: guardada.tipo === 'invalida' ? `No se puede cargar: ${ guardada.motivo }` : undefined,
+			texto: 'Continue',
+			motivo: guardada.tipo === 'invalida' ? `It can't be loaded: ${ guardada.motivo }` : undefined,
 		}] : []),
-		{ id: 'nueva', letra: 'n', texto: 'Nueva partida' },
-		{ id: 'salir', letra: 's', texto: 'Salir' },
+		{ id: 'nueva', letra: 'n', texto: 'New game' },
+		{ id: 'salir', letra: 'q', texto: 'Quit' },
 	];
 
 	/** Una sola operación por vez: dos clics seguidos no cargan ni empiezan dos partidas. */
@@ -68,7 +68,7 @@ export default function MainScreen(): React.JSX.Element {
 			.then(() => history.push(PANTALLA_DE_JUEGO))
 			.catch((motivo: Error) => {
 				setOcupado(false);
-				setError(`No se pudo cargar la partida: ${ motivo.message }`);
+				setError(`Couldn't load the game: ${ motivo.message }`);
 				setGuardada({ tipo: 'invalida', motivo: motivo.message });
 				setPaso('menu');
 			});
@@ -91,15 +91,15 @@ export default function MainScreen(): React.JSX.Element {
 	return (
 		<div className="menu-principal">
 			<h1 className="menu-titulo">RogueWorld 2</h1>
-			<ListaDeOpciones etiqueta="Menú principal" opciones={ opciones } alElegir={ elegir } />
+			<ListaDeOpciones etiqueta="Main menu" opciones={ opciones } alElegir={ elegir } />
 			{ error && <div role="alert" className="menu-error">{ error }</div> }
 			{ paso === 'confirmarReemplazo' && (
 				<DialogoDeConfirmacion pregunta={ PREGUNTA_REEMPLAZAR } alResponder={ (si) => setPaso(si ? 'elegirModo' : 'menu') } />
 			) }
 			{ paso === 'elegirModo' && (
-				<Ventana titulo="Nueva partida" alCerrar={ () => setPaso('menu') }>
+				<Ventana titulo="New game" alCerrar={ () => setPaso('menu') }>
 					<ListaDeOpciones
-						etiqueta="Modo"
+						etiqueta="Mode"
 						opciones={ OPCIONES_DE_MODO }
 						alElegir={ (opcion) => hacer(() => Partida.empezarNueva(opcion.id as ModoDePartida)) }
 					/>

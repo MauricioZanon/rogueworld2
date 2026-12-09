@@ -30,10 +30,10 @@ export function puertasParaCerrar(actor: Entidad): Tile[] {
  * No mira la distancia (eso lo hace `accionesPosibles`).
  */
 export function motivoParaNoCerrar(actor: Entidad, tile: Tile): string | undefined {
-	if (!tile.terreno?.cerrar) return 'No hay una puerta abierta ahí.';
-	if (!actor.flags.has('ABRE_PUERTAS')) return 'No puedes abrir puertas.';
-	if (tile.actor) return 'Hay alguien en la puerta.';
-	if (tile.items.length) return 'Hay cosas en la puerta.';
+	if (!tile.terreno?.cerrar) return 'There\'s no open door there.';
+	if (!actor.flags.has('ABRE_PUERTAS')) return 'You can\'t open doors.';
+	if (tile.actor) return 'Someone is in the doorway.';
+	if (tile.items.length) return 'There are things in the doorway.';
 	return undefined;
 }
 

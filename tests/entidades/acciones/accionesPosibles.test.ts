@@ -91,7 +91,7 @@ describe('atacar (ACC-4, ACC-6)', () => {
 
 		const acciones = accionesEn(3, 3);
 
-		expect(accion(acciones, 'atacar').motivo).toBe('No es tu enemigo.');
+		expect(accion(acciones, 'atacar').motivo).toBe('It\'s not your enemy.');
 		expect(accionPorDefecto(acciones)).toBeNull();
 		expect(ejecutarAccion(jugador, tile(3, 3), 'atacar')).toBe(false);
 		expect(aldeano.statsComp.salud.actual).toBe(10);
@@ -102,7 +102,7 @@ describe('atacar (ACC-4, ACC-6)', () => {
 
 		const acciones = accionesEn(6, 3);
 
-		expect(accion(acciones, 'atacar').motivo).toBe('Está demasiado lejos.');
+		expect(accion(acciones, 'atacar').motivo).toBe('It\'s too far away.');
 		expect(accionPorDefecto(acciones)?.id).toBe('caminar');
 	});
 
@@ -141,8 +141,8 @@ describe('puertas (ACC-4, ACC-6)', () => {
 
 		const acciones = accionesPosibles(zombi, tile(5, 4));
 
-		expect(accion(acciones, 'abrir').motivo).toBe('No puedes abrir puertas.');
-		expect(accion(acciones, 'caminar').motivo).toBe('No puedes pasar.');
+		expect(accion(acciones, 'abrir').motivo).toBe('You can\'t open doors.');
+		expect(accion(acciones, 'caminar').motivo).toBe('You can\'t get through.');
 		expect(accionPorDefecto(acciones)).toBeNull();
 	});
 
@@ -152,7 +152,7 @@ describe('puertas (ACC-4, ACC-6)', () => {
 
 		const acciones = accionesEn(3, 3);
 
-		expect(accion(acciones, 'cerrar').motivo).toBe('Hay cosas en la puerta.');
+		expect(accion(acciones, 'cerrar').motivo).toBe('There are things in the doorway.');
 		expect(accionPorDefecto(acciones)?.id).toBe('caminar');
 	});
 
@@ -169,7 +169,7 @@ describe('puertas (ACC-4, ACC-6)', () => {
 	test('una puerta cerrada lejos | abrir bloqueada por la distancia', () => {
 		tile(6, 3).terreno = EntidadFactory.obtenerDefinicion('puerta_cerrada');
 
-		expect(accion(accionesEn(6, 3), 'abrir').motivo).toBe('Está demasiado lejos.');
+		expect(accion(accionesEn(6, 3), 'abrir').motivo).toBe('It\'s too far away.');
 	});
 
 });
@@ -198,7 +198,7 @@ describe('el tile del jugador (ACC-3)', () => {
 
 		const recoger = accion(accionesEn(2, 3), 'recoger');
 
-		expect(recoger.motivo).toMatch(/^No puedes cargar short sword: [\d.]+\/30 kg\.$/);
+		expect(recoger.motivo).toMatch(/^You can't carry short sword: [\d.]+\/30 kg\.$/);
 	});
 
 	test('con -2 de STR | el motivo usa el peso máximo efectivo, 24 kg (DER-5)', () => {
@@ -226,7 +226,7 @@ describe('el tile del jugador (ACC-3)', () => {
 		tile(2, 3).feature = EntidadFactory.obtenerDefinicion('escalera_bajada');
 		// En z = 2 todo es pared.
 
-		expect(accion(accionesEn(2, 3), 'bajar').motivo).toBe('El otro lado está bloqueado.');
+		expect(accion(accionesEn(2, 3), 'bajar').motivo).toBe('The other side is blocked.');
 	});
 
 	test('vacío | esperar por defecto, sin recoger, subir ni bajar', () => {
@@ -241,7 +241,7 @@ describe('el tile del jugador (ACC-3)', () => {
 	test('items en otro tile | recoger bloqueada: hay que estar encima', () => {
 		tile(5, 3).agregarItem(EntidadFactory.crearItem('hueso'));
 
-		expect(accion(accionesEn(5, 3), 'recoger').motivo).toBe('Tienes que estar encima.');
+		expect(accion(accionesEn(5, 3), 'recoger').motivo).toBe('You have to stand on it.');
 	});
 
 });
@@ -253,7 +253,7 @@ describe('caminar (ACC-4, ACC-5)', () => {
 
 		const acciones = accionesEn(2, 2);
 
-		expect(accion(acciones, 'caminar').motivo).toBe('No puedes pasar.');
+		expect(accion(acciones, 'caminar').motivo).toBe('You can\'t get through.');
 		expect(accionPorDefecto(acciones)).toBeNull();
 	});
 
@@ -272,7 +272,7 @@ describe('caminar (ACC-4, ACC-5)', () => {
 
 		const caminar = accion(accionesPosibles(jugador, tile(21, 21)), 'caminar');
 
-		expect(caminar.motivo).toBe('No conoces un camino hasta ahí.');
+		expect(caminar.motivo).toBe('You don\'t know a way there.');
 		expect(ejecutarAccion(jugador, tile(21, 21), 'caminar')).toBe(false);
 	});
 
@@ -281,7 +281,7 @@ describe('caminar (ACC-4, ACC-5)', () => {
 
 		const acciones = accionesPosibles(jugador, tile(21, 21));
 
-		expect(accion(acciones, 'caminar').motivo).toBe('No sabes qué hay ahí.');
+		expect(accion(acciones, 'caminar').motivo).toBe('You don\'t know what\'s there.');
 		expect(accion(acciones, 'mirar').motivo).toBeUndefined();
 	});
 
@@ -305,9 +305,9 @@ describe('mirar y la acción por defecto (ACC-7)', () => {
 describe('buscarAccion (ACC-8)', () => {
 
 	test('una acción que el tile no tiene | bloqueada con un motivo que dice que no hay', () => {
-		expect(buscarAccion(jugador, tile(2, 3), 'recoger').motivo).toBe('No hay nada para recoger aquí.');
-		expect(buscarAccion(jugador, tile(2, 3), 'subir').motivo).toBe('Aquí no hay una escalera que suba.');
-		expect(buscarAccion(jugador, tile(2, 3), 'bajar').motivo).toBe('Aquí no hay una escalera que baje.');
+		expect(buscarAccion(jugador, tile(2, 3), 'recoger').motivo).toBe('There\'s nothing to pick up here.');
+		expect(buscarAccion(jugador, tile(2, 3), 'subir').motivo).toBe('There are no stairs going up here.');
+		expect(buscarAccion(jugador, tile(2, 3), 'bajar').motivo).toBe('There are no stairs going down here.');
 	});
 
 	test('una acción que el tile tiene | la misma que en accionesPosibles', () => {

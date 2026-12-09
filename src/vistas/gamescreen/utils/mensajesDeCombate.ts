@@ -37,24 +37,55 @@ export function escucharCombate(): () => void {
 	};
 }
 
-type DatosDelTexto = Pick<EventosDeJuego['ataque'], 'atacante' | 'objetivo' | 'acerto' | 'critico' | 'daño'>;
+type DatosDelTexto = Pick<EventosDeJuego['ataque'], 'atacante' | 'objetivo' | 'acerto' | 'critico' | 'daño' | 'tipo' | 'proyectil'>;
 
-/** `Golpeas al goblin: 3 de daño.`, `El goblin te falla.`, `¡Crítico! El goblin golpea al zombie: 8 de daño.`... */
-export function textoDeAtaque({ atacante, objetivo, acerto, critico, daño }: DatosDelTexto, jugador: Entidad | null): string {
+/**
+ * `You hit the goblin: 3 damage.`, `The goblin misses you.`, `Critical! The goblin hits the zombie: 8 damage.`... A
+ * distancia (DII-3 de `specs/archivo/ataques-a-distancia.md`): `You shoot the goblin: 4 damage.`, `You shoot at the goblin and
+ * miss.`, `The goblin throws a stone at you: 2 damage.`...
+ */
+export function textoDeAtaque(datos: DatosDelTexto, jugador: Entidad | null): string {
+	const { atacante, objetivo, acerto, critico, daño, tipo } = datos;
+	if (tipo !== 'cuerpoACuerpo') {
+		return `${ critico ? 'Critical! ' : '' }${ fraseADistancia(datos, jugador) }.`;
+	}
 	const nombreAtacante = atacante.nombreComp.nombre;
 	const nombreObjetivo = objetivo.nombreComp.nombre;
 	let frase: string;
 	if (atacante === jugador) {
-		frase = !acerto ? `Fallas al ${ nombreObjetivo }`
-			: `Golpeas al ${ nombreObjetivo }${ daño > 0 ? `: ${ daño } de daño` : ', pero no le haces daño' }`;
+		frase = !acerto ? `You miss the ${ nombreObjetivo }`
+			: `You hit the ${ nombreObjetivo }${ daño > 0 ? `: ${ daño } damage` : ', but you do no damage' }`;
 	} else if (objetivo === jugador) {
-		frase = !acerto ? `El ${ nombreAtacante } te falla`
-			: `El ${ nombreAtacante } te golpea${ daño > 0 ? `: ${ daño } de daño` : ', pero no te hace daño' }`;
+		frase = !acerto ? `The ${ nombreAtacante } misses you`
+			: `The ${ nombreAtacante } hits you${ daño > 0 ? `: ${ daño } damage` : ', but does no damage' }`;
 	} else {
-		frase = !acerto ? `El ${ nombreAtacante } falla al ${ nombreObjetivo }`
-			: `El ${ nombreAtacante } golpea al ${ nombreObjetivo }${ daño > 0 ? `: ${ daño } de daño` : ', pero no le hace daño' }`;
+		frase = !acerto ? `The ${ nombreAtacante } misses the ${ nombreObjetivo }`
+			: `The ${ nombreAtacante } hits the ${ nombreObjetivo }${ daño > 0 ? `: ${ daño } damage` : ', but does no damage' }`;
 	}
-	return `${ critico ? '¡Crítico! ' : '' }${ frase }.`;
+	return `${ critico ? 'Critical! ' : '' }${ frase }.`;
+}
+
+/** La frase de un disparo o de un item arrojado, sin el punto final. */
+function fraseADistancia({ atacante, objetivo, acerto, daño, tipo, proyectil }: DatosDelTexto, jugador: Entidad | null): string {
+	const esElAtacante = atacante === jugador;
+	const sujeto = esElAtacante ? 'You' : `The ${ atacante.nombreComp.nombre }`;
+	const alObjetivo = objetivo === jugador ? 'you' : `the ${ objetivo.nombreComp.nombre }`;
+	const verbo = tipo === 'disparo' ? 'shoot' : 'throw';
+	const conjugado = esElAtacante ? verbo : `${ verbo }s`;
+	const que = tipo === 'arrojar' ? `${ conArticulo(proyectil?.nombreComp.nombre ?? 'something') } ` : '';
+	if (!acerto) {
+		const falla = esElAtacante ? 'miss' : 'misses';
+		return `${ sujeto } ${ conjugado } ${ que }at ${ alObjetivo } and ${ falla }`;
+	}
+	// Disparar le pega al objetivo (`shoots the goblin`); arrojar, lanza algo hacia él (`throws a stone at the goblin`).
+	const accion = tipo === 'disparo' ? `${ sujeto } ${ conjugado } ${ alObjetivo }` : `${ sujeto } ${ conjugado } ${ que }at ${ alObjetivo }`;
+	if (daño > 0) return `${ accion }: ${ daño } damage`;
+	return `${ accion }, but ${ esElAtacante ? 'you do' : 'does' } no damage`;
+}
+
+/** `a stone`, `an arrow`. */
+function conArticulo(nombre: string): string {
+	return `${ /^[aeiou]/i.test(nombre) ? 'an' : 'a' } ${ nombre }`;
 }
 
 function crearMensajeDeAtaque(ataque: EventosDeJuego['ataque']): MensajeConsola {
@@ -79,13 +110,13 @@ function crearMensajeDeMuerte({ atacante, objetivo, causa }: EventosDeJuego['mue
 	if (!atacante) {
 		const esElJugador = objetivo === useStore.getState().player;
 		mensaje.agregar(
-			{ texto: esElJugador ? 'Has muerto' : objetivo.nombreComp.nombre, estilos: { color: 'red', fontWeight: 'bold' } },
-			{ texto: `${ esElJugador ? '' : ' ha muerto' }${ causa ? `: ${ causa }` : '' }.`, estilos: { color: 'white' } });
+			{ texto: esElJugador ? 'You died' : objetivo.nombreComp.nombre, estilos: { color: 'red', fontWeight: 'bold' } },
+			{ texto: `${ esElJugador ? '' : ' died' }${ causa ? `: ${ causa }` : '' }.`, estilos: { color: 'white' } });
 		return mensaje;
 	}
 	mensaje.agregar(
 		{ texto: atacante.nombreComp.nombre, estilos: { color: 'blue', fontWeight: 'bold' } },
-		{ texto: ' ha matado al ', estilos: { color: 'white' } },
+		{ texto: ' killed the ', estilos: { color: 'white' } },
 		{ texto: objetivo.nombreComp.nombre, estilos: { color: 'red', fontWeight: 'bold' } },
 		{ texto: '!', estilos: { color: 'white' } });
 	return mensaje;

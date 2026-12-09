@@ -13,6 +13,7 @@ import { useStore } from '../../../store/store';
 import { EventManager } from '../../../utils/event-manager/eventManager';
 import { describirParaElJugador } from '../utils/describirTile';
 import { MensajeConsola } from '../utils/MensajeConsola';
+import { recordarObjetivo } from './apuntar';
 import { queSeVe } from '../utils/queSeVe';
 
 /**
@@ -21,7 +22,7 @@ import { queSeVe } from '../utils/queSeVe';
  */
 
 /** El motivo de todo lo que no se puede hacer con la partida terminada (el menú contextual, los botones). */
-export const PARTIDA_TERMINADA = 'La partida terminó.';
+export const PARTIDA_TERMINADA = 'The game is over.';
 
 /**
  * Hace la acción del jugador sobre el tile (ver `accionesPosibles`) o, si no se puede, dice por qué en la consola,
@@ -35,6 +36,8 @@ export function intentar(tile: Tile, id: IdAccion): void {
 		avisar(motivo);
 		return;
 	}
+	// El clic o el menú también eligen el objetivo del modo apuntar (APU-3).
+	if (id === 'disparar' && tile.actor) recordarObjetivo(tile.actor);
 	EventManager.accionDelJugador((jugador) => ejecutarAccion(jugador, tile, id) && !ACCIONES_SIN_TURNO.includes(id));
 }
 
@@ -133,7 +136,7 @@ export function cerrarPuerta(): void {
 	} else if (puertas.length === 1) {
 		EventManager.accionDelJugador((jugador) => Acciones.cerrar(jugador, puertas[0]));
 	} else {
-		setAccionPendiente({ accion: 'cerrar', pregunta: '¿Qué puerta cierras?' });
+		setAccionPendiente({ accion: 'cerrar', pregunta: 'Close which door?' });
 	}
 }
 
@@ -145,7 +148,7 @@ export function puertasParaCerrar(jugador: Entidad): { puertas: Tile[]; motivo?:
 	const abiertas = Mapa.obtenerTilesAdyacentes(jugador.posicion).filter((tile) => tile.terreno?.cerrar);
 	const puertas = abiertas.filter((tile) => !motivoParaNoCerrar(jugador, tile));
 	if (puertas.length) return { puertas };
-	return { puertas, motivo: abiertas.length ? motivoParaNoCerrar(jugador, abiertas[0]) : 'No hay ninguna puerta abierta al lado.' };
+	return { puertas, motivo: abiertas.length ? motivoParaNoCerrar(jugador, abiertas[0]) : 'There\'s no open door next to you.' };
 }
 
 /** Pone el cursor del modo mirar en esa posición (y entra en el modo si no estaba) con lo que el jugador sabe del tile. */

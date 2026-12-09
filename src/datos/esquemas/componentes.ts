@@ -86,6 +86,17 @@ export const esquemaModificador = z.strictObject({
 	}
 });
 
+/**
+ * Lo que dispara un arma a distancia (spec `specs/archivo/ataques-a-distancia.md`): la tirada de daño (sin la bonificación de
+ * fuerza), hasta cuántos tiles llega y los ids de su munición (items apilables, validados al cargar). Cada disparo gasta
+ * una unidad de la primera pila que lleva de esos ids (ver `entidades/distancia.ts`).
+ */
+export const esquemaDisparo = z.strictObject({
+	daño: esquemaTiradaDeDaño,
+	alcance: z.number().int().min(2),
+	municion: z.array(z.string()).min(1, { error: 'tiene que tener al menos una munición' }),
+});
+
 /** Un item que se empuña: va en la mano principal (ver `entidades/equipo.ts`). */
 export const esquemaArma = z.strictObject({
 	/** Reemplaza a la tirada del ataque natural mientras está equipada. */
@@ -96,6 +107,14 @@ export const esquemaArma = z.strictObject({
 	dosManos: z.boolean().optional(),
 	/** Los que da mientras está equipada (un hacha: `-1` a `punteria`). */
 	modificadores: z.array(esquemaModificador).optional(),
+	/** Un arma a distancia (el arco, la honda): lo que dispara. Su `daño` es el de golpear con ella. */
+	disparo: esquemaDisparo.optional(),
+});
+
+/** Un item que se arroja bien (la piedra, la daga, la lanza). Sin él, se arroja con `DAÑO_ARROJADO_POR_DEFECTO`. */
+export const esquemaArrojadizo = z.strictObject({
+	/** La tirada de daño al arrojarlo, antes de la bonificación de fuerza. */
+	daño: esquemaTiradaDeDaño,
 });
 
 /** Un item que se lleva puesto en una ranura que no es la mano principal: una armadura, un escudo. */
@@ -183,6 +202,8 @@ export type DatosCombate = z.infer<typeof esquemaCombate>;
 export type DatosTiradaDeDaño = z.infer<typeof esquemaTiradaDeDaño>;
 export type DatosModificador = z.infer<typeof esquemaModificador>;
 export type DatosArma = z.infer<typeof esquemaArma>;
+export type DatosDisparo = z.infer<typeof esquemaDisparo>;
+export type DatosArrojadizo = z.infer<typeof esquemaArrojadizo>;
 export type DatosArmadura = z.infer<typeof esquemaArmadura>;
 export type DatosUso = z.infer<typeof esquemaUso>;
 export type VerboDeUso = typeof VERBOS_DE_USO[number];

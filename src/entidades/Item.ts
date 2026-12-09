@@ -1,4 +1,4 @@
-import { DatosArma, DatosArmadura, DatosNombre, DatosRender, DatosUso } from '../datos/esquemas/componentes';
+import { DatosArma, DatosArmadura, DatosArrojadizo, DatosNombre, DatosRender, DatosUso } from '../datos/esquemas/componentes';
 import { Flag } from '../types/types';
 import { ContadorDeInstancias } from './contadorDeInstancias';
 import Definiciones from './Definiciones';
@@ -69,6 +69,11 @@ export default class Item {
 	/** Si se come, se bebe o se usa: lo que hace (ver `acciones/Usar.ts`). */
 	public get usoComp(): DatosUso | undefined {
 		return this.definicion.usoComp;
+	}
+
+	/** Si se arroja bien: su daño al arrojarlo (ver `distancia.ts`). */
+	public get arrojadizoComp(): DatosArrojadizo | undefined {
+		return this.definicion.arrojadizoComp;
 	}
 
 	/** Si varias unidades forman una pila. */

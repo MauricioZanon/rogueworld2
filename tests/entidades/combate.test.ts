@@ -221,7 +221,7 @@ describe('Acciones.atacar (COM-4)', () => {
 
 		expect(goblin.statsComp.salud.actual).toBe(vida - 3);
 		expect(eventos).toEqual([{ tipo: 'ataque', datos: {
-			atacante: jugador, objetivo: goblin, tile, acerto: true, critico: false, daño: 3, absorbido: 0, mata: false,
+			atacante: jugador, objetivo: goblin, tile, acerto: true, critico: false, daño: 3, absorbido: 0, mata: false, tipo: 'cuerpoACuerpo',
 		} }]);
 	});
 

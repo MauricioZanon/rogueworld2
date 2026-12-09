@@ -21,7 +21,7 @@ describe('nueva partida (B9)', () => {
 		// Se juega un rato: pasa el tiempo, hay mensajes y el jugador muere.
 		Tiempo.avanzar(5, 'hour');
 		useStore.getState().agregarMensajeALaConsola(new MensajeConsola());
-		useStore.getState().setMirada({ posicion: { ...primerJugador.posicion }, descripcion: ['Tú'] });
+		useStore.getState().setMirada({ posicion: { ...primerJugador.posicion }, descripcion: ['You'] });
 		Acciones.morir(primerJugador);
 
 		comenzarNuevaPartida();

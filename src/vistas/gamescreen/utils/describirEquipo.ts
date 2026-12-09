@@ -1,4 +1,5 @@
 import { RangoDeDaño, ataqueDe, rangoDeDaño } from '../../../entidades/combate';
+import { armaADistancia, municionPara, nombreDeLaMunicion } from '../../../entidades/distancia';
 import Entidad from '../../../entidades/Entidad';
 import { Ranura, itemsEquipados, simularEquipo } from '../../../entidades/equipo';
 import Item from '../../../entidades/Item';
@@ -8,24 +9,24 @@ import { NOMBRES_DE_STATS, describirStat } from './describirStat';
 
 /** Cómo se llama cada ranura en la interfaz. */
 export const NOMBRES_DE_RANURAS: Record<Ranura, string> = {
-	manoPrincipal: 'Mano principal',
-	manoSecundaria: 'Mano secundaria',
-	cabeza: 'Cabeza',
+	manoPrincipal: 'Main hand',
+	manoSecundaria: 'Off hand',
+	cabeza: 'Head',
 	torso: 'Torso',
-	piernas: 'Piernas',
-	pies: 'Pies',
-	espalda: 'Espalda',
+	piernas: 'Legs',
+	pies: 'Feet',
+	espalda: 'Back',
 };
 
 /** La ranura en una frase: `No llevas nada para la cabeza.` */
 export const RANURAS_EN_FRASE: Record<Ranura, string> = {
-	manoPrincipal: 'la mano principal',
-	manoSecundaria: 'la mano secundaria',
-	cabeza: 'la cabeza',
-	torso: 'el torso',
-	piernas: 'las piernas',
-	pies: 'los pies',
-	espalda: 'la espalda',
+	manoPrincipal: 'the main hand',
+	manoSecundaria: 'the off hand',
+	cabeza: 'the head',
+	torso: 'the torso',
+	piernas: 'the legs',
+	pies: 'the feet',
+	espalda: 'the back',
 };
 
 /** Los stats que se comparan, en el orden en que se muestran: primero los de combate. */
@@ -49,13 +50,13 @@ export function compararConLoEquipado(actor: Entidad, item: Item): string[] {
 	const ahora = textoDelRango(rangoDeDaño(actor));
 	const despues = textoDelRango(rangoDeDaño(simulado));
 	if (ahora !== despues) {
-		lineas.push(`Daño ${ despues } (ahora ${ ahora })`);
+		lineas.push(`Damage ${ despues } (now ${ ahora })`);
 	}
 	STATS_COMPARADOS.forEach((stat) => {
 		const antes = Stats.valor(actor, stat);
 		const valor = Stats.valor(simulado, stat);
 		if (valor !== antes) {
-			lineas.push(`${ NOMBRES_DE_STATS[stat] } ${ valor } (ahora ${ antes })`);
+			lineas.push(`${ NOMBRES_DE_STATS[stat] } ${ valor } (now ${ antes })`);
 		}
 	});
 	return lineas;
@@ -64,20 +65,29 @@ export function compararConLoEquipado(actor: Entidad, item: Item): string[] {
 /** El ataque del actor en una línea: `Ataque 3–7 (short sword)`, o `Ataque 1–4 (sin arma)`. */
 export function textoDelAtaque(actor: Entidad): string {
 	const { arma } = ataqueDe(actor);
-	return `Ataque ${ textoDelRango(rangoDeDaño(actor)) } (${ arma ? arma.nombreComp.nombre : 'sin arma' })`;
+	return `Attack ${ textoDelRango(rangoDeDaño(actor)) } (${ arma ? arma.nombreComp.nombre : 'unarmed' })`;
 }
 
 /** El ataque y la armadura del jugador para el sidebar (EQI-6). */
 export function combateParaElSidebar(jugador: Entidad): CombateMostrado {
 	return {
 		ataque: textoDelAtaque(jugador),
-		armadura: `Armadura ${ Stats.valor(jugador, 'armadura') }`,
+		armadura: `Armor ${ Stats.valor(jugador, 'armadura') }`,
 		explicacionArmadura: describirStat(jugador, 'armadura'),
+		...(armaADistancia(jugador) ? { distancia: textoDelDisparo(jugador) } : {}),
 	};
+}
+
+/** El disparo del arma a distancia de la mano (DII-6): `Ranged 3–7 (9 arrows)`, o `(no arrows)` sin munición. */
+function textoDelDisparo(jugador: Entidad): string {
+	const arma = armaADistancia(jugador);
+	const municion = municionPara(jugador);
+	const cuantas = municion ? `${ municion.cantidad } ${ municion.cantidad === 1 ? municion.nombreComp.nombre : nombreDeLaMunicion(arma) }` : `no ${ nombreDeLaMunicion(arma) }`;
+	return `Ranged ${ textoDelRango(arma.armaComp.disparo.daño) } (${ cuantas })`;
 }
 
 /** Lo que lleva puesto un actor, para describirlo (EQI-7): `Lleva: rusty dagger, wooden shield`, o `null` si nada. */
 export function loQueLleva(actor: Entidad): string | null {
 	const items = itemsEquipados(actor);
-	return items.length > 0 ? `Lleva: ${ items.map((item) => item.nombreComp.nombre).join(', ') }` : null;
+	return items.length > 0 ? `Carries: ${ items.map((item) => item.nombreComp.nombre).join(', ') }` : null;
 }

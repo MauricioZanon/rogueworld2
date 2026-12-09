@@ -7,7 +7,7 @@ import { Direccion, ESTE, NORESTE, NOROESTE, NORTE, OESTE, SUDESTE, SUDOESTE, SU
 export const IDS_COMANDOS = [
 	'mover_norte', 'mover_noreste', 'mover_este', 'mover_sudeste',
 	'mover_sur', 'mover_sudoeste', 'mover_oeste', 'mover_noroeste',
-	'esperar', 'descansar', 'retomar', 'recoger', 'usar', 'comer', 'inventario', 'equipo', 'personaje', 'soltar', 'mirar', 'cerrar', 'subir', 'bajar',
+	'esperar', 'descansar', 'retomar', 'recoger', 'disparar', 'arrojar', 'usar', 'comer', 'inventario', 'equipo', 'personaje', 'soltar', 'mirar', 'cerrar', 'subir', 'bajar',
 	'ayuda', 'opciones',
 ] as const;
 
@@ -53,6 +53,8 @@ export const TECLAS_POR_DEFECTO: MapaDeTeclas = {
 	descansar: ['z'],
 	retomar: ['r'],
 	recoger: ['g'],
+	disparar: ['f'],
+	arrojar: ['t'],
 	usar: ['a'],
 	comer: ['E'],
 	inventario: ['i'],
@@ -147,10 +149,10 @@ const NOMBRES_DE_TECLAS: Record<string, string> = {
 	ArrowLeft: '←',
 	ArrowRight: '→',
 	Escape: 'Esc',
-	' ': 'Espacio',
-	Home: 'Inicio',
-	End: 'Fin',
-	Backspace: 'Retroceso',
+	' ': 'Space',
+	Home: 'Home',
+	End: 'End',
+	Backspace: 'Backspace',
 };
 
 /** Cómo se muestra una tecla: `Num 8`, `↑`, `Esc`, `g`. */

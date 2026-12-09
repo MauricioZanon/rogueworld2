@@ -8,10 +8,10 @@ export type SeccionDeAyuda = { titulo: string; lineas: LineaDeAyuda[] };
 
 /** Lo que hace el mouse en el mapa (MOUSE-1 a MOUSE-3) y en la pantalla. */
 const MOUSE: LineaDeAyuda[] = [
-	{ nombre: 'Clic', teclas: [], texto: 'la acción obvia en ese lugar: caminar hasta ahí, atacar, abrir una puerta, recoger o esperar.' },
-	{ nombre: 'Clic derecho', teclas: [], texto: 'todas las acciones posibles en ese lugar, con sus teclas y, si no se pueden, por qué.' },
-	{ nombre: 'Pasar el mouse', teclas: [], texto: 'qué sabes de ese lugar.' },
-	{ nombre: 'Botones debajo del mapa', teclas: [], texto: 'las acciones comunes; si una no se puede, el botón dice por qué.' },
+	{ nombre: 'Click', teclas: [], texto: 'the obvious action in that place: walk there, attack, open a door, pick up or wait.' },
+	{ nombre: 'Right click', teclas: [], texto: 'every possible action in that place, with its keys and, if it can\'t be done, why.' },
+	{ nombre: 'Hover', teclas: [], texto: 'what you know about that place.' },
+	{ nombre: 'Buttons below the map', teclas: [], texto: 'the common actions; if one can\'t be done, the button says why.' },
 ];
 
 /**
@@ -25,18 +25,18 @@ export function seccionesDeLaAyuda(): SeccionDeAyuda[] {
 			const teclas = teclasDe(comando.id).map(mostrarTecla);
 			return teclas.length > 0
 				? { nombre: comando.nombre, teclas }
-				: { nombre: comando.nombre, teclas, texto: 'sin tecla (usa los botones o el clic derecho).' };
+				: { nombre: comando.nombre, teclas, texto: 'no key (use the buttons or right click).' };
 		}),
 	}));
 	const ventanas: SeccionDeAyuda = {
-		titulo: 'Ventanas y modos',
+		titulo: 'Windows and modes',
 		lineas: [
 			{
-				nombre: 'Salir',
+				nombre: 'Exit',
 				teclas: [mostrarTecla(TECLA_SALIR)],
-				texto: 'cierra la ventana o sale del modo en que estás; si no hay ninguno, pregunta si guardar la partida y volver al menú.',
+				texto: 'closes the window or leaves the mode you are in; if there is none, asks whether to save the game and go back to the menu.',
 			},
-			{ nombre: 'En una lista', teclas: ['↑', '↓', 'Enter'], texto: 'o la letra de la opción, o un clic.' },
+			{ nombre: 'In a list', teclas: ['↑', '↓', 'Enter'], texto: 'or the option\'s letter, or a click.' },
 		],
 	};
 	return [...comandos, ventanas, { titulo: 'Mouse', lineas: MOUSE }];

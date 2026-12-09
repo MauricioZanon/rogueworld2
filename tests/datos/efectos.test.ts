@@ -10,7 +10,7 @@ function cargarEfectos(datos: unknown[], ruta = 'efectos.json'): ReturnType<type
 
 const VENENO = {
 	id: 'veneno',
-	nombre: 'envenenado',
+	nombre: 'poisoned',
 	descripcion: 'Pierdes vida poco a poco.',
 	perjudicial: true,
 	duracion: 20,
@@ -69,7 +69,7 @@ describe('datos de los efectos (EFD)', () => {
 
 	test('Efectos.obtener con un id inexistente | lanza "Efecto desconocido" (EFD-3)', () => {
 		expect(() => Efectos.obtener('no_existe')).toThrow('Efecto desconocido: no_existe');
-		expect(Efectos.obtener('veneno').nombre).toBe('envenenado');
+		expect(Efectos.obtener('veneno').nombre).toBe('poisoned');
 	});
 
 	test('el JSON Schema de los efectos | existe y rechaza campos desconocidos (EFD-4)', () => {

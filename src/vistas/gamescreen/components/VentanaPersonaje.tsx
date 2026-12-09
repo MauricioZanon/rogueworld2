@@ -30,8 +30,8 @@ export default function VentanaPersonaje(): React.JSX.Element {
 	const opciones: Opcion[] = vistaDelPersonaje(jugador).map(({ id, grupo, texto, detalle }) => ({ id, grupo, texto, detalle }));
 
 	return (
-		<Ventana titulo="Personaje" clase="ventana-personaje" alCerrar={ cerrar } alPresionarTecla={ resolverTecla }>
-			<ListaDeOpciones etiqueta="Stats y habilidades" opciones={ opciones } alElegir={ () => undefined } detalleAlLado />
+		<Ventana titulo="Character" clase="ventana-personaje" alCerrar={ cerrar } alPresionarTecla={ resolverTecla }>
+			<ListaDeOpciones etiqueta="Stats and skills" opciones={ opciones } alElegir={ () => undefined } detalleAlLado />
 		</Ventana>
 	);
 }

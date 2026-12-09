@@ -147,6 +147,49 @@
 									],
 									"additionalProperties": false
 								}
+							},
+							"disparo": {
+								"type": "object",
+								"properties": {
+									"daño": {
+										"type": "object",
+										"properties": {
+											"min": {
+												"type": "integer",
+												"minimum": 0,
+												"maximum": 9007199254740991
+											},
+											"max": {
+												"type": "integer",
+												"minimum": 0,
+												"maximum": 9007199254740991
+											}
+										},
+										"required": [
+											"min",
+											"max"
+										],
+										"additionalProperties": false
+									},
+									"alcance": {
+										"type": "integer",
+										"minimum": 2,
+										"maximum": 9007199254740991
+									},
+									"municion": {
+										"minItems": 1,
+										"type": "array",
+										"items": {
+											"type": "string"
+										}
+									}
+								},
+								"required": [
+									"daño",
+									"alcance",
+									"municion"
+								],
+								"additionalProperties": false
 							}
 						},
 						"required": [
@@ -257,6 +300,35 @@
 						},
 						"required": [
 							"verbo"
+						],
+						"additionalProperties": false
+					},
+					"arrojadizoComp": {
+						"type": "object",
+						"properties": {
+							"daño": {
+								"type": "object",
+								"properties": {
+									"min": {
+										"type": "integer",
+										"minimum": 0,
+										"maximum": 9007199254740991
+									},
+									"max": {
+										"type": "integer",
+										"minimum": 0,
+										"maximum": 9007199254740991
+									}
+								},
+								"required": [
+									"min",
+									"max"
+								],
+								"additionalProperties": false
+							}
+						},
+						"required": [
+							"daño"
 						],
 						"additionalProperties": false
 					}
@@ -403,6 +475,40 @@
 									],
 									"additionalProperties": false
 								}
+							},
+							"disparo": {
+								"type": "object",
+								"properties": {
+									"daño": {
+										"type": "object",
+										"properties": {
+											"min": {
+												"type": "integer",
+												"minimum": 0,
+												"maximum": 9007199254740991
+											},
+											"max": {
+												"type": "integer",
+												"minimum": 0,
+												"maximum": 9007199254740991
+											}
+										},
+										"additionalProperties": false
+									},
+									"alcance": {
+										"type": "integer",
+										"minimum": 2,
+										"maximum": 9007199254740991
+									},
+									"municion": {
+										"minItems": 1,
+										"type": "array",
+										"items": {
+											"type": "string"
+										}
+									}
+								},
+								"additionalProperties": false
 							}
 						},
 						"additionalProperties": false
@@ -502,6 +608,28 @@
 								"items": {
 									"type": "string"
 								}
+							}
+						},
+						"additionalProperties": false
+					},
+					"arrojadizoComp": {
+						"type": "object",
+						"properties": {
+							"daño": {
+								"type": "object",
+								"properties": {
+									"min": {
+										"type": "integer",
+										"minimum": 0,
+										"maximum": 9007199254740991
+									},
+									"max": {
+										"type": "integer",
+										"minimum": 0,
+										"maximum": 9007199254740991
+									}
+								},
+								"additionalProperties": false
 							}
 						},
 						"additionalProperties": false
@@ -653,6 +781,40 @@
 									],
 									"additionalProperties": false
 								}
+							},
+							"disparo": {
+								"type": "object",
+								"properties": {
+									"daño": {
+										"type": "object",
+										"properties": {
+											"min": {
+												"type": "integer",
+												"minimum": 0,
+												"maximum": 9007199254740991
+											},
+											"max": {
+												"type": "integer",
+												"minimum": 0,
+												"maximum": 9007199254740991
+											}
+										},
+										"additionalProperties": false
+									},
+									"alcance": {
+										"type": "integer",
+										"minimum": 2,
+										"maximum": 9007199254740991
+									},
+									"municion": {
+										"minItems": 1,
+										"type": "array",
+										"items": {
+											"type": "string"
+										}
+									}
+								},
+								"additionalProperties": false
 							}
 						},
 						"additionalProperties": false
@@ -752,6 +914,28 @@
 								"items": {
 									"type": "string"
 								}
+							}
+						},
+						"additionalProperties": false
+					},
+					"arrojadizoComp": {
+						"type": "object",
+						"properties": {
+							"daño": {
+								"type": "object",
+								"properties": {
+									"min": {
+										"type": "integer",
+										"minimum": 0,
+										"maximum": 9007199254740991
+									},
+									"max": {
+										"type": "integer",
+										"minimum": 0,
+										"maximum": 9007199254740991
+									}
+								},
+								"additionalProperties": false
 							}
 						},
 						"additionalProperties": false

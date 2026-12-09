@@ -1,7 +1,7 @@
 import { Tipo } from '../../entidades/Tipos';
 import { FLAGS } from '../../types/types';
 import {
-	esquemaArma, esquemaArmadura, esquemaCombate, esquemaIA, esquemaInventario, esquemaMovimiento, esquemaNombre, esquemaRender, esquemaStats, esquemaUso,
+	esquemaArma, esquemaArmadura, esquemaArrojadizo, esquemaCombate, esquemaIA, esquemaInventario, esquemaMovimiento, esquemaNombre, esquemaRender, esquemaStats, esquemaUso,
 	esquemaVision
 } from './componentes';
 import { z } from './zod';
@@ -83,6 +83,8 @@ export const esquemaItem = z.strictObject({
 	armaduraComp: esquemaArmadura.optional(),
 	/** Se come, se bebe o se usa, y se gasta (ver `acciones/Usar.ts`). */
 	usoComp: esquemaUso.optional(),
+	/** Se arroja bien: su daño al arrojarlo (ver `entidades/distancia.ts`). */
+	arrojadizoComp: esquemaArrojadizo.optional(),
 }).superRefine((item, contexto) => {
 	if (item.armaComp && item.armaduraComp) {
 		contexto.addIssue({ code: 'custom', path: ['armaduraComp'], message: 'un item no puede tener armaComp y armaduraComp: va en una sola ranura' });

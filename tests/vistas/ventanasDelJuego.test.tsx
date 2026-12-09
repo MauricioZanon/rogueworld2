@@ -48,7 +48,7 @@ function ultimoMensaje(): string | undefined {
 }
 
 function ventanaInventario(): HTMLElement {
-	return screen.getByRole('dialog', { name: /Inventario|¿Qué sueltas\?/ });
+	return screen.getByRole('dialog', { name: /Inventory|Drop what\?/ });
 }
 
 beforeEach(() => {
@@ -81,7 +81,7 @@ describe('el inventario en una ventana (VENT-5)', () => {
 		const ventana = ventanaInventario();
 		expect(within(ventana).getByRole('option', { name: /bread/ })).toHaveTextContent('a)');
 		expect(ventana).toHaveTextContent(`${ Math.round(pesoCargado(jugador) * 10) / 10 } / ${ Stats.valor(jugador, 'pesoMaximo') } kg`);
-		expect(within(ventana).getByText(/^Peso:/)).toHaveAttribute('title', 'Peso máximo 30: 3 × STR 10');
+		expect(within(ventana).getByText(/^Weight:/)).toHaveAttribute('title', 'Max weight 30: 3 × STR 10');
 		expect(jugador.aiComp.proximoTurno).toBe(turno);
 	});
 
@@ -101,7 +101,7 @@ describe('el inventario en una ventana (VENT-5)', () => {
 		renderizar();
 		teclear('i');
 
-		fireEvent.click(screen.getByRole('button', { name: /Cerrar/ }));
+		fireEvent.click(screen.getByRole('button', { name: /Close/ }));
 
 		expect(useStore.getState().ventana).toBeNull();
 	});
@@ -139,7 +139,7 @@ describe('el inventario en una ventana (VENT-5)', () => {
 		teclear('i');
 
 		fireEvent.click(screen.getByRole('option', { name: /rusty dagger/i }));
-		fireEvent.click(screen.getByRole('option', { name: /Soltar/ }));
+		fireEvent.click(screen.getByRole('option', { name: /Drop/ }));
 
 		expect(tile(1, 1).itemDeArriba).toBe(daga);
 		expect(jugador.inventarioComp.items).not.toContain(daga);
@@ -154,7 +154,7 @@ describe('el inventario en una ventana (VENT-5)', () => {
 
 		teclear('Enter');
 
-		expect(screen.getByRole('option', { name: /Soltar/ })).toHaveTextContent('(d)');
+		expect(screen.getByRole('option', { name: /Drop/ })).toHaveTextContent('(d)');
 
 		teclear('d');
 
@@ -167,7 +167,7 @@ describe('el inventario en una ventana (VENT-5)', () => {
 
 		teclear('d');
 
-		expect(screen.getByRole('dialog', { name: '¿Qué sueltas?' })).toBeInTheDocument();
+		expect(screen.getByRole('dialog', { name: 'Drop what?' })).toBeInTheDocument();
 	});
 
 	test('d y la letra de un item | lo suelta en el tile del jugador, consume el turno y cierra el inventario', () => {
@@ -176,7 +176,7 @@ describe('el inventario en una ventana (VENT-5)', () => {
 		const turno = jugador.aiComp.proximoTurno;
 
 		teclear('d');
-		expect(screen.getByRole('dialog', { name: '¿Qué sueltas?' })).toBeInTheDocument();
+		expect(screen.getByRole('dialog', { name: 'Drop what?' })).toBeInTheDocument();
 		teclear('a');
 
 		expect(tile(1, 1).itemDeArriba).toBe(pan);
@@ -192,7 +192,7 @@ describe('el inventario en una ventana (VENT-5)', () => {
 		teclear('z');
 
 		expect(jugador.inventarioComp.items).toHaveLength(1);
-		expect(screen.getByRole('dialog', { name: '¿Qué sueltas?' })).toBeInTheDocument();
+		expect(screen.getByRole('dialog', { name: 'Drop what?' })).toBeInTheDocument();
 	});
 
 	test('d y Escape | cancela sin soltar nada', () => {
@@ -212,7 +212,7 @@ describe('el inventario en una ventana (VENT-5)', () => {
 		teclear('d');
 
 		expect(useStore.getState().ventana).toBeNull();
-		expect(ultimoMensaje()).toBe('No llevas nada.');
+		expect(ultimoMensaje()).toBe('You aren\'t carrying anything.');
 	});
 
 	test('el inventario vacío | lo dice', () => {
@@ -221,7 +221,7 @@ describe('el inventario en una ventana (VENT-5)', () => {
 
 		teclear('i');
 
-		expect(ventanaInventario()).toHaveTextContent('No llevas nada.');
+		expect(ventanaInventario()).toHaveTextContent('You aren\'t carrying anything.');
 	});
 
 	test('las letras de los items | no usan las teclas de la ventana (i, d)', () => {
@@ -259,7 +259,7 @@ describe('guardar y volver al menú (VENT-6, PART-4)', () => {
 
 		teclear('Escape');
 
-		expect(screen.getByRole('alertdialog')).toHaveTextContent('¿Guardar la partida y volver al menú?');
+		expect(screen.getByRole('alertdialog')).toHaveTextContent('Save the game and go back to the menu?');
 		expect(jugador.aiComp.proximoTurno).toBe(turno);
 	});
 
@@ -299,7 +299,7 @@ describe('guardar y volver al menú (VENT-6, PART-4)', () => {
 		renderizar();
 		teclear('Escape');
 
-		fireEvent.click(screen.getByRole('button', { name: /Sí/ }));
+		fireEvent.click(screen.getByRole('button', { name: /Yes/ }));
 
 		expect(await screen.findByText('menú principal')).toBeInTheDocument();
 		expect(useStore.getState().ventana).toBeNull();

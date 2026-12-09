@@ -64,7 +64,7 @@ describe('el mapa de teclas por defecto (TECLA-1, TECLA-3)', () => {
 	test('cada comando del registro tiene nombre y grupo', () => {
 		Object.values(COMANDOS).forEach((comando) => {
 			expect(comando.nombre).toBeTruthy();
-			expect(['Moverse', 'Acciones', 'Interfaz']).toContain(comando.grupo);
+			expect(['Movement', 'Actions', 'Interface']).toContain(comando.grupo);
 		});
 	});
 

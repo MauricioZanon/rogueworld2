@@ -205,7 +205,7 @@ describe('las bonificaciones en los stats (SKM-5)', () => {
 		expect(Stats.valor(jugador, 'punteria')).toBe(Stats.valor(jugador, 'DEX') + 3);
 		expect(Stats.valor(jugador, 'critico')).toBe(5 + 3);
 		expect(Stats.explicar(jugador, 'punteria').partes).toContainEqual(
-			{ tipo: 'suma', valor: 3, nombre: 'armas cortas 3', fuente: 'skill:armas_cortas' }
+			{ tipo: 'suma', valor: 3, nombre: 'short blades 3', fuente: 'skill:armas_cortas' }
 		);
 	});
 

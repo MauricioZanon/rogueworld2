@@ -24,6 +24,8 @@ const ITEMS_DEL_DUNGEON: { id: IdEntidad; cantidad?: [number, number] }[] = [
 	{ id: 'garrote' },
 	{ id: 'hacha' },
 	{ id: 'lanza' },
+	{ id: 'arco_corto' },
+	{ id: 'honda' },
 	{ id: 'armadura_cuero' },
 	{ id: 'cota_malla' },
 	{ id: 'pan' },

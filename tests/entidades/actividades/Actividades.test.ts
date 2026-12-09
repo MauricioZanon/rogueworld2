@@ -79,7 +79,7 @@ describe('empezar (ACT-1 a ACT-3)', () => {
 	test('con un enemigo a la vista | no se puede, y el actor no tiene actividad', () => {
 		ponerGoblin(6, 3);
 
-		expect(Actividades.motivoParaEmpezar(jugador, 'descansar', { duracion: MINUTO })).toBe('Hay enemigos a la vista.');
+		expect(Actividades.motivoParaEmpezar(jugador, 'descansar', { duracion: MINUTO })).toBe('There are enemies in sight.');
 		expect(Actividades.empezar(jugador, 'descansar', { duracion: MINUTO })).toBe(false);
 		expect(jugador.actividad).toBeUndefined();
 	});
@@ -146,12 +146,12 @@ describe('en la cola de turnos (ACT-4 a ACT-6)', () => {
 
 		expect(Actividades.continuar(jugador)).toBe(false);
 
-		expect(jugador.actividad.pausa).toBe(`ves un ${ goblin.nombreComp.nombre }`);
+		expect(jugador.actividad.pausa).toBe(`you see a ${ goblin.nombreComp.nombre }`);
 		expect(Actividades.enCurso(jugador)).toBe(false);
 		expect(interrumpidas).toEqual([{
 			actor: jugador,
 			actividad: Actividades.obtener('descansar'),
-			motivo: `ves un ${ goblin.nombreComp.nombre }`,
+			motivo: `you see a ${ goblin.nombreComp.nombre }`,
 			enemigo: goblin,
 		}]);
 	});
@@ -172,8 +172,8 @@ describe('en la cola de turnos (ACT-4 a ACT-6)', () => {
 
 		expect(Actividades.continuar(jugador)).toBe(false);
 
-		expect(jugador.actividad.pausa).toBe('pierdes vida');
-		expect(interrumpidas[0]).toMatchObject({ motivo: 'pierdes vida' });
+		expect(jugador.actividad.pausa).toBe('you are losing health');
+		expect(interrumpidas[0]).toMatchObject({ motivo: 'you are losing health' });
 		expect(interrumpidas[0].enemigo).toBeUndefined();
 	});
 
@@ -183,7 +183,7 @@ describe('en la cola de turnos (ACT-4 a ACT-6)', () => {
 
 		avanzarMientrasDescansa(1);
 
-		expect(jugador.actividad?.pausa).toBe('pierdes vida');
+		expect(jugador.actividad?.pausa).toBe('you are losing health');
 	});
 
 	test('retomar | conserva el tiempo: una de 10 s detenida a los 4 termina unos 6 s después de retomarla', () => {
@@ -211,7 +211,7 @@ describe('en la cola de turnos (ACT-4 a ACT-6)', () => {
 		ponerGoblin(6, 3);
 		Actividades.continuar(jugador);
 
-		expect(Actividades.motivoParaRetomar(jugador)).toBe('Hay enemigos a la vista.');
+		expect(Actividades.motivoParaRetomar(jugador)).toBe('There are enemies in sight.');
 		expect(Actividades.retomar(jugador)).toBe(false);
 		expect(jugador.actividad.pausa).toBeDefined();
 	});
@@ -223,8 +223,8 @@ describe('en la cola de turnos (ACT-4 a ACT-6)', () => {
 		expect(EventManager.accionDelJugador((actor) => Acciones.bump(actor, ESTE))).toBe(true);
 
 		expect(jugador.posicion).toEqual(tile(2, 1).posicion);
-		expect(jugador.actividad.pausa).toBe('la detuviste');
-		expect(interrumpidas).toEqual([{ actor: jugador, actividad: Actividades.obtener('descansar'), motivo: 'la detuviste', porElJugador: true }]);
+		expect(jugador.actividad.pausa).toBe('you stopped');
+		expect(interrumpidas).toEqual([{ actor: jugador, actividad: Actividades.obtener('descansar'), motivo: 'you stopped', porElJugador: true }]);
 	});
 
 	test('detener sin una actividad en curso | devuelve false y no emite nada', () => {
@@ -237,9 +237,9 @@ describe('en la cola de turnos (ACT-4 a ACT-6)', () => {
 	});
 
 	test('sin una actividad pausada | no hay nada que retomar; descartar quita la pausada sin avisar', () => {
-		expect(Actividades.motivoParaRetomar(jugador)).toBe('No hay nada que retomar.');
+		expect(Actividades.motivoParaRetomar(jugador)).toBe('There\'s nothing to resume.');
 		Actividades.empezar(jugador, 'descansar', { duracion: MINUTO });
-		expect(Actividades.motivoParaRetomar(jugador)).toBe('No hay nada que retomar.');
+		expect(Actividades.motivoParaRetomar(jugador)).toBe('There\'s nothing to resume.');
 		Actividades.detener(jugador);
 
 		Actividades.descartar(jugador);
@@ -290,7 +290,7 @@ describe('descansar (DESC-1 a DESC-5)', () => {
 	});
 
 	test('con la salud llena | hasta curarse no se puede; un rato, sí', () => {
-		expect(Actividades.motivoParaEmpezar(jugador, 'descansar')).toBe('No estás herido.');
+		expect(Actividades.motivoParaEmpezar(jugador, 'descansar')).toBe('You aren\'t wounded.');
 		expect(Actividades.empezar(jugador, 'descansar')).toBe(false);
 		expect(Actividades.motivoParaEmpezar(jugador, 'descansar', { duracion: 5 * MINUTO })).toBeUndefined();
 	});
@@ -299,7 +299,7 @@ describe('descansar (DESC-1 a DESC-5)', () => {
 		const sinRegeneracion = new Entidad('sin_regeneracion', Tipo.ACTOR);
 		sinRegeneracion.statsComp = { base: { STR: 10, DEX: 10, INT: 10, CUN: 10, WIS: 10, CON: 10 }, salud: { actual: 1 } } as Entidad['statsComp'];
 
-		expect(Actividades.motivoParaEmpezar(sinRegeneracion, 'descansar')).toBe('No te curas descansando.');
+		expect(Actividades.motivoParaEmpezar(sinRegeneracion, 'descansar')).toBe('Resting doesn\'t heal you.');
 	});
 
 	test('el progreso | la fracción de la vida hasta curarse, o del tiempo con una duración', () => {
@@ -321,14 +321,14 @@ describe('descansar (DESC-1 a DESC-5)', () => {
 		const ids = acciones.map((accion) => accion.id);
 
 		expect(ids.indexOf('descansar')).toBe(ids.indexOf('esperar') + 1);
-		expect(acciones.find((accion) => accion.id === 'descansar')).toEqual({ id: 'descansar', texto: 'Descansar hasta curarte' });
+		expect(acciones.find((accion) => accion.id === 'descansar')).toEqual({ id: 'descansar', texto: 'Rest until healed' });
 		expect(accionPorDefecto(acciones).id).toBe('esperar');
 	});
 
 	test('accionesPosibles con la salud llena | descansar bloqueada con "No estás herido."', () => {
 		const descansar = accionesPosibles(jugador, tile(1, 1)).find((accion) => accion.id === 'descansar');
 
-		expect(descansar.motivo).toBe('No estás herido.');
+		expect(descansar.motivo).toBe('You aren\'t wounded.');
 	});
 
 	test('ejecutarAccion descansar | la empieza', () => {
@@ -351,7 +351,7 @@ describe('guardar y cargar (ACT-10)', () => {
 
 		const datos = serializar(jugador);
 
-		expect(datos.actividad).toEqual({ id: 'descansar', transcurrido: 2 * MINUTO, duracion: 5 * MINUTO, pausa: 'la detuviste' });
+		expect(datos.actividad).toEqual({ id: 'descansar', transcurrido: 2 * MINUTO, duracion: 5 * MINUTO, pausa: 'you stopped' });
 		expect(deserializar(JSON.parse(JSON.stringify(datos))).actividad).toEqual(datos.actividad);
 	});
 

@@ -22,7 +22,7 @@ export default function MenuContextual({ menu }: Props): React.JSX.Element {
 			junto={ { punto: menu.punto, separacion: SEPARACION } }
 		>
 			<ListaDeOpciones
-				etiqueta="Acciones"
+				etiqueta="Actions"
 				opciones={ opcionesDelMenu(menu.posicion) }
 				alElegir={ (opcion) => elegirDelMenu(menu.posicion, opcion.id as IdOpcionDelMenu) }
 			/>

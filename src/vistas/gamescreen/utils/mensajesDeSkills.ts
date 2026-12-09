@@ -9,6 +9,6 @@ import { MensajeConsola } from './MensajeConsola';
 export function escucharSkills(): () => void {
 	return Eventos.suscribir('skillSubio', ({ actor, skill, nivel }) => {
 		if (actor !== useStore.getState().player) return;
-		useStore.getState().agregarMensajeALaConsola(MensajeConsola.aviso(`Tu habilidad en ${ skill.nombre } sube a ${ nivel }.`));
+		useStore.getState().agregarMensajeALaConsola(MensajeConsola.aviso(`Your ${ skill.nombre } skill rises to ${ nivel }.`));
 	});
 }

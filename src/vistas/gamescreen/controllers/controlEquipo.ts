@@ -28,7 +28,7 @@ export type RanuraMostrada = {
 export type VistaEquipo = { ataque: string; armadura: string; explicacionArmadura: string; ranuras: RanuraMostrada[] };
 
 /** Lo que se muestra cuando ponerse un item no cambia ningún stat. */
-export const SIN_CAMBIOS = 'No cambia tu ataque ni tus stats.';
+export const SIN_CAMBIOS = 'It doesn\'t change your attack or your stats.';
 
 /**
  * Las letras de las listas de la ventana de equipo: todas menos la tecla del comando, que la cierra. Se calculan cada
@@ -82,10 +82,10 @@ export function vistaDelEquipo(jugador: Entidad): VistaEquipo {
 		if (puesto) {
 			mostrada.item = puesto.nombreComp.nombre;
 		} else if (ocupante) {
-			mostrada.item = `${ ocupante.nombreComp.nombre } (a dos manos)`;
-			mostrada.motivo = `La ocupa ${ ocupante.nombreComp.nombre }, que usa las dos manos.`;
+			mostrada.item = `${ ocupante.nombreComp.nombre } (two-handed)`;
+			mostrada.motivo = `It's taken by the ${ ocupante.nombreComp.nombre }, which uses both hands.`;
 		} else if (candidatos.length === 0) {
-			mostrada.motivo = `No llevas nada para ${ RANURAS_EN_FRASE[ranura] }.`;
+			mostrada.motivo = `You have nothing for ${ RANURAS_EN_FRASE[ranura] }.`;
 		}
 		return mostrada;
 	});

@@ -47,7 +47,7 @@ describe('mensajes de items en la consola (ITEM-9)', () => {
 		Acciones.recoger(jugador, daga);
 		Acciones.soltar(jugador, daga);
 
-		expect(texto()).toEqual(['Sueltas: rusty dagger.', 'Recoges: rusty dagger.']);
+		expect(texto()).toEqual(['You drop: rusty dagger.', 'You pick up: rusty dagger.']);
 	});
 
 	test('otro actor recoge | no hay mensaje', () => {

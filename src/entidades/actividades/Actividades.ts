@@ -54,9 +54,9 @@ const DEFINICIONES: Readonly<Record<IdActividad, DefinicionDeActividad>> = {
 	descansar: DESCANSAR,
 };
 
-const ENEMIGOS_A_LA_VISTA = 'Hay enemigos a la vista.';
-const NADA_QUE_RETOMAR = 'No hay nada que retomar.';
-const LA_DETUVISTE = 'la detuviste';
+const ENEMIGOS_A_LA_VISTA = 'There are enemies in sight.';
+const NADA_QUE_RETOMAR = 'There\'s nothing to resume.';
+const LA_DETUVISTE = 'you stopped';
 
 export namespace Actividades {
 
@@ -111,7 +111,7 @@ export namespace Actividades {
 		actividad.vigilancia = actual;
 		if (interrupcion) {
 			const { enemigo } = interrupcion;
-			const motivo = enemigo ? `ves un ${ enemigo.nombreComp?.nombre ?? enemigo.id }` : 'pierdes vida';
+			const motivo = enemigo ? `you see a ${ enemigo.nombreComp?.nombre ?? enemigo.id }` : 'you are losing health';
 			pausar(actor, motivo, enemigo ? { enemigo } : {});
 			return false;
 		}

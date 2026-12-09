@@ -51,7 +51,7 @@ type Props = {
 	alPresionarTecla?: (tecla: Tecla) => boolean;
 	/** Para abrirla junto al cursor (el menú contextual) en vez de centrada, sin oscurecer el mapa. */
 	junto?: { punto: PuntoEnElMapa; separacion: number };
-	/** Una clase más para la ventana, para darle un tamaño propio (`ventana-personaje`). */
+	/** Una clase más para la ventana, para darle un tamaño propio (`ventana-personaje`, `ventana-inventario`). */
 	clase?: string;
 	children: React.ReactNode;
 };
@@ -100,7 +100,7 @@ export default function Ventana({ titulo, alCerrar, alPresionarTecla, junto, cla
 			>
 				<div className="ventana-encabezado">
 					<span className="ventana-titulo">{ titulo }</span>
-					<button className="ventana-cerrar" aria-label={ `Cerrar (${ mostrarTecla(TECLA_SALIR) })` } onClick={ alCerrar }>
+					<button className="ventana-cerrar" aria-label={ `Close (${ mostrarTecla(TECLA_SALIR) })` } onClick={ alCerrar }>
 						× { mostrarTecla(TECLA_SALIR) }
 					</button>
 				</div>

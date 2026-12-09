@@ -115,7 +115,7 @@ describe('pasos por llamada (RIT-1 a RIT-3)', () => {
 
 		EventManager.avanzar({ pasosDeActividad: 20 });
 
-		expect(jugador.actividad.pausa).toBe(`ves un ${ goblin.nombreComp.nombre }`);
+		expect(jugador.actividad.pausa).toBe(`you see a ${ goblin.nombreComp.nombre }`);
 		expect(otro.acciones()).toBe(2);
 		expect(jugador.actividad.transcurrido).toBeLessThanOrEqual(2 * 1100);
 		expect(EventManager.esTurnoDelJugador()).toBe(true);

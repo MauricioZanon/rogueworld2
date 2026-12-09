@@ -133,8 +133,13 @@
     margin-top: 0.4rem;
 }
 
-/* La pantalla del personaje: siempre del mismo tamaño, sea cual sea la línea resaltada. */
-.ventana.ventana-personaje {
+/*
+ * La pantalla del personaje y el inventario: siempre del mismo tamaño, sea cual sea la línea resaltada. En el
+ * inventario, lo que no es la lista de items (el peso, las acciones del item elegido) toma su altura y la lista se
+ * queda con el resto.
+ */
+.ventana.ventana-personaje,
+.ventana.ventana-inventario {
     display: flex;
     flex-direction: column;
     width: 46rem;
@@ -143,8 +148,13 @@
     overflow: hidden;
 }
 
-.ventana-personaje .lista-de-opciones {
+.ventana-personaje .lista-de-opciones,
+.ventana-inventario > .lista-de-opciones {
     flex: 1;
+}
+
+.ventana-inventario > :not(.lista-de-opciones) {
+    flex: none;
 }
 
 /* DIÁLOGO DE CONFIRMACIÓN */

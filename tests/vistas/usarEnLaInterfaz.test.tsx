@@ -97,10 +97,10 @@ describe('el comando usar (USOI-1, USOI-2)', () => {
 
 		teclear('a');
 
-		const lista = within(ventana('¿Qué usas?'));
+		const lista = within(ventana('Use what?'));
 		expect(lista.getAllByRole('option')).toHaveLength(2);
 		expect(opcionDelItem(/healing potion/)).toHaveAttribute('aria-disabled', 'true');
-		expect(opcionDelItem(/healing potion/)).toHaveTextContent('No te haría nada: ya tienes toda la vida.');
+		expect(opcionDelItem(/healing potion/)).toHaveTextContent('It wouldn\'t do anything: you\'re already at full health.');
 		expect(lista.queryByRole('option', { name: /rusty dagger/ })).not.toBeInTheDocument();
 	});
 
@@ -115,7 +115,7 @@ describe('el comando usar (USOI-1, USOI-2)', () => {
 		expect(Efectos.tiene(jugador, 'saciado')).toBe(true);
 		expect(jugador.aiComp.proximoTurno).toBeGreaterThan(turno);
 		expect(useStore.getState().ventana).toBeNull();
-		expect(mensajes()).toContain('Comes: bread.');
+		expect(mensajes()).toContain('You eat: bread.');
 	});
 
 	test('E | abre ¿Qué comes o bebes? con lo que se come o se bebe', () => {
@@ -124,7 +124,7 @@ describe('el comando usar (USOI-1, USOI-2)', () => {
 
 		teclear('E');
 
-		expect(within(ventana('¿Qué comes o bebes?')).getAllByRole('option')).toHaveLength(2);
+		expect(within(ventana('Eat or drink what?')).getAllByRole('option')).toHaveLength(2);
 	});
 
 	test('E sin nada para comer ni beber | no abre la ventana y lo dice', () => {
@@ -134,7 +134,7 @@ describe('el comando usar (USOI-1, USOI-2)', () => {
 		teclear('E');
 
 		expect(useStore.getState().ventana).toBeNull();
-		expect(mensajes()[0]).toBe('No llevas nada para comer ni beber.');
+		expect(mensajes()[0]).toBe('You aren\'t carrying anything to eat or drink.');
 	});
 
 	test('a sin nada que usar | no abre la ventana y lo dice', () => {
@@ -144,7 +144,7 @@ describe('el comando usar (USOI-1, USOI-2)', () => {
 		teclear('a');
 
 		expect(useStore.getState().ventana).toBeNull();
-		expect(mensajes()[0]).toBe('No llevas nada que se pueda usar.');
+		expect(mensajes()[0]).toBe('You aren\'t carrying anything you can use.');
 	});
 
 });
@@ -158,13 +158,13 @@ describe('la acción de uso en el inventario (USOI-3, USOI-5)', () => {
 		teclear('i');
 
 		fireEvent.click(opcionDelItem(/healing potion/));
-		const acciones = within(screen.getByRole('listbox', { name: 'Acciones' })).getAllByRole('option');
-		expect(acciones.map((accion) => accion.textContent)).toEqual([expect.stringMatching(/^Beber.*E/), expect.stringMatching(/^Soltar/)]);
+		const acciones = within(screen.getByRole('listbox', { name: 'Actions' })).getAllByRole('option');
+		expect(acciones.map((accion) => accion.textContent)).toEqual([expect.stringMatching(/^Drink.*E/), expect.stringMatching(/^Throw.*t/), expect.stringMatching(/^Drop/)]);
 		fireEvent.click(acciones[0]);
 
 		expect(jugador.statsComp.salud.actual).toBe(50);
 		expect(useStore.getState().ventana).toBeNull();
-		expect(mensajes()[0]).toBe('Bebes: healing potion. Recuperas 20 de vida.');
+		expect(mensajes()[0]).toBe('You drink: healing potion. You recover 20 health.');
 	});
 
 	test('la tecla de la acción | la elige', () => {
@@ -184,9 +184,9 @@ describe('la acción de uso en el inventario (USOI-3, USOI-5)', () => {
 
 		fireEvent.click(opcionDelItem(/healing potion/));
 
-		const beber = screen.getByRole('option', { name: /Beber/ });
+		const beber = screen.getByRole('option', { name: /Drink/ });
 		expect(beber).toHaveAttribute('aria-disabled', 'true');
-		expect(beber).toHaveTextContent('No te haría nada: ya tienes toda la vida.');
+		expect(beber).toHaveTextContent('It wouldn\'t do anything: you\'re already at full health.');
 	});
 
 	test('la daga | no tiene acción de uso', () => {
@@ -210,34 +210,34 @@ describe('la descripción de los items (USOI-4)', () => {
 
 		fireEvent.mouseEnter(opcionDelItem(/healing potion/));
 
-		expect(ventana('Inventario')).toHaveTextContent('Cura 20 de vida.');
-		expect(ventana('Inventario')).toHaveTextContent(/Pesa [\d.]+ kg\./);
+		expect(ventana('Inventory')).toHaveTextContent('Heals 20 health.');
+		expect(ventana('Inventory')).toHaveTextContent(/Weighs [\d.]+ kg\./);
 	});
 
 	test('la cota de malla | dónde se lleva, la armadura y la esquiva', () => {
 		const descripcion = describirItem(EntidadFactory.crearItem('cota_malla' as IdEntidad));
 
-		expect(descripcion).toEqual(expect.arrayContaining(['Se lleva en el torso.', 'Armadura +2.', 'Esquiva -1.']));
+		expect(descripcion).toEqual(expect.arrayContaining(['Worn on the torso.', 'Armor +2.', 'Dodge -1.']));
 	});
 
 	test('el pan | el efecto, con su duración y su descripción', () => {
 		const descripcion = describirItem(EntidadFactory.crearItem('pan'));
 
-		expect(descripcion[0]).toMatch(/^Te deja saciado 2 min: /);
+		expect(descripcion[0]).toMatch(/^Effect: well fed \(2 min\): /);
 	});
 
 	test('el antídoto | lo que quita', () => {
-		expect(describirItem(EntidadFactory.crearItem('antidoto' as IdEntidad))).toContain('Quita: envenenado.');
+		expect(describirItem(EntidadFactory.crearItem('antidoto' as IdEntidad))).toContain('Removes: poisoned.');
 	});
 
 	test('las armas | de una o de dos manos, con su daño y sus modificadores', () => {
-		expect(describirItem(EntidadFactory.crearItem('espada_corta'))).toContain('Arma de una mano: daño 3–7.');
-		expect(describirItem(EntidadFactory.crearItem('lanza'))).toContain('Arma a dos manos: daño 4–9.');
-		expect(describirItem(EntidadFactory.crearItem('hacha'))).toContain('Puntería -1.');
+		expect(describirItem(EntidadFactory.crearItem('espada_corta'))).toContain('One-handed weapon: damage 3–7.');
+		expect(describirItem(EntidadFactory.crearItem('lanza'))).toContain('Two-handed weapon: damage 4–9.');
+		expect(describirItem(EntidadFactory.crearItem('hacha'))).toContain('Accuracy -1.');
 	});
 
 	test('una pila | el peso de cada uno y el total', () => {
-		expect(describirItem(EntidadFactory.crearItem('flecha', 20))).toContain('Pesa 0.02 kg cada uno (0.4 kg en total).');
+		expect(describirItem(EntidadFactory.crearItem('flecha', 20))).toContain('Weighs 0.02 kg each (0.4 kg in total).');
 	});
 
 });
@@ -248,14 +248,14 @@ describe('la barra y la ayuda (USOI-1)', () => {
 		render(<BarraDeAcciones />);
 		act(() => sincronizarSidebar());
 
-		fireEvent.click(screen.getByRole('button', { name: /^Usar/ }));
+		fireEvent.click(screen.getByRole('button', { name: /^Use/ }));
 		expect(useStore.getState().ventana).toMatchObject({ tipo: 'inventario', modo: 'usar' });
 		act(() => useStore.getState().setVentana(null));
 
 		jugador.inventarioComp.items = [];
 		act(() => sincronizarSidebar());
-		expect(screen.getByRole('button', { name: /^Usar/ })).toBeDisabled();
-		expect(screen.getByRole('button', { name: /^Usar/ })).toHaveAttribute('title', expect.stringContaining('No llevas nada que se pueda usar.'));
+		expect(screen.getByRole('button', { name: /^Use/ })).toBeDisabled();
+		expect(screen.getByRole('button', { name: /^Use/ })).toHaveAttribute('title', expect.stringContaining('You aren\'t carrying anything you can use.'));
 	});
 
 	test('la ayuda | muestra los dos comandos con sus teclas', () => {
@@ -263,8 +263,8 @@ describe('la barra y la ayuda (USOI-1)', () => {
 
 		teclear('?');
 
-		expect(ventana('Ayuda')).toHaveTextContent('Usar: a');
-		expect(ventana('Ayuda')).toHaveTextContent('Comer o beber: E');
+		expect(ventana('Help')).toHaveTextContent('Use: a');
+		expect(ventana('Help')).toHaveTextContent('Eat or drink: E');
 	});
 
 });

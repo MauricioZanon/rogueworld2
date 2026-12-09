@@ -95,7 +95,7 @@ describe('vida del sidebar (B7)', () => {
 	test('al empezar | muestra la vida del jugador', () => {
 		sincronizarSidebar();
 
-		expect(useStore.getState().saludJugador).toEqual({ actual: 50, max: 50, explicacion: 'Vida máxima 50: 5 × CON 10' });
+		expect(useStore.getState().saludJugador).toEqual({ actual: 50, max: 50, explicacion: 'Max health 50: 5 × CON 10' });
 	});
 
 	test('un goblin ataca al jugador quieto | el store tiene la vida nueva y avisa al sidebar', () => {
@@ -109,7 +109,7 @@ describe('vida del sidebar (B7)', () => {
 		Acciones.atacar(goblin, tile(1, 1), dadosFijos({ tirada: 6 }));
 		sincronizarSidebar();
 
-		expect(useStore.getState().saludJugador).toEqual({ actual: 46, max: 50, explicacion: 'Vida máxima 50: 5 × CON 10' });
+		expect(useStore.getState().saludJugador).toEqual({ actual: 46, max: 50, explicacion: 'Max health 50: 5 × CON 10' });
 		expect(suscriptor).toHaveBeenCalled();
 		desuscribir();
 	});
@@ -177,7 +177,7 @@ describe('mirar (look) en el sidebar', () => {
 		calcularFOV(jugador);
 		sincronizarSidebar();
 
-		expect(useStore.getState().mirada.descripcion).toEqual(['Goblin', 'Lleva: rusty dagger', 'Parece más débil que tú', 'Dirt floor']);
+		expect(useStore.getState().mirada.descripcion).toEqual(['Goblin', 'Carries: rusty dagger', 'Looks weaker than you', 'Dirt floor']);
 	});
 
 	test('nada cambió en el tile que se está mirando | no notifica a los suscriptores', () => {
@@ -235,21 +235,21 @@ describe('vida con decimales (regeneración)', () => {
 
 		sincronizarSidebar();
 
-		expect(useStore.getState().saludJugador).toEqual({ actual: 44, max: 50, explicacion: 'Vida máxima 50: 5 × CON 10' });
+		expect(useStore.getState().saludJugador).toEqual({ actual: 44, max: 50, explicacion: 'Max health 50: 5 × CON 10' });
 	});
 
 });
 
 describe('stats del sidebar (EXP-3, EXP-5)', () => {
 
-	const FUERZA: Modificador = { fuente: 'efecto:gigante', nombre: 'fuerza de gigante', stat: 'STR', tipo: 'suma', valor: 2 };
+	const FUERZA: Modificador = { fuente: 'efecto:gigante', nombre: 'giant strength', stat: 'STR', tipo: 'suma', valor: 2 };
 
 	test('al empezar | copia los seis atributos del jugador', () => {
 		sincronizarSidebar();
 
 		const stats = useStore.getState().statsJugador;
 		expect(stats.map((stat) => `${ stat.stat } ${ stat.valor }`)).toEqual(['STR 10', 'DEX 10', 'INT 10', 'CUN 10', 'WIS 10', 'CON 10']);
-		expect(stats[0].explicacion).toBe('Fuerza 10: base 10');
+		expect(stats[0].explicacion).toBe('Strength 10: base 10');
 	});
 
 	test('dos veces sin cambios | no vuelve a escribir los stats', () => {
@@ -268,7 +268,7 @@ describe('stats del sidebar (EXP-3, EXP-5)', () => {
 		sincronizarSidebar();
 
 		expect(useStore.getState().statsJugador[0]).toEqual({
-			stat: 'STR', valor: 12, base: 10, explicacion: 'Fuerza 12: base 10, +2 (fuerza de gigante)',
+			stat: 'STR', valor: 12, base: 10, explicacion: 'Strength 12: base 10, +2 (giant strength)',
 		});
 	});
 
@@ -278,7 +278,7 @@ describe('stats del sidebar (EXP-3, EXP-5)', () => {
 		sincronizarSidebar();
 
 		expect(useStore.getState().saludJugador).toEqual({
-			actual: 50, max: 60, explicacion: 'Vida máxima 60: 5 × CON 12',
+			actual: 50, max: 60, explicacion: 'Max health 60: 5 × CON 12',
 		});
 	});
 

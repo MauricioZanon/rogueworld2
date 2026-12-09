@@ -392,7 +392,7 @@ describe('recoger pilas en accionesPosibles (PILA-5)', () => {
 	test('una pila que entra entera | "Recoger 10 arrows"', () => {
 		tile(2, 2).agregarItem(pila('flecha', 10));
 
-		expect(recoger()).toEqual({ id: 'recoger', texto: 'Recoger 10 arrows', motivo: undefined });
+		expect(recoger()).toEqual({ id: 'recoger', texto: 'Pick up 10 arrows', motivo: undefined });
 	});
 
 	test('una pila que entra en parte | lo dice, y ejecutarla recoge lo que entra', () => {
@@ -401,7 +401,7 @@ describe('recoger pilas en accionesPosibles (PILA-5)', () => {
 		tile(2, 2).agregarItem(piedras);
 		const entran = cantidadQuePuedeCargar(jugador, piedras);
 
-		expect(recoger().texto).toBe(`Recoger ${ entran } stones (no puedes cargar más)`);
+		expect(recoger().texto).toBe(`Pick up ${ entran } stones (you can't carry more)`);
 		expect(recoger().motivo).toBeUndefined();
 		expect(ejecutarAccion(jugador, tile(2, 2), 'recoger')).toBe(true);
 		expect(piedras.cantidad).toBe(100 - entran);
@@ -414,7 +414,7 @@ describe('recoger pilas en accionesPosibles (PILA-5)', () => {
 		}
 		tile(2, 2).agregarItem(pila('piedra', 5));
 
-		expect(recoger().motivo).toMatch(/^No puedes cargar stone: [\d.]+\/30 kg\.$/);
+		expect(recoger().motivo).toMatch(/^You can't carry stone: [\d.]+\/30 kg\.$/);
 	});
 
 });

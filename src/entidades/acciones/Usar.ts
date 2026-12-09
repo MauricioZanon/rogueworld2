@@ -13,19 +13,19 @@ import { Stats } from '../stats/stats';
  */
 export function motivoParaNoUsar(actor: Entidad, item: Item): string | undefined {
 	const uso = item.usoComp;
-	if (!uso) return 'No se puede usar.';
-	if (!actor.inventarioComp?.items.includes(item)) return 'No lo llevas.';
+	if (!uso) return 'It can\'t be used.';
+	if (!actor.inventarioComp?.items.includes(item)) return 'You aren\'t carrying it.';
 	if (uso.efectos?.length) return undefined;
 	const quita = uso.quitaEfectos ?? [];
 	if ((uso.curacion && vidaQueFalta(actor) > 0) || quita.some((id) => Efectos.tiene(actor, id))) return undefined;
 	const motivos: string[] = [];
 	if (uso.curacion) {
-		motivos.push('ya tienes toda la vida');
+		motivos.push('you\'re already at full health');
 	}
 	if (quita.length) {
-		motivos.push(`no estás ${ quita.map((id) => Efectos.obtener(id).nombre).join(' ni ') }`);
+		motivos.push(`you aren't ${ quita.map((id) => Efectos.obtener(id).nombre).join(' or ') }`);
 	}
-	return `No te haría nada: ${ motivos.join(' y ') }.`;
+	return `It wouldn't do anything: ${ motivos.join(' and ') }.`;
 }
 
 /**

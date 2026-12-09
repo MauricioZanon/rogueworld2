@@ -280,7 +280,7 @@ describe('mirar (look)', () => {
 
 		const { mirada } = useStore.getState();
 		expect(mirada.posicion).toEqual(jugador.posicion);
-		expect(mirada.descripcion[0]).toBe('Tú');
+		expect(mirada.descripcion[0]).toBe('You');
 	});
 
 	test('numpad mirando | mueve el cursor y describe el tile nuevo, sin mover al jugador ni gastar el turno', () => {
@@ -348,7 +348,7 @@ describe('mirar (look)', () => {
 		presionar('x');
 		for (let i = 0; i < 12; i++) presionar('Numpad6');
 
-		expect(useStore.getState().mirada.descripcion).toEqual(['No sabes qué hay ahí.']);
+		expect(useStore.getState().mirada.descripcion).toEqual(['You don\'t know what\'s there.']);
 	});
 
 });
@@ -463,8 +463,8 @@ describe('las teclas explican por qué no se puede (ACC-8)', () => {
 	});
 
 	test.each([
-		['<', 'Aquí no hay una escalera que suba.'],
-		['>', 'Aquí no hay una escalera que baje.'],
+		['<', 'There are no stairs going up here.'],
+		['>', 'There are no stairs going down here.'],
 	])('%s sin escalera | lo dice en la consola y no consume el turno', (tecla, mensaje) => {
 		const turno = jugador.aiComp.proximoTurno;
 
@@ -477,7 +477,7 @@ describe('las teclas explican por qué no se puede (ACC-8)', () => {
 	test('g sin items | "No hay nada para recoger aquí."', () => {
 		presionar('g');
 
-		expect(ultimoMensaje()).toBe('No hay nada para recoger aquí.');
+		expect(ultimoMensaje()).toBe('There\'s nothing to pick up here.');
 	});
 
 	test('c con la única puerta abierta ocupada por un item | dice por qué no la cierra', () => {
@@ -487,7 +487,7 @@ describe('las teclas explican por qué no se puede (ACC-8)', () => {
 
 		presionar('c');
 
-		expect(ultimoMensaje()).toBe('Hay cosas en la puerta.');
+		expect(ultimoMensaje()).toBe('There are things in the doorway.');
 		expect(tile(1, 0).terreno.id).toBe('puerta_abierta');
 	});
 
@@ -503,7 +503,7 @@ describe('las teclas explican por qué no se puede (ACC-8)', () => {
 
 		presionar('Numpad6');
 
-		expect(ultimoMensaje()).toBe('No es tu enemigo.');
+		expect(ultimoMensaje()).toBe('It\'s not your enemy.');
 		expect(jugador.aiComp.proximoTurno).toBe(turno);
 		expect(aldeano.statsComp.salud.actual).toBe(10);
 	});
@@ -586,7 +586,7 @@ describe('teclas alternativas (TECLA-3, TECLA-4)', () => {
 
 		expect(useStore.getState().ventana).toEqual({ tipo: 'ayuda' });
 		const lineas = seccionesDeLaAyuda().flatMap((seccion) => seccion.lineas);
-		expect(lineas).toContainEqual({ nombre: 'Mirar', teclas: ['x'] });
+		expect(lineas).toContainEqual({ nombre: 'Look', teclas: ['x'] });
 	});
 
 	test('o | abre las opciones', () => {

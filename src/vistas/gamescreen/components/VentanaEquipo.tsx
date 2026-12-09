@@ -26,16 +26,16 @@ export default function VentanaEquipo(): React.JSX.Element {
 	const opciones: Opcion[] = vista.ranuras.map((ranura) => ({
 		id: ranura.ranura,
 		letra: ranura.letra,
-		texto: <><span className="equipo-ranura">{ ranura.nombre }:</span> { ranura.item ?? <span className="equipo-vacia">vacía</span> }</>,
+		texto: <><span className="equipo-ranura">{ ranura.nombre }:</span> { ranura.item ?? <span className="equipo-vacia">empty</span> }</>,
 		motivo: ranura.motivo,
 	}));
 
 	return (
-		<Ventana titulo="Equipo" alCerrar={ cerrarEquipo } alPresionarTecla={ resolverTeclaDelEquipo }>
+		<Ventana titulo="Equipment" alCerrar={ cerrarEquipo } alPresionarTecla={ resolverTeclaDelEquipo }>
 			<div className="equipo-resumen">
 				<span>{ vista.ataque }</span> · <span title={ vista.explicacionArmadura }>{ vista.armadura }</span>
 			</div>
-			<ListaDeOpciones etiqueta="Ranuras" opciones={ opciones } alElegir={ (opcion) => setElegida(opcion.id as Ranura) } />
+			<ListaDeOpciones etiqueta="Slots" opciones={ opciones } alElegir={ (opcion) => setElegida(opcion.id as Ranura) } />
 			{ ranuraElegida && (
 				// Con la key, al elegir otra ranura sus opciones vuelven a montarse con la primera resaltada.
 				<OpcionesDeLaRanura key={ ranuraElegida.ranura } ranura={ ranuraElegida } alVolver={ () => setElegida(null) } />
@@ -59,7 +59,7 @@ function OpcionesDeLaRanura({ ranura, alVolver }: PropsOpciones): React.JSX.Elem
 	const letras = letrasDelEquipo();
 	const opciones: Opcion[] = [];
 	if (ranura.item && !ranura.motivo) {
-		opciones.push({ id: 'quitar', texto: `Quitar ${ ranura.item }` });
+		opciones.push({ id: 'quitar', texto: `Remove ${ ranura.item }` });
 	}
 	ranura.candidatos.forEach((candidato) => opciones.push({
 		id: String(candidato.indice),
@@ -79,7 +79,7 @@ function OpcionesDeLaRanura({ ranura, alVolver }: PropsOpciones): React.JSX.Elem
 	return (
 		<div className="inventario-acciones">
 			<div className="inventario-acciones-titulo">{ ranura.nombre }:</div>
-			<ListaDeOpciones etiqueta={ `Opciones de ${ ranura.nombre }` } opciones={ opciones } alElegir={ elegir } />
+			<ListaDeOpciones etiqueta={ `${ ranura.nombre } options` } opciones={ opciones } alElegir={ elegir } />
 		</div>
 	);
 }

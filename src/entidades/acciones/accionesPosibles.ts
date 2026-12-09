@@ -3,17 +3,21 @@ import { distanciaEntre, obtenerGlobal, obtenerLocal } from '../../mapa/Posicion
 import Tile from '../../mapa/Tile';
 import { aStar } from '../../utils/path-finding/AStar';
 import { Actividades } from '../actividades/Actividades';
+import { algoParaArrojar, armaADistancia, ataqueParaApuntar, chanceADistancia, motivoParaNoDisparar } from '../distancia';
 import Entidad from '../Entidad';
-import { Facciones } from '../Facciones';
 import { cantidadQuePuedeCargar, pesoCargado } from '../inventario';
 import type Item from '../Item';
 import { Stats } from '../stats/stats';
 import Acciones from './Acciones';
 import { motivoParaNoCerrar } from './Cerrar';
+import { motivoParaNoAtacar } from './motivoParaNoAtacar';
 import { puedeAbrir } from './puertas';
 
-/** Lo que el jugador puede intentar sobre un tile. `mirar` es un modo de la vista: la lógica no lo ejecuta. */
-export type IdAccion = 'caminar' | 'atacar' | 'abrir' | 'cerrar' | 'recoger' | 'subir' | 'bajar' | 'esperar' | 'descansar' | 'mirar';
+/**
+ * Lo que el jugador puede intentar sobre un tile. `mirar` es un modo de la vista y `arrojar` necesita que el jugador
+ * elija qué (el inventario): la lógica no los ejecuta.
+ */
+export type IdAccion = 'caminar' | 'atacar' | 'disparar' | 'arrojar' | 'abrir' | 'cerrar' | 'recoger' | 'subir' | 'bajar' | 'esperar' | 'descansar' | 'mirar';
 
 /**
  * Las acciones que no consumen el turno al ejecutarse: preparan algo que el jugador hace en sus próximos turnos (el
@@ -27,21 +31,23 @@ export const ACCIONES_SIN_TURNO: readonly IdAccion[] = ['caminar', 'descansar'];
  */
 export type AccionPosible = { id: IdAccion; texto: string; motivo?: string };
 
-const LEJOS = 'Está demasiado lejos.';
-const ENCIMA = 'Tienes que estar encima.';
+const LEJOS = 'It\'s too far away.';
+const ENCIMA = 'You have to stand on it.';
 
 /** El motivo de `buscarAccion` para una acción que el tile no tiene. */
 const NO_HAY: Record<IdAccion, AccionPosible> = {
-	caminar: { id: 'caminar', texto: 'Caminar hasta aquí', motivo: 'No puedes ir ahí.' },
-	atacar: { id: 'atacar', texto: 'Atacar', motivo: 'No hay nadie ahí.' },
-	abrir: { id: 'abrir', texto: 'Abrir la puerta', motivo: 'No hay una puerta cerrada ahí.' },
-	cerrar: { id: 'cerrar', texto: 'Cerrar la puerta', motivo: 'No hay una puerta abierta ahí.' },
-	recoger: { id: 'recoger', texto: 'Recoger', motivo: 'No hay nada para recoger aquí.' },
-	subir: { id: 'subir', texto: 'Subir la escalera', motivo: 'Aquí no hay una escalera que suba.' },
-	bajar: { id: 'bajar', texto: 'Bajar la escalera', motivo: 'Aquí no hay una escalera que baje.' },
-	esperar: { id: 'esperar', texto: 'Esperar un turno', motivo: 'Solo puedes esperar en tu lugar.' },
-	descansar: { id: 'descansar', texto: 'Descansar hasta curarte', motivo: 'Solo puedes descansar en tu lugar.' },
-	mirar: { id: 'mirar', texto: 'Mirar' },
+	caminar: { id: 'caminar', texto: 'Walk here', motivo: 'You can\'t go there.' },
+	atacar: { id: 'atacar', texto: 'Attack', motivo: 'There\'s nobody there.' },
+	disparar: { id: 'disparar', texto: 'Shoot', motivo: 'There\'s nobody there.' },
+	arrojar: { id: 'arrojar', texto: 'Throw something', motivo: 'There\'s nobody there.' },
+	abrir: { id: 'abrir', texto: 'Open the door', motivo: 'There\'s no closed door there.' },
+	cerrar: { id: 'cerrar', texto: 'Close the door', motivo: 'There\'s no open door there.' },
+	recoger: { id: 'recoger', texto: 'Pick up', motivo: 'There\'s nothing to pick up here.' },
+	subir: { id: 'subir', texto: 'Go up the stairs', motivo: 'There are no stairs going up here.' },
+	bajar: { id: 'bajar', texto: 'Go down the stairs', motivo: 'There are no stairs going down here.' },
+	esperar: { id: 'esperar', texto: 'Wait a turn', motivo: 'You can only wait where you stand.' },
+	descansar: { id: 'descansar', texto: 'Rest until healed', motivo: 'You can only rest where you stand.' },
+	mirar: { id: 'mirar', texto: 'Look' },
 };
 
 /**
@@ -51,6 +57,9 @@ const NO_HAY: Record<IdAccion, AccionPosible> = {
  * - En el tile del actor: recoger, subir, bajar, esperar.
  * - En uno adyacente: atacar, abrir, cerrar, caminar.
  * - En uno más lejano: caminar; lo que pide estar al lado o encima aparece bloqueado.
+ * - En uno con otro actor, a cualquier distancia, después de atacar: disparar (si tiene un arma a distancia en la mano)
+ *   y arrojar (spec `specs/archivo/ataques-a-distancia.md`, APU-1). Con un arco y un enemigo lejano, disparar es la acción por
+ *   defecto.
  * - En cualquiera: mirar (al final).
  */
 export function accionesPosibles(actor: Entidad, tile: Tile): AccionPosible[] {
@@ -67,9 +76,12 @@ export function accionesPosibles(actor: Entidad, tile: Tile): AccionPosible[] {
 	return acciones;
 }
 
-/** La primera acción disponible que no sea mirar (que nunca es la acción por defecto), o `null`. */
+/** Las que nunca son la acción por defecto: piden algo más que el clic (un modo, elegir qué arrojar). */
+const NUNCA_POR_DEFECTO: readonly IdAccion[] = ['mirar', 'arrojar'];
+
+/** La primera acción disponible que no sea mirar ni arrojar (que nunca son la acción por defecto), o `null`. */
 export function accionPorDefecto(acciones: AccionPosible[]): AccionPosible | null {
-	return acciones.find((accion) => !accion.motivo && accion.id !== 'mirar') ?? null;
+	return acciones.find((accion) => !accion.motivo && !NUNCA_POR_DEFECTO.includes(accion.id)) ?? null;
 }
 
 /**
@@ -77,7 +89,11 @@ export function accionPorDefecto(acciones: AccionPosible[]): AccionPosible | nul
  * que dice que no hay ("No hay nada para recoger aquí."). Para las teclas: siempre hay algo que explicar.
  */
 export function buscarAccion(actor: Entidad, tile: Tile, id: IdAccion): AccionPosible {
-	return accionesPosibles(actor, tile).find((accion) => accion.id === id) ?? NO_HAY[id];
+	const accion = accionesPosibles(actor, tile).find((posible) => posible.id === id);
+	if (accion) return accion;
+	// Sin un arma a distancia, eso es lo que falta, haya alguien o no.
+	if (id === 'disparar') return { ...NO_HAY.disparar, motivo: motivoParaNoDisparar(actor, tile) ?? NO_HAY.disparar.motivo };
+	return NO_HAY[id];
 }
 
 /**
@@ -95,6 +111,8 @@ export function ejecutarAccion(actor: Entidad, tile: Tile, id: IdAccion): boolea
 			return true;
 		}
 		case 'atacar': return Acciones.atacar(actor, tile);
+		case 'disparar': return Acciones.disparar(actor, tile);
+		case 'arrojar': return false;
 		case 'abrir': return Acciones.abrir(actor, tile);
 		case 'cerrar': return Acciones.cerrar(actor, tile);
 		case 'recoger': return Acciones.recoger(actor, tile.itemDeArriba, cantidadQuePuedeCargar(actor, tile.itemDeArriba));
@@ -128,8 +146,13 @@ function enOtroTile(actor: Entidad, tile: Tile, distancia: number): AccionPosibl
 	const adyacente = distancia === 1;
 	const acciones: AccionPosible[] = [];
 	if (tile.actor) {
+		const nombre = tile.actor.nombreComp?.nombre ?? tile.actor.id;
 		const motivo = adyacente ? motivoParaNoAtacar(actor, tile.actor) : LEJOS;
-		acciones.push({ id: 'atacar', texto: `Atacar a ${ tile.actor.nombreComp?.nombre ?? tile.actor.id }`, motivo });
+		acciones.push({ id: 'atacar', texto: `Attack the ${ nombre }`, motivo });
+		if (armaADistancia(actor)) {
+			acciones.push(disparar(actor, tile, nombre));
+		}
+		acciones.push({ id: 'arrojar', texto: `Throw something at the ${ nombre }…`, motivo: motivoParaArrojarle(actor, tile.actor) });
 	}
 	if (tile.terreno?.abrir) {
 		acciones.push({ ...NO_HAY.abrir, motivo: adyacente ? motivoParaNoAbrir(actor, tile) : LEJOS });
@@ -142,9 +165,22 @@ function enOtroTile(actor: Entidad, tile: Tile, distancia: number): AccionPosibl
 		acciones.push(caminar(actor, tile));
 	}
 	if (!adyacente && tile.items.length) {
-		acciones.push({ id: 'recoger', texto: `Recoger ${ tile.itemDeArriba.nombreConCantidad() }`, motivo: ENCIMA });
+		acciones.push({ id: 'recoger', texto: `Pick up ${ tile.itemDeArriba.nombreConCantidad() }`, motivo: ENCIMA });
 	}
 	return acciones;
+}
+
+/** Por qué no puede arrojarle algo al otro actor: no es su enemigo o no lleva nada que pueda arrojar. */
+function motivoParaArrojarle(actor: Entidad, otro: Entidad): string | undefined {
+	return motivoParaNoAtacar(actor, otro) ?? (algoParaArrojar(actor) ? undefined : 'You have nothing to throw.');
+}
+
+/** Disparar al actor del tile: con la chance de acertar si se puede (`Shoot the goblin (62%)`), o con el motivo. */
+function disparar(actor: Entidad, tile: Tile, nombre: string): AccionPosible {
+	const motivo = motivoParaNoDisparar(actor, tile);
+	if (motivo) return { id: 'disparar', texto: `Shoot the ${ nombre }`, motivo };
+	const chance = chanceADistancia(actor, tile, ataqueParaApuntar(actor));
+	return { id: 'disparar', texto: `Shoot the ${ nombre } (${ Math.round(chance * 100) }%)` };
 }
 
 function caminar(actor: Entidad, tile: Tile): AccionPosible {
@@ -152,10 +188,10 @@ function caminar(actor: Entidad, tile: Tile): AccionPosible {
 }
 
 function motivoParaNoCaminar(actor: Entidad, tile: Tile): string | undefined {
-	if (!actor.visionComp?.memoria?.has(tile)) return 'No sabes qué hay ahí.';
+	if (!actor.visionComp?.memoria?.has(tile)) return 'You don\'t know what\'s there.';
 	const puertaQuePuedeAbrir = puedeAbrir(actor, tile);
-	if (tile.terreno?.flags.has('INTRANSITABLE') && !puertaQuePuedeAbrir) return 'No puedes pasar.';
-	return caminoConocido(actor, tile) ? undefined : 'No conoces un camino hasta ahí.';
+	if (tile.terreno?.flags.has('INTRANSITABLE') && !puertaQuePuedeAbrir) return 'You can\'t get through.';
+	return caminoConocido(actor, tile) ? undefined : 'You don\'t know a way there.';
 }
 
 /**
@@ -173,15 +209,7 @@ function caminoConocido(actor: Entidad, tile: Tile): Tile[] | null {
 }
 
 function motivoParaNoAbrir(actor: Entidad, tile: Tile): string | undefined {
-	return puedeAbrir(actor, tile) ? undefined : 'No puedes abrir puertas.';
-}
-
-function motivoParaNoAtacar(actor: Entidad, otro: Entidad): string | undefined {
-	if (otro === actor) return 'No puedes atacarte.';
-	const relacion = Facciones.relacion(actor.faccion, otro.faccion);
-	if (relacion === 'aliado') return 'Es tu aliado.';
-	if (relacion === 'neutral') return 'No es tu enemigo.';
-	return undefined;
+	return puedeAbrir(actor, tile) ? undefined : 'You can\'t open doors.';
 }
 
 /**
@@ -190,21 +218,21 @@ function motivoParaNoAtacar(actor: Entidad, otro: Entidad): string | undefined {
  */
 function recoger(actor: Entidad, item: Item): AccionPosible {
 	if (!actor.inventarioComp) {
-		return { id: 'recoger', texto: `Recoger ${ item.nombreConCantidad() }`, motivo: 'No puedes llevar cosas.' };
+		return { id: 'recoger', texto: `Pick up ${ item.nombreConCantidad() }`, motivo: 'You can\'t carry things.' };
 	}
 	const entran = cantidadQuePuedeCargar(actor, item);
 	if (entran === 0) {
-		const motivo = `No puedes cargar ${ item.nombreConCantidad(1) }: ${ redondear(pesoCargado(actor)) }/${ Stats.valor(actor, 'pesoMaximo') } kg.`;
-		return { id: 'recoger', texto: `Recoger ${ item.nombreConCantidad() }`, motivo };
+		const motivo = `You can't carry ${ item.nombreConCantidad(1) }: ${ redondear(pesoCargado(actor)) }/${ Stats.valor(actor, 'pesoMaximo') } kg.`;
+		return { id: 'recoger', texto: `Pick up ${ item.nombreConCantidad() }`, motivo };
 	}
-	const texto = `Recoger ${ item.nombreConCantidad(entran) }${ entran < item.cantidad ? ' (no puedes cargar más)' : '' }`;
+	const texto = `Pick up ${ item.nombreConCantidad(entran) }${ entran < item.cantidad ? ' (you can\'t carry more)' : '' }`;
 	return { id: 'recoger', texto };
 }
 
 /** `cambioDeNivel`: -1 para subir, 1 para bajar (como `Ascender` y `Descender`). */
 function motivoParaNoUsarEscalera(tile: Tile, cambioDeNivel: number): string | undefined {
 	const otroLado = Mapa.obtenerTile({ ...tile.posicion, cz: tile.posicion.cz + cambioDeNivel });
-	return otroLado.estaLibre() ? undefined : 'El otro lado está bloqueado.';
+	return otroLado.estaLibre() ? undefined : 'The other side is blocked.';
 }
 
 /** El peso con un decimal como máximo: las sumas de decimales dejan restos (0.30000000000000004). */

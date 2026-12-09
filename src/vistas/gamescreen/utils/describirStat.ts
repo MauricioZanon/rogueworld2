@@ -4,21 +4,21 @@ import { StatMostrado } from '../../../store/store';
 
 /** Cómo se llama cada stat al explicarlo. En el sidebar, los atributos se muestran con su sigla (`STR`). */
 export const NOMBRES_DE_STATS: Record<Stat, string> = {
-	STR: 'Fuerza',
-	DEX: 'Destreza',
-	INT: 'Inteligencia',
-	CUN: 'Astucia',
-	WIS: 'Sabiduría',
-	CON: 'Constitución',
-	saludMaxima: 'Vida máxima',
-	pesoMaximo: 'Peso máximo',
-	velocidad: 'Velocidad',
-	rangoVision: 'Visión',
-	punteria: 'Puntería',
-	esquiva: 'Esquiva',
-	armadura: 'Armadura',
-	critico: 'Crítico',
-	aprendizaje: 'Aprendizaje',
+	STR: 'Strength',
+	DEX: 'Dexterity',
+	INT: 'Intelligence',
+	CUN: 'Cunning',
+	WIS: 'Wisdom',
+	CON: 'Constitution',
+	saludMaxima: 'Max health',
+	pesoMaximo: 'Max weight',
+	velocidad: 'Speed',
+	rangoVision: 'Vision',
+	punteria: 'Accuracy',
+	esquiva: 'Dodge',
+	armadura: 'Armor',
+	critico: 'Critical',
+	aprendizaje: 'Learning',
 };
 
 /** De dónde sale el valor del stat, en una línea: `Fuerza 12: base 10, +2 (fuerza de gigante), ×1.5 (bendecido)`. */
@@ -51,7 +51,7 @@ function describirParte(parte: ParteDeStat): string {
 		case 'multiplicador':
 			return `×${ numero(parte.valor) } (${ parte.nombre })`;
 		case 'minimo':
-			return `no baja de ${ parte.valor }`;
+			return `no lower than ${ parte.valor }`;
 	}
 }
 

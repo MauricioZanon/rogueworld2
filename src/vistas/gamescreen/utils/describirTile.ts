@@ -19,15 +19,15 @@ import { queSeVe } from './queSeVe';
 export function describirTile(tile: Tile, vision: VisionComp, jugador?: Entidad): string[] {
 	const vista = queSeVe(tile, vision);
 	if (vista.tipo === 'desconocido') {
-		return ['No sabes qué hay ahí.'];
+		return ['You don\'t know what\'s there.'];
 	}
 	if (vista.tipo === 'recordado') {
 		// La memoria guarda solo el símbolo: lo que haya ahora (un actor, un piso excavado) no se ve.
-		return ['No lo ves desde aquí.', `Lo recuerdas así: ${ vista.simbolo }`];
+		return ['You can\'t see it from here.', `You remember it like this: ${ vista.simbolo }`];
 	}
 	const lineas: string[] = [];
 	if (tile.actor) {
-		lineas.push(tile.actor === jugador ? 'Tú' : describirActor(tile.actor));
+		lineas.push(tile.actor === jugador ? 'You' : describirActor(tile.actor));
 		const lleva = tile.actor === jugador ? null : loQueLleva(tile.actor);
 		if (lleva) {
 			lineas.push(lleva);
@@ -52,11 +52,11 @@ export function describirParaElJugador(posicion: PosicionLocal, jugador: Entidad
 }
 
 const TEXTOS_DE_PELIGROSIDAD: Record<Peligrosidad, string> = {
-	inofensivo: 'Parece inofensivo',
-	masDebil: 'Parece más débil que tú',
-	parejo: 'Parece tan fuerte como tú',
-	masFuerte: 'Parece más fuerte que tú',
-	mortal: 'Parece mortal',
+	inofensivo: 'Looks harmless',
+	masDebil: 'Looks weaker than you',
+	parejo: 'Looks as strong as you',
+	masFuerte: 'Looks stronger than you',
+	mortal: 'Looks deadly',
 };
 
 /** Más items que estos en un tile se resumen en una línea con cuántos más hay. */
@@ -68,7 +68,7 @@ function describirItems(items: readonly Item[]): string[] {
 	const lineas = deArriba.slice(0, MAX_ITEMS_DESCRITOS).map((item) => capitalizar(item.nombreConCantidad()));
 	const resto = deArriba.length - MAX_ITEMS_DESCRITOS;
 	if (resto > 0) {
-		lineas.push(`Y ${ resto } ${ resto === 1 ? 'cosa' : 'cosas' } más`);
+		lineas.push(`And ${ resto } more ${ resto === 1 ? 'thing' : 'things' }`);
 	}
 	return lineas;
 }
@@ -84,7 +84,7 @@ function estadoDeSalud(actor: Entidad): string | null {
 	if (!salud) return null;
 	const maxima = Stats.valor(actor, 'saludMaxima');
 	if (salud.actual >= maxima) return null;
-	return salud.actual > maxima / 2 ? 'herido' : 'malherido';
+	return salud.actual > maxima / 2 ? 'wounded' : 'badly wounded';
 }
 
 function nombre(entidad: Entidad): string {

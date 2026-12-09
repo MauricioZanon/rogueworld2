@@ -19,6 +19,11 @@ export const CHANCE_POR_PUNTO = 0.05;
 /** Nunca es seguro acertar ni fallar. */
 export const CHANCE_MINIMA_DE_ACERTAR = 0.05;
 export const CHANCE_MAXIMA_DE_ACERTAR = 0.95;
+/**
+ * Lo que pierde la chance de acertar por cada tile de distancia después del primero (spec
+ * `specs/archivo/ataques-a-distancia.md`): a 8 tiles, 21 %. Un golpe cuerpo a cuerpo está siempre a 1.
+ */
+export const PENALIZACION_POR_DISTANCIA = 0.03;
 /** El tope de la chance de crítico. */
 export const CHANCE_MAXIMA_DE_CRITICO = 0.25;
 /** Un crítico multiplica el daño, antes de la armadura. */
@@ -62,16 +67,39 @@ export function dañoDesarmado(atacante: Entidad): RangoDeDaño {
 	return atacante.combateComp?.dañoDesarmado ?? DAÑO_DESARMADO_POR_DEFECTO;
 }
 
-/** Con qué ataca: la tirada de daño (antes de la fuerza) y el arma, si tiene una puesta. */
-export type Ataque = { daño: RangoDeDaño, arma?: Item };
+/** Cómo ataca: un golpe, un disparo (con un arma a distancia) o un item arrojado. */
+export type TipoDeAtaque = 'cuerpoACuerpo' | 'disparo' | 'arrojar';
 
 /**
- * El ataque del actor (spec `specs/archivo/equipo.md`, EQC-1): el del arma que tiene en la mano principal o, sin arma, el
- * natural.
+ * Con qué ataca: la tirada de daño (antes de la fuerza), el arma (la que tiene en la mano, en un golpe o un disparo, o
+ * el item arrojado), cómo ataca y si el daño suma la bonificación de fuerza (un disparo no: la fuerza es del arco).
+ */
+export type Ataque = { daño: RangoDeDaño, arma?: Item, tipo: TipoDeAtaque, conFuerza: boolean };
+
+/** El daño de un item arrojado sin `arrojadizoComp` (un pan, una moneda). */
+export const DAÑO_ARROJADO_POR_DEFECTO = Object.freeze({ min: 1, max: 2 });
+
+/**
+ * El ataque cuerpo a cuerpo del actor (spec `specs/archivo/equipo.md`, EQC-1): el del arma que tiene en la mano principal
+ * o, sin arma, el natural.
  */
 export function ataqueDe(atacante: Entidad): Ataque {
 	const arma = itemEn(atacante, 'manoPrincipal');
-	return arma?.armaComp ? { daño: arma.armaComp.daño, arma } : { daño: dañoDesarmado(atacante) };
+	return arma?.armaComp
+		? { daño: arma.armaComp.daño, arma, tipo: 'cuerpoACuerpo', conFuerza: true }
+		: { daño: dañoDesarmado(atacante), tipo: 'cuerpoACuerpo', conFuerza: true };
+}
+
+/** El disparo del arma a distancia que tiene en la mano principal (sin la fuerza), o `null` si no tiene una. */
+export function ataqueADistancia(atacante: Entidad): Ataque | null {
+	const arma = itemEn(atacante, 'manoPrincipal');
+	const disparo = arma?.armaComp?.disparo;
+	return disparo ? { daño: disparo.daño, arma, tipo: 'disparo', conFuerza: false } : null;
+}
+
+/** Lo que hace arrojar el item: su `arrojadizoComp` o `DAÑO_ARROJADO_POR_DEFECTO`, más la fuerza. */
+export function ataqueArrojando(item: Item): Ataque {
+	return { daño: item.arrojadizoComp?.daño ?? DAÑO_ARROJADO_POR_DEFECTO, arma: item, tipo: 'arrojar', conFuerza: true };
 }
 
 /** Lo que la fuerza suma (o resta) a cada golpe: `⌊(STR − 10) / 2⌋`. */
@@ -79,10 +107,11 @@ export function bonificacionDeFuerza(atacante: Entidad): number {
 	return Math.floor((Stats.valor(atacante, 'STR') - 10) / 2);
 }
 
-/** De 0 a 1. */
-export function chanceDeAcertar(atacante: Entidad, defensor: Entidad): number {
+/** De 0 a 1, a esa distancia (en tiles; un golpe, a 1). */
+export function chanceDeAcertar(atacante: Entidad, defensor: Entidad, distancia = 1): number {
 	const diferencia = Stats.valor(atacante, 'punteria') - Stats.valor(defensor, 'esquiva');
-	return entre(CHANCE_BASE_DE_ACERTAR + (CHANCE_POR_PUNTO * diferencia), CHANCE_MINIMA_DE_ACERTAR, CHANCE_MAXIMA_DE_ACERTAR);
+	const penalizacion = PENALIZACION_POR_DISTANCIA * Math.max(0, distancia - 1);
+	return entre(CHANCE_BASE_DE_ACERTAR + (CHANCE_POR_PUNTO * diferencia) - penalizacion, CHANCE_MINIMA_DE_ACERTAR, CHANCE_MAXIMA_DE_ACERTAR);
 }
 
 /** De 0 a 1: el stat `critico` está en %. */
@@ -95,10 +124,15 @@ function dañoDelGolpe(tirada: number, bonificacion: number): number {
 	return Math.max(1, tirada + bonificacion);
 }
 
-/** El daño de un golpe que acierta, sin crítico ni armadura. */
-export function rangoDeDaño(atacante: Entidad): RangoDeDaño {
-	const { min, max } = ataqueDe(atacante).daño;
-	const bonificacion = bonificacionDeFuerza(atacante);
+/** Lo que suma la fuerza al ataque: nada si es un disparo. */
+function bonificacionDelAtaque(atacante: Entidad, ataque: Ataque): number {
+	return ataque.conFuerza ? bonificacionDeFuerza(atacante) : 0;
+}
+
+/** El daño de un ataque que acierta (por defecto, el cuerpo a cuerpo), sin crítico ni armadura. */
+export function rangoDeDaño(atacante: Entidad, ataque: Ataque = ataqueDe(atacante)): RangoDeDaño {
+	const { min, max } = ataque.daño;
+	const bonificacion = bonificacionDelAtaque(atacante, ataque);
 	return { min: dañoDelGolpe(min, bonificacion), max: dañoDelGolpe(max, bonificacion) };
 }
 
@@ -108,25 +142,31 @@ function aplicarArmadura(golpe: number, armadura: number): { daño: number, abso
 	return { daño: golpe - absorbido, absorbido };
 }
 
+/** Con qué ataca y desde qué distancia: por defecto, un golpe cuerpo a cuerpo (`ataqueDe`), a 1 tile. */
+export type OpcionesDeAtaque = { ataque?: Ataque, distancia?: number };
+
 /**
  * Tira un ataque del atacante al defensor, sin cambiar nada. Consume del `RNG` (si no se pasan `dados`), en orden,
- * la tirada de acierto y, si acierta, la del daño y la del crítico.
+ * la tirada de acierto y, si acierta, la del daño y la del crítico. Para un ataque arrojado, el atacante tiene que ser
+ * la vista del ataque (`vistaDelAtaque` en `distancia.ts`), que tiene la bonificación de la skill de arrojar.
  */
-export function resolverAtaque(atacante: Entidad, defensor: Entidad, dados: Dados = DADOS_DEL_RNG): ResultadoDeAtaque {
-	if (dados.acierto() >= chanceDeAcertar(atacante, defensor)) {
+export function resolverAtaque(atacante: Entidad, defensor: Entidad, dados: Dados = DADOS_DEL_RNG, opciones: OpcionesDeAtaque = {}): ResultadoDeAtaque {
+	const ataque = opciones.ataque ?? ataqueDe(atacante);
+	if (dados.acierto() >= chanceDeAcertar(atacante, defensor, opciones.distancia)) {
 		return { acerto: false, critico: false, tirada: 0, daño: 0, absorbido: 0 };
 	}
-	const { min, max } = ataqueDe(atacante).daño;
+	const { min, max } = ataque.daño;
 	const tirada = dados.daño(min, max);
 	const critico = dados.critico() < chanceDeCritico(atacante);
-	const golpe = dañoDelGolpe(tirada, bonificacionDeFuerza(atacante)) * (critico ? MULTIPLICADOR_DE_CRITICO : 1);
+	const golpe = dañoDelGolpe(tirada, bonificacionDelAtaque(atacante, ataque)) * (critico ? MULTIPLICADOR_DE_CRITICO : 1);
 	return { acerto: true, critico, tirada, ...aplicarArmadura(golpe, Stats.valor(defensor, 'armadura')) };
 }
 
 /** El daño promedio de un ataque (contando los fallos, los críticos y la armadura), sin azar. */
-export function dañoEsperado(atacante: Entidad, defensor: Entidad): number {
-	const { min, max } = ataqueDe(atacante).daño;
-	const bonificacion = bonificacionDeFuerza(atacante);
+export function dañoEsperado(atacante: Entidad, defensor: Entidad, opciones: OpcionesDeAtaque = {}): number {
+	const ataque = opciones.ataque ?? ataqueDe(atacante);
+	const { min, max } = ataque.daño;
+	const bonificacion = bonificacionDelAtaque(atacante, ataque);
 	const armadura = Stats.valor(defensor, 'armadura');
 	const chanceCritico = chanceDeCritico(atacante);
 	let total = 0;
@@ -135,7 +175,7 @@ export function dañoEsperado(atacante: Entidad, defensor: Entidad): number {
 		total += ((1 - chanceCritico) * aplicarArmadura(golpe, armadura).daño)
 			+ (chanceCritico * aplicarArmadura(golpe * MULTIPLICADOR_DE_CRITICO, armadura).daño);
 	}
-	return chanceDeAcertar(atacante, defensor) * total / (max - min + 1);
+	return chanceDeAcertar(atacante, defensor, opciones.distancia) * total / (max - min + 1);
 }
 
 /** Qué tan peligroso parece un actor para el jugador (ver `peligrosidad`). */

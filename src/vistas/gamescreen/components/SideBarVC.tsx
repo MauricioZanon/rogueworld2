@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import ConsolaVC from './ConsolaVC';
 import PanelDeActividad from './PanelDeActividad';
 import { PosicionLocal } from '../../../mapa/Posicion';
-import { AccionPendiente, CombateMostrado, EfectoMostrado, Mirada, SaludJugador, StatMostrado, useStore } from '../../../store/store';
+import { AccionPendiente, Apuntado, CombateMostrado, EfectoMostrado, Mirada, SaludJugador, StatMostrado, useStore } from '../../../store/store';
 import { textoDelEfecto } from '../utils/describirEfecto';
 import { marcaDeCambio } from '../utils/describirStat';
 import { TECLA_SALIR, mostrarTecla, teclaVisible } from '../controllers/teclas';
@@ -27,6 +27,7 @@ export default function SideBarVC(): React.JSX.Element {
 	const hora: string = useStore((state) => state.hora);
 	const partidaTerminada: boolean = useStore((state) => state.partidaTerminada);
 	const mirada: Mirada | null = useStore((state) => state.mirada);
+	const apuntado: Apuntado | null = useStore((state) => state.apuntado);
 	const accionPendiente: AccionPendiente | null = useStore((state) => state.accionPendiente);
 	const itemsAqui: string[] = useStore((state) => state.itemsAqui);
 	const modo: ModoDePartida = useStore((state) => state.modoDePartida);
@@ -34,7 +35,7 @@ export default function SideBarVC(): React.JSX.Element {
 	/** En el modo explorador, después de morir (PART-6). Si no se puede, la consola dice por qué. */
 	function cargarUltimoGuardado(): void {
 		Partida.continuar().catch((error: Error) => useStore.getState().agregarMensajeALaConsola(
-			MensajeConsola.aviso(`No se pudo cargar el último guardado: ${ error.message }`)
+			MensajeConsola.aviso(`Couldn't load the last save: ${ error.message }`)
 		));
 	}
 
@@ -47,18 +48,18 @@ export default function SideBarVC(): React.JSX.Element {
 		<div className="side-bar">
 			{ partidaTerminada && (
 				<div className="partida-terminada">
-					Has muerto
-					{ modo === 'normal' && <div className="partida-borrada">La partida guardada se borró.</div> }
+					You died
+					{ modo === 'normal' && <div className="partida-borrada">The saved game was deleted.</div> }
 					{ modo === 'explorador' && (
-						<button className="cargar-ultimo-guardado" onClick={ cargarUltimoGuardado }>Cargar el último guardado</button>
+						<button className="cargar-ultimo-guardado" onClick={ cargarUltimoGuardado }>Load the last save</button>
 					) }
-					<Link to="/" className="volver-al-menu">Volver al menú ({ ESC })</Link>
+					<Link to="/" className="volver-al-menu">Back to the menu ({ ESC })</Link>
 				</div>
 			) }
-			{ modo === 'explorador' && <div className="modo-de-partida" title="Si mueres, puedes volver al último guardado.">Modo explorador</div> }
+			{ modo === 'explorador' && <div className="modo-de-partida" title="If you die, you can go back to the last save.">Explorer mode</div> }
 			{ posicion() }
 			<br />
-			<div title={ salud.explicacion }>Vida { salud.actual } / { salud.max }</div>
+			<div title={ salud.explicacion }>Health { salud.actual } / { salud.max }</div>
 			{ stats.length > 0 && (
 				<div className="stats-jugador">
 					{ stats.map((stat) => <Atributo key={ stat.stat } stat={ stat } />) }
@@ -67,6 +68,7 @@ export default function SideBarVC(): React.JSX.Element {
 			{ combate && (
 				<div className="combate-jugador">
 					<span>{ combate.ataque }</span> · <span title={ combate.explicacionArmadura }>{ combate.armadura }</span>
+					{ combate.distancia && <div>{ combate.distancia }</div> }
 				</div>
 			) }
 			{ efectos.length > 0 && (
@@ -81,21 +83,43 @@ export default function SideBarVC(): React.JSX.Element {
 			{ hora }
 			<br />
 			<PanelDeActividad />
-			{ itemsAqui.length > 0 && <div className="items-aqui">Aquí hay: { itemsAqui.join(', ') }</div> }
+			{ itemsAqui.length > 0 && <div className="items-aqui">Here: { itemsAqui.join(', ') }</div> }
 			{ mirada && (
 				<div className="mirada">
-					<div className="mirada-titulo">Mirando</div>
+					<div className="mirada-titulo">Looking</div>
 					{ mirada.descripcion.map((linea, i) => <div key={ i }>{ linea }</div>) }
-					<div className="mirada-ayuda">direcciones: mover · { teclaVisible('mirar') } / { ESC }: salir</div>
+					<div className="mirada-ayuda">directions: move · { teclaVisible('mirar') } / { ESC }: exit</div>
 				</div>
 			) }
+			{ apuntado && <PanelDeApuntado apuntado={ apuntado } /> }
 			{ accionPendiente && (
 				<div className="pregunta">
 					{ accionPendiente.pregunta }
-					<div className="mirada-ayuda">una dirección: elegir · { ESC }: cancelar</div>
+					<div className="mirada-ayuda">a direction: choose · { ESC }: cancel</div>
 				</div>
 			) }
 			<ConsolaVC></ConsolaVC>
+		</div>
+	);
+}
+
+/**
+ * El modo apuntar (DII-2 de `specs/archivo/ataques-a-distancia.md`): qué se dispara o se arroja, lo que hay en el tile del
+ * cursor, la chance de acertar o por qué no se puede, el alcance y las teclas del modo.
+ */
+function PanelDeApuntado({ apuntado }: { apuntado: Apuntado }): React.JSX.Element {
+	const verbo = apuntado.tipo === 'disparar' ? 'shoot' : 'throw';
+	return (
+		<div className="mirada apuntado">
+			<div className="mirada-titulo">{ apuntado.titulo }</div>
+			{ apuntado.descripcion.map((linea, i) => <div key={ i }>{ linea }</div>) }
+			{ apuntado.motivo
+				? <div className="apuntado-motivo">{ apuntado.motivo }</div>
+				: apuntado.chance && <div className="apuntado-chance">{ apuntado.chance }</div> }
+			<div>Range { apuntado.alcance }</div>
+			<div className="mirada-ayuda">
+				directions: move · Tab: next target · Enter / { teclaVisible(apuntado.tipo) }: { verbo } · { ESC }: cancel
+			</div>
 		</div>
 	);
 }

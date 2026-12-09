@@ -30,7 +30,7 @@ function cerrar(): void {
 
 /** Las teclas como se muestran, cada una en un `kbd`, separadas por espacios. */
 function Teclas({ teclas }: { teclas: readonly Tecla[] }): React.JSX.Element {
-	if (teclas.length === 0) return <span className="sin-teclas"> sin teclas</span>;
+	if (teclas.length === 0) return <span className="sin-teclas"> no keys</span>;
 	return <>{ teclas.map((tecla) => <React.Fragment key={ tecla }>{ ' ' }<kbd>{ mostrarTecla(tecla) }</kbd></React.Fragment>) }</>;
 }
 
@@ -43,16 +43,16 @@ function opcionesDeComandos(): Opcion[] {
 		id: comando.id,
 		grupo,
 		texto: <>{ comando.nombre }<Teclas teclas={ teclasDe(comando.id) } /></>,
-		motivo: esComandoFijo(comando.id) ? 'No se puede cambiar: así siempre sabes cómo pedir ayuda.' : undefined,
+		motivo: esComandoFijo(comando.id) ? 'It can\'t be changed: this way you always know how to get help.' : undefined,
 	})));
 	opciones.push(
 		{
 			id: ID_SALIR,
-			grupo: 'Interfaz',
-			texto: <>Salir<Teclas teclas={ [TECLA_SALIR] } /></>,
-			motivo: 'No se puede cambiar: así siempre puedes salir de una ventana o un modo.',
+			grupo: 'Interface',
+			texto: <>Exit<Teclas teclas={ [TECLA_SALIR] } /></>,
+			motivo: 'It can\'t be changed: this way you can always leave a window or a mode.',
 		},
-		{ id: ID_RESTAURAR, texto: 'Restaurar las teclas por defecto' }
+		{ id: ID_RESTAURAR, texto: 'Restore the default keys' }
 	);
 	return opciones;
 }
@@ -74,7 +74,7 @@ const MAS_LENTA: Tecla = '[';
 const MAS_RAPIDA: Tecla = ']';
 
 /** Cómo se muestra cada velocidad de las actividades. */
-const NOMBRE_DE_LA_VELOCIDAD: Record<VelocidadDeActividades, string> = { lenta: 'lenta', normal: 'normal', rapida: 'rápida' };
+const NOMBRE_DE_LA_VELOCIDAD: Record<VelocidadDeActividades, string> = { lenta: 'slow', normal: 'normal', rapida: 'fast' };
 
 /** La velocidad de las actividades que sigue (`sentido` 1, más rápida) o la anterior (-1), o `null` en el extremo. */
 function velocidadVecina(sentido: 1 | -1): VelocidadDeActividades | null {
@@ -122,21 +122,21 @@ type PropsPantalla = {
 function SeccionPantalla({ tamaño, alCambiarTamaño, velocidad, alCambiarVelocidad }: PropsPantalla): React.JSX.Element {
 	return (
 		<section className="opciones-seccion">
-			<h3>Pantalla</h3>
+			<h3>Display</h3>
 			<FilaDeOpcion
-				texto={ `Tamaño del texto: ${ tamaño }%` }
+				texto={ `Text size: ${ tamaño }%` }
 				alCambiar={ alCambiarTamaño }
 				botones={ [
-					{ sentido: -1, nombre: 'Achicar el texto', tecla: ACHICAR, motivo: 'Ya es el texto más chico.', deshabilitado: tamañoVecino(-1) === null },
-					{ sentido: 1, nombre: 'Agrandar el texto', tecla: AGRANDAR, motivo: 'Ya es el texto más grande.', deshabilitado: tamañoVecino(1) === null },
+					{ sentido: -1, nombre: 'Smaller text', tecla: ACHICAR, motivo: 'The text is already at its smallest.', deshabilitado: tamañoVecino(-1) === null },
+					{ sentido: 1, nombre: 'Larger text', tecla: AGRANDAR, motivo: 'The text is already at its largest.', deshabilitado: tamañoVecino(1) === null },
 				] }
 			/>
 			<FilaDeOpcion
-				texto={ `Velocidad de las acciones largas: ${ NOMBRE_DE_LA_VELOCIDAD[velocidad] }` }
+				texto={ `Speed of long actions: ${ NOMBRE_DE_LA_VELOCIDAD[velocidad] }` }
 				alCambiar={ alCambiarVelocidad }
 				botones={ [
-					{ sentido: -1, nombre: 'Más lenta', tecla: MAS_LENTA, motivo: 'Ya es la más lenta.', deshabilitado: velocidadVecina(-1) === null },
-					{ sentido: 1, nombre: 'Más rápida', tecla: MAS_RAPIDA, motivo: 'Ya es la más rápida.', deshabilitado: velocidadVecina(1) === null },
+					{ sentido: -1, nombre: 'Slower', tecla: MAS_LENTA, motivo: 'It\'s already the slowest.', deshabilitado: velocidadVecina(-1) === null },
+					{ sentido: 1, nombre: 'Faster', tecla: MAS_RAPIDA, motivo: 'It\'s already the fastest.', deshabilitado: velocidadVecina(1) === null },
 				] }
 			/>
 		</section>
@@ -151,7 +151,7 @@ function PedirTecla({ id, motivo, alPulsar }: { id: IdComando; motivo?: string; 
 	});
 	return (
 		<div className="opciones-pidiendo" role="status">
-			Pulsa una tecla para { COMANDOS[id].nombre } ({ mostrarTecla(TECLA_SALIR) } cancela).
+			Press a key for { COMANDOS[id].nombre } ({ mostrarTecla(TECLA_SALIR) } cancels).
 			{ motivo && <div className="opciones-motivo">{ motivo }</div> }
 		</div>
 	);
@@ -225,9 +225,9 @@ export default function VentanaOpciones(): React.JSX.Element {
 		const { id } = paso;
 		const teclas = teclasDe(id);
 		const acciones: Opcion[] = [
-			{ id: 'agregar', texto: 'Agregar una tecla' },
-			...teclas.map((tecla) => ({ id: `quitar:${ tecla }`, texto: `Quitar ${ mostrarTecla(tecla) }` })),
-			{ id: 'volver', texto: 'Volver', teclas: [TECLA_SALIR] },
+			{ id: 'agregar', texto: 'Add a key' },
+			...teclas.map((tecla) => ({ id: `quitar:${ tecla }`, texto: `Remove ${ mostrarTecla(tecla) }` })),
+			{ id: 'volver', texto: 'Back', teclas: [TECLA_SALIR] },
 		];
 		function elegirAccion(opcion: Opcion): void {
 			if (opcion.id === 'agregar') {
@@ -241,7 +241,7 @@ export default function VentanaOpciones(): React.JSX.Element {
 		return (
 			<>
 				<div className="opciones-comando">{ COMANDOS[id].nombre }:<Teclas teclas={ teclas } /></div>
-				<ListaDeOpciones key={ `comando:${ id }` } etiqueta={ `Teclas de ${ COMANDOS[id].nombre }` } opciones={ acciones } alElegir={ elegirAccion } />
+				<ListaDeOpciones key={ `comando:${ id }` } etiqueta={ `Keys for ${ COMANDOS[id].nombre }` } opciones={ acciones } alElegir={ elegirAccion } />
 				{ paso.tipo === 'pidiendo' && <PedirTecla id={ id } motivo={ paso.motivo } alPulsar={ (tecla) => pulsada(id, tecla) } /> }
 			</>
 		);
@@ -249,7 +249,7 @@ export default function VentanaOpciones(): React.JSX.Element {
 
 	return (
 		<Ventana
-			titulo="Opciones"
+			titulo="Options"
 			alCerrar={ cerrar }
 			alPresionarTecla={ (tecla) => {
 				if (paso.tipo !== 'comandos') return false;
@@ -270,12 +270,12 @@ export default function VentanaOpciones(): React.JSX.Element {
 		>
 			<SeccionPantalla tamaño={ tamañoDelTexto } alCambiarTamaño={ cambiarTamaño } velocidad={ velocidad } alCambiarVelocidad={ cambiarVelocidad } />
 			<section className="opciones-seccion">
-				<h3>Teclas</h3>
+				<h3>Keys</h3>
 				{ seccionDeTeclas() }
 			</section>
 			{ paso.tipo === 'restaurar' && (
 				<DialogoDeConfirmacion
-					pregunta="¿Restaurar las teclas por defecto? Se pierden las que cambiaste."
+					pregunta="Restore the default keys? The ones you changed will be lost."
 					alResponder={ (si) => {
 						if (si) restaurarTeclas();
 						setPaso({ tipo: 'comandos' });
@@ -284,7 +284,7 @@ export default function VentanaOpciones(): React.JSX.Element {
 			) }
 			{ paso.tipo === 'mover' && (
 				<DialogoDeConfirmacion
-					pregunta={ `${ mostrarTecla(paso.tecla) } es una tecla de ${ COMANDOS[paso.de].nombre }. ¿Pasarla a ${ COMANDOS[paso.id].nombre }?` }
+					pregunta={ `${ mostrarTecla(paso.tecla) } is a key for ${ COMANDOS[paso.de].nombre }. Move it to ${ COMANDOS[paso.id].nombre }?` }
 					alResponder={ (si) => {
 						if (si) asignarTecla(paso.id, paso.tecla);
 						setPaso({ tipo: 'comando', id: paso.id });

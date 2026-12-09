@@ -21,7 +21,7 @@ export default function VentanaRecogerParte({ posicion }: Props): React.JSX.Elem
 	if (!pila) return null;
 	const { item, maximo } = pila;
 	return (
-		<Ventana titulo="¿Cuántas recoges?" alCerrar={ cerrarRecogerParte }>
+		<Ventana titulo="How many do you pick up?" alCerrar={ cerrarRecogerParte }>
 			<div className="inventario-acciones-titulo">{ item.nombreConCantidad() }</div>
 			<SelectorDeCantidad
 				maximo={ maximo }

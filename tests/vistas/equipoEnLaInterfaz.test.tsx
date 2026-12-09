@@ -60,11 +60,11 @@ function mensajes(): string[] {
 }
 
 function ventanaEquipo(): HTMLElement {
-	return screen.getByRole('dialog', { name: 'Equipo' });
+	return screen.getByRole('dialog', { name: 'Equipment' });
 }
 
 function ranura(nombre: RegExp): HTMLElement {
-	return within(screen.getByRole('listbox', { name: 'Ranuras' })).getByRole('option', { name: nombre });
+	return within(screen.getByRole('listbox', { name: 'Slots' })).getByRole('option', { name: nombre });
 }
 
 /** Le devuelve el turno al jugador: con solo él en la cola, el juego avanza hasta su próximo turno. */
@@ -105,13 +105,13 @@ describe('la ventana de equipo (EQI-1, EQI-2)', () => {
 
 		const opciones = within(ventanaEquipo()).getAllByRole('option');
 		expect(opciones).toHaveLength(7);
-		expect(ranura(/Mano principal/)).toHaveTextContent('a)');
-		expect(ranura(/Mano principal/)).toHaveTextContent(/vacía/);
-		['Mano secundaria', 'Cabeza', 'Torso', 'Piernas', 'Pies', 'Espalda'].forEach((nombre) => {
+		expect(ranura(/Main hand/)).toHaveTextContent('a)');
+		expect(ranura(/Main hand/)).toHaveTextContent(/empty/);
+		['Off hand', 'Head', 'Torso', 'Legs', 'Feet', 'Back'].forEach((nombre) => {
 			expect(ranura(new RegExp(nombre))).toBeInTheDocument();
 		});
-		expect(ventanaEquipo()).toHaveTextContent(/Ataque 1–4/);
-		expect(ventanaEquipo()).toHaveTextContent(/Armadura 0/);
+		expect(ventanaEquipo()).toHaveTextContent(/Attack 1–4/);
+		expect(ventanaEquipo()).toHaveTextContent(/Armor 0/);
 		expect(jugador.aiComp.proximoTurno).toBe(turno);
 	});
 
@@ -130,23 +130,23 @@ describe('la ventana de equipo (EQI-1, EQI-2)', () => {
 		const turno = jugador.aiComp.proximoTurno;
 		teclear('e');
 
-		fireEvent.click(ranura(/Mano principal/));
+		fireEvent.click(ranura(/Main hand/));
 		fireEvent.click(screen.getByRole('option', { name: /short sword/ }));
 
 		expect(itemEn(jugador, 'manoPrincipal')).toBe(espada);
 		expect(jugador.aiComp.proximoTurno).toBeGreaterThan(turno);
 		expect(useStore.getState().ventana).toBeNull();
-		expect(mensajes()[0]).toBe('Te equipas: short sword.');
+		expect(mensajes()[0]).toBe('You equip: short sword.');
 
 		siguienteTurno();
 		teclear('e');
-		expect(ranura(/Mano principal/)).toHaveTextContent(/short sword/);
-		fireEvent.click(ranura(/Mano principal/));
-		fireEvent.click(screen.getByRole('option', { name: /Quitar short sword/ }));
+		expect(ranura(/Main hand/)).toHaveTextContent(/short sword/);
+		fireEvent.click(ranura(/Main hand/));
+		fireEvent.click(screen.getByRole('option', { name: /Remove short sword/ }));
 
 		expect(itemEn(jugador, 'manoPrincipal')).toBeUndefined();
 		expect(jugador.inventarioComp.items).toContain(espada);
-		expect(mensajes()[0]).toBe('Te quitas: short sword.');
+		expect(mensajes()[0]).toBe('You remove: short sword.');
 	});
 
 	test('con el teclado | la letra de la ranura y la del item', () => {
@@ -176,8 +176,8 @@ describe('la ventana de equipo (EQI-1, EQI-2)', () => {
 		renderizar();
 		teclear('e');
 
-		expect(ranura(/Cabeza/)).toHaveAttribute('aria-disabled', 'true');
-		expect(ranura(/Cabeza/)).toHaveTextContent('No llevas nada para la cabeza.');
+		expect(ranura(/Head/)).toHaveAttribute('aria-disabled', 'true');
+		expect(ranura(/Head/)).toHaveTextContent('You have nothing for the head.');
 	});
 
 	test('con una lanza | la mano secundaria dice que la ocupa y no se puede elegir', () => {
@@ -185,8 +185,8 @@ describe('la ventana de equipo (EQI-1, EQI-2)', () => {
 		renderizar();
 		teclear('e');
 
-		expect(ranura(/Mano secundaria/)).toHaveTextContent(/spear/);
-		expect(ranura(/Mano secundaria/)).toHaveAttribute('aria-disabled', 'true');
+		expect(ranura(/Off hand/)).toHaveTextContent(/spear/);
+		expect(ranura(/Off hand/)).toHaveAttribute('aria-disabled', 'true');
 	});
 
 	test('una ranura ocupada | ofrece los items que van ahí para cambiar', () => {
@@ -195,14 +195,14 @@ describe('la ventana de equipo (EQI-1, EQI-2)', () => {
 		renderizar();
 		teclear('e');
 
-		fireEvent.click(ranura(/Mano principal/));
+		fireEvent.click(ranura(/Main hand/));
 		fireEvent.mouseEnter(screen.getByRole('option', { name: /axe/ }));
-		expect(ventanaEquipo()).toHaveTextContent('Daño 3–8 (ahora 3–7)');
-		expect(ventanaEquipo()).toHaveTextContent('Puntería 9 (ahora 10)');
+		expect(ventanaEquipo()).toHaveTextContent('Damage 3–8 (now 3–7)');
+		expect(ventanaEquipo()).toHaveTextContent('Accuracy 9 (now 10)');
 		fireEvent.click(screen.getByRole('option', { name: /axe/ }));
 
 		expect(itemEn(jugador, 'manoPrincipal')).toBe(hacha);
-		expect(mensajes()[0]).toBe('Te equipas: axe (te quitas: short sword).');
+		expect(mensajes()[0]).toBe('You equip: axe (you remove: short sword).');
 	});
 
 	test('cambiar de arma | el mensaje dice lo que se quitó', () => {
@@ -211,10 +211,10 @@ describe('la ventana de equipo (EQI-1, EQI-2)', () => {
 		renderizar();
 		teclear('e');
 
-		fireEvent.click(ranura(/Mano principal/));
+		fireEvent.click(ranura(/Main hand/));
 		fireEvent.click(screen.getByRole('option', { name: /spear/ }));
 
-		expect(mensajes()[0]).toBe('Te equipas: spear (te quitas: wooden shield).');
+		expect(mensajes()[0]).toBe('You equip: spear (you remove: wooden shield).');
 	});
 
 });
@@ -229,18 +229,18 @@ describe('la comparación con lo equipado (EQI-4)', () => {
 
 		fireEvent.mouseEnter(screen.getByRole('option', { name: /chain mail/ }));
 
-		expect(ventanaEquipo()).toHaveTextContent('Armadura 2 (ahora 0)');
-		expect(ventanaEquipo()).toHaveTextContent('Esquiva 9 (ahora 10)');
-		expect(ventanaEquipo()).not.toHaveTextContent(/Puntería/);
+		expect(ventanaEquipo()).toHaveTextContent('Armor 2 (now 0)');
+		expect(ventanaEquipo()).toHaveTextContent('Dodge 9 (now 10)');
+		expect(ventanaEquipo()).not.toHaveTextContent(/Accuracy/);
 	});
 
 	test('un arma | compara el daño con el ataque actual', () => {
 		darle('espada_corta');
 		renderizar();
 		teclear('e');
-		fireEvent.click(ranura(/Mano principal/));
+		fireEvent.click(ranura(/Main hand/));
 
-		expect(ventanaEquipo()).toHaveTextContent('Daño 3–7 (ahora 1–4)');
+		expect(ventanaEquipo()).toHaveTextContent('Damage 3–7 (now 1–4)');
 	});
 
 });
@@ -253,9 +253,9 @@ describe('equipar desde el inventario (EQI-3)', () => {
 		teclear('i');
 
 		fireEvent.click(screen.getByRole('option', { name: /leather armor/ }));
-		fireEvent.mouseEnter(screen.getByRole('option', { name: /Equipar/ }));
-		expect(screen.getByRole('dialog', { name: 'Inventario' })).toHaveTextContent('Armadura 1 (ahora 0)');
-		fireEvent.click(screen.getByRole('option', { name: /Equipar/ }));
+		fireEvent.mouseEnter(screen.getByRole('option', { name: /Equip/ }));
+		expect(screen.getByRole('dialog', { name: 'Inventory' })).toHaveTextContent('Armor 1 (now 0)');
+		fireEvent.click(screen.getByRole('option', { name: /Equip/ }));
 
 		expect(itemEn(jugador, 'torso')).toBe(cota);
 		expect(useStore.getState().ventana).toBeNull();
@@ -267,8 +267,8 @@ describe('equipar desde el inventario (EQI-3)', () => {
 
 		fireEvent.click(screen.getByRole('option', { name: /bread/ }));
 
-		expect(screen.queryByRole('option', { name: /Equipar/ })).not.toBeInTheDocument();
-		expect(screen.getByRole('option', { name: /Soltar/ })).toBeInTheDocument();
+		expect(screen.queryByRole('option', { name: /Equip/ })).not.toBeInTheDocument();
+		expect(screen.getByRole('option', { name: /Drop/ })).toBeInTheDocument();
 	});
 
 });
@@ -279,13 +279,13 @@ describe('la barra de acciones (EQI-1)', () => {
 		render(<BarraDeAcciones />);
 		act(() => sincronizarSidebar());
 
-		fireEvent.click(screen.getByRole('button', { name: /^Equipo/ }));
+		fireEvent.click(screen.getByRole('button', { name: /^Equipment/ }));
 		expect(useStore.getState().ventana?.tipo).toBe('equipo');
 		act(() => useStore.getState().setVentana(null));
 
 		EventManager.terminarPartida();
 		act(() => sincronizarSidebar());
-		expect(screen.getByRole('button', { name: /^Equipo/ })).toBeDisabled();
+		expect(screen.getByRole('button', { name: /^Equipment/ })).toBeDisabled();
 	});
 
 });
@@ -299,8 +299,8 @@ describe('el sidebar (EQI-6)', () => {
 
 		act(() => sincronizarSidebar());
 
-		expect(screen.getByText('Ataque 3–7 (short sword)')).toBeInTheDocument();
-		expect(screen.getByText('Armadura 1')).toHaveAttribute('title', 'Armadura 1: natural 0, +1 (leather armor)');
+		expect(screen.getByText('Attack 3–7 (short sword)')).toBeInTheDocument();
+		expect(screen.getByText('Armor 1')).toHaveAttribute('title', 'Armor 1: natural 0, +1 (leather armor)');
 	});
 
 });
@@ -314,13 +314,13 @@ describe('lo que lleva un actor (EQI-7)', () => {
 		const descripcion = describirParaElJugador(tile(3, 1).posicion, jugador);
 
 		expect(descripcion[0]).toBe('Goblin');
-		expect(descripcion[1]).toBe('Lleva: rusty dagger');
+		expect(descripcion[1]).toBe('Carries: rusty dagger');
 	});
 
 	test('el jugador | no dice lo que lleva', () => {
 		Acciones.equipar(jugador, darle('espada_corta'));
 
-		expect(describirParaElJugador(jugador.posicion, jugador)).not.toContain('Lleva: short sword');
+		expect(describirParaElJugador(jugador.posicion, jugador)).not.toContain('Carries: short sword');
 	});
 
 });

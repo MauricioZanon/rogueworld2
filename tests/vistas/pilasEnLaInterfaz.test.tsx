@@ -52,7 +52,7 @@ function mensajes(): string[] {
 }
 
 function selector(): HTMLElement | null {
-	return screen.queryByRole('textbox', { name: 'Cantidad' });
+	return screen.queryByRole('textbox', { name: 'Amount' });
 }
 
 function flechasLlevadas(): number {
@@ -107,7 +107,7 @@ describe('la cantidad en lo que nombra un item (PILI-1)', () => {
 		Acciones.soltar(jugador, jugador.inventarioComp.items[1], 1);
 		dejarDeEscuchar();
 
-		expect(mensajes()).toEqual(['Sueltas: arrow.', 'Recoges: 5 arrows.']);
+		expect(mensajes()).toEqual(['You drop: arrow.', 'You pick up: 5 arrows.']);
 	});
 
 });
@@ -118,7 +118,7 @@ describe('soltar una pila desde el inventario (PILI-3)', () => {
 		renderizar();
 		teclear('i');
 		fireEvent.click(screen.getByRole('option', { name: /20 arrows/ }));
-		fireEvent.click(screen.getByRole('option', { name: /Soltar/ }));
+		fireEvent.click(screen.getByRole('option', { name: /Drop/ }));
 	}
 
 	beforeEach(() => {
@@ -150,7 +150,7 @@ describe('soltar una pila desde el inventario (PILI-3)', () => {
 		teclear('Escape');
 
 		expect(selector()).toBeNull();
-		expect(screen.getByRole('dialog', { name: 'Inventario' })).toBeInTheDocument();
+		expect(screen.getByRole('dialog', { name: 'Inventory' })).toBeInTheDocument();
 		expect(flechasLlevadas()).toBe(20);
 	});
 
@@ -159,7 +159,7 @@ describe('soltar una pila desde el inventario (PILI-3)', () => {
 		teclear('i');
 
 		fireEvent.click(screen.getByRole('option', { name: /bread/ }));
-		fireEvent.click(screen.getByRole('option', { name: /Soltar/ }));
+		fireEvent.click(screen.getByRole('option', { name: /Drop/ }));
 
 		expect(selector()).toBeNull();
 		expect(tile(1, 1).itemDeArriba.id).toBe('pan');
@@ -184,15 +184,15 @@ describe('recoger una parte desde el menú contextual (PILI-4)', () => {
 		});
 	}
 
-	test('con 10 flechas | "Recoger 10 arrows" y "Recoger una parte…"', () => {
+	test('con 10 flechas | "Recoger 10 arrows" y "Pick up some…"', () => {
 		tile(1, 1).agregarItem(pila('flecha', 10));
 
 		const textos = opcionesDelMenu(tile(1, 1).posicion).map((opcion) => opcion.texto);
 
-		expect(textos.slice(0, 2)).toEqual(['Recoger 10 arrows', 'Recoger una parte…']);
+		expect(textos.slice(0, 2)).toEqual(['Pick up 10 arrows', 'Pick up some…']);
 	});
 
-	test('con una daga | no hay "Recoger una parte…"', () => {
+	test('con una daga | no hay "Pick up some…"', () => {
 		tile(1, 1).agregarItem(EntidadFactory.crearItem('daga_oxidada'));
 
 		expect(opcionesDelMenu(tile(1, 1).posicion).map((opcion) => opcion.id)).not.toContain('recogerParte');
@@ -203,7 +203,7 @@ describe('recoger una parte desde el menú contextual (PILI-4)', () => {
 		renderizar();
 		abrirMenu();
 
-		fireEvent.click(screen.getByRole('option', { name: /Recoger una parte/ }));
+		fireEvent.click(screen.getByRole('option', { name: /Pick up some/ }));
 		expect(selector()).not.toBeNull();
 		teclear('4');
 		teclear('Enter');
@@ -217,7 +217,7 @@ describe('recoger una parte desde el menú contextual (PILI-4)', () => {
 		tile(1, 1).agregarItem(pila('flecha', 10));
 		renderizar();
 		abrirMenu();
-		fireEvent.click(screen.getByRole('option', { name: /Recoger una parte/ }));
+		fireEvent.click(screen.getByRole('option', { name: /Pick up some/ }));
 
 		teclear('Escape');
 

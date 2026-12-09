@@ -47,6 +47,7 @@ export function sincronizarSidebar(): void {
 	}
 	sincronizarItemsAqui();
 	sincronizarMirada();
+	sincronizarApuntado();
 	sincronizarBarra();
 }
 
@@ -71,7 +72,7 @@ function sincronizarCombate(): void {
 	if (!player?.statsComp) return;
 	const combate = combateParaElSidebar(player);
 	if (combate.ataque !== combateJugador?.ataque || combate.armadura !== combateJugador?.armadura
-		|| combate.explicacionArmadura !== combateJugador?.explicacionArmadura) {
+		|| combate.explicacionArmadura !== combateJugador?.explicacionArmadura || combate.distancia !== combateJugador?.distancia) {
 		setCombateJugador(combate);
 	}
 }
@@ -124,6 +125,12 @@ function sincronizarItemsAqui(): void {
  * Lo que hay en el tile que se está mirando puede cambiar sin mover el cursor (por ejemplo, si el jugador sigue
  * un camino y cambia lo que ve). Si el jugador murió, sale del modo mirar.
  */
+/** Si muere el jugador, sale del modo apuntar. */
+function sincronizarApuntado(): void {
+	const { apuntado, setApuntado } = useStore.getState();
+	if (apuntado && EventManager.partidaTerminada()) setApuntado(null);
+}
+
 function sincronizarMirada(): void {
 	const { mirada, player, setMirada } = useStore.getState();
 	if (!mirada) return;

@@ -10,6 +10,7 @@ import { EventManager } from '../../../utils/event-manager/eventManager';
 import { Opcion } from '../../componentes/ListaDeOpciones';
 import { describirParaElJugador } from '../utils/describirTile';
 import { PARTIDA_TERMINADA, intentar, mirar } from './accionesDelJugador';
+import { abrirInventario } from './controlInventario';
 import { IdComando, teclasDe } from './teclas';
 
 /**
@@ -28,6 +29,8 @@ export type IdOpcionDelMenu = IdAccion | 'recogerParte';
  * con el teclado se hacen moviéndose hacia el tile.
  */
 const COMANDO_DE_ACCION: Partial<Record<IdAccion, IdComando>> = {
+	disparar: 'disparar',
+	arrojar: 'arrojar',
 	recoger: 'recoger',
 	cerrar: 'cerrar',
 	subir: 'subir',
@@ -68,19 +71,24 @@ export function opcionesDelMenu(posicion: PosicionLocal): Opcion[] {
 			motivo: terminada ? PARTIDA_TERMINADA : accion.motivo,
 		};
 		if (accion.id !== 'recoger' || accion.motivo || !pilaParaRecogerParte(posicion)) return [opcion];
-		return [opcion, { id: 'recogerParte', texto: 'Recoger una parte…', motivo: terminada ? PARTIDA_TERMINADA : undefined }];
+		return [opcion, { id: 'recogerParte', texto: 'Pick up some…', motivo: terminada ? PARTIDA_TERMINADA : undefined }];
 	});
 }
 
 /**
  * Cierra el menú y hace la acción elegida: mirar entra en el modo mirar con el cursor en ese tile; recoger una parte
- * abre el selector de cantidad; el resto pasa por `intentar`, como las teclas (fuera del turno del jugador no hace
+ * abre el selector de cantidad; arrojar abre el inventario para elegir qué; el resto pasa por `intentar`, como las teclas (fuera del turno del jugador no hace
  * nada).
  */
 export function elegirDelMenu(posicion: PosicionLocal, id: IdOpcionDelMenu): void {
 	cerrarMenuContextual();
 	if (id === 'mirar') {
 		if (!EventManager.partidaTerminada()) mirar(posicion);
+		return;
+	}
+	if (id === 'arrojar') {
+		// Qué arrojar se elige en el inventario, que lo arroja a este tile (APU-6).
+		abrirInventario('arrojar', posicion);
 		return;
 	}
 	if (id === 'recogerParte') {

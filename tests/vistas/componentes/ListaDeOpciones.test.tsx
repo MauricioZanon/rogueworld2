@@ -92,9 +92,9 @@ describe('ListaDeOpciones (VENT-1)', () => {
 	});
 
 	test('una opción con la tecla de un comando | la muestra y se elige con ella', () => {
-		renderizar([{ id: 'soltar', texto: 'Soltar', teclas: ['d'] }, { id: 'otra', texto: 'Otra' }]);
+		renderizar([{ id: 'soltar', texto: 'Drop', teclas: ['d'] }, { id: 'otra', texto: 'Otra' }]);
 
-		expect(screen.getByRole('option', { name: /Soltar/ })).toHaveTextContent('(d)');
+		expect(screen.getByRole('option', { name: /Drop/ })).toHaveTextContent('(d)');
 
 		teclear('d');
 

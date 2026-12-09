@@ -32,9 +32,9 @@ export function evaluarTecla(id: IdComando, tecla: Tecla): RespuestaATecla {
 	if (MODIFICADORES.has(tecla)) return { tipo: 'esperar' };
 	const duenio = comandoDeTecla(tecla);
 	if (esTeclaFija(tecla)) {
-		return { tipo: 'rechazar', motivo: `${ mostrarTecla(tecla) } es la tecla de ${ COMANDOS[duenio].nombre }: no se puede cambiar.` };
+		return { tipo: 'rechazar', motivo: `${ mostrarTecla(tecla) } is the key for ${ COMANDOS[duenio].nombre }: it can't be changed.` };
 	}
-	if (duenio === id) return { tipo: 'rechazar', motivo: `Ya es una tecla de ${ COMANDOS[id].nombre }.` };
+	if (duenio === id) return { tipo: 'rechazar', motivo: `It's already a key for ${ COMANDOS[id].nombre }.` };
 	if (duenio) return { tipo: 'confirmar', duenio };
 	return { tipo: 'asignar' };
 }

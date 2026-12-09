@@ -37,7 +37,7 @@ export default function DialogoDeConfirmacion({ pregunta, alResponder }: Props):
 			<div className="ventana dialogo" role="alertdialog" aria-modal="true" aria-label={ pregunta } onClick={ (evento) => evento.stopPropagation() }>
 				<p className="dialogo-pregunta">{ pregunta }</p>
 				<div className="dialogo-botones">
-					<button className="boton-dialogo" onClick={ () => alResponder(true) }>Sí ({ mostrarTecla(TECLA_SI) })</button>
+					<button className="boton-dialogo" onClick={ () => alResponder(true) }>Yes ({ mostrarTecla(TECLA_SI) })</button>
 					<button className="boton-dialogo" onClick={ () => alResponder(false) }>No ({ mostrarTecla(TECLA_SALIR) })</button>
 				</div>
 			</div>

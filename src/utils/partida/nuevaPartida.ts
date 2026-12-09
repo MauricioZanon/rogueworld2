@@ -42,6 +42,7 @@ function reiniciarVista(modo: ModoDePartida): void {
 	const estado = useStore.getState();
 	estado.vaciarConsola();
 	estado.setMirada(null);
+	estado.setApuntado(null);
 	estado.setAccionPendiente(null);
 	estado.setVentana(null);
 	estado.setTooltip(null);

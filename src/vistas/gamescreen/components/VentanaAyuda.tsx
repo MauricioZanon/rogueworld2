@@ -26,11 +26,11 @@ function Linea({ linea }: { linea: LineaDeAyuda }): React.JSX.Element {
  */
 export default function VentanaAyuda(): React.JSX.Element {
 
-	const opciones: Opcion[] = [{ id: 'opciones', texto: 'Cambiar las teclas', teclas: teclasDe('opciones') }];
+	const opciones: Opcion[] = [{ id: 'opciones', texto: 'Change the keys', teclas: teclasDe('opciones') }];
 
 	return (
 		<Ventana
-			titulo="Ayuda"
+			titulo="Help"
 			alCerrar={ cerrar }
 			alPresionarTecla={ (tecla) => {
 				if (comandoDeTecla(tecla) !== 'ayuda') return false;
@@ -49,7 +49,7 @@ export default function VentanaAyuda(): React.JSX.Element {
 				)) }
 			</div>
 			<ListaDeOpciones
-				etiqueta="Opciones"
+				etiqueta="Options"
 				opciones={ opciones }
 				alElegir={ () => useStore.getState().setVentana({ tipo: 'opciones' }) }
 			/>

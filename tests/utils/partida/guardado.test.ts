@@ -338,12 +338,12 @@ describe('datos que no sirven (EST-7)', () => {
 	}
 
 	test('otra versión | error que lo dice', () => {
-		esperarErrorYPartidaVacia({ ...guardado, version: VERSION_DEL_GUARDADO + 1 }, /versión/);
+		esperarErrorYPartidaVacia({ ...guardado, version: VERSION_DEL_GUARDADO + 1 }, /version/);
 	});
 
 	test('sin actores o sin jugador | error', () => {
 		esperarErrorYPartidaVacia({ ...guardado, actores: undefined }, /actores/);
-		esperarErrorYPartidaVacia({ ...guardado, actores: guardado.actores.filter((actor) => actor.definicion !== 'jugador') }, /jugador/);
+		esperarErrorYPartidaVacia({ ...guardado, actores: guardado.actores.filter((actor) => actor.definicion !== 'jugador') }, /player/);
 	});
 
 	test('un actor de una definición que no existe | error que nombra el actor', () => {
@@ -361,7 +361,7 @@ describe('datos que no sirven (EST-7)', () => {
 	});
 
 	test('no es un objeto | error', () => {
-		esperarErrorYPartidaVacia('hola', /partida/i);
+		esperarErrorYPartidaVacia('hola', /saved game/i);
 	});
 
 });

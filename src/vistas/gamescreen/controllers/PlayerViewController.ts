@@ -1,11 +1,12 @@
 import Acciones from '../../../entidades/acciones/Acciones';
 import Mapa from '../../../mapa/Mapa';
-import { aplicarDireccion } from '../../../mapa/Posicion';
+import { aplicarDireccion, sonIguales } from '../../../mapa/Posicion';
 import Tile from '../../../mapa/Tile';
 import { PuntoEnElMapa, useStore } from '../../../store/store';
 import { EventManager } from '../../../utils/event-manager/eventManager';
 import { Actividades } from '../../../entidades/actividades/Actividades';
 import { detenerActividad, hacerAccionPorDefecto, mirar } from './accionesDelJugador';
+import { apuntarA, cancelarApuntado, confirmarApuntado, moverCursor, siguienteObjetivo } from './apuntar';
 import { COMANDOS } from './comandos';
 import { abrirMenuContextual } from './menuContextual';
 import { IdComando, TECLA_SALIR, comandoDeTecla, direccionDeTecla, teclaDeEvento } from './teclas';
@@ -34,6 +35,10 @@ export default class PlayerViewController {
 		}
 		if (useStore.getState().mirada) {
 			PlayerViewController.resolverKeyDownMirando(tecla);
+			return;
+		}
+		if (useStore.getState().apuntado) {
+			PlayerViewController.resolverKeyDownApuntando(tecla, evento);
 			return;
 		}
 		if (useStore.getState().accionPendiente) {
@@ -78,6 +83,39 @@ export default class PlayerViewController {
 		}
 	}
 
+	/** Las teclas del modo apuntar que no son de ningún comando: confirmar y pasar al siguiente objetivo. */
+	public static readonly TECLA_CONFIRMAR = 'Enter';
+	public static readonly TECLA_SIGUIENTE_OBJETIVO = 'Tab';
+
+	/**
+	 * El modo apuntar (APU-4 de `specs/archivo/ataques-a-distancia.md`): las teclas de movimiento mueven el cursor, Tab pasa al
+	 * siguiente enemigo visible, Enter o una tecla del comando (disparar o arrojar) confirman y Escape sale. El resto no
+	 * hace nada.
+	 */
+	private static resolverKeyDownApuntando(tecla: string, evento: KeyboardEvent): void {
+		const { apuntado } = useStore.getState();
+		const direccion = direccionDeTecla(tecla);
+		if (direccion) {
+			moverCursor(direccion);
+		} else if (tecla === PlayerViewController.TECLA_SIGUIENTE_OBJETIVO) {
+			// Que Tab no mueva el foco del navegador.
+			evento.preventDefault?.();
+			siguienteObjetivo();
+		} else if (tecla === PlayerViewController.TECLA_CONFIRMAR || comandoDeTecla(tecla) === apuntado.tipo) {
+			confirmarApuntado();
+		} else if (tecla === TECLA_SALIR) {
+			cancelarApuntado();
+		}
+	}
+
+	/** El puntero pasó a otro tile del mapa (APU-5): apuntando, el cursor lo sigue. */
+	public static resolverPunteroSobre(tile: Tile): void {
+		const { apuntado } = useStore.getState();
+		if (apuntado && !sonIguales(apuntado.posicion, tile.posicion)) {
+			apuntarA(tile.posicion);
+		}
+	}
+
 	/**
 	 * El clic izquierdo (MOUSE-1): la acción por defecto del tile (atacar al lado, abrir una puerta, recoger, caminar
 	 * hasta ahí...) o, si no hay, el motivo en la consola. Caminar asigna el camino, que el jugador sigue en sus próximos
@@ -85,6 +123,12 @@ export default class PlayerViewController {
 	 * que no se vio. En el modo mirar, en cambio, mueve el cursor a ese tile.
 	 */
 	public static resolverClick(tileDestino: Tile): void {
+		if (useStore.getState().apuntado) {
+			// Apuntando, el clic pone el cursor y confirma (APU-5).
+			apuntarA(tileDestino.posicion);
+			confirmarApuntado();
+			return;
+		}
 		if (useStore.getState().mirada) {
 			mirar(tileDestino.posicion);
 			return;
@@ -97,8 +141,12 @@ export default class PlayerViewController {
 	 * (mirar, una dirección pendiente) y hace el comando, salvo Mirar en el modo mirar, que solo sale (como su tecla).
 	 */
 	public static resolverBoton(id: IdComando): void {
-		const { mirada, accionPendiente, setMirada, setAccionPendiente } = useStore.getState();
+		const { mirada, apuntado, accionPendiente, setMirada, setAccionPendiente } = useStore.getState();
 		if (accionPendiente) setAccionPendiente(null);
+		if (apuntado) {
+			cancelarApuntado();
+			if (id === apuntado.tipo) return;
+		}
 		if (mirada) {
 			setMirada(null);
 			if (id === 'mirar') return;
@@ -106,8 +154,13 @@ export default class PlayerViewController {
 		COMANDOS[id].ejecutar();
 	}
 
-	/** El clic derecho (MOUSE-2): el menú contextual del tile, junto al cursor (`punto`). */
+	/** El clic derecho (MOUSE-2): el menú contextual del tile, junto al cursor (`punto`); apuntando, sale del modo. */
 	public static resolverClickDerecho(tile: Tile, punto: PuntoEnElMapa): void {
+		// Apuntando, el clic derecho sale del modo (APU-5).
+		if (useStore.getState().apuntado) {
+			cancelarApuntado();
+			return;
+		}
 		abrirMenuContextual(tile, punto);
 	}
 

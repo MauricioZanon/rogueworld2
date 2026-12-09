@@ -2,6 +2,7 @@ import type { VerboDeUso } from '../../datos/esquemas/componentes';
 import type { DatosEfecto } from '../../datos/esquemas/efectos';
 import type { DatosSkill } from '../../datos/esquemas/skills';
 import type { DefinicionDeActividad } from '../../entidades/actividades/Actividades';
+import type { TipoDeAtaque } from '../../entidades/combate';
 import Entidad from '../../entidades/Entidad';
 import type Item from '../../entidades/Item';
 import type { Ranura } from '../../entidades/ranuras';
@@ -11,12 +12,19 @@ import Tile from '../../mapa/Tile';
 export type EventosDeJuego = {
 	/**
 	 * Un actor atacó a otro (ver `combate.ts`): si acertó, el daño que hizo (0 si la armadura lo absorbió entero), si
-	 * fue crítico y cuánto absorbió la armadura, y si lo mató (después se emite `muerte`).
+	 * fue crítico y cuánto absorbió la armadura, y si lo mató (después se emite `muerte`). `tipo` dice si fue un golpe,
+	 * un disparo o un item arrojado; en los dos últimos, `proyectil` es la unidad disparada o arrojada.
 	 */
 	ataque: {
 		atacante: Entidad; objetivo: Entidad; tile: Tile;
 		acerto: boolean; critico: boolean; daño: number; absorbido: number; mata: boolean;
+		tipo: TipoDeAtaque; proyectil?: Item;
 	};
+	/**
+	 * Un actor arrojó una unidad de un item de su inventario al tile (ver `acciones/Arrojar.ts`): `item` es la pila del
+	 * tile en que quedó y `objetivo`, el actor al que se la arrojó, si había uno (el ataque se avisa con `ataque`).
+	 */
+	arrojar: { actor: Entidad; item: Item; tile: Tile; objetivo?: Entidad };
 	/**
 	 * Murió un actor, que ya no está en el mapa ni en la cola de turnos: lo mató `atacante` o, sin atacante, la
 	 * `causa` (el nombre del efecto que lo mató, como "envenenado").

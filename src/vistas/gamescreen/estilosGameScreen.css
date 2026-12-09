@@ -149,6 +149,14 @@
     font-weight: bold;
 }
 
+.apuntado-motivo {
+    color: #ff6060;
+}
+
+.apuntado-chance {
+    color: #ffd700;
+}
+
 .mirada-ayuda {
     color: #888;
     font-size: 0.75rem;
@@ -275,6 +283,8 @@
     margin-top: 8px;
     padding-top: 4px;
     border-top: 1px solid #333;
+    max-height: 40%;
+    overflow-y: auto;
 }
 
 .inventario-acciones-titulo {

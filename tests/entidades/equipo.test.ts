@@ -243,11 +243,11 @@ describe('al morir (EQA-4)', () => {
 describe('el arma en el combate (EQC-1, EQC-3)', () => {
 
 	test('ataqueDe | sin arma, el natural; con arma, la del arma', () => {
-		expect(ataqueDe(jugador)).toEqual({ daño: { min: 1, max: 4 } });
+		expect(ataqueDe(jugador)).toEqual({ daño: { min: 1, max: 4 }, tipo: 'cuerpoACuerpo', conFuerza: true });
 		const espada = darle(jugador, 'espada_corta');
 		Acciones.equipar(jugador, espada);
 
-		expect(ataqueDe(jugador)).toEqual({ daño: { min: 3, max: 7 }, arma: espada });
+		expect(ataqueDe(jugador)).toEqual({ daño: { min: 3, max: 7 }, arma: espada, tipo: 'cuerpoACuerpo', conFuerza: true });
 	});
 
 	test('con dados fijos, un acierto con la espada corta y tirada 7 hace 7', () => {

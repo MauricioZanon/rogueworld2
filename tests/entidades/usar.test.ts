@@ -74,7 +74,7 @@ describe('la poción de curación (USOA-1, USOA-2)', () => {
 	test('con la vida llena | no se puede: lo explica, devuelve false y no la gasta', () => {
 		const pocion = darle('pocion_curacion');
 
-		expect(motivoParaNoUsar(jugador, pocion)).toBe('No te haría nada: ya tienes toda la vida.');
+		expect(motivoParaNoUsar(jugador, pocion)).toBe('It wouldn\'t do anything: you\'re already at full health.');
 		expect(Acciones.usar(jugador, pocion)).toBe(false);
 		expect(jugador.inventarioComp.items).toEqual([pocion]);
 		expect(usos).toEqual([]);
@@ -101,7 +101,7 @@ describe('el antídoto (USOA-1, USOA-2)', () => {
 	});
 
 	test('sin veneno | no te haría nada', () => {
-		expect(motivoParaNoUsar(jugador, darle('antidoto'))).toBe('No te haría nada: no estás envenenado.');
+		expect(motivoParaNoUsar(jugador, darle('antidoto'))).toBe('It wouldn\'t do anything: you aren\'t poisoned.');
 	});
 
 });
@@ -139,7 +139,7 @@ describe('lo que no se puede usar (USOA-1, USOA-2)', () => {
 		jugador.statsComp.salud.actual = 30;
 		const pocion = EntidadFactory.crearItem('pocion_curacion' as IdEntidad);
 
-		expect(motivoParaNoUsar(jugador, pocion)).toBe('No lo llevas.');
+		expect(motivoParaNoUsar(jugador, pocion)).toBe('You aren\'t carrying it.');
 		expect(Acciones.usar(jugador, pocion)).toBe(false);
 		expect(jugador.statsComp.salud.actual).toBe(30);
 	});
@@ -147,7 +147,7 @@ describe('lo que no se puede usar (USOA-1, USOA-2)', () => {
 	test('la daga | No se puede usar', () => {
 		const daga = darle('daga_oxidada');
 
-		expect(motivoParaNoUsar(jugador, daga)).toBe('No se puede usar.');
+		expect(motivoParaNoUsar(jugador, daga)).toBe('It can\'t be used.');
 		expect(Acciones.usar(jugador, daga)).toBe(false);
 	});
 

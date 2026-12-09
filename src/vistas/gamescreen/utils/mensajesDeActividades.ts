@@ -9,10 +9,10 @@ import { MensajeConsola } from './MensajeConsola';
  */
 export function escucharActividades(): () => void {
 	const dejarDeEscucharTerminada = Eventos.suscribir('actividadTerminada', ({ actor, actividad }) => {
-		avisarAlJugador(actor, `Terminas de ${ actividad.verbo }.`);
+		avisarAlJugador(actor, `You finish ${ actividad.gerundio.toLowerCase() }.`);
 	});
 	const dejarDeEscucharInterrumpida = Eventos.suscribir('actividadInterrumpida', ({ actor, actividad, motivo, porElJugador }) => {
-		avisarAlJugador(actor, porElJugador ? `Dejas de ${ actividad.verbo }.` : `Dejas de ${ actividad.verbo }: ${ motivo }.`);
+		avisarAlJugador(actor, porElJugador ? `You stop ${ actividad.gerundio.toLowerCase() }.` : `You stop ${ actividad.gerundio.toLowerCase() }: ${ motivo }.`);
 	});
 	return () => {
 		dejarDeEscucharTerminada();

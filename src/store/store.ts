@@ -38,6 +38,24 @@ export type ActividadMostrada = {
 export type Mirada = { posicion: PosicionLocal; descripcion: string[] };
 
 /**
+ * El modo apuntar (spec `specs/archivo/ataques-a-distancia.md`, APU-3): disparar con el arma de la mano o arrojar el item en esa
+ * posición del inventario (`indiceItem`), con el cursor en `posicion`. Lo arma `controllers/apuntar.ts` con todo lo que
+ * muestran el mapa y el sidebar: la trayectoria hasta el cursor, el título (`Shooting: short bow (9 arrows)`), lo que el
+ * jugador sabe del tile (`describirTile`), la chance de acertar (`62% to hit`) o, si no se puede, por qué, y el alcance.
+ */
+export type Apuntado = {
+	tipo: 'disparar' | 'arrojar';
+	indiceItem?: number;
+	posicion: PosicionLocal;
+	trayectoria: PosicionLocal[];
+	titulo: string;
+	descripcion: string[];
+	chance?: string;
+	motivo?: string;
+	alcance: number;
+};
+
+/**
  * Un item del inventario, como lo muestra su ventana: su posición en el inventario (`indice`), la letra, si tiene (no
  * alcanzan para todos), el nombre con la cantidad (`20 arrows`), y la cantidad y el peso de una unidad, para el
  * selector de cantidad al soltar una parte. `descripcion` es lo que es y lo que hace (`describirItem`), que se ve al
@@ -47,15 +65,20 @@ export type Mirada = { posicion: PosicionLocal; descripcion: string[] };
 export type ItemMostrado = {
 	indice: number; letra?: string; nombre: string; simbolo: string; color: string; cantidad: number; pesoUnitario: number;
 	descripcion: string[]; comparacion?: string[]; uso?: { verbo: VerboDeUso; motivo?: string };
+	/** Si se puede arrojar (en el modo `arrojar`, también al objetivo) y, si no, por qué (`motivoParaNoArrojar`). */
+	arrojar?: { motivo?: string };
 };
 
 /**
  * El inventario abierto: `ver` (tecla i), `soltar` (tecla d: elegir un item lo suelta), `usar` (tecla a: solo los
- * usables; elegir uno lo usa) o `comer` (tecla E: solo lo que se come o se bebe), con lo que muestra. Mientras
- * está abierto el juego está en pausa, así que su contenido solo cambia por lo que se haga en la ventana.
+ * usables; elegir uno lo usa), `comer` (tecla E: solo lo que se come o se bebe) o `arrojar` (tecla t: elegir uno lo
+ * arroja al `objetivo` o, sin objetivo, entra en el modo apuntar), con lo que muestra. Mientras está abierto el juego
+ * está en pausa, así que su contenido solo cambia por lo que se haga en la ventana.
  */
 export type VistaInventario = {
-	modo: 'ver' | 'soltar' | 'usar' | 'comer';
+	modo: 'ver' | 'soltar' | 'usar' | 'comer' | 'arrojar';
+	/** Arrojando desde el menú contextual: el tile al que se arroja y el nombre del actor que hay, si hay uno. */
+	objetivo?: { posicion: PosicionLocal; nombre?: string };
 	items: ItemMostrado[];
 	peso: number;
 	pesoMaximo: number;
@@ -91,12 +114,15 @@ export type VentanaAbierta =
 
 /**
  * El ataque y la armadura del jugador como los muestra el sidebar (EQI-6): `Ataque 3–7 (short sword)`, `Armadura 2`,
- * con la explicación de la armadura (`describirStat`).
+ * con la explicación de la armadura (`describirStat`) y, con un arma a distancia, su disparo (`Ranged 3–7 (9 arrows)`).
  */
-export type CombateMostrado = { ataque: string; armadura: string; explicacionArmadura: string };
+export type CombateMostrado = { ataque: string; armadura: string; explicacionArmadura: string; distancia?: string };
 
-/** Lo que el jugador sabe del tile bajo el mouse (`describirTile`) y dónde mostrarlo (MOUSE-3). */
-export type Tooltip = { punto: PuntoEnElMapa; descripcion: string[] };
+/**
+ * Lo que el jugador sabe del tile bajo el mouse (`describirTile`) y dónde mostrarlo (MOUSE-3). Si el clic dispararía
+ * (DII-1 de `specs/archivo/ataques-a-distancia.md`), la trayectoria del disparo, que el mapa dibuja.
+ */
+export type Tooltip = { punto: PuntoEnElMapa; descripcion: string[]; trayectoria?: PosicionLocal[] };
 
 /** Por qué no se puede usar ahora cada botón de la barra de acciones; los que no están, se pueden (PANT-4). */
 export type MotivosDeLaBarra = Partial<Record<IdComando, string>>;
@@ -149,6 +175,10 @@ type State = {
 	/** El modo mirar (tecla l), o `null` si no está activo. */
 	mirada: Mirada | null;
 	setMirada: (mirada: Mirada | null) => void;
+
+	/** El modo apuntar (teclas f y t), o `null` si no está activo. */
+	apuntado: Apuntado | null;
+	setApuntado: (apuntado: Apuntado | null) => void;
 
 	/** La acción que espera una dirección, o `null`. Mientras hay una, el numpad elige la dirección. */
 	accionPendiente: AccionPendiente | null;
@@ -213,6 +243,9 @@ export const useStore = create<State>((set) => ({
 
 	mirada: null,
 	setMirada: (mirada: Mirada | null) => set(() => ({ mirada })),
+
+	apuntado: null,
+	setApuntado: (apuntado: Apuntado | null) => set(() => ({ apuntado })),
 
 	accionPendiente: null,
 	setAccionPendiente: (accionPendiente: AccionPendiente | null) => set(() => ({ accionPendiente })),

@@ -20,15 +20,15 @@ beforeEach(() => {
 describe('Ventana (VENT-2, VENT-4)', () => {
 
 	test('muestra el título, el contenido y el botón para cerrar con su tecla', () => {
-		render(<Ventana titulo="Inventario" alCerrar={ jest.fn() }>contenido</Ventana>);
+		render(<Ventana titulo="Inventory" alCerrar={ jest.fn() }>contenido</Ventana>);
 
-		expect(screen.getByRole('dialog', { name: 'Inventario' })).toHaveTextContent('contenido');
-		expect(screen.getByRole('button', { name: /Cerrar/ })).toHaveTextContent('× Esc');
+		expect(screen.getByRole('dialog', { name: 'Inventory' })).toHaveTextContent('contenido');
+		expect(screen.getByRole('button', { name: /Close/ })).toHaveTextContent('× Esc');
 	});
 
 	test('Escape | la cierra y la tecla no llega al juego', () => {
 		const alCerrar = jest.fn();
-		render(<Ventana titulo="Inventario" alCerrar={ alCerrar }>contenido</Ventana>);
+		render(<Ventana titulo="Inventory" alCerrar={ alCerrar }>contenido</Ventana>);
 
 		teclear('Escape');
 
@@ -38,15 +38,15 @@ describe('Ventana (VENT-2, VENT-4)', () => {
 
 	test('el botón | la cierra', () => {
 		const alCerrar = jest.fn();
-		render(<Ventana titulo="Inventario" alCerrar={ alCerrar }>contenido</Ventana>);
+		render(<Ventana titulo="Inventory" alCerrar={ alCerrar }>contenido</Ventana>);
 
-		fireEvent.click(screen.getByRole('button', { name: /Cerrar/ }));
+		fireEvent.click(screen.getByRole('button', { name: /Close/ }));
 
 		expect(alCerrar).toHaveBeenCalledTimes(1);
 	});
 
 	test('abierta | ninguna tecla llega al juego', () => {
-		render(<Ventana titulo="Inventario" alCerrar={ jest.fn() }>contenido</Ventana>);
+		render(<Ventana titulo="Inventory" alCerrar={ jest.fn() }>contenido</Ventana>);
 
 		teclear('6', 'Numpad6');
 		teclear('g');
@@ -55,7 +55,7 @@ describe('Ventana (VENT-2, VENT-4)', () => {
 	});
 
 	test('al desmontarse | el juego vuelve a recibir las teclas', () => {
-		const { unmount } = render(<Ventana titulo="Inventario" alCerrar={ jest.fn() }>contenido</Ventana>);
+		const { unmount } = render(<Ventana titulo="Inventory" alCerrar={ jest.fn() }>contenido</Ventana>);
 
 		unmount();
 		teclear('g');
@@ -67,7 +67,7 @@ describe('Ventana (VENT-2, VENT-4)', () => {
 		const alCerrar = jest.fn();
 		const alElegir = jest.fn();
 		render(
-			<Ventana titulo="Inventario" alCerrar={ alCerrar }>
+			<Ventana titulo="Inventory" alCerrar={ alCerrar }>
 				<ListaDeOpciones etiqueta="Items" opciones={ [{ id: 'pan', texto: 'Pan', letra: 'a' }] } alElegir={ alElegir } />
 			</Ventana>
 		);
@@ -84,9 +84,9 @@ describe('Ventana (VENT-2, VENT-4)', () => {
 		const elegirItem = jest.fn();
 		const elegirAccion = jest.fn();
 		render(
-			<Ventana titulo="Inventario" alCerrar={ jest.fn() }>
+			<Ventana titulo="Inventory" alCerrar={ jest.fn() }>
 				<ListaDeOpciones etiqueta="Items" opciones={ [{ id: 'pan', texto: 'Pan', letra: 'a' }] } alElegir={ elegirItem } />
-				<ListaDeOpciones etiqueta="Acciones" opciones={ [{ id: 'soltar', texto: 'Soltar', teclas: ['d'] }] } alElegir={ elegirAccion } />
+				<ListaDeOpciones etiqueta="Actions" opciones={ [{ id: 'soltar', texto: 'Drop', teclas: ['d'] }] } alElegir={ elegirAccion } />
 			</Ventana>
 		);
 
@@ -101,8 +101,8 @@ describe('Ventana (VENT-2, VENT-4)', () => {
 		const alCerrar = jest.fn();
 		const cancelar = jest.fn();
 		render(
-			<Ventana titulo="Opciones" alCerrar={ alCerrar }>
-				<ListaDeOpciones etiqueta="Acciones" opciones={ [{ id: 'volver', texto: 'Volver', teclas: ['Escape'] }] } alElegir={ cancelar } />
+			<Ventana titulo="Options" alCerrar={ alCerrar }>
+				<ListaDeOpciones etiqueta="Actions" opciones={ [{ id: 'volver', texto: 'Back', teclas: ['Escape'] }] } alElegir={ cancelar } />
 			</Ventana>
 		);
 
@@ -116,7 +116,7 @@ describe('Ventana (VENT-2, VENT-4)', () => {
 		const alElegir = jest.fn();
 		const alResponder = jest.fn();
 		render(
-			<Ventana titulo="Opciones" alCerrar={ jest.fn() }>
+			<Ventana titulo="Options" alCerrar={ jest.fn() }>
 				<ListaDeOpciones etiqueta="Items" opciones={ [{ id: 'pan', texto: 'Pan', letra: 'a' }] } alElegir={ alElegir } />
 				<DialogoDeConfirmacion pregunta="¿Seguro?" alResponder={ alResponder } />
 			</Ventana>
@@ -131,7 +131,7 @@ describe('Ventana (VENT-2, VENT-4)', () => {
 
 	test('las teclas que no usa ninguna lista | van a la ventana (alPresionarTecla)', () => {
 		const alPresionarTecla = jest.fn(() => true);
-		render(<Ventana titulo="Inventario" alCerrar={ jest.fn() } alPresionarTecla={ alPresionarTecla }>contenido</Ventana>);
+		render(<Ventana titulo="Inventory" alCerrar={ jest.fn() } alPresionarTecla={ alPresionarTecla }>contenido</Ventana>);
 
 		teclear('i');
 
@@ -140,7 +140,7 @@ describe('Ventana (VENT-2, VENT-4)', () => {
 
 	test('un clic fuera | la cierra', () => {
 		const alCerrar = jest.fn();
-		render(<Ventana titulo="Inventario" alCerrar={ alCerrar }>contenido</Ventana>);
+		render(<Ventana titulo="Inventory" alCerrar={ alCerrar }>contenido</Ventana>);
 
 		fireEvent.click(screen.getByTestId('fondo-de-ventana'));
 
@@ -149,7 +149,7 @@ describe('Ventana (VENT-2, VENT-4)', () => {
 
 	test('un clic adentro | no la cierra', () => {
 		const alCerrar = jest.fn();
-		render(<Ventana titulo="Inventario" alCerrar={ alCerrar }>contenido</Ventana>);
+		render(<Ventana titulo="Inventory" alCerrar={ alCerrar }>contenido</Ventana>);
 
 		fireEvent.click(screen.getByRole('dialog'));
 
@@ -174,12 +174,12 @@ describe('DialogoDeConfirmacion (VENT-3)', () => {
 		renderizar();
 
 		expect(screen.getByRole('alertdialog')).toHaveTextContent('¿Abandonar la partida?');
-		expect(screen.getByRole('button', { name: 'Sí (Enter)' })).toBeInTheDocument();
+		expect(screen.getByRole('button', { name: 'Yes (Enter)' })).toBeInTheDocument();
 		expect(screen.getByRole('button', { name: 'No (Esc)' })).toBeInTheDocument();
 	});
 
 	test.each([
-		['el botón Sí', true, () => fireEvent.click(screen.getByRole('button', { name: /Sí/ }))],
+		['el botón Sí', true, () => fireEvent.click(screen.getByRole('button', { name: /Yes/ }))],
 		['Enter', true, () => teclear('Enter')],
 		['el botón No', false, () => fireEvent.click(screen.getByRole('button', { name: /No/ }))],
 		['Escape', false, () => teclear('Escape')],

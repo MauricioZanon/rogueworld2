@@ -1,4 +1,5 @@
 import { DatosModificador, DatosUso } from '../../../datos/esquemas/componentes';
+import Definiciones from '../../../entidades/Definiciones';
 import { Efectos } from '../../../entidades/efectos/Efectos';
 import Item from '../../../entidades/Item';
 import { RegistroDeSkills } from '../../../entidades/skills/RegistroDeSkills';
@@ -19,37 +20,52 @@ export function describirItem(item: Item): string[] {
 		lineas.push(...describirUso(item.usoComp));
 	}
 	if (item.armaComp) {
-		const manos = item.armaComp.dosManos ? 'a dos manos' : 'de una mano';
-		lineas.push(`Arma ${ manos }: daño ${ textoDelRango(item.armaComp.daño) }.`);
+		const manos = item.armaComp.dosManos ? 'Two-handed' : 'One-handed';
+		lineas.push(`${ manos } weapon: damage ${ textoDelRango(item.armaComp.daño) }.`);
+		const { disparo } = item.armaComp;
+		if (disparo) {
+			lineas.push(`Ranged: damage ${ textoDelRango(disparo.daño) }, range ${ disparo.alcance }, shoots ${ nombresDeMunicion(disparo.municion) }.`);
+		}
 		lineas.push(...(item.armaComp.modificadores ?? []).map(describirModificador));
 	}
 	if (item.armaduraComp) {
-		lineas.push(`Se lleva en ${ RANURAS_EN_FRASE[item.armaduraComp.ranura] }.`);
+		lineas.push(`Worn on ${ RANURAS_EN_FRASE[item.armaduraComp.ranura] }.`);
 		if (item.armaduraComp.armadura) {
-			lineas.push(`Armadura +${ item.armaduraComp.armadura }.`);
+			lineas.push(`Armor +${ item.armaduraComp.armadura }.`);
 		}
 		lineas.push(...(item.armaduraComp.modificadores ?? []).map(describirModificador));
 	}
+	if (item.arrojadizoComp) {
+		lineas.push(`Thrown: damage ${ textoDelRango(item.arrojadizoComp.daño) }.`);
+	}
 	const skill = item.armaComp?.skill ?? item.armaduraComp?.skill;
 	if (skill) {
-		lineas.push(`Habilidad: ${ RegistroDeSkills.obtener(skill).nombre }.`);
+		lineas.push(`Skill: ${ RegistroDeSkills.obtener(skill).nombre }.`);
 	}
 	lineas.push(describirPeso(item));
 	return lineas;
 }
 
+/** `arrows`, `arrows or stones`: el plural de cada munición. */
+function nombresDeMunicion(ids: readonly string[]): string {
+	return ids.map((id) => {
+		const { nombre, plural } = Definiciones.obtener(id).nombreComp;
+		return plural ?? nombre;
+	}).join(' or ');
+}
+
 function describirUso(uso: DatosUso): string[] {
 	const lineas: string[] = [];
 	if (uso.curacion) {
-		lineas.push(`Cura ${ uso.curacion } de vida.`);
+		lineas.push(`Heals ${ uso.curacion } health.`);
 	}
 	if (uso.quitaEfectos?.length) {
-		lineas.push(`Quita: ${ uso.quitaEfectos.map((id) => Efectos.obtener(id).nombre).join(', ') }.`);
+		lineas.push(`Removes: ${ uso.quitaEfectos.map((id) => Efectos.obtener(id).nombre).join(', ') }.`);
 	}
 	(uso.efectos ?? []).forEach((id) => {
 		const { nombre, descripcion, duracion } = Efectos.obtener(id);
 		const tiempo = tiempoRestante(duracion === undefined ? undefined : duracion * MS_POR_SEGUNDO);
-		lineas.push(`Te deja ${ nombre }${ tiempo ? ` ${ tiempo }` : '' }: ${ descripcion }`);
+		lineas.push(`Effect: ${ nombre }${ tiempo ? ` (${ tiempo })` : '' }: ${ descripcion }`);
 	});
 	return lineas;
 }
@@ -62,8 +78,8 @@ function describirModificador({ stat, tipo, valor }: DatosModificador): string {
 
 /** `Pesa 0.3 kg.`, o en una pila de más de uno `Pesa 0.02 kg cada uno (0.4 kg en total).` */
 function describirPeso(item: Item): string {
-	if (item.cantidad === 1) return `Pesa ${ redondear(item.pesoUnitario) } kg.`;
-	return `Pesa ${ redondear(item.pesoUnitario) } kg cada uno (${ redondear(item.peso) } kg en total).`;
+	if (item.cantidad === 1) return `Weighs ${ redondear(item.pesoUnitario) } kg.`;
+	return `Weighs ${ redondear(item.pesoUnitario) } kg each (${ redondear(item.peso) } kg in total).`;
 }
 
 /** Con dos decimales como máximo: las sumas y productos de decimales dejan restos (0.30000000000000004). */

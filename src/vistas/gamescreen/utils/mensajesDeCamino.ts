@@ -10,7 +10,7 @@ export function escucharCamino(): () => void {
 	return Eventos.suscribir('caminoInterrumpido', ({ actor, enemigo }) => {
 		const { player, agregarMensajeALaConsola } = useStore.getState();
 		if (actor !== player) return;
-		const motivo = enemigo ? `ves un ${ enemigo.nombreComp.nombre }` : 'te hirieron';
-		agregarMensajeALaConsola(MensajeConsola.aviso(`Te detienes: ${ motivo }.`));
+		const motivo = enemigo ? `you see a ${ enemigo.nombreComp.nombre }` : 'you were hurt';
+		agregarMensajeALaConsola(MensajeConsola.aviso(`You stop: ${ motivo }.`));
 	});
 }

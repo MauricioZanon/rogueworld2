@@ -71,7 +71,7 @@ function textosDeLaConsola(): string[] {
 }
 
 function panel(): HTMLElement {
-	return screen.getByRole('region', { name: 'Actividad' });
+	return screen.getByRole('region', { name: 'Activity' });
 }
 
 beforeEach(() => {
@@ -111,12 +111,12 @@ describe('el panel de la actividad (ACTI-1, ACTI-2)', () => {
 
 		sincronizar();
 
-		expect(useStore.getState().actividadJugador).toMatchObject({ nombre: 'Descansando', enCurso: true, porcentaje: 40, detalle: '12 min de 30 min' });
+		expect(useStore.getState().actividadJugador).toMatchObject({ nombre: 'Resting', enCurso: true, porcentaje: 40, detalle: '12 min of 30 min' });
 		const barra = within(panel()).getByRole('progressbar');
 		expect(barra.getAttribute('aria-valuenow')).toBe('40');
 		expect(panel().textContent).toContain('40 %');
-		expect(panel().textContent).toContain('12 min de 30 min');
-		expect(within(panel()).getByRole('button', { name: /^Detener/ })).toBeTruthy();
+		expect(panel().textContent).toContain('12 min of 30 min');
+		expect(within(panel()).getByRole('button', { name: /^Stop/ })).toBeTruthy();
 	});
 
 	test('descansando hasta curarse | el detalle es la vida', () => {
@@ -126,7 +126,7 @@ describe('el panel de la actividad (ACTI-1, ACTI-2)', () => {
 
 		sincronizar();
 
-		expect(useStore.getState().actividadJugador).toMatchObject({ porcentaje: Math.round(3000 / maxima), detalle: `Vida 30 / ${ maxima }` });
+		expect(useStore.getState().actividadJugador).toMatchObject({ porcentaje: Math.round(3000 / maxima), detalle: `Health 30 / ${ maxima }` });
 	});
 
 	test('dos sincronizaciones sin cambios | no vuelven a escribir el store', () => {
@@ -143,7 +143,7 @@ describe('el panel de la actividad (ACTI-1, ACTI-2)', () => {
 		renderizar();
 		sincronizar();
 
-		expect(screen.queryByRole('region', { name: 'Actividad' })).toBeNull();
+		expect(screen.queryByRole('region', { name: 'Activity' })).toBeNull();
 	});
 
 	test('pausada por un goblin | el motivo, Retomar deshabilitado con el motivo mientras se lo ve, y Descartar quita el panel', () => {
@@ -155,21 +155,21 @@ describe('el panel de la actividad (ACTI-1, ACTI-2)', () => {
 
 		sincronizar();
 
-		expect(panel().textContent).toContain('Descansar');
-		expect(panel().textContent).toContain(`Pausada: ves un ${ goblin.nombreComp.nombre }.`);
-		const retomar = within(panel()).getByRole('button', { name: /^Retomar/ }) as HTMLButtonElement;
+		expect(panel().textContent).toContain('Rest');
+		expect(panel().textContent).toContain(`Paused: you see a ${ goblin.nombreComp.nombre }.`);
+		const retomar = within(panel()).getByRole('button', { name: /^Resume/ }) as HTMLButtonElement;
 		expect(retomar.disabled).toBe(true);
-		expect(retomar.title).toBe('Hay enemigos a la vista.');
-		expect(panel().textContent).toContain('Hay enemigos a la vista.');
+		expect(retomar.title).toBe('There are enemies in sight.');
+		expect(panel().textContent).toContain('There are enemies in sight.');
 
 		tile(6, 3).actor = null;
 		sincronizar();
 		expect(retomar.disabled).toBe(false);
 
-		fireEvent.click(within(panel()).getByRole('button', { name: /^Descartar/ }));
+		fireEvent.click(within(panel()).getByRole('button', { name: /^Discard/ }));
 		sincronizar();
 		expect(jugador.actividad).toBeUndefined();
-		expect(screen.queryByRole('region', { name: 'Actividad' })).toBeNull();
+		expect(screen.queryByRole('region', { name: 'Activity' })).toBeNull();
 	});
 
 	test('el botón Detener | la detiene', () => {
@@ -177,9 +177,9 @@ describe('el panel de la actividad (ACTI-1, ACTI-2)', () => {
 		renderizar();
 		sincronizar();
 
-		fireEvent.click(within(panel()).getByRole('button', { name: /^Detener/ }));
+		fireEvent.click(within(panel()).getByRole('button', { name: /^Stop/ }));
 
-		expect(jugador.actividad.pausa).toBe('la detuviste');
+		expect(jugador.actividad.pausa).toBe('you stopped');
 	});
 
 });
@@ -190,8 +190,8 @@ describe('empezar, detener y retomar (ACTI-3 a ACTI-5)', () => {
 		renderizar();
 
 		teclear('z');
-		const ventana = screen.getByRole('dialog', { name: 'Descansar' });
-		fireEvent.click(within(ventana).getByText('5 minutos'));
+		const ventana = screen.getByRole('dialog', { name: 'Rest' });
+		fireEvent.click(within(ventana).getByText('5 minutes'));
 
 		expect(screen.queryByRole('dialog')).toBeNull();
 		expect(jugador.actividad).toMatchObject({ id: 'descansar', duracion: 5 * MINUTO });
@@ -203,16 +203,16 @@ describe('empezar, detener y retomar (ACTI-3 a ACTI-5)', () => {
 
 		teclear('z');
 
-		const ventana = screen.getByRole('dialog', { name: 'Descansar' });
-		expect(within(ventana).getByText('No estás herido.')).toBeTruthy();
-		fireEvent.click(within(ventana).getByText('Hasta curarte'));
+		const ventana = screen.getByRole('dialog', { name: 'Rest' });
+		expect(within(ventana).getByText('You aren\'t wounded.')).toBeTruthy();
+		fireEvent.click(within(ventana).getByText('Until healed'));
 		expect(jugador.actividad).toBeUndefined();
 	});
 
 	test('la barra | tiene Descansar con su tecla; con un enemigo a la vista, deshabilitado con el motivo', () => {
 		renderizar();
 		sincronizar();
-		const boton = screen.getByRole('button', { name: /^Descansar/ }) as HTMLButtonElement;
+		const boton = screen.getByRole('button', { name: /^Rest/ }) as HTMLButtonElement;
 		expect(boton.textContent).toContain('z');
 		expect(boton.disabled).toBe(false);
 
@@ -220,7 +220,7 @@ describe('empezar, detener y retomar (ACTI-3 a ACTI-5)', () => {
 		sincronizar();
 
 		expect(boton.disabled).toBe(true);
-		expect(boton.title).toBe('Hay enemigos a la vista.');
+		expect(boton.title).toBe('There are enemies in sight.');
 	});
 
 	test('Escape con una actividad en curso | la detiene, sin preguntar si abandonar', () => {
@@ -229,7 +229,7 @@ describe('empezar, detener y retomar (ACTI-3 a ACTI-5)', () => {
 
 		teclear('Escape');
 
-		expect(jugador.actividad.pausa).toBe('la detuviste');
+		expect(jugador.actividad.pausa).toBe('you stopped');
 		expect(screen.queryByRole('dialog')).toBeNull();
 		expect(useStore.getState().ventana).toBeNull();
 	});
@@ -245,7 +245,7 @@ describe('empezar, detener y retomar (ACTI-3 a ACTI-5)', () => {
 	test('r | retoma la pausada; sin nada que retomar, lo dice la consola', () => {
 		renderizar();
 		teclear('r');
-		expect(textosDeLaConsola()[0]).toBe('No hay nada que retomar.');
+		expect(textosDeLaConsola()[0]).toBe('There\'s nothing to resume.');
 
 		Actividades.empezar(jugador, 'descansar', { duracion: 5 * MINUTO });
 		Actividades.detener(jugador);
@@ -261,18 +261,18 @@ describe('empezar, detener y retomar (ACTI-3 a ACTI-5)', () => {
 		teclear('l');
 
 		expect(jugador.posicion).toEqual(tile(2, 1).posicion);
-		expect(jugador.actividad.pausa).toBe('la detuviste');
+		expect(jugador.actividad.pausa).toBe('you stopped');
 	});
 
 });
 
 describe('los mensajes de la consola (ACTI-6)', () => {
 
-	test('termina | Terminas de descansar.', () => {
+	test('termina | You finish resting.', () => {
 		Actividades.empezar(jugador, 'descansar', { duracion: 3_000 });
 		for (let i = 0; i < 10 && jugador.actividad; i++) EventManager.avanzar({ pasosDeActividad: 1 });
 
-		expect(textosDeLaConsola()).toEqual(['Terminas de descansar.']);
+		expect(textosDeLaConsola()).toEqual(['You finish resting.']);
 	});
 
 	test('la interrumpe un goblin | Dejas de descansar: ves un goblin.', () => {
@@ -281,23 +281,23 @@ describe('los mensajes de la consola (ACTI-6)', () => {
 		const goblin = ponerGoblin(6, 3);
 		Actividades.continuar(jugador);
 
-		expect(textosDeLaConsola()).toEqual([`Dejas de descansar: ves un ${ goblin.nombreComp.nombre }.`]);
+		expect(textosDeLaConsola()).toEqual([`You stop resting: you see a ${ goblin.nombreComp.nombre }.`]);
 	});
 
-	test('pierde vida | Dejas de descansar: pierdes vida.', () => {
+	test('pierde vida | You stop resting: you are losing health.', () => {
 		Actividades.empezar(jugador, 'descansar', { duracion: 5 * MINUTO });
 		Actividades.continuar(jugador);
 		jugador.statsComp.salud.actual -= 1;
 		Actividades.continuar(jugador);
 
-		expect(textosDeLaConsola()).toEqual(['Dejas de descansar: pierdes vida.']);
+		expect(textosDeLaConsola()).toEqual(['You stop resting: you are losing health.']);
 	});
 
-	test('la detiene el jugador | Dejas de descansar.', () => {
+	test('la detiene el jugador | You stop resting.', () => {
 		Actividades.empezar(jugador, 'descansar', { duracion: 5 * MINUTO });
 		Actividades.detener(jugador);
 
-		expect(textosDeLaConsola()).toEqual(['Dejas de descansar.']);
+		expect(textosDeLaConsola()).toEqual(['You stop resting.']);
 	});
 
 	test('la actividad de otro actor | nada', () => {
@@ -322,13 +322,13 @@ describe('la velocidad en las opciones (RIT-4)', () => {
 	test('la ventana de opciones | muestra la velocidad y la cambia con los botones y con [ y ]', () => {
 		renderizar();
 		act(() => useStore.getState().setVentana({ tipo: 'opciones' }));
-		const ventana = screen.getByRole('dialog', { name: 'Opciones' });
-		expect(ventana.textContent).toContain('Velocidad de las acciones largas: normal');
+		const ventana = screen.getByRole('dialog', { name: 'Options' });
+		expect(ventana.textContent).toContain('Speed of long actions: normal');
 
-		fireEvent.click(within(ventana).getByRole('button', { name: /^Más rápida/ }));
+		fireEvent.click(within(ventana).getByRole('button', { name: /^Faster/ }));
 		expect(Opciones.velocidadDeActividades()).toBe('rapida');
-		expect(ventana.textContent).toContain('Velocidad de las acciones largas: rápida');
-		expect((within(ventana).getByRole('button', { name: /^Más rápida/ }) as HTMLButtonElement).disabled).toBe(true);
+		expect(ventana.textContent).toContain('Speed of long actions: fast');
+		expect((within(ventana).getByRole('button', { name: /^Faster/ }) as HTMLButtonElement).disabled).toBe(true);
 
 		teclear('[');
 		teclear('[');

@@ -14,7 +14,7 @@ function modificador(fuente: string, nombre: string, cambios: Partial<Modificado
 	return { fuente, nombre, stat: 'STR', tipo: 'suma', valor: 0, ...cambios };
 }
 
-const FUERZA_DE_GIGANTE = modificador('efecto:fuerza_de_gigante', 'fuerza de gigante', { valor: 2 });
+const FUERZA_DE_GIGANTE = modificador('efecto:fuerza_de_gigante', 'giant strength', { valor: 2 });
 const BENDECIDO = modificador('efecto:bendecido', 'bendecido', { tipo: 'multiplicador', valor: 1.5 });
 
 let jugador: Actor;

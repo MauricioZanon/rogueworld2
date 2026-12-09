@@ -49,7 +49,7 @@ async function leerDatos(): Promise<unknown | null> {
 	try {
 		return JSON.parse(texto);
 	} catch (error) {
-		throw new Error(`La partida guardada no se puede leer: ${ (error as Error).message }`);
+		throw new Error(`The saved game can't be read: ${ (error as Error).message }`);
 	}
 }
 
@@ -79,7 +79,7 @@ export const Partida = {
 	async continuar(): Promise<void> {
 		const datos = await leerDatos();
 		if (datos === null) {
-			throw new Error('No hay ninguna partida guardada');
+			throw new Error('There is no saved game');
 		}
 		cargarPartida(datos);
 		muerteAtendida = false;

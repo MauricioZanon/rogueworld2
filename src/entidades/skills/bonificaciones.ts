@@ -16,8 +16,12 @@ export function fuenteDeLaSkill(id: string): string {
 	return `skill:${ id }`;
 }
 
-/** Con qué skill ataca: la del arma de la mano principal o, sin arma, `desarmado`. */
+/**
+ * Con qué skill ataca: la del arma de la mano principal (también al disparar con ella) o, sin arma, `desarmado`. En la
+ * vista de un ataque arrojado (`arrojando`, ver `vistaDelAtaque` en `entidades/distancia.ts`), `arrojar`.
+ */
 export function skillDelAtaque(entidad: Entidad): string {
+	if (entidad.arrojando) return IDS_SKILLS.arrojar;
 	return entidad.inventarioComp?.equipo?.manoPrincipal?.armaComp?.skill ?? IDS_SKILLS.desarmado;
 }
 

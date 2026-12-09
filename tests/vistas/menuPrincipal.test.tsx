@@ -22,11 +22,11 @@ async function renderizar(): Promise<void> {
 		</MemoryRouter>
 	);
 	// El menú lee la partida guardada al montarse.
-	await screen.findByRole('listbox', { name: 'Menú principal' });
+	await screen.findByRole('listbox', { name: 'Main menu' });
 }
 
 function opciones(): string[] {
-	return within(screen.getByRole('listbox', { name: 'Menú principal' })).getAllByRole('option').map((opcion) => opcion.textContent);
+	return within(screen.getByRole('listbox', { name: 'Main menu' })).getAllByRole('option').map((opcion) => opcion.textContent);
 }
 
 /** Una partida guardada con el jugador un paso al este de donde empezó. */
@@ -52,7 +52,7 @@ describe('el menú principal (PART-1)', () => {
 	test('sin partida guardada | Nueva partida y Salir', async () => {
 		await renderizar();
 
-		expect(opciones()).toEqual(['n) Nueva partida', 's) Salir']);
+		expect(opciones()).toEqual(['n) New game', 'q) Quit']);
 	});
 
 	test('con una partida guardada | Continuar es la primera', async () => {
@@ -60,7 +60,7 @@ describe('el menú principal (PART-1)', () => {
 
 		await renderizar();
 
-		expect(opciones()).toEqual(['c) Continuar', 'n) Nueva partida', 's) Salir']);
+		expect(opciones()).toEqual(['c) Continue', 'n) New game', 'q) Quit']);
 	});
 
 	test('con una partida guardada que no sirve | Continuar está deshabilitada con el motivo', async () => {
@@ -68,9 +68,9 @@ describe('el menú principal (PART-1)', () => {
 
 		await renderizar();
 
-		const continuar = screen.getByRole('option', { name: /Continuar/ });
+		const continuar = screen.getByRole('option', { name: /Continue/ });
 		expect(continuar).toHaveAttribute('aria-disabled', 'true');
-		expect(continuar).toHaveTextContent(/versión/);
+		expect(continuar).toHaveTextContent(/version/);
 	});
 
 });
@@ -83,7 +83,7 @@ describe('continuar (PART-3)', () => {
 		comenzarNuevaPartida();
 		await renderizar();
 
-		fireEvent.click(screen.getByRole('option', { name: /Continuar/ }));
+		fireEvent.click(screen.getByRole('option', { name: /Continue/ }));
 
 		expect(await screen.findByText('pantalla de juego')).toBeInTheDocument();
 		expect(useStore.getState().player.posicion).toEqual(posicion);
@@ -96,10 +96,10 @@ describe('continuar (PART-3)', () => {
 		await almacen.escribir(JSON.stringify(datos));
 		await renderizar();
 
-		fireEvent.click(screen.getByRole('option', { name: /Continuar/ }));
+		fireEvent.click(screen.getByRole('option', { name: /Continue/ }));
 
 		expect(await screen.findByRole('alert')).toHaveTextContent(/dragon_inexistente/);
-		expect(screen.getByRole('option', { name: /Continuar/ })).toHaveAttribute('aria-disabled', 'true');
+		expect(screen.getByRole('option', { name: /Continue/ })).toHaveAttribute('aria-disabled', 'true');
 		expect(screen.queryByText('pantalla de juego')).not.toBeInTheDocument();
 	});
 
@@ -110,18 +110,18 @@ describe('nueva partida (PART-2)', () => {
 	test('sin partida guardada | pregunta el modo, con su explicación', async () => {
 		await renderizar();
 
-		fireEvent.click(screen.getByRole('option', { name: /Nueva partida/ }));
+		fireEvent.click(screen.getByRole('option', { name: /New game/ }));
 
-		const ventana = screen.getByRole('dialog', { name: 'Nueva partida' });
-		expect(within(ventana).getByRole('option', { name: /Normal/ })).toHaveTextContent(/si mueres, la partida se borra/);
-		expect(within(ventana).getByRole('option', { name: /Explorador/ })).toHaveTextContent(/si mueres, puedes volver al último guardado/);
+		const ventana = screen.getByRole('dialog', { name: 'New game' });
+		expect(within(ventana).getByRole('option', { name: /Normal/ })).toHaveTextContent(/if you die, the saved game is deleted/);
+		expect(within(ventana).getByRole('option', { name: /Explorer/ })).toHaveTextContent(/if you die, you can go back to the last save/);
 	});
 
 	test('elegir el explorador | empieza una partida en ese modo, la guarda y abre la pantalla de juego', async () => {
 		await renderizar();
-		fireEvent.click(screen.getByRole('option', { name: /Nueva partida/ }));
+		fireEvent.click(screen.getByRole('option', { name: /New game/ }));
 
-		fireEvent.click(screen.getByRole('option', { name: /Explorador/ }));
+		fireEvent.click(screen.getByRole('option', { name: /Explorer/ }));
 
 		expect(await screen.findByText('pantalla de juego')).toBeInTheDocument();
 		expect(useStore.getState().modoDePartida).toBe('explorador');
@@ -134,21 +134,21 @@ describe('nueva partida (PART-2)', () => {
 		act(() => {
 			fireEvent.keyDown(window, { key: 'n' });
 		});
-		expect(screen.getByRole('dialog', { name: 'Nueva partida' })).toBeInTheDocument();
+		expect(screen.getByRole('dialog', { name: 'New game' })).toBeInTheDocument();
 		act(() => {
 			fireEvent.keyDown(window, { key: 'Escape' });
 		});
 
 		expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
-		expect(opciones()).toEqual(['n) Nueva partida', 's) Salir']);
+		expect(opciones()).toEqual(['n) New game', 'q) Quit']);
 	});
 
 	test('con una partida guardada | primero confirma el reemplazo; No vuelve al menú', async () => {
 		await guardarUnaPartida();
 		await renderizar();
 
-		fireEvent.click(screen.getByRole('option', { name: /Nueva partida/ }));
-		expect(screen.getByRole('alertdialog')).toHaveTextContent(/reemplaza/);
+		fireEvent.click(screen.getByRole('option', { name: /New game/ }));
+		expect(screen.getByRole('alertdialog')).toHaveTextContent(/replaces/);
 		fireEvent.click(screen.getByRole('button', { name: /No/ }));
 
 		expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
@@ -159,10 +159,10 @@ describe('nueva partida (PART-2)', () => {
 		await guardarUnaPartida();
 		await renderizar();
 
-		fireEvent.click(screen.getByRole('option', { name: /Nueva partida/ }));
-		fireEvent.click(screen.getByRole('button', { name: /Sí/ }));
+		fireEvent.click(screen.getByRole('option', { name: /New game/ }));
+		fireEvent.click(screen.getByRole('button', { name: /Yes/ }));
 
-		expect(screen.getByRole('dialog', { name: 'Nueva partida' })).toBeInTheDocument();
+		expect(screen.getByRole('dialog', { name: 'New game' })).toBeInTheDocument();
 	});
 
 });
@@ -178,7 +178,7 @@ describe('salir', () => {
 		window.rogueworld = { partida: almacen, salir };
 		await renderizar();
 
-		fireEvent.click(screen.getByRole('option', { name: /Salir/ }));
+		fireEvent.click(screen.getByRole('option', { name: /Quit/ }));
 
 		expect(salir).toHaveBeenCalled();
 	});

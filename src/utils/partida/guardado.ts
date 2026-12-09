@@ -96,16 +96,16 @@ export function capturarPartida(): PartidaGuardada {
  */
 export function validarPartida(datos: unknown): PartidaGuardada {
 	if (typeof datos !== 'object' || datos === null || Array.isArray(datos)) {
-		throw new Error('Los datos de la partida guardada no tienen el formato esperado');
+		throw new Error('The saved game data is not in the expected format');
 	}
 	const { version } = datos as { version?: unknown };
 	if (version !== VERSION_DEL_GUARDADO) {
-		throw new Error(`La partida se guardó con otra versión del formato (${ String(version) }); esta versión del juego carga la ${ VERSION_DEL_GUARDADO }`);
+		throw new Error(`The game was saved with another format version (${ String(version) }); this version of the game loads version ${ VERSION_DEL_GUARDADO }`);
 	}
 	const resultado = esquemaPartida.safeParse(datos);
 	if (!resultado.success) {
 		const problemas = resultado.error.issues.map((problema) => `${ problema.path.join('.') }: ${ problema.message }`);
-		throw new Error(`La partida guardada no tiene el formato esperado: ${ problemas.join('; ') }`);
+		throw new Error(`The saved game is not in the expected format: ${ problemas.join('; ') }`);
 	}
 	return resultado.data as PartidaGuardada;
 }
@@ -125,7 +125,7 @@ export function restaurarPartida(datos: unknown): Actor {
 		const actores = partida.actores.map(ubicarActor);
 		const jugador = actores.find((actor) => actor.flags.has('JUGADOR'));
 		if (!jugador) {
-			throw new Error('La partida guardada no tiene jugador');
+			throw new Error('The saved game has no player');
 		}
 		EventManager.restaurar(actores, partida.turnoActual);
 		Tiempo.fijarTranscurrido(partida.transcurrido);

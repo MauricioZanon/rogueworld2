@@ -57,7 +57,7 @@ const ids = (entidad: Entidad): string[] => Efectos.activos(entidad).map((efecto
 
 describe('aplicar y quitar (EFA-1 a EFA-3)', () => {
 
-	test('fuerza de gigante | está activo, sube STR y la explicación lo nombra', () => {
+	test('giant strength | está activo, sube STR y la explicación lo nombra', () => {
 		const base = Stats.valor(jugador, 'STR');
 		const { valor } = Efectos.obtener('fuerza_de_gigante').modificadores[0];
 
@@ -65,7 +65,7 @@ describe('aplicar y quitar (EFA-1 a EFA-3)', () => {
 
 		expect(ids(jugador)).toEqual(['fuerza_de_gigante']);
 		expect(Stats.valor(jugador, 'STR')).toBe(base + valor);
-		expect(Stats.explicar(jugador, 'STR').partes[1]).toMatchObject({ nombre: 'fuerza de gigante', fuente: 'efecto:fuerza_de_gigante' });
+		expect(Stats.explicar(jugador, 'STR').partes[1]).toMatchObject({ nombre: 'giant strength', fuente: 'efecto:fuerza_de_gigante' });
 		expect(aplicados).toEqual([{ actor: jugador, efecto: Efectos.obtener('fuerza_de_gigante') }]);
 	});
 
@@ -133,7 +133,7 @@ describe('aplicar y quitar (EFA-1 a EFA-3)', () => {
 
 describe('avanzar (EFA-4, EFA-6)', () => {
 
-	test('la duración completa de fuerza de gigante | termina, STR vuelve a la base y se emite efectoTerminado', () => {
+	test('la duración completa de giant strength | termina, STR vuelve a la base y se emite efectoTerminado', () => {
 		const base = Stats.valor(jugador, 'STR');
 		Efectos.aplicar(jugador, 'fuerza_de_gigante');
 
@@ -216,7 +216,7 @@ describe('avanzar (EFA-4, EFA-6)', () => {
 
 		expect(tile(4, 2).actor).toBeNull();
 		expect(EventManager.obtenerCola()).not.toContain(goblin);
-		expect(muertes).toEqual([{ objetivo: goblin, tile: tile(4, 2), causa: 'envenenado' }]);
+		expect(muertes).toEqual([{ objetivo: goblin, tile: tile(4, 2), causa: 'poisoned' }]);
 	});
 
 	test('un actor sin salud | recibe los modificadores pero no el daño', () => {

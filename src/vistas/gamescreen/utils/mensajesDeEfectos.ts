@@ -11,12 +11,12 @@ export function escucharEfectos(): () => void {
 	const desuscribir = [
 		Eventos.suscribir('efectoAplicado', ({ actor, efecto }) => {
 			if (esElJugador(actor)) {
-				useStore.getState().agregarMensajeALaConsola(MensajeConsola.aviso(`Te afecta: ${ efecto.nombre }.`));
+				useStore.getState().agregarMensajeALaConsola(MensajeConsola.aviso(`You are affected by: ${ efecto.nombre }.`));
 			}
 		}),
 		Eventos.suscribir('efectoTerminado', ({ actor, efecto }) => {
 			if (esElJugador(actor)) {
-				useStore.getState().agregarMensajeALaConsola(MensajeConsola.aviso(`Ya no te afecta: ${ efecto.nombre }.`));
+				useStore.getState().agregarMensajeALaConsola(MensajeConsola.aviso(`You are no longer affected by: ${ efecto.nombre }.`));
 			}
 		}),
 	];

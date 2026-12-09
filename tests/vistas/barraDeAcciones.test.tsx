@@ -58,9 +58,9 @@ describe('la barra de acciones (PANT-3)', () => {
 		render(<BarraDeAcciones />);
 
 		expect(screen.getAllByRole('button')).toHaveLength(COMANDOS_DE_LA_BARRA.length);
-		expect(boton('Recoger')).toHaveTextContent('Recoger');
-		expect(boton('Recoger')).toHaveTextContent('g');
-		expect(boton('Esperar')).toHaveTextContent('Num 5');
+		expect(boton('Pick up')).toHaveTextContent('Pick up');
+		expect(boton('Pick up')).toHaveTextContent('g');
+		expect(boton('Wait')).toHaveTextContent('Num 5');
 	});
 
 	test('al cambiar la tecla en el mapa de teclas | muestra la nueva', () => {
@@ -69,16 +69,16 @@ describe('la barra de acciones (PANT-3)', () => {
 		usarTeclas({ ...TECLAS_POR_DEFECTO, recoger: ['p'] });
 		rerender(<BarraDeAcciones />);
 
-		expect(boton('Recoger')).toHaveTextContent('p');
-		expect(boton('Recoger')).not.toHaveTextContent(/\bg\b/);
+		expect(boton('Pick up')).toHaveTextContent('p');
+		expect(boton('Pick up')).not.toHaveTextContent(/\bg\b/);
 	});
 
-	test('sin items en el tile del jugador | "Recoger" está deshabilitado y su title dice el motivo (PANT-4, PANT-5)', () => {
+	test('sin items en el tile del jugador | "Pick up" está deshabilitado y su title dice el motivo (PANT-4, PANT-5)', () => {
 		render(<BarraDeAcciones />);
 		sincronizar();
 
-		expect(boton('Recoger')).toBeDisabled();
-		expect(boton('Recoger')).toHaveAttribute('title', 'No hay nada para recoger aquí.');
+		expect(boton('Pick up')).toBeDisabled();
+		expect(boton('Pick up')).toHaveAttribute('title', 'There\'s nothing to pick up here.');
 	});
 
 	test('con un item | un clic lo recoge', () => {
@@ -87,8 +87,8 @@ describe('la barra de acciones (PANT-3)', () => {
 		render(<BarraDeAcciones />);
 		sincronizar();
 
-		expect(boton('Recoger')).toBeEnabled();
-		fireEvent.click(boton('Recoger'));
+		expect(boton('Pick up')).toBeEnabled();
+		fireEvent.click(boton('Pick up'));
 
 		expect(jugador.inventarioComp.items).toContain(daga);
 	});
@@ -99,7 +99,7 @@ describe('la barra de acciones (PANT-3)', () => {
 		render(<BarraDeAcciones />);
 		sincronizar();
 
-		fireEvent.click(boton('Subir'));
+		fireEvent.click(boton('Go up'));
 
 		expect(jugador.posicion.cz).toBe(1);
 	});
@@ -108,16 +108,16 @@ describe('la barra de acciones (PANT-3)', () => {
 		render(<BarraDeAcciones />);
 		sincronizar();
 
-		expect(boton('Subir')).toHaveAttribute('title', 'Aquí no hay una escalera que suba.');
-		expect(boton('Bajar')).toHaveAttribute('title', 'Aquí no hay una escalera que baje.');
+		expect(boton('Go up')).toHaveAttribute('title', 'There are no stairs going up here.');
+		expect(boton('Go down')).toHaveAttribute('title', 'There are no stairs going down here.');
 	});
 
 	test('sin una puerta abierta al lado | "Cerrar" está deshabilitado con el motivo', () => {
 		render(<BarraDeAcciones />);
 		sincronizar();
 
-		expect(boton('Cerrar')).toBeDisabled();
-		expect(boton('Cerrar')).toHaveAttribute('title', 'No hay ninguna puerta abierta al lado.');
+		expect(boton('Close')).toBeDisabled();
+		expect(boton('Close')).toHaveAttribute('title', 'There\'s no open door next to you.');
 	});
 
 	test('con una puerta abierta al lado | un clic en "Cerrar" la cierra', () => {
@@ -126,7 +126,7 @@ describe('la barra de acciones (PANT-3)', () => {
 		render(<BarraDeAcciones />);
 		sincronizar();
 
-		fireEvent.click(boton('Cerrar'));
+		fireEvent.click(boton('Close'));
 
 		expect(tile(2, 1).terreno.id).toBe('puerta_cerrada');
 	});
@@ -136,7 +136,7 @@ describe('la barra de acciones (PANT-3)', () => {
 		render(<BarraDeAcciones />);
 		sincronizar();
 
-		fireEvent.click(boton('Esperar'));
+		fireEvent.click(boton('Wait'));
 
 		expect(jugador.aiComp.proximoTurno).toBeGreaterThan(turno);
 	});
@@ -146,10 +146,10 @@ describe('la barra de acciones (PANT-3)', () => {
 		EventManager.terminarPartida();
 		sincronizar();
 
-		expect(boton('Esperar')).toBeDisabled();
-		expect(boton('Esperar')).toHaveAttribute('title', 'La partida terminó.');
-		expect(boton('Inventario')).toBeDisabled();
-		expect(boton('Ayuda')).toBeEnabled();
+		expect(boton('Wait')).toBeDisabled();
+		expect(boton('Wait')).toHaveAttribute('title', 'The game is over.');
+		expect(boton('Inventory')).toBeDisabled();
+		expect(boton('Help')).toBeEnabled();
 	});
 
 	test('con una ventana abierta | los botones están deshabilitados: el juego está en pausa', () => {
@@ -158,17 +158,17 @@ describe('la barra de acciones (PANT-3)', () => {
 
 		act(() => useStore.getState().setVentana({ tipo: 'abandonar' }));
 
-		expect(boton('Esperar')).toBeDisabled();
-		expect(boton('Ayuda')).toBeDisabled();
+		expect(boton('Wait')).toBeDisabled();
+		expect(boton('Help')).toBeDisabled();
 		act(() => useStore.getState().setVentana(null));
-		expect(boton('Esperar')).toBeEnabled();
+		expect(boton('Wait')).toBeEnabled();
 	});
 
-	test('"Inventario" | abre la ventana del inventario', () => {
+	test('"Inventory" | abre la ventana del inventario', () => {
 		render(<BarraDeAcciones />);
 		sincronizar();
 
-		fireEvent.click(boton('Inventario'));
+		fireEvent.click(boton('Inventory'));
 
 		expect(useStore.getState().ventana?.tipo).toBe('inventario');
 	});
@@ -177,10 +177,10 @@ describe('la barra de acciones (PANT-3)', () => {
 		render(<BarraDeAcciones />);
 		sincronizar();
 
-		fireEvent.click(boton('Mirar'));
+		fireEvent.click(boton('Look'));
 		expect(useStore.getState().mirada?.posicion).toEqual(jugador.posicion);
 
-		fireEvent.click(boton('Mirar'));
+		fireEvent.click(boton('Look'));
 		expect(useStore.getState().mirada).toBeNull();
 	});
 
@@ -188,9 +188,9 @@ describe('la barra de acciones (PANT-3)', () => {
 		const turno = jugador.aiComp.proximoTurno;
 		render(<BarraDeAcciones />);
 		sincronizar();
-		fireEvent.click(boton('Mirar'));
+		fireEvent.click(boton('Look'));
 
-		fireEvent.click(boton('Esperar'));
+		fireEvent.click(boton('Wait'));
 
 		expect(useStore.getState().mirada).toBeNull();
 		expect(jugador.aiComp.proximoTurno).toBeGreaterThan(turno);

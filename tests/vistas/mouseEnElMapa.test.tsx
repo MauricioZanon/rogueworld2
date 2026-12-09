@@ -144,7 +144,7 @@ describe('clic izquierdo: la acción por defecto (MOUSE-1)', () => {
 
 		PlayerViewController.resolverClick(tile(0, 0));
 
-		expect(ultimoMensaje()).toBe('No puedes pasar.');
+		expect(ultimoMensaje()).toBe('You can\'t get through.');
 		expect(jugador.aiComp.proximoTurno).toBe(turno);
 	});
 
@@ -215,10 +215,10 @@ describe('clic derecho: el menú contextual (MOUSE-2)', () => {
 
 		abrirMenu(2, 1);
 
-		const atacar = within(menu()).getByRole('option', { name: /Atacar/ });
+		const atacar = within(menu()).getByRole('option', { name: /Attack/ });
 		expect(atacar).toHaveAttribute('aria-disabled', 'true');
-		expect(atacar).toHaveTextContent('No es tu enemigo.');
-		expect(within(menu()).getByRole('option', { name: /Mirar/ })).not.toHaveAttribute('aria-disabled');
+		expect(atacar).toHaveTextContent('It\'s not your enemy.');
+		expect(within(menu()).getByRole('option', { name: /Look/ })).not.toHaveAttribute('aria-disabled');
 	});
 
 	test('el título | es la primera línea de lo que el jugador sabe del tile', () => {
@@ -235,19 +235,19 @@ describe('clic derecho: el menú contextual (MOUSE-2)', () => {
 		renderizar();
 		abrirMenu(4, 3);
 
-		fireEvent.click(within(menu()).getByRole('option', { name: /Mirar/ }));
+		fireEvent.click(within(menu()).getByRole('option', { name: /Look/ }));
 
 		expect(useStore.getState().mirada.posicion).toEqual(tile(4, 3).posicion);
 		expect(useStore.getState().ventana).toBeNull();
 	});
 
-	test('elegir "Recoger" en el tile del jugador | lo recoge y cierra el menú; muestra la tecla del comando', () => {
+	test('elegir "Pick up" en el tile del jugador | lo recoge y cierra el menú; muestra la tecla del comando', () => {
 		const daga = EntidadFactory.crearItem('daga_oxidada');
 		tile(1, 1).agregarItem(daga);
 		renderizar();
 		abrirMenu(1, 1);
 
-		const recoger = within(menu()).getByRole('option', { name: /Recoger/ });
+		const recoger = within(menu()).getByRole('option', { name: /Pick up/ });
 		expect(recoger).toHaveTextContent('(g)');
 		fireEvent.click(recoger);
 
@@ -304,7 +304,7 @@ describe('clic derecho: el menú contextual (MOUSE-2)', () => {
 		expect(useStore.getState().ventana).toBeNull();
 	});
 
-	test('con la partida terminada | se abre, con todas las acciones deshabilitadas por "La partida terminó." (MOUSE-4)', () => {
+	test('con la partida terminada | se abre, con todas las acciones deshabilitadas por "The game is over." (MOUSE-4)', () => {
 		EventManager.terminarPartida();
 		renderizar();
 
@@ -314,7 +314,7 @@ describe('clic derecho: el menú contextual (MOUSE-2)', () => {
 		expect(opciones.length).toBeGreaterThan(0);
 		opciones.forEach((opcion) => {
 			expect(opcion).toHaveAttribute('aria-disabled', 'true');
-			expect(opcion).toHaveTextContent('La partida terminó.');
+			expect(opcion).toHaveTextContent('The game is over.');
 		});
 	});
 
@@ -327,7 +327,7 @@ describe('clic derecho: el menú contextual (MOUSE-2)', () => {
 
 describe('el tooltip al pasar el mouse (MOUSE-3)', () => {
 
-	test('sobre un goblin herido | dice "Goblin (herido)"', () => {
+	test('sobre un goblin herido | dice "Goblin (wounded)"', () => {
 		const goblin = goblinQuieto();
 		goblin.statsComp.salud.actual = Stats.valor(goblin, 'saludMaxima') - 1;
 		tile(3, 1).actor = goblin;
@@ -335,7 +335,7 @@ describe('el tooltip al pasar el mouse (MOUSE-3)', () => {
 
 		sincronizarTooltip({ tile: tile(3, 1), punto: PUNTO });
 
-		expect(useStore.getState().tooltip.descripcion[0]).toBe('Goblin (herido)');
+		expect(useStore.getState().tooltip.descripcion[0]).toBe('Goblin (wounded)');
 	});
 
 	test('sobre un tile desconocido | no hay tooltip', () => {

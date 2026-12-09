@@ -13,7 +13,7 @@ import VentanaRecogerParte from './VentanaRecogerParte';
 import { Partida } from '../../../utils/partida/Partida';
 import { MensajeConsola } from '../utils/MensajeConsola';
 
-const PREGUNTA_ABANDONAR = '¿Guardar la partida y volver al menú?';
+const PREGUNTA_ABANDONAR = 'Save the game and go back to the menu?';
 
 /** Dibuja sobre el mapa la ventana abierta del store, si hay una. */
 export default function CapaDeVentanas(): React.JSX.Element | null {
@@ -51,7 +51,7 @@ export default function CapaDeVentanas(): React.JSX.Element | null {
 						Partida.guardar()
 							.then(() => history.push('/'))
 							.catch((error: Error) => useStore.getState().agregarMensajeALaConsola(
-								MensajeConsola.aviso(`No se pudo guardar la partida: ${ error.message }`)
+								MensajeConsola.aviso(`Couldn't save the game: ${ error.message }`)
 							));
 					} }
 				/>

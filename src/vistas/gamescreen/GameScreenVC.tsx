@@ -49,10 +49,20 @@ const luzBase = {
 };
 /** Color de los tiles que el jugador recuerda pero no ve. */
 const COLOR_RECORDADO = '#5a5a5a';
-/** El recuadro del modo mirar (tecla l) y la celda en la que está dibujado (`''` si no se dibuja). */
+/**
+ * El recuadro del modo mirar (tecla x) o del de apuntar, y la celda y el color con que está dibujado (`''` si no se
+ * dibuja).
+ */
 let cursor: PIXI.Graphics;
 let celdaDelCursor = '';
 const COLOR_CURSOR = 0xffd700;
+/** El cursor de apuntar, si no se puede disparar o arrojar ahí. */
+const COLOR_CURSOR_BLOQUEADO = 0xff4040;
+/** Los puntos de la trayectoria de un disparo o de lo que se arroja, y la trayectoria con que están dibujados. */
+let marcasDeTrayectoria: PIXI.Graphics;
+let trayectoriaDibujada = '';
+const COLOR_TRAYECTORIA = 0xffd700;
+const ALFA_TRAYECTORIA = 0.8;
 /** La celda bajo el mouse (`null` si no está sobre el mapa) y el punto del mapa en que está el puntero. */
 type CeldaSeñalada = { i: number; j: number; punto: PuntoEnElMapa };
 let señalada: CeldaSeñalada | null = null;
@@ -125,6 +135,7 @@ export default function GameScreenVC(): React.JSX.Element {
 		// El tile bajo el mouse puede cambiar sin moverlo (se mueve el jugador, o lo que hay en el tile).
 		sincronizarTooltip(señalada && tiles?.[señalada.i]?.[señalada.j] ? { tile: tiles[señalada.i][señalada.j], punto: señalada.punto } : null);
 		dibujarRecuadroDelPuntero();
+		dibujarTrayectoria();
 		// Con una ventana abierta, el juego está en pausa.
 		avanzarElJuego();
 		// En el mismo frame en que muere el jugador, en el modo normal se borra la partida guardada (PART-6); si sigue,
@@ -161,6 +172,7 @@ export default function GameScreenVC(): React.JSX.Element {
 		tiles = [];
 		celdaDelCursor = '';
 		celdaDelRecuadro = '';
+		trayectoriaDibujada = '';
 		señalada = null;
 	}
 
@@ -226,6 +238,9 @@ export default function GameScreenVC(): React.JSX.Element {
 		recuadroDelPuntero = new PIXI.Graphics();
 		recuadroDelPuntero.eventMode = 'none';
 		app.stage.addChild(recuadroDelPuntero);
+		marcasDeTrayectoria = new PIXI.Graphics();
+		marcasDeTrayectoria.eventMode = 'none';
+		app.stage.addChild(marcasDeTrayectoria);
 		cursor = new PIXI.Graphics();
 		cursor.eventMode = 'none';
 		app.stage.addChild(cursor);
@@ -238,7 +253,13 @@ export default function GameScreenVC(): React.JSX.Element {
 	 */
 	function escucharPuntero(lienzo: HTMLCanvasElement): void {
 		lienzo.addEventListener('pointermove', (evento) => {
+			const anterior = señalada;
 			señalada = celdaDelEvento(lienzo, evento);
+			// Apuntando, el cursor sigue al puntero (punto 3 de `specs/archivo/ataques-a-distancia.md`), solo al cambiar de celda.
+			if (señalada && (señalada.i !== anterior?.i || señalada.j !== anterior?.j)) {
+				const tile = tileDeLaCelda(señalada);
+				if (tile) PlayerViewController.resolverPunteroSobre(tile);
+			}
 		});
 		lienzo.addEventListener('pointerleave', () => {
 			señalada = null;
@@ -287,27 +308,54 @@ export default function GameScreenVC(): React.JSX.Element {
 		}
 	}
 
-	/** El recuadro del modo mirar, sobre la celda del tile que se mira. Solo se redibuja si cambió de celda. */
+	/**
+	 * El recuadro del modo mirar o del de apuntar (en rojo si ahí no se puede), sobre la celda del tile. Solo se
+	 * redibuja si cambió de celda o de color.
+	 */
 	function dibujarCursor(): void {
-		const { player, mirada } = useStore.getState();
-		let celda: { i: number; j: number } | null = null;
-		if (mirada) {
-			const origen = obtenerGlobal(calcularPos00(player));
-			const destino = obtenerGlobal(mirada.posicion);
-			const i = destino.x - origen.x;
-			const j = destino.y - origen.y;
-			if (destino.z === origen.z && i >= 0 && i < cantidadTilesX && j >= 0 && j < cantidadTilesY) {
-				celda = { i, j };
-			}
-		}
-		const clave = celda ? `${ celda.i },${ celda.j }` : '';
+		const { player, mirada, apuntado } = useStore.getState();
+		const posicion = apuntado?.posicion ?? mirada?.posicion;
+		const celda = posicion ? celdaEnPantalla(player, posicion) : null;
+		const color = apuntado?.motivo ? COLOR_CURSOR_BLOQUEADO : COLOR_CURSOR;
+		const clave = celda ? `${ celda.i },${ celda.j },${ color }` : '';
 		if (clave === celdaDelCursor) return;
 		celdaDelCursor = clave;
 		cursor.clear();
 		if (celda) {
-			cursor.lineStyle(2, COLOR_CURSOR)
+			cursor.lineStyle(2, color)
 				.drawRect((tamañoTiles * celda.i) + 1, (tamañoTiles * celda.j) + 1, tamañoTiles - 2, tamañoTiles - 2);
 		}
+	}
+
+	/**
+	 * La trayectoria del modo apuntar o, si no, la del disparo que anticipa el tooltip: un punto en cada tile por el
+	 * que pasa, sin el del objetivo (lo marca el cursor o el recuadro del puntero). Solo se redibuja si cambió.
+	 */
+	function dibujarTrayectoria(): void {
+		const { player, apuntado, tooltip, ventana } = useStore.getState();
+		const trayectoria = apuntado?.trayectoria ?? (ventana ? undefined : tooltip?.trayectoria) ?? [];
+		const celdas = trayectoria.slice(0, -1)
+			.map((posicion) => celdaEnPantalla(player, posicion))
+			.filter((celda) => celda !== null);
+		const clave = celdas.map((celda) => `${ celda.i },${ celda.j }`).join(';');
+		if (clave === trayectoriaDibujada) return;
+		trayectoriaDibujada = clave;
+		marcasDeTrayectoria.clear();
+		for (const celda of celdas) {
+			marcasDeTrayectoria.beginFill(COLOR_TRAYECTORIA, ALFA_TRAYECTORIA)
+				.drawCircle((tamañoTiles * celda.i) + (tamañoTiles / 2), (tamañoTiles * celda.j) + (tamañoTiles / 2), Math.max(2, tamañoTiles / 8))
+				.endFill();
+		}
+	}
+
+	/** La celda de la pantalla en que se dibuja esa posición, o `null` si no está en pantalla (u otro nivel). */
+	function celdaEnPantalla(player: Entidad, posicion: PosicionLocal): { i: number; j: number } | null {
+		const origen = obtenerGlobal(calcularPos00(player));
+		const destino = obtenerGlobal(posicion);
+		const i = destino.x - origen.x;
+		const j = destino.y - origen.y;
+		if (destino.z !== origen.z || i < 0 || i >= cantidadTilesX || j < 0 || j >= cantidadTilesY) return null;
+		return { i, j };
 	}
 
 	function dibujarTiles(): void {

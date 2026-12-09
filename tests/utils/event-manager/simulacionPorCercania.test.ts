@@ -323,7 +323,7 @@ describe('ponerse al día al despertar (DIA-1 a DIA-3)', () => {
 
 		expect(EventManager.obtenerActores()).not.toContain(goblin);
 		expect(tile.actor).toBeNull();
-		expect(muertes).toEqual([expect.objectContaining({ objetivo: goblin, causa: 'envenenado' })]);
+		expect(muertes).toEqual([expect.objectContaining({ objetivo: goblin, causa: 'poisoned' })]);
 	});
 
 	test('despierta en el mismo turno en que se durmió | la vida no cambia', () => {

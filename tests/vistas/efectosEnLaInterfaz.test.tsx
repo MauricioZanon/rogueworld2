@@ -78,15 +78,15 @@ describe('tiempoRestante (EFI-1)', () => {
 
 describe('los efectos en el sidebar (EFI-1 a EFI-3)', () => {
 
-	test('envenenado y con fuerza de gigante | quedan en el store en orden, con su tiempo', () => {
+	test('envenenado y con giant strength | quedan en el store en orden, con su tiempo', () => {
 		Efectos.aplicar(jugador, 'veneno');
 		Efectos.aplicar(jugador, 'fuerza_de_gigante');
 
 		sincronizarSidebar();
 
 		expect(useStore.getState().efectosJugador).toEqual([
-			{ id: 'veneno', nombre: 'envenenado', descripcion: Efectos.obtener('veneno').descripcion, perjudicial: true, restante: `${ Efectos.obtener('veneno').duracion } s` },
-			{ id: 'fuerza_de_gigante', nombre: 'fuerza de gigante', descripcion: Efectos.obtener('fuerza_de_gigante').descripcion, perjudicial: false, restante: '1 min' },
+			{ id: 'veneno', nombre: 'poisoned', descripcion: Efectos.obtener('veneno').descripcion, perjudicial: true, restante: `${ Efectos.obtener('veneno').duracion } s` },
+			{ id: 'fuerza_de_gigante', nombre: 'giant strength', descripcion: Efectos.obtener('fuerza_de_gigante').descripcion, perjudicial: false, restante: '1 min' },
 		]);
 	});
 
@@ -107,10 +107,10 @@ describe('los efectos en el sidebar (EFI-1 a EFI-3)', () => {
 
 		render(<MemoryRouter><SideBarVC /></MemoryRouter>);
 
-		const veneno = screen.getByText(`! envenenado ${ Efectos.obtener('veneno').duracion } s`);
+		const veneno = screen.getByText(`! poisoned ${ Efectos.obtener('veneno').duracion } s`);
 		expect(veneno.getAttribute('title')).toBe(Efectos.obtener('veneno').descripcion);
 		expect(veneno.className).toContain('efecto-perjudicial');
-		expect(screen.getByText('fuerza de gigante 1 min').getAttribute('title')).toBe(Efectos.obtener('fuerza_de_gigante').descripcion);
+		expect(screen.getByText('giant strength 1 min').getAttribute('title')).toBe(Efectos.obtener('fuerza_de_gigante').descripcion);
 	});
 
 	test('sin efectos | el sidebar no muestra la sección', () => {
@@ -127,11 +127,11 @@ describe('mensajes de los efectos (EFI-4)', () => {
 
 	test('un efecto en el jugador | avisa al empezar y al terminar', () => {
 		Efectos.aplicar(jugador, 'fuerza_de_gigante');
-		expect(textosDeLaConsola()).toEqual(['Te afecta: fuerza de gigante.']);
+		expect(textosDeLaConsola()).toEqual(['You are affected by: giant strength.']);
 
 		Efectos.quitar(jugador, 'fuerza_de_gigante');
 
-		expect(textosDeLaConsola()[0]).toBe('Ya no te afecta: fuerza de gigante.');
+		expect(textosDeLaConsola()[0]).toBe('You are no longer affected by: giant strength.');
 	});
 
 	test('un efecto en un goblin | no avisa nada', () => {
@@ -152,7 +152,7 @@ describe('mensajes de los efectos (EFI-4)', () => {
 
 		Efectos.avanzar(goblin, 60 * SEGUNDO);
 
-		expect(textosDeLaConsola()[0]).toBe(`${ goblin.nombreComp.nombre } ha muerto: envenenado.`);
+		expect(textosDeLaConsola()[0]).toBe(`${ goblin.nombreComp.nombre } died: poisoned.`);
 	});
 
 	test('un goblin que no se ve muere envenenado | nada', () => {
@@ -166,13 +166,13 @@ describe('mensajes de los efectos (EFI-4)', () => {
 		expect(textosDeLaConsola()).toEqual([]);
 	});
 
-	test('el jugador muere envenenado | "Has muerto: envenenado."', () => {
+	test('el jugador muere envenenado | "You died: poisoned."', () => {
 		jugador.statsComp.salud.actual = 1;
 		Efectos.aplicar(jugador, 'veneno');
 
 		Efectos.avanzar(jugador, 60 * SEGUNDO);
 
-		expect(textosDeLaConsola()).toContain('Has muerto: envenenado.');
+		expect(textosDeLaConsola()).toContain('You died: poisoned.');
 	});
 
 });

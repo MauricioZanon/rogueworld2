@@ -6,7 +6,7 @@ import { COMANDOS } from '../controllers/comandos';
 import PlayerViewController from '../controllers/PlayerViewController';
 import { teclaVisible } from '../controllers/teclas';
 
-const HAY_UNA_VENTANA = 'Hay una ventana abierta.';
+const HAY_UNA_VENTANA = 'A window is open.';
 
 /**
  * Debajo del mapa, un botón por comando común con su nombre y su tecla (PANT-3): hacen lo mismo que la tecla. Uno que no
@@ -21,7 +21,7 @@ export default function BarraDeAcciones(): React.JSX.Element {
 	useMapaDeTeclas();
 
 	return (
-		<nav className="barra-de-acciones" aria-label="Acciones">
+		<nav className="barra-de-acciones" aria-label="Actions">
 			{ COMANDOS_DE_LA_BARRA.map((id) => {
 				const motivo = hayVentana ? HAY_UNA_VENTANA : motivos[id];
 				const tecla = teclaVisible(id);

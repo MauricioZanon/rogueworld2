@@ -5,7 +5,7 @@ import ListaDeOpciones, { Opcion } from '../../componentes/ListaDeOpciones';
 import SelectorDeCantidad from '../../componentes/SelectorDeCantidad';
 import Ventana from '../../componentes/Ventana';
 import { equiparItem } from '../controllers/controlEquipo';
-import { cerrarInventario, resolverTeclaDelInventario, soltarItem, usarItem } from '../controllers/controlInventario';
+import { arrojarItem, cerrarInventario, resolverTeclaDelInventario, soltarItem, usarItem } from '../controllers/controlInventario';
 import { IdComando, teclasDe } from '../controllers/teclas';
 
 /** El peso con un decimal como máximo: las sumas de decimales dejan restos (0.30000000000000004). */
@@ -16,21 +16,28 @@ function redondear(peso: number): number {
 type Props = { vista: VistaInventario };
 
 const TITULOS: Record<VistaInventario['modo'], string> = {
-	ver: 'Inventario',
-	soltar: '¿Qué sueltas?',
-	usar: '¿Qué usas?',
-	comer: '¿Qué comes o bebes?',
+	ver: 'Inventory',
+	soltar: 'Drop what?',
+	usar: 'Use what?',
+	comer: 'Eat or drink what?',
+	arrojar: 'Throw what?',
 };
+
+/** El título: el del modo o, arrojando a alguien desde el menú contextual, `Throw what at the goblin?`. */
+function tituloDe(vista: VistaInventario): string {
+	return vista.objetivo?.nombre ? `Throw what at the ${ vista.objetivo.nombre }?` : TITULOS[vista.modo];
+}
 
 /** Cómo se llama la acción de uso de cada verbo, y el comando cuyas teclas la eligen (USOI-3). */
 const ACCIONES_DE_USO: Record<VerboDeUso, { texto: string; comando: IdComando }> = {
-	comer: { texto: 'Comer', comando: 'comer' },
-	beber: { texto: 'Beber', comando: 'comer' },
-	usar: { texto: 'Usar', comando: 'usar' },
+	comer: { texto: 'Eat', comando: 'comer' },
+	beber: { texto: 'Drink', comando: 'comer' },
+	usar: { texto: 'Use', comando: 'usar' },
 };
 
 /**
- * El inventario (VENT-5): los items con sus letras y el peso; al resaltar uno se ve su descripción (USOI-4). Viendo,
+ * El inventario (VENT-5): los items con sus letras y el peso; al resaltar uno se ve su descripción (USOI-4) en una
+ * columna al lado de la lista, como en la pantalla del personaje: la ventana tiene un tamaño fijo. Viendo,
  * elegir un item muestra sus acciones (comer, beber o usar, si es usable (USOI-3); equipar, si es equipable, con lo
  * que cambiaría mientras está resaltada (EQI-3, EQI-4), y soltar) en otra lista, que recibe las teclas antes que la de
  * los items; soltando, elegirlo lo suelta; usando o comiendo, solo están los usables o lo que se come y se bebe
@@ -54,6 +61,7 @@ export default function VentanaInventario({ vista }: Props): React.JSX.Element {
 		texto: <><span style={ { color: item.color } }>{ item.simbolo }</span> { item.nombre }</>,
 		detalle: item.descripcion,
 		...(usando ? { motivo: item.uso?.motivo } : {}),
+		...(vista.modo === 'arrojar' ? { motivo: item.arrojar?.motivo } : {}),
 	}));
 
 	const accionDeUso = itemElegido?.uso && ACCIONES_DE_USO[itemElegido.uso.verbo];
@@ -62,9 +70,10 @@ export default function VentanaInventario({ vista }: Props): React.JSX.Element {
 			? [{ id: 'usar', texto: accionDeUso.texto, teclas: teclasDe(accionDeUso.comando), motivo: itemElegido.uso.motivo }]
 			: []),
 		...(itemElegido?.comparacion
-			? [{ id: 'equipar', texto: 'Equipar', teclas: teclasDe('equipo'), detalle: itemElegido.comparacion }]
+			? [{ id: 'equipar', texto: 'Equip', teclas: teclasDe('equipo'), detalle: itemElegido.comparacion }]
 			: []),
-		{ id: 'soltar', texto: 'Soltar', teclas: teclasDe('soltar') },
+		{ id: 'arrojar', texto: 'Throw', teclas: teclasDe('arrojar'), motivo: itemElegido?.arrojar?.motivo },
+		{ id: 'soltar', texto: 'Drop', teclas: teclasDe('soltar') },
 	];
 
 	function elegirAccion(opcion: Opcion): void {
@@ -72,6 +81,8 @@ export default function VentanaInventario({ vista }: Props): React.JSX.Element {
 			usarItem(elegido);
 		} else if (opcion.id === 'equipar') {
 			equiparItem(elegido);
+		} else if (opcion.id === 'arrojar') {
+			arrojarItem(elegido);
 		} else {
 			soltar(elegido);
 		}
@@ -90,6 +101,8 @@ export default function VentanaInventario({ vista }: Props): React.JSX.Element {
 		const indice = Number(opcion.id);
 		if (vista.modo === 'soltar') {
 			soltar(indice);
+		} else if (vista.modo === 'arrojar') {
+			arrojarItem(indice, vista.objetivo?.posicion);
 		} else if (usando) {
 			usarItem(indice);
 		} else {
@@ -105,17 +118,18 @@ export default function VentanaInventario({ vista }: Props): React.JSX.Element {
 
 	return (
 		<Ventana
-			titulo={ TITULOS[vista.modo] }
+			titulo={ tituloDe(vista) }
+			clase="ventana-inventario"
 			alCerrar={ cerrarInventario }
 			alPresionarTecla={ (tecla) => resolverTeclaDelInventario(tecla, vista.modo) }
 		>
-			<div className="inventario-peso" title={ vista.explicacionPeso }>Peso: { redondear(vista.peso) } / { vista.pesoMaximo } kg</div>
+			<div className="inventario-peso" title={ vista.explicacionPeso }>Weight: { redondear(vista.peso) } / { vista.pesoMaximo } kg</div>
 			{ vista.items.length === 0
-				? <div>No llevas nada.</div>
-				: <ListaDeOpciones etiqueta="Items" opciones={ opciones } alElegir={ elegirItem } /> }
+				? <div>You aren&apos;t carrying anything.</div>
+				: <ListaDeOpciones etiqueta="Items" opciones={ opciones } alElegir={ elegirItem } detalleAlLado /> }
 			{ itemSoltando && (
 				<div className="inventario-acciones">
-					<div className="inventario-acciones-titulo">¿Cuántas sueltas? ({ itemSoltando.nombre })</div>
+					<div className="inventario-acciones-titulo">How many do you drop? ({ itemSoltando.nombre })</div>
 					{ /* Con la key, al elegir otra pila el selector vuelve a empezar en todas. */ }
 					<SelectorDeCantidad
 						key={ soltando }
@@ -130,7 +144,7 @@ export default function VentanaInventario({ vista }: Props): React.JSX.Element {
 				<div className="inventario-acciones">
 					<div className="inventario-acciones-titulo">{ itemElegido.nombre }:</div>
 					{ /* Con la key, al elegir otro item la lista vuelve a montarse con su primera acción resaltada. */ }
-					<ListaDeOpciones key={ elegido } etiqueta="Acciones" opciones={ acciones } alElegir={ elegirAccion } />
+					<ListaDeOpciones key={ elegido } etiqueta="Actions" opciones={ acciones } alElegir={ elegirAccion } />
 				</div>
 			) }
 		</Ventana>

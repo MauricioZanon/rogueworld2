@@ -59,7 +59,7 @@ export type DefinicionesCargadas = {
  *   archivo (ver `TIPOS_DE_DATOS`), que los ids no se repitan entre todos los archivos y las referencias entre definiciones
  *   (`pisoEquivalente` tiene que ser un terreno existente, no abstracto, con el flag `PISO`; `abrir` y `cerrar`,
  *   terrenos existentes y no abstractos; los de `inventarioComp.inicial`, items, y apilables si la cantidad es mayor
- *   que 1).
+ *   que 1; los de `armaComp.disparo.municion`, items apilables).
  * - Las definiciones abstractas (`abstracto: true`) pueden estar incompletas: se validan con el esquema parcial de
  *   su tipo y no quedan entre las definiciones.
  * - Si hay errores, lanza uno solo que los lista todos, cada uno con el archivo, el id de la definición y la ruta
@@ -288,6 +288,15 @@ function referenciasInvalidas(ubicados: DatoUbicado[], validos: DefinicionUbicad
 				}
 			});
 			errores.push(...equipoInicialInvalido(definicion, ruta, (id) => validarReferencia(definicion, ruta, 'inventarioComp.equipoInicial', id, Tipo.ITEM)));
+		}
+		if (definicion.tipo === Tipo.ITEM) {
+			(definicion.armaComp?.disparo?.municion ?? []).forEach((id, i) => {
+				const campo = `armaComp.disparo.municion.${ i }`;
+				const municion = validarReferencia(definicion, ruta, campo, id, Tipo.ITEM);
+				if (municion?.tipo === Tipo.ITEM && !municion.apilable) {
+					errores.push(`${ ruta }: ${ definicion.id }: ${ campo }: ${ id } no es apilable: la munición se gasta de a una unidad`);
+				}
+			});
 		}
 		if (definicion.tipo !== Tipo.TERRENO) return;
 		const piso = validarReferencia(definicion, ruta, 'pisoEquivalente', definicion.pisoEquivalente, Tipo.TERRENO);

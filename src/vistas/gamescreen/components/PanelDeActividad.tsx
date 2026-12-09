@@ -25,14 +25,14 @@ export default function PanelDeActividad(): React.JSX.Element | null {
 	const teclaRetomar = teclaVisible('retomar');
 
 	return (
-		<section className="actividad" aria-label="Actividad">
+		<section className="actividad" aria-label="Activity">
 			<div className="actividad-titulo">{ nombre }</div>
-			{ pausa && <div className="actividad-pausa">Pausada: { pausa }.</div> }
+			{ pausa && <div className="actividad-pausa">Paused: { pausa }.</div> }
 			<div className="actividad-progreso">
 				<div
 					className="barra-de-progreso"
 					role="progressbar"
-					aria-label={ `Progreso: ${ nombre }` }
+					aria-label={ `Progress: ${ nombre }` }
 					aria-valuemin={ 0 }
 					aria-valuemax={ 100 }
 					aria-valuenow={ porcentaje }
@@ -45,7 +45,7 @@ export default function PanelDeActividad(): React.JSX.Element | null {
 			<div className="actividad-botones">
 				{ enCurso ? (
 					<button type="button" className="boton-dialogo" onMouseDown={ sinFoco } onClick={ detenerActividad }>
-						Detener <kbd>{ mostrarTecla(TECLA_SALIR) }</kbd>
+						Stop <kbd>{ mostrarTecla(TECLA_SALIR) }</kbd>
 					</button>
 				) : (
 					<>
@@ -57,10 +57,10 @@ export default function PanelDeActividad(): React.JSX.Element | null {
 							onMouseDown={ sinFoco }
 							onClick={ retomarActividad }
 						>
-							Retomar{ teclaRetomar && <> <kbd>{ teclaRetomar }</kbd></> }
+							Resume{ teclaRetomar && <> <kbd>{ teclaRetomar }</kbd></> }
 						</button>
 						<button type="button" className="boton-dialogo" onMouseDown={ sinFoco } onClick={ descartarActividad }>
-							Descartar
+							Discard
 						</button>
 					</>
 				) }

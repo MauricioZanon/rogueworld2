@@ -13,9 +13,9 @@ const HASTA_CURARTE = 'hasta-curarte';
 /** `5 minutos`, `1 hora`, `2 horas`. */
 function textoDeLaDuracion(milisegundos: number): string {
 	const minutos = Math.round(milisegundos / MINUTO);
-	if (minutos < 60) return `${ minutos } ${ minutos === 1 ? 'minuto' : 'minutos' }`;
+	if (minutos < 60) return `${ minutos } ${ minutos === 1 ? 'minute' : 'minutes' }`;
 	const horas = Math.round(minutos / 60);
-	return `${ horas } ${ horas === 1 ? 'hora' : 'horas' }`;
+	return `${ horas } ${ horas === 1 ? 'hour' : 'hours' }`;
 }
 
 function cerrar(): void {
@@ -31,7 +31,7 @@ export default function VentanaDescansar(): React.JSX.Element {
 	const { player } = useStore.getState();
 	const letras = 'abcdefgh';
 	const opciones: Opcion[] = [
-		{ id: HASTA_CURARTE, letra: letras[0], texto: 'Hasta curarte', motivo: Actividades.motivoParaEmpezar(player, 'descansar') },
+		{ id: HASTA_CURARTE, letra: letras[0], texto: 'Until healed', motivo: Actividades.motivoParaEmpezar(player, 'descansar') },
 		...DURACIONES_DE_DESCANSO.map((duracion, i): Opcion => ({
 			id: String(duracion),
 			letra: letras[i + 1],
@@ -47,7 +47,7 @@ export default function VentanaDescansar(): React.JSX.Element {
 
 	return (
 		<Ventana
-			titulo="Descansar"
+			titulo="Rest"
 			alCerrar={ cerrar }
 			alPresionarTecla={ (tecla) => {
 				// La tecla que la abrió también la cierra, como la del inventario.
@@ -56,7 +56,7 @@ export default function VentanaDescansar(): React.JSX.Element {
 				return true;
 			} }
 		>
-			<ListaDeOpciones etiqueta="¿Cuánto tiempo?" opciones={ opciones } alElegir={ elegir } />
+			<ListaDeOpciones etiqueta="How long?" opciones={ opciones } alElegir={ elegir } />
 		</Ventana>
 	);
 }

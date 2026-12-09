@@ -28,7 +28,7 @@ describe('describirTile (look)', () => {
 		tile.feature = EntidadFactory.obtenerDefinicion('tumba');
 		tile.actor = EntidadFactory.crearEntidad('goblin');
 
-		expect(describirTile(tile, verTodo(tile))).toEqual(['Goblin', 'Lleva: rusty dagger', 'Grave', 'Dirt floor']);
+		expect(describirTile(tile, verTodo(tile))).toEqual(['Goblin', 'Carries: rusty dagger', 'Grave', 'Dirt floor']);
 	});
 
 	test('actor herido | lo indica según la salud que le queda', () => {
@@ -39,10 +39,10 @@ describe('describirTile (look)', () => {
 
 		const maxima = Stats.valor(goblin, 'saludMaxima');
 		salud.actual = maxima - 1;
-		expect(describirTile(tile, verTodo(tile))[0]).toBe('Goblin (herido)');
+		expect(describirTile(tile, verTodo(tile))[0]).toBe('Goblin (wounded)');
 
 		salud.actual = Math.floor(maxima / 4);
-		expect(describirTile(tile, verTodo(tile))[0]).toBe('Goblin (malherido)');
+		expect(describirTile(tile, verTodo(tile))[0]).toBe('Goblin (badly wounded)');
 	});
 
 	test('el tile del jugador | se describe como "Tú"', () => {
@@ -50,7 +50,7 @@ describe('describirTile (look)', () => {
 		const jugador = EntidadFactory.crearEntidad('jugador');
 		tile.actor = jugador;
 
-		expect(describirTile(tile, verTodo(tile), jugador)).toEqual(['Tú', 'Dirt floor']);
+		expect(describirTile(tile, verTodo(tile), jugador)).toEqual(['You', 'Dirt floor']);
 	});
 
 	test('un goblin a la vista, con el jugador | agrega qué tan peligroso parece (PEL-2)', () => {
@@ -59,7 +59,7 @@ describe('describirTile (look)', () => {
 		nuevoTile(2).actor = jugador;
 		tile.actor = EntidadFactory.crearEntidad('goblin');
 
-		expect(describirTile(tile, verTodo(tile), jugador)).toEqual(['Goblin', 'Lleva: rusty dagger', 'Parece más débil que tú', 'Dirt floor']);
+		expect(describirTile(tile, verTodo(tile), jugador)).toEqual(['Goblin', 'Carries: rusty dagger', 'Looks weaker than you', 'Dirt floor']);
 	});
 
 	test('un goblin con el jugador malherido | parece más fuerte', () => {
@@ -68,7 +68,7 @@ describe('describirTile (look)', () => {
 		jugador.statsComp.salud.actual = 3;
 		tile.actor = EntidadFactory.crearEntidad('goblin');
 
-		expect(describirTile(tile, verTodo(tile), jugador)[2]).toMatch(/^Parece (más fuerte que tú|mortal)$/);
+		expect(describirTile(tile, verTodo(tile), jugador)[2]).toMatch(/^Looks (stronger than you|deadly)$/);
 	});
 
 	test('el tile del jugador | no dice qué tan peligroso parece', () => {
@@ -76,7 +76,7 @@ describe('describirTile (look)', () => {
 		const jugador = EntidadFactory.crearEntidad('jugador');
 		tile.actor = jugador;
 
-		expect(describirTile(tile, verTodo(tile), jugador).some((linea) => linea.startsWith('Parece'))).toBe(false);
+		expect(describirTile(tile, verTodo(tile), jugador).some((linea) => linea.startsWith('Looks'))).toBe(false);
 	});
 
 	test('tile recordado que ya no se ve | no muestra lo que hay ahora, solo lo que se recuerda', () => {
@@ -88,7 +88,7 @@ describe('describirTile (look)', () => {
 		const descripcion = describirTile(tile, vision);
 
 		expect(descripcion.join(' ')).not.toMatch(/goblin/i);
-		expect(descripcion).toEqual(['No lo ves desde aquí.', 'Lo recuerdas así: .']);
+		expect(descripcion).toEqual(['You can\'t see it from here.', 'You remember it like this: .']);
 	});
 
 	test('tile visible con items | los nombra después del actor, de arriba hacia abajo (ITEM-10)', () => {
@@ -97,21 +97,21 @@ describe('describirTile (look)', () => {
 		tile.agregarItem(EntidadFactory.crearItem('daga_oxidada'));
 		tile.actor = EntidadFactory.crearEntidad('goblin');
 
-		expect(describirTile(tile, verTodo(tile))).toEqual(['Goblin', 'Lleva: rusty dagger', 'Rusty dagger', 'Bread', 'Dirt floor']);
+		expect(describirTile(tile, verTodo(tile))).toEqual(['Goblin', 'Carries: rusty dagger', 'Rusty dagger', 'Bread', 'Dirt floor']);
 	});
 
 	test('más de tres items | nombra los tres de arriba y cuántos más hay (ITEM-10)', () => {
 		const tile = nuevoTile(1);
 		['pan', 'hueso', 'pan', 'daga_oxidada', 'escudo_madera'].forEach((id: 'pan') => tile.agregarItem(EntidadFactory.crearItem(id)));
 
-		expect(describirTile(tile, verTodo(tile))).toEqual(['Wooden shield', 'Rusty dagger', 'Bread', 'Y 2 cosas más', 'Dirt floor']);
+		expect(describirTile(tile, verTodo(tile))).toEqual(['Wooden shield', 'Rusty dagger', 'Bread', 'And 2 more things', 'Dirt floor']);
 	});
 
 	test('tile que nunca se vio | no revela nada', () => {
 		const tile = nuevoTile(1);
 		tile.actor = EntidadFactory.crearEntidad('goblin');
 
-		expect(describirTile(tile, verTodo())).toEqual(['No sabes qué hay ahí.']);
+		expect(describirTile(tile, verTodo())).toEqual(['You don\'t know what\'s there.']);
 	});
 
 });

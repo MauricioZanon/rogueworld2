@@ -4,7 +4,7 @@ import Entidad from '../../src/entidades/Entidad';
 /** Los datos de uso de los items (spec `specs/archivo/usar-items.md`, punto 1): `usoComp`. */
 
 const EFECTOS = [
-	{ id: 'veneno', nombre: 'envenenado', descripcion: 'Pierdes vida.', perjudicial: true, duracion: 20, periodico: { cada: 2, daño: 1 } },
+	{ id: 'veneno', nombre: 'poisoned', descripcion: 'Pierdes vida.', perjudicial: true, duracion: 20, periodico: { cada: 2, daño: 1 } },
 	{ id: 'saciado', nombre: 'saciado', descripcion: 'Recuperas vida.', duracion: 120, periodico: { cada: 10, curacion: 1 } },
 ];
 

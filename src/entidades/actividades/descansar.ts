@@ -18,13 +18,13 @@ function saludMaxima(actor: Entidad): number {
  */
 export const DESCANSAR: DefinicionDeActividad = {
 	id: 'descansar',
-	verbo: 'descansar',
-	gerundio: 'Descansando',
+	verbo: 'rest',
+	gerundio: 'Resting',
 	motivoParaNoHacer: (actor, { duracion }) => {
 		if (duracion !== undefined) return undefined;
 		const salud = actor.statsComp?.salud;
-		if (!salud?.regeneracion) return 'No te curas descansando.';
-		if (salud.actual >= saludMaxima(actor)) return 'No estás herido.';
+		if (!salud?.regeneracion) return 'Resting doesn\'t heal you.';
+		if (salud.actual >= saludMaxima(actor)) return 'You aren\'t wounded.';
 		return undefined;
 	},
 	terminada: (actor) => {

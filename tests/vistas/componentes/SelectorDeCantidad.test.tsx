@@ -16,11 +16,11 @@ function renderizar(props: Partial<React.ComponentProps<typeof SelectorDeCantida
 }
 
 function valor(): string {
-	return (screen.getByRole('textbox', { name: 'Cantidad' }) as HTMLInputElement).value;
+	return (screen.getByRole('textbox', { name: 'Amount' }) as HTMLInputElement).value;
 }
 
 function aceptar(): HTMLElement {
-	return screen.getByRole('button', { name: /Aceptar/ });
+	return screen.getByRole('button', { name: /OK/ });
 }
 
 beforeEach(() => {
@@ -35,7 +35,7 @@ describe('SelectorDeCantidad (PILI-2)', () => {
 		renderizar();
 
 		expect(valor()).toBe('30');
-		expect(screen.getByText('de 30')).toBeInTheDocument();
+		expect(screen.getByText('of 30')).toBeInTheDocument();
 	});
 
 	test('con inicial | empieza ahí', () => {
@@ -47,7 +47,7 @@ describe('SelectorDeCantidad (PILI-2)', () => {
 	test('− y ↓ restan, sin bajar de 1', () => {
 		renderizar({ inicial: 2 });
 
-		fireEvent.click(screen.getByRole('button', { name: 'Uno menos' }));
+		fireEvent.click(screen.getByRole('button', { name: 'One less' }));
 		expect(valor()).toBe('1');
 		teclear('ArrowDown');
 		teclear('ArrowLeft');
@@ -57,7 +57,7 @@ describe('SelectorDeCantidad (PILI-2)', () => {
 	test('+ y ↑ suman, sin pasar del máximo', () => {
 		renderizar({ inicial: 28 });
 
-		fireEvent.click(screen.getByRole('button', { name: 'Uno más' }));
+		fireEvent.click(screen.getByRole('button', { name: 'One more' }));
 		teclear('ArrowUp');
 		teclear('ArrowRight');
 
@@ -110,7 +110,7 @@ describe('SelectorDeCantidad (PILI-2)', () => {
 		teclear('End');
 		expect(valor()).toBe('30');
 		teclear('Home');
-		fireEvent.click(screen.getByRole('button', { name: 'Todo' }));
+		fireEvent.click(screen.getByRole('button', { name: 'All' }));
 		expect(valor()).toBe('30');
 	});
 
@@ -127,7 +127,7 @@ describe('SelectorDeCantidad (PILI-2)', () => {
 		renderizar();
 
 		teclear('Escape');
-		fireEvent.click(screen.getByRole('button', { name: /Cancelar/ }));
+		fireEvent.click(screen.getByRole('button', { name: /Cancel/ }));
 
 		expect(alCancelar).toHaveBeenCalledTimes(2);
 		expect(alConfirmar).not.toHaveBeenCalled();
@@ -136,7 +136,7 @@ describe('SelectorDeCantidad (PILI-2)', () => {
 	test('escribir en el campo | cambia la cantidad, sin pasar del máximo', () => {
 		renderizar();
 
-		fireEvent.change(screen.getByRole('textbox', { name: 'Cantidad' }), { target: { value: '45' } });
+		fireEvent.change(screen.getByRole('textbox', { name: 'Amount' }), { target: { value: '45' } });
 
 		expect(valor()).toBe('30');
 	});

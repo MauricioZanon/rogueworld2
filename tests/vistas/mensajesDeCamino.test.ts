@@ -32,13 +32,13 @@ describe('mensajes al interrumpir el camino', () => {
 	test('por un enemigo a la vista | dice a quién ve', () => {
 		Eventos.emitir('caminoInterrumpido', { actor: jugador, enemigo: goblin });
 
-		expect(texto()).toEqual([`Te detienes: ves un ${ goblin.nombreComp.nombre }.`]);
+		expect(texto()).toEqual([`You stop: you see a ${ goblin.nombreComp.nombre }.`]);
 	});
 
 	test('por daño | dice que lo hirieron', () => {
 		Eventos.emitir('caminoInterrumpido', { actor: jugador });
 
-		expect(texto()).toEqual(['Te detienes: te hirieron.']);
+		expect(texto()).toEqual(['You stop: you were hurt.']);
 	});
 
 	test('de otro actor | no hay mensaje', () => {

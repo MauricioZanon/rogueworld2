@@ -67,7 +67,7 @@ describe('mensajes de muerte (B8)', () => {
 
 		Acciones.atacar(jugador, tileGoblin, dadosFijos());
 
-		expect(textoDelUltimoMensaje()).toBe('player ha matado al goblin!');
+		expect(textoDelUltimoMensaje()).toBe('player killed the goblin!');
 	});
 
 	test('un goblin mata a otro a la vista del jugador | aparece el mensaje', () => {
@@ -77,7 +77,7 @@ describe('mensajes de muerte (B8)', () => {
 
 		Acciones.atacar(atacante, objetivo, dadosFijos({ tirada: 6 }));
 
-		expect(textoDelUltimoMensaje()).toBe('goblin ha matado al goblin!');
+		expect(textoDelUltimoMensaje()).toBe('goblin killed the goblin!');
 	});
 
 	test('un goblin mata a otro en un nivel que el jugador no ve | no aparece ningún mensaje', () => {
@@ -122,29 +122,29 @@ describe('mensajes de ataque (MSJ-1, MSJ-2, MSJ-3)', () => {
 		calcularFOV(jugador);
 	});
 
-	test('el jugador golpea | Golpeas al goblin: 3 de daño.', () => {
+	test('el jugador golpea | You hit the goblin: 3 damage.', () => {
 		Acciones.atacar(jugador, con(3, 2, 'goblin'), dadosFijos());
 
-		expect(textos()).toEqual(['Golpeas al goblin: 3 de daño.']);
+		expect(textos()).toEqual(['You hit the goblin: 3 damage.']);
 	});
 
-	test('un goblin golpea al jugador | El goblin te golpea: 2 de daño.', () => {
+	test('un goblin golpea al jugador | The goblin hits you: 2 damage.', () => {
 		const goblin = con(3, 2, 'goblin').actor;
 
 		Acciones.atacar(goblin, Mapa.obtenerTile(jugador.posicion), dadosFijos({ tirada: 4 }));
 
-		expect(textos()).toEqual(['El goblin te golpea: 2 de daño.']);
+		expect(textos()).toEqual(['The goblin hits you: 2 damage.']);
 	});
 
-	test('un goblin golpea a un zombie a la vista | El goblin golpea al zombie: 4 de daño.', () => {
+	test('un goblin golpea a un zombie a la vista | The goblin hits the zombie: 4 damage.', () => {
 		const goblin = con(5, 5, 'goblin').actor;
 
 		Acciones.atacar(goblin, con(6, 5, 'zombi'), dadosFijos({ tirada: 6 }));
 
-		expect(textos()).toEqual(['El goblin golpea al zombie: 4 de daño.']);
+		expect(textos()).toEqual(['The goblin hits the zombie: 4 damage.']);
 	});
 
-	test('los fallos | Fallas al goblin. / El goblin te falla. / El goblin falla al zombie.', () => {
+	test('los fallos | You miss the goblin. / The goblin misses you. / The goblin misses the zombie.', () => {
 		const tileGoblin = con(3, 2, 'goblin');
 		const falla = dadosFijos({ acierto: 0.99 });
 
@@ -152,7 +152,7 @@ describe('mensajes de ataque (MSJ-1, MSJ-2, MSJ-3)', () => {
 		Acciones.atacar(tileGoblin.actor, Mapa.obtenerTile(jugador.posicion), falla);
 		Acciones.atacar(tileGoblin.actor, con(4, 2, 'zombi'), falla);
 
-		expect(textos()).toEqual(['El goblin falla al zombie.', 'El goblin te falla.', 'Fallas al goblin.']);
+		expect(textos()).toEqual(['The goblin misses the zombie.', 'The goblin misses you.', 'You miss the goblin.']);
 	});
 
 	test('un crítico | el mensaje empieza con ¡Crítico!', () => {
@@ -161,7 +161,7 @@ describe('mensajes de ataque (MSJ-1, MSJ-2, MSJ-3)', () => {
 
 		Acciones.atacar(jugador, Mapa.obtenerTile(goblin.posicion), dadosFijos({ critico: 0 }));
 
-		expect(textos()).toEqual(['¡Crítico! Golpeas al goblin: 6 de daño.']);
+		expect(textos()).toEqual(['Critical! You hit the goblin: 6 damage.']);
 	});
 
 	test('la armadura absorbe todo el golpe | pero no le haces daño', () => {
@@ -171,17 +171,17 @@ describe('mensajes de ataque (MSJ-1, MSJ-2, MSJ-3)', () => {
 		Acciones.atacar(con(4, 3, 'goblin').actor, tileEsqueleto, dadosFijos({ tirada: 3 }));
 
 		expect(textos()).toEqual([
-			'El goblin golpea al skeleton, pero no le hace daño.',
-			'Golpeas al skeleton, pero no le haces daño.',
+			'The goblin hits the skeleton, but does no damage.',
+			'You hit the skeleton, but you do no damage.',
 		]);
 	});
 
-	test('el jugador no recibe daño | El goblin te golpea, pero no te hace daño.', () => {
+	test('el jugador no recibe daño | The goblin hits you, but does no damage.', () => {
 		Stats.agregarModificador(jugador, { fuente: 'test', nombre: 'test', stat: 'armadura', tipo: 'suma', valor: 10 });
 
 		Acciones.atacar(con(3, 2, 'goblin').actor, Mapa.obtenerTile(jugador.posicion), dadosFijos());
 
-		expect(textos()).toEqual(['El goblin te golpea, pero no te hace daño.']);
+		expect(textos()).toEqual(['The goblin hits you, but does no damage.']);
 	});
 
 	test('un golpe que mata | solo el mensaje de la muerte', () => {
@@ -190,7 +190,7 @@ describe('mensajes de ataque (MSJ-1, MSJ-2, MSJ-3)', () => {
 
 		Acciones.atacar(jugador, tileGoblin, dadosFijos());
 
-		expect(textos()).toEqual(['player ha matado al goblin!']);
+		expect(textos()).toEqual(['player killed the goblin!']);
 	});
 
 	test('dos goblins pelean donde el jugador no ve | no deja mensaje; a la vista, sí', () => {
@@ -205,7 +205,7 @@ describe('mensajes de ataque (MSJ-1, MSJ-2, MSJ-3)', () => {
 		expect(textos()).toEqual([]);
 
 		Acciones.atacar(con(5, 5, 'goblin').actor, con(5, 6, 'goblin'), dadosFijos({ tirada: 6 }));
-		expect(textos()).toEqual(['El goblin golpea al goblin: 4 de daño.']);
+		expect(textos()).toEqual(['The goblin hits the goblin: 4 damage.']);
 	});
 
 	test('lo que le pasa al jugador | se distingue por el texto, en segunda persona, y además por el color', () => {

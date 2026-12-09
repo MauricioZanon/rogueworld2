@@ -72,11 +72,11 @@ describe('reasignar teclas (AYUDA-2, AYUDA-3)', () => {
 	});
 
 	test('evaluarTecla con la tecla de la ayuda | la rechaza: no se puede reasignar', () => {
-		expect(evaluarTecla('esperar', '?')).toEqual({ tipo: 'rechazar', motivo: expect.stringMatching(/Ayuda/) });
+		expect(evaluarTecla('esperar', '?')).toEqual({ tipo: 'rechazar', motivo: expect.stringMatching(/Help/) });
 	});
 
 	test('evaluarTecla con una tecla que ya es del comando | la rechaza', () => {
-		expect(evaluarTecla('recoger', 'g')).toEqual({ tipo: 'rechazar', motivo: expect.stringMatching(/Ya es/) });
+		expect(evaluarTecla('recoger', 'g')).toEqual({ tipo: 'rechazar', motivo: expect.stringMatching(/already/) });
 	});
 
 	test('la ayuda no se puede cambiar', () => {

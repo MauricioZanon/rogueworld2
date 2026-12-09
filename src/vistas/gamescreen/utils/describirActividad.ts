@@ -29,9 +29,9 @@ export function actividadParaElSidebar(actor: Entidad): ActividadMostrada | null
 	const definicion = Actividades.obtener(actividad.id);
 	const progreso = Actividades.progreso(actor);
 	const detalle = progreso.tipo === 'tiempo'
-		? `${ duracionLegible(progreso.transcurrido) } de ${ duracionLegible(progreso.total) }`
+		? `${ duracionLegible(progreso.transcurrido) } of ${ duracionLegible(progreso.total) }`
 		// Hacia arriba, como la vida del sidebar.
-		: `Vida ${ Math.ceil(progreso.actual) } / ${ progreso.maxima }`;
+		: `Health ${ Math.ceil(progreso.actual) } / ${ progreso.maxima }`;
 	const enCurso = actividad.pausa === undefined;
 	const mostrada: ActividadMostrada = {
 		nombre: enCurso ? definicion.gerundio : mayuscula(definicion.verbo),

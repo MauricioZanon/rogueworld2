@@ -73,27 +73,27 @@ export default function SelectorDeCantidad({ maximo, inicial = maximo, detalle, 
 	});
 
 	return (
-		<div className="selector-de-cantidad" role="group" aria-label="Elegir la cantidad">
+		<div className="selector-de-cantidad" role="group" aria-label="Choose the amount">
 			<div className="selector-fila">
-				<button className="boton-dialogo" aria-label="Uno menos" title={ `Uno menos (${ mostrarTecla('ArrowDown') })` } onClick={ () => sumar(-1) }>−</button>
+				<button className="boton-dialogo" aria-label="One less" title={ `One less (${ mostrarTecla('ArrowDown') })` } onClick={ () => sumar(-1) }>−</button>
 				<input
 					className="selector-campo"
-					aria-label="Cantidad"
+					aria-label="Amount"
 					type="text"
 					inputMode="numeric"
 					value={ texto }
 					onChange={ (evento) => cambiar(evento.target.value) }
 				/>
-				<button className="boton-dialogo" aria-label="Uno más" title={ `Uno más (${ mostrarTecla('ArrowUp') })` } onClick={ () => sumar(1) }>+</button>
-				<span className="selector-maximo">de { maximo }</span>
-				<button className="boton-dialogo" aria-label="Todo" title={ `Todo (${ mostrarTecla(TODAS) })` } onClick={ () => cambiar(String(maximo), true) }>
-					Todo ({ mostrarTecla(TODAS) })
+				<button className="boton-dialogo" aria-label="One more" title={ `One more (${ mostrarTecla('ArrowUp') })` } onClick={ () => sumar(1) }>+</button>
+				<span className="selector-maximo">of { maximo }</span>
+				<button className="boton-dialogo" aria-label="All" title={ `All (${ mostrarTecla(TODAS) })` } onClick={ () => cambiar(String(maximo), true) }>
+					All ({ mostrarTecla(TODAS) })
 				</button>
 			</div>
 			{ detalle && cantidad !== null && <div className="selector-detalle">{ detalle(cantidad) }</div> }
 			<div className="dialogo-botones">
-				<button className="boton-dialogo" disabled={ cantidad === null } onClick={ confirmar }>Aceptar ({ mostrarTecla(TECLA_ACEPTAR) })</button>
-				<button className="boton-dialogo" onClick={ alCancelar }>Cancelar ({ mostrarTecla(TECLA_SALIR) })</button>
+				<button className="boton-dialogo" disabled={ cantidad === null } onClick={ confirmar }>OK ({ mostrarTecla(TECLA_ACEPTAR) })</button>
+				<button className="boton-dialogo" onClick={ alCancelar }>Cancel ({ mostrarTecla(TECLA_SALIR) })</button>
 			</div>
 		</div>
 	);
