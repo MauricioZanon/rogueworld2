@@ -41,11 +41,15 @@
 								"pesoMaximo",
 								"velocidad",
 								"rangoVision",
+								"visionEnLaOscuridad",
 								"punteria",
 								"esquiva",
 								"armadura",
 								"critico",
-								"aprendizaje"
+								"aprendizaje",
+								"ritmoDeRecoleccion",
+								"forzarCerraduras",
+								"ritmoDeCrafteo"
 							]
 						},
 						"tipo": {
@@ -87,6 +91,9 @@
 					"cada"
 				],
 				"additionalProperties": false
+			},
+			"alVencer": {
+				"type": "string"
 			}
 		},
 		"required": [

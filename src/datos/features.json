@@ -47,6 +47,9 @@
 		"renderComp": {
 			"simbolo": "=",
 			"colorSimbolo": "#c8c0a8"
+		},
+		"contenedor": {
+			"capacidad": 50
 		}
 	},
 	{
@@ -69,6 +72,417 @@
 		"renderComp": {
 			"simbolo": "_",
 			"colorSimbolo": "#b05cd6"
+		}
+	},
+	{
+		"id": "fuego",
+		"tipo": "FEATURE",
+		"nombreComp": {
+			"nombre": "fire"
+		},
+		"renderComp": {
+			"simbolo": "^",
+			"colorSimbolo": "#ff6a1f"
+		},
+		"flags": [
+			"QUEMA"
+		],
+		"luzComp": {
+			"radio": 3
+		}
+	},
+	{
+		"id": "fogata",
+		"tipo": "FEATURE",
+		"nombreComp": {
+			"nombre": "campfire"
+		},
+		"renderComp": {
+			"simbolo": "&",
+			"colorSimbolo": "#ff8c2e"
+		},
+		"flags": [
+			"QUEMA"
+		],
+		"luzComp": {
+			"radio": 6
+		},
+		"desarmar": {
+			"tiempo": 30,
+			"da": [
+				{
+					"id": "piedra",
+					"cantidad": 3
+				}
+			]
+		}
+	},
+	{
+		"id": "brasero",
+		"tipo": "FEATURE",
+		"nombreComp": {
+			"nombre": "brazier"
+		},
+		"renderComp": {
+			"simbolo": "&",
+			"colorSimbolo": "#ffc04d"
+		},
+		"flags": [
+			"QUEMA"
+		],
+		"luzComp": {
+			"radio": 5
+		}
+	},
+	{
+		"id": "arbusto_bayas",
+		"tipo": "FEATURE",
+		"nombreComp": {
+			"nombre": "berry bush"
+		},
+		"renderComp": {
+			"simbolo": "*",
+			"colorSimbolo": "#c2335a"
+		},
+		"recoleccion": {
+			"accion": "Pick berries from the bush",
+			"gerundio": "Picking berries",
+			"tiempo": 30,
+			"da": [
+				{
+					"id": "baya",
+					"cantidad": {
+						"min": 3,
+						"max": 6
+					}
+				}
+			],
+			"queda": "arbusto"
+		}
+	},
+	{
+		"id": "planta_milenrama",
+		"tipo": "FEATURE",
+		"nombreComp": {
+			"nombre": "yarrow plant"
+		},
+		"renderComp": {
+			"simbolo": "\"",
+			"colorSimbolo": "#e6e0a8"
+		},
+		"recoleccion": {
+			"accion": "Pick the yarrow",
+			"gerundio": "Picking yarrow",
+			"tiempo": 10,
+			"da": [
+				{
+					"id": "milenrama",
+					"cantidad": {
+						"min": 1,
+						"max": 3
+					}
+				}
+			]
+		}
+	},
+	{
+		"id": "arbusto",
+		"tipo": "FEATURE",
+		"nombreComp": {
+			"nombre": "bush"
+		},
+		"renderComp": {
+			"simbolo": "*",
+			"colorSimbolo": "#4f8a3c"
+		}
+	},
+	{
+		"id": "ramas_caidas",
+		"tipo": "FEATURE",
+		"nombreComp": {
+			"nombre": "fallen branches"
+		},
+		"renderComp": {
+			"simbolo": "/",
+			"colorSimbolo": "#a0703c"
+		},
+		"recoleccion": {
+			"accion": "Gather the fallen branches",
+			"gerundio": "Gathering branches",
+			"tiempo": 15,
+			"da": [
+				{
+					"id": "rama",
+					"cantidad": {
+						"min": 1,
+						"max": 3
+					}
+				}
+			]
+		}
+	},
+	{
+		"id": "piedras_sueltas",
+		"tipo": "FEATURE",
+		"nombreComp": {
+			"nombre": "loose stones"
+		},
+		"renderComp": {
+			"simbolo": ":",
+			"colorSimbolo": "#9a9a9a"
+		},
+		"recoleccion": {
+			"accion": "Gather the loose stones",
+			"gerundio": "Gathering stones",
+			"tiempo": 15,
+			"da": [
+				{
+					"id": "piedra",
+					"cantidad": {
+						"min": 2,
+						"max": 4
+					}
+				}
+			]
+		}
+	},
+	{
+		"id": "palanca_arriba",
+		"tipo": "FEATURE",
+		"nombreComp": {
+			"nombre": "lever"
+		},
+		"renderComp": {
+			"simbolo": "/",
+			"colorSimbolo": "#c8b27a"
+		},
+		"mecanismo": {
+			"accion": "Pull the lever",
+			"alterna": [
+				{
+					"de": "rastrillo_cerrado",
+					"a": "rastrillo_abierto"
+				}
+			],
+			"radio": 30,
+			"queda": "palanca_abajo"
+		}
+	},
+	{
+		"id": "palanca_abajo",
+		"tipo": "FEATURE",
+		"nombreComp": {
+			"nombre": "lever"
+		},
+		"renderComp": {
+			"simbolo": "\\",
+			"colorSimbolo": "#c8b27a"
+		},
+		"mecanismo": {
+			"accion": "Push the lever back",
+			"alterna": [
+				{
+					"de": "rastrillo_abierto",
+					"a": "rastrillo_cerrado"
+				}
+			],
+			"radio": 30,
+			"queda": "palanca_arriba"
+		}
+	},
+	{
+		"id": "cama",
+		"tipo": "FEATURE",
+		"nombreComp": {
+			"nombre": "straw bed"
+		},
+		"renderComp": {
+			"simbolo": "=",
+			"colorSimbolo": "#d2b06e"
+		},
+		"cama": {
+			"descanso": 1.5
+		},
+		"desarmar": {
+			"herramienta": {
+				"cualidad": "MARTILLAR",
+				"nivel": 1
+			},
+			"tiempo": 120,
+			"da": [
+				{
+					"id": "tronco"
+				}
+			]
+		}
+	},
+	{
+		"id": "banco_trabajo",
+		"tipo": "FEATURE",
+		"nombreComp": {
+			"nombre": "workbench"
+		},
+		"renderComp": {
+			"simbolo": "π",
+			"colorSimbolo": "#b5895a"
+		},
+		"desarmar": {
+			"herramienta": {
+				"cualidad": "MARTILLAR",
+				"nivel": 1
+			},
+			"tiempo": 180,
+			"da": [
+				{
+					"id": "tronco",
+					"cantidad": 2
+				}
+			]
+		}
+	},
+	{
+		"id": "horno",
+		"tipo": "FEATURE",
+		"nombreComp": {
+			"nombre": "furnace"
+		},
+		"renderComp": {
+			"simbolo": "∩",
+			"colorSimbolo": "#e07b39"
+		},
+		"luzComp": {
+			"radio": 2
+		},
+		"desarmar": {
+			"tiempo": 300,
+			"da": [
+				{
+					"id": "piedra",
+					"cantidad": 6
+				}
+			]
+		}
+	},
+	{
+		"id": "yunque",
+		"tipo": "FEATURE",
+		"nombreComp": {
+			"nombre": "anvil"
+		},
+		"renderComp": {
+			"simbolo": "¬",
+			"colorSimbolo": "#9a9eab"
+		},
+		"desarmar": {
+			"herramienta": {
+				"cualidad": "MARTILLAR",
+				"nivel": 2
+			},
+			"tiempo": 600,
+			"da": [
+				{
+					"id": "lingote_hierro",
+					"cantidad": 3
+				}
+			]
+		}
+	},
+	{
+		"id": "cofre",
+		"tipo": "FEATURE",
+		"nombreComp": {
+			"nombre": "wooden chest"
+		},
+		"renderComp": {
+			"simbolo": "≡",
+			"colorSimbolo": "#b07b45"
+		},
+		"contenedor": {
+			"capacidad": 60
+		},
+		"desarmar": {
+			"herramienta": {
+				"cualidad": "MARTILLAR",
+				"nivel": 1
+			},
+			"tiempo": 180,
+			"da": [
+				{
+					"id": "tronco",
+					"cantidad": 2
+				}
+			]
+		}
+	},
+	{
+		"id": "cofre_cerrado",
+		"tipo": "FEATURE",
+		"nombreComp": {
+			"nombre": "wooden chest"
+		},
+		"renderComp": {
+			"simbolo": "≡",
+			"colorSimbolo": "#c9a23f"
+		},
+		"contenedor": {
+			"capacidad": 60
+		},
+		"cerradura": {
+			"dificultad": 20,
+			"queda": "cofre",
+			"rota": "cofre_roto"
+		}
+	},
+	{
+		"id": "cofre_roto",
+		"tipo": "FEATURE",
+		"nombreComp": {
+			"nombre": "broken chest"
+		},
+		"renderComp": {
+			"simbolo": "≡",
+			"colorSimbolo": "#7a5634"
+		},
+		"contenedor": {
+			"capacidad": 60
+		},
+		"desarmar": {
+			"herramienta": {
+				"cualidad": "MARTILLAR",
+				"nivel": 1
+			},
+			"tiempo": 120,
+			"da": [
+				{
+					"id": "tronco"
+				}
+			]
+		}
+	},
+	{
+		"id": "barril",
+		"tipo": "FEATURE",
+		"nombreComp": {
+			"nombre": "barrel"
+		},
+		"renderComp": {
+			"simbolo": "0",
+			"colorSimbolo": "#9a6a3a"
+		},
+		"contenedor": {
+			"capacidad": 40
+		},
+		"desarmar": {
+			"herramienta": {
+				"cualidad": "MARTILLAR",
+				"nivel": 1
+			},
+			"tiempo": 120,
+			"da": [
+				{
+					"id": "tronco"
+				}
+			]
 		}
 	}
 ]

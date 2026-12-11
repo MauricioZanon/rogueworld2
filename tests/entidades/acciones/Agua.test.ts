@@ -11,6 +11,9 @@ import { calcularFOV } from '../../../src/utils/FOV/FOV';
 import { aStar } from '../../../src/utils/path-finding/AStar';
 import RNG from '../../../src/utils/RNG/RNG';
 import { Eventos, EventosDeJuego } from '../../../src/utils/eventos/Eventos';
+import { conTodoIluminado } from '../../luzDePrueba';
+
+conTodoIluminado();
 
 const Z = 1;
 

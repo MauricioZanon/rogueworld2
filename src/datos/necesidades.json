@@ -1,0 +1,92 @@
+[
+	{
+		"id": "hambre",
+		"nombre": "hunger",
+		"normal": "Not hungry",
+		"alivio": "You are no longer hungry.",
+		"porMinuto": 1,
+		"porMinutoDurmiendo": 0.5,
+		"inicial": 180,
+		"umbrales": [
+			{
+				"desde": 360,
+				"efecto": "hambriento",
+				"aviso": "You are getting hungry. Eat something soon."
+			},
+			{
+				"desde": 1440,
+				"efecto": "muy_hambriento",
+				"aviso": "You are very hungry: it is weakening you."
+			},
+			{
+				"desde": 2880,
+				"efecto": "famelico",
+				"aviso": "You are starving! Eat something or you will die."
+			}
+		],
+		"muerte": {
+			"en": 4320,
+			"causa": "starvation"
+		}
+	},
+	{
+		"id": "sed",
+		"nombre": "thirst",
+		"normal": "Not thirsty",
+		"alivio": "You are no longer thirsty.",
+		"porMinuto": 1,
+		"porMinutoDurmiendo": 0.5,
+		"inicial": 120,
+		"umbrales": [
+			{
+				"desde": 240,
+				"efecto": "sediento",
+				"aviso": "You are getting thirsty. Drink something soon."
+			},
+			{
+				"desde": 720,
+				"efecto": "muy_sediento",
+				"aviso": "You are very thirsty: it is weakening you."
+			},
+			{
+				"desde": 1440,
+				"efecto": "deshidratado",
+				"aviso": "You are dehydrated! Drink something or you will die."
+			}
+		],
+		"muerte": {
+			"en": 2160,
+			"causa": "dehydration"
+		}
+	},
+	{
+		"id": "cansancio",
+		"nombre": "fatigue",
+		"normal": "Rested",
+		"alivio": "You feel rested.",
+		"porMinuto": 1,
+		"porMinutoDurmiendo": -3,
+		"inicial": 360,
+		"umbrales": [
+			{
+				"desde": 960,
+				"efecto": "cansado",
+				"aviso": "You are getting tired. Sleep when you can."
+			},
+			{
+				"desde": 1440,
+				"efecto": "muy_cansado",
+				"aviso": "You are very tired: it is weakening you."
+			},
+			{
+				"desde": 2160,
+				"efecto": "exhausto",
+				"aviso": "You are exhausted! Sleep or you will die."
+			}
+		],
+		"muerte": {
+			"en": 2880,
+			"causa": "exhaustion"
+		}
+	}
+]

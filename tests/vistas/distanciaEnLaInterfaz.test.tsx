@@ -27,6 +27,9 @@ import { combateParaElSidebar } from '../../src/vistas/gamescreen/utils/describi
 import { textoDeAtaque } from '../../src/vistas/gamescreen/utils/mensajesDeCombate';
 import { escucharItems } from '../../src/vistas/gamescreen/utils/mensajesDeItems';
 import { sincronizarTooltip } from '../../src/vistas/gamescreen/utils/tooltip';
+import { conTodoIluminado } from '../luzDePrueba';
+
+conTodoIluminado();
 
 /** Los ataques a distancia en la interfaz (spec `specs/archivo/ataques-a-distancia.md`, punto 4). */
 

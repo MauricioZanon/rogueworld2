@@ -60,7 +60,13 @@
 								"SUBIDA",
 								"BAJADA",
 								"JUGADOR",
-								"ABRE_PUERTAS"
+								"ABRE_PUERTAS",
+								"AGUA",
+								"QUEMA",
+								"ENCENDEDOR",
+								"ANIMAL",
+								"ROMPE_PUERTAS",
+								"LEE"
 							]
 						}
 					},
@@ -122,11 +128,15 @@
 												"pesoMaximo",
 												"velocidad",
 												"rangoVision",
+												"visionEnLaOscuridad",
 												"punteria",
 												"esquiva",
 												"armadura",
 												"critico",
-												"aprendizaje"
+												"aprendizaje",
+												"ritmoDeRecoleccion",
+												"forzarCerraduras",
+												"ritmoDeCrafteo"
 											]
 										},
 										"tipo": {
@@ -182,6 +192,31 @@
 										"items": {
 											"type": "string"
 										}
+									},
+									"alGolpear": {
+										"type": "array",
+										"items": {
+											"type": "object",
+											"properties": {
+												"chance": {
+													"type": "number",
+													"minimum": 1,
+													"maximum": 100
+												},
+												"efectos": {
+													"minItems": 1,
+													"type": "array",
+													"items": {
+														"type": "string"
+													}
+												}
+											},
+											"required": [
+												"chance",
+												"efectos"
+											],
+											"additionalProperties": false
+										}
 									}
 								},
 								"required": [
@@ -190,6 +225,31 @@
 									"municion"
 								],
 								"additionalProperties": false
+							},
+							"alGolpear": {
+								"type": "array",
+								"items": {
+									"type": "object",
+									"properties": {
+										"chance": {
+											"type": "number",
+											"minimum": 1,
+											"maximum": 100
+										},
+										"efectos": {
+											"minItems": 1,
+											"type": "array",
+											"items": {
+												"type": "string"
+											}
+										}
+									},
+									"required": [
+										"chance",
+										"efectos"
+									],
+									"additionalProperties": false
+								}
 							}
 						},
 						"required": [
@@ -235,11 +295,15 @@
 												"pesoMaximo",
 												"velocidad",
 												"rangoVision",
+												"visionEnLaOscuridad",
 												"punteria",
 												"esquiva",
 												"armadura",
 												"critico",
-												"aprendizaje"
+												"aprendizaje",
+												"ritmoDeRecoleccion",
+												"forzarCerraduras",
+												"ritmoDeCrafteo"
 											]
 										},
 										"tipo": {
@@ -296,6 +360,20 @@
 								"items": {
 									"type": "string"
 								}
+							},
+							"alivia": {
+								"type": "object",
+								"propertyNames": {
+									"type": "string"
+								},
+								"additionalProperties": {
+									"type": "number",
+									"exclusiveMinimum": 0
+								}
+							},
+							"tiempo": {
+								"type": "number",
+								"exclusiveMinimum": 0
 							}
 						},
 						"required": [
@@ -325,10 +403,205 @@
 									"max"
 								],
 								"additionalProperties": false
+							},
+							"alGolpear": {
+								"type": "array",
+								"items": {
+									"type": "object",
+									"properties": {
+										"chance": {
+											"type": "number",
+											"minimum": 1,
+											"maximum": 100
+										},
+										"efectos": {
+											"minItems": 1,
+											"type": "array",
+											"items": {
+												"type": "string"
+											}
+										}
+									},
+									"required": [
+										"chance",
+										"efectos"
+									],
+									"additionalProperties": false
+								}
 							}
 						},
 						"required": [
 							"daño"
+						],
+						"additionalProperties": false
+					},
+					"luzComp": {
+						"type": "object",
+						"properties": {
+							"radio": {
+								"type": "integer",
+								"minimum": 1,
+								"maximum": 10
+							},
+							"duracion": {
+								"type": "number",
+								"exclusiveMinimum": 0
+							},
+							"recarga": {
+								"type": "string"
+							},
+							"prendeFuego": {
+								"type": "boolean"
+							}
+						},
+						"required": [
+							"radio",
+							"duracion"
+						],
+						"additionalProperties": false
+					},
+					"cualidades": {
+						"type": "object",
+						"propertyNames": {
+							"type": "string",
+							"enum": [
+								"CORTAR",
+								"TALAR",
+								"CAVAR",
+								"GANZUA",
+								"HACER_PALANCA",
+								"MARTILLAR"
+							]
+						},
+						"additionalProperties": {
+							"type": "integer",
+							"minimum": 1,
+							"maximum": 9007199254740991
+						}
+					},
+					"recoleccion": {
+						"type": "object",
+						"properties": {
+							"accion": {
+								"type": "string",
+								"pattern": "\\S"
+							},
+							"gerundio": {
+								"type": "string",
+								"pattern": "\\S"
+							},
+							"herramienta": {
+								"type": "object",
+								"properties": {
+									"cualidad": {
+										"type": "string",
+										"enum": [
+											"CORTAR",
+											"TALAR",
+											"CAVAR",
+											"GANZUA",
+											"HACER_PALANCA",
+											"MARTILLAR"
+										]
+									},
+									"nivel": {
+										"type": "integer",
+										"minimum": 1,
+										"maximum": 9007199254740991
+									}
+								},
+								"required": [
+									"cualidad",
+									"nivel"
+								],
+								"additionalProperties": false
+							},
+							"tiempo": {
+								"type": "number",
+								"exclusiveMinimum": 0
+							},
+							"da": {
+								"type": "array",
+								"items": {
+									"type": "object",
+									"properties": {
+										"id": {
+											"type": "string"
+										},
+										"cantidad": {
+											"anyOf": [
+												{
+													"type": "integer",
+													"minimum": 1,
+													"maximum": 9007199254740991
+												},
+												{
+													"type": "object",
+													"properties": {
+														"min": {
+															"type": "integer",
+															"minimum": 1,
+															"maximum": 9007199254740991
+														},
+														"max": {
+															"type": "integer",
+															"minimum": 1,
+															"maximum": 9007199254740991
+														}
+													},
+													"required": [
+														"min",
+														"max"
+													],
+													"additionalProperties": false
+												}
+											]
+										}
+									},
+									"required": [
+										"id"
+									],
+									"additionalProperties": false
+								}
+							},
+							"queda": {
+								"type": "string"
+							}
+						},
+						"required": [
+							"accion",
+							"gerundio",
+							"tiempo",
+							"da"
+						],
+						"additionalProperties": false
+					},
+					"perecedero": {
+						"type": "number",
+						"exclusiveMinimum": 0
+					},
+					"lecturaComp": {
+						"type": "object",
+						"properties": {
+							"recetas": {
+								"minItems": 1,
+								"type": "array",
+								"items": {
+									"type": "string"
+								}
+							},
+							"tiempo": {
+								"type": "number",
+								"exclusiveMinimum": 0
+							},
+							"soloDibujos": {
+								"type": "boolean",
+								"const": true
+							}
+						},
+						"required": [
+							"recetas",
+							"tiempo"
 						],
 						"additionalProperties": false
 					}
@@ -392,7 +665,13 @@
 								"SUBIDA",
 								"BAJADA",
 								"JUGADOR",
-								"ABRE_PUERTAS"
+								"ABRE_PUERTAS",
+								"AGUA",
+								"QUEMA",
+								"ENCENDEDOR",
+								"ANIMAL",
+								"ROMPE_PUERTAS",
+								"LEE"
 							]
 						}
 					},
@@ -450,11 +729,15 @@
 												"pesoMaximo",
 												"velocidad",
 												"rangoVision",
+												"visionEnLaOscuridad",
 												"punteria",
 												"esquiva",
 												"armadura",
 												"critico",
-												"aprendizaje"
+												"aprendizaje",
+												"ritmoDeRecoleccion",
+												"forzarCerraduras",
+												"ritmoDeCrafteo"
 											]
 										},
 										"tipo": {
@@ -506,9 +789,59 @@
 										"items": {
 											"type": "string"
 										}
+									},
+									"alGolpear": {
+										"type": "array",
+										"items": {
+											"type": "object",
+											"properties": {
+												"chance": {
+													"type": "number",
+													"minimum": 1,
+													"maximum": 100
+												},
+												"efectos": {
+													"minItems": 1,
+													"type": "array",
+													"items": {
+														"type": "string"
+													}
+												}
+											},
+											"required": [
+												"chance",
+												"efectos"
+											],
+											"additionalProperties": false
+										}
 									}
 								},
 								"additionalProperties": false
+							},
+							"alGolpear": {
+								"type": "array",
+								"items": {
+									"type": "object",
+									"properties": {
+										"chance": {
+											"type": "number",
+											"minimum": 1,
+											"maximum": 100
+										},
+										"efectos": {
+											"minItems": 1,
+											"type": "array",
+											"items": {
+												"type": "string"
+											}
+										}
+									},
+									"required": [
+										"chance",
+										"efectos"
+									],
+									"additionalProperties": false
+								}
 							}
 						},
 						"additionalProperties": false
@@ -550,11 +883,15 @@
 												"pesoMaximo",
 												"velocidad",
 												"rangoVision",
+												"visionEnLaOscuridad",
 												"punteria",
 												"esquiva",
 												"armadura",
 												"critico",
-												"aprendizaje"
+												"aprendizaje",
+												"ritmoDeRecoleccion",
+												"forzarCerraduras",
+												"ritmoDeCrafteo"
 											]
 										},
 										"tipo": {
@@ -608,6 +945,20 @@
 								"items": {
 									"type": "string"
 								}
+							},
+							"alivia": {
+								"type": "object",
+								"propertyNames": {
+									"type": "string"
+								},
+								"additionalProperties": {
+									"type": "number",
+									"exclusiveMinimum": 0
+								}
+							},
+							"tiempo": {
+								"type": "number",
+								"exclusiveMinimum": 0
 							}
 						},
 						"additionalProperties": false
@@ -630,6 +981,183 @@
 									}
 								},
 								"additionalProperties": false
+							},
+							"alGolpear": {
+								"type": "array",
+								"items": {
+									"type": "object",
+									"properties": {
+										"chance": {
+											"type": "number",
+											"minimum": 1,
+											"maximum": 100
+										},
+										"efectos": {
+											"minItems": 1,
+											"type": "array",
+											"items": {
+												"type": "string"
+											}
+										}
+									},
+									"required": [
+										"chance",
+										"efectos"
+									],
+									"additionalProperties": false
+								}
+							}
+						},
+						"additionalProperties": false
+					},
+					"luzComp": {
+						"type": "object",
+						"properties": {
+							"radio": {
+								"type": "integer",
+								"minimum": 1,
+								"maximum": 10
+							},
+							"duracion": {
+								"type": "number",
+								"exclusiveMinimum": 0
+							},
+							"recarga": {
+								"type": "string"
+							},
+							"prendeFuego": {
+								"type": "boolean"
+							}
+						},
+						"additionalProperties": false
+					},
+					"cualidades": {
+						"type": "object",
+						"propertyNames": {
+							"type": "string",
+							"enum": [
+								"CORTAR",
+								"TALAR",
+								"CAVAR",
+								"GANZUA",
+								"HACER_PALANCA",
+								"MARTILLAR"
+							]
+						},
+						"additionalProperties": {
+							"type": "integer",
+							"minimum": 1,
+							"maximum": 9007199254740991
+						}
+					},
+					"recoleccion": {
+						"type": "object",
+						"properties": {
+							"accion": {
+								"type": "string",
+								"pattern": "\\S"
+							},
+							"gerundio": {
+								"type": "string",
+								"pattern": "\\S"
+							},
+							"herramienta": {
+								"type": "object",
+								"properties": {
+									"cualidad": {
+										"type": "string",
+										"enum": [
+											"CORTAR",
+											"TALAR",
+											"CAVAR",
+											"GANZUA",
+											"HACER_PALANCA",
+											"MARTILLAR"
+										]
+									},
+									"nivel": {
+										"type": "integer",
+										"minimum": 1,
+										"maximum": 9007199254740991
+									}
+								},
+								"additionalProperties": false
+							},
+							"tiempo": {
+								"type": "number",
+								"exclusiveMinimum": 0
+							},
+							"da": {
+								"type": "array",
+								"items": {
+									"type": "object",
+									"properties": {
+										"id": {
+											"type": "string"
+										},
+										"cantidad": {
+											"anyOf": [
+												{
+													"type": "integer",
+													"minimum": 1,
+													"maximum": 9007199254740991
+												},
+												{
+													"type": "object",
+													"properties": {
+														"min": {
+															"type": "integer",
+															"minimum": 1,
+															"maximum": 9007199254740991
+														},
+														"max": {
+															"type": "integer",
+															"minimum": 1,
+															"maximum": 9007199254740991
+														}
+													},
+													"required": [
+														"min",
+														"max"
+													],
+													"additionalProperties": false
+												}
+											]
+										}
+									},
+									"required": [
+										"id"
+									],
+									"additionalProperties": false
+								}
+							},
+							"queda": {
+								"type": "string"
+							}
+						},
+						"additionalProperties": false
+					},
+					"perecedero": {
+						"type": "number",
+						"exclusiveMinimum": 0
+					},
+					"lecturaComp": {
+						"type": "object",
+						"properties": {
+							"recetas": {
+								"minItems": 1,
+								"type": "array",
+								"items": {
+									"type": "string"
+								}
+							},
+							"tiempo": {
+								"type": "number",
+								"exclusiveMinimum": 0
+							},
+							"soloDibujos": {
+								"type": "boolean",
+								"const": true
 							}
 						},
 						"additionalProperties": false
@@ -698,7 +1226,13 @@
 								"SUBIDA",
 								"BAJADA",
 								"JUGADOR",
-								"ABRE_PUERTAS"
+								"ABRE_PUERTAS",
+								"AGUA",
+								"QUEMA",
+								"ENCENDEDOR",
+								"ANIMAL",
+								"ROMPE_PUERTAS",
+								"LEE"
 							]
 						}
 					},
@@ -756,11 +1290,15 @@
 												"pesoMaximo",
 												"velocidad",
 												"rangoVision",
+												"visionEnLaOscuridad",
 												"punteria",
 												"esquiva",
 												"armadura",
 												"critico",
-												"aprendizaje"
+												"aprendizaje",
+												"ritmoDeRecoleccion",
+												"forzarCerraduras",
+												"ritmoDeCrafteo"
 											]
 										},
 										"tipo": {
@@ -812,9 +1350,59 @@
 										"items": {
 											"type": "string"
 										}
+									},
+									"alGolpear": {
+										"type": "array",
+										"items": {
+											"type": "object",
+											"properties": {
+												"chance": {
+													"type": "number",
+													"minimum": 1,
+													"maximum": 100
+												},
+												"efectos": {
+													"minItems": 1,
+													"type": "array",
+													"items": {
+														"type": "string"
+													}
+												}
+											},
+											"required": [
+												"chance",
+												"efectos"
+											],
+											"additionalProperties": false
+										}
 									}
 								},
 								"additionalProperties": false
+							},
+							"alGolpear": {
+								"type": "array",
+								"items": {
+									"type": "object",
+									"properties": {
+										"chance": {
+											"type": "number",
+											"minimum": 1,
+											"maximum": 100
+										},
+										"efectos": {
+											"minItems": 1,
+											"type": "array",
+											"items": {
+												"type": "string"
+											}
+										}
+									},
+									"required": [
+										"chance",
+										"efectos"
+									],
+									"additionalProperties": false
+								}
 							}
 						},
 						"additionalProperties": false
@@ -856,11 +1444,15 @@
 												"pesoMaximo",
 												"velocidad",
 												"rangoVision",
+												"visionEnLaOscuridad",
 												"punteria",
 												"esquiva",
 												"armadura",
 												"critico",
-												"aprendizaje"
+												"aprendizaje",
+												"ritmoDeRecoleccion",
+												"forzarCerraduras",
+												"ritmoDeCrafteo"
 											]
 										},
 										"tipo": {
@@ -914,6 +1506,20 @@
 								"items": {
 									"type": "string"
 								}
+							},
+							"alivia": {
+								"type": "object",
+								"propertyNames": {
+									"type": "string"
+								},
+								"additionalProperties": {
+									"type": "number",
+									"exclusiveMinimum": 0
+								}
+							},
+							"tiempo": {
+								"type": "number",
+								"exclusiveMinimum": 0
 							}
 						},
 						"additionalProperties": false
@@ -936,6 +1542,183 @@
 									}
 								},
 								"additionalProperties": false
+							},
+							"alGolpear": {
+								"type": "array",
+								"items": {
+									"type": "object",
+									"properties": {
+										"chance": {
+											"type": "number",
+											"minimum": 1,
+											"maximum": 100
+										},
+										"efectos": {
+											"minItems": 1,
+											"type": "array",
+											"items": {
+												"type": "string"
+											}
+										}
+									},
+									"required": [
+										"chance",
+										"efectos"
+									],
+									"additionalProperties": false
+								}
+							}
+						},
+						"additionalProperties": false
+					},
+					"luzComp": {
+						"type": "object",
+						"properties": {
+							"radio": {
+								"type": "integer",
+								"minimum": 1,
+								"maximum": 10
+							},
+							"duracion": {
+								"type": "number",
+								"exclusiveMinimum": 0
+							},
+							"recarga": {
+								"type": "string"
+							},
+							"prendeFuego": {
+								"type": "boolean"
+							}
+						},
+						"additionalProperties": false
+					},
+					"cualidades": {
+						"type": "object",
+						"propertyNames": {
+							"type": "string",
+							"enum": [
+								"CORTAR",
+								"TALAR",
+								"CAVAR",
+								"GANZUA",
+								"HACER_PALANCA",
+								"MARTILLAR"
+							]
+						},
+						"additionalProperties": {
+							"type": "integer",
+							"minimum": 1,
+							"maximum": 9007199254740991
+						}
+					},
+					"recoleccion": {
+						"type": "object",
+						"properties": {
+							"accion": {
+								"type": "string",
+								"pattern": "\\S"
+							},
+							"gerundio": {
+								"type": "string",
+								"pattern": "\\S"
+							},
+							"herramienta": {
+								"type": "object",
+								"properties": {
+									"cualidad": {
+										"type": "string",
+										"enum": [
+											"CORTAR",
+											"TALAR",
+											"CAVAR",
+											"GANZUA",
+											"HACER_PALANCA",
+											"MARTILLAR"
+										]
+									},
+									"nivel": {
+										"type": "integer",
+										"minimum": 1,
+										"maximum": 9007199254740991
+									}
+								},
+								"additionalProperties": false
+							},
+							"tiempo": {
+								"type": "number",
+								"exclusiveMinimum": 0
+							},
+							"da": {
+								"type": "array",
+								"items": {
+									"type": "object",
+									"properties": {
+										"id": {
+											"type": "string"
+										},
+										"cantidad": {
+											"anyOf": [
+												{
+													"type": "integer",
+													"minimum": 1,
+													"maximum": 9007199254740991
+												},
+												{
+													"type": "object",
+													"properties": {
+														"min": {
+															"type": "integer",
+															"minimum": 1,
+															"maximum": 9007199254740991
+														},
+														"max": {
+															"type": "integer",
+															"minimum": 1,
+															"maximum": 9007199254740991
+														}
+													},
+													"required": [
+														"min",
+														"max"
+													],
+													"additionalProperties": false
+												}
+											]
+										}
+									},
+									"required": [
+										"id"
+									],
+									"additionalProperties": false
+								}
+							},
+							"queda": {
+								"type": "string"
+							}
+						},
+						"additionalProperties": false
+					},
+					"perecedero": {
+						"type": "number",
+						"exclusiveMinimum": 0
+					},
+					"lecturaComp": {
+						"type": "object",
+						"properties": {
+							"recetas": {
+								"minItems": 1,
+								"type": "array",
+								"items": {
+									"type": "string"
+								}
+							},
+							"tiempo": {
+								"type": "number",
+								"exclusiveMinimum": 0
+							},
+							"soloDibujos": {
+								"type": "boolean",
+								"const": true
 							}
 						},
 						"additionalProperties": false

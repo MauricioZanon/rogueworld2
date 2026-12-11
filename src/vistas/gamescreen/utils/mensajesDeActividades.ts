@@ -1,3 +1,4 @@
+import { Actividades } from '../../../entidades/actividades/Actividades';
 import { useStore } from '../../../store/store';
 import { Eventos } from '../../../utils/eventos/Eventos';
 import { MensajeConsola } from './MensajeConsola';
@@ -9,10 +10,13 @@ import { MensajeConsola } from './MensajeConsola';
  */
 export function escucharActividades(): () => void {
 	const dejarDeEscucharTerminada = Eventos.suscribir('actividadTerminada', ({ actor, actividad }) => {
-		avisarAlJugador(actor, `You finish ${ actividad.gerundio.toLowerCase() }.`);
+		// Comer y beber ya avisan con el mensaje de `usar` (NECI-5 de `specs/archivo/necesidades.md`).
+		if (!actividad.silenciosaAlTerminar) avisarAlJugador(actor, `You finish ${ actividad.gerundio.toLowerCase() }.`);
 	});
 	const dejarDeEscucharInterrumpida = Eventos.suscribir('actividadInterrumpida', ({ actor, actividad, motivo, porElJugador }) => {
-		avisarAlJugador(actor, porElJugador ? `You stop ${ actividad.gerundio.toLowerCase() }.` : `You stop ${ actividad.gerundio.toLowerCase() }: ${ motivo }.`);
+		// La pausada sigue en el actor: su nombre puede ser el de lo que hacía (`Chopping down the tree`).
+		const gerundio = (actor.actividad ? Actividades.nombres(actor.actividad).gerundio : actividad.gerundio).toLowerCase();
+		avisarAlJugador(actor, porElJugador ? `You stop ${ gerundio }.` : `You stop ${ gerundio }: ${ motivo }.`);
 	});
 	return () => {
 		dejarDeEscucharTerminada();

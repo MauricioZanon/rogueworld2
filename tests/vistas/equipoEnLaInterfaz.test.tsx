@@ -24,6 +24,9 @@ import { TECLAS_POR_DEFECTO, usarTeclas } from '../../src/vistas/gamescreen/cont
 import { describirParaElJugador } from '../../src/vistas/gamescreen/utils/describirTile';
 import { escucharItems } from '../../src/vistas/gamescreen/utils/mensajesDeItems';
 import { sincronizarSidebar } from '../../src/vistas/gamescreen/utils/sincronizarSidebar';
+import { conTodoIluminado } from '../luzDePrueba';
+
+conTodoIluminado();
 
 /** La interfaz del equipo (spec `specs/archivo/equipo.md`, punto 4). */
 

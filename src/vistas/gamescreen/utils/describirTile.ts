@@ -1,6 +1,9 @@
+import { delLadoDeLaTranca } from '../../../entidades/acciones/puertas';
+import { duerme } from '../../../entidades/actividades/durmiendo';
 import { Peligrosidad, peligrosidad } from '../../../entidades/combate';
 import { VisionComp } from '../../../entidades/componentes/VisionComp';
 import Entidad from '../../../entidades/Entidad';
+import { sonEnemigos } from '../../../entidades/Facciones';
 import Item from '../../../entidades/Item';
 import { Stats } from '../../../entidades/stats/stats';
 import Mapa from '../../../mapa/Mapa';
@@ -13,11 +16,12 @@ import { queSeVe } from './queSeVe';
  * Lo que el jugador sabe de un tile (el modo mirar), una línea por cosa: el actor, los items (los de arriba primero,
  * hasta MAX_ITEMS_DESCRITOS), la feature y el terreno.
  * Usa lo mismo que el dibujado (`queSeVe`): de un tile que no ve, solo describe lo que recuerda, y de uno que
- * nunca vio, nada. El `jugador`, si está en el tile, se describe como "Tú"; otro actor, con lo que lleva puesto y qué
- * tan peligroso parece para él (si se pasa el jugador).
+ * nunca vio, nada. El `jugador`, si está en el tile, se describe como "Tú"; otro actor, con lo que lleva puesto, qué
+ * tan peligroso parece para él y si no es hostil (si se pasa el jugador); de una puerta trabada, de qué lado está la
+ * tranca. Si el jugador duerme, solo lo que recuerda.
  */
 export function describirTile(tile: Tile, vision: VisionComp, jugador?: Entidad): string[] {
-	const vista = queSeVe(tile, vision);
+	const vista = queSeVe(tile, vision, !!jugador && duerme(jugador));
 	if (vista.tipo === 'desconocido') {
 		return ['You don\'t know what\'s there.'];
 	}
@@ -35,13 +39,23 @@ export function describirTile(tile: Tile, vision: VisionComp, jugador?: Entidad)
 		if (jugador && tile.actor !== jugador && tile.actor.statsComp?.salud && jugador.statsComp?.salud) {
 			lineas.push(TEXTOS_DE_PELIGROSIDAD[peligrosidad(tile.actor, jugador)]);
 		}
+		// Un animal tranquilo no ataca (FAUI-1 de `specs/archivo/fauna-y-caza.md`): el jugador decide si lo caza.
+		if (jugador && tile.actor !== jugador && !sonEnemigos(tile.actor, jugador)) {
+			lineas.push('Not hostile');
+		}
 	}
-	lineas.push(...describirItems(tile.items));
+	lineas.push(...describirItems(tile.itemsVisibles));
 	if (tile.feature) {
 		lineas.push(nombre(tile.feature));
+		// Un cofre cerrado con llave lo dice; lo de adentro no se ve (CTI-6 de `specs/archivo/contenedores.md`).
+		if (tile.feature.contenedor && tile.feature.cerradura) lineas.push('It\'s locked.');
 	}
 	if (tile.terreno) {
 		lineas.push(nombre(tile.terreno));
+	}
+	// De qué lado está la tranca de una puerta trabada (BARI-4 de `specs/archivo/cerraduras-y-barreras.md`).
+	if (tile.terreno?.tranca && jugador?.posicion) {
+		lineas.push(delLadoDeLaTranca(jugador.posicion, tile) ? 'The bar is on this side.' : 'It\'s barred from the other side.');
 	}
 	return lineas;
 }
@@ -73,9 +87,10 @@ function describirItems(items: readonly Item[]): string[] {
 	return lineas;
 }
 
+/** El nombre con su salud y si huye (IAI-3 de `specs/archivo/ia-ampliada.md`): `Goblin (badly wounded, fleeing)`. */
 function describirActor(actor: Entidad): string {
-	const estado = estadoDeSalud(actor);
-	return estado ? `${ nombre(actor) } (${ estado })` : nombre(actor);
+	const estados = [estadoDeSalud(actor), actor.aiComp?.estadoActual === 'flee' ? 'fleeing' : null].filter((estado) => estado);
+	return estados.length ? `${ nombre(actor) } (${ estados.join(', ') })` : nombre(actor);
 }
 
 /** Sin estado si está ileso; `herido` mientras le quede más de la mitad de la salud y `malherido` después. */

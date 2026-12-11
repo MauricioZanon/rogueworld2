@@ -17,6 +17,9 @@ import { Eventos, EventosDeJuego } from '../../../src/utils/eventos/Eventos';
 import { calcularFOV } from '../../../src/utils/FOV/FOV';
 import RNG from '../../../src/utils/RNG/RNG';
 import { Tiempo } from '../../../src/utils/tiempo/Tiempo';
+import { conTodoIluminado } from '../../luzDePrueba';
+
+conTodoIluminado();
 
 const SEGUNDO = 1000;
 const MINUTO = 60 * SEGUNDO;
@@ -178,8 +181,9 @@ describe('en la cola de turnos (ACT-4 a ACT-6)', () => {
 	});
 
 	test('envenenado, en la cola de turnos | la interrumpe el daño del veneno', () => {
-		Efectos.aplicar(jugador, 'veneno');
+		// Envenenado no se puede empezar a descansar (HERC-5 de `specs/archivo/heridas-y-enfermedades.md`): lo envenenan descansando.
 		Actividades.empezar(jugador, 'descansar', { duracion: 5 * MINUTO });
+		Efectos.aplicar(jugador, 'veneno');
 
 		avanzarMientrasDescansa(1);
 

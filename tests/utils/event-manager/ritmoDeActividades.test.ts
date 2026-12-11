@@ -13,6 +13,9 @@ import { calcularFOV } from '../../../src/utils/FOV/FOV';
 import { comenzarNuevaPartida } from '../../../src/utils/partida/nuevaPartida';
 import RNG from '../../../src/utils/RNG/RNG';
 import { Tiempo } from '../../../src/utils/tiempo/Tiempo';
+import { conTodoIluminado } from '../../luzDePrueba';
+
+conTodoIluminado();
 
 const SEGUNDO = 1000;
 const MINUTO = 60 * SEGUNDO;

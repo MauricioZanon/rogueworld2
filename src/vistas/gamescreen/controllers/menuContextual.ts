@@ -1,6 +1,7 @@
 import Acciones from '../../../entidades/acciones/Acciones';
 import { IdAccion, accionesPosibles } from '../../../entidades/acciones/accionesPosibles';
 import { cantidadQuePuedeCargar } from '../../../entidades/inventario';
+import type Entidad from '../../../entidades/Entidad';
 import type Item from '../../../entidades/Item';
 import Mapa from '../../../mapa/Mapa';
 import { PosicionLocal } from '../../../mapa/Posicion';
@@ -9,9 +10,10 @@ import { PuntoEnElMapa, useStore } from '../../../store/store';
 import { EventManager } from '../../../utils/event-manager/eventManager';
 import { Opcion } from '../../componentes/ListaDeOpciones';
 import { describirParaElJugador } from '../utils/describirTile';
-import { PARTIDA_TERMINADA, intentar, mirar } from './accionesDelJugador';
+import { PARTIDA_TERMINADA, avisar, intentar, mirar } from './accionesDelJugador';
+import { abrirContenedores } from './controlContenedores';
 import { abrirInventario } from './controlInventario';
-import { IdComando, teclasDe } from './teclas';
+import { IdComando, teclaVisible, teclasDe } from './teclas';
 
 /**
  * El menú del clic derecho (MOUSE-2): todas las acciones posibles sobre un tile, con la tecla de su comando y las
@@ -22,7 +24,7 @@ import { IdComando, teclasDe } from './teclas';
  * Lo que se puede elegir en el menú: una acción de la lógica o `recogerParte`, que no es una acción: abre el selector
  * de cantidad para recoger parte de una pila (PILI-4 de `specs/archivo/pilas-de-items.md`).
  */
-export type IdOpcionDelMenu = IdAccion | 'recogerParte';
+export type IdOpcionDelMenu = IdAccion | 'recogerParte' | 'elegirQueRecoger';
 
 /**
  * El comando que hace lo mismo que cada acción, para mostrar su tecla en el menú. Atacar, abrir y caminar no tienen:
@@ -33,15 +35,55 @@ const COMANDO_DE_ACCION: Partial<Record<IdAccion, IdComando>> = {
 	arrojar: 'arrojar',
 	recoger: 'recoger',
 	cerrar: 'cerrar',
+	incendiar: 'incendiar',
+	recolectar: 'recolectar',
+	desarmar: 'desarmar',
 	subir: 'subir',
 	bajar: 'bajar',
 	esperar: 'esperar',
 	mirar: 'mirar',
 };
 
-/** Abre el menú contextual del tile junto al cursor. Se puede abrir siempre, también con la partida terminada. */
-export function abrirMenuContextual(tile: Tile, punto: PuntoEnElMapa): void {
-	useStore.getState().setVentana({ tipo: 'menuContextual', posicion: { ...tile.posicion }, punto: { ...punto } });
+/**
+ * Abre el menú contextual del tile junto al cursor o, sin `punto` (el comando interactuar), centrado. Se puede abrir
+ * siempre, también con la partida terminada.
+ */
+export function abrirMenuContextual(tile: Tile, punto?: PuntoEnElMapa): void {
+	useStore.getState().setVentana({ tipo: 'menuContextual', posicion: { ...tile.posicion }, ...(punto ? { punto: { ...punto } } : {}) });
+}
+
+/** Las acciones por las que un tile cuenta para el comando interactuar: lo que se hace con puertas y mecanismos. */
+const ACCIONES_DE_INTERACCION: ReadonlySet<IdAccion> = new Set<IdAccion>([
+	'abrir', 'cerrar', 'abrirConLlave', 'cerrarConLlave', 'destrabar', 'forzarCerradura', 'forzarConPalanca', 'romper', 'accionar',
+]);
+
+/**
+ * Los tiles que el jugador ve, el suyo y los de al lado, con algo para hacer con el comando interactuar (BARI-2 de
+ * `specs/archivo/cerraduras-y-barreras.md`): abrir, cerrar, abrir o cerrar con llave, destrabar, forzar, romper, accionar. Cuentan
+ * también los que solo tienen acciones bloqueadas: el menú dice por qué.
+ */
+export function tilesParaInteractuar(jugador: Entidad): Tile[] {
+	const visibles = jugador.visionComp?.tilesVisibles;
+	return [Mapa.obtenerTile(jugador.posicion), ...Mapa.obtenerTilesAdyacentes(jugador.posicion)]
+		.filter((tile) => visibles?.has(tile) && accionesPosibles(jugador, tile).some(({ id }) => ACCIONES_DE_INTERACCION.has(id)));
+}
+
+/**
+ * El comando interactuar (BARI-2): con un solo tile cerca con algo para hacer, abre su menú contextual, centrado; con
+ * varios, pide la dirección (la tecla de esperar elige el propio tile); sin ninguno, lo dice. Así todo lo del menú
+ * contextual se hace también con el teclado.
+ */
+export function interactuarCerca(): void {
+	if (!EventManager.esTurnoDelJugador()) return;
+	const { player, setAccionPendiente } = useStore.getState();
+	const tiles = tilesParaInteractuar(player);
+	if (tiles.length === 0) {
+		avisar('There\'s nothing to interact with nearby.');
+	} else if (tiles.length === 1) {
+		abrirMenuContextual(tiles[0]);
+	} else {
+		setAccionPendiente({ accion: 'interactuar', pregunta: `Interact in which direction? (${ teclaVisible('esperar') }: here)` });
+	}
 }
 
 export function cerrarMenuContextual(): void {
@@ -70,8 +112,16 @@ export function opcionesDelMenu(posicion: PosicionLocal): Opcion[] {
 			teclas: comando ? teclasDe(comando) : undefined,
 			motivo: terminada ? PARTIDA_TERMINADA : accion.motivo,
 		};
-		if (accion.id !== 'recoger' || accion.motivo || !pilaParaRecogerParte(posicion)) return [opcion];
-		return [opcion, { id: 'recogerParte', texto: 'Pick up some…', motivo: terminada ? PARTIDA_TERMINADA : undefined }];
+		if (accion.id !== 'recoger' || accion.motivo) return [opcion];
+		const opciones = [opcion];
+		if (pilaParaRecogerParte(posicion)) {
+			opciones.push({ id: 'recogerParte', texto: 'Pick up some…', motivo: terminada ? PARTIDA_TERMINADA : undefined });
+		}
+		// Con varios items, elegir cuál en la pantalla de los contenedores (CTI-1 de `specs/archivo/contenedores.md`).
+		if (tile.itemsVisibles.length > 1) {
+			opciones.push({ id: 'elegirQueRecoger', texto: 'Choose what to pick up…', teclas: teclasDe('transferir'), motivo: terminada ? PARTIDA_TERMINADA : undefined });
+		}
+		return opciones;
 	});
 }
 
@@ -91,6 +141,10 @@ export function elegirDelMenu(posicion: PosicionLocal, id: IdOpcionDelMenu): voi
 		abrirInventario('arrojar', posicion);
 		return;
 	}
+	if (id === 'elegirQueRecoger') {
+		abrirContenedores(posicion);
+		return;
+	}
 	if (id === 'recogerParte') {
 		useStore.getState().setVentana({ tipo: 'recogerParte', posicion: { ...posicion } });
 		return;
@@ -105,7 +159,7 @@ export function elegirDelMenu(posicion: PosicionLocal, id: IdOpcionDelMenu): voi
 export function pilaParaRecogerParte(posicion: PosicionLocal): { item: Item; maximo: number } | null {
 	const { player } = useStore.getState();
 	const tile = Mapa.obtenerTile(posicion);
-	const item = tile.itemDeArriba;
+	const item = tile.itemVisible;
 	if (!item || item.cantidad < 2 || tile.actor !== player) return null;
 	const maximo = cantidadQuePuedeCargar(player, item);
 	return maximo > 1 ? { item, maximo } : null;
@@ -118,7 +172,7 @@ export function cerrarRecogerParte(): void {
 /** Cierra la ventana y recoge esa cantidad de la pila de arriba del tile, si es el turno del jugador. */
 export function recogerParte(posicion: PosicionLocal, cantidad: number): void {
 	cerrarRecogerParte();
-	const item = Mapa.obtenerTile(posicion).itemDeArriba;
+	const item = Mapa.obtenerTile(posicion).itemVisible;
 	if (!item || !EventManager.esTurnoDelJugador()) return;
 	EventManager.accionDelJugador((jugador) => Acciones.recoger(jugador, item, cantidad));
 }

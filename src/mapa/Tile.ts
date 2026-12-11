@@ -4,6 +4,7 @@ import { Tipo } from '../entidades/Tipos';
 import { mezclarColores, VARIACION_MAXIMA_FONDO } from '../utils/colores/colores';
 import RNG from '../utils/RNG/RNG';
 import type Chunk from './Chunk';
+import { FuentesDeLuz } from './fuentesDeLuz';
 import { obtenerGlobal, PosicionLocal } from './Posicion';
 
 /** Los tiles cuyo contenido cambió desde la última vez que se pidieron, o `todos` si fueron demasiados para guardarlos. */
@@ -74,6 +75,8 @@ export default class Tile {
 			this._actor = actor;
 			// Copia: el actor puede modificar su posición sin cambiar la del tile.
 			this._actor.posicion = { ...this.posicion };
+			// Quien lleva una luz encendida la mueve con él (LUZ-5 de `specs/archivo/luz-y-fuego.md`).
+			if (FuentesDeLuz.esPortador(actor)) FuentesDeLuz.marcarCambio();
 		} else {
 			console.log(actor);
 			throw new Error('Se intentó colocar una entidad no actor en el slot de actor ' + actor.nombreComp.nombre);
@@ -86,6 +89,7 @@ export default class Tile {
 	}
 
 	public set terreno(terreno: Entidad) {
+		const eraOpaco = !!this._terreno?.flags.has('OPACO');
 		if (!terreno) {
 			this._terreno = null;
 		} else if (terreno.tipo === Tipo.TERRENO) {
@@ -99,6 +103,8 @@ export default class Tile {
 		this.colorFondo = render?.colorFondo
 			? mezclarColores(render.colorFondo, render.colorSimbolo, this.variacionFondo)
 			: '#000';
+		// Una puerta que se abre deja pasar la luz (LUZ-5 de `specs/archivo/luz-y-fuego.md`).
+		if (eraOpaco !== !!this._terreno?.flags.has('OPACO')) FuentesDeLuz.marcarCambio();
 		this._chunk?.marcarModificado();
 		this.actualizarGraficos();
 	}
@@ -108,6 +114,7 @@ export default class Tile {
 	}
 
 	public set feature(feature: Entidad) {
+		const anterior = this._feature;
 		if (!feature) {
 			this._feature = null;
 		} else if (feature.tipo === Tipo.FEATURE) {
@@ -116,6 +123,8 @@ export default class Tile {
 			console.log(feature);
 			throw new Error('Se intentó colocar una entidad no feature en el slot de feature ' + feature.nombreComp.nombre);
 		}
+		// Una fogata, un fuego: se registran como fuentes de luz (LUZ-2 de `specs/archivo/luz-y-fuego.md`).
+		FuentesDeLuz.alCambiarFeature(this, anterior, this._feature);
 		this._chunk?.marcarModificado();
 		this.actualizarGraficos();
 	}
@@ -125,9 +134,22 @@ export default class Tile {
 		return this._items;
 	}
 
-	/** El item que se ve: el último que se agregó. */
+	/** El item de arriba de la pila: el último que se agregó. Adentro de un contenedor no se ve: ver `itemVisible`. */
 	public get itemDeArriba(): Item | undefined {
 		return this._items[this._items.length - 1];
+	}
+
+	/**
+	 * Los items que se ven (CTN-1 de `specs/archivo/contenedores.md`): los del tile o, si su feature es un contenedor (un cofre),
+	 * ninguno: están adentro.
+	 */
+	public get itemsVisibles(): readonly Item[] {
+		return this._feature?.contenedor ? [] : this._items;
+	}
+
+	/** El item que se ve: el de arriba, salvo adentro de un contenedor. */
+	public get itemVisible(): Item | undefined {
+		return this._feature?.contenedor ? undefined : this.itemDeArriba;
 	}
 
 	/**
@@ -169,6 +191,11 @@ export default class Tile {
 		return !this._actor && !this._terreno?.flags.has('INTRANSITABLE');
 	}
 
+	/** Quema a quien está en él: tiene una feature con `QUEMA` (el fuego, la fogata; spec `specs/archivo/luz-y-fuego.md`). */
+	public quema(): boolean {
+		return !!this._feature?.flags.has('QUEMA');
+	}
+
 	private registrarModificacion(): void {
 		if (Tile.demasiadosModificados) return;
 		Tile.modificados.add(this);
@@ -178,9 +205,9 @@ export default class Tile {
 		}
 	}
 
-	/** Lo que se ve del tile: el actor; si no hay, el item de arriba; si no, la feature; si no, el terreno. */
+	/** Lo que se ve del tile: el actor; si no hay, el item de arriba (no el de adentro de un cofre); si no, la feature; si no, el terreno. */
 	private loQueSeVe(): Entidad | Item | null {
-		return this._actor ?? this.itemDeArriba ?? this._feature ?? this._terreno;
+		return this._actor ?? this.itemVisible ?? this._feature ?? this._terreno;
 	}
 
 	private actualizarGraficos(): void {

@@ -1,4 +1,5 @@
 import type Entidad from '../Entidad';
+import { modificadoresDeRaza } from '../razas/razas';
 import { modificadoresDeSkills } from '../skills/bonificaciones';
 import { DERIVADOS } from './derivados';
 import { ExplicacionDeStat, Modificador, ParteDeStat, Stat, esAtributo } from './tipos';
@@ -42,22 +43,34 @@ export const Stats = {
 function explicar(entidad: Entidad, stat: Stat): ExplicacionDeStat {
 	const { valor: base, descripcion, minimo } = baseDe(entidad, stat);
 	const partes: ParteDeStat[] = [{ tipo: 'base', valor: base, descripcion }];
+	const delStat = (modificadores: Modificador[]): Modificador[] => modificadores.filter((modificador) => modificador.stat === stat);
+	// Los de la raza van primero y son lo natural del personaje: cuentan en `base` (RAZ-2 de `specs/archivo/razas.md`).
+	const deLaRaza = delStat(modificadoresDeRaza(entidad));
+	// Los de las skills no se guardan: salen del nivel y del equipo en cada lectura (ver `skills/bonificaciones.ts`).
+	const otros = delStat([...(entidad.modificadores ?? []), ...modificadoresDeSkills(entidad)]);
+	[...deLaRaza, ...otros].forEach((modificador) => {
+		partes.push({ tipo: modificador.tipo, valor: modificador.valor, nombre: modificador.nombre, fuente: modificador.fuente });
+	});
+	const calculado = Math.floor(aplicar(base, [...deLaRaza, ...otros]) + EPSILON);
+	if (calculado < minimo) {
+		partes.push({ tipo: 'minimo', valor: minimo });
+	}
+	const natural = Math.floor(aplicar(base, deLaRaza) + EPSILON);
+	return { stat, valor: Math.max(minimo, calculado), base: Math.max(minimo, natural), partes };
+}
+
+/** `(base + sumas) × multiplicadores`, sin redondear. */
+function aplicar(base: number, modificadores: Modificador[]): number {
 	let suma = base;
 	let producto = 1;
-	// Los de las skills no se guardan: salen del nivel y del equipo en cada lectura (ver `skills/bonificaciones.ts`).
-	[...(entidad.modificadores ?? []), ...modificadoresDeSkills(entidad)].filter((modificador) => modificador.stat === stat).forEach((modificador) => {
-		partes.push({ tipo: modificador.tipo, valor: modificador.valor, nombre: modificador.nombre, fuente: modificador.fuente });
+	modificadores.forEach((modificador) => {
 		if (modificador.tipo === 'suma') {
 			suma += modificador.valor;
 		} else {
 			producto *= modificador.valor;
 		}
 	});
-	const calculado = Math.floor((suma * producto) + EPSILON);
-	if (calculado < minimo) {
-		partes.push({ tipo: 'minimo', valor: minimo });
-	}
-	return { stat, valor: Math.max(minimo, calculado), base: Math.max(minimo, Math.floor(base + EPSILON)), partes };
+	return suma * producto;
 }
 
 function baseDe(entidad: Entidad, stat: Stat): { valor: number, descripcion: string, minimo: number } {

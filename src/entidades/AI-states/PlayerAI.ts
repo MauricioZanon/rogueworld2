@@ -1,6 +1,6 @@
 import { Direcciones } from '../../mapa/Direcciones';
 import { distanciaEntre as distancia } from '../../mapa/Posicion';
-import { puedeAbrir } from '../acciones/puertas';
+import { comoAtravesar } from '../acciones/puertas';
 import Acciones from '../acciones/Acciones';
 import Entidad from '../Entidad';
 import { Vigilancia } from '../componentes/MovimientoComp';
@@ -14,8 +14,10 @@ export default class PlayerAI implements AIState {
 	 * Da el próximo paso de `movimientoComp.path`. Descarta el camino sin atacar ni consumir el turno (el
 	 * `EventManager` vuelve a esperar el input) si el paso no es adyacente, está ocupado por un actor o es
 	 * intransitable, o si desde el turno anterior apareció un enemigo a la vista o el jugador recibió daño. Si el paso
-	 * es una puerta cerrada que puede abrir, la abre (consume el turno) y da el paso en el turno siguiente. Si lo
-	 * interrumpe un enemigo o el daño, emite `caminoInterrumpido` con el motivo.
+	 * es una puerta cerrada que puede abrir (o abrirle la cerradura con su llave, o destrabarla de su lado), lo hace
+	 * (consume el turno) y da el paso en los turnos siguientes. Si lo
+	 * interrumpe un enemigo, el daño o un fuego en el próximo paso (que no es el destino), emite `caminoInterrumpido`
+	 * con el motivo.
 	 */
 	public actuar(entidad: Entidad): boolean {
 		const path = entidad.movimientoComp.path;
@@ -37,11 +39,19 @@ export default class PlayerAI implements AIState {
 		if (distancia(entidad.posicion, siguiente.posicion) !== 1 || siguiente.actor) {
 			return this.descartarCamino(entidad);
 		}
-		if (puedeAbrir(entidad, siguiente)) {
-			// Abrir la puerta consume el turno; el paso queda para el turno siguiente.
-			return Acciones.abrir(entidad, siguiente) || this.descartarCamino(entidad);
+		const forma = comoAtravesar(entidad, siguiente);
+		if (forma && forma !== 'romper') {
+			// Abrir la puerta, su cerradura o su tranca consume el turno (`bump` lo hace); el paso queda para después (IAB-4 de
+			// `specs/archivo/cerraduras-y-barreras.md`).
+			const direccion = Direcciones.obtenerDireccionDesde(entidad.posicion, siguiente.posicion);
+			return Acciones.bump(entidad, direccion) || this.descartarCamino(entidad);
 		}
 		if (siguiente.terreno.flags.has('INTRANSITABLE')) {
+			return this.descartarCamino(entidad);
+		}
+		// El fuego se propagó al camino: no lo cruza sin que el jugador lo decida (FUE-4 de `specs/archivo/luz-y-fuego.md`).
+		if (siguiente.quema() && path.length > 1) {
+			Eventos.emitir('caminoInterrumpido', { actor: entidad, fuego: true });
 			return this.descartarCamino(entidad);
 		}
 		path.shift();

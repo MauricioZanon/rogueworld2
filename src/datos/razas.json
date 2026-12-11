@@ -1,0 +1,51 @@
+[
+	{
+		"id": "humano",
+		"nombre": "human",
+		"descripcion": "Folk of the lowlands, the villages and the roads: no gift of the body, but they pick up any trade quickly.",
+		"modificadores": [
+			{ "stat": "aprendizaje", "tipo": "suma", "valor": 20 }
+		]
+	},
+	{
+		"id": "enano",
+		"nombre": "dwarf",
+		"descripcion": "Stout people who came down from the mountains when their halls fell: tough, at home in the dark, short-sighted under the open sky.",
+		"modificadores": [
+			{ "stat": "STR", "tipo": "suma", "valor": 1 },
+			{ "stat": "CON", "tipo": "suma", "valor": 2 },
+			{ "stat": "DEX", "tipo": "suma", "valor": -1 },
+			{ "stat": "visionEnLaOscuridad", "tipo": "suma", "valor": 4 },
+			{ "stat": "rangoVision", "tipo": "suma", "valor": -5 }
+		],
+		"skills": { "herreria": 1 }
+	},
+	{
+		"id": "elfo",
+		"nombre": "elf",
+		"descripcion": "The fae folk of the forests: nimble, keen-eyed and frail. They eat little, and the beasts of the wild leave them be.",
+		"modificadores": [
+			{ "stat": "DEX", "tipo": "suma", "valor": 2 },
+			{ "stat": "WIS", "tipo": "suma", "valor": 1 },
+			{ "stat": "CON", "tipo": "suma", "valor": -2 },
+			{ "stat": "rangoVision", "tipo": "suma", "valor": 4 },
+			{ "stat": "visionEnLaOscuridad", "tipo": "suma", "valor": 1 }
+		],
+		"skills": { "arcos": 1 },
+		"necesidades": { "hambre": 0.75 },
+		"relaciones": { "depredadores": "neutral" }
+	},
+	{
+		"id": "semielfo",
+		"nombre": "half-elf",
+		"descripcion": "Children of both worlds: their fae blood makes them clever and wakeful, never needing sleep, but leaves them a weaker body.",
+		"modificadores": [
+			{ "stat": "INT", "tipo": "suma", "valor": 2 },
+			{ "stat": "WIS", "tipo": "suma", "valor": 1 },
+			{ "stat": "STR", "tipo": "suma", "valor": -1 },
+			{ "stat": "CON", "tipo": "suma", "valor": -1 }
+		],
+		"skills": { "herbolaria": 1 },
+		"necesidades": { "cansancio": 0 }
+	}
+]

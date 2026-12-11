@@ -1,3 +1,4 @@
+import { soloConPan } from '../inventarioDePrueba';
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import React from 'react';
 import { MemoryRouter, Route } from 'react-router-dom';
@@ -17,6 +18,9 @@ import CapaDeVentanas from '../../src/vistas/gamescreen/components/CapaDeVentana
 import PlayerViewController from '../../src/vistas/gamescreen/controllers/PlayerViewController';
 import { avanzarElJuego } from '../../src/vistas/gamescreen/utils/avanzarElJuego';
 import { Stats } from '../../src/entidades/stats/stats';
+import { conTodoIluminado } from '../luzDePrueba';
+
+conTodoIluminado();
 
 /** En `z = 1` todo es pared salvo lo que se excava. */
 function tile(x: number, y: number): Tile {
@@ -61,7 +65,7 @@ beforeEach(() => {
 		}
 	}
 	EventManager.reiniciar();
-	jugador = EntidadFactory.crearEntidad('jugador');
+	jugador = soloConPan(EntidadFactory.crearEntidad('jugador'));
 	tile(1, 1).actor = jugador;
 	useStore.getState().usarComoPlayer(jugador);
 	useStore.setState({ mirada: null, accionPendiente: null, ventana: null, mensajesConsola: [] });

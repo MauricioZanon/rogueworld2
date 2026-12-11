@@ -247,7 +247,7 @@ describe('el arma en el combate (EQC-1, EQC-3)', () => {
 		const espada = darle(jugador, 'espada_corta');
 		Acciones.equipar(jugador, espada);
 
-		expect(ataqueDe(jugador)).toEqual({ daño: { min: 3, max: 7 }, arma: espada, tipo: 'cuerpoACuerpo', conFuerza: true });
+		expect(ataqueDe(jugador)).toEqual({ daño: { min: 3, max: 7 }, arma: espada, tipo: 'cuerpoACuerpo', conFuerza: true, alGolpear: espada.armaComp.alGolpear });
 	});
 
 	test('con dados fijos, un acierto con la espada corta y tirada 7 hace 7', () => {

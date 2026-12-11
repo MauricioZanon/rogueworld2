@@ -59,12 +59,13 @@ function OpcionesDeLaRanura({ ranura, alVolver }: PropsOpciones): React.JSX.Elem
 	const letras = letrasDelEquipo();
 	const opciones: Opcion[] = [];
 	if (ranura.item && !ranura.motivo) {
-		opciones.push({ id: 'quitar', texto: `Remove ${ ranura.item }` });
+		opciones.push({ id: 'quitar', texto: `Remove ${ ranura.item }`, motivo: ranura.motivoParaQuitar });
 	}
 	ranura.candidatos.forEach((candidato) => opciones.push({
 		id: String(candidato.indice),
 		texto: <><span style={ { color: candidato.color } }>{ candidato.simbolo }</span> { candidato.nombre }</>,
 		detalle: candidato.comparacion,
+		motivo: candidato.motivo,
 	}));
 	opciones.forEach((opcion, i) => opcion.letra = letras[i]);
 

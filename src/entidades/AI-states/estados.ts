@@ -10,6 +10,10 @@ export const ESTADOS: readonly string[] = [
 	'meleeCombat',
 	'quieto',
 	'searching',
+	'huir',
+	'aDistancia',
+	'curandero',
+	'deambular',
 ];
 
 export function existeEstado(nombre: string): boolean {

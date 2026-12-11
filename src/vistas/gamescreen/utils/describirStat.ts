@@ -14,11 +14,15 @@ export const NOMBRES_DE_STATS: Record<Stat, string> = {
 	pesoMaximo: 'Max weight',
 	velocidad: 'Speed',
 	rangoVision: 'Vision',
+	visionEnLaOscuridad: 'Dark vision',
 	punteria: 'Accuracy',
 	esquiva: 'Dodge',
 	armadura: 'Armor',
 	critico: 'Critical',
 	aprendizaje: 'Learning',
+	ritmoDeRecoleccion: 'Gathering speed',
+	forzarCerraduras: 'Lockpicking',
+	ritmoDeCrafteo: 'Crafting speed',
 };
 
 /** De dónde sale el valor del stat, en una línea: `Fuerza 12: base 10, +2 (fuerza de gigante), ×1.5 (bendecido)`. */

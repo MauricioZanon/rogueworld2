@@ -1,5 +1,8 @@
 import { crearChunk } from './builder/ChunkFactory';
 import Chunk, { TAMAÑO_CHUNK } from './Chunk';
+import { FuentesDeLuz } from './fuentesDeLuz';
+import { RegistroDeFuegos } from './registroDeFuegos';
+import { RegistroDeFauna } from './registroDeFauna';
 import { Direccion, NORTE, OESTE, ESTE, SUR, NOROESTE, NORESTE, SUDESTE, SUDOESTE } from './Direcciones';
 import { toString, aplicarDireccion, ChunkPos, modificarTx, modificarTy, obtenerGlobal, obtenerLocal, PosicionLocal } from './Posicion';
 import Tile from './Tile';
@@ -27,6 +30,10 @@ export default class Mapa {
 	/** Descarta todo el mundo generado: los chunks se vuelven a crear al pedirlos. */
 	public static reiniciar (): void {
 		this.mapas.clear();
+		// Las fuentes de luz y los fuegos son de los tiles que se descartan.
+		FuentesDeLuz.reiniciar();
+		RegistroDeFuegos.reiniciar();
+		RegistroDeFauna.reiniciar();
 	}
 
 	public static obtenerTile (posicion: PosicionLocal, direccion?: Direccion): Tile {
@@ -38,9 +45,10 @@ export default class Mapa {
 
 	/**
 	 * El tile libre (`Tile.estaLibre`) más cercano a la posición, en el mismo nivel, buscando en anillos cada vez
-	 * más grandes (distancia de Chebyshev). Devuelve `null` si no hay ninguno a `radioMaximo` tiles o menos.
+	 * más grandes (distancia de Chebyshev), que además cumpla `aceptar` (por defecto, cualquiera). Devuelve `null` si
+	 * no hay ninguno a `radioMaximo` tiles o menos.
 	 */
-	public static buscarTileLibreCercano (posicion: PosicionLocal, radioMaximo = TAMAÑO_CHUNK): Tile | null {
+	public static buscarTileLibreCercano (posicion: PosicionLocal, radioMaximo = TAMAÑO_CHUNK, aceptar: (tile: Tile) => boolean = () => true): Tile | null {
 		const centro = obtenerGlobal(posicion);
 		for (let radio = 0; radio <= radioMaximo; radio++) {
 			for (let dx = -radio; dx <= radio; dx++) {
@@ -48,7 +56,7 @@ export default class Mapa {
 					// Solo el borde del anillo: el interior ya se revisó con radios menores.
 					if (Math.max(Math.abs(dx), Math.abs(dy)) !== radio) continue;
 					const tile = this.obtenerTile(obtenerLocal({ x: centro.x + dx, y: centro.y + dy, z: centro.z }));
-					if (tile.estaLibre()) return tile;
+					if (tile.estaLibre() && aceptar(tile)) return tile;
 				}
 			}
 		}

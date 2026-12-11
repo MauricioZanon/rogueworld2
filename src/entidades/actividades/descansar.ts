@@ -1,3 +1,4 @@
+import { RegistroDeEfectos } from '../efectos/RegistroDeEfectos';
 import Entidad from '../Entidad';
 import { Stats } from '../stats/stats';
 import type { DefinicionDeActividad } from './Actividades';
@@ -6,6 +7,16 @@ const MINUTO = 60_000;
 
 /** Las duraciones que ofrece la interfaz para descansar un rato (DESC-5), en milisegundos de juego. */
 export const DURACIONES_DE_DESCANSO: readonly number[] = [5 * MINUTO, 30 * MINUTO, 60 * MINUTO];
+
+/**
+ * Por qué no puede descansar ni dormir por sus efectos (HERC-5 de `specs/archivo/heridas-y-enfermedades.md`): con uno que le quita
+ * vida periódicamente (`You can't rest while you're bleeding.`), porque el primer pulso lo interrumpiría. Lee los datos
+ * del registro y no de `Efectos`, que importa `Morir` (un ciclo con el `EventManager`, que importa las actividades).
+ */
+export function motivoPorLosEfectos(actor: Entidad): string | undefined {
+	const efecto = (actor.efectos ?? []).map(({ id }) => RegistroDeEfectos.obtener(id)).find((datos) => datos.periodico?.daño);
+	return efecto ? `You can't rest while you're ${ efecto.nombre }.` : undefined;
+}
 
 function saludMaxima(actor: Entidad): number {
 	return Stats.valor(actor, 'saludMaxima');
@@ -21,6 +32,8 @@ export const DESCANSAR: DefinicionDeActividad = {
 	verbo: 'rest',
 	gerundio: 'Resting',
 	motivoParaNoHacer: (actor, { duracion }) => {
+		const porLosEfectos = motivoPorLosEfectos(actor);
+		if (porLosEfectos) return porLosEfectos;
 		if (duracion !== undefined) return undefined;
 		const salud = actor.statsComp?.salud;
 		if (!salud?.regeneracion) return 'Resting doesn\'t heal you.';

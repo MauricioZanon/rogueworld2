@@ -5,7 +5,7 @@ import RNG from '../../utils/RNG/RNG';
 import Acciones from '../acciones/Acciones';
 import Entidad from '../Entidad';
 import AIState from './AIState';
-import { cambiarEstado, enemigoALaVista } from './percepcion';
+import { cambiarEstado, enemigoALaVista, entrarEnCombate } from './percepcion';
 
 /** Cuántos turnos busca antes de darse por vencido. */
 export const TURNOS_DE_BUSQUEDA = 20;
@@ -23,9 +23,10 @@ export default class BuscandoAI implements AIState {
 
 	public actuar(entidad: Entidad): boolean {
 		const ia = entidad.aiComp;
-		if (enemigoALaVista(entidad)) {
+		const enemigo = enemigoALaVista(entidad);
+		if (enemigo) {
 			ia.busqueda = undefined;
-			return cambiarEstado(entidad, 'combat');
+			return entrarEnCombate(entidad, enemigo);
 		}
 		// Sin búsqueda en curso (por ejemplo, si el estado se asignó a mano): busca alrededor de donde está.
 		ia.busqueda ??= { centro: { ...entidad.posicion }, turnosRestantes: TURNOS_DE_BUSQUEDA };
@@ -36,10 +37,10 @@ export default class BuscandoAI implements AIState {
 		}
 		busqueda.turnosRestantes--;
 
-		// Solo tiles libres: `bump` no ataca ni abre puertas, y el paso siempre consume el turno.
+		// Solo tiles libres y que no queman: `bump` no ataca ni abre puertas, y el paso siempre consume el turno.
 		const opciones = DIRECCIONES.filter((direccion) => {
 			const tile = Mapa.obtenerTile(entidad.posicion, direccion);
-			return tile.estaLibre() && distanciaEntre(tile.posicion, busqueda.centro) <= RADIO_DE_BUSQUEDA;
+			return tile.estaLibre() && !tile.quema() && distanciaEntre(tile.posicion, busqueda.centro) <= RADIO_DE_BUSQUEDA;
 		});
 		if (!opciones.length) {
 			return Acciones.esperar(entidad);

@@ -139,7 +139,9 @@
  * queda con el resto.
  */
 .ventana.ventana-personaje,
-.ventana.ventana-inventario {
+.ventana.ventana-razas,
+.ventana.ventana-inventario,
+.ventana.ventana-crafteo {
     display: flex;
     flex-direction: column;
     width: 46rem;
@@ -149,8 +151,60 @@
 }
 
 .ventana-personaje .lista-de-opciones,
-.ventana-inventario > .lista-de-opciones {
+.ventana-razas > .lista-de-opciones,
+.ventana-inventario > .lista-de-opciones,
+.ventana-crafteo > .lista-de-opciones {
     flex: 1;
+}
+
+/* LA PANTALLA DE CRAFTEO: las pestañas de las categorías y la búsqueda, arriba de la lista. */
+
+.ventana-crafteo > :not(.lista-de-opciones) {
+    flex: none;
+}
+
+.crafteo-categorias {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem;
+    margin-bottom: 0.4rem;
+}
+
+.crafteo-categoria {
+    padding: 0.15rem 0.5rem;
+    border: 0.0625rem solid #555;
+    background: none;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+}
+
+.crafteo-categoria.elegida {
+    border-color: #e3b341;
+    color: #e3b341;
+}
+
+.crafteo-busqueda {
+    margin-bottom: 0.4rem;
+}
+
+.crafteo-texto-buscado {
+    color: #e3b341;
+}
+
+.crafteo-ayuda,
+.crafteo-vacia {
+    color: #888;
+    font-size: 0.85rem;
+}
+
+/* Debajo de la lista: cómo se aprenden otras recetas. */
+.crafteo-pista {
+    margin-top: 0.5rem;
+    color: #888;
+    font-size: 0.85rem;
+    font-style: italic;
 }
 
 .ventana-inventario > :not(.lista-de-opciones) {
@@ -294,4 +348,60 @@
 .selector-detalle {
     margin-bottom: 0.4rem;
     font-size: 0.85rem;
+}
+
+/* LA PANTALLA DE LOS CONTENEDORES (spec contenedores.md, CTI-2): las pestañas de los lugares y dos columnas. */
+
+.ventana.ventana-contenedores {
+    display: flex;
+    flex-direction: column;
+    width: 52rem;
+    max-width: 90%;
+    height: 80%;
+    overflow: hidden;
+}
+
+.ventana-contenedores > :not(.contenedores-columnas) {
+    flex: none;
+}
+
+.contenedores-columnas {
+    flex: 1;
+    display: flex;
+    gap: 0.75rem;
+    min-height: 0;
+}
+
+.contenedores-columna {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    padding: 0.25rem;
+    border: 1px solid #333;
+}
+
+.contenedores-columna.activa {
+    border-color: #888;
+}
+
+.contenedores-columna ul {
+    flex: 1;
+    overflow-y: auto;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.contenedores-titulo {
+    font-weight: bold;
+}
+
+.contenedores-peso,
+.contenedores-vacia {
+    color: #999;
+}
+
+.contenedores-botones {
+    margin-top: 0.4rem;
 }

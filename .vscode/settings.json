@@ -30,6 +30,18 @@
 		{
 			"fileMatch": ["/src/datos/skills.json", "/src/datos/skills/*.json"],
 			"url": "./src/datos/esquemas/skills.schema.json"
+		},
+		{
+			"fileMatch": ["/src/datos/necesidades.json", "/src/datos/necesidades/*.json"],
+			"url": "./src/datos/esquemas/necesidades.schema.json"
+		},
+		{
+			"fileMatch": ["/src/datos/recetas.json", "/src/datos/recetas/*.json"],
+			"url": "./src/datos/esquemas/recetas.schema.json"
+		},
+		{
+			"fileMatch": ["/src/datos/razas.json", "/src/datos/razas/*.json"],
+			"url": "./src/datos/esquemas/razas.schema.json"
 		}
 	]
 }

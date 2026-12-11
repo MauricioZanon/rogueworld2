@@ -13,7 +13,10 @@ import Tile from '../Tile';
 const CERCA = { x0: -10, x1: 10, y0: -6, y1: 9 };
 /** Alrededor de la cerca, las rocas se convierten en pasto: así siempre se puede rodear y llegar al portón. */
 const MARGEN_DESPEJADO = 2;
-/** El mausoleo es un cuadrado de piedra de 5 × 5 con la escalera en el centro y una puerta cerrada al sur. */
+/**
+ * El mausoleo es un cuadrado de piedra de 5 × 5 con la escalera en el centro y una puerta cerrada con llave al sur (spec
+ * `specs/archivo/cerraduras-y-barreras.md`, BARI-5): la llave está sobre una tumba.
+ */
 const RADIO_MAUSOLEO = 2;
 /** Las tumbas van en filas, a los costados del mausoleo y del sendero. */
 const COLUMNAS_TUMBAS = [-8, -6, -4, 4, 6, 8];
@@ -36,14 +39,23 @@ const CHANCE_CONEXION_EXTRA = 0.12;
 /** La sala del fondo (el osario) tiene que estar al menos a estas celdas de la entrada, por el camino. */
 const DISTANCIA_MINIMA_OSARIO = 2;
 const ESQUELETOS_EN_EL_OSARIO = 3;
+/** El rastrillo de cada pasillo que llega al osario, a esta distancia de su centro: el primer tile fuera de la sala. */
+const DISTANCIA_DEL_RASTRILLO = RADIO_SALA + 1;
 const CANTIDAD_HUESOS = 10;
+/** Lo que guardan los sarcófagos que guardan algo (CTX-6 de `specs/archivo/contenedores.md`), por su orden: se alternan. */
+const CONTENIDO_DE_LOS_SARCOFAGOS: { id: IdEntidad; cantidad: number }[] = [
+	{ id: 'moneda', cantidad: 5 },
+	{ id: 'hueso', cantidad: 1 },
+];
 
 type Celda = { i: number, j: number };
 
 /**
  * Un cementerio cercado en la superficie, con tumbas y un mausoleo, y bajo el mausoleo una cripta: catacumbas de
  * piedra con nichos (algunos con un esqueleto que espera), zombis que deambulan y, en la sala más alejada de la
- * entrada, un osario con un altar y una espada corta sobre él.
+ * entrada, un osario con un altar y una espada corta sobre él. La puerta del mausoleo se abre con una llave que está
+ * sobre una tumba, y los pasillos que llegan al osario tienen un rastrillo que levanta una palanca, en la celda sin salida
+ * más alejada de la entrada (spec `specs/archivo/cerraduras-y-barreras.md`, BARI-5).
  *
  * Pisa el terreno de la superficie, pero no el de abajo: en la cripta solo cambia paredes, así que si otra
  * estructura llegó hasta ahí, sus pisos y sus actores siguen en su lugar (y quedan comunicadas).
@@ -59,6 +71,12 @@ export default class CementerioFactory {
 	public readonly actores: Entidad[] = [];
 	/** El centro del osario, o `null` si la cripta quedó demasiado chica para tenerlo. */
 	public osario: Tile | null = null;
+	/** Donde está la llave del mausoleo: una tumba o, si no hay ninguna, el portón. */
+	public llave: Tile | null = null;
+	/** Los rastrillos de los pasillos que llegan al osario (ninguno si no hay osario). */
+	public readonly rastrillos: Tile[] = [];
+	/** La palanca que los levanta, o `null` si no hay osario. */
+	public palanca: Tile | null = null;
 
 	private readonly entrada: PosicionGlobal;
 	private readonly zCripta: number;
@@ -98,6 +116,7 @@ export default class CementerioFactory {
 		}
 		this.crearMausoleo();
 		this.crearTumbas();
+		this.ponerLlave();
 	}
 
 	private crearMausoleo(): void {
@@ -107,7 +126,7 @@ export default class CementerioFactory {
 				const esPared = Math.abs(dx) === r || Math.abs(dy) === r;
 				const esPuerta = dx === 0 && dy === r;
 				let terreno: IdEntidad = esPared ? 'pared_piedra' : 'piso_piedra';
-				if (esPuerta) terreno = 'puerta_cerrada';
+				if (esPuerta) terreno = 'puerta_mausoleo_con_llave';
 				this.superficie(dx, dy).terreno = this.definicion(terreno);
 			}
 		}
@@ -124,6 +143,12 @@ export default class CementerioFactory {
 				}
 			});
 		});
+	}
+
+	/** La llave del mausoleo, sobre la tumba del medio de la lista (sin azar) o, si no hay tumbas, en el portón. */
+	private ponerLlave(): void {
+		this.llave = this.tumbas[Math.floor(this.tumbas.length / 2)] ?? this.superficie(0, CERCA.y1);
+		this.llave.agregarItem(EntidadFactory.crearItem('llave_mausoleo'));
 	}
 
 	// --- Cripta ---
@@ -145,6 +170,10 @@ export default class CementerioFactory {
 		}
 		// Los nichos van después de las salas: así no se abren dentro de una.
 		conexiones.forEach(([a, b]) => this.excavarNichos(a, b));
+		if (fondo) {
+			this.cerrarOsario(fondo, conexiones);
+			this.ponerPalanca(inicio, fondo, celdas, conexiones);
+		}
 
 		this.decorarConHuesos();
 		this.poblarOsario();
@@ -210,26 +239,16 @@ export default class CementerioFactory {
 		return { celdas, conexiones };
 	}
 
-	/** La celda más alejada del inicio por los pasillos, si está a `DISTANCIA_MINIMA_OSARIO` o más; si no, `null`. */
+	/**
+	 * La celda más alejada del inicio por los pasillos, si está a `DISTANCIA_MINIMA_OSARIO` o más; si no, `null`. No una
+	 * vecina del inicio en diagonal: sus salas se tocarían por la esquina, y se llegaría al osario sin pasar por un rastrillo.
+	 */
 	private buscarCeldaMasLejana(inicio: Celda, celdas: Celda[], conexiones: [Celda, Celda][]): Celda | null {
-		const distancias = new Map<string, number>([[clave(inicio), 0]]);
-		const pendientes = [inicio];
-		while (pendientes.length) {
-			const actual = pendientes.shift();
-			const distancia = distancias.get(clave(actual));
-			conexiones.forEach(([a, b]) => {
-				let otra: Celda | null = null;
-				if (clave(a) === clave(actual)) otra = b;
-				if (clave(b) === clave(actual)) otra = a;
-				if (otra && !distancias.has(clave(otra))) {
-					distancias.set(clave(otra), distancia + 1);
-					pendientes.push(otra);
-				}
-			});
-		}
+		const distancias = distanciasDesde(inicio, conexiones);
 		let masLejana: Celda | null = null;
 		let maxima = DISTANCIA_MINIMA_OSARIO - 1;
 		celdas.forEach((celda) => {
+			if (Math.max(Math.abs(celda.i - inicio.i), Math.abs(celda.j - inicio.j)) <= 1) return;
 			const distancia = distancias.get(clave(celda)) ?? 0;
 			if (distancia > maxima) {
 				maxima = distancia;
@@ -237,6 +256,39 @@ export default class CementerioFactory {
 			}
 		});
 		return masLejana;
+	}
+
+	/** Un rastrillo cerrado en cada pasillo que llega al osario, en el primer tile fuera de la sala. */
+	private cerrarOsario(fondo: Celda, conexiones: [Celda, Celda][]): void {
+		const centro = this.centro(fondo);
+		conexiones.forEach((conexion) => {
+			const otra = otraPunta(conexion, fondo);
+			if (!otra) return;
+			const hacia = this.centro(otra);
+			const dx = centro.dx + (DISTANCIA_DEL_RASTRILLO * Math.sign(hacia.dx - centro.dx));
+			const dy = centro.dy + (DISTANCIA_DEL_RASTRILLO * Math.sign(hacia.dy - centro.dy));
+			const tile = this.cripta(dx, dy);
+			tile.terreno = this.definicion('rastrillo_cerrado');
+			this.rastrillos.push(tile);
+		});
+	}
+
+	/**
+	 * La palanca que levanta los rastrillos, en el centro de la celda sin salida (con un solo pasillo) más alejada de la
+	 * entrada a la que se llega sin pasar por el osario (y por lo tanto por un rastrillo). Si no hay ninguna, en la sala
+	 * de la escalera, al lado de esta. Sin azar.
+	 */
+	private ponerPalanca(inicio: Celda, fondo: Celda, celdas: Celda[], conexiones: [Celda, Celda][]): void {
+		const distancias = distanciasDesde(inicio, conexiones, fondo);
+		const pasillos = (celda: Celda): number => conexiones.filter((conexion) => otraPunta(conexion, celda)).length;
+		let elegida: Celda | null = null;
+		celdas.forEach((celda) => {
+			if (clave(celda) === clave(inicio) || !distancias.has(clave(celda)) || pasillos(celda) !== 1) return;
+			if (!elegida || distancias.get(clave(celda)) > distancias.get(clave(elegida))) elegida = celda;
+		});
+		const { dx, dy } = elegida ? this.centro(elegida) : { dx: this.centro(inicio).dx + 1, dy: this.centro(inicio).dy };
+		this.palanca = this.cripta(dx, dy);
+		this.palanca.feature = this.definicion('palanca_arriba');
 	}
 
 	private excavarPasillo(a: Celda, b: Celda): void {
@@ -288,18 +340,21 @@ export default class CementerioFactory {
 	}
 
 	private decorarConHuesos(): void {
-		const candidatos = Array.from(this.pisosCripta).filter((tile) => !tile.feature);
+		// No en un rastrillo: un hueso en un tile por el que no se pasa no se podría recoger.
+		const candidatos = Array.from(this.pisosCripta).filter((tile) => !tile.feature && !tile.terreno.flags.has('INTRANSITABLE'));
 		for (let i = 0; i < CANTIDAD_HUESOS && candidatos.length; i++) {
 			const [tile] = candidatos.splice(RNG.getRandomHasta(candidatos.length), 1);
 			tile.feature = this.definicion('huesos');
 		}
 	}
 
-	/** El altar en el centro del osario, con una espada corta encima, y esqueletos que lo custodian. */
+	/** El altar en el centro del osario, con una espada corta y el herbario encima, y esqueletos que lo custodian. */
 	private poblarOsario(): void {
 		if (!this.osario) return;
 		this.osario.feature = this.definicion('altar');
 		this.osario.agregarItem(EntidadFactory.crearItem('espada_corta'));
+		// Y el herbario, que enseña la cataplasma de milenrama (APC-4 de `specs/archivo/aprender-recetas.md`).
+		this.osario.agregarItem(EntidadFactory.crearItem('libro_herbolaria'));
 		const { x, y } = obtenerGlobal(this.osario.posicion);
 		const alrededor = Array.from(this.pisosCripta).filter((tile) => {
 			const otro = obtenerGlobal(tile.posicion);
@@ -309,9 +364,14 @@ export default class CementerioFactory {
 	}
 
 	private poblarNichos(): void {
-		this.nichos.forEach((nicho) => {
+		this.nichos.forEach((nicho, i) => {
 			if (RNG.getRandom() < this.preferencias.chanceEsqueletoEnNicho) {
 				this.colocarActores('esqueleto', [nicho], 1);
+			}
+			// Uno de cada tres sarcófagos guarda algo (CTX-6 de `specs/archivo/contenedores.md`): por su orden, sin azar.
+			if (i % 3 === 0) {
+				const { id, cantidad } = CONTENIDO_DE_LOS_SARCOFAGOS[(i / 3) % CONTENIDO_DE_LOS_SARCOFAGOS.length];
+				nicho.agregarItem(EntidadFactory.crearItem(id, cantidad));
 			}
 		});
 	}
@@ -377,6 +437,34 @@ type Relativa = { dx: number, dy: number };
 
 function clave({ i, j }: Celda): string {
 	return `${ i },${ j }`;
+}
+
+/** La otra punta del pasillo si una es `celda`; si no, `null`. */
+function otraPunta([a, b]: [Celda, Celda], celda: Celda): Celda | null {
+	if (clave(a) === clave(celda)) return b;
+	if (clave(b) === clave(celda)) return a;
+	return null;
+}
+
+/**
+ * Las distancias, en pasillos, de cada celda al inicio (las que no se alcanzan no están). Con `evitando`, sin pasar por
+ * esa celda (que tampoco está).
+ */
+function distanciasDesde(inicio: Celda, conexiones: [Celda, Celda][], evitando?: Celda): Map<string, number> {
+	const distancias = new Map<string, number>([[clave(inicio), 0]]);
+	const pendientes = [inicio];
+	while (pendientes.length) {
+		const actual = pendientes.shift();
+		const distancia = distancias.get(clave(actual));
+		conexiones.forEach((conexion) => {
+			const otra = otraPunta(conexion, actual);
+			if (otra && !distancias.has(clave(otra)) && (!evitando || clave(otra) !== clave(evitando))) {
+				distancias.set(clave(otra), distancia + 1);
+				pendientes.push(otra);
+			}
+		});
+	}
+	return distancias;
 }
 
 function claveConexion(a: Celda, b: Celda): string {

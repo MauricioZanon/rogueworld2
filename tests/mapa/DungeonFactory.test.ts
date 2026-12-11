@@ -1,3 +1,4 @@
+import { delLadoDeLaTranca } from '../../src/entidades/acciones/puertas';
 import DungeonFactory from '../../src/mapa/dungeon/DungeonFactory';
 import Mapa from '../../src/mapa/Mapa';
 import Tile from '../../src/mapa/Tile';
@@ -33,6 +34,25 @@ describe('DungeonFactory', () => {
 
 		expect(factory.habitaciones.length).toBeGreaterThanOrEqual(PREFERENCIAS_HABITACION.minimo);
 		expect(factory.habitaciones.length).toBeLessThanOrEqual(PREFERENCIAS_HABITACION.maximo);
+	});
+
+	test('con varias semillas | hay braseros en el centro de algunas habitaciones, nunca en la de entrada (LUZI-8)', () => {
+		let braseros = 0;
+		for (let i = 0; i < 5; i++) {
+			RNG.setSemilla(`braseros${ i }`);
+			Mapa.reiniciar();
+			const factory = new DungeonFactory({ posicionEntrada: { cx: 0, cy: 0, cz: 0, tx: 12, ty: 12 }, preferenciasHabitacion: PREFERENCIAS_HABITACION });
+			factory.crearDungeon();
+			factory.braseros.forEach((tile) => {
+				expect(tile.feature.id).toBe('brasero');
+				expect(tile.terreno.flags.has('PISO')).toBe(true);
+				expect(tile.items).toEqual([]);
+				expect(factory.habitaciones[0].pisos.has(tile)).toBe(false);
+			});
+			braseros += factory.braseros.length;
+		}
+
+		expect(braseros).toBeGreaterThan(10);
 	});
 
 	test('con varias semillas | hay items en algunas habitaciones, sobre el piso (ITEM-11)', () => {
@@ -79,6 +99,60 @@ describe('DungeonFactory', () => {
 			const interior = [...habitacion.pisos].filter((tile) => !habitacion.paredes.has(tile));
 			expect(interior.some((tile) => vistos.has(tile))).toBe(true);
 		});
+	});
+
+
+	/**
+	 * Cuántas puertas hay que abrir para llegar a cada tile desde `desde` (por capas: los tiles a los que se llega
+	 * abriendo k puertas), sin pasar por las puertas trabadas.
+	 */
+	function puertasHasta(desde: Tile): Map<Tile, number> {
+		const puertas = new Map<Tile, number>([[desde, 0]]);
+		let capa = [desde];
+		for (let k = 0; capa.length; k++) {
+			const siguiente: Tile[] = [];
+			for (let j = 0; j < capa.length; j++) {
+				Mapa.obtenerTilesAdyacentesOrtogonales(capa[j].posicion).forEach((vecino) => {
+					if (puertas.has(vecino)) return;
+					if (!vecino.terreno.flags.has('INTRANSITABLE')) {
+						puertas.set(vecino, k);
+						capa.push(vecino);
+					} else if (vecino.terreno.abrir) {
+						puertas.set(vecino, k + 1);
+						siguiente.push(vecino);
+					}
+				});
+			}
+			capa = siguiente;
+		}
+		return puertas;
+	}
+
+	test('con varias semillas | hay atajos trabados entre habitaciones lejanas, con la tranca del lado más alejado de la entrada (BARI-5)', () => {
+		let atajos = 0;
+		for (let i = 0; i < 10; i++) {
+			RNG.setSemilla(`atajos${ i }`);
+			Mapa.reiniciar();
+			const entrada = { cx: 0, cy: 0, cz: 0, tx: 12, ty: 12 };
+			const factory = new DungeonFactory({ posicionEntrada: { ...entrada }, preferenciasHabitacion: PREFERENCIAS_HABITACION });
+			factory.crearDungeon();
+			const puertas = puertasHasta(Mapa.obtenerTile({ ...entrada, cz: 1 }));
+
+			expect(factory.trabadas.length).toBeLessThanOrEqual(2);
+			factory.trabadas.forEach((trabada) => {
+				expect(trabada.terreno.tranca).toBeDefined();
+				const lados = Mapa.obtenerTilesAdyacentesOrtogonales(trabada.posicion).filter((tile) => tile.terreno.flags.has('PISO'));
+				expect(lados).toHaveLength(2);
+				const [conTranca, sinTranca] = delLadoDeLaTranca(lados[0].posicion, trabada) ? lados : [lados[1], lados[0]];
+				expect(delLadoDeLaTranca(sinTranca.posicion, trabada)).toBe(false);
+				// Un atajo: sin él, entre un lado y el otro hay al menos dos puertas, y la tranca está del lado más lejano.
+				expect(puertasHasta(sinTranca).get(conTranca)).toBeGreaterThanOrEqual(2);
+				expect(puertas.get(conTranca)).toBeGreaterThanOrEqual(puertas.get(sinTranca));
+			});
+			atajos += factory.trabadas.length;
+		}
+
+		expect(atajos).toBeGreaterThan(3);
 	});
 
 });

@@ -1,13 +1,17 @@
+import { ejecutarAccion } from '../../../src/entidades/acciones/accionesPosibles';
+import { Actividades } from '../../../src/entidades/actividades/Actividades';
+import { agregarAlInventario } from '../../../src/entidades/inventario';
 import Acciones from '../../../src/entidades/acciones/Acciones';
 import Actor from '../../../src/entidades/Actor';
 import Entidad from '../../../src/entidades/Entidad';
 import EntidadFactory from '../../../src/entidades/EntidadFactory';
 import { ContadorDeInstancias } from '../../../src/entidades/contadorDeInstancias';
+import { Fuego } from '../../../src/entidades/fuego/Fuego';
 import { serializar } from '../../../src/entidades/serializacion';
 import { Stats } from '../../../src/entidades/stats/stats';
 import { Direccion, ESTE, NORESTE, NORTE, NOROESTE, OESTE, SUDESTE, SUDOESTE, SUR } from '../../../src/mapa/Direcciones';
 import Mapa from '../../../src/mapa/Mapa';
-import { PosicionLocal, toString } from '../../../src/mapa/Posicion';
+import { PosicionLocal, obtenerGlobal, obtenerLocal, toString } from '../../../src/mapa/Posicion';
 import { serializarChunks } from '../../../src/mapa/serializacionMapa';
 import { useStore } from '../../../src/store/store';
 import { EventManager } from '../../../src/utils/event-manager/eventManager';
@@ -105,6 +109,43 @@ describe('cargar y seguir jugando (EST-6)', () => {
 		jugarTurnos(30, 30);
 
 		expect(foto()).toEqual(sinGuardar);
+	});
+
+	test('con fuegos | guardar, cargar y seguir da lo mismo que no haber guardado (FUE-5 de luz-y-fuego)', () => {
+		const jugador = partidaEnLaCueva();
+		// Un anillo de pasto alrededor del jugador, con un tile de tierra en el medio para que no se queme.
+		const centro = obtenerGlobal(jugador.posicion);
+		for (let dx = -5; dx <= 5; dx++) {
+			for (let dy = -5; dy <= 5; dy++) {
+				const elTile = Mapa.obtenerTile(obtenerLocal({ x: centro.x + dx, y: centro.y + dy, z: centro.z }));
+				if (elTile.actor) continue;
+				elTile.feature = null;
+				const distancia = Math.max(Math.abs(dx), Math.abs(dy));
+				elTile.terreno = EntidadFactory.obtenerDefinicion(distancia >= 2 ? 'piso_pasto' : 'piso_tierra');
+			}
+		}
+		Fuego.prender(Mapa.obtenerTile(obtenerLocal({ x: centro.x + 3, y: centro.y, z: centro.z })));
+		jugarTurnos(0, 5);
+		const guardado = guardarComoTexto();
+		expect(JSON.parse(guardado).fuego.fuegos.length).toBeGreaterThan(0);
+		jugarTurnos(5, 30);
+		const sinGuardar = { ...(foto() as object), fuego: Fuego.capturar() };
+
+		RNG.setSemilla('otra');
+		comenzarNuevaPartida();
+		cargarTexto(guardado);
+		jugarTurnos(5, 30);
+
+		expect({ ...(foto() as object), fuego: Fuego.capturar() }).toEqual(sinGuardar);
+	});
+
+	test('sin fuegos | el guardado no los menciona; una partida nueva no tiene ninguno', () => {
+		const deAntes = Mapa.obtenerTile(en(0, 0, 1));
+		deAntes.terreno = EntidadFactory.obtenerDefinicion('piso_pasto');
+		Fuego.prender(deAntes);
+		partidaEnLaCueva();
+		expect(Fuego.capturar().fuegos).toEqual([]);
+		expect(capturarPartida()).not.toHaveProperty('fuego');
 	});
 
 	test('cargar | el jugador está en su tile, en la cola, con el FOV calculado', () => {
@@ -246,6 +287,23 @@ describe('los chunks modificados (EST-2, EST-3)', () => {
 		] });
 	});
 
+	test('una baya en el piso y un pan en el inventario | conservan cuándo se pudren (POD-3 de heridas-y-enfermedades)', () => {
+		Tiempo.reiniciar();
+		const jugador = EntidadFactory.crearEntidad('jugador');
+		colocar(jugador, en(0, 0));
+		Tiempo.avanzar(3 * 60 * MINUTO);
+		const piso = Mapa.obtenerTile(en(0, 0, 0, 6, 3));
+		const baya = piso.agregarItem(EntidadFactory.crearItem('baya', 4));
+		const pan = jugador.inventarioComp.items.find((item) => item.id === 'pan');
+		const [vencePan, venceBaya] = [pan.vence, baya.vence];
+
+		const cargado = cargarTexto(guardarComoTexto());
+
+		expect(cargado.inventarioComp.items.find((item) => item.id === 'pan').vence).toBe(vencePan);
+		expect(Mapa.obtenerTile(piso.posicion).items[0].vence).toBe(venceBaya);
+		expect(Tiempo.obtenerTranscurrido()).toBe(3 * 60 * MINUTO);
+	});
+
 	test('un chunk solo generado, uno por el que pasó un actor y uno con un cambio deshecho | no se guardan', () => {
 		Mapa.obtenerChunk({ cx: 5, cy: 5, cz: 0 });
 		const tile = Mapa.obtenerTile(en(6, 5));
@@ -362,6 +420,54 @@ describe('datos que no sirven (EST-7)', () => {
 
 	test('no es un objeto | error', () => {
 		esperarErrorYPartidaVacia('hola', /saved game/i);
+	});
+
+});
+
+describe('recolectar (spec herramientas-y-recoleccion)', () => {
+
+	/** Retoma la recolección pausada del jugador y avanza hasta terminarla, como el game loop. */
+	function retomarYTerminar(jugador: Entidad): void {
+		EventManager.avanzar();
+		EventManager.accionDelJugador((actor) => {
+			Actividades.retomar(actor);
+			return false;
+		});
+		for (let i = 0; i < 5000 && Actividades.enCurso(jugador); i++) {
+			EventManager.avanzar({ pasosDeActividad: 20 });
+		}
+		EventManager.avanzar();
+	}
+
+	test('con una recolección pausada | guardar, cargar, retomarla y terminarla da lo mismo; el árbol talado sigue talado', () => {
+		RNG.setSemilla('recolectar y guardar');
+		comenzarNuevaPartida();
+		const jugador = useStore.getState().player;
+		const arbol = Mapa.obtenerTile(en(0, 0, 0, 13, 12));
+		arbol.feature = null;
+		arbol.terreno = EntidadFactory.obtenerDefinicion('arbol');
+		agregarAlInventario(jugador, EntidadFactory.crearItem('hacha'));
+		EventManager.avanzar();
+		EventManager.accionDelJugador((actor) => ejecutarAccion(actor, arbol, 'recolectar') && false);
+		for (let i = 0; i < 3; i++) EventManager.avanzar({ pasosDeActividad: 20 });
+		Actividades.detener(jugador);
+		const guardado = guardarComoTexto();
+		retomarYTerminar(jugador);
+		expect(arbol.terreno.id).toBe('piso_pasto');
+		const sinGuardar = foto();
+		const despuesDeTalar = guardarComoTexto();
+
+		RNG.setSemilla('otra');
+		comenzarNuevaPartida();
+		const cargado = cargarTexto(guardado);
+		expect(cargado.actividad).toMatchObject({ id: 'recolectar', parte: 'terreno', recurso: 'arbol', pausa: 'you stopped' });
+		retomarYTerminar(cargado);
+
+		expect(foto()).toEqual(sinGuardar);
+
+		comenzarNuevaPartida();
+		cargarTexto(despuesDeTalar);
+		expect(Mapa.obtenerTile(en(0, 0, 0, 13, 12)).terreno.id).toBe('piso_pasto');
 	});
 
 });

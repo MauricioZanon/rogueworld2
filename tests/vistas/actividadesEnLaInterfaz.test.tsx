@@ -23,6 +23,9 @@ import PlayerViewController from '../../src/vistas/gamescreen/controllers/Player
 import { TECLAS_POR_DEFECTO, usarTeclas } from '../../src/vistas/gamescreen/controllers/teclas';
 import { escucharActividades } from '../../src/vistas/gamescreen/utils/mensajesDeActividades';
 import { sincronizarSidebar } from '../../src/vistas/gamescreen/utils/sincronizarSidebar';
+import { conTodoIluminado } from '../luzDePrueba';
+
+conTodoIluminado();
 
 const MINUTO = 60_000;
 

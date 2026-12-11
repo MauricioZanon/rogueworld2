@@ -1,5 +1,9 @@
+import ADistanciaAI from './ADistanciaAI';
 import AIState from './AIState';
 import BuscandoAI from './BuscandoAI';
+import CuranderoAI from './CuranderoAI';
+import DeambularAI from './DeambularAI';
+import HuirAI from './HuirAI';
 import MeleeCombatAI from './MeleeCombatAI';
 import PlayerAI from './PlayerAI';
 import QuietoAI from './QuietoAI';
@@ -26,6 +30,14 @@ export namespace AIStateFactory {
 				return new QuietoAI();
 			case 'searching':
 				return new BuscandoAI();
+			case 'huir':
+				return new HuirAI();
+			case 'aDistancia':
+				return new ADistanciaAI();
+			case 'curandero':
+				return new CuranderoAI();
+			case 'deambular':
+				return new DeambularAI();
 			default:
 				return null;
 		}

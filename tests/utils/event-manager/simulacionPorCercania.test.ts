@@ -247,14 +247,16 @@ describe('quitar, agregar y reiniciar con dormidos (SIM-6)', () => {
 
 describe('el mundo inicial (SIM-1, SIM-4)', () => {
 
-	test('con el jugador en la superficie la cola solo tiene al jugador; en la cueva, cada activo está cerca y cada dormido lejos', () => {
+	test('con el jugador en la superficie la cola tiene al jugador y la fauna cercana; en la cueva, cada activo está cerca y cada dormido lejos', () => {
 		EventManager.reiniciar();
 		Mapa.reiniciar();
 		const nuevo = EntidadFactory.crearEntidad('jugador');
 		useStore.getState().usarComoPlayer(nuevo);
 		crearMundoInicial(nuevo);
 
-		expect(EventManager.obtenerCola()).toEqual([nuevo]);
+		// Los ids y no los actores: si falla, jest no intenta mostrar actores con el mapa adentro.
+		const deLaCola = EventManager.obtenerCola().filter((actor) => !actor.flags.has('ANIMAL')).map((actor) => actor.id);
+		expect(deLaCola).toEqual(['jugador']);
 		expect(EventManager.obtenerActores().length).toBeGreaterThan(20);
 
 		const enLaCueva = Mapa.buscarTileLibreCercano(en(0, -4, 1, 0, 0));

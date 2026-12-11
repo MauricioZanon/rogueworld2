@@ -3,15 +3,22 @@ import Entidad from '../entidades/Entidad';
 import { Ranura } from '../entidades/ranuras';
 import { Tipo } from '../entidades/Tipos';
 import {
-	Definicion, DefinicionActor, DefinicionItem, esquemaActor, esquemaDefinicion, esquemaFeature, esquemaItem, esquemaTerreno
+	Definicion, DefinicionActor, DefinicionFeature, DefinicionItem, DefinicionTerreno, esquemaActor, esquemaDefinicion, esquemaFeature, esquemaItem, esquemaTerreno
 } from './esquemas/definiciones';
 import { esquemaAbstracta } from './esquemas/plantillas';
 import { z } from './esquemas/zod';
 import { cargarEfectos, TIPO_EFECTOS } from './cargarEfectos';
 import { cargarFacciones, TIPO_FACCIONES } from './cargarFacciones';
+import { cargarNecesidades, TIPO_NECESIDADES } from './cargarNecesidades';
+import { cargarRazas, TIPO_RAZAS } from './cargarRazas';
+import { cargarRecetas, TIPO_RECETAS } from './cargarRecetas';
 import { cargarSkills, TIPO_SKILLS } from './cargarSkills';
+import { DatosAlGolpear } from './esquemas/componentes';
 import { DatosEfecto } from './esquemas/efectos';
 import { DatosFaccion } from './esquemas/facciones';
+import { DatosNecesidad } from './esquemas/necesidades';
+import { DatosRaza } from './esquemas/razas';
+import { DatosReceta } from './esquemas/recetas';
 import { AplicaDeSkill, DatosSkill } from './esquemas/skills';
 import { resolverHerencia } from './herencia';
 import type { ArchivoDeDatos } from './index';
@@ -49,6 +56,12 @@ export type DefinicionesCargadas = {
 	efectos: DatosEfecto[],
 	/** Las skills de `skills.json` (ver `cargarSkills`), en orden. */
 	skills: DatosSkill[],
+	/** Las necesidades de `necesidades.json` (ver `cargarNecesidades`), en orden. */
+	necesidades: DatosNecesidad[],
+	/** Las recetas de `recetas.json` (ver `cargarRecetas`), en orden. */
+	recetas: DatosReceta[],
+	/** Las razas de `razas.json` (ver `cargarRazas`), en orden. */
+	razas: DatosRaza[],
 };
 
 /**
@@ -59,7 +72,8 @@ export type DefinicionesCargadas = {
  *   archivo (ver `TIPOS_DE_DATOS`), que los ids no se repitan entre todos los archivos y las referencias entre definiciones
  *   (`pisoEquivalente` tiene que ser un terreno existente, no abstracto, con el flag `PISO`; `abrir` y `cerrar`,
  *   terrenos existentes y no abstractos; los de `inventarioComp.inicial`, items, y apilables si la cantidad es mayor
- *   que 1; los de `armaComp.disparo.municion`, items apilables).
+ *   que 1; los de `armaComp.disparo.municion`, items apilables; las barreras de los terrenos —`cerradura`, `cerrarConLlave`,
+ *   `tranca` y `romper`— y los `mecanismo` de las features, ver `barrerasInvalidas`).
  * - Las definiciones abstractas (`abstracto: true`) pueden estar incompletas: se validan con el esquema parcial de
  *   su tipo y no quedan entre las definiciones.
  * - Si hay errores, lanza uno solo que los lista todos, cada uno con el archivo, el id de la definición y la ruta
@@ -68,7 +82,10 @@ export type DefinicionesCargadas = {
  *   cada actor tiene que ser una de ellas. Los de efectos (`efectos.json`) tampoco: los valida `cargarEfectos`, y los
  *   de `usoComp.efectos` y `usoComp.quitaEfectos` de cada item tienen que ser de ellos. Los de skills (`skills.json`)
  *   tampoco: los valida `cargarSkills`, y la `skill` de cada arma tiene que ser una de ataque, y la de cada armadura,
- *   una de equipo.
+ *   una de equipo. Los de necesidades (`necesidades.json`) tampoco: los valida `cargarNecesidades`, y las
+ *   `necesidades` de cada actor y las claves de `usoComp.alivia` de cada item tienen que ser de ellas. Las recetas
+ *   (`recetas.json`) tampoco: las valida `cargarRecetas`, con las definiciones y las skills. Ni las razas (`razas.json`): las
+ *   valida `cargarRazas`, con las skills, las necesidades y las facciones.
  * - Convierte `flags` en `Set`.
  * - Avisa una sola vez por cada estado de IA inexistente; esas entidades usan su estado `idle` en su lugar.
  */
@@ -82,13 +99,25 @@ export function cargarDefiniciones(archivos: ArchivoDeDatos[]): DefinicionesCarg
 	const esDeSkills = ({ ruta }: ArchivoDeDatos): boolean => tipoDeRuta(ruta) === TIPO_SKILLS;
 	const { efectos, errores: erroresDeEfectos } = cargarEfectos(archivos.filter(esDeEfectos));
 	const { skills, errores: erroresDeSkills } = cargarSkills(archivos.filter(esDeSkills));
-	errores.push(...erroresDeFacciones, ...erroresDeEfectos, ...erroresDeSkills);
+	const esDeNecesidades = ({ ruta }: ArchivoDeDatos): boolean => tipoDeRuta(ruta) === TIPO_NECESIDADES;
+	const { necesidades, errores: erroresDeNecesidades } = cargarNecesidades(archivos.filter(esDeNecesidades), efectos);
+	errores.push(...erroresDeFacciones, ...erroresDeEfectos, ...erroresDeSkills, ...erroresDeNecesidades);
+	const esDeRazas = ({ ruta }: ArchivoDeDatos): boolean => tipoDeRuta(ruta) === TIPO_RAZAS;
+	const { razas, errores: erroresDeRazas } = cargarRazas(archivos.filter(esDeRazas), {
+		skills: new Set(skills.map(({ id }) => id)),
+		necesidades: new Set(necesidades.map(({ id }) => id)),
+		facciones: new Set(facciones.map(({ id }) => id)),
+	});
+	errores.push(...erroresDeRazas);
 
-	const esDeDefiniciones = (archivo: ArchivoDeDatos): boolean => !esDeFacciones(archivo) && !esDeEfectos(archivo) && !esDeSkills(archivo);
+	const esDeRecetas = ({ ruta }: ArchivoDeDatos): boolean => tipoDeRuta(ruta) === TIPO_RECETAS;
+	const esDeDefiniciones = (archivo: ArchivoDeDatos): boolean => (
+		!esDeFacciones(archivo) && !esDeEfectos(archivo) && !esDeSkills(archivo) && !esDeNecesidades(archivo) && !esDeRecetas(archivo) && !esDeRazas(archivo)
+	);
 	archivos.filter(esDeDefiniciones).forEach(({ ruta, datos }) => {
 		const nombre = tipoDeRuta(ruta);
 		if (!(nombre in TIPOS_DE_DATOS)) {
-			const esperados = [...Object.keys(TIPOS_DE_DATOS), TIPO_FACCIONES, TIPO_EFECTOS, TIPO_SKILLS].map((tipo) => `${ tipo }.json`).join(', ');
+			const esperados = [...Object.keys(TIPOS_DE_DATOS), TIPO_FACCIONES, TIPO_EFECTOS, TIPO_SKILLS, TIPO_NECESIDADES, TIPO_RECETAS, TIPO_RAZAS].map((tipo) => `${ tipo }.json`).join(', ');
 			errores.push(`${ ruta }: tipo de datos desconocido "${ nombre }" (se esperaba ${ esperados }, o un archivo en esa carpeta)`);
 			return;
 		}
@@ -139,7 +168,17 @@ export function cargarDefiniciones(archivos: ArchivoDeDatos[]): DefinicionesCarg
 	errores.push(...idsRepetidos(ubicados), ...referenciasInvalidas(ubicados, validos, new Set(abstractas)));
 	errores.push(...faccionesInexistentes(validos, new Set(facciones.map(({ id }) => id))));
 	errores.push(...efectosDeUsoInexistentes(validos, new Set(efectos.map(({ id }) => id))));
+	errores.push(...efectosAlGolpearInexistentes(validos, new Set(efectos.map(({ id }) => id))));
 	errores.push(...skillsDeEquipoInvalidas(validos, new Map(skills.map((skill) => [skill.id, skill]))));
+	errores.push(...necesidadesInexistentes(validos, new Set(necesidades.map(({ id }) => id))));
+	const { recetas, errores: erroresDeRecetas } = cargarRecetas(archivos.filter(esDeRecetas), {
+		definiciones: new Map(validos.map(({ definicion }) => [definicion.id, definicion])),
+		existentes: new Set(ubicados.map(({ etiqueta }) => etiqueta)),
+		abstractas: new Set(abstractas),
+		skills: new Map(skills.map((skill) => [skill.id, skill])),
+	});
+	errores.push(...erroresDeRecetas);
+	errores.push(...recetasInexistentes(validos, new Set(recetas.map(({ id }) => id))));
 
 	if (errores.length) {
 		throw new Error(`Datos de entidades inválidos (${ errores.length } errores):\n${ errores.map((error) => `- ${ error }`).join('\n') }`);
@@ -154,7 +193,43 @@ export function cargarDefiniciones(archivos: ArchivoDeDatos[]): DefinicionesCarg
 		facciones,
 		efectos,
 		skills,
+		necesidades,
+		recetas,
+		razas,
 	};
+}
+
+/**
+ * Las `recetasIniciales` de cada actor y las `lecturaComp.recetas` de cada item tienen que ser de `recetas.json` (APD-4 de
+ * `specs/archivo/aprender-recetas.md`): de las que pasaron su validación.
+ */
+function recetasInexistentes(validos: DefinicionUbicada[], recetas: Set<string>): string[] {
+	const errores: string[] = [];
+	validos.forEach(({ definicion, ruta }) => {
+		const revisar = (campo: string, ids: readonly string[] | undefined): void => (ids ?? []).forEach((id, i) => {
+			if (!recetas.has(id)) errores.push(`${ ruta }: ${ definicion.id }: ${ campo }.${ i }: no existe la receta: ${ id }`);
+		});
+		if (definicion.tipo === Tipo.ACTOR) revisar('recetasIniciales', definicion.recetasIniciales);
+		if (definicion.tipo === Tipo.ITEM) revisar('lecturaComp.recetas', definicion.lecturaComp?.recetas);
+	});
+	return errores;
+}
+
+/** Las `necesidades` de cada actor y las claves de `usoComp.alivia` de cada item tienen que ser de `necesidades.json`. */
+function necesidadesInexistentes(validos: DefinicionUbicada[], necesidades: Set<string>): string[] {
+	const errores: string[] = [];
+	validos.forEach(({ definicion, ruta }) => {
+		const revisar = (campo: string, id: string): void => {
+			if (!necesidades.has(id)) errores.push(`${ ruta }: ${ definicion.id }: ${ campo }: no existe la necesidad: ${ id }`);
+		};
+		if (definicion.tipo === Tipo.ACTOR) {
+			(definicion.necesidades ?? []).forEach((id, i) => revisar(`necesidades.${ i }`, id));
+		}
+		if (definicion.tipo === Tipo.ITEM) {
+			Object.keys(definicion.usoComp?.alivia ?? {}).forEach((id) => revisar(`usoComp.alivia.${ id }`, id));
+		}
+	});
+	return errores;
 }
 
 /**
@@ -198,6 +273,34 @@ function efectosDeUsoInexistentes(validos: DefinicionUbicada[], efectos: Set<str
 					errores.push(`${ ruta }: ${ definicion.id }: usoComp.${ campo }.${ i }: no existe el efecto: ${ id }`);
 				}
 			});
+		});
+	});
+	return errores;
+}
+
+/**
+ * Los efectos de cada `alGolpear` (HERD-2 de `specs/archivo/heridas-y-enfermedades.md`: el del arma, su disparo, el arrojado y el
+ * ataque natural) tienen que ser de `efectos.json`.
+ */
+function efectosAlGolpearInexistentes(validos: DefinicionUbicada[], efectos: Set<string>): string[] {
+	const errores: string[] = [];
+	validos.forEach(({ definicion, ruta }) => {
+		const lugares: [string, DatosAlGolpear | undefined][] = [];
+		if (definicion.tipo === Tipo.ITEM) {
+			lugares.push(
+				['armaComp.alGolpear', definicion.armaComp?.alGolpear],
+				['armaComp.disparo.alGolpear', definicion.armaComp?.disparo?.alGolpear],
+				['arrojadizoComp.alGolpear', definicion.arrojadizoComp?.alGolpear]
+			);
+		} else if (definicion.tipo === Tipo.ACTOR) {
+			lugares.push(['combateComp.alGolpear', definicion.combateComp?.alGolpear]);
+		}
+		lugares.forEach(([campo, entradas]) => {
+			(entradas ?? []).forEach(({ efectos: ids }, i) => ids.forEach((id, j) => {
+				if (!efectos.has(id)) {
+					errores.push(`${ ruta }: ${ definicion.id }: ${ campo }.${ i }.efectos.${ j }: no existe el efecto: ${ id }`);
+				}
+			}));
 		});
 	});
 	return errores;
@@ -288,8 +391,14 @@ function referenciasInvalidas(ubicados: DatoUbicado[], validos: DefinicionUbicad
 				}
 			});
 			errores.push(...equipoInicialInvalido(definicion, ruta, (id) => validarReferencia(definicion, ruta, 'inventarioComp.equipoInicial', id, Tipo.ITEM)));
+			// El cadáver (FAUD-2 de `specs/archivo/fauna-y-caza.md`): un item que no se apila, como cada cuerpo.
+			const cadaver = validarReferencia(definicion, ruta, 'cadaver', definicion.cadaver, Tipo.ITEM);
+			if (cadaver?.tipo === Tipo.ITEM && cadaver.apilable) {
+				errores.push(`${ ruta }: ${ definicion.id }: cadaver: ${ cadaver.id } es apilable: cada cadáver es un item`);
+			}
 		}
 		if (definicion.tipo === Tipo.ITEM) {
+			validarReferencia(definicion, ruta, 'luzComp.recarga', definicion.luzComp?.recarga, Tipo.ITEM);
 			(definicion.armaComp?.disparo?.municion ?? []).forEach((id, i) => {
 				const campo = `armaComp.disparo.municion.${ i }`;
 				const municion = validarReferencia(definicion, ruta, campo, id, Tipo.ITEM);
@@ -298,14 +407,113 @@ function referenciasInvalidas(ubicados: DatoUbicado[], validos: DefinicionUbicad
 				}
 			});
 		}
+		if (definicion.tipo === Tipo.TERRENO || definicion.tipo === Tipo.FEATURE || definicion.tipo === Tipo.ITEM) {
+			errores.push(...recoleccionInvalida(definicion, ruta, validarReferencia));
+		}
+		if (definicion.tipo === Tipo.FEATURE && definicion.mecanismo) {
+			// BARD-4 de `specs/archivo/cerraduras-y-barreras.md`.
+			definicion.mecanismo.alterna.forEach(({ de, a }, i) => {
+				validarReferencia(definicion, ruta, `mecanismo.alterna.${ i }.de`, de, Tipo.TERRENO);
+				validarReferencia(definicion, ruta, `mecanismo.alterna.${ i }.a`, a, Tipo.TERRENO);
+			});
+			validarReferencia(definicion, ruta, 'mecanismo.queda', definicion.mecanismo.queda, Tipo.FEATURE);
+		}
+		if (definicion.tipo === Tipo.FEATURE && definicion.cerradura) {
+			errores.push(...cerraduraDeContenedorInvalida(definicion, ruta, validarReferencia));
+		}
 		if (definicion.tipo !== Tipo.TERRENO) return;
-		const piso = validarReferencia(definicion, ruta, 'pisoEquivalente', definicion.pisoEquivalente, Tipo.TERRENO);
+		errores.push(...barrerasInvalidas(definicion, ruta, validarReferencia));
+		const piso =validarReferencia(definicion, ruta, 'pisoEquivalente', definicion.pisoEquivalente, Tipo.TERRENO);
 		if (piso && !piso.flags?.includes('PISO')) {
 			errores.push(`${ ruta }: ${ definicion.id }: pisoEquivalente: ${ piso.id } no es un piso (le falta el flag PISO)`);
 		}
 		validarReferencia(definicion, ruta, 'abrir', definicion.abrir, Tipo.TERRENO);
 		validarReferencia(definicion, ruta, 'cerrar', definicion.cerrar, Tipo.TERRENO);
+		validarReferencia(definicion, ruta, 'inflamable.alQuemarse', definicion.inflamable?.alQuemarse, Tipo.TERRENO);
 	});
+	return errores;
+}
+
+type ValidarReferencia = (definicion: Definicion, ruta: string, campo: string, referido: unknown, tipoEsperado: Tipo) => Definicion | null;
+
+/**
+ * La cerradura de un cofre (CTD-2 de `specs/archivo/contenedores.md`): la llave, si tiene, es un item, y `queda` y `rota` son
+ * contenedores sin cerradura (el cofre que queda abierto).
+ */
+function cerraduraDeContenedorInvalida(feature: DefinicionFeature, ruta: string, validarReferencia: ValidarReferencia): string[] {
+	const errores: string[] = [];
+	const { cerradura } = feature;
+	validarReferencia(feature, ruta, 'cerradura.llave', cerradura.llave, Tipo.ITEM);
+	(['queda', 'rota'] as const).forEach((campo) => {
+		const queda = validarReferencia(feature, ruta, `cerradura.${ campo }`, cerradura[campo], Tipo.FEATURE);
+		if (queda?.tipo === Tipo.FEATURE && (!queda.contenedor || queda.cerradura)) {
+			errores.push(`${ ruta }: ${ feature.id }: cerradura.${ campo }: ${ queda.id } no es un contenedor sin cerradura`);
+		}
+	});
+	return errores;
+}
+
+/**
+ * Las barreras de un terreno (BARD-4 de `specs/archivo/cerraduras-y-barreras.md`): la llave es un item; la cerradura queda en una puerta
+ * que se abre (con `abrir`) y, rota, en un terreno; `cerrarConLlave` lleva a un terreno con cerradura; la tranca y
+ * `romper` quedan en terrenos.
+ */
+function barrerasInvalidas(terreno: DefinicionTerreno, ruta: string, validarReferencia: ValidarReferencia): string[] {
+	const errores: string[] = [];
+	const { cerradura } = terreno;
+	if (cerradura) {
+		validarReferencia(terreno, ruta, 'cerradura.llave', cerradura.llave, Tipo.ITEM);
+		const queda = validarReferencia(terreno, ruta, 'cerradura.queda', cerradura.queda, Tipo.TERRENO);
+		if (queda?.tipo === Tipo.TERRENO && !queda.abrir) {
+			errores.push(`${ ruta }: ${ terreno.id }: cerradura.queda: ${ queda.id } no es una puerta cerrada (le falta abrir)`);
+		}
+		validarReferencia(terreno, ruta, 'cerradura.rota', cerradura.rota, Tipo.TERRENO);
+	}
+	const conLlave = validarReferencia(terreno, ruta, 'cerrarConLlave', terreno.cerrarConLlave, Tipo.TERRENO);
+	if (conLlave?.tipo === Tipo.TERRENO && !conLlave.cerradura) {
+		errores.push(`${ ruta }: ${ terreno.id }: cerrarConLlave: ${ conLlave.id } no tiene cerradura`);
+	}
+	validarReferencia(terreno, ruta, 'tranca.queda', terreno.tranca?.queda, Tipo.TERRENO);
+	validarReferencia(terreno, ruta, 'romper.queda', terreno.romper?.queda, Tipo.TERRENO);
+	return errores;
+}
+
+/**
+ * El recurso de un terreno, una feature o un item (RECD-3 de `specs/archivo/herramientas-y-recoleccion.md`, FAUD-3 de
+ * `specs/archivo/fauna-y-caza.md`): lo que da son items (apilables si pueden salir más de uno) y `queda` es del mismo tipo que el
+ * recurso. Un terreno sin `queda` queda en su `pisoEquivalente`, así que tiene que tenerlo; un item no tiene `queda`
+ * (lo prohíbe el esquema: desaparece).
+ */
+function recoleccionInvalida(definicion: DefinicionTerreno | DefinicionFeature | DefinicionItem, ruta: string, validarReferencia: ValidarReferencia): string[] {
+	const errores = transformacionInvalida(definicion, 'recoleccion', definicion.recoleccion, ruta, validarReferencia);
+	// Lo que se desarma (COND-2 de `specs/archivo/construccion-y-muebles.md`) sigue las mismas reglas.
+	if (definicion.tipo !== Tipo.ITEM) {
+		errores.push(...transformacionInvalida(definicion, 'desarmar', definicion.desarmar, ruta, validarReferencia));
+	}
+	return errores;
+}
+
+/** Lo que da y en qué queda una recolección o un desarmado (`campo`): ver `recoleccionInvalida`. */
+function transformacionInvalida(
+	definicion: DefinicionTerreno | DefinicionFeature | DefinicionItem,
+	campo: string,
+	datos: { da: { id: string; cantidad?: number | { min: number; max: number } }[]; queda?: string } | undefined,
+	ruta: string,
+	validarReferencia: ValidarReferencia
+): string[] {
+	if (!datos) return [];
+	const errores: string[] = [];
+	datos.da.forEach(({ id, cantidad }, i) => {
+		const item = validarReferencia(definicion, ruta, `${ campo }.da.${ i }.id`, id, Tipo.ITEM);
+		const maximo = typeof cantidad === 'object' ? cantidad.max : cantidad ?? 1;
+		if (item?.tipo === Tipo.ITEM && maximo > 1 && !item.apilable) {
+			errores.push(`${ ruta }: ${ definicion.id }: ${ campo }.da.${ i }.cantidad: ${ id } no es apilable: no puede salir más de 1`);
+		}
+	});
+	validarReferencia(definicion, ruta, `${ campo }.queda`, datos.queda, definicion.tipo);
+	if (definicion.tipo === Tipo.TERRENO && datos.queda === undefined && !definicion.pisoEquivalente) {
+		errores.push(`${ ruta }: ${ definicion.id }: ${ campo }.queda: falta: sin pisoEquivalente, hay que decir en qué terreno queda`);
+	}
 	return errores;
 }
 
@@ -337,6 +545,7 @@ function equipoInicialInvalido(actor: DefinicionActor, ruta: string, referido: (
 /** Las ranuras que ocupa un item según sus datos (las mismas que `ranurasQueOcupa` en `entidades/equipo.ts`). */
 function ranurasDeLosDatos(item: DefinicionItem): Ranura[] {
 	if (item.armaComp) return item.armaComp.dosManos ? ['manoPrincipal', 'manoSecundaria'] : ['manoPrincipal'];
+	if (item.luzComp) return ['manoSecundaria'];
 	return item.armaduraComp ? [item.armaduraComp.ranura] : [];
 }
 
@@ -349,7 +558,8 @@ function avisarEstadosInexistentes(definiciones: Definicion[]): void {
 	const inexistentes = new Set<string>();
 	definiciones.forEach((definicion) => {
 		if (definicion.tipo !== Tipo.ACTOR || !definicion.aiComp) return;
-		Object.values(definicion.aiComp)
+		const { idle, combat, searching } = definicion.aiComp;
+		[idle, combat, searching]
 			.filter((estado) => !existeEstado(estado))
 			.forEach((estado) => inexistentes.add(estado));
 	});

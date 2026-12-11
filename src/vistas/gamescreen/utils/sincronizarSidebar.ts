@@ -7,13 +7,15 @@ import { Tiempo } from '../../../utils/tiempo/Tiempo';
 import { motivosDeLaBarra, sonLosMismosMotivos } from '../controllers/barraDeAcciones';
 import { actividadParaElSidebar, sonLaMismaActividad } from './describirActividad';
 import { efectosParaElSidebar } from './describirEfecto';
+import { necesidadesParaElSidebar, sonLasMismasNecesidades } from './describirNecesidades';
 import { combateParaElSidebar } from './describirEquipo';
 import { describirStat, statsParaElSidebar } from './describirStat';
+import { luzParaElSidebar } from './describirLuz';
 import { describirParaElJugador } from './describirTile';
 
 /**
  * Copia al store lo que muestra el sidebar y cambia fuera de React: la posición, la vida, los atributos, los efectos y
- * la actividad del jugador, la hora del juego, si la partida terminó, los items del tile del jugador, lo que hay en el tile que se mira y qué
+ * la actividad y la luz del jugador, la hora del juego, si la partida terminó, los items del tile del jugador, lo que hay en el tile que se mira y qué
  * botones de la barra de acciones se pueden usar. Lo llama el game loop en cada frame.
  * Solo actualiza lo que cambió: así React no re-renderiza el sidebar en cada frame.
  */
@@ -37,7 +39,9 @@ export function sincronizarSidebar(): void {
 	sincronizarStats();
 	sincronizarCombate();
 	sincronizarEfectos();
+	sincronizarNecesidades();
 	sincronizarActividad();
+	sincronizarLuz();
 	const horaActual = Tiempo.obtenerHora();
 	if (horaActual !== estado.hora) {
 		estado.setHora(horaActual);
@@ -48,7 +52,18 @@ export function sincronizarSidebar(): void {
 	sincronizarItemsAqui();
 	sincronizarMirada();
 	sincronizarApuntado();
+	sincronizarConstruccion();
 	sincronizarBarra();
+}
+
+/** Con qué ve el jugador (LUZI-6 de `specs/archivo/luz-y-fuego.md`): cambia con su luz, la hora y las fuentes cercanas. */
+function sincronizarLuz(): void {
+	const { player, luzJugador, setLuzJugador } = useStore.getState();
+	if (!player?.posicion) return;
+	const luz = luzParaElSidebar(player);
+	if (luz.texto !== luzJugador?.texto || luz.titulo !== luzJugador?.titulo) {
+		setLuzJugador(luz);
+	}
 }
 
 /** Los atributos del jugador, con su explicación: cambian con los modificadores. */
@@ -92,6 +107,16 @@ function sonLosMismosEfectos(a: EfectoMostrado[], b: EfectoMostrado[]): boolean 
 		&& efecto.descripcion === b[i].descripcion && efecto.perjudicial === b[i].perjudicial && efecto.restante === b[i].restante);
 }
 
+/** Las necesidades del jugador: cambian con el reloj, pero el texto solo cada tanto. */
+function sincronizarNecesidades(): void {
+	const { player, necesidadesJugador, setNecesidadesJugador } = useStore.getState();
+	if (!player) return;
+	const necesidades = necesidadesParaElSidebar(player);
+	if (!sonLasMismasNecesidades(necesidades, necesidadesJugador)) {
+		setNecesidadesJugador(necesidades);
+	}
+}
+
 /** La actividad del jugador, con su progreso: cambia con cada paso, pero el porcentaje solo cada tanto. */
 function sincronizarActividad(): void {
 	const { player, actividadJugador, setActividadJugador } = useStore.getState();
@@ -115,22 +140,28 @@ function sincronizarBarra(): void {
 function sincronizarItemsAqui(): void {
 	const { player, itemsAqui, setItemsAqui } = useStore.getState();
 	if (!player?.posicion) return;
-	const nombres = [...Mapa.obtenerTile(player.posicion).items].reverse().map((item) => item.nombreConCantidad());
+	const nombres = [...Mapa.obtenerTile(player.posicion).itemsVisibles].reverse().map((item) => item.nombreConCantidad());
 	if (nombres.join('\n') !== itemsAqui.join('\n')) {
 		setItemsAqui(nombres);
 	}
 }
 
-/**
- * Lo que hay en el tile que se está mirando puede cambiar sin mover el cursor (por ejemplo, si el jugador sigue
- * un camino y cambia lo que ve). Si el jugador murió, sale del modo mirar.
- */
 /** Si muere el jugador, sale del modo apuntar. */
 function sincronizarApuntado(): void {
 	const { apuntado, setApuntado } = useStore.getState();
 	if (apuntado && EventManager.partidaTerminada()) setApuntado(null);
 }
 
+/** Si muere el jugador, sale del modo construir. */
+function sincronizarConstruccion(): void {
+	const { construccion, setConstruccion } = useStore.getState();
+	if (construccion && EventManager.partidaTerminada()) setConstruccion(null);
+}
+
+/**
+ * Lo que hay en el tile que se está mirando puede cambiar sin mover el cursor (por ejemplo, si el jugador sigue
+ * un camino y cambia lo que ve). Si el jugador murió, sale del modo mirar.
+ */
 function sincronizarMirada(): void {
 	const { mirada, player, setMirada } = useStore.getState();
 	if (!mirada) return;

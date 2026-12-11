@@ -60,7 +60,13 @@
 								"SUBIDA",
 								"BAJADA",
 								"JUGADOR",
-								"ABRE_PUERTAS"
+								"ABRE_PUERTAS",
+								"AGUA",
+								"QUEMA",
+								"ENCENDEDOR",
+								"ANIMAL",
+								"ROMPE_PUERTAS",
+								"LEE"
 							]
 						}
 					},
@@ -136,6 +142,11 @@
 								"type": "integer",
 								"exclusiveMinimum": 0,
 								"maximum": 9007199254740991
+							},
+							"enLaOscuridad": {
+								"type": "integer",
+								"minimum": 0,
+								"maximum": 9007199254740991
 							}
 						},
 						"required": [
@@ -170,6 +181,31 @@
 								"type": "integer",
 								"minimum": 0,
 								"maximum": 9007199254740991
+							},
+							"alGolpear": {
+								"type": "array",
+								"items": {
+									"type": "object",
+									"properties": {
+										"chance": {
+											"type": "number",
+											"minimum": 1,
+											"maximum": 100
+										},
+										"efectos": {
+											"minItems": 1,
+											"type": "array",
+											"items": {
+												"type": "string"
+											}
+										}
+									},
+									"required": [
+										"chance",
+										"efectos"
+									],
+									"additionalProperties": false
+								}
 							}
 						},
 						"required": [
@@ -189,7 +225,11 @@
 									"randomWalk",
 									"meleeCombat",
 									"quieto",
-									"searching"
+									"searching",
+									"huir",
+									"aDistancia",
+									"curandero",
+									"deambular"
 								]
 							},
 							"combat": {
@@ -197,6 +237,21 @@
 							},
 							"searching": {
 								"type": "string"
+							},
+							"huyeConVida": {
+								"type": "number",
+								"exclusiveMinimum": 0,
+								"exclusiveMaximum": 1
+							},
+							"radioDeAviso": {
+								"type": "integer",
+								"minimum": 1,
+								"maximum": 9007199254740991
+							},
+							"distanciaDeHuida": {
+								"type": "integer",
+								"minimum": 1,
+								"maximum": 9007199254740991
 							}
 						},
 						"required": [
@@ -263,6 +318,24 @@
 							}
 						},
 						"additionalProperties": false
+					},
+					"necesidades": {
+						"type": "array",
+						"items": {
+							"type": "string",
+							"pattern": "^[a-z][a-z0-9_]*$"
+						}
+					},
+					"cadaver": {
+						"type": "string",
+						"pattern": "^[a-z][a-z0-9_]*$"
+					},
+					"recetasIniciales": {
+						"type": "array",
+						"items": {
+							"type": "string",
+							"pattern": "^[a-z][a-z0-9_]*$"
+						}
 					}
 				},
 				"required": [
@@ -323,7 +396,13 @@
 								"SUBIDA",
 								"BAJADA",
 								"JUGADOR",
-								"ABRE_PUERTAS"
+								"ABRE_PUERTAS",
+								"AGUA",
+								"QUEMA",
+								"ENCENDEDOR",
+								"ANIMAL",
+								"ROMPE_PUERTAS",
+								"LEE"
 							]
 						}
 					},
@@ -388,6 +467,11 @@
 								"type": "integer",
 								"exclusiveMinimum": 0,
 								"maximum": 9007199254740991
+							},
+							"enLaOscuridad": {
+								"type": "integer",
+								"minimum": 0,
+								"maximum": 9007199254740991
 							}
 						},
 						"additionalProperties": false
@@ -415,6 +499,31 @@
 								"type": "integer",
 								"minimum": 0,
 								"maximum": 9007199254740991
+							},
+							"alGolpear": {
+								"type": "array",
+								"items": {
+									"type": "object",
+									"properties": {
+										"chance": {
+											"type": "number",
+											"minimum": 1,
+											"maximum": 100
+										},
+										"efectos": {
+											"minItems": 1,
+											"type": "array",
+											"items": {
+												"type": "string"
+											}
+										}
+									},
+									"required": [
+										"chance",
+										"efectos"
+									],
+									"additionalProperties": false
+								}
 							}
 						},
 						"additionalProperties": false
@@ -431,7 +540,11 @@
 									"randomWalk",
 									"meleeCombat",
 									"quieto",
-									"searching"
+									"searching",
+									"huir",
+									"aDistancia",
+									"curandero",
+									"deambular"
 								]
 							},
 							"combat": {
@@ -439,6 +552,21 @@
 							},
 							"searching": {
 								"type": "string"
+							},
+							"huyeConVida": {
+								"type": "number",
+								"exclusiveMinimum": 0,
+								"exclusiveMaximum": 1
+							},
+							"radioDeAviso": {
+								"type": "integer",
+								"minimum": 1,
+								"maximum": 9007199254740991
+							},
+							"distanciaDeHuida": {
+								"type": "integer",
+								"minimum": 1,
+								"maximum": 9007199254740991
 							}
 						},
 						"additionalProperties": false
@@ -497,6 +625,24 @@
 							}
 						},
 						"additionalProperties": false
+					},
+					"necesidades": {
+						"type": "array",
+						"items": {
+							"type": "string",
+							"pattern": "^[a-z][a-z0-9_]*$"
+						}
+					},
+					"cadaver": {
+						"type": "string",
+						"pattern": "^[a-z][a-z0-9_]*$"
+					},
+					"recetasIniciales": {
+						"type": "array",
+						"items": {
+							"type": "string",
+							"pattern": "^[a-z][a-z0-9_]*$"
+						}
 					},
 					"copiaDe": {
 						"type": "string",
@@ -562,7 +708,13 @@
 								"SUBIDA",
 								"BAJADA",
 								"JUGADOR",
-								"ABRE_PUERTAS"
+								"ABRE_PUERTAS",
+								"AGUA",
+								"QUEMA",
+								"ENCENDEDOR",
+								"ANIMAL",
+								"ROMPE_PUERTAS",
+								"LEE"
 							]
 						}
 					},
@@ -627,6 +779,11 @@
 								"type": "integer",
 								"exclusiveMinimum": 0,
 								"maximum": 9007199254740991
+							},
+							"enLaOscuridad": {
+								"type": "integer",
+								"minimum": 0,
+								"maximum": 9007199254740991
 							}
 						},
 						"additionalProperties": false
@@ -654,6 +811,31 @@
 								"type": "integer",
 								"minimum": 0,
 								"maximum": 9007199254740991
+							},
+							"alGolpear": {
+								"type": "array",
+								"items": {
+									"type": "object",
+									"properties": {
+										"chance": {
+											"type": "number",
+											"minimum": 1,
+											"maximum": 100
+										},
+										"efectos": {
+											"minItems": 1,
+											"type": "array",
+											"items": {
+												"type": "string"
+											}
+										}
+									},
+									"required": [
+										"chance",
+										"efectos"
+									],
+									"additionalProperties": false
+								}
 							}
 						},
 						"additionalProperties": false
@@ -670,7 +852,11 @@
 									"randomWalk",
 									"meleeCombat",
 									"quieto",
-									"searching"
+									"searching",
+									"huir",
+									"aDistancia",
+									"curandero",
+									"deambular"
 								]
 							},
 							"combat": {
@@ -678,6 +864,21 @@
 							},
 							"searching": {
 								"type": "string"
+							},
+							"huyeConVida": {
+								"type": "number",
+								"exclusiveMinimum": 0,
+								"exclusiveMaximum": 1
+							},
+							"radioDeAviso": {
+								"type": "integer",
+								"minimum": 1,
+								"maximum": 9007199254740991
+							},
+							"distanciaDeHuida": {
+								"type": "integer",
+								"minimum": 1,
+								"maximum": 9007199254740991
 							}
 						},
 						"additionalProperties": false
@@ -736,6 +937,24 @@
 							}
 						},
 						"additionalProperties": false
+					},
+					"necesidades": {
+						"type": "array",
+						"items": {
+							"type": "string",
+							"pattern": "^[a-z][a-z0-9_]*$"
+						}
+					},
+					"cadaver": {
+						"type": "string",
+						"pattern": "^[a-z][a-z0-9_]*$"
+					},
+					"recetasIniciales": {
+						"type": "array",
+						"items": {
+							"type": "string",
+							"pattern": "^[a-z][a-z0-9_]*$"
+						}
 					},
 					"copiaDe": {
 						"type": "string",

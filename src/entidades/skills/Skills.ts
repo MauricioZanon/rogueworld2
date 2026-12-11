@@ -1,4 +1,5 @@
 import { Eventos } from '../../utils/eventos/Eventos';
+import { avisarLoQueEnsenaLaPractica } from '../crafteo/conocimiento';
 import type Entidad from '../Entidad';
 import { Stats } from '../stats/stats';
 import { NIVEL_MAXIMO_DE_SKILL, experienciaParaNivel, nivelDeExperiencia } from './niveles';
@@ -69,6 +70,7 @@ export const Skills = {
 		const despues = Skills.nivel(actor, id);
 		if (despues === antes) return null;
 		Eventos.emitir('skillSubio', { actor, skill, nivel: despues });
+		avisarLoQueEnsenaLaPractica(actor, id, antes, despues);
 		return despues;
 	},
 

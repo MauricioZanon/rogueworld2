@@ -3,8 +3,12 @@ import { Link } from 'react-router-dom';
 import ConsolaVC from './ConsolaVC';
 import PanelDeActividad from './PanelDeActividad';
 import { PosicionLocal } from '../../../mapa/Posicion';
-import { AccionPendiente, Apuntado, CombateMostrado, EfectoMostrado, Mirada, SaludJugador, StatMostrado, useStore } from '../../../store/store';
+import {
+	AccionPendiente, Apuntado, CombateMostrado, Construccion, EfectoMostrado, LuzMostrada, Mirada, NecesidadMostrada, SaludJugador, StatMostrado,
+	useStore
+} from '../../../store/store';
 import { textoDelEfecto } from '../utils/describirEfecto';
+import { textoDeNecesidad } from '../utils/describirNecesidades';
 import { marcaDeCambio } from '../utils/describirStat';
 import { TECLA_SALIR, mostrarTecla, teclaVisible } from '../controllers/teclas';
 import { MensajeConsola } from '../utils/MensajeConsola';
@@ -23,11 +27,14 @@ export default function SideBarVC(): React.JSX.Element {
 	const salud: SaludJugador = useStore((state) => state.saludJugador);
 	const stats: StatMostrado[] = useStore((state) => state.statsJugador);
 	const efectos: EfectoMostrado[] = useStore((state) => state.efectosJugador);
+	const necesidades: NecesidadMostrada[] = useStore((state) => state.necesidadesJugador);
 	const combate: CombateMostrado | null = useStore((state) => state.combateJugador);
 	const hora: string = useStore((state) => state.hora);
+	const luz: LuzMostrada | null = useStore((state) => state.luzJugador);
 	const partidaTerminada: boolean = useStore((state) => state.partidaTerminada);
 	const mirada: Mirada | null = useStore((state) => state.mirada);
 	const apuntado: Apuntado | null = useStore((state) => state.apuntado);
+	const construccion: Construccion | null = useStore((state) => state.construccion);
 	const accionPendiente: AccionPendiente | null = useStore((state) => state.accionPendiente);
 	const itemsAqui: string[] = useStore((state) => state.itemsAqui);
 	const modo: ModoDePartida = useStore((state) => state.modoDePartida);
@@ -71,6 +78,15 @@ export default function SideBarVC(): React.JSX.Element {
 					{ combate.distancia && <div>{ combate.distancia }</div> }
 				</div>
 			) }
+			{ necesidades.length > 0 && (
+				<div className="necesidades-jugador">
+					{ necesidades.map((necesidad) => (
+						<div key={ necesidad.id } className={ `necesidad necesidad-nivel-${ necesidad.nivel }` } title={ necesidad.titulo }>
+							{ textoDeNecesidad(necesidad) }
+						</div>
+					)) }
+				</div>
+			) }
 			{ efectos.length > 0 && (
 				<div className="efectos-jugador">
 					{ efectos.map((efecto) => (
@@ -82,6 +98,7 @@ export default function SideBarVC(): React.JSX.Element {
 			) }
 			{ hora }
 			<br />
+			{ luz && <div className="luz-jugador" title={ luz.titulo }>{ luz.texto }</div> }
 			<PanelDeActividad />
 			{ itemsAqui.length > 0 && <div className="items-aqui">Here: { itemsAqui.join(', ') }</div> }
 			{ mirada && (
@@ -92,6 +109,7 @@ export default function SideBarVC(): React.JSX.Element {
 				</div>
 			) }
 			{ apuntado && <PanelDeApuntado apuntado={ apuntado } /> }
+			{ construccion && <PanelDeConstruccion construccion={ construccion } /> }
 			{ accionPendiente && (
 				<div className="pregunta">
 					{ accionPendiente.pregunta }
@@ -119,6 +137,23 @@ function PanelDeApuntado({ apuntado }: { apuntado: Apuntado }): React.JSX.Elemen
 			<div>Range { apuntado.alcance }</div>
 			<div className="mirada-ayuda">
 				directions: move · Tab: next target · Enter / { teclaVisible(apuntado.tipo) }: { verbo } · { ESC }: cancel
+			</div>
+		</div>
+	);
+}
+
+/**
+ * El modo construir (CONI-3 de `specs/archivo/construccion-y-muebles.md`): qué se construye, lo que hay en el tile del
+ * cursor, por qué no se puede construir ahí y las teclas del modo.
+ */
+function PanelDeConstruccion({ construccion }: { construccion: Construccion }): React.JSX.Element {
+	return (
+		<div className="mirada construccion">
+			<div className="mirada-titulo">{ construccion.titulo }</div>
+			{ construccion.descripcion.map((linea, i) => <div key={ i }>{ linea }</div>) }
+			{ construccion.motivo && <div className="apuntado-motivo">{ construccion.motivo }</div> }
+			<div className="mirada-ayuda">
+				directions / click: choose · Tab: next place · Enter / { teclaVisible('construir') }: build · { ESC }: cancel
 			</div>
 		</div>
 	);

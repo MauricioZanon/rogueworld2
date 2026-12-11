@@ -1,6 +1,9 @@
 import { esquemaActor, esquemaFeature, esquemaItem, esquemaTerreno } from './definiciones';
 import { esquemaEfecto } from './efectos';
 import { esquemaFaccion } from './facciones';
+import { esquemaNecesidad } from './necesidades';
+import { esquemaRaza } from './razas';
+import { esquemaReceta } from './recetas';
 import { esquemaSkill } from './skills';
 import { esquemaEntrada } from './plantillas';
 import { z } from './zod';
@@ -22,6 +25,12 @@ const ARCHIVOS = {
 	efectos: z.array(esquemaEfecto),
 	// Ni las skills.
 	skills: z.array(esquemaSkill),
+	// Ni las necesidades.
+	necesidades: z.array(esquemaNecesidad),
+	// Ni las recetas.
+	recetas: z.array(esquemaReceta),
+	// Ni las razas.
+	razas: z.array(esquemaRaza),
 };
 
 export function generarEsquemasJson(): Record<string, object> {

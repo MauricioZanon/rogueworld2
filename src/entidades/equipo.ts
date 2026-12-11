@@ -1,3 +1,4 @@
+import { FuentesDeLuz } from '../mapa/fuentesDeLuz';
 import type Entidad from './Entidad';
 import type Item from './Item';
 import { RANURAS, Ranura } from './ranuras';
@@ -30,11 +31,15 @@ export const COSTO_DE_RANURA: Readonly<Record<Ranura, number>> = Object.freeze({
 });
 
 /** Lo que hace falta de un item para saber dónde va: sirve con un `Item` o con una definición. */
-type Equipable = Pick<Entidad, 'armaComp' | 'armaduraComp'>;
+type Equipable = Pick<Entidad, 'armaComp' | 'armaduraComp' | 'luzComp'>;
 
-/** La ranura en que va el item, o `null` si no se equipa. Un arma a dos manos va en la mano principal. */
+/**
+ * La ranura en que va el item, o `null` si no se equipa. Un arma a dos manos va en la mano principal, y una luz (la
+ * antorcha), en la secundaria (LUZD-1 de `specs/archivo/luz-y-fuego.md`).
+ */
 export function ranuraDe(item: Equipable): Ranura | null {
 	if (item.armaComp) return 'manoPrincipal';
+	if (item.luzComp) return 'manoSecundaria';
 	return item.armaduraComp?.ranura ?? null;
 }
 
@@ -128,12 +133,53 @@ export function ponerEquipo(actor: Entidad, item: Item): Item[] {
 	return quitados;
 }
 
-/** Le quita al actor el item de esa ranura, con sus modificadores, y lo pone al final del inventario. Devuelve el item o `null`. */
+/**
+ * Le quita al actor el item de esa ranura, con sus modificadores, y lo pone al final del inventario. Una luz encendida se
+ * apaga: solo da luz puesta (ANT-3 de `specs/archivo/luz-y-fuego.md`). Devuelve el item o `null`.
+ */
 export function sacarEquipo(actor: Entidad, ranura: Ranura): Item | null {
 	const item = itemEn(actor, ranura);
 	if (!item) return null;
 	delete actor.inventarioComp.equipo[ranura];
 	Stats.quitarModificadores(actor, fuenteDelEquipo(item));
 	actor.inventarioComp.items.push(item);
+	if (item.encendida) {
+		item.encendida = false;
+		FuentesDeLuz.actualizarPortador(actor, itemsEquipados(actor).some((otro) => otro.encendida));
+	}
 	return item;
+}
+
+/** Un margen para los errores de redondeo de sumar decimales. */
+const MARGEN_DE_PESO = 1e-9;
+
+/**
+ * Por qué no se puede quitar lo de la ranura (MOC-2 de `specs/archivo/contenedores.md`), o `undefined`: sin una mochila, el
+ * actor cargaría más de lo que puede (`You'd be carrying too much without the leather backpack: 41/30 kg.`).
+ */
+export function motivoParaNoQuitar(actor: Entidad, ranura: Ranura): string | undefined {
+	const item = itemEn(actor, ranura);
+	if (!item) return undefined;
+	const simulado: Entidad = Object.create(actor);
+	simulado.modificadores = (actor.modificadores ?? []).filter((modificador) => modificador.fuente !== fuenteDelEquipo(item));
+	return motivoPorLaCarga(actor, simulado, [item]);
+}
+
+/**
+ * Por qué no se puede poner el item (MOC-2), o `undefined`: quitaría una mochila y el actor cargaría más de lo que puede
+ * con el item puesto.
+ */
+export function motivoParaNoEquipar(actor: Entidad, item: Item): string | undefined {
+	const quitados = loQueQuitaria(actor, item);
+	return quitados.length ? motivoPorLaCarga(actor, simularEquipo(actor, item), quitados) : undefined;
+}
+
+/** Si el peso máximo baja y lo que carga el actor ya no entra, el motivo, que nombra lo que se quita. */
+function motivoPorLaCarga(actor: Entidad, despues: Entidad, quitados: Item[]): string | undefined {
+	const antes = Stats.valor(actor, 'pesoMaximo');
+	const maximo = Stats.valor(despues, 'pesoMaximo');
+	const carga = [...(actor.inventarioComp?.items ?? []), ...itemsEquipados(actor)].reduce((total, otro) => total + otro.peso, 0);
+	if (maximo >= antes || carga <= maximo + MARGEN_DE_PESO) return undefined;
+	const sin = quitados.map((quitado) => quitado.nombreComp.nombre).join(' and ');
+	return `You'd be carrying too much without the ${ sin }: ${ Math.round(carga * 10) / 10 }/${ maximo } kg.`;
 }

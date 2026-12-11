@@ -10,6 +10,7 @@ import Definiciones from './Definiciones';
 import type { EfectoActivo } from './efectos/Efectos';
 import type { Actividad } from './actividades/Actividades';
 import Entidad from './Entidad';
+import { RegistroDeRazas } from './razas/RegistroDeRazas';
 import { Modificador, Stats } from './stats/stats';
 import { Tipo } from './Tipos';
 
@@ -62,13 +63,25 @@ export default class Actor implements Entidad {
 	public actividad?: Actividad;
 	/** La experiencia de cada skill que practicó, por id (ver `Skills`). */
 	public skills: Record<string, number> = {};
+	/** Cuánto le falta de cada una de sus necesidades, por id (ver `Necesidades`). `crearEntidad` le da las iniciales. */
+	public carencias?: Record<string, number>;
+	/** Las recetas que aprendió, en orden (ver `crafteo/conocimiento.ts`): las iniciales y las de la práctica se deducen. */
+	public recetasAprendidas: string[] = [];
+	/** El id de su raza, si tiene una (ver `razas/razas.ts`): se da al crearlo y no cambia. */
+	public readonly raza?: string;
 	/** El color de fondo de esta instancia, si la definición tiene uno. */
 	public readonly colorFondoPropio?: string;
 	private readonly renderPropio?: DatosRender;
 
-	public constructor(idDefinicion: string, idInstancia: number, colorFondoPropio?: string) {
+	/** Con `raza`, lanza `Raza desconocida: <id>` si no existe. */
+	public constructor(idDefinicion: string, idInstancia: number, colorFondoPropio?: string, raza?: string) {
 		this.idDefinicion = idDefinicion;
 		this.idInstancia = idInstancia;
+		if (raza !== undefined) {
+			// Antes que la salud: la vida máxima puede depender de la raza.
+			RegistroDeRazas.obtener(raza);
+			this.raza = raza;
+		}
 		const definicion = this.definicion;
 		if (definicion.tipo !== Tipo.ACTOR) {
 			throw new Error(`${ idDefinicion } es un ${ definicion.tipo }: solo los actores tienen instancias`);
@@ -135,8 +148,22 @@ export default class Actor implements Entidad {
 		return this.definicion.nombreComp;
 	}
 
+	public get necesidades(): readonly string[] | undefined {
+		return this.definicion.necesidades;
+	}
+
+	/** Las recetas que conoce desde que se crea (ver `crafteo/conocimiento.ts`). */
+	public get recetasIniciales(): readonly string[] | undefined {
+		return this.definicion.recetasIniciales;
+	}
+
 	public get combateComp(): DatosCombate | undefined {
 		return this.definicion.combateComp;
+	}
+
+	/** El item que deja al morir, si deja uno. */
+	public get cadaver(): string | undefined {
+		return this.definicion.cadaver;
 	}
 
 	public get renderComp(): DatosRender {

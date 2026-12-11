@@ -17,6 +17,9 @@ import { tiempoRestante } from '../../src/vistas/gamescreen/utils/describirEfect
 import { escucharCombate } from '../../src/vistas/gamescreen/utils/mensajesDeCombate';
 import { escucharEfectos } from '../../src/vistas/gamescreen/utils/mensajesDeEfectos';
 import { sincronizarSidebar } from '../../src/vistas/gamescreen/utils/sincronizarSidebar';
+import { conTodoIluminado } from '../luzDePrueba';
+
+conTodoIluminado();
 
 const SEGUNDO = 1000;
 const MINUTO = 60 * SEGUNDO;
@@ -85,7 +88,7 @@ describe('los efectos en el sidebar (EFI-1 a EFI-3)', () => {
 		sincronizarSidebar();
 
 		expect(useStore.getState().efectosJugador).toEqual([
-			{ id: 'veneno', nombre: 'poisoned', descripcion: Efectos.obtener('veneno').descripcion, perjudicial: true, restante: `${ Efectos.obtener('veneno').duracion } s` },
+			{ id: 'veneno', nombre: 'poisoned', descripcion: `${ Efectos.obtener('veneno').descripcion } Treat it with an antidote.`, perjudicial: true, restante: `${ Efectos.obtener('veneno').duracion } s` },
 			{ id: 'fuerza_de_gigante', nombre: 'giant strength', descripcion: Efectos.obtener('fuerza_de_gigante').descripcion, perjudicial: false, restante: '1 min' },
 		]);
 	});
@@ -108,7 +111,7 @@ describe('los efectos en el sidebar (EFI-1 a EFI-3)', () => {
 		render(<MemoryRouter><SideBarVC /></MemoryRouter>);
 
 		const veneno = screen.getByText(`! poisoned ${ Efectos.obtener('veneno').duracion } s`);
-		expect(veneno.getAttribute('title')).toBe(Efectos.obtener('veneno').descripcion);
+		expect(veneno.getAttribute('title')).toBe(`${ Efectos.obtener('veneno').descripcion } Treat it with an antidote.`);
 		expect(veneno.className).toContain('efecto-perjudicial');
 		expect(screen.getByText('giant strength 1 min').getAttribute('title')).toBe(Efectos.obtener('fuerza_de_gigante').descripcion);
 	});

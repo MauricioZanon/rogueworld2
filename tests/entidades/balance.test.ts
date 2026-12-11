@@ -17,8 +17,8 @@ const PELEAS = 500;
 type Resultado = { gano: boolean, vidaPerdida: number };
 
 /** El jugador contra `enemigos` a la vez: ataca al primero que sigue vivo, y después lo atacan todos los vivos. */
-function pelear(enemigos: Actor[]): Resultado {
-	const jugador = EntidadFactory.crearEntidad('jugador');
+function pelear(enemigos: Actor[], raza?: string): Resultado {
+	const jugador = EntidadFactory.crearEntidad('jugador', raza ? { raza } : {});
 	const vidaInicial = jugador.statsComp.salud.actual;
 	const vivos = [...enemigos];
 	while (vivos.length > 0 && jugador.statsComp.salud.actual > 0) {
@@ -32,9 +32,9 @@ function pelear(enemigos: Actor[]): Resultado {
 	return { gano: jugador.statsComp.salud.actual > 0, vidaPerdida: vidaInicial - Math.max(0, jugador.statsComp.salud.actual) };
 }
 
-function simular(crearEnemigos: () => Actor[]): { victorias: number, vidaPerdida: number } {
+function simular(crearEnemigos: () => Actor[], raza?: string): { victorias: number, vidaPerdida: number } {
 	RNG.setSemilla('balance');
-	const resultados = Array.from({ length: PELEAS }, () => pelear(crearEnemigos()));
+	const resultados = Array.from({ length: PELEAS }, () => pelear(crearEnemigos(), raza));
 	return {
 		victorias: resultados.filter(({ gano }) => gano).length / PELEAS,
 		vidaPerdida: resultados.reduce((total, { vidaPerdida }) => total + vidaPerdida, 0) / PELEAS,
@@ -88,6 +88,52 @@ describe('pelear contra varios (BAL-3)', () => {
 		const tres = simular(() => MONSTRUOS.map(() => EntidadFactory.crearEntidad('goblin')));
 
 		expect(tres.vidaPerdida).toBeGreaterThan(uno.vidaPerdida * 2);
+	});
+
+});
+
+describe('los animales (FAI de specs/archivo/fauna-y-caza.md)', () => {
+
+	test.each(['lobo', 'jabali'] as const)('%s | el jugador gana el duelo al menos el 90 %%', (id) => {
+		const { victorias, vidaPerdida } = simular(() => [EntidadFactory.crearEntidad(id)]);
+
+		expect(victorias).toBeGreaterThanOrEqual(0.9);
+		expect(vidaPerdida).toBeGreaterThan(2);
+	});
+
+	test('tres lobos a la vez | el jugador gana menos de la mitad', () => {
+		const { victorias } = simular(() => [1, 2, 3].map(() => EntidadFactory.crearEntidad('lobo')));
+
+		expect(victorias).toBeLessThan(0.5);
+	});
+
+	test('el oso | gana más de la mitad de las veces', () => {
+		const { victorias } = simular(() => [EntidadFactory.crearEntidad('oso')]);
+
+		expect(victorias).toBeLessThan(0.5);
+	});
+
+	test('el conejo y el ciervo | no son peligrosos: el jugador siempre gana', () => {
+		expect(simular(() => [EntidadFactory.crearEntidad('conejo')]).victorias).toBe(1);
+		expect(simular(() => [EntidadFactory.crearEntidad('ciervo')]).victorias).toBe(1);
+	});
+
+});
+
+describe('las razas (RAC-1 de specs/archivo/razas.md)', () => {
+
+	const RAZAS = ['humano', 'enano', 'elfo', 'semielfo'];
+
+	test.each(RAZAS.flatMap((raza) => MONSTRUOS.map((monstruo) => [raza, monstruo])))('%s contra %s | gana al menos el 95 %%', (raza, id) => {
+		const { victorias } = simular(() => [EntidadFactory.crearEntidad(id as typeof MONSTRUOS[number])], raza);
+
+		expect(victorias).toBeGreaterThanOrEqual(0.95);
+	});
+
+	test.each(RAZAS)('%s contra tres goblins | gana menos del 90 %%', (raza) => {
+		const { victorias } = simular(() => MONSTRUOS.map(() => EntidadFactory.crearEntidad('goblin')), raza);
+
+		expect(victorias).toBeLessThan(0.9);
 	});
 
 });

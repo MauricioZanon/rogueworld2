@@ -1,3 +1,4 @@
+import { soloConPan } from '../inventarioDePrueba';
 import { accionesPosibles, ejecutarAccion } from '../../src/entidades/acciones/accionesPosibles';
 import Acciones from '../../src/entidades/acciones/Acciones';
 import Actor from '../../src/entidades/Actor';
@@ -24,6 +25,7 @@ function tile(x: number, y: number): Tile {
 
 function crearEn(id: 'goblin' | 'jugador', x: number, y: number): Actor {
 	const actor = EntidadFactory.crearEntidad(id);
+	if (id === 'jugador') soloConPan(actor);
 	tile(x, y).actor = actor;
 	return actor;
 }

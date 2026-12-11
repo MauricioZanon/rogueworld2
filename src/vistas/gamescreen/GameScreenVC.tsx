@@ -1,6 +1,7 @@
 import * as PIXI from "pixi.js";
 import React, { useEffect, useRef } from 'react';
 import { useHistory } from 'react-router-dom';
+import { duerme } from '../../entidades/actividades/durmiendo';
 import Entidad from '../../entidades/Entidad';
 import Mapa from '../../mapa/Mapa';
 import { PosicionLocal, modificarTx, modificarTy, obtenerGlobal } from '../../mapa/Posicion';
@@ -11,7 +12,6 @@ import { Partida } from '../../utils/partida/Partida';
 import SideBarVC from './components/SideBarVC';
 import PlayerViewController from './controllers/PlayerViewController';
 import './estilosGameScreen.css';
-import { Tiempo } from '../../utils/tiempo/Tiempo';
 import { capturarTeclado } from '../componentes/teclado';
 import CapaDeVentanas from './components/CapaDeVentanas';
 import TooltipDelMapa from './components/TooltipDelMapa';
@@ -20,12 +20,21 @@ import { avanzarElJuego } from './utils/avanzarElJuego';
 import PlanificadorDeDibujado from './utils/PlanificadorDeDibujado';
 import { sincronizarSidebar } from './utils/sincronizarSidebar';
 import { queSeVe } from './utils/queSeVe';
+import { ALFA_RECORDADO, alfaHexa, brilloDe } from './utils/brillo';
 import { escucharCombate } from './utils/mensajesDeCombate';
 import { escucharItems } from './utils/mensajesDeItems';
 import { escucharCamino } from './utils/mensajesDeCamino';
 import { escucharEfectos } from './utils/mensajesDeEfectos';
+import { escucharNecesidades } from './utils/mensajesDeNecesidades';
 import { escucharActividades } from './utils/mensajesDeActividades';
 import { escucharSkills } from './utils/mensajesDeSkills';
+import { escucharIA } from './utils/mensajesDeIA';
+import { escucharLuces } from './utils/mensajesDeLuz';
+import { escucharRecolecciones } from './utils/mensajesDeRecoleccion';
+import { escucharAprendizaje } from './utils/mensajesDeAprendizaje';
+import { escucharCrafteos } from './utils/mensajesDeCrafteo';
+import { escucharBarreras } from './utils/mensajesDeBarreras';
+import { escucharDesarmados } from './utils/mensajesDeConstruccion';
 import { CELDAS_DEL_MAPA, Grilla, ajustarGrilla, celdaEnLaGrilla, posicionEnCanvas } from './utils/celdas';
 import { sincronizarTooltip } from './utils/tooltip';
 
@@ -43,12 +52,8 @@ let tamañoTiles = grilla.tamaño;
 let fondos: PIXI.Graphics[][];
 let simbolos: PIXI.Text[][];
 let tiles: Tile[][];
-const luzBase = {
-	decimal: 0,
-	hexa: "",
-};
-/** Color de los tiles que el jugador recuerda pero no ve. */
-const COLOR_RECORDADO = '#5a5a5a';
+/** Color de los tiles que el jugador recuerda pero no ve (con `ALFA_RECORDADO`). */
+const COLOR_RECORDADO = '#5a5a5a' + alfaHexa(ALFA_RECORDADO);
 /**
  * El recuadro del modo mirar (tecla x) o del de apuntar, y la celda y el color con que está dibujado (`''` si no se
  * dibuja).
@@ -63,6 +68,16 @@ let marcasDeTrayectoria: PIXI.Graphics;
 let trayectoriaDibujada = '';
 const COLOR_TRAYECTORIA = 0xffd700;
 const ALFA_TRAYECTORIA = 0.8;
+/**
+ * El modo construir (CONI-4 de `specs/archivo/construccion-y-muebles.md`): un recuadro tenue en cada lugar posible y, en la celda del
+ * cursor, el símbolo de lo que se construye, translúcido; y con qué están dibujados.
+ */
+let marcasDeLugares: PIXI.Graphics;
+let vistaPrevia: PIXI.Text;
+let construccionDibujada = '';
+const COLOR_LUGAR = 0x7cfc00;
+const ALFA_LUGAR = 0.45;
+const ALFA_VISTA_PREVIA = 0.6;
 /** La celda bajo el mouse (`null` si no está sobre el mapa) y el punto del mapa en que está el puntero. */
 type CeldaSeñalada = { i: number; j: number; punto: PuntoEnElMapa };
 let señalada: CeldaSeñalada | null = null;
@@ -87,8 +102,16 @@ export default function GameScreenVC(): React.JSX.Element {
 	useEffect(() => escucharItems(), []);
 	useEffect(() => escucharCamino(), []);
 	useEffect(() => escucharEfectos(), []);
+	useEffect(() => escucharNecesidades(), []);
 	useEffect(() => escucharActividades(), []);
 	useEffect(() => escucharSkills(), []);
+	useEffect(() => escucharIA(), []);
+	useEffect(() => escucharLuces(), []);
+	useEffect(() => escucharRecolecciones(), []);
+	useEffect(() => escucharCrafteos(), []);
+	useEffect(() => escucharAprendizaje(), []);
+	useEffect(() => escucharBarreras(), []);
+	useEffect(() => escucharDesarmados(), []);
 	// Cerrar la ventana guarda la partida en curso (PART-4).
 	useEffect(() => Partida.guardarAlCerrar(), []);
 
@@ -136,6 +159,7 @@ export default function GameScreenVC(): React.JSX.Element {
 		sincronizarTooltip(señalada && tiles?.[señalada.i]?.[señalada.j] ? { tile: tiles[señalada.i][señalada.j], punto: señalada.punto } : null);
 		dibujarRecuadroDelPuntero();
 		dibujarTrayectoria();
+		dibujarConstruccion();
 		// Con una ventana abierta, el juego está en pausa.
 		avanzarElJuego();
 		// En el mismo frame en que muere el jugador, en el modo normal se borra la partida guardada (PART-6); si sigue,
@@ -173,6 +197,7 @@ export default function GameScreenVC(): React.JSX.Element {
 		celdaDelCursor = '';
 		celdaDelRecuadro = '';
 		trayectoriaDibujada = '';
+		construccionDibujada = '';
 		señalada = null;
 	}
 
@@ -241,6 +266,21 @@ export default function GameScreenVC(): React.JSX.Element {
 		marcasDeTrayectoria = new PIXI.Graphics();
 		marcasDeTrayectoria.eventMode = 'none';
 		app.stage.addChild(marcasDeTrayectoria);
+		marcasDeLugares = new PIXI.Graphics();
+		marcasDeLugares.eventMode = 'none';
+		app.stage.addChild(marcasDeLugares);
+		vistaPrevia = new PIXI.Text('');
+		vistaPrevia.eventMode = 'none';
+		vistaPrevia.anchor.set(0.5);
+		vistaPrevia.alpha = ALFA_VISTA_PREVIA;
+		vistaPrevia.style = {
+			fontFamily: "\"Courier New\", Courier, monospace",
+			fontWeight: "bolder",
+			align: "center",
+			fontSize: tamañoTiles,
+			padding: 55,
+		};
+		app.stage.addChild(vistaPrevia);
 		cursor = new PIXI.Graphics();
 		cursor.eventMode = 'none';
 		app.stage.addChild(cursor);
@@ -313,10 +353,10 @@ export default function GameScreenVC(): React.JSX.Element {
 	 * redibuja si cambió de celda o de color.
 	 */
 	function dibujarCursor(): void {
-		const { player, mirada, apuntado } = useStore.getState();
-		const posicion = apuntado?.posicion ?? mirada?.posicion;
+		const { player, mirada, apuntado, construccion } = useStore.getState();
+		const posicion = apuntado?.posicion ?? construccion?.posicion ?? mirada?.posicion;
 		const celda = posicion ? celdaEnPantalla(player, posicion) : null;
-		const color = apuntado?.motivo ? COLOR_CURSOR_BLOQUEADO : COLOR_CURSOR;
+		const color = apuntado?.motivo || construccion?.motivo ? COLOR_CURSOR_BLOQUEADO : COLOR_CURSOR;
 		const clave = celda ? `${ celda.i },${ celda.j },${ color }` : '';
 		if (clave === celdaDelCursor) return;
 		celdaDelCursor = clave;
@@ -348,6 +388,31 @@ export default function GameScreenVC(): React.JSX.Element {
 		}
 	}
 
+	/**
+	 * El modo construir (CONI-4): un recuadro tenue en cada lugar posible y el símbolo de lo que se construye, con su color y
+	 * translúcido, en la celda del cursor. Solo se redibuja si cambió.
+	 */
+	function dibujarConstruccion(): void {
+		const { player, construccion } = useStore.getState();
+		const lugares = (construccion?.lugares ?? []).map((lugar) => celdaEnPantalla(player, lugar)).filter((celda) => celda !== null);
+		const cursorEn = construccion ? celdaEnPantalla(player, construccion.posicion) : null;
+		const clave = construccion
+			? `${ lugares.map((celda) => `${ celda.i },${ celda.j }`).join(';') }|${ cursorEn?.i },${ cursorEn?.j }|${ construccion.simbolo }`
+			: '';
+		if (clave === construccionDibujada) return;
+		construccionDibujada = clave;
+		marcasDeLugares.clear();
+		for (const celda of lugares) {
+			marcasDeLugares.lineStyle(1, COLOR_LUGAR, ALFA_LUGAR)
+				.drawRect((tamañoTiles * celda.i) + 2.5, (tamañoTiles * celda.j) + 2.5, tamañoTiles - 5, tamañoTiles - 5);
+		}
+		vistaPrevia.text = cursorEn ? construccion.simbolo : '';
+		if (cursorEn) {
+			vistaPrevia.style.fill = construccion.color;
+			vistaPrevia.position.set((tamañoTiles * cursorEn.i) + (tamañoTiles / 2), (tamañoTiles * cursorEn.j) + (tamañoTiles / 2));
+		}
+	}
+
 	/** La celda de la pantalla en que se dibuja esa posición, o `null` si no está en pantalla (u otro nivel). */
 	function celdaEnPantalla(player: Entidad, posicion: PosicionLocal): { i: number; j: number } | null {
 		const origen = obtenerGlobal(calcularPos00(player));
@@ -361,16 +426,19 @@ export default function GameScreenVC(): React.JSX.Element {
 	function dibujarTiles(): void {
 		// Se lee del store en cada frame: el game loop vive más que el primer render (por ejemplo, en una segunda partida).
 		const player = useStore.getState().player;
-		calcularLuzBase(player);
 		const { tilesVisibles } = player.visionComp;
-		const estado = { tilesVisibles, posicion: player.posicion, luz: luzBase.decimal };
+		// Dormido no se ve nada (DOR-5 de `specs/archivo/necesidades.md`): al dormirse y al despertar cambia toda la pantalla.
+		const durmiendo = duerme(player);
+		const estado = { tilesVisibles, posicion: player.posicion, durmiendo };
 		// Solo se redibujan las celdas que cambiaron: todas si se movió el jugador, ninguna si no pasó nada en pantalla.
 		const celdas = planificadorDeDibujado.planificar(estado, () => tiles = obtenerMapa(player));
 		for (const { i, j, tile } of celdas) {
-			const vista = queSeVe(tile, player.visionComp);
+			const vista = queSeVe(tile, player.visionComp, durmiendo);
 			if (vista.tipo === 'visible') {
-				actualizarFondo(tile, i, j);
-				actualizarSimbolo(tile, i, j);
+				// Cada tile con su luz (LUZI-1 de `specs/archivo/luz-y-fuego.md`): la del sol, la de una antorcha o la penumbra.
+				const brillo = brilloDe(tile, player.visionComp);
+				actualizarFondo(tile, i, j, brillo);
+				actualizarSimbolo(tile, i, j, brillo);
 			} else if (vista.tipo === 'recordado') {
 				dibujarRecordado(vista.simbolo, i, j);
 			} else {
@@ -379,14 +447,6 @@ export default function GameScreenVC(): React.JSX.Element {
 		}
 	}
 
-	function calcularLuzBase(player: Entidad): void {
-		const playerBajoTierra = player.posicion.cz > 0;
-		// TODO cambiar el 1 y FF a 0 y 00 cuando se implementen las fuentes de luz
-		luzBase.decimal = playerBajoTierra ? 1 : Tiempo.obtenerLuzNatural();
-		// Dos dígitos siempre: con uno solo el color quedaría inválido (#rrggbb + a).
-		luzBase.hexa = playerBajoTierra ? "FF" : Math.floor(luzBase.decimal * 255).toString(16).padStart(2, "0");
-	}
-	
 	function obtenerMapa(player: Entidad): Tile[][] {
 		return Mapa.obtenerAreaCuadrada(calcularPos00(player), cantidadTilesY, cantidadTilesX);
 	}
@@ -400,26 +460,26 @@ export default function GameScreenVC(): React.JSX.Element {
 		return resultado;
 	}
 	
-	function actualizarFondo(tile: Tile, x: number, y: number): void {
+	function actualizarFondo(tile: Tile, x: number, y: number, brillo: number): void {
 		fondos[x][y].clear()
-			.beginFill(tile.colorFondo, luzBase.decimal)
+			.beginFill(tile.colorFondo, brillo)
 			.drawRect(tamañoTiles * x, tamañoTiles * y, tamañoTiles, tamañoTiles)
 			.endFill();
 	}
 	
-	function actualizarSimbolo(tile: Tile, x: number, y: number): void {
+	function actualizarSimbolo(tile: Tile, x: number, y: number, brillo: number): void {
 		const simbolo = simbolos[x][y];
 		simbolo.text = tile.simbolo;
-		simbolo.style.fill = tile.colorSimbolo + luzBase.hexa;
+		simbolo.style.fill = tile.colorSimbolo + alfaHexa(brillo);
 		simbolo.style.dropShadow = !!tile.actor;
 	}
 	
-	/** Fondo negro y sin actores. Con la misma luz que el resto: de noche lo recordado no brilla más que lo visible. */
+	/** Fondo negro, sin actores y en gris, siempre igual: lo que se recuerda no tiene luz. */
 	function dibujarRecordado(simbolo: string, x: number, y: number): void {
 		fondos[x][y].clear();
 		const texto = simbolos[x][y];
 		texto.text = simbolo;
-		texto.style.fill = COLOR_RECORDADO + luzBase.hexa;
+		texto.style.fill = COLOR_RECORDADO;
 		texto.style.dropShadow = false;
 	}
 

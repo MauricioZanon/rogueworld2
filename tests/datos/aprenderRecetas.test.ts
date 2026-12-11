@@ -1,0 +1,128 @@
+import { cargarDefiniciones } from '../../src/datos/cargarDefiniciones';
+import { ARCHIVOS_DE_DATOS, ArchivoDeDatos } from '../../src/datos/index';
+import { RegistroDeRecetas } from '../../src/entidades/crafteo/RegistroDeRecetas';
+import Definiciones from '../../src/entidades/Definiciones';
+import { Tipo } from '../../src/entidades/Tipos';
+import { EventManager } from '../../src/utils/event-manager/eventManager';
+
+/** Los datos de aprender recetas (spec `specs/archivo/aprender-recetas.md`, puntos 1 y 4). */
+
+const RECETA = {
+	id: 'cosa_hecha',
+	categoria: 'herramientas',
+	resultado: { id: 'cuchillo_piedra' },
+	componentes: [[{ id: 'piedra' }]],
+	skill: 'carpinteria',
+	tiempo: 60,
+};
+
+const LIBRO = {
+	id: 'libro_de_prueba',
+	tipo: 'ITEM',
+	nombreComp: { nombre: 'test book' },
+	renderComp: { simbolo: '?', colorSimbolo: '#aa8844' },
+	peso: 0.5,
+	lecturaComp: { recetas: ['flechas'], tiempo: 600 },
+};
+
+const LECTOR = {
+	id: 'lector_de_prueba',
+	tipo: 'ACTOR',
+	nombreComp: { nombre: 'reader' },
+	renderComp: { simbolo: 'r', colorSimbolo: '#ffffff' },
+	recetasIniciales: ['antorcha'],
+};
+
+/** Los datos del juego copiados, con lo de `agregar` al final de cada archivo. */
+function cargarCon(agregar: Record<string, Record<string, unknown>[]>): ReturnType<typeof cargarDefiniciones> {
+	const archivos = ARCHIVOS_DE_DATOS.map((archivo) => JSON.parse(JSON.stringify(archivo)) as ArchivoDeDatos);
+	archivos.forEach((archivo) => {
+		if (agregar[archivo.ruta]) (archivo.datos as unknown[]).push(...agregar[archivo.ruta]);
+	});
+	return cargarDefiniciones(archivos);
+}
+
+beforeEach(() => {
+	EventManager.reiniciar();
+});
+
+describe('los datos (APD-1 a APD-5)', () => {
+
+	test('un actor con recetas iniciales, una receta que se aprende con la práctica y un libro | cargan', () => {
+		expect(() => cargarCon({
+			'actores.json': [LECTOR],
+			'items.json': [LIBRO],
+			'recetas.json': [{ ...RECETA, nivel: 1, conPractica: 2 }],
+		})).not.toThrow();
+	});
+
+	test.each([
+		['un actor con una receta inicial que no existe', { 'actores.json': [{ ...LECTOR, recetasIniciales: ['antorcha', 'sopa'] }] },
+			/actores\.json: lector_de_prueba: recetasIniciales\.1: no existe la receta: sopa/],
+		['un item que enseña una receta que no existe', { 'items.json': [{ ...LIBRO, lecturaComp: { recetas: ['sopa'], tiempo: 600 } }] },
+			/items\.json: libro_de_prueba: lecturaComp\.recetas\.0: no existe la receta: sopa/],
+		['un item que no enseña nada', { 'items.json': [{ ...LIBRO, lecturaComp: { recetas: [], tiempo: 600 } }] },
+			/items\.json: libro_de_prueba: lecturaComp\.recetas/],
+		['un item que se lee en 0 segundos', { 'items.json': [{ ...LIBRO, lecturaComp: { recetas: ['flechas'], tiempo: 0 } }] },
+			/items\.json: libro_de_prueba: lecturaComp\.tiempo/],
+		['un item que se lee y se usa', { 'items.json': [{ ...LIBRO, usoComp: { verbo: 'usar', curacion: 1 } }] },
+			/items\.json: libro_de_prueba: usoComp: .*lecturaComp/],
+		['una receta con conPractica sin skill', { 'recetas.json': [{ ...RECETA, skill: undefined, conPractica: 1 }] },
+			/recetas\.json: cosa_hecha: conPractica: pide una skill/],
+		['una receta con conPractica menor que su nivel', { 'recetas.json': [{ ...RECETA, nivel: 2, conPractica: 1 }] },
+			/recetas\.json: cosa_hecha: conPractica: no puede ser menor que el nivel/],
+		['una receta con conPractica 0', { 'recetas.json': [{ ...RECETA, conPractica: 0 }] },
+			/recetas\.json: cosa_hecha: conPractica/],
+	])('%s | no carga y el error lo dice', (_caso, agregar, error) => {
+		expect(() => cargarCon(agregar)).toThrow(error);
+	});
+
+	test('el flag LEE | existe y lo tiene el jugador', () => {
+		expect(Definiciones.obtener('jugador').flags.has('LEE')).toBe(true);
+		expect(Definiciones.obtener('goblin').flags.has('LEE')).toBe(false);
+	});
+
+});
+
+describe('el contenido (APC-1 a APC-3)', () => {
+
+	test('el jugador | conoce las recetas básicas', () => {
+		expect(Definiciones.obtener('jugador').recetasIniciales).toEqual([
+			'cuchillo_piedra', 'hacha_piedra', 'antorcha', 'fogata', 'carne_asada', 'venda',
+			// Las de construcción y las básicas de herrería (CONC-6, CONC-7 de `specs/archivo/construccion-y-muebles.md`).
+			'martillo_piedra', 'empalizada', 'pared_madera', 'puerta', 'cama', 'banco_trabajo', 'horno', 'lingote_hierro', 'yunque', 'clavos',
+			// El cofre y la bolsa de fibra (CTX-3 de `specs/archivo/contenedores.md`).
+			'cofre', 'bolsa_fibra',
+		]);
+	});
+
+	test('las flechas, el arco y la armadura de cuero | se aprenden con la práctica', () => {
+		expect(RegistroDeRecetas.obtener('flechas')).toMatchObject({ skill: 'carpinteria', conPractica: 1 });
+		expect(RegistroDeRecetas.obtener('arco_corto')).toMatchObject({ skill: 'carpinteria', conPractica: 2 });
+		expect(RegistroDeRecetas.obtener('armadura_cuero')).toMatchObject({ skill: 'sastreria', conPractica: 1 });
+		expect(RegistroDeRecetas.obtener('cataplasma_milenrama').conPractica).toBeUndefined();
+	});
+
+	test.each([
+		['libro_flecheria', 'fletcher\'s handbook', ['flechas', 'arco_corto'], 3600, undefined],
+		['libro_herbolaria', 'herbal', ['cataplasma_milenrama'], 1800, undefined],
+		['patron_armadura_cuero', 'leather armor pattern', ['armadura_cuero'], 1200, true],
+	])('%s | se llama %s y enseña sus recetas', (id, nombre, recetas, tiempo, soloDibujos) => {
+		const item = Definiciones.obtener(id);
+
+		expect(item.tipo).toBe(Tipo.ITEM);
+		expect(item.nombreComp.nombre).toBe(nombre);
+		expect(item.lecturaComp).toEqual({ recetas, tiempo, ...(soloDibujos ? { soloDibujos } : {}) });
+	});
+
+	test('toda receta | se puede aprender: es inicial del jugador, tiene conPractica o la enseña un item', () => {
+		const iniciales = Definiciones.obtener('jugador').recetasIniciales as readonly string[];
+		const enLibros = new Set(Definiciones.todas().flatMap((definicion) => definicion.lecturaComp?.recetas ?? []));
+
+		RegistroDeRecetas.todas().forEach((receta) => {
+			expect([receta.id, iniciales.includes(receta.id) || receta.conPractica !== undefined || enLibros.has(receta.id)])
+				.toEqual([receta.id, true]);
+		});
+	});
+
+});

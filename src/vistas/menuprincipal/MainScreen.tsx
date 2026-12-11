@@ -1,11 +1,13 @@
 import React, { useEffect, useState } from 'react';
 import { useHistory } from 'react-router-dom';
 import type { NombreVista } from '../../App';
+import { RegistroDeRazas } from '../../entidades/razas/RegistroDeRazas';
 import { ModoDePartida } from '../../utils/partida/modo';
 import { EstadoDelGuardado, Partida } from '../../utils/partida/Partida';
 import DialogoDeConfirmacion from '../componentes/DialogoDeConfirmacion';
 import ListaDeOpciones, { Opcion } from '../componentes/ListaDeOpciones';
 import Ventana from '../componentes/Ventana';
+import { describirRaza } from '../gamescreen/utils/describirRaza';
 
 const PANTALLA_DE_JUEGO: NombreVista = 'game screen';
 
@@ -17,11 +19,24 @@ const OPCIONES_DE_MODO: (Opcion & { id: ModoDePartida })[] = [
 	{ id: 'explorador', letra: 'e', texto: 'Explorer: if you die, you can go back to the last save.' },
 ];
 
-type Paso = 'menu' | 'confirmarReemplazo' | 'elegirModo';
+type Paso = 'menu' | 'confirmarReemplazo' | 'elegirModo' | 'elegirRaza';
+
+/**
+ * Las razas de una partida nueva (RAI-1 de `specs/archivo/razas.md`), en el orden de los datos, con una letra cada una, su
+ * descripción y, al lado, lo que cambian.
+ */
+function opcionesDeRaza(): Opcion[] {
+	return RegistroDeRazas.todas().map((raza, i) => ({
+		id: raza.id,
+		letra: String.fromCharCode('a'.charCodeAt(0) + i),
+		texto: `${ raza.nombre.charAt(0).toUpperCase() + raza.nombre.slice(1) }: ${ raza.descripcion }`,
+		detalle: describirRaza(raza),
+	}));
+}
 
 /**
  * El menú principal (PART-1 de `specs/archivo/guardar-y-cargar.md`): Continuar (si hay una partida guardada), Nueva partida
- * (pregunta el modo y, si ya hay una guardada, antes confirma el reemplazo) y Salir. Se usa con el mouse o con las
+ * (pregunta el modo y la raza y, si ya hay una guardada, antes confirma el reemplazo) y Salir. Se usa con el mouse o con las
  * letras, las flechas y Enter, como las ventanas del juego.
  */
 export default function MainScreen(): React.JSX.Element {
@@ -30,6 +45,7 @@ export default function MainScreen(): React.JSX.Element {
 	/** `null` mientras se lee la partida guardada. */
 	const [guardada, setGuardada] = useState<EstadoDelGuardado | null>(null);
 	const [paso, setPaso] = useState<Paso>('menu');
+	const [modo, setModo] = useState<ModoDePartida>('normal');
 	const [error, setError] = useState<string | null>(null);
 	const [ocupado, setOcupado] = useState(false);
 
@@ -101,7 +117,21 @@ export default function MainScreen(): React.JSX.Element {
 					<ListaDeOpciones
 						etiqueta="Mode"
 						opciones={ OPCIONES_DE_MODO }
-						alElegir={ (opcion) => hacer(() => Partida.empezarNueva(opcion.id as ModoDePartida)) }
+						alElegir={ (opcion) => {
+							setModo(opcion.id as ModoDePartida);
+							setPaso('elegirRaza');
+						} }
+					/>
+				</Ventana>
+			) }
+			{ paso === 'elegirRaza' && (
+				<Ventana titulo="New game" clase="ventana-razas" alCerrar={ () => setPaso('elegirModo') }>
+					<p className="ventana-pregunta">Choose your race</p>
+					<ListaDeOpciones
+						etiqueta="Race"
+						opciones={ opcionesDeRaza() }
+						alElegir={ (opcion) => hacer(() => Partida.empezarNueva(modo, opcion.id)) }
+						detalleAlLado
 					/>
 				</Ventana>
 			) }

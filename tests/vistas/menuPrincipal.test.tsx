@@ -117,11 +117,12 @@ describe('nueva partida (PART-2)', () => {
 		expect(within(ventana).getByRole('option', { name: /Explorer/ })).toHaveTextContent(/if you die, you can go back to the last save/);
 	});
 
-	test('elegir el explorador | empieza una partida en ese modo, la guarda y abre la pantalla de juego', async () => {
+	test('elegir el explorador y una raza | empieza una partida en ese modo, la guarda y abre la pantalla de juego', async () => {
 		await renderizar();
 		fireEvent.click(screen.getByRole('option', { name: /New game/ }));
 
 		fireEvent.click(screen.getByRole('option', { name: /Explorer/ }));
+		fireEvent.click(screen.getByRole('option', { name: /Human/ }));
 
 		expect(await screen.findByText('pantalla de juego')).toBeInTheDocument();
 		expect(useStore.getState().modoDePartida).toBe('explorador');

@@ -19,6 +19,9 @@ import PlayerViewController from '../../src/vistas/gamescreen/controllers/Player
 import { celdaEn, posicionEnCanvas } from '../../src/vistas/gamescreen/utils/celdas';
 import { sincronizarTooltip } from '../../src/vistas/gamescreen/utils/tooltip';
 import { Stats } from '../../src/entidades/stats/stats';
+import { conTodoIluminado } from '../luzDePrueba';
+
+conTodoIluminado();
 
 /** En `z = 1` todo es pared salvo lo que se excava. */
 function tile(x: number, y: number): Tile {

@@ -13,6 +13,9 @@ import PlayerViewController from '../../src/vistas/gamescreen/controllers/Player
 import { seccionesDeLaAyuda } from '../../src/vistas/gamescreen/controllers/ayuda';
 import { pesoCargado } from '../../src/entidades/inventario';
 import { Stats } from '../../src/entidades/stats/stats';
+import { conTodoIluminado } from '../luzDePrueba';
+
+conTodoIluminado();
 
 /** En `z = 1` todo es pared salvo lo que se excava. */
 function tile(x: number, y: number): Tile {

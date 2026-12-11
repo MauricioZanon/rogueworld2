@@ -1,11 +1,14 @@
-import type { VerboDeUso } from '../../datos/esquemas/componentes';
+import type { DatosRecoleccion, VerboDeUso } from '../../datos/esquemas/componentes';
 import type { DatosEfecto } from '../../datos/esquemas/efectos';
+import type { DatosNecesidad, DatosUmbral } from '../../datos/esquemas/necesidades';
+import type { DatosReceta } from '../../datos/esquemas/recetas';
 import type { DatosSkill } from '../../datos/esquemas/skills';
 import type { DefinicionDeActividad } from '../../entidades/actividades/Actividades';
 import type { TipoDeAtaque } from '../../entidades/combate';
 import Entidad from '../../entidades/Entidad';
 import type Item from '../../entidades/Item';
 import type { Ranura } from '../../entidades/ranuras';
+import type { MetodoDeForzar } from '../../entidades/acciones/Cerraduras';
 import Tile from '../../mapa/Tile';
 
 /** Los eventos de juego y los datos que lleva cada uno. */
@@ -13,12 +16,14 @@ export type EventosDeJuego = {
 	/**
 	 * Un actor atacó a otro (ver `combate.ts`): si acertó, el daño que hizo (0 si la armadura lo absorbió entero), si
 	 * fue crítico y cuánto absorbió la armadura, y si lo mató (después se emite `muerte`). `tipo` dice si fue un golpe,
-	 * un disparo o un item arrojado; en los dos últimos, `proyectil` es la unidad disparada o arrojada.
+	 * un disparo o un item arrojado; en los dos últimos, `proyectil` es la unidad disparada o arrojada. `efectos` son los
+	 * ids de los que le aplica el golpe (las heridas, HERC-3 de `specs/archivo/heridas-y-enfermedades.md`), que avisan después con
+	 * `efectoAplicado`.
 	 */
 	ataque: {
 		atacante: Entidad; objetivo: Entidad; tile: Tile;
 		acerto: boolean; critico: boolean; daño: number; absorbido: number; mata: boolean;
-		tipo: TipoDeAtaque; proyectil?: Item;
+		tipo: TipoDeAtaque; proyectil?: Item; efectos: string[];
 	};
 	/**
 	 * Un actor arrojó una unidad de un item de su inventario al tile (ver `acciones/Arrojar.ts`): `item` es la pila del
@@ -30,10 +35,20 @@ export type EventosDeJuego = {
 	 * `causa` (el nombre del efecto que lo mató, como "envenenado").
 	 */
 	muerte: { atacante?: Entidad; objetivo: Entidad; tile: Tile; causa?: string };
-	/** El actor recibió un efecto, o se le renovó (ver `Efectos.aplicar`). */
-	efectoAplicado: { actor: Entidad; efecto: DatosEfecto };
+	/** El actor recibió un efecto o, con `renovado`, se le renovó uno que ya tenía (ver `Efectos.aplicar`). */
+	efectoAplicado: { actor: Entidad; efecto: DatosEfecto; renovado?: true };
 	/** Al actor se le terminó un efecto: venció o se lo quitaron. */
 	efectoTerminado: { actor: Entidad; efecto: DatosEfecto };
+	/**
+	 * Un efecto del actor venció sin que se lo quitaran y se convirtió en `siguiente` (su `alVencer`, HERC-4 de
+	 * `specs/archivo/heridas-y-enfermedades.md`: la herida se infectó). No se emiten `efectoTerminado` ni `efectoAplicado`.
+	 */
+	efectoEvoluciono: { actor: Entidad; efecto: DatosEfecto; siguiente: DatosEfecto };
+	/**
+	 * Una necesidad del actor cambió de umbral (ver `Necesidades`): `umbral` es el nuevo (`null`: volvió a la
+	 * normalidad), y `empeoro`, si subió. Los efectos de los umbrales avisan antes con sus propios eventos.
+	 */
+	necesidad: { actor: Entidad; necesidad: DatosNecesidad; umbral: DatosUmbral | null; empeoro: boolean };
 	/** Un actor recogió `cantidad` unidades de un item del tile: `item` es la pila de su inventario en que quedaron. */
 	recoger: { actor: Entidad; item: Item; cantidad: number; tile: Tile };
 	/** Un actor soltó `cantidad` unidades de un item de su inventario: `item` es la pila del tile en que quedaron. */
@@ -45,15 +60,84 @@ export type EventosDeJuego = {
 	/**
 	 * Un actor comió, bebió o usó (`verbo`) una unidad de un item de su inventario: `item` es la unidad gastada, y
 	 * `curado`, la vida que recuperó de verdad (sin pasar de la máxima). Los efectos que aplica o quita avisan después.
+	 * Si lo usó en otro actor (el chamán), `objetivo` es ese actor, y la vida y los efectos son suyos. `podrido`, si estaba
+	 * podrido (POD-6 de `specs/archivo/heridas-y-enfermedades.md`: intoxica).
 	 */
-	usar: { actor: Entidad; item: Item; verbo: VerboDeUso; curado: number };
+	usar: { actor: Entidad; item: Item; verbo: VerboDeUso; curado: number; objetivo?: Entidad; podrido?: true };
+	/**
+	 * Un actor encendió una luz (spec `specs/archivo/luz-y-fuego.md`, ANT-2): si no la tenía puesta, se la puso y `quitados` es lo que
+	 * se quitó para eso; `recargada`, si estaba vacía y la llenó.
+	 */
+	encender: { actor: Entidad; item: Item; quitados: Item[]; recargada: boolean };
+	/** Un actor apagó la luz que tiene puesta. */
+	apagar: { actor: Entidad; item: Item };
+	/** Un actor llenó una luz con su recarga (el farol con aceite). */
+	recargar: { actor: Entidad; item: Item };
+	/** A una luz encendida del actor le queda poco combustible (`AVISO_DE_COMBUSTIBLE_MS`). */
+	luzPorAgotarse: { actor: Entidad; item: Item };
+	/** A una luz encendida del actor se le terminó el combustible: se apagó y, si `consumida` (la antorcha), desapareció. */
+	luzAgotada: { actor: Entidad; item: Item; consumida: boolean };
+	/** Empezó a arder el tile (`Fuego.prender`, spec `specs/archivo/luz-y-fuego.md`). */
+	fuegoPrendido: { tile: Tile };
+	/** Se apagó el fuego del tile: se terminó y el terreno quedó quemado. */
+	fuegoApagado: { tile: Tile };
+	/** Un actor le prendió fuego a un tile (`Acciones.incendiar`). */
+	incendiar: { actor: Entidad; tile: Tile };
+	/**
+	 * Un actor terminó de recolectar el recurso del tile (spec `specs/archivo/herramientas-y-recoleccion.md`, REC-4): `obtenidos` es lo
+	 * que fue a su inventario y `enElSuelo`, lo que no le entró (cada pila con la cantidad que recibió).
+	 */
+	recolectar: { actor: Entidad; tile: Tile; recoleccion: DatosRecoleccion; obtenidos: Item[]; enElSuelo: Item[] };
+	/**
+	 * Un actor terminó una receta (spec `specs/archivo/recetas-y-crafteo.md`, CRA-7): `obtenidos` es lo que fue a su inventario y
+	 * `enElSuelo`, lo que no le entró; si la receta se construye (una feature o un terreno), `tile` es donde quedó.
+	 */
+	craftear: { actor: Entidad; receta: DatosReceta; obtenidos: Item[]; enElSuelo: Item[]; tile?: Tile };
+	/**
+	 * Un actor desarmó lo del tile (spec `specs/archivo/construccion-y-muebles.md`, DES-3): `definicion` es lo que tenía (el muro, la
+	 * cama), `obtenidos` lo que fue a su inventario y `enElSuelo`, lo que no le entró.
+	 */
+	desarmar: { actor: Entidad; tile: Tile; definicion: Entidad; obtenidos: Item[]; enElSuelo: Item[] };
+	/**
+	 * Un actor aprendió recetas (spec `specs/archivo/aprender-recetas.md`, CON-2, CON-3): leyendo el `libro`, o con la práctica de la
+	 * `skill` (después de `skillSubio`). `recetas` son solo las nuevas, en el orden de los datos o del libro.
+	 */
+	aprenderRecetas: { actor: Entidad; recetas: DatosReceta[]; libro?: Item; skill?: DatosSkill };
+	/** Un actor abrió la cerradura de la puerta del tile con su llave (spec `specs/archivo/cerraduras-y-barreras.md`, CER-2). */
+	abrirConLlave: { actor: Entidad; tile: Tile; llave: Item; parte: 'terreno' | 'feature' };
+	/** Un actor cerró con llave la puerta del tile (CER-3). */
+	cerrarConLlave: { actor: Entidad; tile: Tile; llave: Item };
+	/** Un actor destrabó la puerta del tile desde el lado de la tranca (TRA-2). */
+	destrabar: { actor: Entidad; tile: Tile };
+	/**
+	 * Un actor terminó un intento de forzar la cerradura del tile (CER-4), con una ganzúa o con una pata de cabra: si lo
+	 * logró y, si falló con la ganzúa, si se le rompió una.
+	 */
+	forzar: { actor: Entidad; tile: Tile; metodo: MetodoDeForzar; exito: boolean; rompioLaGanzua: boolean; parte: 'terreno' | 'feature' };
+	/**
+	 * Un actor golpeó o terminó de romper el terreno del tile (ROM-2, ROM-3): `rompio` si quedó roto; `terreno`, el id del
+	 * que golpeó (si lo rompió, el tile ya tiene otro).
+	 */
+	romper: { actor: Entidad; tile: Tile; terreno: string; rompio: boolean };
+	/**
+	 * Un actor accionó el mecanismo de la feature del tile (MEC-1): `accion` es el texto del mecanismo (`Pull the lever`;
+	 * la feature ya es otra) y `cambiados`, los tiles cuyo terreno cambió.
+	 */
+	accionar: { actor: Entidad; tile: Tile; accion: string; cambiados: Tile[] };
+	/** Hubo un ruido en el tile (ROM-4), hecho por `actor` si hay uno: `oyentes` son los NPC que fueron a ver. */
+	ruido: { tile: Tile; radio: number; actor?: Entidad; oyentes: Entidad[] };
+	/** Un actor con poca vida empezó a huir (pasó al estado `flee`, spec `specs/archivo/ia-ampliada.md`). */
+	huida: { actor: Entidad };
+	/** Un actor que entró en combate gritó para avisar a sus aliados de `enemigo`; `avisados` son los que pasaron a `combat`. */
+	aviso: { actor: Entidad; enemigo: Entidad; avisados: Entidad[] };
 	/** Una skill del actor subió de nivel al practicarla (ver `Skills.practicar`): `nivel` es el nuevo. */
 	skillSubio: { actor: Entidad; skill: DatosSkill; nivel: number };
 	/**
-	 * El actor dejó de seguir su camino porque apareció un enemigo a la vista (`enemigo`, el nuevo más cercano) o
-	 * porque recibió daño (sin `enemigo`). No se emite cuando el camino se descarta por un obstáculo.
+	 * El actor dejó de seguir su camino porque apareció un enemigo a la vista (`enemigo`, el nuevo más cercano), porque
+	 * recibió daño (sin `enemigo`) o porque el próximo paso quema (`fuego`). No se emite cuando el camino se descarta
+	 * por un obstáculo.
 	 */
-	caminoInterrumpido: { actor: Entidad; enemigo?: Entidad };
+	caminoInterrumpido: { actor: Entidad; enemigo?: Entidad; fuego?: true };
 	/** El actor terminó una actividad (ver `Actividades`): ya no la tiene. */
 	actividadTerminada: { actor: Entidad; actividad: DefinicionDeActividad };
 	/**

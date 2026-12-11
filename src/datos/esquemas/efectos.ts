@@ -33,6 +33,14 @@ export const esquemaEfecto = z.strictObject({
 	/** Los que aplica mientras dura: su fuente es `efecto:<id>` y su nombre, el del efecto. */
 	modificadores: z.array(esquemaModificador).optional(),
 	periodico: esquemaPeriodico.optional(),
+	/**
+	 * El efecto en que se convierte al vencer sin que nadie lo quite (spec `specs/archivo/heridas-y-enfermedades.md`, HERD-1): la
+	 * herida sin limpiar se infecta. Pide `duracion`; el id se valida al cargar.
+	 */
+	alVencer: z.string().optional(),
+}).refine((efecto) => efecto.alVencer === undefined || efecto.duracion !== undefined, {
+	error: 'alVencer pide duracion: un efecto permanente no vence',
+	path: ['alVencer'],
 });
 
 export type DatosEfecto = z.infer<typeof esquemaEfecto>;

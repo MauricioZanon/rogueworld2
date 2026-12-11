@@ -1,5 +1,6 @@
 import { ACTITUDES, Actitud, DatosFaccion } from '../datos/esquemas/facciones';
 import Entidad from './Entidad';
+import { RegistroDeRazas } from './razas/RegistroDeRazas';
 
 /**
  * Las facciones de `facciones.json` y las relaciones entre ellas. Las carga `Definiciones.recargar`.
@@ -31,6 +32,22 @@ export class Facciones {
 		return ACTITUDES.indexOf(deA) >= ACTITUDES.indexOf(deB) ? deA : deB;
 	}
 
+	/**
+	 * La relación entre dos actores (RAF-1 de `specs/archivo/razas.md`): los de la misma facción son aliados; si no, la actitud de
+	 * la facción de uno hacia la raza del otro (`relaciones` de la raza) reemplaza a la de sus facciones (si hay dos, la
+	 * más hostil); si no, `relacion` de sus facciones. No cuenta las provocaciones (ver `sonEnemigos`).
+	 */
+	public static entre(a: Entidad, b: Entidad): Actitud {
+		if (a.faccion !== undefined && a.faccion === b.faccion) {
+			return 'aliado';
+		}
+		const porRaza = [actitudHaciaLaRaza(a, b), actitudHaciaLaRaza(b, a)].filter((actitud): actitud is Actitud => actitud !== undefined);
+		if (porRaza.length === 0) {
+			return Facciones.relacion(a.faccion, b.faccion);
+		}
+		return porRaza.reduce((peor, actitud) => (ACTITUDES.indexOf(actitud) > ACTITUDES.indexOf(peor) ? actitud : peor));
+	}
+
 	/** La actitud de la facción `desde` hacia la facción `hacia`, sin mirar la de `hacia`. */
 	private static actitud(desde?: string, hacia?: string): Actitud {
 		const faccion = desde === undefined ? undefined : Facciones.facciones.get(desde);
@@ -40,7 +57,29 @@ export class Facciones {
 
 }
 
-/** Si los dos actores son hostiles entre sí. Un actor no es enemigo de sí mismo. */
+/** La actitud de la facción de `desde` hacia la raza de `hacia`, si la raza dice una. */
+function actitudHaciaLaRaza(desde: Entidad, hacia: Entidad): Actitud | undefined {
+	if (desde.faccion === undefined || hacia.raza === undefined) return undefined;
+	return RegistroDeRazas.obtener(hacia.raza).relaciones?.[desde.faccion];
+}
+
+/**
+ * Si los dos actores son hostiles entre sí: por sus facciones o porque uno provocó al otro (lo atacó sin ser su
+ * enemigo y el atacado todavía lo recuerda, CAZ-3 de `specs/archivo/fauna-y-caza.md`). Un actor no es enemigo de sí mismo.
+ */
 export function sonEnemigos(a: Entidad, b: Entidad): boolean {
-	return a !== b && Facciones.relacion(a.faccion, b.faccion) === 'hostil';
+	if (a === b) return false;
+	return Facciones.entre(a, b) === 'hostil' || loProvoco(a, b) || loProvoco(b, a);
+}
+
+/** Si `agresor` atacó a `atacado` y este lo recuerda (`aiComp.agresores`). */
+function loProvoco(agresor: Entidad, atacado: Entidad): boolean {
+	const agresores = atacado.aiComp?.agresores;
+	const id = (agresor as { idInstancia?: number }).idInstancia;
+	return !!agresores && id !== undefined && agresores.includes(id);
+}
+
+/** Si `a` y `b` son hostiles por sus facciones, sin contar las provocaciones. */
+export function sonEnemigosPorFaccion(a: Entidad, b: Entidad): boolean {
+	return a !== b && Facciones.entre(a, b) === 'hostil';
 }

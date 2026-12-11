@@ -13,27 +13,37 @@ export type OpcionesAStar = {
 	puedePasar?: (tile: Tile) => boolean,
 	/** Las puertas cerradas son transitables, con un paso extra de costo: el turno de abrirlas. */
 	abrePuertas?: boolean,
+	/**
+	 * El costo extra de pasar por un tile intransitable viniendo de `desde` (abrir una puerta, destrabarla, romperla), o
+	 * `null` si no se puede (spec `specs/archivo/cerraduras-y-barreras.md`, IAB-2). Con `abrePuertas`, se consulta después de él.
+	 */
+	atravesar?: (tile: Tile, desde: PosicionGlobal) => number | null,
 };
 
 /**
  * Camino más barato entre dos posiciones del mismo nivel, moviéndose en 8 direcciones. Cada paso cuesta el
- * `costoMovimiento` del terreno (1 si no tiene), más 1 si hay que abrir una puerta.
- * Solo atraviesa tiles sin `INTRANSITABLE` (o puertas cerradas, con `abrePuertas`) que además acepte `puedePasar`;
- * ignora a los actores.
+ * `costoMovimiento` del terreno (1 si no tiene), más 1 si hay que abrir una puerta o lo que diga `atravesar`.
+ * Solo atraviesa tiles sin `INTRANSITABLE` (o puertas cerradas, con `abrePuertas`, o lo que `atravesar` deja pasar)
+ * que además acepte `puedePasar`; ignora a los actores.
  * @returns los pasos sin incluir el origen (el primero es adyacente a él), o `null` si no hay camino,
  * si el destino es el origen o es intransitable, o si la búsqueda revisa más de `maxNodos` tiles.
  */
 export function aStar(origen: PosicionGlobal, destino: PosicionGlobal, opciones: OpcionesAStar = {}): PosicionGlobal[] | null {
-	const { maxNodos = MAX_NODOS_POR_DEFECTO, puedePasar = () => true, abrePuertas = false } = opciones;
-	/** El costo de entrar al tile, o `null` si no se puede. */
-	const costoDeEntrar = (posicion: PosicionGlobal): number | null => {
+	const { maxNodos = MAX_NODOS_POR_DEFECTO, puedePasar = () => true, abrePuertas = false, atravesar } = opciones;
+	/** El costo de entrar al tile desde `desde`, o `null` si no se puede. */
+	const costoDeEntrar = (posicion: PosicionGlobal, desde: PosicionGlobal): number | null => {
 		const tile = Mapa.obtenerTile(obtenerLocal(posicion));
 		if (!puedePasar(tile)) return null;
 		const costo = tile.terreno.costoMovimiento ?? 1;
 		if (abrePuertas && tile.terreno.abrir) return costo + 1;
-		return tile.terreno.flags.has('INTRANSITABLE') ? null : costo;
+		if (!tile.terreno.flags.has('INTRANSITABLE')) return costo;
+		const extra = atravesar?.(tile, desde) ?? null;
+		return extra === null ? null : costo + extra;
 	};
-	const esIntransitable = (posicion: PosicionGlobal): boolean => costoDeEntrar(posicion) === null;
+	/** El destino es intransitable si no se puede entrar desde ninguno de sus vecinos. */
+	const esIntransitable = (posicion: PosicionGlobal): boolean => Direcciones.TODAS.every((direccion) => (
+		costoDeEntrar(posicion, { x: posicion.x - direccion.x, y: posicion.y - direccion.y, z: posicion.z }) === null
+	));
 
 	validar(origen, 'origen');
 	validar(destino, 'destino');
@@ -66,7 +76,7 @@ export function aStar(origen: PosicionGlobal, destino: PosicionGlobal, opciones:
 			const vecino: PosicionGlobal = { x: actual.x + direccion.x, y: actual.y + direccion.y, z: actual.z };
 			const claveVecino = clave(vecino);
 			if (cerrados.has(claveVecino)) continue;
-			const costoPaso = costoDeEntrar(vecino);
+			const costoPaso = costoDeEntrar(vecino, actual);
 			if (costoPaso === null) continue;
 			const costoVecino = costoActual + costoPaso;
 			if (costoVecino >= (costos.get(claveVecino) ?? Infinity)) continue;

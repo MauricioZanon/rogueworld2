@@ -1,0 +1,34 @@
+import { ESTE, NORESTE, NOROESTE, NORTE, OESTE, SUDESTE, SUDOESTE, SUR } from '../../mapa/Direcciones';
+import RNG from '../../utils/RNG/RNG';
+import Acciones from '../acciones/Acciones';
+import Entidad from '../Entidad';
+import AIState from './AIState';
+import { amenazasALaVista, cambiarEstado, enemigoALaVista, entrarEnCombate } from './percepcion';
+
+/** La chance de dar un paso en cada turno: el resto, se queda (pasta, olfatea). */
+export const CHANCE_DE_DAR_UN_PASO = 1 / 3;
+
+const DIRECCIONES = [NOROESTE, NORTE, NORESTE, OESTE, ESTE, SUDOESTE, SUR, SUDESTE];
+
+/**
+ * Deambula despacio (`deambular`, FAI-2 de `specs/archivo/fauna-y-caza.md`): el estado tranquilo de los animales. Si ve a un
+ * enemigo, entra en combate (avisa y pasa a su estado de combate); si no, si ve algo que lo asusta (`amenazasALaVista`:
+ * quien no es su aliado, a su `distanciaDeHuida` o menos), huye; si no, da un paso al azar uno de cada tres turnos.
+ */
+export default class DeambularAI implements AIState {
+
+	public actuar(entidad: Entidad): boolean {
+		const enemigo = enemigoALaVista(entidad);
+		if (enemigo) {
+			return entrarEnCombate(entidad, enemigo);
+		}
+		if (amenazasALaVista(entidad).length) {
+			return cambiarEstado(entidad, 'flee');
+		}
+		if (RNG.getRandom() < CHANCE_DE_DAR_UN_PASO) {
+			return Acciones.bump(entidad, RNG.getElementoRandom(DIRECCIONES)) || Acciones.esperar(entidad);
+		}
+		return Acciones.esperar(entidad);
+	}
+
+}

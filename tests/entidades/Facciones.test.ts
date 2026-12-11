@@ -12,6 +12,9 @@ import { EventManager } from '../../src/utils/event-manager/eventManager';
 import { calcularFOV, hayLineaDeVision, puedeVer } from '../../src/utils/FOV/FOV';
 import RNG from '../../src/utils/RNG/RNG';
 import { Stats } from '../../src/entidades/stats/stats';
+import { conTodoIluminado } from '../luzDePrueba';
+
+conTodoIluminado();
 
 /** En `z = 1` todo es pared salvo lo que se excava. */
 function tile(x: number, y: number): Tile {
@@ -157,14 +160,14 @@ describe('ver a otros actores (FACC-5)', () => {
 		expect(puedeVer(zombi, goblin)).toBe(false);
 	});
 
-	test('al jugador lo sigue viendo con el FOV del jugador', () => {
+	test('al jugador lo sigue viendo con el campo visual del jugador', () => {
 		const jugador = crearEn('jugador', 2, 3);
 		const goblin = crearEn('goblin', 7, 3);
 		calcularFOV(jugador);
 
 		expect(puedeVer(goblin, jugador)).toBe(true);
 
-		jugador.visionComp.tilesVisibles = new Set();
+		jugador.visionComp.campoVisual = new Set();
 
 		expect(puedeVer(goblin, jugador)).toBe(false);
 	});

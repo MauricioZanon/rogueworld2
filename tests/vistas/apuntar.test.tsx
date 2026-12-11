@@ -23,6 +23,9 @@ import CapaDeVentanas from '../../src/vistas/gamescreen/components/CapaDeVentana
 import { olvidarObjetivo } from '../../src/vistas/gamescreen/controllers/apuntar';
 import PlayerViewController from '../../src/vistas/gamescreen/controllers/PlayerViewController';
 import { TECLAS_POR_DEFECTO, usarTeclas } from '../../src/vistas/gamescreen/controllers/teclas';
+import { conTodoIluminado } from '../luzDePrueba';
+
+conTodoIluminado();
 
 /** Las acciones a distancia y el modo apuntar (spec `specs/archivo/ataques-a-distancia.md`, punto 3). */
 

@@ -176,7 +176,7 @@ describe('goblins de la cueva (B1)', () => {
 		crearMundoInicial();
 
 		// En la cola también están los no muertos de la cripta.
-		const goblins = EventManager.obtenerActores().filter((actor) => actor.id === 'goblin');
+		const goblins = EventManager.obtenerActores().filter((actor) => actor.faccion === 'goblins');
 		expect(goblins).toHaveLength(20);
 		const tiles = goblins.map((goblin) => Mapa.obtenerTile(goblin.posicion));
 		tiles.forEach((tile, i) => {
@@ -184,6 +184,20 @@ describe('goblins de la cueva (B1)', () => {
 			expect(tile.terreno.flags.has('INTRANSITABLE')).toBe(false);
 		});
 		expect(new Set(tiles).size).toBe(20);
+	});
+
+	// IAD-4 de `specs/archivo/ia-ampliada.md`: uno de cada cinco es arquero y uno de cada diez, chamán.
+	test('la cueva | 14 goblins, 4 arqueros y 2 chamanes', () => {
+		RNG.setSemilla('s0');
+		Mapa.reiniciar();
+		EventManager.reiniciar();
+
+		crearMundoInicial();
+
+		const ids = EventManager.obtenerActores().filter((actor) => actor.faccion === 'goblins').map((actor) => actor.id);
+		expect(ids.filter((id) => id === 'goblin')).toHaveLength(14);
+		expect(ids.filter((id) => id === 'goblin_arquero')).toHaveLength(4);
+		expect(ids.filter((id) => id === 'goblin_chaman')).toHaveLength(2);
 	});
 
 });
@@ -210,6 +224,15 @@ describe('mundo inicial', () => {
 		return null;
 	}
 
+	/**
+	 * Si el jugador puede pasar por el terreno con lo que hay en el mundo (spec `specs/archivo/cerraduras-y-barreras.md`): las puertas
+	 * se abren (con la llave, destrabándolas), la palanca levanta los rastrillos y el derrumbe se despeja con la pata de cabra.
+	 */
+	function sePuedePasar(terreno: Entidad): boolean {
+		if (!terreno.flags.has('INTRANSITABLE') || terreno.abrir || terreno.cerradura || terreno.tranca) return true;
+		return terreno.id === 'rastrillo_cerrado' || terreno.id === 'derrumbe';
+	}
+
 	/** Los tiles transitables alcanzables desde el tile, caminando en 8 direcciones y abriendo puertas (con un tope). */
 	function alcanzables(desde: Tile, tope = 20000): Tile[] {
 		const vistos = new Set<Tile>([desde]);
@@ -218,7 +241,7 @@ describe('mundo inicial', () => {
 			const { x, y, z } = obtenerGlobal(pendientes.pop().posicion);
 			Direcciones.TODAS.forEach((d) => {
 				const vecino = tileGlobal(x + d.x, y + d.y, z);
-				if (!vistos.has(vecino) && (!vecino.terreno.flags.has('INTRANSITABLE') || vecino.terreno.abrir)) {
+				if (!vistos.has(vecino) && sePuedePasar(vecino.terreno)) {
 					vistos.add(vecino);
 					pendientes.push(vecino);
 				}
@@ -252,8 +275,8 @@ describe('mundo inicial', () => {
 		// El terreno de un chunk depende solo de la semilla y sus coordenadas: este es el de antes del claro.
 		const natural = crearChunk({ cx: 0, cy: 0, cz: 0 });
 
-		// Las filas 8 y 9 son el muestrario; el claro va de (8,8) a (17,13).
-		for (let tx = 8; tx <= 17; tx++) {
+		// Las filas 8 y 9 son el muestrario; el claro va de (8,8) a (24,13).
+		for (let tx = 8; tx <= 24; tx++) {
 			for (let ty = 10; ty <= 13; ty++) {
 				const antes = natural.obtenerTile({ tx, ty }).terreno;
 				const ahora = Mapa.obtenerTile({ cx: 0, cy: 0, cz: 0, tx, ty }).terreno;
@@ -288,7 +311,7 @@ describe('mundo inicial', () => {
 		const subida = tileGlobal(x, y, 1);
 		expect(subida.feature?.flags.has('SUBIDA')).toBe(true);
 		const cueva = new Set(alcanzables(subida));
-		const goblins = EventManager.obtenerActores().filter((actor) => actor.id === 'goblin');
+		const goblins = EventManager.obtenerActores().filter((actor) => actor.faccion === 'goblins');
 		expect(goblins).toHaveLength(20);
 		goblins.forEach((goblin) => expect(cueva.has(Mapa.obtenerTile(goblin.posicion))).toBe(true));
 	});
@@ -306,6 +329,40 @@ describe('mundo inicial', () => {
 		// Al menos 12 habitaciones de 3×3 por dentro, conectadas por puertas.
 		const pisosDelDungeon = alcanzables(subida).filter((tile) => tile.terreno.id === 'piso_ladrillo');
 		expect(pisosDelDungeon.length).toBeGreaterThanOrEqual(12 * 9);
+	});
+
+	test.each(SEMILLAS)('semilla %s | hay barreras: el mausoleo con llave y la llave en una tumba, rastrillos y una palanca, una puerta trabada en el dungeon y un derrumbe en la cueva (BARI-5)', (semilla) => {
+		crearMundo(semilla);
+		const tiles = Mapa.obtenerChunksGenerados().flatMap((chunk) => chunk.obtenerTiles());
+		const terrenos = new Set(tiles.map((tile) => tile.terreno.id));
+		const x = 12 - (4 * TAMAÑO_CHUNK);
+
+		expect(tileGlobal(x, 14, 0).terreno.id).toBe('puerta_mausoleo_con_llave');
+		const llave = tiles.find((tile) => tile.items.some((item) => item.id === 'llave_mausoleo'));
+		expect(llave.feature?.id).toBe('tumba');
+		expect(terrenos).toContain('rastrillo_cerrado');
+		expect(tiles.some((tile) => tile.feature?.id === 'palanca_arriba')).toBe(true);
+		expect(tiles.some((tile) => tile.terreno.tranca && tile.posicion.cz === 1)).toBe(true);
+		const derrumbes = tiles.filter((tile) => tile.terreno.id === 'derrumbe' && tile.posicion.cz === 1);
+		expect(derrumbes.length).toBeGreaterThanOrEqual(1);
+		expect(tiles.some((tile) => tile.posicion.cz === 1 && tile.items.some((item) => item.id === 'pata_de_cabra'))).toBe(true);
+	});
+
+	test.each(SEMILLAS)('semilla %s | los libros: el manual en el dungeon, el herbario sobre el altar y el patrón junto a la pata de cabra (APC-4 de specs/archivo/aprender-recetas.md)', (semilla) => {
+		crearMundo(semilla);
+		const tiles = Mapa.obtenerChunksGenerados().flatMap((chunk) => chunk.obtenerTiles());
+		const con = (id: string): Tile[] => tiles.filter((tile) => tile.items.some((item) => item.id === id));
+
+		const manual = con('libro_flecheria');
+		expect(manual).toHaveLength(1);
+		expect(manual[0].posicion.cz).toBe(1);
+		expect(manual[0].terreno.id).toBe('piso_ladrillo');
+		const herbario = con('libro_herbolaria');
+		expect(herbario).toHaveLength(1);
+		expect(herbario[0].feature?.id).toBe('altar');
+		const patron = con('patron_armadura_cuero');
+		expect(patron).toHaveLength(1);
+		expect(patron[0].items.map((item) => item.id)).toContain('pata_de_cabra');
 	});
 
 	test.each(SEMILLAS)('semilla %s | el cementerio está 4 chunks al oeste del jugador y su cripta tiene a los no muertos', (semilla) => {

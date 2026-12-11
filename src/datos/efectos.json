@@ -42,5 +42,268 @@
 			"cada": 10,
 			"curacion": 1
 		}
+	},
+	{
+		"id": "hambriento",
+		"nombre": "hungry",
+		"descripcion": "You should eat something soon."
+	},
+	{
+		"id": "muy_hambriento",
+		"nombre": "very hungry",
+		"descripcion": "Hunger weakens you: -1 strength and dexterity.",
+		"perjudicial": true,
+		"modificadores": [
+			{
+				"stat": "STR",
+				"tipo": "suma",
+				"valor": -1
+			},
+			{
+				"stat": "DEX",
+				"tipo": "suma",
+				"valor": -1
+			}
+		]
+	},
+	{
+		"id": "famelico",
+		"nombre": "starving",
+		"descripcion": "You are starving: -3 strength, -2 dexterity and constitution. Eat or you will die.",
+		"perjudicial": true,
+		"modificadores": [
+			{
+				"stat": "STR",
+				"tipo": "suma",
+				"valor": -3
+			},
+			{
+				"stat": "DEX",
+				"tipo": "suma",
+				"valor": -2
+			},
+			{
+				"stat": "CON",
+				"tipo": "suma",
+				"valor": -2
+			}
+		]
+	},
+	{
+		"id": "sediento",
+		"nombre": "thirsty",
+		"descripcion": "You should drink something soon."
+	},
+	{
+		"id": "muy_sediento",
+		"nombre": "very thirsty",
+		"descripcion": "Thirst weakens you: -1 dexterity and intelligence.",
+		"perjudicial": true,
+		"modificadores": [
+			{
+				"stat": "DEX",
+				"tipo": "suma",
+				"valor": -1
+			},
+			{
+				"stat": "INT",
+				"tipo": "suma",
+				"valor": -1
+			}
+		]
+	},
+	{
+		"id": "deshidratado",
+		"nombre": "dehydrated",
+		"descripcion": "You are dehydrated: -2 strength, dexterity, intelligence and wisdom. Drink or you will die.",
+		"perjudicial": true,
+		"modificadores": [
+			{
+				"stat": "STR",
+				"tipo": "suma",
+				"valor": -2
+			},
+			{
+				"stat": "DEX",
+				"tipo": "suma",
+				"valor": -2
+			},
+			{
+				"stat": "INT",
+				"tipo": "suma",
+				"valor": -2
+			},
+			{
+				"stat": "WIS",
+				"tipo": "suma",
+				"valor": -2
+			}
+		]
+	},
+	{
+		"id": "cansado",
+		"nombre": "tired",
+		"descripcion": "You should sleep when you can."
+	},
+	{
+		"id": "muy_cansado",
+		"nombre": "very tired",
+		"descripcion": "Fatigue weakens you: -1 dexterity and intelligence, -2 wisdom.",
+		"perjudicial": true,
+		"modificadores": [
+			{
+				"stat": "DEX",
+				"tipo": "suma",
+				"valor": -1
+			},
+			{
+				"stat": "INT",
+				"tipo": "suma",
+				"valor": -1
+			},
+			{
+				"stat": "WIS",
+				"tipo": "suma",
+				"valor": -2
+			}
+		]
+	},
+	{
+		"id": "exhausto",
+		"nombre": "exhausted",
+		"descripcion": "You are exhausted: -1 strength, -2 dexterity and intelligence, -3 wisdom. Sleep or you will die.",
+		"perjudicial": true,
+		"modificadores": [
+			{
+				"stat": "STR",
+				"tipo": "suma",
+				"valor": -1
+			},
+			{
+				"stat": "DEX",
+				"tipo": "suma",
+				"valor": -2
+			},
+			{
+				"stat": "INT",
+				"tipo": "suma",
+				"valor": -2
+			},
+			{
+				"stat": "WIS",
+				"tipo": "suma",
+				"valor": -3
+			}
+		]
+	},
+	{
+		"id": "quemado",
+		"nombre": "burning",
+		"descripcion": "You lose 2 health every second.",
+		"perjudicial": true,
+		"duracion": 3,
+		"periodico": {
+			"cada": 1,
+			"daño": 2
+		}
+	},
+	{
+		"id": "sangrado",
+		"nombre": "bleeding",
+		"descripcion": "You lose 1 health every 20 seconds. It stops on its own after a while.",
+		"perjudicial": true,
+		"duracion": 180,
+		"periodico": {
+			"cada": 20,
+			"daño": 1
+		}
+	},
+	{
+		"id": "herida",
+		"nombre": "wounded",
+		"descripcion": "You have an open wound. If it isn't cleaned, it will get infected.",
+		"perjudicial": true,
+		"duracion": 3600,
+		"alVencer": "infeccion"
+	},
+	{
+		"id": "infeccion",
+		"nombre": "infected",
+		"descripcion": "Your wound is infected: -2 constitution. Left untreated, it will spread to your blood.",
+		"perjudicial": true,
+		"duracion": 43200,
+		"alVencer": "septicemia",
+		"modificadores": [
+			{
+				"stat": "CON",
+				"tipo": "suma",
+				"valor": -2
+			}
+		]
+	},
+	{
+		"id": "septicemia",
+		"nombre": "septic",
+		"descripcion": "The infection is in your blood: -4 constitution, and you lose 1 health every 2 minutes. You will die without treatment.",
+		"perjudicial": true,
+		"modificadores": [
+			{
+				"stat": "CON",
+				"tipo": "suma",
+				"valor": -4
+			}
+		],
+		"periodico": {
+			"cada": 120,
+			"daño": 1
+		}
+	},
+	{
+		"id": "intoxicacion",
+		"nombre": "sick",
+		"descripcion": "Something you ate made you sick: -2 strength and dexterity, -1 constitution.",
+		"perjudicial": true,
+		"duracion": 7200,
+		"modificadores": [
+			{
+				"stat": "STR",
+				"tipo": "suma",
+				"valor": -2
+			},
+			{
+				"stat": "DEX",
+				"tipo": "suma",
+				"valor": -2
+			},
+			{
+				"stat": "CON",
+				"tipo": "suma",
+				"valor": -1
+			}
+		]
+	},
+	{
+		"id": "fiebre_de_tumba",
+		"nombre": "feverish",
+		"descripcion": "Grave fever, from an undead bite: -2 strength and constitution, -1 wisdom.",
+		"perjudicial": true,
+		"duracion": 86400,
+		"modificadores": [
+			{
+				"stat": "STR",
+				"tipo": "suma",
+				"valor": -2
+			},
+			{
+				"stat": "CON",
+				"tipo": "suma",
+				"valor": -2
+			},
+			{
+				"stat": "WIS",
+				"tipo": "suma",
+				"valor": -1
+			}
+		]
 	}
 ]

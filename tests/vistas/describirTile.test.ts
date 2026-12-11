@@ -45,6 +45,18 @@ describe('describirTile (look)', () => {
 		expect(describirTile(tile, verTodo(tile))[0]).toBe('Goblin (badly wounded)');
 	});
 
+	test('actor que huye | lo dice, con la salud o sin ella (IAI-3)', () => {
+		const tile = nuevoTile(1);
+		const goblin: Entidad = EntidadFactory.crearEntidad('goblin');
+		tile.actor = goblin;
+		goblin.aiComp.estadoActual = 'flee';
+
+		expect(describirTile(tile, verTodo(tile))[0]).toBe('Goblin (fleeing)');
+
+		goblin.statsComp.salud.actual = 3;
+		expect(describirTile(tile, verTodo(tile))[0]).toBe('Goblin (badly wounded, fleeing)');
+	});
+
 	test('el tile del jugador | se describe como "Tú"', () => {
 		const tile = nuevoTile(1);
 		const jugador = EntidadFactory.crearEntidad('jugador');

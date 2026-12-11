@@ -4,17 +4,28 @@ import {
 } from '../../../entidades/acciones/accionesPosibles';
 import { Actividades } from '../../../entidades/actividades/Actividades';
 import { motivoParaNoCerrar } from '../../../entidades/acciones/Cerrar';
+import { motivoParaNoIncendiar } from '../../../entidades/acciones/Incendiar';
+import { Fuego } from '../../../entidades/fuego/Fuego';
+import { luzParaAlternar } from '../../../entidades/luces';
+import { recursoDe } from '../../../entidades/recoleccion';
+import { seConstruye } from '../../../entidades/crafteo/crafteo';
+import { contenedorDe } from '../../../entidades/contenedores';
+import { desarmableDe } from '../../../entidades/construccion/desarmar';
+import { RegistroDeRecetas } from '../../../entidades/crafteo/RegistroDeRecetas';
 import Entidad from '../../../entidades/Entidad';
-import { Direccion } from '../../../mapa/Direcciones';
+import { Direccion, Direcciones } from '../../../mapa/Direcciones';
 import Mapa from '../../../mapa/Mapa';
-import { PosicionLocal } from '../../../mapa/Posicion';
+import { PosicionLocal, distanciaEntre } from '../../../mapa/Posicion';
 import Tile from '../../../mapa/Tile';
 import { useStore } from '../../../store/store';
 import { EventManager } from '../../../utils/event-manager/eventManager';
 import { describirParaElJugador } from '../utils/describirTile';
 import { MensajeConsola } from '../utils/MensajeConsola';
 import { recordarObjetivo } from './apuntar';
+import { empezarAConstruir } from './construir';
+import { abrirContenedores } from './controlContenedores';
 import { queSeVe } from '../utils/queSeVe';
+import { teclaVisible } from './teclas';
 
 /**
  * Lo que pide el jugador, sea con una tecla, un botón o un menú. Las acciones pasan por
@@ -34,6 +45,11 @@ export function intentar(tile: Tile, id: IdAccion): void {
 	const { motivo } = buscarAccion(useStore.getState().player, tile, id);
 	if (motivo) {
 		avisar(motivo);
+		return;
+	}
+	// Abrir un cofre abre la pantalla para pasar items (CTN-7 de `specs/archivo/contenedores.md`): no es un turno.
+	if (id === 'abrirContenedor') {
+		abrirContenedores(tile.posicion);
 		return;
 	}
 	// El clic o el menú también eligen el objetivo del modo apuntar (APU-3).
@@ -57,6 +73,40 @@ export function descansar(duracion?: number): void {
 		Actividades.empezar(jugador, 'descansar', opciones);
 		return false;
 	});
+}
+
+/**
+ * Se duerme (NECI-3 de `specs/archivo/necesidades.md`): una actividad, hasta descansar. No consume el turno. Si no se puede
+ * (poco cansancio, un enemigo a la vista), dice por qué en la consola.
+ */
+export function dormir(): void {
+	if (!EventManager.esTurnoDelJugador()) return;
+	const motivo = Actividades.motivoParaEmpezar(useStore.getState().player, 'dormir');
+	if (motivo) {
+		avisar(motivo);
+		return;
+	}
+	EventManager.accionDelJugador((jugador) => {
+		Actividades.empezar(jugador, 'dormir');
+		return false;
+	});
+}
+
+/**
+ * Bebe del agua (NECI-3): la del tile del jugador o, si no tiene, la del primer tile de al lado con agua. Sin agua
+ * cerca, lo dice en la consola; si no puede beber (no tiene sed), también.
+ */
+export function beberAgua(): void {
+	if (!EventManager.esTurnoDelJugador()) return;
+	const { player } = useStore.getState();
+	const aqui = tileDelJugador();
+	const vecinos = Direcciones.TODAS.map((direccion) => Mapa.obtenerTile(player.posicion, direccion));
+	const agua = [aqui, ...vecinos].find((tile) => tile.terreno?.flags.has('AGUA'));
+	if (!agua) {
+		avisar('There\'s no water nearby.');
+		return;
+	}
+	intentar(agua, 'beber');
 }
 
 /** Detiene la actividad en curso del jugador (Escape, el botón del panel): queda pausada. No consume el turno. */
@@ -94,12 +144,33 @@ export function hacerAccionPorDefecto(tile: Tile): void {
 	if (queSeVe(tile, player.visionComp ?? { rango: 0 }).tipo === 'desconocido') return;
 	const acciones = accionesPosibles(player, tile);
 	const accion = accionPorDefecto(acciones);
+	// Un cofre de al lado que no se abre (cerrado con llave) lo dice, en vez de caminar hasta él (CTI-1 de
+	// `specs/archivo/contenedores.md`).
+	const abrir = acciones.find(({ id }) => id === 'abrirContenedor');
+	if (accion?.id === 'caminar' && abrir?.motivo && distanciaEntre(player.posicion, tile.posicion) === 1) {
+		avisar(abrir.motivo);
+		return;
+	}
 	if (accion) {
+		// Caminar hasta un fuego que se ve pide confirmación (LUZI-4 de `specs/archivo/luz-y-fuego.md`).
+		if (accion.id === 'caminar' && seVeQueQuema(player, tile)) {
+			useStore.getState().setVentana({ tipo: 'entrarAlFuego', accion: 'caminar', posicion: { ...tile.posicion } });
+			return;
+		}
 		intentar(tile, accion.id);
 		return;
 	}
 	const bloqueada = acciones.find((posible) => posible.motivo);
 	if (bloqueada) avisar(bloqueada.motivo);
+}
+
+/**
+ * El comando recoger (`g`): recoge la pila de arriba del tile del jugador o, si está en un cofre, lo abre (CTI-1 de
+ * `specs/archivo/contenedores.md`).
+ */
+export function recogerAqui(): void {
+	const tile = tileDelJugador();
+	intentar(tile, contenedorDe(tile) ? 'abrirContenedor' : 'recoger');
 }
 
 /** `intentar` sobre el tile del jugador (recoger, subir, bajar, esperar). */
@@ -113,13 +184,27 @@ export function intentarAqui(id: IdAccion): void {
  */
 export function moverse(direccion: Direccion): void {
 	if (!EventManager.esTurnoDelJugador()) return;
-	if (EventManager.accionDelJugador((jugador) => Acciones.bump(jugador, direccion))) return;
 	const { player } = useStore.getState();
 	const destino = Mapa.obtenerTile(player.posicion, direccion);
-	if (destino.actor) {
-		const { motivo } = buscarAccion(player, destino, 'atacar');
-		if (motivo) avisar(motivo);
+	// Un paso al fuego pide confirmación (LUZI-4 de `specs/archivo/luz-y-fuego.md`): `bump` entraría y quemaría al jugador.
+	if (destino.quema() && destino.estaLibre()) {
+		useStore.getState().setVentana({ tipo: 'entrarAlFuego', accion: 'mover', posicion: { ...destino.posicion } });
+		return;
 	}
+	if (EventManager.accionDelJugador((jugador) => Acciones.bump(jugador, direccion))) return;
+	const motivo = motivoParaNoPasar(player, destino);
+	if (motivo) avisar(motivo);
+}
+
+/**
+ * Por qué moverse contra el tile no hizo nada, si vale la pena decirlo: un actor al que no se ataca, una puerta con
+ * llave sin la llave o una trabada del otro lado (BARI-1 de `specs/archivo/cerraduras-y-barreras.md`). Contra una pared, nada.
+ */
+function motivoParaNoPasar(jugador: Entidad, destino: Tile): string | undefined {
+	if (destino.actor) return buscarAccion(jugador, destino, 'atacar').motivo;
+	if (destino.terreno?.cerradura) return buscarAccion(jugador, destino, 'abrirConLlave').motivo;
+	if (destino.terreno?.tranca) return buscarAccion(jugador, destino, 'destrabar').motivo;
+	return undefined;
 }
 
 /**
@@ -149,6 +234,152 @@ export function puertasParaCerrar(jugador: Entidad): { puertas: Tile[]; motivo?:
 	const puertas = abiertas.filter((tile) => !motivoParaNoCerrar(jugador, tile));
 	if (puertas.length) return { puertas };
 	return { puertas, motivo: abiertas.length ? motivoParaNoCerrar(jugador, abiertas[0]) : 'There\'s no open door next to you.' };
+}
+
+/**
+ * Lo que pasa al aceptar la confirmación de entrar al fuego (LUZI-4): el paso con el teclado (`mover`, al tile de al
+ * lado) o el camino del clic (`caminar`) hasta ese tile.
+ */
+export function entrarAlFuego(accion: 'mover' | 'caminar', posicion: PosicionLocal): void {
+	if (!EventManager.esTurnoDelJugador()) return;
+	const tile = Mapa.obtenerTile(posicion);
+	if (accion === 'caminar') {
+		intentar(tile, 'caminar');
+		return;
+	}
+	const direccion = Direcciones.obtenerDireccionDesde(useStore.getState().player.posicion, posicion);
+	if (direccion) EventManager.accionDelJugador((jugador) => Acciones.bump(jugador, direccion));
+}
+
+/** Si el jugador ve que el tile quema (uno recordado puede haberse apagado o prendido desde que lo vio). */
+function seVeQueQuema(jugador: Entidad, tile: Tile): boolean {
+	return !!jugador.visionComp?.tilesVisibles?.has(tile) && tile.quema();
+}
+
+/**
+ * Enciende o apaga la luz del jugador (LUZI-2 de `specs/archivo/luz-y-fuego.md`, ver `luzParaAlternar`) o, si no puede, dice
+ * por qué en la consola.
+ */
+export function alternarLuz(): void {
+	if (!EventManager.esTurnoDelJugador()) return;
+	const alternar = luzParaAlternar(useStore.getState().player);
+	if (alternar.accion === 'ninguna') {
+		avisar(alternar.motivo);
+		return;
+	}
+	const { accion, item } = alternar;
+	EventManager.accionDelJugador((jugador) => (accion === 'apagar' ? Acciones.apagar(jugador, item) : Acciones.encender(jugador, item)));
+}
+
+/**
+ * Prende fuego al único tile de al lado que puede arder (LUZI-3 de `specs/archivo/luz-y-fuego.md`). Si hay varios, pide la
+ * dirección (con `accionPendiente`); si no hay ninguno o no tiene con qué, lo dice en la consola.
+ */
+export function prenderFuego(): void {
+	if (!EventManager.esTurnoDelJugador()) return;
+	const { player, setAccionPendiente } = useStore.getState();
+	const { tiles, motivo } = tilesParaIncendiar(player);
+	if (tiles.length === 0) {
+		avisar(motivo);
+	} else if (tiles.length === 1) {
+		EventManager.accionDelJugador((jugador) => Acciones.incendiar(jugador, tiles[0]));
+	} else {
+		setAccionPendiente({ accion: 'incendiar', pregunta: 'Set fire in which direction?' });
+	}
+}
+
+/** Los tiles de al lado del jugador a los que puede prenderles fuego y, si no hay ninguno, por qué. */
+export function tilesParaIncendiar(jugador: Entidad): { tiles: Tile[]; motivo?: string } {
+	const inflamables = Mapa.obtenerTilesAdyacentes(jugador.posicion).filter((tile) => Fuego.puedeArder(tile));
+	const tiles = inflamables.filter((tile) => !motivoParaNoIncendiar(jugador, tile));
+	if (tiles.length) return { tiles };
+	return { tiles, motivo: inflamables.length ? motivoParaNoIncendiar(jugador, inflamables[0]) : 'There\'s nothing to burn next to you.' };
+}
+
+/**
+ * Recolecta el único recurso que puede del tile del jugador o de los de al lado (RECI-1 de
+ * `specs/archivo/herramientas-y-recoleccion.md`). Si hay varios, pide la dirección (con `accionPendiente`; la tecla de esperar elige el
+ * propio tile); si no hay ninguno, dice por qué en la consola. Empezar no consume el turno: es una actividad.
+ */
+export function recolectarCerca(): void {
+	if (!EventManager.esTurnoDelJugador()) return;
+	const { player, setAccionPendiente } = useStore.getState();
+	const { tiles, motivo } = tilesParaRecolectar(player);
+	if (tiles.length === 0) {
+		avisar(motivo);
+	} else if (tiles.length === 1) {
+		intentar(tiles[0], 'recolectar');
+	} else {
+		setAccionPendiente({ accion: 'recolectar', pregunta: `Gather in which direction? (${ teclaVisible('esperar') }: here)` });
+	}
+}
+
+/**
+ * Los tiles que el jugador ve, el suyo y los de al lado, con un recurso que puede recolectar y, si no hay ninguno, por
+ * qué: el motivo del primero que tiene un recurso o que no hay nada. Lo usan la tecla y el botón de recolectar.
+ */
+export function tilesParaRecolectar(jugador: Entidad): { tiles: Tile[]; motivo?: string } {
+	const visibles = jugador.visionComp?.tilesVisibles;
+	const conRecurso = [Mapa.obtenerTile(jugador.posicion), ...Mapa.obtenerTilesAdyacentes(jugador.posicion)]
+		.filter((tile) => visibles?.has(tile) && recursoDe(tile));
+	const tiles = conRecurso.filter((tile) => !buscarAccion(jugador, tile, 'recolectar').motivo);
+	if (tiles.length) return { tiles };
+	return { tiles, motivo: conRecurso.length ? buscarAccion(jugador, conRecurso[0], 'recolectar').motivo : 'There\'s nothing to gather here.' };
+}
+
+/**
+ * Desarma lo único que puede desarmar en el tile del jugador o en los de al lado (CONI-5 de `specs/archivo/construccion-y-muebles.md`). Si
+ * hay varios, pide la dirección (con `accionPendiente`; la tecla de esperar elige el propio tile); si no hay ninguno,
+ * dice por qué en la consola. Empezar no consume el turno: es una actividad.
+ */
+export function desarmarCerca(): void {
+	if (!EventManager.esTurnoDelJugador()) return;
+	const { player, setAccionPendiente } = useStore.getState();
+	const { tiles, motivo } = tilesParaDesarmar(player);
+	if (tiles.length === 0) {
+		avisar(motivo);
+	} else if (tiles.length === 1) {
+		intentar(tiles[0], 'desarmar');
+	} else {
+		setAccionPendiente({ accion: 'desarmar', pregunta: `Take apart in which direction? (${ teclaVisible('esperar') }: here)` });
+	}
+}
+
+/**
+ * Los tiles que el jugador ve, el suyo y los de al lado, con algo que puede desarmar y, si no hay ninguno, por qué: el
+ * motivo del primero que tiene algo que se desarma o que no hay nada.
+ */
+export function tilesParaDesarmar(jugador: Entidad): { tiles: Tile[]; motivo?: string } {
+	const visibles = jugador.visionComp?.tilesVisibles;
+	const desarmables = [Mapa.obtenerTile(jugador.posicion), ...Mapa.obtenerTilesAdyacentes(jugador.posicion)]
+		.filter((tile) => visibles?.has(tile) && desarmableDe(tile));
+	const tiles = desarmables.filter((tile) => !buscarAccion(jugador, tile, 'desarmar').motivo);
+	if (tiles.length) return { tiles };
+	return { tiles, motivo: desarmables.length ? buscarAccion(jugador, desarmables[0], 'desarmar').motivo : 'There\'s nothing to take apart here.' };
+}
+
+/**
+ * Empieza a craftear la receta (CRI-3 de `specs/archivo/recetas-y-crafteo.md`): una actividad, que no consume el turno. Si se
+ * construye (un muro, un mueble, la fogata) y no se eligió dónde, entra en el modo construir (CONI-2 de
+ * `specs/archivo/construccion-y-muebles.md`), que pide el lugar con una vista previa. Si no se puede, dice por qué en la consola.
+ */
+export function craftear(idReceta: string, origen?: PosicionLocal): void {
+	if (!EventManager.esTurnoDelJugador()) return;
+	const { player } = useStore.getState();
+	if (!origen && RegistroDeRecetas.existe(idReceta) && seConstruye(RegistroDeRecetas.obtener(idReceta))) {
+		empezarAConstruir(idReceta);
+		return;
+	}
+	const opciones = { receta: idReceta, ...(origen ? { origen } : {}) };
+	const motivo = Actividades.motivoParaEmpezar(player, 'craftear', opciones);
+	if (motivo) {
+		avisar(motivo);
+		return;
+	}
+	EventManager.accionDelJugador((jugador) => {
+		Actividades.empezar(jugador, 'craftear', opciones);
+		return false;
+	});
 }
 
 /** Pone el cursor del modo mirar en esa posición (y entra en el modo si no estaba) con lo que el jugador sabe del tile. */

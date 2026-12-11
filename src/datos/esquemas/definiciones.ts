@@ -1,7 +1,8 @@
 import { Tipo } from '../../entidades/Tipos';
 import { FLAGS } from '../../types/types';
 import {
-	esquemaArma, esquemaArmadura, esquemaArrojadizo, esquemaCombate, esquemaIA, esquemaInventario, esquemaMovimiento, esquemaNombre, esquemaRender, esquemaStats, esquemaUso,
+	esquemaArma, esquemaArmadura, esquemaArrojadizo, esquemaCama, esquemaCerradura, esquemaCombate, esquemaContenedor, esquemaCualidades, esquemaDesarmar, esquemaIA, esquemaInflamable, esquemaInventario, esquemaLuzFeature,
+	esquemaLectura, esquemaLuzItem, esquemaMecanismo, esquemaMovimiento, esquemaNombre, esquemaRecoleccion, esquemaRender, esquemaRomper, esquemaStats, esquemaTranca, esquemaUso,
 	esquemaVision
 } from './componentes';
 import { z } from './zod';
@@ -39,11 +40,54 @@ export const esquemaTerreno = z.strictObject({
 	 * profunda). Sin el campo, 1. No puede ser menor que 1: el A* supone que ningún paso cuesta menos.
 	 */
 	costoMovimiento: z.number().min(1).optional(),
+	/** Arde: cuánto, cómo se propaga y en qué queda (ver `entidades/fuego/Fuego.ts`). Sin el campo, no arde. */
+	inflamable: esquemaInflamable.optional(),
+	/** Un recurso: se tala, se corta, se mina (ver `entidades/recoleccion.ts`). Sin `queda`, queda en su `pisoEquivalente`. */
+	recoleccion: esquemaRecoleccion.optional(),
+	/** Cerrada con llave (spec `specs/archivo/cerraduras-y-barreras.md`, BARD-1): se abre con su llave o se fuerza. */
+	cerradura: esquemaCerradura.optional(),
+	/** Una puerta cerrada que se cierra con llave: el id del terreno con `cerradura` en que se convierte. */
+	cerrarConLlave: z.string().optional(),
+	/** Trabada: se destraba solo del lado de la tranca. */
+	tranca: esquemaTranca.optional(),
+	/** Se rompe a golpes (la madera). */
+	romper: esquemaRomper.optional(),
+	/** Se desarma (spec `specs/archivo/construccion-y-muebles.md`, COND-2). Sin `queda`, queda en su `pisoEquivalente`. */
+	desarmar: esquemaDesarmar.optional(),
+}).superRefine((terreno, contexto) => {
+	// BARD-2: lo que tiene cerradura o tranca no se abre sin más.
+	if (terreno.cerradura && terreno.abrir !== undefined) {
+		contexto.addIssue({ code: 'custom', path: ['abrir'], message: 'una puerta con cerradura se abre con la llave: no puede tener abrir' });
+	}
+	if (terreno.tranca && terreno.abrir !== undefined) {
+		contexto.addIssue({ code: 'custom', path: ['abrir'], message: 'una puerta trabada se destraba antes de abrirla: no puede tener abrir' });
+	}
+	if (terreno.cerradura && terreno.tranca) {
+		contexto.addIssue({ code: 'custom', path: ['tranca'], message: 'una puerta no puede tener cerradura y tranca a la vez' });
+	}
 });
 
 export const esquemaFeature = z.strictObject({
 	...camposComunes,
 	tipo: z.literal(Tipo.FEATURE),
+	/** Da luz, siempre (ver `utils/luz/Luz.ts`). */
+	luzComp: esquemaLuzFeature.optional(),
+	/** Un recurso: se junta (ver `entidades/recoleccion.ts`). Sin `queda`, la feature desaparece al recolectarla. */
+	recoleccion: esquemaRecoleccion.optional(),
+	/** Un mecanismo (la palanca, spec `specs/archivo/cerraduras-y-barreras.md`, BARD-3): al accionarlo cambia los terrenos de alrededor. */
+	mecanismo: esquemaMecanismo.optional(),
+	/** Se desarma (spec `specs/archivo/construccion-y-muebles.md`, COND-2). Sin `queda`, desaparece. */
+	desarmar: esquemaDesarmar.optional(),
+	/** Una cama (COND-3): durmiendo encima, el cansancio baja más rápido. */
+	cama: esquemaCama.optional(),
+	/** Un contenedor (spec `specs/archivo/contenedores.md`, CTD-1): los items de su tile están adentro. */
+	contenedor: esquemaContenedor.optional(),
+	/** Un contenedor cerrado con llave (CTD-2): no se abre hasta abrirle la cerradura o forzarla. */
+	cerradura: esquemaCerradura.optional(),
+}).superRefine((feature, contexto) => {
+	if (feature.cerradura && !feature.contenedor) {
+		contexto.addIssue({ code: 'custom', path: ['cerradura'], message: 'solo un contenedor (un cofre) puede tener cerradura' });
+	}
 });
 
 export const esquemaActor = z.strictObject({
@@ -59,6 +103,17 @@ export const esquemaActor = z.strictObject({
 	movimientoComp: esquemaMovimiento.optional(),
 	/** Puede cargar items (y empieza con los de `inicial`). */
 	inventarioComp: esquemaInventario.optional(),
+	/** Las necesidades que tiene (ids de `necesidades.json`: el jugador, `hambre`, `sed` y `cansancio`). Sin el campo, ninguna. */
+	necesidades: z.array(esquemaId).optional(),
+	/** El item que deja al morir, debajo de lo que llevaba (un item que no se apila). Sin el campo, ninguno. */
+	cadaver: esquemaId.optional(),
+	/**
+	 * Las recetas que conoce desde que se crea (ids de `recetas.json`, spec `specs/archivo/aprender-recetas.md`, APD-1): el jugador,
+	 * las básicas. Sin el campo, ninguna.
+	 */
+	recetasIniciales: z.array(esquemaId)
+		.refine((ids) => new Set(ids).size === ids.length, { error: 'una receta repetida' })
+		.optional(),
 }).superRefine((actor, contexto) => {
 	// La salud máxima y el peso máximo se derivan de los atributos (ver `entidades/stats/derivados.ts`).
 	if (actor.statsComp?.base) return;
@@ -85,7 +140,38 @@ export const esquemaItem = z.strictObject({
 	usoComp: esquemaUso.optional(),
 	/** Se arroja bien: su daño al arrojarlo (ver `entidades/distancia.ts`). */
 	arrojadizoComp: esquemaArrojadizo.optional(),
+	/** Da luz encendido y equipado, en la mano secundaria, y se gasta (ver `entidades/luces.ts`). */
+	luzComp: esquemaLuzItem.optional(),
+	/** Sirve de herramienta: sus cualidades con su nivel (ver `entidades/herramientas.ts`). */
+	cualidades: esquemaCualidades.optional(),
+	/** Un recurso: se carnea (un cadáver, ver `entidades/recoleccion.ts`). Desaparece al recolectarlo: no tiene `queda`. */
+	recoleccion: esquemaRecoleccion.optional(),
+	/**
+	 * Segundos de juego hasta que se pudre (spec `specs/archivo/heridas-y-enfermedades.md`, HERD-3): cada instancia guarda cuándo
+	 * (`vence`, ver `Item`). Comer algo podrido intoxica. Sin el campo, no se pudre.
+	 */
+	perecedero: z.number().positive().optional(),
+	/** Se lee y enseña recetas: un libro o un patrón (spec `specs/archivo/aprender-recetas.md`, APD-3; ver `entidades/lectura.ts`). */
+	lecturaComp: esquemaLectura.optional(),
 }).superRefine((item, contexto) => {
+	if (item.lecturaComp && item.usoComp) {
+		contexto.addIssue({ code: 'custom', path: ['usoComp'], message: 'un item que se lee (lecturaComp) no se usa: los dos se eligen con la tecla de usar' });
+	}
+	if (item.recoleccion?.queda !== undefined) {
+		contexto.addIssue({ code: 'custom', path: ['recoleccion', 'queda'], message: 'un item recolectado desaparece: no puede tener queda' });
+	}
+	if (item.recoleccion && item.apilable) {
+		contexto.addIssue({ code: 'custom', path: ['apilable'], message: 'un item con recoleccion no puede ser apilable: se recolecta entero' });
+	}
+	if (item.luzComp && (item.armaComp || item.armaduraComp)) {
+		contexto.addIssue({ code: 'custom', path: ['luzComp'], message: 'un item de luz va en la mano secundaria: no puede tener armaComp ni armaduraComp' });
+	}
+	if (item.luzComp && item.apilable) {
+		contexto.addIssue({ code: 'custom', path: ['apilable'], message: 'un item de luz no puede ser apilable: cada uno tiene su combustible' });
+	}
+	if (item.luzComp && item.perecedero !== undefined) {
+		contexto.addIssue({ code: 'custom', path: ['perecedero'], message: 'un item de luz no puede ser perecedero' });
+	}
 	if (item.armaComp && item.armaduraComp) {
 		contexto.addIssue({ code: 'custom', path: ['armaduraComp'], message: 'un item no puede tener armaComp y armaduraComp: va en una sola ranura' });
 	}

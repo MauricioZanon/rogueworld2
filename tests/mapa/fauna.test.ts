@@ -1,0 +1,239 @@
+import Acciones from '../../src/entidades/acciones/Acciones';
+import Actor from '../../src/entidades/Actor';
+import Entidad from '../../src/entidades/Entidad';
+import { serializar } from '../../src/entidades/serializacion';
+import { Stats } from '../../src/entidades/stats/stats';
+import { ESTE, NORTE, OESTE, SUR } from '../../src/mapa/Direcciones';
+import { CHANCE_DE_GRUPO, DISTANCIA_DE_DEPREDADORES, GRUPOS_DE_FAUNA, grupoDelChunk } from '../../src/mapa/fauna/Fauna';
+import Mapa from '../../src/mapa/Mapa';
+import { ChunkPos, PosicionLocal } from '../../src/mapa/Posicion';
+import { RegistroDeFauna } from '../../src/mapa/registroDeFauna';
+import { serializarChunks } from '../../src/mapa/serializacionMapa';
+import { useStore } from '../../src/store/store';
+import { EventManager } from '../../src/utils/event-manager/eventManager';
+import { Eventos } from '../../src/utils/eventos/Eventos';
+import { capturarPartida, restaurarPartida } from '../../src/utils/partida/guardado';
+import { comenzarNuevaPartida } from '../../src/utils/partida/nuevaPartida';
+import RNG from '../../src/utils/RNG/RNG';
+import { Tiempo } from '../../src/utils/tiempo/Tiempo';
+
+/** La fauna en el mundo (spec `specs/archivo/fauna-y-caza.md`, punto 5). */
+
+/** Los chunks de la zona activa: un cuadrado de lado 2 × radio + 1. */
+const CHUNKS_ACTIVOS = ((2 * EventManager.RADIO_DE_SIMULACION) + 1) ** 2;
+
+function animales(): Entidad[] {
+	return EventManager.obtenerActores().filter((actor) => actor.flags.has('ANIMAL'));
+}
+
+function distanciaAlInicio({ cx, cy }: ChunkPos): number {
+	return Math.max(Math.abs(cx), Math.abs(cy));
+}
+
+function partidaNueva(semilla = 'fauna'): Actor {
+	RNG.setSemilla(semilla);
+	comenzarNuevaPartida();
+	const jugador = useStore.getState().player as Actor;
+	// Que no muera en los turnos del test: los lobos lo atacan.
+	Stats.agregarModificador(jugador, { fuente: 'test', nombre: 'test', stat: 'CON', tipo: 'suma', valor: 200 });
+	jugador.statsComp.salud.actual = Stats.valor(jugador, 'saludMaxima');
+	return jugador;
+}
+
+/** Lleva al jugador al tile libre más cercano a esa posición, en su turno (como si hubiera caminado hasta ahí). */
+function llevarA(jugador: Actor, posicion: PosicionLocal): void {
+	const destino = Mapa.buscarTileLibreCercano(posicion);
+	EventManager.avanzar();
+	EventManager.accionDelJugador(() => {
+		Mapa.obtenerTile(jugador.posicion).actor = null;
+		destino.actor = jugador;
+		return true;
+	});
+	EventManager.avanzar();
+}
+
+const DIRECCIONES = [NORTE, ESTE, SUR, OESTE];
+
+function jugarTurnos(desde: number, cantidad: number): void {
+	for (let i = desde; i < desde + cantidad; i++) {
+		EventManager.avanzar();
+		EventManager.accionDelJugador((jugador) => (i % 2 === 0 ? Acciones.esperar(jugador) : Acciones.bump(jugador, DIRECCIONES[i % DIRECCIONES.length])));
+	}
+	EventManager.avanzar();
+}
+
+function foto(): unknown {
+	return {
+		actores: EventManager.obtenerActores().map(serializar),
+		chunks: serializarChunks(),
+		poblados: RegistroDeFauna.todos(),
+		transcurrido: Tiempo.obtenerTranscurrido(),
+		rng: RNG.getRandom(),
+	};
+}
+
+beforeEach(() => {
+	Eventos.reiniciar();
+});
+
+describe('el grupo de un chunk (FAUM-1)', () => {
+
+	test('el chunk del inicio y los del subsuelo | no tienen', () => {
+		RNG.setSemilla('fauna');
+
+		expect(grupoDelChunk({ cx: 0, cy: 0, cz: 0 })).toBeNull();
+		for (let cx = -5; cx <= 5; cx++) {
+			expect(grupoDelChunk({ cx, cy: 2, cz: 1 })).toBeNull();
+		}
+	});
+
+	test('pedirlo dos veces | da lo mismo y no consume el RNG', () => {
+		RNG.setSemilla('fauna');
+		const antes = RNG.obtenerEstado();
+		const primera = Array.from({ length: 20 }, (_, i) => grupoDelChunk({ cx: i - 10, cy: 7, cz: 0 }));
+		const segunda = Array.from({ length: 20 }, (_, i) => grupoDelChunk({ cx: i - 10, cy: 7, cz: 0 }));
+
+		expect(segunda).toEqual(primera);
+		expect(RNG.obtenerEstado()).toEqual(antes);
+	});
+
+	test('sobre muchos chunks | la chance de grupo y los pesos de las especies se cumplen, y la cantidad está en su rango', () => {
+		RNG.setSemilla('fauna');
+		const porEspecie = new Map<string, number>();
+		let chunks = 0;
+		let conGrupo = 0;
+		for (let cx = -40; cx <= 40; cx++) {
+			for (let cy = -40; cy <= 40; cy++) {
+				if (distanciaAlInicio({ cx, cy, cz: 0 }) < DISTANCIA_DE_DEPREDADORES) continue;
+				chunks++;
+				const grupo = grupoDelChunk({ cx, cy, cz: 0 });
+				if (!grupo) continue;
+				conGrupo++;
+				porEspecie.set(grupo.id, (porEspecie.get(grupo.id) ?? 0) + 1);
+				const { cantidad } = GRUPOS_DE_FAUNA.find((especie) => especie.id === grupo.id);
+				expect(grupo.cantidad).toBeGreaterThanOrEqual(cantidad.min);
+				expect(grupo.cantidad).toBeLessThanOrEqual(cantidad.max);
+				expect(grupo.centro).toMatchObject({ cx, cy, cz: 0 });
+			}
+		}
+
+		expect(conGrupo / chunks).toBeCloseTo(CHANCE_DE_GRUPO, 1);
+		const pesoTotal = GRUPOS_DE_FAUNA.reduce((total, especie) => total + especie.peso, 0);
+		GRUPOS_DE_FAUNA.forEach(({ id, peso }) => {
+			expect(Math.abs(((porEspecie.get(id) ?? 0) / conGrupo) - (peso / pesoTotal))).toBeLessThan(0.04);
+		});
+	});
+
+	test('cerca del inicio | nunca hay depredadores', () => {
+		RNG.setSemilla('fauna');
+		const cerca = DISTANCIA_DE_DEPREDADORES - 1;
+		const depredadores = GRUPOS_DE_FAUNA.filter((especie) => especie.depredador).map((especie) => especie.id);
+		for (const semilla of ['a', 'b', 'c', 'd', 'e']) {
+			RNG.setSemilla(semilla);
+			for (let cx = -cerca; cx <= cerca; cx++) {
+				for (let cy = -cerca; cy <= cerca; cy++) {
+					const grupo = grupoDelChunk({ cx, cy, cz: 0 });
+					if (grupo) expect(depredadores).not.toContain(grupo.id);
+				}
+			}
+		}
+	});
+
+});
+
+describe('poblar el mundo (FAUM-2, FAUM-3)', () => {
+
+	test('una partida nueva | hay animales en la superficie, ninguno en el chunk del jugador ni depredadores; están en la cola y en su tile', () => {
+		const jugador = partidaNueva();
+		const fauna = animales();
+
+		expect(fauna.length).toBeGreaterThan(0);
+		fauna.forEach((animal) => {
+			expect(animal.posicion.cz).toBe(0);
+			expect(animal.posicion.cx !== 0 || animal.posicion.cy !== 0).toBe(true);
+			expect(animal.faccion).toBe('fauna');
+			expect(Mapa.obtenerTile(animal.posicion).actor).toBe(animal);
+		});
+		expect(EventManager.obtenerCola()).toEqual(expect.arrayContaining(fauna.filter((animal) => !EventManager.estaDormido(animal))));
+		expect(jugador.visionComp.tilesVisibles.size).toBeGreaterThan(0);
+	});
+
+	test('una partida nueva | los chunks de la zona activa quedan poblados', () => {
+		partidaNueva();
+
+		expect(RegistroDeFauna.todos()).toHaveLength(CHUNKS_ACTIVOS);
+		expect(RegistroDeFauna.estaPoblado({ cx: 2, cy: -2, cz: 0 })).toBe(true);
+		expect(RegistroDeFauna.estaPoblado({ cx: 3, cy: 0, cz: 0 })).toBe(false);
+	});
+
+	test('el jugador llega a otro chunk | los que entran en la zona activa se pueblan; volver no agrega animales', () => {
+		const jugador = partidaNueva();
+		const inicio = { ...jugador.posicion };
+		llevarA(jugador, { cx: 3, cy: 0, cz: 0, tx: 12, ty: 12 });
+
+		expect(RegistroDeFauna.estaPoblado({ cx: 5, cy: 0, cz: 0 })).toBe(true);
+		const conocidos = new Set(animales());
+
+		llevarA(jugador, inicio);
+
+		animales().forEach((animal) => expect(conocidos.has(animal)).toBe(true));
+	});
+
+	test('bajar a la cueva | no puebla el subsuelo', () => {
+		const jugador = partidaNueva();
+		const antes = RegistroDeFauna.todos().length;
+		llevarA(jugador, { cx: 0, cy: -4, cz: 1, tx: 0, ty: 0 });
+
+		expect(RegistroDeFauna.todos()).toHaveLength(antes);
+		expect(animales().every((animal) => animal.posicion.cz === 0)).toBe(true);
+	});
+
+	test('Mapa.reiniciar | vacía el registro', () => {
+		partidaNueva();
+		Mapa.reiniciar();
+
+		expect(RegistroDeFauna.todos()).toEqual([]);
+	});
+
+});
+
+describe('guardar y cargar (FAUM-4)', () => {
+
+	test('el guardado | tiene los chunks poblados', () => {
+		partidaNueva();
+
+		expect(capturarPartida().fauna).toEqual(RegistroDeFauna.todos());
+	});
+
+	test('cargar | no duplica animales ni vuelve a poblar', () => {
+		partidaNueva();
+		const guardado = JSON.stringify(capturarPartida());
+		const cuantos = animales().length;
+
+		restaurarPartida(JSON.parse(guardado));
+		EventManager.avanzar();
+
+		expect(animales()).toHaveLength(cuantos);
+		expect(RegistroDeFauna.todos()).toHaveLength(CHUNKS_ACTIVOS);
+	});
+
+	test('guardar, seguir y llegar a otro chunk | da lo mismo que cargar lo guardado y seguir', () => {
+		const jugador = partidaNueva();
+		jugarTurnos(0, 10);
+		const guardado = JSON.stringify(capturarPartida());
+		jugarTurnos(10, 10);
+		llevarA(jugador, { cx: 3, cy: 1, cz: 0, tx: 12, ty: 12 });
+		jugarTurnos(20, 10);
+		const sinGuardar = foto();
+
+		RNG.setSemilla('otra');
+		comenzarNuevaPartida();
+		const cargado = restaurarPartida(JSON.parse(guardado));
+		jugarTurnos(10, 10);
+		llevarA(cargado, { cx: 3, cy: 1, cz: 0, tx: 12, ty: 12 });
+		jugarTurnos(20, 10);
+
+		expect(foto()).toEqual(sinGuardar);
+	});
+
+});

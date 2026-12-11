@@ -138,11 +138,11 @@ describe('las opciones guardadas (AYUDA-4)', () => {
 	});
 
 	test('un comando desconocido | se ignora con un aviso, y el resto se usa', () => {
-		localStorage.setItem(CLAVE_OPCIONES, JSON.stringify({ version: 1, teclas: { volar: ['v'], recoger: ['p'] } }));
+		localStorage.setItem(CLAVE_OPCIONES, JSON.stringify({ version: 1, teclas: { volar: ['V'], recoger: ['p'] } }));
 
 		recargar();
 
-		expect(comandoDeTecla('v')).toBeNull();
+		expect(comandoDeTecla('V')).toBeNull();
 		expect(teclasDe('recoger')).toEqual(['p']);
 		expect(aviso).toHaveBeenCalledWith(expect.stringMatching(/volar/));
 	});

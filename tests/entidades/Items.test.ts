@@ -1,3 +1,4 @@
+import { soloConPan } from '../inventarioDePrueba';
 import Acciones from '../../src/entidades/acciones/Acciones';
 import Actor from '../../src/entidades/Actor';
 import Entidad from '../../src/entidades/Entidad';
@@ -14,6 +15,9 @@ import { calcularFOV } from '../../src/utils/FOV/FOV';
 import RNG from '../../src/utils/RNG/RNG';
 import { Stats } from '../../src/entidades/stats/stats';
 import { itemEn } from '../../src/entidades/equipo';
+import { conTodoIluminado } from '../luzDePrueba';
+
+conTodoIluminado();
 
 /** En `z = 1` todo es pared salvo lo que se excava. */
 function tile(x: number, y: number): Tile {
@@ -31,6 +35,7 @@ function excavarArea(x0: number, y0: number, x1: number, y1: number): void {
 
 function crearEn(id: 'goblin' | 'zombi' | 'jugador', x: number, y: number): Actor {
 	const actor = EntidadFactory.crearEntidad(id);
+	if (id === 'jugador') soloConPan(actor);
 	tile(x, y).actor = actor;
 	return actor;
 }
@@ -129,8 +134,8 @@ describe('items en un tile (ITEM-3)', () => {
 
 describe('inventario (ITEM-4)', () => {
 
-	test('el jugador empieza con pan; un goblin, con monedas (y la daga puesta); un esqueleto, con un hueso; un zombi no tiene inventario', () => {
-		expect(EntidadFactory.crearEntidad('jugador').inventarioComp.items.map((item) => item.id)).toEqual(['pan']);
+	test('el jugador empieza con pan, dos antorchas, un yesquero y vendas; un goblin, con monedas (y la daga puesta); un esqueleto, con un hueso; un zombi no tiene inventario', () => {
+		expect(EntidadFactory.crearEntidad('jugador').inventarioComp.items.map((item) => item.id)).toEqual(['pan', 'antorcha', 'antorcha', 'yesquero', 'venda']);
 		expect(EntidadFactory.crearEntidad('goblin').inventarioComp.items.map((item) => item.id)).toEqual(['moneda']);
 		expect(EntidadFactory.crearEntidad('esqueleto').inventarioComp.items.map((item) => item.id)).toEqual(['hueso']);
 		expect(EntidadFactory.crearEntidad('zombi').inventarioComp).toBeUndefined();
@@ -153,9 +158,10 @@ describe('inventario (ITEM-4)', () => {
 
 	test('pesoCargado | la suma de los pesos de los items', () => {
 		const jugador = EntidadFactory.crearEntidad('jugador');
-		const pan = jugador.inventarioComp.items[0];
+		const suma = jugador.inventarioComp.items.reduce((total, item) => total + item.peso, 0);
 
-		expect(pesoCargado(jugador)).toBeCloseTo(pan.peso);
+		expect(pesoCargado(jugador)).toBeCloseTo(suma);
+		expect(pesoCargado(soloConPan(jugador))).toBeCloseTo(jugador.inventarioComp.items[0].peso);
 	});
 
 });
@@ -244,7 +250,7 @@ describe('recoger y soltar (ITEM-5)', () => {
 
 describe('al morir (ITEM-6)', () => {
 
-	test('muere un goblin | su daga y sus monedas quedan en el tile donde murió', () => {
+	test('muere un goblin | su daga y sus monedas quedan en el tile donde murió, encima de su cadáver', () => {
 		const goblin = crearEn('goblin', 3, 3);
 		const [monedas] = goblin.inventarioComp.items;
 		const daga = itemEn(goblin, 'manoPrincipal');
@@ -253,7 +259,8 @@ describe('al morir (ITEM-6)', () => {
 
 		expect(tile(3, 3).actor).toBeNull();
 		expect(tile(3, 3).items).toEqual(expect.arrayContaining([daga, monedas]));
-		expect(tile(3, 3).items).toHaveLength(2);
+		expect(tile(3, 3).items).toHaveLength(3);
+		expect(tile(3, 3).items[0].id).toBe('cadaver_goblin');
 		expect(goblin.inventarioComp.items).toEqual([]);
 	});
 
@@ -283,7 +290,7 @@ describe('serialización del inventario (ITEM-8)', () => {
 		const datos = JSON.parse(JSON.stringify(serializar(jugador)));
 		const copia = deserializar(datos);
 
-		expect(datos.inventario).toEqual(jugador.inventarioComp.items.map((item) => ({ definicion: item.id, idInstancia: item.idInstancia })));
+		expect(datos.inventario).toEqual(jugador.inventarioComp.items.map((item) => expect.objectContaining({ definicion: item.id, idInstancia: item.idInstancia })));
 		expect(copia.inventarioComp.items.map((item) => [item.id, item.idInstancia]))
 			.toEqual(jugador.inventarioComp.items.map((item) => [item.id, item.idInstancia]));
 		expect(copia.inventarioComp.items[0]).toBeInstanceOf(Item);

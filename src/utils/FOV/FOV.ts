@@ -1,10 +1,15 @@
 import Entidad from '../../entidades/Entidad';
 import { Stats } from '../../entidades/stats/stats';
 import { VisionComp } from '../../entidades/componentes/VisionComp';
+import { FuentesDeLuz } from '../../mapa/fuentesDeLuz';
 import Mapa from '../../mapa/Mapa';
-import { PosicionGlobal, PosicionLocal, distanciaEntre, obtenerGlobal, obtenerLocal } from '../../mapa/Posicion';
+import { distanciaEntre, obtenerGlobal, obtenerLocal } from '../../mapa/Posicion';
 import Tile from '../../mapa/Tile';
 import { EventManager } from '../event-manager/eventManager';
+import { hayLineaDeVision } from './lineaDeVision';
+import { BRILLO_EN_LA_OSCURIDAD, UMBRAL_DE_LUZ, estaIluminado, fuentesCerca, iluminar, luzNatural } from './luz';
+
+export { hayLineaDeVision, trayectoria } from './lineaDeVision';
 
 type Slope = {
 	X: number
@@ -22,7 +27,7 @@ type Slope = {
 /**
  * Recalcula el FOV después de que el actor se movió, solo si alguien lo usa. Hoy solo se usa el del jugador:
  * calcular el de cada NPC en cada paso era casi todo el costo de un turno. Los NPC ven al jugador con `puedeVer`,
- * que usa el FOV del jugador.
+ * que usa el campo visual del jugador.
  */
 export function actualizarVision(actor: Entidad): void {
 	if (actor.flags.has('JUGADOR')) {
@@ -32,23 +37,39 @@ export function actualizarVision(actor: Entidad): void {
 
 /**
  * Recalcula el FOV del jugador si ve el tile, después de que el tile cambió de opacidad (por ejemplo, al abrir o
- * cerrar una puerta). Un tile que el jugador no ve no le cambia lo que ve: lo que hay detrás tampoco se ve.
+ * cerrar una puerta). Un tile que el jugador no ve no le cambia lo que ve: lo que hay detrás tampoco se ve. Quien llama
+ * desde el turno del jugador (el final de una actividad, en `reprogramar`) lo pasa: ahí no está en la cola de turnos y
+ * `EventManager.obtenerJugador` no lo encuentra.
  */
-export function refrescarVisionDelJugador(tile: Tile): void {
-	const jugador = EventManager.obtenerJugador();
+export function refrescarVisionDelJugador(tile: Tile, jugador = EventManager.obtenerJugador()): void {
 	if (jugador?.visionComp?.tilesVisibles?.has(tile)) {
 		calcularFOV(jugador);
 	}
 }
 
 /**
+ * Recalcula el FOV del jugador si cambió la luz desde la última vez (LUZ-5 de `specs/archivo/luz-y-fuego.md`): una fogata o un
+ * fuego que aparece o se apaga, una luz que se enciende, se apaga o se mueve con quien la lleva, una puerta, o la luz
+ * natural (estando en la superficie). Lo llama el `EventManager` después de cada acción y de cada avance del reloj.
+ */
+export function refrescarVisionSiCambioLaLuz(): void {
+	const jugador = EventManager.obtenerJugador();
+	const vision = jugador?.visionComp;
+	if (!vision || !jugador.posicion) return;
+	const calculada = vision.luzCalculada;
+	if (calculada?.version === FuentesDeLuz.obtenerVersion() && calculada.natural === luzNatural(jugador.posicion.cz)) return;
+	calcularFOV(jugador);
+}
+
+/**
  * Si `observador` ve a `objetivo`: están en el mismo nivel, a una distancia dentro del rango de visión del
  * observador, y además:
- * - si el objetivo tiene su FOV calculado (hoy, solo el jugador), el objetivo ve el tile del observador. La visión
- *   es simétrica: así un NPC nunca ve al jugador sin que el jugador lo vea a él;
- * - si el que lo tiene es el observador, el observador ve el tile del objetivo;
- * - si ninguno lo tiene (dos NPC), hay línea de visión entre los dos (`hayLineaDeVision`). Calcular el FOV de cada
- *   NPC en cada paso era casi todo el costo de un turno.
+ * - si el observador tiene su FOV calculado (el jugador), el tile del objetivo está en lo que ve (que ya tiene en cuenta
+ *   la luz);
+ * - si no, hay línea de visión entre los dos (si el objetivo tiene su FOV calculado, el jugador, el tile del
+ *   observador está en su campo visual: la geometría es simétrica) y el tile del objetivo está iluminado o a la
+ *   `visionEnLaOscuridad` del observador (LUZ-4 de `specs/archivo/luz-y-fuego.md`). Un goblin a oscuras ve al jugador que lleva
+ *   una antorcha sin que el jugador lo vea a él.
  */
 export function puedeVer(observador: Entidad, objetivo: Entidad): boolean {
 	// Sin `visionComp` no ve nada; con rango 0, tampoco.
@@ -56,98 +77,105 @@ export function puedeVer(observador: Entidad, objetivo: Entidad): boolean {
 	if (!rango || !observador.posicion || !objetivo.posicion) {
 		return false;
 	}
-	if (distanciaEntre(observador.posicion, objetivo.posicion) > rango) {
+	const distancia = distanciaEntre(observador.posicion, objetivo.posicion);
+	if (distancia > rango) {
 		return false;
 	}
-	const visiblesDelObjetivo = objetivo.visionComp?.tilesVisibles;
-	if (visiblesDelObjetivo) {
-		return visiblesDelObjetivo.has(Mapa.obtenerTile(observador.posicion));
-	}
+	const tileDelObjetivo = Mapa.obtenerTile(objetivo.posicion);
 	const visiblesDelObservador = observador.visionComp?.tilesVisibles;
 	if (visiblesDelObservador) {
-		return visiblesDelObservador.has(Mapa.obtenerTile(objetivo.posicion));
+		return visiblesDelObservador.has(tileDelObjetivo);
 	}
-	return hayLineaDeVision(observador.posicion, objetivo.posicion);
+	const campoDelObjetivo = objetivo.visionComp?.campoVisual;
+	const enLinea = campoDelObjetivo
+		? campoDelObjetivo.has(Mapa.obtenerTile(observador.posicion))
+		: hayLineaDeVision(observador.posicion, objetivo.posicion);
+	return enLinea && distinguible(observador, tileDelObjetivo, distancia);
 }
 
 /**
- * Si no hay tiles opacos entre las dos posiciones (sin contar los extremos), por una línea de Bresenham. Es simétrica:
- * prueba la línea en los dos sentidos, que pueden pasar por tiles distintos, y alcanza con que una esté libre.
- * Las posiciones tienen que estar en el mismo nivel.
+ * Si el actor ve el tile (ADI-1 de `specs/archivo/ia-ampliada.md`). Con su FOV calculado (el jugador), si el tile está en él; si no
+ * (un NPC), con un actor en el tile, si lo ve (`puedeVer`); sin actor, si está dentro de su rango de visión, hay
+ * línea de visión y el tile está iluminado o cerca (LUZ-4 de `specs/archivo/luz-y-fuego.md`).
  */
-export function hayLineaDeVision(a: PosicionLocal, b: PosicionLocal): boolean {
-	const desde = obtenerGlobal(a);
-	const hasta = obtenerGlobal(b);
-	if (desde.z !== hasta.z) return false;
-	return lineaLibre(desde, hasta) || lineaLibre(hasta, desde);
+export function veElTile(actor: Entidad, tile: Tile): boolean {
+	const visibles = actor.visionComp?.tilesVisibles;
+	if (visibles) return visibles.has(tile);
+	if (tile.actor && tile.actor !== actor) return puedeVer(actor, tile.actor);
+	const rango = actor.visionComp ? Stats.valor(actor, 'rangoVision') : 0;
+	if (!rango || !actor.posicion) return false;
+	const distancia = distanciaEntre(actor.posicion, tile.posicion);
+	if (distancia > rango) return false;
+	return hayLineaDeVision(actor.posicion, tile.posicion) && distinguible(actor, tile, distancia);
 }
 
-function lineaLibre(desde: PosicionGlobal, hasta: PosicionGlobal): boolean {
-	return !linea(desde, hasta).slice(0, -1).some(esOpaco);
+/** Si el observador distingue lo que hay en el tile, que tiene en línea de visión: está iluminado o lo bastante cerca. */
+function distinguible(observador: Entidad, tile: Tile, distancia: number): boolean {
+	return distancia <= Stats.valor(observador, 'visionEnLaOscuridad') || estaIluminado(tile);
 }
 
 /**
- * Los tiles de la línea de Bresenham de `desde` a `hasta`, sin el primero y con el último. Las posiciones tienen que
- * ser distintas y estar en el mismo nivel.
+ * Calcula lo que ve la entidad desde su posición (LUZ-3 de `specs/archivo/luz-y-fuego.md`): el campo visual (`campoVisual`, los
+ * tiles a su rango que no tapan las paredes), de él lo que ve (`tilesVisibles`: lo iluminado y lo que está a su
+ * `visionEnLaOscuridad`) con el brillo con que se ve cada uno (`brillo`), y lo recuerda.
  */
-function linea(desde: PosicionGlobal, hasta: PosicionGlobal): Tile[] {
-	const dx = Math.abs(hasta.x - desde.x);
-	const dy = -Math.abs(hasta.y - desde.y);
-	const pasoX = desde.x < hasta.x ? 1 : -1;
-	const pasoY = desde.y < hasta.y ? 1 : -1;
-	let error = dx + dy;
-	let { x, y } = desde;
-	const tiles: Tile[] = [];
-	while (x !== hasta.x || y !== hasta.y) {
-		const doble = 2 * error;
-		if (doble >= dy) {
-			error += dy;
-			x += pasoX;
-		}
-		if (doble <= dx) {
-			error += dx;
-			y += pasoY;
-		}
-		tiles.push(Mapa.obtenerTile(obtenerLocal({ x, y, z: desde.z })));
-	}
-	return tiles;
-}
-
-/**
- * Por dónde vuela un proyectil de `desde` a `hasta` (spec `specs/archivo/ataques-a-distancia.md`, DIS-1): los tiles de la línea
- * de Bresenham, sin el de `desde` y con el de `hasta`. Como `hayLineaDeVision`, prueba los dos sentidos: si en el de ida
- * un tile opaco la corta y en el de vuelta no, usa la de vuelta (en el orden de `desde` a `hasta`). Si las dos están
- * cortadas, la de ida (quien la usa ve que está cortada). `null` si están en distintos niveles o son la misma posición.
- */
-export function trayectoria(desde: PosicionLocal, hasta: PosicionLocal): Tile[] | null {
-	const origen = obtenerGlobal(desde);
-	const destino = obtenerGlobal(hasta);
-	if (origen.z !== destino.z || (origen.x === destino.x && origen.y === destino.y)) return null;
-	const ida = linea(origen, destino);
-	if (!ida.slice(0, -1).some(esOpaco)) return ida;
-	const vuelta = linea(destino, origen);
-	const intermedios = vuelta.slice(0, -1).reverse();
-	return intermedios.some(esOpaco) ? ida : [...intermedios, ida[ida.length - 1]];
-}
-
 export function calcularFOV(entity: Entidad): void {
 	const vc: VisionComp = entity.visionComp;
 	const origen: Tile = Mapa.obtenerTile(entity.posicion);
-	// Un Set nuevo en cada cálculo: quien dibuja detecta el cambio comparando la referencia.
-	vc.tilesVisibles = new Set([origen]);
+	// Sets nuevos en cada cálculo: quien dibuja detecta el cambio comparando la referencia.
+	const campo = new Set([origen]);
 	const rango = Stats.valor(entity, 'rangoVision');
-		
+
 	for(let i = 0; i < 8; i++) {
-		calcular(i, origen, vc, rango, 1, {X: 1, Y: 1}, {X: 1, Y: 0});
+		calcular(i, origen, campo, rango, 1, {X: 1, Y: 1}, {X: 1, Y: 0});
 	}
+	vc.campoVisual = campo;
+	verConLaLuz(entity, vc, origen, rango);
 	recordar(vc);
+}
+
+/** De lo que hay en el campo visual, lo que se ve con la luz que hay, y su brillo. */
+function verConLaLuz(entity: Entidad, vc: VisionComp, origen: Tile, rango: number): void {
+	const natural = luzNatural(obtenerGlobal(origen.posicion).z);
+	const deDia = natural >= UMBRAL_DE_LUZ;
+	const artificial = iluminar(fuentesCerca(origen.posicion, rango));
+	const enLaOscuridad = Stats.valor(entity, 'visionEnLaOscuridad');
+	const visibles = new Set<Tile>();
+	const brillo = new Map<Tile, number>();
+	vc.campoVisual.forEach((tile) => {
+		const deLasFuentes = luzDeLaCaraVisible(tile, artificial, vc.campoVisual);
+		if (deDia || deLasFuentes !== undefined) {
+			visibles.add(tile);
+			brillo.set(tile, Math.max(natural, deLasFuentes ?? 0));
+		} else if (distanciaEntre(origen.posicion, tile.posicion) <= enLaOscuridad) {
+			visibles.add(tile);
+			brillo.set(tile, Math.max(natural, BRILLO_EN_LA_OSCURIDAD));
+		}
+	});
+	vc.tilesVisibles = visibles;
+	vc.brillo = brillo;
+	vc.luzCalculada = { version: FuentesDeLuz.obtenerVersion(), natural };
+}
+
+/**
+ * La luz de las fuentes en el tile, tal como la ve el observador. Un tile opaco (una pared, una puerta cerrada) tiene
+ * dos caras: una fuente del otro lado lo alcanza, pero la cara que ve el observador sigue a oscuras. Cuenta como
+ * iluminado solo si también lo está un tile transparente de al lado que el observador ve: el piso frente a esa cara.
+ */
+function luzDeLaCaraVisible(tile: Tile, artificial: Map<Tile, number>, campoVisual: Set<Tile>): number | undefined {
+	const luz = artificial.get(tile);
+	if (luz === undefined || !esOpaco(tile)) return luz;
+	const caraIluminada = Mapa.obtenerTilesAdyacentes(tile.posicion)
+		.some((vecino) => !esOpaco(vecino) && campoVisual.has(vecino) && artificial.has(vecino));
+	return caraIluminada ? luz : undefined;
 }
 
 /** Guarda en la memoria cómo se ve ahora cada tile visible (ver `VisionComp.memoria`). */
 function recordar(vc: VisionComp): void {
 	vc.memoria ??= new Map();
 	vc.tilesVisibles.forEach((tile) => {
-		const simbolo = (tile.itemDeArriba ?? tile.feature ?? tile.terreno)?.renderComp.simbolo;
+		// Lo de adentro de un cofre no se ve: se recuerda el cofre (CTN-1 de `specs/archivo/contenedores.md`).
+		const simbolo = (tile.itemVisible ?? tile.feature ?? tile.terreno)?.renderComp.simbolo;
 		if (simbolo) vc.memoria.set(tile, simbolo);
 	});
 }
@@ -159,8 +187,7 @@ function esOpaco(tile: Tile): boolean {
 const correccionSlopeInicial = 0.15;
 const correccionNuevoSlope = 0.25;
 	
-function calcular(octante: number, origen: Tile, vc: VisionComp, rango: number, x: number, top: Slope, bottom: Slope) {
-	const {tilesVisibles} = vc;
+function calcular(octante: number, origen: Tile, tilesVisibles: Set<Tile>, rango: number, x: number, top: Slope, bottom: Slope) {
 
 	while(x <= rango) {
 		const topY = top.X == 1 ? x : Math.round(((((x * 2) + correccionSlopeInicial) * top.Y) + top.X - correccionSlopeInicial) / (top.X * 2));
@@ -215,7 +242,7 @@ function calcular(octante: number, origen: Tile, vc: VisionComp, rango: number, 
 						bottom = newBottom;
 						break;
 					} else {
-						calcular(octante, origen, vc, rango, x+1, top, newBottom);
+						calcular(octante, origen, tilesVisibles, rango, x+1, top, newBottom);
 					}
 				}
 				interrumpeVision = 1;

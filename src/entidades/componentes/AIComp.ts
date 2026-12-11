@@ -3,7 +3,11 @@ import { PosicionLocal } from '../../mapa/Posicion';
 import AIState from '../AI-states/AIState';
 import { AIStateFactory } from '../AI-states/AIStateFactory';
 
-export type Estado = keyof DatosIA;
+/**
+ * Los estados de una IA: los tres de los datos y `flee`, al que pasa un actor con poca vida (siempre un `huir`, spec
+ * `specs/archivo/ia-ampliada.md`).
+ */
+export type Estado = 'idle' | 'combat' | 'searching' | 'flee';
 
 export type Busqueda = {
 	centro: PosicionLocal;
@@ -29,12 +33,27 @@ export default class AIComp {
 	public ultimaPosicionVista?: PosicionLocal;
 	/** En `searching`: alrededor de dónde busca al enemigo que perdió de vista, y cuántos turnos le quedan (ver `BuscandoAI`). */
 	public busqueda?: Busqueda;
+	/** Datos: con la vida en esta fracción de la máxima o menos, en combate, huye (ver `debeHuir`). */
+	public readonly huyeConVida?: number;
+	/** Datos: a cuántos tiles avisa a sus aliados al entrar en combate (ver `avisar`). */
+	public readonly radioDeAviso?: number;
+	/** Datos: a cuántos tiles huye de quien no es su aliado (ver `amenazasALaVista`). */
+	public readonly distanciaDeHuida?: number;
+	/**
+	 * Los `idInstancia` de quienes lo atacaron sin ser sus enemigos (spec `specs/archivo/fauna-y-caza.md`, CAZ-3): mientras los
+	 * recuerde, son enemigos (`sonEnemigos`). Los olvida al volver a `idle`. Estado: se guarda.
+	 */
+	public agresores?: number[];
 
 	/** Los estados que no existen usan el estado `idle` en su lugar. */
 	public constructor (infoEstados: DatosIA) {
 		this.estados.idle = AIStateFactory.getState(infoEstados.idle);
 		this.estados.combat = AIStateFactory.getState(infoEstados.combat) ?? this.estados.idle;
 		this.estados.searching = AIStateFactory.getState(infoEstados.searching) ?? this.estados.idle;
+		this.estados.flee = AIStateFactory.getState('huir');
+		this.huyeConVida = infoEstados.huyeConVida;
+		this.radioDeAviso = infoEstados.radioDeAviso;
+		this.distanciaDeHuida = infoEstados.distanciaDeHuida;
 	}
 
 }

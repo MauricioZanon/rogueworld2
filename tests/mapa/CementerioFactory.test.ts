@@ -1,3 +1,4 @@
+import Acciones from '../../src/entidades/acciones/Acciones';
 import EntidadFactory from '../../src/entidades/EntidadFactory';
 import CementerioFactory from '../../src/mapa/cementerio/CementerioFactory';
 import { Direcciones } from '../../src/mapa/Direcciones';
@@ -17,10 +18,11 @@ function tileGlobal(x: number, y: number, z: number): Tile {
 }
 
 /**
- * Los tiles transitables alcanzables desde el tile, caminando en 8 direcciones y abriendo puertas, sin alejarse más
- * de `radio` tiles de la entrada: afuera, el pasto sigue indefinidamente.
+ * Los tiles transitables alcanzables desde el tile, caminando en 8 direcciones y abriendo puertas (también con la llave),
+ * sin alejarse más de `radio` tiles de la entrada: afuera, el pasto sigue indefinidamente. Con `conRastrillos`, pasa
+ * por los rastrillos cerrados (como si los levantara la palanca).
  */
-function alcanzables(desde: Tile, radio = 20): Set<Tile> {
+function alcanzables(desde: Tile, radio = 20, conRastrillos = false): Set<Tile> {
 	const vistos = new Set<Tile>([desde]);
 	const pendientes = [desde];
 	while (pendientes.length) {
@@ -28,7 +30,9 @@ function alcanzables(desde: Tile, radio = 20): Set<Tile> {
 		Direcciones.TODAS.forEach((d) => {
 			if (Math.max(Math.abs(x + d.x - X), Math.abs(y + d.y - Y)) > radio) return;
 			const vecino = tileGlobal(x + d.x, y + d.y, z);
-			if (!vistos.has(vecino) && (!vecino.terreno.flags.has('INTRANSITABLE') || vecino.terreno.abrir)) {
+			const { terreno } = vecino;
+			const pasa = !terreno.flags.has('INTRANSITABLE') || terreno.abrir || terreno.cerradura || (conRastrillos && terreno.id === 'rastrillo_cerrado');
+			if (!vistos.has(vecino) && pasa) {
 				vistos.add(vecino);
 				pendientes.push(vecino);
 			}
@@ -54,8 +58,8 @@ describe('cementerio en la superficie', () => {
 		const bajada = tileGlobal(X, Y, 0);
 		expect(bajada.feature?.flags.has('BAJADA')).toBe(true);
 		expect(bajada.terreno.id).toBe('piso_piedra');
-		// La puerta del mausoleo, al sur de la escalera (PUERTA-10).
-		expect(tileGlobal(X, Y + 2, 0).terreno.id).toBe('puerta_cerrada');
+		// La puerta del mausoleo, al sur de la escalera (PUERTA-10), con llave (BARI-5 de `specs/archivo/cerraduras-y-barreras.md`).
+		expect(tileGlobal(X, Y + 2, 0).terreno.id).toBe('puerta_mausoleo_con_llave');
 		// Afuera de la cerca, en una esquina del margen despejado.
 		const afuera = tileGlobal(X - 12, Y - 8, 0);
 		expect(afuera.estaLibre()).toBe(true);
@@ -82,6 +86,14 @@ describe('cementerio en la superficie', () => {
 		});
 	});
 
+	test.each(SEMILLAS)('semilla %s | la llave del mausoleo está sobre una tumba, y se llega a ella desde afuera sin entrar al mausoleo', (semilla) => {
+		const cementerio = crearCementerio(semilla);
+
+		expect(cementerio.tumbas).toContain(cementerio.llave);
+		expect(cementerio.llave.items.map((item) => item.id)).toEqual(['llave_mausoleo']);
+		expect(alcanzables(tileGlobal(X - 12, Y - 8, 0)).has(cementerio.llave)).toBe(true);
+	});
+
 	test('la reja | no deja pasar, pero se ve a través de ella', () => {
 		crearCementerio('reja');
 		const reja = tileGlobal(X - 10, Y, 0);
@@ -106,9 +118,32 @@ describe('cripta', () => {
 				expect(tileGlobal(X + dx, Y + dy, 1).terreno.flags.has('PISO')).toBe(true);
 			}
 		}
-		const recorrible = alcanzables(subida);
+		const recorrible = alcanzables(subida, 20, true);
 		expect(cementerio.pisosCripta.size).toBeGreaterThanOrEqual(16 * 4);
 		cementerio.pisosCripta.forEach((tile) => expect(recorrible.has(tile)).toBe(true));
+	});
+
+	test.each(SEMILLAS)('semilla %s | los pasillos del osario tienen rastrillos; la palanca se alcanza sin pasar por ellos y los levanta a todos', (semilla) => {
+		const cementerio = crearCementerio(semilla);
+		const subida = tileGlobal(X, Y, 1);
+
+		expect(cementerio.rastrillos.length).toBeGreaterThan(0);
+		cementerio.rastrillos.forEach((tile) => {
+			expect(tile.terreno.id).toBe('rastrillo_cerrado');
+			expect(tile.actor).toBeNull();
+			expect(tile.feature).toBeNull();
+		});
+		const sinRastrillos = alcanzables(subida);
+		expect(sinRastrillos.has(cementerio.osario)).toBe(false);
+		expect(cementerio.palanca.feature.id).toBe('palanca_arriba');
+		expect(sinRastrillos.has(cementerio.palanca)).toBe(true);
+
+		// Accionarla desde la palanca misma (ya no hay nadie encima: se vacía).
+		const jugador = EntidadFactory.crearEntidad('jugador');
+		cementerio.palanca.actor = null;
+		cementerio.palanca.actor = jugador;
+		expect(Acciones.accionar(jugador, cementerio.palanca)).toBe(true);
+		cementerio.rastrillos.forEach((tile) => expect(tile.terreno.id).toBe('rastrillo_abierto'));
 	});
 
 	test.each(SEMILLAS)('semilla %s | los nichos tienen un sarcófago y dan a un solo pasillo', (semilla) => {
@@ -127,8 +162,8 @@ describe('cripta', () => {
 
 		expect(cementerio.osario).not.toBeNull();
 		expect(cementerio.osario.feature.id).toBe('altar');
-		// Sobre el altar, una espada corta (ITEM-11).
-		expect(cementerio.osario.items.map((item) => item.id)).toEqual(['espada_corta']);
+		// Sobre el altar, una espada corta (ITEM-11) y el herbario (APC-4 de specs/archivo/aprender-recetas.md).
+		expect(cementerio.osario.items.map((item) => item.id)).toEqual(['espada_corta', 'libro_herbolaria']);
 		const { x, y } = obtenerGlobal(cementerio.osario.posicion);
 		expect(Math.abs(x - X) + Math.abs(y - Y)).toBeGreaterThanOrEqual(8);
 	});

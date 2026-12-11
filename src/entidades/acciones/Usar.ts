@@ -1,57 +1,97 @@
+import { distanciaEntre } from '../../mapa/Posicion';
 import { Eventos } from '../../utils/eventos/Eventos';
 import { Efectos } from '../efectos/Efectos';
+import { IDS_EFECTOS } from '../efectos/RegistroDeEfectos';
 import Entidad from '../Entidad';
 import { quitarDelInventario } from '../inventario';
 import type Item from '../Item';
+import { Necesidades } from '../necesidades/Necesidades';
 import { Stats } from '../stats/stats';
 
 /**
- * Por qué el actor no puede usar ahora el item (spec `specs/archivo/usar-items.md`, USOA-1), en una frase para el jugador, o
- * `undefined` si puede: el item tiene que tener `usoComp` y estar en su inventario, y hacerle algo. Uno que aplica
- * efectos siempre le hace algo (renueva la duración); uno que solo cura o quita efectos, no si tiene la vida llena y no
- * tiene ninguno de esos efectos (`No te haría nada: ya tienes toda la vida.`).
+ * Por qué el actor no puede usar ahora el item en el objetivo (spec `specs/archivo/usar-items.md`, USOA-1; con otro objetivo,
+ * HUI-7 de `specs/archivo/ia-ampliada.md`), en una frase para el jugador, o `undefined` si puede: el item tiene que tener `usoComp` y
+ * estar en su inventario, el objetivo (por defecto, él mismo) tiene que estar adyacente, y el item le tiene que hacer
+ * algo. Uno que aplica efectos siempre le hace algo (renueva la duración); uno que solo cura, quita efectos o alivia
+ * necesidades, no si el objetivo tiene la vida llena, no tiene ninguno de esos efectos y no tiene esas necesidades (o
+ * las tiene en 0) (`It wouldn't do anything: you're already at full health.`, `... you aren't thirsty.`; COM-1).
  */
-export function motivoParaNoUsar(actor: Entidad, item: Item): string | undefined {
+export function motivoParaNoUsar(actor: Entidad, item: Item, objetivo: Entidad = actor): string | undefined {
 	const uso = item.usoComp;
 	if (!uso) return 'It can\'t be used.';
 	if (!actor.inventarioComp?.items.includes(item)) return 'You aren\'t carrying it.';
+	if (objetivo !== actor && !estaAlLado(actor, objetivo)) return 'It\'s too far away.';
 	if (uso.efectos?.length) return undefined;
 	const quita = uso.quitaEfectos ?? [];
-	if ((uso.curacion && vidaQueFalta(actor) > 0) || quita.some((id) => Efectos.tiene(actor, id))) return undefined;
+	const alivia = Object.keys(uso.alivia ?? {});
+	if ((uso.curacion && vidaQueFalta(objetivo) > 0) || quita.some((id) => Efectos.tiene(objetivo, id))) return undefined;
+	if (alivia.some((id) => (Necesidades.carencia(objetivo, id) ?? 0) > 0)) return undefined;
+	const esElActor = objetivo === actor;
 	const motivos: string[] = [];
 	if (uso.curacion) {
-		motivos.push('you\'re already at full health');
+		motivos.push(esElActor ? 'you\'re already at full health' : `the ${ nombreDe(objetivo) } is already at full health`);
 	}
 	if (quita.length) {
-		motivos.push(`you aren't ${ quita.map((id) => Efectos.obtener(id).nombre).join(' or ') }`);
+		const efectos = quita.map((id) => Efectos.obtener(id).nombre).join(' or ');
+		motivos.push(esElActor ? `you aren't ${ efectos }` : `the ${ nombreDe(objetivo) } isn't ${ efectos }`);
+	}
+	if (alivia.length) {
+		// El nombre del primer umbral de cada una: `hungry`, `thirsty`.
+		const estados = alivia.map((id) => Efectos.obtener(Necesidades.obtener(id).umbrales[0].efecto).nombre).join(' or ');
+		motivos.push(esElActor ? `you aren't ${ estados }` : `the ${ nombreDe(objetivo) } isn't ${ estados }`);
 	}
 	return `It wouldn't do anything: ${ motivos.join(' and ') }.`;
 }
 
 /**
- * El actor come, bebe o usa una unidad del item de su inventario (USOA-2): la gasta (el resto de la pila queda), cura
- * `curacion` sin pasar de la vida máxima, emite `usar`, y después quita los efectos de `quitaEfectos` que tenga y
- * aplica los de `efectos` (que avisan con sus propios eventos). Devuelve `false` (no consume el turno) si no puede
- * (`motivoParaNoUsar`). Cuesta un turno normal.
+ * El actor come, bebe o usa una unidad del item de su inventario (USOA-2), en sí mismo o en un actor adyacente (HUI-7):
+ * la gasta (el resto de la pila queda), cura al objetivo `curacion` sin pasar de su vida máxima, emite `usar`, y después
+ * le quita los efectos de `quitaEfectos` que tenga y le aplica los de `efectos` (que avisan con sus propios eventos).
+ * Devuelve `false` (no consume el turno) si no puede (`motivoParaNoUsar`). Cuesta un turno normal. Es instantánea
+ * aunque el item tenga `tiempo`: comerlo despacio es la actividad `comer` o `beber`, que la usa al terminar.
  */
-export default (actor: Entidad, item: Item): boolean => {
-	if (motivoParaNoUsar(actor, item)) return false;
-	const uso = item.usoComp;
-	const unidad = quitarDelInventario(actor, item, 1);
-	let curado = 0;
-	if (uso.curacion && actor.statsComp?.salud) {
-		curado = Math.min(uso.curacion, vidaQueFalta(actor));
-		actor.statsComp.salud.actual += curado;
-	}
-	Eventos.emitir('usar', { actor, item: unidad, verbo: uso.verbo, curado });
-	(uso.quitaEfectos ?? []).forEach((id) => Efectos.quitar(actor, id));
-	(uso.efectos ?? []).forEach((id) => Efectos.aplicar(actor, id));
+export default (actor: Entidad, item: Item, objetivo: Entidad = actor): boolean => {
+	if (motivoParaNoUsar(actor, item, objetivo)) return false;
+	consumir(actor, item, objetivo);
 	return true;
 };
 
+/**
+ * Lo que hace usar el item, sin preguntar si sirve: gasta una unidad, cura, alivia las necesidades de `alivia` (COM-1),
+ * emite `usar` y quita y aplica los efectos; si estaba podrido, intoxica (POD-4). La usan `usar` y las actividades de
+ * comer y beber al terminar.
+ */
+export function consumir(actor: Entidad, item: Item, objetivo: Entidad = actor): void {
+	const uso = item.usoComp;
+	const podrido = item.podrido;
+	const unidad = quitarDelInventario(actor, item, 1);
+	let curado = 0;
+	if (uso.curacion && objetivo.statsComp?.salud) {
+		curado = Math.min(uso.curacion, vidaQueFalta(objetivo));
+		objetivo.statsComp.salud.actual += curado;
+	}
+	Eventos.emitir('usar', {
+		actor, item: unidad, verbo: uso.verbo, curado, ...(objetivo !== actor ? { objetivo } : {}), ...(podrido ? { podrido: true as const } : {}),
+	});
+	Object.entries(uso.alivia ?? {}).forEach(([id, minutos]) => Necesidades.aliviar(objetivo, id, minutos));
+	(uso.quitaEfectos ?? []).forEach((id) => Efectos.quitar(objetivo, id));
+	(uso.efectos ?? []).forEach((id) => Efectos.aplicar(objetivo, id));
+	// Lo podrido hace lo de siempre y además intoxica (POD-4 de `specs/archivo/heridas-y-enfermedades.md`).
+	if (podrido) Efectos.aplicar(objetivo, IDS_EFECTOS.intoxicacion);
+}
+
 /** Cuánta vida le falta para la máxima (0 si no tiene salud o está llena). */
-function vidaQueFalta(actor: Entidad): number {
+export function vidaQueFalta(actor: Entidad): number {
 	const salud = actor.statsComp?.salud;
 	if (!salud) return 0;
 	return Math.max(0, Stats.valor(actor, 'saludMaxima') - salud.actual);
+}
+
+function estaAlLado(actor: Entidad, otro: Entidad): boolean {
+	if (!actor.posicion || !otro.posicion) return false;
+	return distanciaEntre(actor.posicion, otro.posicion) === 1;
+}
+
+function nombreDe(actor: Entidad): string {
+	return actor.nombreComp?.nombre ?? actor.id;
 }

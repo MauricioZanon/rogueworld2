@@ -83,10 +83,14 @@ export default abstract class RNG {
 	/**
 	 * Número entre 0 (incluido) y 1 (excluido) que depende solo de la semilla y de la posición global, como el ruido:
 	 * no consume números de la secuencia, así que no depende del momento en que se pide (por ejemplo, del orden en
-	 * que se generan los chunks). Sirve para detalles por tile, como la variación del color de fondo.
+	 * que se generan los chunks). Sirve para detalles por tile, como la variación del color de fondo. Cada `canal` da
+	 * valores independientes en la misma posición (los recursos usan uno propio, para no repetir el patrón del fondo);
+	 * el canal 0 es el de siempre.
 	 */
-	public static getAleatorioDePosicion(x: number, y: number, z: number): number {
+	public static getAleatorioDePosicion(x: number, y: number, z: number, canal = 0): number {
 		let hash = RNG.semillaDePosiciones ^ Math.imul(x, 0x27d4eb2d) ^ Math.imul(y, 0x165667b1) ^ Math.imul(z, 0x9e3779b1);
+		// Con el canal 0 no cambia nada: así la variación del fondo de los tiles sigue igual.
+		if (canal !== 0) hash = Math.imul(hash ^ Math.imul(canal, 0x61c88647), 0x2c1b3c6d);
 		// Mezcla final de murmur3: cada bit de la entrada afecta a todos los de la salida.
 		hash = Math.imul(hash ^ (hash >>> 16), 0x85ebca6b);
 		hash = Math.imul(hash ^ (hash >>> 13), 0xc2b2ae35);

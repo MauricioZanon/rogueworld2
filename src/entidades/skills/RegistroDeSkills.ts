@@ -3,12 +3,14 @@ import { DatosSkill } from '../../datos/esquemas/skills';
 /**
  * Las skills que el código usa por su id: un test verifica que existan en los datos con el `aplica` que se espera.
  * `desarmado` es la skill del ataque sin arma; `esquiva`, la que se practica al recibir un ataque; `arrojar`, la de
- * arrojar un item (ver `entidades/distancia.ts`).
+ * arrojar un item (ver `entidades/distancia.ts`); `recoleccion`, la que se practica al recolectar (ver `entidades/recoleccion.ts`).
  */
 export const IDS_SKILLS = Object.freeze({
 	desarmado: 'desarmado',
 	esquiva: 'esquiva',
 	arrojar: 'arrojar',
+	recoleccion: 'recoleccion',
+	cerrajeria: 'cerrajeria',
 } as const);
 
 /**

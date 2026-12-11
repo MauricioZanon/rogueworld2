@@ -8,6 +8,7 @@ import { obtenerLocal } from '../../../src/mapa/Posicion';
 import Tile from '../../../src/mapa/Tile';
 import { EventManager } from '../../../src/utils/event-manager/eventManager';
 import { calcularFOV, puedeVer } from '../../../src/utils/FOV/FOV';
+import { conTodoIluminado } from '../../luzDePrueba';
 import RNG from '../../../src/utils/RNG/RNG';
 
 const MINUTO = 60_000;
@@ -141,6 +142,9 @@ describe('velocidad (DER-6)', () => {
 });
 
 describe('rango de visión (DER-7)', () => {
+
+	// Es el rango, no la luz: bajo tierra, iluminado.
+	conTodoIluminado();
 
 	beforeEach(() => {
 		excavarArea(0, 0, 40, 2);

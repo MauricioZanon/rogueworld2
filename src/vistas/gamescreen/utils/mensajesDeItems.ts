@@ -1,23 +1,35 @@
 import { VerboDeUso } from '../../../datos/esquemas/componentes';
+import { contenedorDe } from '../../../entidades/contenedores';
 import Entidad from '../../../entidades/Entidad';
+import type Item from '../../../entidades/Item';
+import Mapa from '../../../mapa/Mapa';
 import { useStore } from '../../../store/store';
 import { Eventos } from '../../../utils/eventos/Eventos';
 import { MensajeConsola } from './MensajeConsola';
 
-/** El verbo de cada uso en segunda persona, para la consola (`Comes: bread.`). */
+/** El verbo de cada uso en segunda persona, para la consola (`You eat: bread.`). */
 const VERBOS_EN_SEGUNDA_PERSONA: Record<VerboDeUso, string> = { comer: 'You eat', beber: 'You drink', usar: 'You use' };
+/** El verbo de cada uso en tercera persona, para lo que usan los demás (`The goblin drinks a healing potion.`). */
+const VERBOS_EN_TERCERA_PERSONA: Record<VerboDeUso, string> = { comer: 'eats', beber: 'drinks', usar: 'uses' };
 
 /**
  * Publica en la consola los items que recoge y suelta el jugador, con la cantidad que movió, lo que se pone y se quita
- * (EQI-5) y lo que come, bebe o usa, con la vida que recupera, redondeada (USOI-5); lo de los demás actores, no.
+ * (EQI-5) y lo que come, bebe o usa, con la vida que recupera, redondeada (USOI-5). De los demás actores, solo lo que usan
+ * y si el jugador los ve (IAI-1 de `specs/archivo/ia-ampliada.md`): `The goblin drinks a healing potion.`, `The goblin shaman uses a
+ * healing herb on the goblin.`
  * Devuelve la función que deja de escuchar (pensada para el `useEffect` de la pantalla de juego).
  */
 export function escucharItems(): () => void {
-	const dejarDeEscucharRecoger = Eventos.suscribir('recoger', ({ actor, item, cantidad }) => {
-		avisarSiEsElJugador(actor, `You pick up: ${ item.nombreConCantidad(cantidad) }.`);
+	// Con un contenedor, lo nombran (CTI-5 de `specs/archivo/contenedores.md`): `You take from the wooden chest: bread.`
+	const dejarDeEscucharRecoger = Eventos.suscribir('recoger', ({ actor, item, cantidad, tile }) => {
+		const contenedor = contenedorDe(tile);
+		const verbo = contenedor ? `You take from the ${ contenedor.nombreComp.nombre }` : 'You pick up';
+		avisarSiEsElJugador(actor, `${ verbo }: ${ item.nombreConCantidad(cantidad) }.`);
 	});
-	const dejarDeEscucharSoltar = Eventos.suscribir('soltar', ({ actor, item, cantidad }) => {
-		avisarSiEsElJugador(actor, `You drop: ${ item.nombreConCantidad(cantidad) }.`);
+	const dejarDeEscucharSoltar = Eventos.suscribir('soltar', ({ actor, item, cantidad, tile }) => {
+		const contenedor = contenedorDe(tile);
+		const verbo = contenedor ? `You put in the ${ contenedor.nombreComp.nombre }` : 'You drop';
+		avisarSiEsElJugador(actor, `${ verbo }: ${ item.nombreConCantidad(cantidad) }.`);
 	});
 	const dejarDeEscucharEquipar = Eventos.suscribir('equipar', ({ actor, item, quitados }) => {
 		const nombres = quitados.map((quitado) => quitado.nombreComp.nombre).join(', ');
@@ -26,7 +38,12 @@ export function escucharItems(): () => void {
 	const dejarDeEscucharDesequipar = Eventos.suscribir('desequipar', ({ actor, item }) => {
 		avisarSiEsElJugador(actor, `You remove: ${ item.nombreComp.nombre }.`);
 	});
-	const dejarDeEscucharUsar = Eventos.suscribir('usar', ({ actor, item, verbo, curado }) => {
+	const dejarDeEscucharUsar = Eventos.suscribir('usar', ({ actor, item, verbo, curado, objetivo }) => {
+		const { player } = useStore.getState();
+		if (actor !== player) {
+			avisarSiLoVe(actor, textoDeUsoAjeno(actor, item, verbo, objetivo));
+			return;
+		}
 		const vida = Math.round(curado);
 		const recupera = vida > 0 ? ` You recover ${ vida } health.` : '';
 		avisarSiEsElJugador(actor, `${ VERBOS_EN_SEGUNDA_PERSONA[verbo] }: ${ item.nombreConCantidad(1) }.${ recupera }`);
@@ -50,4 +67,24 @@ function avisarSiEsElJugador(actor: Entidad, texto: string): void {
 	if (actor === player) {
 		agregarMensajeALaConsola(MensajeConsola.aviso(texto));
 	}
+}
+
+/** Lo que usa otro actor: `The goblin eats a berry.` o, en otro, `The goblin shaman uses a healing herb on the goblin.` */
+function textoDeUsoAjeno(actor: Entidad, item: Item, verbo: VerboDeUso, objetivo?: Entidad): string {
+	const que = conArticulo(item.nombreConCantidad(1));
+	if (!objetivo) return `The ${ actor.nombreComp.nombre } ${ VERBOS_EN_TERCERA_PERSONA[verbo] } ${ que }.`;
+	const enQuien = objetivo === useStore.getState().player ? 'you' : `the ${ objetivo.nombreComp.nombre }`;
+	return `The ${ actor.nombreComp.nombre } uses ${ que } on ${ enQuien }.`;
+}
+
+/** `a berry`, `an antidote`. */
+function conArticulo(nombre: string): string {
+	return `${ /^[aeiou]/i.test(nombre) ? 'an' : 'a' } ${ nombre }`;
+}
+
+/** Avisa si el jugador ve el tile del actor. */
+function avisarSiLoVe(actor: Entidad, texto: string): void {
+	const { player, agregarMensajeALaConsola } = useStore.getState();
+	if (!actor.posicion || !player?.visionComp?.tilesVisibles?.has(Mapa.obtenerTile(actor.posicion))) return;
+	agregarMensajeALaConsola(MensajeConsola.aviso(texto));
 }

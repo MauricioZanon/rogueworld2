@@ -1,0 +1,113 @@
+{
+	"$schema": "https://json-schema.org/draft/2020-12/schema",
+	"type": "array",
+	"items": {
+		"type": "object",
+		"properties": {
+			"id": {
+				"type": "string",
+				"pattern": "^[a-z][a-z0-9_]*$"
+			},
+			"nombre": {
+				"type": "string",
+				"pattern": "\\S"
+			},
+			"descripcion": {
+				"type": "string",
+				"pattern": "\\S"
+			},
+			"modificadores": {
+				"type": "array",
+				"items": {
+					"type": "object",
+					"properties": {
+						"stat": {
+							"type": "string",
+							"enum": [
+								"STR",
+								"DEX",
+								"INT",
+								"CUN",
+								"WIS",
+								"CON",
+								"saludMaxima",
+								"pesoMaximo",
+								"velocidad",
+								"rangoVision",
+								"visionEnLaOscuridad",
+								"punteria",
+								"esquiva",
+								"armadura",
+								"critico",
+								"aprendizaje",
+								"ritmoDeRecoleccion",
+								"forzarCerraduras",
+								"ritmoDeCrafteo"
+							]
+						},
+						"tipo": {
+							"type": "string",
+							"enum": [
+								"suma",
+								"multiplicador"
+							]
+						},
+						"valor": {
+							"type": "number"
+						}
+					},
+					"required": [
+						"stat",
+						"tipo",
+						"valor"
+					],
+					"additionalProperties": false
+				}
+			},
+			"skills": {
+				"type": "object",
+				"propertyNames": {
+					"type": "string",
+					"pattern": "^[a-z][a-z0-9_]*$"
+				},
+				"additionalProperties": {
+					"type": "integer",
+					"minimum": 1,
+					"maximum": 10
+				}
+			},
+			"necesidades": {
+				"type": "object",
+				"propertyNames": {
+					"type": "string",
+					"pattern": "^[a-z][a-z0-9_]*$"
+				},
+				"additionalProperties": {
+					"type": "number",
+					"minimum": 0
+				}
+			},
+			"relaciones": {
+				"type": "object",
+				"propertyNames": {
+					"type": "string",
+					"pattern": "^[a-z][a-z0-9_]*$"
+				},
+				"additionalProperties": {
+					"type": "string",
+					"enum": [
+						"aliado",
+						"neutral",
+						"hostil"
+					]
+				}
+			}
+		},
+		"required": [
+			"id",
+			"nombre",
+			"descripcion"
+		],
+		"additionalProperties": false
+	}
+}

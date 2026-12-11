@@ -34,7 +34,8 @@ function observarDesde(posicion: PosicionGlobal, rango: number): Entidad {
  */
 function dibujarFOV(origen: PosicionGlobal, observador: Entidad): string {
 	const { rango } = observador.visionComp;
-	const visibles = new Set<Tile>(observador.visionComp.tilesVisibles);
+	// El algoritmo es el del campo visual: lo que ve sin contar la luz (en la cueva, bajo tierra, está a oscuras).
+	const visibles = new Set<Tile>(observador.visionComp.campoVisual);
 	const filas: string[] = [];
 	let cantidadVisibles = 0;
 	for (let dy = -rango; dy <= rango; dy++) {

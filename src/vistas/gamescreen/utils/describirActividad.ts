@@ -26,7 +26,7 @@ export function duracionLegible(milisegundos: number): string {
 export function actividadParaElSidebar(actor: Entidad): ActividadMostrada | null {
 	const { actividad } = actor;
 	if (!actividad) return null;
-	const definicion = Actividades.obtener(actividad.id);
+	const { verbo, gerundio } = Actividades.nombres(actividad);
 	const progreso = Actividades.progreso(actor);
 	const detalle = progreso.tipo === 'tiempo'
 		? `${ duracionLegible(progreso.transcurrido) } of ${ duracionLegible(progreso.total) }`
@@ -34,7 +34,7 @@ export function actividadParaElSidebar(actor: Entidad): ActividadMostrada | null
 		: `Health ${ Math.ceil(progreso.actual) } / ${ progreso.maxima }`;
 	const enCurso = actividad.pausa === undefined;
 	const mostrada: ActividadMostrada = {
-		nombre: enCurso ? definicion.gerundio : mayuscula(definicion.verbo),
+		nombre: enCurso ? gerundio : mayuscula(verbo),
 		enCurso,
 		porcentaje: Math.round(progreso.fraccion * 100),
 		detalle,

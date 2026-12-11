@@ -41,6 +41,12 @@ describe('mensajes al interrumpir el camino', () => {
 		expect(texto()).toEqual(['You stop: you were hurt.']);
 	});
 
+	test('por un fuego en el próximo paso | dice que hay fuego adelante', () => {
+		Eventos.emitir('caminoInterrumpido', { actor: jugador, fuego: true });
+
+		expect(texto()).toEqual(['You stop: there\'s fire ahead.']);
+	});
+
 	test('de otro actor | no hay mensaje', () => {
 		Eventos.emitir('caminoInterrumpido', { actor: goblin });
 

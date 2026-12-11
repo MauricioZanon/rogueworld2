@@ -6,6 +6,11 @@ import Entidad from '../entidades/Entidad';
  * - `SUBIDA` / `BAJADA`: features que permiten cambiar de nivel.
  * - `JUGADOR`: la entidad controlada por el jugador.
  * - `ABRE_PUERTAS`: actores que pueden abrir y cerrar puertas (terrenos con `abrir` / `cerrar`).
+ * - `AGUA`: terreno del que se puede beber (estando encima o al lado, ver `actividades/consumir.ts`).
+ * - `QUEMA`: feature que quema a quien está en su tile (el fuego, la fogata; ver `entidades/fuego/Fuego.ts`).
+ * - `ENCENDEDOR`: item con el que se encienden luces y se prende fuego (el yesquero; ver `entidades/luces.ts`).
+ * - `ANIMAL`: actor que se puede cazar: atacarlo está permitido aunque sea neutral, y lo provoca (ver
+ *   `acciones/motivoParaNoAtacar.ts`).
  */
 export const FLAGS = [
 	'INTRANSITABLE',
@@ -15,6 +20,12 @@ export const FLAGS = [
 	'BAJADA',
 	'JUGADOR',
 	'ABRE_PUERTAS',
+	'AGUA',
+	'QUEMA',
+	'ENCENDEDOR',
+	'ANIMAL',
+	'ROMPE_PUERTAS',
+	'LEE',
 ] as const;
 
 export type Flag = typeof FLAGS[number];
@@ -28,10 +39,18 @@ export const IDS_ENTIDADES = [
 	'piso_pasto', 'piso_tierra', 'piso_piedra', 'piso_madera', 'piso_ladrillo',
 	'pared_tierra', 'pared_piedra', 'pared_madera', 'pared_ladrillo',
 	'reja_hierro', 'puerta_cerrada', 'puerta_abierta', 'agua_poco_profunda', 'agua_profunda',
-	'escalera_bajada', 'escalera_subida', 'tumba', 'sarcofago', 'huesos', 'altar',
+	'piso_ceniza', 'arbol', 'veta_hierro',
+	'escalera_bajada', 'escalera_subida', 'tumba', 'sarcofago', 'huesos', 'altar', 'fuego', 'fogata', 'brasero',
+	'arbusto_bayas', 'arbusto', 'ramas_caidas', 'piedras_sueltas', 'planta_milenrama',
 	'daga_oxidada', 'espada_corta', 'espada_larga', 'escudo_madera', 'garrote', 'hacha', 'lanza', 'armadura_cuero', 'cota_malla', 'arco_corto', 'honda', 'hueso', 'pan', 'flecha', 'moneda', 'piedra',
-	'pocion_curacion', 'hierba_curativa', 'antidoto',
-	'goblin', 'esqueleto', 'zombi', 'jugador',
+	'pocion_curacion', 'hierba_curativa', 'antidoto', 'venda', 'milenrama', 'baya', 'frasco_agua', 'antorcha', 'farol', 'aceite', 'yesquero',
+	'pico', 'pala', 'tronco', 'rama', 'fibra', 'mineral_hierro',
+	'goblin', 'goblin_arquero', 'goblin_chaman', 'esqueleto', 'zombi', 'jugador',
+	'conejo', 'ciervo', 'jabali', 'lobo', 'oso', 'carne_cruda', 'cuero',
+	'puerta_mausoleo_con_llave', 'puerta_mausoleo_cerrada', 'puerta_mausoleo_abierta', 'puerta_trabada_norte', 'puerta_trabada_sur', 'puerta_trabada_este', 'puerta_trabada_oeste', 'puerta_rota',
+	'derrumbe', 'zarzal', 'rastrillo_cerrado', 'rastrillo_abierto', 'palanca_arriba', 'palanca_abajo', 'llave_mausoleo', 'ganzua', 'pata_de_cabra',
+	'libro_flecheria', 'libro_herbolaria', 'patron_armadura_cuero',
+	'cofre', 'cofre_cerrado', 'cofre_roto', 'barril', 'bolsa_fibra', 'mochila_cuero',
 ] as const;
 
 export type IdEntidad = typeof IDS_ENTIDADES[number];

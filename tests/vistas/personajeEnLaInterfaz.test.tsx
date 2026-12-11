@@ -20,6 +20,9 @@ import { TECLAS_POR_DEFECTO, usarTeclas } from '../../src/vistas/gamescreen/cont
 import { describirItem } from '../../src/vistas/gamescreen/utils/describirItem';
 import { escucharSkills } from '../../src/vistas/gamescreen/utils/mensajesDeSkills';
 import { sincronizarSidebar } from '../../src/vistas/gamescreen/utils/sincronizarSidebar';
+import { conTodoIluminado } from '../luzDePrueba';
+
+conTodoIluminado();
 
 /** La pantalla del personaje y los avisos de las skills (spec `specs/archivo/skills-y-practica.md`, punto 4). */
 
@@ -93,7 +96,7 @@ describe('la ventana del personaje (SKI-1, SKI-2)', () => {
 		['Attributes', 'Combat', 'Other', 'Skills'].forEach((grupo) => {
 			expect(ventanaPersonaje()).toHaveTextContent(grupo);
 		});
-		expect(within(ventanaPersonaje()).getAllByRole('option')).toHaveLength(6 + 4 + 5 + 10);
+		expect(within(ventanaPersonaje()).getAllByRole('option')).toHaveLength(6 + 4 + 9 + 17);
 		expect(jugador.aiComp.proximoTurno).toBe(turno);
 
 		teclear('Escape');

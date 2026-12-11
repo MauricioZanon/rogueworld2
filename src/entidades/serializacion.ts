@@ -4,11 +4,15 @@ import { Actividad, Actividades } from './actividades/Actividades';
 import Actor from './Actor';
 import AIComp from './componentes/AIComp';
 import { ContadorDeInstancias } from './contadorDeInstancias';
+import { RegistroDeRecetas } from './crafteo/RegistroDeRecetas';
 import Definiciones from './Definiciones';
 import { RegistroDeEfectos } from './efectos/RegistroDeEfectos';
 import type { EfectoActivo } from './efectos/Efectos';
 import Item from './Item';
 import { RANURAS, Ranura, itemEn, ranuraDe } from './equipo';
+import { registrarPortador } from './luces';
+import { Necesidades } from './necesidades/Necesidades';
+import { RegistroDeNecesidades } from './necesidades/RegistroDeNecesidades';
 import { RegistroDeSkills } from './skills/RegistroDeSkills';
 import { Modificador } from './stats/stats';
 import { Tipo } from './Tipos';
@@ -31,6 +35,8 @@ export type ActorSerializado = {
 		ultimaPosicionVista?: PosicionLocal,
 		/** Si está buscando a un enemigo que perdió de vista: alrededor de dónde y cuántos turnos le quedan. */
 		busqueda?: { centro: PosicionLocal, turnosRestantes: number },
+		/** Los `idInstancia` de quienes lo provocaron y todavía recuerda (sin el campo, ninguno). */
+		agresores?: number[],
 	},
 	/** Las posiciones de los tiles del camino que está siguiendo. */
 	camino?: PosicionLocal[],
@@ -49,15 +55,28 @@ export type ActorSerializado = {
 	actividad?: ActividadSerializada,
 	/** La experiencia de cada skill que practicó (sin el campo, ninguna). Lo que dan se calcula: no va en `modificadores`. */
 	skills?: Record<string, number>,
+	/** Cuánto le falta de cada necesidad (sin el campo, no tiene). Los efectos de los umbrales van en `efectos`. */
+	carencias?: Record<string, number>,
+	/** Las recetas que aprendió, en orden (sin el campo, ninguna). Las iniciales y las de la práctica se deducen. */
+	recetasAprendidas?: string[],
+	/** El id de su raza (sin el campo, no tiene). Lo que da se lee de los datos. */
+	raza?: string,
 };
 
-export type ActividadSerializada = Omit<Actividad, 'vigilancia'>;
+export type ActividadSerializada = Omit<Actividad, 'vigilancia' | 'niveles'>;
 
-/** Un item guardado: el id de su definición, su id de instancia y, si es una pila de más de uno, su cantidad. */
+/**
+ * Un item guardado: el id de su definición, su id de instancia y, si es una pila de más de uno, su cantidad. Una luz
+ * (ANT-1 de `specs/archivo/luz-y-fuego.md`), además, si está encendida y, si no está llena, el combustible que le queda (en ms).
+ * Uno perecedero, cuándo se pudre (POD-3 de `specs/archivo/heridas-y-enfermedades.md`).
+ */
 export type ItemSerializado = {
 	definicion: string,
 	idInstancia: number,
 	cantidad?: number,
+	encendida?: true,
+	restante?: number,
+	vence?: number,
 };
 
 /**
@@ -66,6 +85,9 @@ export type ItemSerializado = {
  */
 export function serializar(actor: Actor): ActorSerializado {
 	const datos: ActorSerializado = { definicion: actor.idDefinicion, idInstancia: actor.idInstancia };
+	if (actor.raza !== undefined) {
+		datos.raza = actor.raza;
+	}
 	if (actor.posicion) {
 		datos.posicion = { ...actor.posicion };
 	}
@@ -73,13 +95,16 @@ export function serializar(actor: Actor): ActorSerializado {
 		datos.salud = actor.statsComp.salud.actual;
 	}
 	if (actor.aiComp) {
-		const { estadoActual, proximoTurno, estaActivo, ultimaPosicionVista, busqueda } = actor.aiComp;
+		const { estadoActual, proximoTurno, estaActivo, ultimaPosicionVista, busqueda, agresores } = actor.aiComp;
 		datos.ia = { estadoActual, proximoTurno, estaActivo };
 		if (ultimaPosicionVista) {
 			datos.ia.ultimaPosicionVista = { ...ultimaPosicionVista };
 		}
 		if (busqueda) {
 			datos.ia.busqueda = { centro: { ...busqueda.centro }, turnosRestantes: busqueda.turnosRestantes };
+		}
+		if (agresores?.length) {
+			datos.ia.agresores = [...agresores];
 		}
 	}
 	if (actor.movimientoComp?.path) {
@@ -106,11 +131,17 @@ export function serializar(actor: Actor): ActorSerializado {
 	}
 	if (actor.actividad) {
 		// eslint-disable-next-line @typescript-eslint/no-unused-vars
-		const { vigilancia, ...actividad } = actor.actividad;
+		const { vigilancia, niveles, ...actividad } = actor.actividad;
 		datos.actividad = actividad;
 	}
 	if (Object.keys(actor.skills).length > 0) {
 		datos.skills = { ...actor.skills };
+	}
+	if (actor.carencias) {
+		datos.carencias = { ...actor.carencias };
+	}
+	if (actor.recetasAprendidas.length > 0) {
+		datos.recetasAprendidas = [...actor.recetasAprendidas];
 	}
 	return datos;
 }
@@ -132,7 +163,12 @@ export function deserializar(datos: ActorSerializado): Actor {
 		throw new Error(`No se puede reconstruir el actor ${ datos.idInstancia }: ${ datos.definicion } ya no es un actor (es ${ tipo })`);
 	}
 
-	const actor = new Actor(datos.definicion, datos.idInstancia, datos.colorFondo);
+	let actor: Actor;
+	try {
+		actor = new Actor(datos.definicion, datos.idInstancia, datos.colorFondo, datos.raza);
+	} catch (error) {
+		throw new Error(`No se puede reconstruir el actor ${ datos.idInstancia }: ${ (error as Error).message }`);
+	}
 	ContadorDeInstancias.reservar(datos.idInstancia);
 	if (datos.posicion) {
 		actor.posicion = { ...datos.posicion };
@@ -142,6 +178,7 @@ export function deserializar(datos: ActorSerializado): Actor {
 	}
 	if (datos.ia && actor.aiComp) {
 		Object.assign(actor.aiComp, datos.ia);
+		if (datos.ia.agresores) actor.aiComp.agresores = [...datos.ia.agresores];
 	}
 	if (datos.camino && actor.movimientoComp) {
 		actor.movimientoComp.path = datos.camino.map((posicion) => Mapa.obtenerTile(posicion));
@@ -179,12 +216,35 @@ export function deserializar(datos: ActorSerializado): Actor {
 		});
 		actor.skills = { ...datos.skills };
 	}
+	if (datos.carencias) {
+		// No se actualizan los umbrales: sus efectos ya vienen en `efectos`.
+		Object.keys(datos.carencias).forEach((id) => {
+			if (!RegistroDeNecesidades.existe(id)) {
+				throw new Error(`No se puede reconstruir el actor ${ datos.idInstancia }: Necesidad desconocida: ${ id }`);
+			}
+		});
+		actor.carencias = { ...datos.carencias };
+	} else {
+		// Guardado antes de que tuviera necesidades (o antes de que existieran): empieza con las iniciales.
+		const iniciales = Necesidades.iniciales(actor);
+		if (iniciales) actor.carencias = iniciales;
+	}
+	if (datos.recetasAprendidas) {
+		datos.recetasAprendidas.forEach((id) => {
+			if (!RegistroDeRecetas.existe(id)) {
+				throw new Error(`No se puede reconstruir el actor ${ datos.idInstancia }: Receta desconocida: ${ id }`);
+			}
+		});
+		actor.recetasAprendidas = [...datos.recetasAprendidas];
+	}
 	if (datos.inventario && actor.inventarioComp) {
 		actor.inventarioComp.items.push(...datos.inventario.map((item) => deserializarItem(item, `del actor ${ datos.idInstancia }`)));
 	}
 	if (datos.equipo && actor.inventarioComp) {
 		actor.inventarioComp.equipo = deserializarEquipo(datos.equipo, datos.idInstancia);
 	}
+	// Si lleva una luz encendida, ilumina (LUZ-2 de `specs/archivo/luz-y-fuego.md`).
+	registrarPortador(actor);
 	return actor;
 }
 
@@ -209,6 +269,15 @@ export function serializarItem(item: Item): ItemSerializado {
 	if (item.cantidad > 1) {
 		datos.cantidad = item.cantidad;
 	}
+	if (item.encendida) {
+		datos.encendida = true;
+	}
+	if (item.luzComp && item.restante !== item.combustibleMaximo) {
+		datos.restante = item.restante;
+	}
+	if (item.vence !== undefined) {
+		datos.vence = item.vence;
+	}
 	return datos;
 }
 
@@ -223,6 +292,14 @@ export function deserializarItem(datos: ItemSerializado, donde: string): Item {
 		item = new Item(datos.definicion, datos.idInstancia, datos.cantidad ?? 1);
 	} catch (error) {
 		throw new Error(`No se puede reconstruir el item ${ datos.idInstancia } ${ donde }: ${ (error as Error).message }`);
+	}
+	if (item.luzComp) {
+		item.encendida = !!datos.encendida;
+		item.restante = Math.min(datos.restante ?? item.combustibleMaximo, item.combustibleMaximo);
+	}
+	// Sin el campo (una partida de antes de que se pudriera), el de un item nuevo.
+	if (item.vence !== undefined && datos.vence !== undefined) {
+		item.vence = datos.vence;
 	}
 	ContadorDeInstancias.reservar(datos.idInstancia);
 	return item;

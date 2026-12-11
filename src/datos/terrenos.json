@@ -32,6 +32,30 @@
 			"simbolo": "\"",
 			"colorSimbolo": "#55863a",
 			"colorFondo": "#2b5226ff"
+		},
+		"inflamable": {
+			"duracion": 15,
+			"propagacion": 0.015,
+			"alQuemarse": "piso_tierra"
+		},
+		"recoleccion": {
+			"accion": "Cut the grass",
+			"gerundio": "Cutting the grass",
+			"herramienta": {
+				"cualidad": "CORTAR",
+				"nivel": 1
+			},
+			"tiempo": 20,
+			"da": [
+				{
+					"id": "fibra",
+					"cantidad": {
+						"min": 1,
+						"max": 2
+					}
+				}
+			],
+			"queda": "piso_tierra"
 		}
 	},
 	{
@@ -46,6 +70,47 @@
 		}
 	},
 	{
+		"id": "arbol",
+		"tipo": "TERRENO",
+		"nombreComp": {
+			"nombre": "tree"
+		},
+		"renderComp": {
+			"simbolo": "♣",
+			"colorSimbolo": "#3f8f3a",
+			"colorFondo": "#2b5226ff"
+		},
+		"flags": [
+			"INTRANSITABLE"
+		],
+		"recoleccion": {
+			"accion": "Chop down the tree",
+			"gerundio": "Chopping down the tree",
+			"herramienta": {
+				"cualidad": "TALAR",
+				"nivel": 1
+			},
+			"tiempo": 600,
+			"da": [
+				{
+					"id": "tronco",
+					"cantidad": {
+						"min": 2,
+						"max": 3
+					}
+				},
+				{
+					"id": "rama",
+					"cantidad": {
+						"min": 2,
+						"max": 4
+					}
+				}
+			],
+			"queda": "piso_pasto"
+		}
+	},
+	{
 		"id": "pared_tierra",
 		"copiaDe": "pared",
 		"nombreComp": {
@@ -55,7 +120,17 @@
 			"colorSimbolo": "#a8835c",
 			"colorFondo": "#7a5b3eff"
 		},
-		"pisoEquivalente": "piso_tierra"
+		"pisoEquivalente": "piso_tierra",
+		"recoleccion": {
+			"accion": "Dig through the dirt wall",
+			"gerundio": "Digging through the dirt wall",
+			"herramienta": {
+				"cualidad": "CAVAR",
+				"nivel": 1
+			},
+			"tiempo": 180,
+			"da": []
+		}
 	},
 	{
 		"id": "piso_piedra",
@@ -78,7 +153,62 @@
 			"colorSimbolo": "#a3a4a6",
 			"colorFondo": "#717274ff"
 		},
-		"pisoEquivalente": "piso_piedra"
+		"pisoEquivalente": "piso_piedra",
+		"recoleccion": {
+			"accion": "Mine the stone wall",
+			"gerundio": "Mining the stone wall",
+			"herramienta": {
+				"cualidad": "CAVAR",
+				"nivel": 2
+			},
+			"tiempo": 600,
+			"da": [
+				{
+					"id": "piedra",
+					"cantidad": {
+						"min": 1,
+						"max": 3
+					}
+				}
+			]
+		}
+	},
+	{
+		"id": "veta_hierro",
+		"copiaDe": "pared",
+		"nombreComp": {
+			"nombre": "iron vein"
+		},
+		"renderComp": {
+			"colorSimbolo": "#c27a5a",
+			"colorFondo": "#6e5f5aff"
+		},
+		"pisoEquivalente": "piso_piedra",
+		"recoleccion": {
+			"accion": "Mine the iron vein",
+			"gerundio": "Mining the iron vein",
+			"herramienta": {
+				"cualidad": "CAVAR",
+				"nivel": 2
+			},
+			"tiempo": 900,
+			"da": [
+				{
+					"id": "mineral_hierro",
+					"cantidad": {
+						"min": 1,
+						"max": 2
+					}
+				},
+				{
+					"id": "piedra",
+					"cantidad": {
+						"min": 1,
+						"max": 2
+					}
+				}
+			]
+		}
 	},
 	{
 		"id": "piso_madera",
@@ -89,6 +219,11 @@
 		"renderComp": {
 			"colorSimbolo": "#9a6d3d",
 			"colorFondo": "#553a1fff"
+		},
+		"inflamable": {
+			"duracion": 60,
+			"propagacion": 0.02,
+			"alQuemarse": "piso_ceniza"
 		}
 	},
 	{
@@ -101,7 +236,75 @@
 			"colorSimbolo": "#bf8a50",
 			"colorFondo": "#8a5b2dff"
 		},
-		"pisoEquivalente": "piso_madera"
+		"pisoEquivalente": "piso_madera",
+		"inflamable": {
+			"duracion": 90,
+			"propagacion": 0.02,
+			"alQuemarse": "piso_ceniza"
+		},
+		"romper": {
+			"tiempo": 300,
+			"queda": "piso_madera"
+		},
+		"desarmar": {
+			"herramienta": {
+				"cualidad": "MARTILLAR",
+				"nivel": 1
+			},
+			"tiempo": 300,
+			"da": [
+				{
+					"id": "tronco",
+					"cantidad": 2
+				}
+			],
+			"queda": "piso_tierra"
+		}
+	},
+	{
+		"id": "empalizada",
+		"copiaDe": "pared",
+		"nombreComp": {
+			"nombre": "palisade"
+		},
+		"renderComp": {
+			"colorSimbolo": "#a8743e",
+			"colorFondo": "#4a3320ff"
+		},
+		"inflamable": {
+			"duracion": 120,
+			"propagacion": 0.02,
+			"alQuemarse": "piso_ceniza"
+		},
+		"romper": {
+			"tiempo": 600,
+			"queda": "piso_tierra"
+		},
+		"desarmar": {
+			"herramienta": {
+				"cualidad": "CAVAR",
+				"nivel": 1
+			},
+			"tiempo": 600,
+			"da": [
+				{
+					"id": "tronco",
+					"cantidad": 2
+				}
+			],
+			"queda": "piso_tierra"
+		}
+	},
+	{
+		"id": "piso_ceniza",
+		"copiaDe": "piso",
+		"nombreComp": {
+			"nombre": "ash floor"
+		},
+		"renderComp": {
+			"colorSimbolo": "#77716b",
+			"colorFondo": "#2b2927ff"
+		}
 	},
 	{
 		"id": "piso_ladrillo",
@@ -142,7 +345,8 @@
 		]
 	},
 	{
-		"id": "puerta_cerrada",
+		"id": "puerta",
+		"abstracto": true,
 		"tipo": "TERRENO",
 		"nombreComp": {
 			"nombre": "closed door"
@@ -156,7 +360,33 @@
 			"INTRANSITABLE",
 			"OPACO"
 		],
-		"abrir": "puerta_abierta"
+		"inflamable": {
+			"duracion": 45,
+			"propagacion": 0.03,
+			"alQuemarse": "piso_ceniza"
+		},
+		"romper": {
+			"tiempo": 60,
+			"queda": "puerta_rota"
+		}
+	},
+	{
+		"id": "puerta_cerrada",
+		"copiaDe": "puerta",
+		"abrir": "puerta_abierta",
+		"desarmar": {
+			"herramienta": {
+				"cualidad": "MARTILLAR",
+				"nivel": 1
+			},
+			"tiempo": 180,
+			"da": [
+				{
+					"id": "tronco"
+				}
+			],
+			"queda": "piso_tierra"
+		}
 	},
 	{
 		"id": "puerta_abierta",
@@ -169,7 +399,226 @@
 			"colorSimbolo": "#d39b55",
 			"colorFondo": "#3f2914ff"
 		},
-		"cerrar": "puerta_cerrada"
+		"cerrar": "puerta_cerrada",
+		"inflamable": {
+			"duracion": 45,
+			"propagacion": 0.03,
+			"alQuemarse": "piso_ceniza"
+		},
+		"desarmar": {
+			"herramienta": {
+				"cualidad": "MARTILLAR",
+				"nivel": 1
+			},
+			"tiempo": 180,
+			"da": [
+				{
+					"id": "tronco"
+				}
+			],
+			"queda": "piso_tierra"
+		}
+	},
+	{
+		"id": "puerta_mausoleo_con_llave",
+		"copiaDe": "puerta",
+		"nombreComp": {
+			"nombre": "locked door"
+		},
+		"renderComp": {
+			"colorSimbolo": "#e0c070",
+			"colorFondo": "#4a3a2aff"
+		},
+		"cerradura": {
+			"llave": "llave_mausoleo",
+			"dificultad": 20,
+			"queda": "puerta_mausoleo_cerrada",
+			"rota": "puerta_cerrada"
+		},
+		"romper": {
+			"tiempo": 120
+		}
+	},
+	{
+		"id": "puerta_mausoleo_cerrada",
+		"copiaDe": "puerta",
+		"renderComp": {
+			"colorSimbolo": "#e0c070",
+			"colorFondo": "#4a3a2aff"
+		},
+		"abrir": "puerta_mausoleo_abierta",
+		"cerrarConLlave": "puerta_mausoleo_con_llave"
+	},
+	{
+		"id": "puerta_mausoleo_abierta",
+		"copiaDe": "puerta_abierta",
+		"renderComp": {
+			"colorSimbolo": "#e0c070"
+		},
+		"cerrar": "puerta_mausoleo_cerrada"
+	},
+	{
+		"id": "puerta_trabada_norte",
+		"copiaDe": "puerta",
+		"nombreComp": {
+			"nombre": "barred door"
+		},
+		"renderComp": {
+			"colorSimbolo": "#b8875a",
+			"colorFondo": "#3d2712ff"
+		},
+		"tranca": {
+			"lado": "norte",
+			"queda": "puerta_cerrada"
+		}
+	},
+	{
+		"id": "puerta_trabada_sur",
+		"copiaDe": "puerta_trabada_norte",
+		"tranca": {
+			"lado": "sur"
+		}
+	},
+	{
+		"id": "puerta_trabada_este",
+		"copiaDe": "puerta_trabada_norte",
+		"tranca": {
+			"lado": "este"
+		}
+	},
+	{
+		"id": "puerta_trabada_oeste",
+		"copiaDe": "puerta_trabada_norte",
+		"tranca": {
+			"lado": "oeste"
+		}
+	},
+	{
+		"id": "puerta_rota",
+		"tipo": "TERRENO",
+		"nombreComp": {
+			"nombre": "broken door"
+		},
+		"renderComp": {
+			"simbolo": "/",
+			"colorSimbolo": "#a87a48",
+			"colorFondo": "#3f2914ff"
+		},
+		"flags": [
+			"PISO"
+		],
+		"inflamable": {
+			"duracion": 30,
+			"propagacion": 0.03,
+			"alQuemarse": "piso_ceniza"
+		}
+	},
+	{
+		"id": "derrumbe",
+		"tipo": "TERRENO",
+		"nombreComp": {
+			"nombre": "rubble"
+		},
+		"renderComp": {
+			"simbolo": ":",
+			"colorSimbolo": "#a59a8c",
+			"colorFondo": "#4d453cff"
+		},
+		"flags": [
+			"INTRANSITABLE",
+			"OPACO"
+		],
+		"recoleccion": {
+			"accion": "Clear the rubble",
+			"gerundio": "Clearing the rubble",
+			"herramienta": {
+				"cualidad": "CAVAR",
+				"nivel": 1
+			},
+			"tiempo": 300,
+			"da": [
+				{
+					"id": "piedra",
+					"cantidad": {
+						"min": 2,
+						"max": 4
+					}
+				}
+			],
+			"queda": "piso_tierra"
+		}
+	},
+	{
+		"id": "zarzal",
+		"tipo": "TERRENO",
+		"nombreComp": {
+			"nombre": "brambles"
+		},
+		"renderComp": {
+			"simbolo": "♠",
+			"colorSimbolo": "#6b8f3a",
+			"colorFondo": "#2b5226ff"
+		},
+		"flags": [
+			"INTRANSITABLE"
+		],
+		"inflamable": {
+			"duracion": 20,
+			"propagacion": 0.03,
+			"alQuemarse": "piso_tierra"
+		},
+		"recoleccion": {
+			"accion": "Cut through the brambles",
+			"gerundio": "Cutting through the brambles",
+			"herramienta": {
+				"cualidad": "CORTAR",
+				"nivel": 1
+			},
+			"tiempo": 60,
+			"da": [
+				{
+					"id": "fibra",
+					"cantidad": {
+						"min": 1,
+						"max": 2
+					}
+				},
+				{
+					"id": "rama"
+				}
+			],
+			"queda": "piso_pasto"
+		}
+	},
+	{
+		"id": "rastrillo_cerrado",
+		"tipo": "TERRENO",
+		"nombreComp": {
+			"nombre": "portcullis"
+		},
+		"renderComp": {
+			"simbolo": "#",
+			"colorSimbolo": "#8a9099",
+			"colorFondo": "#2b2d31ff"
+		},
+		"flags": [
+			"INTRANSITABLE"
+		]
+	},
+	{
+		"id": "rastrillo_abierto",
+		"tipo": "TERRENO",
+		"nombreComp": {
+			"nombre": "raised portcullis"
+		},
+		"renderComp": {
+			"simbolo": "'",
+			"colorSimbolo": "#8a9099",
+			"colorFondo": "#383836ff"
+		},
+		"flags": [
+			"PISO"
+		]
 	},
 	{
 		"id": "agua_poco_profunda",
@@ -182,6 +631,9 @@
 			"colorSimbolo": "#7cc0e8",
 			"colorFondo": "#235a7dff"
 		},
+		"flags": [
+			"AGUA"
+		],
 		"costoMovimiento": 2
 	},
 	{
@@ -196,7 +648,8 @@
 			"colorFondo": "#102c55ff"
 		},
 		"flags": [
-			"INTRANSITABLE"
+			"INTRANSITABLE",
+			"AGUA"
 		]
 	}
 ]

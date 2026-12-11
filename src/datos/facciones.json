@@ -20,5 +20,17 @@
 	{
 		"id": "aldeanos",
 		"nombre": "villagers"
+	},
+	{
+		"id": "fauna",
+		"nombre": "animals"
+	},
+	{
+		"id": "depredadores",
+		"nombre": "predators",
+		"actitudPorDefecto": "hostil",
+		"relaciones": {
+			"fauna": "neutral"
+		}
 	}
 ]

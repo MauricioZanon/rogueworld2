@@ -1,9 +1,14 @@
 import { VentanaAbierta, useStore } from '../../../store/store';
 import { EventManager } from '../../../utils/event-manager/eventManager';
-import { cerrarPuerta, intentarAqui, mirar, moverse, retomarActividad } from './accionesDelJugador';
+import {
+	alternarLuz, beberAgua, cerrarPuerta, desarmarCerca, dormir, intentarAqui, mirar, moverse, prenderFuego, recogerAqui, recolectarCerca, retomarActividad
+} from './accionesDelJugador';
 import { empezarADisparar } from './apuntar';
+import { abrirContenedores } from './controlContenedores';
+import { abrirConstruccion, abrirCrafteo } from './controlCrafteo';
 import { abrirEquipo } from './controlEquipo';
 import { abrirInventario } from './controlInventario';
+import { interactuarCerca } from './menuContextual';
 import { DIRECCION_DE_COMANDO, IDS_COMANDOS, IdComando } from './teclas';
 
 export type GrupoDeComandos = 'Movement' | 'Actions' | 'Interface';
@@ -32,12 +37,22 @@ export const COMANDOS: Readonly<Record<IdComando, Comando>> = {
 	mover_noroeste: { id: 'mover_noroeste', nombre: 'Northwest', grupo: 'Movement', ejecutar: moverseCon('mover_noroeste') },
 	esperar: { id: 'esperar', nombre: 'Wait', grupo: 'Actions', ejecutar: () => intentarAqui('esperar') },
 	descansar: { id: 'descansar', nombre: 'Rest', grupo: 'Actions', ejecutar: abrirDescansar },
+	dormir: { id: 'dormir', nombre: 'Sleep', grupo: 'Actions', ejecutar: dormir },
 	retomar: { id: 'retomar', nombre: 'Resume', grupo: 'Actions', ejecutar: retomarActividad },
-	recoger: { id: 'recoger', nombre: 'Pick up', grupo: 'Actions', ejecutar: () => intentarAqui('recoger') },
+	recoger: { id: 'recoger', nombre: 'Pick up', grupo: 'Actions', ejecutar: recogerAqui },
+	transferir: { id: 'transferir', nombre: 'Move items', grupo: 'Actions', ejecutar: () => abrirContenedores() },
 	disparar: { id: 'disparar', nombre: 'Fire', grupo: 'Actions', ejecutar: empezarADisparar },
 	arrojar: { id: 'arrojar', nombre: 'Throw', grupo: 'Actions', ejecutar: () => abrirInventario('arrojar') },
 	usar: { id: 'usar', nombre: 'Use', grupo: 'Actions', ejecutar: () => abrirInventario('usar') },
 	comer: { id: 'comer', nombre: 'Eat or drink', grupo: 'Actions', ejecutar: () => abrirInventario('comer') },
+	beber: { id: 'beber', nombre: 'Drink water', grupo: 'Actions', ejecutar: beberAgua },
+	luz: { id: 'luz', nombre: 'Light / put out', grupo: 'Actions', ejecutar: alternarLuz },
+	incendiar: { id: 'incendiar', nombre: 'Set fire', grupo: 'Actions', ejecutar: prenderFuego },
+	recolectar: { id: 'recolectar', nombre: 'Gather', grupo: 'Actions', ejecutar: recolectarCerca },
+	craftear: { id: 'craftear', nombre: 'Craft', grupo: 'Actions', ejecutar: abrirCrafteo },
+	construir: { id: 'construir', nombre: 'Build', grupo: 'Actions', ejecutar: abrirConstruccion },
+	desarmar: { id: 'desarmar', nombre: 'Take apart', grupo: 'Actions', ejecutar: desarmarCerca },
+	interactuar: { id: 'interactuar', nombre: 'Interact', grupo: 'Actions', ejecutar: interactuarCerca },
 	soltar: { id: 'soltar', nombre: 'Drop', grupo: 'Actions', ejecutar: () => abrirInventario('soltar') },
 	cerrar: { id: 'cerrar', nombre: 'Close a door', grupo: 'Actions', ejecutar: cerrarPuerta },
 	subir: { id: 'subir', nombre: 'Go up', grupo: 'Actions', ejecutar: () => intentarAqui('subir') },

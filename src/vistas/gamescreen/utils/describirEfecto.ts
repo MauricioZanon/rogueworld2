@@ -1,5 +1,7 @@
-import { Efectos } from '../../../entidades/efectos/Efectos';
+import { EfectoActivo, Efectos } from '../../../entidades/efectos/Efectos';
+import { comoSeTrata } from '../../../entidades/efectos/tratamientos';
 import Entidad from '../../../entidades/Entidad';
+import { Necesidades } from '../../../entidades/necesidades/Necesidades';
 import { EfectoMostrado } from '../../../store/store';
 
 const SEGUNDO = 1000;
@@ -19,12 +21,28 @@ export function tiempoRestante(milisegundos: number | undefined): string | null 
 	return `${ Math.ceil(milisegundos / HORA) } h`;
 }
 
-/** Los efectos del actor como los muestra el sidebar, en el orden en que se aplicaron. */
+/**
+ * Los efectos del actor como los muestra el sidebar, en el orden en que se aplicaron. Los de las necesidades no: el
+ * sidebar las muestra aparte (NECI-1 de `specs/archivo/necesidades.md`). La descripción (el `title`) dice además con qué se
+ * trata y, si empeora solo, en qué y cuándo (HERI-2 de `specs/archivo/heridas-y-enfermedades.md`).
+ */
 export function efectosParaElSidebar(entidad: Entidad): EfectoMostrado[] {
-	return Efectos.activos(entidad).map((activo) => {
-		const { id, nombre, descripcion, perjudicial } = Efectos.obtener(activo.id);
-		return { id, nombre, descripcion, perjudicial: !!perjudicial, restante: tiempoRestante(activo.restante) };
+	return Efectos.activos(entidad).filter(({ id }) => !Necesidades.esEfectoDeNecesidad(id)).map((activo) => {
+		const { id, nombre, perjudicial } = Efectos.obtener(activo.id);
+		return { id, nombre, descripcion: descripcionCompleta(activo), perjudicial: !!perjudicial, restante: tiempoRestante(activo.restante) };
 	});
+}
+
+/**
+ * La descripción del efecto, con cómo se trata (`Treat it with a bandage.`) y, si tiene `alVencer`, en qué se convierte y
+ * cuándo (`It will become infected in 52 min.`).
+ */
+export function descripcionCompleta(activo: EfectoActivo): string {
+	const efecto = Efectos.obtener(activo.id);
+	const evolucion = efecto.alVencer && activo.restante !== undefined
+		? `It will become ${ Efectos.obtener(efecto.alVencer).nombre } in ${ tiempoRestante(activo.restante) }.`
+		: undefined;
+	return [efecto.descripcion, comoSeTrata(efecto.id), evolucion].filter(Boolean).join(' ');
 }
 
 /** Lo que muestra el sidebar de un efecto: `! envenenado 20 s` (la marca, solo si es perjudicial; el tiempo, si vence). */

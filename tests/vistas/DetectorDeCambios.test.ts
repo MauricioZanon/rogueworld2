@@ -6,7 +6,6 @@ function estadoBase(): EstadoPantalla {
 	return {
 		tilesVisibles: new Set<Tile>(),
 		posicion: { cx: 0, cy: 0, cz: 0, tx: 5, ty: 5 },
-		luz: 1,
 	};
 }
 
@@ -29,7 +28,7 @@ describe('DetectorDeCambios (REND-4)', () => {
 		['se recalculó el FOV', (e) => ({ ...e, tilesVisibles: new Set<Tile>() })],
 		['el jugador se movió', (e) => ({ ...e, posicion: { ...e.posicion, tx: 6 } })],
 		['el jugador cambió de nivel', (e) => ({ ...e, posicion: { ...e.posicion, cz: 1 } as PosicionLocal })],
-		['cambió la luz', (e) => ({ ...e, luz: 0.5 })],
+
 	];
 
 	test.each(cambios)('%s | hay cambios', (_descripcion, cambiar) => {

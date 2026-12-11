@@ -10,14 +10,17 @@ jest.mock('fs', () => ({
 
 describe('EntidadRepository', () => {
 
-	test('sin acceso a fs | carga todas las definiciones de los archivos de datos (las usables y las abstractas), las facciones, los efectos y las skills', () => {
-		const { definiciones, abstractas, facciones, efectos, skills } = EntidadRepository.obtenerDefiniciones();
+	test('sin acceso a fs | carga todas las definiciones de los archivos de datos (las usables y las abstractas), las facciones, los efectos, las skills, las necesidades, las recetas y las razas', () => {
+		const { definiciones, abstractas, facciones, efectos, skills, necesidades, recetas, razas } = EntidadRepository.obtenerDefiniciones();
 		const ids = [
 			...definiciones.map((entidad) => entidad.id),
 			...abstractas,
 			...facciones.map((faccion) => faccion.id),
 			...efectos.map((efecto) => efecto.id),
 			...skills.map((skill) => skill.id),
+			...necesidades.map((necesidad) => necesidad.id),
+			...recetas.map((receta) => receta.id),
+			...razas.map((raza) => raza.id),
 		];
 		const idsJson = ARCHIVOS_DE_DATOS.flatMap((archivo) => archivo.datos as { id: string }[]).map((entidad) => entidad.id);
 
@@ -25,6 +28,9 @@ describe('EntidadRepository', () => {
 		expect(facciones.length).toBeGreaterThan(0);
 		expect(efectos.length).toBeGreaterThan(0);
 		expect(skills.length).toBeGreaterThan(0);
+		expect(necesidades.length).toBeGreaterThan(0);
+		expect(recetas.length).toBeGreaterThan(0);
+		expect(razas.length).toBeGreaterThan(0);
 		expect(ids.sort()).toEqual(idsJson.sort());
 	});
 

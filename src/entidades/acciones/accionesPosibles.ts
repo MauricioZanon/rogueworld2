@@ -1,5 +1,6 @@
 import Mapa from '../../mapa/Mapa';
 import { distanciaEntre, obtenerGlobal, obtenerLocal } from '../../mapa/Posicion';
+import { Fuego } from '../fuego/Fuego';
 import Tile from '../../mapa/Tile';
 import { aStar } from '../../utils/path-finding/AStar';
 import { Actividades } from '../actividades/Actividades';
@@ -7,23 +8,41 @@ import { algoParaArrojar, armaADistancia, ataqueParaApuntar, chanceADistancia, m
 import Entidad from '../Entidad';
 import { cantidadQuePuedeCargar, pesoCargado } from '../inventario';
 import type Item from '../Item';
+import { motivoParaNoRecolectar, recursoDe } from '../recoleccion';
+import { contenedorDe, motivoParaNoAlcanzar } from '../contenedores';
+import { desarmableDe, motivoParaNoDesarmar } from '../construccion/desarmar';
 import { Stats } from '../stats/stats';
 import Acciones from './Acciones';
+import { textoDeRomper } from '../actividades/romper';
+import { motivoParaNoRomper } from '../romper';
+import { motivoParaNoAccionar } from './Accionar';
+import { atravesarPara } from './atravesar';
+import {
+	MetodoDeForzar, motivoParaNoAbrirConLlave, motivoParaNoCerrarConLlave, motivoParaNoForzar, queTieneLaCerradura
+} from './Cerraduras';
 import { motivoParaNoCerrar } from './Cerrar';
+import { motivoParaNoDestrabar } from './Destrabar';
+import { motivoParaNoIncendiar } from './Incendiar';
 import { motivoParaNoAtacar } from './motivoParaNoAtacar';
-import { puedeAbrir } from './puertas';
+import { cerraduraDe, comoAtravesar, puedeAbrir } from './puertas';
 
 /**
- * Lo que el jugador puede intentar sobre un tile. `mirar` es un modo de la vista y `arrojar` necesita que el jugador
- * elija qué (el inventario): la lógica no los ejecuta.
+ * Lo que el jugador puede intentar sobre un tile. `mirar` es un modo de la vista, `arrojar` necesita que el jugador
+ * elija qué (el inventario) y `abrirContenedor` abre la pantalla para pasar items (spec `specs/archivo/contenedores.md`, CTN-7):
+ * la lógica no los ejecuta.
  */
-export type IdAccion = 'caminar' | 'atacar' | 'disparar' | 'arrojar' | 'abrir' | 'cerrar' | 'recoger' | 'subir' | 'bajar' | 'esperar' | 'descansar' | 'mirar';
+export type IdAccion =
+	| 'caminar' | 'atacar' | 'disparar' | 'arrojar' | 'abrir' | 'cerrar' | 'recoger' | 'subir' | 'bajar' | 'esperar' | 'descansar' | 'beber'
+	| 'incendiar' | 'recolectar' | 'abrirConLlave' | 'cerrarConLlave' | 'destrabar' | 'forzarCerradura' | 'forzarConPalanca' | 'romper'
+	| 'accionar' | 'desarmar' | 'abrirContenedor' | 'mirar';
 
 /**
  * Las acciones que no consumen el turno al ejecutarse: preparan algo que el jugador hace en sus próximos turnos (el
  * camino del clic, una actividad).
  */
-export const ACCIONES_SIN_TURNO: readonly IdAccion[] = ['caminar', 'descansar'];
+export const ACCIONES_SIN_TURNO: readonly IdAccion[] = [
+	'caminar', 'descansar', 'beber', 'recolectar', 'forzarCerradura', 'forzarConPalanca', 'romper', 'desarmar',
+];
 
 /**
  * Una acción sobre un tile, con el texto para mostrarla. Si tiene `motivo`, no se puede hacer ahora, y el motivo
@@ -47,6 +66,18 @@ const NO_HAY: Record<IdAccion, AccionPosible> = {
 	bajar: { id: 'bajar', texto: 'Go down the stairs', motivo: 'There are no stairs going down here.' },
 	esperar: { id: 'esperar', texto: 'Wait a turn', motivo: 'You can only wait where you stand.' },
 	descansar: { id: 'descansar', texto: 'Rest until healed', motivo: 'You can only rest where you stand.' },
+	beber: { id: 'beber', texto: 'Drink the water', motivo: 'There\'s no water there.' },
+	incendiar: { id: 'incendiar', texto: 'Set fire', motivo: 'That won\'t burn.' },
+	recolectar: { id: 'recolectar', texto: 'Gather', motivo: 'There\'s nothing to gather there.' },
+	abrirConLlave: { id: 'abrirConLlave', texto: 'Unlock the door', motivo: 'There\'s no lock there.' },
+	cerrarConLlave: { id: 'cerrarConLlave', texto: 'Lock the door', motivo: 'That door has no lock.' },
+	destrabar: { id: 'destrabar', texto: 'Unbar the door', motivo: 'That door isn\'t barred.' },
+	forzarCerradura: { id: 'forzarCerradura', texto: 'Pick the lock', motivo: 'There\'s no lock there.' },
+	forzarConPalanca: { id: 'forzarConPalanca', texto: 'Pry the door open', motivo: 'There\'s no lock there.' },
+	romper: { id: 'romper', texto: 'Break it down', motivo: 'That can\'t be broken.' },
+	accionar: { id: 'accionar', texto: 'Work the mechanism', motivo: 'There\'s nothing to work there.' },
+	desarmar: { id: 'desarmar', texto: 'Take apart', motivo: 'There\'s nothing to take apart there.' },
+	abrirContenedor: { id: 'abrirContenedor', texto: 'Open', motivo: 'There\'s nothing to open there.' },
 	mirar: { id: 'mirar', texto: 'Look' },
 };
 
@@ -54,9 +85,12 @@ const NO_HAY: Record<IdAccion, AccionPosible> = {
  * Las acciones que el actor puede intentar sobre el tile, en orden de prioridad, las bloqueadas con su motivo. Usa
  * solo lo que el actor sabe del tile: de uno que no ve, solo caminar (si lo recuerda) y mirar, para no revelar lo que
  * hay ahí. La usan el clic, el menú contextual, los botones y las teclas, así que nunca se contradicen.
- * - En el tile del actor: recoger, subir, bajar, esperar.
- * - En uno adyacente: atacar, abrir, cerrar, caminar.
- * - En uno más lejano: caminar; lo que pide estar al lado o encima aparece bloqueado.
+ * - En el tile del actor: recoger, subir, bajar, esperar, descansar, en el agua, beber y, si tiene un recurso, recolectarlo
+ *   (spec `specs/archivo/herramientas-y-recoleccion.md`, REC-8).
+ * - En uno adyacente: atacar, abrir, cerrar, caminar, en el agua, beber (spec `specs/archivo/necesidades.md`, COM-4) y,
+ *   si puede arder, prenderle fuego (spec `specs/archivo/luz-y-fuego.md`, FUE-3); si tiene un recurso, recolectarlo (antes de
+ *   prenderle fuego).
+ * - En uno más lejano: caminar; lo que pide estar al lado o encima (recoger, beber, recolectar) aparece bloqueado.
  * - En uno con otro actor, a cualquier distancia, después de atacar: disparar (si tiene un arma a distancia en la mano)
  *   y arrojar (spec `specs/archivo/ataques-a-distancia.md`, APU-1). Con un arco y un enemigo lejano, disparar es la acción por
  *   defecto.
@@ -76,10 +110,15 @@ export function accionesPosibles(actor: Entidad, tile: Tile): AccionPosible[] {
 	return acciones;
 }
 
-/** Las que nunca son la acción por defecto: piden algo más que el clic (un modo, elegir qué arrojar). */
-const NUNCA_POR_DEFECTO: readonly IdAccion[] = ['mirar', 'arrojar'];
+/**
+ * Las que nunca son la acción por defecto: piden algo más que el clic (un modo, elegir qué arrojar) o no se hacen por
+ * accidente (un clic en una pared de madera no la prende fuego; uno en una pared de piedra no se pone a minarla).
+ */
+const NUNCA_POR_DEFECTO: readonly IdAccion[] = [
+	'mirar', 'arrojar', 'incendiar', 'recolectar', 'cerrarConLlave', 'forzarCerradura', 'forzarConPalanca', 'romper', 'desarmar',
+];
 
-/** La primera acción disponible que no sea mirar ni arrojar (que nunca son la acción por defecto), o `null`. */
+/** La primera acción disponible que no sea de `NUNCA_POR_DEFECTO`, o `null`. */
 export function accionPorDefecto(acciones: AccionPosible[]): AccionPosible | null {
 	return acciones.find((accion) => !accion.motivo && !NUNCA_POR_DEFECTO.includes(accion.id)) ?? null;
 }
@@ -115,19 +154,41 @@ export function ejecutarAccion(actor: Entidad, tile: Tile, id: IdAccion): boolea
 		case 'arrojar': return false;
 		case 'abrir': return Acciones.abrir(actor, tile);
 		case 'cerrar': return Acciones.cerrar(actor, tile);
-		case 'recoger': return Acciones.recoger(actor, tile.itemDeArriba, cantidadQuePuedeCargar(actor, tile.itemDeArriba));
+		case 'recoger': return Acciones.recoger(actor, tile.itemVisible, cantidadQuePuedeCargar(actor, tile.itemVisible));
 		case 'subir': return Acciones.ascender(actor);
 		case 'bajar': return Acciones.descender(actor);
 		case 'esperar': return Acciones.esperar(actor);
 		case 'descansar': return Actividades.empezar(actor, 'descansar');
+		case 'beber': return Actividades.empezar(actor, 'beber', { origen: tile.posicion });
+		case 'incendiar': return Acciones.incendiar(actor, tile);
+		case 'recolectar': {
+			const { parte, definicion } = recursoDe(tile);
+			return Actividades.empezar(actor, 'recolectar', { origen: tile.posicion, parte, recurso: definicion.id });
+		}
+		case 'abrirConLlave': return Acciones.abrirConLlave(actor, tile);
+		case 'cerrarConLlave': return Acciones.cerrarConLlave(actor, tile);
+		case 'destrabar': return Acciones.destrabar(actor, tile);
+		case 'forzarCerradura': return Actividades.empezar(actor, 'forzar', { origen: tile.posicion, metodo: 'ganzua' });
+		case 'forzarConPalanca': return Actividades.empezar(actor, 'forzar', { origen: tile.posicion, metodo: 'palanca' });
+		case 'romper': return Actividades.empezar(actor, 'romper', { origen: tile.posicion, recurso: tile.terreno.id });
+		case 'accionar': return Acciones.accionar(actor, tile);
+		case 'desarmar': {
+			const { parte, definicion } = desarmableDe(tile);
+			return Actividades.empezar(actor, 'desarmar', { origen: tile.posicion, parte, recurso: definicion.id });
+		}
+		case 'abrirContenedor': return false;
 		case 'mirar': return false;
 	}
 }
 
 function enElPropioTile(actor: Entidad, tile: Tile): AccionPosible[] {
 	const acciones: AccionPosible[] = [];
-	const item = tile.itemDeArriba;
-	if (item) {
+	const item = tile.itemVisible;
+	// Lo de adentro de un cofre no se recoge sin verlo: se abre (CTN-7 de `specs/archivo/contenedores.md`).
+	if (contenedorDe(tile)) {
+		acciones.push(abrirContenedor(actor, tile));
+		acciones.push(...barreras(actor, tile));
+	} else if (item) {
 		acciones.push(recoger(actor, item));
 	}
 	if (tile.feature?.flags.has('SUBIDA')) {
@@ -139,6 +200,12 @@ function enElPropioTile(actor: Entidad, tile: Tile): AccionPosible[] {
 	acciones.push({ id: 'esperar', texto: NO_HAY.esperar.texto });
 	// Después de esperar: el clic sobre uno mismo sigue siendo esperar un turno.
 	acciones.push({ id: 'descansar', texto: NO_HAY.descansar.texto, motivo: Actividades.motivoParaEmpezar(actor, 'descansar') });
+	if (tile.terreno?.flags.has('AGUA')) {
+		acciones.push(beber(actor, tile));
+	}
+	acciones.push(...recolectar(actor, tile));
+	acciones.push(...accionar(actor, tile));
+	acciones.push(...desarmar(actor, tile));
 	return acciones;
 }
 
@@ -160,14 +227,126 @@ function enOtroTile(actor: Entidad, tile: Tile, distancia: number): AccionPosibl
 	if (tile.terreno?.cerrar) {
 		acciones.push({ ...NO_HAY.cerrar, motivo: adyacente ? motivoParaNoCerrar(actor, tile) : LEJOS });
 	}
+	// Un cofre al lado se abre con el clic, antes de caminar hasta él (CTN-7 de `specs/archivo/contenedores.md`).
+	if (contenedorDe(tile)) acciones.push(abrirContenedor(actor, tile));
+	acciones.push(...barreras(actor, tile));
+	if (adyacente) acciones.push(...accionar(actor, tile));
 	// Con alguien al lado no se camina hasta ahí: se lo ataca o se lo rodea. Lejos, el camino lleva hasta él.
 	if (!adyacente || !tile.actor) {
 		acciones.push(caminar(actor, tile));
 	}
-	if (!adyacente && tile.items.length) {
-		acciones.push({ id: 'recoger', texto: `Pick up ${ tile.itemDeArriba.nombreConCantidad() }`, motivo: ENCIMA });
+	if (!adyacente && tile.itemVisible) {
+		acciones.push({ id: 'recoger', texto: `Pick up ${ tile.itemVisible.nombreConCantidad() }`, motivo: ENCIMA });
+	}
+	// Después de caminar: el clic en el agua poco profunda entra; en la profunda, bebe.
+	if (tile.terreno?.flags.has('AGUA')) {
+		acciones.push(adyacente ? beber(actor, tile) : { ...NO_HAY.beber, motivo: LEJOS });
+	}
+	acciones.push(...recolectar(actor, tile));
+	acciones.push(...romper(actor, tile));
+	acciones.push(...desarmar(actor, tile));
+	if (!adyacente) acciones.push(...accionar(actor, tile));
+	if (adyacente && Fuego.puedeArder(tile)) {
+		acciones.push({ id: 'incendiar', texto: `Set fire to the ${ tile.terreno.nombreComp?.nombre ?? tile.terreno.id }`, motivo: motivoParaNoIncendiar(actor, tile) });
 	}
 	return acciones;
+}
+
+/**
+ * Recolectar el recurso del tile, si tiene uno (REC-8), con el texto de los datos (`Chop down the tree`) y el motivo si no
+ * se puede (lejos, sin la herramienta). Empezarlo la pone en curso: la recolección sigue en los próximos turnos.
+ */
+function recolectar(actor: Entidad, tile: Tile): AccionPosible[] {
+	const recurso = recursoDe(tile);
+	if (!recurso) return [];
+	const motivo = motivoParaNoRecolectar(actor, tile) ?? Actividades.motivoParaEmpezar(actor, 'recolectar', {
+		origen: tile.posicion, parte: recurso.parte, recurso: recurso.definicion.id,
+	});
+	const accion: AccionPosible = { id: 'recolectar', texto: recurso.recoleccion.accion };
+	return [motivo ? { ...accion, motivo } : accion];
+}
+
+/**
+ * Desarmar lo del tile, si se desarma (DES-4 de `specs/archivo/construccion-y-muebles.md`: `Take apart the straw bed`), con el motivo
+ * si no se puede (lejos, sin la herramienta). Empezarlo la pone en curso: sigue en los próximos turnos.
+ */
+function desarmar(actor: Entidad, tile: Tile): AccionPosible[] {
+	const desarmable = desarmableDe(tile);
+	if (!desarmable) return [];
+	const motivo = motivoParaNoDesarmar(actor, tile) ?? Actividades.motivoParaEmpezar(actor, 'desarmar', {
+		origen: tile.posicion, parte: desarmable.parte, recurso: desarmable.definicion.id,
+	});
+	const accion: AccionPosible = { id: 'desarmar', texto: `Take apart the ${ desarmable.definicion.nombreComp?.nombre ?? desarmable.definicion.id }` };
+	return [motivo ? { ...accion, motivo } : accion];
+}
+
+/**
+ * Abrir el contenedor del tile (CTN-7 de `specs/archivo/contenedores.md`): `Open the wooden chest`, con el motivo si no lo alcanza
+ * (lejos, alguien encima, cerrado con llave).
+ */
+function abrirContenedor(actor: Entidad, tile: Tile): AccionPosible {
+	const nombre = contenedorDe(tile).nombreComp?.nombre ?? contenedorDe(tile).id;
+	const motivo = motivoParaNoAlcanzar(actor, tile);
+	const accion: AccionPosible = { id: 'abrirContenedor', texto: `Open the ${ nombre }` };
+	return motivo ? { ...accion, motivo } : accion;
+}
+
+/**
+ * Las de una puerta con llave, una que se cierra con llave o una trabada (CER-6, TRA-3 de `specs/archivo/cerraduras-y-barreras.md`), y
+ * las de un cofre cerrado con llave (CTC-2 de `specs/archivo/contenedores.md`), con sus motivos, que dicen qué falta: abrirle la
+ * cerradura con la llave (o, sin ella, con qué más se abre), forzarla con una ganzúa o una pata de cabra, cerrarla con
+ * llave, destrabarla. Abrir con la llave y destrabar pueden ser la acción por defecto: van antes de caminar.
+ */
+function barreras(actor: Entidad, tile: Tile): AccionPosible[] {
+	const terreno = tile.terreno;
+	const acciones: AccionPosible[] = [];
+	const cerradura = cerraduraDe(tile);
+	if (cerradura) {
+		const cosa = queTieneLaCerradura(tile);
+		const abrirConLlave = cerradura.parte === 'feature' ? { ...NO_HAY.abrirConLlave, texto: `Unlock the ${ cosa }` } : NO_HAY.abrirConLlave;
+		acciones.push({ ...abrirConLlave, motivo: motivoParaNoAbrirConLlave(actor, tile) });
+		acciones.push(forzar(actor, tile, 'ganzua'), forzar(actor, tile, 'palanca'));
+	}
+	if (terreno?.cerrarConLlave) {
+		acciones.push({ ...NO_HAY.cerrarConLlave, motivo: motivoParaNoCerrarConLlave(actor, tile) });
+	}
+	if (terreno?.tranca) {
+		acciones.push({ ...NO_HAY.destrabar, motivo: motivoParaNoDestrabar(actor, tile) });
+	}
+	return acciones;
+}
+
+/** Forzar la cerradura con una ganzúa o una pata de cabra (CER-6): una actividad, con su motivo si no se puede. */
+function forzar(actor: Entidad, tile: Tile, metodo: MetodoDeForzar): AccionPosible {
+	const accion = metodo === 'ganzua' ? NO_HAY.forzarCerradura : NO_HAY.forzarConPalanca;
+	const motivo = motivoParaNoForzar(actor, tile, metodo) ?? Actividades.motivoParaEmpezar(actor, 'forzar', { origen: tile.posicion, metodo });
+	const cosa = queTieneLaCerradura(tile);
+	// La pata de cabra abre lo que tenga la cerradura: `Pry the wooden chest open` (CTC-2).
+	const texto = metodo === 'palanca' && cosa && cosa !== 'door' ? `Pry the ${ cosa } open` : accion.texto;
+	return { id: accion.id, texto, motivo };
+}
+
+/**
+ * Romper el terreno del tile (ROM-5), si se rompe y no se puede pasar (una puerta cerrada, una pared de madera): una
+ * actividad, con el nombre del terreno (`Break down the closed door`) y su motivo si no se puede.
+ */
+function romper(actor: Entidad, tile: Tile): AccionPosible[] {
+	const terreno = tile.terreno;
+	if (!terreno?.romper || !terreno.flags.has('INTRANSITABLE')) return [];
+	const motivo = motivoParaNoRomper(actor, tile) ?? Actividades.motivoParaEmpezar(actor, 'romper', { origen: tile.posicion, recurso: terreno.id });
+	return [{ id: 'romper', texto: textoDeRomper(terreno.id), motivo }];
+}
+
+/** Accionar el mecanismo de la feature del tile (MEC-2): con el texto de los datos (`Pull the lever`). */
+function accionar(actor: Entidad, tile: Tile): AccionPosible[] {
+	const mecanismo = tile.feature?.mecanismo;
+	if (!mecanismo) return [];
+	return [{ id: 'accionar', texto: mecanismo.accion, motivo: motivoParaNoAccionar(actor, tile) }];
+}
+
+/** Beber del agua del tile (el del actor o uno de al lado): una actividad, con su motivo si no se puede. */
+function beber(actor: Entidad, tile: Tile): AccionPosible {
+	return { id: 'beber', texto: NO_HAY.beber.texto, motivo: Actividades.motivoParaEmpezar(actor, 'beber', { origen: tile.posicion }) };
 }
 
 /** Por qué no puede arrojarle algo al otro actor: no es su enemigo o no lleva nada que pueda arrojar. */
@@ -189,23 +368,34 @@ function caminar(actor: Entidad, tile: Tile): AccionPosible {
 
 function motivoParaNoCaminar(actor: Entidad, tile: Tile): string | undefined {
 	if (!actor.visionComp?.memoria?.has(tile)) return 'You don\'t know what\'s there.';
-	const puertaQuePuedeAbrir = puedeAbrir(actor, tile);
-	if (tile.terreno?.flags.has('INTRANSITABLE') && !puertaQuePuedeAbrir) return 'You can\'t get through.';
+	if (tile.terreno?.flags.has('INTRANSITABLE') && !atraviesaSinRomper(actor, tile)) return 'You can\'t get through.';
 	return caminoConocido(actor, tile) ? undefined : 'You don\'t know a way there.';
 }
 
 /**
  * Un camino hasta el tile solo por tiles que el actor recuerda (la memoria incluye los visibles): no revela el terreno
- * que no vio. Abre puertas si el actor puede. `null` si no hay.
+ * que no vio. Pasa por las puertas que el actor abre, les abre la cerradura con la llave o destraba de su lado (IAB-4 de
+ * `specs/archivo/cerraduras-y-barreras.md`; nunca las rompe). Rodea el fuego que ve, salvo en el destino (FUE-4 de
+ * `specs/archivo/luz-y-fuego.md`: si eligió entrar, entra). `null` si no hay.
  */
 function caminoConocido(actor: Entidad, tile: Tile): Tile[] | null {
 	const memoria = actor.visionComp?.memoria;
 	if (!memoria) return null;
+	const visibles = actor.visionComp.tilesVisibles;
 	const camino = aStar(obtenerGlobal(actor.posicion), obtenerGlobal(tile.posicion), {
-		puedePasar: (paso) => memoria.has(paso),
-		abrePuertas: actor.flags.has('ABRE_PUERTAS'),
+		puedePasar: (paso) => memoria.has(paso) && (paso === tile || !(visibles?.has(paso) && paso.quema())),
+		atravesar: atravesarPara(actor, { rompe: false }),
 	});
 	return camino?.map((posicion) => Mapa.obtenerTile(obtenerLocal(posicion))) ?? null;
+}
+
+/**
+ * Si el actor puede pasar por el terreno intransitable del tile sin romperlo, desde alguno de sus vecinos (una puerta
+ * trabada se destraba solo de un lado: el camino llega por ahí).
+ */
+function atraviesaSinRomper(actor: Entidad, tile: Tile): boolean {
+	const formas = Mapa.obtenerTilesAdyacentes(tile.posicion).map((vecino) => comoAtravesar(actor, tile, vecino.posicion));
+	return formas.some((forma) => forma && forma !== 'romper');
 }
 
 function motivoParaNoAbrir(actor: Entidad, tile: Tile): string | undefined {

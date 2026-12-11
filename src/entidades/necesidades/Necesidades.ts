@@ -1,0 +1,150 @@
+import { DatosNecesidad, DatosUmbral } from '../../datos/esquemas/necesidades';
+import Mapa from '../../mapa/Mapa';
+import { Eventos } from '../../utils/eventos/Eventos';
+// `Morir` y no `Acciones`: el `EventManager` importa este archivo, y un ciclo con `Acciones` dejaría algo en `undefined`.
+import Morir from '../acciones/Morir';
+import { duerme } from '../actividades/durmiendo';
+import { Efectos } from '../efectos/Efectos';
+import type Entidad from '../Entidad';
+import { razaDe } from '../razas/razas';
+import { RegistroDeNecesidades } from './RegistroDeNecesidades';
+
+/** Al aire libre (en la superficie), dormir repone el cansancio a este ritmo (DOR-2). */
+export const EFICACIA_AL_AIRE_LIBRE = 0.75;
+
+const MS_POR_MINUTO = 60_000;
+
+/**
+ * Las necesidades (spec `specs/archivo/necesidades.md`): hambre, sed y cansancio. El estado es cuánto le falta al actor de
+ * cada una (`actor.carencias`, en minutos de juego), que crece con el reloj (el `EventManager` llama a `avanzar` con el
+ * costo de cada acción) y baja al comer, beber o dormir. Cada umbral aplica su efecto (permanente: lo quita la
+ * necesidad al cambiar de umbral) y, en el extremo, el actor muere. El umbral en que está se deduce del efecto que
+ * tiene: no hay más estado que guardar.
+ */
+export namespace Necesidades {
+
+	/** Los datos de la necesidad. Lanza `Necesidad desconocida: <id>` si no existe. */
+	export function obtener(id: string): DatosNecesidad {
+		return RegistroDeNecesidades.obtener(id);
+	}
+
+	/** Las necesidades que tiene el actor, en el orden de los datos: las de su definición, sin las que su raza no tiene. */
+	export function de(actor: Entidad): DatosNecesidad[] {
+		const propias = actor.necesidades ?? [];
+		return RegistroDeNecesidades.todas().filter(({ id }) => propias.includes(id) && ritmo(actor, id) > 0);
+	}
+
+	/**
+	 * Lo que multiplica su raza el ritmo al que crece la necesidad (RAN-1 de `specs/archivo/razas.md`): 1 sin raza o si la raza no
+	 * dice nada; 0 si la raza no la tiene.
+	 */
+	export function ritmo(actor: Entidad, id: string): number {
+		return razaDe(actor)?.necesidades?.[id] ?? 1;
+	}
+
+	/** Las carencias con que empieza un actor nuevo (el `inicial` de cada una), o `undefined` si no tiene necesidades. */
+	export function iniciales(actor: Entidad): Record<string, number> | undefined {
+		const necesidades = de(actor);
+		if (necesidades.length === 0) return undefined;
+		return Object.fromEntries(necesidades.map(({ id, inicial }) => [id, inicial]));
+	}
+
+	/**
+	 * El factor de lo que baja durmiendo donde está el actor (CAMA-1 de `specs/archivo/construccion-y-muebles.md`): el `cama.descanso`
+	 * de la feature de su tile, si es una cama; si no, `EFICACIA_AL_AIRE_LIBRE` en la superficie o 1 bajo tierra.
+	 */
+	export function eficaciaDelDescanso(actor: Entidad): number {
+		if (!actor.posicion) return 1;
+		const cama = Mapa.obtenerTile(actor.posicion).feature?.cama;
+		if (cama) return cama.descanso;
+		return actor.posicion.cz === 0 ? EFICACIA_AL_AIRE_LIBRE : 1;
+	}
+
+	/** Cuánto le falta de la necesidad, en minutos, o `undefined` si no la tiene. */
+	export function carencia(actor: Entidad, id: string): number | undefined {
+		return actor.carencias?.[id];
+	}
+
+	/** El número del umbral en que está la carencia (1 el primero), o 0 si no alcanza ninguno o no la tiene. */
+	export function nivel(actor: Entidad, id: string): number {
+		const valor = carencia(actor, id);
+		if (valor === undefined) return 0;
+		return obtener(id).umbrales.filter(({ desde }) => valor >= desde).length;
+	}
+
+	/** El umbral en que está, o `null`. */
+	export function umbral(actor: Entidad, id: string): DatosUmbral | null {
+		const numero = nivel(actor, id);
+		return numero > 0 ? obtener(id).umbrales[numero - 1] : null;
+	}
+
+	/** Si el efecto es el de un umbral de alguna necesidad (la vista no lo repite en la lista de efectos). */
+	export function esEfectoDeNecesidad(idEfecto: string): boolean {
+		return RegistroDeNecesidades.todas().some(({ umbrales }) => umbrales.some(({ efecto }) => efecto === idEfecto));
+	}
+
+	/** Los minutos de juego que le quedan hasta morir de la necesidad si nada cambia (despierto), o `undefined`. */
+	export function minutosParaMorir(actor: Entidad, id: string): number | undefined {
+		const valor = carencia(actor, id);
+		if (valor === undefined) return undefined;
+		const { muerte, porMinuto } = obtener(id);
+		return Math.max(0, (muerte.en - valor) / (porMinuto * ritmo(actor, id)));
+	}
+
+	/**
+	 * Hace pasar `milisegundos` de juego para las necesidades del actor (NECA-2): cada una crece `porMinuto` o, si
+	 * duerme, cambia `porMinutoDurmiendo` (lo que crece, por el `ritmo` de su raza; lo que baja rinde `eficaciaDelDescanso`:
+	 * menos en la superficie, más en una cama), sin bajar de 0. Después actualiza los umbrales y, si alguna llegó a su `muerte.en`, lo mata (NECA-4): sale del mapa y de la
+	 * cola, y se emite `muerte` con la causa.
+	 */
+	export function avanzar(actor: Entidad, milisegundos: number): void {
+		const carencias = actor.carencias;
+		if (!carencias) return;
+		const minutos = milisegundos / MS_POR_MINUTO;
+		const durmiendo = duerme(actor);
+		const eficacia = eficaciaDelDescanso(actor);
+		for (const necesidad of de(actor)) {
+			let cambio = durmiendo ? necesidad.porMinutoDurmiendo : necesidad.porMinuto;
+			cambio *= cambio < 0 ? eficacia : ritmo(actor, necesidad.id);
+			carencias[necesidad.id] = Math.max(0, (carencias[necesidad.id] ?? necesidad.inicial) + (cambio * minutos));
+		}
+		for (const necesidad of de(actor)) {
+			actualizarUmbral(actor, necesidad);
+			if (carencias[necesidad.id] >= necesidad.muerte.en && morir(actor, necesidad)) return;
+		}
+	}
+
+	/** Baja la carencia de la necesidad esos minutos, sin bajar de 0, y actualiza su umbral (NECA-5). Sin ella, nada. */
+	export function aliviar(actor: Entidad, id: string, minutos: number): void {
+		const valor = carencia(actor, id);
+		if (valor === undefined) return;
+		actor.carencias[id] = Math.max(0, valor - minutos);
+		actualizarUmbral(actor, obtener(id));
+	}
+
+	/**
+	 * Si el efecto que tiene no es el del umbral en que está, lo cambia (NECA-3): quita el anterior, aplica el nuevo y
+	 * emite `necesidad`.
+	 */
+	function actualizarUmbral(actor: Entidad, necesidad: DatosNecesidad): void {
+		const actual = umbral(actor, necesidad.id);
+		const indiceActual = actual ? necesidad.umbrales.indexOf(actual) : -1;
+		const indiceAnterior = necesidad.umbrales.findIndex(({ efecto }) => Efectos.tiene(actor, efecto));
+		if (indiceActual === indiceAnterior) return;
+		if (indiceAnterior >= 0) Efectos.quitar(actor, necesidad.umbrales[indiceAnterior].efecto);
+		if (actual) Efectos.aplicar(actor, actual.efecto);
+		Eventos.emitir('necesidad', { actor, necesidad, umbral: actual, empeoro: indiceActual > indiceAnterior });
+	}
+
+	/** Lo mata de la necesidad, si estaba vivo. Devuelve si murió. */
+	function morir(actor: Entidad, necesidad: DatosNecesidad): boolean {
+		if (actor.aiComp && !actor.aiComp.estaActivo) return false;
+		const salud = actor.statsComp?.salud;
+		if (salud) salud.actual = 0;
+		const tile = Mapa.obtenerTile(actor.posicion);
+		Morir(actor);
+		Eventos.emitir('muerte', { objetivo: actor, tile, causa: necesidad.muerte.causa });
+		return true;
+	}
+
+}

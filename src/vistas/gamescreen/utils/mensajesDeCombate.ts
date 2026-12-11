@@ -1,3 +1,4 @@
+import { Efectos } from '../../../entidades/efectos/Efectos';
 import Entidad from '../../../entidades/Entidad';
 import Tile from '../../../mapa/Tile';
 import { useStore } from '../../../store/store';
@@ -95,7 +96,20 @@ function crearMensajeDeAtaque(ataque: EventosDeJuego['ataque']): MensajeConsola 
 	else if (ataque.objetivo === jugador) color = COLORES_DE_ATAQUE.recibido;
 	const mensaje = new MensajeConsola();
 	mensaje.agregar({ texto: textoDeAtaque(ataque, jugador), estilos: { color, fontWeight: ataque.critico ? 'bold' : undefined } });
+	const heridas = textoDeHeridas(ataque, jugador);
+	if (heridas) mensaje.agregar({ texto: ` ${ heridas }`, estilos: { color } });
 	return mensaje;
+}
+
+/**
+ * Lo que le hizo el golpe a otro actor además del daño (HERI-4 de `specs/archivo/heridas-y-enfermedades.md`): `The goblin is bleeding
+ * and wounded.` Los del jugador los avisa `mensajesDeEfectos`, con su tratamiento.
+ */
+export function textoDeHeridas({ objetivo, efectos }: Pick<EventosDeJuego['ataque'], 'objetivo' | 'efectos'>, jugador: Entidad | null): string | undefined {
+	if (objetivo === jugador || !efectos?.length) return undefined;
+	const nombres = efectos.map((id) => Efectos.obtener(id).nombre);
+	const lista = nombres.length === 1 ? nombres[0] : `${ nombres.slice(0, -1).join(', ') } and ${ nombres[nombres.length - 1] }`;
+	return `The ${ objetivo.nombreComp.nombre } is ${ lista }.`;
 }
 
 /** El jugador participa en el combate o ve el tile donde pasa. */

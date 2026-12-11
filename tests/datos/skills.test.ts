@@ -111,7 +111,7 @@ describe('los datos del juego (SKD-3, SKD-4)', () => {
 		const ids = RegistroDeSkills.todas().map(({ id }) => id);
 
 		expect(ids).toEqual(cargados.skills.map(({ id }) => id));
-		expect(ids).toEqual(['desarmado', 'armas_cortas', 'armas_largas', 'hachas', 'contundentes', 'lanzas', 'arcos', 'arrojar', 'escudos', 'esquiva']);
+		expect(ids).toEqual(['desarmado', 'armas_cortas', 'armas_largas', 'hachas', 'contundentes', 'lanzas', 'arcos', 'arrojar', 'escudos', 'esquiva', 'recoleccion', 'cerrajeria', 'carpinteria', 'sastreria', 'cocina', 'herbolaria', 'herreria']);
 		expect(Object.isFrozen(RegistroDeSkills.obtener('esquiva').porNivel[0])).toBe(true);
 	});
 

@@ -1,0 +1,37 @@
+import { NIVEL_MAXIMO_DE_SKILL } from '../../entidades/skills/niveles';
+import { esquemaModificador } from './componentes';
+import { esquemaId } from './definiciones';
+import { esquemaActitud } from './facciones';
+import { z } from './zod';
+
+const textoNoVacio = z.string().regex(/\S/, { error: 'no puede estar vacío' });
+
+/** Un modificador de la raza: como los de los efectos, pero que cambie algo (ni una suma de 0 ni un multiplicador de 0). */
+const esquemaModificadorDeRaza = esquemaModificador.superRefine((modificador, contexto) => {
+	if (modificador.valor === 0) {
+		contexto.addIssue({ code: 'custom', path: ['valor'], message: 'no puede ser 0' });
+	}
+});
+
+/**
+ * Una raza de `razas.json` (spec `specs/archivo/razas.md`, RAD-1). No es una definición de entidad: no tiene `tipo` ni hereda.
+ * Lo que da se calcula en cada lectura (ver `entidades/razas/razas.ts`): solo el id de la raza es estado del actor.
+ */
+export const esquemaRaza = z.strictObject({
+	/** Único entre las razas. La fuente de sus modificadores es `raza:<id>`. */
+	id: esquemaId,
+	/** Lo que se muestra (`dwarf`), en minúscula: la interfaz la pone en mayúscula al principio de una línea. */
+	nombre: textoNoVacio,
+	/** Qué es, en una frase para el jugador. */
+	descripcion: textoNoVacio,
+	/** Lo que cambia en los stats: lo natural del personaje (no lleva marca de cambio en la interfaz). */
+	modificadores: z.array(esquemaModificadorDeRaza).optional(),
+	/** El nivel con que empieza en cada skill, por id (al crear al actor recibe esa experiencia). */
+	skills: z.record(esquemaId, z.number().int().min(1).max(NIVEL_MAXIMO_DE_SKILL)).optional(),
+	/** Lo que multiplica el ritmo al que crece cada necesidad, por id. 0: la raza no la tiene. */
+	necesidades: z.record(esquemaId, z.number().nonnegative()).optional(),
+	/** La actitud de cada facción, por id, hacia los de esta raza: reemplaza a la que tendría con su facción. */
+	relaciones: z.record(esquemaId, esquemaActitud).optional(),
+});
+
+export type DatosRaza = z.infer<typeof esquemaRaza>;

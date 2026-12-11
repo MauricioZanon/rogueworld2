@@ -1,5 +1,6 @@
-import { DatosArma, DatosArmadura, DatosArrojadizo, DatosNombre, DatosRender, DatosUso } from '../datos/esquemas/componentes';
+import { DatosArma, DatosArmadura, DatosArrojadizo, DatosCualidades, DatosLectura, DatosLuzItem, DatosNombre, DatosRecoleccion, DatosRender, DatosUso } from '../datos/esquemas/componentes';
 import { Flag } from '../types/types';
+import { Tiempo } from '../utils/tiempo/Tiempo';
 import { ContadorDeInstancias } from './contadorDeInstancias';
 import Definiciones from './Definiciones';
 import Entidad from './Entidad';
@@ -19,6 +20,18 @@ export default class Item {
 	/** Único en la partida, del mismo contador que los actores (ver `ContadorDeInstancias`). */
 	public readonly idInstancia: number;
 	private _cantidad: number;
+	/**
+	 * Un item de luz (`luzComp`, spec `specs/archivo/luz-y-fuego.md`, ANT-1): si está encendido y cuánto combustible le queda, en ms
+	 * de juego (empieza lleno). Estado de la instancia: los cambian `luces.ts` y las acciones de encender, apagar y
+	 * recargar. Sin `luzComp`, `false` y 0.
+	 */
+	public encendida = false;
+	public restante = 0;
+	/**
+	 * Un item perecedero (spec `specs/archivo/heridas-y-enfermedades.md`, POD-1): cuándo se pudre, en ms del reloj de la partida
+	 * (`Tiempo.obtenerTranscurrido`). Estado de la instancia, que se guarda. Sin `perecedero`, `undefined`.
+	 */
+	public vence: number | undefined;
 
 	/** Lanza un error si el id no es de un item, o si la cantidad no es válida para él (ver `validarCantidad`). */
 	public constructor(idDefinicion: string, idInstancia: number, cantidad = 1) {
@@ -29,6 +42,34 @@ export default class Item {
 		}
 		this.validarCantidad(cantidad);
 		this._cantidad = cantidad;
+		this.restante = this.combustibleMaximo;
+		const perecedero = this.perecedero;
+		this.vence = perecedero === undefined ? undefined : Tiempo.obtenerTranscurrido() + (perecedero * 1000);
+	}
+
+	/** Segundos de juego que tarda en pudrirse uno nuevo, o `undefined` si no se pudre. */
+	public get perecedero(): number | undefined {
+		return this.definicion.perecedero;
+	}
+
+	/** Si el reloj llegó a `vence` (POD-1). Un item que no es perecedero nunca está podrido. */
+	public get podrido(): boolean {
+		return this.vence !== undefined && Tiempo.obtenerTranscurrido() >= this.vence;
+	}
+
+	/** Los ms de juego que le faltan para pudrirse (0 si ya está podrido), o `undefined` si no se pudre. */
+	public get restanteParaPudrirse(): number | undefined {
+		return this.vence === undefined ? undefined : Math.max(0, this.vence - Tiempo.obtenerTranscurrido());
+	}
+
+	/** Si da luz encendido y equipado (la antorcha, el farol). */
+	public get luzComp(): DatosLuzItem | undefined {
+		return this.definicion.luzComp as DatosLuzItem | undefined;
+	}
+
+	/** El combustible lleno de un item de luz, en ms de juego (0 si no es una luz). */
+	public get combustibleMaximo(): number {
+		return (this.luzComp?.duracion ?? 0) * 1000;
 	}
 
 	/** La definición compartida e inmutable. Se busca por id en cada lectura: ve los datos recargados. */
@@ -76,6 +117,21 @@ export default class Item {
 		return this.definicion.arrojadizoComp;
 	}
 
+	/** Si sirve de herramienta: sus cualidades con su nivel (ver `herramientas.ts`). */
+	public get cualidades(): DatosCualidades | undefined {
+		return this.definicion.cualidades;
+	}
+
+	/** Si se lee: qué recetas enseña y cuánto tarda (ver `lectura.ts`). */
+	public get lecturaComp(): DatosLectura | undefined {
+		return this.definicion.lecturaComp;
+	}
+
+	/** Si es un recurso (un cadáver que se carnea): lo que da y con qué (ver `recoleccion.ts`). */
+	public get recoleccion(): DatosRecoleccion | undefined {
+		return this.definicion.recoleccion;
+	}
+
 	/** Si varias unidades forman una pila. */
 	public get apilable(): boolean {
 		return !!this.definicion.apilable;
@@ -96,29 +152,55 @@ export default class Item {
 		return this.pesoUnitario * this._cantidad;
 	}
 
-	/** El nombre visible para esa cantidad: el nombre para 1 y `<cantidad> <plural>` para más (`5 arrows`). */
+	/**
+	 * El nombre visible para esa cantidad: el nombre para 1 y `<cantidad> <plural>` para más (`5 arrows`). Una luz dice
+	 * su estado (LUZI-5 de `specs/archivo/luz-y-fuego.md`): `torch (lit, 52 min)`, `lantern (empty)`, `torch (52 min)`; uno
+	 * podrido, que lo está (HERI-5 de `specs/archivo/heridas-y-enfermedades.md`): `bread (rotten)`.
+	 */
 	public nombreConCantidad(cantidad = this._cantidad): string {
 		const { nombre, plural } = this.nombreComp;
-		return cantidad === 1 ? nombre : `${ cantidad } ${ plural ?? nombre }`;
+		const base = cantidad === 1 ? nombre : `${ cantidad } ${ plural ?? nombre }`;
+		const estado = this.podrido ? 'rotten' : this.estadoDeLaLuz();
+		return estado ? `${ base } (${ estado })` : base;
 	}
 
-	/** Si `otro` se puede juntar con este: otra instancia, apilable, de la misma definición. */
+	/** `lit, 52 min`, `empty` o lo que le queda si se usó; nada si no es una luz o está nueva y apagada. */
+	private estadoDeLaLuz(): string | undefined {
+		if (!this.luzComp) return undefined;
+		if (this.restante <= 0) return 'empty';
+		// Como el resto de la interfaz (`tiempoRestante`): minutos hasta la hora, después horas.
+		const minutos = Math.ceil(this.restante / 60_000);
+		const queda = minutos < 60 ? `${ minutos } min` : `${ Math.ceil(this.restante / 3_600_000) } h`;
+		if (this.encendida) return `lit, ${ queda }`;
+		return this.restante < this.combustibleMaximo ? queda : undefined;
+	}
+
+	/**
+	 * Si `otro` se puede juntar con este: otra instancia, apilable, de la misma definición y, si es perecedera, las dos
+	 * podridas o las dos no (POD-2 de `specs/archivo/heridas-y-enfermedades.md`).
+	 */
 	public apilaCon(otro: Item): boolean {
-		return otro !== this && this.apilable && otro.idDefinicion === this.idDefinicion;
+		return otro !== this && this.apilable && otro.idDefinicion === this.idDefinicion && otro.podrido === this.podrido;
 	}
 
-	/** Le suma la cantidad de `otro`, que no se vuelve a usar. Lanza un error si no apila con él. */
+	/**
+	 * Le suma la cantidad de `otro`, que no se vuelve a usar. Si son perecederas, la pila se pudre en el promedio de los
+	 * dos `vence`, pesado por la cantidad (POD-2). Lanza un error si no apila con él.
+	 */
 	public juntar(otro: Item): void {
 		if (!this.apilaCon(otro)) {
 			throw new Error(`No se puede juntar ${ otro.idDefinicion } ${ otro.idInstancia } con ${ this.idDefinicion } ${ this.idInstancia }`);
+		}
+		if (this.vence !== undefined && otro.vence !== undefined) {
+			this.vence = Math.round(((this.vence * this._cantidad) + (otro.vence * otro._cantidad)) / (this._cantidad + otro._cantidad));
 		}
 		this._cantidad += otro._cantidad;
 	}
 
 	/**
 	 * Separa esa cantidad de la pila: con la cantidad completa devuelve este mismo item; con menos, se la resta y
-	 * devuelve un item nuevo, con otro id de instancia. Lanza un error si la cantidad no es entera o está fuera de
-	 * 1..`cantidad`.
+	 * devuelve un item nuevo, con otro id de instancia (y el mismo `vence`). Lanza un error si la cantidad no es entera o
+	 * está fuera de 1..`cantidad`.
 	 */
 	public separar(cantidad: number): Item {
 		if (!this.esCantidadValida(cantidad)) {
@@ -126,7 +208,10 @@ export default class Item {
 		}
 		if (cantidad === this._cantidad) return this;
 		this._cantidad -= cantidad;
-		return new Item(this.idDefinicion, ContadorDeInstancias.siguiente(), cantidad);
+		const parte = new Item(this.idDefinicion, ContadorDeInstancias.siguiente(), cantidad);
+		// La parte se pudre cuando se pudría la pila (POD-2).
+		parte.vence = this.vence;
+		return parte;
 	}
 
 	/** Si se puede mover esa cantidad de la pila: un entero de 1 a `cantidad`. */

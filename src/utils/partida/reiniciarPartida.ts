@@ -11,6 +11,7 @@ import { Tiempo } from '../tiempo/Tiempo';
 export function reiniciarEstadoDePartida(): void {
 	// Sin esto, el jugador y los goblins de una partida anterior seguirían en la cola de turnos.
 	EventManager.reiniciar();
+	// También vacía los fuegos y las fuentes de luz, que son de sus tiles.
 	Mapa.reiniciar();
 	Tiempo.reiniciar();
 	ContadorDeInstancias.reiniciar();

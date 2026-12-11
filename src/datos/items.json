@@ -1,5 +1,19 @@
 [
 	{
+		"id": "cadaver",
+		"abstracto": true,
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "corpse"
+		},
+		"renderComp": {
+			"simbolo": "%",
+			"colorSimbolo": "#a05050"
+		},
+		"peso": 1,
+		"perecedero": 86400
+	},
+	{
 		"id": "daga_oxidada",
 		"tipo": "ITEM",
 		"nombreComp": {
@@ -10,18 +24,39 @@
 			"colorSimbolo": "#a8836a"
 		},
 		"peso": 0.5,
+		"cualidades": {
+			"CORTAR": 1
+		},
 		"armaComp": {
 			"daño": {
 				"min": 2,
 				"max": 6
 			},
-			"skill": "armas_cortas"
+			"skill": "armas_cortas",
+			"alGolpear": [
+				{
+					"chance": 20,
+					"efectos": [
+						"sangrado",
+						"herida"
+					]
+				}
+			]
 		},
 		"arrojadizoComp": {
 			"daño": {
 				"min": 1,
 				"max": 4
-			}
+			},
+			"alGolpear": [
+				{
+					"chance": 20,
+					"efectos": [
+						"sangrado",
+						"herida"
+					]
+				}
+			]
 		}
 	},
 	{
@@ -35,12 +70,24 @@
 			"colorSimbolo": "#d6dde4"
 		},
 		"peso": 1.5,
+		"cualidades": {
+			"CORTAR": 1
+		},
 		"armaComp": {
 			"daño": {
 				"min": 3,
 				"max": 7
 			},
-			"skill": "armas_cortas"
+			"skill": "armas_cortas",
+			"alGolpear": [
+				{
+					"chance": 25,
+					"efectos": [
+						"sangrado",
+						"herida"
+					]
+				}
+			]
 		}
 	},
 	{
@@ -54,12 +101,24 @@
 			"colorSimbolo": "#e8eef4"
 		},
 		"peso": 3,
+		"cualidades": {
+			"CORTAR": 1
+		},
 		"armaComp": {
 			"daño": {
 				"min": 3,
 				"max": 8
 			},
-			"skill": "armas_largas"
+			"skill": "armas_largas",
+			"alGolpear": [
+				{
+					"chance": 30,
+					"efectos": [
+						"sangrado",
+						"herida"
+					]
+				}
+			]
 		}
 	},
 	{
@@ -115,6 +174,10 @@
 			"colorSimbolo": "#b5bcc4"
 		},
 		"peso": 2,
+		"cualidades": {
+			"TALAR": 2,
+			"CORTAR": 1
+		},
 		"armaComp": {
 			"daño": {
 				"min": 3,
@@ -126,6 +189,15 @@
 					"stat": "punteria",
 					"tipo": "suma",
 					"valor": -1
+				}
+			],
+			"alGolpear": [
+				{
+					"chance": 25,
+					"efectos": [
+						"sangrado",
+						"herida"
+					]
 				}
 			]
 		}
@@ -147,13 +219,31 @@
 				"max": 9
 			},
 			"skill": "lanzas",
-			"dosManos": true
+			"dosManos": true,
+			"alGolpear": [
+				{
+					"chance": 25,
+					"efectos": [
+						"sangrado",
+						"herida"
+					]
+				}
+			]
 		},
 		"arrojadizoComp": {
 			"daño": {
 				"min": 2,
 				"max": 7
-			}
+			},
+			"alGolpear": [
+				{
+					"chance": 25,
+					"efectos": [
+						"sangrado",
+						"herida"
+					]
+				}
+			]
 		}
 	},
 	{
@@ -182,6 +272,15 @@
 				"alcance": 8,
 				"municion": [
 					"flecha"
+				],
+				"alGolpear": [
+					{
+						"chance": 30,
+						"efectos": [
+							"sangrado",
+							"herida"
+						]
+					}
 				]
 			}
 		}
@@ -255,16 +354,62 @@
 		}
 	},
 	{
+		"id": "bolsa_fibra",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "fiber sack"
+		},
+		"renderComp": {
+			"simbolo": "[",
+			"colorSimbolo": "#c8b98a"
+		},
+		"peso": 0.5,
+		"armaduraComp": {
+			"ranura": "espalda",
+			"modificadores": [
+				{
+					"stat": "pesoMaximo",
+					"tipo": "suma",
+					"valor": 6
+				}
+			]
+		}
+	},
+	{
+		"id": "mochila_cuero",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "leather backpack"
+		},
+		"renderComp": {
+			"simbolo": "[",
+			"colorSimbolo": "#8b5a2b"
+		},
+		"peso": 1.5,
+		"armaduraComp": {
+			"ranura": "espalda",
+			"modificadores": [
+				{
+					"stat": "pesoMaximo",
+					"tipo": "suma",
+					"valor": 15
+				}
+			]
+		}
+	},
+	{
 		"id": "hueso",
 		"tipo": "ITEM",
 		"nombreComp": {
-			"nombre": "bone"
+			"nombre": "bone",
+			"plural": "bones"
 		},
 		"renderComp": {
 			"simbolo": "-",
 			"colorSimbolo": "#e3dcc2"
 		},
-		"peso": 0.2
+		"peso": 0.2,
+		"apilable": true
 	},
 	{
 		"id": "pan",
@@ -281,8 +426,13 @@
 			"verbo": "comer",
 			"efectos": [
 				"saciado"
-			]
-		}
+			],
+			"alivia": {
+				"hambre": 300
+			},
+			"tiempo": 60
+		},
+		"perecedero": 432000
 	},
 	{
 		"id": "hierba_curativa",
@@ -334,7 +484,52 @@
 		"usoComp": {
 			"verbo": "beber",
 			"quitaEfectos": [
-				"veneno"
+				"veneno",
+				"intoxicacion"
+			]
+		}
+	},
+	{
+		"id": "venda",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "bandage",
+			"plural": "bandages"
+		},
+		"renderComp": {
+			"simbolo": "=",
+			"colorSimbolo": "#e8e2d0"
+		},
+		"peso": 0.05,
+		"apilable": true,
+		"usoComp": {
+			"verbo": "usar",
+			"quitaEfectos": [
+				"sangrado"
+			]
+		}
+	},
+	{
+		"id": "milenrama",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "sprig of yarrow",
+			"plural": "sprigs of yarrow"
+		},
+		"renderComp": {
+			"simbolo": "%",
+			"colorSimbolo": "#e6e0a8"
+		},
+		"peso": 0.02,
+		"apilable": true,
+		"perecedero": 432000,
+		"usoComp": {
+			"verbo": "comer",
+			"quitaEfectos": [
+				"herida",
+				"infeccion",
+				"septicemia",
+				"fiebre_de_tumba"
 			]
 		}
 	},
@@ -401,7 +596,763 @@
 		"apilable": true,
 		"usoComp": {
 			"verbo": "comer",
-			"curacion": 1
+			"curacion": 1,
+			"alivia": {
+				"hambre": 15,
+				"sed": 5
+			},
+			"tiempo": 5
+		},
+		"perecedero": 259200
+	},
+	{
+		"id": "frasco_agua",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "flask of water",
+			"plural": "flasks of water"
+		},
+		"renderComp": {
+			"simbolo": "!",
+			"colorSimbolo": "#7cc0e8"
+		},
+		"peso": 0.5,
+		"apilable": true,
+		"usoComp": {
+			"verbo": "beber",
+			"alivia": {
+				"sed": 240
+			},
+			"tiempo": 10
 		}
+	},
+	{
+		"id": "antorcha",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "torch",
+			"plural": "torches"
+		},
+		"renderComp": {
+			"simbolo": "(",
+			"colorSimbolo": "#d08a3c"
+		},
+		"peso": 0.5,
+		"luzComp": {
+			"radio": 5,
+			"duracion": 3600,
+			"prendeFuego": true
+		}
+	},
+	{
+		"id": "farol",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "lantern"
+		},
+		"renderComp": {
+			"simbolo": "(",
+			"colorSimbolo": "#e8d27a"
+		},
+		"peso": 1.5,
+		"luzComp": {
+			"radio": 7,
+			"duracion": 14400,
+			"recarga": "aceite"
+		}
+	},
+	{
+		"id": "aceite",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "flask of lamp oil",
+			"plural": "flasks of lamp oil"
+		},
+		"renderComp": {
+			"simbolo": "!",
+			"colorSimbolo": "#d9c25a"
+		},
+		"peso": 0.5,
+		"apilable": true
+	},
+	{
+		"id": "yesquero",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "tinderbox"
+		},
+		"renderComp": {
+			"simbolo": "(",
+			"colorSimbolo": "#9c9c9c"
+		},
+		"flags": [
+			"ENCENDEDOR"
+		],
+		"peso": 0.2
+	},
+	{
+		"id": "pico",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "pickaxe"
+		},
+		"renderComp": {
+			"simbolo": "\\",
+			"colorSimbolo": "#a7adb4"
+		},
+		"peso": 4,
+		"cualidades": {
+			"CAVAR": 2
+		},
+		"armaComp": {
+			"daño": {
+				"min": 2,
+				"max": 7
+			},
+			"skill": "contundentes",
+			"dosManos": true
+		}
+	},
+	{
+		"id": "pala",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "shovel"
+		},
+		"renderComp": {
+			"simbolo": "\\",
+			"colorSimbolo": "#9c8a6e"
+		},
+		"peso": 2.5,
+		"cualidades": {
+			"CAVAR": 1
+		},
+		"armaComp": {
+			"daño": {
+				"min": 1,
+				"max": 4
+			},
+			"skill": "contundentes",
+			"dosManos": true
+		}
+	},
+	{
+		"id": "llave_mausoleo",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "mausoleum key"
+		},
+		"renderComp": {
+			"simbolo": "-",
+			"colorSimbolo": "#e0c070"
+		},
+		"peso": 0.05
+	},
+	{
+		"id": "ganzua",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "lockpick",
+			"plural": "lockpicks"
+		},
+		"renderComp": {
+			"simbolo": "-",
+			"colorSimbolo": "#b5bcc4"
+		},
+		"peso": 0.02,
+		"apilable": true,
+		"cualidades": {
+			"GANZUA": 1
+		}
+	},
+	{
+		"id": "pata_de_cabra",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "crowbar"
+		},
+		"renderComp": {
+			"simbolo": ")",
+			"colorSimbolo": "#8f949a"
+		},
+		"peso": 2.5,
+		"cualidades": {
+			"HACER_PALANCA": 1
+		},
+		"armaComp": {
+			"daño": {
+				"min": 2,
+				"max": 5
+			},
+			"skill": "contundentes"
+		}
+	},
+	{
+		"id": "tronco",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "log",
+			"plural": "logs"
+		},
+		"renderComp": {
+			"simbolo": "=",
+			"colorSimbolo": "#8b5a2b"
+		},
+		"peso": 5,
+		"apilable": true
+	},
+	{
+		"id": "rama",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "branch",
+			"plural": "branches"
+		},
+		"renderComp": {
+			"simbolo": "/",
+			"colorSimbolo": "#a0703c"
+		},
+		"peso": 0.5,
+		"apilable": true
+	},
+	{
+		"id": "fibra",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "plant fiber",
+			"plural": "plant fibers"
+		},
+		"renderComp": {
+			"simbolo": "~",
+			"colorSimbolo": "#9cc46a"
+		},
+		"peso": 0.05,
+		"apilable": true
+	},
+	{
+		"id": "mineral_hierro",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "chunk of iron ore",
+			"plural": "chunks of iron ore"
+		},
+		"renderComp": {
+			"simbolo": "*",
+			"colorSimbolo": "#b0715a"
+		},
+		"peso": 1,
+		"apilable": true
+	},
+	{
+		"id": "cadaver_conejo",
+		"copiaDe": "cadaver",
+		"nombreComp": {
+			"nombre": "rabbit corpse"
+		},
+		"renderComp": {
+			"simbolo": "%",
+			"colorSimbolo": "#c8b89a"
+		},
+		"peso": 2,
+		"recoleccion": {
+			"accion": "Butcher the rabbit corpse",
+			"gerundio": "Butchering the rabbit corpse",
+			"herramienta": {
+				"cualidad": "CORTAR",
+				"nivel": 1
+			},
+			"tiempo": 300,
+			"da": [
+				{
+					"id": "carne_cruda",
+					"cantidad": 1
+				},
+				{
+					"id": "hueso",
+					"cantidad": 1
+				}
+			]
+		}
+	},
+	{
+		"id": "cadaver_ciervo",
+		"copiaDe": "cadaver",
+		"nombreComp": {
+			"nombre": "deer corpse"
+		},
+		"renderComp": {
+			"simbolo": "%",
+			"colorSimbolo": "#b07a46"
+		},
+		"peso": 60,
+		"recoleccion": {
+			"accion": "Butcher the deer corpse",
+			"gerundio": "Butchering the deer corpse",
+			"herramienta": {
+				"cualidad": "CORTAR",
+				"nivel": 1
+			},
+			"tiempo": 1800,
+			"da": [
+				{
+					"id": "carne_cruda",
+					"cantidad": {
+						"min": 6,
+						"max": 9
+					}
+				},
+				{
+					"id": "cuero",
+					"cantidad": 2
+				},
+				{
+					"id": "hueso",
+					"cantidad": {
+						"min": 3,
+						"max": 5
+					}
+				}
+			]
+		}
+	},
+	{
+		"id": "cadaver_jabali",
+		"copiaDe": "cadaver",
+		"nombreComp": {
+			"nombre": "boar corpse"
+		},
+		"renderComp": {
+			"simbolo": "%",
+			"colorSimbolo": "#7a5c48"
+		},
+		"peso": 70,
+		"recoleccion": {
+			"accion": "Butcher the boar corpse",
+			"gerundio": "Butchering the boar corpse",
+			"herramienta": {
+				"cualidad": "CORTAR",
+				"nivel": 1
+			},
+			"tiempo": 1800,
+			"da": [
+				{
+					"id": "carne_cruda",
+					"cantidad": {
+						"min": 7,
+						"max": 10
+					}
+				},
+				{
+					"id": "cuero",
+					"cantidad": 2
+				},
+				{
+					"id": "hueso",
+					"cantidad": {
+						"min": 3,
+						"max": 5
+					}
+				}
+			]
+		}
+	},
+	{
+		"id": "cadaver_lobo",
+		"copiaDe": "cadaver",
+		"nombreComp": {
+			"nombre": "wolf corpse"
+		},
+		"renderComp": {
+			"simbolo": "%",
+			"colorSimbolo": "#9a9a9a"
+		},
+		"peso": 35,
+		"recoleccion": {
+			"accion": "Butcher the wolf corpse",
+			"gerundio": "Butchering the wolf corpse",
+			"herramienta": {
+				"cualidad": "CORTAR",
+				"nivel": 1
+			},
+			"tiempo": 1200,
+			"da": [
+				{
+					"id": "carne_cruda",
+					"cantidad": {
+						"min": 3,
+						"max": 5
+					}
+				},
+				{
+					"id": "cuero",
+					"cantidad": 1
+				},
+				{
+					"id": "hueso",
+					"cantidad": {
+						"min": 2,
+						"max": 3
+					}
+				}
+			]
+		}
+	},
+	{
+		"id": "cadaver_oso",
+		"copiaDe": "cadaver",
+		"nombreComp": {
+			"nombre": "bear corpse"
+		},
+		"renderComp": {
+			"simbolo": "%",
+			"colorSimbolo": "#6b4a2f"
+		},
+		"peso": 200,
+		"recoleccion": {
+			"accion": "Butcher the bear corpse",
+			"gerundio": "Butchering the bear corpse",
+			"herramienta": {
+				"cualidad": "CORTAR",
+				"nivel": 1
+			},
+			"tiempo": 3600,
+			"da": [
+				{
+					"id": "carne_cruda",
+					"cantidad": {
+						"min": 15,
+						"max": 20
+					}
+				},
+				{
+					"id": "cuero",
+					"cantidad": {
+						"min": 3,
+						"max": 4
+					}
+				},
+				{
+					"id": "hueso",
+					"cantidad": {
+						"min": 6,
+						"max": 8
+					}
+				}
+			]
+		}
+	},
+	{
+		"id": "cadaver_goblin",
+		"copiaDe": "cadaver",
+		"nombreComp": {
+			"nombre": "goblin corpse"
+		},
+		"renderComp": {
+			"simbolo": "%",
+			"colorSimbolo": "#963955"
+		},
+		"peso": 30
+	},
+	{
+		"id": "cadaver_zombi",
+		"copiaDe": "cadaver",
+		"nombreComp": {
+			"nombre": "zombie corpse"
+		},
+		"renderComp": {
+			"simbolo": "%",
+			"colorSimbolo": "#7f9c5a"
+		},
+		"peso": 60
+	},
+	{
+		"id": "carne_cruda",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "chunk of raw meat",
+			"plural": "chunks of raw meat"
+		},
+		"renderComp": {
+			"simbolo": "%",
+			"colorSimbolo": "#d4545a"
+		},
+		"peso": 0.5,
+		"apilable": true,
+		"usoComp": {
+			"verbo": "comer",
+			"alivia": {
+				"hambre": 120
+			},
+			"tiempo": 60
+		},
+		"perecedero": 86400
+	},
+	{
+		"id": "cuero",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "hide",
+			"plural": "hides"
+		},
+		"renderComp": {
+			"simbolo": "~",
+			"colorSimbolo": "#a0703c"
+		},
+		"peso": 2,
+		"apilable": true
+	},
+	{
+		"id": "cuchillo_piedra",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "stone knife",
+			"plural": "stone knives"
+		},
+		"renderComp": {
+			"simbolo": ")",
+			"colorSimbolo": "#a39d8f"
+		},
+		"peso": 0.3,
+		"cualidades": {
+			"CORTAR": 1
+		},
+		"armaComp": {
+			"daño": {
+				"min": 1,
+				"max": 4
+			},
+			"skill": "armas_cortas",
+			"alGolpear": [
+				{
+					"chance": 10,
+					"efectos": [
+						"sangrado",
+						"herida"
+					]
+				}
+			]
+		}
+	},
+	{
+		"id": "hacha_piedra",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "stone axe",
+			"plural": "stone axes"
+		},
+		"renderComp": {
+			"simbolo": ")",
+			"colorSimbolo": "#9c9384"
+		},
+		"peso": 1.5,
+		"cualidades": {
+			"TALAR": 1,
+			"CORTAR": 1
+		},
+		"armaComp": {
+			"daño": {
+				"min": 2,
+				"max": 6
+			},
+			"skill": "hachas",
+			"modificadores": [
+				{
+					"stat": "punteria",
+					"tipo": "suma",
+					"valor": -1
+				}
+			],
+			"alGolpear": [
+				{
+					"chance": 15,
+					"efectos": [
+						"sangrado",
+						"herida"
+					]
+				}
+			]
+		}
+	},
+	{
+		"id": "carne_asada",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "piece of roasted meat",
+			"plural": "pieces of roasted meat"
+		},
+		"renderComp": {
+			"simbolo": "%",
+			"colorSimbolo": "#a8643a"
+		},
+		"peso": 0.4,
+		"apilable": true,
+		"usoComp": {
+			"verbo": "comer",
+			"curacion": 1,
+			"alivia": {
+				"hambre": 240
+			},
+			"tiempo": 60
+		},
+		"perecedero": 259200
+	},
+	{
+		"id": "cataplasma_milenrama",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "yarrow poultice",
+			"plural": "yarrow poultices"
+		},
+		"renderComp": {
+			"simbolo": "!",
+			"colorSimbolo": "#8fbf6a"
+		},
+		"peso": 0.1,
+		"apilable": true,
+		"usoComp": {
+			"verbo": "usar",
+			"quitaEfectos": [
+				"sangrado",
+				"herida",
+				"infeccion"
+			],
+			"efectos": [
+				"regeneracion"
+			]
+		},
+		"perecedero": 172800
+	},
+	{
+		"id": "libro_flecheria",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "fletcher's handbook",
+			"plural": "fletcher's handbooks"
+		},
+		"renderComp": {
+			"simbolo": "?",
+			"colorSimbolo": "#a0703c"
+		},
+		"peso": 0.6,
+		"lecturaComp": {
+			"recetas": [
+				"flechas",
+				"arco_corto"
+			],
+			"tiempo": 3600
+		}
+	},
+	{
+		"id": "libro_herbolaria",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "herbal",
+			"plural": "herbals"
+		},
+		"renderComp": {
+			"simbolo": "?",
+			"colorSimbolo": "#6fa05a"
+		},
+		"peso": 0.5,
+		"lecturaComp": {
+			"recetas": [
+				"cataplasma_milenrama"
+			],
+			"tiempo": 1800
+		}
+	},
+	{
+		"id": "patron_armadura_cuero",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "leather armor pattern",
+			"plural": "leather armor patterns"
+		},
+		"renderComp": {
+			"simbolo": "?",
+			"colorSimbolo": "#c8b48c"
+		},
+		"peso": 0.1,
+		"lecturaComp": {
+			"recetas": [
+				"armadura_cuero"
+			],
+			"tiempo": 1200,
+			"soloDibujos": true
+		}
+	},
+	{
+		"id": "martillo_piedra",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "stone hammer",
+			"plural": "stone hammers"
+		},
+		"renderComp": {
+			"simbolo": ")",
+			"colorSimbolo": "#8f887a"
+		},
+		"peso": 1,
+		"cualidades": {
+			"MARTILLAR": 1
+		},
+		"armaComp": {
+			"daño": {
+				"min": 1,
+				"max": 4
+			},
+			"skill": "contundentes"
+		}
+	},
+	{
+		"id": "martillo",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "hammer",
+			"plural": "hammers"
+		},
+		"renderComp": {
+			"simbolo": ")",
+			"colorSimbolo": "#b5bcc4"
+		},
+		"peso": 1.2,
+		"cualidades": {
+			"MARTILLAR": 2
+		},
+		"armaComp": {
+			"daño": {
+				"min": 2,
+				"max": 5
+			},
+			"skill": "contundentes"
+		}
+	},
+	{
+		"id": "lingote_hierro",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "iron ingot",
+			"plural": "iron ingots"
+		},
+		"renderComp": {
+			"simbolo": "=",
+			"colorSimbolo": "#c0c4cc"
+		},
+		"peso": 1,
+		"apilable": true
+	},
+	{
+		"id": "clavo",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "nail",
+			"plural": "nails"
+		},
+		"renderComp": {
+			"simbolo": ",",
+			"colorSimbolo": "#a9adb3"
+		},
+		"peso": 0.01,
+		"apilable": true
 	}
 ]

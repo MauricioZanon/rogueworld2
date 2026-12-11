@@ -101,7 +101,7 @@ describe('el antídoto (USOA-1, USOA-2)', () => {
 	});
 
 	test('sin veneno | no te haría nada', () => {
-		expect(motivoParaNoUsar(jugador, darle('antidoto'))).toBe('It wouldn\'t do anything: you aren\'t poisoned.');
+		expect(motivoParaNoUsar(jugador, darle('antidoto'))).toBe('It wouldn\'t do anything: you aren\'t poisoned or sick.');
 	});
 
 });

@@ -1,6 +1,8 @@
 import Acciones from '../../../entidades/acciones/Acciones';
 import Entidad from '../../../entidades/Entidad';
-import { RANURAS, Ranura, itemEn, itemsParaLaRanura, ocupanteDe } from '../../../entidades/equipo';
+import {
+	RANURAS, Ranura, itemEn, itemsParaLaRanura, motivoParaNoEquipar, motivoParaNoQuitar, ocupanteDe
+} from '../../../entidades/equipo';
 import Item from '../../../entidades/Item';
 import { useStore } from '../../../store/store';
 import { EventManager } from '../../../utils/event-manager/eventManager';
@@ -10,7 +12,11 @@ import {
 import { Tecla, comandoDeTecla, teclasDe } from './teclas';
 
 /** Un item que se puede poner en una ranura, con su lugar en el inventario y qué cambiaría (EQI-4). */
-export type CandidatoMostrado = { indice: number; nombre: string; simbolo: string; color: string; comparacion: string[] };
+export type CandidatoMostrado = {
+	indice: number; nombre: string; simbolo: string; color: string; comparacion: string[];
+	/** Por qué no se lo puede poner (MOC-2 de `specs/archivo/contenedores.md`: quitaría una mochila cargando de más). */
+	motivo?: string;
+};
 
 /** Una ranura como la muestra la ventana de equipo (EQI-1). */
 export type RanuraMostrada = {
@@ -23,6 +29,8 @@ export type RanuraMostrada = {
 	motivo?: string;
 	/** Los items del inventario que van en ella. */
 	candidatos: CandidatoMostrado[];
+	/** Por qué no se puede quitar lo que tiene (MOC-2 de `specs/archivo/contenedores.md`: una mochila, cargando de más). */
+	motivoParaQuitar?: string;
 };
 
 export type VistaEquipo = { ataque: string; armadura: string; explicacionArmadura: string; ranuras: RanuraMostrada[] };
@@ -77,10 +85,13 @@ export function vistaDelEquipo(jugador: Entidad): VistaEquipo {
 			simbolo: item.renderComp.simbolo,
 			color: item.renderComp.colorSimbolo,
 			comparacion: comparacionParaMostrar(jugador, item),
+			...(motivoParaNoEquipar(jugador, item) ? { motivo: motivoParaNoEquipar(jugador, item) } : {}),
 		}));
 		const mostrada: RanuraMostrada = { ranura, letra: letras[i], nombre: NOMBRES_DE_RANURAS[ranura], candidatos };
 		if (puesto) {
 			mostrada.item = puesto.nombreComp.nombre;
+			const motivoParaQuitar = motivoParaNoQuitar(jugador, ranura);
+			if (motivoParaQuitar) mostrada.motivoParaQuitar = motivoParaQuitar;
 		} else if (ocupante) {
 			mostrada.item = `${ ocupante.nombreComp.nombre } (two-handed)`;
 			mostrada.motivo = `It's taken by the ${ ocupante.nombreComp.nombre }, which uses both hands.`;

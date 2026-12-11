@@ -3,6 +3,8 @@ import { useHistory } from 'react-router-dom';
 import { VentanaAbierta, useStore } from '../../../store/store';
 import DialogoDeConfirmacion from '../../componentes/DialogoDeConfirmacion';
 import MenuContextual from './MenuContextual';
+import VentanaContenedores from './VentanaContenedores';
+import VentanaCrafteo from './VentanaCrafteo';
 import VentanaAyuda from './VentanaAyuda';
 import VentanaDescansar from './VentanaDescansar';
 import VentanaEquipo from './VentanaEquipo';
@@ -12,8 +14,11 @@ import VentanaPersonaje from './VentanaPersonaje';
 import VentanaRecogerParte from './VentanaRecogerParte';
 import { Partida } from '../../../utils/partida/Partida';
 import { MensajeConsola } from '../utils/MensajeConsola';
+import { entrarAlFuego } from '../controllers/accionesDelJugador';
+import { preguntaComerPodrido, usarItem } from '../controllers/controlInventario';
 
 const PREGUNTA_ABANDONAR = 'Save the game and go back to the menu?';
+const PREGUNTA_ENTRAR_AL_FUEGO = 'Walk into the fire?';
 
 /** Dibuja sobre el mapa la ventana abierta del store, si hay una. */
 export default function CapaDeVentanas(): React.JSX.Element | null {
@@ -28,6 +33,8 @@ export default function CapaDeVentanas(): React.JSX.Element | null {
 			return <VentanaInventario vista={ ventana } />;
 		case 'menuContextual':
 			return <MenuContextual menu={ ventana } />;
+		case 'contenedores':
+			return <VentanaContenedores vista={ ventana } />;
 		case 'recogerParte':
 			return <VentanaRecogerParte posicion={ ventana.posicion } />;
 		case 'descansar':
@@ -36,10 +43,32 @@ export default function CapaDeVentanas(): React.JSX.Element | null {
 			return <VentanaEquipo />;
 		case 'personaje':
 			return <VentanaPersonaje />;
+		case 'crafteo':
+			return <VentanaCrafteo />;
 		case 'ayuda':
 			return <VentanaAyuda />;
 		case 'opciones':
 			return <VentanaOpciones />;
+		case 'entrarAlFuego':
+			return (
+				<DialogoDeConfirmacion
+					pregunta={ PREGUNTA_ENTRAR_AL_FUEGO }
+					alResponder={ (si) => {
+						useStore.getState().setVentana(null);
+						if (si) entrarAlFuego(ventana.accion, ventana.posicion);
+					} }
+				/>
+			);
+		case 'comerPodrido':
+			return (
+				<DialogoDeConfirmacion
+					pregunta={ preguntaComerPodrido(ventana.indice) }
+					alResponder={ (si) => {
+						useStore.getState().setVentana(null);
+						if (si) usarItem(ventana.indice, { confirmado: true });
+					} }
+				/>
+			);
 		case 'abandonar':
 			return (
 				<DialogoDeConfirmacion

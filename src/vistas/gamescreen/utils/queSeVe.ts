@@ -6,14 +6,16 @@ import Tile from '../../../mapa/Tile';
  * - `visible`: como es ahora, con sus actores y la luz;
  * - `recordado`: en gris, con el símbolo que tenía la última vez que se vio y sin actores;
  * - `desconocido`: nunca se vio, no se dibuja.
+ *
+ * Dormido (`durmiendo`, DOR-5 de `specs/archivo/necesidades.md`), no se ve nada: lo visible se dibuja como recordado.
  */
 export type Vista =
 	| { tipo: 'visible' }
 	| { tipo: 'recordado'; simbolo: string }
 	| { tipo: 'desconocido' };
 
-export function queSeVe(tile: Tile, vision: VisionComp): Vista {
-	if (vision.tilesVisibles?.has(tile)) {
+export function queSeVe(tile: Tile, vision: VisionComp, durmiendo = false): Vista {
+	if (!durmiendo && vision.tilesVisibles?.has(tile)) {
 		return { tipo: 'visible' };
 	}
 	const simbolo = vision.memoria?.get(tile);

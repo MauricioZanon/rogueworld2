@@ -1,3 +1,4 @@
+import { soloConPan } from '../inventarioDePrueba';
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import React from 'react';
 import { MemoryRouter, Route } from 'react-router-dom';
@@ -70,7 +71,7 @@ beforeEach(() => {
 	}
 	EventManager.reiniciar();
 	Eventos.reiniciar();
-	jugador = EntidadFactory.crearEntidad('jugador');
+	jugador = soloConPan(EntidadFactory.crearEntidad('jugador'));
 	tile(1, 1).actor = jugador;
 	useStore.getState().usarComoPlayer(jugador);
 	useStore.setState({ mirada: null, accionPendiente: null, ventana: null, mensajesConsola: [], itemsAqui: [] });

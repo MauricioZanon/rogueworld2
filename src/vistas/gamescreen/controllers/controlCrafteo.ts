@@ -1,0 +1,168 @@
+import { CATEGORIAS_DE_RECETAS, CategoriaDeReceta, DatosReceta } from '../../../datos/esquemas/recetas';
+import {
+	ComponenteDelPlan, cantidadDe, duracionDeCrafteo, motivoParaNoCraftear, nivelDeCualidadCerca, nombreDeLaReceta, planDeReceta,
+	seConstruye, textoDeCerca, textoDeEncender, textoDeLaHerramienta, textoDelComponente, tieneCerca, tieneElNivel
+} from '../../../entidades/crafteo/crafteo';
+import { recetasConocidas } from '../../../entidades/crafteo/conocimiento';
+import { RegistroDeRecetas } from '../../../entidades/crafteo/RegistroDeRecetas';
+import Definiciones from '../../../entidades/Definiciones';
+import type Entidad from '../../../entidades/Entidad';
+import Item from '../../../entidades/Item';
+import { tieneConQueEncender } from '../../../entidades/luces';
+import { RegistroDeSkills } from '../../../entidades/skills/RegistroDeSkills';
+import { Skills } from '../../../entidades/skills/Skills';
+import { useStore } from '../../../store/store';
+import { EventManager } from '../../../utils/event-manager/eventManager';
+import { duracionLegible } from '../utils/describirActividad';
+import { describirItem } from '../utils/describirItem';
+
+/**
+ * La pantalla de crafteo (spec `specs/archivo/recetas-y-crafteo.md`, punto 4): qué recetas mostrar, en qué orden, con qué motivo y con
+ * qué detalle. Sin React: lo usa `VentanaCrafteo`.
+ */
+
+/** Cómo se llama cada categoría en la pantalla. */
+export const NOMBRES_DE_CATEGORIAS: Record<CategoriaDeReceta, string> = {
+	herramientas: 'Tools',
+	armas: 'Weapons',
+	ropa: 'Clothing',
+	comida: 'Food',
+	medicina: 'Medicine',
+	fuego: 'Light and fire',
+	materiales: 'Materials',
+	construccion: 'Building',
+	muebles: 'Furniture',
+};
+
+/** La pestaña de todas las categorías. */
+export const TODAS = 'All';
+
+export const GRUPO_SE_PUEDE = 'Can make';
+export const GRUPO_FALTA = 'Missing something';
+
+/** Cómo se aprenden otras recetas: debajo de la lista (API-1 de `specs/archivo/aprender-recetas.md`). */
+export const PISTA_PARA_APRENDER = 'Learn new recipes by reading books and by practicing crafting skills.';
+
+/** Qué recetas se muestran: las de una categoría (`null`: todas) cuyo nombre contiene la búsqueda. */
+export type FiltroDeRecetas = { categoria: CategoriaDeReceta | null; busqueda: string };
+
+/** Una receta como la muestra la pantalla: el nombre de lo que da, su grupo, por qué no se puede y su detalle. */
+export type RecetaMostrada = { id: string; texto: string; grupo: string; motivo?: string; detalle: string[] };
+
+const SI = '✓';
+const NO = '✗';
+
+/** Abre la pantalla de crafteo (CRI-1). Con la partida terminada, no. */
+export function abrirCrafteo(): void {
+	if (EventManager.partidaTerminada()) return;
+	useStore.getState().setVentana({ tipo: 'crafteo' });
+}
+
+/**
+ * Comando `construir` (CONI-1 de `specs/archivo/construccion-y-muebles.md`): la pantalla de crafteo en la pestaña `Building`. Con la
+ * partida terminada, no.
+ */
+export function abrirConstruccion(): void {
+	if (EventManager.partidaTerminada()) return;
+	useStore.getState().setVentana({ tipo: 'crafteo', categoria: 'construccion' });
+}
+
+/**
+ * Las pestañas: todas (`null`) y las categorías que tienen recetas que el actor conoce (API-1 de `specs/archivo/aprender-recetas.md`),
+ * en el orden de `CATEGORIAS_DE_RECETAS`.
+ */
+export function categoriasDeLaPantalla(actor: Entidad): (CategoriaDeReceta | null)[] {
+	const conRecetas = new Set(recetasConocidas(actor).map(({ categoria }) => categoria));
+	return [null, ...CATEGORIAS_DE_RECETAS.filter((categoria) => conRecetas.has(categoria))];
+}
+
+/** La pestaña siguiente (Tab), dando la vuelta. */
+export function categoriaSiguiente(actor: Entidad, actual: CategoriaDeReceta | null): CategoriaDeReceta | null {
+	const categorias = categoriasDeLaPantalla(actor);
+	return categorias[(categorias.indexOf(actual) + 1) % categorias.length];
+}
+
+/** `All`, `Tools`... */
+export function nombreDeLaCategoria(categoria: CategoriaDeReceta | null): string {
+	return categoria === null ? TODAS : NOMBRES_DE_CATEGORIAS[categoria];
+}
+
+/** `Stone axe`, `5 arrows`. */
+function conMayuscula(texto: string): string {
+	return `${ texto.charAt(0).toUpperCase() }${ texto.slice(1) }`;
+}
+
+/**
+ * Las recetas que muestra la pantalla (CRI-2): las que conoce el actor (API-1 de `specs/archivo/aprender-recetas.md`) que pasan el
+ * filtro, primero las que puede hacer con lo que tiene cerca y después las demás, con el motivo; cada grupo en el orden
+ * de los datos.
+ */
+export function recetasParaLaPantalla(actor: Entidad, { categoria, busqueda }: FiltroDeRecetas): RecetaMostrada[] {
+	const buscada = busqueda.trim().toLowerCase();
+	const mostradas = recetasConocidas(actor)
+		.filter((receta) => categoria === null || receta.categoria === categoria)
+		.filter((receta) => nombreDeLaReceta(receta).toLowerCase().includes(buscada))
+		.map((receta): RecetaMostrada => {
+			const motivo = motivoParaNoCraftear(actor, receta);
+			return {
+				id: receta.id,
+				texto: conMayuscula(nombreDeLaReceta(receta)),
+				grupo: motivo ? GRUPO_FALTA : GRUPO_SE_PUEDE,
+				...(motivo ? { motivo } : {}),
+				detalle: detalleDeLaReceta(actor, receta),
+			};
+		});
+	return [...mostradas.filter(({ motivo }) => !motivo), ...mostradas.filter(({ motivo }) => motivo)];
+}
+
+/**
+ * Lo que se ve al resaltar una receta (CRI-2): qué es lo que da, lo que gasta, las herramientas, lo que pide cerca y la
+ * skill, cada línea con `✓` o `✗` (no solo un color), y cuánto tarda.
+ */
+export function detalleDeLaReceta(actor: Entidad, receta: DatosReceta): string[] {
+	const lineas: string[] = [...describirResultado(receta), 'Components:'];
+	planDeReceta(actor, receta).forEach((componente) => lineas.push(lineaDelComponente(componente)));
+	const requisitos: string[] = [];
+	(receta.herramientas ?? []).forEach(({ cualidad, nivel = 1 }) => {
+		const tiene = nivelDeCualidadCerca(actor, cualidad) >= nivel;
+		requisitos.push(`${ tiene ? SI : NO } ${ textoDeLaHerramienta(cualidad, nivel) }`);
+	});
+	if (receta.encender) requisitos.push(`${ tieneConQueEncender(actor) ? SI : NO } ${ textoDeEncender() }`);
+	if (receta.cerca) requisitos.push(`${ tieneCerca(actor, receta) ? SI : NO } ${ conMayuscula(textoDeCerca(receta.cerca)) }`);
+	if (requisitos.length) lineas.push('Needs:', ...requisitos);
+	if (receta.skill) {
+		const nombre = RegistroDeSkills.obtener(receta.skill).nombre;
+		const tuyo = Skills.nivel(actor, receta.skill);
+		lineas.push(receta.nivel
+			? `${ tieneElNivel(actor, receta) ? SI : NO } Skill: ${ nombre } ${ receta.nivel } (you have ${ tuyo }).`
+			: `Skill: ${ nombre } (you have ${ tuyo }).`);
+	}
+	lineas.push(`Time: ${ duracionLegible(duracionDeCrafteo(actor, receta)) }.`);
+	return lineas;
+}
+
+/** `✓ 2 branches (3 nearby)`, `✗ 2 plant fibers or a flask of lamp oil (0 nearby)`. */
+function lineaDelComponente({ alternativas, elegida, hay }: ComponenteDelPlan): string {
+	const texto = elegida ? cantidadDe(elegida.id, elegida.cantidad) : textoDelComponente(alternativas);
+	return `${ elegida ? SI : NO } ${ texto } (${ hay } nearby)`;
+}
+
+/**
+ * Qué es lo que da la receta: la descripción del item (`describirItem`, con una instancia de lectura que no usa el
+ * contador de instancias) o, si se construye (CONI-7 de `specs/archivo/construccion-y-muebles.md`), dónde va, si bloquea el paso o la
+ * vista, si da luz, si es una cama, qué recetas la piden cerca y si se puede desarmar.
+ */
+function describirResultado(receta: DatosReceta): string[] {
+	const { id, cantidad = 1 } = receta.resultado;
+	if (!seConstruye(receta)) return describirItem(new Item(id, 0, cantidad));
+	const construido = Definiciones.obtener(id);
+	const lineas = ['Built on a free tile next to you.'];
+	if (construido.flags.has('INTRANSITABLE')) lineas.push(construido.flags.has('OPACO') ? 'Blocks the way and the view.' : 'Blocks the way.');
+	if (construido.abrir) lineas.push('A door: it opens and closes.');
+	if (construido.luzComp) lineas.push(`Gives light (radius ${ construido.luzComp.radio }).`);
+	if (construido.cama) lineas.push(`Sleeping on it rests you ${ Math.round((construido.cama.descanso - 1) * 100) }% faster.`);
+	const lasPiden = RegistroDeRecetas.todas().filter((otra) => otra.cerca?.includes(id));
+	if (lasPiden.length) lineas.push(`Needed nearby to make: ${ lasPiden.map(nombreDeLaReceta).join(', ') }.`);
+	if (construido.desarmar) lineas.push('It can be taken apart.');
+	return lineas;
+}

@@ -1,0 +1,316 @@
+import { DatosCantidadDeReceta, DatosReceta } from '../../datos/esquemas/recetas';
+import { Direcciones } from '../../mapa/Direcciones';
+import { itemsAccesibles } from '../contenedores';
+import Mapa from '../../mapa/Mapa';
+import { PosicionLocal, distanciaEntre } from '../../mapa/Posicion';
+import Tile from '../../mapa/Tile';
+import { IdEntidad } from '../../types/types';
+import { Eventos } from '../../utils/eventos/Eventos';
+import { refrescarVisionDelJugador } from '../../utils/FOV/FOV';
+import { CUALIDADES, Cualidad } from '../cualidades';
+import { conoceReceta } from './conocimiento';
+import Definiciones from '../Definiciones';
+import type Entidad from '../Entidad';
+import EntidadFactory from '../EntidadFactory';
+import { conArticulo, ejemploDeHerramienta, nivelDeCualidad } from '../herramientas';
+import { quitarDelInventario } from '../inventario';
+import type Item from '../Item';
+import { tieneConQueEncender } from '../luces';
+import { Obtenido, entregar } from '../recoleccion';
+import { RegistroDeSkills } from '../skills/RegistroDeSkills';
+import { Skills } from '../skills/Skills';
+import { Stats } from '../stats/stats';
+import { Tipo } from '../Tipos';
+
+/**
+ * Craftear (spec `specs/archivo/recetas-y-crafteo.md`, punto 2): qué se puede hacer con lo que hay cerca (el inventario y el suelo del
+ * tile del actor y de los de al lado), cuánto tarda y lo que pasa al terminar. El tiempo lo pasa la actividad `craftear`
+ * (`actividades/craftear.ts`).
+ */
+
+/** Un item cercano y dónde está: en el inventario (sin tile) o en el suelo de ese tile. */
+export type ItemCercano = { item: Item; tile: Tile | null };
+
+/** Un componente de una receta: sus alternativas, la que se usaría si alcanza alguna, y cuánto hay de ella cerca. */
+export type ComponenteDelPlan = {
+	alternativas: readonly DatosCantidadDeReceta[];
+	/** La primera alternativa que alcanza, con su cantidad; `null` si ninguna. */
+	elegida: { id: string; cantidad: number } | null;
+	/** Cuánto hay cerca de la elegida o, si no alcanza ninguna, de la primera (descontando lo que usan los anteriores). */
+	hay: number;
+};
+
+const MS_POR_SEGUNDO = 1000;
+const SEGUNDOS_POR_PUNTO_DE_PRACTICA = 60;
+const NO_PUEDE = 'You can\'t craft.';
+/** Una receta que el actor no conoce (CON-4 de `specs/archivo/aprender-recetas.md`) o que no existe. */
+export const NO_LA_CONOCE = 'You don\'t know how to make that.';
+export const SIN_LUGAR = 'There\'s no room next to you to build it.';
+/** Los motivos de `motivoParaConstruirEn` que no nombran lo que hay en el tile (CONS-2 de `specs/archivo/construccion-y-muebles.md`). */
+export const DONDE_ESTAS = 'You can\'t build where you stand.';
+export const LEJOS = 'It\'s too far away.';
+export const CON_ITEMS = 'Move the items out of the way first.';
+
+/** El actor como lo ven las cuentas de la receta (RCD-3): solo la skill de la receta aplica entre las de crafteo. */
+export function vistaDelCrafteo(actor: Entidad, receta: DatosReceta): Entidad {
+	const vista: Entidad = Object.create(actor);
+	vista.crafteando = receta.skill;
+	return vista;
+}
+
+/** El tile del actor y los de al lado, en ese orden (el de las direcciones). */
+function tilesCercanos(actor: Entidad): Tile[] {
+	return [Mapa.obtenerTile(actor.posicion), ...Direcciones.TODAS.map((direccion) => Mapa.obtenerTile(actor.posicion, direccion))];
+}
+
+/**
+ * Los items que puede usar el actor como componentes (CRA-1): los de su inventario y, de arriba hacia abajo, los del
+ * suelo de su tile y de los de al lado (también adentro de un cofre que no está cerrado con llave: CTN-8 de
+ * `specs/archivo/contenedores.md`), sin los podridos. Lo que tiene puesto no.
+ */
+export function itemsCercanos(actor: Entidad): ItemCercano[] {
+	const cercanos: ItemCercano[] = (actor.inventarioComp?.items ?? []).map((item) => ({ item, tile: null }));
+	if (actor.posicion) {
+		tilesCercanos(actor).forEach((tile) => {
+			[...itemsAccesibles(tile)].reverse().forEach((item) => cercanos.push({ item, tile }));
+		});
+	}
+	return cercanos.filter(({ item }) => !item.podrido);
+}
+
+/** El mayor nivel de la cualidad entre lo que lleva el actor (también puesto) y los items del suelo cercano (CRA-1). */
+export function nivelDeCualidadCerca(actor: Entidad, cualidad: Cualidad): number {
+	const enElSuelo = actor.posicion ? tilesCercanos(actor).flatMap((tile) => [...itemsAccesibles(tile)]) : [];
+	return Math.max(nivelDeCualidad(actor, cualidad), ...enElSuelo.map((item) => item.cualidades?.[cualidad] ?? 0));
+}
+
+/** Cuántas unidades de cada definición hay cerca. */
+function disponibles(actor: Entidad): Map<string, number> {
+	const cuantos = new Map<string, number>();
+	itemsCercanos(actor).forEach(({ item }) => cuantos.set(item.id, (cuantos.get(item.id) ?? 0) + item.cantidad));
+	return cuantos;
+}
+
+/**
+ * Qué usaría la receta (CRA-2): por cada componente, la primera alternativa que alcanza con lo que hay cerca,
+ * descontando lo que ya usan los componentes anteriores (dos componentes de ramas suman).
+ */
+export function planDeReceta(actor: Entidad, receta: DatosReceta): ComponenteDelPlan[] {
+	const quedan = disponibles(actor);
+	return receta.componentes.map((alternativas) => {
+		const elegida = alternativas.find(({ id, cantidad = 1 }) => (quedan.get(id) ?? 0) >= cantidad);
+		if (!elegida) return { alternativas, elegida: null, hay: quedan.get(alternativas[0].id) ?? 0 };
+		const cantidad = elegida.cantidad ?? 1;
+		const hay = quedan.get(elegida.id);
+		quedan.set(elegida.id, hay - cantidad);
+		return { alternativas, elegida: { id: elegida.id, cantidad }, hay };
+	});
+}
+
+/** `2 branches`, `a stone`: una cantidad de una definición, con artículo si es una. */
+export function cantidadDe(id: string, cantidad = 1): string {
+	const { nombre, plural } = Definiciones.obtener(id).nombreComp;
+	return cantidad === 1 ? conArticulo(nombre) : `${ cantidad } ${ plural ?? nombre }`;
+}
+
+/** `2 plant fibers or a flask of lamp oil`: las alternativas de un componente. */
+export function textoDelComponente(alternativas: readonly DatosCantidadDeReceta[]): string {
+	return alternativas.map(({ id, cantidad }) => cantidadDe(id, cantidad)).join(' or ');
+}
+
+/** `a tool to cut (like a rusty dagger)`, `a tool to dig at level 2 (like a pickaxe)`. */
+export function textoDeLaHerramienta(cualidad: Cualidad, nivel = 1): string {
+	const ejemplo = ejemploDeHerramienta(cualidad, nivel);
+	const deNivel = nivel > 1 ? ` at level ${ nivel }` : '';
+	return `a tool to ${ CUALIDADES[cualidad].verbo }${ deNivel }${ ejemplo ? ` (like ${ ejemplo })` : '' }`;
+}
+
+/** `something to light it with (like a tinderbox)`. */
+export function textoDeEncender(): string {
+	const ejemplo = Definiciones.todas().find((definicion) => definicion.tipo === Tipo.ITEM && definicion.flags.has('ENCENDEDOR'));
+	return `something to light it with${ ejemplo ? ` (like ${ conArticulo(ejemplo.nombreComp.nombre) })` : '' }`;
+}
+
+/** `to be next to a campfire, a brazier, a fire or a furnace`. */
+export function textoDeCerca(cerca: readonly string[]): string {
+	const nombres = cerca.map((id) => cantidadDe(id));
+	const lista = nombres.length === 1 ? nombres[0] : `${ nombres.slice(0, -1).join(', ') } or ${ nombres[nombres.length - 1] }`;
+	return `to be next to ${ lista }`;
+}
+
+/** `woodworking 1`: la skill y el nivel que pide la receta. */
+export function textoDeLaSkill(receta: DatosReceta): string {
+	return `${ RegistroDeSkills.obtener(receta.skill).nombre } ${ receta.nivel }`;
+}
+
+/** Si tiene el nivel de skill que pide la receta (sin nivel, siempre). */
+export function tieneElNivel(actor: Entidad, receta: DatosReceta): boolean {
+	return !receta.skill || Skills.nivel(actor, receta.skill) >= (receta.nivel ?? 0);
+}
+
+/** Si tiene cerca una de las features que pide la receta (sin `cerca`, siempre): en su tile o en uno de al lado. */
+export function tieneCerca(actor: Entidad, receta: DatosReceta): boolean {
+	if (!receta.cerca) return true;
+	return !!actor.posicion && tilesCercanos(actor).some((tile) => tile.feature && receta.cerca.includes(tile.feature.id));
+}
+
+/**
+ * Lo que le falta al actor para la receta (CRA-3), en orden: el nivel de la skill, las herramientas, algo con qué
+ * encender, la feature cercana y los componentes. Vacío si tiene todo.
+ */
+export function faltantes(actor: Entidad, receta: DatosReceta): string[] {
+	const faltan: string[] = [];
+	if (!tieneElNivel(actor, receta)) faltan.push(textoDeLaSkill(receta));
+	(receta.herramientas ?? []).forEach(({ cualidad, nivel = 1 }) => {
+		if (nivelDeCualidadCerca(actor, cualidad) < nivel) faltan.push(textoDeLaHerramienta(cualidad, nivel));
+	});
+	if (receta.encender && !tieneConQueEncender(actor)) faltan.push(textoDeEncender());
+	if (!tieneCerca(actor, receta)) faltan.push(textoDeCerca(receta.cerca));
+	planDeReceta(actor, receta)
+		.filter(({ elegida }) => !elegida)
+		.forEach(({ alternativas }) => faltan.push(textoDelComponente(alternativas)));
+	return faltan;
+}
+
+/**
+ * Si la receta se construye (CONS-1 de `specs/archivo/construccion-y-muebles.md`): su resultado es una feature (la fogata, un mueble) o
+ * un terreno (un muro, una puerta), que va en un tile de al lado.
+ */
+export function seConstruye(receta: DatosReceta): boolean {
+	const { tipo } = Definiciones.obtener(receta.resultado.id);
+	return tipo === Tipo.FEATURE || tipo === Tipo.TERRENO;
+}
+
+/**
+ * Por qué el actor no puede construir en ese tile (CONS-2), o `undefined` si puede: tiene que estar al lado (no el
+ * propio), tener piso sin agua y no tener feature, actor ni items.
+ */
+export function motivoParaConstruirEn(actor: Entidad, tile: Tile): string | undefined {
+	if (!actor.posicion) return NO_PUEDE;
+	const distancia = distanciaEntre(actor.posicion, tile.posicion);
+	if (distancia === 0) return DONDE_ESTAS;
+	if (distancia > 1) return LEJOS;
+	const { terreno } = tile;
+	if (!terreno?.flags.has('PISO') || terreno.flags.has('AGUA')) return `You can't build on the ${ nombreDe(terreno) }.`;
+	if (tile.feature) return `There's already ${ conArticulo(nombreDe(tile.feature)) } there.`;
+	if (tile.actor) return `The ${ nombreDe(tile.actor) } is in the way.`;
+	if (tile.items.length) return CON_ITEMS;
+	return undefined;
+}
+
+/** Los tiles de al lado donde el actor puede construir (CONS-2), en el orden de las direcciones. */
+export function lugaresParaConstruir(actor: Entidad): Tile[] {
+	if (!actor.posicion) return [];
+	return Direcciones.TODAS.map((direccion) => Mapa.obtenerTile(actor.posicion, direccion))
+		.filter((tile) => motivoParaConstruirEn(actor, tile) === undefined);
+}
+
+function nombreDe(entidad: Entidad | null | undefined): string {
+	return entidad?.nombreComp?.nombre ?? entidad?.id ?? 'ground';
+}
+
+/**
+ * Por qué el actor no puede hacer la receta ahora (CRA-3, CONS-3), o `undefined` si puede: `Missing: ` y lo que falta
+ * (`Missing: woodworking 1; 2 branches.`) y, si se construye, que haya lugar (en `origen`, si se eligió: el motivo
+ * de ese tile). Antes que nada, que la conozca (CON-4 de `specs/archivo/aprender-recetas.md`).
+ */
+export function motivoParaNoCraftear(actor: Entidad, receta: DatosReceta, origen?: PosicionLocal): string | undefined {
+	if (!actor.inventarioComp || !actor.posicion) return NO_PUEDE;
+	if (!conoceReceta(actor, receta)) return NO_LA_CONOCE;
+	const faltan = faltantes(actor, receta);
+	if (faltan.length) return `Missing: ${ faltan.join('; ') }.`;
+	if (!seConstruye(receta)) return undefined;
+	if (origen) return motivoParaConstruirEn(actor, Mapa.obtenerTile(origen));
+	return lugaresParaConstruir(actor).length ? undefined : SIN_LUGAR;
+}
+
+/** Cuánto tarda el actor en hacer la receta, en ms (CRA-4): el `tiempo` de los datos dividido por su ritmo de crafteo para ella. */
+export function duracionDeCrafteo(actor: Entidad, receta: DatosReceta): number {
+	return Math.round(receta.tiempo * MS_POR_SEGUNDO * 100 / Stats.valor(vistaDelCrafteo(actor, receta), 'ritmoDeCrafteo'));
+}
+
+/** Los puntos de práctica que da terminarla (CRA-7): uno por minuto del tiempo de los datos, al menos uno. */
+export function puntosDePractica(receta: DatosReceta): number {
+	return Math.max(1, Math.round(receta.tiempo / SEGUNDOS_POR_PUNTO_DE_PRACTICA));
+}
+
+/** El verbo de la receta en inglés: el de los datos o, por defecto, `make` (`build` para lo que se construye). */
+export function verboDeLaReceta(receta: DatosReceta): string {
+	return receta.verbo ?? (seConstruye(receta) ? 'build' : 'make');
+}
+
+/** `stone axe`, `5 arrows`: lo que da la receta, sin artículo. */
+export function nombreDeLaReceta(receta: DatosReceta): string {
+	const { id, cantidad = 1 } = receta.resultado;
+	const { nombre, plural } = Definiciones.obtener(id).nombreComp;
+	return cantidad === 1 ? nombre : `${ cantidad } ${ plural ?? nombre }`;
+}
+
+/**
+ * `arrows`, `short bow`: lo que da la receta sin la cantidad, en plural si da más de uno; con `articulo`, `a short bow`
+ * (para decir qué se aprende: spec `specs/archivo/aprender-recetas.md`, API-3, API-4).
+ */
+export function loQueHaceLaReceta(receta: DatosReceta, { articulo = false } = {}): string {
+	const { id, cantidad = 1 } = receta.resultado;
+	const { nombre, plural } = Definiciones.obtener(id).nombreComp;
+	if (cantidad > 1) return plural ?? nombre;
+	return articulo ? conArticulo(nombre) : nombre;
+}
+
+/** `make a stone axe`, `build a campfire`, `cook a piece of roasted meat`: la acción de la receta. */
+export function accionDeLaReceta(receta: DatosReceta): string {
+	return `${ verboDeLaReceta(receta) } ${ cantidadDe(receta.resultado.id, receta.resultado.cantidad) }`;
+}
+
+/** `Making a stone axe`: la acción en gerundio, con mayúscula (para el panel de la actividad). */
+export function gerundioDeLaReceta(receta: DatosReceta): string {
+	const verbo = verboDeLaReceta(receta);
+	const gerundio = /[^e]e$/.test(verbo) ? `${ verbo.slice(0, -1) }ing` : `${ verbo }ing`;
+	return `${ gerundio.charAt(0).toUpperCase() }${ gerundio.slice(1) } ${ cantidadDe(receta.resultado.id, receta.resultado.cantidad) }`;
+}
+
+/**
+ * Termina la receta (CRA-7): gasta los componentes del plan (primero los del inventario, después los del suelo, en el
+ * orden de `itemsCercanos`), da el resultado (un item, al inventario lo que entra y el resto al suelo del actor; una
+ * feature o un terreno, en el tile de `origen`: CONS-4 de `specs/archivo/construccion-y-muebles.md`), emite `craftear` y practica la
+ * skill. No mira los motivos: eso lo hace la actividad.
+ */
+export function completarCrafteo(actor: Entidad, receta: DatosReceta, origen?: PosicionLocal): Obtenido {
+	const cercanos = itemsCercanos(actor);
+	planDeReceta(actor, receta).forEach(({ elegida }) => gastar(actor, cercanos, elegida.id, elegida.cantidad));
+	const { id, cantidad = 1 } = receta.resultado;
+	let obtenido: Obtenido = { obtenidos: [], enElSuelo: [] };
+	let tile: Tile | undefined;
+	if (seConstruye(receta)) {
+		tile = Mapa.obtenerTile(origen);
+		const construido = EntidadFactory.obtenerDefinicion(id as IdEntidad);
+		if (construido.tipo === Tipo.TERRENO) {
+			tile.terreno = construido;
+		} else {
+			tile.feature = construido;
+		}
+		// Un muro tapa lo de atrás; una feature cambia lo que se recuerda del tile.
+		refrescarVisionDelJugador(tile, actor.flags.has('JUGADOR') ? actor : undefined);
+	} else {
+		obtenido = entregar(actor, [EntidadFactory.crearItem(id as IdEntidad, cantidad)]);
+	}
+	Eventos.emitir('craftear', { actor, receta, ...obtenido, ...(tile ? { tile } : {}) });
+	if (receta.skill) Skills.practicar(actor, receta.skill, puntosDePractica(receta));
+	return obtenido;
+}
+
+/** Gasta `cantidad` unidades de la definición de los items cercanos, en su orden. */
+function gastar(actor: Entidad, cercanos: ItemCercano[], id: string, cantidad: number): void {
+	let falta = cantidad;
+	for (const { item, tile } of cercanos) {
+		if (falta === 0) return;
+		if (item.id !== id || item.cantidad === 0) continue;
+		const usa = Math.min(item.cantidad, falta);
+		if (tile) {
+			tile.quitarItem(item, usa);
+		} else {
+			quitarDelInventario(actor, item, usa);
+		}
+		falta -= usa;
+	}
+}

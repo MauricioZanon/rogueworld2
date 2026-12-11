@@ -13,6 +13,9 @@ import { Tiempo } from '../../src/utils/tiempo/Tiempo';
 import { sincronizarSidebar } from '../../src/vistas/gamescreen/utils/sincronizarSidebar';
 import { calcularFOV } from '../../src/utils/FOV/FOV';
 import { dadosFijos } from '../dadosFijos';
+import { conTodoIluminado } from '../luzDePrueba';
+
+conTodoIluminado();
 
 /** En `z = 1` todo es pared salvo lo que se excava. */
 function tile(x: number, y: number): Tile {

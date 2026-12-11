@@ -60,7 +60,13 @@
 								"SUBIDA",
 								"BAJADA",
 								"JUGADOR",
-								"ABRE_PUERTAS"
+								"ABRE_PUERTAS",
+								"AGUA",
+								"QUEMA",
+								"ENCENDEDOR",
+								"ANIMAL",
+								"ROMPE_PUERTAS",
+								"LEE"
 							]
 						}
 					},
@@ -83,6 +89,278 @@
 					"costoMovimiento": {
 						"type": "number",
 						"minimum": 1
+					},
+					"inflamable": {
+						"type": "object",
+						"properties": {
+							"duracion": {
+								"type": "number",
+								"exclusiveMinimum": 0
+							},
+							"propagacion": {
+								"type": "number",
+								"minimum": 0,
+								"maximum": 1
+							},
+							"alQuemarse": {
+								"type": "string"
+							}
+						},
+						"required": [
+							"duracion",
+							"propagacion"
+						],
+						"additionalProperties": false
+					},
+					"recoleccion": {
+						"type": "object",
+						"properties": {
+							"accion": {
+								"type": "string",
+								"pattern": "\\S"
+							},
+							"gerundio": {
+								"type": "string",
+								"pattern": "\\S"
+							},
+							"herramienta": {
+								"type": "object",
+								"properties": {
+									"cualidad": {
+										"type": "string",
+										"enum": [
+											"CORTAR",
+											"TALAR",
+											"CAVAR",
+											"GANZUA",
+											"HACER_PALANCA",
+											"MARTILLAR"
+										]
+									},
+									"nivel": {
+										"type": "integer",
+										"minimum": 1,
+										"maximum": 9007199254740991
+									}
+								},
+								"required": [
+									"cualidad",
+									"nivel"
+								],
+								"additionalProperties": false
+							},
+							"tiempo": {
+								"type": "number",
+								"exclusiveMinimum": 0
+							},
+							"da": {
+								"type": "array",
+								"items": {
+									"type": "object",
+									"properties": {
+										"id": {
+											"type": "string"
+										},
+										"cantidad": {
+											"anyOf": [
+												{
+													"type": "integer",
+													"minimum": 1,
+													"maximum": 9007199254740991
+												},
+												{
+													"type": "object",
+													"properties": {
+														"min": {
+															"type": "integer",
+															"minimum": 1,
+															"maximum": 9007199254740991
+														},
+														"max": {
+															"type": "integer",
+															"minimum": 1,
+															"maximum": 9007199254740991
+														}
+													},
+													"required": [
+														"min",
+														"max"
+													],
+													"additionalProperties": false
+												}
+											]
+										}
+									},
+									"required": [
+										"id"
+									],
+									"additionalProperties": false
+								}
+							},
+							"queda": {
+								"type": "string"
+							}
+						},
+						"required": [
+							"accion",
+							"gerundio",
+							"tiempo",
+							"da"
+						],
+						"additionalProperties": false
+					},
+					"cerradura": {
+						"type": "object",
+						"properties": {
+							"llave": {
+								"type": "string"
+							},
+							"dificultad": {
+								"type": "number",
+								"minimum": 0,
+								"maximum": 100
+							},
+							"queda": {
+								"type": "string"
+							},
+							"rota": {
+								"type": "string"
+							}
+						},
+						"required": [
+							"dificultad",
+							"queda"
+						],
+						"additionalProperties": false
+					},
+					"cerrarConLlave": {
+						"type": "string"
+					},
+					"tranca": {
+						"type": "object",
+						"properties": {
+							"lado": {
+								"type": "string",
+								"enum": [
+									"norte",
+									"sur",
+									"este",
+									"oeste"
+								]
+							},
+							"queda": {
+								"type": "string"
+							}
+						},
+						"required": [
+							"lado",
+							"queda"
+						],
+						"additionalProperties": false
+					},
+					"romper": {
+						"type": "object",
+						"properties": {
+							"tiempo": {
+								"type": "number",
+								"exclusiveMinimum": 0
+							},
+							"queda": {
+								"type": "string"
+							}
+						},
+						"required": [
+							"tiempo",
+							"queda"
+						],
+						"additionalProperties": false
+					},
+					"desarmar": {
+						"type": "object",
+						"properties": {
+							"herramienta": {
+								"type": "object",
+								"properties": {
+									"cualidad": {
+										"type": "string",
+										"enum": [
+											"CORTAR",
+											"TALAR",
+											"CAVAR",
+											"GANZUA",
+											"HACER_PALANCA",
+											"MARTILLAR"
+										]
+									},
+									"nivel": {
+										"type": "integer",
+										"minimum": 1,
+										"maximum": 9007199254740991
+									}
+								},
+								"required": [
+									"cualidad",
+									"nivel"
+								],
+								"additionalProperties": false
+							},
+							"tiempo": {
+								"type": "number",
+								"exclusiveMinimum": 0
+							},
+							"da": {
+								"type": "array",
+								"items": {
+									"type": "object",
+									"properties": {
+										"id": {
+											"type": "string"
+										},
+										"cantidad": {
+											"anyOf": [
+												{
+													"type": "integer",
+													"minimum": 1,
+													"maximum": 9007199254740991
+												},
+												{
+													"type": "object",
+													"properties": {
+														"min": {
+															"type": "integer",
+															"minimum": 1,
+															"maximum": 9007199254740991
+														},
+														"max": {
+															"type": "integer",
+															"minimum": 1,
+															"maximum": 9007199254740991
+														}
+													},
+													"required": [
+														"min",
+														"max"
+													],
+													"additionalProperties": false
+												}
+											]
+										}
+									},
+									"required": [
+										"id"
+									],
+									"additionalProperties": false
+								}
+							},
+							"queda": {
+								"type": "string"
+							}
+						},
+						"required": [
+							"tiempo",
+							"da"
+						],
+						"additionalProperties": false
 					}
 				},
 				"required": [
@@ -143,7 +421,13 @@
 								"SUBIDA",
 								"BAJADA",
 								"JUGADOR",
-								"ABRE_PUERTAS"
+								"ABRE_PUERTAS",
+								"AGUA",
+								"QUEMA",
+								"ENCENDEDOR",
+								"ANIMAL",
+								"ROMPE_PUERTAS",
+								"LEE"
 							]
 						}
 					},
@@ -166,6 +450,244 @@
 					"costoMovimiento": {
 						"type": "number",
 						"minimum": 1
+					},
+					"inflamable": {
+						"type": "object",
+						"properties": {
+							"duracion": {
+								"type": "number",
+								"exclusiveMinimum": 0
+							},
+							"propagacion": {
+								"type": "number",
+								"minimum": 0,
+								"maximum": 1
+							},
+							"alQuemarse": {
+								"type": "string"
+							}
+						},
+						"additionalProperties": false
+					},
+					"recoleccion": {
+						"type": "object",
+						"properties": {
+							"accion": {
+								"type": "string",
+								"pattern": "\\S"
+							},
+							"gerundio": {
+								"type": "string",
+								"pattern": "\\S"
+							},
+							"herramienta": {
+								"type": "object",
+								"properties": {
+									"cualidad": {
+										"type": "string",
+										"enum": [
+											"CORTAR",
+											"TALAR",
+											"CAVAR",
+											"GANZUA",
+											"HACER_PALANCA",
+											"MARTILLAR"
+										]
+									},
+									"nivel": {
+										"type": "integer",
+										"minimum": 1,
+										"maximum": 9007199254740991
+									}
+								},
+								"additionalProperties": false
+							},
+							"tiempo": {
+								"type": "number",
+								"exclusiveMinimum": 0
+							},
+							"da": {
+								"type": "array",
+								"items": {
+									"type": "object",
+									"properties": {
+										"id": {
+											"type": "string"
+										},
+										"cantidad": {
+											"anyOf": [
+												{
+													"type": "integer",
+													"minimum": 1,
+													"maximum": 9007199254740991
+												},
+												{
+													"type": "object",
+													"properties": {
+														"min": {
+															"type": "integer",
+															"minimum": 1,
+															"maximum": 9007199254740991
+														},
+														"max": {
+															"type": "integer",
+															"minimum": 1,
+															"maximum": 9007199254740991
+														}
+													},
+													"required": [
+														"min",
+														"max"
+													],
+													"additionalProperties": false
+												}
+											]
+										}
+									},
+									"required": [
+										"id"
+									],
+									"additionalProperties": false
+								}
+							},
+							"queda": {
+								"type": "string"
+							}
+						},
+						"additionalProperties": false
+					},
+					"cerradura": {
+						"type": "object",
+						"properties": {
+							"llave": {
+								"type": "string"
+							},
+							"dificultad": {
+								"type": "number",
+								"minimum": 0,
+								"maximum": 100
+							},
+							"queda": {
+								"type": "string"
+							},
+							"rota": {
+								"type": "string"
+							}
+						},
+						"additionalProperties": false
+					},
+					"cerrarConLlave": {
+						"type": "string"
+					},
+					"tranca": {
+						"type": "object",
+						"properties": {
+							"lado": {
+								"type": "string",
+								"enum": [
+									"norte",
+									"sur",
+									"este",
+									"oeste"
+								]
+							},
+							"queda": {
+								"type": "string"
+							}
+						},
+						"additionalProperties": false
+					},
+					"romper": {
+						"type": "object",
+						"properties": {
+							"tiempo": {
+								"type": "number",
+								"exclusiveMinimum": 0
+							},
+							"queda": {
+								"type": "string"
+							}
+						},
+						"additionalProperties": false
+					},
+					"desarmar": {
+						"type": "object",
+						"properties": {
+							"herramienta": {
+								"type": "object",
+								"properties": {
+									"cualidad": {
+										"type": "string",
+										"enum": [
+											"CORTAR",
+											"TALAR",
+											"CAVAR",
+											"GANZUA",
+											"HACER_PALANCA",
+											"MARTILLAR"
+										]
+									},
+									"nivel": {
+										"type": "integer",
+										"minimum": 1,
+										"maximum": 9007199254740991
+									}
+								},
+								"additionalProperties": false
+							},
+							"tiempo": {
+								"type": "number",
+								"exclusiveMinimum": 0
+							},
+							"da": {
+								"type": "array",
+								"items": {
+									"type": "object",
+									"properties": {
+										"id": {
+											"type": "string"
+										},
+										"cantidad": {
+											"anyOf": [
+												{
+													"type": "integer",
+													"minimum": 1,
+													"maximum": 9007199254740991
+												},
+												{
+													"type": "object",
+													"properties": {
+														"min": {
+															"type": "integer",
+															"minimum": 1,
+															"maximum": 9007199254740991
+														},
+														"max": {
+															"type": "integer",
+															"minimum": 1,
+															"maximum": 9007199254740991
+														}
+													},
+													"required": [
+														"min",
+														"max"
+													],
+													"additionalProperties": false
+												}
+											]
+										}
+									},
+									"required": [
+										"id"
+									],
+									"additionalProperties": false
+								}
+							},
+							"queda": {
+								"type": "string"
+							}
+						},
+						"additionalProperties": false
 					},
 					"copiaDe": {
 						"type": "string",
@@ -231,7 +753,13 @@
 								"SUBIDA",
 								"BAJADA",
 								"JUGADOR",
-								"ABRE_PUERTAS"
+								"ABRE_PUERTAS",
+								"AGUA",
+								"QUEMA",
+								"ENCENDEDOR",
+								"ANIMAL",
+								"ROMPE_PUERTAS",
+								"LEE"
 							]
 						}
 					},
@@ -254,6 +782,244 @@
 					"costoMovimiento": {
 						"type": "number",
 						"minimum": 1
+					},
+					"inflamable": {
+						"type": "object",
+						"properties": {
+							"duracion": {
+								"type": "number",
+								"exclusiveMinimum": 0
+							},
+							"propagacion": {
+								"type": "number",
+								"minimum": 0,
+								"maximum": 1
+							},
+							"alQuemarse": {
+								"type": "string"
+							}
+						},
+						"additionalProperties": false
+					},
+					"recoleccion": {
+						"type": "object",
+						"properties": {
+							"accion": {
+								"type": "string",
+								"pattern": "\\S"
+							},
+							"gerundio": {
+								"type": "string",
+								"pattern": "\\S"
+							},
+							"herramienta": {
+								"type": "object",
+								"properties": {
+									"cualidad": {
+										"type": "string",
+										"enum": [
+											"CORTAR",
+											"TALAR",
+											"CAVAR",
+											"GANZUA",
+											"HACER_PALANCA",
+											"MARTILLAR"
+										]
+									},
+									"nivel": {
+										"type": "integer",
+										"minimum": 1,
+										"maximum": 9007199254740991
+									}
+								},
+								"additionalProperties": false
+							},
+							"tiempo": {
+								"type": "number",
+								"exclusiveMinimum": 0
+							},
+							"da": {
+								"type": "array",
+								"items": {
+									"type": "object",
+									"properties": {
+										"id": {
+											"type": "string"
+										},
+										"cantidad": {
+											"anyOf": [
+												{
+													"type": "integer",
+													"minimum": 1,
+													"maximum": 9007199254740991
+												},
+												{
+													"type": "object",
+													"properties": {
+														"min": {
+															"type": "integer",
+															"minimum": 1,
+															"maximum": 9007199254740991
+														},
+														"max": {
+															"type": "integer",
+															"minimum": 1,
+															"maximum": 9007199254740991
+														}
+													},
+													"required": [
+														"min",
+														"max"
+													],
+													"additionalProperties": false
+												}
+											]
+										}
+									},
+									"required": [
+										"id"
+									],
+									"additionalProperties": false
+								}
+							},
+							"queda": {
+								"type": "string"
+							}
+						},
+						"additionalProperties": false
+					},
+					"cerradura": {
+						"type": "object",
+						"properties": {
+							"llave": {
+								"type": "string"
+							},
+							"dificultad": {
+								"type": "number",
+								"minimum": 0,
+								"maximum": 100
+							},
+							"queda": {
+								"type": "string"
+							},
+							"rota": {
+								"type": "string"
+							}
+						},
+						"additionalProperties": false
+					},
+					"cerrarConLlave": {
+						"type": "string"
+					},
+					"tranca": {
+						"type": "object",
+						"properties": {
+							"lado": {
+								"type": "string",
+								"enum": [
+									"norte",
+									"sur",
+									"este",
+									"oeste"
+								]
+							},
+							"queda": {
+								"type": "string"
+							}
+						},
+						"additionalProperties": false
+					},
+					"romper": {
+						"type": "object",
+						"properties": {
+							"tiempo": {
+								"type": "number",
+								"exclusiveMinimum": 0
+							},
+							"queda": {
+								"type": "string"
+							}
+						},
+						"additionalProperties": false
+					},
+					"desarmar": {
+						"type": "object",
+						"properties": {
+							"herramienta": {
+								"type": "object",
+								"properties": {
+									"cualidad": {
+										"type": "string",
+										"enum": [
+											"CORTAR",
+											"TALAR",
+											"CAVAR",
+											"GANZUA",
+											"HACER_PALANCA",
+											"MARTILLAR"
+										]
+									},
+									"nivel": {
+										"type": "integer",
+										"minimum": 1,
+										"maximum": 9007199254740991
+									}
+								},
+								"additionalProperties": false
+							},
+							"tiempo": {
+								"type": "number",
+								"exclusiveMinimum": 0
+							},
+							"da": {
+								"type": "array",
+								"items": {
+									"type": "object",
+									"properties": {
+										"id": {
+											"type": "string"
+										},
+										"cantidad": {
+											"anyOf": [
+												{
+													"type": "integer",
+													"minimum": 1,
+													"maximum": 9007199254740991
+												},
+												{
+													"type": "object",
+													"properties": {
+														"min": {
+															"type": "integer",
+															"minimum": 1,
+															"maximum": 9007199254740991
+														},
+														"max": {
+															"type": "integer",
+															"minimum": 1,
+															"maximum": 9007199254740991
+														}
+													},
+													"required": [
+														"min",
+														"max"
+													],
+													"additionalProperties": false
+												}
+											]
+										}
+									},
+									"required": [
+										"id"
+									],
+									"additionalProperties": false
+								}
+							},
+							"queda": {
+								"type": "string"
+							}
+						},
+						"additionalProperties": false
 					},
 					"copiaDe": {
 						"type": "string",

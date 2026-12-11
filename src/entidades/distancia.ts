@@ -1,7 +1,7 @@
 import Mapa from '../mapa/Mapa';
 import { distanciaEntre } from '../mapa/Posicion';
 import Tile from '../mapa/Tile';
-import { trayectoria } from '../utils/FOV/FOV';
+import { trayectoria, veElTile } from '../utils/FOV/FOV';
 import { motivoParaNoAtacar } from './acciones/motivoParaNoAtacar';
 import { Ataque, TipoDeAtaque, ataqueADistancia, ataqueArrojando, chanceDeAcertar } from './combate';
 import Definiciones from './Definiciones';
@@ -98,7 +98,7 @@ export function algoParaArrojar(actor: Entidad): boolean {
  */
 function motivoDelObjetivo(actor: Entidad, tile: Tile, alcance: number, { propio, necesitaActor }: { propio: string, necesitaActor: boolean }): string | undefined {
 	if (tile === Mapa.obtenerTile(actor.posicion)) return propio;
-	if (!actor.visionComp?.tilesVisibles?.has(tile)) return 'You can\'t see there.';
+	if (!veElTile(actor, tile)) return 'You can\'t see there.';
 	if (necesitaActor && !tile.actor) return 'There\'s nobody there.';
 	if (distanciaEntre(actor.posicion, tile.posicion) > alcance) return `It's out of range (${ alcance } tiles).`;
 	const motivoDelActor = tile.actor ? motivoParaNoAtacar(actor, tile.actor) : undefined;

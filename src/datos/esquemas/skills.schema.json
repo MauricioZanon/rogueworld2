@@ -21,7 +21,8 @@
 				"enum": [
 					"ataque",
 					"equipo",
-					"siempre"
+					"siempre",
+					"crafteo"
 				]
 			},
 			"porNivel": {
@@ -43,11 +44,15 @@
 								"pesoMaximo",
 								"velocidad",
 								"rangoVision",
+								"visionEnLaOscuridad",
 								"punteria",
 								"esquiva",
 								"armadura",
 								"critico",
-								"aprendizaje"
+								"aprendizaje",
+								"ritmoDeRecoleccion",
+								"forzarCerraduras",
+								"ritmoDeCrafteo"
 							]
 						},
 						"valor": {

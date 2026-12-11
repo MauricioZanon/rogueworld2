@@ -1,14 +1,17 @@
 import Acciones from '../../../entidades/acciones/Acciones';
 import { motivoParaNoUsar } from '../../../entidades/acciones/Usar';
+import { Actividades, OpcionesDeActividad } from '../../../entidades/actividades/Actividades';
+import { actividadParaConsumir } from '../../../entidades/actividades/consumir';
 import { algoParaArrojar, motivoParaNoArrojar } from '../../../entidades/distancia';
 import Entidad from '../../../entidades/Entidad';
-import { ranuraDe } from '../../../entidades/equipo';
+import { motivoParaNoEquipar, ranuraDe } from '../../../entidades/equipo';
 import { pesoCargado } from '../../../entidades/inventario';
 import type Item from '../../../entidades/Item';
+import { motivoParaNoEncender, motivoParaNoRecargar } from '../../../entidades/luces';
 import { Stats } from '../../../entidades/stats/stats';
 import Mapa from '../../../mapa/Mapa';
 import { PosicionLocal } from '../../../mapa/Posicion';
-import { VistaInventario, useStore } from '../../../store/store';
+import { ItemMostrado, VistaInventario, useStore } from '../../../store/store';
 import { EventManager } from '../../../utils/event-manager/eventManager';
 import { describirItem } from '../utils/describirItem';
 import { describirStat } from '../utils/describirStat';
@@ -43,7 +46,8 @@ const SIN_ITEMS: Record<Modo, string | undefined> = {
  * pueden usar (`usar`) o comer y beber (`comer`).
  */
 function seMuestraEn(modo: Modo, item: Item): boolean {
-	if (modo === 'usar') return !!item.usoComp;
+	// Lo que se lee también se elige con usar (API-2 de `specs/archivo/aprender-recetas.md`).
+	if (modo === 'usar') return !!item.usoComp || !!item.lecturaComp;
 	if (modo === 'comer') return item.usoComp?.verbo === 'comer' || item.usoComp?.verbo === 'beber';
 	return true;
 }
@@ -113,14 +117,76 @@ export function soltarItem(indice: number, cantidad?: number): void {
 
 /**
  * El jugador come, bebe o usa el item en esa posición del inventario (USOI-2, USOI-3). Si consumió el turno, cierra la
- * ventana para que el juego siga.
+ * ventana para que el juego siga. Un item que se come despacio (`usoComp.tiempo`, NECI-4 de `specs/archivo/necesidades.md`)
+ * empieza la actividad de comerlo o beberlo, sin consumir el turno, y cierra la ventana; si no se puede, la consola
+ * dice por qué. Comer o beber algo podrido pide confirmación (HERI-6 de `specs/archivo/heridas-y-enfermedades.md`): abre la ventana
+ * `comerPodrido`, que vuelve a llamar con `confirmado`.
  */
-export function usarItem(indice: number): void {
-	const item = useStore.getState().player.inventarioComp?.items[indice];
+export function usarItem(indice: number, { confirmado = false }: { confirmado?: boolean } = {}): void {
+	const { player, agregarMensajeALaConsola } = useStore.getState();
+	const item = player.inventarioComp?.items[indice];
 	if (!item) return;
+	if (item.podrido && !confirmado && !motivoParaUsarAhora(player, item)) {
+		useStore.getState().setVentana({ tipo: 'comerPodrido', indice });
+		return;
+	}
+	if (item.usoComp?.tiempo !== undefined) {
+		if (!EventManager.esTurnoDelJugador()) return;
+		const id = actividadParaConsumir(item);
+		const motivo = Actividades.motivoParaEmpezar(player, id, { item: item.idInstancia });
+		if (motivo) {
+			agregarMensajeALaConsola(MensajeConsola.aviso(motivo));
+			return;
+		}
+		EventManager.accionDelJugador((jugador) => {
+			Actividades.empezar(jugador, id, { item: item.idInstancia });
+			return false;
+		});
+		cerrarInventario();
+		return;
+	}
 	if (EventManager.accionDelJugador((jugador) => Acciones.usar(jugador, item))) {
 		cerrarInventario();
 	}
+}
+
+/** Las opciones de la actividad de leer el item: su id de instancia y, para nombrarla, el de su definición. */
+function opcionesDeLectura(item: Item): OpcionesDeActividad {
+	return { item: item.idInstancia, recurso: item.id };
+}
+
+/**
+ * El jugador empieza a leer el item en esa posición del inventario (API-2 de `specs/archivo/aprender-recetas.md`): cierra la ventana
+ * y empieza la actividad `leer`, sin consumir el turno. Si no se puede, la consola dice por qué.
+ */
+export function leerItem(indice: number): void {
+	const { player, agregarMensajeALaConsola } = useStore.getState();
+	const item = player.inventarioComp?.items[indice];
+	if (!item || !EventManager.esTurnoDelJugador()) return;
+	const motivo = Actividades.motivoParaEmpezar(player, 'leer', opcionesDeLectura(item));
+	if (motivo) {
+		agregarMensajeALaConsola(MensajeConsola.aviso(motivo));
+		return;
+	}
+	EventManager.accionDelJugador((jugador) => {
+		Actividades.empezar(jugador, 'leer', opcionesDeLectura(item));
+		return false;
+	});
+	cerrarInventario();
+}
+
+/** `The bread is rotten. Eat it anyway?`: la pregunta de la ventana `comerPodrido` (HERI-6). */
+export function preguntaComerPodrido(indice: number): string {
+	const item = useStore.getState().player?.inventarioComp?.items[indice];
+	if (!item) return '';
+	const verbo = { beber: 'Drink', comer: 'Eat', usar: 'Use' }[item.usoComp?.verbo ?? 'usar'];
+	return `The ${ item.nombreComp.nombre } is rotten. ${ verbo } it anyway?`;
+}
+
+/** Por qué no puede usar el item ahora: el de `motivoParaNoUsar` o, si se come despacio, el de empezar la actividad. */
+function motivoParaUsarAhora(jugador: Entidad, item: Item): string | undefined {
+	if (item.usoComp?.tiempo === undefined) return motivoParaNoUsar(jugador, item);
+	return Actividades.motivoParaEmpezar(jugador, actividadParaConsumir(item), { item: item.idInstancia });
 }
 
 /**
@@ -148,6 +214,44 @@ export function arrojarItem(indice: number, objetivo?: PosicionLocal): void {
 }
 
 /**
+ * Enciende la luz en esa posición del inventario (LUZI-5 de `specs/archivo/luz-y-fuego.md`): se la pone en la mano. Si
+ * consumió el turno, cierra la ventana; si no se puede, la consola dice por qué.
+ */
+export function encenderItem(indice: number): void {
+	hacerConLaLuz(indice, motivoParaNoEncender, (jugador, item) => Acciones.encender(jugador, item));
+}
+
+/** Recarga la luz en esa posición del inventario (LUZI-5), como `encenderItem`. */
+export function recargarItem(indice: number): void {
+	hacerConLaLuz(indice, motivoParaNoRecargar, (jugador, item) => Acciones.recargar(jugador, item));
+}
+
+function hacerConLaLuz(
+	indice: number,
+	motivoParaNo: (jugador: Entidad, item: Item) => string | undefined,
+	accion: (jugador: Entidad, item: Item) => boolean
+): void {
+	const { player, agregarMensajeALaConsola } = useStore.getState();
+	const item = player.inventarioComp?.items[indice];
+	if (!item || !EventManager.esTurnoDelJugador()) return;
+	const motivo = motivoParaNo(player, item);
+	if (motivo) {
+		agregarMensajeALaConsola(MensajeConsola.aviso(motivo));
+		return;
+	}
+	if (EventManager.accionDelJugador((jugador) => accion(jugador, item))) {
+		cerrarInventario();
+	}
+}
+
+function luzParaMostrar(jugador: Entidad, item: Item): ItemMostrado['luz'] {
+	return {
+		motivo: motivoParaNoEncender(jugador, item),
+		...(item.luzComp.recarga ? { recarga: { motivo: motivoParaNoRecargar(jugador, item) } } : {}),
+	};
+}
+
+/**
  * Lo que muestra la ventana: los items del modo, cada uno con la letra de su posición en el inventario (así no cambia
  * entre modos), su descripción y, según lo que sea, la comparación con lo equipado y su uso.
  */
@@ -167,9 +271,11 @@ function vistaDelInventario(jugador: Entidad, modo: Modo, objetivo?: PosicionLoc
 			cantidad: item.cantidad,
 			pesoUnitario: item.pesoUnitario,
 			descripcion: describirItem(item),
-			...(ranuraDe(item) ? { comparacion: comparacionParaMostrar(jugador, item) } : {}),
-			...(item.usoComp ? { uso: { verbo: item.usoComp.verbo, motivo: motivoParaNoUsar(jugador, item) } } : {}),
+			...(ranuraDe(item) ? { comparacion: comparacionParaMostrar(jugador, item), motivoParaEquipar: motivoParaNoEquipar(jugador, item) } : {}),
+			...(item.usoComp ? { uso: { verbo: item.usoComp.verbo, motivo: motivoParaUsarAhora(jugador, item) } } : {}),
 			arrojar: { motivo: motivoParaNoArrojar(jugador, item, tileObjetivo) },
+			...(item.luzComp ? { luz: luzParaMostrar(jugador, item) } : {}),
+			...(item.lecturaComp ? { lectura: { motivo: Actividades.motivoParaEmpezar(jugador, 'leer', opcionesDeLectura(item)) } } : {}),
 		}] : [])),
 		peso: pesoCargado(jugador),
 		pesoMaximo: Stats.valor(jugador, 'pesoMaximo'),

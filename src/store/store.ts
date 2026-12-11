@@ -7,6 +7,7 @@ import { IdComando } from '../vistas/gamescreen/controllers/teclas';
 import { Atributo } from '../entidades/stats/tipos';
 import type { ModoDePartida } from '../utils/partida/modo';
 import type { VerboDeUso } from '../datos/esquemas/componentes';
+import type { CategoriaDeReceta } from '../datos/esquemas/recetas';
 
 /** La vida del jugador como la muestra el sidebar, con la explicación de la máxima (`describirStat`). */
 export type SaludJugador = { actual: number; max: number; explicacion: string };
@@ -19,6 +20,12 @@ export type StatMostrado = { stat: Atributo; valor: number; base: number; explic
  * el tiempo que le queda (`tiempoRestante`), o `null` si es permanente.
  */
 export type EfectoMostrado = { id: string; nombre: string; descripcion: string; perjudicial: boolean; restante: string | null };
+
+/**
+ * Una necesidad del jugador como la muestra el sidebar (`necesidadesParaElSidebar`): `Hunger`, su estado (`Hungry`),
+ * el número del umbral (0 sin umbral: el color), si es grave (la marca `!`) y el texto del `title`.
+ */
+export type NecesidadMostrada = { id: string; nombre: string; estado: string; nivel: number; grave: boolean; titulo: string };
 
 /**
  * La actividad del jugador como la muestra el sidebar (`actividadParaElSidebar`): el nombre (`Descansando` en curso,
@@ -56,6 +63,23 @@ export type Apuntado = {
 };
 
 /**
+ * El modo construir (spec `specs/archivo/construccion-y-muebles.md`, CONI-2): dónde poner lo que da la receta (un muro, un mueble), con el
+ * cursor en `posicion`. Lo arma `controllers/construir.ts` con todo lo que muestran el mapa y el sidebar: los lugares
+ * posibles, el título (`Building: wooden wall`), el símbolo y el color de lo que se construye (la vista previa), lo que el
+ * jugador sabe del tile y, si ahí no se puede, por qué.
+ */
+export type Construccion = {
+	receta: string;
+	posicion: PosicionLocal;
+	lugares: PosicionLocal[];
+	titulo: string;
+	simbolo: string;
+	color: string;
+	descripcion: string[];
+	motivo?: string;
+};
+
+/**
  * Un item del inventario, como lo muestra su ventana: su posición en el inventario (`indice`), la letra, si tiene (no
  * alcanzan para todos), el nombre con la cantidad (`20 arrows`), y la cantidad y el peso de una unidad, para el
  * selector de cantidad al soltar una parte. `descripcion` es lo que es y lo que hace (`describirItem`), que se ve al
@@ -65,8 +89,17 @@ export type Apuntado = {
 export type ItemMostrado = {
 	indice: number; letra?: string; nombre: string; simbolo: string; color: string; cantidad: number; pesoUnitario: number;
 	descripcion: string[]; comparacion?: string[]; uso?: { verbo: VerboDeUso; motivo?: string };
+	/** Por qué no se lo puede poner, si es equipable (MOC-2 de `specs/archivo/contenedores.md`). */
+	motivoParaEquipar?: string;
 	/** Si se puede arrojar (en el modo `arrojar`, también al objetivo) y, si no, por qué (`motivoParaNoArrojar`). */
 	arrojar?: { motivo?: string };
+	/**
+	 * Una luz (LUZI-5 de `specs/archivo/luz-y-fuego.md`): por qué no se puede encender, si no se puede, y, si se recarga, por
+	 * qué no se puede recargar.
+	 */
+	luz?: { motivo?: string; recarga?: { motivo?: string } };
+	/** Se lee (API-2 de `specs/archivo/aprender-recetas.md`): por qué no se puede leer ahora, si no se puede. */
+	lectura?: { motivo?: string };
 };
 
 /**
@@ -87,13 +120,47 @@ export type VistaInventario = {
 };
 
 /**
+ * Un item en una columna de la pantalla de los contenedores (CTI-2 de `specs/archivo/contenedores.md`): su posición en su lista
+ * (el inventario o los items del lugar), cómo se ve, cuántas unidades se pueden pasar al otro lado (`maximo`: las que
+ * entran) y, si no se puede pasar ninguna, por qué. `descripcion` se ve al resaltarlo.
+ */
+export type ItemParaPasar = {
+	indice: number; nombre: string; simbolo: string; color: string; cantidad: number; pesoUnitario: number;
+	maximo: number; motivo?: string; descripcion: string[];
+};
+
+/**
+ * Un lugar de la pantalla de los contenedores (CTI-2): el suelo o el contenedor de un tile, el propio o uno de al lado.
+ * `pestaña` es su nombre corto (`Here`, `Chest (N)`) y `titulo`, el de su columna (`Ground here`, `Wooden chest
+ * (north)`). Un contenedor tiene `capacidad`; uno que no se alcanza (cerrado con llave, alguien encima) tiene `motivo`
+ * y ningún item.
+ */
+export type LugarMostrado = {
+	posicion: PosicionLocal; pestaña: string; titulo: string; items: ItemParaPasar[];
+	capacidad?: { peso: number; maximo: number }; motivo?: string;
+};
+
+/**
+ * La pantalla de dos columnas para pasar items (CTI-2): los lugares cercanos, el elegido y el inventario del jugador. La
+ * arma `controllers/controlContenedores.ts`, que la vuelve a armar después de cada pasada.
+ */
+export type VistaContenedores = {
+	lugares: LugarMostrado[];
+	elegido: number;
+	inventario: { items: ItemParaPasar[]; peso: number; pesoMaximo: number; explicacionPeso: string };
+};
+
+/**
  * Un punto del mapa en píxeles, relativo a su esquina superior izquierda, con el tamaño del mapa: para ubicar junto al
  * cursor el menú contextual y el tooltip hacia el lado donde hay más lugar (`estiloJuntoAlCursor`).
  */
 export type PuntoEnElMapa = { x: number; y: number; ancho: number; alto: number };
 
-/** El menú del clic derecho (MOUSE-2): las acciones sobre el tile en esa posición, junto al cursor. */
-export type MenuContextual = { posicion: PosicionLocal; punto: PuntoEnElMapa };
+/**
+ * El menú del clic derecho (MOUSE-2): las acciones sobre el tile en esa posición, junto al cursor. Sin `punto`, centrado:
+ * lo abre el comando interactuar, con el teclado (BARI-2 de `specs/archivo/cerraduras-y-barreras.md`).
+ */
+export type MenuContextual = { posicion: PosicionLocal; punto?: PuntoEnElMapa };
 
 /**
  * La ventana abierta sobre el mapa (`CapaDeVentanas`): el inventario, la pregunta de si guardar y volver al menú (Escape),
@@ -104,11 +171,19 @@ export type MenuContextual = { posicion: PosicionLocal; punto: PuntoEnElMapa };
 export type VentanaAbierta =
 	| ({ tipo: 'inventario' } & VistaInventario)
 	| { tipo: 'abandonar' }
+	/** La confirmación de entrar a un tile que quema (LUZI-4 de `specs/archivo/luz-y-fuego.md`): con un paso o caminando. */
+	| { tipo: 'entrarAlFuego'; accion: 'mover' | 'caminar'; posicion: PosicionLocal }
+	/** La confirmación de comer o beber algo podrido (HERI-6 de `specs/archivo/heridas-y-enfermedades.md`): el item en esa posición del inventario. */
+	| { tipo: 'comerPodrido'; indice: number }
 	| ({ tipo: 'menuContextual' } & MenuContextual)
 	| { tipo: 'recogerParte'; posicion: PosicionLocal }
+	/** La pantalla para pasar items entre el inventario y un contenedor o el suelo (CTI-2 de `specs/archivo/contenedores.md`). */
+	| ({ tipo: 'contenedores' } & VistaContenedores)
 	| { tipo: 'descansar' }
 	| { tipo: 'equipo' }
 	| { tipo: 'personaje' }
+	/** La pantalla de crafteo (CRI-1 de `specs/archivo/recetas-y-crafteo.md`): lee al jugador al dibujarse. */
+	| { tipo: 'crafteo'; categoria?: CategoriaDeReceta }
 	| { tipo: 'ayuda' }
 	| { tipo: 'opciones' };
 
@@ -124,11 +199,14 @@ export type CombateMostrado = { ataque: string; armadura: string; explicacionArm
  */
 export type Tooltip = { punto: PuntoEnElMapa; descripcion: string[]; trayectoria?: PosicionLocal[] };
 
+/** Con qué ve el jugador, como lo muestra el sidebar (`Light: torch (52 min)`), y su `title` (LUZI-6). */
+export type LuzMostrada = { texto: string; titulo: string };
+
 /** Por qué no se puede usar ahora cada botón de la barra de acciones; los que no están, se pueden (PANT-4). */
 export type MotivosDeLaBarra = Partial<Record<IdComando, string>>;
 
-/** Una acción del jugador que espera una dirección del numpad (por ejemplo, qué puerta cerrar), con lo que se le pide. */
-export type AccionPendiente = { accion: 'cerrar'; pregunta: string };
+/** Una dirección que se está pidiendo para una acción (qué puerta cerrar, qué desarmar), con lo que se le pide. */
+export type AccionPendiente = { accion: 'cerrar' | 'incendiar' | 'recolectar' | 'interactuar' | 'desarmar'; pregunta: string };
 
 type State = {
 	player: Entidad,
@@ -156,9 +234,17 @@ type State = {
 	efectosJugador: EfectoMostrado[];
 	setEfectosJugador: (efectos: EfectoMostrado[]) => void;
 
+	/** Las necesidades del jugador (`necesidadesParaElSidebar`), copiadas por el game loop cuando cambian. */
+	necesidadesJugador: NecesidadMostrada[];
+	setNecesidadesJugador: (necesidades: NecesidadMostrada[]) => void;
+
 	/** El ataque y la armadura del jugador (`combateParaElSidebar`), o `null`. Los copia el game loop cuando cambian. */
 	combateJugador: CombateMostrado | null;
 	setCombateJugador: (combate: CombateMostrado | null) => void;
+
+	/** Con qué ve el jugador (`luzParaElSidebar`), o `null`. La copia el game loop cuando cambia. */
+	luzJugador: LuzMostrada | null;
+	setLuzJugador: (luz: LuzMostrada | null) => void;
 
 	/** La actividad del jugador (`actividadParaElSidebar`), o `null`. La copia el game loop cuando cambia. */
 	actividadJugador: ActividadMostrada | null;
@@ -179,6 +265,10 @@ type State = {
 	/** El modo apuntar (teclas f y t), o `null` si no está activo. */
 	apuntado: Apuntado | null;
 	setApuntado: (apuntado: Apuntado | null) => void;
+
+	/** El modo construir (elegida una construcción en la pantalla de crafteo), o `null` si no está activo. */
+	construccion: Construccion | null;
+	setConstruccion: (construccion: Construccion | null) => void;
 
 	/** La acción que espera una dirección, o `null`. Mientras hay una, el numpad elige la dirección. */
 	accionPendiente: AccionPendiente | null;
@@ -229,9 +319,14 @@ export const useStore = create<State>((set) => ({
 	efectosJugador: [],
 	setEfectosJugador: (efectos: EfectoMostrado[]) => set(() => ({ efectosJugador: efectos })),
 
+	necesidadesJugador: [],
+	setNecesidadesJugador: (necesidades: NecesidadMostrada[]) => set(() => ({ necesidadesJugador: necesidades })),
+
 	combateJugador: null,
 	setCombateJugador: (combateJugador: CombateMostrado | null) => set(() => ({ combateJugador })),
 
+	luzJugador: null,
+	setLuzJugador: (luzJugador: LuzMostrada | null) => set(() => ({ luzJugador })),
 	actividadJugador: null,
 	setActividadJugador: (actividadJugador: ActividadMostrada | null) => set(() => ({ actividadJugador })),
 
@@ -246,6 +341,9 @@ export const useStore = create<State>((set) => ({
 
 	apuntado: null,
 	setApuntado: (apuntado: Apuntado | null) => set(() => ({ apuntado })),
+
+	construccion: null,
+	setConstruccion: (construccion: Construccion | null) => set(() => ({ construccion })),
 
 	accionPendiente: null,
 	setAccionPendiente: (accionPendiente: AccionPendiente | null) => set(() => ({ accionPendiente })),

@@ -50,8 +50,8 @@ describe('terrenos y features compartidos', () => {
 			}
 		}
 
-		// En el subsuelo solo hay pared de tierra y de piedra.
-		expect(definiciones.size).toBeLessThanOrEqual(2);
+		// En el subsuelo solo hay pared de tierra, de piedra y vetas de hierro.
+		expect(definiciones.size).toBeLessThanOrEqual(3);
 	});
 
 	test('las features | también se comparten', () => {

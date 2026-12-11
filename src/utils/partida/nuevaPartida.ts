@@ -5,16 +5,19 @@ import { restaurarPartida } from './guardado';
 import { ModoDePartida, obtenerModo, usarModo } from './modo';
 import { reiniciarEstadoDePartida } from './reiniciarPartida';
 
+/** La raza del jugador de una partida nueva si no se eligió otra (RAC-2 de `specs/archivo/razas.md`): un hot reload, los tests. */
+export const RAZA_POR_DEFECTO = 'humano';
+
 /**
  * Descarta todo el estado de la partida anterior (singletons y consola) y arma una nueva en ese modo:
- * un jugador nuevo, el mundo inicial y su FOV. No la guarda (ver `Partida.empezarNueva`).
+ * un jugador nuevo de esa raza, el mundo inicial y su FOV. No la guarda (ver `Partida.empezarNueva`).
  */
-export function comenzarNuevaPartida(modo: ModoDePartida = 'normal'): void {
+export function comenzarNuevaPartida(modo: ModoDePartida = 'normal', raza: string = RAZA_POR_DEFECTO): void {
 	reiniciarEstadoDePartida();
 	usarModo(modo);
 	reiniciarVista(modo);
 	// El jugador se crea después de reiniciar el EventManager: crearEntidad lo agrega a la cola.
-	const jugador = EntidadFactory.crearEntidad('jugador');
+	const jugador = EntidadFactory.crearEntidad('jugador', { raza });
 	useStore.getState().usarComoPlayer(jugador);
 	// Ubica al jugador y calcula su FOV.
 	crearMundoInicial(jugador);
@@ -43,6 +46,7 @@ function reiniciarVista(modo: ModoDePartida): void {
 	estado.vaciarConsola();
 	estado.setMirada(null);
 	estado.setApuntado(null);
+	estado.setConstruccion(null);
 	estado.setAccionPendiente(null);
 	estado.setVentana(null);
 	estado.setTooltip(null);

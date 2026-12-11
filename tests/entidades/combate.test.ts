@@ -61,7 +61,7 @@ describe('los stats de combate (COM-2)', () => {
 describe('resolverAtaque (COM-3)', () => {
 
 	test('acierto con tirada 3, STR 10 y armadura 0 | 3 de daño', () => {
-		expect(resolverAtaque(jugador, goblin, dados())).toEqual({ acerto: true, critico: false, tirada: 3, daño: 3, absorbido: 0 });
+		expect(resolverAtaque(jugador, goblin, dados())).toEqual({ acerto: true, critico: false, tirada: 3, daño: 3, absorbido: 0, efectos: [] });
 	});
 
 	test('STR 14 | suma 2', () => {
@@ -79,17 +79,17 @@ describe('resolverAtaque (COM-3)', () => {
 	test('un crítico | duplica antes de la armadura', () => {
 		Stats.agregarModificador(goblin, mod('armadura', 1));
 
-		expect(resolverAtaque(jugador, goblin, dados({ critico: 0 }))).toEqual({ acerto: true, critico: true, tirada: 3, daño: 5, absorbido: 1 });
+		expect(resolverAtaque(jugador, goblin, dados({ critico: 0 }))).toEqual({ acerto: true, critico: true, tirada: 3, daño: 5, absorbido: 1, efectos: [] });
 	});
 
 	test('armadura 4 contra un golpe de 3 | 0 de daño y 3 absorbidos', () => {
 		Stats.agregarModificador(goblin, mod('armadura', 4));
 
-		expect(resolverAtaque(jugador, goblin, dados())).toEqual({ acerto: true, critico: false, tirada: 3, daño: 0, absorbido: 3 });
+		expect(resolverAtaque(jugador, goblin, dados())).toEqual({ acerto: true, critico: false, tirada: 3, daño: 0, absorbido: 3, efectos: [] });
 	});
 
 	test('un fallo | sin daño ni crítico', () => {
-		expect(resolverAtaque(jugador, goblin, dados({ acierto: 0.99 }))).toEqual({ acerto: false, critico: false, tirada: 0, daño: 0, absorbido: 0 });
+		expect(resolverAtaque(jugador, goblin, dados({ acierto: 0.99 }))).toEqual({ acerto: false, critico: false, tirada: 0, daño: 0, absorbido: 0, efectos: [] });
 	});
 
 	test('la tirada | entre el mínimo y el máximo del ataque desarmado', () => {
@@ -221,7 +221,7 @@ describe('Acciones.atacar (COM-4)', () => {
 
 		expect(goblin.statsComp.salud.actual).toBe(vida - 3);
 		expect(eventos).toEqual([{ tipo: 'ataque', datos: {
-			atacante: jugador, objetivo: goblin, tile, acerto: true, critico: false, daño: 3, absorbido: 0, mata: false, tipo: 'cuerpoACuerpo',
+			atacante: jugador, objetivo: goblin, tile, acerto: true, critico: false, daño: 3, absorbido: 0, mata: false, tipo: 'cuerpoACuerpo', efectos: [],
 		} }]);
 	});
 

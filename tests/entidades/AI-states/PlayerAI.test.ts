@@ -10,6 +10,9 @@ import RNG from '../../../src/utils/RNG/RNG';
 import { Eventos, EventosDeJuego } from '../../../src/utils/eventos/Eventos';
 import { Stats } from '../../../src/entidades/stats/stats';
 import { dadosFijos } from '../../dadosFijos';
+import { conTodoIluminado } from '../../luzDePrueba';
+
+conTodoIluminado();
 
 /** En `z = 1` todo es pared salvo lo que se excava. */
 function tile(x: number, y: number): Tile {

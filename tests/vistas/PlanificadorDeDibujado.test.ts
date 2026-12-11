@@ -19,7 +19,7 @@ function crearGrilla(): Tile[][] {
 }
 
 function estadoBase(): EstadoPantalla {
-	return { tilesVisibles: new Set<Tile>(), posicion: { cx: 0, cy: 0, cz: 1, tx: 6, ty: 6 }, luz: 1 };
+	return { tilesVisibles: new Set<Tile>(), posicion: { cx: 0, cy: 0, cz: 1, tx: 6, ty: 6 } };
 }
 
 function posiciones(celdas: Celda[]): string[] {
@@ -78,7 +78,7 @@ describe('PlanificadorDeDibujado', () => {
 	test.each([
 		['se recalculó el FOV', (e: EstadoPantalla): EstadoPantalla => ({ ...e, tilesVisibles: new Set<Tile>() })],
 		['el jugador se movió', (e: EstadoPantalla): EstadoPantalla => ({ ...e, posicion: { ...e.posicion, tx: 7 } })],
-		['cambió la luz', (e: EstadoPantalla): EstadoPantalla => ({ ...e, luz: 0.5 })],
+
 	])('%s | todas las celdas, con la grilla nueva', (_descripcion, cambiar) => {
 		const planificador = new PlanificadorDeDibujado();
 		const estado = estadoBase();
@@ -136,12 +136,22 @@ describe('jugador quieto y goblins moviéndose', () => {
 		return Mapa.obtenerAreaCuadrada(esquina, alto, ancho);
 	}
 
-	test('100 turnos en la superficie, con los goblins en la cueva | ningún redibujado después del primero', () => {
+	/** Saca a los animales de la superficie (spec `specs/archivo/fauna-y-caza.md`): deambulan y se redibujarían. */
+	function sinFauna(): void {
+		EventManager.usarPoblador(null);
+		EventManager.obtenerActores().filter((actor) => actor.flags.has('ANIMAL')).forEach((animal) => {
+			EventManager.quitar(animal);
+			Mapa.obtenerTile(animal.posicion).actor = null;
+		});
+	}
+
+	test('100 turnos en la superficie sin fauna, con los goblins en la cueva | ningún redibujado después del primero', () => {
 		const jugador = EntidadFactory.crearEntidad('jugador');
 		useStore.getState().usarComoPlayer(jugador);
 		crearMundoInicial(jugador);
+		sinFauna();
 		const planificador = new PlanificadorDeDibujado();
-		const estado = (): EstadoPantalla => ({ tilesVisibles: jugador.visionComp.tilesVisibles, posicion: jugador.posicion, luz: 1 });
+		const estado = (): EstadoPantalla => ({ tilesVisibles: jugador.visionComp.tilesVisibles, posicion: jugador.posicion });
 		const grilla = (): Tile[][] => grillaAlrededor(jugador.posicion, 45, 34);
 		planificador.planificar(estado(), grilla);
 
@@ -167,7 +177,7 @@ describe('jugador quieto y goblins moviéndose', () => {
 		const goblin = EntidadFactory.crearEntidad('goblin');
 		piso(8, 5).actor = goblin;
 		const planificador = new PlanificadorDeDibujado();
-		const estado: EstadoPantalla = { tilesVisibles: jugador.visionComp.tilesVisibles, posicion: jugador.posicion, luz: 1 };
+		const estado: EstadoPantalla = { tilesVisibles: jugador.visionComp.tilesVisibles, posicion: jugador.posicion };
 		const grilla = grillaAlrededor(jugador.posicion, 9, 5);
 		planificador.planificar(estado, () => grilla);
 

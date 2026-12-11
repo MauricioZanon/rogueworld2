@@ -3,7 +3,7 @@ export const ATRIBUTOS = ['STR', 'DEX', 'INT', 'CUN', 'WIS', 'CON'] as const;
 
 /** Los stats que se calculan con una fórmula (ver `derivados.ts`). */
 export const STATS_DERIVADOS = [
-	'saludMaxima', 'pesoMaximo', 'velocidad', 'rangoVision', 'punteria', 'esquiva', 'armadura', 'critico', 'aprendizaje',
+	'saludMaxima', 'pesoMaximo', 'velocidad', 'rangoVision', 'visionEnLaOscuridad', 'punteria', 'esquiva', 'armadura', 'critico', 'aprendizaje', 'ritmoDeRecoleccion', 'forzarCerraduras', 'ritmoDeCrafteo',
 ] as const;
 
 export type Atributo = typeof ATRIBUTOS[number];
@@ -36,7 +36,7 @@ export type ExplicacionDeStat = {
 	stat: Stat,
 	/** El valor efectivo: el mismo que `Stats.valor`. */
 	valor: number,
-	/** El valor sin modificadores. */
+	/** El valor natural: sin modificadores, salvo los de la raza (ver `razas/razas.ts`). */
 	base: number,
 	partes: ParteDeStat[],
 };

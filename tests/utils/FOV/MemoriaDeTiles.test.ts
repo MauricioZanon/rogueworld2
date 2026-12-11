@@ -5,6 +5,9 @@ import { obtenerLocal } from '../../../src/mapa/Posicion';
 import Tile from '../../../src/mapa/Tile';
 import { calcularFOV } from '../../../src/utils/FOV/FOV';
 import RNG from '../../../src/utils/RNG/RNG';
+import { conTodoIluminado } from '../../luzDePrueba';
+
+conTodoIluminado();
 
 /** En `z = 1` todo es pared salvo lo que se excava. */
 function tile(x: number, y: number): Tile {

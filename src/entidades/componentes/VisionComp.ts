@@ -3,8 +3,20 @@ import Tile from '../../mapa/Tile';
 
 /** El rango viene de los datos; el resto es estado de la partida, que no está hasta que se calcula el FOV. */
 export type VisionComp = DatosVision & {
-	/** Se reemplaza por un `Set` nuevo cada vez que se recalcula el FOV. */
+	/**
+	 * Lo que ve: los tiles del campo visual que están iluminados o a su `visionEnLaOscuridad` (spec `specs/archivo/luz-y-fuego.md`,
+	 * LUZ-3). Se reemplaza por un `Set` nuevo cada vez que se recalcula el FOV.
+	 */
 	tilesVisibles?: Set<Tile>,
+
+	/** El campo visual: los tiles a su rango que no tapan las paredes, con luz o sin ella. Lo usan los NPC para verlo. */
+	campoVisual?: Set<Tile>,
+
+	/** El brillo (de 0 a 1) con que se ve cada tile visible: solo para dibujarlo. */
+	brillo?: Map<Tile, number>,
+
+	/** La luz con que se calculó (la versión de `FuentesDeLuz` y la luz natural): si cambió, hay que recalcular. */
+	luzCalculada?: { version: number, natural: number },
 
 	/**
 	 * Los tiles que se vieron alguna vez, con el símbolo que tenían la última vez que se vieron (el item de arriba, la

@@ -1,10 +1,15 @@
 import { Actividades } from '../../entidades/actividades/Actividades';
 import { Efectos } from '../../entidades/efectos/Efectos';
+import { Fuego } from '../../entidades/fuego/Fuego';
+import { avanzarLuces } from '../../entidades/luces';
 import Entidad from '../../entidades/Entidad';
+import { Necesidades } from '../../entidades/necesidades/Necesidades';
 import { ChunkPos, toString } from '../../mapa/Posicion';
+import Tile from '../../mapa/Tile';
 import { regenerar } from '../../entidades/regeneracion';
 import { VELOCIDAD_BASE } from '../../entidades/stats/derivados';
 import { Stats } from '../../entidades/stats/stats';
+import { refrescarVisionSiCambioLaLuz } from '../FOV/FOV';
 import RNG from '../RNG/RNG';
 import { Tiempo } from '../tiempo/Tiempo';
 
@@ -50,6 +55,17 @@ export namespace EventManager {
 	let centro: ChunkPos | null = null;
 	/** Entró alguien a la cola desde la última revisión: puede estar lejos. */
 	let revisionPendiente = false;
+	/**
+	 * Lo que se hace con los chunks de la zona activa cada vez que se actualiza (poblar los nuevos de fauna, FAUM-3 de
+	 * `specs/archivo/fauna-y-caza.md`). Lo pone quien arma la partida (`crearMundoInicial`, `restaurarPartida`): así el
+	 * `EventManager` no depende de las fábricas del mundo, y los tests que arman la cola a mano no tienen fauna.
+	 */
+	let poblador: ((chunks: ChunkPos[]) => void) | null = null;
+
+	/** Empieza a usar ese poblador (o ninguno, con `null`). `reiniciar` lo quita. */
+	export function usarPoblador(nuevo: ((chunks: ChunkPos[]) => void) | null): void {
+		poblador = nuevo;
+	}
 
 	/** Agrega una entidad a la cola. Si ya está (o está dormida), no hace nada. */
 	export function agregar(entidad: Entidad): void {
@@ -98,13 +114,15 @@ export namespace EventManager {
 			despertarChunks([...dormidos.keys()]);
 			return;
 		}
-		const claves: string[] = [];
+		const chunks: ChunkPos[] = [];
 		for (let dx = -RADIO_DE_SIMULACION; dx <= RADIO_DE_SIMULACION; dx++) {
 			for (let dy = -RADIO_DE_SIMULACION; dy <= RADIO_DE_SIMULACION; dy++) {
-				claves.push(toString({ cx: centro.cx + dx, cy: centro.cy + dy, cz: centro.cz }));
+				chunks.push({ cx: centro.cx + dx, cy: centro.cy + dy, cz: centro.cz });
 			}
 		}
-		despertarChunks(claves);
+		despertarChunks(chunks.map(toString));
+		// Los que crea entran a la cola y piden otra revisión: alguno puede haber quedado en un chunk de afuera.
+		poblador?.(chunks);
 	}
 
 	/**
@@ -209,6 +227,7 @@ export namespace EventManager {
 		terminada = false;
 		centro = null;
 		revisionPendiente = false;
+		poblador = null;
 	}
 
 	/**
@@ -245,17 +264,25 @@ export namespace EventManager {
 	function avanzarRelojHasta(entidad: Entidad): void {
 		const { proximoTurno } = entidad.aiComp;
 		if (proximoTurno > turnoActual) {
-			Tiempo.avanzar(proximoTurno - turnoActual);
+			const transcurrido = proximoTurno - turnoActual;
+			Tiempo.avanzar(transcurrido);
 			turnoActual = proximoTurno;
+			// Los fuegos de los chunks activos arden con el reloj del mundo (FUE-1 de `specs/archivo/luz-y-fuego.md`).
+			Fuego.avanzar(transcurrido, tileActivo);
+			// La luz natural pudo cambiar, o un fuego se prendió o se apagó (LUZ-5).
+			refrescarVisionSiCambioLaLuz();
 		}
 	}
 
 	/**
 	 * Le cobra el costo de la acción (≈ 1 segundo, por el multiplicador que haya fijado la acción, por ejemplo al
 	 * entrar al agua, y por `VELOCIDAD_BASE / velocidad`) y la reubica en la cola, salvo que haya muerto. Durante la
-	 * acción regenera salud y pasa el tiempo de sus efectos, que lo pueden matar (el veneno): entonces no vuelve a la cola.
+	 * acción regenera salud y pasa el tiempo de sus efectos y sus necesidades, que lo pueden matar (el veneno, la sed):
+	 * entonces no vuelve a la cola.
 	 */
 	function reprogramar(entidad: Entidad): void {
+		// La acción pudo cambiar la luz: una antorcha que se enciende, quien la lleva que se mueve (LUZ-5).
+		refrescarVisionSiCambioLaLuz();
 		quitar(entidad);
 		const ia = entidad.aiComp;
 		const multiplicador = ia.multiplicadorDeCosto ?? 1;
@@ -265,9 +292,15 @@ export namespace EventManager {
 		const costo = Math.round(RNG.getRandomEntre(900, 1100) * multiplicador * porVelocidad);
 		ia.proximoTurno += costo;
 		regenerar(entidad, costo);
+		// Termina el turno en el fuego o en una fogata: se quema (o se le renueva la quemadura) antes de sus efectos.
+		Fuego.quemarSiHaceFalta(entidad);
 		Efectos.avanzar(entidad, costo);
-		// Un efecto (el veneno) lo puede haber matado: `Morir` lo desactivó.
+		Necesidades.avanzar(entidad, costo);
+		// Un efecto (el veneno) o una necesidad (la sed) lo pueden haber matado: `Morir` lo desactivó.
 		if (!ia.estaActivo) return;
+		// La antorcha se gasta con el reloj de quien la lleva (ANT-5 de `specs/archivo/luz-y-fuego.md`); al agotarse, cambia la luz.
+		avanzarLuces(entidad, costo);
+		refrescarVisionSiCambioLaLuz();
 		// Después de la regeneración: descansar hasta curarse termina con la vida que se recuperó en este paso.
 		Actividades.avanzar(entidad, costo);
 		if (esJugador(entidad)) {
@@ -291,8 +324,13 @@ export namespace EventManager {
 
 	/** El jugador, un actor sin posición o cualquiera sin jugador, cerca; en otro nivel, lejos; si no, según la distancia en chunks. */
 	function estaCerca(entidad: Entidad): boolean {
-		if (esJugador(entidad) || !entidad.posicion || !centro) return true;
-		const { cx, cy, cz } = entidad.posicion;
+		if (esJugador(entidad) || !entidad.posicion) return true;
+		return enZonaActiva(entidad.posicion);
+	}
+
+	/** Si el chunk está donde actúan los actores: en el nivel del jugador y cerca del suyo (o no hay jugador). */
+	function enZonaActiva({ cx, cy, cz }: ChunkPos): boolean {
+		if (!centro) return true;
 		if (cz !== centro.cz) return false;
 		return Math.max(Math.abs(cx - centro.cx), Math.abs(cy - centro.cy)) <= RADIO_DE_SIMULACION;
 	}
@@ -326,15 +364,23 @@ export namespace EventManager {
 		}
 	}
 
+	/** Los fuegos que avanzan: los de la zona activa (FUE-1). */
+	function tileActivo(tile: Tile): boolean {
+		return enZonaActiva(tile.posicion);
+	}
+
 	/**
 	 * Lo que depende del reloj, por el tiempo que estuvo dormido (desde su `proximoTurno`, hasta donde ya se le cobró):
-	 * regenera y avanzan sus efectos, en el mismo orden que al reprogramar. No consume números aleatorios (DIA-3).
+	 * regenera y avanzan sus efectos, sus necesidades y sus luces, en el mismo orden que al reprogramar. No consume
+	 * números aleatorios (DIA-3).
 	 */
 	function ponerAlDia(entidad: Entidad): void {
 		const transcurrido = turnoActual - entidad.aiComp.proximoTurno;
 		if (transcurrido <= 0) return;
 		regenerar(entidad, transcurrido);
 		Efectos.avanzar(entidad, transcurrido);
+		if (entidad.aiComp.estaActivo) Necesidades.avanzar(entidad, transcurrido);
+		if (entidad.aiComp.estaActivo) avanzarLuces(entidad, transcurrido);
 	}
 
 	function chunkDe({ cx, cy, cz }: ChunkPos): ChunkPos {
@@ -357,7 +403,7 @@ export namespace EventManager {
 
 	/** Cuántos pasos da el jugador solo en una llamada a `avanzar`: los de su actividad, uno de su camino o ninguno. */
 	function pasosPermitidos(jugador: Entidad, enActividad: boolean, pasosDeActividad: number): number {
-		if (enActividad) return pasosDeActividad;
+		if (enActividad) return pasosDeActividad * (Actividades.obtener(jugador.actividad.id).aceleracion ?? 1);
 		return tieneCamino(jugador) ? 1 : 0;
 	}
 

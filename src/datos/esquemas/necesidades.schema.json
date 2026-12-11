@@ -1,0 +1,92 @@
+{
+	"$schema": "https://json-schema.org/draft/2020-12/schema",
+	"type": "array",
+	"items": {
+		"type": "object",
+		"properties": {
+			"id": {
+				"type": "string",
+				"pattern": "^[a-z][a-z0-9_]*$"
+			},
+			"nombre": {
+				"type": "string",
+				"pattern": "\\S"
+			},
+			"normal": {
+				"type": "string",
+				"pattern": "\\S"
+			},
+			"alivio": {
+				"type": "string",
+				"pattern": "\\S"
+			},
+			"porMinuto": {
+				"type": "number",
+				"exclusiveMinimum": 0
+			},
+			"porMinutoDurmiendo": {
+				"type": "number"
+			},
+			"inicial": {
+				"type": "number",
+				"minimum": 0
+			},
+			"umbrales": {
+				"minItems": 1,
+				"type": "array",
+				"items": {
+					"type": "object",
+					"properties": {
+						"desde": {
+							"type": "number",
+							"exclusiveMinimum": 0
+						},
+						"efecto": {
+							"type": "string"
+						},
+						"aviso": {
+							"type": "string",
+							"pattern": "\\S"
+						}
+					},
+					"required": [
+						"desde",
+						"efecto",
+						"aviso"
+					],
+					"additionalProperties": false
+				}
+			},
+			"muerte": {
+				"type": "object",
+				"properties": {
+					"en": {
+						"type": "number",
+						"exclusiveMinimum": 0
+					},
+					"causa": {
+						"type": "string",
+						"pattern": "\\S"
+					}
+				},
+				"required": [
+					"en",
+					"causa"
+				],
+				"additionalProperties": false
+			}
+		},
+		"required": [
+			"id",
+			"nombre",
+			"normal",
+			"alivio",
+			"porMinuto",
+			"porMinutoDurmiendo",
+			"inicial",
+			"umbrales",
+			"muerte"
+		],
+		"additionalProperties": false
+	}
+}

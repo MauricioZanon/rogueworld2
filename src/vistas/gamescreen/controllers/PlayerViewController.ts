@@ -5,9 +5,12 @@ import Tile from '../../../mapa/Tile';
 import { PuntoEnElMapa, useStore } from '../../../store/store';
 import { EventManager } from '../../../utils/event-manager/eventManager';
 import { Actividades } from '../../../entidades/actividades/Actividades';
-import { detenerActividad, hacerAccionPorDefecto, mirar } from './accionesDelJugador';
+import { detenerActividad, hacerAccionPorDefecto, intentar, mirar } from './accionesDelJugador';
 import { apuntarA, cancelarApuntado, confirmarApuntado, moverCursor, siguienteObjetivo } from './apuntar';
 import { COMANDOS } from './comandos';
+import {
+	cancelarConstruccion, confirmarConstruccion, moverCursorDeConstruccion, ponerCursorDeConstruccion, siguienteLugar
+} from './construir';
 import { abrirMenuContextual } from './menuContextual';
 import { IdComando, TECLA_SALIR, comandoDeTecla, direccionDeTecla, teclaDeEvento } from './teclas';
 
@@ -41,6 +44,10 @@ export default class PlayerViewController {
 			PlayerViewController.resolverKeyDownApuntando(tecla, evento);
 			return;
 		}
+		if (useStore.getState().construccion) {
+			PlayerViewController.resolverKeyDownConstruyendo(tecla, evento);
+			return;
+		}
 		if (useStore.getState().accionPendiente) {
 			PlayerViewController.resolverDireccionPendiente(tecla);
 			return;
@@ -61,13 +68,27 @@ export default class PlayerViewController {
 		}
 	}
 
-	/** Pidiendo una dirección: una tecla de movimiento la elige y ejecuta la acción; cualquier otra la cancela. */
+	/**
+	 * Pidiendo una dirección: una tecla de movimiento la elige y ejecuta la acción; cualquier otra la cancela. Para
+	 * recolectar, desarmar e interactuar, la de esperar elige el propio tile.
+	 */
 	private static resolverDireccionPendiente(tecla: string): void {
-		const { accionPendiente, setAccionPendiente } = useStore.getState();
+		const { accionPendiente, setAccionPendiente, player } = useStore.getState();
 		setAccionPendiente(null);
 		const direccion = direccionDeTecla(tecla);
-		if (!direccion || accionPendiente.accion !== 'cerrar') return;
-		EventManager.accionDelJugador((jugador) => Acciones.cerrar(jugador, Mapa.obtenerTile(jugador.posicion, direccion)));
+		const { accion } = accionPendiente;
+		if (accion === 'recolectar' || accion === 'desarmar' || accion === 'interactuar') {
+			if (!direccion && comandoDeTecla(tecla) !== 'esperar') return;
+			const tile = direccion ? Mapa.obtenerTile(player.posicion, direccion) : Mapa.obtenerTile(player.posicion);
+			if (accion === 'interactuar') abrirMenuContextual(tile);
+			else intentar(tile, accion);
+			return;
+		}
+		if (!direccion) return;
+		EventManager.accionDelJugador((jugador) => {
+			const tile = Mapa.obtenerTile(jugador.posicion, direccion);
+			return accionPendiente.accion === 'cerrar' ? Acciones.cerrar(jugador, tile) : Acciones.incendiar(jugador, tile);
+		});
 	}
 
 	/**
@@ -108,11 +129,33 @@ export default class PlayerViewController {
 		}
 	}
 
-	/** El puntero pasó a otro tile del mapa (APU-5): apuntando, el cursor lo sigue. */
+	/**
+	 * El modo construir (CONI-3 de `specs/archivo/construccion-y-muebles.md`): una tecla de movimiento lleva el cursor a ese lado del
+	 * jugador (y, si ya estaba ahí, confirma), Tab pasa al lugar siguiente, Enter o la tecla del comando construir confirman
+	 * y Escape sale. El resto no hace nada.
+	 */
+	private static resolverKeyDownConstruyendo(tecla: string, evento: KeyboardEvent): void {
+		const direccion = direccionDeTecla(tecla);
+		if (direccion) {
+			moverCursorDeConstruccion(direccion);
+		} else if (tecla === PlayerViewController.TECLA_SIGUIENTE_OBJETIVO) {
+			evento.preventDefault?.();
+			siguienteLugar();
+		} else if (tecla === PlayerViewController.TECLA_CONFIRMAR || comandoDeTecla(tecla) === 'construir') {
+			confirmarConstruccion();
+		} else if (tecla === TECLA_SALIR) {
+			cancelarConstruccion();
+		}
+	}
+
+	/** El puntero pasó a otro tile del mapa: apuntando (APU-5) o construyendo (CONI-3), el cursor lo sigue. */
 	public static resolverPunteroSobre(tile: Tile): void {
-		const { apuntado } = useStore.getState();
+		const { apuntado, construccion } = useStore.getState();
 		if (apuntado && !sonIguales(apuntado.posicion, tile.posicion)) {
 			apuntarA(tile.posicion);
+		}
+		if (construccion && !sonIguales(construccion.posicion, tile.posicion)) {
+			ponerCursorDeConstruccion(tile.posicion);
 		}
 	}
 
@@ -129,6 +172,12 @@ export default class PlayerViewController {
 			confirmarApuntado();
 			return;
 		}
+		if (useStore.getState().construccion) {
+			// Construyendo, el clic pone el cursor y confirma (CONI-3).
+			ponerCursorDeConstruccion(tileDestino.posicion);
+			confirmarConstruccion();
+			return;
+		}
 		if (useStore.getState().mirada) {
 			mirar(tileDestino.posicion);
 			return;
@@ -141,8 +190,12 @@ export default class PlayerViewController {
 	 * (mirar, una dirección pendiente) y hace el comando, salvo Mirar en el modo mirar, que solo sale (como su tecla).
 	 */
 	public static resolverBoton(id: IdComando): void {
-		const { mirada, apuntado, accionPendiente, setMirada, setAccionPendiente } = useStore.getState();
+		const { mirada, apuntado, construccion, accionPendiente, setMirada, setAccionPendiente } = useStore.getState();
 		if (accionPendiente) setAccionPendiente(null);
+		if (construccion) {
+			cancelarConstruccion();
+			if (id === 'construir') return;
+		}
 		if (apuntado) {
 			cancelarApuntado();
 			if (id === apuntado.tipo) return;
@@ -156,9 +209,13 @@ export default class PlayerViewController {
 
 	/** El clic derecho (MOUSE-2): el menú contextual del tile, junto al cursor (`punto`); apuntando, sale del modo. */
 	public static resolverClickDerecho(tile: Tile, punto: PuntoEnElMapa): void {
-		// Apuntando, el clic derecho sale del modo (APU-5).
+		// Apuntando o construyendo, el clic derecho sale del modo (APU-5, CONI-3).
 		if (useStore.getState().apuntado) {
 			cancelarApuntado();
+			return;
+		}
+		if (useStore.getState().construccion) {
+			cancelarConstruccion();
 			return;
 		}
 		abrirMenuContextual(tile, punto);

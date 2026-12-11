@@ -1,0 +1,767 @@
+[
+	{
+		"id": "cuchillo_piedra",
+		"categoria": "herramientas",
+		"resultado": {
+			"id": "cuchillo_piedra"
+		},
+		"componentes": [
+			[
+				{
+					"id": "piedra"
+				}
+			],
+			[
+				{
+					"id": "rama"
+				}
+			],
+			[
+				{
+					"id": "fibra",
+					"cantidad": 2
+				}
+			]
+		],
+		"skill": "carpinteria",
+		"tiempo": 300
+	},
+	{
+		"id": "hacha_piedra",
+		"categoria": "herramientas",
+		"resultado": {
+			"id": "hacha_piedra"
+		},
+		"componentes": [
+			[
+				{
+					"id": "piedra",
+					"cantidad": 2
+				}
+			],
+			[
+				{
+					"id": "rama"
+				}
+			],
+			[
+				{
+					"id": "fibra",
+					"cantidad": 3
+				}
+			]
+		],
+		"herramientas": [
+			{
+				"cualidad": "CORTAR"
+			}
+		],
+		"skill": "carpinteria",
+		"tiempo": 900
+	},
+	{
+		"id": "antorcha",
+		"categoria": "fuego",
+		"resultado": {
+			"id": "antorcha"
+		},
+		"componentes": [
+			[
+				{
+					"id": "rama"
+				}
+			],
+			[
+				{
+					"id": "fibra",
+					"cantidad": 2
+				},
+				{
+					"id": "aceite"
+				}
+			]
+		],
+		"skill": "carpinteria",
+		"tiempo": 60
+	},
+	{
+		"id": "fogata",
+		"categoria": "fuego",
+		"resultado": {
+			"id": "fogata"
+		},
+		"componentes": [
+			[
+				{
+					"id": "tronco"
+				},
+				{
+					"id": "rama",
+					"cantidad": 5
+				}
+			],
+			[
+				{
+					"id": "piedra",
+					"cantidad": 3
+				}
+			]
+		],
+		"encender": true,
+		"tiempo": 120
+	},
+	{
+		"id": "carne_asada",
+		"categoria": "comida",
+		"resultado": {
+			"id": "carne_asada"
+		},
+		"componentes": [
+			[
+				{
+					"id": "carne_cruda"
+				}
+			]
+		],
+		"cerca": [
+			"fogata",
+			"brasero",
+			"fuego",
+			"horno"
+		],
+		"skill": "cocina",
+		"verbo": "cook",
+		"tiempo": 120
+	},
+	{
+		"id": "venda",
+		"categoria": "medicina",
+		"resultado": {
+			"id": "venda"
+		},
+		"componentes": [
+			[
+				{
+					"id": "fibra",
+					"cantidad": 3
+				}
+			]
+		],
+		"skill": "sastreria",
+		"tiempo": 120
+	},
+	{
+		"id": "cataplasma_milenrama",
+		"categoria": "medicina",
+		"resultado": {
+			"id": "cataplasma_milenrama"
+		},
+		"componentes": [
+			[
+				{
+					"id": "milenrama",
+					"cantidad": 3
+				}
+			]
+		],
+		"skill": "herbolaria",
+		"tiempo": 180
+	},
+	{
+		"id": "arco_corto",
+		"categoria": "armas",
+		"resultado": {
+			"id": "arco_corto"
+		},
+		"componentes": [
+			[
+				{
+					"id": "rama",
+					"cantidad": 2
+				},
+				{
+					"id": "tronco"
+				}
+			],
+			[
+				{
+					"id": "fibra",
+					"cantidad": 5
+				}
+			]
+		],
+		"herramientas": [
+			{
+				"cualidad": "CORTAR"
+			}
+		],
+		"skill": "carpinteria",
+		"nivel": 1,
+		"conPractica": 2,
+		"tiempo": 1800
+	},
+	{
+		"id": "flechas",
+		"categoria": "armas",
+		"resultado": {
+			"id": "flecha",
+			"cantidad": 5
+		},
+		"componentes": [
+			[
+				{
+					"id": "rama"
+				}
+			],
+			[
+				{
+					"id": "piedra"
+				},
+				{
+					"id": "hueso"
+				}
+			],
+			[
+				{
+					"id": "fibra"
+				}
+			]
+		],
+		"herramientas": [
+			{
+				"cualidad": "CORTAR"
+			}
+		],
+		"skill": "carpinteria",
+		"conPractica": 1,
+		"tiempo": 600
+	},
+	{
+		"id": "armadura_cuero",
+		"categoria": "ropa",
+		"resultado": {
+			"id": "armadura_cuero"
+		},
+		"componentes": [
+			[
+				{
+					"id": "cuero",
+					"cantidad": 3
+				}
+			],
+			[
+				{
+					"id": "fibra",
+					"cantidad": 4
+				}
+			]
+		],
+		"herramientas": [
+			{
+				"cualidad": "CORTAR"
+			}
+		],
+		"skill": "sastreria",
+		"nivel": 1,
+		"conPractica": 1,
+		"tiempo": 3600
+	},
+	{
+		"id": "bolsa_fibra",
+		"categoria": "ropa",
+		"resultado": {
+			"id": "bolsa_fibra"
+		},
+		"componentes": [
+			[
+				{
+					"id": "fibra",
+					"cantidad": 8
+				}
+			]
+		],
+		"herramientas": [
+			{
+				"cualidad": "CORTAR"
+			}
+		],
+		"skill": "sastreria",
+		"tiempo": 900
+	},
+	{
+		"id": "mochila_cuero",
+		"categoria": "ropa",
+		"resultado": {
+			"id": "mochila_cuero"
+		},
+		"componentes": [
+			[
+				{
+					"id": "cuero",
+					"cantidad": 2
+				}
+			],
+			[
+				{
+					"id": "fibra",
+					"cantidad": 4
+				}
+			]
+		],
+		"herramientas": [
+			{
+				"cualidad": "CORTAR"
+			}
+		],
+		"skill": "sastreria",
+		"nivel": 1,
+		"conPractica": 1,
+		"tiempo": 2400
+	},
+	{
+		"id": "martillo_piedra",
+		"categoria": "herramientas",
+		"resultado": {
+			"id": "martillo_piedra"
+		},
+		"componentes": [
+			[
+				{
+					"id": "piedra"
+				}
+			],
+			[
+				{
+					"id": "rama"
+				}
+			],
+			[
+				{
+					"id": "fibra",
+					"cantidad": 2
+				}
+			]
+		],
+		"skill": "carpinteria",
+		"tiempo": 300
+	},
+	{
+		"id": "empalizada",
+		"categoria": "construccion",
+		"resultado": {
+			"id": "empalizada"
+		},
+		"componentes": [
+			[
+				{
+					"id": "tronco",
+					"cantidad": 3
+				}
+			]
+		],
+		"herramientas": [
+			{
+				"cualidad": "CAVAR"
+			}
+		],
+		"skill": "carpinteria",
+		"tiempo": 900
+	},
+	{
+		"id": "pared_madera",
+		"categoria": "construccion",
+		"resultado": {
+			"id": "pared_madera"
+		},
+		"componentes": [
+			[
+				{
+					"id": "tronco",
+					"cantidad": 3
+				}
+			],
+			[
+				{
+					"id": "fibra",
+					"cantidad": 4
+				}
+			]
+		],
+		"herramientas": [
+			{
+				"cualidad": "MARTILLAR"
+			}
+		],
+		"skill": "carpinteria",
+		"tiempo": 1200
+	},
+	{
+		"id": "puerta",
+		"categoria": "construccion",
+		"resultado": {
+			"id": "puerta_cerrada"
+		},
+		"componentes": [
+			[
+				{
+					"id": "tronco",
+					"cantidad": 2
+				}
+			],
+			[
+				{
+					"id": "fibra",
+					"cantidad": 4
+				}
+			]
+		],
+		"herramientas": [
+			{
+				"cualidad": "MARTILLAR"
+			},
+			{
+				"cualidad": "CORTAR"
+			}
+		],
+		"skill": "carpinteria",
+		"tiempo": 1200
+	},
+	{
+		"id": "cama",
+		"categoria": "muebles",
+		"resultado": {
+			"id": "cama"
+		},
+		"componentes": [
+			[
+				{
+					"id": "tronco",
+					"cantidad": 2
+				}
+			],
+			[
+				{
+					"id": "fibra",
+					"cantidad": 6
+				},
+				{
+					"id": "cuero",
+					"cantidad": 2
+				}
+			]
+		],
+		"herramientas": [
+			{
+				"cualidad": "MARTILLAR"
+			}
+		],
+		"skill": "carpinteria",
+		"tiempo": 1800
+	},
+	{
+		"id": "cofre",
+		"categoria": "muebles",
+		"resultado": {
+			"id": "cofre"
+		},
+		"componentes": [
+			[
+				{
+					"id": "tronco",
+					"cantidad": 4
+				}
+			]
+		],
+		"herramientas": [
+			{
+				"cualidad": "MARTILLAR"
+			}
+		],
+		"skill": "carpinteria",
+		"tiempo": 2400
+	},
+	{
+		"id": "banco_trabajo",
+		"categoria": "muebles",
+		"resultado": {
+			"id": "banco_trabajo"
+		},
+		"componentes": [
+			[
+				{
+					"id": "tronco",
+					"cantidad": 3
+				}
+			]
+		],
+		"herramientas": [
+			{
+				"cualidad": "MARTILLAR"
+			},
+			{
+				"cualidad": "CORTAR"
+			}
+		],
+		"skill": "carpinteria",
+		"tiempo": 1800
+	},
+	{
+		"id": "horno",
+		"categoria": "muebles",
+		"resultado": {
+			"id": "horno"
+		},
+		"componentes": [
+			[
+				{
+					"id": "piedra",
+					"cantidad": 12
+				}
+			]
+		],
+		"encender": true,
+		"tiempo": 2400
+	},
+	{
+		"id": "lingote_hierro",
+		"categoria": "materiales",
+		"resultado": {
+			"id": "lingote_hierro"
+		},
+		"componentes": [
+			[
+				{
+					"id": "mineral_hierro",
+					"cantidad": 2
+				}
+			]
+		],
+		"cerca": [
+			"horno"
+		],
+		"skill": "herreria",
+		"verbo": "smelt",
+		"tiempo": 900
+	},
+	{
+		"id": "yunque",
+		"categoria": "muebles",
+		"resultado": {
+			"id": "yunque"
+		},
+		"componentes": [
+			[
+				{
+					"id": "lingote_hierro",
+					"cantidad": 4
+				}
+			]
+		],
+		"herramientas": [
+			{
+				"cualidad": "MARTILLAR"
+			}
+		],
+		"cerca": [
+			"horno"
+		],
+		"skill": "herreria",
+		"tiempo": 1800
+	},
+	{
+		"id": "clavos",
+		"categoria": "materiales",
+		"resultado": {
+			"id": "clavo",
+			"cantidad": 20
+		},
+		"componentes": [
+			[
+				{
+					"id": "lingote_hierro"
+				}
+			]
+		],
+		"herramientas": [
+			{
+				"cualidad": "MARTILLAR"
+			}
+		],
+		"cerca": [
+			"yunque"
+		],
+		"skill": "herreria",
+		"verbo": "forge",
+		"tiempo": 600
+	},
+	{
+		"id": "martillo",
+		"categoria": "herramientas",
+		"resultado": {
+			"id": "martillo"
+		},
+		"componentes": [
+			[
+				{
+					"id": "lingote_hierro"
+				}
+			],
+			[
+				{
+					"id": "rama"
+				}
+			]
+		],
+		"herramientas": [
+			{
+				"cualidad": "MARTILLAR"
+			}
+		],
+		"cerca": [
+			"yunque"
+		],
+		"skill": "herreria",
+		"nivel": 1,
+		"conPractica": 1,
+		"verbo": "forge",
+		"tiempo": 900
+	},
+	{
+		"id": "hacha",
+		"categoria": "herramientas",
+		"resultado": {
+			"id": "hacha"
+		},
+		"componentes": [
+			[
+				{
+					"id": "lingote_hierro",
+					"cantidad": 2
+				}
+			],
+			[
+				{
+					"id": "rama"
+				}
+			]
+		],
+		"herramientas": [
+			{
+				"cualidad": "MARTILLAR"
+			}
+		],
+		"cerca": [
+			"yunque"
+		],
+		"skill": "herreria",
+		"nivel": 2,
+		"conPractica": 2,
+		"verbo": "forge",
+		"tiempo": 1800
+	},
+	{
+		"id": "pico",
+		"categoria": "herramientas",
+		"resultado": {
+			"id": "pico"
+		},
+		"componentes": [
+			[
+				{
+					"id": "lingote_hierro",
+					"cantidad": 3
+				}
+			],
+			[
+				{
+					"id": "rama"
+				}
+			]
+		],
+		"herramientas": [
+			{
+				"cualidad": "MARTILLAR"
+			}
+		],
+		"cerca": [
+			"yunque"
+		],
+		"skill": "herreria",
+		"nivel": 2,
+		"conPractica": 2,
+		"verbo": "forge",
+		"tiempo": 2400
+	},
+	{
+		"id": "espada_corta",
+		"categoria": "armas",
+		"resultado": {
+			"id": "espada_corta"
+		},
+		"componentes": [
+			[
+				{
+					"id": "lingote_hierro",
+					"cantidad": 3
+				}
+			],
+			[
+				{
+					"id": "cuero"
+				},
+				{
+					"id": "fibra",
+					"cantidad": 3
+				}
+			]
+		],
+		"herramientas": [
+			{
+				"cualidad": "MARTILLAR"
+			}
+		],
+		"cerca": [
+			"yunque"
+		],
+		"skill": "herreria",
+		"nivel": 3,
+		"conPractica": 3,
+		"verbo": "forge",
+		"tiempo": 3600
+	},
+	{
+		"id": "escudo_madera",
+		"categoria": "armas",
+		"resultado": {
+			"id": "escudo_madera"
+		},
+		"componentes": [
+			[
+				{
+					"id": "tronco"
+				}
+			],
+			[
+				{
+					"id": "clavo",
+					"cantidad": 6
+				}
+			]
+		],
+		"herramientas": [
+			{
+				"cualidad": "MARTILLAR"
+			},
+			{
+				"cualidad": "CORTAR"
+			}
+		],
+		"cerca": [
+			"banco_trabajo"
+		],
+		"skill": "carpinteria",
+		"nivel": 1,
+		"conPractica": 1,
+		"tiempo": 1800
+	}
+]

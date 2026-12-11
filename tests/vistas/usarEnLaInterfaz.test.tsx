@@ -1,3 +1,4 @@
+import { soloConPan } from '../inventarioDePrueba';
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import React from 'react';
 import { MemoryRouter, Route } from 'react-router-dom';
@@ -76,7 +77,7 @@ beforeEach(() => {
 	}
 	EventManager.reiniciar();
 	Eventos.reiniciar();
-	jugador = EntidadFactory.crearEntidad('jugador');
+	jugador = soloConPan(EntidadFactory.crearEntidad('jugador'));
 	tile(1, 1).actor = jugador;
 	useStore.getState().usarComoPlayer(jugador);
 	useStore.setState({ mirada: null, accionPendiente: null, ventana: null, mensajesConsola: [], partidaTerminada: false });
@@ -104,18 +105,31 @@ describe('el comando usar (USOI-1, USOI-2)', () => {
 		expect(lista.queryByRole('option', { name: /rusty dagger/ })).not.toBeInTheDocument();
 	});
 
-	test('elegir el pan | lo come, consume el turno, cierra la ventana y lo dice', () => {
+	test('elegir el pan | empieza a comerlo (se come despacio: NECI-4 de specs/archivo/necesidades.md) y cierra la ventana', () => {
 		renderizar();
 		const turno = jugador.aiComp.proximoTurno;
 		teclear('a');
 
 		fireEvent.click(opcionDelItem(/bread/));
 
-		expect(jugador.inventarioComp.items).toEqual([]);
-		expect(Efectos.tiene(jugador, 'saciado')).toBe(true);
+		expect(jugador.actividad?.id).toBe('comer');
+		expect(jugador.aiComp.proximoTurno).toBe(turno);
+		expect(useStore.getState().ventana).toBeNull();
+	});
+
+	test('elegir la poción herido | la bebe, consume el turno, cierra la ventana y lo dice', () => {
+		darle('pocion_curacion');
+		jugador.statsComp.salud.actual = 10;
+		renderizar();
+		const turno = jugador.aiComp.proximoTurno;
+		teclear('a');
+
+		fireEvent.click(opcionDelItem(/healing potion/));
+
+		expect(jugador.inventarioComp.items.map(({ id }) => id)).toEqual(['pan']);
 		expect(jugador.aiComp.proximoTurno).toBeGreaterThan(turno);
 		expect(useStore.getState().ventana).toBeNull();
-		expect(mensajes()).toContain('You eat: bread.');
+		expect(mensajes()).toContain('You drink: healing potion. You recover 20 health.');
 	});
 
 	test('E | abre ¿Qué comes o bebes? con lo que se come o se bebe', () => {
@@ -174,7 +188,7 @@ describe('la acción de uso en el inventario (USOI-3, USOI-5)', () => {
 
 		teclear('E');
 
-		expect(Efectos.tiene(jugador, 'saciado')).toBe(true);
+		expect(jugador.actividad?.id).toBe('comer');
 	});
 
 	test('la poción con la vida llena | Beber deshabilitado con el motivo', () => {
@@ -227,7 +241,7 @@ describe('la descripción de los items (USOI-4)', () => {
 	});
 
 	test('el antídoto | lo que quita', () => {
-		expect(describirItem(EntidadFactory.crearItem('antidoto' as IdEntidad))).toContain('Removes: poisoned.');
+		expect(describirItem(EntidadFactory.crearItem('antidoto' as IdEntidad))).toContain('Removes: poisoned, sick.');
 	});
 
 	test('las armas | de una o de dos manos, con su daño y sus modificadores', () => {

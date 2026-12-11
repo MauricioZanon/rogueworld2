@@ -10,6 +10,9 @@ import RNG from '../../src/utils/RNG/RNG';
 import { Stats } from '../../src/entidades/stats/stats';
 import { escucharCombate } from '../../src/vistas/gamescreen/utils/mensajesDeCombate';
 import { dadosFijos } from '../dadosFijos';
+import { conTodoIluminado } from '../luzDePrueba';
+
+conTodoIluminado();
 
 let dejarDeEscuchar: () => void;
 

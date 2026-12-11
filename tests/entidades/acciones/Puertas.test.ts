@@ -2,13 +2,16 @@ import PlayerAI from '../../../src/entidades/AI-states/PlayerAI';
 import Acciones from '../../../src/entidades/acciones/Acciones';
 import Entidad from '../../../src/entidades/Entidad';
 import EntidadFactory from '../../../src/entidades/EntidadFactory';
-import { ESTE, OESTE } from '../../../src/mapa/Direcciones';
+import { ESTE, NORTE, OESTE } from '../../../src/mapa/Direcciones';
 import Mapa from '../../../src/mapa/Mapa';
 import { PosicionLocal, obtenerGlobal, obtenerLocal } from '../../../src/mapa/Posicion';
 import Tile from '../../../src/mapa/Tile';
 import { EventManager } from '../../../src/utils/event-manager/eventManager';
 import { calcularFOV } from '../../../src/utils/FOV/FOV';
 import RNG from '../../../src/utils/RNG/RNG';
+import { conTodoIluminado } from '../../luzDePrueba';
+
+conTodoIluminado();
 
 /** En `z = 1` todo es pared salvo lo que se excava. */
 function tile(x: number, y: number): Tile {
@@ -98,13 +101,21 @@ describe('abrir y cerrar (PUERTA-4, PUERTA-5)', () => {
 		expect(x(goblin)).toBe(6);
 	});
 
-	test('un zombi hace bump contra la puerta cerrada | sigue cerrada y no consume el turno', () => {
+	test('un zombi hace bump contra la puerta cerrada | no la abre: la golpea (spec `specs/archivo/cerraduras-y-barreras.md`, IAB-3)', () => {
 		const zombi = crearEn('zombi', 6, 3);
+		// Un golpe que no la rompe: la chance es de un golpe en decenas.
+		jest.spyOn(RNG, 'getRandom').mockReturnValueOnce(0.99);
 
-		expect(Acciones.bump(zombi, OESTE)).toBe(false);
+		expect(Acciones.bump(zombi, OESTE)).toBe(true);
 
 		expect(puerta().terreno.id).toBe('puerta_cerrada');
 		expect(x(zombi)).toBe(6);
+	});
+
+	test('un zombi hace bump contra una pared de tierra | no la golpea: no consume el turno', () => {
+		const zombi = crearEn('zombi', 6, 3);
+
+		expect(Acciones.bump(zombi, NORTE)).toBe(false);
 	});
 
 	test('después de abrirla | el bump avanza a la puerta', () => {

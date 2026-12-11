@@ -1,0 +1,196 @@
+import { DatosItemRecolectado, DatosRecoleccion } from '../datos/esquemas/componentes';
+import Mapa from '../mapa/Mapa';
+import { distanciaEntre } from '../mapa/Posicion';
+import Tile from '../mapa/Tile';
+import { IdEntidad } from '../types/types';
+import { Eventos } from '../utils/eventos/Eventos';
+import { refrescarVisionDelJugador } from '../utils/FOV/FOV';
+import RNG from '../utils/RNG/RNG';
+import Definiciones from './Definiciones';
+import type Entidad from './Entidad';
+import EntidadFactory from './EntidadFactory';
+import { motivoSinHerramienta, nivelDeCualidad } from './herramientas';
+import { agregarAlInventario, cantidadQuePuedeCargar } from './inventario';
+import type Item from './Item';
+import { IDS_SKILLS } from './skills/RegistroDeSkills';
+import { Skills } from './skills/Skills';
+import { Stats } from './stats/stats';
+
+/**
+ * Recolectar (spec `specs/archivo/herramientas-y-recoleccion.md`, punto 2): sacar de un terreno o una feature lo que da (talar un árbol,
+ * juntar bayas, minar una pared), con la herramienta que pide; también de un item del tile (carnear un cadáver, spec
+ * `specs/archivo/fauna-y-caza.md`, punto 2). El tiempo lo pasa la actividad `recolectar` (`actividades/recolectar.ts`); acá están
+ * las reglas y lo que pasa al terminar.
+ */
+
+/** De qué parte del tile es el recurso: el terreno, la feature o uno de sus items. */
+export type ParteDelTile = 'terreno' | 'feature' | 'item';
+
+/** El recurso de un tile: de qué parte es, su definición, lo que da y, si es un item, cuál. */
+export type Recurso = { parte: ParteDelTile; definicion: Entidad; recoleccion: DatosRecoleccion; item?: Item };
+
+/** Lo que dio una recolección: lo que fue al inventario y lo que quedó en el suelo (cada pila con lo recibido). */
+export type Obtenido = { obtenidos: Item[]; enElSuelo: Item[] };
+
+const MS_POR_SEGUNDO = 1000;
+const SEGUNDOS_POR_PUNTO_DE_PRACTICA = 60;
+const NADA = 'There\'s nothing to gather there.';
+
+/**
+ * El item del tile que es un recurso, de arriba hacia abajo (CAD-2): el primero con `recoleccion` o, con `id`, el primero
+ * de esa definición que lo sea. `null` si no hay.
+ */
+function itemRecolectable(tile: Tile, id?: string): Item | null {
+	// No se carnea adentro de un cofre (CTN-8 de `specs/archivo/contenedores.md`).
+	const items = tile.itemsVisibles;
+	for (let i = items.length - 1; i >= 0; i--) {
+		const item = items[i];
+		if (item.recoleccion && (id === undefined || item.id === id)) return item;
+	}
+	return null;
+}
+
+/**
+ * La definición de esa parte del tile. De los items, la del recurso de más arriba o, con `recurso`, la de esa
+ * definición si el tile todavía tiene uno.
+ */
+function definicionEn(tile: Tile, parte: ParteDelTile, recurso?: string): Entidad | null {
+	if (parte === 'item') return itemRecolectable(tile, recurso)?.definicion ?? null;
+	return (parte === 'feature' ? tile.feature : tile.terreno) ?? null;
+}
+
+/**
+ * El recurso del tile (REC-2, CAD-2): el item de más arriba que es un recurso (un cadáver), si hay; si no, el de su
+ * feature; si no, el de su terreno; si nada tiene, `null`. Un tile ofrece uno solo a la vez.
+ */
+export function recursoDe(tile: Tile): Recurso | null {
+	const item = itemRecolectable(tile);
+	if (item) return { parte: 'item', definicion: item.definicion, recoleccion: item.recoleccion, item };
+	for (const parte of ['feature', 'terreno'] as const) {
+		const definicion = definicionEn(tile, parte);
+		if (definicion?.recoleccion) return { parte, definicion, recoleccion: definicion.recoleccion };
+	}
+	return null;
+}
+
+/**
+ * Por qué el actor no puede recolectar el recurso del tile (REC-2), o `undefined` si puede: tiene que estar en el tile o
+ * al lado, el tile tiene que tener un recurso sin otro actor encima, y el actor tiene que llevar la herramienta.
+ */
+export function motivoParaNoRecolectar(actor: Entidad, tile: Tile): string | undefined {
+	return motivoParaElRecurso(actor, tile, recursoDe(tile));
+}
+
+/**
+ * Por qué no puede seguir con la recolección de esa parte del tile (la actividad, al empezar, retomar o en cada paso):
+ * además de los motivos de `motivoParaNoRecolectar`, que el recurso sea el mismo (`The tree is gone.`).
+ */
+export function motivoParaSeguir(actor: Entidad, tile: Tile, parte: ParteDelTile, recurso: string): string | undefined {
+	const definicion = definicionEn(tile, parte, recurso);
+	if (definicion?.id !== recurso || !definicion.recoleccion) {
+		return `The ${ Definiciones.obtener(recurso).nombreComp.nombre } is gone.`;
+	}
+	return motivoParaElRecurso(actor, tile, { parte, definicion, recoleccion: definicion.recoleccion });
+}
+
+function motivoParaElRecurso(actor: Entidad, tile: Tile, recurso: Recurso | null): string | undefined {
+	if (!actor.posicion || distanciaEntre(actor.posicion, tile.posicion) > 1) return 'It\'s too far away.';
+	if (!recurso) return NADA;
+	if (tile.actor && tile.actor !== actor) return `The ${ tile.actor.nombreComp?.nombre ?? tile.actor.id } is in the way.`;
+	const { herramienta } = recurso.recoleccion;
+	return herramienta ? motivoSinHerramienta(actor, herramienta.cualidad, herramienta.nivel) : undefined;
+}
+
+/**
+ * Cuánto tarda el actor en recolectarlo, en ms (REC-3): el `tiempo` de los datos, por el nivel pedido sobre el de su mejor
+ * herramienta (una de nivel 2 donde alcanza una de 1 tarda la mitad) y dividido por su `ritmoDeRecoleccion`.
+ */
+export function duracionDeRecoleccion(actor: Entidad, recoleccion: DatosRecoleccion): number {
+	const { herramienta, tiempo } = recoleccion;
+	const porLaHerramienta = herramienta ? herramienta.nivel / Math.max(herramienta.nivel, nivelDeCualidad(actor, herramienta.cualidad)) : 1;
+	return Math.round(tiempo * MS_POR_SEGUNDO * porLaHerramienta * 100 / Stats.valor(actor, 'ritmoDeRecoleccion'));
+}
+
+/** Los puntos de práctica que da terminarlo (REC-7): uno por minuto del tiempo de los datos, al menos uno. */
+export function puntosDePractica(recoleccion: DatosRecoleccion): number {
+	return Math.max(1, Math.round(recoleccion.tiempo / SEGUNDOS_POR_PUNTO_DE_PRACTICA));
+}
+
+/**
+ * Termina la recolección de esa parte del tile (REC-4 a REC-7): la transforma (y recalcula el FOV del jugador si la ve),
+ * le da al actor lo que sale (lo que no entra queda en su tile), practica la skill y emite `recolectar`. De los items,
+ * el de la definición `recurso` (sin ella, el de más arriba). No mira los motivos: eso lo hace la actividad.
+ */
+export function completarRecoleccion(actor: Entidad, tile: Tile, parte: ParteDelTile, recurso?: string): Obtenido {
+	const definicion = definicionEn(tile, parte, recurso);
+	const { recoleccion } = definicion;
+	// Lo que sale de un cadáver se pudre cuando se pudría él (POD-5 de `specs/archivo/heridas-y-enfermedades.md`).
+	const vence = parte === 'item' ? itemRecolectable(tile, definicion.id)?.vence : undefined;
+	transformar(tile, parte, definicion);
+	// Si lo ve: una pared minada deja ver lo de atrás, y la memoria tiene que recordar el tile como quedó.
+	refrescarVisionDelJugador(tile, actor.flags.has('JUGADOR') ? actor : undefined);
+	const obtenido = dar(actor, recoleccion.da, vence);
+	Eventos.emitir('recolectar', { actor, tile, recoleccion, ...obtenido });
+	Skills.practicar(actor, IDS_SKILLS.recoleccion, puntosDePractica(recoleccion));
+	return obtenido;
+}
+
+/**
+ * En qué queda (REC-5): el terreno, en `queda` o en su `pisoEquivalente`; la feature, en `queda` o en nada; el item
+ * desaparece (CAD-3). Los ids se validaron al cargar.
+ */
+function transformar(tile: Tile, parte: ParteDelTile, definicion: Entidad): void {
+	const { queda } = definicion.recoleccion;
+	if (parte === 'item') {
+		tile.quitarItem(itemRecolectable(tile, definicion.id));
+	} else if (parte === 'terreno') {
+		tile.terreno = EntidadFactory.obtenerDefinicion((queda ?? definicion.pisoEquivalente) as IdEntidad);
+	} else {
+		tile.feature = queda ? EntidadFactory.obtenerDefinicion(queda as IdEntidad) : null;
+	}
+}
+
+/**
+ * Lo que da (REC-6): cada entrada, tirada con el `RNG` en orden, al inventario lo que entra y el resto al suelo. Con
+ * `vence` (el del cadáver), lo perecedero se pudre a esa hora si es antes que la suya (POD-5).
+ */
+function dar(actor: Entidad, da: DatosItemRecolectado[], vence?: number): Obtenido {
+	return entregar(actor, da.map(({ id, cantidad }) => {
+		const item = EntidadFactory.crearItem(id as IdEntidad, tirar(cantidad));
+		if (vence !== undefined && item.vence !== undefined) {
+			item.vence = Math.min(item.vence, vence);
+		}
+		return item;
+	}));
+}
+
+/**
+ * Le da al actor los items nuevos (REC-6; también lo crafteado, CRA-7 de `specs/archivo/recetas-y-crafteo.md`): a su inventario lo
+ * que entra por peso, el resto a su tile, arriba de lo que hubiera. Devuelve cada parte con lo que recibió.
+ */
+export function entregar(actor: Entidad, items: Item[]): Obtenido {
+	const obtenido: Obtenido = { obtenidos: [], enElSuelo: [] };
+	items.forEach((item) => {
+		const total = item.cantidad;
+		const entran = cantidadQuePuedeCargar(actor, item);
+		if (entran > 0) {
+			// Con todo, `separar` devuelve el mismo item; con menos, una parte nueva y el resto queda en `item`.
+			const parte = item.separar(entran);
+			agregarAlInventario(actor, parte);
+			obtenido.obtenidos.push(parte);
+		}
+		if (entran < total) {
+			obtenido.enElSuelo.push(item);
+		}
+	});
+	// Al tile del actor, arriba de lo que hubiera. Si se junta con una pila igual, la del evento conserva lo que recibió.
+	const tile = Mapa.obtenerTile(actor.posicion);
+	obtenido.enElSuelo.forEach((item) => tile.agregarItem(item));
+	return obtenido;
+}
+
+function tirar(cantidad: DatosItemRecolectado['cantidad']): number {
+	if (cantidad === undefined) return 1;
+	if (typeof cantidad === 'number') return cantidad;
+	return RNG.getRandomEntre(cantidad.min, cantidad.max);
+}

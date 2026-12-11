@@ -1,10 +1,14 @@
 import { z } from '../../datos/esquemas/zod';
 import Actor from '../../entidades/Actor';
 import { ContadorDeInstancias } from '../../entidades/contadorDeInstancias';
+import { Fuego, FuegosGuardados } from '../../entidades/fuego/Fuego';
 import { RANURAS } from '../../entidades/ranuras';
 import { ActorSerializado, deserializar, serializar } from '../../entidades/serializacion';
 import { TAMAÑO_CHUNK } from '../../mapa/Chunk';
+import { poblar } from '../../mapa/fauna/Fauna';
 import Mapa from '../../mapa/Mapa';
+import { ChunkPos } from '../../mapa/Posicion';
+import { RegistroDeFauna } from '../../mapa/registroDeFauna';
 import { ChunkSerializado, restaurarChunks, serializarChunks } from '../../mapa/serializacionMapa';
 import { EventManager } from '../event-manager/eventManager';
 import { calcularFOV } from '../FOV/FOV';
@@ -37,6 +41,10 @@ export type PartidaGuardada = {
 	actores: ActorSerializado[],
 	/** Las diferencias de los chunks modificados con lo que genera la semilla. */
 	chunks: ChunkSerializado[],
+	/** Los fuegos que arden (sus features están en `chunks`) y el tiempo desde su último pulso, si hay alguno. */
+	fuego?: FuegosGuardados,
+	/** Los chunks de la superficie que ya tienen su fauna, si hay alguno (FAUM-4 de `specs/archivo/fauna-y-caza.md`). */
+	fauna?: ChunkPos[],
 };
 
 const entero = z.number().int();
@@ -48,6 +56,9 @@ const esquemaItem = z.object({
 	definicion: z.string(),
 	idInstancia: entero.positive(),
 	cantidad: entero.positive().optional(),
+	encendida: z.literal(true).optional(),
+	restante: z.number().min(0).optional(),
+	vence: z.number().optional(),
 });
 /** Solo lo que necesita la carga para ubicar al actor: el resto lo revisa `deserializar`. */
 const esquemaActor = z.looseObject({
@@ -73,10 +84,16 @@ const esquemaPartida = z.object({
 	siguienteId: entero.positive(),
 	actores: z.array(esquemaActor),
 	chunks: z.array(z.object({ cx: entero, cy: entero, cz: entero, tiles: z.array(esquemaTile) })),
+	fuego: z.object({
+		acumulado: z.number().min(0),
+		fuegos: z.array(z.object({ posicion: z.object({ x: entero, y: entero, z: entero }), restante: z.number() })),
+	}).optional(),
+	fauna: z.array(z.object({ cx: entero, cy: entero, cz: entero })).optional(),
 });
 
 /** La partida en curso como datos planos, listos para `JSON.stringify` (EST-1). */
 export function capturarPartida(): PartidaGuardada {
+	const fuego = Fuego.capturar();
 	return {
 		version: VERSION_DEL_GUARDADO,
 		modo: obtenerModo(),
@@ -87,6 +104,8 @@ export function capturarPartida(): PartidaGuardada {
 		// Todos los actores con IA son instancias de `Actor` (los crea `crearEntidad` o `deserializar`).
 		actores: EventManager.obtenerActores().map((actor) => serializar(actor as Actor)),
 		chunks: serializarChunks(),
+		...(fuego.fuegos.length ? { fuego } : {}),
+		...(RegistroDeFauna.todos().length ? { fauna: RegistroDeFauna.todos() } : {}),
 	};
 }
 
@@ -122,12 +141,17 @@ export function restaurarPartida(datos: unknown): Actor {
 		// La semilla primero: los chunks se generan con ella antes de aplicarles las diferencias.
 		RNG.setSemilla(partida.rng.semilla);
 		restaurarChunks(partida.chunks);
+		// Después de los chunks: las features de los fuegos ya están en sus tiles.
+		if (partida.fuego) Fuego.restaurar(partida.fuego);
+		// Antes de cualquier revisión de la cercanía: los chunks que ya tenían fauna no se vuelven a poblar.
+		partida.fauna?.forEach((chunk) => RegistroDeFauna.marcar(chunk));
 		const actores = partida.actores.map(ubicarActor);
 		const jugador = actores.find((actor) => actor.flags.has('JUGADOR'));
 		if (!jugador) {
 			throw new Error('The saved game has no player');
 		}
 		EventManager.restaurar(actores, partida.turnoActual);
+		EventManager.usarPoblador(poblar);
 		Tiempo.fijarTranscurrido(partida.transcurrido);
 		// `deserializar` reservó los ids que reconstruyó; el guardado puede tener uno mayor.
 		ContadorDeInstancias.fijarSiguiente(Math.max(partida.siguienteId, ContadorDeInstancias.obtenerSiguiente()));

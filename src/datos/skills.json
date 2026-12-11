@@ -96,5 +96,68 @@
 		"porNivel": [
 			{ "stat": "esquiva", "valor": 1 }
 		]
+	},
+	{
+		"id": "recoleccion",
+		"nombre": "gathering",
+		"descripcion": "Chopping trees, digging, picking berries and gathering what the land gives. Improves each time you finish gathering something.",
+		"aplica": "siempre",
+		"porNivel": [
+			{ "stat": "ritmoDeRecoleccion", "valor": 10 }
+		]
+	},
+	{
+		"id": "cerrajeria",
+		"nombre": "lockpicking",
+		"descripcion": "Opening locks with a lockpick. Improves each time you try to pick a lock.",
+		"aplica": "siempre",
+		"porNivel": [
+			{ "stat": "forzarCerraduras", "valor": 10 }
+		]
+	},
+	{
+		"id": "carpinteria",
+		"nombre": "woodworking",
+		"descripcion": "Shaping wood and stone: stone tools, bows, arrows and torches. Improves each time you make one of its recipes.",
+		"aplica": "crafteo",
+		"porNivel": [
+			{ "stat": "ritmoDeCrafteo", "valor": 10 }
+		]
+	},
+	{
+		"id": "sastreria",
+		"nombre": "tailoring",
+		"descripcion": "Working hides and plant fiber: clothes, armor and bandages. Improves each time you make one of its recipes.",
+		"aplica": "crafteo",
+		"porNivel": [
+			{ "stat": "ritmoDeCrafteo", "valor": 10 }
+		]
+	},
+	{
+		"id": "cocina",
+		"nombre": "cooking",
+		"descripcion": "Preparing food over a fire. Improves each time you cook something.",
+		"aplica": "crafteo",
+		"porNivel": [
+			{ "stat": "ritmoDeCrafteo", "valor": 10 }
+		]
+	},
+	{
+		"id": "herbolaria",
+		"nombre": "herbalism",
+		"descripcion": "Preparing remedies from plants. Improves each time you make one of its recipes.",
+		"aplica": "crafteo",
+		"porNivel": [
+			{ "stat": "ritmoDeCrafteo", "valor": 10 }
+		]
+	},
+	{
+		"id": "herreria",
+		"nombre": "smithing",
+		"descripcion": "Smelting iron in a furnace and forging it on an anvil: nails, tools and weapons. Improves each time you make one of its recipes.",
+		"aplica": "crafteo",
+		"porNivel": [
+			{ "stat": "ritmoDeCrafteo", "valor": 10 }
+		]
 	}
 ]

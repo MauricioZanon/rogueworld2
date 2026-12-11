@@ -1,5 +1,7 @@
 import { ESTADOS } from '../../entidades/AI-states/estados';
+import { IDS_CUALIDADES } from '../../entidades/cualidades';
 import { RANURAS_DE_ARMADURA } from '../../entidades/ranuras';
+import { RADIO_MAXIMO_DE_LUZ } from '../../mapa/fuentesDeLuz';
 import { ATRIBUTOS, STATS_DERIVADOS } from '../../entidades/stats/tipos';
 import { z } from './zod';
 
@@ -59,12 +61,25 @@ export const esquemaTiradaDeDaño = z.strictObject({
 	max: z.number().int().nonnegative(),
 }).refine((daño) => daño.min <= daño.max, { error: 'el mínimo no puede ser mayor que el máximo', path: ['min'] });
 
+/**
+ * Lo que puede hacerle un golpe al que lo recibe, además del daño (spec `specs/archivo/heridas-y-enfermedades.md`, HERD-2): cada
+ * entrada se tira una vez cuando el golpe acierta, hace daño y no mata, y aplica sus efectos (ids de `efectos.json`,
+ * validados al cargar) con esa chance; un crítico las aplica todas sin tirar (ver `resolverAtaque`).
+ */
+export const esquemaAlGolpear = z.array(z.strictObject({
+	/** En %, de 1 a 100. */
+	chance: z.number().min(1).max(100),
+	efectos: z.array(z.string()).min(1, { error: 'tiene que tener al menos un efecto' }),
+}));
+
 /** El ataque natural del actor (sin armas) y su armadura natural (ver `entidades/combate.ts`). */
 export const esquemaCombate = z.strictObject({
 	/** La tirada de daño de su ataque natural, antes de la bonificación de fuerza. Un arma equipada la reemplaza. */
 	dañoDesarmado: esquemaTiradaDeDaño,
 	/** Lo que la piel, el hueso o las escamas le restan a cada golpe. Sin él, 0. */
 	armaduraNatural: z.number().int().nonnegative().optional(),
+	/** Lo que hace su ataque natural además del daño (la mordida del lobo sangra). */
+	alGolpear: esquemaAlGolpear.optional(),
 });
 
 const STATS = [...ATRIBUTOS, ...STATS_DERIVADOS] as const;
@@ -95,6 +110,8 @@ export const esquemaDisparo = z.strictObject({
 	daño: esquemaTiradaDeDaño,
 	alcance: z.number().int().min(2),
 	municion: z.array(z.string()).min(1, { error: 'tiene que tener al menos una munición' }),
+	/** Lo que hace el disparo además del daño (la flecha sangra). */
+	alGolpear: esquemaAlGolpear.optional(),
 });
 
 /** Un item que se empuña: va en la mano principal (ver `entidades/equipo.ts`). */
@@ -109,12 +126,16 @@ export const esquemaArma = z.strictObject({
 	modificadores: z.array(esquemaModificador).optional(),
 	/** Un arma a distancia (el arco, la honda): lo que dispara. Su `daño` es el de golpear con ella. */
 	disparo: esquemaDisparo.optional(),
+	/** Lo que hace un golpe con ella además del daño (la daga sangra). */
+	alGolpear: esquemaAlGolpear.optional(),
 });
 
 /** Un item que se arroja bien (la piedra, la daga, la lanza). Sin él, se arroja con `DAÑO_ARROJADO_POR_DEFECTO`. */
 export const esquemaArrojadizo = z.strictObject({
 	/** La tirada de daño al arrojarlo, antes de la bonificación de fuerza. */
 	daño: esquemaTiradaDeDaño,
+	/** Lo que hace al pegar además del daño (la lanza arrojada sangra). */
+	alGolpear: esquemaAlGolpear.optional(),
 });
 
 /** Un item que se lleva puesto en una ranura que no es la mano principal: una armadura, un escudo. */
@@ -137,8 +158,9 @@ export const esquemaArmadura = z.strictObject({
 export const VERBOS_DE_USO = ['comer', 'beber', 'usar'] as const;
 
 /**
- * Un item que se come, se bebe o se usa, y se gasta (una unidad por uso). Hace al menos una de tres cosas: cura en el
- * momento, aplica efectos o los quita. Los ids de los efectos se validan al cargar (`efectos.json`).
+ * Un item que se come, se bebe o se usa, y se gasta (una unidad por uso). Hace al menos una de cuatro cosas: cura en
+ * el momento, aplica efectos, los quita o alivia necesidades. Los ids de los efectos (`efectos.json`) y de las
+ * necesidades (`necesidades.json`) se validan al cargar.
  */
 export const esquemaUso = z.strictObject({
 	verbo: z.enum(VERBOS_DE_USO, {
@@ -150,12 +172,211 @@ export const esquemaUso = z.strictObject({
 	efectos: z.array(z.string()).optional(),
 	/** Los efectos que quita, si los tiene (el antídoto: `veneno`). */
 	quitaEfectos: z.array(z.string()).optional(),
-}).refine((uso) => uso.curacion !== undefined || !!uso.efectos?.length || !!uso.quitaEfectos?.length, {
-	error: 'no hace nada: tiene que tener curacion, efectos o quitaEfectos',
+	/** Los minutos de carencia que baja de cada necesidad, por id (el pan: `{ "hambre": 300 }`). */
+	alivia: z.record(z.string(), z.number().positive()).optional(),
+	/**
+	 * Segundos de juego que lleva comerlo o beberlo: con el campo, se usa en una actividad (`comer` o `beber`) y se gasta
+	 * al terminar; sin él, cuesta un turno (las pociones: se usan en combate).
+	 */
+	tiempo: z.number().positive().optional(),
+}).refine((uso) => (
+	uso.curacion !== undefined || !!uso.efectos?.length || !!uso.quitaEfectos?.length || Object.keys(uso.alivia ?? {}).length > 0
+), {
+	error: 'no hace nada: tiene que tener curacion, efectos, quitaEfectos o alivia',
+}).refine((uso) => uso.tiempo === undefined || uso.verbo !== 'usar', {
+	error: 'solo se come o se bebe despacio: tiempo pide el verbo comer o beber',
+	path: ['tiempo'],
+});
+
+/**
+ * Un item que se lee y enseña recetas (spec `specs/archivo/aprender-recetas.md`, APD-3): un libro o un patrón. Leerlo es la
+ * actividad `leer` (ver `entidades/lectura.ts`) y no lo gasta. Los ids de las recetas se validan al cargar.
+ */
+export const esquemaLectura = z.strictObject({
+	/** Las recetas que enseña (ids de `recetas.json`). */
+	recetas: z.array(z.string()).min(1, { error: 'tiene que enseñar algo: al menos una receta' })
+		.refine((ids) => new Set(ids).size === ids.length, { error: 'una receta repetida' }),
+	/** Segundos de juego que lleva leerlo, con `aprendizaje` 100. */
+	tiempo: z.number().positive(),
+	/** Solo dibujos: se entiende sin saber leer (un patrón). Sin el campo, pide el flag `LEE`. */
+	soloDibujos: z.literal(true).optional(),
 });
 
 export const esquemaVision = z.strictObject({
 	rango: z.number().int().positive(),
+	/**
+	 * A cuántos tiles ve sin luz (spec `specs/archivo/luz-y-fuego.md`, LUZD-5): lo que está a esa distancia o menos se ve aunque
+	 * esté a oscuras. Sin el campo, 1 (lo de al lado). Se lee con el stat `visionEnLaOscuridad`.
+	 */
+	enLaOscuridad: z.number().int().nonnegative().optional(),
+});
+
+/**
+ * Una luz que se lleva (spec `specs/archivo/luz-y-fuego.md`, LUZD-1): la antorcha, el farol. Va en la mano secundaria y da luz
+ * mientras está encendida y equipada, hasta que se le termina el combustible (ver `entidades/luces.ts`).
+ */
+export const esquemaLuzItem = z.strictObject({
+	/** Hasta cuántos tiles ilumina (distancia euclídea). */
+	radio: z.number().int().min(1).max(RADIO_MAXIMO_DE_LUZ),
+	/** Segundos de juego que dura encendida, llena. */
+	duracion: z.number().positive(),
+	/** El id del item que la vuelve a llenar (el aceite del farol), que se gasta. Sin él, se consume al terminarse. */
+	recarga: z.string().optional(),
+	/** Encendida, sirve para encender otras luces y prender fuego (la antorcha). Sin el campo, no. */
+	prendeFuego: z.boolean().optional(),
+});
+
+/** La luz de una feature (LUZD-2): la fogata, el brasero, el fuego. Siempre está encendida. */
+export const esquemaLuzFeature = z.strictObject({
+	radio: z.number().int().min(1).max(RADIO_MAXIMO_DE_LUZ),
+});
+
+/** Un terreno que arde (spec `specs/archivo/luz-y-fuego.md`, LUZD-3; ver `entidades/fuego/Fuego.ts`). */
+export const esquemaInflamable = z.strictObject({
+	/** Segundos de juego que arde. */
+	duracion: z.number().positive(),
+	/** La chance, por segundo, de prenderse si arde un tile adyacente. */
+	propagacion: z.number().min(0).max(1),
+	/** El id del terreno en que queda al apagarse (el pasto, en tierra). Sin el campo, queda igual. */
+	alQuemarse: z.string().optional(),
+});
+
+const esquemaCualidad = z.enum(IDS_CUALIDADES, {
+	error: (problema) => `cualidad desconocida: ${ String(problema.input) } (se esperaba ${ IDS_CUALIDADES.join(', ') })`,
+});
+
+/**
+ * Las cualidades de herramienta de un item (spec `specs/archivo/herramientas-y-recoleccion.md`, RECD-1): cada una con su nivel (el
+ * hacha: `{ "TALAR": 2, "CORTAR": 1 }`). Sirve llevándolo, en el inventario o puesto (ver `entidades/herramientas.ts`).
+ */
+export const esquemaCualidades = z.partialRecord(esquemaCualidad, z.number().int().min(1));
+
+/** Cuántas unidades de un item da un recurso: un número fijo o una tirada entre `min` y `max` (incluidos). */
+export const esquemaCantidadRecolectada = z.union([
+	z.number().int().min(1),
+	z.strictObject({
+		min: z.number().int().min(1),
+		max: z.number().int().min(1),
+	}).refine((cantidad) => cantidad.min <= cantidad.max, { error: 'el mínimo no puede ser mayor que el máximo', path: ['min'] }),
+]);
+
+/** Un item que da un recurso: su id (validado al cargar) y cuántos. Sin `cantidad`, 1. */
+export const esquemaItemRecolectado = z.strictObject({
+	id: z.string(),
+	cantidad: esquemaCantidadRecolectada.optional(),
+});
+
+/**
+ * Lo que se saca de un terreno o una feature (spec `specs/archivo/herramientas-y-recoleccion.md`, RECD-2; ver
+ * `entidades/recoleccion.ts`): con qué, cuánto tarda, qué da y en qué se convierte.
+ */
+export const esquemaRecoleccion = z.strictObject({
+	/** La acción, para el menú y la consola: `Chop down the tree` (la consola dice `You chop down the tree: …`). */
+	accion: z.string().regex(/\S/, { error: 'no puede estar vacío' }),
+	/** Para el panel de la actividad: `Chopping down the tree`. */
+	gerundio: z.string().regex(/\S/, { error: 'no puede estar vacío' }),
+	/** La cualidad que pide y su nivel mínimo. Sin el campo, se hace con las manos. */
+	herramienta: z.strictObject({
+		cualidad: esquemaCualidad,
+		nivel: z.number().int().min(1),
+	}).optional(),
+	/** Segundos de juego que lleva con una herramienta del nivel pedido y sin práctica. */
+	tiempo: z.number().positive(),
+	/** Los items que da (ids de items; apilables si pueden salir más de uno). Puede estar vacío. */
+	da: z.array(esquemaItemRecolectado),
+	/**
+	 * El id en que se convierte: un terreno, si el recurso es de un terreno (sin el campo, su `pisoEquivalente`); una
+	 * feature, si es de una feature (sin el campo, desaparece).
+	 */
+	queda: z.string().optional(),
+});
+
+/**
+ * Lo que devuelve desarmar un terreno o una feature (spec `specs/archivo/construccion-y-muebles.md`, COND-2; ver
+ * `entidades/construccion/desarmar.ts`): con qué, cuánto tarda, qué da y en qué queda. Como `recoleccion`, sin los
+ * textos: la acción es siempre `Take apart the ...`.
+ */
+export const esquemaDesarmar = z.strictObject({
+	/** La cualidad que pide y su nivel mínimo. Sin el campo, se hace con las manos. */
+	herramienta: z.strictObject({
+		cualidad: esquemaCualidad,
+		nivel: z.number().int().min(1),
+	}).optional(),
+	/** Segundos de juego que lleva con una herramienta del nivel pedido. */
+	tiempo: z.number().positive(),
+	/** Los items que devuelve (ids de items; apilables si pueden salir más de uno). Puede estar vacío. */
+	da: z.array(esquemaItemRecolectado),
+	/** El id en que queda: un terreno (sin el campo, su `pisoEquivalente`) o una feature (sin el campo, desaparece). */
+	queda: z.string().optional(),
+});
+
+/** Una cama (COND-3): cuánto más rápido baja el cansancio durmiendo encima (1,5: la mitad más rápido). */
+export const esquemaCama = z.strictObject({
+	descanso: z.number().positive(),
+});
+
+/**
+ * Un contenedor (spec `specs/archivo/contenedores.md`, CTD-1; ver `entidades/contenedores.ts`): los items de su tile están
+ * adentro. `capacidad`: cuánto se puede guardar a propósito, en kg.
+ */
+export const esquemaContenedor = z.strictObject({
+	capacidad: z.number().positive(),
+});
+
+/**
+ * Una puerta cerrada con llave (spec `specs/archivo/cerraduras-y-barreras.md`, BARD-1; ver `entidades/acciones/Cerraduras.ts`) o un
+ * cofre cerrado con llave (spec `specs/archivo/contenedores.md`, CTD-2): qué llave la abre, cuánto cuesta forzarla y en qué queda.
+ */
+export const esquemaCerradura = z.strictObject({
+	/**
+	 * El id del item que la abre (validado al cargar). Basta con llevarlo. Sin el campo, no tiene llave: solo se fuerza
+	 * (CTD-3).
+	 */
+	llave: z.string().optional(),
+	/** Cuánto resta a la chance de forzarla, en %. */
+	dificultad: z.number().min(0).max(100),
+	/**
+	 * En qué queda al abrirla con la llave o con una ganzúa: una puerta cerrada (con `abrir`) o, la de un cofre, un
+	 * contenedor sin cerradura.
+	 */
+	queda: z.string(),
+	/** En qué queda al forzarla con una pata de cabra, que rompe la cerradura. Sin el campo, `queda`. */
+	rota: z.string().optional(),
+});
+
+/** Los lados de una tranca: de cuál se destraba la puerta. */
+export const LADOS_DE_TRANCA = ['norte', 'sur', 'este', 'oeste'] as const;
+
+/** Una puerta trabada (BARD-1; ver `entidades/acciones/puertas.ts`): de qué lado está la tranca y en qué queda. */
+export const esquemaTranca = z.strictObject({
+	lado: z.enum(LADOS_DE_TRANCA, {
+		error: (problema) => `lado desconocido: ${ String(problema.input) } (se esperaba ${ LADOS_DE_TRANCA.join(', ') })`,
+	}),
+	/** El terreno en que queda al destrabarla (una puerta cerrada común). */
+	queda: z.string(),
+});
+
+/** Un terreno que se rompe a golpes (BARD-1; ver `entidades/acciones/Romper.ts`): cuánto tarda y en qué queda. */
+export const esquemaRomper = z.strictObject({
+	/** Segundos de juego que tarda un actor con `STR` 10 y sin herramienta. Más fuerza o algo para talar lo acortan. */
+	tiempo: z.number().positive(),
+	/** El terreno en que queda (la puerta rota). */
+	queda: z.string(),
+});
+
+/**
+ * Un mecanismo (BARD-3; ver `entidades/acciones/Accionar.ts`): una feature que, al accionarla, cambia los terrenos de
+ * `alterna` en su nivel a `radio` tiles o menos, y queda en `queda`.
+ */
+export const esquemaMecanismo = z.strictObject({
+	/** La acción, para el menú y la consola: `Pull the lever`. */
+	accion: z.string().regex(/\S/, { error: 'no puede estar vacío' }),
+	/** Cada terreno `de` pasa a ser su `a` (ids de terrenos). */
+	alterna: z.array(z.strictObject({ de: z.string(), a: z.string() })).min(1, { error: 'tiene que alternar al menos un terreno' }),
+	/** Hasta qué distancia (Chebyshev, en tiles) cambia los terrenos. */
+	radio: z.number().int().min(1),
+	/** La feature en que queda (la palanca baja). */
+	queda: z.string(),
 });
 
 export const esquemaIA = z.strictObject({
@@ -165,6 +386,18 @@ export const esquemaIA = z.strictObject({
 	}),
 	combat: z.string(),
 	searching: z.string(),
+	/**
+	 * Con la vida en esta fracción de la máxima o menos, en combate, pasa al estado `flee` (spec `specs/archivo/ia-ampliada.md`).
+	 * Sin el campo, nunca huye por la vida.
+	 */
+	huyeConVida: z.number().gt(0).lt(1).optional(),
+	/** A cuántos tiles avisa a sus aliados al entrar en combate (un grito). Sin el campo, no avisa. */
+	radioDeAviso: z.number().int().min(1).optional(),
+	/**
+	 * Asustadizo (spec `specs/archivo/fauna-y-caza.md`, FAUD-4): huye de quien ve a esta distancia o menos y no es su aliado,
+	 * aunque no sea su enemigo. Sin el campo, solo huye de sus enemigos (y con poca vida).
+	 */
+	distanciaDeHuida: z.number().int().min(1).optional(),
 });
 
 export const esquemaMovimiento = z.strictObject({
@@ -198,6 +431,10 @@ export type DatosStatsBase = z.infer<typeof esquemaStatsBase>;
 export type DatosSalud = z.infer<typeof esquemaSalud>;
 export type DatosStats = z.infer<typeof esquemaStats>;
 export type DatosVision = z.infer<typeof esquemaVision>;
+export type DatosLuzItem = z.infer<typeof esquemaLuzItem>;
+export type DatosLuzFeature = z.infer<typeof esquemaLuzFeature>;
+export type DatosInflamable = z.infer<typeof esquemaInflamable>;
+export type DatosAlGolpear = z.infer<typeof esquemaAlGolpear>;
 export type DatosCombate = z.infer<typeof esquemaCombate>;
 export type DatosTiradaDeDaño = z.infer<typeof esquemaTiradaDeDaño>;
 export type DatosModificador = z.infer<typeof esquemaModificador>;
@@ -206,7 +443,19 @@ export type DatosDisparo = z.infer<typeof esquemaDisparo>;
 export type DatosArrojadizo = z.infer<typeof esquemaArrojadizo>;
 export type DatosArmadura = z.infer<typeof esquemaArmadura>;
 export type DatosUso = z.infer<typeof esquemaUso>;
+export type DatosLectura = z.infer<typeof esquemaLectura>;
 export type VerboDeUso = typeof VERBOS_DE_USO[number];
+export type DatosCualidades = z.infer<typeof esquemaCualidades>;
+export type DatosRecoleccion = z.infer<typeof esquemaRecoleccion>;
+export type DatosDesarmar = z.infer<typeof esquemaDesarmar>;
+export type DatosCama = z.infer<typeof esquemaCama>;
+export type DatosContenedor = z.infer<typeof esquemaContenedor>;
+export type DatosItemRecolectado = z.infer<typeof esquemaItemRecolectado>;
+export type DatosCerradura = z.infer<typeof esquemaCerradura>;
+export type DatosTranca = z.infer<typeof esquemaTranca>;
+export type LadoDeTranca = typeof LADOS_DE_TRANCA[number];
+export type DatosRomper = z.infer<typeof esquemaRomper>;
+export type DatosMecanismo = z.infer<typeof esquemaMecanismo>;
 export type DatosIA = z.infer<typeof esquemaIA>;
 export type DatosMovimiento = z.infer<typeof esquemaMovimiento>;
 export type DatosInventario = z.infer<typeof esquemaInventario>;

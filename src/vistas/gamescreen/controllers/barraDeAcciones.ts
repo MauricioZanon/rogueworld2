@@ -1,17 +1,19 @@
 import { IdAccion, buscarAccion } from '../../../entidades/acciones/accionesPosibles';
 import { Actividades } from '../../../entidades/actividades/Actividades';
 import { DURACIONES_DE_DESCANSO } from '../../../entidades/actividades/descansar';
+import { contenedorDe } from '../../../entidades/contenedores';
 import Mapa from '../../../mapa/Mapa';
 import { MotivosDeLaBarra, useStore } from '../../../store/store';
 import { EventManager } from '../../../utils/event-manager/eventManager';
 import { motivoParaNoDisparar } from '../../../entidades/distancia';
-import { PARTIDA_TERMINADA, puertasParaCerrar } from './accionesDelJugador';
+import { luzParaAlternar } from '../../../entidades/luces';
+import { PARTIDA_TERMINADA, puertasParaCerrar, tilesParaRecolectar } from './accionesDelJugador';
 import { motivoParaNoAbrir } from './controlInventario';
 import { IdComando } from './teclas';
 
 /** La barra de acciones debajo del mapa (PANT-3): un botón por comando común, que hace lo mismo que su tecla. */
 export const COMANDOS_DE_LA_BARRA: readonly IdComando[] = [
-	'esperar', 'descansar', 'recoger', 'disparar', 'arrojar', 'usar', 'inventario', 'equipo', 'personaje', 'mirar', 'cerrar', 'subir', 'bajar', 'ayuda', 'opciones',
+	'esperar', 'descansar', 'dormir', 'recoger', 'transferir', 'recolectar', 'craftear', 'construir', 'disparar', 'arrojar', 'usar', 'luz', 'inventario', 'equipo', 'personaje', 'mirar', 'cerrar', 'subir', 'bajar', 'ayuda', 'opciones',
 ];
 
 /** Los que se pueden usar con la partida terminada (PANT-4): solo muestran. */
@@ -42,12 +44,17 @@ export function motivosDeLaBarra(): MotivosDeLaBarra {
 	if (!player?.posicion) return motivos;
 	const tile = Mapa.obtenerTile(player.posicion);
 	for (const id of COMANDOS_DE_LA_BARRA) {
-		const accion = ACCIONES_AQUI[id];
+		// En un cofre, recoger lo abre (CTI-1 de `specs/archivo/contenedores.md`).
+		const accion = id === 'recoger' && contenedorDe(tile) ? 'abrirContenedor' : ACCIONES_AQUI[id];
 		const motivo = accion ? buscarAccion(player, tile, accion).motivo : undefined;
 		if (motivo) motivos[id] = motivo;
 	}
 	const { motivo } = puertasParaCerrar(player);
 	if (motivo) motivos.cerrar = motivo;
+	const motivoParaRecolectar = tilesParaRecolectar(player).motivo;
+	if (motivoParaRecolectar) motivos.recolectar = motivoParaRecolectar;
+	const motivoParaLaLuz = luzParaAlternar(player).motivo;
+	if (motivoParaLaLuz) motivos.luz = motivoParaLaLuz;
 	const motivoParaUsar = motivoParaNoAbrir(player, 'usar');
 	if (motivoParaUsar) motivos.usar = motivoParaUsar;
 	const motivoParaDisparar = motivoParaNoDisparar(player);
@@ -57,6 +64,8 @@ export function motivosDeLaBarra(): MotivosDeLaBarra {
 	// Descansar un rato no pide estar herido: si no se puede, es por un motivo general (un enemigo a la vista).
 	const motivoParaDescansar = Actividades.motivoParaEmpezar(player, 'descansar', { duracion: DURACIONES_DE_DESCANSO[0] });
 	if (motivoParaDescansar) motivos.descansar = motivoParaDescansar;
+	const motivoParaDormir = Actividades.motivoParaEmpezar(player, 'dormir');
+	if (motivoParaDormir) motivos.dormir = motivoParaDormir;
 	return motivos;
 }
 

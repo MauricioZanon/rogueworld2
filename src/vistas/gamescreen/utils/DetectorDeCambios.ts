@@ -6,10 +6,14 @@ import Tile from '../../../mapa/Tile';
  * Los tiles modificados no están acá: se redibujan de a uno (ver `PlanificadorDeDibujado`).
  */
 export type EstadoPantalla = {
-	/** `calcularFOV` crea un `Set` nuevo cada vez, así que alcanza con comparar la referencia. */
+	/**
+	 * `calcularFOV` crea un `Set` nuevo cada vez, así que alcanza con comparar la referencia. El brillo de cada tile
+	 * (`visionComp.brillo`) se calcula junto con él: si cambia la luz, cambia el `Set`.
+	 */
 	tilesVisibles: Set<Tile>;
 	posicion: PosicionLocal;
-	luz: number;
+	/** El jugador duerme: no ve nada (ver `queSeVe`). */
+	durmiendo?: boolean;
 };
 
 /** Recuerda el último estado dibujado para no redibujar toda la pantalla si no cambió. */
@@ -21,7 +25,8 @@ export default class DetectorDeCambios {
 	public huboCambios(estado: EstadoPantalla): boolean {
 		const hubo = !this.ultimo ||
 			this.ultimo.tilesVisibles !== estado.tilesVisibles ||
-			this.ultimo.luz !== estado.luz ||
+
+			!!this.ultimo.durmiendo !== !!estado.durmiendo ||
 			!sonIguales(this.ultimo.posicion, estado.posicion);
 		this.ultimo = { ...estado, posicion: { ...estado.posicion } };
 		return hubo;

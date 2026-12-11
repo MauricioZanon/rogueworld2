@@ -1,3 +1,4 @@
+import type { DatosAlGolpear } from '../datos/esquemas/componentes';
 import RNG from '../utils/RNG/RNG';
 import type Entidad from './Entidad';
 import { itemEn } from './equipo';
@@ -37,6 +38,11 @@ export type Dados = {
 	daño: (min: number, max: number) => number,
 	/** De 0 a 1 (sin incluirlo): es crítico si es menor que la chance. */
 	critico: () => number,
+	/**
+	 * De 0 a 1 (sin incluirlo), una por entrada de `alGolpear`: hiere si es menor que su chance (HERC-2 de
+	 * `specs/archivo/heridas-y-enfermedades.md`). Sin el campo (unos dados de un test), nunca hiere.
+	 */
+	herida?: () => number,
 };
 
 export type ResultadoDeAtaque = {
@@ -48,6 +54,8 @@ export type ResultadoDeAtaque = {
 	daño: number,
 	/** Cuánto del golpe frenó la armadura. */
 	absorbido: number,
+	/** Los efectos que le aplica el golpe (las heridas de `alGolpear`), sin repetir; vacío si falló, no hizo daño o mata. */
+	efectos: string[],
 };
 
 export type RangoDeDaño = { min: number, max: number };
@@ -56,6 +64,7 @@ const DADOS_DEL_RNG: Dados = {
 	acierto: () => RNG.getRandom(),
 	daño: (min, max) => RNG.getRandomEntre(min, max),
 	critico: () => RNG.getRandom(),
+	herida: () => RNG.getRandom(),
 };
 
 function entre(valor: number, minimo: number, maximo: number): number {
@@ -72,9 +81,10 @@ export type TipoDeAtaque = 'cuerpoACuerpo' | 'disparo' | 'arrojar';
 
 /**
  * Con qué ataca: la tirada de daño (antes de la fuerza), el arma (la que tiene en la mano, en un golpe o un disparo, o
- * el item arrojado), cómo ataca y si el daño suma la bonificación de fuerza (un disparo no: la fuerza es del arco).
+ * el item arrojado), cómo ataca, si el daño suma la bonificación de fuerza (un disparo no: la fuerza es del arco) y lo que
+ * hace el golpe además del daño (`alGolpear`, HERC-1 de `specs/archivo/heridas-y-enfermedades.md`: la daga sangra).
  */
-export type Ataque = { daño: RangoDeDaño, arma?: Item, tipo: TipoDeAtaque, conFuerza: boolean };
+export type Ataque = { daño: RangoDeDaño, arma?: Item, tipo: TipoDeAtaque, conFuerza: boolean, alGolpear?: DatosAlGolpear };
 
 /** El daño de un item arrojado sin `arrojadizoComp` (un pan, una moneda). */
 export const DAÑO_ARROJADO_POR_DEFECTO = Object.freeze({ min: 1, max: 2 });
@@ -86,20 +96,28 @@ export const DAÑO_ARROJADO_POR_DEFECTO = Object.freeze({ min: 1, max: 2 });
 export function ataqueDe(atacante: Entidad): Ataque {
 	const arma = itemEn(atacante, 'manoPrincipal');
 	return arma?.armaComp
-		? { daño: arma.armaComp.daño, arma, tipo: 'cuerpoACuerpo', conFuerza: true }
-		: { daño: dañoDesarmado(atacante), tipo: 'cuerpoACuerpo', conFuerza: true };
+		? { daño: arma.armaComp.daño, arma, tipo: 'cuerpoACuerpo', conFuerza: true, ...conAlGolpear(arma.armaComp.alGolpear) }
+		: { daño: dañoDesarmado(atacante), tipo: 'cuerpoACuerpo', conFuerza: true, ...conAlGolpear(atacante.combateComp?.alGolpear) };
 }
 
 /** El disparo del arma a distancia que tiene en la mano principal (sin la fuerza), o `null` si no tiene una. */
 export function ataqueADistancia(atacante: Entidad): Ataque | null {
 	const arma = itemEn(atacante, 'manoPrincipal');
 	const disparo = arma?.armaComp?.disparo;
-	return disparo ? { daño: disparo.daño, arma, tipo: 'disparo', conFuerza: false } : null;
+	return disparo ? { daño: disparo.daño, arma, tipo: 'disparo', conFuerza: false, ...conAlGolpear(disparo.alGolpear) } : null;
 }
 
 /** Lo que hace arrojar el item: su `arrojadizoComp` o `DAÑO_ARROJADO_POR_DEFECTO`, más la fuerza. */
 export function ataqueArrojando(item: Item): Ataque {
-	return { daño: item.arrojadizoComp?.daño ?? DAÑO_ARROJADO_POR_DEFECTO, arma: item, tipo: 'arrojar', conFuerza: true };
+	return {
+		daño: item.arrojadizoComp?.daño ?? DAÑO_ARROJADO_POR_DEFECTO, arma: item, tipo: 'arrojar', conFuerza: true,
+		...conAlGolpear(item.arrojadizoComp?.alGolpear),
+	};
+}
+
+/** El campo `alGolpear` del ataque, solo si tiene: así un ataque sin heridas sigue siendo igual a uno sin el campo. */
+function conAlGolpear(alGolpear: DatosAlGolpear | undefined): { alGolpear?: DatosAlGolpear } {
+	return alGolpear?.length ? { alGolpear } : {};
 }
 
 /** Lo que la fuerza suma (o resta) a cada golpe: `⌊(STR − 10) / 2⌋`. */
@@ -147,19 +165,37 @@ export type OpcionesDeAtaque = { ataque?: Ataque, distancia?: number };
 
 /**
  * Tira un ataque del atacante al defensor, sin cambiar nada. Consume del `RNG` (si no se pasan `dados`), en orden,
- * la tirada de acierto y, si acierta, la del daño y la del crítico. Para un ataque arrojado, el atacante tiene que ser
+ * la tirada de acierto y, si acierta, la del daño, la del crítico y, si hace daño sin matar y no es crítico, una por
+ * cada entrada de `alGolpear` del ataque (las heridas). Para un ataque arrojado, el atacante tiene que ser
  * la vista del ataque (`vistaDelAtaque` en `distancia.ts`), que tiene la bonificación de la skill de arrojar.
  */
 export function resolverAtaque(atacante: Entidad, defensor: Entidad, dados: Dados = DADOS_DEL_RNG, opciones: OpcionesDeAtaque = {}): ResultadoDeAtaque {
 	const ataque = opciones.ataque ?? ataqueDe(atacante);
 	if (dados.acierto() >= chanceDeAcertar(atacante, defensor, opciones.distancia)) {
-		return { acerto: false, critico: false, tirada: 0, daño: 0, absorbido: 0 };
+		return { acerto: false, critico: false, tirada: 0, daño: 0, absorbido: 0, efectos: [] };
 	}
 	const { min, max } = ataque.daño;
 	const tirada = dados.daño(min, max);
 	const critico = dados.critico() < chanceDeCritico(atacante);
 	const golpe = dañoDelGolpe(tirada, bonificacionDelAtaque(atacante, ataque)) * (critico ? MULTIPLICADOR_DE_CRITICO : 1);
-	return { acerto: true, critico, tirada, ...aplicarArmadura(golpe, Stats.valor(defensor, 'armadura')) };
+	const { daño, absorbido } = aplicarArmadura(golpe, Stats.valor(defensor, 'armadura'));
+	const mata = daño >= (defensor.statsComp?.salud?.actual ?? Infinity);
+	const efectos = daño > 0 && !mata ? tirarHeridas(ataque.alGolpear ?? [], critico, dados) : [];
+	return { acerto: true, critico, tirada, daño, absorbido, efectos };
+}
+
+/**
+ * Los efectos que aplica un golpe que hizo daño y no mata (HERC-2): por cada entrada de `alGolpear`, en orden, una
+ * tirada de `dados.herida` contra su chance; con un crítico, todas sin tirar. Sin `dados.herida`, ninguna.
+ */
+function tirarHeridas(alGolpear: DatosAlGolpear, critico: boolean, dados: Dados): string[] {
+	const efectos = new Set<string>();
+	alGolpear.forEach(({ chance, efectos: ids }) => {
+		if (critico || (dados.herida !== undefined && dados.herida() < chance / 100)) {
+			ids.forEach((id) => efectos.add(id));
+		}
+	});
+	return [...efectos];
 }
 
 /** El daño promedio de un ataque (contando los fallos, los críticos y la armadura), sin azar. */
