@@ -209,7 +209,7 @@ describe('disparar (DIS-4, DIS-6, DIS-8)', () => {
 		expect(flechas.cantidad).toBe(cantidadAntes);
 	});
 
-	test('a un neutral | el motivo de atacar', () => {
+	test('a un neutral | se puede: es una ofensa (REP-3 de `specs/archivo/aldeas-npc-y-comercio.md`)', () => {
 		const aldeano = new Entidad('aldeano', Tipo.ACTOR);
 		aldeano.faccion = 'aldeanos';
 		aldeano.nombreComp = { nombre: 'villager' };
@@ -217,7 +217,7 @@ describe('disparar (DIS-4, DIS-6, DIS-8)', () => {
 		tile(4, 3).actor = aldeano;
 		ve(tile(4, 3), tile(2, 1), tile(3, 2));
 
-		expect(motivoParaNoDisparar(jugador, tile(4, 3))).toBe('It\'s not your enemy.');
+		expect(motivoParaNoDisparar(jugador, tile(4, 3))).toBeUndefined();
 	});
 
 	test('el motivo general, sin tile', () => {

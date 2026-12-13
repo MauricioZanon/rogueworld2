@@ -39,6 +39,8 @@ describe('las recetas de los datos (RCD-1, RCD-2)', () => {
 
 		expect(ids).toEqual([
 			'cuchillo_piedra', 'hacha_piedra', 'antorcha', 'fogata', 'carne_asada', 'venda', 'cataplasma_milenrama', 'arco_corto', 'flechas', 'armadura_cuero',
+			// La ropa de abrigo (CLIN-5 de `specs/archivo/clima-y-temperatura.md`).
+			'gorro_cuero', 'botas_cuero', 'pantalones_cuero', 'abrigo_piel',
 			// Las mochilas (CTX-3 de `specs/archivo/contenedores.md`).
 			'bolsa_fibra', 'mochila_cuero',
 			// Construcción y herrería (spec `specs/archivo/construccion-y-muebles.md`, punto 5).

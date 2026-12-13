@@ -3,10 +3,11 @@
 .pantalla-de-juego {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(240px, 25%);
-    grid-template-rows: minmax(0, 1fr) auto;
+    grid-template-rows: minmax(0, 1fr) auto auto;
     grid-template-areas:
-        "mapa  sidebar"
-        "barra sidebar";
+        "mapa     sidebar"
+        "barra    sidebar"
+        "hechizos sidebar";
     height: 100vh;
     overflow: hidden;
     background-color: black;
@@ -43,6 +44,17 @@
     gap: 4px;
     padding: 4px;
     background-color: #0a0a0a;
+    border-top: 1px solid #333;
+}
+
+/* La barra de hechizos (HEZI-2 de `specs/archivo/mana-y-hechizos.md`), debajo de la de acciones: solo está si hay hechizos. */
+.barra-de-hechizos {
+    grid-area: hechizos;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    padding: 4px;
+    background-color: #0a0a12;
     border-top: 1px solid #333;
 }
 
@@ -94,6 +106,10 @@
     background-color: black;
 }
 
+.mana-jugador {
+    color: #9ab8ff;
+}
+
 .partida-terminada {
     color: #e33;
     font-size: 2rem;
@@ -131,6 +147,12 @@
 }
 
 /* El modo explorador: con texto, no solo con un color. */
+/* El nombre del jugador, arriba de todo (specs/archivo/creacion-de-personaje.md, CRI-4). */
+.nombre-jugador {
+    color: #b9d98c;
+    font-weight: bold;
+}
+
 .modo-de-partida {
     color: #b9d98c;
 }

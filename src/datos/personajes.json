@@ -1,0 +1,39 @@
+[
+	{
+		"id": "soldado",
+		"nombre": "soldier",
+		"descripcion": "Sturdy and armored, with a sword: the easiest way to start. Fight up close and wear what you find.",
+		"raza": "humano",
+		"trasfondo": "desertor",
+		"atributos": { "STR": 2, "CON": 2 },
+		"traits": ["robusto"],
+		"recomendado": true
+	},
+	{
+		"id": "cazador",
+		"nombre": "hunter",
+		"descripcion": "Quick and keen-eyed, with a bow: hit from afar and run before they reach you.",
+		"raza": "elfo",
+		"trasfondo": "cazador",
+		"atributos": { "DEX": 3, "WIS": 1, "CUN": -1 },
+		"traits": ["ojo_de_halcon", "recolector"]
+	},
+	{
+		"id": "herrero",
+		"nombre": "smith",
+		"descripcion": "Strong and tough, at home underground: make your own tools and weapons at the forge.",
+		"raza": "enano",
+		"trasfondo": "herrero",
+		"atributos": { "STR": 2, "CON": 2, "INT": -1 },
+		"traits": ["sangre_de_forja", "piel_gruesa"]
+	},
+	{
+		"id": "curandero",
+		"nombre": "healer",
+		"descripcion": "Clever and never sleeps, but frail: heal yourself with herbs and learn fast. For careful players.",
+		"raza": "semielfo",
+		"trasfondo": "acolito",
+		"atributos": { "INT": 2, "WIS": 1, "CON": 1 },
+		"traits": ["aprende_rapido"]
+	}
+]

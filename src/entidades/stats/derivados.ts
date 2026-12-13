@@ -22,7 +22,17 @@ export const FORZAR_CERRADURAS_POR_DEX = 5;
 /** A cuántos tiles ve sin luz un actor sin `visionComp.enLaOscuridad`: lo de al lado. */
 export const VISION_EN_LA_OSCURIDAD_POR_DEFECTO = 1;
 
-type BaseDerivada = { valor: number, descripcion: string };
+/** El abrigo sin ropa, en °C, y lo menos que puede ser (mojado, con algo que lo baje mucho). */
+export const ABRIGO_BASE = 0;
+export const ABRIGO_MINIMO = -50;
+
+/** Cuánto maná recupera por minuto de juego por cada punto de `WIS` (redondeado hacia abajo: 2 con `WIS` 10). */
+export const REGENERACION_DE_MANA_POR_WIS = 0.2;
+/** La chance de lanzar un hechizo con `INT` 10, antes de su dificultad, en %. Cada punto de `INT` suma (o resta) `LANZAR_HECHIZOS_POR_INT` %. */
+export const LANZAR_HECHIZOS_BASE = 70;
+export const LANZAR_HECHIZOS_POR_INT = 5;
+
+type BaseDerivada ={ valor: number, descripcion: string };
 
 type Derivado = {
 	/** El valor antes de los modificadores del stat, con los atributos efectivos (`atributo`). */
@@ -128,5 +138,47 @@ export const DERIVADOS: Record<StatDerivado, Derivado> = {
 	ritmoDeCrafteo: {
 		base: () => ({ valor: RITMO_DE_CRAFTEO_BASE, descripcion: `base ${ RITMO_DE_CRAFTEO_BASE }` }),
 		minimo: 10,
+	},
+	// La chance, en %, de despertarse en cada paso de dormir con un enemigo cerca (ver `actividades/dormir.ts`): los traits
+	// del sueño la cambian (spec `specs/archivo/traits.md`, TRA-5).
+	alerta: {
+		base: (_entidad, atributo) => {
+			const wis = atributo('WIS');
+			return { valor: wis, descripcion: `WIS ${ wis }` };
+		},
+		minimo: 0,
+	},
+	// Cuántos °C suma a la sensación térmica (ver `entidades/temperatura/temperatura.ts`): la ropa lo sube y estar mojado lo
+	// baja (spec `specs/archivo/clima-y-temperatura.md`, CLID-4).
+	abrigo: {
+		base: () => ({ valor: ABRIGO_BASE, descripcion: `base ${ ABRIGO_BASE }` }),
+		minimo: ABRIGO_MINIMO,
+	},
+	// El maná (spec `specs/archivo/mana-y-hechizos.md`, MAN-1): el máximo, cuánto recupera por minuto de juego y la chance de lanzar un
+	// hechizo antes de su dificultad, en %, que la escuela del hechizo sube (ver `entidades/magia/`).
+	manaMaximo: {
+		base: (_entidad, atributo) => {
+			const int = atributo('INT');
+			const wis = atributo('WIS');
+			return { valor: int + wis, descripcion: `INT ${ int } + WIS ${ wis }` };
+		},
+		minimo: 0,
+	},
+	regeneracionDeMana: {
+		base: (_entidad, atributo) => {
+			const wis = atributo('WIS');
+			return { valor: Math.floor(wis * REGENERACION_DE_MANA_POR_WIS), descripcion: `WIS ${ wis } × ${ REGENERACION_DE_MANA_POR_WIS }` };
+		},
+		minimo: 0,
+	},
+	lanzarHechizos: {
+		base: (_entidad, atributo) => {
+			const int = atributo('INT');
+			return {
+				valor: LANZAR_HECHIZOS_BASE + (LANZAR_HECHIZOS_POR_INT * (int - 10)),
+				descripcion: `${ LANZAR_HECHIZOS_BASE } + ${ LANZAR_HECHIZOS_POR_INT } × (INT ${ int } − 10)`,
+			};
+		},
+		minimo: 0,
 	},
 };

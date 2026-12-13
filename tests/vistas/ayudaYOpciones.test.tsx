@@ -141,21 +141,21 @@ describe('la ayuda (AYUDA-1)', () => {
 		expect(ventana('Options')).toBeInTheDocument();
 	});
 
-	test('después de reasignar recoger a p | la ayuda dice "Recoger: p" y p recoge', () => {
+	test('después de reasignar recoger a w | la ayuda dice "Recoger: p" y w recoge', () => {
 		renderizar();
-		agregarTecla(/^Pick up/, 'p');
+		agregarTecla(/^Pick up/, 'w');
 		fireEvent.click(opcion(/Remove g/));
 		teclear('Escape');
 		teclear('Escape');
 		expect(useStore.getState().ventana).toBeNull();
 
 		teclear('?');
-		expect(ventana('Help')).toHaveTextContent('Pick up: p');
+		expect(ventana('Help')).toHaveTextContent('Pick up: w');
 		teclear('Escape');
 
 		const daga = EntidadFactory.crearItem('daga_oxidada');
 		tile(1, 1).agregarItem(daga);
-		teclear('p');
+		teclear('w');
 
 		expect(jugador.inventarioComp.items).toContain(daga);
 	});
@@ -216,11 +216,11 @@ describe('las opciones: teclas (AYUDA-2, AYUDA-3)', () => {
 		fireEvent.click(opcion(/Add a key/));
 
 		expect(ventana('Options')).toHaveTextContent('Press a key');
-		teclear('p');
+		teclear('w');
 
-		expect(teclasDe('recoger')).toEqual(['g', 'p']);
+		expect(teclasDe('recoger')).toEqual(['g', 'w']);
 		expect(ventana('Options')).not.toHaveTextContent('Press a key');
-		expect(opcion(/Remove p/)).toBeInTheDocument();
+		expect(opcion(/Remove w/)).toBeInTheDocument();
 	});
 
 	test('pidiendo una tecla, Escape | cancela sin cerrar las opciones', () => {
@@ -256,9 +256,9 @@ describe('las opciones: teclas (AYUDA-2, AYUDA-3)', () => {
 		for (let i = 0; i < indice; i++) teclear('ArrowDown');
 		teclear('Enter');
 		teclear('Enter');
-		teclear('p');
+		teclear('w');
 
-		expect(teclasDe('recoger')).toEqual(['g', 'p']);
+		expect(teclasDe('recoger')).toEqual(['g', 'w']);
 	});
 
 	test('Escape en las teclas de un comando | vuelve a la lista de comandos', () => {
@@ -304,7 +304,7 @@ describe('las opciones: teclas (AYUDA-2, AYUDA-3)', () => {
 		agregarTecla(/^Wait/, 'g');
 
 		teclear('ArrowDown');
-		teclear('p');
+		teclear('w');
 
 		expect(screen.getByRole('alertdialog')).toBeInTheDocument();
 		expect(teclasDe('esperar')).toEqual(['Numpad5', 's']);
@@ -312,7 +312,7 @@ describe('las opciones: teclas (AYUDA-2, AYUDA-3)', () => {
 
 	test('"Restaurar las teclas por defecto" | pide confirmación y vuelve al mapa por defecto', () => {
 		renderizar();
-		agregarTecla(/^Wait/, 'p');
+		agregarTecla(/^Wait/, 'w');
 		teclear('Escape');
 
 		fireEvent.click(opcion(/Restore/));
@@ -325,10 +325,10 @@ describe('las opciones: teclas (AYUDA-2, AYUDA-3)', () => {
 
 	test('la barra de acciones | muestra la tecla nueva enseguida', () => {
 		renderizar();
-		agregarTecla(/^Pick up/, 'p');
+		agregarTecla(/^Pick up/, 'w');
 		fireEvent.click(opcion(/Remove g/));
 
-		expect(screen.getByRole('button', { name: /^Pick up/ })).toHaveTextContent('p');
+		expect(screen.getByRole('button', { name: /^Pick up/ })).toHaveTextContent('w');
 	});
 
 });

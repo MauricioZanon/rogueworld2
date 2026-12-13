@@ -36,7 +36,7 @@ function ultimoMensaje(): string | undefined {
 	return useStore.getState().mensajesConsola[0]?.getMensaje().map((parte) => parte.texto).join('');
 }
 
-/** Un actor de una facción neutral con el jugador (no hay aldeanos en los datos todavía). */
+/** Un actor de una facción neutral con el jugador, armado a mano: sin `saludos`, no se le habla. */
 function aldeano(): Entidad {
 	const actor = new Entidad('aldeano_prueba', Tipo.ACTOR);
 	actor.nombreComp = { nombre: 'villager' };
@@ -211,7 +211,7 @@ describe('clic derecho: el menú contextual (MOUSE-2)', () => {
 		act(() => PlayerViewController.resolverClickDerecho(tile(x, y), PUNTO));
 	}
 
-	test('en un neutral adyacente | "Atacar" deshabilitado con "No es tu enemigo." y "Mirar" habilitado', () => {
+	test('en un neutral adyacente | "Attack" habilitado, con el aviso de que su facción se vuelve hostil (ALDI-5)', () => {
 		tile(2, 1).actor = aldeano();
 		calcularFOV(jugador);
 		renderizar();
@@ -219,9 +219,41 @@ describe('clic derecho: el menú contextual (MOUSE-2)', () => {
 		abrirMenu(2, 1);
 
 		const atacar = within(menu()).getByRole('option', { name: /Attack/ });
-		expect(atacar).toHaveAttribute('aria-disabled', 'true');
-		expect(atacar).toHaveTextContent('It\'s not your enemy.');
+		expect(atacar).not.toHaveAttribute('aria-disabled');
+		fireEvent.mouseEnter(atacar);
+		expect(menu()).toHaveTextContent('The villagers will turn hostile.');
 		expect(within(menu()).getByRole('option', { name: /Look/ })).not.toHaveAttribute('aria-disabled');
+	});
+
+	test('atacar a un neutral desde el menú | pide confirmación; con No, no pasa nada (ALDI-5)', () => {
+		const otro = aldeano();
+		tile(2, 1).actor = otro;
+		calcularFOV(jugador);
+		renderizar();
+		const turno = jugador.aiComp.proximoTurno;
+
+		abrirMenu(2, 1);
+		fireEvent.click(within(menu()).getByRole('option', { name: /Attack/ }));
+
+		expect(screen.getByText('Attack the villager? The villagers will turn hostile.')).toBeInTheDocument();
+		fireEvent.click(screen.getByRole('button', { name: /No/ }));
+
+		expect(useStore.getState().ventana).toBeNull();
+		expect(otro.statsComp.salud.actual).toBe(10);
+		expect(jugador.reputacion ?? {}).toEqual({});
+		expect(jugador.aiComp.proximoTurno).toBe(turno);
+	});
+
+	test('atacar a un neutral desde el menú y aceptar | lo ataca y la reputación baja (ALDI-5)', () => {
+		tile(2, 1).actor = aldeano();
+		calcularFOV(jugador);
+		renderizar();
+
+		abrirMenu(2, 1);
+		fireEvent.click(within(menu()).getByRole('option', { name: /Attack/ }));
+		fireEvent.click(screen.getByRole('button', { name: /Yes/ }));
+
+		expect(jugador.reputacion).toEqual({ aldeanos: -50 });
 	});
 
 	test('el título | es la primera línea de lo que el jugador sabe del tile', () => {

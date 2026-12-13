@@ -1,4 +1,4 @@
-import { FuentesDeLuz } from '../mapa/fuentesDeLuz';
+import { actualizarPortador } from './efectos/luzDeEfectos';
 import type Entidad from './Entidad';
 import type Item from './Item';
 import { RANURAS, Ranura } from './ranuras';
@@ -88,6 +88,10 @@ export function modificadoresDe(item: Item): Modificador[] {
 	const datos = item.armaComp ?? item.armaduraComp;
 	const modificadores: Modificador[] = (datos?.modificadores ?? []).map((modificador) => ({ ...modificador, fuente, nombre }));
 	const armadura = item.armaduraComp?.armadura ?? 0;
+	const abrigo = item.armaduraComp?.abrigo ?? 0;
+	if (abrigo !== 0) {
+		modificadores.unshift({ fuente, nombre, stat: 'abrigo', tipo: 'suma', valor: abrigo });
+	}
 	if (armadura > 0) {
 		modificadores.unshift({ fuente, nombre, stat: 'armadura', tipo: 'suma', valor: armadura });
 	}
@@ -145,7 +149,7 @@ export function sacarEquipo(actor: Entidad, ranura: Ranura): Item | null {
 	actor.inventarioComp.items.push(item);
 	if (item.encendida) {
 		item.encendida = false;
-		FuentesDeLuz.actualizarPortador(actor, itemsEquipados(actor).some((otro) => otro.encendida));
+		actualizarPortador(actor);
 	}
 	return item;
 }

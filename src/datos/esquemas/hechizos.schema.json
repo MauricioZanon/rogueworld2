@@ -1,0 +1,181 @@
+{
+	"$schema": "https://json-schema.org/draft/2020-12/schema",
+	"type": "array",
+	"items": {
+		"type": "object",
+		"properties": {
+			"id": {
+				"type": "string",
+				"pattern": "^[a-z][a-z0-9_]*$"
+			},
+			"nombre": {
+				"type": "string",
+				"pattern": "\\S"
+			},
+			"descripcion": {
+				"type": "string",
+				"pattern": "\\S"
+			},
+			"escuela": {
+				"type": "string",
+				"pattern": "^[a-z][a-z0-9_]*$"
+			},
+			"costo": {
+				"type": "integer",
+				"minimum": 0,
+				"maximum": 9007199254740991
+			},
+			"dificultad": {
+				"type": "integer",
+				"minimum": 0,
+				"maximum": 100
+			},
+			"nivel": {
+				"type": "integer",
+				"minimum": 1,
+				"maximum": 10
+			},
+			"tiempo": {
+				"type": "integer",
+				"minimum": 1,
+				"maximum": 9007199254740991
+			},
+			"objetivo": {
+				"type": "string",
+				"enum": [
+					"propio",
+					"actor",
+					"tile",
+					"area",
+					"direccion"
+				]
+			},
+			"alcance": {
+				"type": "integer",
+				"minimum": 1,
+				"maximum": 9007199254740991
+			},
+			"radio": {
+				"type": "integer",
+				"minimum": 1,
+				"maximum": 3
+			},
+			"hace": {
+				"type": "object",
+				"properties": {
+					"daño": {
+						"type": "object",
+						"properties": {
+							"min": {
+								"type": "integer",
+								"minimum": 0,
+								"maximum": 9007199254740991
+							},
+							"max": {
+								"type": "integer",
+								"minimum": 0,
+								"maximum": 9007199254740991
+							}
+						},
+						"required": [
+							"min",
+							"max"
+						],
+						"additionalProperties": false
+					},
+					"curacion": {
+						"type": "integer",
+						"exclusiveMinimum": 0,
+						"maximum": 9007199254740991
+					},
+					"aplica": {
+						"minItems": 1,
+						"type": "array",
+						"items": {
+							"type": "string"
+						}
+					},
+					"quita": {
+						"minItems": 1,
+						"type": "array",
+						"items": {
+							"type": "string"
+						}
+					},
+					"transforma": {
+						"minItems": 1,
+						"type": "array",
+						"items": {
+							"type": "object",
+							"properties": {
+								"de": {
+									"type": "string",
+									"pattern": "^[a-z][a-z0-9_]*$"
+								},
+								"a": {
+									"type": "string",
+									"pattern": "^[a-z][a-z0-9_]*$"
+								}
+							},
+							"required": [
+								"de",
+								"a"
+							],
+							"additionalProperties": false
+						}
+					},
+					"incendia": {
+						"type": "boolean",
+						"const": true
+					}
+				},
+				"additionalProperties": false
+			},
+			"contragolpe": {
+				"type": "object",
+				"properties": {
+					"daño": {
+						"type": "object",
+						"properties": {
+							"min": {
+								"type": "integer",
+								"minimum": 0,
+								"maximum": 9007199254740991
+							},
+							"max": {
+								"type": "integer",
+								"minimum": 0,
+								"maximum": 9007199254740991
+							}
+						},
+						"required": [
+							"min",
+							"max"
+						],
+						"additionalProperties": false
+					},
+					"aplica": {
+						"minItems": 1,
+						"type": "array",
+						"items": {
+							"type": "string"
+						}
+					}
+				},
+				"additionalProperties": false
+			}
+		},
+		"required": [
+			"id",
+			"nombre",
+			"descripcion",
+			"escuela",
+			"costo",
+			"dificultad",
+			"objetivo",
+			"hace",
+			"contragolpe"
+		],
+		"additionalProperties": false
+	}
+}

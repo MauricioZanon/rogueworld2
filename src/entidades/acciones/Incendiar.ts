@@ -2,7 +2,7 @@ import { distanciaEntre } from '../../mapa/Posicion';
 import Tile from '../../mapa/Tile';
 import { Eventos } from '../../utils/eventos/Eventos';
 import Entidad from '../Entidad';
-import { Fuego } from '../fuego/Fuego';
+import { Fuego, seMojaElFuego } from '../fuego/Fuego';
 import { SIN_CON_QUE_ENCENDER, tieneConQueEncender } from '../luces';
 
 /**
@@ -12,6 +12,8 @@ import { SIN_CON_QUE_ENCENDER, tieneConQueEncender } from '../luces';
 export function motivoParaNoIncendiar(actor: Entidad, tile: Tile): string | undefined {
 	if (distanciaEntre(actor.posicion, tile.posicion) !== 1) return 'It\'s too far away.';
 	if (!Fuego.puedeArder(tile)) return 'That won\'t burn.';
+	// TIEE-2 de `specs/archivo/clima-y-temperatura.md`.
+	if (seMojaElFuego(tile)) return 'It\'s too wet to start a fire.';
 	if (!tieneConQueEncender(actor)) return SIN_CON_QUE_ENCENDER;
 	return undefined;
 }

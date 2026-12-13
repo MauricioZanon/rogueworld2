@@ -18,6 +18,11 @@ export type OpcionesAStar = {
 	 * `null` si no se puede (spec `specs/archivo/cerraduras-y-barreras.md`, IAB-2). Con `abrePuertas`, se consulta después de él.
 	 */
 	atravesar?: (tile: Tile, desde: PosicionGlobal) => number | null,
+	/**
+	 * No revisa los tiles de los chunks que todavía no se generaron (no los genera): para los caminos por lo que el
+	 * jugador recuerda, que siempre está en chunks generados (MAPV-2 de `specs/archivo/mapa-del-mundo.md`).
+	 */
+	soloChunksGenerados?: boolean,
 };
 
 /**
@@ -29,10 +34,12 @@ export type OpcionesAStar = {
  * si el destino es el origen o es intransitable, o si la búsqueda revisa más de `maxNodos` tiles.
  */
 export function aStar(origen: PosicionGlobal, destino: PosicionGlobal, opciones: OpcionesAStar = {}): PosicionGlobal[] | null {
-	const { maxNodos = MAX_NODOS_POR_DEFECTO, puedePasar = () => true, abrePuertas = false, atravesar } = opciones;
+	const { maxNodos = MAX_NODOS_POR_DEFECTO, puedePasar = () => true, abrePuertas = false, atravesar, soloChunksGenerados = false } = opciones;
 	/** El costo de entrar al tile desde `desde`, o `null` si no se puede. */
 	const costoDeEntrar = (posicion: PosicionGlobal, desde: PosicionGlobal): number | null => {
-		const tile = Mapa.obtenerTile(obtenerLocal(posicion));
+		const local = obtenerLocal(posicion);
+		if (soloChunksGenerados && !Mapa.existeChunk(local)) return null;
+		const tile = Mapa.obtenerTile(local);
 		if (!puedePasar(tile)) return null;
 		const costo = tile.terreno.costoMovimiento ?? 1;
 		if (abrePuertas && tile.terreno.abrir) return costo + 1;

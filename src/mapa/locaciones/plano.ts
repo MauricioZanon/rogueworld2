@@ -1,0 +1,125 @@
+import Actor, { OpcionesDeActor } from '../../entidades/Actor';
+import EntidadFactory from '../../entidades/EntidadFactory';
+import { IdEntidad } from '../../types/types';
+import Mapa from '../Mapa';
+import { obtenerGlobal, obtenerLocal, PosicionGlobal, PosicionLocal } from '../Posicion';
+import Tile from '../Tile';
+
+/** Un item que pone una fábrica: el id y, si es una pila, cuántos. */
+export type ItemDelPlano = { id: IdEntidad, cantidad?: number };
+
+/**
+ * Un ayudante para las fábricas de locaciones (spec `specs/archivo/locaciones-procedurales.md`, LOCN-2): todo es relativo al centro de la
+ * locación (`dx`, `dy` y, para el subsuelo, `dz`). Respeta LOCG-4: no pone un terreno intransitable donde hay un actor.
+ */
+export class Plano {
+
+	private readonly origen: PosicionGlobal;
+
+	public constructor(centro: PosicionLocal) {
+		this.origen = obtenerGlobal(centro);
+	}
+
+	public tile(dx: number, dy: number, dz = 0): Tile {
+		const { x, y, z } = this.origen;
+		return Mapa.obtenerTile(obtenerLocal({ x: x + dx, y: y + dy, z: z + dz }));
+	}
+
+	/** Dónde está el tile, relativo al centro. */
+	public relativa(tile: Tile): { dx: number, dy: number, dz: number } {
+		const { x, y, z } = obtenerGlobal(tile.posicion);
+		return { dx: x - this.origen.x, dy: y - this.origen.y, dz: z - this.origen.z };
+	}
+
+	/** La posición de ese tile, como copia. */
+	public posicion(dx: number, dy: number, dz = 0): PosicionLocal {
+		return { ...this.tile(dx, dy, dz).posicion };
+	}
+
+	/**
+	 * Le pone ese terreno y devuelve el tile, salvo que sea intransitable y haya un actor: ahí no cambia nada (queda un hueco
+	 * en la pared) y devuelve `null`.
+	 */
+	public terreno(dx: number, dy: number, id: IdEntidad, dz = 0): Tile | null {
+		const tile = this.tile(dx, dy, dz);
+		const terreno = EntidadFactory.obtenerDefinicion(id);
+		if (tile.actor && terreno.flags.has('INTRANSITABLE')) return null;
+		tile.terreno = terreno;
+		return tile;
+	}
+
+	/** Le pone esa feature (o ninguna, con `null`) y devuelve el tile. */
+	public feature(dx: number, dy: number, id: IdEntidad | null, dz = 0): Tile {
+		const tile = this.tile(dx, dy, dz);
+		tile.feature = id ? EntidadFactory.obtenerDefinicion(id) : null;
+		return tile;
+	}
+
+	/** Le agrega los items, en orden, y devuelve el tile. */
+	public items(dx: number, dy: number, items: readonly ItemDelPlano[], dz = 0): Tile {
+		const tile = this.tile(dx, dy, dz);
+		items.forEach(({ id, cantidad }) => tile.agregarItem(EntidadFactory.crearItem(id, cantidad ?? 1)));
+		return tile;
+	}
+
+	/**
+	 * Crea un actor en el tile libre que no quema más cercano a ese (a `radio` tiles o menos) que cumple `aceptar`, o `null` si
+	 * no hay ninguno. Lo crea recién cuando tiene tile: `crearEntidad` lo agrega a la cola. `opciones` son las de `crearEntidad` (la
+	 * raza y el nombre de un aldeano, ALD-4 de `specs/archivo/aldeas-npc-y-comercio.md`).
+	 */
+	public actor(
+		dx: number, dy: number, id: IdEntidad, dz = 0, radio = 6, aceptar: (tile: Tile) => boolean = () => true, opciones: OpcionesDeActor = {}
+	): Actor | null {
+		const tile = Mapa.buscarTileLibreCercano(this.posicion(dx, dy, dz), radio, (candidato) => !candidato.quema() && aceptar(candidato));
+		if (!tile) return null;
+		const actor = EntidadFactory.crearEntidad(id, opciones);
+		tile.actor = actor;
+		return actor;
+	}
+
+	/**
+	 * Lo intransitable del rectángulo (los dos extremos incluidos) pasa a su piso (`pisoEquivalente`) o, si no tiene, a pasto: así
+	 * se puede llegar a la locación y rodearla. No toca lo transitable (el terreno natural sigue).
+	 */
+	public despejar(x0: number, y0: number, x1: number, y1: number, dz = 0): void {
+		for (let dx = x0; dx <= x1; dx++) {
+			for (let dy = y0; dy <= y1; dy++) {
+				const { terreno } = this.tile(dx, dy, dz);
+				if (terreno.flags.has('INTRANSITABLE')) {
+					// La referencia de pisoEquivalente ya se validó al cargar los datos.
+					this.terreno(dx, dy, (terreno.pisoEquivalente ?? 'piso_pasto') as IdEntidad, dz);
+				}
+			}
+		}
+	}
+
+	/**
+	 * Un cuarto: el borde del rectángulo (los dos extremos incluidos) de `pared` y el interior de `piso`, sin features. Bajo
+	 * tierra, la pared solo reemplaza a lo intransitable: no tapa los pisos de otra estructura que llegue hasta ahí.
+	 * Devuelve los tiles del interior y los de la pared.
+	 */
+	public rectangulo(x0: number, y0: number, x1: number, y1: number, pared: IdEntidad, piso: IdEntidad, dz = 0): { pisos: Tile[], paredes: Tile[] } {
+		const pisos: Tile[] = [];
+		const paredes: Tile[] = [];
+		for (let dx = x0; dx <= x1; dx++) {
+			for (let dy = y0; dy <= y1; dy++) {
+				const borde = dx === x0 || dx === x1 || dy === y0 || dy === y1;
+				if (!borde) {
+					pisos.push(this.piso(dx, dy, piso, dz));
+					continue;
+				}
+				const tile = this.tile(dx, dy, dz);
+				if (dz > 0 && !tile.terreno.flags.has('INTRANSITABLE')) continue;
+				if (this.terreno(dx, dy, pared, dz)) paredes.push(tile);
+			}
+		}
+		return { pisos, paredes };
+	}
+
+	/** Un piso sin feature. */
+	public piso(dx: number, dy: number, piso: IdEntidad, dz = 0): Tile {
+		this.terreno(dx, dy, piso, dz);
+		return this.feature(dx, dy, null, dz);
+	}
+
+}

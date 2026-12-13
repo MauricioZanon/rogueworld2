@@ -1,5 +1,5 @@
 import Acciones from '../../src/entidades/acciones/Acciones';
-import { motivoParaNoAtacar } from '../../src/entidades/acciones/motivoParaNoAtacar';
+import { motivoParaNoAtacar, ofensaDeAtacar } from '../../src/entidades/acciones/motivoParaNoAtacar';
 import { Actividades } from '../../src/entidades/actividades/Actividades';
 import Actor from '../../src/entidades/Actor';
 import { cambiarEstado } from '../../src/entidades/AI-states/percepcion';
@@ -65,10 +65,11 @@ describe('atacar a un animal (CAZ-1)', () => {
 		expect(motivoParaNoAtacar(jugador, ciervo)).toBeUndefined();
 	});
 
-	test('un aldeano neutral | no', () => {
+	test('un aldeano neutral | también, pero es una ofensa (REP-3 de `specs/archivo/aldeas-npc-y-comercio.md`)', () => {
 		const aldeano = aldeanoEn(6, 5);
 
-		expect(motivoParaNoAtacar(jugador, aldeano)).toBe('It\'s not your enemy.');
+		expect(motivoParaNoAtacar(jugador, aldeano)).toBeUndefined();
+		expect(ofensaDeAtacar(jugador, aldeano)).toBe('aldeanos');
 	});
 
 	test('un lobo | es enemigo del jugador y lo puede atacar', () => {

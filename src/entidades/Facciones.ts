@@ -1,6 +1,7 @@
 import { ACTITUDES, Actitud, DatosFaccion } from '../datos/esquemas/facciones';
 import Entidad from './Entidad';
 import { RegistroDeRazas } from './razas/RegistroDeRazas';
+import { hostilPorReputacion } from './reputacion';
 
 /**
  * Las facciones de `facciones.json` y las relaciones entre ellas. Las carga `Definiciones.recargar`.
@@ -33,13 +34,18 @@ export class Facciones {
 	}
 
 	/**
-	 * La relación entre dos actores (RAF-1 de `specs/archivo/razas.md`): los de la misma facción son aliados; si no, la actitud de
+	 * La relación entre dos actores (RAF-1 de `specs/archivo/razas.md`): los de la misma facción son aliados; si la reputación de
+	 * uno con la facción del otro es mala (`hostilPorReputacion`), hostiles; si no, la actitud de
 	 * la facción de uno hacia la raza del otro (`relaciones` de la raza) reemplaza a la de sus facciones (si hay dos, la
 	 * más hostil); si no, `relacion` de sus facciones. No cuenta las provocaciones (ver `sonEnemigos`).
 	 */
 	public static entre(a: Entidad, b: Entidad): Actitud {
 		if (a.faccion !== undefined && a.faccion === b.faccion) {
 			return 'aliado';
+		}
+		// Quien atacó a los de una facción la tiene en contra (REP-2 de `specs/archivo/aldeas-npc-y-comercio.md`).
+		if (hostilPorReputacion(a, b) || hostilPorReputacion(b, a)) {
+			return 'hostil';
 		}
 		const porRaza = [actitudHaciaLaRaza(a, b), actitudHaciaLaRaza(b, a)].filter((actitud): actitud is Actitud => actitud !== undefined);
 		if (porRaza.length === 0) {

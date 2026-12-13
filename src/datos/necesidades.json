@@ -88,5 +88,73 @@
 			"en": 2880,
 			"causa": "exhaustion"
 		}
+	},
+	{
+		"id": "frio",
+		"nombre": "cold",
+		"normal": "Comfortable",
+		"alivio": "You are warm again.",
+		"temperatura": {
+			"sentido": "frio",
+			"limite": 5,
+			"porGrado": 0.1,
+			"recuperacion": 1
+		},
+		"inicial": 0,
+		"umbrales": [
+			{
+				"desde": 60,
+				"efecto": "con_frio",
+				"aviso": "You are getting cold. Find warmth or put on warmer clothes."
+			},
+			{
+				"desde": 180,
+				"efecto": "hipotermia",
+				"aviso": "You are hypothermic: the cold is weakening you."
+			},
+			{
+				"desde": 360,
+				"efecto": "hipotermia_grave",
+				"aviso": "You are freezing! Get warm or you will die."
+			}
+		],
+		"muerte": {
+			"en": 480,
+			"causa": "hypothermia"
+		}
+	},
+	{
+		"id": "calor",
+		"nombre": "heat",
+		"normal": "Comfortable",
+		"alivio": "You have cooled down.",
+		"temperatura": {
+			"sentido": "calor",
+			"limite": 30,
+			"porGrado": 0.1,
+			"recuperacion": 1
+		},
+		"inicial": 0,
+		"umbrales": [
+			{
+				"desde": 60,
+				"efecto": "acalorado",
+				"aviso": "You are getting too hot. Take off some clothes or find shade."
+			},
+			{
+				"desde": 180,
+				"efecto": "golpe_de_calor",
+				"aviso": "You have heatstroke: the heat is weakening you."
+			},
+			{
+				"desde": 360,
+				"efecto": "golpe_de_calor_grave",
+				"aviso": "You are burning up! Cool down or you will die."
+			}
+		],
+		"muerte": {
+			"en": 480,
+			"causa": "heatstroke"
+		}
 	}
 ]

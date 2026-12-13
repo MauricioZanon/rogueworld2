@@ -89,15 +89,14 @@ describe('atacar (ACC-4, ACC-6)', () => {
 		expect(goblin.statsComp.salud.actual).toBeLessThan(Stats.valor(goblin, 'saludMaxima'));
 	});
 
-	test('un neutral adyacente | atacar bloqueada, y no hay acción por defecto', () => {
-		const aldeano = aldeanoEn(3, 3);
+	test('un neutral adyacente | atacar con aviso (REP-5 de `specs/archivo/aldeas-npc-y-comercio.md`), y no hay acción por defecto', () => {
+		aldeanoEn(3, 3);
 
 		const acciones = accionesEn(3, 3);
 
-		expect(accion(acciones, 'atacar').motivo).toBe('It\'s not your enemy.');
+		expect(accion(acciones, 'atacar').motivo).toBeUndefined();
+		expect(accion(acciones, 'atacar').aviso).toBe('The villagers will turn hostile.');
 		expect(accionPorDefecto(acciones)).toBeNull();
-		expect(ejecutarAccion(jugador, tile(3, 3), 'atacar')).toBe(false);
-		expect(aldeano.statsComp.salud.actual).toBe(10);
 	});
 
 	test('un goblin a 4 tiles, visible | atacar bloqueada por la distancia, y por defecto camina', () => {

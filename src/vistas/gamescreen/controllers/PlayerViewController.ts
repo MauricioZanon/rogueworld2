@@ -6,7 +6,7 @@ import { PuntoEnElMapa, useStore } from '../../../store/store';
 import { EventManager } from '../../../utils/event-manager/eventManager';
 import { Actividades } from '../../../entidades/actividades/Actividades';
 import { detenerActividad, hacerAccionPorDefecto, intentar, mirar } from './accionesDelJugador';
-import { apuntarA, cancelarApuntado, confirmarApuntado, moverCursor, siguienteObjetivo } from './apuntar';
+import { apuntarA, cancelarApuntado, comandosDelApuntado, confirmarApuntado, moverCursor, siguienteObjetivo } from './apuntar';
 import { COMANDOS } from './comandos';
 import {
 	cancelarConstruccion, confirmarConstruccion, moverCursorDeConstruccion, ponerCursorDeConstruccion, siguienteLugar
@@ -122,7 +122,7 @@ export default class PlayerViewController {
 			// Que Tab no mueva el foco del navegador.
 			evento.preventDefault?.();
 			siguienteObjetivo();
-		} else if (tecla === PlayerViewController.TECLA_CONFIRMAR || comandoDeTecla(tecla) === apuntado.tipo) {
+		} else if (tecla === PlayerViewController.TECLA_CONFIRMAR || comandosDelApuntado(apuntado).some((comando) => comando === comandoDeTecla(tecla))) {
 			confirmarApuntado();
 		} else if (tecla === TECLA_SALIR) {
 			cancelarApuntado();
@@ -198,7 +198,7 @@ export default class PlayerViewController {
 		}
 		if (apuntado) {
 			cancelarApuntado();
-			if (id === apuntado.tipo) return;
+			if (comandosDelApuntado(apuntado).includes(id)) return;
 		}
 		if (mirada) {
 			setMirada(null);

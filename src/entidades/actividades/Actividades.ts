@@ -1,4 +1,5 @@
 import { PosicionLocal } from '../../mapa/Posicion';
+import type Tile from '../../mapa/Tile';
 import { Eventos } from '../../utils/eventos/Eventos';
 import { Efectos } from '../efectos/Efectos';
 import Entidad from '../Entidad';
@@ -12,9 +13,12 @@ import { DESARMAR } from './desarmar';
 import { DESCANSAR } from './descansar';
 import { DORMIR } from './dormir';
 import { FORZAR } from './forzar';
+import { LECCION } from './leccion';
 import { LEER } from './leer';
+import { MEDITAR } from './meditar';
 import { RECOLECTAR } from './recolectar';
 import { ROMPER } from './romper';
+import { VIAJAR } from './viajar';
 
 /**
  * Acciones de varios turnos (spec `specs/archivo/acciones-de-varios-turnos.md`): el actor queda ocupado y da un paso por turno
@@ -22,7 +26,8 @@ import { ROMPER } from './romper';
  * camino del clic (`vigilancia.ts`) y, detenidas, quedan pausadas con su progreso hasta que se retoman.
  */
 
-export type IdActividad = 'descansar' | 'comer' | 'beber' | 'dormir' | 'recolectar' | 'forzar' | 'romper' | 'craftear' | 'leer' | 'desarmar';
+export type IdActividad = 'descansar' | 'comer' | 'beber' | 'dormir' | 'recolectar' | 'forzar' | 'romper' | 'craftear' | 'leer' | 'desarmar' | 'leccion'
+	| 'viajar' | 'meditar';
 
 /**
  * Una actividad en curso o pausada: estado del actor (`actor.actividad`). Los tiempos son milisegundos de juego.
@@ -46,13 +51,20 @@ export type Actividad = {
 	parte?: ParteDelTile;
 	/**
 	 * Recolectar: el id de la definición del recurso (`arbol`); romper: el del terreno. Si el tile ya no lo tiene, no sigue.
-	 * Leer: el del item, para nombrarla.
+	 * Leer: el del item, para nombrarla. Una lección: el de la skill (spec `specs/archivo/aldeas-npc-y-comercio.md`, MAE-3). Meditar: el
+	 * del santuario (spec `specs/archivo/aprender-hechizos.md`, SAN-3).
 	 */
 	recurso?: string;
+	/** Una lección: el nivel al que lleva la skill (ya está pagada). */
+	nivel?: number;
 	/** Forzar: con qué (spec `specs/archivo/cerraduras-y-barreras.md`, CER-4). */
 	metodo?: MetodoDeForzar;
 	/** Craftear: el id de la receta (spec `specs/archivo/recetas-y-crafteo.md`, CRA-6). */
 	receta?: string;
+	/** Viajar: cuántos pasos tenía el camino al empezar (spec `specs/archivo/mapa-del-mundo.md`, MAPV-5). */
+	total?: number;
+	/** Viajar: el camino que sigue. No se guarda: se recalcula al retomar o al cargar (MAPV-4). */
+	camino?: Tile[];
 	/** Lo que veía el actor en su paso anterior. No se guarda: se vuelve a tomar en el primer paso. */
 	vigilancia?: Observacion;
 	/** El umbral de cada necesidad en su paso anterior (`Necesidades.nivel`). No se guarda, como la vigilancia. */
@@ -62,13 +74,15 @@ export type Actividad = {
 /** Cómo empezar una actividad: cuánto dura (descansar un rato) y con qué (el item que come, el agua que bebe). */
 export type OpcionesDeActividad = {
 	duracion?: number; item?: number; origen?: PosicionLocal; parte?: ParteDelTile; recurso?: string; metodo?: MetodoDeForzar;
-	receta?: string;
+	receta?: string; nivel?: number;
 };
 
 /** Cuánto lleva una actividad: la fracción (de 0 a 1) y de qué. */
 export type Progreso =
 	| { tipo: 'tiempo'; fraccion: number; transcurrido: number; total: number }
-	| { tipo: 'vida'; fraccion: number; actual: number; maxima: number };
+	| { tipo: 'vida'; fraccion: number; actual: number; maxima: number }
+	/** Viajar (MAPV-5): los pasos que faltan de los que tenía el camino. */
+	| { tipo: 'camino'; fraccion: number; restante: number; total: number };
 
 /** Cómo se nombra una actividad: `rest` y `Resting`. */
 export type NombresDeActividad = { verbo: string; gerundio: string };
@@ -118,6 +132,9 @@ const DEFINICIONES: Readonly<Record<IdActividad, DefinicionDeActividad>> = {
 	craftear: CRAFTEAR,
 	leer: LEER,
 	desarmar: DESARMAR,
+	leccion: LECCION,
+	viajar: VIAJAR,
+	meditar: MEDITAR,
 };
 
 const ENEMIGOS_A_LA_VISTA = 'There are enemies in sight.';
@@ -166,6 +183,7 @@ export namespace Actividades {
 		if (opciones.recurso !== undefined) actor.actividad.recurso = opciones.recurso;
 		if (opciones.metodo !== undefined) actor.actividad.metodo = opciones.metodo;
 		if (opciones.receta !== undefined) actor.actividad.receta = opciones.receta;
+		if (opciones.nivel !== undefined) actor.actividad.nivel = opciones.nivel;
 		if (actor.movimientoComp) {
 			actor.movimientoComp.path = [];
 			actor.movimientoComp.vigilancia = undefined;
@@ -244,8 +262,8 @@ export namespace Actividades {
 	export function motivoParaRetomar(actor: Entidad): string | undefined {
 		const { actividad } = actor;
 		if (!actividad || actividad.pausa === undefined) return NADA_QUE_RETOMAR;
-		const { duracion, item, origen, parte, recurso, metodo, receta } = actividad;
-		return motivoParaEmpezar(actor, actividad.id, { duracion, item, origen, parte, recurso, metodo, receta });
+		const { duracion, item, origen, parte, recurso, metodo, receta, nivel } = actividad;
+		return motivoParaEmpezar(actor, actividad.id, { duracion, item, origen, parte, recurso, metodo, receta, nivel });
 	}
 
 	/** Vuelve a poner en curso la actividad pausada, con el progreso que tenía. Devuelve si la retomó. */
@@ -254,6 +272,7 @@ export namespace Actividades {
 		delete actor.actividad.pausa;
 		delete actor.actividad.vigilancia;
 		delete actor.actividad.niveles;
+		delete actor.actividad.camino;
 		return true;
 	}
 

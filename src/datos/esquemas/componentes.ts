@@ -2,6 +2,7 @@ import { ESTADOS } from '../../entidades/AI-states/estados';
 import { IDS_CUALIDADES } from '../../entidades/cualidades';
 import { RANURAS_DE_ARMADURA } from '../../entidades/ranuras';
 import { RADIO_MAXIMO_DE_LUZ } from '../../mapa/fuentesDeLuz';
+import { NIVEL_MAXIMO_DE_SKILL } from '../../entidades/skills/niveles';
 import { ATRIBUTOS, STATS_DERIVADOS } from '../../entidades/stats/tipos';
 import { z } from './zod';
 
@@ -145,6 +146,11 @@ export const esquemaArmadura = z.strictObject({
 	}),
 	/** Lo que suma a la `armadura` de quien la lleva puesta. Sin el campo, 0. */
 	armadura: z.number().int().nonnegative().optional(),
+	/**
+	 * Lo que suma al `abrigo` de quien la lleva puesta, en °C (spec `specs/archivo/clima-y-temperatura.md`, CLID-3): la ropa de abrigo.
+	 * Sin el campo, 0.
+	 */
+	abrigo: z.number().optional(),
 	/** Los que da mientras está equipada (un escudo: `+2` a `esquiva`). */
 	modificadores: z.array(esquemaModificador).optional(),
 	/**
@@ -189,17 +195,39 @@ export const esquemaUso = z.strictObject({
 });
 
 /**
- * Un item que se lee y enseña recetas (spec `specs/archivo/aprender-recetas.md`, APD-3): un libro o un patrón. Leerlo es la
- * actividad `leer` (ver `entidades/lectura.ts`) y no lo gasta. Los ids de las recetas se validan al cargar.
+ * Un item que se lee y enseña recetas o hechizos (spec `specs/archivo/aprender-recetas.md`, APD-3, y `specs/archivo/aprender-hechizos.md`,
+ * LEH-1): un libro, un patrón o un grimorio. Leerlo es la actividad `leer` (ver `entidades/lectura.ts`) y no lo gasta. Los ids
+ * se validan al cargar.
  */
 export const esquemaLectura = z.strictObject({
 	/** Las recetas que enseña (ids de `recetas.json`). */
 	recetas: z.array(z.string()).min(1, { error: 'tiene que enseñar algo: al menos una receta' })
-		.refine((ids) => new Set(ids).size === ids.length, { error: 'una receta repetida' }),
+		.refine((ids) => new Set(ids).size === ids.length, { error: 'una receta repetida' })
+		.optional(),
+	/** Los hechizos que enseña (ids de `hechizos.json`): un grimorio. */
+	hechizos: z.array(z.string()).min(1, { error: 'tiene que enseñar algo: al menos un hechizo' })
+		.refine((ids) => new Set(ids).size === ids.length, { error: 'un hechizo repetido' })
+		.optional(),
 	/** Segundos de juego que lleva leerlo, con `aprendizaje` 100. */
 	tiempo: z.number().positive(),
 	/** Solo dibujos: se entiende sin saber leer (un patrón). Sin el campo, pide el flag `LEE`. */
 	soloDibujos: z.literal(true).optional(),
+}).refine((lectura) => lectura.recetas !== undefined || lectura.hechizos !== undefined, {
+	error: 'no enseña nada: hace falta recetas o hechizos',
+});
+
+/**
+ * Un santuario (spec `specs/archivo/aprender-hechizos.md`, SAN-1): los hechizos que enseña a quien medita en él (ids de `hechizos.json`,
+ * validados al cargar).
+ */
+export const esquemaSantuario = z.strictObject({
+	hechizos: z.array(z.string()).min(1, { error: 'tiene que enseñar algo: al menos un hechizo' })
+		.refine((ids) => new Set(ids).size === ids.length, { error: 'un hechizo repetido' }),
+});
+
+/** Un pergamino (spec `specs/archivo/mana-y-hechizos.md`, PERG-1): el id del hechizo que lleva escrito (validado al cargar). */
+export const esquemaPergamino = z.strictObject({
+	hechizo: z.string(),
 });
 
 export const esquemaVision = z.strictObject({
@@ -229,6 +257,18 @@ export const esquemaLuzItem = z.strictObject({
 /** La luz de una feature (LUZD-2): la fogata, el brasero, el fuego. Siempre está encendida. */
 export const esquemaLuzFeature = z.strictObject({
 	radio: z.number().int().min(1).max(RADIO_MAXIMO_DE_LUZ),
+});
+
+/** Hasta cuántos tiles llega como mucho el calor de una feature (spec `specs/archivo/clima-y-temperatura.md`, CLID-2). */
+export const RADIO_MAXIMO_DE_CALOR = 4;
+
+/**
+ * El calor de una feature (CLID-2; ver `entidades/temperatura/temperatura.ts`): cuántos °C suma a la sensación térmica de
+ * quien está en su tile o al lado, y hasta cuántos tiles llega (cada vez menos).
+ */
+export const esquemaCalor = z.strictObject({
+	grados: z.number().positive(),
+	radio: z.number().int().min(1).max(RADIO_MAXIMO_DE_CALOR),
 });
 
 /** Un terreno que arde (spec `specs/archivo/luz-y-fuego.md`, LUZD-3; ver `entidades/fuego/Fuego.ts`). */
@@ -400,6 +440,37 @@ export const esquemaIA = z.strictObject({
 	distanciaDeHuida: z.number().int().min(1).optional(),
 });
 
+/**
+ * Un mercader (spec `specs/archivo/aldeas-npc-y-comercio.md`, ALDD-2): `venta` multiplica el valor de lo que vende (≥ 1) y `compra` es
+ * la fracción del valor que paga por lo que compra (de 0 a 1). Vende lo de su inventario y paga con sus monedas.
+ */
+export const esquemaComercio = z.strictObject({
+	venta: z.number().min(1),
+	compra: z.number().gt(0).max(1),
+});
+
+/** Una skill que enseña un maestro y hasta qué nivel (ALDD-2). */
+export const esquemaSkillQueEnseña = z.strictObject({
+	id: z.string(),
+	hasta: z.number().int().min(1).max(NIVEL_MAXIMO_DE_SKILL),
+});
+
+/** Un maestro (ALDD-2): las recetas que enseña y las skills, cada una hasta un nivel. Al menos una de las dos. */
+export const esquemaMaestro = z.strictObject({
+	recetas: z.array(z.string()).min(1)
+		.refine((ids) => new Set(ids).size === ids.length, { error: 'una receta repetida' })
+		.optional(),
+	skills: z.array(esquemaSkillQueEnseña).min(1)
+		.refine((skills) => new Set(skills.map(({ id }) => id)).size === skills.length, { error: 'una skill repetida' })
+		.optional(),
+	/** Los hechizos que enseña (spec `specs/archivo/aprender-hechizos.md`, MAEH-1), validados al cargar. */
+	hechizos: z.array(z.string()).min(1)
+		.refine((ids) => new Set(ids).size === ids.length, { error: 'un hechizo repetido' })
+		.optional(),
+}).refine((maestro) => maestro.recetas !== undefined || maestro.skills !== undefined || maestro.hechizos !== undefined, {
+	error: 'no enseña nada: hace falta recetas, skills o hechizos',
+});
+
 export const esquemaMovimiento = z.strictObject({
 	tipoMovimiento: z.enum(['walk']),
 });
@@ -434,6 +505,7 @@ export type DatosVision = z.infer<typeof esquemaVision>;
 export type DatosLuzItem = z.infer<typeof esquemaLuzItem>;
 export type DatosLuzFeature = z.infer<typeof esquemaLuzFeature>;
 export type DatosInflamable = z.infer<typeof esquemaInflamable>;
+export type DatosCalor = z.infer<typeof esquemaCalor>;
 export type DatosAlGolpear = z.infer<typeof esquemaAlGolpear>;
 export type DatosCombate = z.infer<typeof esquemaCombate>;
 export type DatosTiradaDeDaño = z.infer<typeof esquemaTiradaDeDaño>;
@@ -444,6 +516,8 @@ export type DatosArrojadizo = z.infer<typeof esquemaArrojadizo>;
 export type DatosArmadura = z.infer<typeof esquemaArmadura>;
 export type DatosUso = z.infer<typeof esquemaUso>;
 export type DatosLectura = z.infer<typeof esquemaLectura>;
+export type DatosPergamino = z.infer<typeof esquemaPergamino>;
+export type DatosSantuario = z.infer<typeof esquemaSantuario>;
 export type VerboDeUso = typeof VERBOS_DE_USO[number];
 export type DatosCualidades = z.infer<typeof esquemaCualidades>;
 export type DatosRecoleccion = z.infer<typeof esquemaRecoleccion>;
@@ -457,6 +531,8 @@ export type LadoDeTranca = typeof LADOS_DE_TRANCA[number];
 export type DatosRomper = z.infer<typeof esquemaRomper>;
 export type DatosMecanismo = z.infer<typeof esquemaMecanismo>;
 export type DatosIA = z.infer<typeof esquemaIA>;
+export type DatosComercio = z.infer<typeof esquemaComercio>;
+export type DatosMaestro = z.infer<typeof esquemaMaestro>;
 export type DatosMovimiento = z.infer<typeof esquemaMovimiento>;
 export type DatosInventario = z.infer<typeof esquemaInventario>;
 export type DatosItemInicial = z.infer<typeof esquemaItemInicial>;

@@ -1,0 +1,67 @@
+{
+	"$schema": "https://json-schema.org/draft/2020-12/schema",
+	"type": "array",
+	"items": {
+		"type": "object",
+		"properties": {
+			"id": {
+				"type": "string",
+				"pattern": "^[a-z][a-z0-9_]*$"
+			},
+			"nombre": {
+				"type": "string",
+				"pattern": "\\S"
+			},
+			"descripcion": {
+				"type": "string",
+				"pattern": "\\S"
+			},
+			"raza": {
+				"type": "string",
+				"pattern": "^[a-z][a-z0-9_]*$"
+			},
+			"trasfondo": {
+				"type": "string",
+				"pattern": "^[a-z][a-z0-9_]*$"
+			},
+			"atributos": {
+				"type": "object",
+				"propertyNames": {
+					"type": "string",
+					"enum": [
+						"STR",
+						"DEX",
+						"INT",
+						"CUN",
+						"WIS",
+						"CON"
+					]
+				},
+				"additionalProperties": {
+					"type": "integer",
+					"minimum": -9007199254740991,
+					"maximum": 9007199254740991
+				}
+			},
+			"traits": {
+				"type": "array",
+				"items": {
+					"type": "string",
+					"pattern": "^[a-z][a-z0-9_]*$"
+				}
+			},
+			"recomendado": {
+				"type": "boolean",
+				"const": true
+			}
+		},
+		"required": [
+			"id",
+			"nombre",
+			"descripcion",
+			"raza",
+			"trasfondo"
+		],
+		"additionalProperties": false
+	}
+}

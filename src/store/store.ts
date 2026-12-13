@@ -51,10 +51,14 @@ export type Mirada = { posicion: PosicionLocal; descripcion: string[] };
  * jugador sabe del tile (`describirTile`), la chance de acertar (`62% to hit`) o, si no se puede, por qué, y el alcance.
  */
 export type Apuntado = {
-	tipo: 'disparar' | 'arrojar';
+	tipo: 'disparar' | 'arrojar' | 'hechizo';
 	indiceItem?: number;
+	/** Lanzando (HEZI-4 de `specs/archivo/mana-y-hechizos.md`): el id del hechizo. */
+	hechizo?: string;
 	posicion: PosicionLocal;
 	trayectoria: PosicionLocal[];
+	/** Lanzando, los tiles que alcanzaría el hechizo (el área o la línea), que el mapa marca. */
+	area?: PosicionLocal[];
 	titulo: string;
 	descripcion: string[];
 	chance?: string;
@@ -100,6 +104,10 @@ export type ItemMostrado = {
 	luz?: { motivo?: string; recarga?: { motivo?: string } };
 	/** Se lee (API-2 de `specs/archivo/aprender-recetas.md`): por qué no se puede leer ahora, si no se puede. */
 	lectura?: { motivo?: string };
+	/** Un pergamino de un hechizo (HEZI-5 de `specs/archivo/mana-y-hechizos.md`): por qué no se puede lanzar ahora, si no se puede. */
+	pergamino?: { motivo?: string };
+	/** Un pergamino que se estudia para aprender su hechizo (APHI-3 de `specs/archivo/aprender-hechizos.md`): por qué no se puede ahora, si no se puede. */
+	estudio?: { motivo?: string };
 };
 
 /**
@@ -151,6 +159,27 @@ export type VistaContenedores = {
 };
 
 /**
+ * Un item en una columna de la pantalla de comercio (ALDI-3 de `specs/archivo/aldeas-npc-y-comercio.md`): su posición en su lista (las
+ * mercancías del jugador o las del mercader), cómo se ve, lo que cuesta una unidad (al comprar, `precioDeVenta`; al vender,
+ * `precioDeCompra`), cuántas se pueden comprar o vender ahora (`maximo`) y, si ninguna, por qué.
+ */
+export type ItemEnVenta = {
+	indice: number; nombre: string; simbolo: string; color: string; cantidad: number; precioUnitario: number;
+	maximo: number; motivo?: string; descripcion: string[];
+};
+
+/**
+ * La pantalla de comercio (ALDI-3): el mercader en esa posición, el título (`Aldric, the merchant`) y las dos columnas, cada una
+ * con las monedas de su dueño. La arma `controllers/controlComercio.ts`, que la vuelve a armar después de cada operación.
+ */
+export type VistaComercio = {
+	posicion: PosicionLocal;
+	titulo: string;
+	jugador: { monedas: number; items: ItemEnVenta[] };
+	mercader: { nombre: string; monedas: number; items: ItemEnVenta[] };
+};
+
+/**
  * Un punto del mapa en píxeles, relativo a su esquina superior izquierda, con el tamaño del mapa: para ubicar junto al
  * cursor el menú contextual y el tooltip hacia el lado donde hay más lugar (`estiloJuntoAlCursor`).
  */
@@ -179,9 +208,24 @@ export type VentanaAbierta =
 	| { tipo: 'recogerParte'; posicion: PosicionLocal }
 	/** La pantalla para pasar items entre el inventario y un contenedor o el suelo (CTI-2 de `specs/archivo/contenedores.md`). */
 	| ({ tipo: 'contenedores' } & VistaContenedores)
+	/** La conversación con el NPC en esa posición (ALDI-2 de `specs/archivo/aldeas-npc-y-comercio.md`), con lo último que dijo (el rumor). */
+	| { tipo: 'conversacion'; posicion: PosicionLocal; respuesta?: string }
+	/** El comercio con el NPC en esa posición (ALDI-3). */
+	| ({ tipo: 'comercio' } & VistaComercio)
+	/** Lo que enseña el NPC en esa posición (ALDI-4): lee al jugador al dibujarse. */
+	| { tipo: 'lecciones'; posicion: PosicionLocal }
+	/**
+	 * La confirmación de atacar a un neutral (ALDI-5): con la acción, el tile y, para arrojar, el item en esa posición del
+	 * inventario.
+	 */
+	| { tipo: 'atacarNeutral'; accion: 'atacar' | 'disparar' | 'arrojar' | 'lanzar'; posicion: PosicionLocal; pregunta: string; indice?: number; hechizo?: string }
+	/** Los hechizos que el jugador puede lanzar (HEZI-3 de `specs/archivo/mana-y-hechizos.md`): lee al jugador al dibujarse. */
+	| { tipo: 'hechizos' }
 	| { tipo: 'descansar' }
 	| { tipo: 'equipo' }
 	| { tipo: 'personaje' }
+	/** El mapa del mundo (MAPI-1 de `specs/archivo/mapa-del-mundo.md`): lee al jugador al abrirse. */
+	| { tipo: 'mapa' }
 	/** La pantalla de crafteo (CRI-1 de `specs/archivo/recetas-y-crafteo.md`): lee al jugador al dibujarse. */
 	| { tipo: 'crafteo'; categoria?: CategoriaDeReceta }
 	| { tipo: 'ayuda' }
@@ -199,8 +243,42 @@ export type CombateMostrado = { ataque: string; armadura: string; explicacionArm
  */
 export type Tooltip = { punto: PuntoEnElMapa; descripcion: string[]; trayectoria?: PosicionLocal[] };
 
+/** El maná del jugador como lo muestra el sidebar (`Mana 14 / 20`), con su explicación para el `title` (HEZI-1 de `specs/archivo/mana-y-hechizos.md`). */
+export type ManaMostrado = { actual: number; max: number; explicacion: string };
+
+/**
+ * Un botón de la barra de hechizos (HEZI-2 de `specs/archivo/mana-y-hechizos.md`): el hechizo, su nombre, cuántos pergaminos lleva, el costo
+ * y, si no se puede lanzar ahora, por qué; si se puede, `titulo` dice qué hace y la chance.
+ */
+/**
+ * Un botón de la barra de hechizos (HEZI-2 de `specs/archivo/mana-y-hechizos.md`): `conocido`, se lanza de memoria y no muestra los
+ * pergaminos (APHI-1 de `specs/archivo/aprender-hechizos.md`).
+ */
+export type HechizoEnLaBarra = { id: string; nombre: string; conocido: boolean; cantidad: number; costo: number; motivo?: string; titulo: string };
+
 /** Con qué ve el jugador, como lo muestra el sidebar (`Light: torch (52 min)`), y su `title` (LUZI-6). */
 export type LuzMostrada = { texto: string; titulo: string };
+/** Un nombre con su descripción para el `title`, para el sidebar. */
+export type NombreConDescripcion = { nombre: string; descripcion: string };
+/**
+ * Dónde está el jugador: el bioma de la zona o `Underground` (BIOI-1 de `specs/archivo/biomas.md`) y, si está en una, la locación
+ * (LOCI-2 de `specs/archivo/locaciones-procedurales.md`).
+ */
+export type ZonaMostrada = NombreConDescripcion & { lugar?: NombreConDescripcion };
+/**
+ * La fecha, el tiempo y el abrigo del jugador como los muestra el sidebar (`climaParaElSidebar`, CLII-1 de
+ * `specs/archivo/clima-y-temperatura.md`): `Spring, day 15`, `Weather: Rain, 8 °C` y `Warmth: Cold (feels 2 °C)`, con sus `title`.
+ * El abrigo, con el nivel del umbral (el color) y si es grave, solo si el jugador siente la temperatura.
+ */
+export type ClimaMostrado = {
+	fecha: string;
+	tiempo: string;
+	tituloTiempo: string;
+	abrigo?: string;
+	tituloAbrigo?: string;
+	nivel?: number;
+	grave?: boolean;
+};
 
 /** Por qué no se puede usar ahora cada botón de la barra de acciones; los que no están, se pueden (PANT-4). */
 export type MotivosDeLaBarra = Partial<Record<IdComando, string>>;
@@ -242,6 +320,14 @@ type State = {
 	combateJugador: CombateMostrado | null;
 	setCombateJugador: (combate: CombateMostrado | null) => void;
 
+	/** El maná del jugador, o `null` (sin jugador). Lo copia el game loop cuando cambia. */
+	manaJugador: ManaMostrado | null;
+	setManaJugador: (mana: ManaMostrado | null) => void;
+
+	/** Los hechizos de la barra de hechizos (`hechizosParaLaBarra`). Los copia el game loop cuando cambian. */
+	hechizosDeLaBarra: HechizoEnLaBarra[];
+	setHechizosDeLaBarra: (hechizos: HechizoEnLaBarra[]) => void;
+
 	/** Con qué ve el jugador (`luzParaElSidebar`), o `null`. La copia el game loop cuando cambia. */
 	luzJugador: LuzMostrada | null;
 	setLuzJugador: (luz: LuzMostrada | null) => void;
@@ -253,6 +339,16 @@ type State = {
 	/** Copia de `EventManager.partidaTerminada()`: murió el jugador. */
 	partidaTerminada: boolean;
 	setPartidaTerminada: (terminada: boolean) => void;
+
+	/** El nombre del jugador (CRI-4 de `specs/archivo/creacion-de-personaje.md`), o `null` si no tiene: lo copia `sincronizarSidebar`. */
+	nombreJugador: string | null;
+	setNombreJugador: (nombre: string | null) => void;
+	/** Dónde está el jugador, copiado por el game loop (`sincronizarSidebar`). */
+	zonaJugador: ZonaMostrada | null;
+	setZonaJugador: (zona: ZonaMostrada | null) => void;
+	/** La fecha, el tiempo y el abrigo del jugador (`climaParaElSidebar`), copiados por el game loop cuando cambian. */
+	climaJugador: ClimaMostrado | null;
+	setClimaJugador: (clima: ClimaMostrado | null) => void;
 
 	/** El modo de la partida en curso (PART-7): lo fijan `comenzarNuevaPartida` y `cargarPartida`. */
 	modoDePartida: ModoDePartida;
@@ -325,6 +421,12 @@ export const useStore = create<State>((set) => ({
 	combateJugador: null,
 	setCombateJugador: (combateJugador: CombateMostrado | null) => set(() => ({ combateJugador })),
 
+	manaJugador: null,
+	setManaJugador: (manaJugador: ManaMostrado | null) => set(() => ({ manaJugador })),
+
+	hechizosDeLaBarra: [],
+	setHechizosDeLaBarra: (hechizosDeLaBarra: HechizoEnLaBarra[]) => set(() => ({ hechizosDeLaBarra })),
+
 	luzJugador: null,
 	setLuzJugador: (luzJugador: LuzMostrada | null) => set(() => ({ luzJugador })),
 	actividadJugador: null,
@@ -332,6 +434,13 @@ export const useStore = create<State>((set) => ({
 
 	partidaTerminada: false,
 	setPartidaTerminada: (terminada: boolean) => set(() => ({ partidaTerminada: terminada })),
+
+	nombreJugador: null,
+	setNombreJugador: (nombreJugador: string | null) => set(() => ({ nombreJugador })),
+	zonaJugador: null,
+	setZonaJugador: (zonaJugador: ZonaMostrada | null) => set(() => ({ zonaJugador })),
+	climaJugador: null,
+	setClimaJugador: (climaJugador: ClimaMostrado | null) => set(() => ({ climaJugador })),
 
 	modoDePartida: 'normal',
 	setModoDePartida: (modoDePartida: ModoDePartida) => set(() => ({ modoDePartida })),

@@ -5,6 +5,7 @@ import { FuentesDeLuz } from '../../mapa/fuentesDeLuz';
 import Mapa from '../../mapa/Mapa';
 import { distanciaEntre, obtenerGlobal, obtenerLocal } from '../../mapa/Posicion';
 import Tile from '../../mapa/Tile';
+import { tipoDeTiempoEn } from '../../mapa/meteorologia/meteorologia';
 import { EventManager } from '../event-manager/eventManager';
 import { hayLineaDeVision } from './lineaDeVision';
 import { BRILLO_EN_LA_OSCURIDAD, UMBRAL_DE_LUZ, estaIluminado, fuentesCerca, iluminar, luzNatural } from './luz';
@@ -36,6 +37,17 @@ export function actualizarVision(actor: Entidad): void {
 }
 
 /**
+ * Hasta cuántos tiles ve el actor (TIEE-1 de `specs/archivo/clima-y-temperatura.md`): su `rangoVision` o, si es menor, el `alcance`
+ * del tiempo que hace en su tile (la niebla, la lluvia). Sin posición, su `rangoVision`.
+ */
+export function alcanceDeLaVista(actor: Entidad): number {
+	const rango = Stats.valor(actor, 'rangoVision');
+	if (!actor.posicion) return rango;
+	const tiempo = tipoDeTiempoEn(actor.posicion);
+	return tiempo ? Math.min(rango, tiempo.alcance) : rango;
+}
+
+/**
  * Recalcula el FOV del jugador si ve el tile, después de que el tile cambió de opacidad (por ejemplo, al abrir o
  * cerrar una puerta). Un tile que el jugador no ve no le cambia lo que ve: lo que hay detrás tampoco se ve. Quien llama
  * desde el turno del jugador (el final de una actividad, en `reprogramar`) lo pasa: ahí no está en la cola de turnos y
@@ -57,7 +69,8 @@ export function refrescarVisionSiCambioLaLuz(): void {
 	const vision = jugador?.visionComp;
 	if (!vision || !jugador.posicion) return;
 	const calculada = vision.luzCalculada;
-	if (calculada?.version === FuentesDeLuz.obtenerVersion() && calculada.natural === luzNatural(jugador.posicion.cz)) return;
+	if (calculada?.version === FuentesDeLuz.obtenerVersion() && calculada.natural === luzNatural(jugador.posicion.cz)
+		&& calculada.alcance === alcanceDeLaVista(jugador)) return;
 	calcularFOV(jugador);
 }
 
@@ -73,7 +86,7 @@ export function refrescarVisionSiCambioLaLuz(): void {
  */
 export function puedeVer(observador: Entidad, objetivo: Entidad): boolean {
 	// Sin `visionComp` no ve nada; con rango 0, tampoco.
-	const rango = observador.visionComp ? Stats.valor(observador, 'rangoVision') : 0;
+	const rango = observador.visionComp ? alcanceDeLaVista(observador) : 0;
 	if (!rango || !observador.posicion || !objetivo.posicion) {
 		return false;
 	}
@@ -102,7 +115,7 @@ export function veElTile(actor: Entidad, tile: Tile): boolean {
 	const visibles = actor.visionComp?.tilesVisibles;
 	if (visibles) return visibles.has(tile);
 	if (tile.actor && tile.actor !== actor) return puedeVer(actor, tile.actor);
-	const rango = actor.visionComp ? Stats.valor(actor, 'rangoVision') : 0;
+	const rango = actor.visionComp ? alcanceDeLaVista(actor) : 0;
 	if (!rango || !actor.posicion) return false;
 	const distancia = distanciaEntre(actor.posicion, tile.posicion);
 	if (distancia > rango) return false;
@@ -124,7 +137,7 @@ export function calcularFOV(entity: Entidad): void {
 	const origen: Tile = Mapa.obtenerTile(entity.posicion);
 	// Sets nuevos en cada cálculo: quien dibuja detecta el cambio comparando la referencia.
 	const campo = new Set([origen]);
-	const rango = Stats.valor(entity, 'rangoVision');
+	const rango = alcanceDeLaVista(entity);
 
 	for(let i = 0; i < 8; i++) {
 		calcular(i, origen, campo, rango, 1, {X: 1, Y: 1}, {X: 1, Y: 0});
@@ -154,7 +167,7 @@ function verConLaLuz(entity: Entidad, vc: VisionComp, origen: Tile, rango: numbe
 	});
 	vc.tilesVisibles = visibles;
 	vc.brillo = brillo;
-	vc.luzCalculada = { version: FuentesDeLuz.obtenerVersion(), natural };
+	vc.luzCalculada = { version: FuentesDeLuz.obtenerVersion(), natural, alcance: rango };
 }
 
 /**

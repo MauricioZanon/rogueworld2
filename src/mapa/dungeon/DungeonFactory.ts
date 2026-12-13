@@ -6,6 +6,7 @@ import RNG from '../../utils/RNG/RNG';
 import { Direccion, Direcciones, ESTE, NORTE, OESTE, SUR } from '../Direcciones';
 import Mapa from '../Mapa';
 import { IdEntidad } from '../../types/types';
+import Entidad from '../../entidades/Entidad';
 
 /**
  * Topes para los bucles de generación: si no hay lugar, el dungeon queda con menos habitaciones en vez de
@@ -15,6 +16,10 @@ const MAX_INTENTOS_HABITACION = 1000;
 const MAX_INTENTOS_ENTRADA = 1000;
 /** Cada habitación, salvo la de entrada, tiene esta probabilidad de tener un item, elegido de ITEMS_DEL_DUNGEON. */
 const CHANCE_ITEM_POR_HABITACION = 0.4;
+/** Los pergaminos del dungeon (PERG-4 de `specs/archivo/mana-y-hechizos.md`), en el orden en que se reparten (ver `colocarPergaminos`). */
+const PERGAMINOS_DEL_DUNGEON: IdEntidad[] = [
+	'pergamino_curar_heridas' as IdEntidad, 'pergamino_luz' as IdEntidad, 'pergamino_moldear_tierra' as IdEntidad, 'pergamino_aturdir' as IdEntidad, 'pergamino_chispa' as IdEntidad,
+];
 /** Los items apilables tienen `cantidad`: la pila tiene entre esas dos cantidades (incluidas). */
 const ITEMS_DEL_DUNGEON: { id: IdEntidad; cantidad?: [number, number] }[] = [
 	{ id: 'daga_oxidada' },
@@ -77,10 +82,14 @@ export default class DungeonFactory {
 	public braseros: Tile[] = [];
 	/** Los tiles donde puso un cofre con un item adentro (CTX-4 de `specs/archivo/contenedores.md`). */
 	public cofres: Tile[] = [];
+	/** Los tiles con un pergamino (PERG-4 de `specs/archivo/mana-y-hechizos.md`). */
+	public pergaminos: Tile[] = [];
 	/** El tile del cofre cerrado con llave de la habitación más alejada (CTX-4), si cupo. */
 	public cofreCerrado: Tile | null = null;
 	/** Las puertas trabadas que son atajos entre habitaciones lejanas por el camino. */
 	public trabadas: Tile[] = [];
+	/** Los esqueletos que guardan las habitaciones (spec `specs/archivo/locaciones-procedurales.md`, LOCF-1): ninguno, salvo que se pidan. */
+	public esqueletos: Entidad[] = [];
 	/** De qué habitación sale la puerta de cada una (por índice; la de entrada no tiene: -1). */
 	private readonly padres: number[] = [];
 	/** Cuántas puertas hay entre cada habitación y la de entrada. */
@@ -101,6 +110,24 @@ export default class DungeonFactory {
 		this.colocarItems();
 		this.colocarAtajosTrabados();
 		this.colocarManual();
+		this.colocarPergaminos();
+		this.colocarEsqueletos(this.preferencias.esqueletos ?? 0);
+	}
+
+	/**
+	 * Los esqueletos (LOCF-1 de `specs/archivo/locaciones-procedurales.md`): cada uno en un piso libre al azar de una habitación que no es la
+	 * de entrada, repartidos por su orden. Al final, para no cambiar lo de antes cuando no hay ninguno.
+	 */
+	private colocarEsqueletos(cantidad: number): void {
+		const otras = this.habitaciones.slice(1);
+		for (let i = 0; i < cantidad && otras.length; i++) {
+			const habitacion = otras[i % otras.length];
+			const libres = [...habitacion.pisos].filter((tile) => tile.terreno.flags.has('PISO') && tile.estaLibre());
+			if (!libres.length) continue;
+			const esqueleto = EntidadFactory.crearEntidad('esqueleto');
+			RNG.getElementoRandom(libres).actor = esqueleto;
+			this.esqueletos.push(esqueleto);
+		}
 	}
 
 	/**
@@ -125,6 +152,28 @@ export default class DungeonFactory {
 		tile.agregarItem(EntidadFactory.crearItem('libro_flecheria'));
 		this.tilesConItems.push(tile);
 		if (siguiente) this.colocarCofreCerrado(siguiente);
+	}
+
+	/**
+	 * Un pergamino en el suelo de una de cada tres habitaciones (la tercera, la sexta...; PERG-4 de `specs/archivo/mana-y-hechizos.md`), de
+	 * `PERGAMINOS_DEL_DUNGEON` por su orden, en el piso libre sin feature ni items más cercano a su centro: sin azar. Después del
+	 * manual, para no taparle el lugar.
+	 */
+	private colocarPergaminos(): void {
+		this.habitaciones.forEach((habitacion, i) => {
+			if (i === 0 || i % 3 !== 2) return;
+			const pisos = [...habitacion.pisos].filter((tile) => tile.terreno.flags.has('PISO') && !tile.feature && tile.items.length === 0);
+			if (!pisos.length) return;
+			const centro = obtenerGlobal((centroDe(habitacion) ?? pisos[0]).posicion);
+			const distancia = (tile: Tile): number => {
+				const { x, y } = obtenerGlobal(tile.posicion);
+				return Math.max(Math.abs(x - centro.x), Math.abs(y - centro.y));
+			};
+			const [tile] = pisos.sort((a, b) => distancia(a) - distancia(b));
+			const id = PERGAMINOS_DEL_DUNGEON[this.pergaminos.length % PERGAMINOS_DEL_DUNGEON.length];
+			tile.agregarItem(EntidadFactory.crearItem(id));
+			this.pergaminos.push(tile);
+		});
 	}
 
 	/**
@@ -363,6 +412,8 @@ export type PreferenciasDungeon = {
 	posicionEntrada: PosicionLocal,
 	preferenciasHabitacion: PreferenciasHabitacionDungeon,
 	preferenciasPasillos?: PreferenciasPasillosDungeon;
+	/** Cuántos esqueletos guardan las habitaciones: por defecto, ninguno. */
+	esqueletos?: number;
 };
 
 type PreferenciasHabitacionDungeon = {

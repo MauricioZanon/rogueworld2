@@ -1,0 +1,141 @@
+[
+	{
+		"id": "robusto",
+		"nombre": "robust",
+		"descripcion": "Broad-shouldered and hard to bring down.",
+		"costo": 2,
+		"modificadores": [
+			{ "stat": "CON", "tipo": "suma", "valor": 2 }
+		],
+		"excluye": ["fragil"]
+	},
+	{
+		"id": "ojo_de_halcon",
+		"nombre": "hawk eye",
+		"descripcion": "You spot things far away long before others do.",
+		"costo": 1,
+		"modificadores": [
+			{ "stat": "rangoVision", "tipo": "suma", "valor": 4 }
+		],
+		"excluye": ["miope"]
+	},
+	{
+		"id": "vision_en_la_oscuridad",
+		"nombre": "dark sight",
+		"descripcion": "Your eyes need little light: you make out shapes where others see only black.",
+		"costo": 3,
+		"modificadores": [
+			{ "stat": "visionEnLaOscuridad", "tipo": "suma", "valor": 4 }
+		]
+	},
+	{
+		"id": "aprende_rapido",
+		"nombre": "quick learner",
+		"descripcion": "You pick up anything you practice faster than most.",
+		"costo": 2,
+		"modificadores": [
+			{ "stat": "aprendizaje", "tipo": "suma", "valor": 20 }
+		]
+	},
+	{
+		"id": "dedos_habiles",
+		"nombre": "nimble fingers",
+		"descripcion": "Deft hands for locks and fine work.",
+		"costo": 1,
+		"modificadores": [
+			{ "stat": "forzarCerraduras", "tipo": "suma", "valor": 15 },
+			{ "stat": "ritmoDeCrafteo", "tipo": "suma", "valor": 10 }
+		],
+		"excluye": ["torpe"]
+	},
+	{
+		"id": "recolector",
+		"nombre": "forager",
+		"descripcion": "You grew up living off the land: chopping, digging and gathering come easily.",
+		"costo": 1,
+		"modificadores": [
+			{ "stat": "ritmoDeRecoleccion", "tipo": "suma", "valor": 25 }
+		]
+	},
+	{
+		"id": "sueno_liviano",
+		"nombre": "light sleeper",
+		"descripcion": "The faintest sound wakes you up.",
+		"costo": 1,
+		"modificadores": [
+			{ "stat": "alerta", "tipo": "suma", "valor": 30 }
+		],
+		"excluye": ["sueno_pesado"],
+		"excluyeRazas": ["semielfo"]
+	},
+	{
+		"id": "piel_gruesa",
+		"nombre": "thick skin",
+		"descripcion": "Your hide is tough as leather: blows hurt you a little less.",
+		"costo": 2,
+		"modificadores": [
+			{ "stat": "armadura", "tipo": "suma", "valor": 1 }
+		]
+	},
+	{
+		"id": "sangre_de_forja",
+		"nombre": "forge-blooded",
+		"descripcion": "Born among anvils and furnaces: your hands know how to make things.",
+		"costo": 1,
+		"modificadores": [
+			{ "stat": "ritmoDeCrafteo", "tipo": "suma", "valor": 20 }
+		],
+		"razas": ["enano"]
+	},
+	{
+		"id": "fragil",
+		"nombre": "frail",
+		"descripcion": "A sickly body that doesn't take much punishment.",
+		"costo": -2,
+		"modificadores": [
+			{ "stat": "CON", "tipo": "suma", "valor": -2 }
+		]
+	},
+	{
+		"id": "miope",
+		"nombre": "near-sighted",
+		"descripcion": "Everything past a few steps is a blur.",
+		"costo": -1,
+		"modificadores": [
+			{ "stat": "rangoVision", "tipo": "suma", "valor": -6 }
+		]
+	},
+	{
+		"id": "torpe",
+		"nombre": "clumsy",
+		"descripcion": "You trip over your own feet: you hit and dodge worse.",
+		"costo": -2,
+		"modificadores": [
+			{ "stat": "DEX", "tipo": "suma", "valor": -2 }
+		]
+	},
+	{
+		"id": "metabolismo_rapido",
+		"nombre": "fast metabolism",
+		"descripcion": "You burn through food and water quickly.",
+		"costo": -1,
+		"necesidades": { "hambre": 1.5, "sed": 1.25 }
+	},
+	{
+		"id": "analfabeto",
+		"nombre": "illiterate",
+		"descripcion": "You never learned your letters: books are useless to you, though drawings still help.",
+		"costo": -1,
+		"quitaFlags": ["LEE"]
+	},
+	{
+		"id": "sueno_pesado",
+		"nombre": "heavy sleeper",
+		"descripcion": "Once you fall asleep, it takes a lot to wake you.",
+		"costo": -1,
+		"modificadores": [
+			{ "stat": "alerta", "tipo": "multiplicador", "valor": 0.5 }
+		],
+		"excluyeRazas": ["semielfo"]
+	}
+]

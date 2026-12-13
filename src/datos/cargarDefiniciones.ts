@@ -7,21 +7,34 @@ import {
 } from './esquemas/definiciones';
 import { esquemaAbstracta } from './esquemas/plantillas';
 import { z } from './esquemas/zod';
+import { cargarBiomas, TIPO_BIOMAS } from './cargarBiomas';
+import { cargarLocaciones, TIPO_LOCACIONES } from './cargarLocaciones';
 import { cargarEfectos, TIPO_EFECTOS } from './cargarEfectos';
+import { cargarHechizos, TIPO_HECHIZOS } from './cargarHechizos';
 import { cargarFacciones, TIPO_FACCIONES } from './cargarFacciones';
 import { cargarNecesidades, TIPO_NECESIDADES } from './cargarNecesidades';
 import { cargarRazas, TIPO_RAZAS } from './cargarRazas';
 import { cargarRecetas, TIPO_RECETAS } from './cargarRecetas';
 import { cargarSkills, TIPO_SKILLS } from './cargarSkills';
+import { cargarPersonajes, TIPO_PERSONAJES } from './cargarPersonajes';
+import { cargarTraits, razasInvalidasDeLosTraits, rutaDelId, TIPO_TRAITS } from './cargarTraits';
+import { cargarTrasfondos, TIPO_TRASFONDOS } from './cargarTrasfondos';
+import { DatosBioma } from './esquemas/biomas';
+import { DatosLocacion } from './esquemas/locaciones';
 import { DatosAlGolpear } from './esquemas/componentes';
 import { DatosEfecto } from './esquemas/efectos';
+import { DatosHechizo } from './esquemas/hechizos';
 import { DatosFaccion } from './esquemas/facciones';
 import { DatosNecesidad } from './esquemas/necesidades';
 import { DatosRaza } from './esquemas/razas';
 import { DatosReceta } from './esquemas/recetas';
 import { AplicaDeSkill, DatosSkill } from './esquemas/skills';
+import { DatosPersonaje } from './esquemas/personajes';
+import { DatosTrait } from './esquemas/traits';
+import { DatosTrasfondo } from './esquemas/trasfondos';
 import { resolverHerencia } from './herencia';
 import type { ArchivoDeDatos } from './index';
+import { ranurasDeLosDatos } from './ranurasDeLosDatos';
 
 /**
  * Los tipos de datos, con el tipo de definición y el esquema de cada uno. Las definiciones de un tipo van en
@@ -62,6 +75,18 @@ export type DefinicionesCargadas = {
 	recetas: DatosReceta[],
 	/** Las razas de `razas.json` (ver `cargarRazas`), en orden. */
 	razas: DatosRaza[],
+	/** Los traits de `traits.json` (ver `cargarTraits`), en orden. */
+	traits: DatosTrait[],
+	/** Los trasfondos de `trasfondos.json` (ver `cargarTrasfondos`), en orden. */
+	trasfondos: DatosTrasfondo[],
+	/** Los personajes armados de `personajes.json` (ver `cargarPersonajes`), en orden. */
+	personajes: DatosPersonaje[],
+	/** Los biomas de `biomas.json` (ver `cargarBiomas`), en orden: la prioridad. */
+	biomas: DatosBioma[],
+	/** Los tipos de locación de `locaciones.json` (ver `cargarLocaciones`), en orden. */
+	locaciones: DatosLocacion[],
+	/** Los hechizos de `hechizos.json` (ver `cargarHechizos`), en orden. */
+	hechizos: DatosHechizo[],
 };
 
 /**
@@ -85,7 +110,12 @@ export type DefinicionesCargadas = {
  *   una de equipo. Los de necesidades (`necesidades.json`) tampoco: los valida `cargarNecesidades`, y las
  *   `necesidades` de cada actor y las claves de `usoComp.alivia` de cada item tienen que ser de ellas. Las recetas
  *   (`recetas.json`) tampoco: las valida `cargarRecetas`, con las definiciones y las skills. Ni las razas (`razas.json`): las
- *   valida `cargarRazas`, con las skills, las necesidades y las facciones.
+ *   valida `cargarRazas`, con las skills, las necesidades, las facciones y los traits. Ni los traits (`traits.json`): los valida
+ *   `cargarTraits`, con las necesidades y las razas. Ni los trasfondos (`trasfondos.json`): los valida `cargarTrasfondos`, con las
+ *   definiciones, las skills y las recetas. Ni los personajes armados (`personajes.json`): los valida `cargarPersonajes`, con las
+ *   razas, los trasfondos y los traits. Ni los biomas (`biomas.json`): los valida `cargarBiomas`, con las definiciones. Ni las
+ *   locaciones (`locaciones.json`): las valida `cargarLocaciones`, con los biomas. Ni los hechizos (`hechizos.json`): los valida
+ *   `cargarHechizos`, con las skills, los efectos y los terrenos, y el `pergaminoComp.hechizo` de cada item tiene que ser uno de ellos.
  * - Convierte `flags` en `Set`.
  * - Avisa una sola vez por cada estado de IA inexistente; esas entidades usan su estado `idle` en su lugar.
  */
@@ -102,22 +132,34 @@ export function cargarDefiniciones(archivos: ArchivoDeDatos[]): DefinicionesCarg
 	const esDeNecesidades = ({ ruta }: ArchivoDeDatos): boolean => tipoDeRuta(ruta) === TIPO_NECESIDADES;
 	const { necesidades, errores: erroresDeNecesidades } = cargarNecesidades(archivos.filter(esDeNecesidades), efectos);
 	errores.push(...erroresDeFacciones, ...erroresDeEfectos, ...erroresDeSkills, ...erroresDeNecesidades);
+	const idsDeNecesidades = new Set(necesidades.map(({ id }) => id));
+	// Los traits nombran razas y las razas, traits innatos: primero los traits sin sus razas, después las razas y al final
+	// las razas de los traits.
+	const esDeTraits = ({ ruta }: ArchivoDeDatos): boolean => tipoDeRuta(ruta) === TIPO_TRAITS;
+	const { traits, errores: erroresDeTraits } = cargarTraits(archivos.filter(esDeTraits), { necesidades: idsDeNecesidades });
 	const esDeRazas = ({ ruta }: ArchivoDeDatos): boolean => tipoDeRuta(ruta) === TIPO_RAZAS;
 	const { razas, errores: erroresDeRazas } = cargarRazas(archivos.filter(esDeRazas), {
 		skills: new Set(skills.map(({ id }) => id)),
-		necesidades: new Set(necesidades.map(({ id }) => id)),
+		necesidades: idsDeNecesidades,
 		facciones: new Set(facciones.map(({ id }) => id)),
+		traits,
 	});
-	errores.push(...erroresDeRazas);
+	errores.push(...erroresDeTraits, ...erroresDeRazas, ...razasInvalidasDeLosTraits(archivos.filter(esDeTraits), traits, razas));
 
 	const esDeRecetas = ({ ruta }: ArchivoDeDatos): boolean => tipoDeRuta(ruta) === TIPO_RECETAS;
+	const esDeTrasfondos = ({ ruta }: ArchivoDeDatos): boolean => tipoDeRuta(ruta) === TIPO_TRASFONDOS;
+	const esDePersonajes = ({ ruta }: ArchivoDeDatos): boolean => tipoDeRuta(ruta) === TIPO_PERSONAJES;
+	const esDeBiomas = ({ ruta }: ArchivoDeDatos): boolean => tipoDeRuta(ruta) === TIPO_BIOMAS;
+	const esDeLocaciones = ({ ruta }: ArchivoDeDatos): boolean => tipoDeRuta(ruta) === TIPO_LOCACIONES;
+	const esDeHechizos = ({ ruta }: ArchivoDeDatos): boolean => tipoDeRuta(ruta) === TIPO_HECHIZOS;
 	const esDeDefiniciones = (archivo: ArchivoDeDatos): boolean => (
-		!esDeFacciones(archivo) && !esDeEfectos(archivo) && !esDeSkills(archivo) && !esDeNecesidades(archivo) && !esDeRecetas(archivo) && !esDeRazas(archivo)
+		!esDeFacciones(archivo) && !esDeEfectos(archivo) && !esDeSkills(archivo) && !esDeNecesidades(archivo) && !esDeRecetas(archivo) && !esDeRazas(archivo) && !esDeTraits(archivo)
+		&& !esDeTrasfondos(archivo) && !esDePersonajes(archivo) && !esDeBiomas(archivo) && !esDeLocaciones(archivo) && !esDeHechizos(archivo)
 	);
 	archivos.filter(esDeDefiniciones).forEach(({ ruta, datos }) => {
 		const nombre = tipoDeRuta(ruta);
 		if (!(nombre in TIPOS_DE_DATOS)) {
-			const esperados = [...Object.keys(TIPOS_DE_DATOS), TIPO_FACCIONES, TIPO_EFECTOS, TIPO_SKILLS, TIPO_NECESIDADES, TIPO_RECETAS, TIPO_RAZAS].map((tipo) => `${ tipo }.json`).join(', ');
+			const esperados = [...Object.keys(TIPOS_DE_DATOS), TIPO_FACCIONES, TIPO_EFECTOS, TIPO_SKILLS, TIPO_NECESIDADES, TIPO_RECETAS, TIPO_RAZAS, TIPO_TRAITS, TIPO_TRASFONDOS, TIPO_PERSONAJES, TIPO_BIOMAS, TIPO_LOCACIONES, TIPO_HECHIZOS].map((tipo) => `${ tipo }.json`).join(', ');
 			errores.push(`${ ruta }: tipo de datos desconocido "${ nombre }" (se esperaba ${ esperados }, o un archivo en esa carpeta)`);
 			return;
 		}
@@ -179,6 +221,33 @@ export function cargarDefiniciones(archivos: ArchivoDeDatos[]): DefinicionesCarg
 	});
 	errores.push(...erroresDeRecetas);
 	errores.push(...recetasInexistentes(validos, new Set(recetas.map(({ id }) => id))));
+	// Los trasfondos nombran items, skills y recetas; los personajes armados, razas, trasfondos y traits.
+	const { trasfondos, errores: erroresDeTrasfondos } = cargarTrasfondos(archivos.filter(esDeTrasfondos), {
+		definiciones: new Map(validos.map(({ definicion }) => [definicion.id, definicion])),
+		skills: new Set(skills.map(({ id }) => id)),
+		recetas: new Set(recetas.map(({ id }) => id)),
+	});
+	const { personajes, errores: erroresDePersonajes } = cargarPersonajes(archivos.filter(esDePersonajes), {
+		razas: new Set(razas.map(({ id }) => id)),
+		trasfondos: new Set(trasfondos.map(({ id }) => id)),
+		traits: new Set(traits.map(({ id }) => id)),
+	});
+	errores.push(...erroresDeTrasfondos, ...erroresDePersonajes);
+	// Los biomas nombran terrenos, features y actores.
+	const { biomas, errores: erroresDeBiomas } = cargarBiomas(archivos.filter(esDeBiomas), new Map(validos.map(({ definicion }) => [definicion.id, definicion])));
+	errores.push(...erroresDeBiomas);
+	// Las locaciones nombran biomas.
+	const { locaciones, errores: erroresDeLocaciones } = cargarLocaciones(archivos.filter(esDeLocaciones), new Set(biomas.map(({ id }) => id)));
+	errores.push(...erroresDeLocaciones);
+	// Los hechizos nombran escuelas (skills), efectos y terrenos; los pergaminos, hechizos.
+	const { hechizos, errores: erroresDeHechizos } = cargarHechizos(archivos.filter(esDeHechizos), {
+		definiciones: new Map(validos.map(({ definicion }) => [definicion.id, definicion])),
+		skills: new Map(skills.map((skill) => [skill.id, skill])),
+		efectos: new Set(efectos.map(({ id }) => id)),
+	});
+	const idsDeHechizos = new Set(hechizos.map(({ id }) => id));
+	errores.push(...erroresDeHechizos, ...hechizosInexistentes(validos, idsDeHechizos));
+	errores.push(...hechizosDeTrasfondosInexistentes(archivos.filter(esDeTrasfondos), trasfondos, idsDeHechizos));
 
 	if (errores.length) {
 		throw new Error(`Datos de entidades inválidos (${ errores.length } errores):\n${ errores.map((error) => `- ${ error }`).join('\n') }`);
@@ -196,7 +265,44 @@ export function cargarDefiniciones(archivos: ArchivoDeDatos[]): DefinicionesCarg
 		necesidades,
 		recetas,
 		razas,
+		traits,
+		trasfondos,
+		personajes,
+		biomas,
+		locaciones,
+		hechizos,
 	};
+}
+
+/**
+ * Los hechizos que nombran las definiciones tienen que ser de `hechizos.json` (de los que pasaron su validación): el de cada
+ * pergamino (PERG-1 de `specs/archivo/mana-y-hechizos.md`), los de un grimorio, los de un maestro y los de un santuario (LEH-1,
+ * MAEH-1 y SAN-1 de `specs/archivo/aprender-hechizos.md`).
+ */
+function hechizosInexistentes(validos: DefinicionUbicada[], hechizos: Set<string>): string[] {
+	const errores: string[] = [];
+	validos.forEach(({ ruta, definicion }) => {
+		const revisar = (campo: string, ids: readonly string[] | undefined): void => (ids ?? []).forEach((id, i) => {
+			if (!hechizos.has(id)) errores.push(`${ ruta }: ${ definicion.id }: ${ campo }.${ i }: no existe el hechizo: ${ id }`);
+		});
+		if (definicion.tipo === Tipo.ITEM) {
+			const hechizo = definicion.pergaminoComp?.hechizo;
+			if (hechizo !== undefined && !hechizos.has(hechizo)) {
+				errores.push(`${ ruta }: ${ definicion.id }: pergaminoComp.hechizo: no existe el hechizo: ${ hechizo }`);
+			}
+			revisar('lecturaComp.hechizos', definicion.lecturaComp?.hechizos);
+		}
+		if (definicion.tipo === Tipo.ACTOR) revisar('maestro.hechizos', definicion.maestro?.hechizos);
+		if (definicion.tipo === Tipo.FEATURE) revisar('santuario.hechizos', definicion.santuario?.hechizos);
+	});
+	return errores;
+}
+
+/** Los hechizos de cada trasfondo (CONH-1 de `specs/archivo/aprender-hechizos.md`) tienen que ser de `hechizos.json`. */
+function hechizosDeTrasfondosInexistentes(archivos: ArchivoDeDatos[], trasfondos: DatosTrasfondo[], hechizos: Set<string>): string[] {
+	return trasfondos.flatMap(({ id, hechizos: ids }) => (ids ?? []).flatMap((hechizo, i) => (hechizos.has(hechizo)
+		? []
+		: [`${ rutaDelId(archivos, id, TIPO_TRASFONDOS) }: ${ id }: hechizos.${ i }: no existe el hechizo: ${ hechizo }`])));
 }
 
 /**
@@ -209,7 +315,10 @@ function recetasInexistentes(validos: DefinicionUbicada[], recetas: Set<string>)
 		const revisar = (campo: string, ids: readonly string[] | undefined): void => (ids ?? []).forEach((id, i) => {
 			if (!recetas.has(id)) errores.push(`${ ruta }: ${ definicion.id }: ${ campo }.${ i }: no existe la receta: ${ id }`);
 		});
-		if (definicion.tipo === Tipo.ACTOR) revisar('recetasIniciales', definicion.recetasIniciales);
+		if (definicion.tipo === Tipo.ACTOR) {
+			revisar('recetasIniciales', definicion.recetasIniciales);
+			revisar('maestro.recetas', definicion.maestro?.recetas);
+		}
 		if (definicion.tipo === Tipo.ITEM) revisar('lecturaComp.recetas', definicion.lecturaComp?.recetas);
 	});
 	return errores;
@@ -239,6 +348,12 @@ function necesidadesInexistentes(validos: DefinicionUbicada[], necesidades: Set<
 function skillsDeEquipoInvalidas(validos: DefinicionUbicada[], skills: Map<string, DatosSkill>): string[] {
 	const errores: string[] = [];
 	validos.forEach(({ definicion, ruta }) => {
+		// Las skills que enseña un maestro (ALDD-2 de `specs/archivo/aldeas-npc-y-comercio.md`): de cualquier tipo, pero existentes.
+		if (definicion.tipo === Tipo.ACTOR) {
+			(definicion.maestro?.skills ?? []).forEach(({ id }, i) => {
+				if (!skills.has(id)) errores.push(`${ ruta }: ${ definicion.id }: maestro.skills.${ i }.id: no existe la skill: ${ id }`);
+			});
+		}
 		if (definicion.tipo !== Tipo.ITEM) return;
 		const revisar = (campo: string, id: string | undefined, esperado: AplicaDeSkill): void => {
 			if (id === undefined) return;
@@ -540,13 +655,6 @@ function equipoInicialInvalido(actor: DefinicionActor, ruta: string, referido: (
 		});
 	});
 	return errores;
-}
-
-/** Las ranuras que ocupa un item según sus datos (las mismas que `ranurasQueOcupa` en `entidades/equipo.ts`). */
-function ranurasDeLosDatos(item: DefinicionItem): Ranura[] {
-	if (item.armaComp) return item.armaComp.dosManos ? ['manoPrincipal', 'manoSecundaria'] : ['manoPrincipal'];
-	if (item.luzComp) return ['manoSecundaria'];
-	return item.armaduraComp ? [item.armaduraComp.ranura] : [];
 }
 
 function nombreSingular(tipo: Tipo): string {

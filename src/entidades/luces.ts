@@ -1,5 +1,5 @@
 import type { DatosLuzItem } from '../datos/esquemas/componentes';
-import { FuentesDeLuz } from '../mapa/fuentesDeLuz';
+import { actualizarPortador, radioDeLuzDeEfectos } from './efectos/luzDeEfectos';
 import Mapa from '../mapa/Mapa';
 import { Direcciones } from '../mapa/Direcciones';
 import { Eventos } from '../utils/eventos/Eventos';
@@ -25,9 +25,12 @@ export function luzEncendida(actor: Entidad): Item | undefined {
 	return itemsEquipados(actor).find((item) => item.luzComp && item.encendida);
 }
 
-/** Hasta cuántos tiles ilumina el actor con lo que lleva encendido: 0 si no lleva ninguna luz encendida. */
+/**
+ * Hasta cuántos tiles ilumina el actor: lo más grande entre la luz encendida que lleva y la de sus efectos (la luz mágica, HEZ-7 de
+ * `specs/archivo/mana-y-hechizos.md`); 0 si no da luz.
+ */
 export function radioDeLuz(actor: Entidad): number {
-	return (luzEncendida(actor)?.luzComp as DatosLuzItem | undefined)?.radio ?? 0;
+	return Math.max((luzEncendida(actor)?.luzComp as DatosLuzItem | undefined)?.radio ?? 0, radioDeLuzDeEfectos(actor));
 }
 
 /** La luz que tiene puesta, encendida o no. */
@@ -101,7 +104,7 @@ export function encenderLuz(actor: Entidad, item: Item): { quitados: Item[]; rec
 		quitados = ponerEquipo(actor, item);
 	}
 	item.encendida = true;
-	FuentesDeLuz.actualizarPortador(actor, true);
+	actualizarPortador(actor);
 	return { quitados, recargada };
 }
 
@@ -132,7 +135,7 @@ export function motivoParaNoApagar(actor: Entidad, item: Item): string | undefin
 /** Apaga la luz (sigue puesta). */
 export function apagarLuz(actor: Entidad, item: Item): void {
 	item.encendida = false;
-	FuentesDeLuz.actualizarPortador(actor, !!luzEncendida(actor));
+	actualizarPortador(actor);
 }
 
 /** Por qué el actor no puede recargar el item, o `undefined` si puede (ANT-4). */
@@ -180,11 +183,11 @@ function agotar(actor: Entidad, item: Item, ranura: typeof RANURAS[number]): voi
 		delete actor.inventarioComp.equipo[ranura];
 		Stats.quitarModificadores(actor, fuenteDelEquipo(item));
 	}
-	FuentesDeLuz.actualizarPortador(actor, !!luzEncendida(actor));
+	actualizarPortador(actor);
 	Eventos.emitir('luzAgotada', { actor, item, consumida });
 }
 
-/** Lo vuelve a registrar como portador si lleva una luz encendida: después de reconstruirlo (`deserializar`). */
+/** Lo vuelve a registrar como portador si da luz (una encendida o un efecto): después de reconstruirlo (`deserializar`). */
 export function registrarPortador(actor: Entidad): void {
-	FuentesDeLuz.actualizarPortador(actor, !!luzEncendida(actor));
+	actualizarPortador(actor);
 }

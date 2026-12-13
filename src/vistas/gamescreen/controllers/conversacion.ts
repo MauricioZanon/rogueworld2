@@ -1,0 +1,208 @@
+import Acciones from '../../../entidades/acciones/Acciones';
+import { motivoParaNoComerciar, monedasDe } from '../../../entidades/comercio';
+import { motivoParaNoHablar, nombreConOficio, saludoDe } from '../../../entidades/conversacion';
+import type Entidad from '../../../entidades/Entidad';
+import { Actividades } from '../../../entidades/actividades/Actividades';
+import Definiciones from '../../../entidades/Definiciones';
+import { Leccion, TipoDeLeccion, idDeLeccion, leccionDe, leccionesDe, motivoParaNoAprender, motivoParaNoAprenderDe } from '../../../entidades/maestros';
+import { escucharRumor } from '../../../entidades/rumores';
+import Mapa from '../../../mapa/Mapa';
+import { PosicionLocal } from '../../../mapa/Posicion';
+import { useStore } from '../../../store/store';
+import { EventManager } from '../../../utils/event-manager/eventManager';
+import { Opcion } from '../../componentes/ListaDeOpciones';
+import { describirHechizo, nombreDelHechizo } from '../utils/describirHechizo';
+import { MensajeConsola } from '../utils/MensajeConsola';
+import { abrirComercio } from './controlComercio';
+import { turnoEnVentana } from './turnoEnVentana';
+
+/**
+ * La conversación con un NPC (ALDI-2 de `specs/archivo/aldeas-npc-y-comercio.md`) y lo que enseña (ALDI-4): ventanas que leen al NPC del
+ * tile y al jugador al dibujarse (el juego está en pausa mientras están abiertas).
+ */
+
+export type IdOpcionDeConversacion = 'comerciar' | 'aprender' | 'noticias' | 'adios';
+
+/** El NPC del tile en esa posición, si hay uno. */
+export function npcEn(posicion: PosicionLocal): Entidad | null {
+	return Mapa.obtenerTile(posicion).actor ?? null;
+}
+
+/**
+ * Abre la conversación con el NPC en esa posición (la acción `hablar`, ALDI-1). Con la partida terminada o si ya no se
+ * puede hablar con él, la consola dice por qué.
+ */
+export function abrirConversacion(posicion: PosicionLocal): void {
+	if (EventManager.partidaTerminada()) return;
+	const { player, setVentana } = useStore.getState();
+	const npc = npcEn(posicion);
+	const motivo = npc ? motivoParaNoHablar(player, npc) : 'There\'s nobody there.';
+	if (motivo) {
+		avisar(motivo);
+		return;
+	}
+	setVentana({ tipo: 'conversacion', posicion: { ...posicion } });
+}
+
+export function cerrarConversacion(): void {
+	useStore.getState().setVentana(null);
+}
+
+/** El título de la conversación, el comercio y las lecciones: `Aldric, the merchant`. */
+export function tituloDelNPC(posicion: PosicionLocal): string {
+	const npc = npcEn(posicion);
+	return npc ? nombreConOficio(npc) : '';
+}
+
+/** Lo que dice el NPC al abrir la conversación (entre comillas) o, si se le preguntó algo, su respuesta. */
+export function loQueDice(posicion: PosicionLocal, respuesta?: string): string {
+	const npc = npcEn(posicion);
+	return `"${ respuesta ?? (npc ? saludoDe(npc) : '') }"`;
+}
+
+/**
+ * Las opciones de la conversación (ALDI-2): `Trade` (si comercia), `Learn` (si enseña), `Any news?` y `Goodbye`, con el
+ * motivo si no se puede.
+ */
+export function opcionesDeConversacion(posicion: PosicionLocal): Opcion[] {
+	const { player } = useStore.getState();
+	const npc = npcEn(posicion);
+	const opciones: Opcion[] = [];
+	if (npc?.comercio) opciones.push({ id: 'comerciar', letra: 't', texto: 'Trade', motivo: motivoParaNoComerciar(player, npc) });
+	if (npc?.maestro) opciones.push({ id: 'aprender', letra: 'l', texto: 'Learn', motivo: motivoParaNoAprender(player, npc) });
+	opciones.push({ id: 'noticias', letra: 'n', texto: 'Any news?' });
+	opciones.push({ id: 'adios', letra: 'g', texto: 'Goodbye' });
+	return opciones;
+}
+
+/** Lo que pasa al elegir una opción de la conversación con el NPC en esa posición. */
+export function elegirEnConversacion(posicion: PosicionLocal, id: IdOpcionDeConversacion): void {
+	const { setVentana } = useStore.getState();
+	const npc = npcEn(posicion);
+	if (!npc || id === 'adios') {
+		cerrarConversacion();
+		return;
+	}
+	if (id === 'comerciar') {
+		abrirComercio(posicion);
+	} else if (id === 'aprender') {
+		setVentana({ tipo: 'lecciones', posicion: { ...posicion } });
+	} else {
+		// El rumor queda anotado en el mapa del jugador (MAPI-6 de `specs/archivo/mapa-del-mundo.md`).
+		const { texto, locacion, nueva } = escucharRumor(useStore.getState().player, npc);
+		setVentana({ tipo: 'conversacion', posicion: { ...posicion }, respuesta: texto });
+		if (nueva) avisar(`You mark the ${ locacion.tipo.nombre } on your map.`);
+	}
+}
+
+/** Vuelve de las lecciones o del comercio a la conversación con el NPC en esa posición. */
+export function volverALaConversacion(posicion: PosicionLocal): void {
+	if (npcEn(posicion)) {
+		useStore.getState().setVentana({ tipo: 'conversacion', posicion: { ...posicion } });
+	} else {
+		cerrarConversacion();
+	}
+}
+
+/** `30 min`, `1 h 30 min`. */
+export function textoDeDuracion(milisegundos: number): string {
+	const minutos = Math.round(milisegundos / 60_000);
+	if (minutos < 60) return `${ minutos } min`;
+	const horas = Math.floor(minutos / 60);
+	const resto = minutos % 60;
+	return resto ? `${ horas } h ${ resto } min` : `${ horas } h`;
+}
+
+function textoDeLeccion(leccion: Leccion): string {
+	if (leccion.tipo === 'receta') {
+		const resultado = leccion.receta.resultado;
+		return `Recipe: ${ nombreDelResultado(resultado.id) } (${ leccion.precio } c)`;
+	}
+	if (leccion.tipo === 'hechizo') return `Spell: ${ leccion.hechizo.nombre } (${ leccion.precio } c)`;
+	return `${ leccion.skill.nombre } ${ leccion.nivel } (${ leccion.precio } c, ${ textoDeDuracion(leccion.duracion) })`;
+}
+
+/** El nombre de lo que da una receta (un item, una feature o un terreno). */
+function nombreDelResultado(id: string): string {
+	return Definiciones.obtener(id).nombreComp?.nombre ?? id;
+}
+
+const GRUPOS_DE_LECCIONES: Record<TipoDeLeccion, string> = { receta: 'Recipes', skill: 'Skills', hechizo: 'Spells' };
+
+/** Lo que se ve al lado de una lección resaltada. */
+function detalleDeLeccion(leccion: Leccion): string[] {
+	if (leccion.tipo === 'receta') return ['Learn it now.'];
+	if (leccion.tipo === 'hechizo') {
+		const { player } = useStore.getState();
+		return [`${ nombreDelHechizo(leccion.hechizo) }: learn it now.`, ...describirHechizo(player, leccion.hechizo)];
+	}
+	return [leccion.skill.descripcion, `A lesson: you practice for ${ textoDeDuracion(leccion.duracion) }.`];
+}
+
+/**
+ * Las opciones de la ventana de lecciones (ALDI-4, APHI-4 de `specs/archivo/aprender-hechizos.md`): las recetas (`Recipe: nails (20 c)`), las
+ * skills (`smithing 2 (30 c, 1 h)`) y los hechizos (`Spell: mend wounds (40 c)`) que enseña el NPC en esa posición, con el motivo
+ * si no se puede, en el orden de `leccionesDe`.
+ */
+export function opcionesDeLecciones(posicion: PosicionLocal): Opcion[] {
+	const { player } = useStore.getState();
+	const npc = npcEn(posicion);
+	if (!npc) return [];
+	return leccionesDe(npc, player).map((leccion, i): Opcion => ({
+		id: `${ leccion.tipo }:${ idDeLeccion(leccion) }`,
+		letra: 'abcdefghijklmnopqrstuvwxyz'[i],
+		grupo: GRUPOS_DE_LECCIONES[leccion.tipo],
+		texto: textoDeLeccion(leccion),
+		motivo: leccion.motivo,
+		detalle: detalleDeLeccion(leccion),
+	}));
+}
+
+/** Las monedas del jugador, para el pie de las lecciones y el comercio: `You have 52 coins.` */
+export function textoDeMonedas(): string {
+	const monedas = monedasDe(useStore.getState().player);
+	return `You have ${ monedas } ${ monedas === 1 ? 'coin' : 'coins' }.`;
+}
+
+/**
+ * Aprende lo elegido en la ventana de lecciones (`receta:<id>`, `hechizo:<id>` o `skill:<id>`): una receta o un hechizo en el acto
+ * (la ventana sigue abierta) o una lección, que es una actividad: cierra la ventana y el jugador empieza a practicar. Si no se
+ * puede, la consola dice por qué.
+ */
+export function aprenderDe(posicion: PosicionLocal, id: string): void {
+	if (!EventManager.esTurnoDelJugador()) return;
+	const { player } = useStore.getState();
+	const npc = npcEn(posicion);
+	if (!npc) return;
+	const [tipo, cual] = id.split(':');
+	if (tipo === 'receta' || tipo === 'hechizo') {
+		const motivo = motivoParaNoAprenderDe(player, npc, tipo, cual);
+		if (motivo) {
+			avisar(motivo);
+			return;
+		}
+		// Aprender una receta o un hechizo es un turno, con la ventana abierta.
+		turnoEnVentana((jugador) => (tipo === 'receta' ? Acciones.aprenderReceta(jugador, npc, cual) : Acciones.aprenderHechizo(jugador, npc, cual)), {
+			cerrar: cerrarConversacion,
+			refrescar: () => useStore.getState().setVentana({ tipo: 'lecciones', posicion: { ...posicion } }),
+		});
+		return;
+	}
+	const leccion = leccionDe(npc, player, 'skill', cual);
+	const motivo = leccion?.motivo ?? (leccion?.tipo === 'skill'
+		? Actividades.motivoParaEmpezar(player, 'leccion', { recurso: cual, nivel: leccion.nivel })
+		: 'They don\'t teach that.');
+	if (motivo) {
+		avisar(motivo);
+		return;
+	}
+	cerrarConversacion();
+	EventManager.accionDelJugador((jugador) => {
+		Acciones.tomarLeccion(jugador, npc, cual);
+		return false;
+	});
+}
+
+function avisar(texto: string): void {
+	useStore.getState().agregarMensajeALaConsola(MensajeConsola.aviso(texto));
+}

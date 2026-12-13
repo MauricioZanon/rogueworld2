@@ -1,4 +1,5 @@
 import { ContadorDeInstancias } from '../../entidades/contadorDeInstancias';
+import { reiniciarTiempoDelJugador } from '../../entidades/temperatura/temperatura';
 import Mapa from '../../mapa/Mapa';
 import { EventManager } from '../event-manager/eventManager';
 import { Tiempo } from '../tiempo/Tiempo';
@@ -15,4 +16,6 @@ export function reiniciarEstadoDePartida(): void {
 	Mapa.reiniciar();
 	Tiempo.reiniciar();
 	ContadorDeInstancias.reiniciar();
+	// El último tiempo que vio el jugador: al empezar o cargar, el primero no se avisa.
+	reiniciarTiempoDelJugador();
 }

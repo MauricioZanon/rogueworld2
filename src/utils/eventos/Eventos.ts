@@ -1,5 +1,6 @@
 import type { DatosRecoleccion, VerboDeUso } from '../../datos/esquemas/componentes';
 import type { DatosEfecto } from '../../datos/esquemas/efectos';
+import type { DatosHechizo } from '../../datos/esquemas/hechizos';
 import type { DatosNecesidad, DatosUmbral } from '../../datos/esquemas/necesidades';
 import type { DatosReceta } from '../../datos/esquemas/recetas';
 import type { DatosSkill } from '../../datos/esquemas/skills';
@@ -9,6 +10,7 @@ import Entidad from '../../entidades/Entidad';
 import type Item from '../../entidades/Item';
 import type { Ranura } from '../../entidades/ranuras';
 import type { MetodoDeForzar } from '../../entidades/acciones/Cerraduras';
+import type { IdTiempo } from '../../mapa/meteorologia/meteorologia';
 import Tile from '../../mapa/Tile';
 
 /** Los eventos de juego y los datos que lleva cada uno. */
@@ -35,6 +37,16 @@ export type EventosDeJuego = {
 	 * `causa` (el nombre del efecto que lo mató, como "envenenado").
 	 */
 	muerte: { atacante?: Entidad; objetivo: Entidad; tile: Tile; causa?: string };
+	/**
+	 * Un actor lanzó un hechizo (HEZ-8 de `specs/archivo/mana-y-hechizos.md`): si salió bien y, si falló con contragolpe, el daño y los efectos
+	 * que se llevó; `pergamino` es la pila que leyó (si salió bien, ya con una unidad menos) y `tile`, a dónde apuntó. Después, por
+	 * cada actor alcanzado, `hechizoAlcanzo`.
+	 */
+	lanzamiento: {
+		actor: Entidad; hechizo: DatosHechizo; exito: boolean; contragolpe?: { daño: number; efectos: string[] }; pergamino?: Item; tile?: Tile;
+	};
+	/** Un hechizo que salió bien alcanzó a un actor: el daño, lo que lo curó, los efectos que le aplicó y si lo mató (después, `muerte`). */
+	hechizoAlcanzo: { lanzador: Entidad; objetivo: Entidad; hechizo: DatosHechizo; daño: number; curado: number; efectos: string[]; mata: boolean };
 	/** El actor recibió un efecto o, con `renovado`, se le renovó uno que ya tenía (ver `Efectos.aplicar`). */
 	efectoAplicado: { actor: Entidad; efecto: DatosEfecto; renovado?: true };
 	/** Al actor se le terminó un efecto: venció o se lo quitaron. */
@@ -77,6 +89,11 @@ export type EventosDeJuego = {
 	luzPorAgotarse: { actor: Entidad; item: Item };
 	/** A una luz encendida del actor se le terminó el combustible: se apagó y, si `consumida` (la antorcha), desapareció. */
 	luzAgotada: { actor: Entidad; item: Item; consumida: boolean };
+	/**
+	 * Cambió el tiempo que hace donde está el jugador (TIEE-5 de `specs/archivo/clima-y-temperatura.md`): `anterior` y `actual` son ids de
+	 * `TIPOS_DE_TIEMPO`. No se emite al entrar o salir del subsuelo ni la primera vez después de empezar o cargar.
+	 */
+	cambioDelTiempo: { actor: Entidad; anterior: IdTiempo; actual: IdTiempo };
 	/** Empezó a arder el tile (`Fuego.prender`, spec `specs/archivo/luz-y-fuego.md`). */
 	fuegoPrendido: { tile: Tile };
 	/** Se apagó el fuego del tile: se terminó y el terreno quedó quemado. */
@@ -102,7 +119,19 @@ export type EventosDeJuego = {
 	 * Un actor aprendió recetas (spec `specs/archivo/aprender-recetas.md`, CON-2, CON-3): leyendo el `libro`, o con la práctica de la
 	 * `skill` (después de `skillSubio`). `recetas` son solo las nuevas, en el orden de los datos o del libro.
 	 */
-	aprenderRecetas: { actor: Entidad; recetas: DatosReceta[]; libro?: Item; skill?: DatosSkill };
+	aprenderRecetas: { actor: Entidad; recetas: DatosReceta[]; libro?: Item; skill?: DatosSkill; maestro?: Entidad };
+	/**
+	 * Un actor aprendió hechizos (spec `specs/archivo/aprender-hechizos.md`, CONH-4): `hechizos` son solo los nuevos, en orden, y el origen, el
+	 * `libro` (un grimorio o un pergamino que estudió), el `maestro` o el `santuario` (el id de la feature).
+	 */
+	aprenderHechizos: { actor: Entidad; hechizos: DatosHechizo[]; libro?: Item; maestro?: Entidad; santuario?: string };
+	/**
+	 * Un actor le compró (`compra`) o le vendió (`venta`) a un mercader (spec `specs/archivo/aldeas-npc-y-comercio.md`, COMR-4): `item` es la
+	 * pila en que quedó lo que pasó, `cantidad` cuántas unidades pasaron y `precio`, las monedas que se pagaron.
+	 */
+	comercio: { actor: Entidad; mercader: Entidad; item: Item; cantidad: number; precio: number; tipo: 'compra' | 'venta' };
+	/** Un alumno le pagó a un maestro una lección de la skill, hasta `nivel` (MAE-3): empieza la actividad `leccion`. */
+	leccion: { alumno: Entidad; maestro: Entidad; skill: DatosSkill; nivel: number; precio: number };
 	/** Un actor abrió la cerradura de la puerta del tile con su llave (spec `specs/archivo/cerraduras-y-barreras.md`, CER-2). */
 	abrirConLlave: { actor: Entidad; tile: Tile; llave: Item; parte: 'terreno' | 'feature' };
 	/** Un actor cerró con llave la puerta del tile (CER-3). */
@@ -132,6 +161,11 @@ export type EventosDeJuego = {
 	aviso: { actor: Entidad; enemigo: Entidad; avisados: Entidad[] };
 	/** Una skill del actor subió de nivel al practicarla (ver `Skills.practicar`): `nivel` es el nuevo. */
 	skillSubio: { actor: Entidad; skill: DatosSkill; nivel: number };
+	/**
+	 * Cambió la reputación del actor con una facción (spec `specs/archivo/aldeas-npc-y-comercio.md`, REP-1): de `antes` a `despues`, y
+	 * `hostil` si con eso la facción pasó a ser hostil con él.
+	 */
+	reputacion: { actor: Entidad; faccion: string; antes: number; despues: number; hostil?: true };
 	/**
 	 * El actor dejó de seguir su camino porque apareció un enemigo a la vista (`enemigo`, el nuevo más cercano), porque
 	 * recibió daño (sin `enemigo`) o porque el próximo paso quema (`fuego`). No se emite cuando el camino se descarta

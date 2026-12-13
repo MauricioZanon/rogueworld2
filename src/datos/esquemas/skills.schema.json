@@ -22,7 +22,8 @@
 					"ataque",
 					"equipo",
 					"siempre",
-					"crafteo"
+					"crafteo",
+					"hechizo"
 				]
 			},
 			"porNivel": {
@@ -52,7 +53,12 @@
 								"aprendizaje",
 								"ritmoDeRecoleccion",
 								"forzarCerraduras",
-								"ritmoDeCrafteo"
+								"ritmoDeCrafteo",
+								"alerta",
+								"abrigo",
+								"manaMaximo",
+								"regeneracionDeMana",
+								"lanzarHechizos"
 							]
 						},
 						"valor": {

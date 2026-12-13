@@ -15,8 +15,8 @@ export type VisionComp = DatosVision & {
 	/** El brillo (de 0 a 1) con que se ve cada tile visible: solo para dibujarlo. */
 	brillo?: Map<Tile, number>,
 
-	/** La luz con que se calculó (la versión de `FuentesDeLuz` y la luz natural): si cambió, hay que recalcular. */
-	luzCalculada?: { version: number, natural: number },
+	/** La luz con que se calculó (la versión de `FuentesDeLuz`, la luz natural y el alcance de la vista): si cambió, hay que recalcular. */
+	luzCalculada?: { version: number, natural: number, alcance?: number },
 
 	/**
 	 * Los tiles que se vieron alguna vez, con el símbolo que tenían la última vez que se vieron (el item de arriba, la

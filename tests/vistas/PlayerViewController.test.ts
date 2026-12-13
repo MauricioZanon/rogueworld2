@@ -506,7 +506,7 @@ describe('las teclas explican por qué no se puede (ACC-8)', () => {
 
 		presionar('Numpad6');
 
-		expect(ultimoMensaje()).toBe('It\'s not your enemy.');
+		expect(ultimoMensaje()).toBe('The villager is in the way.');
 		expect(jugador.aiComp.proximoTurno).toBe(turno);
 		expect(aldeano.statsComp.salud.actual).toBe(10);
 	});

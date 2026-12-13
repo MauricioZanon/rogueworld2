@@ -8,6 +8,8 @@ import { motivoParaNoEquipar, ranuraDe } from '../../../entidades/equipo';
 import { pesoCargado } from '../../../entidades/inventario';
 import type Item from '../../../entidades/Item';
 import { motivoParaNoEncender, motivoParaNoRecargar } from '../../../entidades/luces';
+import { motivoParaLanzar } from '../../../entidades/magia/hechizos';
+import { comoLanzar } from '../../../entidades/magia/pergaminos';
 import { Stats } from '../../../entidades/stats/stats';
 import Mapa from '../../../mapa/Mapa';
 import { PosicionLocal } from '../../../mapa/Posicion';
@@ -17,6 +19,7 @@ import { describirItem } from '../utils/describirItem';
 import { describirStat } from '../utils/describirStat';
 import { MensajeConsola } from '../utils/MensajeConsola';
 import { empezarAArrojar, recordarObjetivo } from './apuntar';
+import { avisoAlAtacarEn, pedirConfirmacionDeAtaque } from './confirmarAtaque';
 import { abrirEquipo, comparacionParaMostrar } from './controlEquipo';
 import { Tecla, comandoDeTecla, teclasDe } from './teclas';
 
@@ -46,8 +49,8 @@ const SIN_ITEMS: Record<Modo, string | undefined> = {
  * pueden usar (`usar`) o comer y beber (`comer`).
  */
 function seMuestraEn(modo: Modo, item: Item): boolean {
-	// Lo que se lee también se elige con usar (API-2 de `specs/archivo/aprender-recetas.md`).
-	if (modo === 'usar') return !!item.usoComp || !!item.lecturaComp;
+	// Lo que se lee también se elige con usar (API-2 de `specs/archivo/aprender-recetas.md`), y los pergaminos (HEZI-5 de `specs/archivo/mana-y-hechizos.md`).
+	if (modo === 'usar') return !!item.usoComp || !!item.lecturaComp || !!item.pergaminoComp;
 	if (modo === 'comer') return item.usoComp?.verbo === 'comer' || item.usoComp?.verbo === 'beber';
 	return true;
 }
@@ -156,8 +159,9 @@ function opcionesDeLectura(item: Item): OpcionesDeActividad {
 }
 
 /**
- * El jugador empieza a leer el item en esa posición del inventario (API-2 de `specs/archivo/aprender-recetas.md`): cierra la ventana
- * y empieza la actividad `leer`, sin consumir el turno. Si no se puede, la consola dice por qué.
+ * El jugador empieza a leer el item en esa posición del inventario (API-2 de `specs/archivo/aprender-recetas.md`) o a estudiarlo, si es un
+ * pergamino (APHI-3 de `specs/archivo/aprender-hechizos.md`): cierra la ventana y empieza la actividad `leer`, sin consumir el turno. Si no
+ * se puede, la consola dice por qué.
  */
 export function leerItem(indice: number): void {
 	const { player, agregarMensajeALaConsola } = useStore.getState();
@@ -205,6 +209,12 @@ export function arrojarItem(indice: number, objetivo?: PosicionLocal): void {
 	const motivo = motivoParaNoArrojar(player, item, tile);
 	if (motivo) {
 		agregarMensajeALaConsola(MensajeConsola.aviso(motivo));
+		return;
+	}
+	// A un neutral, antes se confirma (ALDI-5 de `specs/archivo/aldeas-npc-y-comercio.md`).
+	const aviso = avisoAlAtacarEn(player, objetivo);
+	if (aviso) {
+		pedirConfirmacionDeAtaque('arrojar', objetivo, aviso, indice);
 		return;
 	}
 	if (tile.actor) recordarObjetivo(tile.actor);
@@ -275,6 +285,11 @@ function vistaDelInventario(jugador: Entidad, modo: Modo, objetivo?: PosicionLoc
 			...(item.usoComp ? { uso: { verbo: item.usoComp.verbo, motivo: motivoParaUsarAhora(jugador, item) } } : {}),
 			arrojar: { motivo: motivoParaNoArrojar(jugador, item, tileObjetivo) },
 			...(item.luzComp ? { luz: luzParaMostrar(jugador, item) } : {}),
+			// Si conoce el hechizo, `Cast` lo lanza de memoria (CONH-5 de `specs/archivo/aprender-hechizos.md`); estudiarlo lo enseña (APHI-3).
+			...(item.pergaminoComp ? {
+				pergamino: { motivo: motivoParaLanzar(jugador, comoLanzar(jugador, item.pergaminoComp.hechizo)) },
+				estudio: { motivo: Actividades.motivoParaEmpezar(jugador, 'leer', opcionesDeLectura(item)) },
+			} : {}),
 			...(item.lecturaComp ? { lectura: { motivo: Actividades.motivoParaEmpezar(jugador, 'leer', opcionesDeLectura(item)) } } : {}),
 		}] : [])),
 		peso: pesoCargado(jugador),

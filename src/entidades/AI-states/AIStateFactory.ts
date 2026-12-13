@@ -8,6 +8,7 @@ import MeleeCombatAI from './MeleeCombatAI';
 import PlayerAI from './PlayerAI';
 import QuietoAI from './QuietoAI';
 import RandomWalkAI from './RandomWalkAI';
+import RutinaAI from './RutinaAI';
 
 export namespace AIStateFactory {
 
@@ -38,6 +39,8 @@ export namespace AIStateFactory {
 				return new CuranderoAI();
 			case 'deambular':
 				return new DeambularAI();
+			case 'rutina':
+				return new RutinaAI();
 			default:
 				return null;
 		}

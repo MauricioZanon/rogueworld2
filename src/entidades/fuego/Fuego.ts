@@ -1,4 +1,5 @@
 import Mapa from '../../mapa/Mapa';
+import { tipoDeTiempoEn } from '../../mapa/meteorologia/meteorologia';
 import { obtenerGlobal, PosicionGlobal, obtenerLocal } from '../../mapa/Posicion';
 import { RegistroDeFuegos } from '../../mapa/registroDeFuegos';
 import Tile from '../../mapa/Tile';
@@ -8,6 +9,17 @@ import RNG from '../../utils/RNG/RNG';
 import Definiciones from '../Definiciones';
 import { Efectos } from '../efectos/Efectos';
 import Entidad from '../Entidad';
+
+/**
+ * Bajo la lluvia (un tiempo que `apagaElFuego`), un fuego se gasta este tanto de pulsos por pulso y no se propaga (TIEE-2 de
+ * `specs/archivo/clima-y-temperatura.md`).
+ */
+export const RAPIDEZ_DEL_FUEGO_BAJO_LA_LLUVIA = 4;
+
+/** Si el tiempo que hace en el tile apaga el fuego (la lluvia, la nieve): ahí no se propaga ni se puede prender. */
+export function seMojaElFuego(tile: Tile): boolean {
+	return tipoDeTiempoEn(tile.posicion)?.apagaElFuego ?? false;
+}
 
 /** Cada cuánto actúan los fuegos (en milisegundos de juego): queman, se propagan y se gastan (FUE-1). */
 export const PULSO_DEL_FUEGO = 1000;
@@ -128,12 +140,15 @@ function pulsar(estaActivo: (tile: Tile) => boolean): void {
 	for (const [tile, fuego] of [...fuegos]) {
 		if (!fuegos.has(tile) || !estaActivo(tile)) continue;
 		if (tile.actor) Fuego.quemar(tile.actor);
-		for (const vecino of Mapa.obtenerTilesAdyacentes(tile.posicion)) {
-			if (Fuego.puedeArder(vecino) && RNG.getRandom() < vecino.terreno.inflamable.propagacion) {
-				Fuego.prender(vecino);
+		const mojado = seMojaElFuego(tile);
+		if (!mojado) {
+			for (const vecino of Mapa.obtenerTilesAdyacentes(tile.posicion)) {
+				if (Fuego.puedeArder(vecino) && RNG.getRandom() < vecino.terreno.inflamable.propagacion) {
+					Fuego.prender(vecino);
+				}
 			}
 		}
-		fuego.restante -= PULSO_DEL_FUEGO;
+		fuego.restante -= PULSO_DEL_FUEGO * (mojado ? RAPIDEZ_DEL_FUEGO_BAJO_LA_LLUVIA : 1);
 		if (fuego.restante <= 0) Fuego.apagar(tile);
 	}
 }

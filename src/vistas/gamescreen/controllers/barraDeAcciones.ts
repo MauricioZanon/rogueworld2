@@ -7,17 +7,19 @@ import { MotivosDeLaBarra, useStore } from '../../../store/store';
 import { EventManager } from '../../../utils/event-manager/eventManager';
 import { motivoParaNoDisparar } from '../../../entidades/distancia';
 import { luzParaAlternar } from '../../../entidades/luces';
+import { hechizosDisponibles } from '../../../entidades/magia/pergaminos';
+import { SIN_HECHIZOS } from './lanzar';
 import { PARTIDA_TERMINADA, puertasParaCerrar, tilesParaRecolectar } from './accionesDelJugador';
 import { motivoParaNoAbrir } from './controlInventario';
 import { IdComando } from './teclas';
 
 /** La barra de acciones debajo del mapa (PANT-3): un botón por comando común, que hace lo mismo que su tecla. */
 export const COMANDOS_DE_LA_BARRA: readonly IdComando[] = [
-	'esperar', 'descansar', 'dormir', 'recoger', 'transferir', 'recolectar', 'craftear', 'construir', 'disparar', 'arrojar', 'usar', 'luz', 'inventario', 'equipo', 'personaje', 'mirar', 'cerrar', 'subir', 'bajar', 'ayuda', 'opciones',
+	'esperar', 'descansar', 'dormir', 'recoger', 'transferir', 'recolectar', 'craftear', 'construir', 'disparar', 'arrojar', 'lanzar', 'usar', 'luz', 'inventario', 'equipo', 'personaje', 'mapa', 'mirar', 'cerrar', 'subir', 'bajar', 'ayuda', 'opciones',
 ];
 
 /** Los que se pueden usar con la partida terminada (PANT-4): solo muestran. */
-const SIEMPRE_DISPONIBLES: readonly IdComando[] = ['personaje', 'ayuda', 'opciones'];
+const SIEMPRE_DISPONIBLES: readonly IdComando[] = ['personaje', 'mapa', 'ayuda', 'opciones'];
 
 /** Los comandos que son una acción sobre el tile del jugador: su motivo sale de `accionesPosibles`. */
 const ACCIONES_AQUI: Partial<Record<IdComando, IdAccion>> = {
@@ -61,6 +63,7 @@ export function motivosDeLaBarra(): MotivosDeLaBarra {
 	if (motivoParaDisparar) motivos.disparar = motivoParaDisparar;
 	const motivoParaArrojar = motivoParaNoAbrir(player, 'arrojar');
 	if (motivoParaArrojar) motivos.arrojar = motivoParaArrojar;
+	if (hechizosDisponibles(player).length === 0) motivos.lanzar = SIN_HECHIZOS;
 	// Descansar un rato no pide estar herido: si no se puede, es por un motivo general (un enemigo a la vista).
 	const motivoParaDescansar = Actividades.motivoParaEmpezar(player, 'descansar', { duracion: DURACIONES_DE_DESCANSO[0] });
 	if (motivoParaDescansar) motivos.descansar = motivoParaDescansar;

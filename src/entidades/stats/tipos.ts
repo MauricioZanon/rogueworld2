@@ -3,10 +3,20 @@ export const ATRIBUTOS = ['STR', 'DEX', 'INT', 'CUN', 'WIS', 'CON'] as const;
 
 /** Los stats que se calculan con una fórmula (ver `derivados.ts`). */
 export const STATS_DERIVADOS = [
-	'saludMaxima', 'pesoMaximo', 'velocidad', 'rangoVision', 'visionEnLaOscuridad', 'punteria', 'esquiva', 'armadura', 'critico', 'aprendizaje', 'ritmoDeRecoleccion', 'forzarCerraduras', 'ritmoDeCrafteo',
+	'saludMaxima', 'pesoMaximo', 'velocidad', 'rangoVision', 'visionEnLaOscuridad', 'punteria', 'esquiva', 'armadura', 'critico', 'aprendizaje', 'ritmoDeRecoleccion', 'forzarCerraduras', 'ritmoDeCrafteo', 'alerta', 'abrigo', 'manaMaximo', 'regeneracionDeMana', 'lanzarHechizos',
 ] as const;
 
 export type Atributo = typeof ATRIBUTOS[number];
+
+/** El nombre de cada atributo para el jugador (lo usan la interfaz y los motivos de la creación de personaje). */
+export const NOMBRES_DE_ATRIBUTOS: Record<Atributo, string> = {
+	STR: 'Strength',
+	DEX: 'Dexterity',
+	INT: 'Intelligence',
+	CUN: 'Cunning',
+	WIS: 'Wisdom',
+	CON: 'Constitution',
+};
 export type StatDerivado = typeof STATS_DERIVADOS[number];
 export type Stat = Atributo | StatDerivado;
 
@@ -36,7 +46,7 @@ export type ExplicacionDeStat = {
 	stat: Stat,
 	/** El valor efectivo: el mismo que `Stats.valor`. */
 	valor: number,
-	/** El valor natural: sin modificadores, salvo los de la raza (ver `razas/razas.ts`). */
+	/** El valor natural: sin modificadores, salvo los de la raza y los traits (ver `razas/razas.ts` y `traits/traits.ts`). */
 	base: number,
 	partes: ParteDeStat[],
 };

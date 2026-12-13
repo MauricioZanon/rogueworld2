@@ -1,0 +1,281 @@
+{
+	"$schema": "https://json-schema.org/draft/2020-12/schema",
+	"type": "array",
+	"items": {
+		"type": "object",
+		"properties": {
+			"id": {
+				"type": "string",
+				"pattern": "^[a-z][a-z0-9_]*$"
+			},
+			"nombre": {
+				"type": "string",
+				"pattern": "\\S"
+			},
+			"descripcion": {
+				"type": "string",
+				"pattern": "\\S"
+			},
+			"clima": {
+				"type": "object",
+				"properties": {
+					"altitud": {
+						"type": "object",
+						"properties": {
+							"min": {
+								"type": "number",
+								"minimum": 0,
+								"maximum": 1
+							},
+							"max": {
+								"type": "number",
+								"minimum": 0,
+								"maximum": 1
+							}
+						},
+						"additionalProperties": false
+					},
+					"temperatura": {
+						"type": "object",
+						"properties": {
+							"min": {
+								"type": "number",
+								"minimum": 0,
+								"maximum": 1
+							},
+							"max": {
+								"type": "number",
+								"minimum": 0,
+								"maximum": 1
+							}
+						},
+						"additionalProperties": false
+					},
+					"humedad": {
+						"type": "object",
+						"properties": {
+							"min": {
+								"type": "number",
+								"minimum": 0,
+								"maximum": 1
+							},
+							"max": {
+								"type": "number",
+								"minimum": 0,
+								"maximum": 1
+							}
+						},
+						"additionalProperties": false
+					}
+				},
+				"additionalProperties": false
+			},
+			"terreno": {
+				"type": "object",
+				"properties": {
+					"escala": {
+						"type": "number",
+						"exclusiveMinimum": 0
+					},
+					"capas": {
+						"minItems": 1,
+						"type": "array",
+						"items": {
+							"type": "object",
+							"properties": {
+								"hasta": {
+									"type": "number",
+									"exclusiveMinimum": 0,
+									"exclusiveMaximum": 1
+								},
+								"id": {
+									"type": "string",
+									"pattern": "^[a-z][a-z0-9_]*$"
+								}
+							},
+							"required": [
+								"id"
+							],
+							"additionalProperties": false
+						}
+					}
+				},
+				"required": [
+					"capas"
+				],
+				"additionalProperties": false
+			},
+			"recursos": {
+				"type": "object",
+				"propertyNames": {
+					"type": "string",
+					"pattern": "^[a-z][a-z0-9_]*$"
+				},
+				"additionalProperties": {
+					"minItems": 1,
+					"type": "array",
+					"items": {
+						"type": "object",
+						"properties": {
+							"chance": {
+								"type": "number",
+								"exclusiveMinimum": 0,
+								"maximum": 1
+							},
+							"terreno": {
+								"type": "string",
+								"pattern": "^[a-z][a-z0-9_]*$"
+							},
+							"feature": {
+								"type": "string",
+								"pattern": "^[a-z][a-z0-9_]*$"
+							}
+						},
+						"required": [
+							"chance"
+						],
+						"additionalProperties": false
+					}
+				}
+			},
+			"fauna": {
+				"type": "object",
+				"properties": {
+					"chance": {
+						"type": "number",
+						"exclusiveMinimum": 0,
+						"maximum": 1
+					},
+					"especies": {
+						"minItems": 1,
+						"type": "array",
+						"items": {
+							"type": "object",
+							"properties": {
+								"id": {
+									"type": "string",
+									"pattern": "^[a-z][a-z0-9_]*$"
+								},
+								"peso": {
+									"type": "number",
+									"exclusiveMinimum": 0
+								},
+								"cantidad": {
+									"anyOf": [
+										{
+											"type": "integer",
+											"minimum": 1,
+											"maximum": 9007199254740991
+										},
+										{
+											"type": "object",
+											"properties": {
+												"min": {
+													"type": "integer",
+													"minimum": 1,
+													"maximum": 9007199254740991
+												},
+												"max": {
+													"type": "integer",
+													"minimum": 1,
+													"maximum": 9007199254740991
+												}
+											},
+											"required": [
+												"min",
+												"max"
+											],
+											"additionalProperties": false
+										}
+									]
+								}
+							},
+							"required": [
+								"id",
+								"peso",
+								"cantidad"
+							],
+							"additionalProperties": false
+						}
+					}
+				},
+				"required": [
+					"chance",
+					"especies"
+				],
+				"additionalProperties": false
+			},
+			"tiempo": {
+				"type": "object",
+				"properties": {
+					"temperatura": {
+						"type": "object",
+						"properties": {
+							"primavera": {
+								"type": "number"
+							},
+							"verano": {
+								"type": "number"
+							},
+							"otono": {
+								"type": "number"
+							},
+							"invierno": {
+								"type": "number"
+							}
+						},
+						"required": [
+							"primavera",
+							"verano",
+							"otono",
+							"invierno"
+						],
+						"additionalProperties": false
+					},
+					"precipitacion": {
+						"type": "number",
+						"minimum": 0,
+						"maximum": 1
+					},
+					"niebla": {
+						"type": "number",
+						"minimum": 0,
+						"maximum": 1
+					}
+				},
+				"required": [
+					"temperatura",
+					"precipitacion",
+					"niebla"
+				],
+				"additionalProperties": false
+			},
+			"mapa": {
+				"type": "object",
+				"properties": {
+					"simbolo": {
+						"type": "string"
+					},
+					"color": {
+						"type": "string",
+						"pattern": "^#([0-9a-fA-F]{3,4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+					}
+				},
+				"required": [
+					"simbolo",
+					"color"
+				],
+				"additionalProperties": false
+			}
+		},
+		"required": [
+			"id",
+			"nombre",
+			"descripcion",
+			"terreno",
+			"tiempo",
+			"mapa"
+		],
+		"additionalProperties": false
+	}
+}

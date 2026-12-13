@@ -1,7 +1,7 @@
 import { Tipo } from './Tipos';
 import {
-	DatosArma, DatosArmadura, DatosArrojadizo, DatosCama, DatosCerradura, DatosCombate, DatosContenedor, DatosDesarmar, DatosCualidades, DatosInflamable, DatosLuzFeature, DatosLuzItem, DatosMecanismo,
-	DatosLectura, DatosNombre, DatosRecoleccion, DatosRender, DatosRomper, DatosTranca, DatosUso
+	DatosArma, DatosArmadura, DatosArrojadizo, DatosCalor, DatosCama, DatosCerradura, DatosCombate, DatosComercio, DatosContenedor, DatosDesarmar, DatosCualidades, DatosInflamable, DatosLuzFeature, DatosLuzItem, DatosMecanismo,
+	DatosLectura, DatosMaestro, DatosPergamino, DatosNombre, DatosRecoleccion, DatosRender, DatosRomper, DatosSantuario, DatosTranca, DatosUso
 } from '../datos/esquemas/componentes';
 import { StatsComp } from './componentes/StatsComp';
 import { PosicionLocal } from '../mapa/Posicion';
@@ -10,9 +10,11 @@ import { VisionComp } from './componentes/VisionComp';
 import AIComp from './componentes/AIComp';
 import { MovimientoComp } from './componentes/MovimientoComp';
 import { InventarioComp } from './componentes/InventarioComp';
-import type { Modificador } from './stats/tipos';
+import type { Atributo, Modificador } from './stats/tipos';
 import type { EfectoActivo } from './efectos/Efectos';
 import type { Actividad } from './actividades/Actividades';
+import type { RegionPos } from '../mapa/locaciones/regiones';
+import type { NotaDelMapa } from './mapaDelMundo/notas';
 
 export default class Entidad {
 	/** Id de la definición (`pared_tierra`): identifica a la entidad. El nombre visible (`nombreComp`) solo se muestra. */
@@ -50,8 +52,12 @@ export default class Entidad {
 	public desarmar?: DatosDesarmar;
 	/** Una feature: una cama, en la que dormir descansa más (ver `Necesidades.eficaciaDelDescanso`). */
 	public cama?: DatosCama;
+	/** Una feature: da calor (ver `entidades/temperatura/temperatura.ts`). */
+	public calor?: DatosCalor;
 	/** Una feature: un contenedor, con los items de su tile adentro (ver `contenedores.ts`). */
 	public contenedor?: DatosContenedor;
+	/** Una feature: un santuario, que enseña sus hechizos a quien medita junto a él (ver `magia/santuarios.ts`). */
+	public santuario?: DatosSantuario;
 	/**
 	 * Un terreno, una feature o un item (un cadáver): un recurso que se recolecta (ver `recoleccion.ts`, specs
 	 * `specs/archivo/herramientas-y-recoleccion.md` y `specs/archivo/fauna-y-caza.md`).
@@ -84,6 +90,25 @@ export default class Entidad {
 	public cualidades?: DatosCualidades;
 	/** Un item: se lee y enseña recetas (un libro, un patrón; ver `lectura.ts`). */
 	public lecturaComp?: DatosLectura;
+	/** Un item: lleva escrito un hechizo, que lanza quien lo lee (ver `magia/pergaminos.ts`, spec `specs/archivo/mana-y-hechizos.md`). */
+	public pergaminoComp?: DatosPergamino;
+	/** Un item: lo que vale una unidad, en monedas (ver `comercio.ts`). Sin el campo, no se comercia. */
+	public valor?: number;
+	/** Un actor: compra y vende (un mercader, ver `comercio.ts`). Dato de la definición. */
+	public comercio?: DatosComercio;
+	/** Un actor: enseña recetas y skills (un maestro, ver `maestros.ts`). Dato de la definición. */
+	public maestro?: DatosMaestro;
+	/** Un actor: lo que dice al saludar; sin el campo, no habla. Dato de la definición. */
+	public saludos?: readonly string[];
+	/**
+	 * Un actor: su reputación con cada facción, por id (sin la facción, 0). Estado de la instancia (ver `reputacion.ts`, spec
+	 * `specs/archivo/aldeas-npc-y-comercio.md`).
+	 */
+	public reputacion?: Record<string, number>;
+	/** Un actor: las regiones de las locaciones de las que oyó hablar. Estado de la instancia (MAPC-3 de `specs/archivo/mapa-del-mundo.md`). */
+	public rumores?: RegionPos[];
+	/** Un actor: sus notas en el mapa del mundo. Estado de la instancia (MAPN-1 de `specs/archivo/mapa-del-mundo.md`). */
+	public notas?: NotaDelMapa[];
 	/** Un actor: los modificadores de sus stats, estado de la instancia (se leen con `Stats`). */
 	public modificadores?: Modificador[];
 	/** Un actor: los efectos que tiene, estado de la instancia (se manejan con `Efectos`). */
@@ -97,6 +122,23 @@ export default class Entidad {
 	 * `razas/razas.ts`, spec `specs/archivo/razas.md`).
 	 */
 	public raza?: string;
+	/**
+	 * Un actor: los ids de los traits que eligió (`traits.json`), en el orden de los datos. Estado de la instancia: los innatos
+	 * salen de su raza y lo que dan se lee de los datos (ver `traits/traits.ts`, spec `specs/archivo/traits.md`).
+	 */
+	public traits?: readonly string[];
+	/**
+	 * Un actor: la diferencia elegida con la base de cada atributo, al crear al personaje (`specs/archivo/creacion-de-personaje.md`).
+	 * Estado de la instancia: `Stats` la suma a la base.
+	 */
+	public atributos?: Readonly<Partial<Record<Atributo, number>>>;
+	/**
+	 * Un actor: el id de su trasfondo (`trasfondos.json`), o ninguno. Estado de la instancia: sus recetas se leen de los datos
+	 * (ver `trasfondos/trasfondos.ts`).
+	 */
+	public trasfondo?: string;
+	/** Un actor: su nombre propio (el jugador), o ninguno. Estado de la instancia. */
+	public nombrePropio?: string;
 	/** Un actor: las necesidades que tiene (ids de `necesidades.json`, ver `Necesidades`). Dato de la definición. */
 	public necesidades?: readonly string[];
 	/**
@@ -112,6 +154,11 @@ export default class Entidad {
 	 */
 	public recetasAprendidas?: string[];
 	/**
+	 * Un actor: los hechizos que aprendió, en orden. Estado de la instancia (ver `magia/conocimiento.ts`, spec
+	 * `specs/archivo/aprender-hechizos.md`, CONH-2): los del trasfondo se deducen.
+	 */
+	public hechizosAprendidos?: string[];
+	/**
 	 * Solo en la vista de lectura de un ataque arrojado (`vistaDelAtaque` en `distancia.ts`): con ella, la skill del
 	 * ataque es la de arrojar y no la del arma de la mano. No es estado ni se guarda.
 	 */
@@ -121,6 +168,16 @@ export default class Entidad {
 	 * única de crafteo que aplica (spec `specs/archivo/recetas-y-crafteo.md`, RCD-3). No es estado ni se guarda.
 	 */
 	public crafteando?: string;
+	/**
+	 * Solo en la vista de lectura de un lanzamiento (`vistaDelLanzamiento` en `magia/hechizos.ts`): la escuela del hechizo, que es la
+	 * única que aplica (spec `specs/archivo/mana-y-hechizos.md`, HEZD-1). No es estado ni se guarda.
+	 */
+	public lanzando?: string;
+	/**
+	 * Un actor: el maná actual (spec `specs/archivo/mana-y-hechizos.md`, MAN-2), con decimales. Sin el campo, lleno. Estado de la instancia: se
+	 * lee con `Mana.actual`, que lo recorta al máximo.
+	 */
+	public mana?: number;
 
 	// COMPONENTES: los datos de cada uno se tipan con los esquemas (`datos/esquemas/componentes.ts`), más el estado
 	// de partida de la instancia (`componentes/`).

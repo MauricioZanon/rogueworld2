@@ -651,5 +651,111 @@
 			"INTRANSITABLE",
 			"AGUA"
 		]
+	},
+	{
+		"id": "piso_arena",
+		"copiaDe": "piso",
+		"nombreComp": {
+			"nombre": "sand"
+		},
+		"renderComp": {
+			"colorSimbolo": "#e0cf96",
+			"colorFondo": "#8f7f4fff"
+		}
+	},
+	{
+		"id": "piso_barro",
+		"copiaDe": "piso",
+		"nombreComp": {
+			"nombre": "mud"
+		},
+		"renderComp": {
+			"simbolo": "≈",
+			"colorSimbolo": "#806a46",
+			"colorFondo": "#3b2f20ff"
+		},
+		"costoMovimiento": 2
+	},
+	{
+		"id": "piso_nieve",
+		"copiaDe": "piso",
+		"nombreComp": {
+			"nombre": "snow"
+		},
+		"renderComp": {
+			"colorSimbolo": "#f2f6f8",
+			"colorFondo": "#aab6bfff"
+		}
+	},
+	{
+		"id": "piso_hojarasca",
+		"copiaDe": "piso",
+		"nombreComp": {
+			"nombre": "forest floor"
+		},
+		"renderComp": {
+			"simbolo": ",",
+			"colorSimbolo": "#8a6f36",
+			"colorFondo": "#2c2716ff"
+		},
+		"inflamable": {
+			"duracion": 20,
+			"propagacion": 0.02,
+			"alQuemarse": "piso_tierra"
+		}
+	},
+	{
+		"id": "pino",
+		"copiaDe": "arbol",
+		"nombreComp": {
+			"nombre": "pine tree"
+		},
+		"renderComp": {
+			"simbolo": "♠",
+			"colorSimbolo": "#2f6b4a",
+			"colorFondo": "#aab6bfff"
+		},
+		"recoleccion": {
+			"accion": "Chop down the pine tree",
+			"gerundio": "Chopping down the pine tree",
+			"queda": "piso_nieve"
+		}
+	},
+	{
+		"id": "arbol_viejo",
+		"copiaDe": "arbol",
+		"nombreComp": {
+			"nombre": "old tree"
+		},
+		"renderComp": {
+			"colorSimbolo": "#2a6326",
+			"colorFondo": "#1d3519ff"
+		},
+		"flags": [
+			"INTRANSITABLE",
+			"OPACO"
+		],
+		"recoleccion": {
+			"accion": "Chop down the old tree",
+			"gerundio": "Chopping down the old tree",
+			"tiempo": 1200,
+			"da": [
+				{
+					"id": "tronco",
+					"cantidad": {
+						"min": 4,
+						"max": 6
+					}
+				},
+				{
+					"id": "rama",
+					"cantidad": {
+						"min": 3,
+						"max": 6
+					}
+				}
+			],
+			"queda": "piso_hojarasca"
+		}
 	}
 ]

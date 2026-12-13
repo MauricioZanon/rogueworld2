@@ -3,18 +3,23 @@ import { useHistory } from 'react-router-dom';
 import { VentanaAbierta, useStore } from '../../../store/store';
 import DialogoDeConfirmacion from '../../componentes/DialogoDeConfirmacion';
 import MenuContextual from './MenuContextual';
+import VentanaComercio from './VentanaComercio';
 import VentanaContenedores from './VentanaContenedores';
+import VentanaConversacion from './VentanaConversacion';
 import VentanaCrafteo from './VentanaCrafteo';
 import VentanaAyuda from './VentanaAyuda';
 import VentanaDescansar from './VentanaDescansar';
 import VentanaEquipo from './VentanaEquipo';
+import VentanaHechizos from './VentanaHechizos';
 import VentanaInventario from './VentanaInventario';
+import VentanaLecciones from './VentanaLecciones';
+import VentanaMapa from './VentanaMapa';
 import VentanaOpciones from './VentanaOpciones';
 import VentanaPersonaje from './VentanaPersonaje';
 import VentanaRecogerParte from './VentanaRecogerParte';
 import { Partida } from '../../../utils/partida/Partida';
 import { MensajeConsola } from '../utils/MensajeConsola';
-import { entrarAlFuego } from '../controllers/accionesDelJugador';
+import { atacarConfirmado, entrarAlFuego } from '../controllers/accionesDelJugador';
 import { preguntaComerPodrido, usarItem } from '../controllers/controlInventario';
 
 const PREGUNTA_ABANDONAR = 'Save the game and go back to the menu?';
@@ -35,14 +40,34 @@ export default function CapaDeVentanas(): React.JSX.Element | null {
 			return <MenuContextual menu={ ventana } />;
 		case 'contenedores':
 			return <VentanaContenedores vista={ ventana } />;
+		case 'conversacion':
+			return <VentanaConversacion posicion={ ventana.posicion } respuesta={ ventana.respuesta } />;
+		case 'comercio':
+			return <VentanaComercio vista={ ventana } />;
+		case 'lecciones':
+			return <VentanaLecciones posicion={ ventana.posicion } />;
+		case 'atacarNeutral':
+			return (
+				<DialogoDeConfirmacion
+					pregunta={ ventana.pregunta }
+					alResponder={ (si) => {
+						useStore.getState().setVentana(null);
+						if (si) atacarConfirmado(ventana.accion, ventana.posicion, ventana.indice, ventana.hechizo);
+					} }
+				/>
+			);
 		case 'recogerParte':
 			return <VentanaRecogerParte posicion={ ventana.posicion } />;
+		case 'hechizos':
+			return <VentanaHechizos />;
 		case 'descansar':
 			return <VentanaDescansar />;
 		case 'equipo':
 			return <VentanaEquipo />;
 		case 'personaje':
 			return <VentanaPersonaje />;
+		case 'mapa':
+			return <VentanaMapa />;
 		case 'crafteo':
 			return <VentanaCrafteo />;
 		case 'ayuda':

@@ -93,6 +93,8 @@ describe('el contenido (APC-1 a APC-3)', () => {
 			'martillo_piedra', 'empalizada', 'pared_madera', 'puerta', 'cama', 'banco_trabajo', 'horno', 'lingote_hierro', 'yunque', 'clavos',
 			// El cofre y la bolsa de fibra (CTX-3 de `specs/archivo/contenedores.md`).
 			'cofre', 'bolsa_fibra',
+			// La ropa de abrigo básica (CLIN-5 de `specs/archivo/clima-y-temperatura.md`).
+			'gorro_cuero', 'botas_cuero',
 		]);
 	});
 

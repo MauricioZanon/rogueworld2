@@ -24,6 +24,7 @@
 			"colorSimbolo": "#a8836a"
 		},
 		"peso": 0.5,
+		"valor": 6,
 		"cualidades": {
 			"CORTAR": 1
 		},
@@ -70,6 +71,7 @@
 			"colorSimbolo": "#d6dde4"
 		},
 		"peso": 1.5,
+		"valor": 40,
 		"cualidades": {
 			"CORTAR": 1
 		},
@@ -101,6 +103,7 @@
 			"colorSimbolo": "#e8eef4"
 		},
 		"peso": 3,
+		"valor": 80,
 		"cualidades": {
 			"CORTAR": 1
 		},
@@ -132,6 +135,7 @@
 			"colorSimbolo": "#b07a43"
 		},
 		"peso": 3,
+		"valor": 15,
 		"armaduraComp": {
 			"ranura": "manoSecundaria",
 			"modificadores": [
@@ -155,6 +159,7 @@
 			"colorSimbolo": "#8a5a32"
 		},
 		"peso": 1.5,
+		"valor": 5,
 		"armaComp": {
 			"daño": {
 				"min": 2,
@@ -174,6 +179,7 @@
 			"colorSimbolo": "#b5bcc4"
 		},
 		"peso": 2,
+		"valor": 25,
 		"cualidades": {
 			"TALAR": 2,
 			"CORTAR": 1
@@ -213,6 +219,7 @@
 			"colorSimbolo": "#c9a46b"
 		},
 		"peso": 2.5,
+		"valor": 20,
 		"armaComp": {
 			"daño": {
 				"min": 4,
@@ -257,6 +264,7 @@
 			"colorSimbolo": "#b8864b"
 		},
 		"peso": 1,
+		"valor": 30,
 		"armaComp": {
 			"daño": {
 				"min": 1,
@@ -296,6 +304,7 @@
 			"colorSimbolo": "#9c7a55"
 		},
 		"peso": 0.2,
+		"valor": 4,
 		"armaComp": {
 			"daño": {
 				"min": 1,
@@ -325,9 +334,11 @@
 			"colorSimbolo": "#9c6b3f"
 		},
 		"peso": 4,
+		"valor": 35,
 		"armaduraComp": {
 			"ranura": "torso",
-			"armadura": 1
+			"armadura": 1,
+			"abrigo": 2
 		}
 	},
 	{
@@ -341,6 +352,7 @@
 			"colorSimbolo": "#aeb6bf"
 		},
 		"peso": 10,
+		"valor": 120,
 		"armaduraComp": {
 			"ranura": "torso",
 			"armadura": 2,
@@ -364,6 +376,7 @@
 			"colorSimbolo": "#c8b98a"
 		},
 		"peso": 0.5,
+		"valor": 6,
 		"armaduraComp": {
 			"ranura": "espalda",
 			"modificadores": [
@@ -386,6 +399,7 @@
 			"colorSimbolo": "#8b5a2b"
 		},
 		"peso": 1.5,
+		"valor": 30,
 		"armaduraComp": {
 			"ranura": "espalda",
 			"modificadores": [
@@ -395,6 +409,75 @@
 					"valor": 15
 				}
 			]
+		}
+	},
+	{
+		"id": "gorro_cuero",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "leather cap"
+		},
+		"renderComp": {
+			"simbolo": "[",
+			"colorSimbolo": "#a0703f"
+		},
+		"peso": 0.3,
+		"valor": 8,
+		"armaduraComp": {
+			"ranura": "cabeza",
+			"abrigo": 3
+		}
+	},
+	{
+		"id": "botas_cuero",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "leather boots"
+		},
+		"renderComp": {
+			"simbolo": "[",
+			"colorSimbolo": "#a0703f"
+		},
+		"peso": 0.8,
+		"valor": 12,
+		"armaduraComp": {
+			"ranura": "pies",
+			"abrigo": 2
+		}
+	},
+	{
+		"id": "pantalones_cuero",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "leather trousers"
+		},
+		"renderComp": {
+			"simbolo": "[",
+			"colorSimbolo": "#a0703f"
+		},
+		"peso": 1.2,
+		"valor": 14,
+		"armaduraComp": {
+			"ranura": "piernas",
+			"abrigo": 4
+		}
+	},
+	{
+		"id": "abrigo_piel",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "hide coat"
+		},
+		"renderComp": {
+			"simbolo": "[",
+			"colorSimbolo": "#a0703f"
+		},
+		"peso": 3,
+		"valor": 40,
+		"armaduraComp": {
+			"ranura": "torso",
+			"armadura": 1,
+			"abrigo": 10
 		}
 	},
 	{
@@ -409,7 +492,8 @@
 			"colorSimbolo": "#e3dcc2"
 		},
 		"peso": 0.2,
-		"apilable": true
+		"apilable": true,
+		"valor": 1
 	},
 	{
 		"id": "pan",
@@ -422,6 +506,7 @@
 			"colorSimbolo": "#d9a35b"
 		},
 		"peso": 0.3,
+		"valor": 3,
 		"usoComp": {
 			"verbo": "comer",
 			"efectos": [
@@ -447,6 +532,7 @@
 		},
 		"peso": 0.05,
 		"apilable": true,
+		"valor": 4,
 		"usoComp": {
 			"verbo": "comer",
 			"efectos": [
@@ -465,6 +551,7 @@
 			"colorSimbolo": "#e0475b"
 		},
 		"peso": 0.3,
+		"valor": 25,
 		"usoComp": {
 			"verbo": "beber",
 			"curacion": 20
@@ -481,6 +568,7 @@
 			"colorSimbolo": "#6fd18a"
 		},
 		"peso": 0.3,
+		"valor": 20,
 		"usoComp": {
 			"verbo": "beber",
 			"quitaEfectos": [
@@ -502,6 +590,7 @@
 		},
 		"peso": 0.05,
 		"apilable": true,
+		"valor": 2,
 		"usoComp": {
 			"verbo": "usar",
 			"quitaEfectos": [
@@ -522,6 +611,7 @@
 		},
 		"peso": 0.02,
 		"apilable": true,
+		"valor": 2,
 		"perecedero": 432000,
 		"usoComp": {
 			"verbo": "comer",
@@ -545,7 +635,8 @@
 			"colorSimbolo": "#c8b48a"
 		},
 		"peso": 0.02,
-		"apilable": true
+		"apilable": true,
+		"valor": 1
 	},
 	{
 		"id": "moneda",
@@ -559,7 +650,8 @@
 			"colorSimbolo": "#f2c94c"
 		},
 		"peso": 0.01,
-		"apilable": true
+		"apilable": true,
+		"valor": 1
 	},
 	{
 		"id": "piedra",
@@ -618,6 +710,7 @@
 		},
 		"peso": 0.5,
 		"apilable": true,
+		"valor": 2,
 		"usoComp": {
 			"verbo": "beber",
 			"alivia": {
@@ -638,6 +731,7 @@
 			"colorSimbolo": "#d08a3c"
 		},
 		"peso": 0.5,
+		"valor": 4,
 		"luzComp": {
 			"radio": 5,
 			"duracion": 3600,
@@ -655,6 +749,7 @@
 			"colorSimbolo": "#e8d27a"
 		},
 		"peso": 1.5,
+		"valor": 30,
 		"luzComp": {
 			"radio": 7,
 			"duracion": 14400,
@@ -673,7 +768,8 @@
 			"colorSimbolo": "#d9c25a"
 		},
 		"peso": 0.5,
-		"apilable": true
+		"apilable": true,
+		"valor": 5
 	},
 	{
 		"id": "yesquero",
@@ -688,7 +784,8 @@
 		"flags": [
 			"ENCENDEDOR"
 		],
-		"peso": 0.2
+		"peso": 0.2,
+		"valor": 6
 	},
 	{
 		"id": "pico",
@@ -701,6 +798,7 @@
 			"colorSimbolo": "#a7adb4"
 		},
 		"peso": 4,
+		"valor": 25,
 		"cualidades": {
 			"CAVAR": 2
 		},
@@ -724,6 +822,7 @@
 			"colorSimbolo": "#9c8a6e"
 		},
 		"peso": 2.5,
+		"valor": 15,
 		"cualidades": {
 			"CAVAR": 1
 		},
@@ -749,6 +848,18 @@
 		"peso": 0.05
 	},
 	{
+		"id": "llave_bandidos",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "iron key"
+		},
+		"renderComp": {
+			"simbolo": "-",
+			"colorSimbolo": "#b5bcc4"
+		},
+		"peso": 0.05
+	},
+	{
 		"id": "ganzua",
 		"tipo": "ITEM",
 		"nombreComp": {
@@ -761,6 +872,7 @@
 		},
 		"peso": 0.02,
 		"apilable": true,
+		"valor": 8,
 		"cualidades": {
 			"GANZUA": 1
 		}
@@ -776,6 +888,7 @@
 			"colorSimbolo": "#8f949a"
 		},
 		"peso": 2.5,
+		"valor": 18,
 		"cualidades": {
 			"HACER_PALANCA": 1
 		},
@@ -799,7 +912,8 @@
 			"colorSimbolo": "#8b5a2b"
 		},
 		"peso": 5,
-		"apilable": true
+		"apilable": true,
+		"valor": 3
 	},
 	{
 		"id": "rama",
@@ -841,7 +955,8 @@
 			"colorSimbolo": "#b0715a"
 		},
 		"peso": 1,
-		"apilable": true
+		"apilable": true,
+		"valor": 4
 	},
 	{
 		"id": "cadaver_conejo",
@@ -1078,6 +1193,7 @@
 		},
 		"peso": 0.5,
 		"apilable": true,
+		"valor": 2,
 		"usoComp": {
 			"verbo": "comer",
 			"alivia": {
@@ -1099,7 +1215,8 @@
 			"colorSimbolo": "#a0703c"
 		},
 		"peso": 2,
-		"apilable": true
+		"apilable": true,
+		"valor": 6
 	},
 	{
 		"id": "cuchillo_piedra",
@@ -1113,6 +1230,7 @@
 			"colorSimbolo": "#a39d8f"
 		},
 		"peso": 0.3,
+		"valor": 3,
 		"cualidades": {
 			"CORTAR": 1
 		},
@@ -1145,6 +1263,7 @@
 			"colorSimbolo": "#9c9384"
 		},
 		"peso": 1.5,
+		"valor": 6,
 		"cualidades": {
 			"TALAR": 1,
 			"CORTAR": 1
@@ -1186,6 +1305,7 @@
 		},
 		"peso": 0.4,
 		"apilable": true,
+		"valor": 4,
 		"usoComp": {
 			"verbo": "comer",
 			"curacion": 1,
@@ -1209,6 +1329,7 @@
 		},
 		"peso": 0.1,
 		"apilable": true,
+		"valor": 6,
 		"usoComp": {
 			"verbo": "usar",
 			"quitaEfectos": [
@@ -1234,6 +1355,7 @@
 			"colorSimbolo": "#a0703c"
 		},
 		"peso": 0.6,
+		"valor": 50,
 		"lecturaComp": {
 			"recetas": [
 				"flechas",
@@ -1254,6 +1376,7 @@
 			"colorSimbolo": "#6fa05a"
 		},
 		"peso": 0.5,
+		"valor": 50,
 		"lecturaComp": {
 			"recetas": [
 				"cataplasma_milenrama"
@@ -1273,12 +1396,100 @@
 			"colorSimbolo": "#c8b48c"
 		},
 		"peso": 0.1,
+		"valor": 30,
 		"lecturaComp": {
 			"recetas": [
 				"armadura_cuero"
 			],
 			"tiempo": 1200,
 			"soloDibujos": true
+		}
+	},
+	{
+		"id": "grimorio_elementos",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "tome of the elements",
+			"plural": "tomes of the elements"
+		},
+		"renderComp": {
+			"simbolo": "?",
+			"colorSimbolo": "#e0703c"
+		},
+		"peso": 1,
+		"valor": 150,
+		"lecturaComp": {
+			"hechizos": [
+				"luz",
+				"chispa",
+				"dardo_de_fuego",
+				"rafaga_de_escarcha"
+			],
+			"tiempo": 7200
+		}
+	},
+	{
+		"id": "grimorio_mente",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "book of the mind",
+			"plural": "books of the mind"
+		},
+		"renderComp": {
+			"simbolo": "?",
+			"colorSimbolo": "#8fa0e0"
+		},
+		"peso": 1,
+		"valor": 150,
+		"lecturaComp": {
+			"hechizos": [
+				"ojos_de_gato",
+				"aturdir"
+			],
+			"tiempo": 7200
+		}
+	},
+	{
+		"id": "grimorio_tierra",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "book of stone",
+			"plural": "books of stone"
+		},
+		"renderComp": {
+			"simbolo": "?",
+			"colorSimbolo": "#b09870"
+		},
+		"peso": 1,
+		"valor": 150,
+		"lecturaComp": {
+			"hechizos": [
+				"piel_de_piedra",
+				"moldear_tierra",
+				"temblor"
+			],
+			"tiempo": 7200
+		}
+	},
+	{
+		"id": "grimorio_sombra",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "black grimoire",
+			"plural": "black grimoires"
+		},
+		"renderComp": {
+			"simbolo": "?",
+			"colorSimbolo": "#704a90"
+		},
+		"peso": 1,
+		"valor": 150,
+		"lecturaComp": {
+			"hechizos": [
+				"debilitar",
+				"toque_marchito"
+			],
+			"tiempo": 7200
 		}
 	},
 	{
@@ -1293,6 +1504,7 @@
 			"colorSimbolo": "#8f887a"
 		},
 		"peso": 1,
+		"valor": 3,
 		"cualidades": {
 			"MARTILLAR": 1
 		},
@@ -1316,6 +1528,7 @@
 			"colorSimbolo": "#b5bcc4"
 		},
 		"peso": 1.2,
+		"valor": 15,
 		"cualidades": {
 			"MARTILLAR": 2
 		},
@@ -1339,7 +1552,8 @@
 			"colorSimbolo": "#c0c4cc"
 		},
 		"peso": 1,
-		"apilable": true
+		"apilable": true,
+		"valor": 10
 	},
 	{
 		"id": "clavo",
@@ -1353,6 +1567,177 @@
 			"colorSimbolo": "#a9adb3"
 		},
 		"peso": 0.01,
+		"apilable": true,
+		"valor": 1
+	},
+	{
+		"id": "pergamino",
+		"abstracto": true,
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "scroll"
+		},
+		"renderComp": {
+			"simbolo": "?",
+			"colorSimbolo": "#e8d9a8"
+		},
+		"peso": 0.05,
 		"apilable": true
+	},
+	{
+		"id": "pergamino_luz",
+		"copiaDe": "pergamino",
+		"nombreComp": {
+			"nombre": "scroll of light",
+			"plural": "scrolls of light"
+		},
+		"valor": 10,
+		"pergaminoComp": {
+			"hechizo": "luz"
+		}
+	},
+	{
+		"id": "pergamino_chispa",
+		"copiaDe": "pergamino",
+		"nombreComp": {
+			"nombre": "scroll of kindle",
+			"plural": "scrolls of kindle"
+		},
+		"valor": 15,
+		"pergaminoComp": {
+			"hechizo": "chispa"
+		}
+	},
+	{
+		"id": "pergamino_dardo_de_fuego",
+		"copiaDe": "pergamino",
+		"nombreComp": {
+			"nombre": "scroll of fire dart",
+			"plural": "scrolls of fire dart"
+		},
+		"valor": 25,
+		"pergaminoComp": {
+			"hechizo": "dardo_de_fuego"
+		}
+	},
+	{
+		"id": "pergamino_rafaga_de_escarcha",
+		"copiaDe": "pergamino",
+		"nombreComp": {
+			"nombre": "scroll of frost blast",
+			"plural": "scrolls of frost blast"
+		},
+		"valor": 35,
+		"pergaminoComp": {
+			"hechizo": "rafaga_de_escarcha"
+		}
+	},
+	{
+		"id": "pergamino_curar_heridas",
+		"copiaDe": "pergamino",
+		"nombreComp": {
+			"nombre": "scroll of mend wounds",
+			"plural": "scrolls of mend wounds"
+		},
+		"valor": 20,
+		"pergaminoComp": {
+			"hechizo": "curar_heridas"
+		}
+	},
+	{
+		"id": "pergamino_purificar",
+		"copiaDe": "pergamino",
+		"nombreComp": {
+			"nombre": "scroll of cleanse",
+			"plural": "scrolls of cleanse"
+		},
+		"valor": 30,
+		"pergaminoComp": {
+			"hechizo": "purificar"
+		}
+	},
+	{
+		"id": "pergamino_ojos_de_gato",
+		"copiaDe": "pergamino",
+		"nombreComp": {
+			"nombre": "scroll of cat's eyes",
+			"plural": "scrolls of cat's eyes"
+		},
+		"valor": 20,
+		"pergaminoComp": {
+			"hechizo": "ojos_de_gato"
+		}
+	},
+	{
+		"id": "pergamino_aturdir",
+		"copiaDe": "pergamino",
+		"nombreComp": {
+			"nombre": "scroll of daze",
+			"plural": "scrolls of daze"
+		},
+		"valor": 25,
+		"pergaminoComp": {
+			"hechizo": "aturdir"
+		}
+	},
+	{
+		"id": "pergamino_piel_de_piedra",
+		"copiaDe": "pergamino",
+		"nombreComp": {
+			"nombre": "scroll of stoneskin",
+			"plural": "scrolls of stoneskin"
+		},
+		"valor": 25,
+		"pergaminoComp": {
+			"hechizo": "piel_de_piedra"
+		}
+	},
+	{
+		"id": "pergamino_moldear_tierra",
+		"copiaDe": "pergamino",
+		"nombreComp": {
+			"nombre": "scroll of shape earth",
+			"plural": "scrolls of shape earth"
+		},
+		"valor": 30,
+		"pergaminoComp": {
+			"hechizo": "moldear_tierra"
+		}
+	},
+	{
+		"id": "pergamino_temblor",
+		"copiaDe": "pergamino",
+		"nombreComp": {
+			"nombre": "scroll of tremor",
+			"plural": "scrolls of tremor"
+		},
+		"valor": 40,
+		"pergaminoComp": {
+			"hechizo": "temblor"
+		}
+	},
+	{
+		"id": "pergamino_debilitar",
+		"copiaDe": "pergamino",
+		"nombreComp": {
+			"nombre": "scroll of enfeeble",
+			"plural": "scrolls of enfeeble"
+		},
+		"valor": 25,
+		"pergaminoComp": {
+			"hechizo": "debilitar"
+		}
+	},
+	{
+		"id": "pergamino_toque_marchito",
+		"copiaDe": "pergamino",
+		"nombreComp": {
+			"nombre": "scroll of withering touch",
+			"plural": "scrolls of withering touch"
+		},
+		"valor": 20,
+		"pergaminoComp": {
+			"hechizo": "toque_marchito"
+		}
 	}
 ]

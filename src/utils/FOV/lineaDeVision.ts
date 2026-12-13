@@ -29,9 +29,9 @@ function lineaLibre(desde: PosicionGlobal, hasta: PosicionGlobal): boolean {
 
 /**
  * Los tiles de la línea de Bresenham de `desde` a `hasta`, sin el primero y con el último. Las posiciones tienen que
- * ser distintas y estar en el mismo nivel.
+ * ser distintas y estar en el mismo nivel. La usan también los hechizos de dirección (`magia/hechizos.ts`).
  */
-function linea(desde: PosicionGlobal, hasta: PosicionGlobal): Tile[] {
+export function linea(desde: PosicionGlobal, hasta: PosicionGlobal): Tile[] {
 	const dx = Math.abs(hasta.x - desde.x);
 	const dy = -Math.abs(hasta.y - desde.y);
 	const pasoX = desde.x < hasta.x ? 1 : -1;

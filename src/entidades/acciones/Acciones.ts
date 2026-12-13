@@ -1,5 +1,7 @@
 import type Tile from '../../mapa/Tile';
 import type Entidad from '../Entidad';
+import type Item from '../Item';
+import type { ComoLanzar } from '../magia/hechizos';
 import Abrir from './Abrir';
 import Accionar from './Accionar';
 import Apagar from './Apagar';
@@ -10,15 +12,18 @@ import Avanzar from './Avanzar';
 import Bump from './Bump';
 import { abrirConLlave, cerrarConLlave } from './Cerraduras';
 import Cerrar from './Cerrar';
+import { comprar, vender } from './Comerciar';
 import Descender from './Descender';
 import Destrabar from './Destrabar';
 import Desequipar from './Desequipar';
 import Disparar from './Disparar';
 import Encender from './Encender';
+import { aprenderHechizo, aprenderReceta, tomarLeccion } from './Ensenar';
 import Equipar from './Equipar';
 import Esperar from './Esperar';
 import GolpearPuerta from './GolpearPuerta';
 import Incendiar from './Incendiar';
+import Lanzar, { TiradasDeHechizo } from './Lanzar';
 import Morir from './Morir';
 import Recargar from './Recargar';
 import Recoger from './Recoger';
@@ -36,12 +41,15 @@ export default {
 	abrirConLlave: (actor: Entidad, tile: Tile): boolean => abrirConLlave(actor, tile),
 	accionar: (actor: Entidad, tile: Tile): boolean => Accionar(actor, tile),
 	apagar: Apagar,
+	aprenderReceta: (alumno: Entidad, maestro: Entidad, receta: string): boolean => aprenderReceta(alumno, maestro, receta),
+	aprenderHechizo: (alumno: Entidad, maestro: Entidad, hechizo: string): boolean => aprenderHechizo(alumno, maestro, hechizo),
 	arrojar: Arrojar,
 	ascender: Ascender,
 	atacar: Atacar,
 	avanzar: Avanzar,
 	bump: Bump,
 	cerrar: Cerrar,
+	comprar: (actor: Entidad, mercader: Entidad, item: Item, cantidad?: number): boolean => comprar(actor, mercader, item, cantidad),
 	cerrarConLlave: (actor: Entidad, tile: Tile): boolean => cerrarConLlave(actor, tile),
 	descender: Descender,
 	destrabar: (actor: Entidad, tile: Tile): boolean => Destrabar(actor, tile),
@@ -52,9 +60,12 @@ export default {
 	esperar: Esperar,
 	golpearPuerta: (actor: Entidad, tile: Tile): boolean => GolpearPuerta(actor, tile),
 	incendiar: Incendiar,
+	lanzar: (actor: Entidad, como: ComoLanzar, tile?: Tile, tiradas?: TiradasDeHechizo): boolean => Lanzar(actor, como, tile, tiradas),
 	morir: Morir,
 	recargar: Recargar,
 	recoger: Recoger,
 	soltar: Soltar,
+	tomarLeccion: (alumno: Entidad, maestro: Entidad, skill: string): boolean => tomarLeccion(alumno, maestro, skill),
 	usar: Usar,
+	vender: (actor: Entidad, mercader: Entidad, item: Item, cantidad?: number): boolean => vender(actor, mercader, item, cantidad),
 };

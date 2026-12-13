@@ -4,10 +4,13 @@ import { esquemaId } from './definiciones';
 import { esquemaActitud } from './facciones';
 import { z } from './zod';
 
+/** Lo más largo que puede ser el nombre de un personaje (CRC-4 de `specs/archivo/creacion-de-personaje.md`). */
+export const MAXIMO_DE_LETRAS_DEL_NOMBRE = 20;
+
 const textoNoVacio = z.string().regex(/\S/, { error: 'no puede estar vacío' });
 
 /** Un modificador de la raza: como los de los efectos, pero que cambie algo (ni una suma de 0 ni un multiplicador de 0). */
-const esquemaModificadorDeRaza = esquemaModificador.superRefine((modificador, contexto) => {
+export const esquemaModificadorDeRaza = esquemaModificador.superRefine((modificador, contexto) => {
 	if (modificador.valor === 0) {
 		contexto.addIssue({ code: 'custom', path: ['valor'], message: 'no puede ser 0' });
 	}
@@ -32,6 +35,10 @@ export const esquemaRaza = z.strictObject({
 	necesidades: z.record(esquemaId, z.number().nonnegative()).optional(),
 	/** La actitud de cada facción, por id, hacia los de esta raza: reemplaza a la que tendría con su facción. */
 	relaciones: z.record(esquemaId, esquemaActitud).optional(),
+	/** Sus traits innatos, por id (`traits.json`, spec `specs/archivo/traits.md`, TRD-2): los tiene todo actor de la raza, sin elegirlos. */
+	traits: z.array(esquemaId).optional(),
+	/** Nombres de ejemplo para el personaje (spec `specs/archivo/creacion-de-personaje.md`, CRD-4): el propuesto y el aleatorio salen de acá. */
+	nombres: z.array(z.string().regex(/\S/, { error: 'no puede estar vacío' }).max(MAXIMO_DE_LETRAS_DEL_NOMBRE)).optional(),
 });
 
 export type DatosRaza = z.infer<typeof esquemaRaza>;

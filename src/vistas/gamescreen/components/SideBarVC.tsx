@@ -4,7 +4,7 @@ import ConsolaVC from './ConsolaVC';
 import PanelDeActividad from './PanelDeActividad';
 import { PosicionLocal } from '../../../mapa/Posicion';
 import {
-	AccionPendiente, Apuntado, CombateMostrado, Construccion, EfectoMostrado, LuzMostrada, Mirada, NecesidadMostrada, SaludJugador, StatMostrado,
+	AccionPendiente, Apuntado, ClimaMostrado, CombateMostrado, Construccion, EfectoMostrado, LuzMostrada, ManaMostrado, Mirada, NecesidadMostrada, SaludJugador, StatMostrado, ZonaMostrada,
 	useStore
 } from '../../../store/store';
 import { textoDelEfecto } from '../utils/describirEfecto';
@@ -25,6 +25,7 @@ export default function SideBarVC(): React.JSX.Element {
 
 	const centroPantalla: PosicionLocal = useStore((state) => state.centroPantalla);
 	const salud: SaludJugador = useStore((state) => state.saludJugador);
+	const mana: ManaMostrado | null = useStore((state) => state.manaJugador);
 	const stats: StatMostrado[] = useStore((state) => state.statsJugador);
 	const efectos: EfectoMostrado[] = useStore((state) => state.efectosJugador);
 	const necesidades: NecesidadMostrada[] = useStore((state) => state.necesidadesJugador);
@@ -38,6 +39,9 @@ export default function SideBarVC(): React.JSX.Element {
 	const accionPendiente: AccionPendiente | null = useStore((state) => state.accionPendiente);
 	const itemsAqui: string[] = useStore((state) => state.itemsAqui);
 	const modo: ModoDePartida = useStore((state) => state.modoDePartida);
+	const nombre: string | null = useStore((state) => state.nombreJugador);
+	const zona: ZonaMostrada | null = useStore((state) => state.zonaJugador);
+	const clima: ClimaMostrado | null = useStore((state) => state.climaJugador);
 
 	/** En el modo explorador, después de morir (PART-6). Si no se puede, la consola dice por qué. */
 	function cargarUltimoGuardado(): void {
@@ -53,6 +57,7 @@ export default function SideBarVC(): React.JSX.Element {
 
 	return (
 		<div className="side-bar">
+			{ nombre && <div className="nombre-jugador">{ nombre }</div> }
 			{ partidaTerminada && (
 				<div className="partida-terminada">
 					You died
@@ -65,8 +70,11 @@ export default function SideBarVC(): React.JSX.Element {
 			) }
 			{ modo === 'explorador' && <div className="modo-de-partida" title="If you die, you can go back to the last save.">Explorer mode</div> }
 			{ posicion() }
+			{ zona && <div className="zona-jugador" title={ zona.descripcion }>{ zona.nombre }</div> }
+			{ zona?.lugar && <div className="zona-jugador lugar-jugador" title={ zona.lugar.descripcion }>{ zona.lugar.nombre }</div> }
 			<br />
 			<div title={ salud.explicacion }>Health { salud.actual } / { salud.max }</div>
+			{ mana && <div className="mana-jugador" title={ mana.explicacion }>Mana { mana.actual } / { mana.max }</div> }
 			{ stats.length > 0 && (
 				<div className="stats-jugador">
 					{ stats.map((stat) => <Atributo key={ stat.stat } stat={ stat } />) }
@@ -77,6 +85,9 @@ export default function SideBarVC(): React.JSX.Element {
 					<span>{ combate.ataque }</span> · <span title={ combate.explicacionArmadura }>{ combate.armadura }</span>
 					{ combate.distancia && <div>{ combate.distancia }</div> }
 				</div>
+			) }
+			{ clima?.abrigo && (
+				<div className={ `abrigo-jugador necesidad necesidad-nivel-${ clima.nivel ?? 0 }` } title={ clima.tituloAbrigo }>{ clima.abrigo }</div>
 			) }
 			{ necesidades.length > 0 && (
 				<div className="necesidades-jugador">
@@ -96,8 +107,10 @@ export default function SideBarVC(): React.JSX.Element {
 					)) }
 				</div>
 			) }
+			{ clima && <div className="fecha-jugador">{ clima.fecha }</div> }
 			{ hora }
 			<br />
+			{ clima && <div className="tiempo-jugador" title={ clima.tituloTiempo }>{ clima.tiempo }</div> }
 			{ luz && <div className="luz-jugador" title={ luz.titulo }>{ luz.texto }</div> }
 			<PanelDeActividad />
 			{ itemsAqui.length > 0 && <div className="items-aqui">Here: { itemsAqui.join(', ') }</div> }
@@ -122,11 +135,12 @@ export default function SideBarVC(): React.JSX.Element {
 }
 
 /**
- * El modo apuntar (DII-2 de `specs/archivo/ataques-a-distancia.md`): qué se dispara o se arroja, lo que hay en el tile del
+ * El modo apuntar (DII-2 de `specs/archivo/ataques-a-distancia.md`, HEZI-4 de `specs/archivo/mana-y-hechizos.md`): qué se dispara, se arroja o se lanza, lo que hay en el tile del
  * cursor, la chance de acertar o por qué no se puede, el alcance y las teclas del modo.
  */
 function PanelDeApuntado({ apuntado }: { apuntado: Apuntado }): React.JSX.Element {
-	const verbo = apuntado.tipo === 'disparar' ? 'shoot' : 'throw';
+	const verbo = { disparar: 'shoot', arrojar: 'throw', hechizo: 'cast' }[apuntado.tipo];
+	const comando = apuntado.tipo === 'hechizo' ? 'lanzar' : apuntado.tipo;
 	return (
 		<div className="mirada apuntado">
 			<div className="mirada-titulo">{ apuntado.titulo }</div>
@@ -136,7 +150,7 @@ function PanelDeApuntado({ apuntado }: { apuntado: Apuntado }): React.JSX.Elemen
 				: apuntado.chance && <div className="apuntado-chance">{ apuntado.chance }</div> }
 			<div>Range { apuntado.alcance }</div>
 			<div className="mirada-ayuda">
-				directions: move · Tab: next target · Enter / { teclaVisible(apuntado.tipo) }: { verbo } · { ESC }: cancel
+				directions: move · Tab: next target · Enter / { teclaVisible(comando) }: { verbo } · { ESC }: cancel
 			</div>
 		</div>
 	);

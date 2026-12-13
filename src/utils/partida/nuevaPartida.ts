@@ -1,4 +1,5 @@
 import EntidadFactory from '../../entidades/EntidadFactory';
+import { DEFINICION_DEL_PERSONAJE, EleccionDePersonaje, motivoContraLaCreacion } from '../../entidades/creacion/creacion';
 import { crearMundoInicial } from '../../mapa/builder/WorldBuilder';
 import { useStore } from '../../store/store';
 import { restaurarPartida } from './guardado';
@@ -10,14 +11,22 @@ export const RAZA_POR_DEFECTO = 'humano';
 
 /**
  * Descarta todo el estado de la partida anterior (singletons y consola) y arma una nueva en ese modo:
- * un jugador nuevo de esa raza, el mundo inicial y su FOV. No la guarda (ver `Partida.empezarNueva`).
+ * un jugador nuevo con lo elegido al crearlo (la raza, por defecto `RAZA_POR_DEFECTO`, el trasfondo, los atributos, los traits y
+ * el nombre), el mundo inicial y su FOV. No la guarda (ver `Partida.empezarNueva`). Con una elección inválida (CRC-5 de
+ * `specs/archivo/creacion-de-personaje.md`), lanza `Personaje inválido: <motivo>` sin tocar la partida en curso.
  */
-export function comenzarNuevaPartida(modo: ModoDePartida = 'normal', raza: string = RAZA_POR_DEFECTO): void {
+export function comenzarNuevaPartida(modo: ModoDePartida = 'normal', personaje: EleccionDePersonaje = {}): void {
+	const eleccion = { ...personaje, raza: personaje.raza ?? RAZA_POR_DEFECTO, nombre: personaje.nombre?.trim() };
+	const motivo = motivoContraLaCreacion(eleccion);
+	if (motivo) {
+		throw new Error(`Personaje inválido: ${ motivo }`);
+	}
+	const { raza, traits, atributos, trasfondo, nombre } = eleccion;
 	reiniciarEstadoDePartida();
 	usarModo(modo);
 	reiniciarVista(modo);
 	// El jugador se crea después de reiniciar el EventManager: crearEntidad lo agrega a la cola.
-	const jugador = EntidadFactory.crearEntidad('jugador', { raza });
+	const jugador = EntidadFactory.crearEntidad(DEFINICION_DEL_PERSONAJE, { raza, traits, atributos, trasfondo, nombre });
 	useStore.getState().usarComoPlayer(jugador);
 	// Ubica al jugador y calcula su FOV.
 	crearMundoInicial(jugador);

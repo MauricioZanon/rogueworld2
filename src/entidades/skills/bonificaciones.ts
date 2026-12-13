@@ -37,6 +37,8 @@ export function aplicaAhora(entidad: Entidad, skill: DatosSkill): boolean {
 				.some((item) => item?.armaduraComp?.skill === skill.id || item?.armaComp?.skill === skill.id);
 		case 'crafteo':
 			return entidad.crafteando === skill.id;
+		case 'hechizo':
+			return entidad.lanzando === skill.id;
 	}
 }
 

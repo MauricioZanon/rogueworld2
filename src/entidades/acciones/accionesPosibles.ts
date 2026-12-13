@@ -11,6 +11,7 @@ import type Item from '../Item';
 import { motivoParaNoRecolectar, recursoDe } from '../recoleccion';
 import { contenedorDe, motivoParaNoAlcanzar } from '../contenedores';
 import { desarmableDe, motivoParaNoDesarmar } from '../construccion/desarmar';
+import { NO_HAY_SANTUARIO, motivoParaMeditar, nombreDelSantuario, santuarioDe } from '../magia/santuarios';
 import { Stats } from '../stats/stats';
 import Acciones from './Acciones';
 import { textoDeRomper } from '../actividades/romper';
@@ -23,32 +24,35 @@ import {
 import { motivoParaNoCerrar } from './Cerrar';
 import { motivoParaNoDestrabar } from './Destrabar';
 import { motivoParaNoIncendiar } from './Incendiar';
-import { motivoParaNoAtacar } from './motivoParaNoAtacar';
+import { hablaCon, motivoParaNoHablar } from '../conversacion';
+import { Facciones } from '../Facciones';
+import { motivoParaNoAtacar, ofensaDeAtacar } from './motivoParaNoAtacar';
 import { cerraduraDe, comoAtravesar, puedeAbrir } from './puertas';
 
 /**
  * Lo que el jugador puede intentar sobre un tile. `mirar` es un modo de la vista, `arrojar` necesita que el jugador
- * elija qué (el inventario) y `abrirContenedor` abre la pantalla para pasar items (spec `specs/archivo/contenedores.md`, CTN-7):
- * la lógica no los ejecuta.
+ * elija qué (el inventario), `abrirContenedor` abre la pantalla para pasar items (spec `specs/archivo/contenedores.md`, CTN-7)
+ * y `hablar`, la conversación (ALDI-1 de `specs/archivo/aldeas-npc-y-comercio.md`): la lógica no los ejecuta.
  */
 export type IdAccion =
 	| 'caminar' | 'atacar' | 'disparar' | 'arrojar' | 'abrir' | 'cerrar' | 'recoger' | 'subir' | 'bajar' | 'esperar' | 'descansar' | 'beber'
 	| 'incendiar' | 'recolectar' | 'abrirConLlave' | 'cerrarConLlave' | 'destrabar' | 'forzarCerradura' | 'forzarConPalanca' | 'romper'
-	| 'accionar' | 'desarmar' | 'abrirContenedor' | 'mirar';
+	| 'accionar' | 'desarmar' | 'meditar' | 'abrirContenedor' | 'hablar' | 'mirar';
 
 /**
  * Las acciones que no consumen el turno al ejecutarse: preparan algo que el jugador hace en sus próximos turnos (el
  * camino del clic, una actividad).
  */
 export const ACCIONES_SIN_TURNO: readonly IdAccion[] = [
-	'caminar', 'descansar', 'beber', 'recolectar', 'forzarCerradura', 'forzarConPalanca', 'romper', 'desarmar',
+	'caminar', 'descansar', 'beber', 'recolectar', 'forzarCerradura', 'forzarConPalanca', 'romper', 'desarmar', 'meditar',
 ];
 
 /**
  * Una acción sobre un tile, con el texto para mostrarla. Si tiene `motivo`, no se puede hacer ahora, y el motivo
- * dice por qué, en una frase para el jugador.
+ * dice por qué, en una frase para el jugador. Si tiene `aviso`, se puede pero tiene consecuencias que el jugador tiene que
+ * confirmar (atacar a un neutral, REP-5 de `specs/archivo/aldeas-npc-y-comercio.md`): nunca es la acción por defecto.
  */
-export type AccionPosible = { id: IdAccion; texto: string; motivo?: string };
+export type AccionPosible = { id: IdAccion; texto: string; motivo?: string; aviso?: string };
 
 const LEJOS = 'It\'s too far away.';
 const ENCIMA = 'You have to stand on it.';
@@ -77,7 +81,9 @@ const NO_HAY: Record<IdAccion, AccionPosible> = {
 	romper: { id: 'romper', texto: 'Break it down', motivo: 'That can\'t be broken.' },
 	accionar: { id: 'accionar', texto: 'Work the mechanism', motivo: 'There\'s nothing to work there.' },
 	desarmar: { id: 'desarmar', texto: 'Take apart', motivo: 'There\'s nothing to take apart there.' },
+	meditar: { id: 'meditar', texto: 'Meditate', motivo: NO_HAY_SANTUARIO },
 	abrirContenedor: { id: 'abrirContenedor', texto: 'Open', motivo: 'There\'s nothing to open there.' },
+	hablar: { id: 'hablar', texto: 'Talk', motivo: 'There\'s nobody to talk to there.' },
 	mirar: { id: 'mirar', texto: 'Look' },
 };
 
@@ -115,12 +121,12 @@ export function accionesPosibles(actor: Entidad, tile: Tile): AccionPosible[] {
  * accidente (un clic en una pared de madera no la prende fuego; uno en una pared de piedra no se pone a minarla).
  */
 const NUNCA_POR_DEFECTO: readonly IdAccion[] = [
-	'mirar', 'arrojar', 'incendiar', 'recolectar', 'cerrarConLlave', 'forzarCerradura', 'forzarConPalanca', 'romper', 'desarmar',
+	'mirar', 'arrojar', 'incendiar', 'recolectar', 'cerrarConLlave', 'forzarCerradura', 'forzarConPalanca', 'romper', 'desarmar', 'meditar',
 ];
 
-/** La primera acción disponible que no sea de `NUNCA_POR_DEFECTO`, o `null`. */
+/** La primera acción disponible que no sea de `NUNCA_POR_DEFECTO` ni tenga un aviso, o `null`. */
 export function accionPorDefecto(acciones: AccionPosible[]): AccionPosible | null {
-	return acciones.find((accion) => !accion.motivo && !NUNCA_POR_DEFECTO.includes(accion.id)) ?? null;
+	return acciones.find((accion) => !accion.motivo && !accion.aviso && !NUNCA_POR_DEFECTO.includes(accion.id)) ?? null;
 }
 
 /**
@@ -176,7 +182,9 @@ export function ejecutarAccion(actor: Entidad, tile: Tile, id: IdAccion): boolea
 			const { parte, definicion } = desarmableDe(tile);
 			return Actividades.empezar(actor, 'desarmar', { origen: tile.posicion, parte, recurso: definicion.id });
 		}
+		case 'meditar': return Actividades.empezar(actor, 'meditar', { origen: tile.posicion, recurso: tile.feature.id });
 		case 'abrirContenedor': return false;
+		case 'hablar': return false;
 		case 'mirar': return false;
 	}
 }
@@ -205,6 +213,7 @@ function enElPropioTile(actor: Entidad, tile: Tile): AccionPosible[] {
 	}
 	acciones.push(...recolectar(actor, tile));
 	acciones.push(...accionar(actor, tile));
+	acciones.push(...meditar(actor, tile));
 	acciones.push(...desarmar(actor, tile));
 	return acciones;
 }
@@ -214,12 +223,19 @@ function enOtroTile(actor: Entidad, tile: Tile, distancia: number): AccionPosibl
 	const acciones: AccionPosible[] = [];
 	if (tile.actor) {
 		const nombre = tile.actor.nombreComp?.nombre ?? tile.actor.id;
-		const motivo = adyacente ? motivoParaNoAtacar(actor, tile.actor) : LEJOS;
-		acciones.push({ id: 'atacar', texto: `Attack the ${ nombre }`, motivo });
-		if (armaADistancia(actor)) {
-			acciones.push(disparar(actor, tile, nombre));
+		// Hablar va antes que atacar: es el clic sobre un aldeano (ALDI-1 de `specs/archivo/aldeas-npc-y-comercio.md`).
+		if (hablaCon(actor, tile.actor)) {
+			const motivo = motivoParaNoHablar(actor, tile.actor);
+			acciones.push({ id: 'hablar', texto: `Talk to the ${ nombre }`, ...(motivo ? { motivo } : {}) });
 		}
-		acciones.push({ id: 'arrojar', texto: `Throw something at the ${ nombre }…`, motivo: motivoParaArrojarle(actor, tile.actor) });
+		const motivo = adyacente ? motivoParaNoAtacar(actor, tile.actor) : LEJOS;
+		const aviso = avisoDeAtacar(actor, tile.actor);
+		const conAviso = (accion: AccionPosible): AccionPosible => (aviso && !accion.motivo ? { ...accion, aviso } : accion);
+		acciones.push(conAviso({ id: 'atacar', texto: `Attack the ${ nombre }`, motivo }));
+		if (armaADistancia(actor)) {
+			acciones.push(conAviso(disparar(actor, tile, nombre)));
+		}
+		acciones.push(conAviso({ id: 'arrojar', texto: `Throw something at the ${ nombre }…`, motivo: motivoParaArrojarle(actor, tile.actor) }));
 	}
 	if (tile.terreno?.abrir) {
 		acciones.push({ ...NO_HAY.abrir, motivo: adyacente ? motivoParaNoAbrir(actor, tile) : LEJOS });
@@ -244,6 +260,7 @@ function enOtroTile(actor: Entidad, tile: Tile, distancia: number): AccionPosibl
 	}
 	acciones.push(...recolectar(actor, tile));
 	acciones.push(...romper(actor, tile));
+	acciones.push(...meditar(actor, tile));
 	acciones.push(...desarmar(actor, tile));
 	if (!adyacente) acciones.push(...accionar(actor, tile));
 	if (adyacente && Fuego.puedeArder(tile)) {
@@ -277,6 +294,18 @@ function desarmar(actor: Entidad, tile: Tile): AccionPosible[] {
 		origen: tile.posicion, parte: desarmable.parte, recurso: desarmable.definicion.id,
 	});
 	const accion: AccionPosible = { id: 'desarmar', texto: `Take apart the ${ desarmable.definicion.nombreComp?.nombre ?? desarmable.definicion.id }` };
+	return [motivo ? { ...accion, motivo } : accion];
+}
+
+/**
+ * Meditar en el santuario del tile, si tiene uno (SAN-4 de `specs/archivo/aprender-hechizos.md`: `Meditate at the shrine of flame`), con el
+ * motivo si no se puede (lejos, nada que aprender). Empezarlo la pone en curso: sigue en los próximos turnos.
+ */
+function meditar(actor: Entidad, tile: Tile): AccionPosible[] {
+	const santuario = santuarioDe(tile);
+	if (!santuario) return [];
+	const motivo = motivoParaMeditar(actor, tile) ?? Actividades.motivoParaEmpezar(actor, 'meditar', { origen: tile.posicion, recurso: santuario.id });
+	const accion: AccionPosible = { id: 'meditar', texto: `Meditate at the ${ nombreDelSantuario(santuario) }` };
 	return [motivo ? { ...accion, motivo } : accion];
 }
 
@@ -349,6 +378,17 @@ function beber(actor: Entidad, tile: Tile): AccionPosible {
 	return { id: 'beber', texto: NO_HAY.beber.texto, motivo: Actividades.motivoParaEmpezar(actor, 'beber', { origen: tile.posicion }) };
 }
 
+/**
+ * Lo que pasa si el actor ataca al otro, si es una ofensa (REP-5): `The villagers will turn hostile.`, con el nombre de la
+ * facción ofendida. Si no, `undefined`.
+ */
+export function avisoDeAtacar(actor: Entidad, otro: Entidad): string | undefined {
+	const faccion = ofensaDeAtacar(actor, otro);
+	if (faccion === undefined) return undefined;
+	const nombre = Facciones.obtener(faccion)?.nombre ?? faccion;
+	return `The ${ nombre } will turn hostile.`;
+}
+
 /** Por qué no puede arrojarle algo al otro actor: no es su enemigo o no lleva nada que pueda arrojar. */
 function motivoParaArrojarle(actor: Entidad, otro: Entidad): string | undefined {
 	return motivoParaNoAtacar(actor, otro) ?? (algoParaArrojar(actor) ? undefined : 'You have nothing to throw.');
@@ -376,15 +416,19 @@ function motivoParaNoCaminar(actor: Entidad, tile: Tile): string | undefined {
  * Un camino hasta el tile solo por tiles que el actor recuerda (la memoria incluye los visibles): no revela el terreno
  * que no vio. Pasa por las puertas que el actor abre, les abre la cerradura con la llave o destraba de su lado (IAB-4 de
  * `specs/archivo/cerraduras-y-barreras.md`; nunca las rompe). Rodea el fuego que ve, salvo en el destino (FUE-4 de
- * `specs/archivo/luz-y-fuego.md`: si eligió entrar, entra). `null` si no hay.
+ * `specs/archivo/luz-y-fuego.md`: si eligió entrar, entra). No genera chunks: lo recordado ya existe. `maxNodos`: hasta cuántos tiles revisa (el
+ * viaje del mapa del mundo, MAPV-2 de `specs/archivo/mapa-del-mundo.md`, revisa muchos más). `evitar`: tiles que no pisa, salvo el destino (los
+ * ocupados, para rodearlos). `null` si no hay.
  */
-function caminoConocido(actor: Entidad, tile: Tile): Tile[] | null {
+export function caminoConocido(actor: Entidad, tile: Tile, maxNodos?: number, evitar?: (paso: Tile) => boolean): Tile[] | null {
 	const memoria = actor.visionComp?.memoria;
 	if (!memoria) return null;
 	const visibles = actor.visionComp.tilesVisibles;
 	const camino = aStar(obtenerGlobal(actor.posicion), obtenerGlobal(tile.posicion), {
-		puedePasar: (paso) => memoria.has(paso) && (paso === tile || !(visibles?.has(paso) && paso.quema())),
+		puedePasar: (paso) => memoria.has(paso) && (paso === tile || !((visibles?.has(paso) && paso.quema()) || evitar?.(paso))),
 		atravesar: atravesarPara(actor, { rompe: false }),
+		soloChunksGenerados: true,
+		...(maxNodos === undefined ? {} : { maxNodos }),
 	});
 	return camino?.map((posicion) => Mapa.obtenerTile(obtenerLocal(posicion))) ?? null;
 }

@@ -8,6 +8,7 @@ import { equiparItem } from '../controllers/controlEquipo';
 import {
 	arrojarItem, cerrarInventario, encenderItem, leerItem, recargarItem, resolverTeclaDelInventario, soltarItem, usarItem
 } from '../controllers/controlInventario';
+import { lanzarItem } from '../controllers/lanzar';
 import { IdComando, teclasDe } from '../controllers/teclas';
 
 /** El peso con un decimal como máximo: las sumas de decimales dejan restos (0.30000000000000004). */
@@ -41,7 +42,7 @@ const ACCIONES_DE_USO: Record<VerboDeUso, { texto: string; comando: IdComando }>
  * El inventario (VENT-5): los items con sus letras y el peso; al resaltar uno se ve su descripción (USOI-4) en una
  * columna al lado de la lista, como en la pantalla del personaje: la ventana tiene un tamaño fijo. Viendo,
  * elegir un item muestra sus acciones (comer, beber o usar, si es usable (USOI-3); leer, si se lee (API-2 de
- * `specs/archivo/aprender-recetas.md`); equipar, si es equipable, con lo
+ * `specs/archivo/aprender-recetas.md`); lanzar, si es un pergamino (HEZI-5 de `specs/archivo/mana-y-hechizos.md`); equipar, si es equipable, con lo
  * que cambiaría mientras está resaltada (EQI-3, EQI-4), y soltar) en otra lista, que recibe las teclas antes que la de
  * los items; soltando, elegirlo lo suelta; usando o comiendo, solo están los usables o lo que se come y se bebe
  * (los que no se pueden usar ahora, deshabilitados con el motivo), y elegirlo lo usa (USOI-2). Soltar una pila de más
@@ -63,7 +64,7 @@ export default function VentanaInventario({ vista }: Props): React.JSX.Element {
 		letra: item.letra,
 		texto: <><span style={ { color: item.color } }>{ item.simbolo }</span> { item.nombre }</>,
 		detalle: item.descripcion,
-		...(usando ? { motivo: item.uso ? item.uso.motivo : item.lectura?.motivo } : {}),
+		...(usando ? { motivo: item.uso?.motivo ?? item.lectura?.motivo ?? item.pergamino?.motivo } : {}),
 		...(vista.modo === 'arrojar' ? { motivo: item.arrojar?.motivo } : {}),
 	}));
 
@@ -74,6 +75,12 @@ export default function VentanaInventario({ vista }: Props): React.JSX.Element {
 			: []),
 		...(itemElegido?.lectura
 			? [{ id: 'leer', texto: 'Read', teclas: teclasDe('usar'), motivo: itemElegido.lectura.motivo }]
+			: []),
+		...(itemElegido?.pergamino
+			? [{ id: 'lanzar', texto: 'Cast', teclas: teclasDe('lanzar'), motivo: itemElegido.pergamino.motivo }]
+			: []),
+		...(itemElegido?.estudio
+			? [{ id: 'leer', texto: 'Study', motivo: itemElegido.estudio.motivo }]
 			: []),
 		...(itemElegido?.luz
 			? [{ id: 'encender', texto: 'Light', teclas: teclasDe('luz'), motivo: itemElegido.luz.motivo }]
@@ -93,6 +100,8 @@ export default function VentanaInventario({ vista }: Props): React.JSX.Element {
 			usarItem(elegido);
 		} else if (opcion.id === 'leer') {
 			leerItem(elegido);
+		} else if (opcion.id === 'lanzar') {
+			lanzarItem(elegido);
 		} else if (opcion.id === 'encender') {
 			encenderItem(elegido);
 		} else if (opcion.id === 'recargar') {
@@ -123,6 +132,8 @@ export default function VentanaInventario({ vista }: Props): React.JSX.Element {
 			arrojarItem(indice, vista.objetivo?.posicion);
 		} else if (usando && vista.items.find((item) => item.indice === indice)?.lectura) {
 			leerItem(indice);
+		} else if (usando && vista.items.find((item) => item.indice === indice)?.pergamino) {
+			lanzarItem(indice);
 		} else if (usando) {
 			usarItem(indice);
 		} else {

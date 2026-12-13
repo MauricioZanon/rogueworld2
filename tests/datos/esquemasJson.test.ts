@@ -32,8 +32,8 @@ describe('JSON Schema de los datos', () => {
 		expect(versionados.sort()).toEqual(Object.keys(esquemas).map((nombre) => `${ nombre }.schema.json`).sort());
 	});
 
-	test('uno por tipo de datos, más el de las facciones, el de los efectos, el de las skills, el de las necesidades, el de las recetas y el de las razas', () => {
-		expect(Object.keys(esquemas).sort()).toEqual(['actores', 'efectos', 'facciones', 'features', 'items', 'necesidades', 'razas', 'recetas', 'skills', 'terrenos']);
+	test('uno por tipo de datos, más el de las facciones, el de los efectos, el de las skills, el de las necesidades, el de las recetas, el de las razas, el de los traits, el de los trasfondos, el de los personajes armados, el de los biomas, el de las locaciones y el de los hechizos', () => {
+		expect(Object.keys(esquemas).sort()).toEqual(['actores', 'biomas', 'efectos', 'facciones', 'features', 'hechizos', 'items', 'locaciones', 'necesidades', 'personajes', 'razas', 'recetas', 'skills', 'terrenos', 'traits', 'trasfondos']);
 	});
 
 	test('el de los terrenos | rechaza campos desconocidos y exige el formato del id', () => {

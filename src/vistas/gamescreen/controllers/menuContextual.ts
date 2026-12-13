@@ -52,9 +52,12 @@ export function abrirMenuContextual(tile: Tile, punto?: PuntoEnElMapa): void {
 	useStore.getState().setVentana({ tipo: 'menuContextual', posicion: { ...tile.posicion }, ...(punto ? { punto: { ...punto } } : {}) });
 }
 
-/** Las acciones por las que un tile cuenta para el comando interactuar: lo que se hace con puertas y mecanismos. */
+/**
+ * Las acciones por las que un tile cuenta para el comando interactuar: lo que se hace con puertas, mecanismos y santuarios (APHI-5
+ * de `specs/archivo/aprender-hechizos.md`).
+ */
 const ACCIONES_DE_INTERACCION: ReadonlySet<IdAccion> = new Set<IdAccion>([
-	'abrir', 'cerrar', 'abrirConLlave', 'cerrarConLlave', 'destrabar', 'forzarCerradura', 'forzarConPalanca', 'romper', 'accionar',
+	'abrir', 'cerrar', 'abrirConLlave', 'cerrarConLlave', 'destrabar', 'forzarCerradura', 'forzarConPalanca', 'romper', 'accionar', 'meditar',
 ]);
 
 /**
@@ -111,6 +114,8 @@ export function opcionesDelMenu(posicion: PosicionLocal): Opcion[] {
 			texto: accion.texto,
 			teclas: comando ? teclasDe(comando) : undefined,
 			motivo: terminada ? PARTIDA_TERMINADA : accion.motivo,
+			// Lo que pasa si se hace (atacar a un neutral, ALDI-5 de `specs/archivo/aldeas-npc-y-comercio.md`): pide confirmación.
+			...(accion.aviso && !terminada ? { detalle: [accion.aviso] } : {}),
 		};
 		if (accion.id !== 'recoger' || accion.motivo) return [opcion];
 		const opciones = [opcion];

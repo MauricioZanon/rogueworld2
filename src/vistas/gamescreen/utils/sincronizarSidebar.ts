@@ -1,30 +1,54 @@
 import { Stats } from '../../../entidades/stats/stats';
 import Mapa from '../../../mapa/Mapa';
 import { sonIguales } from '../../../mapa/Posicion';
-import { EfectoMostrado, StatMostrado, useStore } from '../../../store/store';
+import { ClimaMostrado, EfectoMostrado, StatMostrado, useStore } from '../../../store/store';
 import { EventManager } from '../../../utils/event-manager/eventManager';
 import { Tiempo } from '../../../utils/tiempo/Tiempo';
+import { Mana } from '../../../entidades/magia/mana';
 import { motivosDeLaBarra, sonLosMismosMotivos } from '../controllers/barraDeAcciones';
+import { hechizosParaLaBarra, sonLosMismosHechizos } from '../controllers/lanzar';
 import { actividadParaElSidebar, sonLaMismaActividad } from './describirActividad';
+import { climaParaElSidebar } from './describirClima';
 import { efectosParaElSidebar } from './describirEfecto';
 import { necesidadesParaElSidebar, sonLasMismasNecesidades } from './describirNecesidades';
 import { combateParaElSidebar } from './describirEquipo';
 import { describirStat, statsParaElSidebar } from './describirStat';
 import { luzParaElSidebar } from './describirLuz';
 import { describirParaElJugador } from './describirTile';
+import { zonaParaElSidebar } from './describirZona';
 
 /**
- * Copia al store lo que muestra el sidebar y cambia fuera de React: la posición, la vida, los atributos, los efectos y
- * la actividad y la luz del jugador, la hora del juego, si la partida terminó, los items del tile del jugador, lo que hay en el tile que se mira y qué
+ * El bioma de la zona del jugador (BIOI-1 de `specs/archivo/biomas.md`) y la locación en la que está (LOCI-2 de
+ * `specs/archivo/locaciones-procedurales.md`); solo escribe si cambió. Se calcula en cada frame: son tres valores de ruido y, con la caché de
+ * las regiones, nueve búsquedas en un mapa; depende también de la semilla (otra partida en la misma posición).
+ */
+function sincronizarZona(): void {
+	const estado = useStore.getState();
+	const zona = zonaParaElSidebar(estado.player?.posicion);
+	const actual = estado.zonaJugador;
+	if (zona?.nombre !== actual?.nombre || zona?.descripcion !== actual?.descripcion
+		|| zona?.lugar?.nombre !== actual?.lugar?.nombre || zona?.lugar?.descripcion !== actual?.lugar?.descripcion) {
+		estado.setZonaJugador(zona);
+	}
+}
+
+/**
+ * Copia al store lo que muestra el sidebar y cambia fuera de React: la posición, la zona, la vida, los atributos, los efectos y
+ * la actividad, la luz, el maná y los hechizos del jugador, la hora del juego, si la partida terminó, los items del tile del jugador, lo que hay en el tile que se mira y qué
  * botones de la barra de acciones se pueden usar. Lo llama el game loop en cada frame.
  * Solo actualiza lo que cambió: así React no re-renderiza el sidebar en cada frame.
  */
 export function sincronizarSidebar(): void {
 	const estado = useStore.getState();
 	const { player } = estado;
+	const nombre = player?.nombrePropio ?? null;
+	if (nombre !== estado.nombreJugador) {
+		estado.setNombreJugador(nombre);
+	}
 	if (player?.posicion && !sonIguales(player.posicion, estado.centroPantalla)) {
 		estado.setCentroPantalla({ ...player.posicion });
 	}
+	sincronizarZona();
 	const salud = player?.statsComp?.salud;
 	// Hacia arriba: con la regeneración la salud tiene decimales, y un jugador vivo nunca muestra 0.
 	const saludVisible = salud ? Math.ceil(salud.actual) : 0;
@@ -36,12 +60,14 @@ export function sincronizarSidebar(): void {
 			estado.setSaludJugador({ actual: saludVisible, max: maxima, explicacion });
 		}
 	}
+	sincronizarMana();
 	sincronizarStats();
 	sincronizarCombate();
 	sincronizarEfectos();
 	sincronizarNecesidades();
 	sincronizarActividad();
 	sincronizarLuz();
+	sincronizarClima();
 	const horaActual = Tiempo.obtenerHora();
 	if (horaActual !== estado.hora) {
 		estado.setHora(horaActual);
@@ -54,6 +80,33 @@ export function sincronizarSidebar(): void {
 	sincronizarApuntado();
 	sincronizarConstruccion();
 	sincronizarBarra();
+	sincronizarHechizos();
+}
+
+/**
+ * El maná del jugador (HEZI-1 de `specs/archivo/mana-y-hechizos.md`), hacia abajo (se recupera con decimales), con el máximo y la recuperación
+ * en la explicación.
+ */
+function sincronizarMana(): void {
+	const { player, manaJugador, setManaJugador } = useStore.getState();
+	if (!player?.statsComp) return;
+	const mana = {
+		actual: Math.floor(Mana.actual(player)),
+		max: Mana.maximo(player),
+		explicacion: `${ describirStat(player, 'manaMaximo') }. Recovers ${ Stats.valor(player, 'regeneracionDeMana') } per minute.`,
+	};
+	if (mana.actual !== manaJugador?.actual || mana.max !== manaJugador?.max || mana.explicacion !== manaJugador?.explicacion) {
+		setManaJugador(mana);
+	}
+}
+
+/** Los botones de la barra de hechizos (HEZI-2): cambian con los pergaminos, el maná y la luz. */
+function sincronizarHechizos(): void {
+	const { player, hechizosDeLaBarra, setHechizosDeLaBarra } = useStore.getState();
+	const hechizos = hechizosParaLaBarra(player);
+	if (!sonLosMismosHechizos(hechizos, hechizosDeLaBarra)) {
+		setHechizosDeLaBarra(hechizos);
+	}
 }
 
 /** Con qué ve el jugador (LUZI-6 de `specs/archivo/luz-y-fuego.md`): cambia con su luz, la hora y las fuentes cercanas. */
@@ -64,6 +117,25 @@ function sincronizarLuz(): void {
 	if (luz.texto !== luzJugador?.texto || luz.titulo !== luzJugador?.titulo) {
 		setLuzJugador(luz);
 	}
+}
+
+/**
+ * La fecha, el tiempo y el abrigo del jugador (CLII-1 de `specs/archivo/clima-y-temperatura.md`): cambian con el reloj, el lugar, la ropa y
+ * el fuego, pero el texto (con las temperaturas enteras) solo cada tanto.
+ */
+function sincronizarClima(): void {
+	const { player, climaJugador, setClimaJugador } = useStore.getState();
+	if (!player?.posicion) return;
+	const clima = climaParaElSidebar(player);
+	if (!sonElMismoClima(clima, climaJugador)) {
+		setClimaJugador(clima);
+	}
+}
+
+function sonElMismoClima(a: ClimaMostrado | null, b: ClimaMostrado | null): boolean {
+	if (!a || !b) return a === b;
+	return a.fecha === b.fecha && a.tiempo === b.tiempo && a.tituloTiempo === b.tituloTiempo && a.abrigo === b.abrigo
+		&& a.tituloAbrigo === b.tituloAbrigo && a.nivel === b.nivel && a.grave === b.grave;
 }
 
 /** Los atributos del jugador, con su explicación: cambian con los modificadores. */

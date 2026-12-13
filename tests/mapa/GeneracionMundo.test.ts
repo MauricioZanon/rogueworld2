@@ -275,7 +275,7 @@ describe('mundo inicial', () => {
 		// El terreno de un chunk depende solo de la semilla y sus coordenadas: este es el de antes del claro.
 		const natural = crearChunk({ cx: 0, cy: 0, cz: 0 });
 
-		// Las filas 8 y 9 son el muestrario; el claro va de (8,8) a (24,13).
+		// Las filas 8 y 9 son el muestrario; el claro va de (5,8) a (24,13).
 		for (let tx = 8; tx <= 24; tx++) {
 			for (let ty = 10; ty <= 13; ty++) {
 				const antes = natural.obtenerTile({ tx, ty }).terreno;

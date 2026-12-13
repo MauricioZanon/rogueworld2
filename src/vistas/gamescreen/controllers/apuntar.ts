@@ -1,9 +1,14 @@
 import Acciones from '../../../entidades/acciones/Acciones';
+import { avisoDeAtacar } from '../../../entidades/acciones/accionesPosibles';
+import { motivoParaNoLanzar } from '../../../entidades/acciones/Lanzar';
 import {
 	alcanceDeArrojar, armaADistancia, ataqueParaApuntar, chanceADistancia, motivoParaNoArrojar, motivoParaNoDisparar, municionPara
 } from '../../../entidades/distancia';
 import Entidad from '../../../entidades/Entidad';
 import type Item from '../../../entidades/Item';
+import { alcanzados, chanceDeLanzar, esDañino } from '../../../entidades/magia/hechizos';
+import { comoLanzar, hechizosDeLaBarra } from '../../../entidades/magia/pergaminos';
+import { RegistroDeHechizos } from '../../../entidades/magia/RegistroDeHechizos';
 import { enemigosVisibles } from '../../../entidades/vigilancia';
 import { Direccion } from '../../../mapa/Direcciones';
 import Mapa from '../../../mapa/Mapa';
@@ -14,16 +19,18 @@ import { EventManager } from '../../../utils/event-manager/eventManager';
 import { trayectoria } from '../../../utils/FOV/FOV';
 import { describirParaElJugador } from '../utils/describirTile';
 import { MensajeConsola } from '../utils/MensajeConsola';
+import { avisoAlAtacarEn, pedirConfirmacionDeAtaque, pedirConfirmacionDeHechizo } from './confirmarAtaque';
+import { IdComando } from './teclas';
 
 /**
  * El modo apuntar (spec `specs/archivo/ataques-a-distancia.md`, APU-3 a APU-5): disparar con el arma de la mano (tecla f) o
  * arrojar un item (tecla t, después de elegirlo en el inventario). El cursor se mueve con las teclas de movimiento o
- * el mouse, Tab pasa al siguiente enemigo visible, y confirmar dispara o arroja al tile del cursor. Todo lo que muestran
- * el mapa y el sidebar está en `apuntado` del store.
+ * el mouse, Tab pasa al siguiente enemigo visible, y confirmar dispara o arroja al tile del cursor. También apunta los
+ * hechizos (HEZI-4 de `specs/archivo/mana-y-hechizos.md`). Todo lo que muestran el mapa y el sidebar está en `apuntado` del store.
  */
 
-/** Qué se está apuntando: disparar o arrojar el item en esa posición del inventario. */
-type Modo = Pick<Apuntado, 'tipo' | 'indiceItem'>;
+/** Qué se está apuntando: disparar, arrojar el item en esa posición del inventario o lanzar el hechizo. */
+type Modo = Pick<Apuntado, 'tipo' | 'indiceItem' | 'hechizo'>;
 
 /** El último actor al que el jugador le disparó o le arrojó algo: el cursor empieza en él si lo sigue viendo. */
 let ultimoObjetivo: Entidad | null = null;
@@ -70,11 +77,31 @@ export function empezarAArrojar(indice: number): void {
 	apuntar({ tipo: 'arrojar', indiceItem: indice }, posicionInicial(player));
 }
 
+/**
+ * Lanzar un hechizo que no es propio (HEZI-4): entra en el modo apuntar, con el cursor en el último objetivo o en el enemigo más
+ * cercano si el hechizo es dañino, y si no en el jugador. No mira si se puede lanzar: eso lo hace `empezarALanzar` (`lanzar.ts`).
+ */
+export function empezarAApuntarHechizo(idHechizo: string): void {
+	const { player } = useStore.getState();
+	const hechizo = RegistroDeHechizos.obtener(idHechizo);
+	apuntar({ tipo: 'hechizo', hechizo: idHechizo }, esDañino(hechizo) ? posicionInicial(player) : player.posicion);
+}
+
+/**
+ * Los comandos cuya tecla confirma el modo (o, con su botón, lo cancela): el de disparar o arrojar o, lanzando, `lanzar` y el del
+ * lugar del hechizo en la barra.
+ */
+export function comandosDelApuntado(apuntado: Apuntado): IdComando[] {
+	if (apuntado.tipo !== 'hechizo') return [apuntado.tipo];
+	const lugar = hechizosDeLaBarra(useStore.getState().player).findIndex(({ hechizo }) => hechizo.id === apuntado.hechizo);
+	return lugar < 0 ? ['lanzar'] : ['lanzar', `hechizo_${ lugar + 1 }` as IdComando];
+}
+
 /** Pone el cursor del modo apuntar en esa posición, con todo lo que se muestra. Fuera del modo no hace nada. */
 export function apuntarA(posicion: PosicionLocal): void {
 	const { apuntado } = useStore.getState();
 	if (!apuntado) return;
-	apuntar({ tipo: apuntado.tipo, indiceItem: apuntado.indiceItem }, posicion);
+	apuntar({ tipo: apuntado.tipo, indiceItem: apuntado.indiceItem, hechizo: apuntado.hechizo }, posicion);
 }
 
 /** Mueve el cursor un tile en esa dirección. */
@@ -108,10 +135,43 @@ export function confirmarApuntado(): void {
 		return;
 	}
 	setApuntado(null);
+	if (apuntado.tipo === 'hechizo') {
+		confirmarHechizo(player, apuntado.hechizo, tile);
+		return;
+	}
+	// A un neutral, antes se confirma (ALDI-5 de `specs/archivo/aldeas-npc-y-comercio.md`).
+	const aviso = avisoAlAtacarEn(player, tile.posicion);
+	if (aviso) {
+		pedirConfirmacionDeAtaque(apuntado.tipo, tile.posicion, aviso, apuntado.tipo === 'arrojar' ? apuntado.indiceItem : undefined);
+		return;
+	}
 	if (tile.actor) recordarObjetivo(tile.actor);
 	EventManager.accionDelJugador((jugador) => (apuntado.tipo === 'disparar'
 		? Acciones.disparar(jugador, tile)
 		: Acciones.arrojar(jugador, item, tile)));
+}
+
+/**
+ * Lanza el hechizo al tile, en el turno del jugador. Uno dañino que alcanzaría a un neutral pide confirmación antes (como
+ * atacarlo: ALDI-5 de `specs/archivo/aldeas-npc-y-comercio.md`).
+ */
+function confirmarHechizo(jugador: Entidad, idHechizo: string, tile: Tile): void {
+	const hechizo = RegistroDeHechizos.obtener(idHechizo);
+	const actores = esDañino(hechizo) ? alcanzados(jugador, hechizo, tile).actores : [];
+	const neutral = actores.find((actor) => actor !== jugador && avisoDeAtacar(jugador, actor));
+	if (neutral) {
+		pedirConfirmacionDeHechizo(hechizo, tile.posicion, neutral, avisoDeAtacar(jugador, neutral));
+		return;
+	}
+	lanzarConfirmado(idHechizo, tile.posicion);
+}
+
+/** Lanza el hechizo al tile en esa posición, en el turno del jugador (también al aceptar la confirmación). */
+export function lanzarConfirmado(idHechizo: string, posicion: PosicionLocal): void {
+	if (!EventManager.esTurnoDelJugador()) return;
+	const tile = Mapa.obtenerTile(posicion);
+	if (tile.actor && esDañino(RegistroDeHechizos.obtener(idHechizo))) recordarObjetivo(tile.actor);
+	EventManager.accionDelJugador((jugador) => Acciones.lanzar(jugador, comoLanzar(jugador, idHechizo), tile));
 }
 
 /** Sale del modo apuntar sin hacer nada. */
@@ -140,12 +200,17 @@ function itemDelModo(jugador: Entidad, modo: Modo): Item | undefined {
 
 function motivoDelModo(jugador: Entidad, modo: Modo, tile: Tile, item: Item | undefined): string | undefined {
 	if (modo.tipo === 'disparar') return motivoParaNoDisparar(jugador, tile);
+	if (modo.tipo === 'hechizo') return motivoParaNoLanzar(jugador, comoLanzar(jugador, modo.hechizo), tile);
 	return item ? motivoParaNoArrojar(jugador, item, tile) : 'You aren\'t carrying it.';
 }
 
 /** Arma el modo con el cursor en esa posición: la trayectoria, el título, el objetivo, la chance o el motivo y el alcance. */
 function apuntar(modo: Modo, posicion: PosicionLocal): void {
 	const { player, setApuntado } = useStore.getState();
+	if (modo.tipo === 'hechizo') {
+		apuntarHechizo(player, modo, posicion);
+		return;
+	}
 	const tile = Mapa.obtenerTile(posicion);
 	const item = itemDelModo(player, modo);
 	const motivo = motivoDelModo(player, modo, tile, item);
@@ -160,6 +225,27 @@ function apuntar(modo: Modo, posicion: PosicionLocal): void {
 		...(chance ? { chance } : {}),
 		...(motivo ? { motivo } : {}),
 		alcance: alcanceDelModo(player, modo, item),
+	});
+}
+
+/**
+ * El modo apuntar de un hechizo (HEZI-4): `Casting: fire dart (scroll)`, lo que hay en el tile, la chance de lanzarlo (`55% to cast`) o
+ * por qué no, el alcance y lo que alcanzaría (`area`). Sin trayectoria: la magia no se ataja.
+ */
+function apuntarHechizo(jugador: Entidad, modo: Modo, posicion: PosicionLocal): void {
+	const hechizo = RegistroDeHechizos.obtener(modo.hechizo);
+	const tile = Mapa.obtenerTile(posicion);
+	const como = comoLanzar(jugador, hechizo.id);
+	const motivo = motivoParaNoLanzar(jugador, como, tile);
+	useStore.getState().setApuntado({
+		...modo,
+		posicion: { ...posicion },
+		trayectoria: [],
+		area: alcanzados(jugador, hechizo, tile).tiles.map((alcanzado) => ({ ...alcanzado.posicion })),
+		titulo: `Casting: ${ hechizo.nombre }${ como.pergamino ? ' (scroll)' : '' }`,
+		descripcion: describirParaElJugador(posicion, jugador),
+		...(motivo ? { motivo } : { chance: `${ chanceDeLanzar(jugador, hechizo) }% to cast` }),
+		alcance: hechizo.alcance ?? 0,
 	});
 }
 

@@ -1,5 +1,17 @@
 [
 	{
+		"id": "santuario",
+		"abstracto": true,
+		"tipo": "FEATURE",
+		"nombreComp": {
+			"nombre": "shrine"
+		},
+		"renderComp": {
+			"simbolo": "Ω",
+			"colorSimbolo": "#d0d0d0"
+		}
+	},
+	{
 		"id": "escalera_bajada",
 		"tipo": "FEATURE",
 		"nombreComp": {
@@ -89,6 +101,10 @@
 		],
 		"luzComp": {
 			"radio": 3
+		},
+		"calor": {
+			"grados": 20,
+			"radio": 2
 		}
 	},
 	{
@@ -115,6 +131,10 @@
 					"cantidad": 3
 				}
 			]
+		},
+		"calor": {
+			"grados": 15,
+			"radio": 3
 		}
 	},
 	{
@@ -132,6 +152,10 @@
 		],
 		"luzComp": {
 			"radio": 5
+		},
+		"calor": {
+			"grados": 12,
+			"radio": 2
 		}
 	},
 	{
@@ -238,6 +262,31 @@
 			"da": [
 				{
 					"id": "piedra",
+					"cantidad": {
+						"min": 2,
+						"max": 4
+					}
+				}
+			]
+		}
+	},
+	{
+		"id": "juncos",
+		"tipo": "FEATURE",
+		"nombreComp": {
+			"nombre": "reeds"
+		},
+		"renderComp": {
+			"simbolo": "|",
+			"colorSimbolo": "#a8b45a"
+		},
+		"recoleccion": {
+			"accion": "Pull up the reeds",
+			"gerundio": "Pulling up reeds",
+			"tiempo": 30,
+			"da": [
+				{
+					"id": "fibra",
 					"cantidad": {
 						"min": 2,
 						"max": 4
@@ -361,6 +410,10 @@
 					"cantidad": 6
 				}
 			]
+		},
+		"calor": {
+			"grados": 10,
+			"radio": 2
 		}
 	},
 	{
@@ -434,6 +487,21 @@
 		}
 	},
 	{
+		"id": "cofre_bandidos",
+		"copiaDe": "cofre_cerrado",
+		"nombreComp": {
+			"nombre": "iron-bound chest"
+		},
+		"renderComp": {
+			"simbolo": "≡",
+			"colorSimbolo": "#9aa0a8"
+		},
+		"cerradura": {
+			"llave": "llave_bandidos",
+			"dificultad": 30
+		}
+	},
+	{
 		"id": "cofre_roto",
 		"tipo": "FEATURE",
 		"nombreComp": {
@@ -482,6 +550,86 @@
 				{
 					"id": "tronco"
 				}
+			]
+		}
+	},
+	{
+		"id": "santuario_elementos",
+		"copiaDe": "santuario",
+		"nombreComp": {
+			"nombre": "shrine of flame"
+		},
+		"renderComp": {
+			"simbolo": "Ω",
+			"colorSimbolo": "#ff8c42"
+		},
+		"santuario": {
+			"hechizos": [
+				"bola_de_fuego"
+			]
+		}
+	},
+	{
+		"id": "santuario_vida",
+		"copiaDe": "santuario",
+		"nombreComp": {
+			"nombre": "shrine of life"
+		},
+		"renderComp": {
+			"simbolo": "Ω",
+			"colorSimbolo": "#7fdf8f"
+		},
+		"santuario": {
+			"hechizos": [
+				"renovacion"
+			]
+		}
+	},
+	{
+		"id": "santuario_mente",
+		"copiaDe": "santuario",
+		"nombreComp": {
+			"nombre": "shrine of thought"
+		},
+		"renderComp": {
+			"simbolo": "Ω",
+			"colorSimbolo": "#9fb4ff"
+		},
+		"santuario": {
+			"hechizos": [
+				"onda_mental"
+			]
+		}
+	},
+	{
+		"id": "santuario_tierra",
+		"copiaDe": "santuario",
+		"nombreComp": {
+			"nombre": "shrine of stone"
+		},
+		"renderComp": {
+			"simbolo": "Ω",
+			"colorSimbolo": "#c8a878"
+		},
+		"santuario": {
+			"hechizos": [
+				"terremoto"
+			]
+		}
+	},
+	{
+		"id": "santuario_sombra",
+		"copiaDe": "santuario",
+		"nombreComp": {
+			"nombre": "shrine of shadow"
+		},
+		"renderComp": {
+			"simbolo": "Ω",
+			"colorSimbolo": "#a070c0"
+		},
+		"santuario": {
+			"hechizos": [
+				"plaga"
 			]
 		}
 	}

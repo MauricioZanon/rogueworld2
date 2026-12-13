@@ -9,7 +9,8 @@
 		"relaciones": {
 			"jugador": "hostil",
 			"no_muertos": "hostil",
-			"aldeanos": "hostil"
+			"aldeanos": "hostil",
+			"bandidos": "hostil"
 		}
 	},
 	{
@@ -31,6 +32,15 @@
 		"actitudPorDefecto": "hostil",
 		"relaciones": {
 			"fauna": "neutral"
+		}
+	},
+	{
+		"id": "bandidos",
+		"nombre": "bandits",
+		"relaciones": {
+			"jugador": "hostil",
+			"aldeanos": "hostil",
+			"goblins": "hostil"
 		}
 	}
 ]

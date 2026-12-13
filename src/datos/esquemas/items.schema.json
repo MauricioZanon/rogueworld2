@@ -136,7 +136,12 @@
 												"aprendizaje",
 												"ritmoDeRecoleccion",
 												"forzarCerraduras",
-												"ritmoDeCrafteo"
+												"ritmoDeCrafteo",
+												"alerta",
+												"abrigo",
+												"manaMaximo",
+												"regeneracionDeMana",
+												"lanzarHechizos"
 											]
 										},
 										"tipo": {
@@ -277,6 +282,9 @@
 								"minimum": 0,
 								"maximum": 9007199254740991
 							},
+							"abrigo": {
+								"type": "number"
+							},
 							"modificadores": {
 								"type": "array",
 								"items": {
@@ -303,7 +311,12 @@
 												"aprendizaje",
 												"ritmoDeRecoleccion",
 												"forzarCerraduras",
-												"ritmoDeCrafteo"
+												"ritmoDeCrafteo",
+												"alerta",
+												"abrigo",
+												"manaMaximo",
+												"regeneracionDeMana",
+												"lanzarHechizos"
 											]
 										},
 										"tipo": {
@@ -590,6 +603,13 @@
 									"type": "string"
 								}
 							},
+							"hechizos": {
+								"minItems": 1,
+								"type": "array",
+								"items": {
+									"type": "string"
+								}
+							},
 							"tiempo": {
 								"type": "number",
 								"exclusiveMinimum": 0
@@ -600,10 +620,26 @@
 							}
 						},
 						"required": [
-							"recetas",
 							"tiempo"
 						],
 						"additionalProperties": false
+					},
+					"pergaminoComp": {
+						"type": "object",
+						"properties": {
+							"hechizo": {
+								"type": "string"
+							}
+						},
+						"required": [
+							"hechizo"
+						],
+						"additionalProperties": false
+					},
+					"valor": {
+						"type": "integer",
+						"minimum": 0,
+						"maximum": 9007199254740991
 					}
 				},
 				"required": [
@@ -737,7 +773,12 @@
 												"aprendizaje",
 												"ritmoDeRecoleccion",
 												"forzarCerraduras",
-												"ritmoDeCrafteo"
+												"ritmoDeCrafteo",
+												"alerta",
+												"abrigo",
+												"manaMaximo",
+												"regeneracionDeMana",
+												"lanzarHechizos"
 											]
 										},
 										"tipo": {
@@ -865,6 +906,9 @@
 								"minimum": 0,
 								"maximum": 9007199254740991
 							},
+							"abrigo": {
+								"type": "number"
+							},
 							"modificadores": {
 								"type": "array",
 								"items": {
@@ -891,7 +935,12 @@
 												"aprendizaje",
 												"ritmoDeRecoleccion",
 												"forzarCerraduras",
-												"ritmoDeCrafteo"
+												"ritmoDeCrafteo",
+												"alerta",
+												"abrigo",
+												"manaMaximo",
+												"regeneracionDeMana",
+												"lanzarHechizos"
 											]
 										},
 										"tipo": {
@@ -1151,6 +1200,13 @@
 									"type": "string"
 								}
 							},
+							"hechizos": {
+								"minItems": 1,
+								"type": "array",
+								"items": {
+									"type": "string"
+								}
+							},
 							"tiempo": {
 								"type": "number",
 								"exclusiveMinimum": 0
@@ -1161,6 +1217,20 @@
 							}
 						},
 						"additionalProperties": false
+					},
+					"pergaminoComp": {
+						"type": "object",
+						"properties": {
+							"hechizo": {
+								"type": "string"
+							}
+						},
+						"additionalProperties": false
+					},
+					"valor": {
+						"type": "integer",
+						"minimum": 0,
+						"maximum": 9007199254740991
 					},
 					"copiaDe": {
 						"type": "string",
@@ -1298,7 +1368,12 @@
 												"aprendizaje",
 												"ritmoDeRecoleccion",
 												"forzarCerraduras",
-												"ritmoDeCrafteo"
+												"ritmoDeCrafteo",
+												"alerta",
+												"abrigo",
+												"manaMaximo",
+												"regeneracionDeMana",
+												"lanzarHechizos"
 											]
 										},
 										"tipo": {
@@ -1426,6 +1501,9 @@
 								"minimum": 0,
 								"maximum": 9007199254740991
 							},
+							"abrigo": {
+								"type": "number"
+							},
 							"modificadores": {
 								"type": "array",
 								"items": {
@@ -1452,7 +1530,12 @@
 												"aprendizaje",
 												"ritmoDeRecoleccion",
 												"forzarCerraduras",
-												"ritmoDeCrafteo"
+												"ritmoDeCrafteo",
+												"alerta",
+												"abrigo",
+												"manaMaximo",
+												"regeneracionDeMana",
+												"lanzarHechizos"
 											]
 										},
 										"tipo": {
@@ -1712,6 +1795,13 @@
 									"type": "string"
 								}
 							},
+							"hechizos": {
+								"minItems": 1,
+								"type": "array",
+								"items": {
+									"type": "string"
+								}
+							},
 							"tiempo": {
 								"type": "number",
 								"exclusiveMinimum": 0
@@ -1722,6 +1812,20 @@
 							}
 						},
 						"additionalProperties": false
+					},
+					"pergaminoComp": {
+						"type": "object",
+						"properties": {
+							"hechizo": {
+								"type": "string"
+							}
+						},
+						"additionalProperties": false
+					},
+					"valor": {
+						"type": "integer",
+						"minimum": 0,
+						"maximum": 9007199254740991
 					},
 					"copiaDe": {
 						"type": "string",

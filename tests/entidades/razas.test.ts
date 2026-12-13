@@ -156,8 +156,8 @@ describe('las necesidades de la raza (RAN-1)', () => {
 	test('un semielfo | no tiene cansancio, sí hambre y sed', () => {
 		const semielfo = jugadorDe('semielfo');
 
-		expect(Necesidades.de(semielfo).map(({ id }) => id)).toEqual(['hambre', 'sed']);
-		expect(semielfo.carencias).toEqual({ hambre: 180, sed: 120 });
+		expect(Necesidades.de(semielfo).map(({ id }) => id)).toEqual(['hambre', 'sed', 'frio', 'calor']);
+		expect(semielfo.carencias).toEqual({ hambre: 180, sed: 120, frio: 0, calor: 0 });
 		expect(Necesidades.ritmo(semielfo, 'cansancio')).toBe(0);
 	});
 
@@ -168,6 +168,7 @@ describe('las necesidades de la raza (RAN-1)', () => {
 
 		expect(Necesidades.carencia(semielfo, 'cansancio')).toBeUndefined();
 		expect(Actividades.motivoParaEmpezar(semielfo, 'dormir')).toBe('You don\'t need to sleep.');
+		// El frío y el calor se muestran aparte (CLII-1 de `specs/archivo/clima-y-temperatura.md`).
 		expect(necesidadesParaElSidebar(semielfo).map(({ id }) => id)).toEqual(['hambre', 'sed']);
 	});
 

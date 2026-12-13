@@ -14,6 +14,7 @@ export const ESTADOS: readonly string[] = [
 	'aDistancia',
 	'curandero',
 	'deambular',
+	'rutina',
 ];
 
 export function existeEstado(nombre: string): boolean {

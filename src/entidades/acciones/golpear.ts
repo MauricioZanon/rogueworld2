@@ -1,5 +1,6 @@
 import Tile from '../../mapa/Tile';
 import { avisar } from '../AI-states/aviso';
+import { duermeElNPC } from '../AI-states/rutina';
 import { Eventos } from '../../utils/eventos/Eventos';
 import type { ResultadoDeAtaque, TipoDeAtaque } from '../combate';
 import { Efectos } from '../efectos/Efectos';
@@ -9,7 +10,9 @@ import { sonEnemigos } from '../Facciones';
 import type Item from '../Item';
 import { IDS_SKILLS } from '../skills/RegistroDeSkills';
 import { Skills } from '../skills/Skills';
+import { cambiarReputacion, PERDIDA_POR_ATAQUE } from '../reputacion';
 import Morir from './Morir';
+import { ofensaDeAtacar } from './motivoParaNoAtacar';
 
 /** Cómo fue el ataque: el tipo, la skill que practica el atacante y, a distancia, el proyectil. */
 export type DatosDelGolpe = { tipo: TipoDeAtaque, skill: string, proyectil?: Item };
@@ -25,7 +28,9 @@ export type DatosDelGolpe = { tipo: TipoDeAtaque, skill: string, proyectil?: Ite
  */
 export function golpear(atacante: Entidad, tile: Tile, resultado: ResultadoDeAtaque, { tipo, skill, proyectil }: DatosDelGolpe): void {
 	const objetivo: Entidad = tile.actor;
-	provocar(objetivo, atacante);
+	// Un aldeano dormido se despierta con el golpe (RUT-3): va a buscar a su atacante.
+	const dormido = duermeElNPC(objetivo);
+	ofenderYProvocar(atacante, objetivo);
 	const { acerto, critico, daño, absorbido, efectos } = resultado;
 	objetivo.statsComp.salud.actual -= daño;
 	const mata = objetivo.statsComp.salud.actual <= 0;
@@ -41,9 +46,19 @@ export function golpear(atacante: Entidad, tile: Tile, resultado: ResultadoDeAta
 	// Las heridas del golpe (HERC-3 de `specs/archivo/heridas-y-enfermedades.md`), que avisan con `efectoAplicado`.
 	efectos.forEach((id) => Efectos.aplicar(objetivo, id));
 	practicarDefensa(objetivo);
-	if (tipo !== 'cuerpoACuerpo') {
+	if (tipo !== 'cuerpoACuerpo' || dormido) {
 		buscarAlAtacante(objetivo, atacante);
 	}
+}
+
+/**
+ * Lo que pasa antes de lastimar a alguien, con un golpe o con un hechizo (HEZ-6 de `specs/archivo/mana-y-hechizos.md`): atacar a un neutral
+ * ofende a su facción (REP-4 de `specs/archivo/aldeas-npc-y-comercio.md`) y lo provoca.
+ */
+export function ofenderYProvocar(atacante: Entidad, objetivo: Entidad): void {
+	const ofendida = ofensaDeAtacar(atacante, objetivo);
+	if (ofendida) cambiarReputacion(atacante, ofendida, -PERDIDA_POR_ATAQUE);
+	provocar(objetivo, atacante);
 }
 
 /**
@@ -71,7 +86,7 @@ function practicarDefensa(defensor: Entidad): void {
  * actuar ahora (actúa en su turno). Si no estaba en combate, avisa a sus aliados (AVI-2 de `specs/archivo/ia-ampliada.md`); si
  * estaba huyendo, sigue huyendo (HUI-8). El jugador decide solo.
  */
-function buscarAlAtacante(defensor: Entidad, atacante: Entidad): void {
+export function buscarAlAtacante(defensor: Entidad, atacante: Entidad): void {
 	const ia = defensor.aiComp;
 	if (!ia || defensor.flags.has('JUGADOR') || !atacante.posicion) return;
 	ia.ultimaPosicionVista = { ...atacante.posicion };

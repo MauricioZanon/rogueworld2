@@ -11,7 +11,8 @@ import ExcavadorHabitaciones from './ExcavadorHabitaciones';
 import RNG from '../../utils/RNG/RNG';
 import { IdEntidad } from '../../types/types';
 
-const CANTIDAD_GOBLINS = 20;
+/** Los goblins de una cueva de nivel 1 (spec `specs/archivo/locaciones-procedurales.md`, LOCF-1): las preferencias pueden pedir otra cantidad. */
+export const CANTIDAD_GOBLINS = 20;
 /** Las fogatas de la cueva (LUZI-8 de `specs/archivo/luz-y-fuego.md`): repartidas entre los tiles libres, sin azar. */
 export const CANTIDAD_FOGATAS = 6;
 /** Los barriles de la cueva (CTX-5 de `specs/archivo/contenedores.md`): repartidos como las fogatas, con provisiones. */
@@ -34,7 +35,7 @@ export default class CuevaFactory {
 		const tilesExcavados: Set<Tile> = new Set<Tile>();
 		const inicioDeLaCueva = this.excavarEntrada(preferencias.posicionInicial);
 		this.excavarCueva(inicioDeLaCueva, preferencias, tilesExcavados);
-		this.crearActores(tilesExcavados);
+		this.crearActores(tilesExcavados, preferencias.goblins ?? CANTIDAD_GOBLINS);
 		this.encenderFogatas(tilesExcavados);
 		this.ponerBarriles(tilesExcavados);
 		this.taparUnPasillo(Mapa.obtenerTile(inicioDeLaCueva), tilesExcavados);
@@ -183,9 +184,9 @@ export default class CuevaFactory {
 	 * Ubica goblins en tiles libres distintos. Cada goblin se crea recién cuando ya tiene tile:
 	 * `crearEntidad` lo agrega a la cola de turnos, y uno que no quedara en el mapa actuaría como "fantasma".
 	 */
-	private crearActores (tilesExcavados: Set<Tile>): void {
+	private crearActores (tilesExcavados: Set<Tile>, cantidad: number): void {
 		const tilesLibres: Tile[] = Array.from(tilesExcavados).filter((tile) => tile.estaLibre());
-		for (let i = 0; i < CANTIDAD_GOBLINS && tilesLibres.length; i++) {
+		for (let i = 0; i < cantidad && tilesLibres.length; i++) {
 			const [tile] = tilesLibres.splice(RNG.getRandomHasta(tilesLibres.length), 1);
 			tile.actor = EntidadFactory.crearEntidad(goblinNumero(i));
 		}
@@ -216,4 +217,6 @@ export type PreferenciasCuevaConPasillos = PreferenciasCueva & {
     largoMinimo?: number,
     largoMaximo?: number,
     direccionInicial?: Direccion;
+    /** Cuántos goblins: por defecto, `CANTIDAD_GOBLINS`. */
+    goblins?: number;
 };

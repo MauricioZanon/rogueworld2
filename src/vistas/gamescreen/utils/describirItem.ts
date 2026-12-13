@@ -1,4 +1,6 @@
 import { DatosLuzItem, DatosModificador, DatosUso } from '../../../datos/esquemas/componentes';
+import { DatosHechizo } from '../../../datos/esquemas/hechizos';
+import { esMoneda, valorDe } from '../../../entidades/comercio';
 import { conoceReceta } from '../../../entidades/crafteo/conocimiento';
 import { loQueHaceLaReceta } from '../../../entidades/crafteo/crafteo';
 import { RegistroDeRecetas } from '../../../entidades/crafteo/RegistroDeRecetas';
@@ -7,11 +9,14 @@ import Definiciones from '../../../entidades/Definiciones';
 import type Entidad from '../../../entidades/Entidad';
 import { Efectos } from '../../../entidades/efectos/Efectos';
 import Item from '../../../entidades/Item';
-import { duracionDeLectura } from '../../../entidades/lectura';
+import { duracionDeLectura, tiempoDeEstudio } from '../../../entidades/lectura';
+import { conoceHechizo, motivoPorElNivel } from '../../../entidades/magia/conocimiento';
 import { Necesidades } from '../../../entidades/necesidades/Necesidades';
+import { RegistroDeHechizos } from '../../../entidades/magia/RegistroDeHechizos';
 import { RegistroDeSkills } from '../../../entidades/skills/RegistroDeSkills';
 import { useStore } from '../../../store/store';
 import { duracionLegible } from './describirActividad';
+import { describirHechizo, nombreDeLaEscuela } from './describirHechizo';
 import { tiempoRestante } from './describirEfecto';
 import { RANURAS_EN_FRASE, textoDelRango } from './describirEquipo';
 import { NOMBRES_DE_STATS } from './describirStat';
@@ -34,6 +39,14 @@ export function describirItem(item: Item, lector: Entidad | null = useStore.getS
 	if (item.lecturaComp) {
 		lineas.push(...describirLectura(item, lector));
 	}
+	if (item.pergaminoComp) {
+		// HEZI-5 de `specs/archivo/mana-y-hechizos.md`.
+		const hechizo = RegistroDeHechizos.obtener(item.pergaminoComp.hechizo);
+		lineas.push(`Spell scroll: ${ hechizo.nombre } (${ nombreDeLaEscuela(hechizo) }).`);
+		const conocido = !!lector && conoceHechizo(lector, hechizo.id);
+		lineas.push(...describirHechizo(lector, hechizo, { sinEscuela: true, pergamino: !conocido }));
+		lineas.push(textoDelEstudio(item, hechizo, lector, conocido));
+	}
 	if (item.armaComp) {
 		const manos = item.armaComp.dosManos ? 'Two-handed' : 'One-handed';
 		lineas.push(`${ manos } weapon: damage ${ textoDelRango(item.armaComp.daño) }.`);
@@ -47,6 +60,11 @@ export function describirItem(item: Item, lector: Entidad | null = useStore.getS
 		lineas.push(`Worn on ${ RANURAS_EN_FRASE[item.armaduraComp.ranura] }.`);
 		if (item.armaduraComp.armadura) {
 			lineas.push(`Armor +${ item.armaduraComp.armadura }.`);
+		}
+		// CLII-3 de `specs/archivo/clima-y-temperatura.md`.
+		if (item.armaduraComp.abrigo) {
+			const abrigo = item.armaduraComp.abrigo;
+			lineas.push(`Warmth ${ abrigo > 0 ? '+' : '' }${ abrigo }.`);
 		}
 		lineas.push(...(item.armaduraComp.modificadores ?? []).map(describirModificador));
 	}
@@ -69,6 +87,9 @@ export function describirItem(item: Item, lector: Entidad | null = useStore.getS
 	const frescura = describirFrescura(item);
 	if (frescura) lineas.push(frescura);
 	lineas.push(describirPeso(item));
+	// Lo que vale (ALDI-6 de `specs/archivo/aldeas-npc-y-comercio.md`): por unidad; lo podrido no vale nada.
+	const valor = valorDe(item);
+	if (valor > 0 && !esMoneda(item)) lineas.push(`Value: ${ valor } ${ valor === 1 ? 'coin' : 'coins' }${ item.cantidad > 1 ? ' each' : '' }.`);
 	return lineas;
 }
 
@@ -77,17 +98,41 @@ export function describirItem(item: Item, lector: Entidad | null = useStore.getS
  * leer y cuánto tarda (con el `aprendizaje` del lector).
  */
 function describirLectura(item: Item, lector: Entidad | null): string[] {
-	const { recetas, soloDibujos, tiempo } = item.lecturaComp;
-	const ensena = recetas.map((id) => {
+	const { recetas, hechizos, soloDibujos, tiempo } = item.lecturaComp;
+	const ensena = (recetas ?? []).map((id) => {
 		const receta = RegistroDeRecetas.obtener(id);
 		return `${ loQueHaceLaReceta(receta) }${ lector && conoceReceta(lector, receta) ? ' (known)' : '' }`;
 	});
 	const duracion = lector?.statsComp ? duracionDeLectura(lector, item) : tiempo * MS_POR_SEGUNDO;
 	return [
-		`Teaches: ${ ensena.join(', ') }.`,
+		...(ensena.length ? [`Teaches: ${ ensena.join(', ') }.`] : []),
+		...(hechizos?.length ? [`Teaches spells: ${ hechizos.map((id) => textoDelHechizoQueEnsena(id, lector)).join(', ') }.`] : []),
 		soloDibujos ? 'Only pictures: anyone can follow it.' : 'You need to know how to read it.',
 		`Reading it takes ${ duracionLegible(duracion) }.`,
 	];
+}
+
+/**
+ * Un hechizo que enseña un grimorio (APHI-3 de `specs/archivo/aprender-hechizos.md`), marcando si el lector lo conoce o le falta el nivel para
+ * aprenderlo: `light (known)`, `frost blast (needs elements 1)`.
+ */
+export function textoDelHechizoQueEnsena(id: string, lector: Entidad | null): string {
+	const hechizo = RegistroDeHechizos.obtener(id);
+	if (lector && conoceHechizo(lector, id)) return `${ hechizo.nombre } (known)`;
+	if (lector && motivoPorElNivel(lector, hechizo)) return `${ hechizo.nombre } (needs ${ nombreDeLaEscuela(hechizo) } ${ hechizo.nivel })`;
+	return hechizo.nombre;
+}
+
+/**
+ * Lo que da estudiar el pergamino (APHI-3): `Study it to learn the spell for good: it takes 25 min and the scroll crumbles.`, o que ya
+ * lo conoce, o el nivel que le falta.
+ */
+function textoDelEstudio(item: Item, hechizo: DatosHechizo, lector: Entidad | null, conocido: boolean): string {
+	if (conocido) return 'You know this spell: casting it from memory keeps the scroll.';
+	const falta = lector ? motivoPorElNivel(lector, hechizo) : undefined;
+	if (falta) return `Studying it could teach you the spell, but ${ falta.charAt(0).toLowerCase() }${ falta.slice(1) }`;
+	const duracion = lector?.statsComp ? duracionDeLectura(lector, item) : tiempoDeEstudio(hechizo) * MS_POR_SEGUNDO;
+	return `Study it to learn the spell for good: it takes ${ duracionLegible(duracion) } and the scroll crumbles.`;
 }
 
 /**

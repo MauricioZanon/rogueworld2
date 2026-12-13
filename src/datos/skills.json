@@ -159,5 +159,65 @@
 		"porNivel": [
 			{ "stat": "ritmoDeCrafteo", "valor": 10 }
 		]
+	},
+	{
+		"id": "elementos",
+		"nombre": "elements",
+		"descripcion": "The magic of fire, frost and light. Makes its spells easier to cast; improves each time you cast one.",
+		"aplica": "hechizo",
+		"porNivel": [
+			{
+				"stat": "lanzarHechizos",
+				"valor": 10
+			}
+		]
+	},
+	{
+		"id": "vida",
+		"nombre": "life",
+		"descripcion": "The magic of healing and cleansing. Makes its spells easier to cast; improves each time you cast one.",
+		"aplica": "hechizo",
+		"porNivel": [
+			{
+				"stat": "lanzarHechizos",
+				"valor": 10
+			}
+		]
+	},
+	{
+		"id": "mente",
+		"nombre": "mind",
+		"descripcion": "The magic of the senses and the will. Makes its spells easier to cast; improves each time you cast one.",
+		"aplica": "hechizo",
+		"porNivel": [
+			{
+				"stat": "lanzarHechizos",
+				"valor": 10
+			}
+		]
+	},
+	{
+		"id": "tierra",
+		"nombre": "earth",
+		"descripcion": "The magic of stone and soil. Makes its spells easier to cast; improves each time you cast one.",
+		"aplica": "hechizo",
+		"porNivel": [
+			{
+				"stat": "lanzarHechizos",
+				"valor": 10
+			}
+		]
+	},
+	{
+		"id": "sombra",
+		"nombre": "shadow",
+		"descripcion": "The magic of decay and weakness. Makes its spells easier to cast; improves each time you cast one.",
+		"aplica": "hechizo",
+		"porNivel": [
+			{
+				"stat": "lanzarHechizos",
+				"valor": 10
+			}
+		]
 	}
 ]

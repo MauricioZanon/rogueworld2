@@ -305,5 +305,204 @@
 				"valor": -1
 			}
 		]
+	},
+	{
+		"id": "mojado",
+		"nombre": "wet",
+		"descripcion": "Your clothes are soaked: -5 warmth. Get out of the rain or dry off by a fire.",
+		"perjudicial": true,
+		"duracion": 1800,
+		"modificadores": [
+			{
+				"stat": "abrigo",
+				"tipo": "suma",
+				"valor": -5
+			}
+		]
+	},
+	{
+		"id": "con_frio",
+		"nombre": "chilled",
+		"descripcion": "You are cold and stiff: -1 dexterity. Find warmth or put on warmer clothes.",
+		"perjudicial": true,
+		"modificadores": [
+			{
+				"stat": "DEX",
+				"tipo": "suma",
+				"valor": -1
+			}
+		]
+	},
+	{
+		"id": "hipotermia",
+		"nombre": "hypothermic",
+		"descripcion": "The cold is getting into you: -2 strength and dexterity. Warm up soon.",
+		"perjudicial": true,
+		"modificadores": [
+			{
+				"stat": "STR",
+				"tipo": "suma",
+				"valor": -2
+			},
+			{
+				"stat": "DEX",
+				"tipo": "suma",
+				"valor": -2
+			}
+		]
+	},
+	{
+		"id": "hipotermia_grave",
+		"nombre": "freezing",
+		"descripcion": "You are freezing to death: -4 strength and dexterity, -2 constitution. Get to a fire or underground.",
+		"perjudicial": true,
+		"modificadores": [
+			{
+				"stat": "STR",
+				"tipo": "suma",
+				"valor": -4
+			},
+			{
+				"stat": "DEX",
+				"tipo": "suma",
+				"valor": -4
+			},
+			{
+				"stat": "CON",
+				"tipo": "suma",
+				"valor": -2
+			}
+		]
+	},
+	{
+		"id": "acalorado",
+		"nombre": "overheated",
+		"descripcion": "You are too hot: -1 dexterity. Take off some clothes or move away from the fire.",
+		"perjudicial": true,
+		"modificadores": [
+			{
+				"stat": "DEX",
+				"tipo": "suma",
+				"valor": -1
+			}
+		]
+	},
+	{
+		"id": "golpe_de_calor",
+		"nombre": "heatstroke",
+		"descripcion": "The heat is overwhelming you: -2 strength and constitution. Cool down soon.",
+		"perjudicial": true,
+		"modificadores": [
+			{
+				"stat": "STR",
+				"tipo": "suma",
+				"valor": -2
+			},
+			{
+				"stat": "CON",
+				"tipo": "suma",
+				"valor": -2
+			}
+		]
+	},
+	{
+		"id": "golpe_de_calor_grave",
+		"nombre": "severe heatstroke",
+		"descripcion": "You are burning up: -4 strength, -3 constitution. Cool down or you will die.",
+		"perjudicial": true,
+		"modificadores": [
+			{
+				"stat": "STR",
+				"tipo": "suma",
+				"valor": -4
+			},
+			{
+				"stat": "CON",
+				"tipo": "suma",
+				"valor": -3
+			}
+		]
+	},
+	{
+		"id": "luz_magica",
+		"nombre": "magic light",
+		"descripcion": "A soft light floats around you, lighting 4 tiles in every direction.",
+		"duracion": 600,
+		"luz": {
+			"radio": 4
+		}
+	},
+	{
+		"id": "helado",
+		"nombre": "chilled",
+		"descripcion": "The cold stiffens your limbs: -2 dexterity.",
+		"perjudicial": true,
+		"duracion": 20,
+		"modificadores": [
+			{
+				"stat": "DEX",
+				"tipo": "suma",
+				"valor": -2
+			}
+		]
+	},
+	{
+		"id": "aturdido",
+		"nombre": "dazed",
+		"descripcion": "You can't think straight: -3 to hit and to dodge.",
+		"perjudicial": true,
+		"duracion": 15,
+		"modificadores": [
+			{
+				"stat": "punteria",
+				"tipo": "suma",
+				"valor": -3
+			},
+			{
+				"stat": "esquiva",
+				"tipo": "suma",
+				"valor": -3
+			}
+		]
+	},
+	{
+		"id": "ojos_de_gato",
+		"nombre": "cat's eyes",
+		"descripcion": "You see in the dark: +4 tiles of dark sight.",
+		"duracion": 600,
+		"modificadores": [
+			{
+				"stat": "visionEnLaOscuridad",
+				"tipo": "suma",
+				"valor": 4
+			}
+		]
+	},
+	{
+		"id": "piel_de_piedra",
+		"nombre": "stoneskin",
+		"descripcion": "Your skin is hard as stone: +2 armor.",
+		"duracion": 120,
+		"modificadores": [
+			{
+				"stat": "armadura",
+				"tipo": "suma",
+				"valor": 2
+			}
+		]
+	},
+	{
+		"id": "debilitado",
+		"nombre": "enfeebled",
+		"descripcion": "Your strength drains away: -3 strength.",
+		"perjudicial": true,
+		"duracion": 30,
+		"modificadores": [
+			{
+				"stat": "STR",
+				"tipo": "suma",
+				"valor": -3
+			}
+		]
 	}
 ]

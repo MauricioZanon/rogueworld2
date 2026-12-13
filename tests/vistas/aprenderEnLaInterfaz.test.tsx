@@ -112,7 +112,7 @@ describe('la pantalla de crafteo (API-1)', () => {
 		const ids = (): string[] => recetasParaLaPantalla(jugador, { categoria: null, busqueda: '' }).map(({ id }) => id);
 
 		expect(ids()).not.toContain('arco_corto');
-		expect(ids()).toHaveLength(18);
+		expect(ids()).toHaveLength(20);
 		aprenderRecetas(jugador, ['arco_corto']);
 		expect(ids()).toContain('arco_corto');
 	});

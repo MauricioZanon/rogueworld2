@@ -1,3 +1,4 @@
+import { DatosHechizo } from '../datos/esquemas/hechizos';
 import { DatosReceta } from '../datos/esquemas/recetas';
 import Mapa from '../mapa/Mapa';
 import { estaIluminado } from '../utils/FOV/luz';
@@ -5,17 +6,24 @@ import { conoceReceta } from './crafteo/conocimiento';
 import { RegistroDeRecetas } from './crafteo/RegistroDeRecetas';
 import type Entidad from './Entidad';
 import type Item from './Item';
+import { hechizosQuePuedeAprender, motivoParaNoAprenderNinguno } from './magia/conocimiento';
+import { RegistroDeHechizos } from './magia/RegistroDeHechizos';
 import { Stats } from './stats/stats';
 
 /**
- * Leer (spec `specs/archivo/aprender-recetas.md`, punto 3): un item con `lecturaComp` (un libro, un patrón) enseña sus recetas. Leerlo
- * es la actividad `leer` (`actividades/leer.ts`), que pide luz y, si no es `soloDibujos`, saber leer (el flag `LEE`).
+ * Leer (spec `specs/archivo/aprender-recetas.md`, punto 3, y `specs/archivo/aprender-hechizos.md`, punto 2): un item con `lecturaComp` (un libro,
+ * un patrón, un grimorio) enseña sus recetas y sus hechizos, y un pergamino se estudia para aprender su hechizo (y se deshace). Es
+ * la actividad `leer` (`actividades/leer.ts`), que pide luz y, si no es `soloDibujos`, saber leer (el flag `LEE`).
  */
 
 export const NADA_QUE_APRENDER = 'There\'s nothing to learn from it.';
 export const NO_SABE_LEER = 'You can\'t read.';
 export const YA_SABE_TODO = 'You already know everything in it.';
 export const DEMASIADO_OSCURO = 'It\'s too dark to read.';
+
+/** Lo que lleva estudiar un pergamino con `aprendizaje` 100 (LEH-4): 20 minutos, más uno por punto de dificultad del hechizo. */
+export const TIEMPO_DE_ESTUDIO = 20 * 60;
+export const TIEMPO_DE_ESTUDIO_POR_DIFICULTAD = 60;
 
 const MS_POR_SEGUNDO = 1000;
 
@@ -24,25 +32,51 @@ export function sabeLeer(actor: Entidad): boolean {
 	return actor.flags.has('LEE');
 }
 
+/** Si el item enseña algo leyéndolo: un libro, un patrón, un grimorio o un pergamino. */
+export function seLee(item: Item): boolean {
+	return !!item.lecturaComp || !!item.pergaminoComp;
+}
+
+/** Los ids de los hechizos que enseña el item: los de un grimorio o el de un pergamino. */
+export function hechizosDelItem(item: Item): string[] {
+	if (item.lecturaComp?.hechizos) return [...item.lecturaComp.hechizos];
+	return item.pergaminoComp ? [item.pergaminoComp.hechizo] : [];
+}
+
 /** Las recetas del item que el actor todavía no conoce, en el orden del item. */
 export function recetasPorAprender(actor: Entidad, item: Item): DatosReceta[] {
 	return (item.lecturaComp?.recetas ?? []).map((id) => RegistroDeRecetas.obtener(id)).filter((receta) => !conoceReceta(actor, receta));
 }
 
+/** Los hechizos del item que el actor puede aprender ahora (LEH-2): no los conoce y tiene el nivel de su escuela. */
+export function hechizosPorAprender(actor: Entidad, item: Item): DatosHechizo[] {
+	return hechizosQuePuedeAprender(actor, hechizosDelItem(item));
+}
+
 /**
- * Por qué el actor no puede leer el item ahora (LEE-1), o `undefined` si puede: que no enseñe nada, que no sepa leer
- * (salvo un patrón), que ya sepa todo lo que enseña o que su tile esté a oscuras.
+ * Por qué el actor no puede leer el item ahora (LEH-3), o `undefined` si puede: que no enseñe nada, que no sepa leer (salvo un
+ * patrón), que no tenga nada que aprender de él (ya lo sabe todo o le falta el nivel para lo que no sabe) o que su tile esté a
+ * oscuras.
  */
 export function motivoParaNoLeer(actor: Entidad, item: Item): string | undefined {
-	const lectura = item.lecturaComp;
-	if (!lectura) return NADA_QUE_APRENDER;
-	if (!lectura.soloDibujos && !sabeLeer(actor)) return NO_SABE_LEER;
-	if (recetasPorAprender(actor, item).length === 0) return YA_SABE_TODO;
+	if (!seLee(item)) return NADA_QUE_APRENDER;
+	if (!item.lecturaComp?.soloDibujos && !sabeLeer(actor)) return NO_SABE_LEER;
+	if (recetasPorAprender(actor, item).length === 0) {
+		const hechizos = hechizosDelItem(item);
+		const motivo = hechizos.length ? motivoParaNoAprenderNinguno(actor, hechizos, YA_SABE_TODO) : YA_SABE_TODO;
+		if (motivo) return motivo;
+	}
 	if (!actor.posicion || !estaIluminado(Mapa.obtenerTile(actor.posicion))) return DEMASIADO_OSCURO;
 	return undefined;
 }
 
-/** Cuánto tarda el actor en leer el item, en ms (LEE-2): su `tiempo` dividido por el `aprendizaje`. */
+/** Lo que lleva estudiar el pergamino, en segundos con `aprendizaje` 100 (LEH-4). */
+export function tiempoDeEstudio(hechizo: DatosHechizo): number {
+	return TIEMPO_DE_ESTUDIO + (TIEMPO_DE_ESTUDIO_POR_DIFICULTAD * hechizo.dificultad);
+}
+
+/** Cuánto tarda el actor en leer el item, en ms (LEE-2, LEH-4): su `tiempo` (o el de estudio del pergamino) dividido por el `aprendizaje`. */
 export function duracionDeLectura(actor: Entidad, item: Item): number {
-	return Math.round(item.lecturaComp.tiempo * MS_POR_SEGUNDO * 100 / Stats.valor(actor, 'aprendizaje'));
+	const segundos = item.lecturaComp?.tiempo ?? tiempoDeEstudio(RegistroDeHechizos.obtener(item.pergaminoComp.hechizo));
+	return Math.round(segundos * MS_POR_SEGUNDO * 100 / Stats.valor(actor, 'aprendizaje'));
 }

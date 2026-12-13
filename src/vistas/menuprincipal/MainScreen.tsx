@@ -1,13 +1,16 @@
 import React, { useEffect, useState } from 'react';
 import { useHistory } from 'react-router-dom';
 import type { NombreVista } from '../../App';
-import { RegistroDeRazas } from '../../entidades/razas/RegistroDeRazas';
+import { personajeAleatorio } from '../../entidades/creacion/aleatorio';
+import { EleccionDePersonaje, eleccionDelPersonaje, eleccionPorDefecto } from '../../entidades/creacion/creacion';
 import { ModoDePartida } from '../../utils/partida/modo';
 import { EstadoDelGuardado, Partida } from '../../utils/partida/Partida';
+import RNG from '../../utils/RNG/RNG';
 import DialogoDeConfirmacion from '../componentes/DialogoDeConfirmacion';
 import ListaDeOpciones, { Opcion } from '../componentes/ListaDeOpciones';
 import Ventana from '../componentes/Ventana';
-import { describirRaza } from '../gamescreen/utils/describirRaza';
+import { CREAR_UNO_PROPIO, PERSONAJE_ALEATORIO, opcionesDePersonajes } from './controlCreacion';
+import VentanaCreacion from './VentanaCreacion';
 
 const PANTALLA_DE_JUEGO: NombreVista = 'game screen';
 
@@ -19,24 +22,21 @@ const OPCIONES_DE_MODO: (Opcion & { id: ModoDePartida })[] = [
 	{ id: 'explorador', letra: 'e', texto: 'Explorer: if you die, you can go back to the last save.' },
 ];
 
-type Paso = 'menu' | 'confirmarReemplazo' | 'elegirModo' | 'elegirRaza';
+type Paso = 'menu' | 'confirmarReemplazo' | 'elegirModo' | 'elegirPersonaje' | 'crear';
 
-/**
- * Las razas de una partida nueva (RAI-1 de `specs/archivo/razas.md`), en el orden de los datos, con una letra cada una, su
- * descripción y, al lado, lo que cambian.
- */
-function opcionesDeRaza(): Opcion[] {
-	return RegistroDeRazas.todas().map((raza, i) => ({
-		id: raza.id,
-		letra: String.fromCharCode('a'.charCodeAt(0) + i),
-		texto: `${ raza.nombre.charAt(0).toUpperCase() + raza.nombre.slice(1) }: ${ raza.descripcion }`,
-		detalle: describirRaza(raza),
-	}));
+const azar = (n: number): number => RNG.getRandomHasta(n);
+
+/** La elección con que se abre la pantalla de creación según lo que se eligió en `Choose a character` (CRI-1). */
+function eleccionDeLaOpcion(id: string): EleccionDePersonaje {
+	if (id === CREAR_UNO_PROPIO) return eleccionPorDefecto();
+	if (id === PERSONAJE_ALEATORIO) return personajeAleatorio(azar);
+	return eleccionDelPersonaje(id, azar);
 }
 
 /**
  * El menú principal (PART-1 de `specs/archivo/guardar-y-cargar.md`): Continuar (si hay una partida guardada), Nueva partida
- * (pregunta el modo y la raza y, si ya hay una guardada, antes confirma el reemplazo) y Salir. Se usa con el mouse o con las
+ * (si ya hay una guardada, confirma el reemplazo; después pregunta el modo, un personaje armado, uno aleatorio o uno propio, y abre la
+ * pantalla de creación: spec `specs/archivo/creacion-de-personaje.md`, CRI-1) y Salir. Se usa con el mouse o con las
  * letras, las flechas y Enter, como las ventanas del juego.
  */
 export default function MainScreen(): React.JSX.Element {
@@ -46,6 +46,7 @@ export default function MainScreen(): React.JSX.Element {
 	const [guardada, setGuardada] = useState<EstadoDelGuardado | null>(null);
 	const [paso, setPaso] = useState<Paso>('menu');
 	const [modo, setModo] = useState<ModoDePartida>('normal');
+	const [eleccion, setEleccion] = useState<EleccionDePersonaje>({});
 	const [error, setError] = useState<string | null>(null);
 	const [ocupado, setOcupado] = useState(false);
 
@@ -119,21 +120,32 @@ export default function MainScreen(): React.JSX.Element {
 						opciones={ OPCIONES_DE_MODO }
 						alElegir={ (opcion) => {
 							setModo(opcion.id as ModoDePartida);
-							setPaso('elegirRaza');
+							setPaso('elegirPersonaje');
 						} }
 					/>
 				</Ventana>
 			) }
-			{ paso === 'elegirRaza' && (
+			{ paso === 'elegirPersonaje' && (
 				<Ventana titulo="New game" clase="ventana-razas" alCerrar={ () => setPaso('elegirModo') }>
-					<p className="ventana-pregunta">Choose your race</p>
+					<p className="ventana-pregunta">Choose a character</p>
 					<ListaDeOpciones
-						etiqueta="Race"
-						opciones={ opcionesDeRaza() }
-						alElegir={ (opcion) => hacer(() => Partida.empezarNueva(modo, opcion.id)) }
+						etiqueta="Characters"
+						opciones={ opcionesDePersonajes() }
+						alElegir={ (opcion) => {
+							setEleccion(eleccionDeLaOpcion(opcion.id));
+							setPaso('crear');
+						} }
 						detalleAlLado
 					/>
 				</Ventana>
+			) }
+			{ paso === 'crear' && (
+				<VentanaCreacion
+					eleccion={ eleccion }
+					alCambiar={ setEleccion }
+					alEmpezar={ () => hacer(() => Partida.empezarNueva(modo, eleccion)) }
+					alVolver={ () => setPaso('elegirPersonaje') }
+				/>
 			) }
 		</div>
 	);

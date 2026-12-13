@@ -1,0 +1,54 @@
+import { DatosLocacion } from '../../datos/esquemas/locaciones';
+
+/**
+ * Los tipos de locación de `locaciones.json`, por id y en orden, congelados (spec `specs/archivo/locaciones-procedurales.md`, LOCD-3). Los
+ * carga `Definiciones.recargar`. No depende de nada más que de los tipos de los datos, para que `Definiciones` lo importe
+ * sin ciclos (qué locación tiene cada región está en `locaciones.ts`).
+ */
+export class RegistroDeLocaciones {
+
+	private static locaciones = new Map<string, DatosLocacion>();
+	/** Cambia en cada `cargar`: lo que se calcula de las locaciones se puede cachear con ella. */
+	private static versionActual = 0;
+
+	public static cargar(locaciones: DatosLocacion[]): void {
+		RegistroDeLocaciones.locaciones = new Map(locaciones.map((locacion) => [locacion.id, congelar(copiar(locacion))]));
+		RegistroDeLocaciones.versionActual++;
+	}
+
+	/** Lanza `Locación desconocida: <id>` si no existe. */
+	public static obtener(id: string): DatosLocacion {
+		const locacion = RegistroDeLocaciones.locaciones.get(id);
+		if (!locacion) {
+			throw new Error(`Locación desconocida: ${ id }`);
+		}
+		return locacion;
+	}
+
+	public static existe(id: string): boolean {
+		return RegistroDeLocaciones.locaciones.has(id);
+	}
+
+	/** Todos, en el orden de los datos. */
+	public static todos(): DatosLocacion[] {
+		return [...RegistroDeLocaciones.locaciones.values()];
+	}
+
+	public static get version(): number {
+		return RegistroDeLocaciones.versionActual;
+	}
+
+}
+
+/** Una copia de datos planos (JSON): quien cargó las locaciones puede seguir modificando las suyas. */
+function copiar<T>(datos: T): T {
+	return JSON.parse(JSON.stringify(datos)) as T;
+}
+
+function congelar<T>(valor: T): T {
+	if (valor && typeof valor === 'object') {
+		Object.values(valor).forEach(congelar);
+		Object.freeze(valor);
+	}
+	return valor;
+}

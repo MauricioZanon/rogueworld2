@@ -29,7 +29,7 @@ conTodoIluminado();
 
 const SEGUNDO = 1000;
 const INICIALES = [
-	'cuchillo_piedra', 'hacha_piedra', 'antorcha', 'fogata', 'carne_asada', 'venda', 'bolsa_fibra',
+	'cuchillo_piedra', 'hacha_piedra', 'antorcha', 'fogata', 'carne_asada', 'venda', 'gorro_cuero', 'botas_cuero', 'bolsa_fibra',
 	'martillo_piedra', 'empalizada', 'pared_madera', 'puerta', 'cama', 'cofre', 'banco_trabajo', 'horno', 'lingote_hierro', 'yunque', 'clavos',
 ];
 

@@ -11,11 +11,15 @@ import type { EfectoActivo } from './efectos/Efectos';
 import Item from './Item';
 import { RANURAS, Ranura, itemEn, ranuraDe } from './equipo';
 import { registrarPortador } from './luces';
+import { Mana } from './magia/mana';
+import { RegistroDeHechizos } from './magia/RegistroDeHechizos';
 import { Necesidades } from './necesidades/Necesidades';
 import { RegistroDeNecesidades } from './necesidades/RegistroDeNecesidades';
 import { RegistroDeSkills } from './skills/RegistroDeSkills';
-import { Modificador } from './stats/stats';
+import { Atributo, Modificador } from './stats/stats';
 import { Tipo } from './Tipos';
+import type { RegionPos } from '../mapa/locaciones/regiones';
+import type { NotaDelMapa } from './mapaDelMundo/notas';
 
 /**
  * Un actor guardado: el id de su definición, su id de instancia y su estado. Nada de la definición (render, stats
@@ -37,6 +41,9 @@ export type ActorSerializado = {
 		busqueda?: { centro: PosicionLocal, turnosRestantes: number },
 		/** Los `idInstancia` de quienes lo provocaron y todavía recuerda (sin el campo, ninguno). */
 		agresores?: number[],
+		/** Un aldeano: dónde duerme y dónde trabaja (sin el campo, no tiene). */
+		hogar?: PosicionLocal,
+		trabajo?: PosicionLocal,
 	},
 	/** Las posiciones de los tiles del camino que está siguiendo. */
 	camino?: PosicionLocal[],
@@ -59,11 +66,29 @@ export type ActorSerializado = {
 	carencias?: Record<string, number>,
 	/** Las recetas que aprendió, en orden (sin el campo, ninguna). Las iniciales y las de la práctica se deducen. */
 	recetasAprendidas?: string[],
+	/** Los hechizos que aprendió, en orden (sin el campo, ninguno: spec `specs/archivo/aprender-hechizos.md`, CONH-8). */
+	hechizosAprendidos?: string[],
 	/** El id de su raza (sin el campo, no tiene). Lo que da se lee de los datos. */
 	raza?: string,
+	/** Los traits que eligió (sin el campo, ninguno). Los innatos salen de la raza y lo que dan, de los datos. */
+	traits?: string[],
+	/** La diferencia elegida con la base de cada atributo (sin el campo, ninguna). */
+	atributos?: Partial<Record<Atributo, number>>,
+	/** El id de su trasfondo (sin el campo, no tiene). Sus recetas se leen de los datos. */
+	trasfondo?: string,
+	/** Su nombre propio (sin el campo, no tiene). */
+	nombre?: string,
+	/** Su reputación con cada facción, sin ceros (sin el campo, ninguna: spec `specs/archivo/aldeas-npc-y-comercio.md`, REP-1). */
+	reputacion?: Record<string, number>,
+	/** Las regiones de las locaciones de las que oyó hablar, en orden (sin el campo, ninguna: MAPC-3 de `specs/archivo/mapa-del-mundo.md`). */
+	rumores?: RegionPos[],
+	/** Sus notas en el mapa del mundo (sin el campo, ninguna: MAPN-1). */
+	notas?: NotaDelMapa[],
+	/** El maná actual (sin el campo, lleno: MAN-4 de `specs/archivo/mana-y-hechizos.md`). */
+	mana?: number,
 };
 
-export type ActividadSerializada = Omit<Actividad, 'vigilancia' | 'niveles'>;
+export type ActividadSerializada = Omit<Actividad, 'vigilancia' | 'niveles' | 'camino'>;
 
 /**
  * Un item guardado: el id de su definición, su id de instancia y, si es una pila de más de uno, su cantidad. Una luz
@@ -88,6 +113,18 @@ export function serializar(actor: Actor): ActorSerializado {
 	if (actor.raza !== undefined) {
 		datos.raza = actor.raza;
 	}
+	if (actor.traits.length > 0) {
+		datos.traits = [...actor.traits];
+	}
+	if (Object.keys(actor.atributos).length > 0) {
+		datos.atributos = { ...actor.atributos };
+	}
+	if (actor.trasfondo !== undefined) {
+		datos.trasfondo = actor.trasfondo;
+	}
+	if (actor.nombrePropio !== undefined) {
+		datos.nombre = actor.nombrePropio;
+	}
 	if (actor.posicion) {
 		datos.posicion = { ...actor.posicion };
 	}
@@ -95,7 +132,7 @@ export function serializar(actor: Actor): ActorSerializado {
 		datos.salud = actor.statsComp.salud.actual;
 	}
 	if (actor.aiComp) {
-		const { estadoActual, proximoTurno, estaActivo, ultimaPosicionVista, busqueda, agresores } = actor.aiComp;
+		const { estadoActual, proximoTurno, estaActivo, ultimaPosicionVista, busqueda, agresores, hogar, trabajo } = actor.aiComp;
 		datos.ia = { estadoActual, proximoTurno, estaActivo };
 		if (ultimaPosicionVista) {
 			datos.ia.ultimaPosicionVista = { ...ultimaPosicionVista };
@@ -105,6 +142,12 @@ export function serializar(actor: Actor): ActorSerializado {
 		}
 		if (agresores?.length) {
 			datos.ia.agresores = [...agresores];
+		}
+		if (hogar) {
+			datos.ia.hogar = { ...hogar };
+		}
+		if (trabajo) {
+			datos.ia.trabajo = { ...trabajo };
 		}
 	}
 	if (actor.movimientoComp?.path) {
@@ -131,7 +174,7 @@ export function serializar(actor: Actor): ActorSerializado {
 	}
 	if (actor.actividad) {
 		// eslint-disable-next-line @typescript-eslint/no-unused-vars
-		const { vigilancia, niveles, ...actividad } = actor.actividad;
+		const { vigilancia, niveles, camino, ...actividad } = actor.actividad;
 		datos.actividad = actividad;
 	}
 	if (Object.keys(actor.skills).length > 0) {
@@ -142,6 +185,21 @@ export function serializar(actor: Actor): ActorSerializado {
 	}
 	if (actor.recetasAprendidas.length > 0) {
 		datos.recetasAprendidas = [...actor.recetasAprendidas];
+	}
+	if (actor.hechizosAprendidos.length > 0) {
+		datos.hechizosAprendidos = [...actor.hechizosAprendidos];
+	}
+	if (Object.keys(actor.reputacion).length > 0) {
+		datos.reputacion = { ...actor.reputacion };
+	}
+	if (actor.rumores.length > 0) {
+		datos.rumores = actor.rumores.map((region) => ({ ...region }));
+	}
+	if (actor.notas.length > 0) {
+		datos.notas = actor.notas.map((nota) => ({ ...nota }));
+	}
+	if (actor.mana !== undefined && Mana.actual(actor) < Mana.maximo(actor)) {
+		datos.mana = Mana.actual(actor);
 	}
 	return datos;
 }
@@ -165,7 +223,9 @@ export function deserializar(datos: ActorSerializado): Actor {
 
 	let actor: Actor;
 	try {
-		actor = new Actor(datos.definicion, datos.idInstancia, datos.colorFondo, datos.raza);
+		actor = new Actor(datos.definicion, datos.idInstancia, datos.colorFondo, {
+			raza: datos.raza, traits: datos.traits, atributos: datos.atributos, trasfondo: datos.trasfondo, nombre: datos.nombre,
+		});
 	} catch (error) {
 		throw new Error(`No se puede reconstruir el actor ${ datos.idInstancia }: ${ (error as Error).message }`);
 	}
@@ -179,6 +239,8 @@ export function deserializar(datos: ActorSerializado): Actor {
 	if (datos.ia && actor.aiComp) {
 		Object.assign(actor.aiComp, datos.ia);
 		if (datos.ia.agresores) actor.aiComp.agresores = [...datos.ia.agresores];
+		if (datos.ia.hogar) actor.aiComp.hogar = { ...datos.ia.hogar };
+		if (datos.ia.trabajo) actor.aiComp.trabajo = { ...datos.ia.trabajo };
 	}
 	if (datos.camino && actor.movimientoComp) {
 		actor.movimientoComp.path = datos.camino.map((posicion) => Mapa.obtenerTile(posicion));
@@ -236,6 +298,26 @@ export function deserializar(datos: ActorSerializado): Actor {
 			}
 		});
 		actor.recetasAprendidas = [...datos.recetasAprendidas];
+	}
+	if (datos.hechizosAprendidos) {
+		datos.hechizosAprendidos.forEach((id) => {
+			if (!RegistroDeHechizos.existe(id)) {
+				throw new Error(`No se puede reconstruir el actor ${ datos.idInstancia }: Hechizo desconocido: ${ id }`);
+			}
+		});
+		actor.hechizosAprendidos = [...datos.hechizosAprendidos];
+	}
+	if (datos.reputacion) {
+		actor.reputacion = { ...datos.reputacion };
+	}
+	if (datos.rumores) {
+		actor.rumores = datos.rumores.map(({ rx, ry }) => ({ rx, ry }));
+	}
+	if (datos.notas) {
+		actor.notas = datos.notas.map(({ cx, cy, cz, texto }) => ({ cx, cy, cz, texto }));
+	}
+	if (datos.mana !== undefined) {
+		actor.mana = datos.mana;
 	}
 	if (datos.inventario && actor.inventarioComp) {
 		actor.inventarioComp.items.push(...datos.inventario.map((item) => deserializarItem(item, `del actor ${ datos.idInstancia }`)));

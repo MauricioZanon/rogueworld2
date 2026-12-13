@@ -12,8 +12,9 @@ const STATS = [...ATRIBUTOS, ...STATS_DERIVADOS] as const;
  * - `equipo`: si tiene puesto un item de esa skill (un escudo).
  * - `siempre`: siempre (la esquiva).
  * - `crafteo`: si craftea una receta de esa skill (ver `vistaDelCrafteo` en `entidades/crafteo/crafteo.ts`).
+ * - `hechizo`: si lanza un hechizo de esa escuela (ver `vistaDelLanzamiento` en `entidades/magia/hechizos.ts`).
  */
-export const APLICA_DE_SKILL = ['ataque', 'equipo', 'siempre', 'crafteo'] as const;
+export const APLICA_DE_SKILL = ['ataque', 'equipo', 'siempre', 'crafteo', 'hechizo'] as const;
 
 /** Lo que suma una skill a un stat por cada nivel. */
 export const esquemaBonificacionPorNivel = z.strictObject({

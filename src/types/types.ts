@@ -51,6 +51,10 @@ export const IDS_ENTIDADES = [
 	'derrumbe', 'zarzal', 'rastrillo_cerrado', 'rastrillo_abierto', 'palanca_arriba', 'palanca_abajo', 'llave_mausoleo', 'ganzua', 'pata_de_cabra',
 	'libro_flecheria', 'libro_herbolaria', 'patron_armadura_cuero',
 	'cofre', 'cofre_cerrado', 'cofre_roto', 'barril', 'bolsa_fibra', 'mochila_cuero',
+	'empalizada', 'cama', 'bandido', 'bandido_arquero', 'cofre_bandidos', 'llave_bandidos',
+	'aldeano', 'mercader', 'herrero', 'curandero', 'guardia', 'horno', 'yunque',
+	'ermitano', 'santuario_elementos', 'santuario_vida', 'santuario_mente', 'santuario_tierra', 'santuario_sombra',
+	'grimorio_elementos', 'grimorio_mente', 'grimorio_tierra', 'grimorio_sombra',
 ] as const;
 
 export type IdEntidad = typeof IDS_ENTIDADES[number];

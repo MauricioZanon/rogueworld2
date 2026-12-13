@@ -3,6 +3,7 @@
 		"id": "humano",
 		"nombre": "human",
 		"descripcion": "Folk of the lowlands, the villages and the roads: no gift of the body, but they pick up any trade quickly.",
+		"nombres": ["Aldric", "Mira", "Tomas", "Elena", "Bram", "Isolde", "Garret", "Wenna"],
 		"modificadores": [
 			{ "stat": "aprendizaje", "tipo": "suma", "valor": 20 }
 		]
@@ -11,19 +12,22 @@
 		"id": "enano",
 		"nombre": "dwarf",
 		"descripcion": "Stout people who came down from the mountains when their halls fell: tough, at home in the dark, short-sighted under the open sky.",
+		"nombres": ["Dagny", "Borvik", "Hulda", "Torgar", "Gunnhild", "Balgrim", "Ketta", "Orsk"],
 		"modificadores": [
 			{ "stat": "STR", "tipo": "suma", "valor": 1 },
 			{ "stat": "CON", "tipo": "suma", "valor": 2 },
 			{ "stat": "DEX", "tipo": "suma", "valor": -1 },
-			{ "stat": "visionEnLaOscuridad", "tipo": "suma", "valor": 4 },
 			{ "stat": "rangoVision", "tipo": "suma", "valor": -5 }
 		],
-		"skills": { "herreria": 1 }
+		"traits": ["vision_en_la_oscuridad"],
+		"skills": { "herreria": 1 },
+		"necesidades": { "frio": 0.5 }
 	},
 	{
 		"id": "elfo",
 		"nombre": "elf",
 		"descripcion": "The fae folk of the forests: nimble, keen-eyed and frail. They eat little, and the beasts of the wild leave them be.",
+		"nombres": ["Aelar", "Sylwen", "Faelen", "Nimra", "Caelum", "Ilyra", "Vaeris", "Orenna"],
 		"modificadores": [
 			{ "stat": "DEX", "tipo": "suma", "valor": 2 },
 			{ "stat": "WIS", "tipo": "suma", "valor": 1 },
@@ -39,6 +43,7 @@
 		"id": "semielfo",
 		"nombre": "half-elf",
 		"descripcion": "Children of both worlds: their fae blood makes them clever and wakeful, never needing sleep, but leaves them a weaker body.",
+		"nombres": ["Elwyn", "Tamsin", "Corin", "Lyra", "Arden", "Seren", "Kael", "Nessa"],
 		"modificadores": [
 			{ "stat": "INT", "tipo": "suma", "valor": 2 },
 			{ "stat": "WIS", "tipo": "suma", "valor": 1 },

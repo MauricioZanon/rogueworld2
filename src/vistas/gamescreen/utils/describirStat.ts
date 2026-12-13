@@ -1,15 +1,10 @@
 import Entidad from '../../../entidades/Entidad';
-import { ATRIBUTOS, ParteDeStat, Stat, Stats } from '../../../entidades/stats/stats';
+import { ATRIBUTOS, NOMBRES_DE_ATRIBUTOS, ParteDeStat, Stat, Stats } from '../../../entidades/stats/stats';
 import { StatMostrado } from '../../../store/store';
 
 /** Cómo se llama cada stat al explicarlo. En el sidebar, los atributos se muestran con su sigla (`STR`). */
 export const NOMBRES_DE_STATS: Record<Stat, string> = {
-	STR: 'Strength',
-	DEX: 'Dexterity',
-	INT: 'Intelligence',
-	CUN: 'Cunning',
-	WIS: 'Wisdom',
-	CON: 'Constitution',
+	...NOMBRES_DE_ATRIBUTOS,
 	saludMaxima: 'Max health',
 	pesoMaximo: 'Max weight',
 	velocidad: 'Speed',
@@ -23,6 +18,11 @@ export const NOMBRES_DE_STATS: Record<Stat, string> = {
 	ritmoDeRecoleccion: 'Gathering speed',
 	forzarCerraduras: 'Lockpicking',
 	ritmoDeCrafteo: 'Crafting speed',
+	alerta: 'Alertness',
+	abrigo: 'Warmth',
+	manaMaximo: 'Max mana',
+	regeneracionDeMana: 'Mana recovery',
+	lanzarHechizos: 'Spellcasting',
 };
 
 /** De dónde sale el valor del stat, en una línea: `Fuerza 12: base 10, +2 (fuerza de gigante), ×1.5 (bendecido)`. */

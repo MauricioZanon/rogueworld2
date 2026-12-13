@@ -2,27 +2,39 @@ import { DatosSkill } from '../../../datos/esquemas/skills';
 import { conoceReceta, recetasQueEnsenaLaPractica } from '../../../entidades/crafteo/conocimiento';
 import { loQueHaceLaReceta } from '../../../entidades/crafteo/crafteo';
 import type Entidad from '../../../entidades/Entidad';
+import { Facciones } from '../../../entidades/Facciones';
 import { razaDe } from '../../../entidades/razas/razas';
+import { UMBRAL_HOSTIL } from '../../../entidades/reputacion';
 import { RegistroDeSkills } from '../../../entidades/skills/RegistroDeSkills';
 import { Skills, aplicaAhora, modificadoresDeLaSkill } from '../../../entidades/skills/Skills';
 import { ATRIBUTOS, Stat, Stats } from '../../../entidades/stats/stats';
+import { traitsDe, traitsInnatos } from '../../../entidades/traits/traits';
+import { hechizosConocidos } from '../../../entidades/magia/conocimiento';
+import { describirHechizo, nombreDelHechizo } from './describirHechizo';
 import { describirRaza } from './describirRaza';
 import { NOMBRES_DE_STATS, describirStat, marcaDeCambio } from './describirStat';
+import { describirTrait } from './describirTrait';
+import { describirTrasfondo } from './describirTrasfondo';
+import { trasfondoDe } from '../../../entidades/trasfondos/trasfondos';
 
-/** Los grupos de la pantalla del personaje, en orden (SKI-2; la raza, RAI-3 de `specs/archivo/razas.md`). */
-export const GRUPOS_DEL_PERSONAJE = ['Race', 'Attributes', 'Combat', 'Other', 'Skills'] as const;
+/**
+ * Los grupos de la pantalla del personaje, en orden (SKI-2; la raza, RAI-3 de `specs/archivo/razas.md`; los traits, TRI-3 de
+ * `specs/archivo/traits.md`; el trasfondo, CRI-4 de `specs/archivo/creacion-de-personaje.md`; la reputación, ALDI-6 de
+ * `specs/archivo/aldeas-npc-y-comercio.md`).
+ */
+export const GRUPOS_DEL_PERSONAJE = ['Race', 'Background', 'Traits', 'Reputation', 'Attributes', 'Combat', 'Other', 'Skills', 'Spells'] as const;
 export type GrupoDelPersonaje = typeof GRUPOS_DEL_PERSONAJE[number];
 
 const STATS_DE_COMBATE: readonly Stat[] = ['punteria', 'esquiva', 'armadura', 'critico'];
-const OTROS_STATS: readonly Stat[] = ['saludMaxima', 'pesoMaximo', 'velocidad', 'rangoVision', 'visionEnLaOscuridad', 'aprendizaje', 'ritmoDeRecoleccion', 'forzarCerraduras', 'ritmoDeCrafteo'];
+const OTROS_STATS: readonly Stat[] = ['saludMaxima', 'pesoMaximo', 'velocidad', 'rangoVision', 'visionEnLaOscuridad', 'aprendizaje', 'ritmoDeRecoleccion', 'forzarCerraduras', 'ritmoDeCrafteo', 'alerta', 'abrigo', 'manaMaximo', 'regeneracionDeMana', 'lanzarHechizos'];
 
 /** Qué hace cada stat, en una frase para el jugador. */
 export const DESCRIPCIONES_DE_STATS: Record<Stat, string> = {
 	STR: 'Adds to the damage of your blows and to how much you can carry.',
 	DEX: 'Gives accuracy and dodge.',
-	INT: 'Makes you learn faster: gives learning.',
+	INT: 'Makes you learn faster and cast spells better: gives learning, mana and spellcasting.',
 	CUN: 'Gives a higher chance of critical hits.',
-	WIS: 'Not used yet.',
+	WIS: 'Gives alertness (the chance of waking up when an enemy comes near), mana and mana recovery.',
 	CON: 'Gives max health.',
 	saludMaxima: 'How much health you have when fully healed.',
 	pesoMaximo: 'How many kg you can carry, counting what you are wearing.',
@@ -37,6 +49,11 @@ export const DESCRIPCIONES_DE_STATS: Record<Stat, string> = {
 	ritmoDeRecoleccion: 'How fast you chop, dig and gather, in %: the higher it is, the less time it takes.',
 	forzarCerraduras: 'Your skill at picking locks, in %: the lock\'s difficulty is taken from it.',
 	ritmoDeCrafteo: 'How fast you craft, in %: each crafting skill adds to it only for its own recipes.',
+	alerta: 'The chance, in %, of waking up each moment an enemy is near while you sleep.',
+	abrigo: 'How many °C your clothes add to the temperature you feel. Being wet takes from it.',
+	manaMaximo: 'How much mana you have when it is full. Spells spend it.',
+	regeneracionDeMana: 'How much mana you recover each minute.',
+	lanzarHechizos: 'Your chance, in %, of casting a spell, before its difficulty: each school of magic adds to it only for its own spells.',
 };
 
 /** Cuándo da su bonificación cada tipo de skill, al final de `Por nivel: ...`. */
@@ -45,6 +62,7 @@ const CUANDO_APLICA: Record<DatosSkill['aplica'], string> = {
 	equipo: ', with an item of this skill equipped',
 	siempre: '',
 	crafteo: ', when crafting its recipes',
+	hechizo: ', when casting its spells',
 };
 
 /** Una línea de la pantalla del personaje: el texto de la lista y lo que se ve al resaltarla. */
@@ -56,18 +74,58 @@ export type LineaDelPersonaje = {
 };
 
 /**
- * Lo que muestra la pantalla del personaje (SKI-2): la raza, si tiene, con lo que cambia (RAI-3 de `specs/archivo/razas.md`), los stats
+ * Lo que muestra la pantalla del personaje (SKI-2): la raza, si tiene, con lo que cambia (RAI-3 de `specs/archivo/razas.md`), sus traits,
+ * con los innatos marcados (TRI-3 de `specs/archivo/traits.md`), los stats
  * por grupo, con su valor y su explicación, y las skills de los datos con su nivel y su práctica. Solo lee al actor.
  */
 export function vistaDelPersonaje(actor: Entidad): LineaDelPersonaje[] {
 	const raza = razaDe(actor);
+	const trasfondo = trasfondoDe(actor);
+	const innatos = traitsInnatos(actor.raza);
 	return [
 		...(raza ? [{ id: 'raza', grupo: 'Race' as const, texto: mayuscula(raza.nombre), detalle: [raza.descripcion, ...describirRaza(raza)] }] : []),
+		...(trasfondo ? [{
+			id: 'trasfondo', grupo: 'Background' as const, texto: mayuscula(trasfondo.nombre), detalle: [trasfondo.descripcion, ...describirTrasfondo(trasfondo)],
+		}] : []),
+		...traitsDe(actor).map((trait): LineaDelPersonaje => ({
+			id: `trait:${ trait.id }`,
+			grupo: 'Traits',
+			texto: `${ mayuscula(trait.nombre) }${ innatos.includes(trait.id) ? ' (innate)' : '' }`,
+			detalle: [trait.descripcion, ...describirTrait(trait)],
+		})),
+		...lineasDeReputacion(actor),
 		...ATRIBUTOS.map((stat) => lineaDeStat(actor, stat, 'Attributes')),
 		...STATS_DE_COMBATE.map((stat) => lineaDeStat(actor, stat, 'Combat')),
 		...OTROS_STATS.map((stat) => lineaDeStat(actor, stat, 'Other')),
 		...RegistroDeSkills.todas().map((skill) => lineaDeSkill(actor, skill)),
+		// Los hechizos que conoce (APHI-6 de `specs/archivo/aprender-hechizos.md`), con lo que se sabe de cada uno.
+		...hechizosConocidos(actor).map((hechizo): LineaDelPersonaje => ({
+			id: `hechizo:${ hechizo.id }`,
+			grupo: 'Spells',
+			texto: `${ nombreDelHechizo(hechizo) } · ${ hechizo.costo } mp`,
+			detalle: describirHechizo(actor, hechizo),
+		})),
 	];
+}
+
+/**
+ * La reputación con cada facción con la que no es 0 (ALDI-6 de `specs/archivo/aldeas-npc-y-comercio.md`): `Villagers: -50 (hostile)`, en el
+ * orden de los datos.
+ */
+function lineasDeReputacion(actor: Entidad): LineaDelPersonaje[] {
+	return Object.entries(actor.reputacion ?? {}).filter(([, valor]) => valor !== 0).map(([faccion, valor]) => {
+		const nombre = Facciones.obtener(faccion)?.nombre ?? faccion;
+		const hostil = valor <= UMBRAL_HOSTIL;
+		return {
+			id: `reputacion:${ faccion }`,
+			grupo: 'Reputation',
+			texto: `${ mayuscula(nombre) }: ${ valor }${ hostil ? ' (hostile)' : '' }`,
+			detalle: [
+				'How the faction sees you. It drops when you attack one of them.',
+				hostil ? `At ${ UMBRAL_HOSTIL } or less, they are hostile to you.` : `At ${ UMBRAL_HOSTIL } or less, they would be hostile to you.`,
+			],
+		};
+	});
 }
 
 function lineaDeStat(actor: Entidad, stat: Stat, grupo: GrupoDelPersonaje): LineaDelPersonaje {

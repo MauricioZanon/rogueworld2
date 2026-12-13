@@ -1,4 +1,4 @@
-import { DatosArma, DatosArmadura, DatosArrojadizo, DatosCualidades, DatosLectura, DatosLuzItem, DatosNombre, DatosRecoleccion, DatosRender, DatosUso } from '../datos/esquemas/componentes';
+import { DatosArma, DatosArmadura, DatosArrojadizo, DatosCualidades, DatosLectura, DatosLuzItem, DatosNombre, DatosPergamino, DatosRecoleccion, DatosRender, DatosUso } from '../datos/esquemas/componentes';
 import { Flag } from '../types/types';
 import { Tiempo } from '../utils/tiempo/Tiempo';
 import { ContadorDeInstancias } from './contadorDeInstancias';
@@ -127,12 +127,22 @@ export default class Item {
 		return this.definicion.lecturaComp;
 	}
 
+	/** Si es un pergamino: el hechizo que lleva escrito (ver `magia/pergaminos.ts`). */
+	public get pergaminoComp(): DatosPergamino | undefined {
+		return this.definicion.pergaminoComp;
+	}
+
 	/** Si es un recurso (un cadáver que se carnea): lo que da y con qué (ver `recoleccion.ts`). */
 	public get recoleccion(): DatosRecoleccion | undefined {
 		return this.definicion.recoleccion;
 	}
 
 	/** Si varias unidades forman una pila. */
+	/** Lo que vale una unidad, en monedas, según la definición (sin el campo, no se comercia: ver `comercio.ts`). */
+	public get valor(): number | undefined {
+		return this.definicion.valor;
+	}
+
 	public get apilable(): boolean {
 		return !!this.definicion.apilable;
 	}

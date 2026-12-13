@@ -82,7 +82,7 @@ describe('lo que cambia cada raza (RAI-2)', () => {
 
 });
 
-describe('elegir la raza al empezar (RAI-1)', () => {
+describe('elegir la raza al empezar (RAI-1; la pestaña Race de la pantalla de creación, CRI-2 de specs/archivo/creacion-de-personaje.md)', () => {
 
 	beforeEach(() => {
 		usarAlmacen(almacenEnMemoria());
@@ -92,6 +92,7 @@ describe('elegir la raza al empezar (RAI-1)', () => {
 		usarAlmacen(null);
 	});
 
+	/** Hasta la pantalla de creación de un personaje propio, que empieza en la pestaña Race. */
 	async function renderizarMenu(): Promise<void> {
 		render(
 			<MemoryRouter initialEntries={ ['/'] }>
@@ -102,24 +103,24 @@ describe('elegir la raza al empezar (RAI-1)', () => {
 		await screen.findByRole('listbox', { name: 'Main menu' });
 		fireEvent.click(screen.getByRole('option', { name: /New game/ }));
 		fireEvent.click(screen.getByRole('option', { name: /Normal/ }));
+		fireEvent.click(screen.getByRole('option', { name: /Create your own/ }));
 	}
 
 	function razas(): HTMLElement {
 		return screen.getByRole('listbox', { name: 'Race' });
 	}
 
-	test('después del modo | pide la raza: las cuatro, con su descripción', async () => {
+	function ventana(): HTMLElement {
+		return screen.getByRole('dialog', { name: 'Create your character' });
+	}
+
+	test('la pestaña Race | las cuatro, el humano elegido y al lado la descripción de la resaltada', async () => {
 		await renderizarMenu();
 
-		expect(screen.getByRole('dialog', { name: 'New game' })).toHaveTextContent('Choose your race');
 		const opciones = within(razas()).getAllByRole('option');
-		expect(opciones.map((opcion) => opcion.textContent)).toEqual([
-			expect.stringMatching(/^a\) Human: /),
-			expect.stringMatching(/^b\) Dwarf: /),
-			expect.stringMatching(/^c\) Elf: /),
-			expect.stringMatching(/^d\) Half-elf: /),
-		]);
-		expect(opciones[1]).toHaveTextContent(RegistroDeRazas.obtener('enano').descripcion);
+		expect(opciones.map((opcion) => opcion.textContent)).toEqual(['a) [x] Human', 'b) [ ] Dwarf', 'c) [ ] Elf', 'd) [ ] Half-elf']);
+		fireEvent.mouseEnter(opciones[1]);
+		expect(ventana()).toHaveTextContent(RegistroDeRazas.obtener('enano').descripcion);
 	});
 
 	test('al resaltar el elfo | muestra lo que cambia', async () => {
@@ -127,17 +128,18 @@ describe('elegir la raza al empezar (RAI-1)', () => {
 
 		fireEvent.mouseEnter(within(razas()).getByRole('option', { name: /Elf/ }));
 
-		const ventana = screen.getByRole('dialog', { name: 'New game' });
-		expect(ventana).toHaveTextContent('+4 Vision');
-		expect(ventana).toHaveTextContent('Starts with bows 1.');
-		expect(ventana).toHaveTextContent('Gets hungry 25 % slower.');
-		expect(ventana).toHaveTextContent('Predators leave you alone unless provoked.');
+		expect(ventana()).toHaveTextContent('+4 Vision');
+		expect(ventana()).toHaveTextContent('Starts with bows 1.');
+		expect(ventana()).toHaveTextContent('Gets hungry 25 % slower.');
+		expect(ventana()).toHaveTextContent('Predators leave you alone unless provoked.');
 	});
 
-	test('elegir el enano con su letra | empieza una partida con un enano', async () => {
+	test('elegir el enano con su letra y empezar | empieza una partida con un enano', async () => {
 		await renderizarMenu();
 
 		teclear('b');
+		expect(within(razas()).getByRole('option', { name: /Dwarf/ })).toHaveTextContent('[x] Dwarf');
+		fireEvent.click(within(ventana()).getByRole('button', { name: 'Start the game' }));
 
 		expect(await screen.findByText('pantalla de juego')).toBeInTheDocument();
 		const jugador = useStore.getState().player;
@@ -145,13 +147,13 @@ describe('elegir la raza al empezar (RAI-1)', () => {
 		expect(Stats.valor(jugador, 'CON')).toBe(12);
 	});
 
-	test('Escape | vuelve a elegir el modo', async () => {
+	test('Escape | vuelve a elegir un personaje', async () => {
 		await renderizarMenu();
 
 		teclear('Escape');
 
 		expect(screen.queryByRole('listbox', { name: 'Race' })).not.toBeInTheDocument();
-		expect(screen.getByRole('option', { name: /Explorer/ })).toBeInTheDocument();
+		expect(screen.getByRole('listbox', { name: 'Characters' })).toBeInTheDocument();
 	});
 
 	test('una partida nueva sin raza elegida | es de humano (RAC-2)', () => {

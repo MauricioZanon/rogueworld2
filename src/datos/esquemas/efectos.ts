@@ -1,3 +1,4 @@
+import { RADIO_MAXIMO_DE_LUZ } from '../../mapa/fuentesDeLuz';
 import { esquemaModificador } from './componentes';
 import { esquemaId } from './definiciones';
 import { z } from './zod';
@@ -38,6 +39,11 @@ export const esquemaEfecto = z.strictObject({
 	 * herida sin limpiar se infecta. Pide `duracion`; el id se valida al cargar.
 	 */
 	alVencer: z.string().optional(),
+	/**
+	 * Quien lo tiene ilumina como si llevara una luz encendida, con ese radio (spec `specs/archivo/mana-y-hechizos.md`, HEZD-5): la luz
+	 * mágica, sin ocupar una mano.
+	 */
+	luz: z.strictObject({ radio: z.number().int().min(1).max(RADIO_MAXIMO_DE_LUZ) }).optional(),
 }).refine((efecto) => efecto.alVencer === undefined || efecto.duracion !== undefined, {
 	error: 'alVencer pide duracion: un efecto permanente no vence',
 	path: ['alVencer'],

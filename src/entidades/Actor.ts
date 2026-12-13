@@ -1,4 +1,4 @@
-import { DatosCombate, DatosIA, DatosRender } from '../datos/esquemas/componentes';
+import { DatosCombate, DatosComercio, DatosIA, DatosMaestro, DatosRender } from '../datos/esquemas/componentes';
 import { PosicionLocal } from '../mapa/Posicion';
 import { Flag } from '../types/types';
 import AIComp from './componentes/AIComp';
@@ -6,13 +6,32 @@ import { MovimientoComp } from './componentes/MovimientoComp';
 import { InventarioComp } from './componentes/InventarioComp';
 import { HPStats, StatsComp } from './componentes/StatsComp';
 import { VisionComp } from './componentes/VisionComp';
+import { ConjuntoInmutable } from './congelarDefinicion';
 import Definiciones from './Definiciones';
 import type { EfectoActivo } from './efectos/Efectos';
 import type { Actividad } from './actividades/Actividades';
+import type { RegionPos } from '../mapa/locaciones/regiones';
+import type { NotaDelMapa } from './mapaDelMundo/notas';
 import Entidad from './Entidad';
 import { RegistroDeRazas } from './razas/RegistroDeRazas';
-import { Modificador, Stats } from './stats/stats';
+import { Atributo, Modificador, Stats, esAtributo } from './stats/stats';
 import { Tipo } from './Tipos';
+import { flagsConTraits, ordenarTraits, traitsDe } from './traits/traits';
+import { RegistroDeTrasfondos } from './trasfondos/RegistroDeTrasfondos';
+
+/** Lo que se puede elegir al crear un actor (la creación de personaje: `specs/archivo/creacion-de-personaje.md`). */
+export type OpcionesDeActor = {
+	/** El id de su raza (`razas.json`, spec `specs/archivo/razas.md`). Sin ella, no tiene. */
+	raza?: string,
+	/** Los ids de los traits que eligió (`traits.json`, spec `specs/archivo/traits.md`). Sin ellos, solo los innatos de su raza. */
+	traits?: readonly string[],
+	/** La diferencia elegida con la base de cada atributo (`{ STR: 2 }`, CRP-1). Sin ella, la base de la definición. */
+	atributos?: Readonly<Partial<Record<Atributo, number>>>,
+	/** El id de su trasfondo (`trasfondos.json`, CRP-1). Sin él, no tiene. */
+	trasfondo?: string,
+	/** Su nombre propio (CRP-1). */
+	nombre?: string,
+};
 
 /**
  * Un componente que mezcla datos de la definición con estado propio: los campos de `datos()` se exponen como getters
@@ -67,20 +86,66 @@ export default class Actor implements Entidad {
 	public carencias?: Record<string, number>;
 	/** Las recetas que aprendió, en orden (ver `crafteo/conocimiento.ts`): las iniciales y las de la práctica se deducen. */
 	public recetasAprendidas: string[] = [];
+	/** Los hechizos que aprendió, en orden (ver `magia/conocimiento.ts`): los de su trasfondo se deducen. */
+	public hechizosAprendidos: string[] = [];
 	/** El id de su raza, si tiene una (ver `razas/razas.ts`): se da al crearlo y no cambia. */
 	public readonly raza?: string;
+	/** Los ids de los traits que eligió, en el orden de los datos (ver `traits/traits.ts`): se dan al crearlo y no cambian. */
+	public readonly traits: readonly string[] = [];
+	/** La diferencia elegida con la base de cada atributo, sin ceros (ver `Stats`): se da al crearlo y no cambia. */
+	public readonly atributos: Readonly<Partial<Record<Atributo, number>>> = {};
+	/** El id de su trasfondo, si tiene uno (ver `trasfondos/trasfondos.ts`): se da al crearlo y no cambia. */
+	public readonly trasfondo?: string;
+	/** Su nombre, si tiene uno (el jugador, los aldeanos): se da al crearlo. */
+	public readonly nombrePropio?: string;
+	/**
+	 * Su reputación con cada facción, por id, sin ceros (ver `reputacion.ts`, spec `specs/archivo/aldeas-npc-y-comercio.md`, REP-1):
+	 * con `UMBRAL_HOSTIL` o menos, la facción es hostil con él.
+	 */
+	public reputacion: Record<string, number> = {};
+	/** Las regiones de las locaciones de las que oyó hablar, en orden (ver `mapaDelMundo/conocimiento.ts`, MAPC-3 de `specs/archivo/mapa-del-mundo.md`). */
+	public rumores: RegionPos[] = [];
+	/** Sus notas en el mapa del mundo, a lo sumo una por chunk (ver `mapaDelMundo/notas.ts`, MAPN-1). */
+	public notas: NotaDelMapa[] = [];
+	/** El maná actual, si no está lleno (ver `magia/mana.ts`, MAN-2 de `specs/archivo/mana-y-hechizos.md`). */
+	public mana?: number;
 	/** El color de fondo de esta instancia, si la definición tiene uno. */
 	public readonly colorFondoPropio?: string;
 	private readonly renderPropio?: DatosRender;
+	/** Los flags con lo que cambian sus traits, calculados para esa versión de los datos (ver `flags`). */
+	private flagsPropios?: { version: number, de: Set<Flag>, flags: Set<Flag> };
 
-	/** Con `raza`, lanza `Raza desconocida: <id>` si no existe. */
-	public constructor(idDefinicion: string, idInstancia: number, colorFondoPropio?: string, raza?: string) {
+	/**
+	 * Con `raza`, lanza `Raza desconocida: <id>` si no existe; con `traits`, `Trait desconocido: <id>` si uno no existe (se
+	 * guardan en el orden de los datos y sin repetir); con `atributos`, `Atributo desconocido: <stat>` si uno no es un atributo
+	 * (los ceros no se guardan); con `trasfondo`, `Trasfondo desconocido: <id>` si no existe.
+	 */
+	public constructor(idDefinicion: string, idInstancia: number, colorFondoPropio?: string, opciones: OpcionesDeActor = {}) {
+		const { raza, traits = [], atributos = {}, trasfondo, nombre } = opciones;
 		this.idDefinicion = idDefinicion;
 		this.idInstancia = idInstancia;
+		// La raza, los traits y los atributos, antes que la salud: la vida máxima puede depender de ellos.
 		if (raza !== undefined) {
-			// Antes que la salud: la vida máxima puede depender de la raza.
 			RegistroDeRazas.obtener(raza);
 			this.raza = raza;
+		}
+		if (traits.length > 0) {
+			this.traits = ordenarTraits(traits);
+		}
+		const elegidos = Object.entries(atributos).filter(([, valor]) => valor !== 0);
+		elegidos.forEach(([stat, valor]) => {
+			if (!esAtributo(stat as Atributo)) throw new Error(`Atributo desconocido: ${ stat }`);
+			if (!Number.isInteger(valor)) throw new Error(`Atributo no entero: ${ stat } ${ valor }`);
+		});
+		if (elegidos.length > 0) {
+			this.atributos = Object.freeze(Object.fromEntries(elegidos));
+		}
+		if (trasfondo !== undefined) {
+			RegistroDeTrasfondos.obtener(trasfondo);
+			this.trasfondo = trasfondo;
+		}
+		if (nombre !== undefined) {
+			this.nombrePropio = nombre;
 		}
 		const definicion = this.definicion;
 		if (definicion.tipo !== Tipo.ACTOR) {
@@ -132,8 +197,19 @@ export default class Actor implements Entidad {
 		return this.definicion.tipo;
 	}
 
+	/**
+	 * Los de su definición con los que agregan y quitan sus traits (TRA-4 de `specs/archivo/traits.md`): inmutables, como los de la
+	 * definición. Sin traits que cambien flags, el mismo conjunto de la definición.
+	 */
 	public get flags(): Set<Flag> {
-		return this.definicion.flags;
+		const deLaDefinicion = this.definicion.flags;
+		if (this.raza === undefined && this.traits.length === 0) return deLaDefinicion;
+		const cache = this.flagsPropios;
+		if (cache && cache.version === Definiciones.version && cache.de === deLaDefinicion) return cache.flags;
+		const conTraits = flagsConTraits(deLaDefinicion, traitsDe(this));
+		const flags = conTraits ? new ConjuntoInmutable(conTraits) : deLaDefinicion;
+		this.flagsPropios = { version: Definiciones.version, de: deLaDefinicion, flags };
+		return flags;
 	}
 
 	public get faccion(): string | undefined {
@@ -159,6 +235,21 @@ export default class Actor implements Entidad {
 
 	public get combateComp(): DatosCombate | undefined {
 		return this.definicion.combateComp;
+	}
+
+	/** Si compra y vende: un mercader (ver `comercio.ts`). */
+	public get comercio(): DatosComercio | undefined {
+		return this.definicion.comercio;
+	}
+
+	/** Si enseña recetas o skills: un maestro (ver `maestros.ts`). */
+	public get maestro(): DatosMaestro | undefined {
+		return this.definicion.maestro;
+	}
+
+	/** Lo que dice al saludar; sin saludos, no habla. */
+	public get saludos(): readonly string[] | undefined {
+		return this.definicion.saludos;
 	}
 
 	/** El item que deja al morir, si deja uno. */

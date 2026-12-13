@@ -42,7 +42,12 @@
 								"aprendizaje",
 								"ritmoDeRecoleccion",
 								"forzarCerraduras",
-								"ritmoDeCrafteo"
+								"ritmoDeCrafteo",
+								"alerta",
+								"abrigo",
+								"manaMaximo",
+								"regeneracionDeMana",
+								"lanzarHechizos"
 							]
 						},
 						"tipo": {
@@ -100,6 +105,21 @@
 						"neutral",
 						"hostil"
 					]
+				}
+			},
+			"traits": {
+				"type": "array",
+				"items": {
+					"type": "string",
+					"pattern": "^[a-z][a-z0-9_]*$"
+				}
+			},
+			"nombres": {
+				"type": "array",
+				"items": {
+					"type": "string",
+					"maxLength": 20,
+					"pattern": "\\S"
 				}
 			}
 		},

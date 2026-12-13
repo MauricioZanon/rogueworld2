@@ -15,11 +15,17 @@ const ENANO = {
 	relaciones: { goblins: 'hostil' },
 };
 
-/** Todos los datos del juego, con estas razas en lugar de las de `razas.json`. */
+/**
+ * Todos los datos del juego, con estas razas en lugar de las de `razas.json` y sin traits (los del juego nombran razas que
+ * estas pruebas no tienen: ver `tests/datos/traits.test.ts`).
+ */
 function cargar(razas: unknown[]): ReturnType<typeof cargarDefiniciones> {
 	return cargarDefiniciones([
-		...ARCHIVOS_DE_DATOS.filter(({ ruta }) => ruta !== 'razas.json'),
+		...ARCHIVOS_DE_DATOS.filter(({ ruta }) => ruta !== 'razas.json' && ruta !== 'traits.json' && ruta !== 'personajes.json'),
 		{ ruta: 'razas.json', datos: razas },
+		{ ruta: 'traits.json', datos: [] },
+		// Los personajes armados nombran razas y traits de los archivos.
+		{ ruta: 'personajes.json', datos: [] },
 	]);
 }
 

@@ -6,7 +6,6 @@ import Entidad from '../../../entidades/Entidad';
 import { cantidadQuePuedeCargar, pesoCargado } from '../../../entidades/inventario';
 import type Item from '../../../entidades/Item';
 import { Stats } from '../../../entidades/stats/stats';
-import { buscarInterrupcion, observar } from '../../../entidades/vigilancia';
 import { Direccion, Direcciones, ESTE, NORESTE, NOROESTE, NORTE, OESTE, SUDESTE, SUDOESTE, SUR } from '../../../mapa/Direcciones';
 import Mapa from '../../../mapa/Mapa';
 import { PosicionLocal } from '../../../mapa/Posicion';
@@ -16,6 +15,7 @@ import { EventManager } from '../../../utils/event-manager/eventManager';
 import { describirItem } from '../utils/describirItem';
 import { describirStat } from '../utils/describirStat';
 import { MensajeConsola } from '../utils/MensajeConsola';
+import { turnoEnVentana } from './turnoEnVentana';
 
 /**
  * La pantalla de dos columnas de los contenedores (spec `specs/archivo/contenedores.md`, punto 6): el inventario del jugador y
@@ -207,30 +207,9 @@ export function tomarTodo(): void {
 	}
 }
 
-/**
- * Una pasada (CTI-4): la acción en el turno del jugador y, si lo consumió, los demás actúan hasta su turno siguiente.
- * Después, si murió, cierra la pantalla; si apareció un enemigo o perdió vida, la cierra y lo dice; si no, la vuelve a
- * armar. Devuelve si la acción se hizo.
- */
+/** Una pasada (CTI-4): un turno con la pantalla abierta (`turnoEnVentana`). Devuelve si la acción se hizo. */
 function hacerPasada(accion: (jugador: Entidad) => boolean): boolean {
-	if (!EventManager.esTurnoDelJugador()) return false;
-	const { player } = useStore.getState();
-	const antes = observar(player);
-	if (!EventManager.accionDelJugador(accion)) return false;
-	EventManager.avanzar();
-	if (EventManager.partidaTerminada()) {
-		cerrarContenedores();
-		return true;
-	}
-	const interrupcion = buscarInterrupcion(player, antes, observar(player));
-	if (interrupcion) {
-		cerrarContenedores();
-		const nombre = interrupcion.enemigo?.nombreComp?.nombre ?? interrupcion.enemigo?.id;
-		avisar(nombre ? `You stop: you see a ${ nombre }.` : 'You stop: you\'ve been hurt.');
-		return true;
-	}
-	refrescar();
-	return true;
+	return turnoEnVentana(accion, { cerrar: cerrarContenedores, refrescar: () => refrescar() });
 }
 
 function avisar(texto: string): void {

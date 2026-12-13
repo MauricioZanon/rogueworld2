@@ -1,0 +1,160 @@
+{
+	"$schema": "https://json-schema.org/draft/2020-12/schema",
+	"type": "array",
+	"items": {
+		"type": "object",
+		"properties": {
+			"id": {
+				"type": "string",
+				"pattern": "^[a-z][a-z0-9_]*$"
+			},
+			"nombre": {
+				"type": "string",
+				"pattern": "\\S"
+			},
+			"descripcion": {
+				"type": "string",
+				"pattern": "\\S"
+			},
+			"costo": {
+				"type": "integer",
+				"minimum": -9007199254740991,
+				"maximum": 9007199254740991
+			},
+			"modificadores": {
+				"type": "array",
+				"items": {
+					"type": "object",
+					"properties": {
+						"stat": {
+							"type": "string",
+							"enum": [
+								"STR",
+								"DEX",
+								"INT",
+								"CUN",
+								"WIS",
+								"CON",
+								"saludMaxima",
+								"pesoMaximo",
+								"velocidad",
+								"rangoVision",
+								"visionEnLaOscuridad",
+								"punteria",
+								"esquiva",
+								"armadura",
+								"critico",
+								"aprendizaje",
+								"ritmoDeRecoleccion",
+								"forzarCerraduras",
+								"ritmoDeCrafteo",
+								"alerta",
+								"abrigo",
+								"manaMaximo",
+								"regeneracionDeMana",
+								"lanzarHechizos"
+							]
+						},
+						"tipo": {
+							"type": "string",
+							"enum": [
+								"suma",
+								"multiplicador"
+							]
+						},
+						"valor": {
+							"type": "number"
+						}
+					},
+					"required": [
+						"stat",
+						"tipo",
+						"valor"
+					],
+					"additionalProperties": false
+				}
+			},
+			"necesidades": {
+				"type": "object",
+				"propertyNames": {
+					"type": "string",
+					"pattern": "^[a-z][a-z0-9_]*$"
+				},
+				"additionalProperties": {
+					"type": "number",
+					"minimum": 0
+				}
+			},
+			"agregaFlags": {
+				"type": "array",
+				"items": {
+					"type": "string",
+					"enum": [
+						"INTRANSITABLE",
+						"OPACO",
+						"PISO",
+						"SUBIDA",
+						"BAJADA",
+						"JUGADOR",
+						"ABRE_PUERTAS",
+						"AGUA",
+						"QUEMA",
+						"ENCENDEDOR",
+						"ANIMAL",
+						"ROMPE_PUERTAS",
+						"LEE"
+					]
+				}
+			},
+			"quitaFlags": {
+				"type": "array",
+				"items": {
+					"type": "string",
+					"enum": [
+						"INTRANSITABLE",
+						"OPACO",
+						"PISO",
+						"SUBIDA",
+						"BAJADA",
+						"JUGADOR",
+						"ABRE_PUERTAS",
+						"AGUA",
+						"QUEMA",
+						"ENCENDEDOR",
+						"ANIMAL",
+						"ROMPE_PUERTAS",
+						"LEE"
+					]
+				}
+			},
+			"excluye": {
+				"type": "array",
+				"items": {
+					"type": "string",
+					"pattern": "^[a-z][a-z0-9_]*$"
+				}
+			},
+			"razas": {
+				"type": "array",
+				"items": {
+					"type": "string",
+					"pattern": "^[a-z][a-z0-9_]*$"
+				}
+			},
+			"excluyeRazas": {
+				"type": "array",
+				"items": {
+					"type": "string",
+					"pattern": "^[a-z][a-z0-9_]*$"
+				}
+			}
+		},
+		"required": [
+			"id",
+			"nombre",
+			"descripcion",
+			"costo"
+		],
+		"additionalProperties": false
+	}
+}

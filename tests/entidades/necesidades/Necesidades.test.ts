@@ -47,8 +47,8 @@ const ids = (actor: Actor): string[] => Efectos.activos(actor).map(({ id }) => i
 
 describe('las carencias iniciales (NECA-1)', () => {
 
-	test('el jugador | empieza con hambre 180, sed 120 y cansancio 360', () => {
-		expect(jugador.carencias).toEqual({ hambre: 180, sed: 120, cansancio: 360 });
+	test('el jugador | empieza con hambre 180, sed 120, cansancio 360 y sin frío ni calor', () => {
+		expect(jugador.carencias).toEqual({ hambre: 180, sed: 120, cansancio: 360, frio: 0, calor: 0 });
 		expect(Necesidades.carencia(jugador, 'hambre')).toBe(180);
 	});
 
@@ -214,7 +214,7 @@ describe('guardar y cargar (NECA-6)', () => {
 		const datos = serializar(jugador);
 		delete datos.carencias;
 
-		expect(deserializar(datos).carencias).toEqual({ hambre: 180, sed: 120, cansancio: 360 });
+		expect(deserializar(datos).carencias).toEqual({ hambre: 180, sed: 120, cansancio: 360, frio: 0, calor: 0 });
 	});
 
 	test('una necesidad que ya no existe | error que la nombra', () => {

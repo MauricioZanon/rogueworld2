@@ -1,0 +1,795 @@
+[
+	{
+		"id": "montana",
+		"nombre": "mountains",
+		"descripcion": "Bare rock and narrow passes. Hard to cross, but rich in stone and iron.",
+		"clima": {
+			"altitud": {
+				"min": 0.92
+			}
+		},
+		"terreno": {
+			"escala": 2,
+			"capas": [
+				{
+					"hasta": 0.4,
+					"id": "piso_piedra"
+				},
+				{
+					"id": "pared_piedra"
+				}
+			]
+		},
+		"recursos": {
+			"piso_piedra": [
+				{
+					"chance": 0.06,
+					"feature": "piedras_sueltas"
+				}
+			],
+			"pared_piedra": [
+				{
+					"chance": 0.04,
+					"terreno": "veta_hierro"
+				}
+			]
+		},
+		"fauna": {
+			"chance": 0.15,
+			"especies": [
+				{
+					"id": "oso",
+					"peso": 50,
+					"cantidad": 1
+				},
+				{
+					"id": "lobo",
+					"peso": 50,
+					"cantidad": {
+						"min": 2,
+						"max": 3
+					}
+				}
+			]
+		},
+		"tiempo": {
+			"temperatura": {
+				"primavera": 2,
+				"verano": 10,
+				"otono": 1,
+				"invierno": -12
+			},
+			"precipitacion": 0.3,
+			"niebla": 0.15
+		},
+		"mapa": {
+			"simbolo": "^",
+			"color": "#9e9e9e"
+		}
+	},
+	{
+		"id": "colinas",
+		"nombre": "hills",
+		"descripcion": "Rolling hills with rocky outcrops and loose stones. Iron shows in the rock.",
+		"clima": {
+			"altitud": {
+				"min": 0.78
+			}
+		},
+		"terreno": {
+			"escala": 2,
+			"capas": [
+				{
+					"hasta": 0.3,
+					"id": "piso_tierra"
+				},
+				{
+					"hasta": 0.85,
+					"id": "piso_pasto"
+				},
+				{
+					"id": "pared_piedra"
+				}
+			]
+		},
+		"recursos": {
+			"piso_tierra": [
+				{
+					"chance": 0.08,
+					"feature": "piedras_sueltas"
+				}
+			],
+			"piso_pasto": [
+				{
+					"chance": 0.04,
+					"terreno": "arbol"
+				},
+				{
+					"chance": 0.01,
+					"feature": "arbusto_bayas"
+				},
+				{
+					"chance": 0.02,
+					"feature": "piedras_sueltas"
+				}
+			],
+			"pared_piedra": [
+				{
+					"chance": 0.04,
+					"terreno": "veta_hierro"
+				}
+			]
+		},
+		"fauna": {
+			"chance": 0.35,
+			"especies": [
+				{
+					"id": "ciervo",
+					"peso": 35,
+					"cantidad": {
+						"min": 2,
+						"max": 4
+					}
+				},
+				{
+					"id": "conejo",
+					"peso": 30,
+					"cantidad": {
+						"min": 1,
+						"max": 3
+					}
+				},
+				{
+					"id": "lobo",
+					"peso": 20,
+					"cantidad": {
+						"min": 2,
+						"max": 4
+					}
+				},
+				{
+					"id": "oso",
+					"peso": 15,
+					"cantidad": 1
+				}
+			]
+		},
+		"tiempo": {
+			"temperatura": {
+				"primavera": 9,
+				"verano": 19,
+				"otono": 8,
+				"invierno": -5
+			},
+			"precipitacion": 0.25,
+			"niebla": 0.08
+		},
+		"mapa": {
+			"simbolo": "n",
+			"color": "#a1887f"
+		}
+	},
+	{
+		"id": "lago",
+		"nombre": "lake",
+		"descripcion": "Deep water that can't be crossed on foot.",
+		"clima": {
+			"altitud": {
+				"max": 0.04
+			}
+		},
+		"terreno": {
+			"capas": [
+				{
+					"hasta": 0.85,
+					"id": "agua_profunda"
+				},
+				{
+					"id": "agua_poco_profunda"
+				}
+			]
+		},
+		"tiempo": {
+			"temperatura": {
+				"primavera": 11,
+				"verano": 20,
+				"otono": 11,
+				"invierno": -2
+			},
+			"precipitacion": 0.25,
+			"niebla": 0.25
+		},
+		"mapa": {
+			"simbolo": "~",
+			"color": "#4f8fd8"
+		}
+	},
+	{
+		"id": "costa",
+		"nombre": "shore",
+		"descripcion": "Sand and shallow water at the edge of a lake, with reeds and driftwood.",
+		"clima": {
+			"altitud": {
+				"max": 0.12
+			}
+		},
+		"terreno": {
+			"capas": [
+				{
+					"hasta": 0.25,
+					"id": "agua_poco_profunda"
+				},
+				{
+					"hasta": 0.75,
+					"id": "piso_arena"
+				},
+				{
+					"id": "piso_pasto"
+				}
+			]
+		},
+		"recursos": {
+			"agua_poco_profunda": [
+				{
+					"chance": 0.03,
+					"feature": "juncos"
+				}
+			],
+			"piso_arena": [
+				{
+					"chance": 0.02,
+					"feature": "ramas_caidas"
+				},
+				{
+					"chance": 0.02,
+					"feature": "piedras_sueltas"
+				}
+			],
+			"piso_pasto": [
+				{
+					"chance": 0.02,
+					"terreno": "arbol"
+				},
+				{
+					"chance": 0.04,
+					"feature": "juncos"
+				},
+				{
+					"chance": 0.01,
+					"feature": "arbusto_bayas"
+				}
+			]
+		},
+		"fauna": {
+			"chance": 0.2,
+			"especies": [
+				{
+					"id": "conejo",
+					"peso": 60,
+					"cantidad": {
+						"min": 1,
+						"max": 3
+					}
+				},
+				{
+					"id": "jabali",
+					"peso": 40,
+					"cantidad": {
+						"min": 1,
+						"max": 2
+					}
+				}
+			]
+		},
+		"tiempo": {
+			"temperatura": {
+				"primavera": 12,
+				"verano": 21,
+				"otono": 13,
+				"invierno": 2
+			},
+			"precipitacion": 0.3,
+			"niebla": 0.2
+		},
+		"mapa": {
+			"simbolo": ",",
+			"color": "#e0cc8a"
+		}
+	},
+	{
+		"id": "tundra",
+		"nombre": "tundra",
+		"descripcion": "A frozen plain under the snow, with lone pines. Little to eat, and wolves.",
+		"clima": {
+			"temperatura": {
+				"max": 0.15
+			}
+		},
+		"terreno": {
+			"capas": [
+				{
+					"hasta": 0.93,
+					"id": "piso_nieve"
+				},
+				{
+					"id": "pared_piedra"
+				}
+			]
+		},
+		"recursos": {
+			"piso_nieve": [
+				{
+					"chance": 0.05,
+					"terreno": "pino"
+				},
+				{
+					"chance": 0.01,
+					"feature": "piedras_sueltas"
+				},
+				{
+					"chance": 0.01,
+					"feature": "ramas_caidas"
+				}
+			]
+		},
+		"fauna": {
+			"chance": 0.2,
+			"especies": [
+				{
+					"id": "lobo",
+					"peso": 50,
+					"cantidad": {
+						"min": 2,
+						"max": 5
+					}
+				},
+				{
+					"id": "ciervo",
+					"peso": 30,
+					"cantidad": {
+						"min": 2,
+						"max": 4
+					}
+				},
+				{
+					"id": "oso",
+					"peso": 20,
+					"cantidad": 1
+				}
+			]
+		},
+		"tiempo": {
+			"temperatura": {
+				"primavera": -6,
+				"verano": 5,
+				"otono": -8,
+				"invierno": -22
+			},
+			"precipitacion": 0.2,
+			"niebla": 0.1
+		},
+		"mapa": {
+			"simbolo": "*",
+			"color": "#e8f0f4"
+		}
+	},
+	{
+		"id": "pantano",
+		"nombre": "swamp",
+		"descripcion": "Mud and shallow water that slow you down. Reeds and herbs, and water everywhere.",
+		"clima": {
+			"humedad": {
+				"min": 0.85
+			},
+			"temperatura": {
+				"min": 0.4
+			}
+		},
+		"terreno": {
+			"capas": [
+				{
+					"hasta": 0.3,
+					"id": "agua_poco_profunda"
+				},
+				{
+					"hasta": 0.65,
+					"id": "piso_barro"
+				},
+				{
+					"id": "piso_pasto"
+				}
+			]
+		},
+		"recursos": {
+			"agua_poco_profunda": [
+				{
+					"chance": 0.06,
+					"feature": "juncos"
+				}
+			],
+			"piso_barro": [
+				{
+					"chance": 0.1,
+					"feature": "juncos"
+				}
+			],
+			"piso_pasto": [
+				{
+					"chance": 0.05,
+					"terreno": "arbol"
+				},
+				{
+					"chance": 0.05,
+					"feature": "juncos"
+				},
+				{
+					"chance": 0.03,
+					"feature": "planta_milenrama"
+				}
+			]
+		},
+		"fauna": {
+			"chance": 0.25,
+			"especies": [
+				{
+					"id": "jabali",
+					"peso": 50,
+					"cantidad": {
+						"min": 1,
+						"max": 2
+					}
+				},
+				{
+					"id": "conejo",
+					"peso": 30,
+					"cantidad": {
+						"min": 1,
+						"max": 2
+					}
+				},
+				{
+					"id": "lobo",
+					"peso": 20,
+					"cantidad": {
+						"min": 2,
+						"max": 3
+					}
+				}
+			]
+		},
+		"tiempo": {
+			"temperatura": {
+				"primavera": 14,
+				"verano": 25,
+				"otono": 13,
+				"invierno": 1
+			},
+			"precipitacion": 0.35,
+			"niebla": 0.3
+		},
+		"mapa": {
+			"simbolo": "%",
+			"color": "#6b8e4e"
+		}
+	},
+	{
+		"id": "bosque_profundo",
+		"nombre": "deep forest",
+		"descripcion": "Old, dense woods. The trees block the view; wolves and bears live here.",
+		"clima": {
+			"humedad": {
+				"min": 0.72
+			}
+		},
+		"terreno": {
+			"capas": [
+				{
+					"hasta": 0.6,
+					"id": "piso_hojarasca"
+				},
+				{
+					"id": "piso_pasto"
+				}
+			]
+		},
+		"recursos": {
+			"piso_hojarasca": [
+				{
+					"chance": 0.2,
+					"terreno": "arbol_viejo"
+				},
+				{
+					"chance": 0.2,
+					"terreno": "arbol"
+				},
+				{
+					"chance": 0.04,
+					"feature": "ramas_caidas"
+				},
+				{
+					"chance": 0.02,
+					"feature": "planta_milenrama"
+				}
+			],
+			"piso_pasto": [
+				{
+					"chance": 0.3,
+					"terreno": "arbol"
+				},
+				{
+					"chance": 0.02,
+					"feature": "arbusto_bayas"
+				},
+				{
+					"chance": 0.02,
+					"feature": "ramas_caidas"
+				}
+			]
+		},
+		"fauna": {
+			"chance": 0.5,
+			"especies": [
+				{
+					"id": "lobo",
+					"peso": 30,
+					"cantidad": {
+						"min": 3,
+						"max": 5
+					}
+				},
+				{
+					"id": "jabali",
+					"peso": 30,
+					"cantidad": {
+						"min": 1,
+						"max": 3
+					}
+				},
+				{
+					"id": "oso",
+					"peso": 20,
+					"cantidad": 1
+				},
+				{
+					"id": "ciervo",
+					"peso": 20,
+					"cantidad": {
+						"min": 2,
+						"max": 3
+					}
+				}
+			]
+		},
+		"tiempo": {
+			"temperatura": {
+				"primavera": 10,
+				"verano": 19,
+				"otono": 9,
+				"invierno": -4
+			},
+			"precipitacion": 0.3,
+			"niebla": 0.15
+		},
+		"mapa": {
+			"simbolo": "♣",
+			"color": "#1f6b35"
+		}
+	},
+	{
+		"id": "bosque",
+		"nombre": "forest",
+		"descripcion": "Woods full of timber, berries and game.",
+		"clima": {
+			"humedad": {
+				"min": 0.42
+			}
+		},
+		"terreno": {
+			"capas": [
+				{
+					"hasta": 0.1,
+					"id": "piso_tierra"
+				},
+				{
+					"id": "piso_pasto"
+				}
+			]
+		},
+		"recursos": {
+			"piso_tierra": [
+				{
+					"chance": 0.02,
+					"feature": "piedras_sueltas"
+				},
+				{
+					"chance": 0.02,
+					"feature": "ramas_caidas"
+				}
+			],
+			"piso_pasto": [
+				{
+					"chance": 0.25,
+					"terreno": "arbol"
+				},
+				{
+					"chance": 0.02,
+					"feature": "arbusto_bayas"
+				},
+				{
+					"chance": 0.03,
+					"feature": "ramas_caidas"
+				},
+				{
+					"chance": 0.01,
+					"feature": "planta_milenrama"
+				},
+				{
+					"chance": 0.02,
+					"terreno": "zarzal"
+				}
+			]
+		},
+		"fauna": {
+			"chance": 0.45,
+			"especies": [
+				{
+					"id": "ciervo",
+					"peso": 35,
+					"cantidad": {
+						"min": 2,
+						"max": 4
+					}
+				},
+				{
+					"id": "jabali",
+					"peso": 25,
+					"cantidad": {
+						"min": 1,
+						"max": 3
+					}
+				},
+				{
+					"id": "conejo",
+					"peso": 20,
+					"cantidad": {
+						"min": 1,
+						"max": 3
+					}
+				},
+				{
+					"id": "lobo",
+					"peso": 12,
+					"cantidad": {
+						"min": 2,
+						"max": 4
+					}
+				},
+				{
+					"id": "oso",
+					"peso": 8,
+					"cantidad": 1
+				}
+			]
+		},
+		"tiempo": {
+			"temperatura": {
+				"primavera": 11,
+				"verano": 20,
+				"otono": 10,
+				"invierno": -3
+			},
+			"precipitacion": 0.25,
+			"niebla": 0.1
+		},
+		"mapa": {
+			"simbolo": "♠",
+			"color": "#3f9a4a"
+		}
+	},
+	{
+		"id": "pradera",
+		"nombre": "meadow",
+		"descripcion": "Open grassland with scattered trees. Rabbits and deer graze here.",
+		"terreno": {
+			"capas": [
+				{
+					"hasta": 0.075,
+					"id": "piso_tierra"
+				},
+				{
+					"hasta": 0.991,
+					"id": "piso_pasto"
+				},
+				{
+					"id": "pared_piedra"
+				}
+			]
+		},
+		"recursos": {
+			"piso_pasto": [
+				{
+					"chance": 0.06,
+					"terreno": "arbol"
+				},
+				{
+					"chance": 0.01,
+					"feature": "arbusto_bayas"
+				},
+				{
+					"chance": 0.01,
+					"feature": "ramas_caidas"
+				},
+				{
+					"chance": 0.01,
+					"feature": "planta_milenrama"
+				},
+				{
+					"chance": 0.01,
+					"terreno": "zarzal"
+				}
+			],
+			"piso_tierra": [
+				{
+					"chance": 0.03,
+					"feature": "piedras_sueltas"
+				}
+			]
+		},
+		"fauna": {
+			"chance": 0.35,
+			"especies": [
+				{
+					"id": "conejo",
+					"peso": 35,
+					"cantidad": {
+						"min": 1,
+						"max": 3
+					}
+				},
+				{
+					"id": "ciervo",
+					"peso": 30,
+					"cantidad": {
+						"min": 2,
+						"max": 4
+					}
+				},
+				{
+					"id": "jabali",
+					"peso": 15,
+					"cantidad": {
+						"min": 1,
+						"max": 2
+					}
+				},
+				{
+					"id": "lobo",
+					"peso": 12,
+					"cantidad": {
+						"min": 2,
+						"max": 4
+					}
+				},
+				{
+					"id": "oso",
+					"peso": 8,
+					"cantidad": 1
+				}
+			]
+		},
+		"tiempo": {
+			"temperatura": {
+				"primavera": 12,
+				"verano": 22,
+				"otono": 11,
+				"invierno": -3
+			},
+			"precipitacion": 0.2,
+			"niebla": 0.08
+		},
+		"mapa": {
+			"simbolo": "\"",
+			"color": "#9ccc65"
+		}
+	}
+]

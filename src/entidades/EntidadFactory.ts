@@ -1,5 +1,5 @@
 import Entidad from './Entidad';
-import Actor from './Actor';
+import Actor, { OpcionesDeActor } from './Actor';
 import Item from './Item';
 import Definiciones from './Definiciones';
 import RNG from '../utils/RNG/RNG';
@@ -10,15 +10,11 @@ import { ContadorDeInstancias } from './contadorDeInstancias';
 import { agregarAlInventario } from './inventario';
 import { ponerEquipo } from './equipo';
 import { Necesidades } from './necesidades/Necesidades';
-import { razaDe } from './razas/razas';
 import { experienciaParaNivel } from './skills/niveles';
+import { nivelesIniciales, trasfondoDe } from './trasfondos/trasfondos';
 import { mezclarColores, VARIACION_MAXIMA_FONDO } from '../utils/colores/colores';
 
-/** Lo que se puede elegir al crear un actor. */
-export type OpcionesDeActor = {
-	/** El id de su raza (`razas.json`, spec `specs/archivo/razas.md`). Sin ella, no tiene. */
-	raza?: string,
-};
+export type { OpcionesDeActor };
 
 export default class EntidadFactory {
 
@@ -34,7 +30,10 @@ export default class EntidadFactory {
 	 * Una instancia nueva de un actor (`Actor`): lee los datos de su definición y tiene su propio estado. La agrega a
 	 * la cola de turnos si tiene IA y le da los items iniciales de su inventario y su equipo inicial, puesto. Los terrenos y las features no se
 	 * instancian, y los items se crean con `crearItem`. Con una raza (que no existe: `Raza desconocida: <id>`), empieza con
-	 * la vida máxima y las skills de esa raza (RAZ-1, RAZ-3).
+	 * la vida máxima y las skills de esa raza (RAZ-1, RAZ-3). Con traits (uno que no existe: `Trait desconocido: <id>`), con lo que dan
+	 * (TRA-1). Con atributos, un trasfondo y un nombre (CRP-1, CRP-3 de `specs/archivo/creacion-de-personaje.md`), con los atributos elegidos, las
+	 * skills de la raza más las del trasfondo y, después de los items de su definición, los del trasfondo y su equipo puesto.
+	 * Que la elección sea válida (los puntos, las exclusiones) lo revisa quien la arma (`creacion/creacion.ts`).
 	 */
 	public static crearEntidad(id: IdEntidad, opciones: OpcionesDeActor = {}): Actor {
 		const definicion = EntidadFactory.obtenerDefinicion(id);
@@ -44,10 +43,8 @@ export default class EntidadFactory {
 		if (definicion.tipo === Tipo.ITEM) {
 			throw new Error(`${ id } es un item: se crea con crearItem`);
 		}
-		const actor = new Actor(id, ContadorDeInstancias.siguiente(), EntidadFactory.variarColorFondo(definicion), opciones.raza);
-		Object.entries(razaDe(actor)?.skills ?? {}).forEach(([skill, nivel]) => {
-			actor.skills[skill] = experienciaParaNivel(nivel);
-		});
+		const actor = new Actor(id, ContadorDeInstancias.siguiente(), EntidadFactory.variarColorFondo(definicion), opciones);
+		EntidadFactory.darSkillsIniciales(actor);
 		// Los ids de `inicial` se validaron al cargar los datos: son items, y apilables si hay más de uno.
 		definicion.inventarioComp?.inicial?.forEach((inicial) => {
 			const { id: idItem, cantidad } = typeof inicial === 'string' ? { id: inicial, cantidad: 1 } : inicial;
@@ -55,6 +52,15 @@ export default class EntidadFactory {
 		});
 		// Los del equipo inicial también: son equipables y no comparten ranura. Se ponen sin costo ni eventos.
 		definicion.inventarioComp?.equipoInicial?.forEach((idItem) => {
+			ponerEquipo(actor, EntidadFactory.crearItem(idItem as IdEntidad));
+		});
+		// Los del trasfondo, después: también se validaron al cargar (CRD-2).
+		const trasfondo = trasfondoDe(actor);
+		trasfondo?.items?.forEach((inicial) => {
+			const { id: idItem, cantidad } = typeof inicial === 'string' ? { id: inicial, cantidad: 1 } : inicial;
+			agregarAlInventario(actor, EntidadFactory.crearItem(idItem as IdEntidad, cantidad));
+		});
+		trasfondo?.equipo?.forEach((idItem) => {
 			ponerEquipo(actor, EntidadFactory.crearItem(idItem as IdEntidad));
 		});
 		const carencias = Necesidades.iniciales(actor);
@@ -65,6 +71,16 @@ export default class EntidadFactory {
 			EventManager.agregar(actor);
 		}
 		return actor;
+	}
+
+	/**
+	 * La experiencia del nivel inicial de cada skill (CRP-3): el de su raza más el de su trasfondo. La usan `crearEntidad` y la
+	 * vista previa de la creación de personaje.
+	 */
+	public static darSkillsIniciales(actor: Actor): void {
+		Object.entries(nivelesIniciales(actor.raza, actor.trasfondo)).forEach(([skill, nivel]) => {
+			actor.skills[skill] = experienciaParaNivel(nivel);
+		});
 	}
 
 	/**

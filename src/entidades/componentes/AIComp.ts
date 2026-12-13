@@ -44,9 +44,16 @@ export default class AIComp {
 	 * recuerde, son enemigos (`sonEnemigos`). Los olvida al volver a `idle`. Estado: se guarda.
 	 */
 	public agresores?: number[];
+	/** Un aldeano: dónde duerme, su cama (spec `specs/archivo/aldeas-npc-y-comercio.md`, RUT-1). Estado: se guarda. */
+	public hogar?: PosicionLocal;
+	/** Un aldeano: dónde pasa el día (RUT-1). Estado: se guarda. */
+	public trabajo?: PosicionLocal;
+	/** Datos: el nombre de su estado tranquilo (`rutina`, `randomWalk`...). */
+	public readonly idle: string;
 
 	/** Los estados que no existen usan el estado `idle` en su lugar. */
 	public constructor (infoEstados: DatosIA) {
+		this.idle = infoEstados.idle;
 		this.estados.idle = AIStateFactory.getState(infoEstados.idle);
 		this.estados.combat = AIStateFactory.getState(infoEstados.combat) ?? this.estados.idle;
 		this.estados.searching = AIStateFactory.getState(infoEstados.searching) ?? this.estados.idle;

@@ -13,6 +13,24 @@ export const esquemaUmbral = z.strictObject({
 	aviso: textoNoVacio,
 });
 
+/** Hacia dónde mira una necesidad de temperatura: el frío crece bajo su límite; el calor, sobre él. */
+export const SENTIDOS_DE_TEMPERATURA = ['frio', 'calor'] as const;
+
+/**
+ * Una necesidad que crece con la sensación térmica (spec `specs/archivo/clima-y-temperatura.md`, CLID-5, TEMP-4): con `d` los grados más
+ * allá de `limite` (por debajo en el frío, por encima en el calor), crece `d × porGrado` por minuto si `d` > 0; si no,
+ * baja `recuperacion + (−d) × porGrado`.
+ */
+export const esquemaPorTemperatura = z.strictObject({
+	sentido: z.enum(SENTIDOS_DE_TEMPERATURA, {
+		error: (problema) => `sentido desconocido: ${ String(problema.input) } (se esperaba ${ SENTIDOS_DE_TEMPERATURA.join(' o ') })`,
+	}),
+	/** En °C. */
+	limite: z.number(),
+	porGrado: z.number().positive(),
+	recuperacion: z.number().positive(),
+});
+
 /**
  * Una necesidad de `necesidades.json` (spec `specs/archivo/necesidades.md`): una carencia que crece con el reloj (en minutos
  * de juego), con umbrales que aplican efectos y un extremo que mata. No es una definición de entidad: no tiene `tipo`
@@ -27,10 +45,15 @@ export const esquemaNecesidad = z.strictObject({
 	normal: textoNoVacio,
 	/** Lo que dice la consola al volver a estar sin umbral: `You are no longer hungry.` */
 	alivio: textoNoVacio,
-	/** Cuánto crece por minuto de juego despierto. */
-	porMinuto: z.number().positive(),
-	/** Cuánto cambia por minuto de juego dormido: negativo baja (el cansancio). */
-	porMinutoDurmiendo: z.number(),
+	/** Cuánto crece por minuto de juego despierto. Sin `temperatura`, obligatorio. */
+	porMinuto: z.number().positive().optional(),
+	/** Cuánto cambia por minuto de juego dormido: negativo baja (el cansancio). Sin `temperatura`, obligatorio. */
+	porMinutoDurmiendo: z.number().optional(),
+	/**
+	 * En lugar de un ritmo fijo, crece según la sensación térmica (spec `specs/archivo/clima-y-temperatura.md`, CLID-5): el frío o el
+	 * calor.
+	 */
+	temperatura: esquemaPorTemperatura.optional(),
 	/** Con cuánto empieza un actor nuevo. */
 	inicial: z.number().nonnegative(),
 	/** De menor a mayor `desde`. */
@@ -41,6 +64,18 @@ export const esquemaNecesidad = z.strictObject({
 		causa: textoNoVacio,
 	}),
 }).superRefine((necesidad, contexto) => {
+	const conRitmo = necesidad.porMinuto !== undefined || necesidad.porMinutoDurmiendo !== undefined;
+	if (necesidad.temperatura && conRitmo) {
+		contexto.addIssue({ code: 'custom', path: ['temperatura'], message: 'una necesidad que crece con la temperatura no lleva porMinuto ni porMinutoDurmiendo' });
+	}
+	if (!necesidad.temperatura) {
+		if (necesidad.porMinuto === undefined) {
+			contexto.addIssue({ code: 'custom', path: ['porMinuto'], message: 'falta: una necesidad sin temperatura crece porMinuto' });
+		}
+		if (necesidad.porMinutoDurmiendo === undefined) {
+			contexto.addIssue({ code: 'custom', path: ['porMinutoDurmiendo'], message: 'falta: una necesidad sin temperatura cambia porMinutoDurmiendo' });
+		}
+	}
 	necesidad.umbrales.forEach((umbral, i) => {
 		if (i > 0 && umbral.desde <= necesidad.umbrales[i - 1].desde) {
 			contexto.addIssue({ code: 'custom', path: ['umbrales', i, 'desde'], message: 'tiene que ser mayor que el del umbral anterior' });
@@ -54,3 +89,5 @@ export const esquemaNecesidad = z.strictObject({
 
 export type DatosNecesidad = z.infer<typeof esquemaNecesidad>;
 export type DatosUmbral = z.infer<typeof esquemaUmbral>;
+export type DatosPorTemperatura = z.infer<typeof esquemaPorTemperatura>;
+export type SentidoDeTemperatura = typeof SENTIDOS_DE_TEMPERATURA[number];

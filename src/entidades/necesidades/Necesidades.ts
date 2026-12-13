@@ -7,6 +7,8 @@ import { duerme } from '../actividades/durmiendo';
 import { Efectos } from '../efectos/Efectos';
 import type Entidad from '../Entidad';
 import { razaDe } from '../razas/razas';
+import { sensacionTermica } from '../temperatura/temperatura';
+import { ritmoPorTraits } from '../traits/traits';
 import { RegistroDeNecesidades } from './RegistroDeNecesidades';
 
 /** Al aire libre (en la superficie), dormir repone el cansancio a este ritmo (DOR-2). */
@@ -35,11 +37,11 @@ export namespace Necesidades {
 	}
 
 	/**
-	 * Lo que multiplica su raza el ritmo al que crece la necesidad (RAN-1 de `specs/archivo/razas.md`): 1 sin raza o si la raza no
-	 * dice nada; 0 si la raza no la tiene.
+	 * Lo que multiplican su raza (RAN-1 de `specs/archivo/razas.md`) y sus traits (TRA-3 de `specs/archivo/traits.md`) el ritmo al que crece
+	 * la necesidad: 1 si ninguno dice nada; 0 si no la tiene.
 	 */
 	export function ritmo(actor: Entidad, id: string): number {
-		return razaDe(actor)?.necesidades?.[id] ?? 1;
+		return (razaDe(actor)?.necesidades?.[id] ?? 1) * ritmoPorTraits(actor, id);
 	}
 
 	/** Las carencias con que empieza un actor nuevo (el `inicial` de cada una), o `undefined` si no tiene necesidades. */
@@ -83,18 +85,41 @@ export namespace Necesidades {
 		return RegistroDeNecesidades.todas().some(({ umbrales }) => umbrales.some(({ efecto }) => efecto === idEfecto));
 	}
 
-	/** Los minutos de juego que le quedan hasta morir de la necesidad si nada cambia (despierto), o `undefined`. */
-	export function minutosParaMorir(actor: Entidad, id: string): number | undefined {
-		const valor = carencia(actor, id);
-		if (valor === undefined) return undefined;
-		const { muerte, porMinuto } = obtener(id);
-		return Math.max(0, (muerte.en - valor) / (porMinuto * ritmo(actor, id)));
+	/**
+	 * Cuánto cambia ahora la carencia por minuto de juego (despierto o, con `durmiendo`, dormido): lo que crece, por el
+	 * `ritmo` de la raza y los traits; lo que baja durmiendo, por `eficaciaDelDescanso`. Una necesidad de temperatura
+	 * (TEMP-4 de `specs/archivo/clima-y-temperatura.md`) cambia según la sensación térmica: con `d` los grados más allá de su límite,
+	 * crece `d × porGrado` si `d` > 0 y, si no, baja `recuperacion + (−d) × porGrado`.
+	 */
+	export function cambioPorMinuto(actor: Entidad, id: string, durmiendo = duerme(actor)): number {
+		const necesidad = obtener(id);
+		const { temperatura } = necesidad;
+		let cambio: number;
+		if (temperatura) {
+			const sensacion = sensacionTermica(actor);
+			const grados = temperatura.sentido === 'frio' ? temperatura.limite - sensacion : sensacion - temperatura.limite;
+			cambio = grados > 0 ? grados * temperatura.porGrado : -(temperatura.recuperacion + (-grados * temperatura.porGrado));
+			return cambio > 0 ? cambio * ritmo(actor, id) : cambio;
+		}
+		cambio = (durmiendo ? necesidad.porMinutoDurmiendo : necesidad.porMinuto) ?? 0;
+		return cambio * (cambio < 0 ? eficaciaDelDescanso(actor) : ritmo(actor, id));
 	}
 
 	/**
-	 * Hace pasar `milisegundos` de juego para las necesidades del actor (NECA-2): cada una crece `porMinuto` o, si
-	 * duerme, cambia `porMinutoDurmiendo` (lo que crece, por el `ritmo` de su raza; lo que baja rinde `eficaciaDelDescanso`:
-	 * menos en la superficie, más en una cama), sin bajar de 0. Después actualiza los umbrales y, si alguna llegó a su `muerte.en`, lo mata (NECA-4): sale del mapa y de la
+	 * Los minutos de juego que le quedan hasta morir de la necesidad si nada cambia (despierto), o `undefined` si no la
+	 * tiene. Si no crece, `Infinity`.
+	 */
+	export function minutosParaMorir(actor: Entidad, id: string): number | undefined {
+		const valor = carencia(actor, id);
+		if (valor === undefined) return undefined;
+		const cambio = cambioPorMinuto(actor, id, false);
+		if (cambio <= 0) return Infinity;
+		return Math.max(0, (obtener(id).muerte.en - valor) / cambio);
+	}
+
+	/**
+	 * Hace pasar `milisegundos` de juego para las necesidades del actor (NECA-2): cada una cambia `cambioPorMinuto` (crece
+	 * `porMinuto` o, si duerme, cambia `porMinutoDurmiendo`; las de temperatura, según la sensación térmica), sin bajar de 0. Después actualiza los umbrales y, si alguna llegó a su `muerte.en`, lo mata (NECA-4): sale del mapa y de la
 	 * cola, y se emite `muerte` con la causa.
 	 */
 	export function avanzar(actor: Entidad, milisegundos: number): void {
@@ -102,10 +127,8 @@ export namespace Necesidades {
 		if (!carencias) return;
 		const minutos = milisegundos / MS_POR_MINUTO;
 		const durmiendo = duerme(actor);
-		const eficacia = eficaciaDelDescanso(actor);
 		for (const necesidad of de(actor)) {
-			let cambio = durmiendo ? necesidad.porMinutoDurmiendo : necesidad.porMinuto;
-			cambio *= cambio < 0 ? eficacia : ritmo(actor, necesidad.id);
+			const cambio = cambioPorMinuto(actor, necesidad.id, durmiendo);
 			carencias[necesidad.id] = Math.max(0, (carencias[necesidad.id] ?? necesidad.inicial) + (cambio * minutos));
 		}
 		for (const necesidad of de(actor)) {

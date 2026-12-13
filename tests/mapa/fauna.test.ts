@@ -4,7 +4,9 @@ import Entidad from '../../src/entidades/Entidad';
 import { serializar } from '../../src/entidades/serializacion';
 import { Stats } from '../../src/entidades/stats/stats';
 import { ESTE, NORTE, OESTE, SUR } from '../../src/mapa/Direcciones';
-import { CHANCE_DE_GRUPO, DISTANCIA_DE_DEPREDADORES, GRUPOS_DE_FAUNA, grupoDelChunk } from '../../src/mapa/fauna/Fauna';
+import { biomaDelChunk } from '../../src/mapa/biomas/biomas';
+import { RegistroDeBiomas } from '../../src/mapa/biomas/RegistroDeBiomas';
+import { DISTANCIA_DE_DEPREDADORES, esHostilAlJugador, grupoDelChunk } from '../../src/mapa/fauna/Fauna';
 import Mapa from '../../src/mapa/Mapa';
 import { ChunkPos, PosicionLocal } from '../../src/mapa/Posicion';
 import { RegistroDeFauna } from '../../src/mapa/registroDeFauna';
@@ -96,47 +98,78 @@ describe('el grupo de un chunk (FAUM-1)', () => {
 		expect(segunda).toEqual(primera);
 		expect(RNG.obtenerEstado()).toEqual(antes);
 	});
-
-	test('sobre muchos chunks | la chance de grupo y los pesos de las especies se cumplen, y la cantidad está en su rango', () => {
+	test('sobre muchos chunks | cada grupo es de una especie de su bioma, con una cantidad en su rango, y la chance de grupo es la del bioma', () => {
 		RNG.setSemilla('fauna');
-		const porEspecie = new Map<string, number>();
-		let chunks = 0;
-		let conGrupo = 0;
+		const porBioma = new Map<string, { chunks: number; conGrupo: number }>();
 		for (let cx = -40; cx <= 40; cx++) {
 			for (let cy = -40; cy <= 40; cy++) {
 				if (distanciaAlInicio({ cx, cy, cz: 0 }) < DISTANCIA_DE_DEPREDADORES) continue;
-				chunks++;
+				const bioma = biomaDelChunk({ cx, cy, cz: 0 });
+				const conteo = porBioma.get(bioma.id) ?? { chunks: 0, conGrupo: 0 };
+				conteo.chunks++;
+				porBioma.set(bioma.id, conteo);
 				const grupo = grupoDelChunk({ cx, cy, cz: 0 });
 				if (!grupo) continue;
-				conGrupo++;
-				porEspecie.set(grupo.id, (porEspecie.get(grupo.id) ?? 0) + 1);
-				const { cantidad } = GRUPOS_DE_FAUNA.find((especie) => especie.id === grupo.id);
-				expect(grupo.cantidad).toBeGreaterThanOrEqual(cantidad.min);
-				expect(grupo.cantidad).toBeLessThanOrEqual(cantidad.max);
+				conteo.conGrupo++;
+				const especie = bioma.fauna.especies.find(({ id }) => id === grupo.id);
+				expect(especie).toBeDefined();
+				const { min, max } = typeof especie.cantidad === 'number' ? { min: especie.cantidad, max: especie.cantidad } : especie.cantidad;
+				expect(grupo.cantidad).toBeGreaterThanOrEqual(min);
+				expect(grupo.cantidad).toBeLessThanOrEqual(max);
 				expect(grupo.centro).toMatchObject({ cx, cy, cz: 0 });
 			}
 		}
 
-		expect(conGrupo / chunks).toBeCloseTo(CHANCE_DE_GRUPO, 1);
-		const pesoTotal = GRUPOS_DE_FAUNA.reduce((total, especie) => total + especie.peso, 0);
-		GRUPOS_DE_FAUNA.forEach(({ id, peso }) => {
-			expect(Math.abs(((porEspecie.get(id) ?? 0) / conGrupo) - (peso / pesoTotal))).toBeLessThan(0.04);
+		expect(porBioma.get('lago')?.conGrupo ?? 0).toBe(0);
+		const conFauna = RegistroDeBiomas.todos().filter((bioma) => bioma.fauna && (porBioma.get(bioma.id)?.chunks ?? 0) >= 200);
+		expect(conFauna.length).toBeGreaterThan(3);
+		conFauna.forEach((bioma) => {
+			const { chunks, conGrupo } = porBioma.get(bioma.id);
+			expect(Math.abs((conGrupo / chunks) - bioma.fauna.chance)).toBeLessThan(0.07);
+		});
+	});
+
+	test('sobre muchos chunks de la pradera | los pesos de las especies se cumplen', () => {
+		RNG.setSemilla('fauna');
+		const porEspecie = new Map<string, number>();
+		let conGrupo = 0;
+		for (let cx = -60; cx <= 60; cx++) {
+			for (let cy = -60; cy <= 60; cy++) {
+				if (distanciaAlInicio({ cx, cy, cz: 0 }) < DISTANCIA_DE_DEPREDADORES) continue;
+				if (biomaDelChunk({ cx, cy, cz: 0 }).id !== 'pradera') continue;
+				const grupo = grupoDelChunk({ cx, cy, cz: 0 });
+				if (!grupo) continue;
+				conGrupo++;
+				porEspecie.set(grupo.id, (porEspecie.get(grupo.id) ?? 0) + 1);
+			}
+		}
+
+		const { especies } = RegistroDeBiomas.obtener('pradera').fauna;
+		const pesoTotal = especies.reduce((total, especie) => total + especie.peso, 0);
+		expect(conGrupo).toBeGreaterThan(300);
+		especies.forEach(({ id, peso }) => {
+			expect(Math.abs(((porEspecie.get(id) ?? 0) / conGrupo) - (peso / pesoTotal))).toBeLessThan(0.05);
 		});
 	});
 
 	test('cerca del inicio | nunca hay depredadores', () => {
-		RNG.setSemilla('fauna');
 		const cerca = DISTANCIA_DE_DEPREDADORES - 1;
-		const depredadores = GRUPOS_DE_FAUNA.filter((especie) => especie.depredador).map((especie) => especie.id);
 		for (const semilla of ['a', 'b', 'c', 'd', 'e']) {
 			RNG.setSemilla(semilla);
 			for (let cx = -cerca; cx <= cerca; cx++) {
 				for (let cy = -cerca; cy <= cerca; cy++) {
 					const grupo = grupoDelChunk({ cx, cy, cz: 0 });
-					if (grupo) expect(depredadores).not.toContain(grupo.id);
+					if (grupo) expect(['lobo', 'oso']).not.toContain(grupo.id);
 				}
 			}
 		}
+	});
+
+	test('las especies hostiles al jugador | son los depredadores', () => {
+		expect(esHostilAlJugador('lobo')).toBe(true);
+		expect(esHostilAlJugador('oso')).toBe(true);
+		expect(esHostilAlJugador('ciervo')).toBe(false);
+		expect(esHostilAlJugador('jabali')).toBe(false);
 	});
 
 });

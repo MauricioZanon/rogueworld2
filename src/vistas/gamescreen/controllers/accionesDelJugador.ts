@@ -21,9 +21,11 @@ import { useStore } from '../../../store/store';
 import { EventManager } from '../../../utils/event-manager/eventManager';
 import { describirParaElJugador } from '../utils/describirTile';
 import { MensajeConsola } from '../utils/MensajeConsola';
-import { recordarObjetivo } from './apuntar';
+import { lanzarConfirmado, recordarObjetivo } from './apuntar';
 import { empezarAConstruir } from './construir';
 import { abrirContenedores } from './controlContenedores';
+import { AtaqueAConfirmar, pedirConfirmacionDeAtaque } from './confirmarAtaque';
+import { abrirConversacion } from './conversacion';
 import { queSeVe } from '../utils/queSeVe';
 import { teclaVisible } from './teclas';
 
@@ -40,11 +42,21 @@ export const PARTIDA_TERMINADA = 'The game is over.';
  * sin consumir el turno. Fuera del turno del jugador no hace nada. Caminar y descansar no consumen el turno: asignan el
  * camino o empiezan la actividad, que el jugador sigue en sus próximos turnos.
  */
-export function intentar(tile: Tile, id: IdAccion): void {
+export function intentar(tile: Tile, id: IdAccion, { confirmado = false }: { confirmado?: boolean } = {}): void {
 	if (!EventManager.esTurnoDelJugador()) return;
-	const { motivo } = buscarAccion(useStore.getState().player, tile, id);
+	const { motivo, aviso } = buscarAccion(useStore.getState().player, tile, id);
 	if (motivo) {
 		avisar(motivo);
+		return;
+	}
+	// Atacar a un neutral pide confirmación (ALDI-5 de `specs/archivo/aldeas-npc-y-comercio.md`).
+	if (aviso && !confirmado && (id === 'atacar' || id === 'disparar')) {
+		pedirConfirmacionDeAtaque(id, tile.posicion, aviso);
+		return;
+	}
+	// Hablar abre la conversación (ALDI-1): no es un turno.
+	if (id === 'hablar') {
+		abrirConversacion(tile.posicion);
 		return;
 	}
 	// Abrir un cofre abre la pantalla para pasar items (CTN-7 de `specs/archivo/contenedores.md`): no es un turno.
@@ -191,6 +203,11 @@ export function moverse(direccion: Direccion): void {
 		useStore.getState().setVentana({ tipo: 'entrarAlFuego', accion: 'mover', posicion: { ...destino.posicion } });
 		return;
 	}
+	// Moverse contra alguien con quien se habla abre la conversación (ALDI-1 de `specs/archivo/aldeas-npc-y-comercio.md`).
+	if (destino.actor && player.visionComp?.tilesVisibles?.has(destino) && !buscarAccion(player, destino, 'hablar').motivo) {
+		abrirConversacion(destino.posicion);
+		return;
+	}
 	if (EventManager.accionDelJugador((jugador) => Acciones.bump(jugador, direccion))) return;
 	const motivo = motivoParaNoPasar(player, destino);
 	if (motivo) avisar(motivo);
@@ -201,7 +218,14 @@ export function moverse(direccion: Direccion): void {
  * llave sin la llave o una trabada del otro lado (BARI-1 de `specs/archivo/cerraduras-y-barreras.md`). Contra una pared, nada.
  */
 function motivoParaNoPasar(jugador: Entidad, destino: Tile): string | undefined {
-	if (destino.actor) return buscarAccion(jugador, destino, 'atacar').motivo;
+	if (destino.actor) {
+		// Con quien no se puede hablar ahora (duerme), el porqué (ALDI-1 de `specs/archivo/aldeas-npc-y-comercio.md`).
+		const hablar = accionesPosibles(jugador, destino).find(({ id }) => id === 'hablar');
+		if (hablar?.motivo) return hablar.motivo;
+		// A un neutral no se lo ataca al moverse (REP-3): está en el medio.
+		const atacar = buscarAccion(jugador, destino, 'atacar');
+		return atacar.motivo ?? (atacar.aviso ? `The ${ destino.actor.nombreComp?.nombre ?? destino.actor.id } is in the way.` : undefined);
+	}
 	if (destino.terreno?.cerradura) return buscarAccion(jugador, destino, 'abrirConLlave').motivo;
 	if (destino.terreno?.tranca) return buscarAccion(jugador, destino, 'destrabar').motivo;
 	return undefined;
@@ -249,6 +273,23 @@ export function entrarAlFuego(accion: 'mover' | 'caminar', posicion: PosicionLoc
 	}
 	const direccion = Direcciones.obtenerDireccionDesde(useStore.getState().player.posicion, posicion);
 	if (direccion) EventManager.accionDelJugador((jugador) => Acciones.bump(jugador, direccion));
+}
+
+/** Lo que pasa al aceptar la confirmación de `pedirConfirmacionDeAtaque` (ALDI-5): el ataque, sin volver a preguntar. */
+export function atacarConfirmado(accion: AtaqueAConfirmar, posicion: PosicionLocal, indice?: number, hechizo?: string): void {
+	if (accion === 'lanzar') {
+		if (hechizo) lanzarConfirmado(hechizo, posicion);
+		return;
+	}
+	const tile = Mapa.obtenerTile(posicion);
+	if (accion === 'arrojar') {
+		const item = useStore.getState().player.inventarioComp?.items[indice ?? -1];
+		if (!item || !EventManager.esTurnoDelJugador()) return;
+		if (tile.actor) recordarObjetivo(tile.actor);
+		EventManager.accionDelJugador((jugador) => Acciones.arrojar(jugador, item, tile));
+		return;
+	}
+	intentar(tile, accion, { confirmado: true });
 }
 
 /** Si el jugador ve que el tile quema (uno recordado puede haberse apagado o prendido desde que lo vio). */

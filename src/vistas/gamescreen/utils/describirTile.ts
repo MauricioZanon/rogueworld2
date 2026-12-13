@@ -1,4 +1,6 @@
 import { delLadoDeLaTranca } from '../../../entidades/acciones/puertas';
+import { duermeElNPC } from '../../../entidades/AI-states/rutina';
+import { nombreConOficio } from '../../../entidades/conversacion';
 import { duerme } from '../../../entidades/actividades/durmiendo';
 import { Peligrosidad, peligrosidad } from '../../../entidades/combate';
 import { VisionComp } from '../../../entidades/componentes/VisionComp';
@@ -10,6 +12,7 @@ import Mapa from '../../../mapa/Mapa';
 import { PosicionLocal } from '../../../mapa/Posicion';
 import Tile from '../../../mapa/Tile';
 import { loQueLleva } from './describirEquipo';
+import { textoDelHechizoQueEnsena } from './describirItem';
 import { queSeVe } from './queSeVe';
 
 /**
@@ -49,6 +52,10 @@ export function describirTile(tile: Tile, vision: VisionComp, jugador?: Entidad)
 		lineas.push(nombre(tile.feature));
 		// Un cofre cerrado con llave lo dice; lo de adentro no se ve (CTI-6 de `specs/archivo/contenedores.md`).
 		if (tile.feature.contenedor && tile.feature.cerradura) lineas.push('It\'s locked.');
+		// Lo que enseña un santuario (APHI-5 de `specs/archivo/aprender-hechizos.md`): `It teaches fireball (needs elements 2).`
+		if (tile.feature.santuario) {
+			lineas.push(`It teaches ${ tile.feature.santuario.hechizos.map((id) => textoDelHechizoQueEnsena(id, jugador ?? null)).join(', ') }.`);
+		}
 	}
 	if (tile.terreno) {
 		lineas.push(nombre(tile.terreno));
@@ -87,10 +94,18 @@ function describirItems(items: readonly Item[]): string[] {
 	return lineas;
 }
 
-/** El nombre con su salud y si huye (IAI-3 de `specs/archivo/ia-ampliada.md`): `Goblin (badly wounded, fleeing)`. */
+/**
+ * El nombre con su salud, si huye (IAI-3 de `specs/archivo/ia-ampliada.md`) y si duerme: `Goblin (badly wounded, fleeing)`. Un NPC con
+ * nombre propio, con su oficio (ALDI-6 de `specs/archivo/aldeas-npc-y-comercio.md`): `Aldric, the merchant (asleep)`.
+ */
 function describirActor(actor: Entidad): string {
-	const estados = [estadoDeSalud(actor), actor.aiComp?.estadoActual === 'flee' ? 'fleeing' : null].filter((estado) => estado);
-	return estados.length ? `${ nombre(actor) } (${ estados.join(', ') })` : nombre(actor);
+	const estados = [
+		estadoDeSalud(actor),
+		actor.aiComp?.estadoActual === 'flee' ? 'fleeing' : null,
+		duermeElNPC(actor) ? 'asleep' : null,
+	].filter((estado) => estado);
+	const titulo = actor.nombrePropio ? nombreConOficio(actor) : nombre(actor);
+	return estados.length ? `${ titulo } (${ estados.join(', ') })` : titulo;
 }
 
 /** Sin estado si está ileso; `herido` mientras le quede más de la mitad de la salud y `malherido` después. */

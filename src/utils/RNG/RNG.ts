@@ -21,6 +21,8 @@ export default abstract class RNG {
 	private static noiseGen: FastSimplexNoise;
 	/** Base de `getAleatorioDePosicion`, derivada de la semilla. */
 	private static semillaDePosiciones: number;
+	/** Los generadores de `getRuidoSuave`, por canal: se crean al pedirlos y se descartan al cambiar la semilla. */
+	private static ruidosSuaves = new Map<number, FastSimplexNoise>();
 
 	/**
 	 * Reinicia la secuencia de números aleatorios y el generador de ruido.
@@ -37,6 +39,7 @@ export default abstract class RNG {
 			random: crearMulberry32(hashear(`${ semilla }-ruido`)).siguiente,
 		});
 		RNG.semillaDePosiciones = hashear(`${ semilla }-posiciones`);
+		RNG.ruidosSuaves = new Map();
 	}
 
 	public static obtenerSemilla(): Semilla {
@@ -69,6 +72,21 @@ export default abstract class RNG {
 		return RNG.getRandomHasta(maximo - minimo + 1) + minimo;
 	}
 
+	/**
+	 * Corre `accion` con una secuencia aparte, derivada de la semilla y de `clave` (spec `specs/archivo/locaciones-procedurales.md`, LOCG-1): lo
+	 * que pide al `RNG` depende solo de eso, no de cuántos números se pidieron antes. Al terminar (aunque lance un error), la
+	 * secuencia principal sigue donde estaba. No cambia el ruido ni `getAleatorioDePosicion`. Las locaciones se construyen así.
+	 */
+	public static conSecuencia<T>(clave: string, accion: () => T): T {
+		const principal = RNG.generador;
+		RNG.generador = crearMulberry32(hashear(`${ RNG.semilla }-secuencia-${ clave }`));
+		try {
+			return accion();
+		} finally {
+			RNG.generador = principal;
+		}
+	}
+
 	public static getElementoRandom<T>(lista: T[] | Set<T>): T {
 		if (lista instanceof Set) {
 			lista = Array.of(...lista);
@@ -78,6 +96,23 @@ export default abstract class RNG {
 
 	public static getNoise(x: number, y: number, z: number): number {
 		return RNG.noiseGen.scaled([x, y, z]);
+	}
+
+	/**
+	 * Un ruido 2D suave, entre 0 y 1, de `OCTAVAS_DEL_RUIDO_SUAVE` octavas y frecuencia 1 (quien lo pide escala las
+	 * coordenadas): el clima de los biomas (spec `specs/archivo/biomas.md`, BIOC-1). Cada `canal` tiene su propio generador, derivado de
+	 * la semilla, así que no consume números de la secuencia ni cambia `getNoise`.
+	 */
+	public static getRuidoSuave(canal: number, x: number, y: number): number {
+		let generador = RNG.ruidosSuaves.get(canal);
+		if (!generador) {
+			generador = new FastSimplexNoise({
+				frequency: 1, max: 1, min: 0, octaves: OCTAVAS_DEL_RUIDO_SUAVE,
+				random: crearMulberry32(hashear(`${ RNG.semilla }-ruido-suave-${ canal }`)).siguiente,
+			});
+			RNG.ruidosSuaves.set(canal, generador);
+		}
+		return generador.scaled2D(x, y);
 	}
 
 	/**
@@ -98,6 +133,9 @@ export default abstract class RNG {
 		return (hash >>> 0) / 4294967296;
 	}
 }
+
+/** Las octavas de `getRuidoSuave`: pocas, porque es para cambios a gran escala. */
+export const OCTAVAS_DEL_RUIDO_SUAVE = 3;
 
 /** Generador pseudoaleatorio de 32 bits (mulberry32): rápido y suficiente para un juego. */
 function crearMulberry32(estadoInicial: number): Mulberry32 {

@@ -42,6 +42,30 @@
 		{
 			"fileMatch": ["/src/datos/razas.json", "/src/datos/razas/*.json"],
 			"url": "./src/datos/esquemas/razas.schema.json"
+		},
+		{
+			"fileMatch": ["/src/datos/traits.json", "/src/datos/traits/*.json"],
+			"url": "./src/datos/esquemas/traits.schema.json"
+		},
+		{
+			"fileMatch": ["/src/datos/trasfondos.json", "/src/datos/trasfondos/*.json"],
+			"url": "./src/datos/esquemas/trasfondos.schema.json"
+		},
+		{
+			"fileMatch": ["/src/datos/personajes.json", "/src/datos/personajes/*.json"],
+			"url": "./src/datos/esquemas/personajes.schema.json"
+		},
+		{
+			"fileMatch": ["/src/datos/biomas.json", "/src/datos/biomas/*.json"],
+			"url": "./src/datos/esquemas/biomas.schema.json"
+		},
+		{
+			"fileMatch": ["/src/datos/locaciones.json", "/src/datos/locaciones/*.json"],
+			"url": "./src/datos/esquemas/locaciones.schema.json"
+		},
+		{
+			"fileMatch": ["/src/datos/hechizos.json", "/src/datos/hechizos/*.json"],
+			"url": "./src/datos/esquemas/hechizos.schema.json"
 		}
 	]
 }

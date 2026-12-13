@@ -8,6 +8,7 @@ import { abrirContenedores } from './controlContenedores';
 import { abrirConstruccion, abrirCrafteo } from './controlCrafteo';
 import { abrirEquipo } from './controlEquipo';
 import { abrirInventario } from './controlInventario';
+import { abrirHechizos, lanzarDeLaBarra } from './lanzar';
 import { interactuarCerca } from './menuContextual';
 import { DIRECCION_DE_COMANDO, IDS_COMANDOS, IdComando } from './teclas';
 
@@ -21,6 +22,12 @@ export type Comando = {
 	grupo: GrupoDeComandos;
 	ejecutar: () => void;
 };
+
+/** El hechizo en ese lugar de la barra de hechizos (HEZI-2 de `specs/archivo/mana-y-hechizos.md`), del 1 al 9. */
+function hechizoDeLaBarra(numero: number): Comando {
+	const id = `hechizo_${ numero }` as IdComando;
+	return { id, nombre: `Spell ${ numero }`, grupo: 'Actions', ejecutar: () => lanzarDeLaBarra(numero) };
+}
 
 function moverseCon(id: IdComando): () => void {
 	return () => moverse(DIRECCION_DE_COMANDO[id]);
@@ -43,6 +50,7 @@ export const COMANDOS: Readonly<Record<IdComando, Comando>> = {
 	transferir: { id: 'transferir', nombre: 'Move items', grupo: 'Actions', ejecutar: () => abrirContenedores() },
 	disparar: { id: 'disparar', nombre: 'Fire', grupo: 'Actions', ejecutar: empezarADisparar },
 	arrojar: { id: 'arrojar', nombre: 'Throw', grupo: 'Actions', ejecutar: () => abrirInventario('arrojar') },
+	lanzar: { id: 'lanzar', nombre: 'Cast', grupo: 'Actions', ejecutar: abrirHechizos },
 	usar: { id: 'usar', nombre: 'Use', grupo: 'Actions', ejecutar: () => abrirInventario('usar') },
 	comer: { id: 'comer', nombre: 'Eat or drink', grupo: 'Actions', ejecutar: () => abrirInventario('comer') },
 	beber: { id: 'beber', nombre: 'Drink water', grupo: 'Actions', ejecutar: beberAgua },
@@ -57,9 +65,20 @@ export const COMANDOS: Readonly<Record<IdComando, Comando>> = {
 	cerrar: { id: 'cerrar', nombre: 'Close a door', grupo: 'Actions', ejecutar: cerrarPuerta },
 	subir: { id: 'subir', nombre: 'Go up', grupo: 'Actions', ejecutar: () => intentarAqui('subir') },
 	bajar: { id: 'bajar', nombre: 'Go down', grupo: 'Actions', ejecutar: () => intentarAqui('bajar') },
+	hechizo_1: hechizoDeLaBarra(1),
+	hechizo_2: hechizoDeLaBarra(2),
+	hechizo_3: hechizoDeLaBarra(3),
+	hechizo_4: hechizoDeLaBarra(4),
+	hechizo_5: hechizoDeLaBarra(5),
+	hechizo_6: hechizoDeLaBarra(6),
+	hechizo_7: hechizoDeLaBarra(7),
+	hechizo_8: hechizoDeLaBarra(8),
+	hechizo_9: hechizoDeLaBarra(9),
 	inventario: { id: 'inventario', nombre: 'Inventory', grupo: 'Interface', ejecutar: () => abrirInventario('ver') },
 	equipo: { id: 'equipo', nombre: 'Equipment', grupo: 'Interface', ejecutar: abrirEquipo },
 	personaje: { id: 'personaje', nombre: 'Character', grupo: 'Interface', ejecutar: () => abrirVentana({ tipo: 'personaje' }) },
+	// El mapa del mundo (MAPI-1 de `specs/archivo/mapa-del-mundo.md`): se abre también con la partida terminada (solo mira).
+	mapa: { id: 'mapa', nombre: 'Map', grupo: 'Interface', ejecutar: () => abrirVentana({ tipo: 'mapa' }) },
 	mirar: { id: 'mirar', nombre: 'Look', grupo: 'Interface', ejecutar: mirarDesdeElJugador },
 	ayuda: { id: 'ayuda', nombre: 'Help', grupo: 'Interface', ejecutar: () => abrirVentana({ tipo: 'ayuda' }) },
 	opciones: { id: 'opciones', nombre: 'Options', grupo: 'Interface', ejecutar: () => abrirVentana({ tipo: 'opciones' }) },

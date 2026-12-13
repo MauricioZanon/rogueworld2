@@ -16,6 +16,7 @@ import { capturarTeclado } from '../componentes/teclado';
 import CapaDeVentanas from './components/CapaDeVentanas';
 import TooltipDelMapa from './components/TooltipDelMapa';
 import BarraDeAcciones from './components/BarraDeAcciones';
+import BarraDeHechizos from './components/BarraDeHechizos';
 import { avanzarElJuego } from './utils/avanzarElJuego';
 import PlanificadorDeDibujado from './utils/PlanificadorDeDibujado';
 import { sincronizarSidebar } from './utils/sincronizarSidebar';
@@ -30,11 +31,14 @@ import { escucharActividades } from './utils/mensajesDeActividades';
 import { escucharSkills } from './utils/mensajesDeSkills';
 import { escucharIA } from './utils/mensajesDeIA';
 import { escucharLuces } from './utils/mensajesDeLuz';
+import { escucharElTiempo } from './utils/mensajesDelTiempo';
 import { escucharRecolecciones } from './utils/mensajesDeRecoleccion';
+import { escucharAldea } from './utils/mensajesDeAldea';
 import { escucharAprendizaje } from './utils/mensajesDeAprendizaje';
 import { escucharCrafteos } from './utils/mensajesDeCrafteo';
 import { escucharBarreras } from './utils/mensajesDeBarreras';
 import { escucharDesarmados } from './utils/mensajesDeConstruccion';
+import { escucharMagia } from './utils/mensajesDeMagia';
 import { CELDAS_DEL_MAPA, Grilla, ajustarGrilla, celdaEnLaGrilla, posicionEnCanvas } from './utils/celdas';
 import { sincronizarTooltip } from './utils/tooltip';
 
@@ -68,6 +72,9 @@ let marcasDeTrayectoria: PIXI.Graphics;
 let trayectoriaDibujada = '';
 const COLOR_TRAYECTORIA = 0xffd700;
 const ALFA_TRAYECTORIA = 0.8;
+/** Lo que alcanzaría un hechizo apuntado (HEZI-4 de `specs/archivo/mana-y-hechizos.md`): un recuadro translúcido en cada tile, con los puntos. */
+const COLOR_AREA = 0xff8c00;
+const ALFA_AREA = 0.3;
 /**
  * El modo construir (CONI-4 de `specs/archivo/construccion-y-muebles.md`): un recuadro tenue en cada lugar posible y, en la celda del
  * cursor, el símbolo de lo que se construye, translúcido; y con qué están dibujados.
@@ -107,11 +114,14 @@ export default function GameScreenVC(): React.JSX.Element {
 	useEffect(() => escucharSkills(), []);
 	useEffect(() => escucharIA(), []);
 	useEffect(() => escucharLuces(), []);
+	useEffect(() => escucharElTiempo(), []);
 	useEffect(() => escucharRecolecciones(), []);
 	useEffect(() => escucharCrafteos(), []);
 	useEffect(() => escucharAprendizaje(), []);
 	useEffect(() => escucharBarreras(), []);
 	useEffect(() => escucharDesarmados(), []);
+	useEffect(() => escucharAldea(), []);
+	useEffect(() => escucharMagia(), []);
 	// Cerrar la ventana guarda la partida en curso (PART-4).
 	useEffect(() => Partida.guardarAlCerrar(), []);
 
@@ -369,7 +379,8 @@ export default function GameScreenVC(): React.JSX.Element {
 
 	/**
 	 * La trayectoria del modo apuntar o, si no, la del disparo que anticipa el tooltip: un punto en cada tile por el
-	 * que pasa, sin el del objetivo (lo marca el cursor o el recuadro del puntero). Solo se redibuja si cambió.
+	 * que pasa, sin el del objetivo (lo marca el cursor o el recuadro del puntero). Apuntando un hechizo, un recuadro
+	 * translúcido en cada tile que alcanzaría. Solo se redibuja si cambió.
 	 */
 	function dibujarTrayectoria(): void {
 		const { player, apuntado, tooltip, ventana } = useStore.getState();
@@ -377,10 +388,18 @@ export default function GameScreenVC(): React.JSX.Element {
 		const celdas = trayectoria.slice(0, -1)
 			.map((posicion) => celdaEnPantalla(player, posicion))
 			.filter((celda) => celda !== null);
-		const clave = celdas.map((celda) => `${ celda.i },${ celda.j }`).join(';');
+		const area = (apuntado?.area ?? [])
+			.map((posicion) => celdaEnPantalla(player, posicion))
+			.filter((celda) => celda !== null);
+		const clave = [...celdas, null, ...area].map((celda) => (celda ? `${ celda.i },${ celda.j }` : '|')).join(';');
 		if (clave === trayectoriaDibujada) return;
 		trayectoriaDibujada = clave;
 		marcasDeTrayectoria.clear();
+		for (const celda of area) {
+			marcasDeTrayectoria.beginFill(COLOR_AREA, ALFA_AREA)
+				.drawRect((tamañoTiles * celda.i) + 1, (tamañoTiles * celda.j) + 1, tamañoTiles - 2, tamañoTiles - 2)
+				.endFill();
+		}
 		for (const celda of celdas) {
 			marcasDeTrayectoria.beginFill(COLOR_TRAYECTORIA, ALFA_TRAYECTORIA)
 				.drawCircle((tamañoTiles * celda.i) + (tamañoTiles / 2), (tamañoTiles * celda.j) + (tamañoTiles / 2), Math.max(2, tamañoTiles / 8))
@@ -498,6 +517,7 @@ export default function GameScreenVC(): React.JSX.Element {
 				<CapaDeVentanas />
 			</div>
 			<BarraDeAcciones />
+			<BarraDeHechizos />
 			<SideBarVC />
 		</div>
 	);

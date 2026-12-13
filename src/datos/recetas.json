@@ -267,6 +267,116 @@
 		"tiempo": 3600
 	},
 	{
+		"id": "gorro_cuero",
+		"categoria": "ropa",
+		"resultado": {
+			"id": "gorro_cuero"
+		},
+		"componentes": [
+			[
+				{
+					"id": "cuero",
+					"cantidad": 1
+				}
+			]
+		],
+		"herramientas": [
+			{
+				"cualidad": "CORTAR"
+			}
+		],
+		"skill": "sastreria",
+		"tiempo": 900
+	},
+	{
+		"id": "botas_cuero",
+		"categoria": "ropa",
+		"resultado": {
+			"id": "botas_cuero"
+		},
+		"componentes": [
+			[
+				{
+					"id": "cuero",
+					"cantidad": 2
+				}
+			],
+			[
+				{
+					"id": "fibra",
+					"cantidad": 2
+				}
+			]
+		],
+		"herramientas": [
+			{
+				"cualidad": "CORTAR"
+			}
+		],
+		"skill": "sastreria",
+		"tiempo": 1200
+	},
+	{
+		"id": "pantalones_cuero",
+		"categoria": "ropa",
+		"resultado": {
+			"id": "pantalones_cuero"
+		},
+		"componentes": [
+			[
+				{
+					"id": "cuero",
+					"cantidad": 2
+				}
+			],
+			[
+				{
+					"id": "fibra",
+					"cantidad": 3
+				}
+			]
+		],
+		"herramientas": [
+			{
+				"cualidad": "CORTAR"
+			}
+		],
+		"skill": "sastreria",
+		"nivel": 1,
+		"conPractica": 1,
+		"tiempo": 2400
+	},
+	{
+		"id": "abrigo_piel",
+		"categoria": "ropa",
+		"resultado": {
+			"id": "abrigo_piel"
+		},
+		"componentes": [
+			[
+				{
+					"id": "cuero",
+					"cantidad": 4
+				}
+			],
+			[
+				{
+					"id": "fibra",
+					"cantidad": 4
+				}
+			]
+		],
+		"herramientas": [
+			{
+				"cualidad": "CORTAR"
+			}
+		],
+		"skill": "sastreria",
+		"nivel": 1,
+		"conPractica": 1,
+		"tiempo": 3600
+	},
+	{
 		"id": "bolsa_fibra",
 		"categoria": "ropa",
 		"resultado": {

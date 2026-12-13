@@ -1,5 +1,6 @@
 import EntidadFactory from '../../src/entidades/EntidadFactory';
 import Entidad from '../../src/entidades/Entidad';
+import { biomaDelTile } from '../../src/mapa/biomas/biomas';
 import { CANAL_DE_RECURSOS, contenidoNatural, crearChunk } from '../../src/mapa/builder/ChunkFactory';
 import { crearMundoInicial } from '../../src/mapa/builder/WorldBuilder';
 import { TAMAÑO_CHUNK } from '../../src/mapa/Chunk';
@@ -12,13 +13,17 @@ import RNG from '../../src/utils/RNG/RNG';
 
 /** Los recursos del mundo (spec `specs/archivo/herramientas-y-recoleccion.md`, punto 3). */
 
-/** Cuántos tiles de cada terreno y de cada feature genera la semilla en un cuadrado de `lado` tiles en ese nivel. */
-function contar(z: number, lado: number): { terrenos: Map<string, number>; features: Map<string, number>; pastoOriginal: number } {
+/**
+ * Cuántos tiles de cada terreno y de cada feature genera la semilla en un cuadrado de `lado` tiles en ese nivel desde
+ * (`x0`, `y0`). En la superficie, solo los de la pradera (`specs/archivo/biomas.md`): es la superficie de antes de los biomas.
+ */
+function contar(z: number, lado: number, x0 = 0, y0 = 0): { terrenos: Map<string, number>; features: Map<string, number>; pastoOriginal: number } {
 	const terrenos = new Map<string, number>();
 	const features = new Map<string, number>();
 	let pastoOriginal = 0;
-	for (let x = 0; x < lado; x++) {
-		for (let y = 0; y < lado; y++) {
+	for (let x = x0; x < x0 + lado; x++) {
+		for (let y = y0; y < y0 + lado; y++) {
+			if (z === 0 && biomaDelTile(obtenerLocal({ x, y, z })).id !== 'pradera') continue;
 			const { terreno, feature } = contenidoNatural(obtenerLocal({ x, y, z }));
 			terrenos.set(terreno.id, (terrenos.get(terreno.id) ?? 0) + 1);
 			if (feature) features.set(feature.id, (features.get(feature.id) ?? 0) + 1);
@@ -84,9 +89,9 @@ describe('los recursos al generar (RECG-2)', () => {
 		}
 	});
 
-	test('en la superficie | árboles, arbustos y ramas en el pasto, y piedras en la tierra, en sus proporciones', () => {
+	test('en la pradera | árboles, arbustos y ramas en el pasto, y piedras en la tierra, en sus proporciones', () => {
 		RNG.setSemilla('recursos');
-		const { terrenos, features, pastoOriginal } = contar(0, 150);
+		const { terrenos, features, pastoOriginal } = contar(0, 300, -150, -150);
 		const tierra = terrenos.get('piso_tierra') ?? 0;
 
 		expect(pastoOriginal).toBeGreaterThan(1000);
@@ -102,10 +107,11 @@ describe('los recursos al generar (RECG-2)', () => {
 		expect(features.get('piedras_sueltas')).toBeGreaterThan(0);
 	});
 
-	test('las features | solo en el pasto y en la tierra', () => {
+	test('en la pradera | las features solo en el pasto y en la tierra', () => {
 		RNG.setSemilla('recursos');
 		for (let x = 0; x < 100; x++) {
 			for (let y = 0; y < 100; y++) {
+				if (biomaDelTile(obtenerLocal({ x, y, z: 0 })).id !== 'pradera') continue;
 				const { terreno, feature } = contenidoNatural(obtenerLocal({ x, y, z: 0 }));
 				if (feature?.id === 'piedras_sueltas') expect(terreno.id).toBe('piso_tierra');
 				if (['arbusto_bayas', 'ramas_caidas', 'planta_milenrama'].includes(feature?.id)) expect(terreno.id).toBe('piso_pasto');

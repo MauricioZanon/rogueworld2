@@ -1,8 +1,8 @@
 import { Tipo } from '../../entidades/Tipos';
 import { FLAGS } from '../../types/types';
 import {
-	esquemaArma, esquemaArmadura, esquemaArrojadizo, esquemaCama, esquemaCerradura, esquemaCombate, esquemaContenedor, esquemaCualidades, esquemaDesarmar, esquemaIA, esquemaInflamable, esquemaInventario, esquemaLuzFeature,
-	esquemaLectura, esquemaLuzItem, esquemaMecanismo, esquemaMovimiento, esquemaNombre, esquemaRecoleccion, esquemaRender, esquemaRomper, esquemaStats, esquemaTranca, esquemaUso,
+	esquemaArma, esquemaArmadura, esquemaArrojadizo, esquemaCalor, esquemaCama, esquemaCerradura, esquemaCombate, esquemaComercio, esquemaContenedor, esquemaCualidades, esquemaDesarmar, esquemaIA, esquemaInflamable, esquemaInventario, esquemaLuzFeature,
+	esquemaLectura, esquemaLuzItem, esquemaMaestro, esquemaPergamino, esquemaMecanismo, esquemaMovimiento, esquemaNombre, esquemaRecoleccion, esquemaRender, esquemaRomper, esquemaSantuario, esquemaStats, esquemaTranca, esquemaUso,
 	esquemaVision
 } from './componentes';
 import { z } from './zod';
@@ -12,7 +12,7 @@ export const FORMATO_ID = /^[a-z][a-z0-9_]*$/;
 
 export const esquemaId = z.string().regex(FORMATO_ID, { error: `formato inválido (se esperaba ${ FORMATO_ID.source })` });
 
-const esquemaFlags = z.array(z.enum(FLAGS, {
+export const esquemaFlags = z.array(z.enum(FLAGS, {
 	error: (problema) => `flag desconocido: ${ String(problema.input) }`,
 }));
 
@@ -80,10 +80,14 @@ export const esquemaFeature = z.strictObject({
 	desarmar: esquemaDesarmar.optional(),
 	/** Una cama (COND-3): durmiendo encima, el cansancio baja más rápido. */
 	cama: esquemaCama.optional(),
+	/** Da calor (spec `specs/archivo/clima-y-temperatura.md`, CLID-2): sube la sensación térmica de quien está cerca. */
+	calor: esquemaCalor.optional(),
 	/** Un contenedor (spec `specs/archivo/contenedores.md`, CTD-1): los items de su tile están adentro. */
 	contenedor: esquemaContenedor.optional(),
 	/** Un contenedor cerrado con llave (CTD-2): no se abre hasta abrirle la cerradura o forzarla. */
 	cerradura: esquemaCerradura.optional(),
+	/** Un santuario (spec `specs/archivo/aprender-hechizos.md`, SAN-1): enseña sus hechizos a quien medita junto a él. */
+	santuario: esquemaSantuario.optional(),
 }).superRefine((feature, contexto) => {
 	if (feature.cerradura && !feature.contenedor) {
 		contexto.addIssue({ code: 'custom', path: ['cerradura'], message: 'solo un contenedor (un cofre) puede tener cerradura' });
@@ -114,7 +118,16 @@ export const esquemaActor = z.strictObject({
 	recetasIniciales: z.array(esquemaId)
 		.refine((ids) => new Set(ids).size === ids.length, { error: 'una receta repetida' })
 		.optional(),
+	/** Compra y vende (spec `specs/archivo/aldeas-npc-y-comercio.md`, ALDD-2): un mercader. Pide `inventarioComp`. */
+	comercio: esquemaComercio.optional(),
+	/** Enseña recetas y skills por monedas (ALDD-2): un maestro. Pide `inventarioComp`. */
+	maestro: esquemaMaestro.optional(),
+	/** Habla (ALDD-2): lo que dice al saludar, una frase por vez. Sin el campo, no se puede hablar con él. */
+	saludos: z.array(z.string().min(1)).min(1).optional(),
 }).superRefine((actor, contexto) => {
+	if ((actor.comercio || actor.maestro) && !actor.inventarioComp) {
+		contexto.addIssue({ code: 'custom', path: [actor.comercio ? 'comercio' : 'maestro'], message: 'falta inventarioComp: cobra y paga con las monedas que lleva' });
+	}
 	// La salud máxima y el peso máximo se derivan de los atributos (ver `entidades/stats/derivados.ts`).
 	if (actor.statsComp?.base) return;
 	if (actor.statsComp?.salud) {
@@ -153,9 +166,19 @@ export const esquemaItem = z.strictObject({
 	perecedero: z.number().positive().optional(),
 	/** Se lee y enseña recetas: un libro o un patrón (spec `specs/archivo/aprender-recetas.md`, APD-3; ver `entidades/lectura.ts`). */
 	lecturaComp: esquemaLectura.optional(),
+	/** Lleva escrito un hechizo, que lanza quien lo lee (spec `specs/archivo/mana-y-hechizos.md`, PERG-1; ver `entidades/magia/pergaminos.ts`). */
+	pergaminoComp: esquemaPergamino.optional(),
+	/** Lo que vale una unidad, en monedas (spec `specs/archivo/aldeas-npc-y-comercio.md`, ALDD-1). Sin el campo, no se comercia. */
+	valor: z.number().int().nonnegative().optional(),
 }).superRefine((item, contexto) => {
 	if (item.lecturaComp && item.usoComp) {
 		contexto.addIssue({ code: 'custom', path: ['usoComp'], message: 'un item que se lee (lecturaComp) no se usa: los dos se eligen con la tecla de usar' });
+	}
+	if (item.pergaminoComp && (item.usoComp || item.lecturaComp || item.armaComp || item.armaduraComp || item.luzComp)) {
+		contexto.addIssue({ code: 'custom', path: ['pergaminoComp'], message: 'un pergamino solo se lee para lanzar su hechizo: no puede tener usoComp, lecturaComp, armaComp, armaduraComp ni luzComp' });
+	}
+	if (item.pergaminoComp && !item.apilable) {
+		contexto.addIssue({ code: 'custom', path: ['apilable'], message: 'un pergamino tiene que ser apilable' });
 	}
 	if (item.recoleccion?.queda !== undefined) {
 		contexto.addIssue({ code: 'custom', path: ['recoleccion', 'queda'], message: 'un item recolectado desaparece: no puede tener queda' });

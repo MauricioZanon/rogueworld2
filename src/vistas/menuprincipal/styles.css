@@ -26,3 +26,160 @@
 	max-width: 40rem;
 	color: #ff8a80;
 }
+
+/* Los puntos que quedan al elegir los traits de una partida nueva. */
+.ventana-puntos {
+	margin: 0 0 0.4rem;
+	color: #b9d98c;
+}
+
+/*
+ * LA PANTALLA DE CREACIÓN (specs/archivo/creacion-de-personaje.md, CRI-2): las pestañas arriba, el contenido de la pestaña y el resumen
+ * del personaje lado a lado, y los botones abajo. Siempre del mismo tamaño, sea cual sea la pestaña.
+ */
+.ventana.ventana-creacion {
+	display: flex;
+	flex-direction: column;
+	width: 66rem;
+	max-width: 95%;
+	height: 85%;
+	overflow: hidden;
+}
+
+.creacion-pestañas {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.25rem;
+	margin-bottom: 0.4rem;
+}
+
+.creacion-pestaña {
+	padding: 0.15rem 0.6rem;
+	border: 0.0625rem solid #555;
+	background: none;
+	color: inherit;
+	font: inherit;
+	cursor: pointer;
+}
+
+.creacion-pestaña.elegida {
+	border-color: #e3b341;
+	color: #e3b341;
+}
+
+.creacion-ayuda,
+.creacion-pista {
+	color: #888;
+	font-size: 0.85rem;
+}
+
+.creacion-pista {
+	margin-top: 0.4rem;
+	font-style: italic;
+}
+
+.creacion-cuerpo {
+	flex: 1;
+	min-height: 0;
+	display: grid;
+	grid-template-columns: minmax(0, 2.2fr) minmax(0, 1fr);
+	column-gap: 1rem;
+}
+
+.creacion-contenido {
+	min-height: 0;
+	overflow-y: auto;
+	display: flex;
+	flex-direction: column;
+}
+
+.creacion-contenido > .lista-de-opciones {
+	flex: 1;
+}
+
+.creacion-resumen {
+	min-height: 0;
+	overflow-y: auto;
+	padding-left: 0.75rem;
+	border-left: 0.0625rem solid #555;
+	font-size: 0.9rem;
+	line-height: 1.5;
+	color: #cfc8a8;
+}
+
+.creacion-resumen > div:first-child {
+	color: white;
+	font-weight: bold;
+}
+
+.creacion-aviso {
+	color: #ff8a80;
+}
+
+.creacion-botones {
+	display: flex;
+	justify-content: flex-end;
+	gap: 0.5rem;
+	margin-top: 0.5rem;
+}
+
+.creacion-botones button,
+.atributo-boton {
+	padding: 0.15rem 0.6rem;
+	border: 0.0625rem solid #b9d98c;
+	border-radius: 0.2rem;
+	background: none;
+	color: inherit;
+	font: inherit;
+	cursor: pointer;
+}
+
+.creacion-botones button:disabled,
+.atributo-boton:disabled {
+	border-color: #555;
+	color: #666;
+	cursor: default;
+}
+
+/* Los atributos: el botón para bajar, el nombre, el valor, el botón para subir y lo que cuesta, alineados en columnas. */
+.reparto-de-atributos ul {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.opcion.atributo {
+	display: grid;
+	grid-template-columns: 2rem 9rem 2rem 2rem auto;
+	align-items: center;
+	column-gap: 0.4rem;
+	margin-bottom: 0.15rem;
+}
+
+.atributo-valor {
+	text-align: right;
+	color: #e3b341;
+}
+
+.atributo-costo {
+	color: #888;
+	font-size: 0.85rem;
+}
+
+.creacion-campo {
+	margin-bottom: 0.25rem;
+	font-size: 1.1rem;
+}
+
+.creacion-texto-escrito {
+	color: #e3b341;
+}
+
+.creacion-cursor {
+	color: #888;
+}
+
+.creacion-nombre > .lista-de-opciones {
+	margin-top: 0.6rem;
+}

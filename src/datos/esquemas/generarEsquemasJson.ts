@@ -1,10 +1,16 @@
+import { esquemaBioma } from './biomas';
+import { esquemaLocacion } from './locaciones';
 import { esquemaActor, esquemaFeature, esquemaItem, esquemaTerreno } from './definiciones';
 import { esquemaEfecto } from './efectos';
 import { esquemaFaccion } from './facciones';
+import { esquemaHechizo } from './hechizos';
 import { esquemaNecesidad } from './necesidades';
 import { esquemaRaza } from './razas';
 import { esquemaReceta } from './recetas';
 import { esquemaSkill } from './skills';
+import { esquemaPersonaje } from './personajes';
+import { esquemaTrait } from './traits';
+import { esquemaTrasfondo } from './trasfondos';
 import { esquemaEntrada } from './plantillas';
 import { z } from './zod';
 
@@ -31,6 +37,18 @@ const ARCHIVOS = {
 	recetas: z.array(esquemaReceta),
 	// Ni las razas.
 	razas: z.array(esquemaRaza),
+	// Ni los traits.
+	traits: z.array(esquemaTrait),
+	// Ni los trasfondos.
+	trasfondos: z.array(esquemaTrasfondo),
+	// Ni los personajes armados.
+	personajes: z.array(esquemaPersonaje),
+	// Ni los biomas.
+	biomas: z.array(esquemaBioma),
+	// Ni las locaciones.
+	locaciones: z.array(esquemaLocacion),
+	// Ni los hechizos.
+	hechizos: z.array(esquemaHechizo),
 };
 
 export function generarEsquemasJson(): Record<string, object> {

@@ -27,6 +27,36 @@
 			"porMinutoDurmiendo": {
 				"type": "number"
 			},
+			"temperatura": {
+				"type": "object",
+				"properties": {
+					"sentido": {
+						"type": "string",
+						"enum": [
+							"frio",
+							"calor"
+						]
+					},
+					"limite": {
+						"type": "number"
+					},
+					"porGrado": {
+						"type": "number",
+						"exclusiveMinimum": 0
+					},
+					"recuperacion": {
+						"type": "number",
+						"exclusiveMinimum": 0
+					}
+				},
+				"required": [
+					"sentido",
+					"limite",
+					"porGrado",
+					"recuperacion"
+				],
+				"additionalProperties": false
+			},
 			"inicial": {
 				"type": "number",
 				"minimum": 0
@@ -81,8 +111,6 @@
 			"nombre",
 			"normal",
 			"alivio",
-			"porMinuto",
-			"porMinutoDurmiendo",
 			"inicial",
 			"umbrales",
 			"muerte"

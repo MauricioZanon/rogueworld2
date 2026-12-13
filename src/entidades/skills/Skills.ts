@@ -74,4 +74,20 @@ export const Skills = {
 		return despues;
 	},
 
+	/**
+	 * Sube la skill hasta ese nivel (una lección, MAE-3 de `specs/archivo/aldeas-npc-y-comercio.md`): si su experiencia es menor que la
+	 * del nivel, pasa a ser esa, y avisa como `practicar` (`skillSubio` y lo que enseña la práctica). Devuelve el nivel nuevo, o
+	 * `null` si ya estaba ahí. No depende del `aprendizaje`: lo que tarda la lección, sí.
+	 */
+	subirHasta(actor: Entidad, id: string, nivel: number): number | null {
+		const skill = RegistroDeSkills.obtener(id);
+		const antes = Skills.nivel(actor, id);
+		const objetivo = Math.min(nivel, NIVEL_MAXIMO_DE_SKILL);
+		if (antes >= objetivo) return null;
+		actor.skills = { ...(actor.skills ?? {}), [id]: experienciaParaNivel(objetivo) };
+		Eventos.emitir('skillSubio', { actor, skill, nivel: objetivo });
+		avisarLoQueEnsenaLaPractica(actor, id, antes, objetivo);
+		return objetivo;
+	},
+
 };

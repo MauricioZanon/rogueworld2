@@ -1,4 +1,4 @@
-import { Actividades } from '../../../entidades/actividades/Actividades';
+import { Actividades, Progreso } from '../../../entidades/actividades/Actividades';
 import Entidad from '../../../entidades/Entidad';
 import { ActividadMostrada } from '../../../store/store';
 
@@ -28,10 +28,7 @@ export function actividadParaElSidebar(actor: Entidad): ActividadMostrada | null
 	if (!actividad) return null;
 	const { verbo, gerundio } = Actividades.nombres(actividad);
 	const progreso = Actividades.progreso(actor);
-	const detalle = progreso.tipo === 'tiempo'
-		? `${ duracionLegible(progreso.transcurrido) } of ${ duracionLegible(progreso.total) }`
-		// Hacia arriba, como la vida del sidebar.
-		: `Health ${ Math.ceil(progreso.actual) } / ${ progreso.maxima }`;
+	const detalle = detalleDelProgreso(progreso);
 	const enCurso = actividad.pausa === undefined;
 	const mostrada: ActividadMostrada = {
 		nombre: enCurso ? gerundio : mayuscula(verbo),
@@ -45,6 +42,16 @@ export function actividadParaElSidebar(actor: Entidad): ActividadMostrada | null
 		if (motivo) mostrada.motivoParaRetomar = motivo;
 	}
 	return mostrada;
+}
+
+function detalleDelProgreso(progreso: Progreso): string {
+	switch (progreso.tipo) {
+		case 'tiempo': return `${ duracionLegible(progreso.transcurrido) } of ${ duracionLegible(progreso.total) }`;
+		// Hacia arriba, como la vida del sidebar.
+		case 'vida': return `Health ${ Math.ceil(progreso.actual) } / ${ progreso.maxima }`;
+		// Viajar (MAPV-5 de `specs/archivo/mapa-del-mundo.md`).
+		case 'camino': return `${ progreso.restante } ${ progreso.restante === 1 ? 'step' : 'steps' } left`;
+	}
 }
 
 export function sonLaMismaActividad(a: ActividadMostrada | null, b: ActividadMostrada | null): boolean {

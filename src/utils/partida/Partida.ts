@@ -1,4 +1,5 @@
 import { Actividades } from '../../entidades/actividades/Actividades';
+import { EleccionDePersonaje } from '../../entidades/creacion/creacion';
 import { useStore } from '../../store/store';
 import { EventManager } from '../event-manager/eventManager';
 import { obtenerAlmacen } from './almacen';
@@ -56,11 +57,11 @@ async function leerDatos(): Promise<unknown | null> {
 export const Partida = {
 
 	/**
-	 * Arma una partida nueva en ese modo, con un jugador de esa raza (por defecto, `RAZA_POR_DEFECTO`), y la guarda en el
-	 * acto: reemplaza a la anterior (PART-3).
+	 * Arma una partida nueva en ese modo, con un jugador con lo elegido al crearlo (ver `comenzarNuevaPartida`), y la
+	 * guarda en el acto: reemplaza a la anterior (PART-3).
 	 */
-	async empezarNueva(modo: ModoDePartida, raza?: string): Promise<void> {
-		comenzarNuevaPartida(modo, raza);
+	async empezarNueva(modo: ModoDePartida, personaje: EleccionDePersonaje = {}): Promise<void> {
+		comenzarNuevaPartida(modo, personaje);
 		muerteAtendida = false;
 		await Partida.guardar();
 	},

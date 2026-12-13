@@ -229,7 +229,8 @@
 									"huir",
 									"aDistancia",
 									"curandero",
-									"deambular"
+									"deambular",
+									"rutina"
 								]
 							},
 							"combat": {
@@ -335,6 +336,75 @@
 						"items": {
 							"type": "string",
 							"pattern": "^[a-z][a-z0-9_]*$"
+						}
+					},
+					"comercio": {
+						"type": "object",
+						"properties": {
+							"venta": {
+								"type": "number",
+								"minimum": 1
+							},
+							"compra": {
+								"type": "number",
+								"exclusiveMinimum": 0,
+								"maximum": 1
+							}
+						},
+						"required": [
+							"venta",
+							"compra"
+						],
+						"additionalProperties": false
+					},
+					"maestro": {
+						"type": "object",
+						"properties": {
+							"recetas": {
+								"minItems": 1,
+								"type": "array",
+								"items": {
+									"type": "string"
+								}
+							},
+							"skills": {
+								"minItems": 1,
+								"type": "array",
+								"items": {
+									"type": "object",
+									"properties": {
+										"id": {
+											"type": "string"
+										},
+										"hasta": {
+											"type": "integer",
+											"minimum": 1,
+											"maximum": 10
+										}
+									},
+									"required": [
+										"id",
+										"hasta"
+									],
+									"additionalProperties": false
+								}
+							},
+							"hechizos": {
+								"minItems": 1,
+								"type": "array",
+								"items": {
+									"type": "string"
+								}
+							}
+						},
+						"additionalProperties": false
+					},
+					"saludos": {
+						"minItems": 1,
+						"type": "array",
+						"items": {
+							"type": "string",
+							"minLength": 1
 						}
 					}
 				},
@@ -544,7 +614,8 @@
 									"huir",
 									"aDistancia",
 									"curandero",
-									"deambular"
+									"deambular",
+									"rutina"
 								]
 							},
 							"combat": {
@@ -642,6 +713,71 @@
 						"items": {
 							"type": "string",
 							"pattern": "^[a-z][a-z0-9_]*$"
+						}
+					},
+					"comercio": {
+						"type": "object",
+						"properties": {
+							"venta": {
+								"type": "number",
+								"minimum": 1
+							},
+							"compra": {
+								"type": "number",
+								"exclusiveMinimum": 0,
+								"maximum": 1
+							}
+						},
+						"additionalProperties": false
+					},
+					"maestro": {
+						"type": "object",
+						"properties": {
+							"recetas": {
+								"minItems": 1,
+								"type": "array",
+								"items": {
+									"type": "string"
+								}
+							},
+							"skills": {
+								"minItems": 1,
+								"type": "array",
+								"items": {
+									"type": "object",
+									"properties": {
+										"id": {
+											"type": "string"
+										},
+										"hasta": {
+											"type": "integer",
+											"minimum": 1,
+											"maximum": 10
+										}
+									},
+									"required": [
+										"id",
+										"hasta"
+									],
+									"additionalProperties": false
+								}
+							},
+							"hechizos": {
+								"minItems": 1,
+								"type": "array",
+								"items": {
+									"type": "string"
+								}
+							}
+						},
+						"additionalProperties": false
+					},
+					"saludos": {
+						"minItems": 1,
+						"type": "array",
+						"items": {
+							"type": "string",
+							"minLength": 1
 						}
 					},
 					"copiaDe": {
@@ -856,7 +992,8 @@
 									"huir",
 									"aDistancia",
 									"curandero",
-									"deambular"
+									"deambular",
+									"rutina"
 								]
 							},
 							"combat": {
@@ -954,6 +1091,71 @@
 						"items": {
 							"type": "string",
 							"pattern": "^[a-z][a-z0-9_]*$"
+						}
+					},
+					"comercio": {
+						"type": "object",
+						"properties": {
+							"venta": {
+								"type": "number",
+								"minimum": 1
+							},
+							"compra": {
+								"type": "number",
+								"exclusiveMinimum": 0,
+								"maximum": 1
+							}
+						},
+						"additionalProperties": false
+					},
+					"maestro": {
+						"type": "object",
+						"properties": {
+							"recetas": {
+								"minItems": 1,
+								"type": "array",
+								"items": {
+									"type": "string"
+								}
+							},
+							"skills": {
+								"minItems": 1,
+								"type": "array",
+								"items": {
+									"type": "object",
+									"properties": {
+										"id": {
+											"type": "string"
+										},
+										"hasta": {
+											"type": "integer",
+											"minimum": 1,
+											"maximum": 10
+										}
+									},
+									"required": [
+										"id",
+										"hasta"
+									],
+									"additionalProperties": false
+								}
+							},
+							"hechizos": {
+								"minItems": 1,
+								"type": "array",
+								"items": {
+									"type": "string"
+								}
+							}
+						},
+						"additionalProperties": false
+					},
+					"saludos": {
+						"minItems": 1,
+						"type": "array",
+						"items": {
+							"type": "string",
+							"minLength": 1
 						}
 					},
 					"copiaDe": {

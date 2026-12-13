@@ -60,10 +60,11 @@ function cargar(necesidades: unknown[], definiciones: { actores?: unknown[]; ite
 
 describe('necesidades.json (NECD-1, NECD-5)', () => {
 
-	test('los datos del juego | tienen hambre, sed y cansancio, con tres umbrales cada una', () => {
+	test('los datos del juego | tienen hambre, sed, cansancio, frío y calor, con tres umbrales cada una', () => {
 		const { necesidades } = cargarDefiniciones(ARCHIVOS_DE_DATOS);
 
-		expect(necesidades.map(({ id }) => id)).toEqual(['hambre', 'sed', 'cansancio']);
+		// El frío y el calor: CLIN-3 de `specs/archivo/clima-y-temperatura.md`.
+		expect(necesidades.map(({ id }) => id)).toEqual(['hambre', 'sed', 'cansancio', 'frio', 'calor']);
 		necesidades.forEach(({ umbrales }) => expect(umbrales).toHaveLength(3));
 	});
 

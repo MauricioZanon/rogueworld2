@@ -32,10 +32,10 @@ afterAll(() => {
 describe('reasignar teclas (AYUDA-2, AYUDA-3)', () => {
 
 	test('agregar una tecla libre | el comando la suma después de las suyas', () => {
-		asignarTecla('recoger', 'p');
+		asignarTecla('recoger', 'w');
 
-		expect(teclasDe('recoger')).toEqual(['g', 'p']);
-		expect(comandoDeTecla('p')).toBe('recoger');
+		expect(teclasDe('recoger')).toEqual(['g', 'w']);
+		expect(comandoDeTecla('w')).toBe('recoger');
 	});
 
 	test('asignar una tecla de otro comando | se la saca al otro', () => {
@@ -63,7 +63,7 @@ describe('reasignar teclas (AYUDA-2, AYUDA-3)', () => {
 	});
 
 	test.each([
-		['p', { tipo: 'asignar' }],
+		['w', { tipo: 'asignar' }],
 		['g', { tipo: 'confirmar', duenio: 'recoger' }],
 		['Escape', { tipo: 'cancelar' }],
 		['Shift', { tipo: 'esperar' }],
@@ -81,7 +81,7 @@ describe('reasignar teclas (AYUDA-2, AYUDA-3)', () => {
 
 	test('la ayuda no se puede cambiar', () => {
 		expect(() => quitarTecla('ayuda', '?')).toThrow();
-		expect(() => asignarTecla('ayuda', 'p')).toThrow();
+		expect(() => asignarTecla('ayuda', 'w')).toThrow();
 		expect(() => asignarTecla('esperar', '?')).toThrow();
 		expect(teclasDe('ayuda')).toEqual(['?']);
 	});
@@ -102,13 +102,13 @@ describe('las opciones guardadas (AYUDA-4)', () => {
 	});
 
 	test('se guardan solo las diferencias con el mapa por defecto', () => {
-		asignarTecla('recoger', 'p');
+		asignarTecla('recoger', 'w');
 
-		expect(guardado()).toEqual({ version: 1, teclas: { recoger: ['g', 'p'] } });
+		expect(guardado()).toEqual({ version: 1, teclas: { recoger: ['g', 'w'] } });
 	});
 
 	test('restaurar | borra las teclas guardadas', () => {
-		asignarTecla('recoger', 'p');
+		asignarTecla('recoger', 'w');
 
 		restaurarTeclas();
 		recargar();
@@ -126,8 +126,8 @@ describe('las opciones guardadas (AYUDA-4)', () => {
 
 	test.each([
 		['JSON roto', '{ teclas: '],
-		['otra versión', JSON.stringify({ version: 99, teclas: { recoger: ['p'] } })],
-		['otra forma', JSON.stringify(['p'])],
+		['otra versión', JSON.stringify({ version: 99, teclas: { recoger: ['w'] } })],
+		['otra forma', JSON.stringify(['w'])],
 	])('%s | el mapa por defecto, con un aviso y sin lanzar', (_, texto) => {
 		localStorage.setItem(CLAVE_OPCIONES, texto);
 
@@ -138,21 +138,21 @@ describe('las opciones guardadas (AYUDA-4)', () => {
 	});
 
 	test('un comando desconocido | se ignora con un aviso, y el resto se usa', () => {
-		localStorage.setItem(CLAVE_OPCIONES, JSON.stringify({ version: 1, teclas: { volar: ['V'], recoger: ['p'] } }));
+		localStorage.setItem(CLAVE_OPCIONES, JSON.stringify({ version: 1, teclas: { volar: ['V'], recoger: ['w'] } }));
 
 		recargar();
 
 		expect(comandoDeTecla('V')).toBeNull();
-		expect(teclasDe('recoger')).toEqual(['p']);
+		expect(teclasDe('recoger')).toEqual(['w']);
 		expect(aviso).toHaveBeenCalledWith(expect.stringMatching(/volar/));
 	});
 
 	test('una tecla repetida en dos comandos | queda en el primero, con un aviso', () => {
-		localStorage.setItem(CLAVE_OPCIONES, JSON.stringify({ version: 1, teclas: { recoger: ['p'], esperar: ['p', 's'] } }));
+		localStorage.setItem(CLAVE_OPCIONES, JSON.stringify({ version: 1, teclas: { recoger: ['w'], esperar: ['w', 's'] } }));
 
 		recargar();
 
-		expect(teclasDe('recoger')).toEqual(['p']);
+		expect(teclasDe('recoger')).toEqual(['w']);
 		expect(teclasDe('esperar')).toEqual(['s']);
 		expect(aviso).toHaveBeenCalledWith(expect.stringMatching(/p/));
 	});
@@ -167,12 +167,12 @@ describe('las opciones guardadas (AYUDA-4)', () => {
 	});
 
 	test('teclas que no son textos | se ignora ese comando, con un aviso', () => {
-		localStorage.setItem(CLAVE_OPCIONES, JSON.stringify({ version: 1, teclas: { recoger: [3], esperar: ['p'] } }));
+		localStorage.setItem(CLAVE_OPCIONES, JSON.stringify({ version: 1, teclas: { recoger: [3], esperar: ['w'] } }));
 
 		recargar();
 
 		expect(teclasDe('recoger')).toEqual(['g']);
-		expect(teclasDe('esperar')).toEqual(['p']);
+		expect(teclasDe('esperar')).toEqual(['w']);
 		expect(aviso).toHaveBeenCalled();
 	});
 
@@ -214,24 +214,24 @@ describe('el tamaño del texto (TAM-1, TAM-3, TAM-4)', () => {
 	});
 
 	test('al 125% | pone font-size: 125% en la raíz del documento, y se guarda junto a las teclas', () => {
-		asignarTecla('recoger', 'p');
+		asignarTecla('recoger', 'w');
 
 		Opciones.cambiarTamañoDelTexto(125);
 
 		expect(document.documentElement.style.fontSize).toBe('125%');
-		expect(guardado()).toEqual({ version: 1, teclas: { recoger: ['g', 'p'] }, pantalla: { tamañoTexto: 125 } });
+		expect(guardado()).toEqual({ version: 1, teclas: { recoger: ['g', 'w'] }, pantalla: { tamañoTexto: 125 } });
 	});
 
 	test('sobrevive a recargar, y cambiar las teclas no lo pierde', () => {
 		Opciones.cambiarTamañoDelTexto(75);
-		asignarTecla('recoger', 'p');
+		asignarTecla('recoger', 'w');
 
 		document.documentElement.style.fontSize = '';
 		recargar();
 
 		expect(Opciones.tamañoDelTexto()).toBe(75);
 		expect(document.documentElement.style.fontSize).toBe('75%');
-		expect(teclasDe('recoger')).toEqual(['g', 'p']);
+		expect(teclasDe('recoger')).toEqual(['g', 'w']);
 	});
 
 	test('el de por defecto | no se guarda', () => {
@@ -251,13 +251,13 @@ describe('el tamaño del texto (TAM-1, TAM-3, TAM-4)', () => {
 		['que no es de a 25', 110],
 		['que no es un número', '125'],
 	])('uno guardado %s | se ignora con un aviso y se usa 100%%; las teclas guardadas se siguen usando', (_, tamaño) => {
-		localStorage.setItem(CLAVE_OPCIONES, JSON.stringify({ version: 1, teclas: { recoger: ['p'] }, pantalla: { tamañoTexto: tamaño } }));
+		localStorage.setItem(CLAVE_OPCIONES, JSON.stringify({ version: 1, teclas: { recoger: ['w'] }, pantalla: { tamañoTexto: tamaño } }));
 
 		expect(() => recargar()).not.toThrow();
 
 		expect(Opciones.tamañoDelTexto()).toBe(100);
 		expect(document.documentElement.style.fontSize).toBe('100%');
-		expect(teclasDe('recoger')).toEqual(['p']);
+		expect(teclasDe('recoger')).toEqual(['w']);
 		expect(aviso).toHaveBeenCalledWith(expect.stringMatching(/texto/));
 	});
 

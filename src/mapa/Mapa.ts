@@ -3,6 +3,7 @@ import Chunk, { TAMAÑO_CHUNK } from './Chunk';
 import { FuentesDeLuz } from './fuentesDeLuz';
 import { RegistroDeFuegos } from './registroDeFuegos';
 import { RegistroDeFauna } from './registroDeFauna';
+import { RegionesConstruidas } from './regionesConstruidas';
 import { Direccion, NORTE, OESTE, ESTE, SUR, NOROESTE, NORESTE, SUDESTE, SUDOESTE } from './Direcciones';
 import { toString, aplicarDireccion, ChunkPos, modificarTx, modificarTy, obtenerGlobal, obtenerLocal, PosicionLocal } from './Posicion';
 import Tile from './Tile';
@@ -19,6 +20,11 @@ export default class Mapa {
 		return chunk;
 	}
 
+	/** Si el chunk de la posición ya se generó (sin generarlo). */
+	public static existeChunk (posicion: ChunkPos): boolean {
+		return this.mapas.has(toString(posicion));
+	}
+
 	/**
 	 * Todos los chunks generados hasta ahora, en el orden en que se crearon.
 	 * Hoy solo lo usan los tests (para comparar mundos generados con la misma semilla).
@@ -30,10 +36,11 @@ export default class Mapa {
 	/** Descarta todo el mundo generado: los chunks se vuelven a crear al pedirlos. */
 	public static reiniciar (): void {
 		this.mapas.clear();
-		// Las fuentes de luz y los fuegos son de los tiles que se descartan.
+		// Las fuentes de luz, los fuegos, la fauna y las locaciones son de los tiles que se descartan.
 		FuentesDeLuz.reiniciar();
 		RegistroDeFuegos.reiniciar();
 		RegistroDeFauna.reiniciar();
+		RegionesConstruidas.reiniciar();
 	}
 
 	public static obtenerTile (posicion: PosicionLocal, direccion?: Direccion): Tile {

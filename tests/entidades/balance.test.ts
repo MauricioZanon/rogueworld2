@@ -1,6 +1,7 @@
 import Actor from '../../src/entidades/Actor';
 import { MULTIPLICADOR_DE_CRITICO, rangoDeDaño, resolverAtaque } from '../../src/entidades/combate';
-import EntidadFactory from '../../src/entidades/EntidadFactory';
+import EntidadFactory, { OpcionesDeActor } from '../../src/entidades/EntidadFactory';
+import { eleccionDelPersonaje } from '../../src/entidades/creacion/creacion';
 import { Stats } from '../../src/entidades/stats/stats';
 import { EventManager } from '../../src/utils/event-manager/eventManager';
 import RNG from '../../src/utils/RNG/RNG';
@@ -17,8 +18,8 @@ const PELEAS = 500;
 type Resultado = { gano: boolean, vidaPerdida: number };
 
 /** El jugador contra `enemigos` a la vez: ataca al primero que sigue vivo, y después lo atacan todos los vivos. */
-function pelear(enemigos: Actor[], raza?: string): Resultado {
-	const jugador = EntidadFactory.crearEntidad('jugador', raza ? { raza } : {});
+function pelear(enemigos: Actor[], opciones: OpcionesDeActor = {}): Resultado {
+	const jugador = EntidadFactory.crearEntidad('jugador', opciones);
 	const vidaInicial = jugador.statsComp.salud.actual;
 	const vivos = [...enemigos];
 	while (vivos.length > 0 && jugador.statsComp.salud.actual > 0) {
@@ -32,9 +33,9 @@ function pelear(enemigos: Actor[], raza?: string): Resultado {
 	return { gano: jugador.statsComp.salud.actual > 0, vidaPerdida: vidaInicial - Math.max(0, jugador.statsComp.salud.actual) };
 }
 
-function simular(crearEnemigos: () => Actor[], raza?: string): { victorias: number, vidaPerdida: number } {
+function simular(crearEnemigos: () => Actor[], opciones: OpcionesDeActor = {}): { victorias: number, vidaPerdida: number } {
 	RNG.setSemilla('balance');
-	const resultados = Array.from({ length: PELEAS }, () => pelear(crearEnemigos(), raza));
+	const resultados = Array.from({ length: PELEAS }, () => pelear(crearEnemigos(), opciones));
 	return {
 		victorias: resultados.filter(({ gano }) => gano).length / PELEAS,
 		vidaPerdida: resultados.reduce((total, { vidaPerdida }) => total + vidaPerdida, 0) / PELEAS,
@@ -120,20 +121,59 @@ describe('los animales (FAI de specs/archivo/fauna-y-caza.md)', () => {
 
 });
 
+describe('los bandidos (LOCN-5 de specs/archivo/locaciones-procedurales.md)', () => {
+
+	test('el bandido | el jugador gana el duelo al menos el 90 %, pierde vida y le cuesta más que un goblin', () => {
+		const bandido = simular(() => [EntidadFactory.crearEntidad('bandido')]);
+		const goblin = simular(() => [EntidadFactory.crearEntidad('goblin')]);
+
+		expect(bandido.victorias).toBeGreaterThanOrEqual(0.9);
+		expect(bandido.vidaPerdida).toBeGreaterThan(goblin.vidaPerdida);
+	});
+
+	test('el bandido | no muere de un golpe', () => {
+		const jugador = EntidadFactory.crearEntidad('jugador');
+		const bandido = EntidadFactory.crearEntidad('bandido');
+
+		expect((rangoDeDaño(jugador).max * MULTIPLICADOR_DE_CRITICO) - Stats.valor(bandido, 'armadura')).toBeLessThan(Stats.valor(bandido, 'saludMaxima'));
+	});
+
+});
+
 describe('las razas (RAC-1 de specs/archivo/razas.md)', () => {
 
 	const RAZAS = ['humano', 'enano', 'elfo', 'semielfo'];
 
 	test.each(RAZAS.flatMap((raza) => MONSTRUOS.map((monstruo) => [raza, monstruo])))('%s contra %s | gana al menos el 95 %%', (raza, id) => {
-		const { victorias } = simular(() => [EntidadFactory.crearEntidad(id as typeof MONSTRUOS[number])], raza);
+		const { victorias } = simular(() => [EntidadFactory.crearEntidad(id as typeof MONSTRUOS[number])], { raza });
 
 		expect(victorias).toBeGreaterThanOrEqual(0.95);
 	});
 
 	test.each(RAZAS)('%s contra tres goblins | gana menos del 90 %%', (raza) => {
-		const { victorias } = simular(() => MONSTRUOS.map(() => EntidadFactory.crearEntidad('goblin')), raza);
+		const { victorias } = simular(() => MONSTRUOS.map(() => EntidadFactory.crearEntidad('goblin')), { raza });
 
 		expect(victorias).toBeLessThan(0.9);
+	});
+
+});
+
+describe('los traits (TRC-1 de specs/archivo/traits.md)', () => {
+
+	test.each(MONSTRUOS)('un humano frágil y torpe contra %s | gana al menos el 80 %%', (id) => {
+		const { victorias } = simular(() => [EntidadFactory.crearEntidad(id)], { raza: 'humano', traits: ['fragil', 'torpe'] });
+
+		expect(victorias).toBeGreaterThanOrEqual(0.8);
+	});
+
+});
+
+describe('los personajes armados (CRT-2 de specs/archivo/creacion-de-personaje.md)', () => {
+
+	test.each(MONSTRUOS)('el soldado recomendado contra %s | gana al menos el 95 %%', (id) => {
+		const { victorias } = simular(() => [EntidadFactory.crearEntidad(id)], eleccionDelPersonaje('soldado', () => 0));
+
+		expect(victorias).toBeGreaterThanOrEqual(0.95);
 	});
 
 });

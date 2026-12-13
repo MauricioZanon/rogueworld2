@@ -5,10 +5,12 @@ import { Fuego, FuegosGuardados } from '../../entidades/fuego/Fuego';
 import { RANURAS } from '../../entidades/ranuras';
 import { ActorSerializado, deserializar, serializar } from '../../entidades/serializacion';
 import { TAMAÑO_CHUNK } from '../../mapa/Chunk';
-import { poblar } from '../../mapa/fauna/Fauna';
+import { poblarMundo } from '../../mapa/locaciones/locaciones';
+import { RegionPos } from '../../mapa/locaciones/regiones';
 import Mapa from '../../mapa/Mapa';
 import { ChunkPos } from '../../mapa/Posicion';
 import { RegistroDeFauna } from '../../mapa/registroDeFauna';
+import { RegionesConstruidas } from '../../mapa/regionesConstruidas';
 import { ChunkSerializado, restaurarChunks, serializarChunks } from '../../mapa/serializacionMapa';
 import { EventManager } from '../event-manager/eventManager';
 import { calcularFOV } from '../FOV/FOV';
@@ -23,7 +25,7 @@ import { reiniciarEstadoDePartida } from './reiniciarPartida';
  */
 
 /** Cambia si lo guardado deja de ser compatible: lo guardado con otra versión no se carga (EST-7). */
-export const VERSION_DEL_GUARDADO = 1;
+export const VERSION_DEL_GUARDADO = 4;
 
 /** La partida como datos planos (EST-1). */
 export type PartidaGuardada = {
@@ -45,6 +47,8 @@ export type PartidaGuardada = {
 	fuego?: FuegosGuardados,
 	/** Los chunks de la superficie que ya tienen su fauna, si hay alguno (FAUM-4 de `specs/archivo/fauna-y-caza.md`). */
 	fauna?: ChunkPos[],
+	/** Las regiones cuya locación ya se construyó, si hay alguna (LOCG-5 de `specs/archivo/locaciones-procedurales.md`). */
+	locaciones?: RegionPos[],
 };
 
 const entero = z.number().int();
@@ -89,6 +93,7 @@ const esquemaPartida = z.object({
 		fuegos: z.array(z.object({ posicion: z.object({ x: entero, y: entero, z: entero }), restante: z.number() })),
 	}).optional(),
 	fauna: z.array(z.object({ cx: entero, cy: entero, cz: entero })).optional(),
+	locaciones: z.array(z.object({ rx: entero, ry: entero })).optional(),
 });
 
 /** La partida en curso como datos planos, listos para `JSON.stringify` (EST-1). */
@@ -106,6 +111,7 @@ export function capturarPartida(): PartidaGuardada {
 		chunks: serializarChunks(),
 		...(fuego.fuegos.length ? { fuego } : {}),
 		...(RegistroDeFauna.todos().length ? { fauna: RegistroDeFauna.todos() } : {}),
+		...(RegionesConstruidas.todas().length ? { locaciones: RegionesConstruidas.todas() } : {}),
 	};
 }
 
@@ -145,13 +151,15 @@ export function restaurarPartida(datos: unknown): Actor {
 		if (partida.fuego) Fuego.restaurar(partida.fuego);
 		// Antes de cualquier revisión de la cercanía: los chunks que ya tenían fauna no se vuelven a poblar.
 		partida.fauna?.forEach((chunk) => RegistroDeFauna.marcar(chunk));
+		// Lo mismo con las locaciones: lo que construyeron está en los chunks.
+		partida.locaciones?.forEach((region) => RegionesConstruidas.marcar(region));
 		const actores = partida.actores.map(ubicarActor);
 		const jugador = actores.find((actor) => actor.flags.has('JUGADOR'));
 		if (!jugador) {
 			throw new Error('The saved game has no player');
 		}
 		EventManager.restaurar(actores, partida.turnoActual);
-		EventManager.usarPoblador(poblar);
+		EventManager.usarPoblador(poblarMundo);
 		Tiempo.fijarTranscurrido(partida.transcurrido);
 		// `deserializar` reservó los ids que reconstruyó; el guardado puede tener uno mayor.
 		ContadorDeInstancias.fijarSiguiente(Math.max(partida.siguienteId, ContadorDeInstancias.obtenerSiguiente()));

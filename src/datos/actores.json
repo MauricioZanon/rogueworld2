@@ -48,6 +48,43 @@
 		}
 	},
 	{
+		"id": "aldeano_base",
+		"abstracto": true,
+		"copiaDe": "humanoide",
+		"faccion": "aldeanos",
+		"statsComp": {
+			"base": {
+				"STR": 9,
+				"DEX": 9,
+				"INT": 10,
+				"CUN": 9,
+				"WIS": 10,
+				"CON": 6
+			},
+			"salud": {
+				"regeneracion": 0.5
+			}
+		},
+		"visionComp": {
+			"rango": 12
+		},
+		"inventarioComp": {
+			"inicial": [
+				"pan",
+				{
+					"id": "moneda",
+					"cantidad": 5
+				}
+			]
+		},
+		"aiComp": {
+			"idle": "rutina",
+			"combat": "huir",
+			"searching": "searching",
+			"radioDeAviso": 12
+		}
+	},
+	{
 		"id": "jugador",
 		"copiaDe": "humanoide",
 		"faccion": "jugador",
@@ -94,7 +131,9 @@
 		"necesidades": [
 			"hambre",
 			"sed",
-			"cansancio"
+			"cansancio",
+			"frio",
+			"calor"
 		],
 		"recetasIniciales": [
 			"cuchillo_piedra",
@@ -114,7 +153,9 @@
 			"yunque",
 			"clavos",
 			"cofre",
-			"bolsa_fibra"
+			"bolsa_fibra",
+			"gorro_cuero",
+			"botas_cuero"
 		],
 		"aiComp": {
 			"idle": "playerIdle",
@@ -228,6 +269,410 @@
 		"aiComp": {
 			"combat": "curandero"
 		}
+	},
+	{
+		"id": "bandido",
+		"copiaDe": "humanoide",
+		"faccion": "bandidos",
+		"nombreComp": {
+			"nombre": "bandit"
+		},
+		"renderComp": {
+			"simbolo": "h",
+			"colorSimbolo": "#c08a4a"
+		},
+		"statsComp": {
+			"base": {
+				"STR": 9,
+				"DEX": 9,
+				"INT": 8,
+				"CUN": 9,
+				"WIS": 8,
+				"CON": 3
+			},
+			"salud": {
+				"regeneracion": 1
+			}
+		},
+		"visionComp": {
+			"rango": 12
+		},
+		"inventarioComp": {
+			"inicial": [
+				{
+					"id": "moneda",
+					"cantidad": 4
+				},
+				"pan"
+			],
+			"equipoInicial": [
+				"garrote"
+			]
+		},
+		"aiComp": {
+			"idle": "quieto",
+			"combat": "meleeCombat",
+			"searching": "searching",
+			"huyeConVida": 0.25,
+			"radioDeAviso": 10
+		}
+	},
+	{
+		"id": "bandido_arquero",
+		"copiaDe": "bandido",
+		"nombreComp": {
+			"nombre": "bandit archer"
+		},
+		"renderComp": {
+			"simbolo": "h",
+			"colorSimbolo": "#8fa35a"
+		},
+		"inventarioComp": {
+			"inicial": [
+				{
+					"id": "moneda",
+					"cantidad": 4
+				},
+				{
+					"id": "flecha",
+					"cantidad": 12
+				},
+				"daga_oxidada"
+			],
+			"equipoInicial": [
+				"arco_corto"
+			]
+		},
+		"aiComp": {
+			"combat": "aDistancia"
+		}
+	},
+	{
+		"id": "aldeano",
+		"copiaDe": "aldeano_base",
+		"nombreComp": {
+			"nombre": "villager"
+		},
+		"renderComp": {
+			"simbolo": "@",
+			"colorSimbolo": "#b8a07a"
+		},
+		"saludos": [
+			"Good day to you.",
+			"Mind the wolves if you head out at night.",
+			"Welcome, traveler.",
+			"The harvest was poor this year."
+		]
+	},
+	{
+		"id": "mercader",
+		"copiaDe": "aldeano_base",
+		"nombreComp": {
+			"nombre": "merchant"
+		},
+		"renderComp": {
+			"simbolo": "@",
+			"colorSimbolo": "#e6c35c"
+		},
+		"comercio": {
+			"venta": 1.5,
+			"compra": 0.4
+		},
+		"inventarioComp": {
+			"inicial": [
+				"pan",
+				"pan",
+				"pan",
+				{
+					"id": "frasco_agua",
+					"cantidad": 4
+				},
+				"antorcha",
+				"antorcha",
+				{
+					"id": "aceite",
+					"cantidad": 3
+				},
+				{
+					"id": "venda",
+					"cantidad": 6
+				},
+				{
+					"id": "pergamino_luz",
+					"cantidad": 2
+				},
+				"pergamino_curar_heridas",
+				"pergamino_dardo_de_fuego",
+				{
+					"id": "flecha",
+					"cantidad": 30
+				},
+				"yesquero",
+				"honda",
+				"gorro_cuero",
+				"botas_cuero",
+				"bolsa_fibra",
+				"pala"
+			]
+		},
+		"saludos": [
+			"Looking to buy or sell? I pay in coin.",
+			"Fine goods, fair prices. Mostly fair.",
+			"Welcome! Have a look at my wares."
+		]
+	},
+	{
+		"id": "herrero",
+		"copiaDe": "aldeano_base",
+		"nombreComp": {
+			"nombre": "blacksmith"
+		},
+		"renderComp": {
+			"simbolo": "@",
+			"colorSimbolo": "#a8a8b8"
+		},
+		"statsComp": {
+			"base": {
+				"STR": 13,
+				"DEX": 9,
+				"INT": 10,
+				"CUN": 9,
+				"WIS": 10,
+				"CON": 8
+			},
+			"salud": {
+				"regeneracion": 0.5
+			}
+		},
+		"comercio": {
+			"venta": 1.5,
+			"compra": 0.4
+		},
+		"maestro": {
+			"recetas": [
+				"martillo",
+				"hacha",
+				"pico",
+				"espada_corta"
+			],
+			"skills": [
+				{
+					"id": "herreria",
+					"hasta": 3
+				}
+			]
+		},
+		"inventarioComp": {
+			"inicial": [
+				"martillo",
+				"hacha",
+				"pico",
+				"espada_corta",
+				{
+					"id": "clavo",
+					"cantidad": 30
+				},
+				{
+					"id": "lingote_hierro",
+					"cantidad": 4
+				}
+			]
+		},
+		"saludos": [
+			"Need something forged? I can teach you, for a price.",
+			"Hot iron waits for no one.",
+			"Mind the sparks."
+		]
+	},
+	{
+		"id": "curandero",
+		"copiaDe": "aldeano_base",
+		"nombreComp": {
+			"nombre": "healer"
+		},
+		"renderComp": {
+			"simbolo": "@",
+			"colorSimbolo": "#7fbf7f"
+		},
+		"comercio": {
+			"venta": 1.5,
+			"compra": 0.4
+		},
+		"maestro": {
+			"recetas": [
+				"cataplasma_milenrama"
+			],
+			"skills": [
+				{
+					"id": "herbolaria",
+					"hasta": 3
+				},
+				{
+					"id": "vida",
+					"hasta": 2
+				}
+			],
+			"hechizos": [
+				"curar_heridas",
+				"purificar"
+			]
+		},
+		"inventarioComp": {
+			"inicial": [
+				"pocion_curacion",
+				"pocion_curacion",
+				"antidoto",
+				{
+					"id": "venda",
+					"cantidad": 8
+				},
+				{
+					"id": "hierba_curativa",
+					"cantidad": 6
+				},
+				{
+					"id": "milenrama",
+					"cantidad": 6
+				}
+			]
+		},
+		"saludos": [
+			"Are you hurt? I have remedies for sale.",
+			"The herbs around here can heal, if you know them.",
+			"Sit, rest a while."
+		]
+	},
+	{
+		"id": "ermitano",
+		"copiaDe": "aldeano_base",
+		"nombreComp": {
+			"nombre": "hermit"
+		},
+		"renderComp": {
+			"simbolo": "@",
+			"colorSimbolo": "#c0a0e0"
+		},
+		"statsComp": {
+			"base": {
+				"STR": 8,
+				"DEX": 9,
+				"INT": 13,
+				"CUN": 10,
+				"WIS": 13,
+				"CON": 6
+			},
+			"salud": {
+				"regeneracion": 0.5
+			}
+		},
+		"comercio": {
+			"venta": 1.5,
+			"compra": 0.4
+		},
+		"maestro": {
+			"skills": [
+				{
+					"id": "mente",
+					"hasta": 2
+				},
+				{
+					"id": "tierra",
+					"hasta": 2
+				}
+			],
+			"hechizos": [
+				"luz",
+				"ojos_de_gato",
+				"aturdir",
+				"piel_de_piedra",
+				"moldear_tierra"
+			]
+		},
+		"inventarioComp": {
+			"inicial": [
+				"pan",
+				{
+					"id": "moneda",
+					"cantidad": 20
+				},
+				{
+					"id": "pergamino_luz",
+					"cantidad": 2
+				},
+				"pergamino_aturdir",
+				"pergamino_moldear_tierra",
+				"pocion_curacion"
+			]
+		},
+		"saludos": [
+			"Few find their way here. Sit, if you must.",
+			"The stones remember what the books forget.",
+			"I can teach you a little, for a price. Knowledge must be fed."
+		]
+	},
+	{
+		"id": "guardia",
+		"copiaDe": "aldeano_base",
+		"nombreComp": {
+			"nombre": "guard"
+		},
+		"renderComp": {
+			"simbolo": "@",
+			"colorSimbolo": "#6f8fcf"
+		},
+		"statsComp": {
+			"base": {
+				"STR": 12,
+				"DEX": 11,
+				"INT": 9,
+				"CUN": 10,
+				"WIS": 10,
+				"CON": 10
+			},
+			"salud": {
+				"regeneracion": 0.5
+			}
+		},
+		"maestro": {
+			"skills": [
+				{
+					"id": "armas_cortas",
+					"hasta": 2
+				},
+				{
+					"id": "lanzas",
+					"hasta": 2
+				},
+				{
+					"id": "escudos",
+					"hasta": 2
+				}
+			]
+		},
+		"inventarioComp": {
+			"inicial": [
+				"pan",
+				{
+					"id": "moneda",
+					"cantidad": 8
+				}
+			],
+			"equipoInicial": [
+				"lanza",
+				"armadura_cuero"
+			]
+		},
+		"aiComp": {
+			"idle": "rutina",
+			"combat": "meleeCombat",
+			"searching": "searching",
+			"radioDeAviso": 15
+		},
+		"saludos": [
+			"Keep your weapons sheathed in the village.",
+			"Stay out of trouble.",
+			"If you want to learn to fight, I can show you a thing or two."
+		]
 	},
 	{
 		"id": "esqueleto",

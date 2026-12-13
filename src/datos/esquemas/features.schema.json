@@ -329,6 +329,25 @@
 						],
 						"additionalProperties": false
 					},
+					"calor": {
+						"type": "object",
+						"properties": {
+							"grados": {
+								"type": "number",
+								"exclusiveMinimum": 0
+							},
+							"radio": {
+								"type": "integer",
+								"minimum": 1,
+								"maximum": 4
+							}
+						},
+						"required": [
+							"grados",
+							"radio"
+						],
+						"additionalProperties": false
+					},
 					"contenedor": {
 						"type": "object",
 						"properties": {
@@ -363,6 +382,22 @@
 						"required": [
 							"dificultad",
 							"queda"
+						],
+						"additionalProperties": false
+					},
+					"santuario": {
+						"type": "object",
+						"properties": {
+							"hechizos": {
+								"minItems": 1,
+								"type": "array",
+								"items": {
+									"type": "string"
+								}
+							}
+						},
+						"required": [
+							"hechizos"
 						],
 						"additionalProperties": false
 					}
@@ -664,6 +699,21 @@
 						},
 						"additionalProperties": false
 					},
+					"calor": {
+						"type": "object",
+						"properties": {
+							"grados": {
+								"type": "number",
+								"exclusiveMinimum": 0
+							},
+							"radio": {
+								"type": "integer",
+								"minimum": 1,
+								"maximum": 4
+							}
+						},
+						"additionalProperties": false
+					},
 					"contenedor": {
 						"type": "object",
 						"properties": {
@@ -690,6 +740,19 @@
 							},
 							"rota": {
 								"type": "string"
+							}
+						},
+						"additionalProperties": false
+					},
+					"santuario": {
+						"type": "object",
+						"properties": {
+							"hechizos": {
+								"minItems": 1,
+								"type": "array",
+								"items": {
+									"type": "string"
+								}
 							}
 						},
 						"additionalProperties": false
@@ -997,6 +1060,21 @@
 						},
 						"additionalProperties": false
 					},
+					"calor": {
+						"type": "object",
+						"properties": {
+							"grados": {
+								"type": "number",
+								"exclusiveMinimum": 0
+							},
+							"radio": {
+								"type": "integer",
+								"minimum": 1,
+								"maximum": 4
+							}
+						},
+						"additionalProperties": false
+					},
 					"contenedor": {
 						"type": "object",
 						"properties": {
@@ -1023,6 +1101,19 @@
 							},
 							"rota": {
 								"type": "string"
+							}
+						},
+						"additionalProperties": false
+					},
+					"santuario": {
+						"type": "object",
+						"properties": {
+							"hechizos": {
+								"minItems": 1,
+								"type": "array",
+								"items": {
+									"type": "string"
+								}
 							}
 						},
 						"additionalProperties": false

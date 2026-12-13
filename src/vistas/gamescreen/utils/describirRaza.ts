@@ -3,6 +3,8 @@ import { DatosRaza } from '../../../datos/esquemas/razas';
 import { Facciones } from '../../../entidades/Facciones';
 import { RegistroDeNecesidades } from '../../../entidades/necesidades/RegistroDeNecesidades';
 import { RegistroDeSkills } from '../../../entidades/skills/RegistroDeSkills';
+import { RegistroDeTraits } from '../../../entidades/traits/RegistroDeTraits';
+import { DatosModificador } from '../../../datos/esquemas/componentes';
 import { NOMBRES_DE_STATS } from './describirStat';
 
 /** Cómo se dice que la raza no tiene una necesidad y que la siente más rápido o más despacio (`hungry`). */
@@ -21,18 +23,29 @@ const ACTITUDES: Record<Actitud, (faccion: string) => string> = {
 
 /**
  * Lo que cambia la raza (RAI-2 de `specs/archivo/razas.md`), una línea por cosa y en el orden de los datos: los stats
- * (`+2 Constitution`), las skills con que empieza, el ritmo de las necesidades y cómo la tratan las facciones. Lo usan la
- * ventana de partida nueva y la pantalla del personaje.
+ * (`+2 Constitution`), sus traits innatos (`Innate: dark sight.`, TRI-2 de `specs/archivo/traits.md`), las skills con que empieza, el
+ * ritmo de las necesidades y cómo la tratan las facciones. Lo usan la ventana de partida nueva y la pantalla del personaje.
  */
 export function describirRaza(raza: DatosRaza): string[] {
 	return [
-		...(raza.modificadores ?? []).map(({ stat, tipo, valor }) => (tipo === 'suma'
-			? `${ valor < 0 ? '-' : '+' }${ numero(Math.abs(valor)) } ${ NOMBRES_DE_STATS[stat] }`
-			: `×${ numero(valor) } ${ NOMBRES_DE_STATS[stat] }`)),
+		...(raza.modificadores ?? []).map(lineaDeModificador),
+		...(raza.traits ?? []).map((id) => `Innate: ${ RegistroDeTraits.existe(id) ? RegistroDeTraits.obtener(id).nombre : id }.`),
 		...Object.entries(raza.skills ?? {}).map(([id, nivel]) => `Starts with ${ nombreDeSkill(id) } ${ nivel }.`),
-		...Object.entries(raza.necesidades ?? {}).filter(([, factor]) => factor !== 1).map(([id, factor]) => lineaDeNecesidad(id, factor)),
+		...lineasDeNecesidades(raza.necesidades),
 		...Object.entries(raza.relaciones ?? {}).map(([id, actitud]) => ACTITUDES[actitud](mayuscula(Facciones.obtener(id)?.nombre ?? id))),
 	];
+}
+
+/** Un modificador de stat, como lo cambia la raza o un trait: `+2 Constitution`, `×0.5 Alertness`. */
+export function lineaDeModificador({ stat, tipo, valor }: DatosModificador): string {
+	return tipo === 'suma'
+		? `${ valor < 0 ? '-' : '+' }${ numero(Math.abs(valor)) } ${ NOMBRES_DE_STATS[stat] }`
+		: `×${ numero(valor) } ${ NOMBRES_DE_STATS[stat] }`;
+}
+
+/** El ritmo de cada necesidad que cambia (`Gets hungry 25 % slower.`, `Never needs to sleep.`), en el orden de los datos. */
+export function lineasDeNecesidades(necesidades: Record<string, number> | undefined): string[] {
+	return Object.entries(necesidades ?? {}).filter(([, factor]) => factor !== 1).map(([id, factor]) => lineaDeNecesidad(id, factor));
 }
 
 function lineaDeNecesidad(id: string, factor: number): string {

@@ -7,7 +7,8 @@ import { Direccion, ESTE, NORESTE, NOROESTE, NORTE, OESTE, SUDESTE, SUDOESTE, SU
 export const IDS_COMANDOS = [
 	'mover_norte', 'mover_noreste', 'mover_este', 'mover_sudeste',
 	'mover_sur', 'mover_sudoeste', 'mover_oeste', 'mover_noroeste',
-	'esperar', 'descansar', 'dormir', 'retomar', 'recoger', 'transferir', 'disparar', 'arrojar', 'usar', 'comer', 'beber', 'luz', 'incendiar', 'recolectar', 'craftear', 'construir', 'desarmar', 'interactuar', 'inventario', 'equipo', 'personaje', 'soltar', 'mirar', 'cerrar', 'subir', 'bajar',
+	'esperar', 'descansar', 'dormir', 'retomar', 'recoger', 'transferir', 'disparar', 'arrojar', 'lanzar', 'usar', 'comer', 'beber', 'luz', 'incendiar', 'recolectar', 'craftear', 'construir', 'desarmar', 'interactuar', 'inventario', 'equipo', 'personaje', 'mapa', 'soltar', 'mirar', 'cerrar', 'subir', 'bajar',
+	'hechizo_1', 'hechizo_2', 'hechizo_3', 'hechizo_4', 'hechizo_5', 'hechizo_6', 'hechizo_7', 'hechizo_8', 'hechizo_9',
 	'ayuda', 'opciones',
 ] as const;
 
@@ -57,6 +58,7 @@ export const TECLAS_POR_DEFECTO: MapaDeTeclas = {
 	transferir: ['v', '/'],
 	disparar: ['f'],
 	arrojar: ['t'],
+	lanzar: ['p'],
 	usar: ['a'],
 	comer: ['E'],
 	beber: ['q'],
@@ -70,11 +72,22 @@ export const TECLAS_POR_DEFECTO: MapaDeTeclas = {
 	inventario: ['i'],
 	equipo: ['e'],
 	personaje: ['C'],
+	mapa: ['M'],
 	soltar: ['d'],
 	mirar: ['x'],
 	cerrar: ['c'],
 	subir: ['<', ','],
 	bajar: ['>', '.'],
+	// Los hechizos de la barra de hechizos (HEZI-2 de `specs/archivo/mana-y-hechizos.md`), por su lugar: con `key`, no con `code` (el numpad es para moverse).
+	hechizo_1: ['1'],
+	hechizo_2: ['2'],
+	hechizo_3: ['3'],
+	hechizo_4: ['4'],
+	hechizo_5: ['5'],
+	hechizo_6: ['6'],
+	hechizo_7: ['7'],
+	hechizo_8: ['8'],
+	hechizo_9: ['9'],
 	ayuda: ['?'],
 	opciones: ['o'],
 };

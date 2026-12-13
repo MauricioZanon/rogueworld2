@@ -4,6 +4,7 @@ import { Fuego } from '../../entidades/fuego/Fuego';
 import { avanzarLuces } from '../../entidades/luces';
 import Entidad from '../../entidades/Entidad';
 import { Necesidades } from '../../entidades/necesidades/Necesidades';
+import { avanzarTemperatura } from '../../entidades/temperatura/temperatura';
 import { ChunkPos, toString } from '../../mapa/Posicion';
 import Tile from '../../mapa/Tile';
 import { regenerar } from '../../entidades/regeneracion';
@@ -12,6 +13,9 @@ import { Stats } from '../../entidades/stats/stats';
 import { refrescarVisionSiCambioLaLuz } from '../FOV/FOV';
 import RNG from '../RNG/RNG';
 import { Tiempo } from '../tiempo/Tiempo';
+
+/** Lo que se hace al actualizar la zona activa: recibe sus chunks y el del jugador (ver `usarPoblador`). */
+export type Poblador = (chunks: ChunkPos[], centro: ChunkPos) => void;
 
 /**
  * Cola de turnos. Las entidades actúan en orden creciente de `aiComp.proximoTurno` (a igual turno, la que
@@ -56,14 +60,15 @@ export namespace EventManager {
 	/** Entró alguien a la cola desde la última revisión: puede estar lejos. */
 	let revisionPendiente = false;
 	/**
-	 * Lo que se hace con los chunks de la zona activa cada vez que se actualiza (poblar los nuevos de fauna, FAUM-3 de
-	 * `specs/archivo/fauna-y-caza.md`). Lo pone quien arma la partida (`crearMundoInicial`, `restaurarPartida`): así el
-	 * `EventManager` no depende de las fábricas del mundo, y los tests que arman la cola a mano no tienen fauna.
+	 * Lo que se hace con los chunks de la zona activa cada vez que se actualiza (construir las locaciones cercanas, LOCG-3
+	 * de `specs/archivo/locaciones-procedurales.md`, y poblar los nuevos de fauna, FAUM-3 de `specs/archivo/fauna-y-caza.md`); también
+	 * recibe el chunk del jugador. Lo pone quien arma la partida (`crearMundoInicial`, `restaurarPartida`): así el
+	 * `EventManager` no depende de las fábricas del mundo, y los tests que arman la cola a mano no tienen fauna ni locaciones.
 	 */
-	let poblador: ((chunks: ChunkPos[]) => void) | null = null;
+	let poblador: Poblador | null = null;
 
 	/** Empieza a usar ese poblador (o ninguno, con `null`). `reiniciar` lo quita. */
-	export function usarPoblador(nuevo: ((chunks: ChunkPos[]) => void) | null): void {
+	export function usarPoblador(nuevo: Poblador | null): void {
 		poblador = nuevo;
 	}
 
@@ -121,8 +126,13 @@ export namespace EventManager {
 			}
 		}
 		despertarChunks(chunks.map(toString));
-		// Los que crea entran a la cola y piden otra revisión: alguno puede haber quedado en un chunk de afuera.
-		poblador?.(chunks);
+		// Los que crea entran a la cola: los que quedaron en un chunk de afuera (los de una locación que se construyó lejos,
+		// en la superficie con el jugador bajo tierra) se duermen ya, como al empezar el próximo `avanzar`.
+		if (!poblador) return;
+		poblador(chunks, centro);
+		for (const entidad of [...cola]) {
+			if (!estaCerca(entidad)) dormir(entidad);
+		}
 	}
 
 	/**
@@ -298,6 +308,8 @@ export namespace EventManager {
 		Necesidades.avanzar(entidad, costo);
 		// Un efecto (el veneno) o una necesidad (la sed) lo pueden haber matado: `Morir` lo desactivó.
 		if (!ia.estaActivo) return;
+		// La lluvia moja y el fuego seca; el jugador se entera si cambió el tiempo (TIEE-4 y TIEE-5 de `specs/archivo/clima-y-temperatura.md`).
+		avanzarTemperatura(entidad, costo);
 		// La antorcha se gasta con el reloj de quien la lleva (ANT-5 de `specs/archivo/luz-y-fuego.md`); al agotarse, cambia la luz.
 		avanzarLuces(entidad, costo);
 		refrescarVisionSiCambioLaLuz();

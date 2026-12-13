@@ -5,6 +5,7 @@ import { Eventos } from '../../utils/eventos/Eventos';
 import Morir from '../acciones/Morir';
 import type Entidad from '../Entidad';
 import { Stats } from '../stats/stats';
+import { actualizarPortador } from './luzDeEfectos';
 import { RegistroDeEfectos } from './RegistroDeEfectos';
 
 const MS_POR_SEGUNDO = 1000;
@@ -105,6 +106,8 @@ function aplicarSinAvisar(entidad: Entidad, id: string): { activo: EfectoActivo,
 	(efecto.modificadores ?? []).forEach((modificador) => {
 		Stats.agregarModificador(entidad, { fuente: fuenteDelEfecto(id), nombre: efecto.nombre, ...modificador });
 	});
+	// Un efecto con luz lo hace una fuente de luz (HEZ-7 de `specs/archivo/mana-y-hechizos.md`).
+	if (efecto.luz) actualizarPortador(entidad);
 	return { activo, renovado: false };
 }
 
@@ -114,6 +117,7 @@ function quitarSinAvisar(entidad: Entidad, id: string): boolean {
 	if (!activos.some((activo) => activo.id === id)) return false;
 	entidad.efectos = activos.filter((activo) => activo.id !== id);
 	Stats.quitarModificadores(entidad, fuenteDelEfecto(id));
+	if (Efectos.obtener(id).luz) actualizarPortador(entidad);
 	return true;
 }
 

@@ -12,7 +12,7 @@ import { motivoPorLosEfectos } from './descansar';
 /**
  * Dormir (spec `specs/archivo/necesidades.md`, punto 4): una actividad larga que baja el cansancio (`porMinutoDurmiendo`, ver
  * `Necesidades.avanzar`) hasta 0. Dormido no se ve: un enemigo a la vista no la interrumpe (`sinVista`), pero un
- * enemigo cerca lo puede despertar (una chance por paso igual a su `WIS` en %), y lo despiertan el daño y los gritos
+ * enemigo cerca lo puede despertar (una chance por paso igual a su `alerta` en %, TRA-5 de `specs/archivo/traits.md`), y lo despiertan el daño y los gritos
  * (`aviso.ts`).
  */
 
@@ -28,7 +28,7 @@ const MS_POR_MINUTO = 60_000;
 /** Cuántos minutos de cansancio baja por minuto dormido donde está (en la superficie, menos; en una cama, más). */
 function recuperacionPorMinuto(actor: Entidad): number {
 	const { porMinutoDurmiendo } = Necesidades.obtener('cansancio');
-	const ritmo = Math.max(0, -porMinutoDurmiendo);
+	const ritmo = Math.max(0, -(porMinutoDurmiendo ?? 0));
 	return ritmo * Necesidades.eficaciaDelDescanso(actor);
 }
 
@@ -63,10 +63,10 @@ export const DORMIR: DefinicionDeActividad = {
 		const total = actividad.transcurrido + restante;
 		return { tipo: 'tiempo', fraccion: total > 0 ? actividad.transcurrido / total : 1, transcurrido: actividad.transcurrido, total };
 	},
-	// Con un enemigo cerca, se despierta con una chance de su WIS en %: solo entonces usa el RNG.
+	// Con un enemigo cerca, se despierta con una chance de su alerta en %: solo entonces usa el RNG.
 	paso: (actor) => {
 		if (!hayEnemigoCerca(actor)) return undefined;
-		return RNG.getRandomHasta(100) < Stats.valor(actor, 'WIS') ? 'something woke you up' : undefined;
+		return RNG.getRandomHasta(100) < Stats.valor(actor, 'alerta') ? 'something woke you up' : undefined;
 	},
 	sinVista: true,
 	aceleracion: ACELERACION_AL_DORMIR,

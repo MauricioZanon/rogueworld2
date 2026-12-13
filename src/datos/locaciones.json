@@ -1,0 +1,250 @@
+[
+	{
+		"id": "granja",
+		"nombre": "abandoned farm",
+		"descripcion": "A farmhouse and its fenced garden, left behind long ago.",
+		"fabrica": "granja",
+		"peso": 3,
+		"radio": 14,
+		"biomas": [
+			"pradera",
+			"colinas",
+			"bosque",
+			"costa"
+		],
+		"distancia": {
+			"min": 2,
+			"max": 24
+		},
+		"mapa": {
+			"simbolo": "F",
+			"color": "#d7a35b"
+		}
+	},
+	{
+		"id": "ermita",
+		"nombre": "hermitage",
+		"descripcion": "A small stone hut where a hermit lives alone among the herbs. He teaches a little magic, for a price.",
+		"fabrica": "ermita",
+		"peso": 2,
+		"radio": 10,
+		"biomas": [
+			"bosque",
+			"bosque_profundo",
+			"colinas",
+			"montana",
+			"tundra",
+			"pantano"
+		],
+		"distancia": {
+			"min": 2
+		},
+		"mapa": {
+			"simbolo": "H",
+			"color": "#b5d6a7"
+		}
+	},
+	{
+		"id": "cueva_goblin",
+		"nombre": "goblin cave",
+		"descripcion": "A cave under the ground where goblins have made their home.",
+		"fabrica": "cueva",
+		"peso": 3,
+		"radio": 30,
+		"biomas": [
+			"colinas",
+			"montana",
+			"bosque",
+			"bosque_profundo",
+			"pradera",
+			"tundra"
+		],
+		"distancia": {
+			"min": 6
+		},
+		"mapa": {
+			"simbolo": "C",
+			"color": "#e05a4f"
+		}
+	},
+	{
+		"id": "dungeon",
+		"nombre": "old dungeon",
+		"descripcion": "Brick halls and rooms beneath the surface, closed by old doors.",
+		"fabrica": "dungeon",
+		"peso": 2,
+		"radio": 30,
+		"biomas": [
+			"montana",
+			"colinas",
+			"costa",
+			"tundra",
+			"pantano",
+			"bosque_profundo",
+			"bosque",
+			"pradera"
+		],
+		"distancia": {
+			"min": 6
+		},
+		"mapa": {
+			"simbolo": "D",
+			"color": "#c77dd8"
+		}
+	},
+	{
+		"id": "cementerio",
+		"nombre": "graveyard",
+		"descripcion": "A fenced graveyard with a mausoleum; the dead below do not rest.",
+		"fabrica": "cementerio",
+		"peso": 2,
+		"radio": 18,
+		"biomas": [
+			"pradera",
+			"colinas",
+			"bosque",
+			"pantano",
+			"tundra"
+		],
+		"distancia": {
+			"min": 6
+		},
+		"mapa": {
+			"simbolo": "G",
+			"color": "#c0c0d0"
+		}
+	},
+	{
+		"id": "mina_abandonada",
+		"nombre": "abandoned mine",
+		"descripcion": "Tunnels dug for iron and then abandoned. Something still walks in them.",
+		"fabrica": "mina",
+		"peso": 2,
+		"radio": 25,
+		"biomas": [
+			"montana",
+			"colinas",
+			"tundra"
+		],
+		"distancia": {
+			"min": 6
+		},
+		"mapa": {
+			"simbolo": "M",
+			"color": "#d08a40"
+		}
+	},
+	{
+		"id": "campamento_bandidos",
+		"nombre": "bandit camp",
+		"descripcion": "A palisade around a campfire. The bandits keep their loot in a locked chest.",
+		"fabrica": "campamento",
+		"peso": 3,
+		"radio": 12,
+		"biomas": [
+			"pradera",
+			"bosque",
+			"colinas",
+			"costa",
+			"bosque_profundo"
+		],
+		"distancia": {
+			"min": 8
+		},
+		"mapa": {
+			"simbolo": "B",
+			"color": "#e8734a"
+		}
+	},
+	{
+		"id": "torre_en_ruinas",
+		"nombre": "ruined tower",
+		"descripcion": "The broken walls of a stone tower, with a vault in its cellar.",
+		"fabrica": "torre",
+		"peso": 2,
+		"radio": 12,
+		"biomas": [
+			"colinas",
+			"pradera",
+			"costa",
+			"tundra",
+			"montana",
+			"pantano"
+		],
+		"distancia": {
+			"min": 10
+		},
+		"mapa": {
+			"simbolo": "T",
+			"color": "#b0a090"
+		}
+	},
+	{
+		"id": "ruinas_antiguas",
+		"nombre": "ancient ruins",
+		"descripcion": "Crumbling brick rooms around a sealed chamber. The dead guard it.",
+		"fabrica": "ruinas",
+		"peso": 1,
+		"radio": 14,
+		"biomas": [
+			"bosque_profundo",
+			"pantano",
+			"pradera",
+			"tundra",
+			"colinas"
+		],
+		"distancia": {
+			"min": 14
+		},
+		"mapa": {
+			"simbolo": "R",
+			"color": "#d8c060"
+		}
+	},
+	{
+		"id": "aldea",
+		"nombre": "village",
+		"descripcion": "A few wooden houses around a square with a well. The villagers trade and teach.",
+		"fabrica": "aldea",
+		"peso": 2,
+		"radio": 16,
+		"biomas": [
+			"pradera",
+			"bosque",
+			"colinas",
+			"costa"
+		],
+		"distancia": {
+			"min": 6
+		},
+		"mapa": {
+			"simbolo": "V",
+			"color": "#ffe082"
+		}
+	},
+	{
+		"id": "circulo_de_piedras",
+		"nombre": "stone circle",
+		"descripcion": "Standing stones around an old shrine. Those who meditate there learn a spell no book teaches.",
+		"fabrica": "circulo",
+		"peso": 1,
+		"radio": 8,
+		"biomas": [
+			"pradera",
+			"bosque",
+			"bosque_profundo",
+			"colinas",
+			"montana",
+			"tundra",
+			"pantano",
+			"costa"
+		],
+		"distancia": {
+			"min": 6
+		},
+		"mapa": {
+			"simbolo": "O",
+			"color": "#c8c8e8"
+		}
+	}
+]

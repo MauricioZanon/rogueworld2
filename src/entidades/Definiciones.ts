@@ -7,10 +7,16 @@ import { RegistroDeEfectos } from './efectos/RegistroDeEfectos';
 import { RegistroDeNecesidades } from './necesidades/RegistroDeNecesidades';
 import { RegistroDeRazas } from './razas/RegistroDeRazas';
 import { RegistroDeSkills } from './skills/RegistroDeSkills';
+import { RegistroDeTraits } from './traits/RegistroDeTraits';
+import { RegistroDeTrasfondos } from './trasfondos/RegistroDeTrasfondos';
+import { RegistroDePersonajes } from './creacion/RegistroDePersonajes';
+import { RegistroDeBiomas } from '../mapa/biomas/RegistroDeBiomas';
+import { RegistroDeLocaciones } from '../mapa/locaciones/RegistroDeLocaciones';
+import { RegistroDeHechizos } from './magia/RegistroDeHechizos';
 
 /**
  * Registro de las definiciones de los datos, compartidas y congeladas, por id (y, al recargar, de las facciones, los
- * efectos, las skills, las necesidades, las recetas y las razas). Las carga al importarse: un error en
+ * efectos, las skills, las necesidades, las recetas, las razas, los traits, los trasfondos, los personajes armados, los biomas, las locaciones y los hechizos). Las carga al importarse: un error en
  * los datos aparece al arrancar. Las instancias de actores (`Actor`) buscan acá su definición cada vez que leen un
  * dato, así que `recargar` (por ejemplo, después de rebalancear los datos) llega también a los actores existentes.
  */
@@ -18,22 +24,36 @@ export default class Definiciones {
 
 	private static definiciones = new Map<string, Entidad>();
 	private static abstractas = new Set<string>();
+	/** Cambia en cada `recargar`: lo que se calcula de los datos (los flags de un actor con traits) se cachea con ella. */
+	private static versionActual = 0;
 
 	/**
 	 * Vuelve a cargar las definiciones desde `EntidadRepository`. Los actores ven los datos nuevos; los tiles siguen
 	 * guardando las definiciones de terreno y feature que tenían hasta que se les asigne otra.
 	 */
 	public static recargar(): void {
-		const { definiciones, abstractas, facciones, efectos, skills, necesidades, recetas, razas } = EntidadRepository.obtenerDefiniciones();
+		const { definiciones, abstractas, facciones, efectos, skills, necesidades, recetas, razas, traits, trasfondos, personajes, biomas, locaciones, hechizos } = EntidadRepository.obtenerDefiniciones();
 		Definiciones.definiciones = new Map(definiciones.map((definicion) => [definicion.id, congelarDefinicion(definicion)]));
 		Definiciones.abstractas = new Set(abstractas);
-		// Un repositorio de prueba puede no tener facciones, efectos, skills, necesidades, recetas ni razas.
+		// Un repositorio de prueba puede no tener facciones, efectos, skills, necesidades, recetas, razas, traits, trasfondos, personajes armados, biomas, locaciones ni hechizos.
 		Facciones.cargar(facciones ?? []);
 		RegistroDeEfectos.cargar(efectos ?? []);
 		RegistroDeSkills.cargar(skills ?? []);
 		RegistroDeNecesidades.cargar(necesidades ?? []);
 		RegistroDeRecetas.cargar(recetas ?? []);
 		RegistroDeRazas.cargar(razas ?? []);
+		RegistroDeTraits.cargar(traits ?? []);
+		RegistroDeTrasfondos.cargar(trasfondos ?? []);
+		RegistroDePersonajes.cargar(personajes ?? []);
+		RegistroDeBiomas.cargar(biomas ?? []);
+		RegistroDeLocaciones.cargar(locaciones ?? []);
+		RegistroDeHechizos.cargar(hechizos ?? []);
+		Definiciones.versionActual++;
+	}
+
+	/** Cambia en cada `recargar`. */
+	public static get version(): number {
+		return Definiciones.versionActual;
 	}
 
 	/** La definición compartida e inmutable. Lanza un error si el id no existe o es de una definición abstracta. */

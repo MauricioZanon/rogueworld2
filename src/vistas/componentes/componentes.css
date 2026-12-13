@@ -405,3 +405,132 @@
 .contenedores-botones {
     margin-top: 0.4rem;
 }
+
+/* LA CONVERSACIÓN, LAS LECCIONES Y EL COMERCIO (spec aldeas-npc-y-comercio.md, ALDI-2 a ALDI-4). */
+
+.ventana.ventana-conversacion,
+.ventana.ventana-lecciones {
+    width: 32rem;
+    max-width: 90%;
+}
+
+.conversacion-dice {
+    margin: 0 0 0.6rem;
+    font-style: italic;
+    color: #ddd;
+}
+
+.lecciones-monedas {
+    margin-top: 0.4rem;
+    color: #999;
+}
+
+.comercio-precio {
+    float: right;
+    color: #e0c060;
+}
+
+/* EL MAPA DEL MUNDO (spec `specs/archivo/mapa-del-mundo.md`, MAPI-2): la grilla de chunks, el panel del cursor al lado y la leyenda abajo. */
+
+.ventana.ventana-mapa {
+    max-width: 95%;
+    max-height: 90%;
+}
+
+.mapa-contenido {
+    display: flex;
+    gap: 0.75rem;
+    align-items: flex-start;
+}
+
+.mapa-grilla {
+    flex: none;
+    font-family: monospace;
+    font-size: 0.9rem;
+    line-height: 1;
+    background-color: #000;
+    border: 0.0625rem solid #333;
+    user-select: none;
+}
+
+.mapa-fila {
+    display: flex;
+}
+
+.mapa-celda {
+    display: inline-block;
+    width: 1.1em;
+    height: 1.1em;
+    line-height: 1.1em;
+    text-align: center;
+    color: #555;
+    cursor: pointer;
+    white-space: pre;
+}
+
+.mapa-celda.cursor {
+    outline: 0.0625rem solid #e3b341;
+    outline-offset: -0.0625rem;
+    background-color: #2a2a1a;
+}
+
+.mapa-panel {
+    flex: 1;
+    min-width: 14rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.mapa-descripcion > :first-child {
+    color: #e3b341;
+}
+
+.mapa-acciones,
+.mapa-nota {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.25rem;
+}
+
+.mapa-acciones button,
+.mapa-nota button {
+    padding: 0.15rem 0.5rem;
+    border: 0.0625rem solid #555;
+    background: none;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+}
+
+.mapa-acciones button:disabled {
+    color: #666;
+    cursor: default;
+}
+
+.mapa-flechas {
+    display: flex;
+    gap: 0.25rem;
+}
+
+.mapa-nota-texto {
+    color: #e3b341;
+}
+
+.mapa-ayuda {
+    color: #888;
+    font-size: 0.85rem;
+}
+
+.mapa-leyenda {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1rem;
+    margin-top: 0.5rem;
+    font-size: 0.85rem;
+}
+
+.mapa-leyenda-entrada > span {
+    font-family: monospace;
+}

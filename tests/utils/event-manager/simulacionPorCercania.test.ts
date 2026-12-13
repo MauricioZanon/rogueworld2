@@ -247,7 +247,7 @@ describe('quitar, agregar y reiniciar con dormidos (SIM-6)', () => {
 
 describe('el mundo inicial (SIM-1, SIM-4)', () => {
 
-	test('con el jugador en la superficie la cola tiene al jugador y la fauna cercana; en la cueva, cada activo está cerca y cada dormido lejos', () => {
+	test('con el jugador en la superficie la cola tiene al jugador, la fauna y los aldeanos cercanos; en la cueva, cada activo está cerca y cada dormido lejos', () => {
 		EventManager.reiniciar();
 		Mapa.reiniciar();
 		const nuevo = EntidadFactory.crearEntidad('jugador');
@@ -255,7 +255,8 @@ describe('el mundo inicial (SIM-1, SIM-4)', () => {
 		crearMundoInicial(nuevo);
 
 		// Los ids y no los actores: si falla, jest no intenta mostrar actores con el mapa adentro.
-		const deLaCola = EventManager.obtenerCola().filter((actor) => !actor.flags.has('ANIMAL')).map((actor) => actor.id);
+		// El ermitaño de una ermita cercana (spec `specs/archivo/aprender-hechizos.md`, CNH-5) es de los aldeanos.
+		const deLaCola = EventManager.obtenerCola().filter((actor) => !actor.flags.has('ANIMAL') && actor.faccion !== 'aldeanos').map((actor) => actor.id);
 		expect(deLaCola).toEqual(['jugador']);
 		expect(EventManager.obtenerActores().length).toBeGreaterThan(20);
 
