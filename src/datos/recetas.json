@@ -873,5 +873,197 @@
 		"nivel": 1,
 		"conPractica": 1,
 		"tiempo": 1800
+	},
+	{
+		"id": "mesa_alquimia",
+		"categoria": "muebles",
+		"resultado": {
+			"id": "mesa_alquimia"
+		},
+		"componentes": [
+			[
+				{
+					"id": "tronco",
+					"cantidad": 2
+				}
+			],
+			[
+				{
+					"id": "piedra",
+					"cantidad": 4
+				}
+			]
+		],
+		"herramientas": [
+			{
+				"cualidad": "CORTAR"
+			}
+		],
+		"skill": "carpinteria",
+		"tiempo": 1200
+	},
+	{
+		"id": "pocion_curacion",
+		"categoria": "alquimia",
+		"resultado": {
+			"id": "pocion_curacion"
+		},
+		"componentes": [
+			[
+				{
+					"id": "frasco_agua"
+				}
+			],
+			[
+				{
+					"id": "milenrama",
+					"cantidad": 2
+				}
+			],
+			[
+				{
+					"id": "baya",
+					"cantidad": 3
+				}
+			]
+		],
+		"cerca": [
+			"mesa_alquimia"
+		],
+		"skill": "herbolaria",
+		"tiempo": 600
+	},
+	{
+		"id": "antidoto",
+		"categoria": "alquimia",
+		"resultado": {
+			"id": "antidoto"
+		},
+		"componentes": [
+			[
+				{
+					"id": "frasco_agua"
+				}
+			],
+			[
+				{
+					"id": "raiz_amarga",
+					"cantidad": 2
+				}
+			]
+		],
+		"cerca": [
+			"mesa_alquimia"
+		],
+		"skill": "herbolaria",
+		"tiempo": 600
+	},
+	{
+		"id": "tonico_amargo",
+		"categoria": "alquimia",
+		"resultado": {
+			"id": "tonico_amargo"
+		},
+		"componentes": [
+			[
+				{
+					"id": "frasco_agua"
+				}
+			],
+			[
+				{
+					"id": "raiz_amarga",
+					"cantidad": 2
+				}
+			],
+			[
+				{
+					"id": "milenrama",
+					"cantidad": 1
+				}
+			]
+		],
+		"cerca": [
+			"mesa_alquimia"
+		],
+		"skill": "herbolaria",
+		"tiempo": 600
+	},
+	{
+		"id": "pocion_mana",
+		"categoria": "alquimia",
+		"resultado": {
+			"id": "pocion_mana"
+		},
+		"componentes": [
+			[
+				{
+					"id": "frasco_agua"
+				}
+			],
+			[
+				{
+					"id": "hongo_luminoso",
+					"cantidad": 2
+				}
+			]
+		],
+		"cerca": [
+			"mesa_alquimia"
+		],
+		"skill": "herbolaria",
+		"tiempo": 600
+	},
+	{
+		"id": "pocion_calor",
+		"categoria": "alquimia",
+		"resultado": {
+			"id": "pocion_calor"
+		},
+		"componentes": [
+			[
+				{
+					"id": "frasco_agua"
+				}
+			],
+			[
+				{
+					"id": "flor_escarcha",
+					"cantidad": 2
+				}
+			]
+		],
+		"cerca": [
+			"mesa_alquimia"
+		],
+		"skill": "herbolaria",
+		"nivel": 1,
+		"tiempo": 600
+	},
+	{
+		"id": "pocion_respirar_agua",
+		"categoria": "alquimia",
+		"resultado": {
+			"id": "pocion_respirar_agua"
+		},
+		"componentes": [
+			[
+				{
+					"id": "frasco_agua"
+				}
+			],
+			[
+				{
+					"id": "alga",
+					"cantidad": 3
+				}
+			]
+		],
+		"cerca": [
+			"mesa_alquimia"
+		],
+		"skill": "herbolaria",
+		"nivel": 2,
+		"tiempo": 600
 	}
 ]

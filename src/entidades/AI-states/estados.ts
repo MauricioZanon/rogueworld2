@@ -13,6 +13,7 @@ export const ESTADOS: readonly string[] = [
 	'huir',
 	'aDistancia',
 	'curandero',
+	'mago',
 	'deambular',
 	'rutina',
 ];

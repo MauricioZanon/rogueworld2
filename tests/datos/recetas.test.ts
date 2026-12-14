@@ -46,6 +46,8 @@ describe('las recetas de los datos (RCD-1, RCD-2)', () => {
 			// Construcción y herrería (spec `specs/archivo/construccion-y-muebles.md`, punto 5).
 			'martillo_piedra', 'empalizada', 'pared_madera', 'puerta', 'cama', 'cofre', 'banco_trabajo', 'horno', 'lingote_hierro', 'yunque', 'clavos', 'martillo',
 			'hacha', 'pico', 'espada_corta', 'escudo_madera',
+			// La alquimia (MAGA-4 y MAGA-5 de `specs/archivo/contenido-magico.md`).
+			'mesa_alquimia', 'pocion_curacion', 'antidoto', 'tonico_amargo', 'pocion_mana', 'pocion_calor', 'pocion_respirar_agua',
 		]);
 		expect(Object.isFrozen(RegistroDeRecetas.obtener('antorcha').componentes[1])).toBe(true);
 		expect(RegistroDeRecetas.existe('fogata')).toBe(true);

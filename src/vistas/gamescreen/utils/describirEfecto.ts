@@ -1,3 +1,4 @@
+import { efectosConcedidos, itemQueConcede } from '../../../entidades/efectos/concedidos';
 import { EfectoActivo, Efectos } from '../../../entidades/efectos/Efectos';
 import { comoSeTrata } from '../../../entidades/efectos/tratamientos';
 import Entidad from '../../../entidades/Entidad';
@@ -27,11 +28,21 @@ export function tiempoRestante(milisegundos: number | undefined): string | null 
  * trata y, si empeora solo, en qué y cuándo (HERI-2 de `specs/archivo/heridas-y-enfermedades.md`).
  */
 export function efectosParaElSidebar(entidad: Entidad): EfectoMostrado[] {
-	return Efectos.activos(entidad).filter(({ id }) => !Necesidades.esEfectoDeNecesidad(id)).map((activo) => {
+	const activos = Efectos.activos(entidad).filter(({ id }) => !Necesidades.esEfectoDeNecesidad(id)).map((activo) => {
 		const { id, nombre, perjudicial } = Efectos.obtener(activo.id);
 		return { id, nombre, descripcion: descripcionCompleta(activo), perjudicial: !!perjudicial, restante: tiempoRestante(activo.restante) };
 	});
+	// Los que concede lo que tiene puesto y no tiene de otra forma (MAGU-3 de `specs/archivo/contenido-magico.md`): `water breathing (worn)`.
+	const concedidos = efectosConcedidos(entidad).filter((id) => !activos.some((activo) => activo.id === id)).map((id) => {
+		const { nombre, descripcion } = Efectos.obtener(id);
+		const item = itemQueConcede(entidad, id);
+		return { id, nombre, descripcion: `${ descripcion } From the ${ item?.nombreComp?.nombre ?? 'equipment' }.`, perjudicial: false, restante: POR_LO_PUESTO };
+	});
+	return [...activos, ...concedidos];
 }
+
+/** Lo que muestra el sidebar en lugar del tiempo de un efecto concedido por lo que se tiene puesto. */
+export const POR_LO_PUESTO = '(worn)';
 
 /**
  * La descripción del efecto, con cómo se trata (`Treat it with a bandage.`) y, si tiene `alVencer`, en qué se convierte y

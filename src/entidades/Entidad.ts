@@ -1,7 +1,7 @@
 import { Tipo } from './Tipos';
 import {
 	DatosArma, DatosArmadura, DatosArrojadizo, DatosCalor, DatosCama, DatosCerradura, DatosCombate, DatosComercio, DatosContenedor, DatosDesarmar, DatosCualidades, DatosInflamable, DatosLuzFeature, DatosLuzItem, DatosMecanismo,
-	DatosLectura, DatosMaestro, DatosPergamino, DatosNombre, DatosRecoleccion, DatosRender, DatosRomper, DatosSantuario, DatosTranca, DatosUso
+	DatosLectura, DatosMaestro, DatosPergamino, DatosNombre, DatosPaso, DatosPeligro, DatosRecoleccion, DatosRender, DatosRomper, DatosSantuario, DatosTranca, DatosUso
 } from '../datos/esquemas/componentes';
 import { StatsComp } from './componentes/StatsComp';
 import { PosicionLocal } from '../mapa/Posicion';
@@ -33,6 +33,10 @@ export default class Entidad {
 	public cerrar?: string;
 	/** Un terreno: cuánto más tarda el próximo turno de quien entra en él (sin el campo, 1). */
 	public costoMovimiento?: number;
+	/** Un terreno intransitable: quién pasa igual (spec `specs/archivo/transitabilidad-por-actor.md`; ver `entidades/transitabilidad.ts`). */
+	public paso?: DatosPaso;
+	/** Un terreno: el efecto que le aplica a quien entra o termina su turno ahí (ver `entidades/peligros.ts`). */
+	public peligro?: DatosPeligro;
 	/** Un terreno: arde (ver `entidades/fuego/Fuego.ts`). */
 	public inflamable?: DatosInflamable;
 	/**
@@ -148,6 +152,8 @@ export default class Entidad {
 	public carencias?: Record<string, number>;
 	/** Un actor: las recetas que conoce desde que se crea (ids de `recetas.json`). Dato de la definición. */
 	public recetasIniciales?: readonly string[];
+	/** Un actor: los hechizos que conoce desde que se crea (ids de `hechizos.json`). Dato de la definición. */
+	public hechizosIniciales?: readonly string[];
 	/**
 	 * Un actor: las recetas que aprendió (leyendo), en orden. Estado de la instancia (ver `crafteo/conocimiento.ts`, spec
 	 * `specs/archivo/aprender-recetas.md`): las iniciales y las de la práctica se deducen.

@@ -83,7 +83,7 @@ beforeEach(() => {
 
 describe('cada fábrica (LOCG-4, LOCN)', () => {
 
-	const NUEVAS: NombreDeFabrica[] = ['granja', 'ermita', 'campamento', 'mina', 'torre', 'ruinas', 'aldea', 'circulo'];
+	const NUEVAS: NombreDeFabrica[] = ['granja', 'ermita', 'campamento', 'mina', 'torre', 'ruinas', 'aldea', 'circulo', 'sumergidas', 'pantano', 'boveda'];
 
 	test('están todas las de FABRICAS_DE_LOCACIONES', () => {
 		expect([...FABRICAS_DE_LOCACIONES].sort()).toEqual(['cementerio', 'cueva', 'dungeon', ...NUEVAS].sort());
@@ -327,13 +327,14 @@ describe('la torre en ruinas (LOCN-7)', () => {
 
 describe('las ruinas antiguas (LOCN-8)', () => {
 
-	test.each(SEMILLAS)('semilla %s | la palanca levanta los rastrillos de la cámara, que tiene sarcófagos con botín', (semilla) => {
+	// Los rastrillos están sellados (BML-1 y BMS-5 de `specs/archivo/barreras-magicas.md`): con los sellos rotos, la palanca los levanta.
+	test.each(SEMILLAS)('semilla %s | con los sellos rotos, la palanca levanta los rastrillos de la cámara, que tiene sarcófagos con botín', (semilla) => {
 		mundo(semilla);
 		const ruinas = new RuinasFactory(contexto(3));
 		ruinas.construir();
 
 		expect(ruinas.rastrillos).toHaveLength(4);
-		ruinas.rastrillos.forEach((rastrillo) => expect(rastrillo.terreno.id).toBe('rastrillo_cerrado'));
+		ruinas.rastrillos.forEach((rastrillo) => expect(rastrillo.terreno.id).toBe('rastrillo_sellado'));
 		expect(ruinas.sarcofagos.some((sarcofago) => sarcofago.items.length > 0)).toBe(true);
 		expect(ruinas.noMuertos).toHaveLength(5);
 		ruinas.noMuertos.forEach((noMuerto) => {
@@ -349,6 +350,15 @@ describe('las ruinas antiguas (LOCN-8)', () => {
 		const jugador = EntidadFactory.crearEntidad('jugador');
 		const lugar = Mapa.buscarTileLibreCercano(ruinas.palanca.posicion, 1);
 		lugar.actor = jugador;
+		expect(Acciones.accionar(jugador, ruinas.palanca)).toBe(true);
+		ruinas.rastrillos.forEach((rastrillo) => expect(rastrillo.terreno.id).toBe('rastrillo_sellado'));
+		expect(alcanzables(afuera, transitable).has(sarcofago)).toBe(false);
+
+		// Romper los sellos (como lo hace el hechizo); la palanca quedó baja: se vuelve a subir y se baja otra vez.
+		ruinas.rastrillos.forEach((rastrillo) => {
+			rastrillo.terreno = EntidadFactory.obtenerDefinicion('rastrillo_cerrado');
+		});
+		expect(Acciones.accionar(jugador, ruinas.palanca)).toBe(true);
 		expect(Acciones.accionar(jugador, ruinas.palanca)).toBe(true);
 
 		ruinas.rastrillos.forEach((rastrillo) => expect(rastrillo.terreno.id).toBe('rastrillo_abierto'));

@@ -233,6 +233,11 @@ export default class Actor implements Entidad {
 		return this.definicion.recetasIniciales;
 	}
 
+	/** Los hechizos que conoce desde que se crea (ver `magia/conocimiento.ts`). */
+	public get hechizosIniciales(): readonly string[] | undefined {
+		return this.definicion.hechizosIniciales;
+	}
+
 	public get combateComp(): DatosCombate | undefined {
 		return this.definicion.combateComp;
 	}

@@ -7,6 +7,8 @@ import { VisionComp } from '../../../entidades/componentes/VisionComp';
 import Entidad from '../../../entidades/Entidad';
 import { sonEnemigos } from '../../../entidades/Facciones';
 import Item from '../../../entidades/Item';
+import { pistasParaElPeligro, pistasParaPasar } from '../../../entidades/magia/barreras';
+import { peligroPara, puedePisar } from '../../../entidades/transitabilidad';
 import { Stats } from '../../../entidades/stats/stats';
 import Mapa from '../../../mapa/Mapa';
 import { PosicionLocal } from '../../../mapa/Posicion';
@@ -59,6 +61,12 @@ export function describirTile(tile: Tile, vision: VisionComp, jugador?: Entidad)
 	}
 	if (tile.terreno) {
 		lineas.push(nombre(tile.terreno));
+		// Si el jugador no lo puede pisar y qué le haría (TRAU-2 de `specs/archivo/transitabilidad-por-actor.md`): `You can't swim.`, `You'll get soaked.`
+		if (jugador && tile.terreno.paso && !puedePisar(jugador, tile.terreno)) lineas.push(tile.terreno.paso.motivo);
+		// Y qué hechizo lo abriría, lo dejaría pasar o lo protegería (BMI-1 de `specs/archivo/barreras-magicas.md`): sabe qué buscar.
+		if (jugador) lineas.push(...pistasParaPasar(jugador, tile.terreno));
+		const peligro = jugador ? peligroPara(jugador, tile) : undefined;
+		if (peligro) lineas.push(peligro.aviso, ...pistasParaElPeligro(jugador, tile));
 	}
 	// De qué lado está la tranca de una puerta trabada (BARI-4 de `specs/archivo/cerraduras-y-barreras.md`).
 	if (tile.terreno?.tranca && jugador?.posicion) {

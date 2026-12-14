@@ -267,8 +267,18 @@
 			]
 		},
 		"aiComp": {
-			"combat": "curandero"
-		}
+			"combat": "mago"
+		},
+		"statsComp": {
+			"base": {
+				"INT": 9,
+				"WIS": 9
+			}
+		},
+		"hechizosIniciales": [
+			"dardo_de_fuego",
+			"curar_heridas"
+		]
 	},
 	{
 		"id": "bandido",
@@ -500,7 +510,11 @@
 		},
 		"maestro": {
 			"recetas": [
-				"cataplasma_milenrama"
+				"cataplasma_milenrama",
+				"mesa_alquimia",
+				"pocion_curacion",
+				"antidoto",
+				"tonico_amargo"
 			],
 			"skills": [
 				{
@@ -514,7 +528,8 @@
 			],
 			"hechizos": [
 				"curar_heridas",
-				"purificar"
+				"purificar",
+				"respirar_bajo_el_agua"
 			]
 		},
 		"inventarioComp": {
@@ -533,6 +548,13 @@
 				{
 					"id": "milenrama",
 					"cantidad": 6
+				},
+				"tonico_amargo",
+				"tonico_amargo",
+				"notas_alquimista",
+				{
+					"id": "frasco_agua",
+					"cantidad": 4
 				}
 			]
 		},
@@ -585,7 +607,12 @@
 				"ojos_de_gato",
 				"aturdir",
 				"piel_de_piedra",
-				"moldear_tierra"
+				"moldear_tierra",
+				"calor_interior"
+			],
+			"recetas": [
+				"pocion_mana",
+				"pocion_calor"
 			]
 		},
 		"inventarioComp": {
@@ -601,7 +628,9 @@
 				},
 				"pergamino_aturdir",
 				"pergamino_moldear_tierra",
-				"pocion_curacion"
+				"pocion_curacion",
+				"amuleto_arcano",
+				"pocion_mana"
 			]
 		},
 		"saludos": [
@@ -762,6 +791,57 @@
 		"cadaver": "cadaver_zombi"
 	},
 	{
+		"id": "nigromante",
+		"copiaDe": "humanoide",
+		"faccion": "no_muertos",
+		"nombreComp": {
+			"nombre": "necromancer"
+		},
+		"renderComp": {
+			"simbolo": "N",
+			"colorSimbolo": "#b070e0"
+		},
+		"statsComp": {
+			"base": {
+				"STR": 8,
+				"DEX": 10,
+				"INT": 14,
+				"CUN": 10,
+				"WIS": 12,
+				"CON": 8
+			},
+			"salud": {
+				"regeneracion": 0.5
+			}
+		},
+		"visionComp": {
+			"rango": 10,
+			"enLaOscuridad": 5
+		},
+		"inventarioComp": {
+			"inicial": [
+				"pocion_curacion",
+				{
+					"id": "moneda",
+					"cantidad": 30
+				}
+			],
+			"equipoInicial": [
+				"baston_arcano"
+			]
+		},
+		"hechizosIniciales": [
+			"debilitar",
+			"plaga",
+			"toque_marchito"
+		],
+		"aiComp": {
+			"idle": "quieto",
+			"combat": "mago",
+			"searching": "searching"
+		}
+	},
+	{
 		"id": "conejo",
 		"copiaDe": "animal",
 		"nombreComp": {
@@ -800,11 +880,63 @@
 		"cadaver": "cadaver_conejo"
 	},
 	{
+		"id": "pez",
+		"copiaDe": "animal",
+		"nombreComp": {
+			"nombre": "fish"
+		},
+		"flags": [
+			"ANIMAL",
+			"NADA"
+		],
+		"renderComp": {
+			"simbolo": "f",
+			"colorSimbolo": "#9cc8d8"
+		},
+		"statsComp": {
+			"base": {
+				"STR": 2,
+				"DEX": 12,
+				"INT": 2,
+				"CUN": 4,
+				"WIS": 6,
+				"CON": 1
+			},
+			"salud": {
+				"regeneracion": 0.5
+			}
+		},
+		"visionComp": {
+			"rango": 6,
+			"enLaOscuridad": 4
+		},
+		"combateComp": {
+			"dañoDesarmado": {
+				"min": 1,
+				"max": 1
+			}
+		},
+		"movimientoComp": {
+			"tipoMovimiento": "walk",
+			"soloPor": [
+				"AGUA"
+			]
+		},
+		"aiComp": {
+			"distanciaDeHuida": 3
+		},
+		"cadaver": "cadaver_pez"
+	},
+	{
 		"id": "ciervo",
 		"copiaDe": "animal",
 		"nombreComp": {
 			"nombre": "deer"
 		},
+		"flags": [
+			"ANIMAL",
+			"NADA"
+		],
 		"renderComp": {
 			"simbolo": "d",
 			"colorSimbolo": "#b07a46"
@@ -843,6 +975,10 @@
 		"nombreComp": {
 			"nombre": "boar"
 		},
+		"flags": [
+			"ANIMAL",
+			"NADA"
+		],
 		"renderComp": {
 			"simbolo": "b",
 			"colorSimbolo": "#7a5c48"
@@ -891,6 +1027,10 @@
 		"nombreComp": {
 			"nombre": "wolf"
 		},
+		"flags": [
+			"ANIMAL",
+			"NADA"
+		],
 		"renderComp": {
 			"simbolo": "w",
 			"colorSimbolo": "#9a9a9a"
@@ -941,6 +1081,10 @@
 		"nombreComp": {
 			"nombre": "bear"
 		},
+		"flags": [
+			"ANIMAL",
+			"NADA"
+		],
 		"renderComp": {
 			"simbolo": "B",
 			"colorSimbolo": "#6b4a2f"

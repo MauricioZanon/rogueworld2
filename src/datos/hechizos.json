@@ -107,7 +107,7 @@
 	{
 		"id": "purificar",
 		"nombre": "cleanse",
-		"descripcion": "Cures poison, food poisoning and grave fever in someone next to you, or in yourself.",
+		"descripcion": "Cures poison, food poisoning, grave fever and the mire sickness in someone next to you, or in yourself.",
 		"escuela": "vida",
 		"costo": 6,
 		"dificultad": 20,
@@ -117,7 +117,9 @@
 			"quita": [
 				"veneno",
 				"intoxicacion",
-				"fiebre_de_tumba"
+				"fiebre_de_tumba",
+				"fiebre_del_pantano",
+				"podredumbre"
 			]
 		},
 		"contragolpe": {
@@ -276,6 +278,105 @@
 			"daño": {
 				"min": 2,
 				"max": 4
+			}
+		}
+	},
+	{
+		"id": "calor_interior",
+		"nombre": "inner warmth",
+		"descripcion": "A warmth burns inside you for an hour: +10 warmth against the cold.",
+		"escuela": "elementos",
+		"costo": 4,
+		"dificultad": 10,
+		"objetivo": "propio",
+		"hace": {
+			"aplica": [
+				"calor_interior"
+			]
+		},
+		"contragolpe": {
+			"aplica": [
+				"helado"
+			]
+		}
+	},
+	{
+		"id": "respirar_bajo_el_agua",
+		"nombre": "water breathing",
+		"descripcion": "For 10 minutes you breathe water like air: you don't drown, and you can walk along the bottom of deep water.",
+		"escuela": "vida",
+		"costo": 5,
+		"dificultad": 15,
+		"objetivo": "propio",
+		"hace": {
+			"aplica": [
+				"respirar_agua"
+			]
+		},
+		"contragolpe": {
+			"aplica": [
+				"aturdido"
+			]
+		}
+	},
+	{
+		"id": "romper_sello",
+		"nombre": "break seal",
+		"descripcion": "Breaks the magic seal of a door or a portcullis next to you.",
+		"escuela": "mente",
+		"costo": 8,
+		"dificultad": 25,
+		"nivel": 1,
+		"objetivo": "tile",
+		"alcance": 1,
+		"hace": {
+			"transforma": [
+				{
+					"de": "puerta_sellada",
+					"a": "puerta_cerrada"
+				},
+				{
+					"de": "rastrillo_sellado",
+					"a": "rastrillo_cerrado"
+				}
+			]
+		},
+		"contragolpe": {
+			"daño": {
+				"min": 2,
+				"max": 5
+			},
+			"aplica": [
+				"aturdido"
+			]
+		}
+	},
+	{
+		"id": "moldear_piedra",
+		"nombre": "shape stone",
+		"descripcion": "Opens a way through a stone wall or living rock next to you.",
+		"escuela": "tierra",
+		"costo": 10,
+		"dificultad": 35,
+		"nivel": 2,
+		"objetivo": "tile",
+		"alcance": 1,
+		"hace": {
+			"transforma": [
+				{
+					"de": "roca_viva",
+					"a": "piso_piedra"
+				},
+				{
+					"de": "pared_piedra",
+					"a": "piso_piedra"
+				}
+			]
+		},
+		"contragolpe": {
+			"daño": {
+				"min": 3,
+				"max": 6
 			}
 		}
 	},

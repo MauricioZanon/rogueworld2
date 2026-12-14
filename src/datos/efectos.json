@@ -504,5 +504,72 @@
 				"valor": -3
 			}
 		]
+	},
+	{
+		"id": "ahogo",
+		"nombre": "drowning",
+		"descripcion": "There's no air under the water. You can hold your breath for 10 seconds; after that you lose 8 health every 10 seconds until you reach air.",
+		"perjudicial": true,
+		"duracion": 4,
+		"periodico": {
+			"cada": 10,
+			"daño": 8
+		}
+	},
+	{
+		"id": "respirar_agua",
+		"nombre": "water breathing",
+		"descripcion": "You breathe water like air: you don't drown, and you can walk along the bottom of deep water.",
+		"duracion": 600
+	},
+	{
+		"id": "fiebre_del_pantano",
+		"nombre": "marsh-sick",
+		"descripcion": "The cursed mire has made you sick: -1 strength and constitution. Left untreated, it will rot you from the inside.",
+		"perjudicial": true,
+		"duracion": 21600,
+		"alVencer": "podredumbre",
+		"modificadores": [
+			{
+				"stat": "STR",
+				"tipo": "suma",
+				"valor": -1
+			},
+			{
+				"stat": "CON",
+				"tipo": "suma",
+				"valor": -1
+			}
+		]
+	},
+	{
+		"id": "podredumbre",
+		"nombre": "rotting",
+		"descripcion": "The mire sickness is rotting you: -2 constitution, and you lose 1 health every 90 seconds. Only magic can cure it.",
+		"perjudicial": true,
+		"modificadores": [
+			{
+				"stat": "CON",
+				"tipo": "suma",
+				"valor": -2
+			}
+		],
+		"periodico": {
+			"cada": 90,
+			"daño": 1
+		}
+	},
+	{
+		"id": "calor_interior",
+		"nombre": "inner warmth",
+		"descripcion": "A warmth burns inside you: +10 warmth.",
+		"duracion": 3600,
+		"modificadores": [
+			{
+				"stat": "abrigo",
+				"tipo": "suma",
+				"valor": 10
+			}
+		]
 	}
 ]

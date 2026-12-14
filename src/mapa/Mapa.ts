@@ -7,6 +7,7 @@ import { RegionesConstruidas } from './regionesConstruidas';
 import { Direccion, NORTE, OESTE, ESTE, SUR, NOROESTE, NORESTE, SUDESTE, SUDOESTE } from './Direcciones';
 import { toString, aplicarDireccion, ChunkPos, modificarTx, modificarTy, obtenerGlobal, obtenerLocal, PosicionLocal } from './Posicion';
 import Tile from './Tile';
+import type Entidad from '../entidades/Entidad';
 
 export default class Mapa {
 	private static readonly mapas = new Map<string, Chunk>();
@@ -52,10 +53,10 @@ export default class Mapa {
 
 	/**
 	 * El tile libre (`Tile.estaLibre`) más cercano a la posición, en el mismo nivel, buscando en anillos cada vez
-	 * más grandes (distancia de Chebyshev), que además cumpla `aceptar` (por defecto, cualquiera). Devuelve `null` si
-	 * no hay ninguno a `radioMaximo` tiles o menos.
+	 * más grandes (distancia de Chebyshev), que además cumpla `aceptar` (por defecto, cualquiera). Con `para`, libre para ese
+	 * actor (`estaLibre(para)`: un pez, en el agua). Devuelve `null` si no hay ninguno a `radioMaximo` tiles o menos.
 	 */
-	public static buscarTileLibreCercano (posicion: PosicionLocal, radioMaximo = TAMAÑO_CHUNK, aceptar: (tile: Tile) => boolean = () => true): Tile | null {
+	public static buscarTileLibreCercano (posicion: PosicionLocal, radioMaximo = TAMAÑO_CHUNK, aceptar: (tile: Tile) => boolean = () => true, para?: Entidad): Tile | null {
 		const centro = obtenerGlobal(posicion);
 		for (let radio = 0; radio <= radioMaximo; radio++) {
 			for (let dx = -radio; dx <= radio; dx++) {
@@ -63,7 +64,7 @@ export default class Mapa {
 					// Solo el borde del anillo: el interior ya se revisó con radios menores.
 					if (Math.max(Math.abs(dx), Math.abs(dy)) !== radio) continue;
 					const tile = this.obtenerTile(obtenerLocal({ x: centro.x + dx, y: centro.y + dy, z: centro.z }));
-					if (tile.estaLibre() && aceptar(tile)) return tile;
+					if (tile.estaLibre(para) && aceptar(tile)) return tile;
 				}
 			}
 		}

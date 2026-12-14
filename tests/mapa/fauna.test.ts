@@ -120,7 +120,8 @@ describe('el grupo de un chunk (FAUM-1)', () => {
 			}
 		}
 
-		expect(porBioma.get('lago')?.conGrupo ?? 0).toBe(0);
+		// El lago solo tiene peces (TRAC-4 de `specs/archivo/transitabilidad-por-actor.md`).
+		expect(RegistroDeBiomas.todos().find(({ id }) => id === 'lago')?.fauna?.especies.map(({ id }) => id)).toEqual(['pez']);
 		const conFauna = RegistroDeBiomas.todos().filter((bioma) => bioma.fauna && (porBioma.get(bioma.id)?.chunks ?? 0) >= 200);
 		expect(conFauna.length).toBeGreaterThan(3);
 		conFauna.forEach((bioma) => {

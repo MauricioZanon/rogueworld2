@@ -1,5 +1,6 @@
 import { FuentesDeLuz } from '../../mapa/fuentesDeLuz';
 import type Entidad from '../Entidad';
+import { efectosConcedidos } from './concedidos';
 import { RegistroDeEfectos } from './RegistroDeEfectos';
 
 /**
@@ -7,9 +8,10 @@ import { RegistroDeEfectos } from './RegistroDeEfectos';
  * encendida. Sin dependencias de `Efectos` ni de `luces.ts`, para que los dos lo importen sin ciclos.
  */
 
-/** El radio de la luz más grande de sus efectos, o 0. */
+/** El radio de la luz más grande de sus efectos, o 0: los activos y los que le concede lo que tiene puesto (MAGI-2). */
 export function radioDeLuzDeEfectos(actor: Entidad): number {
-	return (actor.efectos ?? []).reduce((radio, { id }) => Math.max(radio, RegistroDeEfectos.obtener(id).luz?.radio ?? 0), 0);
+	const ids = [...(actor.efectos ?? []).map(({ id }) => id), ...efectosConcedidos(actor)];
+	return ids.reduce((radio, id) => Math.max(radio, RegistroDeEfectos.obtener(id).luz?.radio ?? 0), 0);
 }
 
 /** Si da luz: lleva puesta una luz encendida o tiene un efecto con luz. */

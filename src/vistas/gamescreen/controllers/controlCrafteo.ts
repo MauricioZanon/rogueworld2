@@ -28,6 +28,7 @@ export const NOMBRES_DE_CATEGORIAS: Record<CategoriaDeReceta, string> = {
 	ropa: 'Clothing',
 	comida: 'Food',
 	medicina: 'Medicine',
+	alquimia: 'Alchemy',
 	fuego: 'Light and fire',
 	materiales: 'Materials',
 	construccion: 'Building',

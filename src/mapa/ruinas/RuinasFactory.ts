@@ -25,8 +25,8 @@ const NO_MUERTOS: IdEntidad[] = ['esqueleto', 'zombi'];
  * Unas ruinas antiguas (spec `specs/archivo/locaciones-procedurales.md`, LOCN-8): una grilla de 3 × 3 cuartos de ladrillo, con aberturas entre
  * los vecinos y hacia afuera, paredes derrumbadas, huesos y piedras. El cuarto del medio es la cámara: sus cuatro aberturas
  * son rastrillos, que levanta una palanca en otro cuarto, y adentro hay sarcófagos con botín. Entre las ruinas, `2 + nivel`
- * no muertos. En el centro de la cámara, un santuario de una escuela al azar (spec `specs/archivo/aprender-hechizos.md`, CNH-4). (El punto 37 va a
- * sellar la cámara con magia.)
+ * no muertos. En el centro de la cámara, un santuario de una escuela al azar (spec `specs/archivo/aprender-hechizos.md`, CNH-4). Los rastrillos
+ * están sellados (spec `specs/archivo/barreras-magicas.md`, BML-1): hace falta romper los sellos y después la palanca.
  */
 export default class RuinasFactory {
 
@@ -96,7 +96,7 @@ export default class RuinasFactory {
 
 	private cerrarCamara(): void {
 		[[0, -CAMARA], [0, CAMARA], [-CAMARA, 0], [CAMARA, 0]].forEach(([dx, dy]) => {
-			const rastrillo = this.plano.terreno(dx, dy, 'rastrillo_cerrado');
+			const rastrillo = this.plano.terreno(dx, dy, 'rastrillo_sellado');
 			if (rastrillo) this.rastrillos.push(rastrillo);
 		});
 		SARCOFAGOS.forEach(([dx, dy], i) => {

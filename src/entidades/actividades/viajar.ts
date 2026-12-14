@@ -6,6 +6,7 @@ import Tile from '../../mapa/Tile';
 import Acciones from '../acciones/Acciones';
 import { comoAtravesar } from '../acciones/puertas';
 import type Entidad from '../Entidad';
+import { esPeligroso, puedePisar } from '../transitabilidad';
 import { caminoDelViaje, motivoParaIrA } from '../mapaDelMundo/caminoDelViaje';
 // Solo tipos: `Actividades` importa este archivo para armar sus definiciones.
 import type { Actividad, DefinicionDeActividad, Progreso } from './Actividades';
@@ -32,7 +33,7 @@ function llego(actor: Entidad, actividad: Actividad): boolean {
 	if (distancia === 0) return true;
 	if (distancia > 1) return false;
 	const destino = destinoDe(actividad);
-	return !!destino.actor || !!destino.terreno?.flags.has('INTRANSITABLE');
+	return !!destino.actor || !puedePisar(actor, destino.terreno);
 }
 
 /** Un tile con un actor que el viajero ve: lo rodea. */
@@ -52,7 +53,7 @@ function sirveElCamino(actor: Entidad, camino: Tile[] | undefined): boolean {
 	if (!camino?.length) return false;
 	const [siguiente] = camino;
 	if (distanciaEntre(actor.posicion, siguiente.posicion) !== 1) return false;
-	if (!siguiente.terreno?.flags.has('INTRANSITABLE')) return true;
+	if (puedePisar(actor, siguiente.terreno)) return true;
 	const forma = comoAtravesar(actor, siguiente);
 	return !!forma && forma !== 'romper';
 }
@@ -84,7 +85,7 @@ function paso(actor: Entidad, actividad: Actividad): string | void {
 		return CAMINO_BLOQUEADO;
 	}
 	// El fuego se propagó al camino: no lo cruza sin que el jugador lo decida (como el camino del clic).
-	if (siguiente.quema() && siguiente !== destino) return FUEGO_EN_EL_CAMINO;
+	if (esPeligroso(actor, siguiente) && siguiente !== destino) return FUEGO_EN_EL_CAMINO;
 	camino.shift();
 	if (darUnPaso(actor, siguiente)) return undefined;
 	delete actividad.camino;

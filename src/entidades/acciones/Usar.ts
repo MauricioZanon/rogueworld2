@@ -4,6 +4,7 @@ import { Efectos } from '../efectos/Efectos';
 import { IDS_EFECTOS } from '../efectos/RegistroDeEfectos';
 import Entidad from '../Entidad';
 import { quitarDelInventario } from '../inventario';
+import { Mana } from '../magia/mana';
 import type Item from '../Item';
 import { Necesidades } from '../necesidades/Necesidades';
 import { Stats } from '../stats/stats';
@@ -12,19 +13,23 @@ import { Stats } from '../stats/stats';
  * Por qué el actor no puede usar ahora el item en el objetivo (spec `specs/archivo/usar-items.md`, USOA-1; con otro objetivo,
  * HUI-7 de `specs/archivo/ia-ampliada.md`), en una frase para el jugador, o `undefined` si puede: el item tiene que tener `usoComp` y
  * estar en su inventario, el objetivo (por defecto, él mismo) tiene que estar adyacente, y el item le tiene que hacer
- * algo. Uno que aplica efectos siempre le hace algo (renueva la duración); uno que solo cura, quita efectos o alivia
- * necesidades, no si el objetivo tiene la vida llena, no tiene ninguno de esos efectos y no tiene esas necesidades (o
- * las tiene en 0) (`It wouldn't do anything: you're already at full health.`, `... you aren't thirsty.`; COM-1).
+ * algo. Uno que aplica un efecto que no es perjudicial siempre le hace algo (renueva la duración); uno que solo cura, quita
+ * efectos, alivia necesidades o aplica efectos perjudiciales (un remedio que frena una enfermedad, como el tónico amargo: BMP-6
+ * de `specs/archivo/barreras-magicas.md`), no si el objetivo tiene la vida llena, no tiene ninguno de esos efectos y no tiene esas
+ * necesidades (o las tiene en 0) (`It wouldn't do anything: you're already at full health.`, `... you aren't thirsty.`; COM-1).
  */
 export function motivoParaNoUsar(actor: Entidad, item: Item, objetivo: Entidad = actor): string | undefined {
 	const uso = item.usoComp;
 	if (!uso) return 'It can\'t be used.';
 	if (!actor.inventarioComp?.items.includes(item)) return 'You aren\'t carrying it.';
 	if (objetivo !== actor && !estaAlLado(actor, objetivo)) return 'It\'s too far away.';
-	if (uso.efectos?.length) return undefined;
-	const quita = uso.quitaEfectos ?? [];
+	const aplica = uso.efectos ?? [];
+	if (aplica.some((id) => !Efectos.obtener(id).perjudicial)) return undefined;
+	// Los efectos perjudiciales que aplica cuentan como los que quita: le hace algo si ya los tiene (los renueva).
+	const quita = [...(uso.quitaEfectos ?? []), ...aplica];
 	const alivia = Object.keys(uso.alivia ?? {});
 	if ((uso.curacion && vidaQueFalta(objetivo) > 0) || quita.some((id) => Efectos.tiene(objetivo, id))) return undefined;
+	if (uso.mana && manaQueFalta(objetivo) > 0) return undefined;
 	if (alivia.some((id) => (Necesidades.carencia(objetivo, id) ?? 0) > 0)) return undefined;
 	const esElActor = objetivo === actor;
 	const motivos: string[] = [];
@@ -34,6 +39,9 @@ export function motivoParaNoUsar(actor: Entidad, item: Item, objetivo: Entidad =
 	if (quita.length) {
 		const efectos = quita.map((id) => Efectos.obtener(id).nombre).join(' or ');
 		motivos.push(esElActor ? `you aren't ${ efectos }` : `the ${ nombreDe(objetivo) } isn't ${ efectos }`);
+	}
+	if (uso.mana) {
+		motivos.push(esElActor ? 'your mana is full' : `the ${ nombreDe(objetivo) }'s mana is full`);
 	}
 	if (alivia.length) {
 		// El nombre del primer umbral de cada una: `hungry`, `thirsty`.
@@ -70,6 +78,8 @@ export function consumir(actor: Entidad, item: Item, objetivo: Entidad = actor):
 		curado = Math.min(uso.curacion, vidaQueFalta(objetivo));
 		objetivo.statsComp.salud.actual += curado;
 	}
+	// El maná (MAGA-2 de `specs/archivo/contenido-magico.md`): sin pasar del máximo.
+	if (uso.mana) Mana.sumar(objetivo, uso.mana);
 	Eventos.emitir('usar', {
 		actor, item: unidad, verbo: uso.verbo, curado, ...(objetivo !== actor ? { objetivo } : {}), ...(podrido ? { podrido: true as const } : {}),
 	});
@@ -78,6 +88,11 @@ export function consumir(actor: Entidad, item: Item, objetivo: Entidad = actor):
 	(uso.efectos ?? []).forEach((id) => Efectos.aplicar(objetivo, id));
 	// Lo podrido hace lo de siempre y además intoxica (POD-4 de `specs/archivo/heridas-y-enfermedades.md`).
 	if (podrido) Efectos.aplicar(objetivo, IDS_EFECTOS.intoxicacion);
+}
+
+/** Cuánto maná le falta para el máximo (0 si está lleno). */
+export function manaQueFalta(actor: Entidad): number {
+	return Math.max(0, Mana.maximo(actor) - Mana.actual(actor));
 }
 
 /** Cuánta vida le falta para la máxima (0 si no tiene salud o está llena). */

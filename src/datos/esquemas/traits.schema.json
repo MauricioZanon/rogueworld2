@@ -102,7 +102,8 @@
 						"ENCENDEDOR",
 						"ANIMAL",
 						"ROMPE_PUERTAS",
-						"LEE"
+						"LEE",
+						"NADA"
 					]
 				}
 			},
@@ -123,7 +124,8 @@
 						"ENCENDEDOR",
 						"ANIMAL",
 						"ROMPE_PUERTAS",
-						"LEE"
+						"LEE",
+						"NADA"
 					]
 				}
 			},

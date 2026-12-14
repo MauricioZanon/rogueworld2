@@ -11,6 +11,9 @@ import type Item from '../Item';
 import { motivoParaNoRecolectar, recursoDe } from '../recoleccion';
 import { contenedorDe, motivoParaNoAlcanzar } from '../contenedores';
 import { desarmableDe, motivoParaNoDesarmar } from '../construccion/desarmar';
+import { hechizoParaElTile } from '../magia/barreras';
+import { chanceDeLanzar, motivoParaLanzar } from '../magia/hechizos';
+import { RegistroDeHechizos } from '../magia/RegistroDeHechizos';
 import { NO_HAY_SANTUARIO, motivoParaMeditar, nombreDelSantuario, santuarioDe } from '../magia/santuarios';
 import { Stats } from '../stats/stats';
 import Acciones from './Acciones';
@@ -28,6 +31,7 @@ import { hablaCon, motivoParaNoHablar } from '../conversacion';
 import { Facciones } from '../Facciones';
 import { motivoParaNoAtacar, ofensaDeAtacar } from './motivoParaNoAtacar';
 import { cerraduraDe, comoAtravesar, puedeAbrir } from './puertas';
+import { esPeligroso, puedePisar } from '../transitabilidad';
 
 /**
  * Lo que el jugador puede intentar sobre un tile. `mirar` es un modo de la vista, `arrojar` necesita que el jugador
@@ -37,7 +41,7 @@ import { cerraduraDe, comoAtravesar, puedeAbrir } from './puertas';
 export type IdAccion =
 	| 'caminar' | 'atacar' | 'disparar' | 'arrojar' | 'abrir' | 'cerrar' | 'recoger' | 'subir' | 'bajar' | 'esperar' | 'descansar' | 'beber'
 	| 'incendiar' | 'recolectar' | 'abrirConLlave' | 'cerrarConLlave' | 'destrabar' | 'forzarCerradura' | 'forzarConPalanca' | 'romper'
-	| 'accionar' | 'desarmar' | 'meditar' | 'abrirContenedor' | 'hablar' | 'mirar';
+	| 'accionar' | 'desarmar' | 'meditar' | 'lanzarSobre' | 'abrirContenedor' | 'hablar' | 'mirar';
 
 /**
  * Las acciones que no consumen el turno al ejecutarse: preparan algo que el jugador hace en sus próximos turnos (el
@@ -82,6 +86,7 @@ const NO_HAY: Record<IdAccion, AccionPosible> = {
 	accionar: { id: 'accionar', texto: 'Work the mechanism', motivo: 'There\'s nothing to work there.' },
 	desarmar: { id: 'desarmar', texto: 'Take apart', motivo: 'There\'s nothing to take apart there.' },
 	meditar: { id: 'meditar', texto: 'Meditate', motivo: NO_HAY_SANTUARIO },
+	lanzarSobre: { id: 'lanzarSobre', texto: 'Cast a spell on it', motivo: 'You have no spell that would change that.' },
 	abrirContenedor: { id: 'abrirContenedor', texto: 'Open', motivo: 'There\'s nothing to open there.' },
 	hablar: { id: 'hablar', texto: 'Talk', motivo: 'There\'s nobody to talk to there.' },
 	mirar: { id: 'mirar', texto: 'Look' },
@@ -122,6 +127,7 @@ export function accionesPosibles(actor: Entidad, tile: Tile): AccionPosible[] {
  */
 const NUNCA_POR_DEFECTO: readonly IdAccion[] = [
 	'mirar', 'arrojar', 'incendiar', 'recolectar', 'cerrarConLlave', 'forzarCerradura', 'forzarConPalanca', 'romper', 'desarmar', 'meditar',
+	'lanzarSobre',
 ];
 
 /** La primera acción disponible que no sea de `NUNCA_POR_DEFECTO` ni tenga un aviso, o `null`. */
@@ -183,6 +189,10 @@ export function ejecutarAccion(actor: Entidad, tile: Tile, id: IdAccion): boolea
 			return Actividades.empezar(actor, 'desarmar', { origen: tile.posicion, parte, recurso: definicion.id });
 		}
 		case 'meditar': return Actividades.empezar(actor, 'meditar', { origen: tile.posicion, recurso: tile.feature.id });
+		case 'lanzarSobre': {
+			const como = hechizoParaElTile(actor, tile);
+			return !!como && Acciones.lanzar(actor, como, tile);
+		}
 		case 'abrirContenedor': return false;
 		case 'hablar': return false;
 		case 'mirar': return false;
@@ -200,10 +210,10 @@ function enElPropioTile(actor: Entidad, tile: Tile): AccionPosible[] {
 		acciones.push(recoger(actor, item));
 	}
 	if (tile.feature?.flags.has('SUBIDA')) {
-		acciones.push({ ...NO_HAY.subir, motivo: motivoParaNoUsarEscalera(tile, -1) });
+		acciones.push({ ...NO_HAY.subir, motivo: motivoParaNoUsarEscalera(actor, tile, -1) });
 	}
 	if (tile.feature?.flags.has('BAJADA')) {
-		acciones.push({ ...NO_HAY.bajar, motivo: motivoParaNoUsarEscalera(tile, 1) });
+		acciones.push({ ...NO_HAY.bajar, motivo: motivoParaNoUsarEscalera(actor, tile, 1) });
 	}
 	acciones.push({ id: 'esperar', texto: NO_HAY.esperar.texto });
 	// Después de esperar: el clic sobre uno mismo sigue siendo esperar un turno.
@@ -246,6 +256,7 @@ function enOtroTile(actor: Entidad, tile: Tile, distancia: number): AccionPosibl
 	// Un cofre al lado se abre con el clic, antes de caminar hasta él (CTN-7 de `specs/archivo/contenedores.md`).
 	if (contenedorDe(tile)) acciones.push(abrirContenedor(actor, tile));
 	acciones.push(...barreras(actor, tile));
+	acciones.push(...lanzarSobre(actor, tile));
 	if (adyacente) acciones.push(...accionar(actor, tile));
 	// Con alguien al lado no se camina hasta ahí: se lo ataca o se lo rodea. Lejos, el camino lleva hasta él.
 	if (!adyacente || !tile.actor) {
@@ -366,6 +377,19 @@ function romper(actor: Entidad, tile: Tile): AccionPosible[] {
 	return [{ id: 'romper', texto: textoDeRomper(terreno.id), motivo }];
 }
 
+/**
+ * Lanzar sobre el tile un hechizo que transforma su terreno (BMI-2 de `specs/archivo/barreras-magicas.md`): con el primero que el actor tiene
+ * disponible (`hechizoParaElTile`), `Cast break seal (55%)`, o con el motivo si no puede (lejos, sin maná). Sin ninguno, nada.
+ */
+function lanzarSobre(actor: Entidad, tile: Tile): AccionPosible[] {
+	const como = hechizoParaElTile(actor, tile);
+	if (!como) return [];
+	const hechizo = RegistroDeHechizos.obtener(como.hechizo);
+	const motivo = motivoParaLanzar(actor, como, tile);
+	if (motivo) return [{ id: 'lanzarSobre', texto: `Cast ${ hechizo.nombre }`, motivo }];
+	return [{ id: 'lanzarSobre', texto: `Cast ${ hechizo.nombre } (${ chanceDeLanzar(actor, hechizo) }%)` }];
+}
+
 /** Accionar el mecanismo de la feature del tile (MEC-2): con el texto de los datos (`Pull the lever`). */
 function accionar(actor: Entidad, tile: Tile): AccionPosible[] {
 	const mecanismo = tile.feature?.mecanismo;
@@ -408,7 +432,7 @@ function caminar(actor: Entidad, tile: Tile): AccionPosible {
 
 function motivoParaNoCaminar(actor: Entidad, tile: Tile): string | undefined {
 	if (!actor.visionComp?.memoria?.has(tile)) return 'You don\'t know what\'s there.';
-	if (tile.terreno?.flags.has('INTRANSITABLE') && !atraviesaSinRomper(actor, tile)) return 'You can\'t get through.';
+	if (!puedePisar(actor, tile.terreno) && !atraviesaSinRomper(actor, tile)) return tile.terreno?.paso?.motivo ?? 'You can\'t get through.';
 	return caminoConocido(actor, tile) ? undefined : 'You don\'t know a way there.';
 }
 
@@ -425,8 +449,9 @@ export function caminoConocido(actor: Entidad, tile: Tile, maxNodos?: number, ev
 	if (!memoria) return null;
 	const visibles = actor.visionComp.tilesVisibles;
 	const camino = aStar(obtenerGlobal(actor.posicion), obtenerGlobal(tile.posicion), {
-		puedePasar: (paso) => memoria.has(paso) && (paso === tile || !((visibles?.has(paso) && paso.quema()) || evitar?.(paso))),
+		puedePasar: (paso) => memoria.has(paso) && (paso === tile || !((visibles?.has(paso) && esPeligroso(actor, paso)) || evitar?.(paso))),
 		atravesar: atravesarPara(actor, { rompe: false }),
+		actor,
 		soloChunksGenerados: true,
 		...(maxNodos === undefined ? {} : { maxNodos }),
 	});
@@ -464,9 +489,9 @@ function recoger(actor: Entidad, item: Item): AccionPosible {
 }
 
 /** `cambioDeNivel`: -1 para subir, 1 para bajar (como `Ascender` y `Descender`). */
-function motivoParaNoUsarEscalera(tile: Tile, cambioDeNivel: number): string | undefined {
+function motivoParaNoUsarEscalera(actor: Entidad, tile: Tile, cambioDeNivel: number): string | undefined {
 	const otroLado = Mapa.obtenerTile({ ...tile.posicion, cz: tile.posicion.cz + cambioDeNivel });
-	return otroLado.estaLibre() ? undefined : 'The other side is blocked.';
+	return otroLado.estaLibre(actor) ? undefined : 'The other side is blocked.';
 }
 
 /** El peso con un decimal como máximo: las sumas de decimales dejan restos (0.30000000000000004). */

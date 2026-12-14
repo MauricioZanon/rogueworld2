@@ -53,11 +53,12 @@ export function abrirMenuContextual(tile: Tile, punto?: PuntoEnElMapa): void {
 }
 
 /**
- * Las acciones por las que un tile cuenta para el comando interactuar: lo que se hace con puertas, mecanismos y santuarios (APHI-5
- * de `specs/archivo/aprender-hechizos.md`).
+ * Las acciones por las que un tile cuenta para el comando interactuar: lo que se hace con puertas, mecanismos, santuarios (APHI-5
+ * de `specs/archivo/aprender-hechizos.md`) y barreras que abre un hechizo (BMI-2 de `specs/archivo/barreras-magicas.md`).
  */
 const ACCIONES_DE_INTERACCION: ReadonlySet<IdAccion> = new Set<IdAccion>([
 	'abrir', 'cerrar', 'abrirConLlave', 'cerrarConLlave', 'destrabar', 'forzarCerradura', 'forzarConPalanca', 'romper', 'accionar', 'meditar',
+	'lanzarSobre',
 ]);
 
 /**

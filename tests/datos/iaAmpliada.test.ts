@@ -81,7 +81,8 @@ describe('el contenido (IAD-2, IAD-3)', () => {
 		expect(itemEn(chaman, 'manoPrincipal').idDefinicion).toBe('honda');
 		expect(chaman.inventarioComp.items.find((item) => item.idDefinicion === 'piedra').cantidad).toBe(10);
 		expect(chaman.inventarioComp.items.find((item) => item.idDefinicion === 'hierba_curativa').cantidad).toBe(3);
-		expect((Definiciones.obtener('goblin_chaman') as unknown as { aiComp: Record<string, unknown> }).aiComp.combat).toBe('curandero');
+		// Desde el punto 38, un mago (MAGN-5 de `specs/archivo/contenido-magico.md`): cura como el curandero.
+		expect((Definiciones.obtener('goblin_chaman') as unknown as { aiComp: Record<string, unknown> }).aiComp.combat).toBe('mago');
 	});
 
 	test('un actor nuevo | tiene el estado flee, que es un huir', () => {

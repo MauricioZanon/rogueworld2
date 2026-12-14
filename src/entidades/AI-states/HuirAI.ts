@@ -4,6 +4,7 @@ import { distanciaEntre } from '../../mapa/Posicion';
 import Tile from '../../mapa/Tile';
 import Acciones from '../acciones/Acciones';
 import Entidad from '../Entidad';
+import { esPeligroso } from '../transitabilidad';
 import AIState from './AIState';
 import { sonEnemigos } from '../Facciones';
 import { amenazasALaVista, cambiarEstado } from './percepcion';
@@ -63,7 +64,7 @@ function pasoDeHuida(entidad: Entidad, enemigos: Entidad[]): Tile | null {
 	let mejorDistancia = distanciaAlMasCercano(Mapa.obtenerTile(entidad.posicion), enemigos);
 	for (const direccion of DIRECCIONES) {
 		const tile = Mapa.obtenerTile(entidad.posicion, direccion);
-		if (!tile.estaLibre() || tile.quema()) continue;
+		if (!tile.estaLibre(entidad) || esPeligroso(entidad, tile)) continue;
 		const distancia = distanciaAlMasCercano(tile, enemigos);
 		if (distancia > mejorDistancia) {
 			mejor = tile;

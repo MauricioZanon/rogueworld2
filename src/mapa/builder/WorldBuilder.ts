@@ -18,7 +18,7 @@ const POSICION_INICIAL_JUGADOR: PosicionLocal = { cx: 0, cy: 0, cz: 0, tx: 12, t
  * empieza siempre en POSICION_INICIAL_JUGADOR. Conserva el terreno natural: solo convierte en piso lo intransitable
  * (si no, sobre la tierra se vería un rectángulo de pasto alrededor del jugador).
  */
-const ZONA_INICIAL = { tx0: 5, ty0: 8, tx1: 24, ty1: 13 };
+const ZONA_INICIAL = { tx0: 5, ty0: 8, tx1: 24, ty1: 15 };
 /**
  * Un tile de cada terreno, al norte del jugador: cada piso en la fila MUESTRARIO_TY y su pared justo detrás,
  * en la misma columna, para comparar los dos. El pasto y la ceniza no tienen pared, la reja (que no tiene piso) va detrás
@@ -52,6 +52,19 @@ const MUESTRARIO: [IdEntidad, IdEntidad | null][] = [
 ];
 const MUESTRARIO_TX = 5;
 const MUESTRARIO_TY = 9;
+/**
+ * La segunda fila del muestrario, al sur del jugador (la primera no tiene más lugar): las barreras mágicas (`specs/archivo/barreras-magicas.md`,
+ * BML-5), cada una detrás de lo que queda al abrirla o de lo que se le parece, en la fila `MUESTRARIO_SUR_TY` y su pared en la
+ * de abajo. El barro maldito no tiene pared.
+ */
+const MUESTRARIO_SUR: [IdEntidad, IdEntidad | null][] = [
+	['piso_ladrillo', 'puerta_sellada'],
+	['rastrillo_abierto', 'rastrillo_sellado'],
+	['piso_piedra', 'roca_viva'],
+	['agua_poco_profunda', 'agua_sumergida'],
+	['barro_maldito', null],
+];
+const MUESTRARIO_SUR_TY = 14;
 /** Un montón de piedras dos tiles al este del jugador: una pila para probar recoger y soltar cantidades. */
 const PIEDRAS_INICIALES = { tx: 14, ty: 12, cantidad: 5 };
 /**
@@ -74,6 +87,11 @@ const RECURSOS_INICIALES: { tx: number; ty: number; id: IdEntidad }[] = [
 	{ tx: 15, ty: 13, id: 'ramas_caidas' },
 	{ tx: 16, ty: 13, id: 'piedras_sueltas' },
 	{ tx: 17, ty: 13, id: 'planta_milenrama' },
+	// Las hierbas de la alquimia (MAGA-3 de `specs/archivo/contenido-magico.md`).
+	{ tx: 18, ty: 13, id: 'hongos_luminosos' },
+	{ tx: 19, ty: 13, id: 'planta_raiz_amarga' },
+	{ tx: 20, ty: 13, id: 'algas' },
+	{ tx: 21, ty: 13, id: 'planta_flor_escarcha' },
 ];
 
 /**
@@ -120,6 +138,12 @@ function crearZonaInicial(): void {
 		tile(MUESTRARIO_TX + i, MUESTRARIO_TY).terreno = EntidadFactory.obtenerDefinicion(piso);
 		if (pared) {
 			tile(MUESTRARIO_TX + i, MUESTRARIO_TY - 1).terreno = EntidadFactory.obtenerDefinicion(pared);
+		}
+	});
+	MUESTRARIO_SUR.forEach(([piso, pared], i) => {
+		tile(MUESTRARIO_TX + i, MUESTRARIO_SUR_TY).terreno = EntidadFactory.obtenerDefinicion(piso);
+		if (pared) {
+			tile(MUESTRARIO_TX + i, MUESTRARIO_SUR_TY + 1).terreno = EntidadFactory.obtenerDefinicion(pared);
 		}
 	});
 	const { tx, ty, cantidad } = PIEDRAS_INICIALES;

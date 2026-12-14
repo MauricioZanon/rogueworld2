@@ -11,6 +11,9 @@ import Entidad from '../entidades/Entidad';
  * - `ENCENDEDOR`: item con el que se encienden luces y se prende fuego (el yesquero; ver `entidades/luces.ts`).
  * - `ANIMAL`: actor que se puede cazar: atacarlo está permitido aunque sea neutral, y lo provoca (ver
  *   `acciones/motivoParaNoAtacar.ts`).
+ * - `ROMPE_PUERTAS`: actor que rompe a golpes las puertas que no abre (los no muertos; ver `entidades/romper.ts`).
+ * - `LEE`: actor que sabe leer (ver `entidades/lectura.ts`).
+ * - `NADA`: actor que nada: cruza el agua profunda (su `paso`; ver `entidades/transitabilidad.ts`).
  */
 export const FLAGS = [
 	'INTRANSITABLE',
@@ -26,6 +29,7 @@ export const FLAGS = [
 	'ANIMAL',
 	'ROMPE_PUERTAS',
 	'LEE',
+	'NADA',
 ] as const;
 
 export type Flag = typeof FLAGS[number];
@@ -55,6 +59,11 @@ export const IDS_ENTIDADES = [
 	'aldeano', 'mercader', 'herrero', 'curandero', 'guardia', 'horno', 'yunque',
 	'ermitano', 'santuario_elementos', 'santuario_vida', 'santuario_mente', 'santuario_tierra', 'santuario_sombra',
 	'grimorio_elementos', 'grimorio_mente', 'grimorio_tierra', 'grimorio_sombra',
+	'puerta_sellada', 'rastrillo_sellado', 'roca_viva', 'agua_sumergida', 'barro_maldito', 'pocion_respirar_agua', 'tonico_amargo',
+	'pergamino_romper_sello', 'pergamino_respirar_bajo_el_agua', 'pergamino_calor_interior', 'pergamino_moldear_piedra',
+	'nigromante', 'notas_alquimista', 'pocion_mana', 'mesa_alquimia', 'hongos_luminosos', 'planta_raiz_amarga', 'algas', 'planta_flor_escarcha',
+	'anillo_proteccion', 'anillo_fuerza', 'amuleto_buho', 'amuleto_calor', 'daga_venenosa', 'anillo_profundidades', 'amuleto_arcano',
+	'espada_escarcha', 'espada_llameante', 'baston_arcano', 'pico_runico',
 ] as const;
 
 export type IdEntidad = typeof IDS_ENTIDADES[number];

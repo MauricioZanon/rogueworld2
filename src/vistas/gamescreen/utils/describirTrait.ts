@@ -9,6 +9,7 @@ import { lineaDeModificador, lineasDeNecesidades } from './describirRaza';
 const FLAGS: Partial<Record<Flag, { tiene: string, sinEl: string }>> = {
 	LEE: { tiene: 'Can read.', sinEl: 'Can\'t read: only learns from drawings.' },
 	ABRE_PUERTAS: { tiene: 'Can open doors.', sinEl: 'Can\'t open doors.' },
+	NADA: { tiene: 'Can swim across deep water.', sinEl: 'Can\'t swim.' },
 };
 
 /**

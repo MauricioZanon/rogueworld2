@@ -88,6 +88,14 @@
 		"razas": ["enano"]
 	},
 	{
+		"id": "nadador",
+		"nombre": "swimmer",
+		"descripcion": "You learned to swim as a child: you can cross deep water, slowly, and come out soaked.",
+		"costo": 1,
+		"agregaFlags": ["NADA"],
+		"excluyeRazas": ["enano"]
+	},
+	{
 		"id": "fragil",
 		"nombre": "frail",
 		"descripcion": "A sickly body that doesn't take much punishment.",

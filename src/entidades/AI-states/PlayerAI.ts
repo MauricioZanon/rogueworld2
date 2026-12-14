@@ -3,6 +3,7 @@ import { distanciaEntre as distancia } from '../../mapa/Posicion';
 import { comoAtravesar } from '../acciones/puertas';
 import Acciones from '../acciones/Acciones';
 import Entidad from '../Entidad';
+import { esPeligroso, puedePisar } from '../transitabilidad';
 import { Vigilancia } from '../componentes/MovimientoComp';
 import { Eventos } from '../../utils/eventos/Eventos';
 import { Interrupcion, buscarInterrupcion, observar } from '../vigilancia';
@@ -46,11 +47,11 @@ export default class PlayerAI implements AIState {
 			const direccion = Direcciones.obtenerDireccionDesde(entidad.posicion, siguiente.posicion);
 			return Acciones.bump(entidad, direccion) || this.descartarCamino(entidad);
 		}
-		if (siguiente.terreno.flags.has('INTRANSITABLE')) {
+		if (!puedePisar(entidad, siguiente.terreno)) {
 			return this.descartarCamino(entidad);
 		}
 		// El fuego se propagó al camino: no lo cruza sin que el jugador lo decida (FUE-4 de `specs/archivo/luz-y-fuego.md`).
-		if (siguiente.quema() && path.length > 1) {
+		if (esPeligroso(entidad, siguiente) && path.length > 1) {
 			Eventos.emitir('caminoInterrumpido', { actor: entidad, fuego: true });
 			return this.descartarCamino(entidad);
 		}

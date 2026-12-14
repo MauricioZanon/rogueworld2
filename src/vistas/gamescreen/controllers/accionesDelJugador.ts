@@ -13,6 +13,7 @@ import { contenedorDe } from '../../../entidades/contenedores';
 import { desarmableDe } from '../../../entidades/construccion/desarmar';
 import { RegistroDeRecetas } from '../../../entidades/crafteo/RegistroDeRecetas';
 import Entidad from '../../../entidades/Entidad';
+import { esPeligroso, peligroPara, puedePisar } from '../../../entidades/transitabilidad';
 import { Direccion, Direcciones } from '../../../mapa/Direcciones';
 import Mapa from '../../../mapa/Mapa';
 import { PosicionLocal, distanciaEntre } from '../../../mapa/Posicion';
@@ -164,8 +165,9 @@ export function hacerAccionPorDefecto(tile: Tile): void {
 		return;
 	}
 	if (accion) {
-		// Caminar hasta un fuego que se ve pide confirmación (LUZI-4 de `specs/archivo/luz-y-fuego.md`).
-		if (accion.id === 'caminar' && seVeQueQuema(player, tile)) {
+		// Caminar hasta un fuego que se ve (o un peligro dañino) pide confirmación (LUZI-4 de `specs/archivo/luz-y-fuego.md` y
+		// TRAU-3 de `specs/archivo/transitabilidad-por-actor.md`).
+		if (accion.id === 'caminar' && seVePeligroso(player, tile)) {
 			useStore.getState().setVentana({ tipo: 'entrarAlFuego', accion: 'caminar', posicion: { ...tile.posicion } });
 			return;
 		}
@@ -198,8 +200,9 @@ export function moverse(direccion: Direccion): void {
 	if (!EventManager.esTurnoDelJugador()) return;
 	const { player } = useStore.getState();
 	const destino = Mapa.obtenerTile(player.posicion, direccion);
-	// Un paso al fuego pide confirmación (LUZI-4 de `specs/archivo/luz-y-fuego.md`): `bump` entraría y quemaría al jugador.
-	if (destino.quema() && destino.estaLibre()) {
+	// Un paso al fuego o a un peligro dañino pide confirmación (LUZI-4 de `specs/archivo/luz-y-fuego.md`, TRAU-3 de
+	// `specs/archivo/transitabilidad-por-actor.md`): `bump` entraría y lo dañaría. No dentro del mismo peligro (BMI-3).
+	if (pideConfirmarEntrada(player, destino) && destino.estaLibre(player)) {
 		useStore.getState().setVentana({ tipo: 'entrarAlFuego', accion: 'mover', posicion: { ...destino.posicion } });
 		return;
 	}
@@ -227,6 +230,8 @@ function motivoParaNoPasar(jugador: Entidad, destino: Tile): string | undefined 
 		return atacar.motivo ?? (atacar.aviso ? `The ${ destino.actor.nombreComp?.nombre ?? destino.actor.id } is in the way.` : undefined);
 	}
 	if (destino.terreno?.cerradura) return buscarAccion(jugador, destino, 'abrirConLlave').motivo;
+	// El agua profunda sin nadar (TRAU-1 de `specs/archivo/transitabilidad-por-actor.md`).
+	if (destino.terreno?.paso && !puedePisar(jugador, destino.terreno)) return destino.terreno.paso.motivo;
 	if (destino.terreno?.tranca) return buscarAccion(jugador, destino, 'destrabar').motivo;
 	return undefined;
 }
@@ -292,9 +297,34 @@ export function atacarConfirmado(accion: AtaqueAConfirmar, posicion: PosicionLoc
 	intentar(tile, accion, { confirmado: true });
 }
 
-/** Si el jugador ve que el tile quema (uno recordado puede haberse apagado o prendido desde que lo vio). */
-function seVeQueQuema(jugador: Entidad, tile: Tile): boolean {
-	return !!jugador.visionComp?.tilesVisibles?.has(tile) && tile.quema();
+/** Si el jugador ve que el tile es peligroso para él (uno recordado puede haberse apagado o prendido desde que lo vio). */
+function seVePeligroso(jugador: Entidad, tile: Tile): boolean {
+	return !!jugador.visionComp?.tilesVisibles?.has(tile) && pideConfirmarEntrada(jugador, tile);
+}
+
+/**
+ * Si entrar al tile pide confirmación: es peligroso para el jugador (TRAU-3 de `specs/archivo/transitabilidad-por-actor.md`), salvo que
+ * ya esté en un tile con el mismo peligro (BMI-3 de `specs/archivo/barreras-magicas.md`: cruzar un pasaje inundado no pregunta en cada paso).
+ * El fuego pregunta siempre.
+ */
+function pideConfirmarEntrada(jugador: Entidad, tile: Tile): boolean {
+	if (!esPeligroso(jugador, tile)) return false;
+	if (tile.quema() || !jugador.posicion) return true;
+	const peligro = peligroPara(jugador, tile);
+	return peligroPara(jugador, Mapa.obtenerTile(jugador.posicion))?.efecto !== peligro?.efecto;
+}
+
+/** Lo que dice el fuego al entrar. */
+export const PREGUNTA_ENTRAR_AL_FUEGO = 'Walk into the fire?';
+
+/**
+ * La pregunta de la confirmación de entrar al tile (TRAU-3 de `specs/archivo/transitabilidad-por-actor.md`): la del fuego o, con un
+ * peligro dañino, su aviso (`The fumes are toxic. Step in anyway?`).
+ */
+export function preguntaParaEntrar(posicion: PosicionLocal): string {
+	const tile = Mapa.obtenerTile(posicion);
+	const peligro = tile.quema() ? undefined : peligroPara(useStore.getState().player, tile);
+	return peligro ? `${ peligro.aviso } Step in anyway?` : PREGUNTA_ENTRAR_AL_FUEGO;
 }
 
 /**

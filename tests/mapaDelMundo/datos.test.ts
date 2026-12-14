@@ -56,6 +56,10 @@ describe('el mapa de las locaciones (MAPD-2, MAPD-3)', () => {
 		expect(simbolos).toEqual({
 			granja: 'F', ermita: 'H', cueva_goblin: 'C', dungeon: 'D', cementerio: 'G', mina_abandonada: 'M', campamento_bandidos: 'B',
 			torre_en_ruinas: 'T', ruinas_antiguas: 'R', aldea: 'V', circulo_de_piedras: 'O',
+			// Las de las barreras mágicas (BML-3 y BML-4 de `specs/archivo/barreras-magicas.md`).
+			ruinas_sumergidas: 'S', pantano_maldito: 'X',
+			// MAGL-1 de `specs/archivo/contenido-magico.md`.
+			boveda_arcana: 'A',
 		});
 	});
 

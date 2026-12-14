@@ -55,6 +55,7 @@ export function describirItem(item: Item, lector: Entidad | null = useStore.getS
 			lineas.push(`Ranged: damage ${ textoDelRango(disparo.daño) }, range ${ disparo.alcance }, shoots ${ nombresDeMunicion(disparo.municion) }.`);
 		}
 		lineas.push(...(item.armaComp.modificadores ?? []).map(describirModificador));
+		lineas.push(...describirConcede(item.armaComp.concede));
 	}
 	if (item.armaduraComp) {
 		lineas.push(`Worn on ${ RANURAS_EN_FRASE[item.armaduraComp.ranura] }.`);
@@ -67,6 +68,7 @@ export function describirItem(item: Item, lector: Entidad | null = useStore.getS
 			lineas.push(`Warmth ${ abrigo > 0 ? '+' : '' }${ abrigo }.`);
 		}
 		lineas.push(...(item.armaduraComp.modificadores ?? []).map(describirModificador));
+		lineas.push(...describirConcede(item.armaduraComp.concede));
 	}
 	if (item.luzComp) {
 		lineas.push(...describirLuz(item));
@@ -174,10 +176,19 @@ function nombresDeMunicion(ids: readonly string[]): string {
 	}).join(' or ');
 }
 
+/** Lo que concede mientras está puesto (MAGU-2 de `specs/archivo/contenido-magico.md`): `While worn: water breathing.`. */
+function describirConcede(ids: readonly string[] | undefined): string[] {
+	return ids?.length ? [`While worn: ${ ids.map((id) => Efectos.obtener(id).nombre).join(', ') }.`] : [];
+}
+
 function describirUso(uso: DatosUso): string[] {
 	const lineas: string[] = [];
 	if (uso.curacion) {
 		lineas.push(`Heals ${ uso.curacion } health.`);
+	}
+	// MAGU-2 de `specs/archivo/contenido-magico.md`.
+	if (uso.mana) {
+		lineas.push(`Restores ${ uso.mana } mana.`);
 	}
 	if (uso.quitaEfectos?.length) {
 		lineas.push(`Removes: ${ uso.quitaEfectos.map((id) => Efectos.obtener(id).nombre).join(', ') }.`);

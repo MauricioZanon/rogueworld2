@@ -4,6 +4,7 @@ import { distanciaEntre } from '../../mapa/Posicion';
 import RNG from '../../utils/RNG/RNG';
 import Acciones from '../acciones/Acciones';
 import Entidad from '../Entidad';
+import { esPeligroso } from '../transitabilidad';
 import AIState from './AIState';
 import { cambiarEstado, enemigoALaVista, entrarEnCombate } from './percepcion';
 
@@ -40,7 +41,7 @@ export default class BuscandoAI implements AIState {
 		// Solo tiles libres y que no queman: `bump` no ataca ni abre puertas, y el paso siempre consume el turno.
 		const opciones = DIRECCIONES.filter((direccion) => {
 			const tile = Mapa.obtenerTile(entidad.posicion, direccion);
-			return tile.estaLibre() && !tile.quema() && distanciaEntre(tile.posicion, busqueda.centro) <= RADIO_DE_BUSQUEDA;
+			return tile.estaLibre(entidad) && !esPeligroso(entidad, tile) && distanciaEntre(tile.posicion, busqueda.centro) <= RADIO_DE_BUSQUEDA;
 		});
 		if (!opciones.length) {
 			return Acciones.esperar(entidad);

@@ -28,6 +28,8 @@ export const COSTO_DE_RANURA: Readonly<Record<Ranura, number>> = Object.freeze({
 	piernas: 4,
 	pies: 3,
 	espalda: 2,
+	cuello: 1,
+	anillo: 1,
 });
 
 /** Lo que hace falta de un item para saber dónde va: sirve con un `Item` o con una definición. */
@@ -134,6 +136,8 @@ export function ponerEquipo(actor: Entidad, item: Item): Item[] {
 	quitados.forEach((otro) => sacarEquipo(actor, ranuraDe(otro)));
 	inventario.equipo = { ...inventario.equipo, [ranura]: item };
 	modificadoresDe(item).forEach((modificador) => Stats.agregarModificador(actor, modificador));
+	// Lo que concede puede dar luz (MAGI-2 de `specs/archivo/contenido-magico.md`).
+	actualizarPortador(actor);
 	return quitados;
 }
 
@@ -147,10 +151,9 @@ export function sacarEquipo(actor: Entidad, ranura: Ranura): Item | null {
 	delete actor.inventarioComp.equipo[ranura];
 	Stats.quitarModificadores(actor, fuenteDelEquipo(item));
 	actor.inventarioComp.items.push(item);
-	if (item.encendida) {
-		item.encendida = false;
-		actualizarPortador(actor);
-	}
+	if (item.encendida) item.encendida = false;
+	// Una luz encendida o lo que concedía (MAGI-2) daban luz.
+	actualizarPortador(actor);
 	return item;
 }
 

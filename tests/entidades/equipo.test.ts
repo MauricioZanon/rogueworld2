@@ -53,8 +53,9 @@ beforeEach(() => {
 
 describe('las ranuras de cada item (EQD-3)', () => {
 
-	test('siete ranuras', () => {
-		expect(RANURAS).toEqual(['manoPrincipal', 'manoSecundaria', 'cabeza', 'torso', 'piernas', 'pies', 'espalda']);
+	// El cuello y el anillo, desde el punto 38 (MAGI-1 de `specs/archivo/contenido-magico.md`).
+	test('nueve ranuras', () => {
+		expect(RANURAS).toEqual(['manoPrincipal', 'manoSecundaria', 'cabeza', 'torso', 'piernas', 'pies', 'espalda', 'cuello', 'anillo']);
 	});
 
 	test('un arma va en la mano principal; una a dos manos ocupa las dos; una armadura, su ranura; el pan, ninguna', () => {

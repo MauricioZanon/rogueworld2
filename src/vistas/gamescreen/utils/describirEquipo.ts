@@ -16,6 +16,8 @@ export const NOMBRES_DE_RANURAS: Record<Ranura, string> = {
 	piernas: 'Legs',
 	pies: 'Feet',
 	espalda: 'Back',
+	cuello: 'Neck',
+	anillo: 'Ring',
 };
 
 /** La ranura en una frase: `No llevas nada para la cabeza.` */
@@ -27,6 +29,8 @@ export const RANURAS_EN_FRASE: Record<Ranura, string> = {
 	piernas: 'the legs',
 	pies: 'the feet',
 	espalda: 'the back',
+	cuello: 'the neck',
+	anillo: 'a finger',
 };
 
 /** Los stats que se comparan, en el orden en que se muestran: primero los de combate. */

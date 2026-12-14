@@ -19,11 +19,10 @@ import VentanaPersonaje from './VentanaPersonaje';
 import VentanaRecogerParte from './VentanaRecogerParte';
 import { Partida } from '../../../utils/partida/Partida';
 import { MensajeConsola } from '../utils/MensajeConsola';
-import { atacarConfirmado, entrarAlFuego } from '../controllers/accionesDelJugador';
+import { atacarConfirmado, entrarAlFuego, preguntaParaEntrar } from '../controllers/accionesDelJugador';
 import { preguntaComerPodrido, usarItem } from '../controllers/controlInventario';
 
 const PREGUNTA_ABANDONAR = 'Save the game and go back to the menu?';
-const PREGUNTA_ENTRAR_AL_FUEGO = 'Walk into the fire?';
 
 /** Dibuja sobre el mapa la ventana abierta del store, si hay una. */
 export default function CapaDeVentanas(): React.JSX.Element | null {
@@ -77,7 +76,7 @@ export default function CapaDeVentanas(): React.JSX.Element | null {
 		case 'entrarAlFuego':
 			return (
 				<DialogoDeConfirmacion
-					pregunta={ PREGUNTA_ENTRAR_AL_FUEGO }
+					pregunta={ preguntaParaEntrar(ventana.posicion) }
 					alResponder={ (si) => {
 						useStore.getState().setVentana(null);
 						if (si) entrarAlFuego(ventana.accion, ventana.posicion);

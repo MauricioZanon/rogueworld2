@@ -1,4 +1,5 @@
 import AldeaFactory from '../aldea/AldeaFactory';
+import BovedaArcanaFactory from '../boveda/BovedaArcanaFactory';
 import CampamentoFactory from '../campamento/CampamentoFactory';
 import CementerioFactory from '../cementerio/CementerioFactory';
 import CirculoFactory from '../circulo/CirculoFactory';
@@ -9,8 +10,10 @@ import ErmitaFactory from '../ermita/ErmitaFactory';
 import GranjaFactory from '../granja/GranjaFactory';
 import Mapa from '../Mapa';
 import MinaFactory from '../mina/MinaFactory';
+import PantanoMalditoFactory from '../pantano/PantanoMalditoFactory';
 import { PosicionLocal } from '../Posicion';
 import RuinasFactory from '../ruinas/RuinasFactory';
+import RuinasSumergidasFactory from '../sumergidas/RuinasSumergidasFactory';
 import TorreFactory from '../torre/TorreFactory';
 import { Fabrica } from './contexto';
 import { NombreDeFabrica } from './nombresDeFabricas';
@@ -40,6 +43,9 @@ export const FABRICAS: Record<NombreDeFabrica, Fabrica> = {
 	ruinas: (contexto) => new RuinasFactory(contexto).construir(),
 	aldea: (contexto) => new AldeaFactory(contexto).construir(),
 	circulo: (contexto) => new CirculoFactory(contexto).construir(),
+	sumergidas: (contexto) => new RuinasSumergidasFactory(contexto).construir(),
+	pantano: (contexto) => new PantanoMalditoFactory(contexto).construir(),
+	boveda: (contexto) => new BovedaArcanaFactory(contexto).construir(),
 };
 
 /** La posición del tile libre más cercano, como copia: las fábricas modifican la posición que reciben. */

@@ -2,7 +2,7 @@ import { Tipo } from '../../entidades/Tipos';
 import { FLAGS } from '../../types/types';
 import {
 	esquemaArma, esquemaArmadura, esquemaArrojadizo, esquemaCalor, esquemaCama, esquemaCerradura, esquemaCombate, esquemaComercio, esquemaContenedor, esquemaCualidades, esquemaDesarmar, esquemaIA, esquemaInflamable, esquemaInventario, esquemaLuzFeature,
-	esquemaLectura, esquemaLuzItem, esquemaMaestro, esquemaPergamino, esquemaMecanismo, esquemaMovimiento, esquemaNombre, esquemaRecoleccion, esquemaRender, esquemaRomper, esquemaSantuario, esquemaStats, esquemaTranca, esquemaUso,
+	esquemaLectura, esquemaLuzItem, esquemaMaestro, esquemaPergamino, esquemaMecanismo, esquemaMovimiento, esquemaNombre, esquemaPaso, esquemaPeligro, esquemaRecoleccion, esquemaRender, esquemaRomper, esquemaSantuario, esquemaStats, esquemaTranca, esquemaUso,
 	esquemaVision
 } from './componentes';
 import { z } from './zod';
@@ -54,7 +54,14 @@ export const esquemaTerreno = z.strictObject({
 	romper: esquemaRomper.optional(),
 	/** Se desarma (spec `specs/archivo/construccion-y-muebles.md`, COND-2). Sin `queda`, queda en su `pisoEquivalente`. */
 	desarmar: esquemaDesarmar.optional(),
+	/** Intransitable salvo para quien cumple alguna condición (spec `specs/archivo/transitabilidad-por-actor.md`, TRA-2): el agua profunda. */
+	paso: esquemaPaso.optional(),
+	/** Le aplica un efecto a quien entra o termina su turno ahí (PELT-1): el agua moja. */
+	peligro: esquemaPeligro.optional(),
 }).superRefine((terreno, contexto) => {
+	if (terreno.paso && !terreno.flags?.includes('INTRANSITABLE')) {
+		contexto.addIssue({ code: 'custom', path: ['paso'], message: 'solo un terreno INTRANSITABLE puede tener paso' });
+	}
 	// BARD-2: lo que tiene cerradura o tranca no se abre sin más.
 	if (terreno.cerradura && terreno.abrir !== undefined) {
 		contexto.addIssue({ code: 'custom', path: ['abrir'], message: 'una puerta con cerradura se abre con la llave: no puede tener abrir' });
@@ -117,6 +124,13 @@ export const esquemaActor = z.strictObject({
 	 */
 	recetasIniciales: z.array(esquemaId)
 		.refine((ids) => new Set(ids).size === ids.length, { error: 'una receta repetida' })
+		.optional(),
+	/**
+	 * Los hechizos que conoce desde que se crea (ids de `hechizos.json`, MAGN-1 de `specs/archivo/contenido-magico.md`), en el orden en que la
+	 * IA los prefiere: el chamán, el nigromante. Sin el campo, ninguno.
+	 */
+	hechizosIniciales: z.array(esquemaId)
+		.refine((ids) => new Set(ids).size === ids.length, { error: 'un hechizo repetido' })
 		.optional(),
 	/** Compra y vende (spec `specs/archivo/aldeas-npc-y-comercio.md`, ALDD-2): un mercader. Pide `inventarioComp`. */
 	comercio: esquemaComercio.optional(),

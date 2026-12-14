@@ -36,6 +36,16 @@ export const Mana = {
 		}
 	},
 
+	/** Le suma maná, sin pasar del máximo (la poción de maná). */
+	sumar(actor: Entidad, cantidad: number): void {
+		const total = Mana.actual(actor) + cantidad;
+		if (total >= Mana.maximo(actor)) {
+			Mana.llenar(actor);
+		} else {
+			actor.mana = total;
+		}
+	},
+
 	llenar(actor: Entidad): void {
 		delete actor.mana;
 	},

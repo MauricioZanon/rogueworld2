@@ -66,7 +66,8 @@
 								"ENCENDEDOR",
 								"ANIMAL",
 								"ROMPE_PUERTAS",
-								"LEE"
+								"LEE",
+								"NADA"
 							]
 						}
 					},
@@ -229,6 +230,7 @@
 									"huir",
 									"aDistancia",
 									"curandero",
+									"mago",
 									"deambular",
 									"rutina"
 								]
@@ -270,6 +272,29 @@
 								"enum": [
 									"walk"
 								]
+							},
+							"soloPor": {
+								"minItems": 1,
+								"type": "array",
+								"items": {
+									"type": "string",
+									"enum": [
+										"INTRANSITABLE",
+										"OPACO",
+										"PISO",
+										"SUBIDA",
+										"BAJADA",
+										"JUGADOR",
+										"ABRE_PUERTAS",
+										"AGUA",
+										"QUEMA",
+										"ENCENDEDOR",
+										"ANIMAL",
+										"ROMPE_PUERTAS",
+										"LEE",
+										"NADA"
+									]
+								}
 							}
 						},
 						"required": [
@@ -332,6 +357,13 @@
 						"pattern": "^[a-z][a-z0-9_]*$"
 					},
 					"recetasIniciales": {
+						"type": "array",
+						"items": {
+							"type": "string",
+							"pattern": "^[a-z][a-z0-9_]*$"
+						}
+					},
+					"hechizosIniciales": {
 						"type": "array",
 						"items": {
 							"type": "string",
@@ -472,7 +504,8 @@
 								"ENCENDEDOR",
 								"ANIMAL",
 								"ROMPE_PUERTAS",
-								"LEE"
+								"LEE",
+								"NADA"
 							]
 						}
 					},
@@ -614,6 +647,7 @@
 									"huir",
 									"aDistancia",
 									"curandero",
+									"mago",
 									"deambular",
 									"rutina"
 								]
@@ -650,6 +684,29 @@
 								"enum": [
 									"walk"
 								]
+							},
+							"soloPor": {
+								"minItems": 1,
+								"type": "array",
+								"items": {
+									"type": "string",
+									"enum": [
+										"INTRANSITABLE",
+										"OPACO",
+										"PISO",
+										"SUBIDA",
+										"BAJADA",
+										"JUGADOR",
+										"ABRE_PUERTAS",
+										"AGUA",
+										"QUEMA",
+										"ENCENDEDOR",
+										"ANIMAL",
+										"ROMPE_PUERTAS",
+										"LEE",
+										"NADA"
+									]
+								}
 							}
 						},
 						"additionalProperties": false
@@ -709,6 +766,13 @@
 						"pattern": "^[a-z][a-z0-9_]*$"
 					},
 					"recetasIniciales": {
+						"type": "array",
+						"items": {
+							"type": "string",
+							"pattern": "^[a-z][a-z0-9_]*$"
+						}
+					},
+					"hechizosIniciales": {
 						"type": "array",
 						"items": {
 							"type": "string",
@@ -850,7 +914,8 @@
 								"ENCENDEDOR",
 								"ANIMAL",
 								"ROMPE_PUERTAS",
-								"LEE"
+								"LEE",
+								"NADA"
 							]
 						}
 					},
@@ -992,6 +1057,7 @@
 									"huir",
 									"aDistancia",
 									"curandero",
+									"mago",
 									"deambular",
 									"rutina"
 								]
@@ -1028,6 +1094,29 @@
 								"enum": [
 									"walk"
 								]
+							},
+							"soloPor": {
+								"minItems": 1,
+								"type": "array",
+								"items": {
+									"type": "string",
+									"enum": [
+										"INTRANSITABLE",
+										"OPACO",
+										"PISO",
+										"SUBIDA",
+										"BAJADA",
+										"JUGADOR",
+										"ABRE_PUERTAS",
+										"AGUA",
+										"QUEMA",
+										"ENCENDEDOR",
+										"ANIMAL",
+										"ROMPE_PUERTAS",
+										"LEE",
+										"NADA"
+									]
+								}
 							}
 						},
 						"additionalProperties": false
@@ -1087,6 +1176,13 @@
 						"pattern": "^[a-z][a-z0-9_]*$"
 					},
 					"recetasIniciales": {
+						"type": "array",
+						"items": {
+							"type": "string",
+							"pattern": "^[a-z][a-z0-9_]*$"
+						}
+					},
+					"hechizosIniciales": {
 						"type": "array",
 						"items": {
 							"type": "string",

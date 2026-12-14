@@ -2,6 +2,7 @@ import { EspecieDelBioma } from '../../datos/esquemas/biomas';
 import Definiciones from '../../entidades/Definiciones';
 import EntidadFactory from '../../entidades/EntidadFactory';
 import { Facciones } from '../../entidades/Facciones';
+import { esPeligroso } from '../../entidades/transitabilidad';
 import { IdEntidad } from '../../types/types';
 import RNG from '../../utils/RNG/RNG';
 import { biomaDelChunk } from '../biomas/biomas';
@@ -85,8 +86,10 @@ export function poblar(chunks: readonly ChunkPos[]): void {
 		RegistroDeFauna.marcar(chunk);
 		const grupo = grupoDelChunk(chunk);
 		if (!grupo) continue;
+		const especie = Definiciones.obtener(grupo.id);
 		for (let i = 0; i < grupo.cantidad; i++) {
-			const tile = Mapa.buscarTileLibreCercano(grupo.centro, TAMAÑO_CHUNK, (candidato) => !candidato.quema());
+			// Libre para su especie y sin peligro para ella (TRAI-4 de `specs/archivo/transitabilidad-por-actor.md`): un pez, en el agua.
+			const tile = Mapa.buscarTileLibreCercano(grupo.centro, TAMAÑO_CHUNK, (candidato) => !esPeligroso(especie, candidato), especie);
 			if (!tile) break;
 			tile.actor = EntidadFactory.crearEntidad(grupo.id);
 		}

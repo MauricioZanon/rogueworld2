@@ -62,11 +62,12 @@ test('todo hechizo se puede aprender: lo enseña un grimorio, un pergamino, un m
 	});
 });
 
+// Con los de las barreras mágicas al final (BMC-3 de `specs/archivo/barreras-magicas.md`).
 test('los grimorios | enseñan lo de la spec y se leen sabiendo leer', () => {
 	expect(GRIMORIOS.map((id) => [id, Definiciones.obtener(id).lecturaComp.hechizos])).toEqual([
-		['grimorio_elementos', ['luz', 'chispa', 'dardo_de_fuego', 'rafaga_de_escarcha']],
-		['grimorio_mente', ['ojos_de_gato', 'aturdir']],
-		['grimorio_tierra', ['piel_de_piedra', 'moldear_tierra', 'temblor']],
+		['grimorio_elementos', ['luz', 'chispa', 'dardo_de_fuego', 'rafaga_de_escarcha', 'calor_interior']],
+		['grimorio_mente', ['ojos_de_gato', 'aturdir', 'romper_sello']],
+		['grimorio_tierra', ['piel_de_piedra', 'moldear_tierra', 'temblor', 'moldear_piedra']],
 		['grimorio_sombra', ['debilitar', 'toque_marchito']],
 	]);
 	GRIMORIOS.forEach((id) => expect(Definiciones.obtener(id).lecturaComp.soloDibujos).toBeFalsy());
@@ -81,9 +82,10 @@ test('los maestros | el curandero enseña los de vida y el ermitaño algunos de 
 	const ermitano = EntidadFactory.crearEntidad('ermitano' as never);
 	EventManager.reiniciar();
 
-	expect(curandero.maestro.hechizos).toEqual(['curar_heridas', 'purificar']);
+	// Con los de las barreras mágicas al final (BMC-3 de `specs/archivo/barreras-magicas.md`).
+	expect(curandero.maestro.hechizos).toEqual(['curar_heridas', 'purificar', 'respirar_bajo_el_agua']);
 	expect(curandero.maestro.skills).toContainEqual({ id: 'vida', hasta: 2 });
-	expect(ermitano.maestro.hechizos).toEqual(['luz', 'ojos_de_gato', 'aturdir', 'piel_de_piedra', 'moldear_tierra']);
+	expect(ermitano.maestro.hechizos).toEqual(['luz', 'ojos_de_gato', 'aturdir', 'piel_de_piedra', 'moldear_tierra', 'calor_interior']);
 	expect(ermitano.maestro.skills).toEqual(expect.arrayContaining([{ id: 'mente', hasta: 2 }, { id: 'tierra', hasta: 2 }]));
 	expect(ermitano.faccion).toBe('aldeanos');
 	expect(ermitano.inventarioComp.items.some((item) => item.pergaminoComp)).toBe(true);

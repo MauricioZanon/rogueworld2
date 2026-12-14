@@ -3,6 +3,7 @@ import Tile from '../../mapa/Tile';
 import { Tiempo } from '../../utils/tiempo/Tiempo';
 import { caminoConocido } from '../acciones/accionesPosibles';
 import type Entidad from '../Entidad';
+import { puedePisar } from '../transitabilidad';
 
 /**
  * El camino de un viaje del mapa del mundo (spec `specs/archivo/mapa-del-mundo.md`, MAPV-2 a MAPV-4) y por qué no se puede ir a un tile. Aparte de
@@ -50,7 +51,7 @@ export function motivoParaIrA(actor: Entidad, destino: Tile): string | undefined
 	const desde = obtenerGlobal(actor.posicion);
 	const hasta = obtenerGlobal(destino.posicion);
 	if (desde.x === hasta.x && desde.y === hasta.y) return YA_ESTA;
-	if (destino.terreno?.flags.has('INTRANSITABLE')) return SIN_LUGAR;
+	if (!puedePisar(actor, destino.terreno)) return SIN_LUGAR;
 	return caminoDelViaje(actor, destino) ? undefined : SIN_CAMINO;
 }
 

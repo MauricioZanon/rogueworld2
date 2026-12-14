@@ -43,7 +43,7 @@
 			{ "id": "venda", "cantidad": 3 }
 		],
 		"skills": { "herbolaria": 1 },
-		"recetas": ["cataplasma_milenrama"]
+		"recetas": ["cataplasma_milenrama", "mesa_alquimia", "antidoto"]
 	},
 	{
 		"id": "desertor",

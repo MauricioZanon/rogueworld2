@@ -578,6 +578,47 @@
 		}
 	},
 	{
+		"id": "pocion_respirar_agua",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "water-breathing potion"
+		},
+		"renderComp": {
+			"simbolo": "!",
+			"colorSimbolo": "#5fb8e0"
+		},
+		"peso": 0.3,
+		"valor": 40,
+		"usoComp": {
+			"verbo": "beber",
+			"efectos": [
+				"respirar_agua"
+			]
+		}
+	},
+	{
+		"id": "tonico_amargo",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "bitter tonic"
+		},
+		"renderComp": {
+			"simbolo": "!",
+			"colorSimbolo": "#9aa24a"
+		},
+		"peso": 0.3,
+		"valor": 30,
+		"usoComp": {
+			"verbo": "beber",
+			"quitaEfectos": [
+				"podredumbre"
+			],
+			"efectos": [
+				"fiebre_del_pantano"
+			]
+		}
+	},
+	{
 		"id": "venda",
 		"tipo": "ITEM",
 		"nombreComp": {
@@ -984,6 +1025,33 @@
 				},
 				{
 					"id": "hueso",
+					"cantidad": 1
+				}
+			]
+		}
+	},
+	{
+		"id": "cadaver_pez",
+		"copiaDe": "cadaver",
+		"nombreComp": {
+			"nombre": "dead fish"
+		},
+		"renderComp": {
+			"simbolo": "%",
+			"colorSimbolo": "#9cc8d8"
+		},
+		"peso": 1,
+		"recoleccion": {
+			"accion": "Clean the dead fish",
+			"gerundio": "Cleaning the dead fish",
+			"herramienta": {
+				"cualidad": "CORTAR",
+				"nivel": 1
+			},
+			"tiempo": 120,
+			"da": [
+				{
+					"id": "carne_cruda",
 					"cantidad": 1
 				}
 			]
@@ -1423,7 +1491,8 @@
 				"luz",
 				"chispa",
 				"dardo_de_fuego",
-				"rafaga_de_escarcha"
+				"rafaga_de_escarcha",
+				"calor_interior"
 			],
 			"tiempo": 7200
 		}
@@ -1444,7 +1513,8 @@
 		"lecturaComp": {
 			"hechizos": [
 				"ojos_de_gato",
-				"aturdir"
+				"aturdir",
+				"romper_sello"
 			],
 			"tiempo": 7200
 		}
@@ -1466,7 +1536,8 @@
 			"hechizos": [
 				"piel_de_piedra",
 				"moldear_tierra",
-				"temblor"
+				"temblor",
+				"moldear_piedra"
 			],
 			"tiempo": 7200
 		}
@@ -1738,6 +1809,495 @@
 		"valor": 20,
 		"pergaminoComp": {
 			"hechizo": "toque_marchito"
+		}
+	},
+	{
+		"id": "pergamino_calor_interior",
+		"copiaDe": "pergamino",
+		"nombreComp": {
+			"nombre": "scroll of inner warmth",
+			"plural": "scrolls of inner warmth"
+		},
+		"valor": 25,
+		"pergaminoComp": {
+			"hechizo": "calor_interior"
+		}
+	},
+	{
+		"id": "pergamino_respirar_bajo_el_agua",
+		"copiaDe": "pergamino",
+		"nombreComp": {
+			"nombre": "scroll of water breathing",
+			"plural": "scrolls of water breathing"
+		},
+		"valor": 30,
+		"pergaminoComp": {
+			"hechizo": "respirar_bajo_el_agua"
+		}
+	},
+	{
+		"id": "pergamino_romper_sello",
+		"copiaDe": "pergamino",
+		"nombreComp": {
+			"nombre": "scroll of break seal",
+			"plural": "scrolls of break seal"
+		},
+		"valor": 45,
+		"pergaminoComp": {
+			"hechizo": "romper_sello"
+		}
+	},
+	{
+		"id": "pergamino_moldear_piedra",
+		"copiaDe": "pergamino",
+		"nombreComp": {
+			"nombre": "scroll of shape stone",
+			"plural": "scrolls of shape stone"
+		},
+		"valor": 60,
+		"pergaminoComp": {
+			"hechizo": "moldear_piedra"
+		}
+	},
+	{
+		"id": "anillo_profundidades",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "ring of the depths"
+		},
+		"renderComp": {
+			"simbolo": "=",
+			"colorSimbolo": "#4fa8d8"
+		},
+		"peso": 0.05,
+		"valor": 150,
+		"armaduraComp": {
+			"ranura": "anillo",
+			"concede": [
+				"respirar_agua"
+			]
+		}
+	},
+	{
+		"id": "anillo_fuerza",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "ring of strength"
+		},
+		"renderComp": {
+			"simbolo": "=",
+			"colorSimbolo": "#d86a4f"
+		},
+		"peso": 0.05,
+		"valor": 120,
+		"armaduraComp": {
+			"ranura": "anillo",
+			"modificadores": [
+				{
+					"stat": "STR",
+					"tipo": "suma",
+					"valor": 2
+				}
+			]
+		}
+	},
+	{
+		"id": "anillo_proteccion",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "ring of protection"
+		},
+		"renderComp": {
+			"simbolo": "=",
+			"colorSimbolo": "#c8c8d0"
+		},
+		"peso": 0.05,
+		"valor": 90,
+		"armaduraComp": {
+			"ranura": "anillo",
+			"armadura": 1
+		}
+	},
+	{
+		"id": "amuleto_arcano",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "arcane amulet"
+		},
+		"renderComp": {
+			"simbolo": "\"",
+			"colorSimbolo": "#a070ff"
+		},
+		"peso": 0.1,
+		"valor": 140,
+		"armaduraComp": {
+			"ranura": "cuello",
+			"modificadores": [
+				{
+					"stat": "manaMaximo",
+					"tipo": "suma",
+					"valor": 10
+				},
+				{
+					"stat": "regeneracionDeMana",
+					"tipo": "suma",
+					"valor": 1
+				}
+			]
+		}
+	},
+	{
+		"id": "amuleto_buho",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "owl amulet"
+		},
+		"renderComp": {
+			"simbolo": "\"",
+			"colorSimbolo": "#d8c890"
+		},
+		"peso": 0.1,
+		"valor": 90,
+		"armaduraComp": {
+			"ranura": "cuello",
+			"modificadores": [
+				{
+					"stat": "visionEnLaOscuridad",
+					"tipo": "suma",
+					"valor": 3
+				}
+			]
+		}
+	},
+	{
+		"id": "amuleto_calor",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "amulet of warmth"
+		},
+		"renderComp": {
+			"simbolo": "\"",
+			"colorSimbolo": "#ff9040"
+		},
+		"peso": 0.1,
+		"valor": 80,
+		"armaduraComp": {
+			"ranura": "cuello",
+			"abrigo": 8
+		}
+	},
+	{
+		"id": "espada_escarcha",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "frost blade"
+		},
+		"renderComp": {
+			"simbolo": ")",
+			"colorSimbolo": "#9fd8ff"
+		},
+		"peso": 1.5,
+		"valor": 160,
+		"cualidades": {
+			"CORTAR": 1
+		},
+		"armaComp": {
+			"daño": {
+				"min": 3,
+				"max": 7
+			},
+			"skill": "armas_cortas",
+			"alGolpear": [
+				{
+					"chance": 35,
+					"efectos": [
+						"helado"
+					]
+				},
+				{
+					"chance": 25,
+					"efectos": [
+						"sangrado",
+						"herida"
+					]
+				}
+			]
+		}
+	},
+	{
+		"id": "espada_llameante",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "flame sword"
+		},
+		"renderComp": {
+			"simbolo": ")",
+			"colorSimbolo": "#ff7030"
+		},
+		"peso": 3,
+		"valor": 220,
+		"cualidades": {
+			"CORTAR": 1
+		},
+		"armaComp": {
+			"daño": {
+				"min": 3,
+				"max": 8
+			},
+			"skill": "armas_largas",
+			"alGolpear": [
+				{
+					"chance": 25,
+					"efectos": [
+						"quemado"
+					]
+				},
+				{
+					"chance": 30,
+					"efectos": [
+						"sangrado",
+						"herida"
+					]
+				}
+			],
+			"concede": [
+				"luz_magica"
+			]
+		}
+	},
+	{
+		"id": "daga_venenosa",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "venom dagger"
+		},
+		"renderComp": {
+			"simbolo": ")",
+			"colorSimbolo": "#70c040"
+		},
+		"peso": 0.5,
+		"valor": 90,
+		"cualidades": {
+			"CORTAR": 1
+		},
+		"armaComp": {
+			"daño": {
+				"min": 2,
+				"max": 6
+			},
+			"skill": "armas_cortas",
+			"alGolpear": [
+				{
+					"chance": 30,
+					"efectos": [
+						"veneno"
+					]
+				},
+				{
+					"chance": 20,
+					"efectos": [
+						"sangrado",
+						"herida"
+					]
+				}
+			]
+		},
+		"arrojadizoComp": {
+			"daño": {
+				"min": 1,
+				"max": 4
+			},
+			"alGolpear": [
+				{
+					"chance": 30,
+					"efectos": [
+						"veneno"
+					]
+				}
+			]
+		}
+	},
+	{
+		"id": "baston_arcano",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "arcane staff"
+		},
+		"renderComp": {
+			"simbolo": "/",
+			"colorSimbolo": "#a070ff"
+		},
+		"peso": 2,
+		"valor": 150,
+		"armaComp": {
+			"daño": {
+				"min": 2,
+				"max": 5
+			},
+			"skill": "contundentes",
+			"dosManos": true,
+			"modificadores": [
+				{
+					"stat": "lanzarHechizos",
+					"tipo": "suma",
+					"valor": 10
+				},
+				{
+					"stat": "manaMaximo",
+					"tipo": "suma",
+					"valor": 5
+				}
+			]
+		}
+	},
+	{
+		"id": "pico_runico",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "runic pickaxe"
+		},
+		"renderComp": {
+			"simbolo": "\\",
+			"colorSimbolo": "#8fd0ff"
+		},
+		"peso": 4,
+		"valor": 200,
+		"cualidades": {
+			"CAVAR": 3
+		},
+		"armaComp": {
+			"daño": {
+				"min": 2,
+				"max": 7
+			},
+			"skill": "contundentes",
+			"dosManos": true
+		}
+	},
+	{
+		"id": "hongo_luminoso",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "glowcap",
+			"plural": "glowcaps"
+		},
+		"renderComp": {
+			"simbolo": "%",
+			"colorSimbolo": "#7fe0d0"
+		},
+		"peso": 0.02,
+		"apilable": true,
+		"valor": 3,
+		"perecedero": 432000
+	},
+	{
+		"id": "raiz_amarga",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "bitterroot",
+			"plural": "bitterroots"
+		},
+		"renderComp": {
+			"simbolo": "%",
+			"colorSimbolo": "#a07850"
+		},
+		"peso": 0.02,
+		"apilable": true,
+		"valor": 3,
+		"perecedero": 864000
+	},
+	{
+		"id": "alga",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "strand of waterweed",
+			"plural": "strands of waterweed"
+		},
+		"renderComp": {
+			"simbolo": "%",
+			"colorSimbolo": "#4f9f6f"
+		},
+		"peso": 0.02,
+		"apilable": true,
+		"valor": 3,
+		"perecedero": 259200
+	},
+	{
+		"id": "flor_escarcha",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "frostbloom",
+			"plural": "frostblooms"
+		},
+		"renderComp": {
+			"simbolo": "%",
+			"colorSimbolo": "#cfefff"
+		},
+		"peso": 0.02,
+		"apilable": true,
+		"valor": 3,
+		"perecedero": 432000
+	},
+	{
+		"id": "pocion_mana",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "mana potion"
+		},
+		"renderComp": {
+			"simbolo": "!",
+			"colorSimbolo": "#6f7fff"
+		},
+		"peso": 0.3,
+		"valor": 30,
+		"usoComp": {
+			"verbo": "beber",
+			"mana": 15
+		}
+	},
+	{
+		"id": "pocion_calor",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "warming draught"
+		},
+		"renderComp": {
+			"simbolo": "!",
+			"colorSimbolo": "#ff8f3f"
+		},
+		"peso": 0.3,
+		"valor": 30,
+		"usoComp": {
+			"verbo": "beber",
+			"efectos": [
+				"calor_interior"
+			]
+		}
+	},
+	{
+		"id": "notas_alquimista",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "alchemist's notes",
+			"plural": "sets of alchemist's notes"
+		},
+		"renderComp": {
+			"simbolo": "?",
+			"colorSimbolo": "#c0e080"
+		},
+		"peso": 0.5,
+		"valor": 60,
+		"lecturaComp": {
+			"recetas": [
+				"mesa_alquimia",
+				"pocion_curacion",
+				"antidoto",
+				"tonico_amargo",
+				"pocion_mana",
+				"pocion_calor",
+				"pocion_respirar_agua"
+			],
+			"tiempo": 3600
 		}
 	}
 ]

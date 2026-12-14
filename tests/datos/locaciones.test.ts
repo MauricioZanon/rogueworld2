@@ -74,7 +74,12 @@ describe('RegistroDeLocaciones (LOCD-3)', () => {
 	test('después de cargar los datos | están todas, en orden', () => {
 		const ids = RegistroDeLocaciones.todos().map(({ id }) => id);
 
-		expect(ids).toEqual(['granja', 'ermita', 'cueva_goblin', 'dungeon', 'cementerio', 'mina_abandonada', 'campamento_bandidos', 'torre_en_ruinas', 'ruinas_antiguas', 'aldea', 'circulo_de_piedras']);
+		expect(ids).toEqual(['granja', 'ermita', 'cueva_goblin', 'dungeon', 'cementerio', 'mina_abandonada', 'campamento_bandidos', 'torre_en_ruinas', 'ruinas_antiguas', 'aldea', 'circulo_de_piedras',
+			// Las de las barreras mágicas (BML-3 y BML-4 de `specs/archivo/barreras-magicas.md`).
+			'ruinas_sumergidas', 'pantano_maldito',
+			// La bóveda arcana (MAGL-1 de `specs/archivo/contenido-magico.md`).
+			'boveda_arcana',
+		]);
 		expect(RegistroDeLocaciones.obtener('granja').nombre).toBe('abandoned farm');
 		expect(RegistroDeLocaciones.existe('castillo')).toBe(false);
 	});

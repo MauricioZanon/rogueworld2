@@ -5,6 +5,7 @@ import { Eventos } from '../../utils/eventos/Eventos';
 import Morir from '../acciones/Morir';
 import type Entidad from '../Entidad';
 import { Stats } from '../stats/stats';
+import { efectosConcedidos } from './concedidos';
 import { actualizarPortador } from './luzDeEfectos';
 import { RegistroDeEfectos } from './RegistroDeEfectos';
 
@@ -43,8 +44,9 @@ export const Efectos = {
 		return entidad.efectos ?? [];
 	},
 
+	/** Si tiene el efecto: activo o concedido por algo que tiene puesto (MAGI-2 de `specs/archivo/contenido-magico.md`). */
 	tiene(entidad: Entidad, id: string): boolean {
-		return Efectos.activos(entidad).some((activo) => activo.id === id);
+		return Efectos.activos(entidad).some((activo) => activo.id === id) || efectosConcedidos(entidad).includes(id);
 	},
 
 	/**

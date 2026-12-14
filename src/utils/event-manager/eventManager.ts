@@ -1,6 +1,7 @@
 import { Actividades } from '../../entidades/actividades/Actividades';
 import { Efectos } from '../../entidades/efectos/Efectos';
 import { Fuego } from '../../entidades/fuego/Fuego';
+import { sufrirPeligro } from '../../entidades/peligros';
 import { avanzarLuces } from '../../entidades/luces';
 import Entidad from '../../entidades/Entidad';
 import { Necesidades } from '../../entidades/necesidades/Necesidades';
@@ -304,6 +305,8 @@ export namespace EventManager {
 		regenerar(entidad, costo);
 		// Termina el turno en el fuego o en una fogata: se quema (o se le renueva la quemadura) antes de sus efectos.
 		Fuego.quemarSiHaceFalta(entidad);
+		// Y en el agua, se moja (PELT-3 de `specs/archivo/transitabilidad-por-actor.md`).
+		sufrirPeligro(entidad);
 		Efectos.avanzar(entidad, costo);
 		Necesidades.avanzar(entidad, costo);
 		// Un efecto (el veneno) o una necesidad (la sed) lo pueden haber matado: `Morir` lo desactivó.

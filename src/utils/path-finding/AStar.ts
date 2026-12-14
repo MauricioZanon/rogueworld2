@@ -2,6 +2,8 @@ import { Direcciones } from '../../mapa/Direcciones';
 import Mapa from '../../mapa/Mapa';
 import { PosicionGlobal, obtenerLocal } from '../../mapa/Posicion';
 import Tile from '../../mapa/Tile';
+import type Entidad from '../../entidades/Entidad';
+import { puedePisar } from '../../entidades/transitabilidad';
 
 /** Alcanza para cruzar la pantalla con desvíos. El mundo es infinito: sin un límite, un destino inalcanzable cuelga el juego. */
 export const MAX_NODOS_POR_DEFECTO = 2000;
@@ -23,6 +25,11 @@ export type OpcionesAStar = {
 	 * jugador recuerda, que siempre está en chunks generados (MAPV-2 de `specs/archivo/mapa-del-mundo.md`).
 	 */
 	soloChunksGenerados?: boolean,
+	/**
+	 * Para quién es el camino (TRA-7 de `specs/archivo/transitabilidad-por-actor.md`): pisa lo que `puedePisar` (un nadador, el agua
+	 * profunda; un pez, solo el agua). Sin él, lo que no es `INTRANSITABLE`.
+	 */
+	actor?: Entidad,
 };
 
 /**
@@ -34,7 +41,8 @@ export type OpcionesAStar = {
  * si el destino es el origen o es intransitable, o si la búsqueda revisa más de `maxNodos` tiles.
  */
 export function aStar(origen: PosicionGlobal, destino: PosicionGlobal, opciones: OpcionesAStar = {}): PosicionGlobal[] | null {
-	const { maxNodos = MAX_NODOS_POR_DEFECTO, puedePasar = () => true, abrePuertas = false, atravesar, soloChunksGenerados = false } = opciones;
+	const { maxNodos = MAX_NODOS_POR_DEFECTO, puedePasar = () => true, abrePuertas = false, atravesar, soloChunksGenerados = false, actor } = opciones;
+	const pisa = (tile: Tile): boolean => (actor ? puedePisar(actor, tile.terreno) : !tile.terreno.flags.has('INTRANSITABLE'));
 	/** El costo de entrar al tile desde `desde`, o `null` si no se puede. */
 	const costoDeEntrar = (posicion: PosicionGlobal, desde: PosicionGlobal): number | null => {
 		const local = obtenerLocal(posicion);
@@ -43,7 +51,7 @@ export function aStar(origen: PosicionGlobal, destino: PosicionGlobal, opciones:
 		if (!puedePasar(tile)) return null;
 		const costo = tile.terreno.costoMovimiento ?? 1;
 		if (abrePuertas && tile.terreno.abrir) return costo + 1;
-		if (!tile.terreno.flags.has('INTRANSITABLE')) return costo;
+		if (pisa(tile)) return costo;
 		const extra = atravesar?.(tile, desde) ?? null;
 		return extra === null ? null : costo + extra;
 	};

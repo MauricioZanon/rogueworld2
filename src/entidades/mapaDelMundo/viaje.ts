@@ -6,6 +6,7 @@ import { ChunkPos, obtenerGlobal, PosicionGlobal } from '../../mapa/Posicion';
 import Tile from '../../mapa/Tile';
 import { Actividades } from '../actividades/Actividades';
 import type Entidad from '../Entidad';
+import { puedePisar } from '../transitabilidad';
 import { NO_ESTUVO, OTRO_NIVEL, SIN_LUGAR, YA_ESTA, caminoDelViaje, motivoParaIrA } from './caminoDelViaje';
 import { conoceLaLocacion, estaExplorado } from './conocimiento';
 
@@ -42,7 +43,7 @@ export function destinoEnElChunk(actor: Entidad, chunk: ChunkPos): Tile | null {
 	let mejor: Tile | null = null;
 	let distanciaMejor = Infinity;
 	for (const tile of Mapa.obtenerChunk(chunk).obtenerTiles()) {
-		if (!memoria.has(tile) || tile.terreno?.flags.has('INTRANSITABLE')) continue;
+		if (!memoria.has(tile) || !puedePisar(actor, tile.terreno)) continue;
 		const { x, y } = obtenerGlobal(tile.posicion);
 		const distancia = ((x - objetivo.x) ** 2) + ((y - objetivo.y) ** 2);
 		if (distancia < distanciaMejor) {

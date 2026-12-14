@@ -1,4 +1,5 @@
 import Entidad from '../entidades/Entidad';
+import { puedePisar } from '../entidades/transitabilidad';
 import type Item from '../entidades/Item';
 import { Tipo } from '../entidades/Tipos';
 import { mezclarColores, VARIACION_MAXIMA_FONDO } from '../utils/colores/colores';
@@ -186,9 +187,13 @@ export default class Tile {
 		return parte;
 	}
 
-	/** Un actor puede entrar: el terreno es transitable y no hay otro actor. */
-	public estaLibre(): boolean {
-		return !this._actor && !this._terreno?.flags.has('INTRANSITABLE');
+	/**
+	 * Un actor puede entrar: no hay otro actor y el terreno es transitable. Con `actor`, transitable para él (`puedePisar`, TRA-5
+	 * de `specs/archivo/transitabilidad-por-actor.md`: un nadador, el agua profunda); sin él, sin `INTRANSITABLE`.
+	 */
+	public estaLibre(actor?: Entidad): boolean {
+		if (this._actor) return false;
+		return actor ? puedePisar(actor, this._terreno) : !this._terreno?.flags.has('INTRANSITABLE');
 	}
 
 	/** Quema a quien está en él: tiene una feature con `QUEMA` (el fuego, la fogata; spec `specs/archivo/luz-y-fuego.md`). */

@@ -4,6 +4,7 @@ import { RANURAS_DE_ARMADURA } from '../../entidades/ranuras';
 import { RADIO_MAXIMO_DE_LUZ } from '../../mapa/fuentesDeLuz';
 import { NIVEL_MAXIMO_DE_SKILL } from '../../entidades/skills/niveles';
 import { ATRIBUTOS, STATS_DERIVADOS } from '../../entidades/stats/tipos';
+import { FLAGS } from '../../types/types';
 import { z } from './zod';
 
 /**
@@ -129,6 +130,11 @@ export const esquemaArma = z.strictObject({
 	disparo: esquemaDisparo.optional(),
 	/** Lo que hace un golpe con ella además del daño (la daga sangra). */
 	alGolpear: esquemaAlGolpear.optional(),
+	/**
+	 * Los efectos que el actor tiene mientras la lleva puesta (ids de `efectos.json`, MAGI-2 de `specs/archivo/contenido-magico.md`): no
+	 * vencen ni se guardan. Se validan al cargar: no perjudiciales, sin modificadores ni daño o curación periódicos.
+	 */
+	concede: z.array(z.string()).min(1).refine((ids) => new Set(ids).size === ids.length, { error: 'un efecto repetido' }).optional(),
 });
 
 /** Un item que se arroja bien (la piedra, la daga, la lanza). Sin él, se arroja con `DAÑO_ARROJADO_POR_DEFECTO`. */
@@ -158,6 +164,11 @@ export const esquemaArmadura = z.strictObject({
 	 * `aplica: equipo`): el escudo, `escudos`. Sin el campo, ninguna.
 	 */
 	skill: z.string().optional(),
+	/**
+	 * Los efectos que el actor tiene mientras la lleva puesta (ids de `efectos.json`, MAGI-2 de `specs/archivo/contenido-magico.md`): no
+	 * vencen ni se guardan. Se validan al cargar: no perjudiciales, sin modificadores ni daño o curación periódicos.
+	 */
+	concede: z.array(z.string()).min(1).refine((ids) => new Set(ids).size === ids.length, { error: 'un efecto repetido' }).optional(),
 });
 
 /** Cómo se nombra la acción de usar un item: `Comer`, `Beber` o `Usar` (ver `acciones/Usar.ts`). */
@@ -174,6 +185,8 @@ export const esquemaUso = z.strictObject({
 	}),
 	/** Vida que devuelve en el momento, sin pasar de la máxima. */
 	curacion: z.number().positive().optional(),
+	/** Maná que devuelve en el momento, sin pasar del máximo (MAGA-2 de `specs/archivo/contenido-magico.md`): la poción de maná. */
+	mana: z.number().positive().optional(),
 	/** Los efectos que aplica (ids de `efectos.json`). */
 	efectos: z.array(z.string()).optional(),
 	/** Los efectos que quita, si los tiene (el antídoto: `veneno`). */
@@ -186,9 +199,9 @@ export const esquemaUso = z.strictObject({
 	 */
 	tiempo: z.number().positive().optional(),
 }).refine((uso) => (
-	uso.curacion !== undefined || !!uso.efectos?.length || !!uso.quitaEfectos?.length || Object.keys(uso.alivia ?? {}).length > 0
+	uso.curacion !== undefined || uso.mana !== undefined || !!uso.efectos?.length || !!uso.quitaEfectos?.length || Object.keys(uso.alivia ?? {}).length > 0
 ), {
-	error: 'no hace nada: tiene que tener curacion, efectos, quitaEfectos o alivia',
+	error: 'no hace nada: tiene que tener curacion, mana, efectos, quitaEfectos o alivia',
 }).refine((uso) => uso.tiempo === undefined || uso.verbo !== 'usar', {
 	error: 'solo se come o se bebe despacio: tiempo pide el verbo comer o beber',
 	path: ['tiempo'],
@@ -473,6 +486,38 @@ export const esquemaMaestro = z.strictObject({
 
 export const esquemaMovimiento = z.strictObject({
 	tipoMovimiento: z.enum(['walk']),
+	/**
+	 * Solo pisa terrenos con alguno de estos flags (spec `specs/archivo/transitabilidad-por-actor.md`, TRA-3): el pez, `AGUA`. Sin el
+	 * campo, cualquiera que pueda pisar.
+	 */
+	soloPor: z.array(z.enum(FLAGS)).min(1).optional(),
+});
+
+/**
+ * Una condición que cumple un actor (TRA-1 de `specs/archivo/transitabilidad-por-actor.md`): tener un flag (de su definición, su raza o
+ * sus traits) o un efecto activo (el id se valida al cargar).
+ */
+export const esquemaCondicion = z.union([
+	z.strictObject({ flag: z.enum(FLAGS) }),
+	z.strictObject({ efecto: z.string() }),
+]);
+
+/**
+ * Un terreno intransitable que deja pasar a quien cumple alguna condición (TRA-2), con el motivo para el que no puede. Sin `con`, no
+ * pasa nadie: una barrera que solo abre la magia, y el motivo dice qué es (BMS-1 de `specs/archivo/barreras-magicas.md`).
+ */
+export const esquemaPaso = z.strictObject({
+	con: z.array(esquemaCondicion).min(1).optional(),
+	/** Para el jugador que no puede pasar: `You can't swim.` */
+	motivo: z.string().min(1),
+});
+
+/** El peligro de un terreno (PELT-1): el efecto que le aplica a quien entra o termina su turno ahí, salvo que cumpla `salvo`. */
+export const esquemaPeligro = z.strictObject({
+	efecto: z.string(),
+	salvo: z.array(esquemaCondicion).min(1).optional(),
+	/** Para el jugador: `You'll get soaked.` */
+	aviso: z.string().min(1),
 });
 
 /** Una pila del inventario inicial: el id del item y cuántas unidades. */
@@ -534,5 +579,8 @@ export type DatosIA = z.infer<typeof esquemaIA>;
 export type DatosComercio = z.infer<typeof esquemaComercio>;
 export type DatosMaestro = z.infer<typeof esquemaMaestro>;
 export type DatosMovimiento = z.infer<typeof esquemaMovimiento>;
+export type DatosCondicion = z.infer<typeof esquemaCondicion>;
+export type DatosPaso = z.infer<typeof esquemaPaso>;
+export type DatosPeligro = z.infer<typeof esquemaPeligro>;
 export type DatosInventario = z.infer<typeof esquemaInventario>;
 export type DatosItemInicial = z.infer<typeof esquemaItemInicial>;

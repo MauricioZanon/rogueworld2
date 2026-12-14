@@ -188,7 +188,7 @@ describe('el inventario (APHI-3)', () => {
 		aprenderHechizos(jugador, ['luz']);
 
 		expect(describirItem(grimorio, jugador)).toContain(
-			'Teaches spells: light (known), kindle, fire dart, frost blast (needs elements 1).'
+			'Teaches spells: light (known), kindle, fire dart, frost blast (needs elements 1), inner warmth.'
 		);
 	});
 
@@ -214,7 +214,8 @@ describe('las lecciones (APHI-4)', () => {
 
 		const hechizos = opcionesDeLecciones(curandero.posicion).filter(({ grupo }) => grupo === 'Spells');
 
-		expect(hechizos.map(({ texto }) => texto)).toEqual(['Spell: mend wounds (40 c)', 'Spell: cleanse (60 c)']);
+		// Respirar bajo el agua, desde las barreras mágicas (BMC-3 de `specs/archivo/barreras-magicas.md`).
+		expect(hechizos.map(({ texto }) => texto)).toEqual(['Spell: mend wounds (40 c)', 'Spell: cleanse (60 c)', 'Spell: water breathing (50 c)']);
 		expect(hechizos[0].motivo).toBeUndefined();
 
 		act(() => aprenderDe(curandero.posicion, 'hechizo:curar_heridas'));

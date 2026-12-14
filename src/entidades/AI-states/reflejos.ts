@@ -4,6 +4,7 @@ import { motivoParaNoUsar } from '../acciones/Usar';
 import Entidad from '../Entidad';
 import { Stats } from '../stats/stats';
 import { itemParaCurar, necesitaCura } from './consumibles';
+import { hechizoParaCurarse } from './magiaDeLaIA';
 import { cambiarEstado } from './percepcion';
 
 /**
@@ -20,13 +21,15 @@ export function debeHuir(actor: Entidad): boolean {
 }
 
 /**
- * Si el actor necesita curarse y lleva algo que le sirve, lo usa (HUI-6) y devuelve si consumió el turno; si no, `null`.
+ * Si el actor necesita curarse y lleva algo que le sirve, lo usa (HUI-6) y devuelve si consumió el turno; si no tiene un item
+ * que le sirva, se lanza un hechizo que lo cure (MAGN-3 de `specs/archivo/contenido-magico.md`); si no, `null`.
  */
 export function curarse(actor: Entidad): boolean | null {
 	if (!necesitaCura(actor)) return null;
 	const item = itemParaCurar(actor, actor);
-	if (!item || motivoParaNoUsar(actor, item)) return null;
-	return Acciones.usar(actor, item);
+	if (item && !motivoParaNoUsar(actor, item)) return Acciones.usar(actor, item);
+	const hechizo = hechizoParaCurarse(actor);
+	return hechizo ? Acciones.lanzar(actor, { hechizo: hechizo.id }) : null;
 }
 
 /**

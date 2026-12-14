@@ -137,6 +137,7 @@ describe('el contenido (TRC-1, TRC-2)', () => {
 			['sueno_liviano', 'light sleeper', 1],
 			['piel_gruesa', 'thick skin', 2],
 			['sangre_de_forja', 'forge-blooded', 1],
+			['nadador', 'swimmer', 1],
 			['fragil', 'frail', -2],
 			['miope', 'near-sighted', -1],
 			['torpe', 'clumsy', -2],

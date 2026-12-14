@@ -621,6 +621,72 @@
 		]
 	},
 	{
+		"id": "rastrillo_sellado",
+		"copiaDe": "rastrillo_cerrado",
+		"nombreComp": {
+			"nombre": "sealed portcullis"
+		},
+		"renderComp": {
+			"colorSimbolo": "#b48ce0",
+			"colorFondo": "#2e2440ff"
+		},
+		"paso": {
+			"motivo": "A magic seal holds the portcullis down."
+		}
+	},
+	{
+		"id": "puerta_sellada",
+		"tipo": "TERRENO",
+		"nombreComp": {
+			"nombre": "sealed door"
+		},
+		"renderComp": {
+			"simbolo": "+",
+			"colorSimbolo": "#c39cf0",
+			"colorFondo": "#3a2556ff"
+		},
+		"flags": [
+			"INTRANSITABLE",
+			"OPACO"
+		],
+		"paso": {
+			"motivo": "A magic seal holds the door shut."
+		}
+	},
+	{
+		"id": "roca_viva",
+		"copiaDe": "pared",
+		"nombreComp": {
+			"nombre": "living rock"
+		},
+		"renderComp": {
+			"colorSimbolo": "#7d7f8c",
+			"colorFondo": "#3c3d47ff"
+		},
+		"pisoEquivalente": "piso_piedra",
+		"paso": {
+			"motivo": "This rock is too hard for any ordinary tool."
+		},
+		"recoleccion": {
+			"accion": "Dig through the living rock",
+			"gerundio": "Digging through living rock",
+			"herramienta": {
+				"cualidad": "CAVAR",
+				"nivel": 3
+			},
+			"tiempo": 600,
+			"da": [
+				{
+					"id": "piedra",
+					"cantidad": {
+						"min": 2,
+						"max": 4
+					}
+				}
+			]
+		}
+	},
+	{
 		"id": "agua_poco_profunda",
 		"tipo": "TERRENO",
 		"nombreComp": {
@@ -634,7 +700,11 @@
 		"flags": [
 			"AGUA"
 		],
-		"costoMovimiento": 2
+		"costoMovimiento": 2,
+		"peligro": {
+			"efecto": "mojado",
+			"aviso": "You'll get wet."
+		}
 	},
 	{
 		"id": "agua_profunda",
@@ -650,7 +720,60 @@
 		"flags": [
 			"INTRANSITABLE",
 			"AGUA"
-		]
+		],
+		"costoMovimiento": 3,
+		"paso": {
+			"con": [
+				{
+					"flag": "NADA"
+				},
+				{
+					"efecto": "respirar_agua"
+				}
+			],
+			"motivo": "You can't swim."
+		},
+		"peligro": {
+			"efecto": "mojado",
+			"aviso": "You'll get soaked."
+		}
+	},
+	{
+		"id": "agua_sumergida",
+		"tipo": "TERRENO",
+		"nombreComp": {
+			"nombre": "flooded passage"
+		},
+		"renderComp": {
+			"simbolo": "≈",
+			"colorSimbolo": "#3c6fb0",
+			"colorFondo": "#0a1c3aff"
+		},
+		"flags": [
+			"INTRANSITABLE",
+			"AGUA"
+		],
+		"costoMovimiento": 3,
+		"paso": {
+			"con": [
+				{
+					"flag": "NADA"
+				},
+				{
+					"efecto": "respirar_agua"
+				}
+			],
+			"motivo": "You can't swim."
+		},
+		"peligro": {
+			"efecto": "ahogo",
+			"salvo": [
+				{
+					"efecto": "respirar_agua"
+				}
+			],
+			"aviso": "There's no air down there: you'll have to hold your breath."
+		}
 	},
 	{
 		"id": "piso_arena",
@@ -675,6 +798,29 @@
 			"colorFondo": "#3b2f20ff"
 		},
 		"costoMovimiento": 2
+	},
+	{
+		"id": "barro_maldito",
+		"copiaDe": "piso_barro",
+		"nombreComp": {
+			"nombre": "cursed mire"
+		},
+		"renderComp": {
+			"colorSimbolo": "#8f9a4a",
+			"colorFondo": "#2c2a1aff"
+		},
+		"peligro": {
+			"efecto": "fiebre_del_pantano",
+			"salvo": [
+				{
+					"efecto": "fiebre_del_pantano"
+				},
+				{
+					"efecto": "podredumbre"
+				}
+			],
+			"aviso": "The cursed mire will make you sick."
+		}
 	},
 	{
 		"id": "piso_nieve",

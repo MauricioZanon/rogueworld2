@@ -66,7 +66,8 @@
 								"ENCENDEDOR",
 								"ANIMAL",
 								"ROMPE_PUERTAS",
-								"LEE"
+								"LEE",
+								"NADA"
 							]
 						}
 					},
@@ -255,6 +256,13 @@
 									],
 									"additionalProperties": false
 								}
+							},
+							"concede": {
+								"minItems": 1,
+								"type": "array",
+								"items": {
+									"type": "string"
+								}
 							}
 						},
 						"required": [
@@ -274,7 +282,9 @@
 									"torso",
 									"piernas",
 									"pies",
-									"espalda"
+									"espalda",
+									"cuello",
+									"anillo"
 								]
 							},
 							"armadura": {
@@ -340,6 +350,13 @@
 							},
 							"skill": {
 								"type": "string"
+							},
+							"concede": {
+								"minItems": 1,
+								"type": "array",
+								"items": {
+									"type": "string"
+								}
 							}
 						},
 						"required": [
@@ -359,6 +376,10 @@
 								]
 							},
 							"curacion": {
+								"type": "number",
+								"exclusiveMinimum": 0
+							},
+							"mana": {
 								"type": "number",
 								"exclusiveMinimum": 0
 							},
@@ -707,7 +728,8 @@
 								"ENCENDEDOR",
 								"ANIMAL",
 								"ROMPE_PUERTAS",
-								"LEE"
+								"LEE",
+								"NADA"
 							]
 						}
 					},
@@ -883,6 +905,13 @@
 									],
 									"additionalProperties": false
 								}
+							},
+							"concede": {
+								"minItems": 1,
+								"type": "array",
+								"items": {
+									"type": "string"
+								}
 							}
 						},
 						"additionalProperties": false
@@ -898,7 +927,9 @@
 									"torso",
 									"piernas",
 									"pies",
-									"espalda"
+									"espalda",
+									"cuello",
+									"anillo"
 								]
 							},
 							"armadura": {
@@ -964,6 +995,13 @@
 							},
 							"skill": {
 								"type": "string"
+							},
+							"concede": {
+								"minItems": 1,
+								"type": "array",
+								"items": {
+									"type": "string"
+								}
 							}
 						},
 						"additionalProperties": false
@@ -980,6 +1018,10 @@
 								]
 							},
 							"curacion": {
+								"type": "number",
+								"exclusiveMinimum": 0
+							},
+							"mana": {
 								"type": "number",
 								"exclusiveMinimum": 0
 							},
@@ -1302,7 +1344,8 @@
 								"ENCENDEDOR",
 								"ANIMAL",
 								"ROMPE_PUERTAS",
-								"LEE"
+								"LEE",
+								"NADA"
 							]
 						}
 					},
@@ -1478,6 +1521,13 @@
 									],
 									"additionalProperties": false
 								}
+							},
+							"concede": {
+								"minItems": 1,
+								"type": "array",
+								"items": {
+									"type": "string"
+								}
 							}
 						},
 						"additionalProperties": false
@@ -1493,7 +1543,9 @@
 									"torso",
 									"piernas",
 									"pies",
-									"espalda"
+									"espalda",
+									"cuello",
+									"anillo"
 								]
 							},
 							"armadura": {
@@ -1559,6 +1611,13 @@
 							},
 							"skill": {
 								"type": "string"
+							},
+							"concede": {
+								"minItems": 1,
+								"type": "array",
+								"items": {
+									"type": "string"
+								}
 							}
 						},
 						"additionalProperties": false
@@ -1575,6 +1634,10 @@
 								]
 							},
 							"curacion": {
+								"type": "number",
+								"exclusiveMinimum": 0
+							},
+							"mana": {
 								"type": "number",
 								"exclusiveMinimum": 0
 							},

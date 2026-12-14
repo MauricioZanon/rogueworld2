@@ -100,17 +100,17 @@ afterEach(() => dejarDeEscuchar());
 
 describe('la ventana de equipo (EQI-1, EQI-2)', () => {
 
-	test('e | abre la ventana con las siete ranuras, con letras, y la mano principal vacía', () => {
+	test('e | abre la ventana con las nueve ranuras, con letras, y la mano principal vacía', () => {
 		renderizar();
 		const turno = jugador.aiComp.proximoTurno;
 
 		teclear('e');
 
 		const opciones = within(ventanaEquipo()).getAllByRole('option');
-		expect(opciones).toHaveLength(7);
+		expect(opciones).toHaveLength(9);
 		expect(ranura(/Main hand/)).toHaveTextContent('a)');
 		expect(ranura(/Main hand/)).toHaveTextContent(/empty/);
-		['Off hand', 'Head', 'Torso', 'Legs', 'Feet', 'Back'].forEach((nombre) => {
+		['Off hand', 'Head', 'Torso', 'Legs', 'Feet', 'Back', 'Neck', 'Ring'].forEach((nombre) => {
 			expect(ranura(new RegExp(nombre))).toBeInTheDocument();
 		});
 		expect(ventanaEquipo()).toHaveTextContent(/Attack 1–4/);

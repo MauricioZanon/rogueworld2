@@ -4,6 +4,7 @@ import { PosicionLocal, distanciaEntre } from '../../mapa/Posicion';
 import RNG from '../../utils/RNG/RNG';
 import Acciones from '../acciones/Acciones';
 import Entidad from '../Entidad';
+import { esPeligroso } from '../transitabilidad';
 import AIState from './AIState';
 import { CHANCE_DE_DAR_UN_PASO } from './DeambularAI';
 import { siguientePaso } from './MeleeCombatAI';
@@ -62,7 +63,7 @@ function pasear(entidad: Entidad, centro: PosicionLocal | undefined): boolean {
 	}
 	const opciones = DIRECCIONES.filter((direccion) => {
 		const tile = Mapa.obtenerTile(entidad.posicion, direccion);
-		return tile.estaLibre() && !tile.quema() && (!centro || distanciaEntre(tile.posicion, centro) <= RADIO_DE_TRABAJO);
+		return tile.estaLibre(entidad) && !esPeligroso(entidad, tile) && (!centro || distanciaEntre(tile.posicion, centro) <= RADIO_DE_TRABAJO);
 	});
 	if (!opciones.length) {
 		return Acciones.esperar(entidad);

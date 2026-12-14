@@ -22,14 +22,17 @@ function nivelDe(actor: Entidad, skill: string): number {
 	return nivelDeExperiencia(actor.skills?.[skill] ?? 0);
 }
 
-/** Si el actor conoce el hechizo (CONH-2): es de su trasfondo o lo aprendió. */
+/**
+ * Si el actor conoce el hechizo (CONH-2): es de su trasfondo, de su definición (`hechizosIniciales`, MAGN-1 de
+ * `specs/archivo/contenido-magico.md`) o lo aprendió.
+ */
 export function conoceHechizo(actor: Entidad, id: string): boolean {
-	return !!trasfondoDe(actor)?.hechizos?.includes(id) || !!actor.hechizosAprendidos?.includes(id);
+	return !!trasfondoDe(actor)?.hechizos?.includes(id) || !!actor.hechizosIniciales?.includes(id) || !!actor.hechizosAprendidos?.includes(id);
 }
 
-/** Los hechizos que conoce (CONH-2): los de su trasfondo y después los aprendidos, en ese orden, sin repetir. */
+/** Los hechizos que conoce (CONH-2): los de su trasfondo, los de su definición y después los aprendidos, en ese orden, sin repetir. */
 export function hechizosConocidos(actor: Entidad): DatosHechizo[] {
-	const ids = [...new Set([...(trasfondoDe(actor)?.hechizos ?? []), ...(actor.hechizosAprendidos ?? [])])];
+	const ids = [...new Set([...(trasfondoDe(actor)?.hechizos ?? []), ...(actor.hechizosIniciales ?? []), ...(actor.hechizosAprendidos ?? [])])];
 	return ids.filter((id) => RegistroDeHechizos.existe(id)).map((id) => RegistroDeHechizos.obtener(id));
 }
 

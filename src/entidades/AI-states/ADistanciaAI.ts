@@ -5,6 +5,7 @@ import Tile from '../../mapa/Tile';
 import Acciones from '../acciones/Acciones';
 import { armaADistancia, motivoParaNoDisparar, municionPara } from '../distancia';
 import Entidad from '../Entidad';
+import { esPeligroso } from '../transitabilidad';
 import AIState from './AIState';
 import { perseguir } from './MeleeCombatAI';
 import { enemigosALaVista } from './percepcion';
@@ -68,7 +69,7 @@ function cambiarDeArma(entidad: Entidad): boolean | null {
 function pasoDeRetirada(entidad: Entidad, enemigos: Entidad[]): Tile | null {
 	for (const direccion of DIRECCIONES) {
 		const tile = Mapa.obtenerTile(entidad.posicion, direccion);
-		if (tile.estaLibre() && !tile.quema() && enemigos.every((enemigo) => distanciaEntre(tile.posicion, enemigo.posicion) > 1)) {
+		if (tile.estaLibre(entidad) && !esPeligroso(entidad, tile) && enemigos.every((enemigo) => distanciaEntre(tile.posicion, enemigo.posicion) > 1)) {
 			return tile;
 		}
 	}

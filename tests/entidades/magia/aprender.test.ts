@@ -238,14 +238,15 @@ describe('guardar y cargar (CONH-8)', () => {
 
 describe('leer grimorios y estudiar pergaminos (punto 2)', () => {
 
-	test('el grimorio de los elementos | enseña luz, chispa y dardo de fuego, no la ráfaga; queda; con elementos 1, la enseña', () => {
+	// Calor interior, desde las barreras mágicas (BMC-3 de `specs/archivo/barreras-magicas.md`).
+	test('el grimorio de los elementos | enseña luz, chispa, dardo de fuego y calor interior, no la ráfaga; queda; con elementos 1, la enseña', () => {
 		const grimorio = darle('grimorio_elementos');
 		const eventos = escuchar('aprenderHechizos');
 
 		expect(leer(grimorio)).toBe(true);
 		avanzarMientrasHaga();
 
-		expect(jugador.hechizosAprendidos).toEqual(['luz', 'chispa', 'dardo_de_fuego']);
+		expect(jugador.hechizosAprendidos).toEqual(['luz', 'chispa', 'dardo_de_fuego', 'calor_interior']);
 		expect(eventos).toHaveLength(1);
 		expect(eventos[0].libro).toBe(grimorio);
 		expect(jugador.inventarioComp.items).toContain(grimorio);

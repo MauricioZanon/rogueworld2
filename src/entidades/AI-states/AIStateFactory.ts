@@ -4,6 +4,7 @@ import BuscandoAI from './BuscandoAI';
 import CuranderoAI from './CuranderoAI';
 import DeambularAI from './DeambularAI';
 import HuirAI from './HuirAI';
+import MagoAI from './MagoAI';
 import MeleeCombatAI from './MeleeCombatAI';
 import PlayerAI from './PlayerAI';
 import QuietoAI from './QuietoAI';
@@ -37,6 +38,8 @@ export namespace AIStateFactory {
 				return new ADistanciaAI();
 			case 'curandero':
 				return new CuranderoAI();
+			case 'mago':
+				return new MagoAI();
 			case 'deambular':
 				return new DeambularAI();
 			case 'rutina':

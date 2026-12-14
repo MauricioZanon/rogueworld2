@@ -2,6 +2,7 @@ import Actor from '../../entidades/Actor';
 import EntidadFactory from '../../entidades/EntidadFactory';
 import { IdEntidad } from '../../types/types';
 import RNG from '../../utils/RNG/RNG';
+import { botin } from '../locaciones/botin';
 import { ContextoDeFabrica } from '../locaciones/contexto';
 import { ItemDelPlano, Plano } from '../locaciones/plano';
 import Mapa from '../Mapa';
@@ -21,7 +22,8 @@ const DISTANCIA_DE_LOS_ZOMBIS = 6;
  * Una mina abandonada (spec `specs/archivo/locaciones-procedurales.md`, LOCN-6). En la superficie, un cobertizo de madera con la escalera; abajo,
  * una galería de este a oeste (de `10 + 2 × nivel` tiles hacia cada lado) con ramales al norte y al sur que terminan en
  * cámaras de 3 × 3, vetas de hierro en las paredes, un pico tirado, el ramal más alejado tapado por un derrumbe (con un farol,
- * aceite y mineral en su cámara) y `1 + nivel` zombis lejos de la escalera. Bajo tierra solo excava lo intransitable.
+ * aceite y mineral en su cámara) y `1 + nivel` zombis lejos de la escalera. Al final de la galería, una cámara en roca viva
+ * (spec `specs/archivo/barreras-magicas.md`, BML-2). Bajo tierra solo excava lo intransitable.
  */
 export default class MinaFactory {
 
@@ -33,6 +35,9 @@ export default class MinaFactory {
 	public readonly pisos = new Set<Tile>();
 	public readonly vetas: Tile[] = [];
 	public readonly zombis: Actor[] = [];
+	/** El centro de la cámara profunda, con su botín, y la roca viva que la rodea (BML-2 de `specs/archivo/barreras-magicas.md`). */
+	public camaraProfunda: Tile | null = null;
+	public readonly rocaViva: Tile[] = [];
 	private readonly plano: Plano;
 	private readonly nivel: number;
 
@@ -44,8 +49,29 @@ export default class MinaFactory {
 	public construir(): void {
 		this.construirCobertizo();
 		this.excavarGaleria();
+		// Antes de las vetas (la roca viva no es una veta) y sin azar: no cambia lo que sale del `RNG` para lo demás.
+		this.construirCamaraProfunda();
 		this.ponerVetas();
 		this.ponerZombis();
+		// Al final, por lo mismo: el botín usa el `RNG`.
+		this.plano.items(this.oesteDeLaCamara() + 2, 0, [...botin(this.nivel + 1, 2), { id: 'mineral_hierro', cantidad: 4 }], 1);
+	}
+
+	/** Donde empieza la cámara profunda: justo después del final de la galería, al este. */
+	private oesteDeLaCamara(): number {
+		return 10 + (2 * this.nivel) + 1;
+	}
+
+	/**
+	 * La cámara profunda (spec `specs/archivo/barreras-magicas.md`, BML-2): al final de la galería, al este, una cámara de 3 × 3 rodeada de
+	 * roca viva, que solo abre moldear piedra; su botín (de un nivel más, y mineral) lo pone `construir` al final. No es parte de
+	 * los pisos de la mina (no hay zombis ni vetas ahí).
+	 */
+	private construirCamaraProfunda(): void {
+		const oeste = this.oesteDeLaCamara();
+		const { paredes } = this.plano.rectangulo(oeste, -2, oeste + 4, 2, 'roca_viva', 'piso_piedra', 1);
+		this.rocaViva.push(...paredes);
+		this.camaraProfunda = this.plano.tile(oeste + 2, 0, 1);
 	}
 
 	private construirCobertizo(): void {

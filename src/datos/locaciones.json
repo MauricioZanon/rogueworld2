@@ -246,5 +246,62 @@
 			"simbolo": "O",
 			"color": "#c8c8e8"
 		}
+	},
+	{
+		"id": "ruinas_sumergidas",
+		"nombre": "sunken ruins",
+		"descripcion": "Broken columns on an island in a lake. Below, a flooded passage leads to a sealed vault.",
+		"fabrica": "sumergidas",
+		"peso": 2,
+		"radio": 30,
+		"biomas": [
+			"lago"
+		],
+		"distancia": {
+			"min": 10
+		},
+		"mapa": {
+			"simbolo": "S",
+			"color": "#5fb8e0"
+		}
+	},
+	{
+		"id": "pantano_maldito",
+		"nombre": "cursed mire",
+		"descripcion": "A stretch of foul mud around a sunken sarcophagus. Those who wade in fall sick.",
+		"fabrica": "pantano",
+		"peso": 2,
+		"radio": 12,
+		"biomas": [
+			"pantano"
+		],
+		"distancia": {
+			"min": 8
+		},
+		"mapa": {
+			"simbolo": "X",
+			"color": "#9aa24a"
+		}
+	},
+	{
+		"id": "boveda_arcana",
+		"nombre": "arcane vault",
+		"descripcion": "A sealed vault where a necromancer guards the treasures of a forgotten order, behind living rock and flooded halls.",
+		"fabrica": "boveda",
+		"peso": 1,
+		"radio": 14,
+		"biomas": [
+			"montana",
+			"colinas",
+			"tundra",
+			"bosque_profundo"
+		],
+		"distancia": {
+			"min": 18
+		},
+		"mapa": {
+			"simbolo": "A",
+			"color": "#a070ff"
+		}
 	}
 ]

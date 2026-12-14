@@ -6,6 +6,7 @@ import { aStar } from '../../utils/path-finding/AStar';
 import Acciones from '../acciones/Acciones';
 import { atravesarPara } from '../acciones/atravesar';
 import Entidad from '../Entidad';
+import { esPeligroso } from '../transitabilidad';
 import AIState from './AIState';
 import { sonEnemigos } from '../Facciones';
 import { cambiarEstado, enemigoALaVista } from './percepcion';
@@ -81,7 +82,8 @@ export function siguientePaso(entidad: Entidad, destino: PosicionLocal): Tile | 
 	const camino = aStar(obtenerGlobal(origen), obtenerGlobal(destino), {
 		maxNodos: MAX_NODOS_PERSECUCION,
 		atravesar: atravesarPara(entidad),
-		puedePasar: (tile) => tile === tileDestino || !tile.quema(),
+		puedePasar: (tile) => tile === tileDestino || !esPeligroso(entidad, tile),
+		actor: entidad,
 	});
 	return camino ? Mapa.obtenerTile(obtenerLocal(camino[0])) : null;
 }

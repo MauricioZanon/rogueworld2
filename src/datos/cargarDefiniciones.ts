@@ -21,7 +21,7 @@ import { cargarTraits, razasInvalidasDeLosTraits, rutaDelId, TIPO_TRAITS } from 
 import { cargarTrasfondos, TIPO_TRASFONDOS } from './cargarTrasfondos';
 import { DatosBioma } from './esquemas/biomas';
 import { DatosLocacion } from './esquemas/locaciones';
-import { DatosAlGolpear } from './esquemas/componentes';
+import { DatosAlGolpear, DatosCondicion } from './esquemas/componentes';
 import { DatosEfecto } from './esquemas/efectos';
 import { DatosHechizo } from './esquemas/hechizos';
 import { DatosFaccion } from './esquemas/facciones';
@@ -211,6 +211,8 @@ export function cargarDefiniciones(archivos: ArchivoDeDatos[]): DefinicionesCarg
 	errores.push(...faccionesInexistentes(validos, new Set(facciones.map(({ id }) => id))));
 	errores.push(...efectosDeUsoInexistentes(validos, new Set(efectos.map(({ id }) => id))));
 	errores.push(...efectosAlGolpearInexistentes(validos, new Set(efectos.map(({ id }) => id))));
+	errores.push(...efectosDelTerrenoInexistentes(validos, new Set(efectos.map(({ id }) => id))));
+	errores.push(...efectosConcedidosInvalidos(validos, new Map(efectos.map((efecto) => [efecto.id, efecto]))));
 	errores.push(...skillsDeEquipoInvalidas(validos, new Map(skills.map((skill) => [skill.id, skill]))));
 	errores.push(...necesidadesInexistentes(validos, new Set(necesidades.map(({ id }) => id))));
 	const { recetas, errores: erroresDeRecetas } = cargarRecetas(archivos.filter(esDeRecetas), {
@@ -292,7 +294,10 @@ function hechizosInexistentes(validos: DefinicionUbicada[], hechizos: Set<string
 			}
 			revisar('lecturaComp.hechizos', definicion.lecturaComp?.hechizos);
 		}
-		if (definicion.tipo === Tipo.ACTOR) revisar('maestro.hechizos', definicion.maestro?.hechizos);
+		if (definicion.tipo === Tipo.ACTOR) {
+			revisar('hechizosIniciales', definicion.hechizosIniciales);
+			revisar('maestro.hechizos', definicion.maestro?.hechizos);
+		}
 		if (definicion.tipo === Tipo.FEATURE) revisar('santuario.hechizos', definicion.santuario?.hechizos);
 	});
 	return errores;
@@ -419,6 +424,58 @@ function efectosAlGolpearInexistentes(validos: DefinicionUbicada[], efectos: Set
 		});
 	});
 	return errores;
+}
+
+/**
+ * Los efectos del `paso` y del `peligro` de un terreno (TRA-1 y PELT-1 de `specs/archivo/transitabilidad-por-actor.md`): las condiciones
+ * de efecto y el efecto del peligro tienen que ser de `efectos.json`.
+ */
+function efectosDelTerrenoInexistentes(validos: DefinicionUbicada[], efectos: Set<string>): string[] {
+	const errores: string[] = [];
+	const revisarCondiciones = (ruta: string, id: string, campo: string, condiciones: readonly DatosCondicion[] | undefined): void => {
+		(condiciones ?? []).forEach((condicion, i) => {
+			if ('efecto' in condicion && !efectos.has(condicion.efecto)) {
+				errores.push(`${ ruta }: ${ id }: ${ campo }.${ i }.efecto: no existe el efecto: ${ condicion.efecto }`);
+			}
+		});
+	};
+	validos.forEach(({ definicion, ruta }) => {
+		if (definicion.tipo !== Tipo.TERRENO) return;
+		revisarCondiciones(ruta, definicion.id, 'paso.con', definicion.paso?.con);
+		if (!definicion.peligro) return;
+		if (!efectos.has(definicion.peligro.efecto)) {
+			errores.push(`${ ruta }: ${ definicion.id }: peligro.efecto: no existe el efecto: ${ definicion.peligro.efecto }`);
+		}
+		revisarCondiciones(ruta, definicion.id, 'peligro.salvo', definicion.peligro.salvo);
+	});
+	return errores;
+}
+
+/**
+ * Los efectos que concede un item puesto (`concede` de `armaComp` y `armaduraComp`, MAGI-2 de `specs/archivo/contenido-magico.md`) tienen
+ * que ser de `efectos.json`, no perjudiciales y sin `modificadores` ni `periodico`: lo que cambia stats va en los `modificadores`
+ * del item, y así no se acumula con el mismo efecto de un hechizo.
+ */
+function efectosConcedidosInvalidos(validos: DefinicionUbicada[], efectos: Map<string, DatosEfecto>): string[] {
+	const errores: string[] = [];
+	validos.forEach(({ definicion, ruta }) => {
+		if (definicion.tipo !== Tipo.ITEM) return;
+		const campo = definicion.armaComp ? 'armaComp.concede' : 'armaduraComp.concede';
+		(definicion.armaComp?.concede ?? definicion.armaduraComp?.concede ?? []).forEach((id, i) => {
+			const problema = problemaDelEfectoConcedido(id, efectos.get(id));
+			if (problema) errores.push(`${ ruta }: ${ definicion.id }: ${ campo }.${ i }: ${ problema }`);
+		});
+	});
+	return errores;
+}
+
+/** Por qué no se puede conceder el efecto (ver `efectosConcedidosInvalidos`), o `undefined`. */
+function problemaDelEfectoConcedido(id: string, efecto: DatosEfecto | undefined): string | undefined {
+	if (!efecto) return `no existe el efecto: ${ id }`;
+	if (efecto.perjudicial) return `no se concede un efecto perjudicial: ${ id }`;
+	if (efecto.modificadores?.length) return `no se concede un efecto con modificadores (van en los del item): ${ id }`;
+	if (efecto.periodico) return `no se concede un efecto periódico: ${ id }`;
+	return undefined;
 }
 
 /**

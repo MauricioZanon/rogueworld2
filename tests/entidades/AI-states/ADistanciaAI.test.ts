@@ -1,6 +1,6 @@
 import Actor from '../../../src/entidades/Actor';
 import ADistanciaAI from '../../../src/entidades/AI-states/ADistanciaAI';
-import CuranderoAI from '../../../src/entidades/AI-states/CuranderoAI';
+import MagoAI from '../../../src/entidades/AI-states/MagoAI';
 import { Efectos } from '../../../src/entidades/efectos/Efectos';
 import { motivoParaNoDisparar } from '../../../src/entidades/distancia';
 import { itemEn } from '../../../src/entidades/equipo';
@@ -192,8 +192,9 @@ describe('el arquero (ADI-2)', () => {
 
 describe('el chamán (ADI-3)', () => {
 
-	test('usa curandero como estado de combate', () => {
-		expect(actorEn('goblin_chaman', 7, 3).aiComp.estados.combat).toBeInstanceOf(CuranderoAI);
+	// Desde el punto 38 es un mago (MAGN-5 de `specs/archivo/contenido-magico.md`): cura como el curandero y, sin maná, pelea como él.
+	test('usa mago como estado de combate', () => {
+		expect(actorEn('goblin_chaman', 7, 3).aiComp.estados.combat).toBeInstanceOf(MagoAI);
 	});
 
 	test('con un goblin herido adyacente | le aplica la hierba', () => {
@@ -218,10 +219,11 @@ describe('el chamán (ADI-3)', () => {
 		expect(cantidadDe(chaman, 'hierba_curativa')).toBe(3);
 	});
 
-	test('con el goblin herido pero ya curándose | le dispara al jugador', () => {
+	test('con el goblin herido pero ya curándose, y sin maná | le dispara al jugador', () => {
 		const chaman = enCombate(actorEn('goblin_chaman', 5, 3));
 		const goblin = conVida(actorEn('goblin', 6, 3), 4);
 		Efectos.aplicar(goblin, 'regeneracion');
+		chaman.mana = 0;
 		verDesdeElJugador();
 
 		turno(chaman);
@@ -230,9 +232,10 @@ describe('el chamán (ADI-3)', () => {
 		expect(cantidadDe(chaman, 'piedra')).toBe(9);
 	});
 
-	test('con el goblin sano | le dispara al jugador con la honda', () => {
+	test('con el goblin sano y sin maná | le dispara al jugador con la honda', () => {
 		const chaman = enCombate(actorEn('goblin_chaman', 5, 3));
 		actorEn('goblin', 6, 4);
+		chaman.mana = 0;
 		verDesdeElJugador();
 		const ataques = escuchar('ataque');
 

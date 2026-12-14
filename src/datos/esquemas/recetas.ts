@@ -9,7 +9,7 @@ const textoNoVacio = z.string().regex(/\S/, { error: 'no puede estar vacío' });
  * Sin dependencias: la vista las nombra (`NOMBRES_DE_CATEGORIAS` en `controllers/controlCrafteo.ts`).
  */
 export const CATEGORIAS_DE_RECETAS = [
-	'herramientas', 'armas', 'ropa', 'comida', 'medicina', 'fuego', 'materiales', 'construccion', 'muebles',
+	'herramientas', 'armas', 'ropa', 'comida', 'medicina', 'alquimia', 'fuego', 'materiales', 'construccion', 'muebles',
 ] as const;
 
 /** Un item (o, en el resultado, una feature) y cuántos: 1 por defecto. */

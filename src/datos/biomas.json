@@ -189,6 +189,19 @@
 				}
 			]
 		},
+		"fauna": {
+			"chance": 0.5,
+			"especies": [
+				{
+					"id": "pez",
+					"peso": 1,
+					"cantidad": {
+						"min": 1,
+						"max": 3
+					}
+				}
+			]
+		},
 		"tiempo": {
 			"temperatura": {
 				"primavera": 11,
@@ -202,6 +215,14 @@
 		"mapa": {
 			"simbolo": "~",
 			"color": "#4f8fd8"
+		},
+		"recursos": {
+			"agua_poco_profunda": [
+				{
+					"chance": 0.04,
+					"feature": "algas"
+				}
+			]
 		}
 	},
 	{
@@ -233,6 +254,10 @@
 				{
 					"chance": 0.03,
 					"feature": "juncos"
+				},
+				{
+					"chance": 0.02,
+					"feature": "algas"
 				}
 			],
 			"piso_arena": [
@@ -273,6 +298,14 @@
 				},
 				{
 					"id": "jabali",
+					"peso": 40,
+					"cantidad": {
+						"min": 1,
+						"max": 2
+					}
+				},
+				{
+					"id": "pez",
 					"peso": 40,
 					"cantidad": {
 						"min": 1,
@@ -329,6 +362,10 @@
 				{
 					"chance": 0.01,
 					"feature": "ramas_caidas"
+				},
+				{
+					"chance": 0.02,
+					"feature": "planta_flor_escarcha"
 				}
 			]
 		},
@@ -411,6 +448,10 @@
 				{
 					"chance": 0.1,
 					"feature": "juncos"
+				},
+				{
+					"chance": 0.03,
+					"feature": "planta_raiz_amarga"
 				}
 			],
 			"piso_pasto": [
@@ -425,6 +466,10 @@
 				{
 					"chance": 0.03,
 					"feature": "planta_milenrama"
+				},
+				{
+					"chance": 0.02,
+					"feature": "planta_raiz_amarga"
 				}
 			]
 		},
@@ -509,6 +554,10 @@
 				{
 					"chance": 0.02,
 					"feature": "planta_milenrama"
+				},
+				{
+					"chance": 0.02,
+					"feature": "hongos_luminosos"
 				}
 			],
 			"piso_pasto": [
