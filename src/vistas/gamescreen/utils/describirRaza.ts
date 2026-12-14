@@ -1,6 +1,6 @@
 import { Actitud } from '../../../datos/esquemas/facciones';
 import { DatosRaza } from '../../../datos/esquemas/razas';
-import { Facciones } from '../../../entidades/Facciones';
+import { Facciones, actitudDeValor } from '../../../entidades/Facciones';
 import { RegistroDeNecesidades } from '../../../entidades/necesidades/RegistroDeNecesidades';
 import { RegistroDeSkills } from '../../../entidades/skills/RegistroDeSkills';
 import { RegistroDeTraits } from '../../../entidades/traits/RegistroDeTraits';
@@ -32,7 +32,7 @@ export function describirRaza(raza: DatosRaza): string[] {
 		...(raza.traits ?? []).map((id) => `Innate: ${ RegistroDeTraits.existe(id) ? RegistroDeTraits.obtener(id).nombre : id }.`),
 		...Object.entries(raza.skills ?? {}).map(([id, nivel]) => `Starts with ${ nombreDeSkill(id) } ${ nivel }.`),
 		...lineasDeNecesidades(raza.necesidades),
-		...Object.entries(raza.relaciones ?? {}).map(([id, actitud]) => ACTITUDES[actitud](mayuscula(Facciones.obtener(id)?.nombre ?? id))),
+		...Object.entries(raza.relaciones ?? {}).map(([id, valor]) => ACTITUDES[actitudDeValor(valor)](mayuscula(Facciones.obtener(id)?.nombre ?? id))),
 	];
 }
 

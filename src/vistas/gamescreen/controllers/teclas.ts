@@ -1,4 +1,5 @@
 import { Direccion, ESTE, NORESTE, NOROESTE, NORTE, OESTE, SUDESTE, SUDOESTE, SUR } from '../../../mapa/Direcciones';
+import { esDesarrollo } from '../../../utils/desarrollo';
 
 /**
  * Los comandos que el jugador puede pedir con una tecla, un botón o un menú. Lo que hace cada uno está en
@@ -9,7 +10,9 @@ export const IDS_COMANDOS = [
 	'mover_sur', 'mover_sudoeste', 'mover_oeste', 'mover_noroeste',
 	'esperar', 'descansar', 'dormir', 'retomar', 'recoger', 'transferir', 'disparar', 'arrojar', 'lanzar', 'usar', 'comer', 'beber', 'luz', 'incendiar', 'recolectar', 'craftear', 'construir', 'desarmar', 'interactuar', 'inventario', 'equipo', 'personaje', 'mapa', 'soltar', 'mirar', 'cerrar', 'subir', 'bajar',
 	'hechizo_1', 'hechizo_2', 'hechizo_3', 'hechizo_4', 'hechizo_5', 'hechizo_6', 'hechizo_7', 'hechizo_8', 'hechizo_9',
-	'ayuda', 'opciones',
+	'acciones', 'ayuda', 'opciones',
+	// Solo en desarrollo (ver `comandoDisponible`).
+	'debug',
 ] as const;
 
 export type IdComando = typeof IDS_COMANDOS[number];
@@ -88,9 +91,24 @@ export const TECLAS_POR_DEFECTO: MapaDeTeclas = {
 	hechizo_7: ['7'],
 	hechizo_8: ['8'],
 	hechizo_9: ['9'],
+	// El menú de acciones (PANT-3): la barra espaciadora, la tecla más fácil de encontrar.
+	acciones: [' '],
 	ayuda: ['?'],
 	opciones: ['o'],
+	// El menú de debug (DBG-2 de `specs/archivo/menu-de-debug.md`): una tecla que no escribe nada ni usa el juego.
+	debug: ['F9'],
 };
+
+/**
+ * Los comandos que solo existen en desarrollo (DBG-2 de `specs/archivo/menu-de-debug.md`): en el build empaquetado ninguna tecla los
+ * hace, y la ayuda y las opciones no los muestran.
+ */
+const SOLO_EN_DESARROLLO: readonly IdComando[] = ['debug'];
+
+/** Si el comando se puede usar en este build. */
+export function comandoDisponible(id: IdComando): boolean {
+	return !SOLO_EN_DESARROLLO.includes(id) || esDesarrollo();
+}
 
 /** Escape no es de ningún comando: siempre sale del modo o de la ventana en que se está. */
 export const TECLA_SALIR: Tecla = 'Escape';
@@ -141,7 +159,7 @@ export function mapaDeTeclasEnUso(): MapaDeTeclas {
 
 /**
  * Avisa cada vez que cambia el mapa de teclas en uso; devuelve la función para desuscribirse. Los componentes que
- * muestran teclas fuera de una ventana (la barra) se re-renderizan con `useMapaDeTeclas`.
+ * muestran teclas fuera de una ventana (la barra de hechizos) se re-renderizan con `useMapaDeTeclas`.
  */
 export function suscribirseATeclas(oyente: () => void): () => void {
 	oyentes.add(oyente);
@@ -155,9 +173,9 @@ export function teclasDe(id: IdComando): readonly Tecla[] {
 	return mapaDeTeclas[id];
 }
 
-/** El comando de la tecla, o `null` si no tiene. */
+/** El comando de la tecla, o `null` si no tiene (o si es de un comando que no está en este build). */
 export function comandoDeTecla(tecla: Tecla): IdComando | null {
-	return IDS_COMANDOS.find((id) => teclasDe(id).includes(tecla)) ?? null;
+	return IDS_COMANDOS.find((id) => teclasDe(id).includes(tecla) && comandoDisponible(id)) ?? null;
 }
 
 /** La dirección de una tecla de movimiento, o `null` si no lo es. Para los modos que piden una dirección. */

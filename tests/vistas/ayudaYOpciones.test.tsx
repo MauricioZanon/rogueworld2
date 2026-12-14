@@ -12,7 +12,6 @@ import { calcularFOV } from '../../src/utils/FOV/FOV';
 import RNG from '../../src/utils/RNG/RNG';
 import { Opciones } from '../../src/utils/opciones/Opciones';
 import { capturarTeclado, reiniciarTeclado } from '../../src/vistas/componentes/teclado';
-import BarraDeAcciones from '../../src/vistas/gamescreen/components/BarraDeAcciones';
 import CapaDeVentanas from '../../src/vistas/gamescreen/components/CapaDeVentanas';
 import PlayerViewController from '../../src/vistas/gamescreen/controllers/PlayerViewController';
 import { TECLAS_POR_DEFECTO, comandoDeTecla, teclasDe, usarTeclas } from '../../src/vistas/gamescreen/controllers/teclas';
@@ -25,14 +24,13 @@ function tile(x: number, y: number): Tile {
 
 let jugador: Entidad;
 
-/** Como `GameScreenVC`: el controlador del jugador abajo, las ventanas encima del mapa y la barra debajo. */
+/** Como `GameScreenVC`: el controlador del jugador abajo, y las ventanas encima del mapa. */
 function renderizar(): void {
 	capturarTeclado((evento) => PlayerViewController.resolverKeyDown(evento), { alFondo: true });
 	render(
 		<MemoryRouter initialEntries={ ['/game screen'] }>
 			<Route path="/game screen">
 				<CapaDeVentanas />
-				<BarraDeAcciones />
 			</Route>
 		</MemoryRouter>
 	);
@@ -124,10 +122,11 @@ describe('la ayuda (AYUDA-1)', () => {
 		expect(useStore.getState().ventana).toBeNull();
 	});
 
-	test('el botón Ayuda de la barra | la abre', () => {
+	test('el menú de acciones, Ayuda | la abre', () => {
 		renderizar();
 
-		fireEvent.click(screen.getByRole('button', { name: /^Help/ }));
+		act(() => useStore.getState().setVentana({ tipo: 'acciones' }));
+		fireEvent.click(screen.getByRole('option', { name: /^Help/ }));
 
 		expect(ventana('Help')).toBeInTheDocument();
 	});
@@ -184,17 +183,18 @@ describe('las opciones: teclas (AYUDA-2, AYUDA-3)', () => {
 		expect(useStore.getState().ventana).toBeNull();
 	});
 
-	test('el botón Opciones de la barra | las abre, también con la partida terminada', () => {
+	test('el menú de acciones, Opciones | las abre, también con la partida terminada', () => {
 		renderizar();
 		act(() => {
 			EventManager.terminarPartida();
 			sincronizarSidebar();
 		});
 
-		const boton = screen.getByRole('button', { name: /^Options/ });
-		expect(boton).toBeEnabled();
-		expect(boton).toHaveTextContent('o');
-		fireEvent.click(boton);
+		act(() => useStore.getState().setVentana({ tipo: 'acciones' }));
+		const opciones = screen.getByRole('option', { name: /^Options/ });
+		expect(opciones).not.toHaveAttribute('aria-disabled');
+		expect(opciones).toHaveTextContent('(o)');
+		fireEvent.click(opciones);
 
 		expect(ventana('Options')).toBeInTheDocument();
 	});
@@ -323,12 +323,13 @@ describe('las opciones: teclas (AYUDA-2, AYUDA-3)', () => {
 		expect(opcion(/^Wait/)).not.toHaveTextContent(/\bp\b/);
 	});
 
-	test('la barra de acciones | muestra la tecla nueva enseguida', () => {
+	test('el menú de acciones | muestra la tecla nueva', () => {
 		renderizar();
 		agregarTecla(/^Pick up/, 'w');
 		fireEvent.click(opcion(/Remove g/));
+		act(() => useStore.getState().setVentana({ tipo: 'acciones' }));
 
-		expect(screen.getByRole('button', { name: /^Pick up/ })).toHaveTextContent('w');
+		expect(screen.getByRole('option', { name: /^Pick up/ })).toHaveTextContent('(w)');
 	});
 
 });

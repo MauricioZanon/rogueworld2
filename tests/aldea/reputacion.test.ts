@@ -59,7 +59,7 @@ describe('Atacar a un neutral (REP-2, REP-3, REP-4)', () => {
 		expect(reputacionCon(jugador, 'aldeanos')).toBe(-50);
 		expect(sonEnemigos(jugador, aldeano)).toBe(true);
 		expect(sonEnemigos(jugador, guardia)).toBe(true);
-		expect(avisos).toEqual([{ actor: jugador, faccion: 'aldeanos', antes: 0, despues: -50, hostil: true }]);
+		expect(avisos).toEqual([{ actor: jugador, faccion: 'aldeanos', antes: 0, despues: -50, actitudAntes: 'neutral', actitudDespues: 'hostil' }]);
 	});
 
 	test('atacar de nuevo a un aldeano que ya es enemigo | la reputación no baja más', () => {

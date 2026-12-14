@@ -10,9 +10,10 @@ import { abrirEquipo } from './controlEquipo';
 import { abrirInventario } from './controlInventario';
 import { abrirHechizos, lanzarDeLaBarra } from './lanzar';
 import { interactuarCerca } from './menuContextual';
-import { DIRECCION_DE_COMANDO, IDS_COMANDOS, IdComando } from './teclas';
+import { abrirDebug } from './controlDebug';
+import { DIRECCION_DE_COMANDO, IDS_COMANDOS, IdComando, comandoDisponible } from './teclas';
 
-export type GrupoDeComandos = 'Movement' | 'Actions' | 'Interface';
+export type GrupoDeComandos = 'Movement' | 'Actions' | 'Interface' | 'Debug';
 
 /** Algo que el jugador puede pedir. El teclado, los botones, los menús y la ayuda usan este mismo registro. */
 export type Comando = {
@@ -80,16 +81,19 @@ export const COMANDOS: Readonly<Record<IdComando, Comando>> = {
 	// El mapa del mundo (MAPI-1 de `specs/archivo/mapa-del-mundo.md`): se abre también con la partida terminada (solo mira).
 	mapa: { id: 'mapa', nombre: 'Map', grupo: 'Interface', ejecutar: () => abrirVentana({ tipo: 'mapa' }) },
 	mirar: { id: 'mirar', nombre: 'Look', grupo: 'Interface', ejecutar: mirarDesdeElJugador },
+	acciones: { id: 'acciones', nombre: 'Actions', grupo: 'Interface', ejecutar: () => abrirVentana({ tipo: 'acciones' }) },
 	ayuda: { id: 'ayuda', nombre: 'Help', grupo: 'Interface', ejecutar: () => abrirVentana({ tipo: 'ayuda' }) },
 	opciones: { id: 'opciones', nombre: 'Options', grupo: 'Interface', ejecutar: () => abrirVentana({ tipo: 'opciones' }) },
+	// Solo en desarrollo (DBG-2 de `specs/archivo/menu-de-debug.md`): también con la partida terminada.
+	debug: { id: 'debug', nombre: 'Debug menu', grupo: 'Debug', ejecutar: abrirDebug },
 };
 
-/** Los grupos en el orden en que se muestran (la ayuda, las opciones). */
-export const GRUPOS_DE_COMANDOS: readonly GrupoDeComandos[] = ['Movement', 'Actions', 'Interface'];
+/** Los grupos en el orden en que se muestran (la ayuda, las opciones). `Debug` solo tiene comandos en desarrollo. */
+export const GRUPOS_DE_COMANDOS: readonly GrupoDeComandos[] = ['Movement', 'Actions', 'Interface', 'Debug'];
 
-/** Los comandos del grupo, en el orden del registro (`IDS_COMANDOS`). */
+/** Los comandos del grupo que están en este build (`comandoDisponible`), en el orden del registro (`IDS_COMANDOS`). */
 export function comandosDelGrupo(grupo: GrupoDeComandos): Comando[] {
-	return IDS_COMANDOS.map((id) => COMANDOS[id]).filter((comando) => comando.grupo === grupo);
+	return IDS_COMANDOS.filter(comandoDisponible).map((id) => COMANDOS[id]).filter((comando) => comando.grupo === grupo);
 }
 
 /** Entra en el modo mirar con el cursor sobre el jugador. Con la partida terminada, no. */

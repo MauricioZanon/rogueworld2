@@ -90,4 +90,25 @@ export const Skills = {
 		return objetivo;
 	},
 
+	/**
+	 * Pone la skill en ese nivel, también para bajarla (DBGJ-6 de `specs/archivo/menu-de-debug.md`): la experiencia pasa a ser la del
+	 * inicio del nivel (en 0, la skill sale del registro). Al subir, avisa como `subirHasta`. Lanza `Skill desconocida` si la
+	 * skill no existe.
+	 */
+	fijarNivel(actor: Entidad, id: string, nivel: number): void {
+		RegistroDeSkills.obtener(id);
+		const objetivo = Math.max(0, Math.min(nivel, NIVEL_MAXIMO_DE_SKILL));
+		if (objetivo > Skills.nivel(actor, id)) {
+			Skills.subirHasta(actor, id, objetivo);
+			return;
+		}
+		const skills = { ...(actor.skills ?? {}) };
+		if (objetivo === 0) {
+			delete skills[id];
+		} else {
+			skills[id] = experienciaParaNivel(objetivo);
+		}
+		actor.skills = skills;
+	},
+
 };

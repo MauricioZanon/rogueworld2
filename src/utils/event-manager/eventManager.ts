@@ -203,6 +203,11 @@ export namespace EventManager {
 		terminada = true;
 	}
 
+	/** Vuelve a poner en marcha la partida terminada: lo llama el menú de debug al revivir al jugador (DBGJ-2 de `specs/archivo/menu-de-debug.md`). */
+	export function reanudarPartida(): void {
+		terminada = false;
+	}
+
 	export function partidaTerminada(): boolean {
 		return terminada;
 	}

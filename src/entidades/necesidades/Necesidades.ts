@@ -4,6 +4,7 @@ import { Eventos } from '../../utils/eventos/Eventos';
 // `Morir` y no `Acciones`: el `EventManager` importa este archivo, y un ciclo con `Acciones` dejaría algo en `undefined`.
 import Morir from '../acciones/Morir';
 import { duerme } from '../actividades/durmiendo';
+import { esInvulnerable } from '../debug/interruptores';
 import { Efectos } from '../efectos/Efectos';
 import type Entidad from '../Entidad';
 import { razaDe } from '../razas/razas';
@@ -124,7 +125,8 @@ export namespace Necesidades {
 	 */
 	export function avanzar(actor: Entidad, milisegundos: number): void {
 		const carencias = actor.carencias;
-		if (!carencias) return;
+		// El jugador invulnerable del menú de debug (DBGJ-3 de `specs/archivo/menu-de-debug.md`) no tiene hambre, sed ni cansancio que crezcan.
+		if (!carencias || esInvulnerable(actor)) return;
 		const minutos = milisegundos / MS_POR_MINUTO;
 		const durmiendo = duerme(actor);
 		for (const necesidad of de(actor)) {
@@ -142,6 +144,17 @@ export namespace Necesidades {
 		const valor = carencia(actor, id);
 		if (valor === undefined) return;
 		actor.carencias[id] = Math.max(0, valor - minutos);
+		actualizarUmbral(actor, obtener(id));
+	}
+
+	/**
+	 * Pone la carencia de la necesidad en esos minutos (al menos 0) y actualiza su umbral, que aplica o quita su efecto en el
+	 * acto (DBGJ-7 de `specs/archivo/menu-de-debug.md`). No lo mata: si llega a la `muerte.en`, lo hace el próximo `avanzar`. Sin la
+	 * necesidad, nada.
+	 */
+	export function fijar(actor: Entidad, id: string, minutos: number): void {
+		if (carencia(actor, id) === undefined) return;
+		actor.carencias[id] = Math.max(0, minutos);
 		actualizarUmbral(actor, obtener(id));
 	}
 

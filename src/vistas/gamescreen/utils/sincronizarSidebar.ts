@@ -5,7 +5,6 @@ import { ClimaMostrado, EfectoMostrado, StatMostrado, useStore } from '../../../
 import { EventManager } from '../../../utils/event-manager/eventManager';
 import { Tiempo } from '../../../utils/tiempo/Tiempo';
 import { Mana } from '../../../entidades/magia/mana';
-import { motivosDeLaBarra, sonLosMismosMotivos } from '../controllers/barraDeAcciones';
 import { hechizosParaLaBarra, sonLosMismosHechizos } from '../controllers/lanzar';
 import { actividadParaElSidebar, sonLaMismaActividad } from './describirActividad';
 import { climaParaElSidebar } from './describirClima';
@@ -34,8 +33,8 @@ function sincronizarZona(): void {
 
 /**
  * Copia al store lo que muestra el sidebar y cambia fuera de React: la posición, la zona, la vida, los atributos, los efectos y
- * la actividad, la luz, el maná y los hechizos del jugador, la hora del juego, si la partida terminó, los items del tile del jugador, lo que hay en el tile que se mira y qué
- * botones de la barra de acciones se pueden usar. Lo llama el game loop en cada frame.
+ * la actividad, la luz, el maná y los hechizos del jugador, la hora del juego, si la partida terminó, los items del tile del jugador y lo que hay en el tile que se mira.
+ * Lo llama el game loop en cada frame.
  * Solo actualiza lo que cambió: así React no re-renderiza el sidebar en cada frame.
  */
 export function sincronizarSidebar(): void {
@@ -79,7 +78,6 @@ export function sincronizarSidebar(): void {
 	sincronizarMirada();
 	sincronizarApuntado();
 	sincronizarConstruccion();
-	sincronizarBarra();
 	sincronizarHechizos();
 }
 
@@ -196,15 +194,6 @@ function sincronizarActividad(): void {
 	const actividad = actividadParaElSidebar(player);
 	if (!sonLaMismaActividad(actividad, actividadJugador)) {
 		setActividadJugador(actividad);
-	}
-}
-
-/** Por qué no se puede usar cada botón de la barra: cambia con lo que hay en el tile del jugador y a su lado. */
-function sincronizarBarra(): void {
-	const estado = useStore.getState();
-	const motivos = motivosDeLaBarra();
-	if (!sonLosMismosMotivos(motivos, estado.motivosDeLaBarra)) {
-		estado.setMotivosDeLaBarra(motivos);
 	}
 }
 

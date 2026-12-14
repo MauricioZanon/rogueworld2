@@ -101,7 +101,7 @@
 			],
 			"piso_pasto": [
 				{
-					"chance": 0.04,
+					"chance": 0.025,
 					"terreno": "arbol"
 				},
 				{
@@ -272,7 +272,7 @@
 			],
 			"piso_pasto": [
 				{
-					"chance": 0.02,
+					"chance": 0.015,
 					"terreno": "arbol"
 				},
 				{
@@ -352,7 +352,7 @@
 		"recursos": {
 			"piso_nieve": [
 				{
-					"chance": 0.05,
+					"chance": 0.025,
 					"terreno": "pino"
 				},
 				{
@@ -456,7 +456,7 @@
 			],
 			"piso_pasto": [
 				{
-					"chance": 0.05,
+					"chance": 0.025,
 					"terreno": "arbol"
 				},
 				{
@@ -540,11 +540,11 @@
 		"recursos": {
 			"piso_hojarasca": [
 				{
-					"chance": 0.2,
+					"chance": 0.1,
 					"terreno": "arbol_viejo"
 				},
 				{
-					"chance": 0.2,
+					"chance": 0.08,
 					"terreno": "arbol"
 				},
 				{
@@ -562,7 +562,7 @@
 			],
 			"piso_pasto": [
 				{
-					"chance": 0.3,
+					"chance": 0.15,
 					"terreno": "arbol"
 				},
 				{
@@ -657,7 +657,7 @@
 			],
 			"piso_pasto": [
 				{
-					"chance": 0.25,
+					"chance": 0.12,
 					"terreno": "arbol"
 				},
 				{
@@ -673,7 +673,7 @@
 					"feature": "planta_milenrama"
 				},
 				{
-					"chance": 0.02,
+					"chance": 0.005,
 					"terreno": "zarzal"
 				}
 			]
@@ -757,7 +757,7 @@
 		"recursos": {
 			"piso_pasto": [
 				{
-					"chance": 0.06,
+					"chance": 0.03,
 					"terreno": "arbol"
 				},
 				{
@@ -773,7 +773,7 @@
 					"feature": "planta_milenrama"
 				},
 				{
-					"chance": 0.01,
+					"chance": 0.003,
 					"terreno": "zarzal"
 				}
 			],

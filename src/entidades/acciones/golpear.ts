@@ -3,6 +3,7 @@ import { avisar } from '../AI-states/aviso';
 import { duermeElNPC } from '../AI-states/rutina';
 import { Eventos } from '../../utils/eventos/Eventos';
 import type { ResultadoDeAtaque, TipoDeAtaque } from '../combate';
+import { salvarAlInvulnerable } from '../debug/interruptores';
 import { Efectos } from '../efectos/Efectos';
 import Entidad from '../Entidad';
 import { itemsEquipados } from '../equipo';
@@ -33,6 +34,7 @@ export function golpear(atacante: Entidad, tile: Tile, resultado: ResultadoDeAta
 	ofenderYProvocar(atacante, objetivo);
 	const { acerto, critico, daño, absorbido, efectos } = resultado;
 	objetivo.statsComp.salud.actual -= daño;
+	salvarAlInvulnerable(objetivo);
 	const mata = objetivo.statsComp.salud.actual <= 0;
 	Eventos.emitir('ataque', {
 		atacante, objetivo, tile, acerto, critico, daño, absorbido, mata, tipo, efectos: mata ? [] : efectos, ...(proyectil ? { proyectil } : {}),

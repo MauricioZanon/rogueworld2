@@ -3,7 +3,7 @@ import { Stats } from '../../entidades/stats/stats';
 import { VisionComp } from '../../entidades/componentes/VisionComp';
 import { FuentesDeLuz } from '../../mapa/fuentesDeLuz';
 import Mapa from '../../mapa/Mapa';
-import { distanciaEntre, obtenerGlobal, obtenerLocal } from '../../mapa/Posicion';
+import { PosicionLocal, distanciaEntre, obtenerGlobal, obtenerLocal } from '../../mapa/Posicion';
 import Tile from '../../mapa/Tile';
 import { tipoDeTiempoEn } from '../../mapa/meteorologia/meteorologia';
 import { EventManager } from '../event-manager/eventManager';
@@ -75,6 +75,16 @@ export function refrescarVisionSiCambioLaLuz(): void {
 }
 
 /**
+ * Si `b` entra en el círculo de ese radio alrededor de `a` (euclídeo, redondeado a medio tile, como la luz de las fuentes),
+ * en el mismo nivel.
+ */
+function dentroDelCirculo(a: PosicionLocal, b: PosicionLocal, radio: number): boolean {
+	const desde = obtenerGlobal(a);
+	const hasta = obtenerGlobal(b);
+	return desde.z === hasta.z && Math.hypot(hasta.x - desde.x, hasta.y - desde.y) <= radio + 0.5;
+}
+
+/**
  * Si `observador` ve a `objetivo`: están en el mismo nivel, a una distancia dentro del rango de visión del
  * observador, y además:
  * - si el observador tiene su FOV calculado (el jugador), el tile del objetivo está en lo que ve (que ya tiene en cuenta
@@ -90,10 +100,10 @@ export function puedeVer(observador: Entidad, objetivo: Entidad): boolean {
 	if (!rango || !observador.posicion || !objetivo.posicion) {
 		return false;
 	}
-	const distancia = distanciaEntre(observador.posicion, objetivo.posicion);
-	if (distancia > rango) {
+	if (!dentroDelCirculo(observador.posicion, objetivo.posicion, rango)) {
 		return false;
 	}
+	const distancia = distanciaEntre(observador.posicion, objetivo.posicion);
 	const tileDelObjetivo = Mapa.obtenerTile(objetivo.posicion);
 	const visiblesDelObservador = observador.visionComp?.tilesVisibles;
 	if (visiblesDelObservador) {
@@ -117,8 +127,8 @@ export function veElTile(actor: Entidad, tile: Tile): boolean {
 	if (tile.actor && tile.actor !== actor) return puedeVer(actor, tile.actor);
 	const rango = actor.visionComp ? alcanceDeLaVista(actor) : 0;
 	if (!rango || !actor.posicion) return false;
+	if (!dentroDelCirculo(actor.posicion, tile.posicion, rango)) return false;
 	const distancia = distanciaEntre(actor.posicion, tile.posicion);
-	if (distancia > rango) return false;
 	return hayLineaDeVision(actor.posicion, tile.posicion) && distinguible(actor, tile, distancia);
 }
 
@@ -142,6 +152,10 @@ export function calcularFOV(entity: Entidad): void {
 	for(let i = 0; i < 8; i++) {
 		calcular(i, origen, campo, rango, 1, {X: 1, Y: 1}, {X: 1, Y: 0});
 	}
+	// El recorrido por octantes llena un cuadrado: se ve solo lo que está en el círculo.
+	campo.forEach((tile) => {
+		if (!dentroDelCirculo(entity.posicion, tile.posicion, rango)) campo.delete(tile);
+	});
 	vc.campoVisual = campo;
 	verConLaLuz(entity, vc, origen, rango);
 	recordar(vc);

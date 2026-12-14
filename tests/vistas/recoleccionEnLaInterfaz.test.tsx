@@ -18,7 +18,7 @@ import { calcularFOV } from '../../src/utils/FOV/FOV';
 import RNG from '../../src/utils/RNG/RNG';
 import { capturarTeclado, reiniciarTeclado } from '../../src/vistas/componentes/teclado';
 import CapaDeVentanas from '../../src/vistas/gamescreen/components/CapaDeVentanas';
-import { COMANDOS_DE_LA_BARRA, motivosDeLaBarra } from '../../src/vistas/gamescreen/controllers/barraDeAcciones';
+import { COMANDOS_DEL_MENU, motivosDelMenuDeAcciones } from '../../src/vistas/gamescreen/controllers/menuDeAcciones';
 import { opcionesDelMenu } from '../../src/vistas/gamescreen/controllers/menuContextual';
 import PlayerViewController from '../../src/vistas/gamescreen/controllers/PlayerViewController';
 import { teclasDe } from '../../src/vistas/gamescreen/controllers/teclas';
@@ -114,7 +114,7 @@ describe('el comando recolectar (RECI-1)', () => {
 
 	test('la tecla | es G, y está en la barra', () => {
 		expect(teclasDe('recolectar')).toEqual(['G']);
-		expect(COMANDOS_DE_LA_BARRA).toContain('recolectar');
+		expect(COMANDOS_DEL_MENU).toContain('recolectar');
 	});
 
 	test('un único árbol al lado, con un hacha | G empieza a talar', () => {
@@ -162,7 +162,7 @@ describe('el comando recolectar (RECI-1)', () => {
 
 		expect(ultimoMensaje()).toBe('There\'s nothing to gather here.');
 		expect(jugador.actividad).toBeUndefined();
-		expect(motivosDeLaBarra().recolectar).toBe('There\'s nothing to gather here.');
+		expect(motivosDelMenuDeAcciones().recolectar).toBe('There\'s nothing to gather here.');
 	});
 
 	test('solo un árbol, sin hacha | el motivo de ese árbol', () => {
@@ -172,13 +172,13 @@ describe('el comando recolectar (RECI-1)', () => {
 		teclear('G');
 
 		expect(ultimoMensaje()).toBe('You need something to chop with, like an axe.');
-		expect(motivosDeLaBarra().recolectar).toBe('You need something to chop with, like an axe.');
+		expect(motivosDelMenuDeAcciones().recolectar).toBe('You need something to chop with, like an axe.');
 	});
 
 	test('con algo para recolectar | el botón está habilitado', () => {
 		poner(5, 4, 'piso_tierra', 'ramas_caidas');
 
-		expect(motivosDeLaBarra().recolectar).toBeUndefined();
+		expect(motivosDelMenuDeAcciones().recolectar).toBeUndefined();
 	});
 
 });

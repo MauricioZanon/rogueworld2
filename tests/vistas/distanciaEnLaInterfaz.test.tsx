@@ -19,7 +19,7 @@ import RNG from '../../src/utils/RNG/RNG';
 import { capturarTeclado, reiniciarTeclado } from '../../src/vistas/componentes/teclado';
 import CapaDeVentanas from '../../src/vistas/gamescreen/components/CapaDeVentanas';
 import SideBarVC from '../../src/vistas/gamescreen/components/SideBarVC';
-import { motivosDeLaBarra } from '../../src/vistas/gamescreen/controllers/barraDeAcciones';
+import { motivosDelMenuDeAcciones } from '../../src/vistas/gamescreen/controllers/menuDeAcciones';
 import PlayerViewController from '../../src/vistas/gamescreen/controllers/PlayerViewController';
 import { TECLAS_POR_DEFECTO, usarTeclas } from '../../src/vistas/gamescreen/controllers/teclas';
 import { describirItem } from '../../src/vistas/gamescreen/utils/describirItem';
@@ -256,19 +256,19 @@ describe('la descripción de los items (DII-5)', () => {
 describe('la barra (DII-7)', () => {
 
 	test('sin arco | Fire deshabilitado con el motivo; sin nada para arrojar, Throw también', () => {
-		expect(motivosDeLaBarra().disparar).toBe('You aren\'t holding a ranged weapon.');
-		expect(motivosDeLaBarra().arrojar).toBeUndefined();
+		expect(motivosDelMenuDeAcciones().disparar).toBe('You aren\'t holding a ranged weapon.');
+		expect(motivosDelMenuDeAcciones().arrojar).toBeUndefined();
 
 		jugador.inventarioComp.items.splice(0);
 
-		expect(motivosDeLaBarra().arrojar).toBe('You have nothing to throw.');
+		expect(motivosDelMenuDeAcciones().arrojar).toBe('You have nothing to throw.');
 	});
 
 	test('con el arco y flechas | Fire habilitado', () => {
 		ponerEquipo(jugador, EntidadFactory.crearItem('arco_corto'));
 		darle('flecha', 2);
 
-		expect(motivosDeLaBarra().disparar).toBeUndefined();
+		expect(motivosDelMenuDeAcciones().disparar).toBeUndefined();
 	});
 
 });

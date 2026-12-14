@@ -16,7 +16,7 @@ import { Eventos } from '../../src/utils/eventos/Eventos';
 import { calcularFOV } from '../../src/utils/FOV/FOV';
 import RNG from '../../src/utils/RNG/RNG';
 import { capturarTeclado, reiniciarTeclado } from '../../src/vistas/componentes/teclado';
-import BarraDeAcciones from '../../src/vistas/gamescreen/components/BarraDeAcciones';
+import VentanaAcciones from '../../src/vistas/gamescreen/components/VentanaAcciones';
 import CapaDeVentanas from '../../src/vistas/gamescreen/components/CapaDeVentanas';
 import PlayerViewController from '../../src/vistas/gamescreen/controllers/PlayerViewController';
 import { TECLAS_POR_DEFECTO, usarTeclas } from '../../src/vistas/gamescreen/controllers/teclas';
@@ -256,20 +256,19 @@ describe('la descripción de los items (USOI-4)', () => {
 
 });
 
-describe('la barra y la ayuda (USOI-1)', () => {
+describe('el menú de acciones y la ayuda (USOI-1)', () => {
 
 	test('"Usar" | abre el modo usar; sin items usables, deshabilitado con el motivo', () => {
-		render(<BarraDeAcciones />);
-		act(() => sincronizarSidebar());
+		const { unmount } = render(<VentanaAcciones />);
 
-		fireEvent.click(screen.getByRole('button', { name: /^Use/ }));
+		fireEvent.click(screen.getByRole('option', { name: /^Use/ }));
 		expect(useStore.getState().ventana).toMatchObject({ tipo: 'inventario', modo: 'usar' });
-		act(() => useStore.getState().setVentana(null));
+		unmount();
 
 		jugador.inventarioComp.items = [];
-		act(() => sincronizarSidebar());
-		expect(screen.getByRole('button', { name: /^Use/ })).toBeDisabled();
-		expect(screen.getByRole('button', { name: /^Use/ })).toHaveAttribute('title', expect.stringContaining('You aren\'t carrying anything you can use.'));
+		render(<VentanaAcciones />);
+		expect(screen.getByRole('option', { name: /^Use/ })).toHaveAttribute('aria-disabled', 'true');
+		expect(screen.getByRole('option', { name: /^Use/ })).toHaveAttribute('title', expect.stringContaining('You aren\'t carrying anything you can use.'));
 	});
 
 	test('la ayuda | muestra los dos comandos con sus teclas', () => {

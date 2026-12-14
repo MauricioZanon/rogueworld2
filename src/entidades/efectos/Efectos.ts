@@ -3,6 +3,7 @@ import Mapa from '../../mapa/Mapa';
 import { Eventos } from '../../utils/eventos/Eventos';
 // `Morir` y no `Acciones`: el `EventManager` importa este archivo, y un ciclo con `Acciones` dejaría algo en `undefined`.
 import Morir from '../acciones/Morir';
+import { salvarAlInvulnerable } from '../debug/interruptores';
 import type Entidad from '../Entidad';
 import { Stats } from '../stats/stats';
 import { efectosConcedidos } from './concedidos';
@@ -160,6 +161,7 @@ function pulsar(entidad: Entidad, efecto: DatosEfecto, pulsos: number): boolean 
 		return false;
 	}
 	salud.actual -= daño * pulsos;
+	salvarAlInvulnerable(entidad);
 	if (salud.actual > 0) return false;
 	const tile = Mapa.obtenerTile(entidad.posicion);
 	Morir(entidad);

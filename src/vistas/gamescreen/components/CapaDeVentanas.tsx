@@ -3,11 +3,13 @@ import { useHistory } from 'react-router-dom';
 import { VentanaAbierta, useStore } from '../../../store/store';
 import DialogoDeConfirmacion from '../../componentes/DialogoDeConfirmacion';
 import MenuContextual from './MenuContextual';
+import VentanaAcciones from './VentanaAcciones';
 import VentanaComercio from './VentanaComercio';
 import VentanaContenedores from './VentanaContenedores';
 import VentanaConversacion from './VentanaConversacion';
 import VentanaCrafteo from './VentanaCrafteo';
 import VentanaAyuda from './VentanaAyuda';
+import VentanaDebug from './VentanaDebug';
 import VentanaDescansar from './VentanaDescansar';
 import VentanaEquipo from './VentanaEquipo';
 import VentanaHechizos from './VentanaHechizos';
@@ -69,10 +71,15 @@ export default function CapaDeVentanas(): React.JSX.Element | null {
 			return <VentanaMapa />;
 		case 'crafteo':
 			return <VentanaCrafteo />;
+		case 'acciones':
+			return <VentanaAcciones />;
 		case 'ayuda':
 			return <VentanaAyuda />;
 		case 'opciones':
 			return <VentanaOpciones />;
+		case 'debug':
+			// Con la posición del actor en la key: elegir otro actor arma un inspector nuevo.
+			return <VentanaDebug key={ JSON.stringify(ventana.actor ?? null) } actor={ ventana.actor } />;
 		case 'entrarAlFuego':
 			return (
 				<DialogoDeConfirmacion

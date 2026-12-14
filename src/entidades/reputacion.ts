@@ -1,42 +1,43 @@
+import { RELACION_MAXIMA, RELACION_MINIMA } from '../datos/esquemas/facciones';
 import { Eventos } from '../utils/eventos/Eventos';
 import type Entidad from './Entidad';
+import { actitudDeValor, reputacionBase } from './Facciones';
+
+export { UMBRAL_ALIADO, UMBRAL_HOSTIL, reputacionBase } from './Facciones';
 
 /**
- * La reputación de un actor con cada facción (spec `specs/archivo/aldeas-npc-y-comercio.md`, REP-1 y REP-2): empieza en 0 y baja al atacar
- * a alguien de esa facción que no era su enemigo. Con `UMBRAL_HOSTIL` o menos, la facción entera es hostil con él. Es
- * estado del actor (`reputacion`, se guarda); sin dependencias de `Facciones`, que la usa.
+ * La reputación de un actor con cada facción (spec `specs/archivo/reputacion-bidireccional.md`): es el número de la relación entre él
+ * y la facción, propio del actor. Sin nada guardado vale lo de los datos (`reputacionBase`); sube y baja de −100 a 100, y la
+ * actitud sale de ella en los dos sentidos (`actitudDeValor`). Baja al atacar a alguien de esa facción que no era su
+ * enemigo. Es estado del actor (`reputacion`, se guarda); `Facciones.valorEntre` la lee.
  */
 
-/** Con esta reputación o menos, la facción es hostil. */
-export const UMBRAL_HOSTIL = -30;
+/** El rango de la reputación. */
+export const REPUTACION_MINIMA = RELACION_MINIMA;
+export const REPUTACION_MAXIMA = RELACION_MAXIMA;
 /** Cuánto baja la reputación con una facción al atacar a uno de los suyos que no era su enemigo. */
 export const PERDIDA_POR_ATAQUE = 50;
 
-/** La reputación del actor con la facción (0 si no tiene). */
+/** La reputación del actor con la facción: la guardada o, si no tiene, la base. */
 export function reputacionCon(actor: Entidad, faccion: string): number {
-	return actor.reputacion?.[faccion] ?? 0;
-}
-
-/** Si la reputación de `actor` con la facción de `otro` lo vuelve hostil. */
-export function hostilPorReputacion(actor: Entidad, otro: Entidad): boolean {
-	return otro.faccion !== undefined && reputacionCon(actor, otro.faccion) <= UMBRAL_HOSTIL;
+	return actor.reputacion?.[faccion] ?? reputacionBase(actor, faccion);
 }
 
 /**
- * Suma `cantidad` (negativa: baja) a la reputación del actor con la facción y emite `reputacion`; con `hostil` si cruzó
- * `UMBRAL_HOSTIL` hacia abajo. Sin ceros: si vuelve a 0, la facción sale del registro.
+ * Suma `cantidad` (negativa: baja) a la reputación del actor con la facción, con tope en [−100, 100], y emite `reputacion`
+ * con la actitud de antes y la de después (RB-9, RB-10). Solo guarda lo que difiere de la base: si vuelve a ella, la facción
+ * sale del registro.
  */
 export function cambiarReputacion(actor: Entidad, faccion: string, cantidad: number): void {
-	if (cantidad === 0) return;
 	const antes = reputacionCon(actor, faccion);
-	const despues = antes + cantidad;
+	const despues = Math.max(REPUTACION_MINIMA, Math.min(REPUTACION_MAXIMA, antes + cantidad));
+	if (despues === antes) return;
 	const reputacion = { ...(actor.reputacion ?? {}) };
-	if (despues === 0) {
+	if (despues === reputacionBase(actor, faccion)) {
 		delete reputacion[faccion];
 	} else {
 		reputacion[faccion] = despues;
 	}
 	actor.reputacion = reputacion;
-	const hostil = antes > UMBRAL_HOSTIL && despues <= UMBRAL_HOSTIL;
-	Eventos.emitir('reputacion', { actor, faccion, antes, despues, ...(hostil ? { hostil: true as const } : {}) });
+	Eventos.emitir('reputacion', { actor, faccion, antes, despues, actitudAntes: actitudDeValor(antes), actitudDespues: actitudDeValor(despues) });
 }

@@ -21,7 +21,7 @@ import CapaDeVentanas from '../../src/vistas/gamescreen/components/CapaDeVentana
 import SideBarVC from '../../src/vistas/gamescreen/components/SideBarVC';
 import { craftear } from '../../src/vistas/gamescreen/controllers/accionesDelJugador';
 import { seccionesDeLaAyuda } from '../../src/vistas/gamescreen/controllers/ayuda';
-import { COMANDOS_DE_LA_BARRA } from '../../src/vistas/gamescreen/controllers/barraDeAcciones';
+import { COMANDOS_DEL_MENU } from '../../src/vistas/gamescreen/controllers/menuDeAcciones';
 import { recetasParaLaPantalla } from '../../src/vistas/gamescreen/controllers/controlCrafteo';
 import { opcionesDelMenu } from '../../src/vistas/gamescreen/controllers/menuContextual';
 import PlayerViewController from '../../src/vistas/gamescreen/controllers/PlayerViewController';
@@ -127,7 +127,7 @@ describe('los comandos (CONI-1, CONI-5)', () => {
 	test('las teclas | B construye y está en la barra; D desarma; los dos en la ayuda, en Actions', () => {
 		expect(teclasDe('construir')).toEqual(['B']);
 		expect(teclasDe('desarmar')).toEqual(['D']);
-		expect(COMANDOS_DE_LA_BARRA).toContain('construir');
+		expect(COMANDOS_DEL_MENU).toContain('construir');
 		const acciones = seccionesDeLaAyuda().find(({ titulo }) => titulo === 'Actions');
 		expect(acciones.lineas).toContainEqual({ nombre: 'Build', teclas: ['B'] });
 		expect(acciones.lineas).toContainEqual({ nombre: 'Take apart', teclas: ['D'] });

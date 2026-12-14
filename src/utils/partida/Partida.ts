@@ -129,6 +129,14 @@ export const Partida = {
 	},
 
 	/**
+	 * El menú de debug revivió al jugador (DBGJ-2 de `specs/archivo/menu-de-debug.md`): la partida vuelve a guardarse y, si muere de
+	 * nuevo, `alTerminar` vuelve a atender su muerte.
+	 */
+	alRevivir(): void {
+		muerteAtendida = false;
+	},
+
+	/**
 	 * Guarda la partida en curso al cerrar la ventana (PART-4), mientras la pantalla de juego está montada. Devuelve la
 	 * función para dejar de hacerlo.
 	 */

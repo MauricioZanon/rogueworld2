@@ -14,6 +14,8 @@ export type EstadoPantalla = {
 	posicion: PosicionLocal;
 	/** El jugador duerme: no ve nada (ver `queSeVe`). */
 	durmiendo?: boolean;
+	/** El interruptor "ver todo" del menú de debug (DBGM-4 de `specs/archivo/menu-de-debug.md`): todos los tiles se ven. */
+	verTodo?: boolean;
 };
 
 /** Recuerda el último estado dibujado para no redibujar toda la pantalla si no cambió. */
@@ -27,6 +29,7 @@ export default class DetectorDeCambios {
 			this.ultimo.tilesVisibles !== estado.tilesVisibles ||
 
 			!!this.ultimo.durmiendo !== !!estado.durmiendo ||
+			!!this.ultimo.verTodo !== !!estado.verTodo ||
 			!sonIguales(this.ultimo.posicion, estado.posicion);
 		this.ultimo = { ...estado, posicion: { ...estado.posicion } };
 		return hubo;

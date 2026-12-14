@@ -8,6 +8,7 @@ import { Actividades } from '../../../entidades/actividades/Actividades';
 import { detenerActividad, hacerAccionPorDefecto, intentar, mirar } from './accionesDelJugador';
 import { apuntarA, cancelarApuntado, comandosDelApuntado, confirmarApuntado, moverCursor, siguienteObjetivo } from './apuntar';
 import { COMANDOS } from './comandos';
+import { cancelarCursorDebug, confirmarCursorDebug, moverCursorDebug, ponerCursorDebug } from './controlDebug';
 import {
 	cancelarConstruccion, confirmarConstruccion, moverCursorDeConstruccion, ponerCursorDeConstruccion, siguienteLugar
 } from './construir';
@@ -32,6 +33,11 @@ export default class PlayerViewController {
 		if (evento.ctrlKey || evento.altKey || evento.metaKey) return;
 		const tecla = teclaDeEvento(evento);
 
+		// El cursor del menú de debug va primero: también se usa con la partida terminada (revivir, ver el mapa).
+		if (useStore.getState().cursorDebug) {
+			PlayerViewController.resolverKeyDownCursorDebug(tecla);
+			return;
+		}
 		if (tecla === TECLA_SALIR && EventManager.partidaTerminada()) {
 			volverAlMenu();
 			return;
@@ -148,9 +154,27 @@ export default class PlayerViewController {
 		}
 	}
 
-	/** El puntero pasó a otro tile del mapa: apuntando (APU-5) o construyendo (CONI-3), el cursor lo sigue. */
+	/**
+	 * El cursor del menú de debug (DBGM-1 de `specs/archivo/menu-de-debug.md`): las teclas de movimiento lo mueven, Enter elige y Escape
+	 * vuelve al menú. El resto no hace nada.
+	 */
+	private static resolverKeyDownCursorDebug(tecla: string): void {
+		const direccion = direccionDeTecla(tecla);
+		if (direccion) {
+			moverCursorDebug(direccion);
+		} else if (tecla === PlayerViewController.TECLA_CONFIRMAR) {
+			confirmarCursorDebug();
+		} else if (tecla === TECLA_SALIR) {
+			cancelarCursorDebug();
+		}
+	}
+
+	/** El puntero pasó a otro tile del mapa: apuntando (APU-5), construyendo (CONI-3) o con el cursor del debug, el cursor lo sigue. */
 	public static resolverPunteroSobre(tile: Tile): void {
-		const { apuntado, construccion } = useStore.getState();
+		const { apuntado, construccion, cursorDebug } = useStore.getState();
+		if (cursorDebug && !sonIguales(cursorDebug.posicion, tile.posicion)) {
+			ponerCursorDebug(tile.posicion);
+		}
 		if (apuntado && !sonIguales(apuntado.posicion, tile.posicion)) {
 			apuntarA(tile.posicion);
 		}
@@ -166,6 +190,12 @@ export default class PlayerViewController {
 	 * que no se vio. En el modo mirar, en cambio, mueve el cursor a ese tile.
 	 */
 	public static resolverClick(tileDestino: Tile): void {
+		if (useStore.getState().cursorDebug) {
+			// Con el cursor del debug, el clic lo pone en el tile y elige (DBGM-1).
+			ponerCursorDebug(tileDestino.posicion);
+			confirmarCursorDebug();
+			return;
+		}
 		if (useStore.getState().apuntado) {
 			// Apuntando, el clic pone el cursor y confirma (APU-5).
 			apuntarA(tileDestino.posicion);
@@ -186,12 +216,13 @@ export default class PlayerViewController {
 	}
 
 	/**
-	 * Un botón de la barra de acciones (PANT-3): el mismo comando que su tecla. Un clic sale del modo en que se está
+	 * Un comando pedido con un botón (los de hechizos) o desde el menú de acciones (PANT-3): lo mismo que su tecla. Un clic sale del modo en que se está
 	 * (mirar, una dirección pendiente) y hace el comando, salvo Mirar en el modo mirar, que solo sale (como su tecla).
 	 */
 	public static resolverBoton(id: IdComando): void {
-		const { mirada, apuntado, construccion, accionPendiente, setMirada, setAccionPendiente } = useStore.getState();
+		const { mirada, apuntado, construccion, accionPendiente, cursorDebug, setMirada, setAccionPendiente, setCursorDebug } = useStore.getState();
 		if (accionPendiente) setAccionPendiente(null);
+		if (cursorDebug) setCursorDebug(null);
 		if (construccion) {
 			cancelarConstruccion();
 			if (id === 'construir') return;
@@ -209,7 +240,11 @@ export default class PlayerViewController {
 
 	/** El clic derecho (MOUSE-2): el menú contextual del tile, junto al cursor (`punto`); apuntando, sale del modo. */
 	public static resolverClickDerecho(tile: Tile, punto: PuntoEnElMapa): void {
-		// Apuntando o construyendo, el clic derecho sale del modo (APU-5, CONI-3).
+		// Apuntando, construyendo o con el cursor del debug, el clic derecho sale del modo (APU-5, CONI-3, DBGM-1).
+		if (useStore.getState().cursorDebug) {
+			cancelarCursorDebug();
+			return;
+		}
 		if (useStore.getState().apuntado) {
 			cancelarApuntado();
 			return;

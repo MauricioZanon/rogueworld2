@@ -5,6 +5,7 @@ import { IdEntidad } from '../../types/types';
 import { Eventos } from '../../utils/eventos/Eventos';
 import { refrescarVisionDelJugador } from '../../utils/FOV/FOV';
 import RNG from '../../utils/RNG/RNG';
+import { salvarAlInvulnerable } from '../debug/interruptores';
 import { Efectos } from '../efectos/Efectos';
 import type Entidad from '../Entidad';
 import EntidadFactory from '../EntidadFactory';
@@ -78,6 +79,7 @@ function alcanzar(lanzador: Entidad, objetivo: Entidad, hechizo: DatosHechizo): 
 	const potencia = potenciaDe(lanzador, hechizo);
 	const daño = tiradaDeDaño ? Math.round(RNG.getRandomEntre(tiradaDeDaño.min, tiradaDeDaño.max) * potencia) : 0;
 	salud.actual -= daño;
+	salvarAlInvulnerable(objetivo);
 	if (salud.actual <= 0) {
 		const tile = Mapa.obtenerTile(objetivo.posicion);
 		Eventos.emitir('hechizoAlcanzo', { lanzador, objetivo, hechizo, daño, curado: 0, efectos: [], mata: true });
@@ -117,6 +119,7 @@ function fallar(actor: Entidad, hechizo: DatosHechizo, { pergamino }: ComoLanzar
 	const daño = tiradaDeDaño ? RNG.getRandomEntre(tiradaDeDaño.min, tiradaDeDaño.max) : 0;
 	const salud = actor.statsComp?.salud;
 	if (salud) salud.actual -= daño;
+	salvarAlInvulnerable(actor);
 	const muere = !!salud && salud.actual <= 0;
 	Eventos.emitir('lanzamiento', { ...base, contragolpe: { daño, efectos: muere ? [] : [...aplica] } });
 	if (muere) {

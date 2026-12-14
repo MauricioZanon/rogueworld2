@@ -15,7 +15,9 @@ export const PRESUPUESTO_POR_FRAME_MS = 40;
  * cada frame, el mundo se ve pasar acelerado.
  */
 export function avanzarElJuego(): void {
-	if (useStore.getState().ventana) return;
+	// El cursor del menú de debug también pausa (DBGM-1 de `specs/archivo/menu-de-debug.md`): cierra la ventana para que se vea el mapa.
+	const { ventana, cursorDebug } = useStore.getState();
+	if (ventana || cursorDebug) return;
 	EventManager.avanzar({
 		pasosDeActividad: PASOS_POR_VELOCIDAD[Opciones.velocidadDeActividades()],
 		presupuestoMs: PRESUPUESTO_POR_FRAME_MS,

@@ -20,7 +20,7 @@ import { usarLuzNatural } from '../../src/utils/FOV/luz';
 import RNG from '../../src/utils/RNG/RNG';
 import { capturarTeclado, reiniciarTeclado } from '../../src/vistas/componentes/teclado';
 import CapaDeVentanas from '../../src/vistas/gamescreen/components/CapaDeVentanas';
-import { motivosDeLaBarra } from '../../src/vistas/gamescreen/controllers/barraDeAcciones';
+import { motivosDelMenuDeAcciones } from '../../src/vistas/gamescreen/controllers/menuDeAcciones';
 import { opcionesDelMenu } from '../../src/vistas/gamescreen/controllers/menuContextual';
 import PlayerViewController from '../../src/vistas/gamescreen/controllers/PlayerViewController';
 import { avanzarElJuego } from '../../src/vistas/gamescreen/utils/avanzarElJuego';
@@ -123,7 +123,7 @@ describe('encender y apagar con L (LUZI-2)', () => {
 		teclear('L');
 
 		expect(ultimoMensaje()).toBe('You have no light source.');
-		expect(motivosDeLaBarra().luz).toBe('You have no light source.');
+		expect(motivosDelMenuDeAcciones().luz).toBe('You have no light source.');
 		expect(jugador.aiComp.proximoTurno).toBe(turno);
 	});
 
@@ -134,7 +134,7 @@ describe('encender y apagar con L (LUZI-2)', () => {
 		teclear('L');
 
 		expect(ultimoMensaje()).toBe('You have nothing to light it with.');
-		expect(motivosDeLaBarra().luz).toBe('You have nothing to light it with.');
+		expect(motivosDelMenuDeAcciones().luz).toBe('You have nothing to light it with.');
 	});
 
 });

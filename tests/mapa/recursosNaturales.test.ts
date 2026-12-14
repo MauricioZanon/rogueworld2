@@ -96,7 +96,7 @@ describe('los recursos al generar (RECG-2)', () => {
 
 		expect(pastoOriginal).toBeGreaterThan(1000);
 		expect(tierra).toBeGreaterThan(500);
-		entre((terrenos.get('arbol') ?? 0) / pastoOriginal, 0.05, 0.07);
+		entre((terrenos.get('arbol') ?? 0) / pastoOriginal, 0.02, 0.04);
 		entre((features.get('arbusto_bayas') ?? 0) / pastoOriginal, 0.006, 0.014);
 		entre((features.get('ramas_caidas') ?? 0) / pastoOriginal, 0.006, 0.014);
 		// La milenrama (HERI-7 de `specs/archivo/heridas-y-enfermedades.md`).

@@ -22,6 +22,11 @@ export class RegistroDeEfectos {
 		return efecto;
 	}
 
+	/** Todos los efectos, en el orden de los datos (el menú de debug los lista). */
+	public static todos(): DatosEfecto[] {
+		return [...RegistroDeEfectos.efectos.values()];
+	}
+
 }
 
 /** Una copia de datos planos (JSON): quien cargó los efectos puede seguir modificando los suyos. */

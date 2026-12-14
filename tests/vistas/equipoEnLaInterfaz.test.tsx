@@ -16,7 +16,7 @@ import { Eventos } from '../../src/utils/eventos/Eventos';
 import { calcularFOV } from '../../src/utils/FOV/FOV';
 import RNG from '../../src/utils/RNG/RNG';
 import { capturarTeclado, reiniciarTeclado } from '../../src/vistas/componentes/teclado';
-import BarraDeAcciones from '../../src/vistas/gamescreen/components/BarraDeAcciones';
+import VentanaAcciones from '../../src/vistas/gamescreen/components/VentanaAcciones';
 import CapaDeVentanas from '../../src/vistas/gamescreen/components/CapaDeVentanas';
 import SideBarVC from '../../src/vistas/gamescreen/components/SideBarVC';
 import PlayerViewController from '../../src/vistas/gamescreen/controllers/PlayerViewController';
@@ -276,19 +276,18 @@ describe('equipar desde el inventario (EQI-3)', () => {
 
 });
 
-describe('la barra de acciones (EQI-1)', () => {
+describe('el menú de acciones (EQI-1)', () => {
 
 	test('"Equipo" | abre la ventana; con la partida terminada, está deshabilitado', () => {
-		render(<BarraDeAcciones />);
-		act(() => sincronizarSidebar());
+		const { unmount } = render(<VentanaAcciones />);
 
-		fireEvent.click(screen.getByRole('button', { name: /^Equipment/ }));
+		fireEvent.click(screen.getByRole('option', { name: /^Equipment/ }));
 		expect(useStore.getState().ventana?.tipo).toBe('equipo');
-		act(() => useStore.getState().setVentana(null));
+		unmount();
 
 		EventManager.terminarPartida();
-		act(() => sincronizarSidebar());
-		expect(screen.getByRole('button', { name: /^Equipment/ })).toBeDisabled();
+		render(<VentanaAcciones />);
+		expect(screen.getByRole('option', { name: /^Equipment/ })).toHaveAttribute('aria-disabled', 'true');
 	});
 
 });

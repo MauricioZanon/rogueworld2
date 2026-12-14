@@ -65,7 +65,7 @@ beforeEach(() => {
 	crearCueva({ cx: 0, cy: 0, cz: 0, tx: 0, ty: 0 });
 });
 
-describe('calcularFOV: mismo resultado que el algoritmo original (REND-3)', () => {
+describe('calcularFOV: las sombras del algoritmo original (REND-3), recortadas al círculo del alcance', () => {
 
 	test.each([
 		['superficie, posición inicial del jugador, rango 19', { x: 12, y: 12, z: 0 }, 19],

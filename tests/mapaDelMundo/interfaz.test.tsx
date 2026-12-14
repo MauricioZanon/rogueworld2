@@ -18,9 +18,9 @@ import { calcularFOV } from '../../src/utils/FOV/FOV';
 import RNG from '../../src/utils/RNG/RNG';
 import { Tiempo } from '../../src/utils/tiempo/Tiempo';
 import { capturarTeclado, reiniciarTeclado } from '../../src/vistas/componentes/teclado';
-import BarraDeAcciones from '../../src/vistas/gamescreen/components/BarraDeAcciones';
+import VentanaAcciones from '../../src/vistas/gamescreen/components/VentanaAcciones';
 import CapaDeVentanas from '../../src/vistas/gamescreen/components/CapaDeVentanas';
-import { COMANDOS_DE_LA_BARRA, motivosDeLaBarra } from '../../src/vistas/gamescreen/controllers/barraDeAcciones';
+import { COMANDOS_DEL_MENU, motivosDelMenuDeAcciones } from '../../src/vistas/gamescreen/controllers/menuDeAcciones';
 import { ANCHO_DEL_MAPA, ALTO_DEL_MAPA, SIMBOLO_DEL_SUBSUELO } from '../../src/vistas/gamescreen/controllers/controlMapa';
 import { seccionesDeLaAyuda } from '../../src/vistas/gamescreen/controllers/ayuda';
 import PlayerViewController from '../../src/vistas/gamescreen/controllers/PlayerViewController';
@@ -113,11 +113,11 @@ describe('el comando (MAPI-1, MAPI-7)', () => {
 		expect(useStore.getState().ventana).toBeNull();
 	});
 
-	test('está en la barra con su tecla, y en la ayuda', () => {
+	test('está en el menú de acciones con su tecla, y en la ayuda', () => {
 		expect(teclasDe('mapa')).toEqual(['M']);
-		expect(COMANDOS_DE_LA_BARRA).toContain('mapa');
-		render(<BarraDeAcciones />);
-		fireEvent.click(screen.getByRole('button', { name: /Map/ }));
+		expect(COMANDOS_DEL_MENU).toContain('mapa');
+		render(<VentanaAcciones />);
+		fireEvent.click(screen.getByRole('option', { name: /^Map/ }));
 		expect(useStore.getState().ventana).toEqual({ tipo: 'mapa' });
 		expect(seccionesDeLaAyuda().flatMap(({ lineas }) => lineas.map(({ nombre }) => nombre))).toContain('Map');
 	});
@@ -125,8 +125,8 @@ describe('el comando (MAPI-1, MAPI-7)', () => {
 	test('con la partida terminada | se abre igual', () => {
 		EventManager.terminarPartida();
 
-		expect(motivosDeLaBarra().mapa).toBeUndefined();
-		expect(motivosDeLaBarra().esperar).toBeDefined();
+		expect(motivosDelMenuDeAcciones().mapa).toBeUndefined();
+		expect(motivosDelMenuDeAcciones().esperar).toBeDefined();
 	});
 
 });

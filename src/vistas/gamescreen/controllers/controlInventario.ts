@@ -57,7 +57,7 @@ function seMuestraEn(modo: Modo, item: Item): boolean {
 
 /**
  * Por qué no se abre el inventario del actor en ese modo (no lleva nada que mostrar en él), o `undefined` si se
- * abre. La barra lo usa para el motivo del botón Usar.
+ * abre. El menú de acciones lo usa para el motivo de Usar.
  */
 export function motivoParaNoAbrir(actor: Entidad, modo: Modo): string | undefined {
 	if (modo === 'arrojar') return algoParaArrojar(actor) ? undefined : SIN_ITEMS.arrojar;

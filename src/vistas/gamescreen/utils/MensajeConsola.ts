@@ -21,6 +21,13 @@ export class MensajeConsola {
 		mensaje.agregar({ texto, estilos: { color: '#bbb' } });
 		return mensaje;
 	}
+
+	/** Lo que hizo el menú de debug (DBG-6 de `specs/archivo/menu-de-debug.md`): `[debug] texto`, en su propio color. */
+	public static debug (texto: string): MensajeConsola {
+		const mensaje = new MensajeConsola();
+		mensaje.agregar({ texto: `[debug] ${ texto }`, estilos: { color: '#d68cff' } });
+		return mensaje;
+	}
 }
 
 export type PalabrasEstiladas = {

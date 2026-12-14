@@ -20,7 +20,7 @@ import RNG from '../../src/utils/RNG/RNG';
 import { capturarTeclado, reiniciarTeclado } from '../../src/vistas/componentes/teclado';
 import CapaDeVentanas from '../../src/vistas/gamescreen/components/CapaDeVentanas';
 import { seccionesDeLaAyuda } from '../../src/vistas/gamescreen/controllers/ayuda';
-import { COMANDOS_DE_LA_BARRA, motivosDeLaBarra } from '../../src/vistas/gamescreen/controllers/barraDeAcciones';
+import { COMANDOS_DEL_MENU, motivosDelMenuDeAcciones } from '../../src/vistas/gamescreen/controllers/menuDeAcciones';
 import { GRUPO_FALTA, GRUPO_SE_PUEDE, recetasParaLaPantalla } from '../../src/vistas/gamescreen/controllers/controlCrafteo';
 import PlayerViewController from '../../src/vistas/gamescreen/controllers/PlayerViewController';
 import { teclasDe } from '../../src/vistas/gamescreen/controllers/teclas';
@@ -123,8 +123,8 @@ describe('el comando craftear (CRI-1)', () => {
 
 	test('las teclas | son m y &, está en la barra y en la ayuda, en Actions', () => {
 		expect(teclasDe('craftear')).toEqual(['m', '&']);
-		expect(COMANDOS_DE_LA_BARRA).toContain('craftear');
-		expect(motivosDeLaBarra().craftear).toBeUndefined();
+		expect(COMANDOS_DEL_MENU).toContain('craftear');
+		expect(motivosDelMenuDeAcciones().craftear).toBeUndefined();
 		const acciones = seccionesDeLaAyuda().find(({ titulo }) => titulo === 'Actions');
 		expect(acciones.lineas).toContainEqual({ nombre: 'Craft', teclas: ['m', '&'] });
 	});

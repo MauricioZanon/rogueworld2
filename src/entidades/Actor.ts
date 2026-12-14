@@ -90,17 +90,23 @@ export default class Actor implements Entidad {
 	public hechizosAprendidos: string[] = [];
 	/** El id de su raza, si tiene una (ver `razas/razas.ts`): se da al crearlo y no cambia. */
 	public readonly raza?: string;
-	/** Los ids de los traits que eligió, en el orden de los datos (ver `traits/traits.ts`): se dan al crearlo y no cambian. */
-	public readonly traits: readonly string[] = [];
-	/** La diferencia elegida con la base de cada atributo, sin ceros (ver `Stats`): se da al crearlo y no cambia. */
-	public readonly atributos: Readonly<Partial<Record<Atributo, number>>> = {};
+	/**
+	 * Los ids de los traits que eligió, en el orden de los datos (ver `traits/traits.ts`): se dan al crearlo y no cambian en
+	 * el juego; solo el menú de debug los cambia, con `cambiarTraits`.
+	 */
+	public traits: readonly string[] = [];
+	/**
+	 * La diferencia elegida con la base de cada atributo, sin ceros (ver `Stats`): se da al crearlo y no cambia en el juego;
+	 * solo el menú de debug la cambia, con `cambiarAtributos`.
+	 */
+	public atributos: Readonly<Partial<Record<Atributo, number>>> = {};
 	/** El id de su trasfondo, si tiene uno (ver `trasfondos/trasfondos.ts`): se da al crearlo y no cambia. */
 	public readonly trasfondo?: string;
 	/** Su nombre, si tiene uno (el jugador, los aldeanos): se da al crearlo. */
 	public readonly nombrePropio?: string;
 	/**
-	 * Su reputación con cada facción, por id, sin ceros (ver `reputacion.ts`, spec `specs/archivo/aldeas-npc-y-comercio.md`, REP-1):
-	 * con `UMBRAL_HOSTIL` o menos, la facción es hostil con él.
+	 * Su reputación con cada facción, por id, solo la que difiere de la base de los datos (ver `reputacion.ts`, spec
+	 * `specs/archivo/reputacion-bidireccional.md`): con `UMBRAL_HOSTIL` o menos, la facción es hostil con él; con `UMBRAL_ALIADO` o más, aliada.
 	 */
 	public reputacion: Record<string, number> = {};
 	/** Las regiones de las locaciones de las que oyó hablar, en orden (ver `mapaDelMundo/conocimiento.ts`, MAPC-3 de `specs/archivo/mapa-del-mundo.md`). */
@@ -210,6 +216,28 @@ export default class Actor implements Entidad {
 		const flags = conTraits ? new ConjuntoInmutable(conTraits) : deLaDefinicion;
 		this.flagsPropios = { version: Definiciones.version, de: deLaDefinicion, flags };
 		return flags;
+	}
+
+	/**
+	 * Reemplaza sus traits, sin las reglas de la elección (DBGJ-10 de `specs/archivo/menu-de-debug.md`): en el orden de los datos y sin
+	 * repetir. Los flags se recalculan. Lanza `Trait desconocido: <id>` si uno no existe.
+	 */
+	public cambiarTraits(ids: readonly string[]): void {
+		this.traits = ordenarTraits([...new Set(ids)]);
+		this.flagsPropios = undefined;
+	}
+
+	/**
+	 * Reemplaza la diferencia elegida con la base de los atributos (DBGJ-5 de `specs/archivo/menu-de-debug.md`), sin ceros. Lanza un
+	 * error con un atributo desconocido o un valor que no es entero, como el constructor.
+	 */
+	public cambiarAtributos(atributos: Partial<Record<Atributo, number>>): void {
+		const elegidos = Object.entries(atributos).filter(([, valor]) => valor !== 0);
+		elegidos.forEach(([stat, valor]) => {
+			if (!esAtributo(stat as Atributo)) throw new Error(`Atributo desconocido: ${ stat }`);
+			if (!Number.isInteger(valor)) throw new Error(`Atributo no entero: ${ stat } ${ valor }`);
+		});
+		this.atributos = Object.freeze(Object.fromEntries(elegidos));
 	}
 
 	public get faccion(): string | undefined {

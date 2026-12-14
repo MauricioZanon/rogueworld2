@@ -69,7 +69,7 @@ describe('lo que cambia cada raza (RAI-2)', () => {
 			descripcion: 'Test.',
 			modificadores: [{ stat: 'aprendizaje' as const, tipo: 'multiplicador' as const, valor: 1.1 }],
 			necesidades: { sed: 1.5 },
-			relaciones: { goblins: 'aliado' as const, fauna: 'hostil' as const },
+			relaciones: { goblins: 50, fauna: -50 },
 		};
 
 		expect(describirRaza(raza)).toEqual([
@@ -213,7 +213,9 @@ describe('la raza en la pantalla del personaje (RAI-3)', () => {
 	test('sin raza | no hay línea de raza', () => {
 		const ventana = abrirPersonaje(EntidadFactory.crearEntidad('jugador'));
 
-		expect(within(ventana).getAllByRole('option')[0]).toHaveTextContent(/Strength/);
+		// Sin raza ni trasfondo ni traits, lo primero es la reputación (RB-13 de `specs/archivo/reputacion-bidireccional.md`).
+		expect(within(ventana).getAllByRole('option')[0]).toHaveTextContent(/Goblins/);
+		expect(within(ventana).queryByText('Human')).toBeNull();
 	});
 
 });

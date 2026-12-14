@@ -4,7 +4,7 @@ import ConsolaVC from './ConsolaVC';
 import PanelDeActividad from './PanelDeActividad';
 import { PosicionLocal } from '../../../mapa/Posicion';
 import {
-	AccionPendiente, Apuntado, ClimaMostrado, CombateMostrado, Construccion, EfectoMostrado, LuzMostrada, ManaMostrado, Mirada, NecesidadMostrada, SaludJugador, StatMostrado, ZonaMostrada,
+	AccionPendiente, Apuntado, ClimaMostrado, CombateMostrado, Construccion, CursorDebug, EfectoMostrado, LuzMostrada, ManaMostrado, Mirada, NecesidadMostrada, SaludJugador, StatMostrado, ZonaMostrada,
 	useStore
 } from '../../../store/store';
 import { textoDelEfecto } from '../utils/describirEfecto';
@@ -36,6 +36,7 @@ export default function SideBarVC(): React.JSX.Element {
 	const mirada: Mirada | null = useStore((state) => state.mirada);
 	const apuntado: Apuntado | null = useStore((state) => state.apuntado);
 	const construccion: Construccion | null = useStore((state) => state.construccion);
+	const cursorDebug: CursorDebug | null = useStore((state) => state.cursorDebug);
 	const accionPendiente: AccionPendiente | null = useStore((state) => state.accionPendiente);
 	const itemsAqui: string[] = useStore((state) => state.itemsAqui);
 	const modo: ModoDePartida = useStore((state) => state.modoDePartida);
@@ -123,6 +124,15 @@ export default function SideBarVC(): React.JSX.Element {
 			) }
 			{ apuntado && <PanelDeApuntado apuntado={ apuntado } /> }
 			{ construccion && <PanelDeConstruccion construccion={ construccion } /> }
+			{ cursorDebug && (
+				// El cursor del menú de debug (DBGM-1 de `specs/archivo/menu-de-debug.md`): qué se elige y qué hay en el tile.
+				<div className="mirada apuntado">
+					<div className="mirada-titulo">{ cursorDebug.titulo }</div>
+					{ cursorDebug.descripcion.map((linea, i) => <div key={ i }>{ linea }</div>) }
+					{ cursorDebug.motivo && <div className="apuntado-motivo">{ cursorDebug.motivo }</div> }
+					<div className="mirada-ayuda">directions / mouse: move · Enter / click: choose · { ESC } / right click: back</div>
+				</div>
+			) }
 			{ accionPendiente && (
 				<div className="pregunta">
 					{ accionPendiente.pregunta }

@@ -56,6 +56,9 @@ function reiniciarVista(modo: ModoDePartida): void {
 	estado.setMirada(null);
 	estado.setApuntado(null);
 	estado.setConstruccion(null);
+	// Lo del menú de debug que es de la vista (DBG-7 de `specs/archivo/menu-de-debug.md`).
+	estado.setCursorDebug(null);
+	estado.setVerTodo(false);
 	estado.setAccionPendiente(null);
 	estado.setVentana(null);
 	estado.setTooltip(null);

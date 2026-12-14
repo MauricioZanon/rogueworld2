@@ -1,7 +1,7 @@
 import { NIVEL_MAXIMO_DE_SKILL } from '../../entidades/skills/niveles';
 import { esquemaModificador } from './componentes';
 import { esquemaId } from './definiciones';
-import { esquemaActitud } from './facciones';
+import { esquemaRelacion } from './facciones';
 import { z } from './zod';
 
 /** Lo más largo que puede ser el nombre de un personaje (CRC-4 de `specs/archivo/creacion-de-personaje.md`). */
@@ -33,8 +33,8 @@ export const esquemaRaza = z.strictObject({
 	skills: z.record(esquemaId, z.number().int().min(1).max(NIVEL_MAXIMO_DE_SKILL)).optional(),
 	/** Lo que multiplica el ritmo al que crece cada necesidad, por id. 0: la raza no la tiene. */
 	necesidades: z.record(esquemaId, z.number().nonnegative()).optional(),
-	/** La actitud de cada facción, por id, hacia los de esta raza: reemplaza a la que tendría con su facción. */
-	relaciones: z.record(esquemaId, esquemaActitud).optional(),
+	/** La relación de cada facción, por id, con los de esta raza (de −100 a 100): reemplaza a la que tendría con su facción. */
+	relaciones: z.record(esquemaId, esquemaRelacion).optional(),
 	/** Sus traits innatos, por id (`traits.json`, spec `specs/archivo/traits.md`, TRD-2): los tiene todo actor de la raza, sin elegirlos. */
 	traits: z.array(esquemaId).optional(),
 	/** Nombres de ejemplo para el personaje (spec `specs/archivo/creacion-de-personaje.md`, CRD-4): el propuesto y el aleatorio salen de acá. */

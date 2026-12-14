@@ -11,7 +11,6 @@ const MOUSE: LineaDeAyuda[] = [
 	{ nombre: 'Click', teclas: [], texto: 'the obvious action in that place: walk there, attack, open a door, pick up or wait.' },
 	{ nombre: 'Right click', teclas: [], texto: 'every possible action in that place, with its keys and, if it can\'t be done, why.' },
 	{ nombre: 'Hover', teclas: [], texto: 'what you know about that place.' },
-	{ nombre: 'Buttons below the map', teclas: [], texto: 'the common actions; if one can\'t be done, the button says why.' },
 ];
 
 /**
@@ -19,13 +18,14 @@ const MOUSE: LineaDeAyuda[] = [
  * Sale del registro de comandos y del mapa de teclas en uso: un comando nuevo o una tecla reasignada aparecen solos.
  */
 export function seccionesDeLaAyuda(): SeccionDeAyuda[] {
-	const comandos: SeccionDeAyuda[] = GRUPOS_DE_COMANDOS.map((grupo) => ({
+	// Sin los grupos vacíos: `Debug` no tiene comandos fuera de desarrollo.
+	const comandos: SeccionDeAyuda[] = GRUPOS_DE_COMANDOS.filter((grupo) => comandosDelGrupo(grupo).length > 0).map((grupo) => ({
 		titulo: grupo,
 		lineas: comandosDelGrupo(grupo).map((comando) => {
 			const teclas = teclasDe(comando.id).map(mostrarTecla);
 			return teclas.length > 0
 				? { nombre: comando.nombre, teclas }
-				: { nombre: comando.nombre, teclas, texto: 'no key (use the buttons or right click).' };
+				: { nombre: comando.nombre, teclas, texto: 'no key (use the Actions menu or right click).' };
 		}),
 	}));
 	const ventanas: SeccionDeAyuda = {

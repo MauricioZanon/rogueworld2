@@ -1,6 +1,8 @@
 import { ContadorDeInstancias } from '../../entidades/contadorDeInstancias';
+import { usarInvulnerabilidad } from '../../entidades/debug/interruptores';
 import { reiniciarTiempoDelJugador } from '../../entidades/temperatura/temperatura';
 import Mapa from '../../mapa/Mapa';
+import { forzarTiempo } from '../../mapa/meteorologia/meteorologia';
 import { EventManager } from '../event-manager/eventManager';
 import { Tiempo } from '../tiempo/Tiempo';
 
@@ -18,4 +20,7 @@ export function reiniciarEstadoDePartida(): void {
 	ContadorDeInstancias.reiniciar();
 	// El último tiempo que vio el jugador: al empezar o cargar, el primero no se avisa.
 	reiniciarTiempoDelJugador();
+	// Los interruptores del menú de debug no son de la partida: no se guardan y se apagan (DBG-7 de `specs/archivo/menu-de-debug.md`).
+	usarInvulnerabilidad(false);
+	forzarTiempo(null);
 }

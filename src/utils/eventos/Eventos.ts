@@ -1,5 +1,6 @@
 import type { DatosRecoleccion, VerboDeUso } from '../../datos/esquemas/componentes';
 import type { DatosEfecto } from '../../datos/esquemas/efectos';
+import type { Actitud } from '../../datos/esquemas/facciones';
 import type { DatosHechizo } from '../../datos/esquemas/hechizos';
 import type { DatosNecesidad, DatosUmbral } from '../../datos/esquemas/necesidades';
 import type { DatosReceta } from '../../datos/esquemas/recetas';
@@ -162,10 +163,10 @@ export type EventosDeJuego = {
 	/** Una skill del actor subió de nivel al practicarla (ver `Skills.practicar`): `nivel` es el nuevo. */
 	skillSubio: { actor: Entidad; skill: DatosSkill; nivel: number };
 	/**
-	 * Cambió la reputación del actor con una facción (spec `specs/archivo/aldeas-npc-y-comercio.md`, REP-1): de `antes` a `despues`, y
-	 * `hostil` si con eso la facción pasó a ser hostil con él.
+	 * Cambió la reputación del actor con una facción (spec `specs/archivo/reputacion-bidireccional.md`, RB-10): de `antes` a `despues`,
+	 * con la actitud que corresponde a cada valor.
 	 */
-	reputacion: { actor: Entidad; faccion: string; antes: number; despues: number; hostil?: true };
+	reputacion: { actor: Entidad; faccion: string; antes: number; despues: number; actitudAntes: Actitud; actitudDespues: Actitud };
 	/**
 	 * El actor dejó de seguir su camino porque apareció un enemigo a la vista (`enemigo`, el nuevo más cercano), porque
 	 * recibió daño (sin `enemigo`) o porque el próximo paso quema (`fuego`). No se emite cuando el camino se descarta

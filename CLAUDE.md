@@ -87,6 +87,7 @@ Cada sistema del juego tiene un archivo en `docs/` con lo que hace y cómo está
 - Biomas (`docs/biomas.md`): clima, terreno, recursos y fauna de la superficie.
 - Locaciones (`docs/locaciones.md`): regiones, qué locación hay en cada una y sus fábricas.
 - Mapa del mundo (`docs/mapa-del-mundo.md`): lo explorado, rumores, notas y viajar.
+- Menú de debug (`docs/menu-de-debug.md`): solo en desarrollo, `F9`; cambiar al jugador, los items, el mundo, el reloj y los actores sin jugar hasta ahí.
 
 ## Especificaciones
 

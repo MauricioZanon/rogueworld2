@@ -13,7 +13,7 @@ import { Eventos } from '../../src/utils/eventos/Eventos';
 import { calcularFOV } from '../../src/utils/FOV/FOV';
 import RNG from '../../src/utils/RNG/RNG';
 import { capturarTeclado, reiniciarTeclado } from '../../src/vistas/componentes/teclado';
-import BarraDeAcciones from '../../src/vistas/gamescreen/components/BarraDeAcciones';
+import VentanaAcciones from '../../src/vistas/gamescreen/components/VentanaAcciones';
 import CapaDeVentanas from '../../src/vistas/gamescreen/components/CapaDeVentanas';
 import PlayerViewController from '../../src/vistas/gamescreen/controllers/PlayerViewController';
 import { TECLAS_POR_DEFECTO, usarTeclas } from '../../src/vistas/gamescreen/controllers/teclas';
@@ -96,7 +96,7 @@ describe('la ventana del personaje (SKI-1, SKI-2)', () => {
 		['Attributes', 'Combat', 'Other', 'Skills'].forEach((grupo) => {
 			expect(ventanaPersonaje()).toHaveTextContent(grupo);
 		});
-		expect(within(ventanaPersonaje()).getAllByRole('option')).toHaveLength(6 + 4 + 14 + 22);
+		expect(within(ventanaPersonaje()).getAllByRole('option')).toHaveLength(4 + 6 + 4 + 14 + 22);
 		expect(jugador.aiComp.proximoTurno).toBe(turno);
 
 		teclear('Escape');
@@ -176,19 +176,18 @@ describe('la ventana del personaje (SKI-1, SKI-2)', () => {
 
 });
 
-describe('la barra y la ayuda (SKI-1)', () => {
+describe('el menú de acciones y la ayuda (SKI-1)', () => {
 
 	test('"Personaje" | abre la ventana, también con la partida terminada', () => {
-		render(<BarraDeAcciones />);
-		act(() => sincronizarSidebar());
+		const { unmount } = render(<VentanaAcciones />);
 
-		fireEvent.click(screen.getByRole('button', { name: /^Character/ }));
+		fireEvent.click(screen.getByRole('option', { name: /^Character/ }));
 		expect(useStore.getState().ventana).toEqual({ tipo: 'personaje' });
-		act(() => useStore.getState().setVentana(null));
+		unmount();
 
 		EventManager.terminarPartida();
-		act(() => sincronizarSidebar());
-		expect(screen.getByRole('button', { name: /^Character/ })).toBeEnabled();
+		render(<VentanaAcciones />);
+		expect(screen.getByRole('option', { name: /^Character/ })).not.toHaveAttribute('aria-disabled');
 	});
 
 	test('la ayuda | muestra el comando con su tecla', () => {

@@ -28,3 +28,5 @@ La lógica de juego no conoce a la vista: avisa lo que pasa por el bus `utils/ev
 **Ciclos de imports**: los módulos de las acciones importan el `EventManager` (por el ruido), que vuelve a `Acciones` por la IA, y un ciclo deja la referencia importada en `undefined`. Por eso, en `Acciones`, las acciones nuevas son funciones que llaman a la importada (`(actor, tile) => Accionar(actor, tile)`), y lo que la IA necesita consultar va en módulos sin dependencias de `Acciones` (`acciones/puertas.ts`, `acciones/motivoParaNoAtacar.ts`, `entidades/transitabilidad.ts`...).
 
 El combate, los ataques a distancia y las puertas y barreras están en `docs/combate.md`, `docs/ataques-a-distancia.md` y `docs/barreras.md`.
+
+**Menú de debug** (`entidades/debug/`, ver `docs/menu-de-debug.md`): lo que cambia el debug no son acciones (no consume turnos). Un sistema nuevo que reste vida llama a `salvarAlInvulnerable(actor)` (`debug/interruptores.ts`) después de restarla y antes de ver si murió, como `golpear`, `Lanzar` y `Efectos.pulsar`.

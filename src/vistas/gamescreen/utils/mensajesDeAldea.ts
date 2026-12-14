@@ -1,3 +1,4 @@
+import type { Actitud } from '../../../datos/esquemas/facciones';
 import type Entidad from '../../../entidades/Entidad';
 import { Facciones } from '../../../entidades/Facciones';
 import { useStore } from '../../../store/store';
@@ -7,7 +8,7 @@ import { MensajeConsola } from './MensajeConsola';
 /**
  * Publica en la consola lo que el jugador hace en una aldea (ALDI-6 de `specs/archivo/aldeas-npc-y-comercio.md`): las compras y las ventas
  * (`You buy a short sword for 60 coins.`), las lecciones (`You pay the guard 15 coins for a lesson in short blades.`) y la
- * reputación que cae (`The villagers are now hostile to you.`). Lo de los demás actores, no. Devuelve la función que deja de
+ * reputación cuando cambia la actitud de una facción (`The villagers are now hostile to you.`, `The goblins are now your allies.`). Lo de los demás actores, no. Devuelve la función que deja de
  * escuchar (para el `useEffect` de la pantalla de juego).
  */
 export function escucharAldea(): () => void {
@@ -19,13 +20,23 @@ export function escucharAldea(): () => void {
 		Eventos.suscribir('leccion', ({ alumno, maestro, skill, precio }) => {
 			avisarAlJugador(alumno, `You pay the ${ nombre(maestro) } ${ monedas(precio) } for a lesson in ${ skill.nombre }.`);
 		}),
-		Eventos.suscribir('reputacion', ({ actor, faccion, hostil }) => {
-			if (!hostil) return;
+		Eventos.suscribir('reputacion', ({ actor, faccion, actitudAntes, actitudDespues }) => {
+			if (actitudAntes === actitudDespues || Facciones.esImplacable(faccion)) return;
 			const deLaFaccion = Facciones.obtener(faccion)?.nombre ?? faccion;
-			avisarAlJugador(actor, `The ${ deLaFaccion } are now hostile to you.`);
+			avisarAlJugador(actor, cambioDeActitud(deLaFaccion, actitudAntes, actitudDespues));
 		}),
 	];
 	return () => desuscribir.forEach((dejar) => dejar());
+}
+
+/**
+ * El aviso de que cambió la actitud de una facción (RB-10 de `specs/archivo/reputacion-bidireccional.md`): lo que empieza, si se
+ * volvió hostil o aliada; si no, lo que terminó.
+ */
+function cambioDeActitud(faccion: string, antes: Actitud, despues: Actitud): string {
+	if (despues === 'hostil') return `The ${ faccion } are now hostile to you.`;
+	if (despues === 'aliado') return `The ${ faccion } are now your allies.`;
+	return antes === 'hostil' ? `The ${ faccion } are no longer hostile to you.` : `The ${ faccion } are no longer your allies.`;
 }
 
 function avisarAlJugador(actor: Entidad, texto: string): void {

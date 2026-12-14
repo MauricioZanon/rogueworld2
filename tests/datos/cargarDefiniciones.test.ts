@@ -208,7 +208,7 @@ describe('cargarDefiniciones', () => {
 		test('un actor con una facción existente | la acepta, y devuelve las facciones (FACC-2)', () => {
 			const { definiciones, facciones } = cargarDefiniciones([
 				{ ruta: 'actores.json', datos: [actor('goblin', { faccion: 'goblins' })] },
-				{ ruta: 'facciones.json', datos: [{ id: 'goblins', nombre: 'goblins', relaciones: { jugador: 'hostil' } }, { id: 'jugador', nombre: 'player' }] },
+				{ ruta: 'facciones.json', datos: [{ id: 'goblins', nombre: 'goblins', relaciones: { jugador: -50 } }, { id: 'jugador', nombre: 'player' }] },
 			]);
 
 			expect(definiciones[0].faccion).toBe('goblins');
@@ -224,15 +224,34 @@ describe('cargarDefiniciones', () => {
 
 		test('una relación con una facción inexistente | error con la facción y el id (FACC-2)', () => {
 			expect(() => cargarDefiniciones([
-				{ ruta: 'facciones.json', datos: [{ id: 'goblins', nombre: 'goblins', relaciones: { no_existe: 'hostil' } }] },
+				{ ruta: 'facciones.json', datos: [{ id: 'goblins', nombre: 'goblins', relaciones: { no_existe: -50 } }] },
 			])).toThrow(/facciones.json: goblins: relaciones: .*no_existe/);
 		});
 
-		test('una facción con una actitud inválida, un campo desconocido o un id repetido | error (FACC-1)', () => {
+		test('un par con valores distintos en las dos facciones | error; con el mismo, no (RB-2)', () => {
 			const cargarFacciones = (datos: unknown[]): unknown => cargarDefiniciones([{ ruta: 'facciones.json', datos }]);
 
-			expect(() => cargarFacciones([{ id: 'goblins', nombre: 'goblins', actitudPorDefecto: 'enojado' }]))
-				.toThrow(/goblins: actitudPorDefecto/);
+			expect(() => cargarFacciones([
+				{ id: 'a', nombre: 'a', relaciones: { b: 10 } },
+				{ id: 'b', nombre: 'b', relaciones: { a: 20 } },
+			])).toThrow(/a: relaciones: b: 10 no coincide con b: relaciones: a: 20/);
+			expect(() => cargarFacciones([
+				{ id: 'a', nombre: 'a', relaciones: { b: 10 } },
+				{ id: 'b', nombre: 'b', relaciones: { a: 10 } },
+			])).not.toThrow();
+		});
+
+		test('una facción con una relación inválida, un campo desconocido o un id repetido | error (FACC-1, RB-1)', () => {
+			const cargarFacciones = (datos: unknown[]): unknown => cargarDefiniciones([{ ruta: 'facciones.json', datos }]);
+
+			expect(() => cargarFacciones([{ id: 'goblins', nombre: 'goblins', relacionPorDefecto: 'enojado' }]))
+				.toThrow(/goblins: relacionPorDefecto/);
+			expect(() => cargarFacciones([{ id: 'goblins', nombre: 'goblins', relaciones: { goblins: 150 } }]))
+				.toThrow(/goblins: relaciones/);
+			expect(() => cargarFacciones([{ id: 'goblins', nombre: 'goblins', relaciones: { goblins: 'hostil' } }]))
+				.toThrow(/goblins: relaciones/);
+			expect(() => cargarFacciones([{ id: 'goblins', nombre: 'goblins', actitudPorDefecto: 'hostil' }]))
+				.toThrow(/goblins/);
 			expect(() => cargarFacciones([{ id: 'goblins', nombre: 'goblins', colr: 'rojo' }])).toThrow(/goblins/);
 			expect(() => cargarFacciones([{ id: 'goblins', nombre: 'a' }, { id: 'goblins', nombre: 'b' }]))
 				.toThrow(/goblins: id repetido/);

@@ -15,7 +15,6 @@ import './estilosGameScreen.css';
 import { capturarTeclado } from '../componentes/teclado';
 import CapaDeVentanas from './components/CapaDeVentanas';
 import TooltipDelMapa from './components/TooltipDelMapa';
-import BarraDeAcciones from './components/BarraDeAcciones';
 import BarraDeHechizos from './components/BarraDeHechizos';
 import { avanzarElJuego } from './utils/avanzarElJuego';
 import PlanificadorDeDibujado from './utils/PlanificadorDeDibujado';
@@ -363,10 +362,10 @@ export default function GameScreenVC(): React.JSX.Element {
 	 * redibuja si cambió de celda o de color.
 	 */
 	function dibujarCursor(): void {
-		const { player, mirada, apuntado, construccion } = useStore.getState();
-		const posicion = apuntado?.posicion ?? construccion?.posicion ?? mirada?.posicion;
+		const { player, mirada, apuntado, construccion, cursorDebug } = useStore.getState();
+		const posicion = cursorDebug?.posicion ?? apuntado?.posicion ?? construccion?.posicion ?? mirada?.posicion;
 		const celda = posicion ? celdaEnPantalla(player, posicion) : null;
-		const color = apuntado?.motivo || construccion?.motivo ? COLOR_CURSOR_BLOQUEADO : COLOR_CURSOR;
+		const color = cursorDebug?.motivo || apuntado?.motivo || construccion?.motivo ? COLOR_CURSOR_BLOQUEADO : COLOR_CURSOR;
 		const clave = celda ? `${ celda.i },${ celda.j },${ color }` : '';
 		if (clave === celdaDelCursor) return;
 		celdaDelCursor = clave;
@@ -448,11 +447,13 @@ export default function GameScreenVC(): React.JSX.Element {
 		const { tilesVisibles } = player.visionComp;
 		// Dormido no se ve nada (DOR-5 de `specs/archivo/necesidades.md`): al dormirse y al despertar cambia toda la pantalla.
 		const durmiendo = duerme(player);
-		const estado = { tilesVisibles, posicion: player.posicion, durmiendo };
+		// "Ver todo", del menú de debug (DBGM-4 de `specs/archivo/menu-de-debug.md`): todo visible, con la luz que tenga o a pleno día.
+		const { verTodo } = useStore.getState();
+		const estado = { tilesVisibles, posicion: player.posicion, durmiendo, verTodo };
 		// Solo se redibujan las celdas que cambiaron: todas si se movió el jugador, ninguna si no pasó nada en pantalla.
 		const celdas = planificadorDeDibujado.planificar(estado, () => tiles = obtenerMapa(player));
 		for (const { i, j, tile } of celdas) {
-			const vista = queSeVe(tile, player.visionComp, durmiendo);
+			const vista = queSeVe(tile, player.visionComp, durmiendo, verTodo);
 			if (vista.tipo === 'visible') {
 				// Cada tile con su luz (LUZI-1 de `specs/archivo/luz-y-fuego.md`): la del sol, la de una antorcha o la penumbra.
 				const brillo = brilloDe(tile, player.visionComp);
@@ -508,7 +509,7 @@ export default function GameScreenVC(): React.JSX.Element {
 	}
 	
 	return (
-		// Mapa a la izquierda, la barra de acciones debajo y el sidebar a la derecha (PANT-1).
+		// Mapa a la izquierda y el sidebar a la derecha (PANT-1).
 		<div className="pantalla-de-juego">
 			{ /* Las ventanas se dibujan sobre el mapa, centradas, y su fondo lo tapa: el mapa no recibe clics. */ }
 			<div className="zona-del-mapa">
@@ -516,7 +517,6 @@ export default function GameScreenVC(): React.JSX.Element {
 				<TooltipDelMapa />
 				<CapaDeVentanas />
 			</div>
-			<BarraDeAcciones />
 			<BarraDeHechizos />
 			<SideBarVC />
 		</div>

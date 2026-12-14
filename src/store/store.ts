@@ -83,6 +83,24 @@ export type Construccion = {
 	motivo?: string;
 };
 
+/** Para qué se elige un tile con el cursor del menú de debug (DBGM-1 de `specs/archivo/menu-de-debug.md`). */
+export type PropositoDelCursorDebug =
+	| { tipo: 'teletransportar' }
+	| { tipo: 'crearActor'; idActor: string }
+	| { tipo: 'elegirActor' };
+
+/**
+ * El cursor del menú de debug (DBGM-1 de `specs/archivo/menu-de-debug.md`): elige cualquier tile del mapa, también los que el jugador
+ * nunca vio. Lo arma `controllers/controlDebug.ts` con lo que muestra el sidebar: qué se elige y qué hay en el tile.
+ */
+export type CursorDebug = {
+	posicion: PosicionLocal;
+	proposito: PropositoDelCursorDebug;
+	titulo: string;
+	descripcion: string[];
+	motivo?: string;
+};
+
 /**
  * Un item del inventario, como lo muestra su ventana: su posición en el inventario (`indice`), la letra, si tiene (no
  * alcanzan para todos), el nombre con la cantidad (`20 arrows`), y la cantidad y el peso de una unidad, para el
@@ -228,8 +246,14 @@ export type VentanaAbierta =
 	| { tipo: 'mapa' }
 	/** La pantalla de crafteo (CRI-1 de `specs/archivo/recetas-y-crafteo.md`): lee al jugador al dibujarse. */
 	| { tipo: 'crafteo'; categoria?: CategoriaDeReceta }
+	| { tipo: 'acciones' }
 	| { tipo: 'ayuda' }
-	| { tipo: 'opciones' };
+	| { tipo: 'opciones' }
+	/**
+	 * El menú de debug (DBG-3 de `specs/archivo/menu-de-debug.md`), solo en desarrollo; con `actor`, el inspector del actor que está en esa
+	 * posición (DBGA-2).
+	 */
+	| { tipo: 'debug'; actor?: PosicionLocal };
 
 /**
  * El ataque y la armadura del jugador como los muestra el sidebar (EQI-6): `Ataque 3–7 (short sword)`, `Armadura 2`,
@@ -280,8 +304,8 @@ export type ClimaMostrado = {
 	grave?: boolean;
 };
 
-/** Por qué no se puede usar ahora cada botón de la barra de acciones; los que no están, se pueden (PANT-4). */
-export type MotivosDeLaBarra = Partial<Record<IdComando, string>>;
+/** Por qué no se puede usar ahora cada comando del menú de acciones; los que no están, se pueden (PANT-4). */
+export type MotivosDelMenuDeAcciones = Partial<Record<IdComando, string>>;
 
 /** Una dirección que se está pidiendo para una acción (qué puerta cerrar, qué desarmar), con lo que se le pide. */
 export type AccionPendiente = { accion: 'cerrar' | 'incendiar' | 'recolectar' | 'interactuar' | 'desarmar'; pregunta: string };
@@ -366,6 +390,17 @@ type State = {
 	construccion: Construccion | null;
 	setConstruccion: (construccion: Construccion | null) => void;
 
+	/** El cursor del menú de debug, o `null` si no está activo (DBGM-1 de `specs/archivo/menu-de-debug.md`). */
+	cursorDebug: CursorDebug | null;
+	setCursorDebug: (cursor: CursorDebug | null) => void;
+
+	/**
+	 * El interruptor "ver todo" del menú de debug (DBGM-4): el mapa dibuja todos los tiles como visibles. Es de la vista: no
+	 * cambia lo que ve el jugador ni se guarda.
+	 */
+	verTodo: boolean;
+	setVerTodo: (verTodo: boolean) => void;
+
 	/** La acción que espera una dirección, o `null`. Mientras hay una, el numpad elige la dirección. */
 	accionPendiente: AccionPendiente | null;
 	setAccionPendiente: (accion: AccionPendiente | null) => void;
@@ -382,9 +417,6 @@ type State = {
 	tooltip: Tooltip | null;
 	setTooltip: (tooltip: Tooltip | null) => void;
 
-	/** Por qué no se puede usar cada botón de la barra de acciones (`motivosDeLaBarra`). Lo copia el game loop. */
-	motivosDeLaBarra: MotivosDeLaBarra;
-	setMotivosDeLaBarra: (motivos: MotivosDeLaBarra) => void;
 };
 
 /** Los mensajes más viejos que estos se descartan: la consola no crece sin límite. */
@@ -454,6 +486,12 @@ export const useStore = create<State>((set) => ({
 	construccion: null,
 	setConstruccion: (construccion: Construccion | null) => set(() => ({ construccion })),
 
+	cursorDebug: null,
+	setCursorDebug: (cursorDebug: CursorDebug | null) => set(() => ({ cursorDebug })),
+
+	verTodo: false,
+	setVerTodo: (verTodo: boolean) => set(() => ({ verTodo })),
+
 	accionPendiente: null,
 	setAccionPendiente: (accionPendiente: AccionPendiente | null) => set(() => ({ accionPendiente })),
 
@@ -465,7 +503,4 @@ export const useStore = create<State>((set) => ({
 
 	tooltip: null,
 	setTooltip: (tooltip: Tooltip | null) => set(() => ({ tooltip })),
-
-	motivosDeLaBarra: {},
-	setMotivosDeLaBarra: (motivosDeLaBarra: MotivosDeLaBarra) => set(() => ({ motivosDeLaBarra })),
 }));

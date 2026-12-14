@@ -86,15 +86,30 @@ export function usarTiempo(tiempo: TiempoDePrueba | IdTiempo | null): void {
 	deLaPrueba = typeof tiempo === 'string' ? (posicion) => (posicion.cz > 0 ? null : tiempo) : tiempo;
 }
 
+/**
+ * El tiempo que fuerza el menú de debug en toda la superficie (DBGM-6 de `specs/archivo/menu-de-debug.md`), o `null`. No se guarda:
+ * `reiniciarEstadoDePartida` lo quita. Es aparte de `usarTiempo`, que es de los tests.
+ */
+let forzado: IdTiempo | null = null;
+
+export function forzarTiempo(id: IdTiempo | null): void {
+	forzado = id;
+}
+
+export function tiempoForzado(): IdTiempo | null {
+	return forzado;
+}
+
 /** La caché del tiempo por celda, del minuto, la semilla y la versión de los biomas con que se calculó. */
 const cache: { clave: string | null, porCelda: Map<string, IdTiempo> } = { clave: null, porCelda: new Map() };
 
 /**
  * El tiempo que hace en el tile (TIEM-2), o `null` bajo tierra. Depende solo de la semilla, de la posición y del reloj: no
- * consume el `RNG`.
+ * consume el `RNG`. El de los tests (`usarTiempo`) y el forzado por el debug lo reemplazan.
  */
 export function tiempoEn(posicion: PosicionLocal, transcurrido = Tiempo.obtenerTranscurrido()): IdTiempo | null {
 	if (deLaPrueba) return deLaPrueba(posicion, transcurrido);
+	if (forzado) return posicion.cz > 0 ? null : forzado;
 	if (posicion.cz > 0) return null;
 	const { x, y } = obtenerGlobal(posicion);
 	const minuto = Math.floor(transcurrido / MS_POR_MINUTO);

@@ -12,7 +12,8 @@ export type FaccionesCargadas = {
 
 /**
  * Valida las facciones (`esquemaFaccion`): cada una con su esquema, que los ids no se repitan y, en una segunda
- * pasada, que sus `relaciones` nombren facciones existentes. No lanza errores: los devuelve para que
+ * pasada, que sus `relaciones` nombren facciones existentes y que un par escrito en las dos facciones tenga el mismo
+ * valor. No lanza errores: los devuelve para que
  * `cargarDefiniciones` los informe junto a los de las definiciones.
  */
 export function cargarFacciones(archivos: ArchivoDeDatos[]): FaccionesCargadas {
@@ -49,6 +50,16 @@ export function cargarFacciones(archivos: ArchivoDeDatos[]): FaccionesCargadas {
 	validas.forEach(({ faccion, ruta }) => {
 		Object.keys(faccion.relaciones ?? {}).filter((otra) => !rutasPorId.has(otra)).forEach((otra) => {
 			errores.push(`${ ruta }: ${ faccion.id }: relaciones: no es una facción existente: ${ otra }`);
+		});
+	});
+	// La relación entre dos facciones es una sola (RB-2 de `specs/archivo/reputacion-bidireccional.md`): si está en las dos, la misma.
+	const porId = new Map(validas.map((valida) => [valida.faccion.id, valida]));
+	validas.forEach(({ faccion, ruta }) => {
+		Object.entries(faccion.relaciones ?? {}).forEach(([otra, valor]) => {
+			const contraria = porId.get(otra)?.faccion.relaciones?.[faccion.id];
+			// Cada par, una vez: desde la facción de id menor.
+			if (contraria === undefined || contraria === valor || faccion.id > otra) return;
+			errores.push(`${ ruta }: ${ faccion.id }: relaciones: ${ otra }: ${ valor } no coincide con ${ otra }: relaciones: ${ faccion.id }: ${ contraria }`);
 		});
 	});
 

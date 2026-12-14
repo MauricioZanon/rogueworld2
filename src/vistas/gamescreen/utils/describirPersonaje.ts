@@ -2,9 +2,10 @@ import { DatosSkill } from '../../../datos/esquemas/skills';
 import { conoceReceta, recetasQueEnsenaLaPractica } from '../../../entidades/crafteo/conocimiento';
 import { loQueHaceLaReceta } from '../../../entidades/crafteo/crafteo';
 import type Entidad from '../../../entidades/Entidad';
-import { Facciones } from '../../../entidades/Facciones';
+import { Actitud } from '../../../datos/esquemas/facciones';
+import { Facciones, actitudDeValor } from '../../../entidades/Facciones';
 import { razaDe } from '../../../entidades/razas/razas';
-import { UMBRAL_HOSTIL } from '../../../entidades/reputacion';
+import { UMBRAL_ALIADO, UMBRAL_HOSTIL, reputacionCon } from '../../../entidades/reputacion';
 import { RegistroDeSkills } from '../../../entidades/skills/RegistroDeSkills';
 import { Skills, aplicaAhora, modificadoresDeLaSkill } from '../../../entidades/skills/Skills';
 import { ATRIBUTOS, Stat, Stats } from '../../../entidades/stats/stats';
@@ -108,21 +109,23 @@ export function vistaDelPersonaje(actor: Entidad): LineaDelPersonaje[] {
 	];
 }
 
+/** Cómo se dice cada actitud en la línea de la reputación. */
+const NOMBRES_DE_ACTITUDES: Record<Actitud, string> = { aliado: 'ally', neutral: 'neutral', hostil: 'hostile' };
+
 /**
- * La reputación con cada facción con la que no es 0 (ALDI-6 de `specs/archivo/aldeas-npc-y-comercio.md`): `Villagers: -50 (hostile)`, en el
- * orden de los datos.
+ * La reputación con cada facción que no es implacable ni la propia (RB-13 de `specs/archivo/reputacion-bidireccional.md`), con su
+ * valor y su actitud: `Villagers: -50 (hostile)`, en el orden de los datos.
  */
 function lineasDeReputacion(actor: Entidad): LineaDelPersonaje[] {
-	return Object.entries(actor.reputacion ?? {}).filter(([, valor]) => valor !== 0).map(([faccion, valor]) => {
-		const nombre = Facciones.obtener(faccion)?.nombre ?? faccion;
-		const hostil = valor <= UMBRAL_HOSTIL;
+	return Facciones.todas().filter(({ id, implacable }) => !implacable && id !== actor.faccion).map(({ id, nombre }) => {
+		const valor = reputacionCon(actor, id);
 		return {
-			id: `reputacion:${ faccion }`,
+			id: `reputacion:${ id }`,
 			grupo: 'Reputation',
-			texto: `${ mayuscula(nombre) }: ${ valor }${ hostil ? ' (hostile)' : '' }`,
+			texto: `${ mayuscula(nombre) }: ${ valor } (${ NOMBRES_DE_ACTITUDES[actitudDeValor(valor)] })`,
 			detalle: [
 				'How the faction sees you. It drops when you attack one of them.',
-				hostil ? `At ${ UMBRAL_HOSTIL } or less, they are hostile to you.` : `At ${ UMBRAL_HOSTIL } or less, they would be hostile to you.`,
+				`At ${ UMBRAL_HOSTIL } or less, they are hostile to you; at ${ UMBRAL_ALIADO } or more, they are your allies.`,
 			],
 		};
 	});

@@ -355,6 +355,27 @@ describe('la confirmación de atacar (ALDI-5)', () => {
 
 });
 
+describe('los avisos de la reputación (RB-10 de specs/archivo/reputacion-bidireccional.md)', () => {
+
+	test('cada cambio de actitud se avisa; sin cambio de actitud, o con una facción implacable, no', () => {
+		cambiarReputacion(jugador, 'goblins', 30);
+		cambiarReputacion(jugador, 'goblins', 50);
+		cambiarReputacion(jugador, 'goblins', 10);
+		cambiarReputacion(jugador, 'goblins', -40);
+		cambiarReputacion(jugador, 'goblins', -50);
+		cambiarReputacion(jugador, 'no_muertos', 100);
+
+		expect(mensajes()).toEqual(expect.arrayContaining([
+			'The goblins are no longer hostile to you.',
+			'The goblins are now your allies.',
+			'The goblins are no longer your allies.',
+			'The goblins are now hostile to you.',
+		]));
+		expect(mensajes().filter((mensaje) => /goblins|undead/.test(mensaje))).toHaveLength(4);
+	});
+
+});
+
 describe('las descripciones (ALDI-6)', () => {
 
 	test('el mercader | con su nombre; de noche, en su cama, dormido', () => {
@@ -374,12 +395,14 @@ describe('las descripciones (ALDI-6)', () => {
 		expect(describirItem(EntidadFactory.crearItem('piedra')).some((linea) => linea.startsWith('Value'))).toBe(false);
 	});
 
-	test('la pantalla del personaje | la reputación con las facciones con las que no es 0', () => {
-		expect(vistaDelPersonaje(jugador).filter(({ grupo }) => grupo === 'Reputation')).toEqual([]);
+	test('la pantalla del personaje | la reputación con cada facción que no es implacable (RB-13)', () => {
+		const reputacion = (): string[] => vistaDelPersonaje(jugador).filter(({ grupo }) => grupo === 'Reputation').map(({ texto }) => texto);
+
+		expect(reputacion()).toEqual(['Goblins: -50 (hostile)', 'Villagers: 0 (neutral)', 'Animals: 0 (neutral)', 'Bandits: -50 (hostile)']);
 
 		cambiarReputacion(jugador, 'aldeanos', -50);
 
-		expect(vistaDelPersonaje(jugador).filter(({ grupo }) => grupo === 'Reputation').map(({ texto }) => texto)).toEqual(['Villagers: -50 (hostile)']);
+		expect(reputacion()).toContain('Villagers: -50 (hostile)');
 	});
 
 });

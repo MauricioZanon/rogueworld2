@@ -16,7 +16,6 @@ import { calcularFOV } from '../../src/utils/FOV/FOV';
 import { CLAVE_OPCIONES, Opciones } from '../../src/utils/opciones/Opciones';
 import RNG from '../../src/utils/RNG/RNG';
 import { capturarTeclado, reiniciarTeclado } from '../../src/vistas/componentes/teclado';
-import BarraDeAcciones from '../../src/vistas/gamescreen/components/BarraDeAcciones';
 import CapaDeVentanas from '../../src/vistas/gamescreen/components/CapaDeVentanas';
 import SideBarVC from '../../src/vistas/gamescreen/components/SideBarVC';
 import PlayerViewController from '../../src/vistas/gamescreen/controllers/PlayerViewController';
@@ -46,13 +45,12 @@ let jugador: Actor;
 let volverAlMenu: jest.Mock;
 const desuscribir: (() => void)[] = [];
 
-/** Como `GameScreenVC`: el controlador es el dueño del teclado de abajo; el sidebar, la barra y las ventanas, en pantalla. */
+/** Como `GameScreenVC`: el controlador es el dueño del teclado de abajo; el sidebar y las ventanas, en pantalla. */
 function renderizar(): void {
 	capturarTeclado((evento) => PlayerViewController.resolverKeyDown(evento, volverAlMenu), { alFondo: true });
 	render(
 		<MemoryRouter>
 			<SideBarVC />
-			<BarraDeAcciones />
 			<CapaDeVentanas />
 		</MemoryRouter>
 	);
@@ -212,18 +210,19 @@ describe('empezar, detener y retomar (ACTI-3 a ACTI-5)', () => {
 		expect(jugador.actividad).toBeUndefined();
 	});
 
-	test('la barra | tiene Descansar con su tecla; con un enemigo a la vista, deshabilitado con el motivo', () => {
+	test('el menú de acciones | tiene Descansar con su tecla; con un enemigo a la vista, deshabilitado con el motivo', () => {
 		renderizar();
-		sincronizar();
-		const boton = screen.getByRole('button', { name: /^Rest/ }) as HTMLButtonElement;
-		expect(boton.textContent).toContain('z');
-		expect(boton.disabled).toBe(false);
+		act(() => useStore.getState().setVentana({ tipo: 'acciones' }));
+		const descansar = (): HTMLElement => screen.getByRole('option', { name: /^Rest/ });
+		expect(descansar()).toHaveTextContent('(z)');
+		expect(descansar()).not.toHaveAttribute('aria-disabled');
+		act(() => useStore.getState().setVentana(null));
 
 		ponerGoblin(6, 3);
-		sincronizar();
+		act(() => useStore.getState().setVentana({ tipo: 'acciones' }));
 
-		expect(boton.disabled).toBe(true);
-		expect(boton.title).toBe('There are enemies in sight.');
+		expect(descansar()).toHaveAttribute('aria-disabled', 'true');
+		expect(descansar()).toHaveAttribute('title', 'There are enemies in sight.');
 	});
 
 	test('Escape con una actividad en curso | la detiene, sin preguntar si abandonar', () => {

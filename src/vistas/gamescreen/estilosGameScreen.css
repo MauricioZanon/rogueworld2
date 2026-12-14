@@ -1,12 +1,11 @@
-/* GAME SCREEN: el mapa a la izquierda, la barra de acciones debajo y el sidebar a la derecha (PANT-1). */
+/* GAME SCREEN: el mapa a la izquierda, con la barra de hechizos debajo, y el sidebar a la derecha (PANT-1). */
 
 .pantalla-de-juego {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(240px, 25%);
-    grid-template-rows: minmax(0, 1fr) auto auto;
+    grid-template-rows: minmax(0, 1fr) auto;
     grid-template-areas:
         "mapa     sidebar"
-        "barra    sidebar"
         "hechizos sidebar";
     height: 100vh;
     overflow: hidden;
@@ -35,19 +34,7 @@
     display: block;
 }
 
-/* BARRA DE ACCIONES */
-
-.barra-de-acciones {
-    grid-area: barra;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 4px;
-    padding: 4px;
-    background-color: #0a0a0a;
-    border-top: 1px solid #333;
-}
-
-/* La barra de hechizos (HEZI-2 de `specs/archivo/mana-y-hechizos.md`), debajo de la de acciones: solo está si hay hechizos. */
+/* La barra de hechizos (HEZI-2 de `specs/archivo/mana-y-hechizos.md`), debajo del mapa: solo está si hay hechizos. */
 .barra-de-hechizos {
     grid-area: hechizos;
     display: flex;

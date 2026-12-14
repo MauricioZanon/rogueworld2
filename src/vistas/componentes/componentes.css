@@ -534,3 +534,27 @@
 .mapa-leyenda-entrada > span {
     font-family: monospace;
 }
+
+/* EL MENÚ DE DEBUG (spec menu-de-debug.md): una lista larga que se desplaza, y los datos del actor inspeccionado. */
+
+.ventana.ventana-debug {
+    display: flex;
+    flex-direction: column;
+    width: 40rem;
+    max-width: 90%;
+    max-height: 85%;
+    overflow: hidden;
+}
+
+.ventana-debug .debug-paso {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    overflow-y: auto;
+}
+
+.debug-datos {
+    margin-bottom: 0.5rem;
+    color: #d68cff;
+    font-size: 0.9rem;
+}

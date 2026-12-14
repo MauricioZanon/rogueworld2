@@ -7,16 +7,16 @@
 		"id": "goblins",
 		"nombre": "goblins",
 		"relaciones": {
-			"jugador": "hostil",
-			"no_muertos": "hostil",
-			"aldeanos": "hostil",
-			"bandidos": "hostil"
+			"jugador": -50,
+			"aldeanos": -50,
+			"bandidos": -50
 		}
 	},
 	{
 		"id": "no_muertos",
 		"nombre": "undead",
-		"actitudPorDefecto": "hostil"
+		"relacionPorDefecto": -50,
+		"implacable": true
 	},
 	{
 		"id": "aldeanos",
@@ -29,18 +29,18 @@
 	{
 		"id": "depredadores",
 		"nombre": "predators",
-		"actitudPorDefecto": "hostil",
+		"relacionPorDefecto": -50,
+		"implacable": true,
 		"relaciones": {
-			"fauna": "neutral"
+			"fauna": 0
 		}
 	},
 	{
 		"id": "bandidos",
 		"nombre": "bandits",
 		"relaciones": {
-			"jugador": "hostil",
-			"aldeanos": "hostil",
-			"goblins": "hostil"
+			"jugador": -50,
+			"aldeanos": -50
 		}
 	}
 ]

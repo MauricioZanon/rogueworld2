@@ -15,7 +15,7 @@ import { calcularFOV } from '../../src/utils/FOV/FOV';
 import RNG from '../../src/utils/RNG/RNG';
 import { capturarTeclado, reiniciarTeclado } from '../../src/vistas/componentes/teclado';
 import CapaDeVentanas from '../../src/vistas/gamescreen/components/CapaDeVentanas';
-import { motivosDeLaBarra } from '../../src/vistas/gamescreen/controllers/barraDeAcciones';
+import { motivosDelMenuDeAcciones } from '../../src/vistas/gamescreen/controllers/menuDeAcciones';
 import PlayerViewController from '../../src/vistas/gamescreen/controllers/PlayerViewController';
 import { TECLAS_POR_DEFECTO, usarTeclas } from '../../src/vistas/gamescreen/controllers/teclas';
 import { describirItem } from '../../src/vistas/gamescreen/utils/describirItem';
@@ -149,7 +149,7 @@ describe('los comandos (NECI-3)', () => {
 
 		expect(jugador.actividad).toBeUndefined();
 		expect(mensajes()[0]).toBe('You aren\'t tired enough to sleep.');
-		expect(motivosDeLaBarra().dormir).toBe('You aren\'t tired enough to sleep.');
+		expect(motivosDelMenuDeAcciones().dormir).toBe('You aren\'t tired enough to sleep.');
 	});
 
 	test('Z cansado | empieza a dormir sin consumir el turno', () => {

@@ -12,7 +12,7 @@ const ENANO = {
 	modificadores: [{ stat: 'CON', tipo: 'suma', valor: 2 }],
 	skills: { herreria: 1 },
 	necesidades: { hambre: 1.5 },
-	relaciones: { goblins: 'hostil' },
+	relaciones: { goblins: -50 },
 };
 
 /**
@@ -54,8 +54,9 @@ describe('razas.json (RAD-1, RAD-2)', () => {
 		['una skill que no existe', { skills: { magia: 1 } }, /skills\.magia: .*magia/],
 		['una necesidad que no existe', { necesidades: { aburrimiento: 1 } }, /necesidades\.aburrimiento: .*aburrimiento/],
 		['un factor negativo', { necesidades: { hambre: -1 } }, /necesidades\.hambre/],
-		['una facción que no existe', { relaciones: { orcos: 'hostil' } }, /relaciones\.orcos: .*orcos/],
-		['una actitud desconocida', { relaciones: { goblins: 'amistosa' } }, /relaciones\.goblins/],
+		['una facción que no existe', { relaciones: { orcos: -50 } }, /relaciones\.orcos: .*orcos/],
+		['una relación que no es un número', { relaciones: { goblins: 'amistosa' } }, /relaciones\.goblins/],
+		['una relación fuera de rango', { relaciones: { goblins: 150 } }, /relaciones\.goblins/],
 		['un campo desconocido', { velocidad: 120 }, /enano: /],
 		['una descripción vacía', { descripcion: ' ' }, /descripcion/],
 	])('%s | error de carga con el archivo, el id y el campo', (_caso, cambio, campo) => {

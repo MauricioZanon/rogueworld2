@@ -105,8 +105,8 @@ export default class Entidad {
 	/** Un actor: lo que dice al saludar; sin el campo, no habla. Dato de la definición. */
 	public saludos?: readonly string[];
 	/**
-	 * Un actor: su reputación con cada facción, por id (sin la facción, 0). Estado de la instancia (ver `reputacion.ts`, spec
-	 * `specs/archivo/aldeas-npc-y-comercio.md`).
+	 * Un actor: su reputación con cada facción, por id (sin la facción, la base de los datos). Estado de la instancia (ver
+	 * `reputacion.ts`, spec `specs/archivo/reputacion-bidireccional.md`).
 	 */
 	public reputacion?: Record<string, number>;
 	/** Un actor: las regiones de las locaciones de las que oyó hablar. Estado de la instancia (MAPC-3 de `specs/archivo/mapa-del-mundo.md`). */

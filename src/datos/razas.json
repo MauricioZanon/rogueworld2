@@ -37,7 +37,7 @@
 		],
 		"skills": { "arcos": 1 },
 		"necesidades": { "hambre": 0.75 },
-		"relaciones": { "depredadores": "neutral" }
+		"relaciones": { "depredadores": 0 }
 	},
 	{
 		"id": "semielfo",

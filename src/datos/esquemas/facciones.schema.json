@@ -12,13 +12,10 @@
 				"type": "string",
 				"pattern": "\\S"
 			},
-			"actitudPorDefecto": {
-				"type": "string",
-				"enum": [
-					"aliado",
-					"neutral",
-					"hostil"
-				]
+			"relacionPorDefecto": {
+				"type": "integer",
+				"minimum": -100,
+				"maximum": 100
 			},
 			"relaciones": {
 				"type": "object",
@@ -27,13 +24,13 @@
 					"pattern": "^[a-z][a-z0-9_]*$"
 				},
 				"additionalProperties": {
-					"type": "string",
-					"enum": [
-						"aliado",
-						"neutral",
-						"hostil"
-					]
+					"type": "integer",
+					"minimum": -100,
+					"maximum": 100
 				}
+			},
+			"implacable": {
+				"type": "boolean"
 			}
 		},
 		"required": [

@@ -18,7 +18,7 @@ import RNG from '../../src/utils/RNG/RNG';
 import { capturarTeclado, reiniciarTeclado } from '../../src/vistas/componentes/teclado';
 import CapaDeVentanas from '../../src/vistas/gamescreen/components/CapaDeVentanas';
 import { seccionesDeLaAyuda } from '../../src/vistas/gamescreen/controllers/ayuda';
-import { COMANDOS_DE_LA_BARRA } from '../../src/vistas/gamescreen/controllers/barraDeAcciones';
+import { COMANDOS_DEL_MENU } from '../../src/vistas/gamescreen/controllers/menuDeAcciones';
 import { opcionesDelMenu } from '../../src/vistas/gamescreen/controllers/menuContextual';
 import PlayerViewController from '../../src/vistas/gamescreen/controllers/PlayerViewController';
 import { describirTile } from '../../src/vistas/gamescreen/utils/describirTile';
@@ -132,7 +132,7 @@ describe('abrir la pantalla (CTI-1, CTI-2)', () => {
 	});
 
 	test('el comando | está en la barra y en la ayuda, con sus teclas', () => {
-		expect(COMANDOS_DE_LA_BARRA).toContain('transferir');
+		expect(COMANDOS_DEL_MENU).toContain('transferir');
 		const acciones = seccionesDeLaAyuda().find(({ titulo }) => titulo === 'Actions');
 		expect(acciones.lineas).toContainEqual({ nombre: 'Move items', teclas: ['v', '/'] });
 	});
