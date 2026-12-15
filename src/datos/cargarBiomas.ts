@@ -24,7 +24,8 @@ const NOMBRE_DEL_TIPO: Record<Tipo.TERRENO | Tipo.FEATURE | Tipo.ACTOR, string> 
 /**
  * Valida los biomas (`esquemaBioma`, spec `specs/archivo/biomas.md`, BIOD-2): cada uno con su esquema, que los ids no se repitan, que haya
  * al menos uno (si hay archivos de biomas), que solo el último acepte todo (sin `clima`), que las capas y los recursos nombren terrenos y features
- * existentes (los recursos, de terrenos de las capas) y que las especies sean actores. No lanza errores: los devuelve para
+ * existentes (los recursos, de terrenos de las capas), que las especies sean actores y que `cercaDe` nombre un bioma anterior
+ * sin `cercaDe` (y que no lo tenga el último, que acepta todo). No lanza errores: los devuelve para
  * que `cargarDefiniciones` los informe junto a los de las definiciones.
  */
 export function cargarBiomas(archivos: ArchivoDeDatos[], definiciones: Map<string, Definicion>): BiomasCargados {
@@ -42,6 +43,21 @@ export function cargarBiomas(archivos: ArchivoDeDatos[], definiciones: Map<strin
 		}
 		if (!esElUltimo && !bioma.clima) {
 			errores.push(`${ prefijo }: clima: solo el último bioma puede no tener clima (los de después no se elegirían nunca)`);
+		}
+		if (bioma.cercaDe) {
+			if (esElUltimo) {
+				errores.push(`${ prefijo }: cercaDe: el último bioma no lleva cercaDe: acepta todo lo que no aceptaron los anteriores`);
+			}
+			const referido = bioma.cercaDe.bioma;
+			const anteriores = elementos.slice(0, elementos.indexOf(bioma));
+			const anterior = anteriores.find(({ id }) => id === referido);
+			if (!elementos.some(({ id }) => id === referido)) {
+				errores.push(`${ prefijo }: cercaDe.bioma: no existe: ${ referido }`);
+			} else if (!anterior) {
+				errores.push(`${ prefijo }: cercaDe.bioma: ${ referido } tiene que estar antes en la prioridad`);
+			} else if (anterior.cercaDe) {
+				errores.push(`${ prefijo }: cercaDe.bioma: ${ referido } también tiene cercaDe: no puede depender de otro`);
+			}
 		}
 		const revisar = (campo: string, id: string, tipo: Tipo.TERRENO | Tipo.FEATURE | Tipo.ACTOR): void => {
 			const definicion = definiciones.get(id);

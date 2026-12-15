@@ -44,6 +44,13 @@ export default class AIComp {
 	 * recuerde, son enemigos (`sonEnemigos`). Los olvida al volver a `idle`. Estado: se guarda.
 	 */
 	public agresores?: number[];
+	/**
+	 * Cuánto notó al jugador, de 0 a `SOSPECHA_MAXIMA` (100: lo descubrió; spec `specs/archivo/sigilo.md`, SIGN-1; ver `sigilo.ts`). Estado: se
+	 * guarda si no es 0.
+	 */
+	public sospecha = 0;
+	/** Dónde vio u oyó al jugador por última vez mientras lo notaba: adonde va a investigar (SIGR-3). Estado: se guarda. */
+	public pista?: PosicionLocal;
 	/** Un aldeano: dónde duerme, su cama (spec `specs/archivo/aldeas-npc-y-comercio.md`, RUT-1). Estado: se guarda. */
 	public hogar?: PosicionLocal;
 	/** Un aldeano: dónde pasa el día (RUT-1). Estado: se guarda. */

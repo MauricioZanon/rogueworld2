@@ -26,7 +26,7 @@ import { recetasParaLaPantalla } from '../../src/vistas/gamescreen/controllers/c
 import { opcionesDelMenu } from '../../src/vistas/gamescreen/controllers/menuContextual';
 import PlayerViewController from '../../src/vistas/gamescreen/controllers/PlayerViewController';
 import { teclasDe } from '../../src/vistas/gamescreen/controllers/teclas';
-import { actividadParaElSidebar } from '../../src/vistas/gamescreen/utils/describirActividad';
+import { describirActividad } from '../../src/vistas/gamescreen/utils/describirActividad';
 import { escucharActividades } from '../../src/vistas/gamescreen/utils/mensajesDeActividades';
 import { escucharDesarmados, mensajeDeDesarmar } from '../../src/vistas/gamescreen/utils/mensajesDeConstruccion';
 import { escucharCrafteos } from '../../src/vistas/gamescreen/utils/mensajesDeCrafteo';
@@ -172,7 +172,7 @@ describe('el modo construir (CONI-2, CONI-3)', () => {
 
 		expect(useStore.getState().construccion).toBeNull();
 		expect(jugador.actividad).toMatchObject({ id: 'craftear', receta: 'pared_madera', origen: segundo });
-		expect(actividadParaElSidebar(jugador).nombre).toBe('Building a wooden wall');
+		expect(describirActividad(jugador).nombre).toBe('Building a wooden wall');
 		avanzarMientrasHaga();
 		expect(Mapa.obtenerTile(segundo).terreno.id).toBe('pared_madera');
 		expect(ultimoMensaje()).toBe('You build a wooden wall.');
@@ -305,7 +305,7 @@ describe('desarmar (CONI-5, CONI-6)', () => {
 		teclear('D');
 
 		expect(jugador.actividad).toMatchObject({ id: 'desarmar' });
-		expect(actividadParaElSidebar(jugador).nombre).toBe('Taking apart the straw bed');
+		expect(describirActividad(jugador).nombre).toBe('Taking apart the straw bed');
 		avanzarMientrasHaga();
 		expect(tile(5, 4).feature).toBeNull();
 		expect(ultimoMensaje()).toMatch(/^You take apart the straw bed: /);

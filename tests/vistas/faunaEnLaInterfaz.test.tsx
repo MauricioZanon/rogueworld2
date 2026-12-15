@@ -23,6 +23,7 @@ import { describirTile } from '../../src/vistas/gamescreen/utils/describirTile';
 import { escucharActividades } from '../../src/vistas/gamescreen/utils/mensajesDeActividades';
 import { escucharRecolecciones } from '../../src/vistas/gamescreen/utils/mensajesDeRecoleccion';
 import { conTodoIluminado } from '../luzDePrueba';
+import { yaLoDescubrio } from '../sigiloDePrueba';
 
 conTodoIluminado();
 
@@ -109,7 +110,7 @@ describe('la descripción de un animal (FAUI-1)', () => {
 describe('el menú contextual (FAUI-2)', () => {
 
 	test('un ciervo al lado | Attack the deer, sin motivo', () => {
-		const ciervo = quietoEn('ciervo', 5, 4);
+		const ciervo = yaLoDescubrio(quietoEn('ciervo', 5, 4));
 
 		expect(opcionesDelMenu(ciervo.posicion).find((opcion) => opcion.id === 'atacar')).toMatchObject({ texto: 'Attack the deer', motivo: undefined });
 	});

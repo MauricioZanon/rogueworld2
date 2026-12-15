@@ -6,6 +6,7 @@ import { motivoParaNoArrojar, vistaDelAtaque } from '../distancia';
 import Entidad from '../Entidad';
 import { quitarDelInventario } from '../inventario';
 import type Item from '../Item';
+import { estaDesprevenido } from '../sigilo';
 import { IDS_SKILLS } from '../skills/RegistroDeSkills';
 import { golpear } from './golpear';
 
@@ -13,7 +14,8 @@ import { golpear } from './golpear';
  * El actor arroja una unidad del item de su inventario al tile (spec `specs/archivo/ataques-a-distancia.md`, DIS-7). Si hay un
  * actor, lo ataca (con la vista del ataque arrojado: la skill de arrojar y la fuerza; ver `golpear`); si no, la unidad
  * cae sin tirar dados. La unidad queda arriba de la pila del tile y se avisa con `arrojar`. Devuelve `false` (no consume
- * el turno ni gasta nada) si no puede (`motivoParaNoArrojar`). Cuesta un turno normal. `dados` reemplaza las tiradas
+ * el turno ni gasta nada) si no puede (`motivoParaNoArrojar`). Cuesta un turno normal. A un desprevenido, ignora su esquiva
+ * (SIGT-2 de `specs/archivo/sigilo.md`). `dados` reemplaza las tiradas
  * del `RNG` en los tests.
  */
 export default (actor: Entidad, item: Item, tile: Tile, dados?: Dados): boolean => {
@@ -21,9 +23,10 @@ export default (actor: Entidad, item: Item, tile: Tile, dados?: Dados): boolean 
 	const unidad = quitarDelInventario(actor, item, 1);
 	const objetivo = tile.actor ?? undefined;
 	if (objetivo) {
-		const opciones = { ataque: ataqueArrojando(unidad), distancia: distanciaEntre(actor.posicion, tile.posicion) };
+		const aTraicion = estaDesprevenido(objetivo, actor);
+		const opciones = { ataque: ataqueArrojando(unidad), distancia: distanciaEntre(actor.posicion, tile.posicion), desprevenido: aTraicion };
 		const resultado = resolverAtaque(vistaDelAtaque(actor, 'arrojar'), objetivo, dados, opciones);
-		golpear(actor, tile, resultado, { tipo: 'arrojar', skill: IDS_SKILLS.arrojar, proyectil: unidad });
+		golpear(actor, tile, resultado, { tipo: 'arrojar', skill: IDS_SKILLS.arrojar, proyectil: unidad, aTraicion });
 	}
 	const pila = tile.agregarItem(unidad);
 	Eventos.emitir('arrojar', { actor, item: pila, tile, ...(objetivo ? { objetivo } : {}) });

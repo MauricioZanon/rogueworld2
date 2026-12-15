@@ -5,8 +5,8 @@ import {
 
 /**
  * Las opciones del jugador (AYUDA-4 y TAM-4 de `specs/archivo/interfaz-accesible.md`, RIT-4 de
- * `specs/archivo/acciones-de-varios-turnos.md`): sus teclas, el tamaño del texto y la velocidad de las actividades. Se
- * guardan en `localStorage`, separadas de la partida, y se cargan al iniciar el juego (`App.tsx`). Solo se guardan las
+ * `specs/archivo/acciones-de-varios-turnos.md`): sus teclas, el tamaño del texto, la velocidad de las actividades y si
+ * el mapa muestra los efectos del tiempo. Se guardan en `localStorage`, separadas de la partida, y se cargan al iniciar el juego (`App.tsx`). Solo se guardan las
  * diferencias con los valores por defecto: así un comando nuevo o una tecla por defecto nueva llegan solos en la
  * próxima versión.
  */
@@ -41,15 +41,24 @@ export type VelocidadDeActividades = keyof typeof PASOS_POR_VELOCIDAD;
 export const VELOCIDADES_DE_ACTIVIDADES = Object.keys(PASOS_POR_VELOCIDAD) as VelocidadDeActividades[];
 const VELOCIDAD_POR_DEFECTO: VelocidadDeActividades = 'normal';
 
-const esquemaPantalla = z.object({ tamañoTexto: z.unknown().optional(), velocidadActividades: z.unknown().optional() });
+const esquemaPantalla = z.object({
+	tamañoTexto: z.unknown().optional(),
+	velocidadActividades: z.unknown().optional(),
+	efectosDelTiempo: z.unknown().optional(),
+});
 
 /** Las opciones de la pantalla que difieren de las de por defecto. */
-type PantallaGuardada = { tamañoTexto?: TamañoDelTexto; velocidadActividades?: VelocidadDeActividades };
+type PantallaGuardada = { tamañoTexto?: TamañoDelTexto; velocidadActividades?: VelocidadDeActividades; efectosDelTiempo?: boolean };
+
+/** Si el mapa muestra la lluvia, la nieve, la niebla y los relámpagos (ver `efectosDelTiempo.ts`); por defecto, sí. */
+const EFECTOS_DEL_TIEMPO_POR_DEFECTO = true;
 
 /** El tamaño del texto en uso. */
 let tamañoDelTexto: TamañoDelTexto = TAMAÑO_DEL_TEXTO_POR_DEFECTO;
 /** La velocidad de las actividades en uso. */
 let velocidadDeActividades: VelocidadDeActividades = VELOCIDAD_POR_DEFECTO;
+/** Si se ven los efectos del tiempo en uso. */
+let efectosDelTiempo = EFECTOS_DEL_TIEMPO_POR_DEFECTO;
 
 function esVelocidad(valor: unknown): valor is VelocidadDeActividades {
 	return (VELOCIDADES_DE_ACTIVIDADES as unknown[]).includes(valor);
@@ -72,15 +81,15 @@ function usarTamañoDelTexto(tamaño: TamañoDelTexto): void {
  * Las opciones de la pantalla de lo guardado: cada una, o la de por defecto (con un aviso) si no sirve. Se validan por
  * separado: una inválida no descarta las demás.
  */
-function pantallaDesdeGuardado(pantalla: unknown): { tamañoTexto: TamañoDelTexto; velocidad: VelocidadDeActividades } {
-	const porDefecto = { tamañoTexto: TAMAÑO_DEL_TEXTO_POR_DEFECTO, velocidad: VELOCIDAD_POR_DEFECTO };
+function pantallaDesdeGuardado(pantalla: unknown): { tamañoTexto: TamañoDelTexto; velocidad: VelocidadDeActividades; efectosDelTiempo: boolean } {
+	const porDefecto = { tamañoTexto: TAMAÑO_DEL_TEXTO_POR_DEFECTO, velocidad: VELOCIDAD_POR_DEFECTO, efectosDelTiempo: EFECTOS_DEL_TIEMPO_POR_DEFECTO };
 	if (pantalla === undefined) return porDefecto;
 	const datos = esquemaPantalla.safeParse(pantalla);
 	if (!datos.success) {
 		avisar('las opciones de pantalla no tienen el formato esperado: se usan las de por defecto.');
 		return porDefecto;
 	}
-	const { tamañoTexto, velocidadActividades } = datos.data;
+	const { tamañoTexto, velocidadActividades, efectosDelTiempo: efectos } = datos.data;
 	const resultado = { ...porDefecto };
 	if (tamañoTexto !== undefined) {
 		if (esTamañoDelTexto(tamañoTexto)) {
@@ -96,6 +105,13 @@ function pantallaDesdeGuardado(pantalla: unknown): { tamañoTexto: TamañoDelTex
 			avisar(`la velocidad de las actividades ${ JSON.stringify(velocidadActividades) } no es una de ${ VELOCIDADES_DE_ACTIVIDADES.join(', ') }: se usa ${ VELOCIDAD_POR_DEFECTO }.`);
 		}
 	}
+	if (efectos !== undefined) {
+		if (typeof efectos === 'boolean') {
+			resultado.efectosDelTiempo = efectos;
+		} else {
+			avisar(`los efectos del tiempo ${ JSON.stringify(efectos) } no son true ni false: se usa ${ EFECTOS_DEL_TIEMPO_POR_DEFECTO }.`);
+		}
+	}
 	return resultado;
 }
 
@@ -103,6 +119,7 @@ function pantallaParaGuardar(): PantallaGuardada {
 	const pantalla: PantallaGuardada = {};
 	if (tamañoDelTexto !== TAMAÑO_DEL_TEXTO_POR_DEFECTO) pantalla.tamañoTexto = tamañoDelTexto;
 	if (velocidadDeActividades !== VELOCIDAD_POR_DEFECTO) pantalla.velocidadActividades = velocidadDeActividades;
+	if (efectosDelTiempo !== EFECTOS_DEL_TIEMPO_POR_DEFECTO) pantalla.efectosDelTiempo = efectosDelTiempo;
 	return pantalla;
 }
 
@@ -226,6 +243,7 @@ export const Opciones = {
 		const pantalla = pantallaDesdeGuardado(guardado?.pantalla);
 		usarTamañoDelTexto(pantalla.tamañoTexto);
 		velocidadDeActividades = pantalla.velocidad;
+		efectosDelTiempo = pantalla.efectosDelTiempo;
 	},
 
 	/** Empieza a usar este mapa de teclas y lo guarda. El mapa tiene que ser válido (ver `reasignarTeclas.ts`). */
@@ -259,6 +277,17 @@ export const Opciones = {
 			throw new Error(`Velocidad de las actividades inválida: ${ velocidad }. Tiene que ser una de ${ VELOCIDADES_DE_ACTIVIDADES.join(', ') }.`);
 		}
 		velocidadDeActividades = velocidad;
+		escribir();
+	},
+
+	/** Si el mapa muestra los efectos del tiempo (la lluvia, la nieve, la niebla, los relámpagos). */
+	efectosDelTiempo(): boolean {
+		return efectosDelTiempo;
+	},
+
+	/** Muestra u oculta los efectos del tiempo, y lo guarda. */
+	cambiarEfectosDelTiempo(activos: boolean): void {
+		efectosDelTiempo = activos;
 		escribir();
 	},
 

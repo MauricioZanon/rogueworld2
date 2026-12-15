@@ -361,6 +361,11 @@
 					"stat": "esquiva",
 					"tipo": "suma",
 					"valor": -1
+				},
+				{
+					"stat": "sigilo",
+					"tipo": "suma",
+					"valor": -4
 				}
 			]
 		}
@@ -1558,7 +1563,8 @@
 		"lecturaComp": {
 			"hechizos": [
 				"debilitar",
-				"toque_marchito"
+				"toque_marchito",
+				"velo_de_sombras"
 			],
 			"tiempo": 7200
 		}
@@ -1797,6 +1803,18 @@
 		"valor": 25,
 		"pergaminoComp": {
 			"hechizo": "debilitar"
+		}
+	},
+	{
+		"id": "pergamino_velo_de_sombras",
+		"copiaDe": "pergamino",
+		"nombreComp": {
+			"nombre": "scroll of shadow veil",
+			"plural": "scrolls of shadow veil"
+		},
+		"valor": 25,
+		"pergaminoComp": {
+			"hechizo": "velo_de_sombras"
 		}
 	},
 	{

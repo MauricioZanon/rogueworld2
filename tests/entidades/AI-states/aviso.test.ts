@@ -1,3 +1,4 @@
+import { yaLoDescubrio } from '../../sigiloDePrueba';
 import Acciones from '../../../src/entidades/acciones/Acciones';
 import Actor from '../../../src/entidades/Actor';
 import EntidadFactory from '../../../src/entidades/EntidadFactory';
@@ -41,7 +42,7 @@ function verDesdeElJugador(): void {
 describe('un goblin que ve al jugador (AVI-1, AVI-2)', () => {
 
 	test('avisa a los goblins a 8 tiles o menos en idle | pasan a combate sabiendo dónde está el jugador', () => {
-		const goblin = actorEn('goblin', 8, 3);
+		const goblin = yaLoDescubrio(actorEn('goblin', 8, 3));
 		const cerca = actorEn('goblin', 16, 3);
 		const arquero = actorEn('goblin_arquero', 12, 0);
 		verDesdeElJugador();
@@ -59,7 +60,7 @@ describe('un goblin que ve al jugador (AVI-1, AVI-2)', () => {
 	});
 
 	test('a 9 tiles, en otro nivel, ya en combate o de otra facción | no cambian', () => {
-		const goblin = actorEn('goblin', 8, 3);
+		const goblin = yaLoDescubrio(actorEn('goblin', 8, 3));
 		const lejos = actorEn('goblin', 17, 3);
 		excavarArea(8, 3, 9, 3, 2);
 		const abajo = actorEn('goblin', 9, 3, 2);
@@ -78,7 +79,7 @@ describe('un goblin que ve al jugador (AVI-1, AVI-2)', () => {
 	});
 
 	test('un goblin buscando | también lo avisan, y deja la búsqueda', () => {
-		const goblin = actorEn('goblin', 8, 3);
+		const goblin = yaLoDescubrio(actorEn('goblin', 8, 3));
 		const buscando = actorEn('goblin', 14, 3);
 		buscando.aiComp.estadoActual = 'searching';
 		buscando.aiComp.busqueda = { centro: local(14, 3), turnosRestantes: 5 };
@@ -91,7 +92,7 @@ describe('un goblin que ve al jugador (AVI-1, AVI-2)', () => {
 	});
 
 	test('los avisados no avisan a su vez | uno a 16 del primero no cambia', () => {
-		const goblin = actorEn('goblin', 8, 3);
+		const goblin = yaLoDescubrio(actorEn('goblin', 8, 3));
 		const avisado = actorEn('goblin', 16, 3);
 		const tercero = actorEn('goblin', 24, 3);
 		verDesdeElJugador();
@@ -105,7 +106,7 @@ describe('un goblin que ve al jugador (AVI-1, AVI-2)', () => {
 
 	test('avisar | no consume números del RNG', () => {
 		actorEn('goblin', 16, 3);
-		const goblin = actorEn('goblin', 8, 3);
+		const goblin = yaLoDescubrio(actorEn('goblin', 8, 3));
 		verDesdeElJugador();
 		const antes = RNG.obtenerEstado();
 		const avisos = escuchar('aviso');
@@ -122,7 +123,7 @@ describe('un goblin que ve al jugador (AVI-1, AVI-2)', () => {
 describe('quién avisa', () => {
 
 	test('un esqueleto que ve al jugador | no avisa', () => {
-		const esqueleto = actorEn('esqueleto', 6, 3);
+		const esqueleto = yaLoDescubrio(actorEn('esqueleto', 6, 3));
 		const otro = actorEn('esqueleto', 9, 3);
 		verDesdeElJugador();
 		const avisos = escuchar('aviso');

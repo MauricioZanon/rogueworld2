@@ -101,6 +101,31 @@ describe('biomas.json (BIOD-1, BIOD-2)', () => {
 
 });
 
+describe('cerca de otro bioma (la costa, junto a un lago)', () => {
+
+	const LAGO = { ...BOSQUE, id: 'lago', clima: { altitud: { max: 0.04 } } };
+	const COSTA = { ...BOSQUE, id: 'costa', clima: { altitud: { max: 0.12 } }, cercaDe: { bioma: 'lago', distancia: 12 } };
+
+	test('un bioma cerca de uno anterior | se carga', () => {
+		const { biomas } = cargar([LAGO, COSTA, PRADERA]);
+
+		expect(biomas[1].cercaDe).toEqual({ bioma: 'lago', distancia: 12 });
+	});
+
+	test.each([
+		['un bioma que no existe', [LAGO, { ...COSTA, cercaDe: { bioma: 'oceano', distancia: 12 } }, PRADERA], /costa: cercaDe\.bioma: .*oceano/],
+		['un bioma que está después', [COSTA, LAGO, PRADERA], /costa: cercaDe\.bioma: .*antes/],
+		['el mismo bioma', [LAGO, { ...COSTA, cercaDe: { bioma: 'costa', distancia: 12 } }, PRADERA], /costa: cercaDe\.bioma: .*antes/],
+		['un bioma que también tiene cercaDe', [LAGO, COSTA, { ...COSTA, id: 'playa', cercaDe: { bioma: 'costa', distancia: 5 } }, PRADERA], /playa: cercaDe\.bioma: /],
+		['una distancia de 0', [LAGO, { ...COSTA, cercaDe: { bioma: 'lago', distancia: 0 } }, PRADERA], /costa: cercaDe\.distancia/],
+		['una distancia demasiado grande', [LAGO, { ...COSTA, cercaDe: { bioma: 'lago', distancia: 500 } }, PRADERA], /costa: cercaDe\.distancia/],
+		['el último', [LAGO, { ...PRADERA, cercaDe: { bioma: 'lago', distancia: 12 } }], /pradera: cercaDe: /],
+	])('%s | error de carga con el archivo, el id y el campo', (_caso, biomas, error) => {
+		expect(() => cargar(biomas)).toThrow(error);
+	});
+
+});
+
 describe('el registro (BIOD-3)', () => {
 
 	beforeAll(() => Definiciones.recargar());

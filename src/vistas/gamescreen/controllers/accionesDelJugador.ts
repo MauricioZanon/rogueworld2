@@ -13,6 +13,7 @@ import { contenedorDe } from '../../../entidades/contenedores';
 import { desarmableDe } from '../../../entidades/construccion/desarmar';
 import { RegistroDeRecetas } from '../../../entidades/crafteo/RegistroDeRecetas';
 import Entidad from '../../../entidades/Entidad';
+import { andaSigiloso, cambiarSigilo, motivoParaNoAndarSigiloso } from '../../../entidades/sigilo';
 import { esPeligroso, peligroPara, puedePisar } from '../../../entidades/transitabilidad';
 import { Direccion, Direcciones } from '../../../mapa/Direcciones';
 import Mapa from '../../../mapa/Mapa';
@@ -111,18 +112,39 @@ export function dormir(): void {
  */
 export function beberAgua(): void {
 	if (!EventManager.esTurnoDelJugador()) return;
-	const { player } = useStore.getState();
-	const aqui = tileDelJugador();
-	const vecinos = Direcciones.TODAS.map((direccion) => Mapa.obtenerTile(player.posicion, direccion));
-	const agua = [aqui, ...vecinos].find((tile) => tile.terreno?.flags.has('AGUA'));
+	const agua = aguaCerca(useStore.getState().player);
 	if (!agua) {
-		avisar('There\'s no water nearby.');
+		avisar(SIN_AGUA_CERCA);
 		return;
 	}
 	intentar(agua, 'beber');
 }
 
-/** Detiene la actividad en curso del jugador (Escape, el botón del panel): queda pausada. No consume el turno. */
+export const SIN_AGUA_CERCA = 'There\'s no water nearby.';
+
+/** El tile con agua de donde bebe el comando beber: el del jugador o, si no tiene, el primero de al lado con agua. */
+export function aguaCerca(jugador: Entidad): Tile | null {
+	const vecinos = Direcciones.TODAS.map((direccion) => Mapa.obtenerTile(jugador.posicion, direccion));
+	return [Mapa.obtenerTile(jugador.posicion), ...vecinos].find((tile) => tile.terreno?.flags.has('AGUA')) ?? null;
+}
+
+/**
+ * Empieza o deja de andar sigiloso (SIGI-1 de `specs/archivo/sigilo.md`). No es una acción: no consume el turno ni pasa por
+ * `accionDelJugador`, así que no corta el camino ni la actividad en curso. Con la partida terminada no hace nada.
+ */
+export function alternarSigilo(): void {
+	const { player } = useStore.getState();
+	if (!player || EventManager.partidaTerminada()) return;
+	const sigiloso = andaSigiloso(player);
+	const motivo = sigiloso ? undefined : motivoParaNoAndarSigiloso(player);
+	if (motivo) {
+		avisar(motivo);
+		return;
+	}
+	cambiarSigilo(player, !sigiloso);
+}
+
+/** Detiene la actividad en curso del jugador (Escape): queda pausada. No consume el turno. */
 export function detenerActividad(): void {
 	Actividades.detener(useStore.getState().player);
 }
@@ -139,11 +161,6 @@ export function retomarActividad(): void {
 		Actividades.retomar(jugador);
 		return false;
 	});
-}
-
-/** Olvida la actividad pausada del jugador (el botón Descartar del panel). */
-export function descartarActividad(): void {
-	Actividades.descartar(useStore.getState().player);
 }
 
 /**

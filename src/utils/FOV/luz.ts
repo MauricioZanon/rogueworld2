@@ -2,6 +2,7 @@ import { radioDeLuz } from '../../entidades/luces';
 import { TAMAÑO_CHUNK } from '../../mapa/Chunk';
 import { FuentesDeLuz, RADIO_MAXIMO_DE_LUZ } from '../../mapa/fuentesDeLuz';
 import Mapa from '../../mapa/Mapa';
+import { tipoDeTiempoEn } from '../../mapa/meteorologia/meteorologia';
 import { PosicionGlobal, PosicionLocal, obtenerGlobal, obtenerLocal } from '../../mapa/Posicion';
 import Tile from '../../mapa/Tile';
 import { Tiempo } from '../tiempo/Tiempo';
@@ -39,14 +40,25 @@ export function usarLuzNatural(luz: LuzNaturalPorNivel | null): void {
 	luzNaturalPorNivel = luz ?? LUZ_NATURAL_DEL_MUNDO;
 }
 
-/** La luz natural del nivel: la de `Tiempo` en la superficie; bajo tierra, ninguna. */
+/** La luz natural del nivel, sin el tiempo que hace: la de `Tiempo` en la superficie; bajo tierra, ninguna. */
 export function luzNatural(z: number): number {
 	return luzNaturalPorNivel(z);
 }
 
-/** Si la luz natural ilumina el nivel (en la superficie, de día). */
-export function hayLuzNatural(z: number): boolean {
-	return luzNatural(z) >= UMBRAL_DE_LUZ;
+/**
+ * La luz natural que llega a esa posición: la de su nivel por la parte que deja pasar el tiempo que hace ahí (`luz` en
+ * `TIPOS_DE_TIEMPO`). De día solo baja el brillo; con el cielo cerrado, amanece un poco más tarde y anochece antes. La
+ * que fijan los tests (`usarLuzNatural`) no depende del tiempo.
+ */
+export function luzNaturalEn(posicion: PosicionLocal): number {
+	const natural = luzNatural(posicion.cz);
+	if (natural === 0 || luzNaturalPorNivel !== LUZ_NATURAL_DEL_MUNDO) return natural;
+	return natural * (tipoDeTiempoEn(posicion)?.luz ?? 1);
+}
+
+/** Si la luz natural ilumina esa posición (en la superficie, de día). */
+export function hayLuzNatural(posicion: PosicionLocal): boolean {
+	return luzNaturalEn(posicion) >= UMBRAL_DE_LUZ;
 }
 
 /**
@@ -112,24 +124,21 @@ export function iluminar(fuentes: Fuente[]): Map<Tile, number> {
 	return brillos;
 }
 
-/** Lo que se calculó de cada tile desde el último cambio de la luz (`FuentesDeLuz.obtenerVersion` y la luz natural). */
+/** Si alguna fuente alcanza cada tile, calculado desde el último cambio de las fuentes (`FuentesDeLuz.obtenerVersion`). */
 const iluminados = new Map<Tile, boolean>();
 let versionDeLaCache = -1;
-let luzNaturalDeLaCache = -1;
 
 /**
- * Si el tile está iluminado (LUZ-1): la luz natural de su nivel llega al umbral o lo alcanza alguna fuente. Se guarda
- * hasta que cambia la luz: lo consultan los NPC al buscar enemigos, muchas veces por turno.
+ * Si el tile está iluminado (LUZ-1): la luz natural que le llega alcanza el umbral, o lo alcanza alguna fuente. Lo
+ * de las fuentes se guarda hasta que cambian: lo consultan los NPC al buscar enemigos, muchas veces por turno.
  */
 export function estaIluminado(tile: Tile): boolean {
+	if (hayLuzNatural(tile.posicion)) return true;
 	const destino = obtenerGlobal(tile.posicion);
-	const natural = luzNatural(destino.z);
-	if (natural >= UMBRAL_DE_LUZ) return true;
 	const version = FuentesDeLuz.obtenerVersion();
-	if (version !== versionDeLaCache || natural !== luzNaturalDeLaCache) {
+	if (version !== versionDeLaCache) {
 		iluminados.clear();
 		versionDeLaCache = version;
-		luzNaturalDeLaCache = natural;
 	}
 	let resultado = iluminados.get(tile);
 	if (resultado === undefined) {

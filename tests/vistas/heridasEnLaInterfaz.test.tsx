@@ -1,3 +1,4 @@
+import { yaLoDescubrio } from '../sigiloDePrueba';
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import React from 'react';
 import { MemoryRouter, Route } from 'react-router-dom';
@@ -133,7 +134,7 @@ describe('la consola (HERI-3, HERI-4)', () => {
 	});
 
 	test('herir a un goblin que se ve | después del golpe, que sangra', () => {
-		const goblin = EntidadFactory.crearEntidad('goblin');
+		const goblin = yaLoDescubrio(EntidadFactory.crearEntidad('goblin'));
 		tile(2, 1).actor = goblin;
 		calcularFOV(jugador);
 		const daga = agregarAlInventario(jugador, EntidadFactory.crearItem('daga_oxidada'));

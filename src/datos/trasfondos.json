@@ -18,7 +18,7 @@
 			"cuchillo_piedra"
 		],
 		"equipo": ["arco_corto"],
-		"skills": { "arcos": 1 },
+		"skills": { "arcos": 1, "sigilo": 1 },
 		"recetas": ["flechas"]
 	},
 	{

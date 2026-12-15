@@ -5,7 +5,8 @@ import Mapa from '../../../mapa/Mapa';
 import { useStore } from '../../../store/store';
 import { Eventos, EventosDeJuego } from '../../../utils/eventos/Eventos';
 import { COLORES_DE_ATAQUE } from './mensajesDeCombate';
-import { MensajeConsola } from './MensajeConsola';
+import { resalte, resalteDeActor, resalteDeDaño } from './coloresDeConsola';
+import { COLORES_CONSOLA, MensajeConsola, Resalte } from './MensajeConsola';
 
 /**
  * Publica en la consola la magia de la que el jugador se entera (HEZI-6 de `specs/archivo/mana-y-hechizos.md`): lo que lanza (`You read the
@@ -18,13 +19,23 @@ export function escucharMagia(): () => void {
 	const dejarDeEscucharLanzamientos = Eventos.suscribir('lanzamiento', (lanzamiento) => {
 		const { player, agregarMensajeALaConsola } = useStore.getState();
 		if (!player || !(lanzamiento.actor === player || seVe(player, lanzamiento.actor))) return;
-		textosDelLanzamiento(lanzamiento, player).forEach((texto) => agregarMensajeALaConsola(mensaje(texto, lanzamiento.actor === player)));
+		const delJugador = lanzamiento.actor === player;
+		// El contragolpe le hace daño al que lanza.
+		const resaltes = [resalteDeActor(lanzamiento.actor, player), resalteDeDaño(lanzamiento.contragolpe?.daño ?? 0, false, delJugador)];
+		textosDelLanzamiento(lanzamiento, player).forEach((texto) => agregarMensajeALaConsola(mensaje(texto, delJugador, false, resaltes)));
 	});
 	const dejarDeEscucharAlcances = Eventos.suscribir('hechizoAlcanzo', (alcance) => {
 		const { player, agregarMensajeALaConsola } = useStore.getState();
 		if (!player || alcance.mata) return;
 		if (alcance.lanzador !== player && alcance.objetivo !== player && !seVe(player, alcance.objetivo)) return;
-		textosDelAlcance(alcance, player).forEach((texto) => agregarMensajeALaConsola(mensaje(texto, alcance.lanzador === player, alcance.objetivo === player)));
+		const delJugador = alcance.lanzador === player;
+		const alJugador = alcance.objetivo === player;
+		const resaltes = [
+			resalteDeActor(alcance.objetivo, player),
+			resalteDeDaño(alcance.daño, delJugador, alJugador),
+			resalte(`${ Math.round(alcance.curado) } health`, COLORES_CONSOLA.curacion),
+		];
+		textosDelAlcance(alcance, player).forEach((texto) => agregarMensajeALaConsola(mensaje(texto, delJugador, alJugador, resaltes)));
 	});
 	return () => {
 		dejarDeEscucharLanzamientos();
@@ -83,15 +94,16 @@ function nombresDeEfectos(ids: readonly string[]): string {
 	return nombres.length === 1 ? nombres[0] : `${ nombres.slice(0, -1).join(', ') } and ${ nombres[nombres.length - 1] }`;
 }
 
-/** En el color de los ataques: lo que hace el jugador, lo que le hacen o lo que pasa entre otros. */
-function mensaje(texto: string, delJugador: boolean, alJugador = false): MensajeConsola {
+/**
+ * En el color de los ataques: lo que hace el jugador, lo que le hacen o lo que pasa entre otros; los nombres, el daño y la
+ * curación, resaltados (COLC-2 de `specs/archivo/mejoras-de-interfaz.md`).
+ */
+function mensaje(texto: string, delJugador: boolean, alJugador: boolean, resaltes: (Resalte | null)[]): MensajeConsola {
 	let color = COLORES_DE_ATAQUE.ajeno;
 	if (alJugador && !delJugador) {
 		color = COLORES_DE_ATAQUE.recibido;
 	} else if (delJugador || alJugador) {
 		color = COLORES_DE_ATAQUE.hecho;
 	}
-	const resultado = new MensajeConsola();
-	resultado.agregar({ texto, estilos: { color } });
-	return resultado;
+	return MensajeConsola.resaltado(texto, resaltes, { color });
 }

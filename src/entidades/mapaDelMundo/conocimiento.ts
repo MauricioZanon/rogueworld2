@@ -3,6 +3,7 @@ import { claveDeRegion, regionDe, RegionPos } from '../../mapa/locaciones/region
 import Mapa from '../../mapa/Mapa';
 import { ChunkPos, obtenerGlobal, obtenerLocal } from '../../mapa/Posicion';
 import type Entidad from '../Entidad';
+import { claveDeChunk } from './descubiertos';
 
 /**
  * Lo que el jugador conoce del mundo (spec `specs/archivo/mapa-del-mundo.md`, punto 2): los chunks que exploró y las locaciones que visitó salen de
@@ -16,10 +17,7 @@ export const RADIO_PARA_DESCUBRIR = 6;
 export type EstadoDeLocacion = 'visitada' | 'rumor';
 export type LocacionConocida = { locacion: Locacion, estado: EstadoDeLocacion };
 
-/** La clave de un chunk en un nivel: `3,-1`. */
-export function claveDeChunk({ cx, cy }: Pick<ChunkPos, 'cx' | 'cy'>): string {
-	return `${ cx },${ cy }`;
-}
+export { claveDeChunk };
 
 /** Los chunks de ese nivel de los que el actor recuerda algún tile, por clave (`claveDeChunk`), con cuántos (MAPC-1). */
 export function chunksExplorados(actor: Entidad, cz: number): Map<string, number> {

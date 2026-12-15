@@ -3,6 +3,7 @@ import Mapa from '../../../mapa/Mapa';
 import { distanciaEntre } from '../../../mapa/Posicion';
 import { useStore } from '../../../store/store';
 import { Eventos } from '../../../utils/eventos/Eventos';
+import { resalteDeActor } from './coloresDeConsola';
 import { MensajeConsola } from './MensajeConsola';
 
 /**
@@ -13,11 +14,11 @@ import { MensajeConsola } from './MensajeConsola';
  */
 export function escucharIA(): () => void {
 	const dejarDeEscucharHuidas = Eventos.suscribir('huida', ({ actor }) => {
-		if (loVe(actor)) avisar(`The ${ actor.nombreComp.nombre } flees!`);
+		if (loVe(actor)) avisar(`The ${ actor.nombreComp.nombre } flees!`, actor);
 	});
 	const dejarDeEscucharAvisos = Eventos.suscribir('aviso', ({ actor }) => {
 		if (loVe(actor)) {
-			avisar(`The ${ actor.nombreComp.nombre } shouts for help!`);
+			avisar(`The ${ actor.nombreComp.nombre } shouts for help!`, actor);
 		} else if (loOye(actor)) {
 			avisar('You hear a shout.');
 		}
@@ -28,8 +29,10 @@ export function escucharIA(): () => void {
 	};
 }
 
-function avisar(texto: string): void {
-	useStore.getState().agregarMensajeALaConsola(MensajeConsola.aviso(texto));
+/** Con el nombre del actor en el color de su actitud (COLC-3 de `specs/archivo/mejoras-de-interfaz.md`). */
+function avisar(texto: string, actor?: Entidad): void {
+	const { player, agregarMensajeALaConsola } = useStore.getState();
+	agregarMensajeALaConsola(MensajeConsola.resaltado(texto, [resalteDeActor(actor, player)]));
 }
 
 /** El jugador ve el tile del actor. */

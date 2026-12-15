@@ -113,6 +113,10 @@ export default class Entidad {
 	public rumores?: RegionPos[];
 	/** Un actor: sus notas en el mapa del mundo. Estado de la instancia (MAPN-1 de `specs/archivo/mapa-del-mundo.md`). */
 	public notas?: NotaDelMapa[];
+	/** Un actor: los chunks de la superficie que descubrió en el mapa del mundo, por clave. Estado de la instancia (ver `mapaDelMundo/descubiertos.ts`). */
+	public chunksDescubiertos?: Set<string>;
+	/** Un actor: si anda sigiloso (spec `specs/archivo/sigilo.md`, SIGA-1; ver `sigilo.ts`). Estado de la instancia: se guarda si es `true`. */
+	public sigiloso?: true;
 	/** Un actor: los modificadores de sus stats, estado de la instancia (se leen con `Stats`). */
 	public modificadores?: Modificador[];
 	/** Un actor: los efectos que tiene, estado de la instancia (se manejan con `Efectos`). */

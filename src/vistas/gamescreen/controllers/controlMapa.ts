@@ -42,6 +42,8 @@ export type ConocimientoDelMapa = {
 	jugador: PuntoDelMapa,
 	/** Los chunks explorados del nivel, por `claveDeChunk`, con cuántos tiles recuerda. */
 	explorados: Map<string, number>,
+	/** Los chunks de la superficie que descubrió sin verlos (ver `mapaDelMundo/descubiertos.ts`); bajo tierra, ninguno. */
+	descubiertos: ReadonlySet<string>,
 	/** Las locaciones conocidas, por la clave del chunk de su centro. */
 	locaciones: Map<string, LocacionConocida>,
 };
@@ -57,7 +59,13 @@ export function conocimientoDelMapa(actor: Entidad): ConocimientoDelMapa {
 	const { cx, cy, cz } = actor.posicion;
 	const locaciones = new Map<string, LocacionConocida>();
 	locacionesConocidas(actor).forEach((conocida) => locaciones.set(claveDeChunk(conocida.locacion.centro), conocida));
-	return { cz, jugador: { cx, cy }, explorados: chunksExplorados(actor, cz), locaciones };
+	const descubiertos = cz === 0 ? new Set(actor.chunksDescubiertos) : new Set<string>();
+	return { cz, jugador: { cx, cy }, explorados: chunksExplorados(actor, cz), descubiertos, locaciones };
+}
+
+/** Si el jugador conoce el terreno del chunk: lo exploró o, en la superficie, lo descubrió. */
+function conoceElTerreno(conocimiento: ConocimientoDelMapa, clave: string): boolean {
+	return conocimiento.explorados.has(clave) || conocimiento.descubiertos.has(clave);
 }
 
 /** El chunk del punto en el nivel del mapa. */
@@ -104,7 +112,7 @@ export function celdaDelMapa(actor: Entidad, conocimiento: ConocimientoDelMapa, 
 		return { cx, cy, simbolo: conocida.estado === 'rumor' ? SIMBOLO_DE_RUMOR : mapa.simbolo, color: mapa.color };
 	}
 	if (notaEn(actor, chunkDelPunto(conocimiento, punto)) !== null) return { cx, cy, simbolo: SIMBOLO_DE_NOTA, color: COLOR_DE_NOTA };
-	if (!conocimiento.explorados.has(clave)) return { cx, cy, simbolo: ' ' };
+	if (!conoceElTerreno(conocimiento, clave)) return { cx, cy, simbolo: ' ' };
 	if (conocimiento.cz !== 0) return { cx, cy, simbolo: SIMBOLO_DEL_SUBSUELO, color: COLOR_DEL_SUBSUELO };
 	const { mapa } = biomaDelChunk(chunkDelPunto(conocimiento, punto));
 	return { cx, cy, simbolo: mapa.simbolo, color: mapa.color };
@@ -179,7 +187,7 @@ export function motivoParaViajarDesdeElMapa(actor: Entidad, chunk: ChunkPos): st
 	if (EventManager.partidaTerminada()) return PARTIDA_TERMINADA;
 	const motivo = motivoParaViajar(actor, chunk);
 	if (motivo) return motivo;
-	return Actividades.motivoParaEmpezar(actor, 'viajar', { origen: destinoEnElChunk(actor, chunk).posicion });
+	return Actividades.motivoParaEmpezar(actor, 'viajar', { origen: destinoEnElChunk(actor, chunk) });
 }
 
 /**
@@ -190,7 +198,7 @@ export function describirChunk(actor: Entidad, conocimiento: ConocimientoDelMapa
 	const chunk = chunkDelPunto(conocimiento, punto);
 	const clave = claveDeChunk(punto);
 	const lineas: string[] = [];
-	if (!conocimiento.explorados.has(clave)) {
+	if (!conoceElTerreno(conocimiento, clave)) {
 		lineas.push('Unexplored');
 	} else if (conocimiento.cz !== 0) {
 		lineas.push('Underground');

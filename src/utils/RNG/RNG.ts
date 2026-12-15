@@ -21,8 +21,8 @@ export default abstract class RNG {
 	private static noiseGen: FastSimplexNoise;
 	/** Base de `getAleatorioDePosicion`, derivada de la semilla. */
 	private static semillaDePosiciones: number;
-	/** Los generadores de `getRuidoSuave`, por canal: se crean al pedirlos y se descartan al cambiar la semilla. */
-	private static ruidosSuaves = new Map<number, FastSimplexNoise>();
+	/** Los generadores de `getRuidoSuave`, por canal y forma: se crean al pedirlos y se descartan al cambiar la semilla. */
+	private static ruidosSuaves = new Map<string, FastSimplexNoise>();
 
 	/**
 	 * Reinicia la secuencia de números aleatorios y el generador de ruido.
@@ -99,18 +99,21 @@ export default abstract class RNG {
 	}
 
 	/**
-	 * Un ruido 2D suave, entre 0 y 1, de `OCTAVAS_DEL_RUIDO_SUAVE` octavas y frecuencia 1 (quien lo pide escala las
-	 * coordenadas): el clima de los biomas (spec `specs/archivo/biomas.md`, BIOC-1). Cada `canal` tiene su propio generador, derivado de
-	 * la semilla, así que no consume números de la secuencia ni cambia `getNoise`.
+	 * Un ruido 2D suave, entre 0 y 1, de frecuencia 1 (quien lo pide escala las coordenadas): el clima de los biomas (spec
+	 * `specs/archivo/biomas.md`, BIOC-1). Por omisión, de `OCTAVAS_DEL_RUIDO_SUAVE` octavas con persistencia 0,5; menos
+	 * octavas o menos persistencia dan un ruido con menos detalle chico. Cada `canal` tiene su propio generador, derivado de la
+	 * semilla, así que no consume números de la secuencia ni cambia `getNoise`.
 	 */
-	public static getRuidoSuave(canal: number, x: number, y: number): number {
-		let generador = RNG.ruidosSuaves.get(canal);
+	public static getRuidoSuave(canal: number, x: number, y: number, forma: FormaDelRuidoSuave = {}): number {
+		const { octavas = OCTAVAS_DEL_RUIDO_SUAVE, persistencia = 0.5 } = forma;
+		const clave = `${ canal }|${ octavas }|${ persistencia }`;
+		let generador = RNG.ruidosSuaves.get(clave);
 		if (!generador) {
 			generador = new FastSimplexNoise({
-				frequency: 1, max: 1, min: 0, octaves: OCTAVAS_DEL_RUIDO_SUAVE,
+				frequency: 1, max: 1, min: 0, octaves: octavas, persistence: persistencia,
 				random: crearMulberry32(hashear(`${ RNG.semilla }-ruido-suave-${ canal }`)).siguiente,
 			});
-			RNG.ruidosSuaves.set(canal, generador);
+			RNG.ruidosSuaves.set(clave, generador);
 		}
 		return generador.scaled2D(x, y);
 	}
@@ -134,8 +137,14 @@ export default abstract class RNG {
 	}
 }
 
-/** Las octavas de `getRuidoSuave`: pocas, porque es para cambios a gran escala. */
+/** Las octavas de `getRuidoSuave` por omisión: pocas, porque es para cambios a gran escala. */
 export const OCTAVAS_DEL_RUIDO_SUAVE = 3;
+
+/** Las octavas y la persistencia (cuánto pesa cada octava respecto de la anterior) de `getRuidoSuave`. */
+export interface FormaDelRuidoSuave {
+	octavas?: number;
+	persistencia?: number;
+}
 
 /** Generador pseudoaleatorio de 32 bits (mulberry32): rápido y suficiente para un juego. */
 function crearMulberry32(estadoInicial: number): Mulberry32 {

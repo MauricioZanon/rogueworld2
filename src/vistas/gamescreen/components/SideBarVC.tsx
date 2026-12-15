@@ -1,10 +1,8 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import ConsolaVC from './ConsolaVC';
-import PanelDeActividad from './PanelDeActividad';
-import { PosicionLocal } from '../../../mapa/Posicion';
 import {
-	AccionPendiente, Apuntado, ClimaMostrado, CombateMostrado, Construccion, CursorDebug, EfectoMostrado, LuzMostrada, ManaMostrado, Mirada, NecesidadMostrada, SaludJugador, StatMostrado, ZonaMostrada,
+	AccionPendiente, Apuntado, ClimaMostrado, Construccion, CursorDebug, EfectoMostrado, LuzMostrada, ManaMostrado, Mirada, NecesidadMostrada, SaludJugador, SigiloMostrado, StatMostrado, ZonaMostrada,
 	useStore
 } from '../../../store/store';
 import { textoDelEfecto } from '../utils/describirEfecto';
@@ -19,19 +17,20 @@ const ESC = mostrarTecla(TECLA_SALIR);
 
 /**
  * Todo sale del store y no de las entidades o de `Tiempo`: cambian fuera de React y no provocarían un re-render.
- * El game loop los copia con `sincronizarSidebar`.
+ * El game loop los copia con `sincronizarSidebar`. Compacto: arriba el estado del jugador, en pocas líneas, y la consola
+ * ocupa el resto. Ni la posición, ni el ataque y la armadura (están en la ventana de equipo), ni la hora exacta (solo el
+ * momento del día), ni las acciones largas.
  */
 export default function SideBarVC(): React.JSX.Element {
 
-	const centroPantalla: PosicionLocal = useStore((state) => state.centroPantalla);
 	const salud: SaludJugador = useStore((state) => state.saludJugador);
 	const mana: ManaMostrado | null = useStore((state) => state.manaJugador);
 	const stats: StatMostrado[] = useStore((state) => state.statsJugador);
 	const efectos: EfectoMostrado[] = useStore((state) => state.efectosJugador);
 	const necesidades: NecesidadMostrada[] = useStore((state) => state.necesidadesJugador);
-	const combate: CombateMostrado | null = useStore((state) => state.combateJugador);
-	const hora: string = useStore((state) => state.hora);
+	const momento: string = useStore((state) => state.momentoDelDia);
 	const luz: LuzMostrada | null = useStore((state) => state.luzJugador);
+	const sigilo: SigiloMostrado | null = useStore((state) => state.sigiloJugador);
 	const partidaTerminada: boolean = useStore((state) => state.partidaTerminada);
 	const mirada: Mirada | null = useStore((state) => state.mirada);
 	const apuntado: Apuntado | null = useStore((state) => state.apuntado);
@@ -51,70 +50,74 @@ export default function SideBarVC(): React.JSX.Element {
 		));
 	}
 
-	function posicion(): string {
-		const {cx, cy, cz, tx, ty} = centroPantalla;
-		return 'CX:' + cx + ' CY:' + cy + ' CZ:' + cz + ' | TX:' + tx + ' TY:' + ty;
-	}
-
 	return (
 		<div className="side-bar">
-			{ nombre && <div className="nombre-jugador">{ nombre }</div> }
-			{ partidaTerminada && (
-				<div className="partida-terminada">
-					You died
-					{ modo === 'normal' && <div className="partida-borrada">The saved game was deleted.</div> }
-					{ modo === 'explorador' && (
-						<button className="cargar-ultimo-guardado" onClick={ cargarUltimoGuardado }>Load the last save</button>
-					) }
-					<Link to="/" className="volver-al-menu">Back to the menu ({ ESC })</Link>
+			<div className="estado-jugador">
+				{ (nombre || modo === 'explorador') && (
+					<div className="linea-del-sidebar">
+						{ nombre && <span className="nombre-jugador">{ nombre }</span> }
+						{ modo === 'explorador' && <span className="modo-de-partida" title="If you die, you can go back to the last save.">Explorer mode</span> }
+					</div>
+				) }
+				{ partidaTerminada && (
+					<div className="partida-terminada">
+						You died
+						{ modo === 'normal' && <div className="partida-borrada">The saved game was deleted.</div> }
+						{ modo === 'explorador' && (
+							<button className="cargar-ultimo-guardado" onClick={ cargarUltimoGuardado }>Load the last save</button>
+						) }
+						<Link to="/" className="volver-al-menu">Back to the menu ({ ESC })</Link>
+					</div>
+				) }
+				{ zona && (
+					<div className="linea-del-sidebar zona-jugador">
+						<span title={ zona.descripcion }>{ zona.nombre }</span>
+						{ zona.lugar && <span className="lugar-jugador" title={ zona.lugar.descripcion }>{ zona.lugar.nombre }</span> }
+					</div>
+				) }
+				<div className="linea-del-sidebar">
+					<span title={ salud.explicacion }>Health { salud.actual } / { salud.max }</span>
+					{ mana && <span className="mana-jugador" title={ mana.explicacion }>Mana { mana.actual } / { mana.max }</span> }
 				</div>
-			) }
-			{ modo === 'explorador' && <div className="modo-de-partida" title="If you die, you can go back to the last save.">Explorer mode</div> }
-			{ posicion() }
-			{ zona && <div className="zona-jugador" title={ zona.descripcion }>{ zona.nombre }</div> }
-			{ zona?.lugar && <div className="zona-jugador lugar-jugador" title={ zona.lugar.descripcion }>{ zona.lugar.nombre }</div> }
-			<br />
-			<div title={ salud.explicacion }>Health { salud.actual } / { salud.max }</div>
-			{ mana && <div className="mana-jugador" title={ mana.explicacion }>Mana { mana.actual } / { mana.max }</div> }
-			{ stats.length > 0 && (
-				<div className="stats-jugador">
-					{ stats.map((stat) => <Atributo key={ stat.stat } stat={ stat } />) }
+				{ stats.length > 0 && (
+					<div className="linea-del-sidebar stats-jugador">
+						{ stats.map((stat) => <Atributo key={ stat.stat } stat={ stat } />) }
+					</div>
+				) }
+				{ (clima?.abrigo || necesidades.length > 0) && (
+					<div className="linea-del-sidebar necesidades-jugador">
+						{ clima?.abrigo && (
+							<span className={ `abrigo-jugador necesidad necesidad-nivel-${ clima.nivel ?? 0 }` } title={ clima.tituloAbrigo }>{ clima.abrigo }</span>
+						) }
+						{ necesidades.map((necesidad) => (
+							<span key={ necesidad.id } className={ `necesidad necesidad-nivel-${ necesidad.nivel }` } title={ necesidad.titulo }>
+								{ textoDeNecesidad(necesidad) }
+							</span>
+						)) }
+					</div>
+				) }
+				{ efectos.length > 0 && (
+					<div className="linea-del-sidebar efectos-jugador">
+						{ efectos.map((efecto) => (
+							<span key={ efecto.id } className={ efecto.perjudicial ? 'efecto efecto-perjudicial' : 'efecto efecto-beneficioso' } title={ efecto.descripcion }>
+								{ textoDelEfecto(efecto) }
+							</span>
+						)) }
+					</div>
+				) }
+				<div className="linea-del-sidebar">
+					{ clima && <span className="fecha-jugador">{ clima.fecha }</span> }
+					<span className="momento-del-dia">{ momento }</span>
 				</div>
-			) }
-			{ combate && (
-				<div className="combate-jugador">
-					<span>{ combate.ataque }</span> · <span title={ combate.explicacionArmadura }>{ combate.armadura }</span>
-					{ combate.distancia && <div>{ combate.distancia }</div> }
-				</div>
-			) }
-			{ clima?.abrigo && (
-				<div className={ `abrigo-jugador necesidad necesidad-nivel-${ clima.nivel ?? 0 }` } title={ clima.tituloAbrigo }>{ clima.abrigo }</div>
-			) }
-			{ necesidades.length > 0 && (
-				<div className="necesidades-jugador">
-					{ necesidades.map((necesidad) => (
-						<div key={ necesidad.id } className={ `necesidad necesidad-nivel-${ necesidad.nivel }` } title={ necesidad.titulo }>
-							{ textoDeNecesidad(necesidad) }
-						</div>
-					)) }
-				</div>
-			) }
-			{ efectos.length > 0 && (
-				<div className="efectos-jugador">
-					{ efectos.map((efecto) => (
-						<span key={ efecto.id } className={ efecto.perjudicial ? 'efecto efecto-perjudicial' : 'efecto efecto-beneficioso' } title={ efecto.descripcion }>
-							{ textoDelEfecto(efecto) }
-						</span>
-					)) }
-				</div>
-			) }
-			{ clima && <div className="fecha-jugador">{ clima.fecha }</div> }
-			{ hora }
-			<br />
-			{ clima && <div className="tiempo-jugador" title={ clima.tituloTiempo }>{ clima.tiempo }</div> }
-			{ luz && <div className="luz-jugador" title={ luz.titulo }>{ luz.texto }</div> }
-			<PanelDeActividad />
-			{ itemsAqui.length > 0 && <div className="items-aqui">Here: { itemsAqui.join(', ') }</div> }
+				{ (clima || luz) && (
+					<div className="linea-del-sidebar">
+						{ clima && <span className="tiempo-jugador" title={ clima.tituloTiempo }>{ clima.tiempo }</span> }
+						{ luz && <span className="luz-jugador" title={ luz.titulo }>{ luz.texto }</span> }
+					</div>
+				) }
+				{ sigilo && <div className="linea-del-sidebar sigilo-jugador"><span title={ sigilo.titulo }>{ sigilo.texto }</span></div> }
+				{ itemsAqui.length > 0 && <div className="items-aqui">Here: { itemsAqui.join(', ') }</div> }
+			</div>
 			{ mirada && (
 				<div className="mirada">
 					<div className="mirada-titulo">Looking</div>

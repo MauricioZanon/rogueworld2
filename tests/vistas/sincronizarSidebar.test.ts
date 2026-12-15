@@ -14,6 +14,7 @@ import { sincronizarSidebar } from '../../src/vistas/gamescreen/utils/sincroniza
 import { calcularFOV } from '../../src/utils/FOV/FOV';
 import { dadosFijos } from '../dadosFijos';
 import { conTodoIluminado } from '../luzDePrueba';
+import { yaLoDescubrio } from '../sigiloDePrueba';
 
 conTodoIluminado();
 
@@ -37,40 +38,11 @@ beforeEach(() => {
 	jugador = EntidadFactory.crearEntidad('jugador');
 	tile(1, 1).actor = jugador;
 	useStore.getState().usarComoPlayer(jugador);
-	useStore.setState({ centroPantalla: { cx: 0, cy: 0, cz: 0, tx: 0, ty: 0 } });
 });
 
-describe('posición del sidebar', () => {
+describe('sin cambios', () => {
 
-	test('al empezar | muestra la posición del jugador', () => {
-		sincronizarSidebar();
-
-		expect(useStore.getState().centroPantalla).toEqual(jugador.posicion);
-	});
-
-	test('se mueve un goblin después del jugador | sigue mostrando la posición del jugador', () => {
-		const goblin = EntidadFactory.crearEntidad('goblin');
-		tile(5, 5).actor = goblin;
-
-		Acciones.bump(jugador, ESTE);
-		Acciones.bump(goblin, ESTE);
-		sincronizarSidebar();
-
-		expect(useStore.getState().centroPantalla).toEqual(tile(2, 1).posicion);
-	});
-
-	test('mover a un goblin no cambia el estado del store', () => {
-		sincronizarSidebar();
-		const goblin = EntidadFactory.crearEntidad('goblin');
-		tile(5, 5).actor = goblin;
-		const centro = useStore.getState().centroPantalla;
-
-		Acciones.bump(goblin, ESTE);
-
-		expect(useStore.getState().centroPantalla).toBe(centro);
-	});
-
-	test('el jugador no se movió | no notifica a los suscriptores (no re-renderiza el sidebar)', () => {
+	test('dos sincronizaciones seguidas | la segunda no notifica a los suscriptores (no re-renderiza el sidebar)', () => {
 		sincronizarSidebar();
 		const suscriptor = jest.fn();
 		const desuscribir = useStore.subscribe(suscriptor);
@@ -81,14 +53,16 @@ describe('posición del sidebar', () => {
 		desuscribir();
 	});
 
-	test('guarda una copia: mover al jugador después no cambia el centro hasta volver a sincronizar', () => {
+	test('el jugador camina por un piso igual | no notifica a los suscriptores: el sidebar no muestra la posición', () => {
 		sincronizarSidebar();
+		const suscriptor = jest.fn();
+		const desuscribir = useStore.subscribe(suscriptor);
 
 		Acciones.bump(jugador, ESTE);
-
-		expect(useStore.getState().centroPantalla).toEqual(tile(1, 1).posicion);
 		sincronizarSidebar();
-		expect(useStore.getState().centroPantalla).toEqual(tile(2, 1).posicion);
+
+		expect(suscriptor).not.toHaveBeenCalled();
+		desuscribir();
 	});
 
 });
@@ -135,35 +109,34 @@ describe('muerte del jugador en el sidebar (B3)', () => {
 
 });
 
-describe('hora del sidebar', () => {
+describe('momento del día del sidebar', () => {
 
-	test('el jugador pasa el turno y avanza el reloj | el store tiene la hora nueva', () => {
-		EventManager.reiniciar();
-		EventManager.agregar(jugador);
-		EventManager.avanzar();
-		sincronizarSidebar();
-		const horaAnterior = useStore.getState().hora;
-
-		// Un turno dura entre 0,9 y 1,1 s: puede no cambiar el segundo que se muestra. Tres turnos seguro lo cambian.
-		for (let i = 0; i < 3; i++) {
-			EventManager.accionDelJugador(Acciones.esperar);
-			EventManager.avanzar();
-		}
-		sincronizarSidebar();
-
-		expect(useStore.getState().hora).toBe(Tiempo.obtenerHora());
-		expect(useStore.getState().hora).not.toBe(horaAnterior);
+	beforeEach(() => {
+		Tiempo.reiniciar();
 	});
 
-	test('el reloj avanza sin que el jugador se mueva | notifica a los suscriptores (re-renderiza el sidebar)', () => {
+	test('al empezar (mediodía) | la tarde, sin la hora exacta', () => {
+		sincronizarSidebar();
+
+		expect(useStore.getState().momentoDelDia).toBe('Afternoon');
+	});
+
+	test('avanza el reloj hasta las 19 | el atardecer', () => {
+		Tiempo.avanzar(7, 'hour');
+		sincronizarSidebar();
+
+		expect(useStore.getState().momentoDelDia).toBe('Dusk');
+	});
+
+	test('pasa un minuto sin cambiar de momento | no notifica a los suscriptores (no re-renderiza el sidebar)', () => {
 		sincronizarSidebar();
 		const suscriptor = jest.fn();
 		const desuscribir = useStore.subscribe(suscriptor);
 
-		Tiempo.avanzar(1, 'second');
+		Tiempo.avanzar(1, 'minute');
 		sincronizarSidebar();
 
-		expect(suscriptor).toHaveBeenCalled();
+		expect(suscriptor).not.toHaveBeenCalled();
 		desuscribir();
 	});
 
@@ -174,7 +147,7 @@ describe('mirar (look) en el sidebar', () => {
 	test('algo cambia en el tile que se está mirando | actualiza la descripción', () => {
 		calcularFOV(jugador);
 		useStore.setState({ mirada: { posicion: tile(3, 1).posicion, descripcion: ['Dirt floor'] } });
-		const goblin = EntidadFactory.crearEntidad('goblin');
+		const goblin = yaLoDescubrio(EntidadFactory.crearEntidad('goblin'));
 
 		tile(3, 1).actor = goblin;
 		calcularFOV(jugador);

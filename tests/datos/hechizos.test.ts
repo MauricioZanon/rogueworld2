@@ -157,13 +157,13 @@ describe('los datos del juego', () => {
 		RegistroDeHechizos.todos().forEach((datos) => expect(escuelas).toContain(datos.escuela));
 	});
 
-	test('los hechizos del contenido (PERG-3, CNH-1, BMC-2) | los diecisiete con su pergamino y los cinco de los santuarios sin pergamino', () => {
+	test('los hechizos del contenido (PERG-3, CNH-1, BMC-2; el velo de sombras, SIGC-5 de `specs/archivo/sigilo.md`) | los dieciocho con su pergamino y los cinco de los santuarios sin pergamino', () => {
 		const ids = RegistroDeHechizos.todos().map(({ id }) => id);
 		const deLosSantuarios = ['bola_de_fuego', 'renovacion', 'onda_mental', 'terremoto', 'plaga'];
 
 		expect(ids).toEqual([
 			'luz', 'chispa', 'dardo_de_fuego', 'rafaga_de_escarcha', 'curar_heridas', 'purificar', 'ojos_de_gato', 'aturdir', 'piel_de_piedra',
-			'moldear_tierra', 'temblor', 'debilitar', 'toque_marchito',
+			'moldear_tierra', 'temblor', 'debilitar', 'velo_de_sombras', 'toque_marchito',
 			// Los de las barreras mágicas (BMS-3, BMA-5 y BMC-1 de `specs/archivo/barreras-magicas.md`).
 			'calor_interior', 'respirar_bajo_el_agua', 'romper_sello', 'moldear_piedra',
 			...deLosSantuarios,

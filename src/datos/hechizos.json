@@ -260,6 +260,25 @@
 		}
 	},
 	{
+		"id": "velo_de_sombras",
+		"nombre": "shadow veil",
+		"descripcion": "For 10 minutes, shadows hide you: you are much harder to notice (+6 stealth).",
+		"escuela": "sombra",
+		"costo": 4,
+		"dificultad": 10,
+		"objetivo": "propio",
+		"hace": {
+			"aplica": [
+				"velado"
+			]
+		},
+		"contragolpe": {
+			"aplica": [
+				"debilitado"
+			]
+		}
+	},
+	{
 		"id": "toque_marchito",
 		"nombre": "withering touch",
 		"descripcion": "Your touch withers someone next to you. Armor doesn't stop it.",

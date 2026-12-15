@@ -155,7 +155,7 @@ describe('mensajes de los efectos (EFI-4)', () => {
 
 		Efectos.avanzar(goblin, 60 * SEGUNDO);
 
-		expect(textosDeLaConsola()[0]).toBe(`${ goblin.nombreComp.nombre } died: poisoned.`);
+		expect(textosDeLaConsola()[0]).toBe(`The ${ goblin.nombreComp.nombre } dies: poisoned.`);
 	});
 
 	test('un goblin que no se ve muere envenenado | nada', () => {

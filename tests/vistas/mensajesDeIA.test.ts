@@ -1,3 +1,4 @@
+import { yaLoDescubrio } from '../sigiloDePrueba';
 import Acciones from '../../src/entidades/acciones/Acciones';
 import Actor from '../../src/entidades/Actor';
 import EntidadFactory from '../../src/entidades/EntidadFactory';
@@ -107,7 +108,7 @@ describe('huir y avisar (IAI-2)', () => {
 	});
 
 	test('un goblin visible ve al jugador | The goblin shouts for help!', () => {
-		const goblin = actorEn('goblin', 8, 3);
+		const goblin = yaLoDescubrio(actorEn('goblin', 8, 3));
 		verDesdeElJugador();
 
 		turno(goblin);
@@ -117,7 +118,7 @@ describe('huir y avisar (IAI-2)', () => {
 
 	test('un goblin que no ve grita a 8 tiles o menos del jugador | You hear a shout.', () => {
 		levantarPared(4, 0, 6);
-		const goblin = actorEn('goblin', 9, 3);
+		const goblin = yaLoDescubrio(actorEn('goblin', 9, 3));
 		actorEn('zombi', 11, 3);
 		verDesdeElJugador();
 
@@ -129,7 +130,7 @@ describe('huir y avisar (IAI-2)', () => {
 
 	test('un grito lejos del jugador y que no ve | nada', () => {
 		levantarPared(4, 0, 6);
-		const goblin = actorEn('goblin', 20, 3);
+		const goblin = yaLoDescubrio(actorEn('goblin', 20, 3));
 		actorEn('zombi', 22, 3);
 		verDesdeElJugador();
 

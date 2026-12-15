@@ -8,6 +8,12 @@ import { puedePisar } from '../../entidades/transitabilidad';
 /** Alcanza para cruzar la pantalla con desvíos. El mundo es infinito: sin un límite, un destino inalcanzable cuelga el juego. */
 export const MAX_NODOS_POR_DEFECTO = 2000;
 
+/**
+ * Cuánto pesa un paso en diagonal frente a uno ortogonal: la diagonal de un tile de lado 1. Solo afecta qué camino
+ * elige el A* (que prefiera la línea recta a un zigzag del mismo largo); moverse en diagonal tarda lo mismo en el juego.
+ */
+export const COSTO_DIAGONAL = Math.SQRT2;
+
 export type OpcionesAStar = {
 	/** Cuántos tiles revisa, como máximo, antes de darse por vencido. Por defecto, `MAX_NODOS_POR_DEFECTO`. */
 	maxNodos?: number,
@@ -26,6 +32,11 @@ export type OpcionesAStar = {
 	 */
 	soloChunksGenerados?: boolean,
 	/**
+	 * Las posiciones que el camino no conoce y supone transitables, con el costo de un piso: no lee su tile (ni genera su
+	 * chunk) ni pasa por `puedePasar`. El viaje del mapa del mundo cruza así los chunks descubiertos que no vio.
+	 */
+	supuesto?: (posicion: PosicionGlobal) => boolean,
+	/**
 	 * Para quién es el camino (TRA-7 de `specs/archivo/transitabilidad-por-actor.md`): pisa lo que `puedePisar` (un nadador, el agua
 	 * profunda; un pez, solo el agua). Sin él, lo que no es `INTRANSITABLE`.
 	 */
@@ -34,22 +45,27 @@ export type OpcionesAStar = {
 
 /**
  * Camino más barato entre dos posiciones del mismo nivel, moviéndose en 8 direcciones. Cada paso cuesta el
- * `costoMovimiento` del terreno (1 si no tiene), más 1 si hay que abrir una puerta o lo que diga `atravesar`.
+ * `costoMovimiento` del terreno (1 si no tiene), multiplicado por `COSTO_DIAGONAL` si es en diagonal, más 1 si hay que
+ * abrir una puerta o lo que diga `atravesar`.
  * Solo atraviesa tiles sin `INTRANSITABLE` (o puertas cerradas, con `abrePuertas`, o lo que `atravesar` deja pasar)
  * que además acepte `puedePasar`; ignora a los actores.
  * @returns los pasos sin incluir el origen (el primero es adyacente a él), o `null` si no hay camino,
  * si el destino es el origen o es intransitable, o si la búsqueda revisa más de `maxNodos` tiles.
  */
 export function aStar(origen: PosicionGlobal, destino: PosicionGlobal, opciones: OpcionesAStar = {}): PosicionGlobal[] | null {
-	const { maxNodos = MAX_NODOS_POR_DEFECTO, puedePasar = () => true, abrePuertas = false, atravesar, soloChunksGenerados = false, actor } = opciones;
+	const {
+		maxNodos = MAX_NODOS_POR_DEFECTO, puedePasar = () => true, abrePuertas = false, atravesar, soloChunksGenerados = false, supuesto, actor,
+	} = opciones;
 	const pisa = (tile: Tile): boolean => (actor ? puedePisar(actor, tile.terreno) : !tile.terreno.flags.has('INTRANSITABLE'));
 	/** El costo de entrar al tile desde `desde`, o `null` si no se puede. */
 	const costoDeEntrar = (posicion: PosicionGlobal, desde: PosicionGlobal): number | null => {
+		const enDiagonal = posicion.x !== desde.x && posicion.y !== desde.y;
+		if (supuesto?.(posicion)) return enDiagonal ? COSTO_DIAGONAL : 1;
 		const local = obtenerLocal(posicion);
 		if (soloChunksGenerados && !Mapa.existeChunk(local)) return null;
 		const tile = Mapa.obtenerTile(local);
 		if (!puedePasar(tile)) return null;
-		const costo = tile.terreno.costoMovimiento ?? 1;
+		const costo = (tile.terreno.costoMovimiento ?? 1) * (enDiagonal ? COSTO_DIAGONAL : 1);
 		if (abrePuertas && tile.terreno.abrir) return costo + 1;
 		if (pisa(tile)) return costo;
 		const extra = atravesar?.(tile, desde) ?? null;
@@ -110,9 +126,14 @@ function validar(posicion: PosicionGlobal, nombre: string): void {
 	}
 }
 
-/** Distancia de Chebyshev: la cantidad mínima de pasos. Ningún paso cuesta menos de 1, así que no sobrestima. */
+/**
+ * Distancia octil: el costo mínimo de llegar con pasos ortogonales de 1 y diagonales de `COSTO_DIAGONAL`. Ningún paso
+ * cuesta menos que eso (`costoMovimiento` es al menos 1), así que no sobrestima.
+ */
 function distancia(a: PosicionGlobal, b: PosicionGlobal): number {
-	return Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y));
+	const dx = Math.abs(a.x - b.x);
+	const dy = Math.abs(a.y - b.y);
+	return Math.max(dx, dy) + ((COSTO_DIAGONAL - 1) * Math.min(dx, dy));
 }
 
 function clave(posicion: PosicionGlobal): string {

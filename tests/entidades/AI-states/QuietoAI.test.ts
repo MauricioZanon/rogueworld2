@@ -10,6 +10,7 @@ import { EventManager } from '../../../src/utils/event-manager/eventManager';
 import { calcularFOV } from '../../../src/utils/FOV/FOV';
 import RNG from '../../../src/utils/RNG/RNG';
 import { conTodoIluminado } from '../../luzDePrueba';
+import { yaLoDescubrio } from '../../sigiloDePrueba';
 
 conTodoIluminado();
 
@@ -75,7 +76,7 @@ describe('QuietoAI', () => {
 	});
 
 	test('ve al jugador | pasa a combate y da un paso hacia él en el mismo turno', () => {
-		const esqueleto = esqueletoEn(7, 3);
+		const esqueleto = yaLoDescubrio(esqueletoEn(7, 3));
 		calcularFOV(jugador);
 
 		expect(turno(esqueleto)).toBe(true);

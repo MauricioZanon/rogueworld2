@@ -6,13 +6,13 @@ Formato y flujo como en `archivo/mejoras-tecnicas.md`: requisitos con identifica
 
 | # | Especificación | Estado | Depende de |
 |---|---|---|---|
-| 1 | Datos: `sigilo`, `percepcion` y la skill | Pendiente | — |
-| 2 | Andar sigiloso | Pendiente | 1 |
-| 3 | La sospecha: notar al jugador | Pendiente | 1, 2 |
-| 4 | Ruido leve e investigar | Pendiente | 3 |
-| 5 | Golpe a traición | Pendiente | 3 |
-| 6 | Contenido | Pendiente | 1 |
-| 7 | Interfaz | Pendiente | 2, 3, 4, 5 |
+| 1 | Datos: `sigilo`, `percepcion` y la skill | Hecho | — |
+| 2 | Andar sigiloso | Hecho | 1 |
+| 3 | La sospecha: notar al jugador | Hecho | 1, 2 |
+| 4 | Ruido leve e investigar | Hecho | 3 |
+| 5 | Golpe a traición | Hecho | 3 |
+| 6 | Contenido | Hecho | 1 |
+| 7 | Interfaz | Hecho | 2, 3, 4, 5 |
 
 ### Decisiones de diseño (diciembre 2026)
 
@@ -28,6 +28,14 @@ Formato y flujo como en `archivo/mejoras-tecnicas.md`: requisitos con identifica
 - **Dos stats derivados nuevos**: `sigilo` = `CUN` (cuánto cuesta notar al jugador) y `percepcion` = `WIS` (cuánto nota un NPC). Los cambian, con modificadores, la skill, la armadura, la raza, los traits y los efectos, como cualquier stat. La skill `sigilo` (`stealth`) da +2 de `sigilo` por nivel, siempre, y se practica andando sigiloso cerca de enemigos que no lo descubren y con los golpes a traición.
 - **Nada usa el `RNG`**: notar, olvidar e investigar son cuentas, así que con la misma partida pasa lo mismo y los tests no necesitan dados.
 - **Guardar y cargar conserva** el modo sigiloso del jugador y la sospecha y la pista de cada NPC. Los campos son opcionales (sin ellos: caminando, 0, sin pista), así que no cambia `VERSION_DEL_GUARDADO`. Un NPC que despierta de la simulación por cercanía (`ponerAlDia`) empieza en 0 y sin pista.
+
+### Cambios al implementarla
+
+- **Mientras investiga, la sospecha no baja de 50**: con el olvido de 5 por turno, un goblin con 55 se daba vuelta a los dos pasos y no llegaba nunca a la pista.
+- **El lobo y el oso investigan**: usan `deambular` como las presas, pero no tienen `distanciaDeHuida`.
+- **Los NPC que lanzan hechizos conservan su `WIS`** (SIGC-4): también es su maná.
+- **El comando va en el menú de acciones** (SIGI-1): la barra de botones ya no existe. En lugar de un botón apretado, la opción se llama `Stop sneaking`.
+- **El que busca (`searching`) lleva `!` y dice `suspicious`** aunque su sospecha sea menos de 50 (SIGI-3, SIGI-4).
 
 ### Por qué este orden
 

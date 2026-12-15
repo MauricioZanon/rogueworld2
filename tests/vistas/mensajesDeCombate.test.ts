@@ -1,3 +1,4 @@
+import { yaLoDescubrio } from '../sigiloDePrueba';
 import Acciones from '../../src/entidades/acciones/Acciones';
 import Entidad from '../../src/entidades/Entidad';
 import EntidadFactory from '../../src/entidades/EntidadFactory';
@@ -8,6 +9,8 @@ import { Eventos } from '../../src/utils/eventos/Eventos';
 import { calcularFOV } from '../../src/utils/FOV/FOV';
 import RNG from '../../src/utils/RNG/RNG';
 import { Stats } from '../../src/entidades/stats/stats';
+import { colorDeActor } from '../../src/vistas/gamescreen/utils/coloresDeConsola';
+import { COLORES_CONSOLA } from '../../src/vistas/gamescreen/utils/MensajeConsola';
 import { escucharCombate } from '../../src/vistas/gamescreen/utils/mensajesDeCombate';
 import { dadosFijos } from '../dadosFijos';
 import { conTodoIluminado } from '../luzDePrueba';
@@ -70,7 +73,7 @@ describe('mensajes de muerte (B8)', () => {
 
 		Acciones.atacar(jugador, tileGoblin, dadosFijos());
 
-		expect(textoDelUltimoMensaje()).toBe('player killed the goblin!');
+		expect(textoDelUltimoMensaje()).toBe('You kill the goblin!');
 	});
 
 	test('un goblin mata a otro a la vista del jugador | aparece el mensaje', () => {
@@ -80,7 +83,7 @@ describe('mensajes de muerte (B8)', () => {
 
 		Acciones.atacar(atacante, objetivo, dadosFijos({ tirada: 6 }));
 
-		expect(textoDelUltimoMensaje()).toBe('goblin killed the goblin!');
+		expect(textoDelUltimoMensaje()).toBe('The goblin kills the goblin!');
 	});
 
 	test('un goblin mata a otro en un nivel que el jugador no ve | no aparece ningún mensaje', () => {
@@ -103,10 +106,11 @@ describe('mensajes de ataque (MSJ-1, MSJ-2, MSJ-3)', () => {
 	}
 
 	/** Un piso en `z = 1`, con el actor `id` (si no, vacío). */
-	function con(tx: number, ty: number, id?: 'goblin' | 'esqueleto' | 'zombi'): Tile {
+	/** Con un actor que ya descubrió al jugador: los golpes del jugador no son a traición (ver `specs/archivo/sigilo.md`). */
+	function con(tx: number, ty: number, id?: 'goblin' | 'esqueleto' | 'zombi' | 'aldeano'): Tile {
 		const tile = Mapa.obtenerTile({ cx: 0, cy: 0, cz: 1, tx, ty });
 		tile.terreno = EntidadFactory.obtenerDefinicion('piso_tierra');
-		tile.actor = id ? EntidadFactory.crearEntidad(id) : null;
+		tile.actor = id ? yaLoDescubrio(EntidadFactory.crearEntidad(id)) : null;
 		return tile;
 	}
 
@@ -193,7 +197,7 @@ describe('mensajes de ataque (MSJ-1, MSJ-2, MSJ-3)', () => {
 
 		Acciones.atacar(jugador, tileGoblin, dadosFijos());
 
-		expect(textos()).toEqual(['player killed the goblin!']);
+		expect(textos()).toEqual(['You kill the goblin!']);
 	});
 
 	test('dos goblins pelean donde el jugador no ve | no deja mensaje; a la vista, sí', () => {
@@ -219,6 +223,47 @@ describe('mensajes de ataque (MSJ-1, MSJ-2, MSJ-3)', () => {
 
 		const [recibido, hecho] = useStore.getState().mensajesConsola.map((mensaje) => mensaje.getMensaje()[0].estilos.color);
 		expect(recibido).not.toBe(hecho);
+	});
+
+	/** El color de la parte con ese texto en el último mensaje. */
+	function colorDe(texto: string): string | undefined {
+		return useStore.getState().mensajesConsola[0].getMensaje().find((parte) => parte.texto === texto)?.estilos.color;
+	}
+
+	test('colores (COLC-2) | el enemigo en su color y el daño que hace el jugador en el del daño hecho', () => {
+		Acciones.atacar(jugador, con(3, 2, 'goblin'), dadosFijos());
+
+		expect(textos()).toEqual(['You hit the goblin: 3 damage.']);
+		expect(colorDe('goblin')).toBe(COLORES_CONSOLA.enemigo);
+		expect(colorDe('3 damage')).toBe(COLORES_CONSOLA.dañoHecho);
+	});
+
+	test('colores (COLC-2) | el daño que recibe el jugador, en el del daño recibido', () => {
+		const goblin = con(3, 2, 'goblin').actor;
+
+		Acciones.atacar(goblin, Mapa.obtenerTile(jugador.posicion), dadosFijos({ tirada: 4 }));
+
+		expect(textos()).toEqual(['The goblin hits you: 2 damage.']);
+		expect(colorDe('2 damage')).toBe(COLORES_CONSOLA.dañoRecibido);
+	});
+
+	test('colores (COLC-2) | un neutral, en el color de neutral', () => {
+		const aldeano = con(3, 2, 'aldeano').actor;
+
+		expect(colorDeActor(aldeano, jugador)).toBe(COLORES_CONSOLA.neutral);
+		expect(colorDeActor(con(4, 2, 'goblin').actor, jugador)).toBe(COLORES_CONSOLA.enemigo);
+	});
+
+	test('colores (COLC-2) | la muerte del jugador, en el color de la muerte', () => {
+		const goblin = con(3, 2, 'goblin').actor;
+		jugador.statsComp.salud.actual = 1;
+
+		Acciones.atacar(goblin, Mapa.obtenerTile(jugador.posicion), dadosFijos({ tirada: 6 }));
+
+		expect(textos()).toContain('The goblin kills you!');
+		const muerte = useStore.getState().mensajesConsola[0].getMensaje();
+		expect(muerte[0].estilos.color).toBe(COLORES_CONSOLA.muerte);
+		expect(colorDe('goblin')).toBe(COLORES_CONSOLA.enemigo);
 	});
 
 });

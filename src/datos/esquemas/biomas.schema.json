@@ -70,6 +70,25 @@
 				},
 				"additionalProperties": false
 			},
+			"cercaDe": {
+				"type": "object",
+				"properties": {
+					"bioma": {
+						"type": "string",
+						"pattern": "^[a-z][a-z0-9_]*$"
+					},
+					"distancia": {
+						"type": "integer",
+						"exclusiveMinimum": 0,
+						"maximum": 50
+					}
+				},
+				"required": [
+					"bioma",
+					"distancia"
+				],
+				"additionalProperties": false
+			},
 			"terreno": {
 				"type": "object",
 				"properties": {

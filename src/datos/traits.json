@@ -20,6 +20,16 @@
 		"excluye": ["miope"]
 	},
 	{
+		"id": "pies_ligeros",
+		"nombre": "light-footed",
+		"descripcion": "You move quietly and are hard to notice.",
+		"costo": 1,
+		"modificadores": [
+			{ "stat": "sigilo", "tipo": "suma", "valor": 3 }
+		],
+		"excluye": ["torpe"]
+	},
+	{
 		"id": "vision_en_la_oscuridad",
 		"nombre": "dark sight",
 		"descripcion": "Your eyes need little light: you make out shapes where others see only black.",

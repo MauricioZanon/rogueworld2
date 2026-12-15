@@ -23,6 +23,18 @@ const esquemaClima = z.strictObject({
 	humedad: esquemaRango.optional(),
 });
 
+/** Hasta cuántos tiles puede pedir `cercaDe`: cuanto más lejos, más lugares hay que revisar para cada tile. */
+export const DISTANCIA_MAXIMA_CERCA = 50;
+
+/**
+ * Solo a `distancia` tiles o menos de un lugar de otro bioma (la costa: de un lago). Ese bioma tiene que estar antes en
+ * la prioridad y no tener `cercaDe`.
+ */
+const esquemaCercaDe = z.strictObject({
+	bioma: esquemaId,
+	distancia: z.number().int().positive().max(DISTANCIA_MAXIMA_CERCA),
+});
+
 /** Una franja del ruido de detalle: el terreno de los tiles cuyo ruido (en percentiles) es menor que `hasta`. */
 const esquemaCapa = z.strictObject({
 	hasta: z.number().gt(0).lt(1).optional(),
@@ -111,6 +123,8 @@ export const esquemaBioma = z.strictObject({
 	descripcion: textoNoVacio,
 	/** Los valores de cada campo que acepta, en percentiles. Sin `clima`, acepta todo: solo el último. */
 	clima: esquemaClima.optional(),
+	/** Además del clima, solo cerca de otro bioma (la costa, junto a un lago). */
+	cercaDe: esquemaCercaDe.optional(),
 	terreno: esquemaTerrenoDelBioma,
 	/** Por id de terreno (uno de las capas): sus recursos, en orden. */
 	recursos: esquemaRecursosDelBioma.optional(),
@@ -129,4 +143,5 @@ export const esquemaBioma = z.strictObject({
 export type DatosBioma = z.infer<typeof esquemaBioma>;
 export type TiempoDelBioma = z.infer<typeof esquemaTiempoDelBioma>;
 export type ClimaDelBioma = NonNullable<DatosBioma['clima']>;
+export type CercaDelBioma = NonNullable<DatosBioma['cercaDe']>;
 export type EspecieDelBioma = z.infer<typeof esquemaEspecie>;

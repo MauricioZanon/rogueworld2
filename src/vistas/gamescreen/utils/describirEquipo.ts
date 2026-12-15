@@ -72,8 +72,8 @@ export function textoDelAtaque(actor: Entidad): string {
 	return `Attack ${ textoDelRango(rangoDeDaño(actor)) } (${ arma ? arma.nombreComp.nombre : 'unarmed' })`;
 }
 
-/** El ataque y la armadura del jugador para el sidebar (EQI-6). */
-export function combateParaElSidebar(jugador: Entidad): CombateMostrado {
+/** El ataque y la armadura del jugador para la ventana de equipo (EQI-6). */
+export function resumenDeCombate(jugador: Entidad): CombateMostrado {
 	return {
 		ataque: textoDelAtaque(jugador),
 		armadura: `Armor ${ Stats.valor(jugador, 'armadura') }`,

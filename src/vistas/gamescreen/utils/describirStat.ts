@@ -23,6 +23,8 @@ export const NOMBRES_DE_STATS: Record<Stat, string> = {
 	manaMaximo: 'Max mana',
 	regeneracionDeMana: 'Mana recovery',
 	lanzarHechizos: 'Spellcasting',
+	sigilo: 'Stealth',
+	percepcion: 'Perception',
 };
 
 /** De dónde sale el valor del stat, en una línea: `Fuerza 12: base 10, +2 (fuerza de gigante), ×1.5 (bendecido)`. */

@@ -181,4 +181,20 @@ export const DERIVADOS: Record<StatDerivado, Derivado> = {
 		},
 		minimo: 0,
 	},
+	// El sigilo (spec `specs/archivo/sigilo.md`, SIGD-1): cuánto le cuesta a un NPC notar al jugador, y cuánto nota un NPC (ver
+	// `entidades/sigilo.ts`).
+	sigilo: {
+		base: (_entidad, atributo) => {
+			const cun = atributo('CUN');
+			return { valor: cun, descripcion: `CUN ${ cun }` };
+		},
+		minimo: 0,
+	},
+	percepcion: {
+		base: (_entidad, atributo) => {
+			const wis = atributo('WIS');
+			return { valor: wis, descripcion: `WIS ${ wis }` };
+		},
+		minimo: 0,
+	},
 };

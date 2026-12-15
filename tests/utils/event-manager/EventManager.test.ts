@@ -368,3 +368,69 @@ describe('tiempo del juego (TURNO-10)', () => {
 	});
 
 });
+
+describe('el número de turno del jugador (NTUR-1 de `specs/archivo/mejoras-de-interfaz.md`)', () => {
+
+	test('empieza en 1 y, cuando le vuelve a tocar después de consumir el turno, es 2', () => {
+		const jugador = crearJugador(0);
+		const goblin = crearGoblinFalso(500);
+		armarCola(jugador, goblin);
+		EventManager.avanzar();
+		expect(EventManager.turnoDelJugador()).toBe(1);
+
+		EventManager.accionDelJugador(() => true);
+		EventManager.avanzar();
+
+		expect(EventManager.esTurnoDelJugador()).toBe(true);
+		expect(EventManager.turnoDelJugador()).toBe(2);
+	});
+
+	test('lo que pasa durante la acción del jugador y durante las de los demás | tiene el mismo número', () => {
+		const jugador = crearJugador(0);
+		const goblin = crearGoblinFalso(500);
+		const turnos: number[] = [];
+		goblin.aiComp.estados.idle = {
+			actuar: () => {
+				turnos.push(EventManager.turnoDelJugador());
+				return true;
+			},
+		};
+		armarCola(jugador, goblin);
+		EventManager.avanzar();
+
+		EventManager.accionDelJugador(() => {
+			turnos.push(EventManager.turnoDelJugador());
+			return true;
+		});
+		turnos.push(EventManager.turnoDelJugador());
+		EventManager.avanzar();
+
+		expect(turnos.length).toBeGreaterThanOrEqual(3);
+		expect(new Set(turnos)).toEqual(new Set([1]));
+	});
+
+	test('una acción que no consume el turno | no cambia el número', () => {
+		armarCola(crearJugador(0), crearGoblinFalso(500));
+		EventManager.avanzar();
+
+		EventManager.accionDelJugador(() => false);
+		EventManager.avanzar();
+
+		expect(EventManager.turnoDelJugador()).toBe(1);
+		EventManager.accionDelJugador(() => true);
+		EventManager.avanzar();
+		expect(EventManager.turnoDelJugador()).toBe(2);
+	});
+
+	test('reiniciar | lo vuelve a empezar', () => {
+		armarCola(crearJugador(0), crearGoblinFalso(500));
+		EventManager.avanzar();
+		EventManager.accionDelJugador(() => true);
+		EventManager.avanzar();
+
+		armarCola(crearJugador(0));
+
+		expect(EventManager.turnoDelJugador()).toBe(1);
+	});
+
+});

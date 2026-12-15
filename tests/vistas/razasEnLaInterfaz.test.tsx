@@ -48,6 +48,7 @@ describe('lo que cambia cada raza (RAI-2)', () => {
 			'-2 Constitution',
 			'+4 Vision',
 			'+1 Dark vision',
+			'+2 Stealth',
 			'Starts with bows 1.',
 			'Gets hungry 25 % slower.',
 			'Predators leave you alone unless provoked.',

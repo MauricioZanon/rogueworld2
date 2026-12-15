@@ -234,6 +234,10 @@
 				"max": 0.12
 			}
 		},
+		"cercaDe": {
+			"bioma": "lago",
+			"distancia": 12
+		},
 		"terreno": {
 			"capas": [
 				{

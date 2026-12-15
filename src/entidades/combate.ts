@@ -125,9 +125,13 @@ export function bonificacionDeFuerza(atacante: Entidad): number {
 	return Math.floor((Stats.valor(atacante, 'STR') - 10) / 2);
 }
 
-/** De 0 a 1, a esa distancia (en tiles; un golpe, a 1). */
-export function chanceDeAcertar(atacante: Entidad, defensor: Entidad, distancia = 1): number {
-	const diferencia = Stats.valor(atacante, 'punteria') - Stats.valor(defensor, 'esquiva');
+/**
+ * De 0 a 1, a esa distancia (en tiles; un golpe, a 1). Contra un defensor desprevenido (un golpe a traición, SIGT-2 de
+ * `specs/archivo/sigilo.md`), su esquiva cuenta 0.
+ */
+export function chanceDeAcertar(atacante: Entidad, defensor: Entidad, distancia = 1, desprevenido = false): number {
+	const esquiva = desprevenido ? 0 : Stats.valor(defensor, 'esquiva');
+	const diferencia = Stats.valor(atacante, 'punteria') - esquiva;
 	const penalizacion = PENALIZACION_POR_DISTANCIA * Math.max(0, distancia - 1);
 	return entre(CHANCE_BASE_DE_ACERTAR + (CHANCE_POR_PUNTO * diferencia) - penalizacion, CHANCE_MINIMA_DE_ACERTAR, CHANCE_MAXIMA_DE_ACERTAR);
 }
@@ -160,23 +164,28 @@ function aplicarArmadura(golpe: number, armadura: number): { daño: number, abso
 	return { daño: golpe - absorbido, absorbido };
 }
 
-/** Con qué ataca y desde qué distancia: por defecto, un golpe cuerpo a cuerpo (`ataqueDe`), a 1 tile. */
-export type OpcionesDeAtaque = { ataque?: Ataque, distancia?: number };
+/**
+ * Con qué ataca, desde qué distancia y si el defensor está desprevenido (`estaDesprevenido` en `sigilo.ts`): por defecto, un golpe
+ * cuerpo a cuerpo (`ataqueDe`), a 1 tile, a alguien que lo espera.
+ */
+export type OpcionesDeAtaque = { ataque?: Ataque, distancia?: number, desprevenido?: boolean };
 
 /**
  * Tira un ataque del atacante al defensor, sin cambiar nada. Consume del `RNG` (si no se pasan `dados`), en orden,
  * la tirada de acierto y, si acierta, la del daño, la del crítico y, si hace daño sin matar y no es crítico, una por
- * cada entrada de `alGolpear` del ataque (las heridas). Para un ataque arrojado, el atacante tiene que ser
+ * cada entrada de `alGolpear` del ataque (las heridas). Contra un desprevenido (`opciones.desprevenido`, SIGT-2 de
+ * `specs/archivo/sigilo.md`), su esquiva cuenta 0 y, cuerpo a cuerpo, el golpe es crítico sin tirar (no consume esa tirada). Para un ataque arrojado, el atacante tiene que ser
  * la vista del ataque (`vistaDelAtaque` en `distancia.ts`), que tiene la bonificación de la skill de arrojar.
  */
 export function resolverAtaque(atacante: Entidad, defensor: Entidad, dados: Dados = DADOS_DEL_RNG, opciones: OpcionesDeAtaque = {}): ResultadoDeAtaque {
 	const ataque = opciones.ataque ?? ataqueDe(atacante);
-	if (dados.acierto() >= chanceDeAcertar(atacante, defensor, opciones.distancia)) {
+	const desprevenido = !!opciones.desprevenido;
+	if (dados.acierto() >= chanceDeAcertar(atacante, defensor, opciones.distancia, desprevenido)) {
 		return { acerto: false, critico: false, tirada: 0, daño: 0, absorbido: 0, efectos: [] };
 	}
 	const { min, max } = ataque.daño;
 	const tirada = dados.daño(min, max);
-	const critico = dados.critico() < chanceDeCritico(atacante);
+	const critico = (desprevenido && ataque.tipo === 'cuerpoACuerpo') || dados.critico() < chanceDeCritico(atacante);
 	const golpe = dañoDelGolpe(tirada, bonificacionDelAtaque(atacante, ataque)) * (critico ? MULTIPLICADOR_DE_CRITICO : 1);
 	const { daño, absorbido } = aplicarArmadura(golpe, Stats.valor(defensor, 'armadura'));
 	const mata = daño >= (defensor.statsComp?.salud?.actual ?? Infinity);

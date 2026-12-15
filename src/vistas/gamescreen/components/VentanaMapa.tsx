@@ -135,17 +135,22 @@ function ContenidoDelMapa(): React.JSX.Element {
 						<div key={ fila[0].cy } className="mapa-fila">
 							{ fila.map((celda) => {
 								const elegida = celda.cx === cursor.cx && celda.cy === cursor.cy;
+								// Mientras escribe una nota, el cursor queda en su chunk: el mouse no lo mueve ni viaja.
 								return (
 									<span
 										key={ celda.cx }
 										className={ 'mapa-celda' + (elegida ? ' cursor' : '') }
 										data-chunk={ `${ celda.cx },${ celda.cy }` }
 										style={ celda.color ? { color: celda.color } : undefined }
-										onMouseEnter={ () => setCursor({ cx: celda.cx, cy: celda.cy }) }
-										onClick={ () => viajar(celda) }
+										onMouseEnter={ () => {
+											if (nota === null) setCursor({ cx: celda.cx, cy: celda.cy });
+										} }
+										onClick={ () => {
+											if (nota === null) viajar(celda);
+										} }
 										onContextMenu={ (evento) => {
 											evento.preventDefault();
-											setCursor({ cx: celda.cx, cy: celda.cy });
+											if (nota === null) setCursor({ cx: celda.cx, cy: celda.cy });
 										} }
 									>
 										{ celda.simbolo }

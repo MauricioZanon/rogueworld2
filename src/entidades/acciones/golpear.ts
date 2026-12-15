@@ -12,11 +12,17 @@ import type Item from '../Item';
 import { IDS_SKILLS } from '../skills/RegistroDeSkills';
 import { Skills } from '../skills/Skills';
 import { cambiarReputacion, PERDIDA_POR_ATAQUE } from '../reputacion';
+import { hacerRuidoLeve } from '../ruido';
+import { PRACTICA_POR_TRAICION, RUIDO_DE_PELEA, descubrir } from '../sigilo';
+import Mapa from '../../mapa/Mapa';
 import Morir from './Morir';
 import { ofensaDeAtacar } from './motivoParaNoAtacar';
 
-/** Cómo fue el ataque: el tipo, la skill que practica el atacante y, a distancia, el proyectil. */
-export type DatosDelGolpe = { tipo: TipoDeAtaque, skill: string, proyectil?: Item };
+/**
+ * Cómo fue el ataque: el tipo, la skill que practica el atacante, a distancia, el proyectil y si fue a traición (el defensor
+ * estaba desprevenido, SIGT-1 de `specs/archivo/sigilo.md`).
+ */
+export type DatosDelGolpe = { tipo: TipoDeAtaque, skill: string, proyectil?: Item, aTraicion?: boolean };
 
 /**
  * Aplica al actor del tile un ataque ya resuelto (`resolverAtaque`), sea un golpe, un disparo o un item arrojado: le
@@ -25,9 +31,11 @@ export type DatosDelGolpe = { tipo: TipoDeAtaque, skill: string, proyectil?: Ite
  * skill de cada armadura puesta que tenga una. Un actor con IA que sobrevive a un ataque a distancia sabe de dónde vino
  * (DIS-9 de `specs/archivo/ataques-a-distancia.md`). Si sobrevive, recibe los efectos del golpe (las heridas, HERC-3 de
  * `specs/archivo/heridas-y-enfermedades.md`). Practicar no tira dados. `Morir` se importa directo y no por `Acciones`, que
- * importa a quienes usan esta función.
+ * importa a quienes usan esta función. Cada ataque del jugador hace un ruido leve (SIGR-2 de `specs/archivo/sigilo.md`). Un golpe a traición
+ * (SIGT-3 y SIGT-4) se avisa con `aTraicion`, hace practicar `sigilo` y, si sobrevive, el defensor descubre al atacante y lo va a
+ * buscar (avisando a los suyos).
  */
-export function golpear(atacante: Entidad, tile: Tile, resultado: ResultadoDeAtaque, { tipo, skill, proyectil }: DatosDelGolpe): void {
+export function golpear(atacante: Entidad, tile: Tile, resultado: ResultadoDeAtaque, { tipo, skill, proyectil, aTraicion }: DatosDelGolpe): void {
 	const objetivo: Entidad = tile.actor;
 	// Un aldeano dormido se despierta con el golpe (RUT-3): va a buscar a su atacante.
 	const dormido = duermeElNPC(objetivo);
@@ -38,8 +46,11 @@ export function golpear(atacante: Entidad, tile: Tile, resultado: ResultadoDeAta
 	const mata = objetivo.statsComp.salud.actual <= 0;
 	Eventos.emitir('ataque', {
 		atacante, objetivo, tile, acerto, critico, daño, absorbido, mata, tipo, efectos: mata ? [] : efectos, ...(proyectil ? { proyectil } : {}),
+		...(aTraicion ? { aTraicion: true as const } : {}),
 	});
 	Skills.practicar(atacante, skill);
+	if (aTraicion) Skills.practicar(atacante, IDS_SKILLS.sigilo, PRACTICA_POR_TRAICION);
+	if (atacante.posicion) hacerRuidoLeve(Mapa.obtenerTile(atacante.posicion), RUIDO_DE_PELEA, atacante);
 	if (mata) {
 		Morir(objetivo);
 		Eventos.emitir('muerte', { atacante, objetivo, tile });
@@ -48,7 +59,8 @@ export function golpear(atacante: Entidad, tile: Tile, resultado: ResultadoDeAta
 	// Las heridas del golpe (HERC-3 de `specs/archivo/heridas-y-enfermedades.md`), que avisan con `efectoAplicado`.
 	efectos.forEach((id) => Efectos.aplicar(objetivo, id));
 	practicarDefensa(objetivo);
-	if (tipo !== 'cuerpoACuerpo' || dormido) {
+	if (aTraicion) descubrir(objetivo, atacante);
+	if (tipo !== 'cuerpoACuerpo' || dormido || aTraicion) {
 		buscarAlAtacante(objetivo, atacante);
 	}
 }

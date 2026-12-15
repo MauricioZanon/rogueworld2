@@ -33,7 +33,8 @@
 			{ "stat": "WIS", "tipo": "suma", "valor": 1 },
 			{ "stat": "CON", "tipo": "suma", "valor": -2 },
 			{ "stat": "rangoVision", "tipo": "suma", "valor": 4 },
-			{ "stat": "visionEnLaOscuridad", "tipo": "suma", "valor": 1 }
+			{ "stat": "visionEnLaOscuridad", "tipo": "suma", "valor": 1 },
+			{ "stat": "sigilo", "tipo": "suma", "valor": 2 }
 		],
 		"skills": { "arcos": 1 },
 		"necesidades": { "hambre": 0.75 },

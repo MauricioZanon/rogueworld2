@@ -12,7 +12,7 @@
 
 **Romper** (`entidades/romper.ts`): un terreno con `romper` (`tiempo` en s, `queda`: las puertas, plantilla `puerta`, y la pared de madera) se rompe en `duracionDeRomper` (`tiempo × 10 / (STR + 10 × TALAR)`): el jugador con la actividad `romper` y los NPC con `ROMPE_PUERTAS` con `Acciones.golpearPuerta` (un golpe por turno, chance `1000 / duración`, sin guardar nada); `completarRomper` cambia el terreno, refresca el FOV, emite `romper` (con `terreno`, el id que tenía) y hace ruido.
 
-**Ruido** (`entidades/ruido.ts`, `hacerRuido(tile, radio, actor?)`): los NPC activos a `radio` o menos en `idle` o `searching`, que no son quien lo hizo, sus aliados ni animales, pasan a `combat` con `ultimaPosicionVista` en el tile; despierta al jugador dormido; emite `ruido`.
+**Ruido** (`entidades/ruido.ts`, `hacerRuido(tile, radio, actor?)`): los NPC activos a `radio` o menos en `idle` o `searching`, que no son quien lo hizo, sus aliados ni animales, pasan a `combat` con `ultimaPosicionVista` en el tile; despierta al jugador dormido; emite `ruido`. Es el ruido fuerte; el leve de los pasos y los ataques del jugador (`hacerRuidoLeve`) solo suma sospecha: ver Sigilo.
 
 **Mecanismos** (`acciones/Accionar.ts`): una feature con `mecanismo` (`accion`, `alterna`: `[{ de, a }]` de terrenos, `radio`, `queda`) se acciona desde su tile o uno de al lado: cambia los terrenos de `alterna` de su nivel a `radio` o menos (Chebyshev; no donde hay un actor o items) y queda en `queda` (la palanca y los rastrillos). Emite `accionar`.
 

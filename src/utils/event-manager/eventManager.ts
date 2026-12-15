@@ -9,6 +9,7 @@ import { avanzarTemperatura } from '../../entidades/temperatura/temperatura';
 import { ChunkPos, toString } from '../../mapa/Posicion';
 import Tile from '../../mapa/Tile';
 import { regenerar } from '../../entidades/regeneracion';
+import { actualizarSospecha, olvidarAlJugador, practicarSigilo } from '../../entidades/sigilo';
 import { VELOCIDAD_BASE } from '../../entidades/stats/derivados';
 import { Stats } from '../../entidades/stats/stats';
 import { refrescarVisionSiCambioLaLuz } from '../FOV/FOV';
@@ -67,6 +68,12 @@ export namespace EventManager {
 	 * `EventManager` no depende de las fábricas del mundo, y los tests que arman la cola a mano no tienen fauna ni locaciones.
 	 */
 	let poblador: Poblador | null = null;
+	/**
+	 * Los turnos del jugador que empezaron (NTUR-1 de `specs/archivo/mejoras-de-interfaz.md`) y si el último ya terminó: el
+	 * jugador consumió el turno y ahora actúan los demás. Solo para la vista: no se guarda.
+	 */
+	let turnosDelJugador = 0;
+	let turnoDelJugadorTerminado = true;
 
 	/** Empieza a usar ese poblador (o ninguno, con `null`). `reiniciar` lo quita. */
 	export function usarPoblador(nuevo: Poblador | null): void {
@@ -166,6 +173,7 @@ export namespace EventManager {
 			pasosDelJugador++;
 			accionesDeLosDemas = 0;
 			entidad.aiComp.multiplicadorDeCosto = 1;
+			empezarTurnoDelJugador();
 			const { estadoActual, estados } = entidad.aiComp;
 			const consumioTurno = enActividad ? Actividades.continuar(entidad) : estados[estadoActual].actuar(entidad);
 			// Interrumpido (o terminado sin dar el paso): el jugador decide qué hacer.
@@ -182,6 +190,7 @@ export namespace EventManager {
 	export function accionDelJugador(accion: (jugador: Entidad) => boolean): boolean {
 		if (!esTurnoDelJugador()) return false;
 		const jugador = cola[0];
+		empezarTurnoDelJugador();
 		if (jugador.movimientoComp) {
 			jugador.movimientoComp.path = [];
 		}
@@ -196,6 +205,23 @@ export namespace EventManager {
 
 	export function esTurnoDelJugador(): boolean {
 		return !terminada && !!cola[0] && esJugador(cola[0]);
+	}
+
+	/**
+	 * El número del turno del jugador en curso (NTUR-1 de `specs/archivo/mejoras-de-interfaz.md`), desde 1: el turno empieza
+	 * cuando le toca y dura, con lo que hacen los demás, hasta que le vuelve a tocar. Una acción que no consume el turno
+	 * no empieza otro. La vista lo usa para dividir la consola y para el tooltip.
+	 */
+	export function turnoDelJugador(): number {
+		const leToca = !!cola[0] && esJugador(cola[0]);
+		return turnosDelJugador + (turnoDelJugadorTerminado && leToca ? 1 : 0);
+	}
+
+	/** El jugador empieza a actuar: si su turno anterior terminó, empieza uno nuevo. */
+	function empezarTurnoDelJugador(): void {
+		if (!turnoDelJugadorTerminado) return;
+		turnosDelJugador++;
+		turnoDelJugadorTerminado = false;
 	}
 
 	/** Detiene el juego: lo llama `Morir` cuando muere el jugador. */
@@ -244,6 +270,8 @@ export namespace EventManager {
 		centro = null;
 		revisionPendiente = false;
 		poblador = null;
+		turnosDelJugador = 0;
+		turnoDelJugadorTerminado = true;
 	}
 
 	/**
@@ -267,6 +295,8 @@ export namespace EventManager {
 	}
 
 	function actuarIA(entidad: Entidad): void {
+		// Antes de decidir, nota (o va olvidando) al jugador (SIGN-3 de `specs/archivo/sigilo.md`): puede descubrirlo en este turno.
+		actualizarSospecha(entidad);
 		const { estadoActual, estados } = entidad.aiComp;
 		entidad.aiComp.multiplicadorDeCosto = 1;
 		for (let intento = 0; intento < MAX_INTENTOS; intento++) {
@@ -324,6 +354,9 @@ export namespace EventManager {
 		// Después de la regeneración: descansar hasta curarse termina con la vida que se recuperó en este paso.
 		Actividades.avanzar(entidad, costo);
 		if (esJugador(entidad)) {
+			// Andar sigiloso cerca de quien lo está notando practica el sigilo (SIGN-6 de `specs/archivo/sigilo.md`).
+			practicarSigilo(entidad);
+			turnoDelJugadorTerminado = true;
 			insertarOrdenado(entidad);
 			revisarSiHaceFalta();
 		} else if (estaCerca(entidad)) {
@@ -392,9 +425,10 @@ export namespace EventManager {
 	/**
 	 * Lo que depende del reloj, por el tiempo que estuvo dormido (desde su `proximoTurno`, hasta donde ya se le cobró):
 	 * regenera y avanzan sus efectos, sus necesidades y sus luces, en el mismo orden que al reprogramar. No consume
-	 * números aleatorios (DIA-3).
+	 * números aleatorios (DIA-3). Del jugador no se acuerda: empieza sin sospecha ni pista (SIGN-7 de `specs/archivo/sigilo.md`).
 	 */
 	function ponerAlDia(entidad: Entidad): void {
+		olvidarAlJugador(entidad);
 		const transcurrido = turnoActual - entidad.aiComp.proximoTurno;
 		if (transcurrido <= 0) return;
 		regenerar(entidad, transcurrido);
@@ -421,9 +455,16 @@ export namespace EventManager {
 		return entidad.flags.has('JUGADOR');
 	}
 
-	/** Cuántos pasos da el jugador solo en una llamada a `avanzar`: los de su actividad, uno de su camino o ninguno. */
+	/**
+	 * Cuántos pasos da el jugador solo en una llamada a `avanzar`: los de su actividad (uno si va al ritmo del camino, como
+	 * viajar), uno de su camino o ninguno.
+	 */
 	function pasosPermitidos(jugador: Entidad, enActividad: boolean, pasosDeActividad: number): number {
-		if (enActividad) return pasosDeActividad * (Actividades.obtener(jugador.actividad.id).aceleracion ?? 1);
+		if (enActividad) {
+			const definicion = Actividades.obtener(jugador.actividad.id);
+			if (definicion.alRitmoDelCamino) return 1;
+			return pasosDeActividad * (definicion.aceleracion ?? 1);
+		}
 		return tieneCamino(jugador) ? 1 : 0;
 	}
 

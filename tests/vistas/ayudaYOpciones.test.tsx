@@ -408,3 +408,50 @@ describe('las opciones: pantalla (TAM-1)', () => {
 	});
 
 });
+
+describe('las opciones: los efectos del tiempo', () => {
+
+	afterEach(() => {
+		localStorage.clear();
+		Opciones.cargar();
+	});
+
+	function fila(): HTMLElement {
+		return within(ventana('Options')).getByText(/Weather effects/);
+	}
+
+	test('o | la sección Pantalla dice que se ven', () => {
+		Opciones.cargar();
+		renderizar();
+
+		teclear('o');
+
+		expect(fila()).toHaveTextContent(/on$/);
+	});
+
+	test('"Turn off" | los apaga enseguida, se guarda, y el botón pasa a "Turn on"', () => {
+		Opciones.cargar();
+		renderizar();
+		teclear('o');
+
+		fireEvent.click(screen.getByRole('button', { name: /Turn off/ }));
+
+		expect(Opciones.efectosDelTiempo()).toBe(false);
+		expect(fila()).toHaveTextContent(/off$/);
+		expect(screen.getByRole('button', { name: /Turn on/ })).toBeInTheDocument();
+	});
+
+	test('w | los apaga y los prende, sin cerrar las opciones', () => {
+		Opciones.cargar();
+		renderizar();
+		teclear('o');
+
+		teclear('w');
+		expect(Opciones.efectosDelTiempo()).toBe(false);
+		teclear('w');
+
+		expect(Opciones.efectosDelTiempo()).toBe(true);
+		expect(ventana('Options')).toBeInTheDocument();
+	});
+
+});

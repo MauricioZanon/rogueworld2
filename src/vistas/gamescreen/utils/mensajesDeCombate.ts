@@ -3,7 +3,8 @@ import Entidad from '../../../entidades/Entidad';
 import Tile from '../../../mapa/Tile';
 import { useStore } from '../../../store/store';
 import { Eventos, EventosDeJuego } from '../../../utils/eventos/Eventos';
-import { MensajeConsola } from './MensajeConsola';
+import { resalteDeActor, resalteDeDaño, resalteDeItem } from './coloresDeConsola';
+import { COLORES_CONSOLA, MensajeConsola } from './MensajeConsola';
 
 /** Los colores de los mensajes de ataque: lo que le pasa al jugador se distingue también por el texto. */
 export const COLORES_DE_ATAQUE = {
@@ -38,15 +39,16 @@ export function escucharCombate(): () => void {
 	};
 }
 
-type DatosDelTexto = Pick<EventosDeJuego['ataque'], 'atacante' | 'objetivo' | 'acerto' | 'critico' | 'daño' | 'tipo' | 'proyectil'>;
+type DatosDelTexto = Pick<EventosDeJuego['ataque'], 'atacante' | 'objetivo' | 'acerto' | 'critico' | 'daño' | 'tipo' | 'proyectil' | 'aTraicion'>;
 
 /**
  * `You hit the goblin: 3 damage.`, `The goblin misses you.`, `Critical! The goblin hits the zombie: 8 damage.`... A
  * distancia (DII-3 de `specs/archivo/ataques-a-distancia.md`): `You shoot the goblin: 4 damage.`, `You shoot at the goblin and
- * miss.`, `The goblin throws a stone at you: 2 damage.`...
+ * miss.`, `The goblin throws a stone at you: 2 damage.`... El golpe a traición (SIGI-6 de `specs/archivo/sigilo.md`), que siempre es crítico, lo dice
+ * en lugar de `Critical!`: `You sneak attack the goblin: 8 damage.`
  */
 export function textoDeAtaque(datos: DatosDelTexto, jugador: Entidad | null): string {
-	const { atacante, objetivo, acerto, critico, daño, tipo } = datos;
+	const { atacante, objetivo, acerto, critico, daño, tipo, aTraicion } = datos;
 	if (tipo !== 'cuerpoACuerpo') {
 		return `${ critico ? 'Critical! ' : '' }${ fraseADistancia(datos, jugador) }.`;
 	}
@@ -55,7 +57,7 @@ export function textoDeAtaque(datos: DatosDelTexto, jugador: Entidad | null): st
 	let frase: string;
 	if (atacante === jugador) {
 		frase = !acerto ? `You miss the ${ nombreObjetivo }`
-			: `You hit the ${ nombreObjetivo }${ daño > 0 ? `: ${ daño } damage` : ', but you do no damage' }`;
+			: `You ${ aTraicion ? 'sneak attack' : 'hit' } the ${ nombreObjetivo }${ daño > 0 ? `: ${ daño } damage` : ', but you do no damage' }`;
 	} else if (objetivo === jugador) {
 		frase = !acerto ? `The ${ nombreAtacante } misses you`
 			: `The ${ nombreAtacante } hits you${ daño > 0 ? `: ${ daño } damage` : ', but does no damage' }`;
@@ -63,7 +65,7 @@ export function textoDeAtaque(datos: DatosDelTexto, jugador: Entidad | null): st
 		frase = !acerto ? `The ${ nombreAtacante } misses the ${ nombreObjetivo }`
 			: `The ${ nombreAtacante } hits the ${ nombreObjetivo }${ daño > 0 ? `: ${ daño } damage` : ', but does no damage' }`;
 	}
-	return `${ critico ? 'Critical! ' : '' }${ frase }.`;
+	return `${ critico && !aTraicion ? 'Critical! ' : '' }${ frase }.`;
 }
 
 /** La frase de un disparo o de un item arrojado, sin el punto final. */
@@ -94,11 +96,16 @@ function crearMensajeDeAtaque(ataque: EventosDeJuego['ataque']): MensajeConsola 
 	let color = COLORES_DE_ATAQUE.ajeno;
 	if (ataque.atacante === jugador) color = COLORES_DE_ATAQUE.hecho;
 	else if (ataque.objetivo === jugador) color = COLORES_DE_ATAQUE.recibido;
-	const mensaje = new MensajeConsola();
-	mensaje.agregar({ texto: textoDeAtaque(ataque, jugador), estilos: { color, fontWeight: ataque.critico ? 'bold' : undefined } });
+	// Los nombres en el color de su actitud, el daño en el del hecho o el recibido y lo arrojado en el de los items (COLC-2).
+	const resaltes = [
+		resalteDeActor(ataque.atacante, jugador),
+		resalteDeActor(ataque.objetivo, jugador),
+		resalteDeDaño(ataque.daño, ataque.atacante === jugador, ataque.objetivo === jugador),
+		ataque.tipo === 'arrojar' ? resalteDeItem(ataque.proyectil?.nombreComp.nombre) : null,
+	];
 	const heridas = textoDeHeridas(ataque, jugador);
-	if (heridas) mensaje.agregar({ texto: ` ${ heridas }`, estilos: { color } });
-	return mensaje;
+	const texto = heridas ? `${ textoDeAtaque(ataque, jugador) } ${ heridas }` : textoDeAtaque(ataque, jugador);
+	return MensajeConsola.resaltado(texto, resaltes, { color, fontWeight: ataque.critico ? 'bold' : undefined });
 }
 
 /**
@@ -119,19 +126,23 @@ function elJugadorSeEntera(atacante: Entidad | undefined, objetivo: Entidad, til
 	return atacante === jugador || objetivo === jugador || !!jugador.visionComp?.tilesVisibles?.has(tile);
 }
 
-function crearMensajeDeMuerte({ atacante, objetivo, causa }: EventosDeJuego['muerte']): MensajeConsola {
-	const mensaje = new MensajeConsola();
-	if (!atacante) {
-		const esElJugador = objetivo === useStore.getState().player;
-		mensaje.agregar(
-			{ texto: esElJugador ? 'You died' : objetivo.nombreComp.nombre, estilos: { color: 'red', fontWeight: 'bold' } },
-			{ texto: `${ esElJugador ? '' : ' died' }${ causa ? `: ${ causa }` : '' }.`, estilos: { color: 'white' } });
-		return mensaje;
+/**
+ * `You kill the goblin!`, `The goblin kills you!`, `The goblin kills the zombie!` y, sin atacante, `You died: poisoned.` o
+ * `The goblin dies: poisoned.` La del jugador, en rojo y en negrita; los nombres, en el color de su actitud (COLC-2).
+ */
+export function textoDeMuerte({ atacante, objetivo, causa }: Pick<EventosDeJuego['muerte'], 'atacante' | 'objetivo' | 'causa'>, jugador: Entidad | null): string {
+	const porque = causa ? `: ${ causa }` : '';
+	if (!atacante) return objetivo === jugador ? `You died${ porque }.` : `The ${ objetivo.nombreComp.nombre } dies${ porque }.`;
+	if (atacante === jugador) return `You kill the ${ objetivo.nombreComp.nombre }!`;
+	return `The ${ atacante.nombreComp.nombre } kills ${ objetivo === jugador ? 'you' : `the ${ objetivo.nombreComp.nombre }` }!`;
+}
+
+function crearMensajeDeMuerte(muerte: EventosDeJuego['muerte']): MensajeConsola {
+	const jugador = useStore.getState().player;
+	const texto = textoDeMuerte(muerte, jugador);
+	if (muerte.objetivo === jugador) {
+		return MensajeConsola.resaltado(texto, [resalteDeActor(muerte.atacante, jugador)], { color: COLORES_CONSOLA.muerte, fontWeight: 'bold' });
 	}
-	mensaje.agregar(
-		{ texto: atacante.nombreComp.nombre, estilos: { color: 'blue', fontWeight: 'bold' } },
-		{ texto: ' killed the ', estilos: { color: 'white' } },
-		{ texto: objetivo.nombreComp.nombre, estilos: { color: 'red', fontWeight: 'bold' } },
-		{ texto: '!', estilos: { color: 'white' } });
-	return mensaje;
+	const color = muerte.atacante === jugador ? COLORES_DE_ATAQUE.hecho : COLORES_DE_ATAQUE.ajeno;
+	return MensajeConsola.resaltado(texto, [resalteDeActor(muerte.atacante, jugador), resalteDeActor(muerte.objetivo, jugador)], { color });
 }

@@ -64,6 +64,7 @@ Cada sistema del juego tiene un archivo en `docs/` con lo que hace y cómo está
 - Creación de personaje (`docs/creacion-de-personaje.md`): trasfondos, personajes armados, puntos y la pantalla de creación.
 - Combate (`docs/combate.md`): tiradas de ataque, daño, crítico, armadura y peligrosidad.
 - Ataques a distancia (`docs/ataques-a-distancia.md`): disparar, arrojar, munición y trayectoria.
+- Sigilo (`docs/sigilo.md`): andar sigiloso, la sospecha de los NPC, el ruido leve y el golpe a traición.
 - Barreras (`docs/barreras.md`): puertas, llaves, forzar, trancas, romper, ruido y mecanismos. No confundir con Barreras mágicas.
 - Simulación por cercanía (`docs/simulacion-por-cercania.md`): actores activos y dormidos por chunk.
 - Actividades (`docs/actividades.md`): acciones de varios turnos, interrupciones y velocidad.

@@ -8,6 +8,7 @@ import Entidad from '../../../entidades/Entidad';
 import { sonEnemigos } from '../../../entidades/Facciones';
 import Item from '../../../entidades/Item';
 import { pistasParaElPeligro, pistasParaPasar } from '../../../entidades/magia/barreras';
+import { NivelDeSospecha, nivelDeSospecha } from '../../../entidades/sigilo';
 import { peligroPara, puedePisar } from '../../../entidades/transitabilidad';
 import { Stats } from '../../../entidades/stats/stats';
 import Mapa from '../../../mapa/Mapa';
@@ -36,7 +37,7 @@ export function describirTile(tile: Tile, vision: VisionComp, jugador?: Entidad)
 	}
 	const lineas: string[] = [];
 	if (tile.actor) {
-		lineas.push(tile.actor === jugador ? 'You' : describirActor(tile.actor));
+		lineas.push(tile.actor === jugador ? 'You' : describirActor(tile.actor, jugador));
 		const lleva = tile.actor === jugador ? null : loQueLleva(tile.actor);
 		if (lleva) {
 			lineas.push(lleva);
@@ -88,6 +89,12 @@ const TEXTOS_DE_PELIGROSIDAD: Record<Peligrosidad, string> = {
 	mortal: 'Looks deadly',
 };
 
+const TEXTOS_DE_SOSPECHA: Record<NivelDeSospecha, string> = {
+	desprevenido: 'unaware',
+	notando: 'noticing you',
+	sospecha: 'suspicious',
+};
+
 /** Más items que estos en un tile se resumen en una línea con cuántos más hay. */
 const MAX_ITEMS_DESCRITOS = 3;
 
@@ -104,13 +111,16 @@ function describirItems(items: readonly Item[]): string[] {
 
 /**
  * El nombre con su salud, si huye (IAI-3 de `specs/archivo/ia-ampliada.md`) y si duerme: `Goblin (badly wounded, fleeing)`. Un NPC con
- * nombre propio, con su oficio (ALDI-6 de `specs/archivo/aldeas-npc-y-comercio.md`): `Aldric, the merchant (asleep)`.
+ * nombre propio, con su oficio (ALDI-6 de `specs/archivo/aldeas-npc-y-comercio.md`): `Aldric, the merchant (asleep)`. Del que vigila
+ * al jugador y no lo descubrió, cuánto sospecha (SIGI-4 de `specs/archivo/sigilo.md`): `Goblin (unaware)`.
  */
-function describirActor(actor: Entidad): string {
+function describirActor(actor: Entidad, jugador?: Entidad): string {
+	const sospecha = jugador ? nivelDeSospecha(actor, jugador) : null;
 	const estados = [
 		estadoDeSalud(actor),
 		actor.aiComp?.estadoActual === 'flee' ? 'fleeing' : null,
 		duermeElNPC(actor) ? 'asleep' : null,
+		sospecha ? TEXTOS_DE_SOSPECHA[sospecha] : null,
 	].filter((estado) => estado);
 	const titulo = actor.nombrePropio ? nombreConOficio(actor) : nombre(actor);
 	return estados.length ? `${ titulo } (${ estados.join(', ') })` : titulo;

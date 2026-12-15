@@ -44,6 +44,10 @@ export type ActorSerializado = {
 		/** Un aldeano: dónde duerme y dónde trabaja (sin el campo, no tiene). */
 		hogar?: PosicionLocal,
 		trabajo?: PosicionLocal,
+		/** Cuánto notó al jugador (sin el campo, 0: spec `specs/archivo/sigilo.md`, SIGN-1). */
+		sospecha?: number,
+		/** Dónde vio u oyó al jugador por última vez, adonde va a investigar (sin el campo, ninguna: SIGR-3). */
+		pista?: PosicionLocal,
 	},
 	/** Las posiciones de los tiles del camino que está siguiendo. */
 	camino?: PosicionLocal[],
@@ -84,8 +88,12 @@ export type ActorSerializado = {
 	rumores?: RegionPos[],
 	/** Sus notas en el mapa del mundo (sin el campo, ninguna: MAPN-1). */
 	notas?: NotaDelMapa[],
+	/** Los chunks de la superficie que descubrió en el mapa del mundo, por clave (sin el campo, ninguno). */
+	chunksDescubiertos?: string[],
 	/** El maná actual (sin el campo, lleno: MAN-4 de `specs/archivo/mana-y-hechizos.md`). */
 	mana?: number,
+	/** Si anda sigiloso (sin el campo, no: SIGA-1 de `specs/archivo/sigilo.md`). */
+	sigiloso?: true,
 };
 
 export type ActividadSerializada = Omit<Actividad, 'vigilancia' | 'niveles' | 'camino'>;
@@ -132,7 +140,7 @@ export function serializar(actor: Actor): ActorSerializado {
 		datos.salud = actor.statsComp.salud.actual;
 	}
 	if (actor.aiComp) {
-		const { estadoActual, proximoTurno, estaActivo, ultimaPosicionVista, busqueda, agresores, hogar, trabajo } = actor.aiComp;
+		const { estadoActual, proximoTurno, estaActivo, ultimaPosicionVista, busqueda, agresores, hogar, trabajo, sospecha, pista } = actor.aiComp;
 		datos.ia = { estadoActual, proximoTurno, estaActivo };
 		if (ultimaPosicionVista) {
 			datos.ia.ultimaPosicionVista = { ...ultimaPosicionVista };
@@ -148,6 +156,12 @@ export function serializar(actor: Actor): ActorSerializado {
 		}
 		if (trabajo) {
 			datos.ia.trabajo = { ...trabajo };
+		}
+		if (sospecha) {
+			datos.ia.sospecha = sospecha;
+		}
+		if (pista) {
+			datos.ia.pista = { ...pista };
 		}
 	}
 	if (actor.movimientoComp?.path) {
@@ -198,8 +212,14 @@ export function serializar(actor: Actor): ActorSerializado {
 	if (actor.notas.length > 0) {
 		datos.notas = actor.notas.map((nota) => ({ ...nota }));
 	}
+	if (actor.chunksDescubiertos.size > 0) {
+		datos.chunksDescubiertos = [...actor.chunksDescubiertos];
+	}
 	if (actor.mana !== undefined && Mana.actual(actor) < Mana.maximo(actor)) {
 		datos.mana = Mana.actual(actor);
+	}
+	if (actor.sigiloso) {
+		datos.sigiloso = true;
 	}
 	return datos;
 }
@@ -241,6 +261,7 @@ export function deserializar(datos: ActorSerializado): Actor {
 		if (datos.ia.agresores) actor.aiComp.agresores = [...datos.ia.agresores];
 		if (datos.ia.hogar) actor.aiComp.hogar = { ...datos.ia.hogar };
 		if (datos.ia.trabajo) actor.aiComp.trabajo = { ...datos.ia.trabajo };
+		if (datos.ia.pista) actor.aiComp.pista = { ...datos.ia.pista };
 	}
 	if (datos.camino && actor.movimientoComp) {
 		actor.movimientoComp.path = datos.camino.map((posicion) => Mapa.obtenerTile(posicion));
@@ -316,8 +337,14 @@ export function deserializar(datos: ActorSerializado): Actor {
 	if (datos.notas) {
 		actor.notas = datos.notas.map(({ cx, cy, cz, texto }) => ({ cx, cy, cz, texto }));
 	}
+	if (datos.chunksDescubiertos) {
+		actor.chunksDescubiertos = new Set(datos.chunksDescubiertos);
+	}
 	if (datos.mana !== undefined) {
 		actor.mana = datos.mana;
+	}
+	if (datos.sigiloso) {
+		actor.sigiloso = true;
 	}
 	if (datos.inventario && actor.inventarioComp) {
 		actor.inventarioComp.items.push(...datos.inventario.map((item) => deserializarItem(item, `del actor ${ datos.idInstancia }`)));

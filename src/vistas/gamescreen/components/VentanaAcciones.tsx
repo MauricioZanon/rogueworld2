@@ -3,22 +3,30 @@ import { useStore } from '../../../store/store';
 import ListaDeOpciones, { Opcion } from '../../componentes/ListaDeOpciones';
 import Ventana from '../../componentes/Ventana';
 import { COMANDOS } from '../controllers/comandos';
-import { COMANDOS_DEL_MENU, motivosDelMenuDeAcciones } from '../controllers/menuDeAcciones';
+import { elegirDelMenu } from '../controllers/menuContextual';
+import { COMANDOS_DEL_MENU, accionesDelLugar, comandoCubiertoPorElLugar, motivosDelMenuDeAcciones, nombreEnElMenu } from '../controllers/menuDeAcciones';
 import PlayerViewController from '../controllers/PlayerViewController';
 import { IdComando, teclasDe } from '../controllers/teclas';
 
+/** El prefijo del id de las opciones del grupo `Here`: el resto es su índice en `accionesDelLugar`. */
+const DEL_LUGAR = 'lugar:';
+
 /**
- * El menú de acciones (PANT-3, PANT-4): cada comando común con su tecla; primero los que se pueden usar ahora y después los
- * demás, con el motivo. Elegir uno (con un clic, su tecla o las flechas y Enter) cierra el menú y hace lo mismo que su
- * tecla. La tecla del menú y Escape lo cierran. Con el juego en pausa, los motivos se calculan al dibujarlo.
+ * El menú de acciones (PANT-3, PANT-4): primero lo que se puede hacer por estar donde está el jugador (`Here`, MENL-2 de
+ * `specs/archivo/mejoras-de-interfaz.md`: abrir la puerta de al lado, beber del río), después cada comando común con su tecla,
+ * los que se pueden usar ahora y después los demás, con el motivo. Elegir uno (con un clic, su tecla o las flechas y
+ * Enter) cierra el menú y hace lo mismo que su tecla; uno de `Here`, esa acción en ese tile, como el menú contextual. La
+ * tecla del menú y Escape lo cierran. Con el juego en pausa, todo se calcula al dibujarlo.
  */
 export default function VentanaAcciones(): React.JSX.Element {
 
 	const cerrar = (): void => useStore.getState().setVentana(null);
 	const motivos = motivosDelMenuDeAcciones();
+	const lugar = accionesDelLugar(useStore.getState().player);
+	const comandos = COMANDOS_DEL_MENU.filter((id) => !comandoCubiertoPorElLugar(id, lugar));
 	const opcion = (id: IdComando): Opcion => ({
 		id,
-		texto: COMANDOS[id].nombre,
+		texto: nombreEnElMenu(id),
 		teclas: teclasDe(id),
 		motivo: motivos[id],
 		grupo: motivos[id] ? 'Not now' : 'You can',
@@ -37,11 +45,17 @@ export default function VentanaAcciones(): React.JSX.Element {
 			<ListaDeOpciones
 				etiqueta={ COMANDOS.acciones.nombre }
 				opciones={ [
-					...COMANDOS_DEL_MENU.filter((id) => !motivos[id]),
-					...COMANDOS_DEL_MENU.filter((id) => motivos[id]),
-				].map(opcion) }
+					...lugar.map(({ texto }, i): Opcion => ({ id: `${ DEL_LUGAR }${ i }`, texto, grupo: 'Here' })),
+					...comandos.filter((id) => !motivos[id]).map(opcion),
+					...comandos.filter((id) => motivos[id]).map(opcion),
+				] }
 				alElegir={ ({ id }) => {
 					cerrar();
+					if (id.startsWith(DEL_LUGAR)) {
+						const { accion, posicion } = lugar[Number(id.slice(DEL_LUGAR.length))];
+						elegirDelMenu(posicion, accion);
+						return;
+					}
 					PlayerViewController.resolverBoton(id as IdComando);
 				} }
 			/>

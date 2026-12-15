@@ -1,3 +1,4 @@
+import { yaLoDescubrio } from '../sigiloDePrueba';
 import Acciones from '../../src/entidades/acciones/Acciones';
 import Actor from '../../src/entidades/Actor';
 import { dadosFijos as dados } from '../dadosFijos';
@@ -25,7 +26,8 @@ beforeEach(() => {
 	EventManager.reiniciar();
 	Eventos.reiniciar();
 	jugador = EntidadFactory.crearEntidad('jugador');
-	goblin = EntidadFactory.crearEntidad('goblin');
+	// Ya descubrió al jugador: sus golpes no son a traición (spec `specs/archivo/sigilo.md`).
+	goblin = yaLoDescubrio(EntidadFactory.crearEntidad('goblin'));
 });
 
 describe('los stats de combate (COM-2)', () => {

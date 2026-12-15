@@ -103,7 +103,7 @@ describe('el sidebar (CLII-1)', () => {
 		const clima = climaParaElSidebar(jugador);
 
 		expect(clima.tiempo).toBe('Weather: Rain, 13 °C');
-		expect(clima.tituloTiempo).toBe('You can see only 15 tiles. Fires go out and won\'t start. You get wet. It feels 2 °C colder.');
+		expect(clima.tituloTiempo).toBe('You can see only 15 tiles. Sunlight is 25% dimmer. Fires go out and won\'t start. You get wet. It feels 2 °C colder.');
 		expect(Efectos.tiene(jugador, EFECTO_MOJADO)).toBe(true);
 		expect(clima.tituloAbrigo).toMatch(/^Air 13 °C, warmth -5, fire 0\./);
 		expect(clima.abrigo).toBe('Warmth: Comfortable (feels 8 °C)');

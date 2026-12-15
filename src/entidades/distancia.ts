@@ -8,6 +8,7 @@ import Definiciones from './Definiciones';
 import Entidad from './Entidad';
 import { itemEn } from './equipo';
 import type Item from './Item';
+import { estaDesprevenido } from './sigilo';
 import { Stats } from './stats/stats';
 
 /**
@@ -117,7 +118,10 @@ export function ataqueParaApuntar(actor: Entidad, item?: Item): Ataque | null {
 	return item ? ataqueArrojando(item) : ataqueADistancia(actor);
 }
 
-/** La chance (de 0 a 1) de acertarle al actor del tile con ese ataque, a la distancia que está. */
+/**
+ * La chance (de 0 a 1) de acertarle al actor del tile con ese ataque, a la distancia que está. Un desprevenido no esquiva
+ * (SIGT-2 de `specs/archivo/sigilo.md`).
+ */
 export function chanceADistancia(actor: Entidad, tile: Tile, ataque: Ataque): number {
-	return chanceDeAcertar(vistaDelAtaque(actor, ataque.tipo), tile.actor, distanciaEntre(actor.posicion, tile.posicion));
+	return chanceDeAcertar(vistaDelAtaque(actor, ataque.tipo), tile.actor, distanciaEntre(actor.posicion, tile.posicion), estaDesprevenido(tile.actor, actor));
 }

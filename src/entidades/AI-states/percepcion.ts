@@ -6,17 +6,18 @@ import { Estado } from '../componentes/AIComp';
 import Entidad from '../Entidad';
 import { Facciones, sonEnemigos } from '../Facciones';
 import { avisar } from './aviso';
+import { UMBRAL_DE_SOSPECHA, loDescubrio, olvidarAlJugador } from '../sigilo';
 
 /**
  * El enemigo más cercano que la entidad ve (ver `puedeVer` y `sonEnemigos`), o `null`. Busca entre los actores de la
  * cola de turnos, que son todos los que tienen IA: recorrerlos es mucho más barato que recorrer los tiles del rango.
- * A igual distancia, el que actúa antes.
+ * A igual distancia, el que actúa antes. Al jugador, solo si lo descubrió (`loDescubrio`, SIGN-4 de `specs/archivo/sigilo.md`).
  */
 export function enemigoALaVista(entidad: Entidad): Entidad | null {
 	let masCercano: Entidad | null = null;
 	let distanciaMinima = Infinity;
 	for (const otro of EventManager.obtenerCola()) {
-		if (!otro.posicion || !sonEnemigos(entidad, otro)) continue;
+		if (!otro.posicion || !sonEnemigos(entidad, otro) || !loDescubrio(entidad, otro)) continue;
 		const distancia = distanciaEntre(entidad.posicion, otro.posicion);
 		if (distancia < distanciaMinima && puedeVer(entidad, otro)) {
 			masCercano = otro;
@@ -28,11 +29,11 @@ export function enemigoALaVista(entidad: Entidad): Entidad | null {
 
 /**
  * Todos los enemigos que la entidad ve, del más cercano al más lejano (HUI-1 de `specs/archivo/ia-ampliada.md`); a igual distancia,
- * en el orden de la cola.
+ * en el orden de la cola. Al jugador, solo si lo descubrió (SIGN-4).
  */
 export function enemigosALaVista(entidad: Entidad): Entidad[] {
 	return EventManager.obtenerCola()
-		.filter((otro) => otro.posicion && sonEnemigos(entidad, otro) && puedeVer(entidad, otro))
+		.filter((otro) => otro.posicion && sonEnemigos(entidad, otro) && loDescubrio(entidad, otro) && puedeVer(entidad, otro))
 		.map((otro, orden) => ({ otro, orden, distancia: distanciaEntre(entidad.posicion, otro.posicion) }))
 		.sort((a, b) => (a.distancia - b.distancia) || (a.orden - b.orden))
 		.map(({ otro }) => otro);
@@ -41,12 +42,12 @@ export function enemigosALaVista(entidad: Entidad): Entidad[] {
 /**
  * Lo que la entidad ve y la hace huir (FAI-1 de `specs/archivo/fauna-y-caza.md`): sus enemigos y, si es asustadiza
  * (`aiComp.distanciaDeHuida`), los actores que no son sus aliados a esa distancia o menos. Del más cercano al más
- * lejano; a igual distancia, en el orden de la cola.
+ * lejano; a igual distancia, en el orden de la cola. Al jugador, solo si lo descubrió (SIGN-4).
  */
 export function amenazasALaVista(entidad: Entidad): Entidad[] {
 	const distanciaDeHuida = entidad.aiComp?.distanciaDeHuida ?? 0;
 	return EventManager.obtenerCola()
-		.filter((otro) => otro !== entidad && otro.posicion)
+		.filter((otro) => otro !== entidad && otro.posicion && loDescubrio(entidad, otro))
 		.map((otro, orden) => ({ otro, orden, distancia: distanciaEntre(entidad.posicion, otro.posicion) }))
 		.filter(({ otro, distancia }) => (
 			sonEnemigos(entidad, otro)
@@ -60,13 +61,21 @@ export function amenazasALaVista(entidad: Entidad): Entidad[] {
  * Pasa la entidad al estado `nuevo` y actúa con él en este mismo turno: un goblin que ve a un enemigo ya da el primer
  * paso hacia él. Si el estado nuevo es el mismo objeto que el actual (por ejemplo, un estado inexistente que usa el
  * de `idle`, ver `AIComp`), espera en lugar de volver a llamarlo. Volver a `idle` olvida a los agresores (CAZ-4 de
- * `specs/archivo/fauna-y-caza.md`).
+ * `specs/archivo/fauna-y-caza.md`) y al jugador: la sospecha vuelve a 0 y borra la pista; pasar de `combat` a `searching` la deja en
+ * `UMBRAL_DE_SOSPECHA`: alerta, pero sin descubrirlo en el acto (SIGN-5 de `specs/archivo/sigilo.md`).
  */
 export function cambiarEstado(entidad: Entidad, nuevo: Estado): boolean {
 	const ia = entidad.aiComp;
 	const anterior = ia.estados[ia.estadoActual];
+	const estadoAnterior = ia.estadoActual;
 	ia.estadoActual = nuevo;
-	if (nuevo === 'idle') ia.agresores = undefined;
+	if (nuevo === 'idle') {
+		ia.agresores = undefined;
+		olvidarAlJugador(entidad);
+	} else if (nuevo === 'searching' && estadoAnterior === 'combat') {
+		ia.sospecha = UMBRAL_DE_SOSPECHA;
+		ia.pista = undefined;
+	}
 	const estado = ia.estados[nuevo];
 	return estado === anterior ? Acciones.esperar(entidad) : estado.actuar(entidad);
 }

@@ -11,6 +11,7 @@ import RNG from '../../../src/utils/RNG/RNG';
 import { Stats } from '../../../src/entidades/stats/stats';
 import { Eventos, EventosDeJuego } from '../../../src/utils/eventos/Eventos';
 import { conTodoIluminado } from '../../luzDePrueba';
+import { yaLoDescubrio } from '../../sigiloDePrueba';
 
 conTodoIluminado();
 
@@ -81,7 +82,7 @@ describe('ver al jugador', () => {
 	});
 
 	test('a la vista y dentro de su rango | pasa a combate y da un paso hacia el jugador en el mismo turno', () => {
-		const goblin = goblinEn(7, 3);
+		const goblin = yaLoDescubrio(goblinEn(7, 3));
 		verDesdeElJugador();
 
 		expect(turno(goblin)).toBe(true);

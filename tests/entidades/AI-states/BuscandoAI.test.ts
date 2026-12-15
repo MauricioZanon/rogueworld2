@@ -1,3 +1,4 @@
+import { yaLoDescubrio } from '../../sigiloDePrueba';
 import BuscandoAI, { RADIO_DE_BUSQUEDA, TURNOS_DE_BUSQUEDA } from '../../../src/entidades/AI-states/BuscandoAI';
 import Actor from '../../../src/entidades/Actor';
 import Entidad from '../../../src/entidades/Entidad';
@@ -75,6 +76,7 @@ describe('searching (BuscandoAI)', () => {
 		const jugador = EntidadFactory.crearEntidad('jugador');
 		tile(23, 20).actor = jugador;
 		calcularFOV(jugador);
+		yaLoDescubrio(goblin);
 
 		turno(goblin);
 

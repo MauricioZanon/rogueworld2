@@ -116,6 +116,15 @@
 		]
 	},
 	{
+		"id": "sigilo",
+		"nombre": "stealth",
+		"descripcion": "Moving unnoticed. Improves when you sneak near enemies that haven't noticed you, and with sneak attacks.",
+		"aplica": "siempre",
+		"porNivel": [
+			{ "stat": "sigilo", "valor": 2 }
+		]
+	},
+	{
 		"id": "carpinteria",
 		"nombre": "woodworking",
 		"descripcion": "Shaping wood and stone: stone tools, bows, arrows and torches. Improves each time you make one of its recipes.",

@@ -14,6 +14,7 @@ import { seccionesDeLaAyuda } from '../../src/vistas/gamescreen/controllers/ayud
 import { pesoCargado } from '../../src/entidades/inventario';
 import { Stats } from '../../src/entidades/stats/stats';
 import { conTodoIluminado } from '../luzDePrueba';
+import { yaLoDescubrio } from '../sigiloDePrueba';
 
 conTodoIluminado();
 
@@ -289,7 +290,7 @@ describe('mirar (look)', () => {
 	test('numpad mirando | mueve el cursor y describe el tile nuevo, sin mover al jugador ni gastar el turno', () => {
 		const goblin = EntidadFactory.crearEntidad('goblin');
 		EventManager.quitar(goblin);
-		tile(3, 1).actor = goblin;
+		tile(3, 1).actor = yaLoDescubrio(goblin);
 		calcularFOV(jugador);
 		const posicion = { ...jugador.posicion };
 		const turno = jugador.aiComp.proximoTurno;

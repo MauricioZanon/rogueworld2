@@ -1,3 +1,4 @@
+import { yaLoDescubrio } from '../sigiloDePrueba';
 import Acciones from '../../src/entidades/acciones/Acciones';
 import { Actividades } from '../../src/entidades/actividades/Actividades';
 import Actor from '../../src/entidades/Actor';
@@ -40,7 +41,7 @@ beforeEach(() => {
 	EventManager.reiniciar();
 	Eventos.reiniciar();
 	jugador = EntidadFactory.crearEntidad('jugador');
-	goblin = EntidadFactory.crearEntidad('goblin');
+	goblin = yaLoDescubrio(EntidadFactory.crearEntidad('goblin'));
 	new Tile({ cx: 0, cy: 0, cz: 1, tx: 1, ty: 1 }).actor = jugador;
 	tileDelGoblin = new Tile({ cx: 0, cy: 0, cz: 1, tx: 2, ty: 1 });
 	tileDelGoblin.actor = goblin;

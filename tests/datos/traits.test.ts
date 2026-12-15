@@ -130,6 +130,7 @@ describe('el contenido (TRC-1, TRC-2)', () => {
 		expect(traits.map(({ id, nombre, costo }) => [id, nombre, costo])).toEqual([
 			['robusto', 'robust', 2],
 			['ojo_de_halcon', 'hawk eye', 1],
+			['pies_ligeros', 'light-footed', 1],
 			['vision_en_la_oscuridad', 'dark sight', 3],
 			['aprende_rapido', 'quick learner', 2],
 			['dedos_habiles', 'nimble fingers', 1],

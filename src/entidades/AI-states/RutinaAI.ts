@@ -7,6 +7,7 @@ import Entidad from '../Entidad';
 import { esPeligroso } from '../transitabilidad';
 import AIState from './AIState';
 import { CHANCE_DE_DAR_UN_PASO } from './DeambularAI';
+import { investigar } from './investigar';
 import { siguientePaso } from './MeleeCombatAI';
 import { enemigoALaVista, entrarEnCombate } from './percepcion';
 import { RADIO_DE_TRABAJO, duermeElNPC, esDeDia } from './rutina';
@@ -16,7 +17,8 @@ const DIRECCIONES = [NOROESTE, NORTE, NORESTE, OESTE, ESTE, SUDOESTE, SUR, SUDES
 /**
  * La rutina de un aldeano (`rutina`, RUT-2 de `specs/archivo/aldeas-npc-y-comercio.md`), su estado tranquilo: de día va a su trabajo
  * (`aiComp.trabajo`) y anda cerca; de noche va a su hogar (`aiComp.hogar`, su cama) y duerme ahí. Despierto, si ve a un
- * enemigo entra en combate (avisa y pasa a su estado de combate: pelear o huir). Dormido no mira (`duermeElNPC`).
+ * enemigo entra en combate (avisa y pasa a su estado de combate: pelear o huir) y, si sospecha del jugador, va a investigar
+ * (`investigar`, SIGR-3 de `specs/archivo/sigilo.md`). Dormido no mira (`duermeElNPC`).
  */
 export default class RutinaAI implements AIState {
 
@@ -28,6 +30,8 @@ export default class RutinaAI implements AIState {
 		if (enemigo) {
 			return entrarEnCombate(entidad, enemigo);
 		}
+		const investigo = investigar(entidad);
+		if (investigo !== null) return investigo;
 		const ia = entidad.aiComp;
 		if (!esDeDia() && ia.hogar) {
 			return ir(entidad, ia.hogar);

@@ -113,8 +113,12 @@ export default class Actor implements Entidad {
 	public rumores: RegionPos[] = [];
 	/** Sus notas en el mapa del mundo, a lo sumo una por chunk (ver `mapaDelMundo/notas.ts`, MAPN-1). */
 	public notas: NotaDelMapa[] = [];
+	/** Los chunks de la superficie que descubrió en el mapa del mundo, por clave (ver `mapaDelMundo/descubiertos.ts`). */
+	public chunksDescubiertos = new Set<string>();
 	/** El maná actual, si no está lleno (ver `magia/mana.ts`, MAN-2 de `specs/archivo/mana-y-hechizos.md`). */
 	public mana?: number;
+	/** Si anda sigiloso (ver `sigilo.ts`, SIGA-1 de `specs/archivo/sigilo.md`). */
+	public sigiloso?: true;
 	/** El color de fondo de esta instancia, si la definición tiene uno. */
 	public readonly colorFondoPropio?: string;
 	private readonly renderPropio?: DatosRender;

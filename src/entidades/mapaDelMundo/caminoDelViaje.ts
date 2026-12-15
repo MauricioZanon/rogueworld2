@@ -1,13 +1,22 @@
-import { obtenerGlobal } from '../../mapa/Posicion';
+import { TAMAÑO_CHUNK } from '../../mapa/Chunk';
+import Mapa from '../../mapa/Mapa';
+import { PosicionGlobal, PosicionLocal, obtenerGlobal, obtenerLocal } from '../../mapa/Posicion';
 import Tile from '../../mapa/Tile';
+import { aStar } from '../../utils/path-finding/AStar';
 import { Tiempo } from '../../utils/tiempo/Tiempo';
-import { caminoConocido } from '../acciones/accionesPosibles';
+import { atravesarPara } from '../acciones/atravesar';
 import type Entidad from '../Entidad';
-import { puedePisar } from '../transitabilidad';
+import { esPeligroso, puedePisar } from '../transitabilidad';
+import { estaDescubierto } from './descubiertos';
 
 /**
- * El camino de un viaje del mapa del mundo (spec `specs/archivo/mapa-del-mundo.md`, MAPV-2 a MAPV-4) y por qué no se puede ir a un tile. Aparte de
- * `viaje.ts` porque la actividad `viajar` lo usa y no puede importar las locaciones (un ciclo con el `EventManager`).
+ * El camino de un viaje del mapa del mundo (spec `specs/archivo/mapa-del-mundo.md`, MAPV-2 a MAPV-4), el tile al que se
+ * llega y por qué no se puede ir. Aparte de `viaje.ts` porque la actividad `viajar` lo usa y no puede importar las
+ * locaciones (un ciclo con el `EventManager`).
+ *
+ * El camino pasa por lo que el actor recuerda y, en los chunks descubiertos de la superficie (`descubiertos.ts`), por
+ * lo que no vio, que supone transitable: no revela el terreno que no vio, y la actividad lo vuelve a calcular cuando ve
+ * que algo lo corta. Trabaja con posiciones: no genera chunks.
  */
 
 /** Hasta cuántos tiles revisa el camino de un viaje: los recordados alcanzan para varios chunks con rodeos. */
@@ -19,39 +28,107 @@ export const OTRO_NIVEL = 'That\'s on another level.';
 export const SIN_LUGAR = 'You haven\'t seen anywhere to stand there.';
 export const SIN_CAMINO = 'You don\'t know a way there.';
 
-/** El último camino calculado por actor: el viaje lo pide al elegir el destino, al empezar y en el primer paso. */
-const calculados = new WeakMap<Entidad, { clave: string, camino: Tile[] | null }>();
+/** El tile de la posición, si el actor lo recuerda (sin generar su chunk); si no, `null`. */
+export function tileRecordado(actor: Entidad, posicion: PosicionLocal): Tile | null {
+	const memoria = actor.visionComp?.memoria;
+	if (!memoria?.size || !Mapa.existeChunk(posicion)) return null;
+	const tile = Mapa.obtenerTile(posicion);
+	return memoria.has(tile) ? tile : null;
+}
+
+/** Si el actor no recuerda la posición pero está en un chunk descubierto: el viaje la supone transitable. */
+function esSupuesta(actor: Entidad, posicion: PosicionLocal): boolean {
+	return estaDescubierto(actor, posicion) && !tileRecordado(actor, posicion);
+}
 
 /**
- * El camino del viaje hasta el tile (el del clic, `caminoConocido`, con `MAX_NODOS_DE_VIAJE`), sin pisar los tiles que
- * acepta `evitar` (salvo el destino), o `null`. Sin `evitar`, recuerda el último por actor mientras no cambien su posición,
- * su memoria ni el reloj. Devuelve una copia: quien la recibe la puede consumir.
+ * La posición del chunk de `objetivo` más cercana a él (en línea recta) a la que el actor puede viajar: un tile que
+ * recuerda y puede pisar o, en un chunk descubierto, uno que no vio. `null` si no hay. No genera el chunk.
  */
-export function caminoDelViaje(actor: Entidad, destino: Tile, evitar?: (tile: Tile) => boolean): Tile[] | null {
-	if (evitar) return caminoConocido(actor, destino, MAX_NODOS_DE_VIAJE, evitar);
+export function destinoCercaDe(actor: Entidad, objetivo: PosicionLocal): PosicionLocal | null {
+	const centro = obtenerGlobal(objetivo);
+	const { cx, cy, cz } = objetivo;
+	const descubierto = estaDescubierto(actor, objetivo);
+	let mejor: PosicionLocal | null = null;
+	let distanciaMejor = Infinity;
+	for (let tx = 0; tx < TAMAÑO_CHUNK; tx++) {
+		for (let ty = 0; ty < TAMAÑO_CHUNK; ty++) {
+			const posicion: PosicionLocal = { cx, cy, cz, tx, ty };
+			const recordado = tileRecordado(actor, posicion);
+			if (recordado ? !puedePisar(actor, recordado.terreno) : !descubierto) continue;
+			const { x, y } = obtenerGlobal(posicion);
+			const distancia = ((x - centro.x) ** 2) + ((y - centro.y) ** 2);
+			if (distancia < distanciaMejor) {
+				mejor = posicion;
+				distanciaMejor = distancia;
+			}
+		}
+	}
+	return mejor;
+}
+
+/**
+ * El camino hasta la posición: por lo que el actor recuerda (como el del clic: abre puertas sin romperlas, rodea el fuego
+ * que ve salvo en el destino) y por lo supuesto, sin pisar los tiles que acepta `evitar` (salvo el destino). `null` si no
+ * hay.
+ */
+function buscarCamino(actor: Entidad, destino: PosicionLocal, evitar?: (tile: Tile) => boolean): PosicionLocal[] | null {
+	const memoria = actor.visionComp?.memoria;
+	if (!memoria || !actor.posicion) return null;
+	const visibles = actor.visionComp.tilesVisibles;
+	const hasta = obtenerGlobal(destino);
+	const esDestino = (tile: Tile): boolean => {
+		const { x, y } = obtenerGlobal(tile.posicion);
+		return x === hasta.x && y === hasta.y;
+	};
+	const camino = aStar(obtenerGlobal(actor.posicion), hasta, {
+		puedePasar: (paso) => memoria.has(paso) && (esDestino(paso) || !((visibles?.has(paso) && esPeligroso(actor, paso)) || evitar?.(paso))),
+		supuesto: (posicion: PosicionGlobal) => esSupuesta(actor, obtenerLocal(posicion)),
+		atravesar: atravesarPara(actor, { rompe: false }),
+		actor,
+		soloChunksGenerados: true,
+		maxNodos: MAX_NODOS_DE_VIAJE,
+	});
+	return camino?.map(obtenerLocal) ?? null;
+}
+
+/** El último camino calculado por actor: el viaje lo pide al elegir el destino, al empezar y en el primer paso. */
+const calculados = new WeakMap<Entidad, { clave: string, camino: PosicionLocal[] | null }>();
+
+/**
+ * El camino del viaje hasta la posición (sin incluir la del actor), o `null`. Sin `evitar`, recuerda el último por actor
+ * mientras no cambien su posición, lo que recuerda, lo que descubrió ni el reloj. Devuelve una copia: quien la recibe la
+ * puede consumir.
+ */
+export function caminoDelViaje(actor: Entidad, destino: PosicionLocal, evitar?: (tile: Tile) => boolean): PosicionLocal[] | null {
+	if (evitar) return buscarCamino(actor, destino, evitar);
 	const { x, y, z } = obtenerGlobal(actor.posicion);
-	const destinoGlobal = obtenerGlobal(destino.posicion);
-	const clave = [x, y, z, destinoGlobal.x, destinoGlobal.y, destinoGlobal.z, actor.visionComp?.memoria?.size, Tiempo.obtenerTranscurrido()].join('|');
+	const destinoGlobal = obtenerGlobal(destino);
+	const clave = [
+		x, y, z, destinoGlobal.x, destinoGlobal.y, destinoGlobal.z,
+		actor.visionComp?.memoria?.size, actor.chunksDescubiertos?.size, Tiempo.obtenerTranscurrido(),
+	].join('|');
 	let calculado = calculados.get(actor);
 	if (calculado?.clave !== clave) {
-		calculado = { clave, camino: caminoConocido(actor, destino, MAX_NODOS_DE_VIAJE) };
+		calculado = { clave, camino: buscarCamino(actor, destino) };
 		calculados.set(actor, calculado);
 	}
 	return calculado.camino ? [...calculado.camino] : null;
 }
 
 /**
- * Por qué el actor no puede viajar hasta el tile (el destino de la actividad `viajar`), o nada: no lo recuerda, ya está ahí,
- * está en otro nivel, no es transitable o no conoce un camino.
+ * Por qué el actor no puede viajar hasta la posición (el destino de la actividad `viajar`), o nada: no la recuerda ni
+ * está en un chunk descubierto, ya está ahí, está en otro nivel, recuerda que no se puede pisar o no conoce un camino.
+ * No genera chunks.
  */
-export function motivoParaIrA(actor: Entidad, destino: Tile): string | undefined {
+export function motivoParaIrA(actor: Entidad, destino: PosicionLocal): string | undefined {
 	if (!actor.posicion) return SIN_CAMINO;
-	if (!actor.visionComp?.memoria?.has(destino)) return NO_ESTUVO;
-	if (destino.posicion.cz !== actor.posicion.cz) return OTRO_NIVEL;
+	const recordado = tileRecordado(actor, destino);
+	if (!recordado && !estaDescubierto(actor, destino)) return NO_ESTUVO;
+	if (destino.cz !== actor.posicion.cz) return OTRO_NIVEL;
 	const desde = obtenerGlobal(actor.posicion);
-	const hasta = obtenerGlobal(destino.posicion);
+	const hasta = obtenerGlobal(destino);
 	if (desde.x === hasta.x && desde.y === hasta.y) return YA_ESTA;
-	if (!puedePisar(actor, destino.terreno)) return SIN_LUGAR;
+	if (recordado && !puedePisar(actor, recordado.terreno)) return SIN_LUGAR;
 	return caminoDelViaje(actor, destino) ? undefined : SIN_CAMINO;
 }
-

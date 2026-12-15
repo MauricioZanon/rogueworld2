@@ -1,4 +1,5 @@
 import Entidad from '../../entidades/Entidad';
+import { descubrirAlrededor } from '../../entidades/mapaDelMundo/descubiertos';
 import { Stats } from '../../entidades/stats/stats';
 import { VisionComp } from '../../entidades/componentes/VisionComp';
 import { FuentesDeLuz } from '../../mapa/fuentesDeLuz';
@@ -7,8 +8,9 @@ import { PosicionLocal, distanciaEntre, obtenerGlobal, obtenerLocal } from '../.
 import Tile from '../../mapa/Tile';
 import { tipoDeTiempoEn } from '../../mapa/meteorologia/meteorologia';
 import { EventManager } from '../event-manager/eventManager';
+import { Tiempo } from '../tiempo/Tiempo';
 import { hayLineaDeVision } from './lineaDeVision';
-import { BRILLO_EN_LA_OSCURIDAD, UMBRAL_DE_LUZ, estaIluminado, fuentesCerca, iluminar, luzNatural } from './luz';
+import { BRILLO_EN_LA_OSCURIDAD, UMBRAL_DE_LUZ, estaIluminado, fuentesCerca, iluminar, luzNatural, luzNaturalEn } from './luz';
 
 export { hayLineaDeVision, trayectoria } from './lineaDeVision';
 
@@ -62,16 +64,37 @@ export function refrescarVisionDelJugador(tile: Tile, jugador = EventManager.obt
 /**
  * Recalcula el FOV del jugador si cambió la luz desde la última vez (LUZ-5 de `specs/archivo/luz-y-fuego.md`): una fogata o un
  * fuego que aparece o se apaga, una luz que se enciende, se apaga o se mueve con quien la lleva, una puerta, o la luz
- * natural (estando en la superficie). Lo llama el `EventManager` después de cada acción y de cada avance del reloj.
+ * natural (estando en la superficie), por la hora o por el tiempo que hace. Lo llama el `EventManager` después de cada
+ * acción y de cada avance del reloj.
  */
 export function refrescarVisionSiCambioLaLuz(): void {
 	const jugador = EventManager.obtenerJugador();
 	const vision = jugador?.visionComp;
 	if (!vision || !jugador.posicion) return;
 	const calculada = vision.luzCalculada;
-	if (calculada?.version === FuentesDeLuz.obtenerVersion() && calculada.natural === luzNatural(jugador.posicion.cz)
-		&& calculada.alcance === alcanceDeLaVista(jugador)) return;
+	if (calculada?.version === FuentesDeLuz.obtenerVersion() && calculada.natural === luzNaturalEn(jugador.posicion)
+		&& calculada.alcance === alcanceDeLaVista(jugador) && !cambioElTiempoALoLejos(vision, jugador.posicion.cz)) return;
 	calcularFOV(jugador);
+}
+
+/**
+ * Si cambió la luz natural de algún tile del campo visual: puede nublarse lejos del jugador sin que cambie la luz donde
+ * está. Los mira todos, pero una sola vez por minuto de juego: el tiempo cambia de a minutos.
+ */
+function cambioElTiempoALoLejos(vision: VisionComp, z: number): boolean {
+	const { luzCalculada, naturales } = vision;
+	const minuto = minutoDelTiempo(z);
+	if (!luzCalculada || !naturales || luzCalculada.minuto === minuto) return false;
+	luzCalculada.minuto = minuto;
+	for (const [tile, natural] of naturales) {
+		if (luzNaturalEn(tile.posicion) !== natural) return true;
+	}
+	return false;
+}
+
+/** El minuto de juego del tiempo que hace; de noche y bajo tierra, donde no cambia lo que se ve, siempre 0. */
+function minutoDelTiempo(z: number): number {
+	return luzNatural(z) >= UMBRAL_DE_LUZ ? Math.floor(Tiempo.obtenerTranscurrido() / 60_000) : 0;
 }
 
 /**
@@ -159,19 +182,23 @@ export function calcularFOV(entity: Entidad): void {
 	vc.campoVisual = campo;
 	verConLaLuz(entity, vc, origen, rango);
 	recordar(vc);
+	// El jugador descubre el mapa del mundo a su alrededor, aunque no lo vea.
+	if (entity.flags.has('JUGADOR')) descubrirAlrededor(entity);
 }
 
 /** De lo que hay en el campo visual, lo que se ve con la luz que hay, y su brillo. */
 function verConLaLuz(entity: Entidad, vc: VisionComp, origen: Tile, rango: number): void {
-	const natural = luzNatural(obtenerGlobal(origen.posicion).z);
-	const deDia = natural >= UMBRAL_DE_LUZ;
 	const artificial = iluminar(fuentesCerca(origen.posicion, rango));
 	const enLaOscuridad = Stats.valor(entity, 'visionEnLaOscuridad');
 	const visibles = new Set<Tile>();
 	const brillo = new Map<Tile, number>();
+	const naturales = new Map<Tile, number>();
 	vc.campoVisual.forEach((tile) => {
+		// La de cada tile: puede estar nublado allá y despejado acá.
+		const natural = luzNaturalEn(tile.posicion);
+		naturales.set(tile, natural);
 		const deLasFuentes = luzDeLaCaraVisible(tile, artificial, vc.campoVisual);
-		if (deDia || deLasFuentes !== undefined) {
+		if (natural >= UMBRAL_DE_LUZ || deLasFuentes !== undefined) {
 			visibles.add(tile);
 			brillo.set(tile, Math.max(natural, deLasFuentes ?? 0));
 		} else if (distanciaEntre(origen.posicion, tile.posicion) <= enLaOscuridad) {
@@ -181,7 +208,13 @@ function verConLaLuz(entity: Entidad, vc: VisionComp, origen: Tile, rango: numbe
 	});
 	vc.tilesVisibles = visibles;
 	vc.brillo = brillo;
-	vc.luzCalculada = { version: FuentesDeLuz.obtenerVersion(), natural, alcance: rango };
+	vc.naturales = naturales;
+	vc.luzCalculada = {
+		version: FuentesDeLuz.obtenerVersion(),
+		natural: luzNaturalEn(origen.posicion),
+		alcance: rango,
+		minuto: minutoDelTiempo(origen.posicion.cz),
+	};
 }
 
 /**

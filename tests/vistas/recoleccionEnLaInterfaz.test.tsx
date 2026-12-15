@@ -22,7 +22,7 @@ import { COMANDOS_DEL_MENU, motivosDelMenuDeAcciones } from '../../src/vistas/ga
 import { opcionesDelMenu } from '../../src/vistas/gamescreen/controllers/menuContextual';
 import PlayerViewController from '../../src/vistas/gamescreen/controllers/PlayerViewController';
 import { teclasDe } from '../../src/vistas/gamescreen/controllers/teclas';
-import { actividadParaElSidebar } from '../../src/vistas/gamescreen/utils/describirActividad';
+import { describirActividad } from '../../src/vistas/gamescreen/utils/describirActividad';
 import { describirItem } from '../../src/vistas/gamescreen/utils/describirItem';
 import { vistaDelPersonaje } from '../../src/vistas/gamescreen/utils/describirPersonaje';
 import { escucharActividades } from '../../src/vistas/gamescreen/utils/mensajesDeActividades';
@@ -211,7 +211,7 @@ describe('el panel y la consola (RECI-3, RECI-4)', () => {
 		poner(5, 4, 'arbol');
 		PlayerViewController.resolverBoton('recolectar');
 
-		expect(actividadParaElSidebar(jugador).nombre).toBe('Chopping down the tree');
+		expect(describirActividad(jugador).nombre).toBe('Chopping down the tree');
 	});
 
 	test('ver un goblin | la consola dice qué dejó de hacer y por qué', () => {
@@ -225,7 +225,7 @@ describe('el panel y la consola (RECI-3, RECI-4)', () => {
 		EventManager.avanzar({ pasosDeActividad: 5 });
 
 		expect(mensajes()).toContain('You stop chopping down the tree: you see a goblin.');
-		expect(actividadParaElSidebar(jugador).nombre).toBe('Chop down the tree');
+		expect(describirActividad(jugador).nombre).toBe('Chop down the tree');
 	});
 
 	test('al terminar de talar | la consola dice qué consiguió', () => {

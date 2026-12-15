@@ -10,7 +10,7 @@ import {
 import { TECLA_SALIR, teclaDeEvento } from '../controllers/teclas';
 
 /**
- * El equipo del jugador (EQI-1, EQI-2): su ataque y su armadura, y las siete ranuras con lo que tiene puesto. Elegir
+ * El equipo del jugador (EQI-1, EQI-2): su ataque, su armadura y, con un arma a distancia, su disparo, y las siete ranuras con lo que tiene puesto. Elegir
  * una ranura (clic, letra o flechas y Enter) muestra sus opciones: quitar lo que tiene y los items del inventario que
  * van ahí, cada uno con lo que cambiaría (EQI-4) mientras está resaltado. Escape en las opciones vuelve a las ranuras.
  * Equipar o quitar consume el turno y cierra la ventana. Lee al jugador al dibujarse: con la ventana abierta el juego
@@ -31,9 +31,10 @@ export default function VentanaEquipo(): React.JSX.Element {
 	}));
 
 	return (
-		<Ventana titulo="Equipment" alCerrar={ cerrarEquipo } alPresionarTecla={ resolverTeclaDelEquipo }>
+		<Ventana titulo="Equipment" clase="ventana-equipo" alCerrar={ cerrarEquipo } alPresionarTecla={ resolverTeclaDelEquipo }>
 			<div className="equipo-resumen">
 				<span>{ vista.ataque }</span> · <span title={ vista.explicacionArmadura }>{ vista.armadura }</span>
+				{ vista.distancia && <div>{ vista.distancia }</div> }
 			</div>
 			<ListaDeOpciones etiqueta="Slots" opciones={ opciones } alElegir={ (opcion) => setElegida(opcion.id as Ranura) } />
 			{ ranuraElegida && (

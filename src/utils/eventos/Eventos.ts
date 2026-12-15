@@ -12,6 +12,7 @@ import type Item from '../../entidades/Item';
 import type { Ranura } from '../../entidades/ranuras';
 import type { MetodoDeForzar } from '../../entidades/acciones/Cerraduras';
 import type { IdTiempo } from '../../mapa/meteorologia/meteorologia';
+import type { PosicionLocal } from '../../mapa/Posicion';
 import Tile from '../../mapa/Tile';
 
 /** Los eventos de juego y los datos que lleva cada uno. */
@@ -27,6 +28,8 @@ export type EventosDeJuego = {
 		atacante: Entidad; objetivo: Entidad; tile: Tile;
 		acerto: boolean; critico: boolean; daño: number; absorbido: number; mata: boolean;
 		tipo: TipoDeAtaque; proyectil?: Item; efectos: string[];
+		/** Fue un golpe a traición: el defensor estaba desprevenido (SIGT-3 de `specs/archivo/sigilo.md`). */
+		aTraicion?: true;
 	};
 	/**
 	 * Un actor arrojó una unidad de un item de su inventario al tile (ver `acciones/Arrojar.ts`): `item` es la pila del
@@ -154,8 +157,17 @@ export type EventosDeJuego = {
 	 * la feature ya es otra) y `cambiados`, los tiles cuyo terreno cambió.
 	 */
 	accionar: { actor: Entidad; tile: Tile; accion: string; cambiados: Tile[] };
-	/** Hubo un ruido en el tile (ROM-4), hecho por `actor` si hay uno: `oyentes` son los NPC que fueron a ver. */
-	ruido: { tile: Tile; radio: number; actor?: Entidad; oyentes: Entidad[] };
+	/**
+	 * Hubo un ruido en el tile (ROM-4), hecho por `actor` si hay uno: `oyentes` son los NPC que fueron a ver. Con `leve` (los pasos y
+	 * las peleas del jugador, SIGR-1 de `specs/archivo/sigilo.md`), son los que sumaron sospecha.
+	 */
+	ruido: { tile: Tile; radio: number; actor?: Entidad; oyentes: Entidad[]; leve?: true };
+	/** El actor empezó o dejó de andar sigiloso (SIGA-1 de `specs/archivo/sigilo.md`). */
+	sigilo: { actor: Entidad; sigiloso: boolean };
+	/** La sospecha del NPC llegó al máximo: descubrió al jugador (SIGN-3). */
+	descubierto: { npc: Entidad; jugador: Entidad };
+	/** La sospecha del NPC pasó el umbral: sospecha y va a investigar la pista (SIGN-3). */
+	sospecha: { npc: Entidad; pista: PosicionLocal };
 	/** Un actor con poca vida empezó a huir (pasó al estado `flee`, spec `specs/archivo/ia-ampliada.md`). */
 	huida: { actor: Entidad };
 	/** Un actor que entró en combate gritó para avisar a sus aliados de `enemigo`; `avisados` son los que pasaron a `combat`. */

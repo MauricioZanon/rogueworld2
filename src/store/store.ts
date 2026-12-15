@@ -2,7 +2,7 @@ import create from 'zustand';
 import Entidad from '../entidades/Entidad';
 import { MensajeConsola } from '../vistas/gamescreen/utils/MensajeConsola';
 import { PosicionLocal } from '../mapa/Posicion';
-import { Tiempo } from '../utils/tiempo/Tiempo';
+import { momentoDelDia } from '../utils/tiempo/calendario';
 import { IdComando } from '../vistas/gamescreen/controllers/teclas';
 import { Atributo } from '../entidades/stats/tipos';
 import type { ModoDePartida } from '../utils/partida/modo';
@@ -26,20 +26,6 @@ export type EfectoMostrado = { id: string; nombre: string; descripcion: string; 
  * el número del umbral (0 sin umbral: el color), si es grave (la marca `!`) y el texto del `title`.
  */
 export type NecesidadMostrada = { id: string; nombre: string; estado: string; nivel: number; grave: boolean; titulo: string };
-
-/**
- * La actividad del jugador como la muestra el sidebar (`actividadParaElSidebar`): el nombre (`Descansando` en curso,
- * `Descansar` pausada), el porcentaje (entero), el detalle del progreso (`12 min de 30 min`) y, pausada, por qué
- * (`ves un goblin`) y por qué no se puede retomar, si no se puede.
- */
-export type ActividadMostrada = {
-	nombre: string;
-	enCurso: boolean;
-	porcentaje: number;
-	detalle: string;
-	pausa?: string;
-	motivoParaRetomar?: string;
-};
 
 /** El modo mirar: el tile bajo el cursor y lo que el jugador sabe de él (`describirTile`). */
 export type Mirada = { posicion: PosicionLocal; descripcion: string[] };
@@ -256,7 +242,7 @@ export type VentanaAbierta =
 	| { tipo: 'debug'; actor?: PosicionLocal };
 
 /**
- * El ataque y la armadura del jugador como los muestra el sidebar (EQI-6): `Ataque 3–7 (short sword)`, `Armadura 2`,
+ * El ataque y la armadura del jugador como los muestra la ventana de equipo (EQI-6): `Attack 3–7 (short sword)`, `Armor 2`,
  * con la explicación de la armadura (`describirStat`) y, con un arma a distancia, su disparo (`Ranged 3–7 (9 arrows)`).
  */
 export type CombateMostrado = { ataque: string; armadura: string; explicacionArmadura: string; distancia?: string };
@@ -282,6 +268,8 @@ export type HechizoEnLaBarra = { id: string; nombre: string; conocido: boolean; 
 
 /** Con qué ve el jugador, como lo muestra el sidebar (`Light: torch (52 min)`), y su `title` (LUZI-6). */
 export type LuzMostrada = { texto: string; titulo: string };
+/** El sigilo del jugador, como lo muestra el sidebar (`Stealth: Sneaking, in shadow`), y su `title` (SIGI-2 de `specs/archivo/sigilo.md`). */
+export type SigiloMostrado = { texto: string; titulo: string };
 /** Un nombre con su descripción para el `title`, para el sidebar. */
 export type NombreConDescripcion = { nombre: string; descripcion: string };
 /**
@@ -317,12 +305,12 @@ type State = {
 	agregarMensajeALaConsola: (nuevoMensaje: MensajeConsola) => void,
 	vaciarConsola: () => void,
 
-	centroPantalla: PosicionLocal;
-	setCentroPantalla: (nuevoCentro: PosicionLocal) => void;
-
-	/** La hora del juego que muestra el sidebar (`Tiempo.obtenerHora()`), copiada por el game loop. */
-	hora: string;
-	setHora: (nuevaHora: string) => void;
+	/**
+	 * El momento del día que muestra el sidebar (`momentoDelDia`: `Dawn`, `Afternoon`, `Night`...), sin la hora exacta.
+	 * Lo copia el game loop cuando cambia.
+	 */
+	momentoDelDia: string;
+	setMomentoDelDia: (momento: string) => void;
 
 	/** Copia de `player.statsComp.salud`, que cambia fuera de React (por ejemplo, cuando lo atacan). */
 	saludJugador: SaludJugador;
@@ -340,10 +328,6 @@ type State = {
 	necesidadesJugador: NecesidadMostrada[];
 	setNecesidadesJugador: (necesidades: NecesidadMostrada[]) => void;
 
-	/** El ataque y la armadura del jugador (`combateParaElSidebar`), o `null`. Los copia el game loop cuando cambian. */
-	combateJugador: CombateMostrado | null;
-	setCombateJugador: (combate: CombateMostrado | null) => void;
-
 	/** El maná del jugador, o `null` (sin jugador). Lo copia el game loop cuando cambia. */
 	manaJugador: ManaMostrado | null;
 	setManaJugador: (mana: ManaMostrado | null) => void;
@@ -356,9 +340,9 @@ type State = {
 	luzJugador: LuzMostrada | null;
 	setLuzJugador: (luz: LuzMostrada | null) => void;
 
-	/** La actividad del jugador (`actividadParaElSidebar`), o `null`. La copia el game loop cuando cambia. */
-	actividadJugador: ActividadMostrada | null;
-	setActividadJugador: (actividad: ActividadMostrada | null) => void;
+	/** Si el jugador anda sigiloso y si está a la vista (`sigiloParaElSidebar`), o `null`. Lo copia el game loop cuando cambia. */
+	sigiloJugador: SigiloMostrado | null;
+	setSigiloJugador: (sigilo: SigiloMostrado | null) => void;
 
 	/** Copia de `EventManager.partidaTerminada()`: murió el jugador. */
 	partidaTerminada: boolean;
@@ -432,11 +416,8 @@ export const useStore = create<State>((set) => ({
 	})),
 	vaciarConsola: () => set(() => ({ mensajesConsola: [] })),
 
-	centroPantalla: { tx: 0, ty: 0, cx: 0, cy: 0, cz: 0 } as PosicionLocal,
-	setCentroPantalla: (nuevoCentro: PosicionLocal) => set(() => ({ centroPantalla: nuevoCentro })),
-
-	hora: Tiempo.obtenerHora(),
-	setHora: (nuevaHora: string) => set(() => ({ hora: nuevaHora })),
+	momentoDelDia: momentoDelDia(),
+	setMomentoDelDia: (momento: string) => set(() => ({ momentoDelDia: momento })),
 
 	saludJugador: { actual: 0, max: 0, explicacion: '' },
 	setSaludJugador: (salud: SaludJugador) => set(() => ({ saludJugador: salud })),
@@ -450,9 +431,6 @@ export const useStore = create<State>((set) => ({
 	necesidadesJugador: [],
 	setNecesidadesJugador: (necesidades: NecesidadMostrada[]) => set(() => ({ necesidadesJugador: necesidades })),
 
-	combateJugador: null,
-	setCombateJugador: (combateJugador: CombateMostrado | null) => set(() => ({ combateJugador })),
-
 	manaJugador: null,
 	setManaJugador: (manaJugador: ManaMostrado | null) => set(() => ({ manaJugador })),
 
@@ -461,8 +439,9 @@ export const useStore = create<State>((set) => ({
 
 	luzJugador: null,
 	setLuzJugador: (luzJugador: LuzMostrada | null) => set(() => ({ luzJugador })),
-	actividadJugador: null,
-	setActividadJugador: (actividadJugador: ActividadMostrada | null) => set(() => ({ actividadJugador })),
+
+	sigiloJugador: null,
+	setSigiloJugador: (sigiloJugador: SigiloMostrado | null) => set(() => ({ sigiloJugador })),
 
 	partidaTerminada: false,
 	setPartidaTerminada: (terminada: boolean) => set(() => ({ partidaTerminada: terminada })),

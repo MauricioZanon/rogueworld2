@@ -1,3 +1,4 @@
+import { yaLoDescubrio } from '../../sigiloDePrueba';
 import Acciones from '../../../src/entidades/acciones/Acciones';
 import { motivoParaNoUsar } from '../../../src/entidades/acciones/Usar';
 import Actor from '../../../src/entidades/Actor';
@@ -63,7 +64,7 @@ function verDesdeElJugador(): void {
 describe('enemigosALaVista y debeHuir (HUI-1, HUI-2)', () => {
 
 	test('un goblin que ve a dos zombis y al jugador | del más cercano al más lejano', () => {
-		const goblin = actorEn('goblin', 10, 3);
+		const goblin = yaLoDescubrio(actorEn('goblin', 10, 3));
 		const lejos = actorEn('zombi', 14, 3);
 		const cerca = actorEn('zombi', 12, 3);
 
@@ -185,7 +186,7 @@ describe('una presa: huir como estado de combate', () => {
 	}
 
 	test('ve al jugador | se aleja', () => {
-		const presa = presaEn(5, 3);
+		const presa = yaLoDescubrio(presaEn(5, 3));
 		verDesdeElJugador();
 
 		turno(presa);

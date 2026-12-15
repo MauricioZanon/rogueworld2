@@ -23,6 +23,8 @@ export type TipoDeTiempo = {
 	nombre: string,
 	/** Cuántos tiles deja ver como mucho. */
 	alcance: number,
+	/** Qué parte de la luz del sol deja pasar (de 0 a 1): multiplica la luz natural (`luzNaturalEn`). */
+	luz: number,
 	/** Apaga el fuego: no se propaga, se gasta más rápido y no se puede prender. */
 	apagaElFuego: boolean,
 	/** Moja a quien está al aire libre (el efecto `mojado`). */
@@ -34,13 +36,13 @@ export type TipoDeTiempo = {
 };
 
 export const TIPOS_DE_TIEMPO: Readonly<Record<IdTiempo, Readonly<TipoDeTiempo>>> = Object.freeze({
-	despejado: { id: 'despejado', nombre: 'clear', alcance: Infinity, apagaElFuego: false, moja: false, movimiento: 1, enfria: 0 },
-	nublado: { id: 'nublado', nombre: 'cloudy', alcance: Infinity, apagaElFuego: false, moja: false, movimiento: 1, enfria: 1 },
-	niebla: { id: 'niebla', nombre: 'fog', alcance: 5, apagaElFuego: false, moja: false, movimiento: 1, enfria: 1 },
-	lluvia: { id: 'lluvia', nombre: 'rain', alcance: 15, apagaElFuego: true, moja: true, movimiento: 1, enfria: 2 },
-	tormenta: { id: 'tormenta', nombre: 'storm', alcance: 10, apagaElFuego: true, moja: true, movimiento: 1.25, enfria: 4 },
-	nieve: { id: 'nieve', nombre: 'snow', alcance: 12, apagaElFuego: true, moja: false, movimiento: 1, enfria: 2 },
-	ventisca: { id: 'ventisca', nombre: 'blizzard', alcance: 5, apagaElFuego: true, moja: false, movimiento: 1.5, enfria: 8 },
+	despejado: { id: 'despejado', nombre: 'clear', alcance: Infinity, luz: 1, apagaElFuego: false, moja: false, movimiento: 1, enfria: 0 },
+	nublado: { id: 'nublado', nombre: 'cloudy', alcance: Infinity, luz: 0.85, apagaElFuego: false, moja: false, movimiento: 1, enfria: 1 },
+	niebla: { id: 'niebla', nombre: 'fog', alcance: 5, luz: 0.8, apagaElFuego: false, moja: false, movimiento: 1, enfria: 1 },
+	lluvia: { id: 'lluvia', nombre: 'rain', alcance: 15, luz: 0.75, apagaElFuego: true, moja: true, movimiento: 1, enfria: 2 },
+	tormenta: { id: 'tormenta', nombre: 'storm', alcance: 10, luz: 0.6, apagaElFuego: true, moja: true, movimiento: 1.25, enfria: 4 },
+	nieve: { id: 'nieve', nombre: 'snow', alcance: 12, luz: 0.85, apagaElFuego: true, moja: false, movimiento: 1, enfria: 2 },
+	ventisca: { id: 'ventisca', nombre: 'blizzard', alcance: 5, luz: 0.7, apagaElFuego: true, moja: false, movimiento: 1.5, enfria: 8 },
 });
 
 /** La temperatura del aire bajo tierra, siempre (TEMP-1). */
@@ -54,7 +56,7 @@ const HORA_MAS_CALIDA = 15;
 const FRECUENCIA_DEL_TIEMPO = 0.002;
 /** Cuánto se mueven los frentes por hora de juego, en unidades del ruido: un lugar cambia de tiempo cada 4 o 5 horas en promedio. */
 const VELOCIDAD_DEL_TIEMPO = 0.04;
-/** Los canales de `RNG.getRuidoSuave`: los del clima son 1 a 3 y los de la mezcla de los biomas, 4 a 6. */
+/** Los canales de `RNG.getRuidoSuave`: los del clima son 1 a 3, los de la mezcla de los biomas 4 a 6 y el de su distancia, 9. */
 const CANAL_DE_PRECIPITACION = 7;
 const CANAL_DE_NIEBLA = 8;
 /** El desvío del ruido suave (el mismo que mide `clima.ts`). */
@@ -137,7 +139,7 @@ export function tipoDeTiempoEn(posicion: PosicionLocal, transcurrido?: number): 
 }
 
 function calcularTiempo(x: number, y: number, transcurrido: number): IdTiempo {
-	const bioma = biomaDelClima(climaEn(x, y));
+	const bioma = biomaDelClima(climaEn(x, y), { x, y });
 	const horas = horasTranscurridas(transcurrido);
 	const alEmpezar = horas < HORAS_DE_BUEN_TIEMPO_AL_EMPEZAR;
 	const precipitacion = alEmpezar ? 0 : bioma.tiempo.precipitacion;
@@ -169,7 +171,7 @@ function calcularTiempo(x: number, y: number, transcurrido: number): IdTiempo {
 export function temperaturaSinElTiempo(posicion: PosicionLocal, transcurrido = Tiempo.obtenerTranscurrido()): number {
 	if (posicion.cz > 0) return TEMPERATURA_BAJO_TIERRA;
 	const { x, y } = obtenerGlobal(posicion);
-	return temperaturaDelBioma(biomaDelClima(climaEn(x, y)), transcurrido);
+	return temperaturaDelBioma(biomaDelClima(climaEn(x, y), { x, y }), transcurrido);
 }
 
 /** La temperatura del aire en el tile (TEMP-1): sin el tiempo, menos lo que enfría el tiempo que hace. */

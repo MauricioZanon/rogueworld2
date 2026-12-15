@@ -4,10 +4,10 @@ import {
 	RANURAS, Ranura, itemEn, itemsParaLaRanura, motivoParaNoEquipar, motivoParaNoQuitar, ocupanteDe
 } from '../../../entidades/equipo';
 import Item from '../../../entidades/Item';
-import { useStore } from '../../../store/store';
+import { CombateMostrado, useStore } from '../../../store/store';
 import { EventManager } from '../../../utils/event-manager/eventManager';
 import {
-	NOMBRES_DE_RANURAS, RANURAS_EN_FRASE, combateParaElSidebar, compararConLoEquipado
+	NOMBRES_DE_RANURAS, RANURAS_EN_FRASE, resumenDeCombate, compararConLoEquipado
 } from '../utils/describirEquipo';
 import { Tecla, comandoDeTecla, teclasDe } from './teclas';
 
@@ -33,7 +33,7 @@ export type RanuraMostrada = {
 	motivoParaQuitar?: string;
 };
 
-export type VistaEquipo = { ataque: string; armadura: string; explicacionArmadura: string; ranuras: RanuraMostrada[] };
+export type VistaEquipo = CombateMostrado & { ranuras: RanuraMostrada[] };
 
 /** Lo que se muestra cuando ponerse un item no cambia ningún stat. */
 export const SIN_CAMBIOS = 'It doesn\'t change your attack or your stats.';
@@ -100,7 +100,7 @@ export function vistaDelEquipo(jugador: Entidad): VistaEquipo {
 		}
 		return mostrada;
 	});
-	return { ...combateParaElSidebar(jugador), ranuras };
+	return { ...resumenDeCombate(jugador), ranuras };
 }
 
 /**

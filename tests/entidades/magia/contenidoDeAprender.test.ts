@@ -68,7 +68,7 @@ test('los grimorios | enseñan lo de la spec y se leen sabiendo leer', () => {
 		['grimorio_elementos', ['luz', 'chispa', 'dardo_de_fuego', 'rafaga_de_escarcha', 'calor_interior']],
 		['grimorio_mente', ['ojos_de_gato', 'aturdir', 'romper_sello']],
 		['grimorio_tierra', ['piel_de_piedra', 'moldear_tierra', 'temblor', 'moldear_piedra']],
-		['grimorio_sombra', ['debilitar', 'toque_marchito']],
+		['grimorio_sombra', ['debilitar', 'toque_marchito', 'velo_de_sombras']],
 	]);
 	GRIMORIOS.forEach((id) => expect(Definiciones.obtener(id).lecturaComp.soloDibujos).toBeFalsy());
 });

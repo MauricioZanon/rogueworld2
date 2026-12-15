@@ -38,8 +38,14 @@ import { escucharCrafteos } from './utils/mensajesDeCrafteo';
 import { escucharBarreras } from './utils/mensajesDeBarreras';
 import { escucharDesarmados } from './utils/mensajesDeConstruccion';
 import { escucharMagia } from './utils/mensajesDeMagia';
+import { escucharSigilo } from './utils/mensajesDeSigilo';
+import { marcasDeSospecha } from './utils/marcasDeSospecha';
 import { CELDAS_DEL_MAPA, Grilla, ajustarGrilla, celdaEnLaGrilla, posicionEnCanvas } from './utils/celdas';
-import { sincronizarTooltip } from './utils/tooltip';
+import { olvidarMovimientoDelPuntero, registrarMovimientoDelPuntero, sincronizarTooltip } from './utils/tooltip';
+import { CeldaDelTiempo, efectosDelTiempo } from './utils/efectosDelTiempo';
+import { IdTiempo, tiempoEn, tiempoForzado } from '../../mapa/meteorologia/meteorologia';
+import { Tiempo } from '../../utils/tiempo/Tiempo';
+import { Opciones } from '../../utils/opciones/Opciones';
 
 /** La app de PIXI de la pantalla montada: se crea al montarla y se destruye al desmontarla. */
 let app: PIXI.Application | null = null;
@@ -84,6 +90,15 @@ let construccionDibujada = '';
 const COLOR_LUGAR = 0x7cfc00;
 const ALFA_LUGAR = 0.45;
 const ALFA_VISTA_PREVIA = 0.6;
+/**
+ * Las marcas de los NPC que están notando al jugador (SIGI-3 de `specs/archivo/sigilo.md`): un texto chico centrado en la esquina de arriba
+ * a la derecha de cada celda (así no tapa el símbolo del NPC), y con qué están dibujadas.
+ */
+let capaDeSospecha: PIXI.Container;
+let sospechaDibujada = '';
+const COLORES_DE_SOSPECHA = { '?': '#ffe75c', '!': '#ffa62b' } as const;
+/** El alto de la marca, en fracción de la celda. */
+const TAMAÑO_DE_SOSPECHA = 0.75;
 /** La celda bajo el mouse (`null` si no está sobre el mapa) y el punto del mapa en que está el puntero. */
 type CeldaSeñalada = { i: number; j: number; punto: PuntoEnElMapa };
 let señalada: CeldaSeñalada | null = null;
@@ -92,6 +107,19 @@ let recuadroDelPuntero: PIXI.Graphics;
 let celdaDelRecuadro = '';
 const COLOR_RECUADRO_PUNTERO = 0xffffff;
 const ALFA_RECUADRO_PUNTERO = 0.35;
+/**
+ * El tiempo que hace sobre el mapa (`utils/efectosDelTiempo.ts`): la lluvia, la nieve, la niebla, las nubes y los
+ * relámpagos, encima de las celdas y debajo de los recuadros. Se redibuja en cada frame: está animado.
+ */
+let capaDelTiempo: PIXI.Graphics;
+/**
+ * El tiempo de cada celda de la pantalla, y con qué se calculó: los tiles en pantalla (cambian al moverse el jugador),
+ * el minuto del juego y el tiempo forzado por el menú de debug. Así no se calcula en cada frame.
+ */
+let tiempoDeLasCeldas: { tiles: Tile[][] | null; clave: string; ids: (IdTiempo | null)[][]; conEfectos: boolean } = { tiles: null, clave: '', ids: [], conEfectos: false };
+const MS_POR_MINUTO = 60_000;
+/** El grosor de una gota, en fracción de la celda. */
+const GROSOR_DE_GOTA = 1 / 12;
 /** Decide qué celdas redibujar en cada frame (ninguna si nada cambió en pantalla). Uno nuevo por cada app: la primera vez dibuja todo. */
 let planificadorDeDibujado: PlanificadorDeDibujado;
 /** Cambió el tamaño del canvas: el game loop ajusta la grilla (una vez por frame, no por evento). */
@@ -121,6 +149,7 @@ export default function GameScreenVC(): React.JSX.Element {
 	useEffect(() => escucharDesarmados(), []);
 	useEffect(() => escucharAldea(), []);
 	useEffect(() => escucharMagia(), []);
+	useEffect(() => escucharSigilo(), []);
 	// Cerrar la ventana guarda la partida en curso (PART-4).
 	useEffect(() => Partida.guardarAlCerrar(), []);
 
@@ -153,6 +182,7 @@ export default function GameScreenVC(): React.JSX.Element {
 			app.destroy(true, { children: true });
 			app = null;
 			señalada = null;
+			olvidarMovimientoDelPuntero();
 			useStore.getState().setTooltip(null);
 		};
 	}, []);
@@ -163,8 +193,10 @@ export default function GameScreenVC(): React.JSX.Element {
 			ajustarAlTamaño();
 		}
 		dibujarTiles();
+		dibujarElTiempo();
+		dibujarSospechas();
 		dibujarCursor();
-		// El tile bajo el mouse puede cambiar sin moverlo (se mueve el jugador, o lo que hay en el tile).
+		// El tile bajo el mouse puede cambiar sin moverlo (lo que hay en el tile); al pasar el turno sin moverlo, el tooltip se va.
 		sincronizarTooltip(señalada && tiles?.[señalada.i]?.[señalada.j] ? { tile: tiles[señalada.i][señalada.j], punto: señalada.punto } : null);
 		dibujarRecuadroDelPuntero();
 		dibujarTrayectoria();
@@ -203,10 +235,12 @@ export default function GameScreenVC(): React.JSX.Element {
 		// Uno nuevo dibuja todo la primera vez, y vuelve a pedir los tiles en pantalla.
 		planificadorDeDibujado = new PlanificadorDeDibujado();
 		tiles = [];
+		tiempoDeLasCeldas = { tiles: null, clave: '', ids: [], conEfectos: false };
 		celdaDelCursor = '';
 		celdaDelRecuadro = '';
 		trayectoriaDibujada = '';
 		construccionDibujada = '';
+		sospechaDibujada = '';
 		señalada = null;
 	}
 
@@ -269,6 +303,12 @@ export default function GameScreenVC(): React.JSX.Element {
 	
 	/** Los recuadros, encima de todas las celdas (se agregan al stage después de los fondos) y sin recibir clics. */
 	function inicializarCursor(): void {
+		capaDelTiempo = new PIXI.Graphics();
+		capaDelTiempo.eventMode = 'none';
+		app.stage.addChild(capaDelTiempo);
+		capaDeSospecha = new PIXI.Container();
+		capaDeSospecha.eventMode = 'none';
+		app.stage.addChild(capaDeSospecha);
 		recuadroDelPuntero = new PIXI.Graphics();
 		recuadroDelPuntero.eventMode = 'none';
 		app.stage.addChild(recuadroDelPuntero);
@@ -304,6 +344,8 @@ export default function GameScreenVC(): React.JSX.Element {
 		lienzo.addEventListener('pointermove', (evento) => {
 			const anterior = señalada;
 			señalada = celdaDelEvento(lienzo, evento);
+			// El tooltip se ve hasta que empieza otro turno del jugador sin mover el mouse (TOOL-1 de `specs/archivo/mejoras-de-interfaz.md`).
+			registrarMovimientoDelPuntero();
 			// Apuntando, el cursor sigue al puntero (punto 3 de `specs/archivo/ataques-a-distancia.md`), solo al cambiar de celda.
 			if (señalada && (señalada.i !== anterior?.i || señalada.j !== anterior?.j)) {
 				const tile = tileDeLaCelda(señalada);
@@ -354,6 +396,35 @@ export default function GameScreenVC(): React.JSX.Element {
 		if (celda) {
 			recuadroDelPuntero.lineStyle(1, COLOR_RECUADRO_PUNTERO, ALFA_RECUADRO_PUNTERO)
 				.drawRect((tamañoTiles * celda.i) + 0.5, (tamañoTiles * celda.j) + 0.5, tamañoTiles - 1, tamañoTiles - 1);
+		}
+	}
+
+	/**
+	 * La marca (`?` o `!`) en la esquina de la celda de cada NPC que está notando al jugador (`marcasDeSospecha`), encima de las
+	 * celdas y del tiempo. Solo se redibuja si cambió.
+	 */
+	function dibujarSospechas(): void {
+		const { player, verTodo } = useStore.getState();
+		const marcas = marcasDeSospecha(player, verTodo)
+			.map(({ posicion, simbolo }) => ({ celda: celdaEnPantalla(player, posicion), simbolo }))
+			.filter(({ celda }) => celda !== null);
+		const clave = marcas.map(({ celda, simbolo }) => `${ celda.i },${ celda.j },${ simbolo }`).join(';');
+		if (clave === sospechaDibujada) return;
+		sospechaDibujada = clave;
+		capaDeSospecha.removeChildren().forEach((hijo) => hijo.destroy());
+		for (const { celda, simbolo } of marcas) {
+			const marca = new PIXI.Text(simbolo, {
+				fontFamily: '"Courier New", Courier, monospace',
+				fontWeight: 'bolder',
+				fontSize: Math.max(8, Math.round(tamañoTiles * TAMAÑO_DE_SOSPECHA)),
+				fill: COLORES_DE_SOSPECHA[simbolo],
+				stroke: '#000000',
+				strokeThickness: 3,
+			});
+			marca.eventMode = 'none';
+			marca.anchor.set(0.5);
+			marca.position.set(tamañoTiles * (celda.i + 1), tamañoTiles * celda.j);
+			capaDeSospecha.addChild(marca);
 		}
 	}
 
@@ -465,6 +536,54 @@ export default function GameScreenVC(): React.JSX.Element {
 				borrarTile(i, j);
 			}
 		}
+	}
+
+	/**
+	 * El tiempo que hace sobre las celdas visibles (ver `utils/efectosDelTiempo.ts`), animado con el tiempo real: también
+	 * con el juego en pausa. Nada si el jugador duerme, bajo tierra o con los efectos apagados en las opciones.
+	 */
+	function dibujarElTiempo(): void {
+		capaDelTiempo.clear();
+		const { player, verTodo } = useStore.getState();
+		// Dormido no se ve nada (DOR-5).
+		if (!Opciones.efectosDelTiempo() || !tiles?.length || duerme(player)) return;
+		const { ids, conEfectos } = tiempoEnPantalla();
+		if (!conEfectos) return;
+		const vision = player.visionComp;
+		const celda = (i: number, j: number): CeldaDelTiempo => {
+			const tile = tiles[i]?.[j];
+			if (!tile || queSeVe(tile, vision, false, verTodo).tipo !== 'visible') return null;
+			return { tiempo: ids[i][j], brillo: brilloDe(tile, vision) };
+		};
+		const origen = obtenerGlobal(calcularPos00(player));
+		const area = { ancho: cantidadTilesX, alto: cantidadTilesY };
+		const { velos, gotas, copos } = efectosDelTiempo(celda, area, origen, performance.now() / 1000);
+		const t = tamañoTiles;
+		for (const velo of velos) {
+			capaDelTiempo.beginFill(velo.color, velo.alfa).drawRect(t * velo.i, t * velo.j, t, t).endFill();
+		}
+		const grosor = Math.max(1, t * GROSOR_DE_GOTA);
+		for (const gota of gotas) {
+			capaDelTiempo.lineStyle(grosor, gota.color, gota.alfa).moveTo(t * gota.x1, t * gota.y1).lineTo(t * gota.x2, t * gota.y2);
+		}
+		capaDelTiempo.lineStyle(0);
+		for (const copo of copos) {
+			capaDelTiempo.beginFill(copo.color, copo.alfa).drawCircle(t * copo.x, t * copo.y, Math.max(1, t * copo.radio)).endFill();
+		}
+	}
+
+	/**
+	 * El tiempo de cada celda de la pantalla, y si alguna tiene algo para dibujar (no lo tienen el despejado ni bajo
+	 * tierra). Se vuelve a calcular si cambiaron los tiles, el minuto o el tiempo forzado.
+	 */
+	function tiempoEnPantalla(): { ids: (IdTiempo | null)[][]; conEfectos: boolean } {
+		const clave = `${ Math.floor(Tiempo.obtenerTranscurrido() / MS_POR_MINUTO) }|${ tiempoForzado() }`;
+		if (tiempoDeLasCeldas.tiles !== tiles || tiempoDeLasCeldas.clave !== clave) {
+			const ids = tiles.map((columna) => columna.map((tile) => tiempoEn(tile.posicion)));
+			const conEfectos = ids.some((columna) => columna.some((id) => id !== null && id !== 'despejado'));
+			tiempoDeLasCeldas = { tiles, clave, ids, conEfectos };
+		}
+		return tiempoDeLasCeldas;
 	}
 
 	function obtenerMapa(player: Entidad): Tile[][] {

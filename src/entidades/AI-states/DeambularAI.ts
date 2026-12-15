@@ -3,6 +3,8 @@ import RNG from '../../utils/RNG/RNG';
 import Acciones from '../acciones/Acciones';
 import Entidad from '../Entidad';
 import AIState from './AIState';
+import { investigar } from './investigar';
+import { UMBRAL_DE_SOSPECHA, esPresa } from '../sigilo';
 import { amenazasALaVista, cambiarEstado, enemigoALaVista, entrarEnCombate } from './percepcion';
 
 /** La chance de dar un paso en cada turno: el resto, se queda (pasta, olfatea). */
@@ -13,7 +15,8 @@ const DIRECCIONES = [NOROESTE, NORTE, NORESTE, OESTE, ESTE, SUDOESTE, SUR, SUDES
 /**
  * Deambula despacio (`deambular`, FAI-2 de `specs/archivo/fauna-y-caza.md`): el estado tranquilo de los animales. Si ve a un
  * enemigo, entra en combate (avisa y pasa a su estado de combate); si no, si ve algo que lo asusta (`amenazasALaVista`:
- * quien no es su aliado, a su `distanciaDeHuida` o menos), huye; si no, da un paso al azar uno de cada tres turnos.
+ * quien no es su aliado, a su `distanciaDeHuida` o menos), huye; si no, da un paso al azar uno de cada tres turnos. Con sospecha
+ * del jugador (`specs/archivo/sigilo.md`), una presa se queda atenta, quieta; un depredador va a investigar.
  */
 export default class DeambularAI implements AIState {
 
@@ -24,6 +27,12 @@ export default class DeambularAI implements AIState {
 		}
 		if (amenazasALaVista(entidad).length) {
 			return cambiarEstado(entidad, 'flee');
+		}
+		if (esPresa(entidad)) {
+			if (entidad.aiComp.sospecha >= UMBRAL_DE_SOSPECHA) return Acciones.esperar(entidad);
+		} else {
+			const investigo = investigar(entidad);
+			if (investigo !== null) return investigo;
 		}
 		if (RNG.getRandom() < CHANCE_DE_DAR_UN_PASO) {
 			return Acciones.bump(entidad, RNG.getElementoRandom(DIRECCIONES)) || Acciones.esperar(entidad);

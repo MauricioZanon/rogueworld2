@@ -68,6 +68,10 @@ export function describirItem(item: Item, lector: Entidad | null = useStore.getS
 			lineas.push(`Warmth ${ abrigo > 0 ? '+' : '' }${ abrigo }.`);
 		}
 		lineas.push(...(item.armaduraComp.modificadores ?? []).map(describirModificador));
+		// SIGC-1 de `specs/archivo/sigilo.md`: una armadura que baja el sigilo.
+		if (item.armaduraComp.modificadores?.some(({ stat, valor }) => stat === 'sigilo' && valor < 0)) {
+			lineas.push('Noisy: easier to notice.');
+		}
 		lineas.push(...describirConcede(item.armaduraComp.concede));
 	}
 	if (item.luzComp) {

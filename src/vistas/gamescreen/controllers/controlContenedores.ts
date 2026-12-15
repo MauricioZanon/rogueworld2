@@ -6,7 +6,7 @@ import Entidad from '../../../entidades/Entidad';
 import { cantidadQuePuedeCargar, pesoCargado } from '../../../entidades/inventario';
 import type Item from '../../../entidades/Item';
 import { Stats } from '../../../entidades/stats/stats';
-import { Direccion, Direcciones, ESTE, NORESTE, NOROESTE, NORTE, OESTE, SUDESTE, SUDOESTE, SUR } from '../../../mapa/Direcciones';
+import { Direcciones } from '../../../mapa/Direcciones';
 import Mapa from '../../../mapa/Mapa';
 import { PosicionLocal } from '../../../mapa/Posicion';
 import Tile from '../../../mapa/Tile';
@@ -15,6 +15,7 @@ import { EventManager } from '../../../utils/event-manager/eventManager';
 import { describirItem } from '../utils/describirItem';
 import { describirStat } from '../utils/describirStat';
 import { MensajeConsola } from '../utils/MensajeConsola';
+import { NOMBRES_DE_DIRECCIONES } from '../utils/nombresDeDirecciones';
 import { turnoEnVentana } from './turnoEnVentana';
 
 /**
@@ -24,11 +25,6 @@ import { turnoEnVentana } from './turnoEnVentana';
  * cada una, los demás actúan hasta el turno siguiente del jugador (CTI-4). Si mientras tanto aparece un enemigo o el
  * jugador pierde vida, la pantalla se cierra y la consola lo dice, como el camino del clic.
  */
-
-const NOMBRES_DE_DIRECCIONES: ReadonlyMap<Direccion, [string, string]> = new Map([
-	[NORTE, ['north', 'N']], [NORESTE, ['northeast', 'NE']], [ESTE, ['east', 'E']], [SUDESTE, ['southeast', 'SE']],
-	[SUR, ['south', 'S']], [SUDOESTE, ['southwest', 'SW']], [OESTE, ['west', 'W']], [NOROESTE, ['northwest', 'NW']],
-]);
 
 /** El peso con un decimal como máximo: las sumas de decimales dejan restos (0.30000000000000004). */
 function redondear(peso: number): number {

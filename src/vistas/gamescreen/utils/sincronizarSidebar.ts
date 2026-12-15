@@ -1,18 +1,16 @@
 import { Stats } from '../../../entidades/stats/stats';
 import Mapa from '../../../mapa/Mapa';
-import { sonIguales } from '../../../mapa/Posicion';
 import { ClimaMostrado, EfectoMostrado, StatMostrado, useStore } from '../../../store/store';
 import { EventManager } from '../../../utils/event-manager/eventManager';
-import { Tiempo } from '../../../utils/tiempo/Tiempo';
+import { momentoDelDia } from '../../../utils/tiempo/calendario';
 import { Mana } from '../../../entidades/magia/mana';
 import { hechizosParaLaBarra, sonLosMismosHechizos } from '../controllers/lanzar';
-import { actividadParaElSidebar, sonLaMismaActividad } from './describirActividad';
 import { climaParaElSidebar } from './describirClima';
 import { efectosParaElSidebar } from './describirEfecto';
 import { necesidadesParaElSidebar, sonLasMismasNecesidades } from './describirNecesidades';
-import { combateParaElSidebar } from './describirEquipo';
 import { describirStat, statsParaElSidebar } from './describirStat';
 import { luzParaElSidebar } from './describirLuz';
+import { sigiloParaElSidebar } from './describirSigilo';
 import { describirParaElJugador } from './describirTile';
 import { zonaParaElSidebar } from './describirZona';
 
@@ -32,8 +30,8 @@ function sincronizarZona(): void {
 }
 
 /**
- * Copia al store lo que muestra el sidebar y cambia fuera de React: la posición, la zona, la vida, los atributos, los efectos y
- * la actividad, la luz, el maná y los hechizos del jugador, la hora del juego, si la partida terminó, los items del tile del jugador y lo que hay en el tile que se mira.
+ * Copia al store lo que muestra el sidebar y cambia fuera de React: la zona, la vida, los atributos, los efectos, la luz, el sigilo, el
+ * maná y los hechizos del jugador, el momento del día, si la partida terminó, los items del tile del jugador y lo que hay en el tile que se mira.
  * Lo llama el game loop en cada frame.
  * Solo actualiza lo que cambió: así React no re-renderiza el sidebar en cada frame.
  */
@@ -43,9 +41,6 @@ export function sincronizarSidebar(): void {
 	const nombre = player?.nombrePropio ?? null;
 	if (nombre !== estado.nombreJugador) {
 		estado.setNombreJugador(nombre);
-	}
-	if (player?.posicion && !sonIguales(player.posicion, estado.centroPantalla)) {
-		estado.setCentroPantalla({ ...player.posicion });
 	}
 	sincronizarZona();
 	const salud = player?.statsComp?.salud;
@@ -61,15 +56,14 @@ export function sincronizarSidebar(): void {
 	}
 	sincronizarMana();
 	sincronizarStats();
-	sincronizarCombate();
 	sincronizarEfectos();
 	sincronizarNecesidades();
-	sincronizarActividad();
 	sincronizarLuz();
+	sincronizarSigilo();
 	sincronizarClima();
-	const horaActual = Tiempo.obtenerHora();
-	if (horaActual !== estado.hora) {
-		estado.setHora(horaActual);
+	const momento = momentoDelDia();
+	if (momento !== estado.momentoDelDia) {
+		estado.setMomentoDelDia(momento);
 	}
 	if (EventManager.partidaTerminada() !== estado.partidaTerminada) {
 		estado.setPartidaTerminada(EventManager.partidaTerminada());
@@ -117,6 +111,16 @@ function sincronizarLuz(): void {
 	}
 }
 
+/** El modo sigiloso y si está a la vista (SIGI-2 de `specs/archivo/sigilo.md`): cambian con el comando, la luz y el stat. */
+function sincronizarSigilo(): void {
+	const { player, sigiloJugador, setSigiloJugador } = useStore.getState();
+	if (!player?.posicion || !player.statsComp) return;
+	const sigilo = sigiloParaElSidebar(player);
+	if (sigilo.texto !== sigiloJugador?.texto || sigilo.titulo !== sigiloJugador?.titulo) {
+		setSigiloJugador(sigilo);
+	}
+}
+
 /**
  * La fecha, el tiempo y el abrigo del jugador (CLII-1 de `specs/archivo/clima-y-temperatura.md`): cambian con el reloj, el lugar, la ropa y
  * el fuego, pero el texto (con las temperaturas enteras) solo cada tanto.
@@ -151,17 +155,6 @@ function sonLosMismosStats(a: StatMostrado[], b: StatMostrado[]): boolean {
 		&& stat.base === b[i].base && stat.explicacion === b[i].explicacion);
 }
 
-/** El ataque y la armadura del jugador: cambian con el equipo y los modificadores (EQI-6). */
-function sincronizarCombate(): void {
-	const { player, combateJugador, setCombateJugador } = useStore.getState();
-	if (!player?.statsComp) return;
-	const combate = combateParaElSidebar(player);
-	if (combate.ataque !== combateJugador?.ataque || combate.armadura !== combateJugador?.armadura
-		|| combate.explicacionArmadura !== combateJugador?.explicacionArmadura || combate.distancia !== combateJugador?.distancia) {
-		setCombateJugador(combate);
-	}
-}
-
 /** Los efectos del jugador con el tiempo que les queda: cambian con cada acción. */
 function sincronizarEfectos(): void {
 	const { player, efectosJugador, setEfectosJugador } = useStore.getState();
@@ -184,16 +177,6 @@ function sincronizarNecesidades(): void {
 	const necesidades = necesidadesParaElSidebar(player);
 	if (!sonLasMismasNecesidades(necesidades, necesidadesJugador)) {
 		setNecesidadesJugador(necesidades);
-	}
-}
-
-/** La actividad del jugador, con su progreso: cambia con cada paso, pero el porcentaje solo cada tanto. */
-function sincronizarActividad(): void {
-	const { player, actividadJugador, setActividadJugador } = useStore.getState();
-	if (!player) return;
-	const actividad = actividadParaElSidebar(player);
-	if (!sonLaMismaActividad(actividad, actividadJugador)) {
-		setActividadJugador(actividad);
 	}
 }
 

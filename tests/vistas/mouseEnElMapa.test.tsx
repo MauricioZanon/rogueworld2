@@ -1,3 +1,4 @@
+import Acciones from '../../src/entidades/acciones/Acciones';
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import React from 'react';
 import { MemoryRouter, Route } from 'react-router-dom';
@@ -17,9 +18,10 @@ import CapaDeVentanas from '../../src/vistas/gamescreen/components/CapaDeVentana
 import TooltipDelMapa from '../../src/vistas/gamescreen/components/TooltipDelMapa';
 import PlayerViewController from '../../src/vistas/gamescreen/controllers/PlayerViewController';
 import { celdaEn, posicionEnCanvas } from '../../src/vistas/gamescreen/utils/celdas';
-import { sincronizarTooltip } from '../../src/vistas/gamescreen/utils/tooltip';
+import { registrarMovimientoDelPuntero, sincronizarTooltip } from '../../src/vistas/gamescreen/utils/tooltip';
 import { Stats } from '../../src/entidades/stats/stats';
 import { conTodoIluminado } from '../luzDePrueba';
+import { yaLoDescubrio } from '../sigiloDePrueba';
 
 conTodoIluminado();
 
@@ -257,7 +259,7 @@ describe('clic derecho: el menú contextual (MOUSE-2)', () => {
 	});
 
 	test('el título | es la primera línea de lo que el jugador sabe del tile', () => {
-		tile(2, 1).actor = goblinQuieto();
+		tile(2, 1).actor = yaLoDescubrio(goblinQuieto());
 		calcularFOV(jugador);
 		renderizar();
 
@@ -362,8 +364,10 @@ describe('clic derecho: el menú contextual (MOUSE-2)', () => {
 
 describe('el tooltip al pasar el mouse (MOUSE-3)', () => {
 
+	beforeEach(() => registrarMovimientoDelPuntero());
+
 	test('sobre un goblin herido | dice "Goblin (wounded)"', () => {
-		const goblin = goblinQuieto();
+		const goblin = yaLoDescubrio(goblinQuieto());
 		goblin.statsComp.salud.actual = Stats.valor(goblin, 'saludMaxima') - 1;
 		tile(3, 1).actor = goblin;
 		calcularFOV(jugador);
@@ -421,6 +425,43 @@ describe('el tooltip al pasar el mouse (MOUSE-3)', () => {
 		act(() => useStore.getState().setVentana({ tipo: 'abandonar' }));
 
 		expect(screen.queryByRole('tooltip')).not.toBeInTheDocument();
+	});
+
+});
+
+describe('el tooltip solo si se movió el mouse en este turno (TOOL-1 de `specs/archivo/mejoras-de-interfaz.md`)', () => {
+
+	test('se movió el mouse en este turno | hay tooltip', () => {
+		registrarMovimientoDelPuntero();
+
+		sincronizarTooltip({ tile: tile(2, 2), punto: PUNTO });
+
+		expect(useStore.getState().tooltip).not.toBeNull();
+	});
+
+	test('pasa un turno sin mover el mouse | no hay tooltip; al moverlo, vuelve', () => {
+		registrarMovimientoDelPuntero();
+		sincronizarTooltip({ tile: tile(2, 2), punto: PUNTO });
+
+		EventManager.accionDelJugador((j) => Acciones.esperar(j));
+		EventManager.avanzar();
+		sincronizarTooltip({ tile: tile(2, 2), punto: PUNTO });
+
+		expect(useStore.getState().tooltip).toBeNull();
+
+		registrarMovimientoDelPuntero();
+		sincronizarTooltip({ tile: tile(2, 2), punto: PUNTO });
+
+		expect(useStore.getState().tooltip).not.toBeNull();
+	});
+
+	test('una acción que no consume el turno | el tooltip sigue', () => {
+		registrarMovimientoDelPuntero();
+
+		EventManager.accionDelJugador(() => false);
+		sincronizarTooltip({ tile: tile(2, 2), punto: PUNTO });
+
+		expect(useStore.getState().tooltip).not.toBeNull();
 	});
 
 });

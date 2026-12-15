@@ -8,6 +8,7 @@ import { useStore } from '../../src/store/store';
 import { EventManager } from '../../src/utils/event-manager/eventManager';
 import { Eventos } from '../../src/utils/eventos/Eventos';
 import RNG from '../../src/utils/RNG/RNG';
+import { COLORES_CONSOLA } from '../../src/vistas/gamescreen/utils/MensajeConsola';
 import { escucharItems } from '../../src/vistas/gamescreen/utils/mensajesDeItems';
 
 function tile(x: number, y: number): Tile {
@@ -67,6 +68,21 @@ describe('mensajes de items en la consola (ITEM-9)', () => {
 		Acciones.soltar(jugador, jugador.inventarioComp.items[0]);
 
 		expect(texto()).toEqual([]);
+	});
+
+});
+
+describe('colores de los mensajes de items (COLC-3 de `specs/archivo/mejoras-de-interfaz.md`)', () => {
+
+	test('You pick up: bread. | el item, en el color de los items', () => {
+		const pan = EntidadFactory.crearItem('pan');
+		tile(1, 1).agregarItem(pan);
+
+		Acciones.recoger(jugador, pan);
+
+		const partes = useStore.getState().mensajesConsola[0].getMensaje();
+		expect(partes.map((parte) => parte.texto)).toEqual(['You pick up: ', 'bread', '.']);
+		expect(partes[1].estilos.color).toBe(COLORES_CONSOLA.item);
 	});
 
 });

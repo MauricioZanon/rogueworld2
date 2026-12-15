@@ -1,29 +1,35 @@
 import { Direcciones } from '../../mapa/Direcciones';
 import { RegistroDeLocaciones } from '../../mapa/locaciones/RegistroDeLocaciones';
 import Mapa from '../../mapa/Mapa';
-import { distanciaEntre } from '../../mapa/Posicion';
+import { PosicionLocal, distanciaEntre, obtenerGlobal } from '../../mapa/Posicion';
 import Tile from '../../mapa/Tile';
 import Acciones from '../acciones/Acciones';
 import { comoAtravesar } from '../acciones/puertas';
 import type Entidad from '../Entidad';
 import { esPeligroso, puedePisar } from '../transitabilidad';
-import { caminoDelViaje, motivoParaIrA } from '../mapaDelMundo/caminoDelViaje';
+import { caminoDelViaje, destinoCercaDe, motivoParaIrA, tileRecordado } from '../mapaDelMundo/caminoDelViaje';
 // Solo tipos: `Actividades` importa este archivo para armar sus definiciones.
 import type { Actividad, DefinicionDeActividad, Progreso } from './Actividades';
 
 /**
  * Viajar a un lugar del mapa del mundo (spec `specs/archivo/mapa-del-mundo.md`, MAPV-4 a MAPV-6): sigue el camino del viaje hasta el destino
- * (`origen`), un paso por turno, con los pasos por frame de las actividades. El camino (`camino`) no se guarda: se recalcula
- * si falta (al retomar, al cargar) o si el actor ya no está al lado de su próximo paso. No importa `Actividades` (sería un
- * ciclo): solo sus tipos.
+ * (`origen`), un paso por turno, con los pasos por frame de las actividades. El camino (`camino`, posiciones) no se guarda:
+ * se recalcula si falta (al retomar, al cargar), si el actor ya no está al lado de su próximo paso o si ve que algo lo
+ * corta (el camino supone transitable lo que no vio, ver `caminoDelViaje.ts`). Si ve que no puede pisar el destino, lo
+ * cambia por el lugar más cercano del chunk al que puede ir. No importa `Actividades` (sería un ciclo): solo sus tipos.
  */
 
 export const CAMINO_BLOQUEADO = 'the way is blocked';
 export const SIN_CAMINO_CONOCIDO = 'you don\'t know a way there';
 export const FUEGO_EN_EL_CAMINO = 'there\'s fire in the way';
 
-function destinoDe(actividad: Actividad): Tile {
-	return Mapa.obtenerTile(actividad.origen);
+/** Cuántos pasos del camino revisa adelante, entre los que ve, para saber si algo lo corta: más que la vista. */
+const PASOS_QUE_REVISA = 40;
+
+function mismaPosicion(a: PosicionLocal, b: PosicionLocal): boolean {
+	const ga = obtenerGlobal(a);
+	const gb = obtenerGlobal(b);
+	return ga.x === gb.x && ga.y === gb.y && ga.z === gb.z;
 }
 
 /** Llegó: está en el destino, o al lado de un destino ocupado o que dejó de ser transitable. */
@@ -32,7 +38,7 @@ function llego(actor: Entidad, actividad: Actividad): boolean {
 	const distancia = distanciaEntre(actor.posicion, actividad.origen);
 	if (distancia === 0) return true;
 	if (distancia > 1) return false;
-	const destino = destinoDe(actividad);
+	const destino = Mapa.obtenerTile(actividad.origen);
 	return !!destino.actor || !puedePisar(actor, destino.terreno);
 }
 
@@ -48,18 +54,43 @@ function darUnPaso(actor: Entidad, siguiente: Tile): boolean {
 	return !!direccion && Acciones.bump(actor, direccion);
 }
 
-/** Si el camino guardado sigue sirviendo: su próximo paso está al lado y se puede pisar (o abrir). */
-function sirveElCamino(actor: Entidad, camino: Tile[] | undefined): boolean {
-	if (!camino?.length) return false;
-	const [siguiente] = camino;
-	if (distanciaEntre(actor.posicion, siguiente.posicion) !== 1) return false;
-	if (puedePisar(actor, siguiente.terreno)) return true;
-	const forma = comoAtravesar(actor, siguiente);
+/** Si el actor puede pasar por el tile: pisarlo o abrir lo que lo cierra (sin romperlo). */
+function sePuedePasar(actor: Entidad, tile: Tile): boolean {
+	if (puedePisar(actor, tile.terreno)) return true;
+	const forma = comoAtravesar(actor, tile);
 	return !!forma && forma !== 'romper';
 }
 
+/**
+ * Si el camino guardado sigue sirviendo: su próximo paso está al lado y se puede pasar, y ninguno de los que siguen y el
+ * actor ve está cortado (lo supuesto que ya vio).
+ */
+function sirveElCamino(actor: Entidad, camino: PosicionLocal[] | undefined): boolean {
+	if (!camino?.length) return false;
+	if (distanciaEntre(actor.posicion, camino[0]) !== 1) return false;
+	if (!sePuedePasar(actor, Mapa.obtenerTile(camino[0]))) return false;
+	const visibles = actor.visionComp?.tilesVisibles;
+	for (const posicion of camino.slice(1, PASOS_QUE_REVISA)) {
+		if (!Mapa.existeChunk(posicion)) break;
+		const tile = Mapa.obtenerTile(posicion);
+		if (visibles?.has(tile) && !sePuedePasar(actor, tile)) return false;
+	}
+	return true;
+}
+
+/** Si el actor ya sabe que no puede pisar el destino (y no está al lado), lo cambia por el lugar más cercano del chunk. */
+function reubicarDestino(actor: Entidad, actividad: Actividad): void {
+	const recordado = tileRecordado(actor, actividad.origen);
+	if (!recordado || puedePisar(actor, recordado.terreno) || distanciaEntre(actor.posicion, actividad.origen) <= 1) return;
+	const nuevo = destinoCercaDe(actor, actividad.origen);
+	if (!nuevo) return;
+	actividad.origen = nuevo;
+	delete actividad.camino;
+}
+
 function paso(actor: Entidad, actividad: Actividad): string | void {
-	const destino = destinoDe(actividad);
+	reubicarDestino(actor, actividad);
+	const destino = actividad.origen;
 	let camino = actividad.camino;
 	if (!sirveElCamino(actor, camino)) {
 		camino = caminoDelViaje(actor, destino);
@@ -68,15 +99,16 @@ function paso(actor: Entidad, actividad: Actividad): string | void {
 			return SIN_CAMINO_CONOCIDO;
 		}
 	}
-	if (camino[0].actor && camino[0] !== destino) {
+	let siguiente = Mapa.obtenerTile(camino[0]);
+	if (siguiente.actor && !mismaPosicion(camino[0], destino)) {
 		camino = caminoDelViaje(actor, destino, ocupadoALaVista(actor));
-		if (!camino?.length || camino[0].actor) {
+		if (!camino?.length || Mapa.obtenerTile(camino[0]).actor) {
 			delete actividad.camino;
 			return CAMINO_BLOQUEADO;
 		}
+		siguiente = Mapa.obtenerTile(camino[0]);
 	}
 	actividad.camino = camino;
-	const siguiente = camino[0];
 	const forma = comoAtravesar(actor, siguiente);
 	if (forma && forma !== 'romper') {
 		// Abrir la puerta (o su cerradura, o destrabarla) es el turno; el paso queda para el siguiente.
@@ -85,7 +117,7 @@ function paso(actor: Entidad, actividad: Actividad): string | void {
 		return CAMINO_BLOQUEADO;
 	}
 	// El fuego se propagó al camino: no lo cruza sin que el jugador lo decida (como el camino del clic).
-	if (esPeligroso(actor, siguiente) && siguiente !== destino) return FUEGO_EN_EL_CAMINO;
+	if (esPeligroso(actor, siguiente) && !mismaPosicion(camino[0], destino)) return FUEGO_EN_EL_CAMINO;
 	camino.shift();
 	if (darUnPaso(actor, siguiente)) return undefined;
 	delete actividad.camino;
@@ -109,8 +141,9 @@ export const VIAJAR: DefinicionDeActividad = {
 		const nombre = RegistroDeLocaciones.obtener(actividad.recurso).nombre;
 		return { verbo: `travel to the ${ nombre }`, gerundio: `Traveling to the ${ nombre }` };
 	},
-	motivoParaNoHacer: (actor, { origen }) => (origen ? motivoParaIrA(actor, Mapa.obtenerTile(origen)) : 'You don\'t know where to go.'),
+	motivoParaNoHacer: (actor, { origen }) => (origen ? motivoParaIrA(actor, origen) : 'You don\'t know where to go.'),
 	terminada: llego,
 	progreso,
 	paso,
+	alRitmoDelCamino: true,
 };

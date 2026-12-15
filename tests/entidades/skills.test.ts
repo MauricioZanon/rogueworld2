@@ -1,3 +1,4 @@
+import { yaLoDescubrio } from '../sigiloDePrueba';
 import Acciones from '../../src/entidades/acciones/Acciones';
 import Actor from '../../src/entidades/Actor';
 import { resolverAtaque } from '../../src/entidades/combate';
@@ -54,7 +55,7 @@ beforeEach(() => {
 		}
 	}
 	jugador = EntidadFactory.crearEntidad('jugador');
-	goblin = EntidadFactory.crearEntidad('goblin');
+	goblin = yaLoDescubrio(EntidadFactory.crearEntidad('goblin'));
 	tile(1, 1).actor = jugador;
 	tile(2, 1).actor = goblin;
 });

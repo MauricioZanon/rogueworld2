@@ -15,6 +15,7 @@ import { hechizoParaElTile } from '../magia/barreras';
 import { chanceDeLanzar, motivoParaLanzar } from '../magia/hechizos';
 import { RegistroDeHechizos } from '../magia/RegistroDeHechizos';
 import { NO_HAY_SANTUARIO, motivoParaMeditar, nombreDelSantuario, santuarioDe } from '../magia/santuarios';
+import { andaSigiloso, cambiarSigilo, estaDesprevenido, motivoParaNoAndarSigiloso } from '../sigilo';
 import { Stats } from '../stats/stats';
 import Acciones from './Acciones';
 import { textoDeRomper } from '../actividades/romper';
@@ -41,14 +42,14 @@ import { esPeligroso, puedePisar } from '../transitabilidad';
 export type IdAccion =
 	| 'caminar' | 'atacar' | 'disparar' | 'arrojar' | 'abrir' | 'cerrar' | 'recoger' | 'subir' | 'bajar' | 'esperar' | 'descansar' | 'beber'
 	| 'incendiar' | 'recolectar' | 'abrirConLlave' | 'cerrarConLlave' | 'destrabar' | 'forzarCerradura' | 'forzarConPalanca' | 'romper'
-	| 'accionar' | 'desarmar' | 'meditar' | 'lanzarSobre' | 'abrirContenedor' | 'hablar' | 'mirar';
+	| 'accionar' | 'desarmar' | 'meditar' | 'lanzarSobre' | 'abrirContenedor' | 'hablar' | 'sigilo' | 'mirar';
 
 /**
  * Las acciones que no consumen el turno al ejecutarse: preparan algo que el jugador hace en sus próximos turnos (el
  * camino del clic, una actividad).
  */
 export const ACCIONES_SIN_TURNO: readonly IdAccion[] = [
-	'caminar', 'descansar', 'beber', 'recolectar', 'forzarCerradura', 'forzarConPalanca', 'romper', 'desarmar', 'meditar',
+	'caminar', 'descansar', 'beber', 'recolectar', 'forzarCerradura', 'forzarConPalanca', 'romper', 'desarmar', 'meditar', 'sigilo',
 ];
 
 /**
@@ -89,6 +90,7 @@ const NO_HAY: Record<IdAccion, AccionPosible> = {
 	lanzarSobre: { id: 'lanzarSobre', texto: 'Cast a spell on it', motivo: 'You have no spell that would change that.' },
 	abrirContenedor: { id: 'abrirContenedor', texto: 'Open', motivo: 'There\'s nothing to open there.' },
 	hablar: { id: 'hablar', texto: 'Talk', motivo: 'There\'s nobody to talk to there.' },
+	sigilo: { id: 'sigilo', texto: 'Sneak', motivo: 'You can only do that where you stand.' },
 	mirar: { id: 'mirar', texto: 'Look' },
 };
 
@@ -96,7 +98,7 @@ const NO_HAY: Record<IdAccion, AccionPosible> = {
  * Las acciones que el actor puede intentar sobre el tile, en orden de prioridad, las bloqueadas con su motivo. Usa
  * solo lo que el actor sabe del tile: de uno que no ve, solo caminar (si lo recuerda) y mirar, para no revelar lo que
  * hay ahí. La usan el clic, el menú contextual, los botones y las teclas, así que nunca se contradicen.
- * - En el tile del actor: recoger, subir, bajar, esperar, descansar, en el agua, beber y, si tiene un recurso, recolectarlo
+ * - En el tile del actor: recoger, subir, bajar, esperar, descansar, andar sigiloso, en el agua, beber y, si tiene un recurso, recolectarlo
  *   (spec `specs/archivo/herramientas-y-recoleccion.md`, REC-8).
  * - En uno adyacente: atacar, abrir, cerrar, caminar, en el agua, beber (spec `specs/archivo/necesidades.md`, COM-4) y,
  *   si puede arder, prenderle fuego (spec `specs/archivo/luz-y-fuego.md`, FUE-3); si tiene un recurso, recolectarlo (antes de
@@ -127,7 +129,7 @@ export function accionesPosibles(actor: Entidad, tile: Tile): AccionPosible[] {
  */
 const NUNCA_POR_DEFECTO: readonly IdAccion[] = [
 	'mirar', 'arrojar', 'incendiar', 'recolectar', 'cerrarConLlave', 'forzarCerradura', 'forzarConPalanca', 'romper', 'desarmar', 'meditar',
-	'lanzarSobre',
+	'lanzarSobre', 'sigilo',
 ];
 
 /** La primera acción disponible que no sea de `NUNCA_POR_DEFECTO` ni tenga un aviso, o `null`. */
@@ -195,6 +197,9 @@ export function ejecutarAccion(actor: Entidad, tile: Tile, id: IdAccion): boolea
 		}
 		case 'abrirContenedor': return false;
 		case 'hablar': return false;
+		case 'sigilo':
+			cambiarSigilo(actor, !andaSigiloso(actor));
+			return true;
 		case 'mirar': return false;
 	}
 }
@@ -218,6 +223,7 @@ function enElPropioTile(actor: Entidad, tile: Tile): AccionPosible[] {
 	acciones.push({ id: 'esperar', texto: NO_HAY.esperar.texto });
 	// Después de esperar: el clic sobre uno mismo sigue siendo esperar un turno.
 	acciones.push({ id: 'descansar', texto: NO_HAY.descansar.texto, motivo: Actividades.motivoParaEmpezar(actor, 'descansar') });
+	acciones.push(sigilo(actor));
 	if (tile.terreno?.flags.has('AGUA')) {
 		acciones.push(beber(actor, tile));
 	}
@@ -241,7 +247,9 @@ function enOtroTile(actor: Entidad, tile: Tile, distancia: number): AccionPosibl
 		const motivo = adyacente ? motivoParaNoAtacar(actor, tile.actor) : LEJOS;
 		const aviso = avisoDeAtacar(actor, tile.actor);
 		const conAviso = (accion: AccionPosible): AccionPosible => (aviso && !accion.motivo ? { ...accion, aviso } : accion);
-		acciones.push(conAviso({ id: 'atacar', texto: `Attack the ${ nombre }`, motivo }));
+		// Con un desprevenido, el golpe es a traición, y el texto lo dice (SIGI-5 de `specs/archivo/sigilo.md`).
+		const atacarlo = estaDesprevenido(tile.actor, actor) ? 'Sneak attack' : 'Attack';
+		acciones.push(conAviso({ id: 'atacar', texto: `${ atacarlo } the ${ nombre }`, motivo }));
 		if (armaADistancia(actor)) {
 			acciones.push(conAviso(disparar(actor, tile, nombre)));
 		}
@@ -278,6 +286,12 @@ function enOtroTile(actor: Entidad, tile: Tile, distancia: number): AccionPosibl
 		acciones.push({ id: 'incendiar', texto: `Set fire to the ${ tile.terreno.nombreComp?.nombre ?? tile.terreno.id }`, motivo: motivoParaNoIncendiar(actor, tile) });
 	}
 	return acciones;
+}
+
+/** Empezar o dejar de andar sigiloso (SIGI-1 de `specs/archivo/sigilo.md`): un modo, no consume el turno. */
+function sigilo(actor: Entidad): AccionPosible {
+	if (andaSigiloso(actor)) return { id: 'sigilo', texto: 'Stop sneaking' };
+	return { id: 'sigilo', texto: NO_HAY.sigilo.texto, motivo: motivoParaNoAndarSigiloso(actor) };
 }
 
 /**

@@ -1,3 +1,4 @@
+import { yaLoDescubrio } from '../sigiloDePrueba';
 import { motivoParaNoAtacar } from '../../src/entidades/acciones/motivoParaNoAtacar';
 import { Actividades } from '../../src/entidades/actividades/Actividades';
 import Actor from '../../src/entidades/Actor';
@@ -220,7 +221,7 @@ describe('las facciones y la raza (RAF-1)', () => {
 	test('un lobo y un humano | siguen siendo enemigos', () => {
 		const humano = jugadorDe('humano');
 		tile(5, 5).actor = humano;
-		const lobo = actorEn('lobo', 8, 5);
+		const lobo = yaLoDescubrio(actorEn('lobo', 8, 5));
 
 		expect(Facciones.entre(lobo, humano)).toBe('hostil');
 		expect(enemigoALaVista(lobo)).toBe(humano);

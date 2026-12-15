@@ -1,6 +1,5 @@
 import { Actividades, Progreso } from '../../../entidades/actividades/Actividades';
 import Entidad from '../../../entidades/Entidad';
-import { ActividadMostrada } from '../../../store/store';
 
 const SEGUNDO = 1000;
 const MINUTO = 60 * SEGUNDO;
@@ -20,10 +19,24 @@ export function duracionLegible(milisegundos: number): string {
 }
 
 /**
- * La actividad del actor como la muestra el sidebar (ACTI-1), o `null` si no tiene. El porcentaje va redondeado a un
- * entero: así cambia pocas veces y el panel no se re-renderiza en cada paso.
+ * La actividad de un actor descrita para el jugador: el nombre (`Resting` en curso, `Rest` pausada), el porcentaje
+ * (entero), el detalle del progreso (`12 min of 30 min`) y, pausada, por qué (`you see a goblin`) y por qué no se puede
+ * retomar, si no se puede.
  */
-export function actividadParaElSidebar(actor: Entidad): ActividadMostrada | null {
+export type ActividadMostrada = {
+	nombre: string;
+	enCurso: boolean;
+	porcentaje: number;
+	detalle: string;
+	pausa?: string;
+	motivoParaRetomar?: string;
+};
+
+/**
+ * La actividad del actor (ACTI-1), o `null` si no tiene. El sidebar ya no la muestra: cómo se ven las acciones largas y sus
+ * interrupciones queda para más adelante, según el tipo de acción.
+ */
+export function describirActividad(actor: Entidad): ActividadMostrada | null {
 	const { actividad } = actor;
 	if (!actividad) return null;
 	const { verbo, gerundio } = Actividades.nombres(actividad);
@@ -52,12 +65,6 @@ function detalleDelProgreso(progreso: Progreso): string {
 		// Viajar (MAPV-5 de `specs/archivo/mapa-del-mundo.md`).
 		case 'camino': return `${ progreso.restante } ${ progreso.restante === 1 ? 'step' : 'steps' } left`;
 	}
-}
-
-export function sonLaMismaActividad(a: ActividadMostrada | null, b: ActividadMostrada | null): boolean {
-	if (a === null || b === null) return a === b;
-	return a.nombre === b.nombre && a.enCurso === b.enCurso && a.porcentaje === b.porcentaje && a.detalle === b.detalle
-		&& a.pausa === b.pausa && a.motivoParaRetomar === b.motivoParaRetomar;
 }
 
 function mayuscula(texto: string): string {

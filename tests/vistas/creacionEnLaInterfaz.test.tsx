@@ -40,7 +40,7 @@ describe('lo que da cada trasfondo (CRI-3)', () => {
 	test('el cazador | lo puesto primero, las skills y las recetas', () => {
 		expect(describirTrasfondo(RegistroDeTrasfondos.obtener('cazador'))).toEqual([
 			'Starts with: a short bow (worn), 20 arrows and a stone knife.',
-			'Skills: bows 1.',
+			'Skills: bows 1, stealth 1.',
 			'Knows how to make: arrows.',
 		]);
 	});
@@ -242,7 +242,7 @@ describe('el personaje en el juego (CRI-4)', () => {
 
 		expect(lineas.map(({ grupo }) => grupo).slice(0, 2)).toEqual(['Race', 'Background']);
 		expect(lineas[1]).toMatchObject({ texto: 'Hunter' });
-		expect(lineas[1].detalle).toContain('Skills: bows 1.');
+		expect(lineas[1].detalle).toContain('Skills: bows 1, stealth 1.');
 	});
 
 });

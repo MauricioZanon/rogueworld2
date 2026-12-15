@@ -324,3 +324,44 @@ describe('la velocidad de las actividades (RIT-4)', () => {
 	});
 
 });
+
+describe('los efectos del tiempo en el mapa', () => {
+
+	afterEach(() => {
+		localStorage.clear();
+		recargar();
+	});
+
+	test('por defecto | se ven, y no se guarda nada', () => {
+		recargar();
+
+		expect(Opciones.efectosDelTiempo()).toBe(true);
+		expect(guardado()).toBeNull();
+	});
+
+	test('apagarlos | se guarda con la pantalla y sobrevive a recargar', () => {
+		Opciones.cambiarEfectosDelTiempo(false);
+
+		expect(guardado()).toEqual({ version: 1, teclas: {}, pantalla: { efectosDelTiempo: false } });
+		recargar();
+		expect(Opciones.efectosDelTiempo()).toBe(false);
+	});
+
+	test('volver a prenderlos | es el valor por defecto: no se guarda', () => {
+		Opciones.cambiarEfectosDelTiempo(false);
+		Opciones.cambiarEfectosDelTiempo(true);
+
+		expect(guardado()).toEqual({ version: 1, teclas: {} });
+	});
+
+	test('uno guardado que no es true ni false | se ignora con un aviso; lo demás se sigue usando', () => {
+		localStorage.setItem(CLAVE_OPCIONES, JSON.stringify({ version: 1, pantalla: { tamañoTexto: 125, efectosDelTiempo: 'no' } }));
+
+		recargar();
+
+		expect(Opciones.efectosDelTiempo()).toBe(true);
+		expect(Opciones.tamañoDelTexto()).toBe(125);
+		expect(aviso).toHaveBeenCalledWith(expect.stringMatching(/efectos del tiempo/));
+	});
+
+});

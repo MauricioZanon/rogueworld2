@@ -11,6 +11,7 @@ import { calcularFOV, veElTile } from '../../../src/utils/FOV/FOV';
 import RNG from '../../../src/utils/RNG/RNG';
 import { actorEn, conVida, distancia, dondeEsta, excavarArea, levantarPared, local, tile, turno } from './mapaDePrueba';
 import { conTodoIluminado } from '../../luzDePrueba';
+import { yaLoDescubrio } from '../../sigiloDePrueba';
 
 conTodoIluminado();
 
@@ -95,7 +96,7 @@ describe('el arquero (ADI-2)', () => {
 	});
 
 	test('ve al jugador desde idle | pasa a combate y le dispara en el mismo turno', () => {
-		const arquero = actorEn('goblin_arquero', 7, 3);
+		const arquero = yaLoDescubrio(actorEn('goblin_arquero', 7, 3));
 		verDesdeElJugador();
 
 		turno(arquero);

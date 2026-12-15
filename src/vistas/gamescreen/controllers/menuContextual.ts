@@ -10,7 +10,7 @@ import { PuntoEnElMapa, useStore } from '../../../store/store';
 import { EventManager } from '../../../utils/event-manager/eventManager';
 import { Opcion } from '../../componentes/ListaDeOpciones';
 import { describirParaElJugador } from '../utils/describirTile';
-import { PARTIDA_TERMINADA, avisar, intentar, mirar } from './accionesDelJugador';
+import { PARTIDA_TERMINADA, alternarSigilo, avisar, intentar, mirar } from './accionesDelJugador';
 import { abrirContenedores } from './controlContenedores';
 import { abrirInventario } from './controlInventario';
 import { IdComando, teclaVisible, teclasDe } from './teclas';
@@ -41,6 +41,7 @@ const COMANDO_DE_ACCION: Partial<Record<IdAccion, IdComando>> = {
 	subir: 'subir',
 	bajar: 'bajar',
 	esperar: 'esperar',
+	sigilo: 'sigilo',
 	mirar: 'mirar',
 };
 
@@ -140,6 +141,11 @@ export function elegirDelMenu(posicion: PosicionLocal, id: IdOpcionDelMenu): voi
 	cerrarMenuContextual();
 	if (id === 'mirar') {
 		if (!EventManager.partidaTerminada()) mirar(posicion);
+		return;
+	}
+	// Un modo, no una acción: no corta el camino ni la actividad (SIGI-1 de `specs/archivo/sigilo.md`).
+	if (id === 'sigilo') {
+		alternarSigilo();
 		return;
 	}
 	if (id === 'arrojar') {

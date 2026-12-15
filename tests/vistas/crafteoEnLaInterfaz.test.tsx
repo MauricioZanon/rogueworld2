@@ -24,7 +24,7 @@ import { COMANDOS_DEL_MENU, motivosDelMenuDeAcciones } from '../../src/vistas/ga
 import { GRUPO_FALTA, GRUPO_SE_PUEDE, recetasParaLaPantalla } from '../../src/vistas/gamescreen/controllers/controlCrafteo';
 import PlayerViewController from '../../src/vistas/gamescreen/controllers/PlayerViewController';
 import { teclasDe } from '../../src/vistas/gamescreen/controllers/teclas';
-import { actividadParaElSidebar } from '../../src/vistas/gamescreen/utils/describirActividad';
+import { describirActividad } from '../../src/vistas/gamescreen/utils/describirActividad';
 import { vistaDelPersonaje } from '../../src/vistas/gamescreen/utils/describirPersonaje';
 import { escucharActividades } from '../../src/vistas/gamescreen/utils/mensajesDeActividades';
 import { escucharCrafteos, mensajeDeCrafteo } from '../../src/vistas/gamescreen/utils/mensajesDeCrafteo';
@@ -363,7 +363,7 @@ describe('el panel y la consola (CRI-4)', () => {
 		teclear('m');
 		teclear('Enter');
 
-		expect(actividadParaElSidebar(jugador).nombre).toBe('Making a stone knife');
+		expect(describirActividad(jugador).nombre).toBe('Making a stone knife');
 	});
 
 	test('ver un goblin | la consola dice qué dejó de hacer y por qué', () => {
@@ -378,7 +378,7 @@ describe('el panel y la consola (CRI-4)', () => {
 		EventManager.avanzar({ pasosDeActividad: 5 });
 
 		expect(mensajes()).toContain('You stop making a stone knife: you see a goblin.');
-		expect(actividadParaElSidebar(jugador).nombre).toBe('Make a stone knife');
+		expect(describirActividad(jugador).nombre).toBe('Make a stone knife');
 	});
 
 	test.each([

@@ -1,4 +1,4 @@
-import { DIAS_POR_ESTACION, fechaDelJuego, textoDeLaFecha } from '../../../src/utils/tiempo/calendario';
+import { DIAS_POR_ESTACION, fechaDelJuego, momentoDelDia, textoDeLaFecha } from '../../../src/utils/tiempo/calendario';
 import { Tiempo } from '../../../src/utils/tiempo/Tiempo';
 
 /** El calendario y las estaciones (spec `specs/archivo/clima-y-temperatura.md`, punto 1). */
@@ -46,6 +46,29 @@ describe('el texto de la fecha (CAL-3)', () => {
 
 	test('desde el segundo año | con el año', () => {
 		expect(textoDeLaFecha({ año: 2, estacion: 'invierno', dia: 3 })).toBe('Winter, day 3, year 2');
+	});
+
+});
+
+describe('el momento del día (sidebar)', () => {
+
+	test('cada tramo | noche, amanecer, mañana, tarde y atardecer, como la luz natural', () => {
+		expect(momentoDelDia(0)).toBe('Night');
+		expect(momentoDelDia(4.99)).toBe('Night');
+		expect(momentoDelDia(5)).toBe('Dawn');
+		expect(momentoDelDia(8)).toBe('Morning');
+		expect(momentoDelDia(12)).toBe('Afternoon');
+		expect(momentoDelDia(18)).toBe('Dusk');
+		expect(momentoDelDia(21)).toBe('Night');
+		expect(momentoDelDia(23.99)).toBe('Night');
+	});
+
+	test('el reloj | al empezar es la tarde; nueve horas después, de noche', () => {
+		expect(momentoDelDia()).toBe('Afternoon');
+
+		Tiempo.avanzar(9 * HORA);
+
+		expect(momentoDelDia()).toBe('Night');
 	});
 
 });

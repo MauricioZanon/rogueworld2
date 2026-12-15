@@ -28,6 +28,7 @@ export function climaParaElSidebar(actor: Entidad): ClimaMostrado | null {
 export function queHaceElTiempo(tipo: Readonly<TipoDeTiempo>): string {
 	const frases: string[] = [];
 	if (Number.isFinite(tipo.alcance)) frases.push(`You can see only ${ tipo.alcance } tiles.`);
+	if (tipo.luz < 1) frases.push(`Sunlight is ${ Math.round((1 - tipo.luz) * 100) }% dimmer.`);
 	if (tipo.apagaElFuego) frases.push('Fires go out and won\'t start.');
 	if (tipo.moja) frases.push('You get wet.');
 	if (tipo.movimiento > 1) frases.push(`Moving takes ${ tipo.movimiento } times longer.`);

@@ -1,7 +1,7 @@
 import { VentanaAbierta, useStore } from '../../../store/store';
 import { EventManager } from '../../../utils/event-manager/eventManager';
 import {
-	alternarLuz, beberAgua, cerrarPuerta, desarmarCerca, dormir, intentarAqui, mirar, moverse, prenderFuego, recogerAqui, recolectarCerca, retomarActividad
+	alternarLuz, alternarSigilo, beberAgua, cerrarPuerta, desarmarCerca, dormir, intentarAqui, mirar, moverse, prenderFuego, recogerAqui, recolectarCerca, retomarActividad
 } from './accionesDelJugador';
 import { empezarADisparar } from './apuntar';
 import { abrirContenedores } from './controlContenedores';
@@ -66,6 +66,8 @@ export const COMANDOS: Readonly<Record<IdComando, Comando>> = {
 	cerrar: { id: 'cerrar', nombre: 'Close a door', grupo: 'Actions', ejecutar: cerrarPuerta },
 	subir: { id: 'subir', nombre: 'Go up', grupo: 'Actions', ejecutar: () => intentarAqui('subir') },
 	bajar: { id: 'bajar', nombre: 'Go down', grupo: 'Actions', ejecutar: () => intentarAqui('bajar') },
+	// El modo sigiloso (SIGI-1 de `specs/archivo/sigilo.md`): andando sigiloso, el menú de acciones lo llama `Stop sneaking` (`nombreEnElMenu`).
+	sigilo: { id: 'sigilo', nombre: 'Sneak', grupo: 'Actions', ejecutar: alternarSigilo },
 	hechizo_1: hechizoDeLaBarra(1),
 	hechizo_2: hechizoDeLaBarra(2),
 	hechizo_3: hechizoDeLaBarra(3),

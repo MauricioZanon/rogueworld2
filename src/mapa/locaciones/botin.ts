@@ -36,6 +36,7 @@ const BOTIN: { desde: number, id: IdEntidad, cantidad?: [number, number] }[] = [
 	{ desde: 2, id: 'pergamino_piel_de_piedra' as IdEntidad },
 	{ desde: 2, id: 'pergamino_aturdir' as IdEntidad },
 	{ desde: 2, id: 'pergamino_debilitar' as IdEntidad },
+	{ desde: 2, id: 'pergamino_velo_de_sombras' as IdEntidad },
 	{ desde: 3, id: 'pergamino_rafaga_de_escarcha' as IdEntidad },
 	{ desde: 3, id: 'pergamino_purificar' as IdEntidad },
 	{ desde: 3, id: 'pergamino_temblor' as IdEntidad },

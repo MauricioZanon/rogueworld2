@@ -1,5 +1,4 @@
 import { PosicionLocal } from '../../mapa/Posicion';
-import type Tile from '../../mapa/Tile';
 import { Eventos } from '../../utils/eventos/Eventos';
 import { Efectos } from '../efectos/Efectos';
 import Entidad from '../Entidad';
@@ -64,7 +63,7 @@ export type Actividad = {
 	/** Viajar: cuántos pasos tenía el camino al empezar (spec `specs/archivo/mapa-del-mundo.md`, MAPV-5). */
 	total?: number;
 	/** Viajar: el camino que sigue. No se guarda: se recalcula al retomar o al cargar (MAPV-4). */
-	camino?: Tile[];
+	camino?: PosicionLocal[];
 	/** Lo que veía el actor en su paso anterior. No se guarda: se vuelve a tomar en el primer paso. */
 	vigilancia?: Observacion;
 	/** El umbral de cada necesidad en su paso anterior (`Necesidades.nivel`). No se guarda, como la vigilancia. */
@@ -119,6 +118,11 @@ export type DefinicionDeActividad = {
 	silenciosaAlTerminar?: true;
 	/** Cuántas veces más pasos por llamada a `EventManager.avanzar` que las demás (dormir es largo). Sin el campo, 1. */
 	aceleracion?: number;
+	/**
+	 * Da un paso por llamada a `EventManager.avanzar`, como el camino del clic, sin importar la velocidad de las actividades
+	 * de las opciones: viajar se ve caminar igual que ir a un tile con el mouse.
+	 */
+	alRitmoDelCamino?: true;
 };
 
 const DEFINICIONES: Readonly<Record<IdActividad, DefinicionDeActividad>> = {

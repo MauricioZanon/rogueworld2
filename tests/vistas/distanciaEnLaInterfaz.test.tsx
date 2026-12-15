@@ -23,10 +23,10 @@ import { motivosDelMenuDeAcciones } from '../../src/vistas/gamescreen/controller
 import PlayerViewController from '../../src/vistas/gamescreen/controllers/PlayerViewController';
 import { TECLAS_POR_DEFECTO, usarTeclas } from '../../src/vistas/gamescreen/controllers/teclas';
 import { describirItem } from '../../src/vistas/gamescreen/utils/describirItem';
-import { combateParaElSidebar } from '../../src/vistas/gamescreen/utils/describirEquipo';
+import { resumenDeCombate } from '../../src/vistas/gamescreen/utils/describirEquipo';
 import { textoDeAtaque } from '../../src/vistas/gamescreen/utils/mensajesDeCombate';
 import { escucharItems } from '../../src/vistas/gamescreen/utils/mensajesDeItems';
-import { sincronizarTooltip } from '../../src/vistas/gamescreen/utils/tooltip';
+import { registrarMovimientoDelPuntero, sincronizarTooltip } from '../../src/vistas/gamescreen/utils/tooltip';
 import { conTodoIluminado } from '../luzDePrueba';
 
 conTodoIluminado();
@@ -75,6 +75,8 @@ beforeEach(() => {
 });
 
 describe('el tooltip con un arma a distancia (DII-1)', () => {
+
+	beforeEach(() => registrarMovimientoDelPuntero());
 
 	test('con el arco, sobre un goblin lejano | anticipa el disparo y tiene la trayectoria', () => {
 		ponerEquipo(jugador, EntidadFactory.crearItem('arco_corto'));
@@ -135,25 +137,25 @@ describe('el sidebar (DII-2, DII-6)', () => {
 	});
 
 	test('el disparo del arma | Ranged 3–7 (10 arrows), sin flechas (no arrows) y sin arco, nada', () => {
-		expect(combateParaElSidebar(jugador).distancia).toBeUndefined();
+		expect(resumenDeCombate(jugador).distancia).toBeUndefined();
 
 		ponerEquipo(jugador, EntidadFactory.crearItem('arco_corto'));
 
-		expect(combateParaElSidebar(jugador).distancia).toBe('Ranged 3–7 (no arrows)');
+		expect(resumenDeCombate(jugador).distancia).toBe('Ranged 3–7 (no arrows)');
 
 		darle('flecha', 10);
 
-		expect(combateParaElSidebar(jugador).distancia).toBe('Ranged 3–7 (10 arrows)');
+		expect(resumenDeCombate(jugador).distancia).toBe('Ranged 3–7 (10 arrows)');
 	});
 
-	test('el sidebar muestra el disparo', () => {
-		renderizarSidebar();
+	test('la ventana de equipo muestra el disparo', () => {
+		ponerEquipo(jugador, EntidadFactory.crearItem('arco_corto'));
+		darle('flecha', 10);
+		render(<MemoryRouter><CapaDeVentanas /></MemoryRouter>);
 
-		act(() => useStore.getState().setCombateJugador({
-			ataque: 'Attack 1–2 (short bow)', armadura: 'Armor 0', explicacionArmadura: '', distancia: 'Ranged 3–7 (10 arrows)',
-		}));
+		act(() => useStore.getState().setVentana({ tipo: 'equipo' }));
 
-		expect(screen.getByText('Ranged 3–7 (10 arrows)')).toBeInTheDocument();
+		expect(within(screen.getByRole('dialog', { name: 'Equipment' })).getByText('Ranged 3–7 (10 arrows)')).toBeInTheDocument();
 	});
 
 });

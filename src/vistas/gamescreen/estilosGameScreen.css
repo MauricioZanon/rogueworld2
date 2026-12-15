@@ -93,8 +93,28 @@
     background-color: black;
 }
 
+/* El estado del jugador, arriba: compacto, varias cosas por línea, para que la consola tenga más lugar. */
+.estado-jugador {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 4px 3%;
+    line-height: 1.25;
+}
+
+.linea-del-sidebar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 0.75rem;
+}
+
 .mana-jugador {
     color: #9ab8ff;
+}
+
+.lugar-jugador,
+.momento-del-dia {
+    color: #ccc;
 }
 
 .partida-terminada {
@@ -184,13 +204,6 @@
 
 /* STATS DEL JUGADOR: la marca (▲/▼) dice lo mismo que el color, para no depender solo de él */
 
-.stats-jugador {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.25rem 0.75rem;
-    margin: 0.25rem 0;
-}
-
 .stat {
     cursor: help;
 }
@@ -205,22 +218,11 @@
 
 /* EFECTOS DEL JUGADOR: los perjudiciales llevan además la marca "!" en el texto */
 
-.efectos-jugador {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.25rem 0.75rem;
-    margin: 0.25rem 0;
-}
-
 .efecto {
     cursor: help;
 }
 
 /* NECESIDADES DEL JUGADOR (hambre, sed, cansancio): el estado también va en el texto, y los graves llevan "!" */
-.necesidades-jugador {
-    margin: 0.25rem 0;
-}
-
 .necesidad {
     cursor: help;
 }
@@ -246,60 +248,9 @@
     color: #e77;
 }
 
-/* ACTIVIDAD DEL JUGADOR (descansar...): pausada, el estado también se dice en el texto, no solo con el color */
-
-.actividad {
-    margin: 0.25rem 3%;
-    padding: 0.25rem 0.5rem;
-    border: 1px solid #555;
-    border-radius: 4px;
-}
-
-.actividad-titulo {
-    font-weight: bold;
-}
-
-.actividad-pausa,
-.actividad-motivo {
-    color: #e9b96e;
-}
-
-.actividad-progreso {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-}
-
-.barra-de-progreso {
-    flex: 1;
-    height: 0.6rem;
-    background-color: #222;
-    border: 1px solid #555;
-}
-
-.barra-de-progreso-relleno {
-    height: 100%;
-    background-color: #6d6;
-}
-
-.barra-de-progreso-relleno.pausada {
-    background-color: #888;
-}
-
-.actividad-detalle {
-    color: #bbb;
-}
-
-.actividad-botones {
-    display: flex;
-    gap: 0.5rem;
-    margin-top: 0.25rem;
-}
-
 /* ITEMS */
 
 .items-aqui {
-    margin: 4px 3%;
     color: #ddd;
 }
 
@@ -335,10 +286,6 @@
 
 .equipo-vacia {
     color: #666;
-}
-
-.combate-jugador {
-    color: #cfc8a8;
 }
 
 /* CONSOLA */
@@ -378,6 +325,21 @@
 
 .mensaje-consola {
     font-size: 0.875rem;
+}
+
+/* Los mensajes de un turno del jugador, separados del turno anterior por una línea. */
+.turno-consola {
+    padding: 2px 0;
+    border-bottom: 1px solid #333;
+}
+
+.turno-consola:last-child {
+    border-bottom: none;
+}
+
+/* Los turnos anteriores, más apagados: lo del último turno resalta. */
+.turno-anterior {
+    opacity: 0.6;
 }
 /* TOOLTIP (lo que hay en el tile bajo el mouse): encima del canvas, sin recibir eventos. */
 

@@ -10,12 +10,29 @@ import { TAMAÑO_CHUNK } from '../Chunk';
 
 export type Clima = Record<CampoDelClima, number>;
 
-/** La frecuencia de los campos del clima: una región mide del orden de 10 chunks. */
-export const FRECUENCIA_DEL_CLIMA = 0.004;
 /** El canal de `RNG.getRuidoSuave` de cada campo. */
 const CANALES_DEL_CLIMA: Record<CampoDelClima, number> = { altitud: 1, temperatura: 2, humedad: 3 };
-/** El desvío estándar del ruido suave (medido sobre muchas semillas): con él se pasa a percentiles. */
-const DESVIO_DEL_RUIDO_SUAVE = 0.1454;
+
+/** El ruido de un campo del clima: su frecuencia, su forma y el desvío estándar de esa forma (con él se pasa a percentiles). */
+export interface RuidoDelCampo {
+	frecuencia: number;
+	octavas: number;
+	persistencia: number;
+	/** Medido sobre muchas semillas: cambia con las octavas y la persistencia. */
+	desvio: number;
+}
+
+/**
+ * El ruido de cada campo. Las octavas altas dejaban, cerca de un umbral, manchas de un chunk de un bioma en medio de otro
+ * muy distinto (un chunk de tundra en un bosque). La altitud (costa, lago, colinas, montaña) y la temperatura (tundra)
+ * deciden los biomas que más contrastan, así que tienen menos detalle chico: una región mide del orden de 20 chunks. La
+ * humedad pasa por biomas parecidos (pradera, bosque, bosque profundo, pantano) y conserva algo más de detalle.
+ */
+export const RUIDO_DEL_CLIMA: Readonly<Record<CampoDelClima, Readonly<RuidoDelCampo>>> = {
+	altitud: { frecuencia: 0.002, octavas: 2, persistencia: 0.25, desvio: 0.1822 },
+	temperatura: { frecuencia: 0.0018, octavas: 1, persistencia: 0.5, desvio: 0.2209 },
+	humedad: { frecuencia: 0.0025, octavas: 2, persistencia: 0.35, desvio: 0.1735 },
+};
 
 /** El clima cerca del inicio: una pradera templada, lejos de todos los umbrales. */
 export const CLIMA_DEL_INICIO: Readonly<Clima> = Object.freeze({ altitud: 0.5, temperatura: 0.5, humedad: 0.25 });
@@ -43,7 +60,7 @@ export function climaEn(x: number, y: number): Clima {
  * Cada cuántos tiles se calcula el clima del ruido; en el medio se interpola. El clima cambia a escala de cientos de
  * tiles, así que la diferencia no se nota, y generar un chunk calcula 36 puntos en vez de 625.
  */
-const PASO_DE_LA_REJILLA = 5;
+export const PASO_DE_LA_REJILLA = 5;
 /** Cuántos puntos de la rejilla se guardan como mucho antes de vaciar la caché. */
 const MAXIMO_EN_CACHE = 50000;
 /** Los puntos de la rejilla ya calculados, de la semilla con que se calcularon. */
@@ -77,14 +94,14 @@ function puntoDeLaRejilla(gx: number, gy: number): Clima {
 	const clave = `${ gx },${ gy }`;
 	let punto = cache.puntos.get(clave);
 	if (!punto) {
-		const x = gx * PASO_DE_LA_REJILLA * FRECUENCIA_DEL_CLIMA;
-		const y = gy * PASO_DE_LA_REJILLA * FRECUENCIA_DEL_CLIMA;
-		const campo = (canal: number): number => percentil(RNG.getRuidoSuave(canal, x, y), DESVIO_DEL_RUIDO_SUAVE);
-		punto = {
-			altitud: campo(CANALES_DEL_CLIMA.altitud),
-			temperatura: campo(CANALES_DEL_CLIMA.temperatura),
-			humedad: campo(CANALES_DEL_CLIMA.humedad),
+		const x = gx * PASO_DE_LA_REJILLA;
+		const y = gy * PASO_DE_LA_REJILLA;
+		const campo = (nombre: CampoDelClima): number => {
+			const { frecuencia, octavas, persistencia, desvio } = RUIDO_DEL_CLIMA[nombre];
+			const valor = RNG.getRuidoSuave(CANALES_DEL_CLIMA[nombre], x * frecuencia, y * frecuencia, { octavas, persistencia });
+			return percentil(valor, desvio);
 		};
+		punto = { altitud: campo('altitud'), temperatura: campo('temperatura'), humedad: campo('humedad') };
 		cache.puntos.set(clave, punto);
 	}
 	return punto;

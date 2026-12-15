@@ -492,6 +492,19 @@
 		]
 	},
 	{
+		"id": "velado",
+		"nombre": "veiled",
+		"descripcion": "Shadows cling to you, hiding you: +6 stealth.",
+		"duracion": 600,
+		"modificadores": [
+			{
+				"stat": "sigilo",
+				"tipo": "suma",
+				"valor": 6
+			}
+		]
+	},
+	{
 		"id": "debilitado",
 		"nombre": "enfeebled",
 		"descripcion": "Your strength drains away: -3 strength.",

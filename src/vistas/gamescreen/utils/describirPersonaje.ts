@@ -23,10 +23,11 @@ import { trasfondoDe } from '../../../entidades/trasfondos/trasfondos';
  * `specs/archivo/traits.md`; el trasfondo, CRI-4 de `specs/archivo/creacion-de-personaje.md`; la reputación, ALDI-6 de
  * `specs/archivo/aldeas-npc-y-comercio.md`).
  */
-export const GRUPOS_DEL_PERSONAJE = ['Race', 'Background', 'Traits', 'Reputation', 'Attributes', 'Combat', 'Other', 'Skills', 'Spells'] as const;
+export const GRUPOS_DEL_PERSONAJE = ['Race', 'Background', 'Traits', 'Reputation', 'Attributes', 'Combat', 'Stealth', 'Other', 'Skills', 'Spells'] as const;
 export type GrupoDelPersonaje = typeof GRUPOS_DEL_PERSONAJE[number];
 
 const STATS_DE_COMBATE: readonly Stat[] = ['punteria', 'esquiva', 'armadura', 'critico'];
+const STATS_DE_SIGILO: readonly Stat[] = ['sigilo', 'percepcion'];
 const OTROS_STATS: readonly Stat[] = ['saludMaxima', 'pesoMaximo', 'velocidad', 'rangoVision', 'visionEnLaOscuridad', 'aprendizaje', 'ritmoDeRecoleccion', 'forzarCerraduras', 'ritmoDeCrafteo', 'alerta', 'abrigo', 'manaMaximo', 'regeneracionDeMana', 'lanzarHechizos'];
 
 /** Qué hace cada stat, en una frase para el jugador. */
@@ -34,8 +35,8 @@ export const DESCRIPCIONES_DE_STATS: Record<Stat, string> = {
 	STR: 'Adds to the damage of your blows and to how much you can carry.',
 	DEX: 'Gives accuracy and dodge.',
 	INT: 'Makes you learn faster and cast spells better: gives learning, mana and spellcasting.',
-	CUN: 'Gives a higher chance of critical hits.',
-	WIS: 'Gives alertness (the chance of waking up when an enemy comes near), mana and mana recovery.',
+	CUN: 'Gives a higher chance of critical hits, and stealth: it helps you go unnoticed.',
+	WIS: 'Gives alertness (the chance of waking up when an enemy comes near), perception, mana and mana recovery.',
 	CON: 'Gives max health.',
 	saludMaxima: 'How much health you have when fully healed.',
 	pesoMaximo: 'How many kg you can carry, counting what you are wearing.',
@@ -55,6 +56,8 @@ export const DESCRIPCIONES_DE_STATS: Record<Stat, string> = {
 	manaMaximo: 'How much mana you have when it is full. Spells spend it.',
 	regeneracionDeMana: 'How much mana you recover each minute.',
 	lanzarHechizos: 'Your chance, in %, of casting a spell, before its difficulty: each school of magic adds to it only for its own spells.',
+	sigilo: 'How hard it is for enemies to notice you.',
+	percepcion: 'How quickly you notice someone sneaking around.',
 };
 
 /** Cuándo da su bonificación cada tipo de skill, al final de `Por nivel: ...`. */
@@ -97,6 +100,7 @@ export function vistaDelPersonaje(actor: Entidad): LineaDelPersonaje[] {
 		...lineasDeReputacion(actor),
 		...ATRIBUTOS.map((stat) => lineaDeStat(actor, stat, 'Attributes')),
 		...STATS_DE_COMBATE.map((stat) => lineaDeStat(actor, stat, 'Combat')),
+		...STATS_DE_SIGILO.map((stat) => lineaDeStat(actor, stat, 'Stealth')),
 		...OTROS_STATS.map((stat) => lineaDeStat(actor, stat, 'Other')),
 		...RegistroDeSkills.todas().map((skill) => lineaDeSkill(actor, skill)),
 		// Los hechizos que conoce (APHI-6 de `specs/archivo/aprender-hechizos.md`), con lo que se sabe de cada uno.

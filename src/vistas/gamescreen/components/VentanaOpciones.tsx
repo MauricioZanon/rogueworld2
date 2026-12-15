@@ -82,7 +82,10 @@ function velocidadVecina(sentido: 1 | -1): VelocidadDeActividades | null {
 	return VELOCIDADES_DE_ACTIVIDADES[i] ?? null;
 }
 
-type BotonDeOpcion = { sentido: 1 | -1; nombre: string; tecla: Tecla; motivo: string; deshabilitado: boolean };
+/** La tecla que muestra u oculta los efectos del tiempo en el mapa. */
+const EFECTOS_DEL_TIEMPO: Tecla = 'w';
+
+type BotonDeOpcion ={ sentido: 1 | -1; nombre: string; tecla: Tecla; motivo: string; deshabilitado: boolean };
 
 /** Una opción de la sección Pantalla: su valor y los botones para cambiarlo, con su tecla y el motivo en el extremo. */
 function FilaDeOpcion({ texto, botones, alCambiar }: { texto: string; botones: BotonDeOpcion[]; alCambiar: (sentido: 1 | -1) => void }): React.JSX.Element {
@@ -112,14 +115,17 @@ type PropsPantalla = {
 	alCambiarTamaño: (sentido: 1 | -1) => void;
 	velocidad: VelocidadDeActividades;
 	alCambiarVelocidad: (sentido: 1 | -1) => void;
+	efectos: boolean;
+	alCambiarEfectos: () => void;
 };
 
 /**
  * La sección Pantalla: el tamaño del texto de la interfaz (TAM-1) y la velocidad con que se ve pasar el mundo durante
- * una acción larga (RIT-4), cada uno con un botón para cada lado. Son botones y no una lista: dos listas en la ventana
- * se disputarían las flechas.
+ * una acción larga (RIT-4), cada uno con un botón para cada lado, y si el mapa muestra el tiempo que hace (la lluvia,
+ * la nieve, los relámpagos), con un botón que lo cambia. Son botones y no una lista: dos listas en la ventana se
+ * disputarían las flechas.
  */
-function SeccionPantalla({ tamaño, alCambiarTamaño, velocidad, alCambiarVelocidad }: PropsPantalla): React.JSX.Element {
+function SeccionPantalla({ tamaño, alCambiarTamaño, velocidad, alCambiarVelocidad, efectos, alCambiarEfectos }: PropsPantalla): React.JSX.Element {
 	return (
 		<section className="opciones-seccion">
 			<h3>Display</h3>
@@ -137,6 +143,13 @@ function SeccionPantalla({ tamaño, alCambiarTamaño, velocidad, alCambiarVeloci
 				botones={ [
 					{ sentido: -1, nombre: 'Slower', tecla: MAS_LENTA, motivo: 'It\'s already the slowest.', deshabilitado: velocidadVecina(-1) === null },
 					{ sentido: 1, nombre: 'Faster', tecla: MAS_RAPIDA, motivo: 'It\'s already the fastest.', deshabilitado: velocidadVecina(1) === null },
+				] }
+			/>
+			<FilaDeOpcion
+				texto={ `Weather effects (rain, snow, fog, lightning): ${ efectos ? 'on' : 'off' }` }
+				alCambiar={ alCambiarEfectos }
+				botones={ [
+					{ sentido: efectos ? -1 : 1, nombre: efectos ? 'Turn off' : 'Turn on', tecla: EFECTOS_DEL_TIEMPO, motivo: '', deshabilitado: false },
 				] }
 			/>
 		</section>
@@ -158,8 +171,8 @@ function PedirTecla({ id, motivo, alPulsar }: { id: IdComando; motivo?: string; 
 }
 
 /**
- * Las opciones (AYUDA-2, TAM-1, RIT-4): la sección Pantalla, con el tamaño del texto y la velocidad de las acciones
- * largas, y la sección Teclas. Se elige un comando y, en sus teclas, se agrega una (el juego
+ * Las opciones (AYUDA-2, TAM-1, RIT-4): la sección Pantalla, con el tamaño del texto, la velocidad de las acciones
+ * largas y los efectos del tiempo, y la sección Teclas. Se elige un comando y, en sus teclas, se agrega una (el juego
  * pide que se pulse) o se quita una. Si la tecla es de otro comando, pide confirmación para moverla; restaurar las de
  * por defecto, también. Cada cambio se usa enseguida y se guarda. Escape vuelve al paso anterior; en la lista de
  * comandos, cierra la ventana, como la tecla de las opciones.
@@ -189,6 +202,14 @@ export default function VentanaOpciones(): React.JSX.Element {
 		if (nueva === null) return;
 		Opciones.cambiarVelocidadDeActividades(nueva);
 		setVelocidad(Opciones.velocidadDeActividades());
+	}
+
+	const [efectos, setEfectos] = useState(Opciones.efectosDelTiempo());
+
+	/** Muestra u oculta los efectos del tiempo en el mapa. Se guarda. */
+	function cambiarEfectos(): void {
+		Opciones.cambiarEfectosDelTiempo(!Opciones.efectosDelTiempo());
+		setEfectos(Opciones.efectosDelTiempo());
 	}
 
 	const comandos = opcionesDeComandos();
@@ -265,10 +286,21 @@ export default function VentanaOpciones(): React.JSX.Element {
 					cambiarVelocidad(tecla === MAS_RAPIDA ? 1 : -1);
 					return true;
 				}
+				if (tecla === EFECTOS_DEL_TIEMPO) {
+					cambiarEfectos();
+					return true;
+				}
 				return false;
 			} }
 		>
-			<SeccionPantalla tamaño={ tamañoDelTexto } alCambiarTamaño={ cambiarTamaño } velocidad={ velocidad } alCambiarVelocidad={ cambiarVelocidad } />
+			<SeccionPantalla
+				tamaño={ tamañoDelTexto }
+				alCambiarTamaño={ cambiarTamaño }
+				velocidad={ velocidad }
+				alCambiarVelocidad={ cambiarVelocidad }
+				efectos={ efectos }
+				alCambiarEfectos={ cambiarEfectos }
+			/>
 			<section className="opciones-seccion">
 				<h3>Keys</h3>
 				{ seccionDeTeclas() }

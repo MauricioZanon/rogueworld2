@@ -15,8 +15,14 @@ export type VisionComp = DatosVision & {
 	/** El brillo (de 0 a 1) con que se ve cada tile visible: solo para dibujarlo. */
 	brillo?: Map<Tile, number>,
 
-	/** La luz con que se calculó (la versión de `FuentesDeLuz`, la luz natural y el alcance de la vista): si cambió, hay que recalcular. */
-	luzCalculada?: { version: number, natural: number, alcance?: number },
+	/** La luz natural de cada tile del campo visual, con el tiempo que hacía en él: para saber si cambió a lo lejos. */
+	naturales?: Map<Tile, number>,
+
+	/**
+	 * La luz con que se calculó (la versión de `FuentesDeLuz`, la luz natural donde está y el alcance de la vista): si cambió,
+	 * hay que recalcular. `minuto` es la última vez que se miró el tiempo a lo lejos.
+	 */
+	luzCalculada?: { version: number, natural: number, alcance?: number, minuto?: number },
 
 	/**
 	 * Los tiles que se vieron alguna vez, con el símbolo que tenían la última vez que se vieron (el item de arriba, la

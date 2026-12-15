@@ -1,11 +1,12 @@
 import Acciones from '../acciones/Acciones';
 import Entidad from '../Entidad';
 import AIState from './AIState';
+import { investigar } from './investigar';
 import { enemigoALaVista, entrarEnCombate } from './percepcion';
 
 /**
  * Espera en su lugar (`quieto`), como un esqueleto en su nicho. Si ve a un enemigo, pasa a su estado de combate y
- * actúa con él en el mismo turno.
+ * actúa con él en el mismo turno. Si sospecha del jugador, va a investigar (`investigar`, SIGR-3 de `specs/archivo/sigilo.md`).
  */
 export default class QuietoAI implements AIState {
 
@@ -15,7 +16,7 @@ export default class QuietoAI implements AIState {
 		if (enemigo) {
 			return entrarEnCombate(entidad, enemigo);
 		}
-		return Acciones.esperar(entidad);
+		return investigar(entidad) ?? Acciones.esperar(entidad);
 	}
 
 }

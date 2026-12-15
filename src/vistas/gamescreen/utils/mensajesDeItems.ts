@@ -5,7 +5,8 @@ import type Item from '../../../entidades/Item';
 import Mapa from '../../../mapa/Mapa';
 import { useStore } from '../../../store/store';
 import { Eventos } from '../../../utils/eventos/Eventos';
-import { MensajeConsola } from './MensajeConsola';
+import { resalte, resalteDeActor, resalteDeItem } from './coloresDeConsola';
+import { COLORES_CONSOLA, MensajeConsola, Resalte } from './MensajeConsola';
 
 /** El verbo de cada uso en segunda persona, para la consola (`You eat: bread.`). */
 const VERBOS_EN_SEGUNDA_PERSONA: Record<VerboDeUso, string> = { comer: 'You eat', beber: 'You drink', usar: 'You use' };
@@ -24,33 +25,36 @@ export function escucharItems(): () => void {
 	const dejarDeEscucharRecoger = Eventos.suscribir('recoger', ({ actor, item, cantidad, tile }) => {
 		const contenedor = contenedorDe(tile);
 		const verbo = contenedor ? `You take from the ${ contenedor.nombreComp.nombre }` : 'You pick up';
-		avisarSiEsElJugador(actor, `${ verbo }: ${ item.nombreConCantidad(cantidad) }.`);
+		avisarSiEsElJugador(actor, `${ verbo }: ${ item.nombreConCantidad(cantidad) }.`, [resalteDeItem(item.nombreConCantidad(cantidad))]);
 	});
 	const dejarDeEscucharSoltar = Eventos.suscribir('soltar', ({ actor, item, cantidad, tile }) => {
 		const contenedor = contenedorDe(tile);
 		const verbo = contenedor ? `You put in the ${ contenedor.nombreComp.nombre }` : 'You drop';
-		avisarSiEsElJugador(actor, `${ verbo }: ${ item.nombreConCantidad(cantidad) }.`);
+		avisarSiEsElJugador(actor, `${ verbo }: ${ item.nombreConCantidad(cantidad) }.`, [resalteDeItem(item.nombreConCantidad(cantidad))]);
 	});
 	const dejarDeEscucharEquipar = Eventos.suscribir('equipar', ({ actor, item, quitados }) => {
 		const nombres = quitados.map((quitado) => quitado.nombreComp.nombre).join(', ');
-		avisarSiEsElJugador(actor, `You equip: ${ item.nombreComp.nombre }${ nombres ? ` (you remove: ${ nombres })` : '' }.`);
+		avisarSiEsElJugador(actor, `You equip: ${ item.nombreComp.nombre }${ nombres ? ` (you remove: ${ nombres })` : '' }.`,
+			[item, ...quitados].map((uno) => resalteDeItem(uno.nombreComp.nombre)));
 	});
 	const dejarDeEscucharDesequipar = Eventos.suscribir('desequipar', ({ actor, item }) => {
-		avisarSiEsElJugador(actor, `You remove: ${ item.nombreComp.nombre }.`);
+		avisarSiEsElJugador(actor, `You remove: ${ item.nombreComp.nombre }.`, [resalteDeItem(item.nombreComp.nombre)]);
 	});
 	const dejarDeEscucharUsar = Eventos.suscribir('usar', ({ actor, item, verbo, curado, objetivo }) => {
 		const { player } = useStore.getState();
 		if (actor !== player) {
-			avisarSiLoVe(actor, textoDeUsoAjeno(actor, item, verbo, objetivo));
+			avisarSiLoVe(actor, textoDeUsoAjeno(actor, item, verbo, objetivo),
+				[resalteDeActor(actor, player), resalteDeActor(objetivo, player), resalteDeItem(item.nombreConCantidad(1))]);
 			return;
 		}
 		const vida = Math.round(curado);
 		const recupera = vida > 0 ? ` You recover ${ vida } health.` : '';
-		avisarSiEsElJugador(actor, `${ VERBOS_EN_SEGUNDA_PERSONA[verbo] }: ${ item.nombreConCantidad(1) }.${ recupera }`);
+		avisarSiEsElJugador(actor, `${ VERBOS_EN_SEGUNDA_PERSONA[verbo] }: ${ item.nombreConCantidad(1) }.${ recupera }`,
+			[resalteDeItem(item.nombreConCantidad(1)), resalte(`${ vida } health`, COLORES_CONSOLA.curacion)]);
 	});
 	// Lo que arroja a alguien lo cuenta el mensaje del ataque; a un tile vacío, este.
 	const dejarDeEscucharArrojar = Eventos.suscribir('arrojar', ({ actor, item, objetivo }) => {
-		if (!objetivo) avisarSiEsElJugador(actor, `You throw the ${ item.nombreComp.nombre }.`);
+		if (!objetivo) avisarSiEsElJugador(actor, `You throw the ${ item.nombreComp.nombre }.`, [resalteDeItem(item.nombreComp.nombre)]);
 	});
 	return () => {
 		dejarDeEscucharArrojar();
@@ -62,10 +66,11 @@ export function escucharItems(): () => void {
 	};
 }
 
-function avisarSiEsElJugador(actor: Entidad, texto: string): void {
+/** Con los items (y la vida que recupera) resaltados (COLC-3 de `specs/archivo/mejoras-de-interfaz.md`). */
+function avisarSiEsElJugador(actor: Entidad, texto: string, resaltes: (Resalte | null)[]): void {
 	const { player, agregarMensajeALaConsola } = useStore.getState();
 	if (actor === player) {
-		agregarMensajeALaConsola(MensajeConsola.aviso(texto));
+		agregarMensajeALaConsola(MensajeConsola.resaltado(texto, resaltes));
 	}
 }
 
@@ -83,8 +88,8 @@ function conArticulo(nombre: string): string {
 }
 
 /** Avisa si el jugador ve el tile del actor. */
-function avisarSiLoVe(actor: Entidad, texto: string): void {
+function avisarSiLoVe(actor: Entidad, texto: string, resaltes: (Resalte | null)[]): void {
 	const { player, agregarMensajeALaConsola } = useStore.getState();
 	if (!actor.posicion || !player?.visionComp?.tilesVisibles?.has(Mapa.obtenerTile(actor.posicion))) return;
-	agregarMensajeALaConsola(MensajeConsola.aviso(texto));
+	agregarMensajeALaConsola(MensajeConsola.resaltado(texto, resaltes));
 }

@@ -84,6 +84,37 @@ describe('caminos encontrados', () => {
 		verificarCamino(camino, origen, destino);
 	});
 
+	test('área abierta en línea recta | no zigzaguea: todos los pasos en la misma fila', () => {
+		excavarArea(-2, -2, 10, 2);
+		const origen = { x: 0, y: 0, z: Z };
+		const destino = { x: 8, y: 0, z: Z };
+
+		const camino = aStar(origen, destino);
+
+		expect(camino).toHaveLength(8);
+		camino.forEach((paso) => expect(paso.y).toBe(0));
+	});
+
+	test.each([
+		[7, 2],
+		[-3, 8],
+		[5, -5],
+	])('área abierta hasta (%i,%i) | solo las diagonales necesarias (el menor de los dos desplazamientos)', (x, y) => {
+		excavarArea(-10, -10, 10, 10);
+		const origen = { x: 0, y: 0, z: Z };
+		const destino = { x, y, z: Z };
+
+		const camino = aStar(origen, destino);
+
+		let anterior = origen;
+		let diagonales = 0;
+		for (const paso of camino) {
+			if (paso.x !== anterior.x && paso.y !== anterior.y) diagonales++;
+			anterior = paso;
+		}
+		expect(diagonales).toBe(Math.min(Math.abs(x), Math.abs(y)));
+	});
+
 	test('pared con un hueco entre origen y destino | el camino pasa por el hueco', () => {
 		excavarArea(0, 0, 10, 10);
 		for (let y = 0; y <= 10; y++) {

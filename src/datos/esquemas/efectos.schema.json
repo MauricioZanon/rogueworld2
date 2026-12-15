@@ -54,7 +54,9 @@
 								"abrigo",
 								"manaMaximo",
 								"regeneracionDeMana",
-								"lanzarHechizos"
+								"lanzarHechizos",
+								"sigilo",
+								"percepcion"
 							]
 						},
 						"tipo": {

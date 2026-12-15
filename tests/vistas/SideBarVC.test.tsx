@@ -75,6 +75,27 @@ describe('sidebar', () => {
 		expect(screen.getByText('DEX 8 ▼')).toBeInTheDocument();
 	});
 
+	test('el momento del día | lo muestra junto a la fecha, sin la hora exacta', () => {
+		renderizar();
+
+		act(() => {
+			useStore.getState().setClimaJugador({ fecha: 'Spring, day 15', tiempo: 'Weather: Clear, 15 °C', tituloTiempo: '' });
+			useStore.getState().setMomentoDelDia('Dusk');
+		});
+
+		expect(screen.getByText('Spring, day 15')).toBeInTheDocument();
+		expect(screen.getByText('Dusk')).toBeInTheDocument();
+		expect(screen.queryByText(/\d{2}:\d{2}/)).toBeNull();
+		act(() => useStore.getState().setClimaJugador(null));
+	});
+
+	test('compacto | sin coordenadas, ni ataque, ni armadura', () => {
+		renderizar();
+
+		expect(screen.queryByText(/CX:|TX:/)).toBeNull();
+		expect(screen.queryByText(/Attack|Armor/)).toBeNull();
+	});
+
 	test('la partida sigue | no muestra el botón para volver al menú', () => {
 		renderizar();
 

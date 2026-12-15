@@ -75,3 +75,16 @@ export function textoDeLaFecha({ año, estacion, dia }: FechaDelJuego): string {
 	const texto = `${ nombre.charAt(0).toUpperCase() }${ nombre.slice(1) }, day ${ dia }`;
 	return año > 1 ? `${ texto }, year ${ año }` : texto;
 }
+
+/**
+ * El momento del día como lo ve el jugador, sin la hora exacta: el amanecer y el atardecer coinciden con los tramos de la
+ * luz natural (`Tiempo`, de 5 a 8 y de 18 a 21).
+ */
+export function momentoDelDia(hora = horaDelDia()): string {
+	if (hora < 5) return 'Night';
+	if (hora < 8) return 'Dawn';
+	if (hora < 12) return 'Morning';
+	if (hora < 18) return 'Afternoon';
+	if (hora < 21) return 'Dusk';
+	return 'Night';
+}

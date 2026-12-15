@@ -5,7 +5,6 @@ import { Actividades } from '../../src/entidades/actividades/Actividades';
 import Actor from '../../src/entidades/Actor';
 import Entidad from '../../src/entidades/Entidad';
 import EntidadFactory from '../../src/entidades/EntidadFactory';
-import { Stats } from '../../src/entidades/stats/stats';
 import Mapa from '../../src/mapa/Mapa';
 import { obtenerLocal } from '../../src/mapa/Posicion';
 import Tile from '../../src/mapa/Tile';
@@ -71,10 +70,6 @@ function textosDeLaConsola(): string[] {
 	return useStore.getState().mensajesConsola.map((mensaje) => mensaje.getMensaje().map((parte) => parte.texto).join(''));
 }
 
-function panel(): HTMLElement {
-	return screen.getByRole('region', { name: 'Activity' });
-}
-
 beforeEach(() => {
 	RNG.setSemilla('actividades-interfaz');
 	Mapa.reiniciar();
@@ -90,7 +85,7 @@ beforeEach(() => {
 	tile(1, 1).actor = jugador;
 	useStore.getState().usarComoPlayer(jugador);
 	useStore.setState({
-		mirada: null, accionPendiente: null, ventana: null, mensajesConsola: [], partidaTerminada: false, actividadJugador: null,
+		mirada: null, accionPendiente: null, ventana: null, mensajesConsola: [], partidaTerminada: false,
 	});
 	calcularFOV(jugador);
 	reiniciarTeclado();
@@ -103,84 +98,27 @@ afterEach(() => {
 	desuscribir.splice(0).forEach((dejar) => dejar());
 });
 
-describe('el panel de la actividad (ACTI-1, ACTI-2)', () => {
+describe('el sidebar con una acción larga', () => {
 
-	test('descansando 30 minutos después de 12 | el store y el panel muestran el nombre, el porcentaje y el detalle', () => {
+	test('descansando, en curso o pausada por un goblin | el sidebar no muestra nada de la actividad', () => {
 		Actividades.empezar(jugador, 'descansar', { duracion: 30 * MINUTO });
-		jugador.actividad.transcurrido = 12 * MINUTO;
-		renderizar();
-
-		sincronizar();
-
-		expect(useStore.getState().actividadJugador).toMatchObject({ nombre: 'Resting', enCurso: true, porcentaje: 40, detalle: '12 min of 30 min' });
-		const barra = within(panel()).getByRole('progressbar');
-		expect(barra.getAttribute('aria-valuenow')).toBe('40');
-		expect(panel().textContent).toContain('40 %');
-		expect(panel().textContent).toContain('12 min of 30 min');
-		expect(within(panel()).getByRole('button', { name: /^Stop/ })).toBeTruthy();
-	});
-
-	test('descansando hasta curarse | el detalle es la vida', () => {
-		const maxima = Stats.valor(jugador, 'saludMaxima');
-		jugador.statsComp.salud.actual = 30;
-		Actividades.empezar(jugador, 'descansar');
-
-		sincronizar();
-
-		expect(useStore.getState().actividadJugador).toMatchObject({ porcentaje: Math.round(3000 / maxima), detalle: `Health 30 / ${ maxima }` });
-	});
-
-	test('dos sincronizaciones sin cambios | no vuelven a escribir el store', () => {
-		Actividades.empezar(jugador, 'descansar', { duracion: 30 * MINUTO });
-		sincronizar();
-		const antes = useStore.getState().actividadJugador;
-
-		sincronizar();
-
-		expect(useStore.getState().actividadJugador).toBe(antes);
-	});
-
-	test('sin actividad | no hay panel', () => {
 		renderizar();
 		sincronizar();
+		const sinActividad = (): void => {
+			expect(screen.queryByRole('region', { name: 'Activity' })).toBeNull();
+			expect(screen.queryByRole('progressbar')).toBeNull();
+			expect(screen.queryByText(/Resting|Paused/)).toBeNull();
+			expect(screen.queryByRole('button', { name: /^(Stop|Resume|Discard)/ })).toBeNull();
+		};
+		sinActividad();
 
-		expect(screen.queryByRole('region', { name: 'Activity' })).toBeNull();
-	});
-
-	test('pausada por un goblin | el motivo, Retomar deshabilitado con el motivo mientras se lo ve, y Descartar quita el panel', () => {
-		Actividades.empezar(jugador, 'descansar', { duracion: 30 * MINUTO });
 		Actividades.continuar(jugador);
-		const goblin = ponerGoblin(6, 3);
+		ponerGoblin(6, 3);
 		Actividades.continuar(jugador);
-		renderizar();
-
 		sincronizar();
 
-		expect(panel().textContent).toContain('Rest');
-		expect(panel().textContent).toContain(`Paused: you see a ${ goblin.nombreComp.nombre }.`);
-		const retomar = within(panel()).getByRole('button', { name: /^Resume/ }) as HTMLButtonElement;
-		expect(retomar.disabled).toBe(true);
-		expect(retomar.title).toBe('There are enemies in sight.');
-		expect(panel().textContent).toContain('There are enemies in sight.');
-
-		tile(6, 3).actor = null;
-		sincronizar();
-		expect(retomar.disabled).toBe(false);
-
-		fireEvent.click(within(panel()).getByRole('button', { name: /^Discard/ }));
-		sincronizar();
-		expect(jugador.actividad).toBeUndefined();
-		expect(screen.queryByRole('region', { name: 'Activity' })).toBeNull();
-	});
-
-	test('el botón Detener | la detiene', () => {
-		Actividades.empezar(jugador, 'descansar', { duracion: 30 * MINUTO });
-		renderizar();
-		sincronizar();
-
-		fireEvent.click(within(panel()).getByRole('button', { name: /^Stop/ }));
-
-		expect(jugador.actividad.pausa).toBe('you stopped');
+		expect(jugador.actividad.pausa).toBeDefined();
+		sinActividad();
 	});
 
 });

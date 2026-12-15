@@ -14,7 +14,7 @@ import { Eventos, EventosDeJuego } from '../../src/utils/eventos/Eventos';
 import { calcularFOV } from '../../src/utils/FOV/FOV';
 import RNG from '../../src/utils/RNG/RNG';
 import { Tiempo } from '../../src/utils/tiempo/Tiempo';
-import { actividadParaElSidebar } from '../../src/vistas/gamescreen/utils/describirActividad';
+import { describirActividad } from '../../src/vistas/gamescreen/utils/describirActividad';
 import { conTodoIluminado } from '../luzDePrueba';
 
 conTodoIluminado();
@@ -82,7 +82,7 @@ beforeEach(() => {
 describe('el destino y los motivos (MAPV-1, MAPV-3)', () => {
 
 	test('el destino | el tile recordado y transitable más cercano al centro del chunk', () => {
-		expect(destinoEnElChunk(jugador, DESTINO)).toBe(tile(137, 0));
+		expect(destinoEnElChunk(jugador, DESTINO)).toEqual(tile(137, 0).posicion);
 	});
 
 	test('un chunk lejano del pasillo | se puede', () => {
@@ -149,7 +149,24 @@ describe('viajar (MAPV-4, MAPV-5)', () => {
 		const progreso = Actividades.progreso(jugador);
 		expect(progreso.fraccion).toBeGreaterThan(0);
 		expect(progreso.fraccion).toBeLessThan(1);
-		expect(actividadParaElSidebar(jugador).detalle).toMatch(/^\d+ steps left$/);
+		expect(describirActividad(jugador).detalle).toMatch(/^\d+ steps left$/);
+	});
+
+	test.each([4, 20, 100])('con %s pasos de actividad por llamada | da un paso por llamada, como el camino del clic', (pasosDeActividad) => {
+		viajarA(jugador, DESTINO);
+
+		EventManager.avanzar({ pasosDeActividad });
+		expect(posicionDelJugador()).toEqual({ x: 3, y: 0 });
+		EventManager.avanzar({ pasosDeActividad });
+		expect(posicionDelJugador()).toEqual({ x: 4, y: 0 });
+	});
+
+	test('el camino del clic | también da un paso por llamada', () => {
+		jugador.movimientoComp.path = [tile(3, 0), tile(4, 0), tile(5, 0)];
+
+		EventManager.avanzar({ pasosDeActividad: 20 });
+
+		expect(posicionDelJugador()).toEqual({ x: 3, y: 0 });
 	});
 
 	test('una puerta cerrada en el pasillo | la abre y sigue', () => {

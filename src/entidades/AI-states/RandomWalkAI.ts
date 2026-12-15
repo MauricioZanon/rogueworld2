@@ -3,10 +3,12 @@ import RNG from '../../utils/RNG/RNG';
 import Acciones from '../acciones/Acciones';
 import Entidad from '../Entidad';
 import AIState from './AIState';
+import { investigar } from './investigar';
 import { enemigoALaVista, entrarEnCombate } from './percepcion';
 
 /**
- * Camina al azar (`randomWalk`). Si ve a un enemigo, pasa a su estado de combate y actúa con él en el mismo turno.
+ * Camina al azar (`randomWalk`). Si ve a un enemigo, pasa a su estado de combate y actúa con él en el mismo turno. Si sospecha
+ * del jugador, va a investigar (`investigar`, SIGR-3 de `specs/archivo/sigilo.md`).
  */
 export default class RandomWalkAI implements AIState {
 
@@ -27,6 +29,8 @@ export default class RandomWalkAI implements AIState {
 		if (enemigo) {
 			return entrarEnCombate(entidad, enemigo);
 		}
+		const investigo = investigar(entidad);
+		if (investigo !== null) return investigo;
 		return Acciones.bump(entidad, RNG.getElementoRandom(this.direcciones));
 	}
 

@@ -2,7 +2,6 @@ import Entidad from '../../../entidades/Entidad';
 import { luzEncendida, radioDeLuz } from '../../../entidades/luces';
 import { Stats } from '../../../entidades/stats/stats';
 import Mapa from '../../../mapa/Mapa';
-import { obtenerGlobal } from '../../../mapa/Posicion';
 import { LuzMostrada } from '../../../store/store';
 import { estaIluminado, hayLuzNatural } from '../../../utils/FOV/luz';
 import { tiempoRestante } from './describirEfecto';
@@ -19,7 +18,7 @@ export function luzParaElSidebar(jugador: Entidad): LuzMostrada {
 			titulo: `Your ${ encendida.nombreComp.nombre } lights ${ radioDeLuz(jugador) } tiles around you.`,
 		};
 	}
-	if (jugador.posicion && hayLuzNatural(obtenerGlobal(jugador.posicion).z)) {
+	if (jugador.posicion && hayLuzNatural(jugador.posicion)) {
 		return { texto: 'Light: daylight', titulo: 'The sun lights everything you can see.' };
 	}
 	if (jugador.posicion && estaIluminado(Mapa.obtenerTile(jugador.posicion))) {

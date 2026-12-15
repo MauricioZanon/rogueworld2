@@ -12,7 +12,7 @@ import { calcularFOV } from '../../src/utils/FOV/FOV';
 import RNG from '../../src/utils/RNG/RNG';
 import { capturarTeclado, reiniciarTeclado } from '../../src/vistas/componentes/teclado';
 import CapaDeVentanas from '../../src/vistas/gamescreen/components/CapaDeVentanas';
-import { COMANDOS_DEL_MENU } from '../../src/vistas/gamescreen/controllers/menuDeAcciones';
+import { COMANDOS_DEL_MENU, accionesDelLugar, comandoCubiertoPorElLugar } from '../../src/vistas/gamescreen/controllers/menuDeAcciones';
 import PlayerViewController from '../../src/vistas/gamescreen/controllers/PlayerViewController';
 import { TECLAS_POR_DEFECTO, usarTeclas } from '../../src/vistas/gamescreen/controllers/teclas';
 
@@ -129,6 +129,71 @@ describe('el menú de acciones (PANT-3)', () => {
 
 		expect(opcion('Wait')).toHaveTextContent('The game is over.');
 		expect(opcion('Help')).not.toHaveAttribute('aria-disabled');
+	});
+
+});
+
+describe('el menú de acciones: primero lo de este lugar (MENL-1, MENL-2 de `specs/archivo/mejoras-de-interfaz.md`)', () => {
+
+	function grupos(): string[] {
+		return Array.from(document.querySelectorAll('[role="option"]')).map((o) => o.textContent ?? '');
+	}
+
+	test('con una puerta cerrada al norte | la primera opción es "Open the door (north)" y elegirla la abre', () => {
+		tile(1, 0).terreno = EntidadFactory.obtenerDefinicion('puerta_cerrada');
+		calcularFOV(jugador);
+		renderizar();
+		abrirElMenu();
+
+		expect(screen.getAllByRole('option')[0]).toHaveTextContent(/^Open the door \(north\)/);
+		expect(screen.getByText('Here')).toBeInTheDocument();
+
+		fireEvent.click(opcion('Open the door \\(north\\)'));
+
+		expect(useStore.getState().ventana).toBeNull();
+		expect(tile(1, 0).terreno.id).toBe('puerta_abierta');
+	});
+
+	test('con agua en dos tiles de al lado | "Drink the water" aparece una sola vez y "Drink water" no se repite', () => {
+		tile(2, 1).terreno = EntidadFactory.obtenerDefinicion('agua_poco_profunda');
+		tile(2, 2).terreno = EntidadFactory.obtenerDefinicion('agua_poco_profunda');
+		jugador.carencias.sed = 300;
+		calcularFOV(jugador);
+		renderizar();
+		abrirElMenu();
+
+		expect(grupos().filter((texto) => texto.startsWith('Drink the water'))).toHaveLength(1);
+		expect(grupos().filter((texto) => texto.startsWith('Drink water'))).toHaveLength(0);
+	});
+
+	test('con un item a los pies | "Pick up" está en Here y el comando recoger no se repite', () => {
+		tile(1, 1).agregarItem(EntidadFactory.crearItem('daga_oxidada'));
+		calcularFOV(jugador);
+
+		const lugar = accionesDelLugar(jugador);
+
+		expect(lugar.map(({ accion }) => accion)).toEqual(['recoger']);
+		expect(comandoCubiertoPorElLugar('recoger', lugar)).toBe(true);
+		renderizar();
+		abrirElMenu();
+		expect(screen.getAllByRole('option')).toHaveLength(COMANDOS_DEL_MENU.length);
+	});
+
+	test('sin nada cerca | no hay grupo Here, y beber está en "Not now" con su motivo', () => {
+		renderizar();
+		abrirElMenu();
+
+		expect(screen.queryByText('Here')).toBeNull();
+		expect(opcion('Drink water')).toHaveAttribute('aria-disabled', 'true');
+		expect(opcion('Drink water')).toHaveTextContent('There\'s no water nearby.');
+	});
+
+	test('con la partida terminada | no hay nada en Here', () => {
+		tile(1, 0).terreno = EntidadFactory.obtenerDefinicion('puerta_cerrada');
+		calcularFOV(jugador);
+		EventManager.terminarPartida();
+
+		expect(accionesDelLugar(jugador)).toEqual([]);
 	});
 
 });

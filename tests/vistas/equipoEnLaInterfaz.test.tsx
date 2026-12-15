@@ -25,6 +25,7 @@ import { describirParaElJugador } from '../../src/vistas/gamescreen/utils/descri
 import { escucharItems } from '../../src/vistas/gamescreen/utils/mensajesDeItems';
 import { sincronizarSidebar } from '../../src/vistas/gamescreen/utils/sincronizarSidebar';
 import { conTodoIluminado } from '../luzDePrueba';
+import { yaLoDescubrio } from '../sigiloDePrueba';
 
 conTodoIluminado();
 
@@ -292,17 +293,26 @@ describe('el menú de acciones (EQI-1)', () => {
 
 });
 
-describe('el sidebar (EQI-6)', () => {
+describe('el ataque y la armadura (EQI-6)', () => {
 
-	test('muestra el ataque con el arma y la armadura con su explicación', () => {
+	test('la ventana de equipo | muestra el ataque con el arma y la armadura con su explicación', () => {
 		Acciones.equipar(jugador, darle('espada_corta'));
 		Acciones.equipar(jugador, darle('armadura_cuero'));
+		renderizar();
+
+		act(() => teclear('e'));
+
+		expect(within(ventanaEquipo()).getByText('Attack 3–7 (short sword)')).toBeInTheDocument();
+		expect(within(ventanaEquipo()).getByText('Armor 1')).toHaveAttribute('title', 'Armor 1: natural 0, +1 (leather armor)');
+	});
+
+	test('el sidebar | no muestra ni el ataque ni la armadura', () => {
+		Acciones.equipar(jugador, darle('espada_corta'));
 		render(<MemoryRouter><SideBarVC /></MemoryRouter>);
 
 		act(() => sincronizarSidebar());
 
-		expect(screen.getByText('Attack 3–7 (short sword)')).toBeInTheDocument();
-		expect(screen.getByText('Armor 1')).toHaveAttribute('title', 'Armor 1: natural 0, +1 (leather armor)');
+		expect(screen.queryByText(/Attack|Armor/)).toBeNull();
 	});
 
 });
@@ -310,7 +320,7 @@ describe('el sidebar (EQI-6)', () => {
 describe('lo que lleva un actor (EQI-7)', () => {
 
 	test('un goblin a la vista | "Lleva: rusty dagger", después de su nombre', () => {
-		tile(3, 1).actor = EntidadFactory.crearEntidad('goblin');
+		tile(3, 1).actor = yaLoDescubrio(EntidadFactory.crearEntidad('goblin'));
 		calcularFOV(jugador);
 
 		const descripcion = describirParaElJugador(tile(3, 1).posicion, jugador);

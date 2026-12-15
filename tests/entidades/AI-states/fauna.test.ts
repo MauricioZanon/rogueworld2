@@ -1,3 +1,4 @@
+import { yaLoDescubrio } from '../../sigiloDePrueba';
 import Actor from '../../../src/entidades/Actor';
 import { CHANCE_DE_DAR_UN_PASO } from '../../../src/entidades/AI-states/DeambularAI';
 import { amenazasALaVista } from '../../../src/entidades/AI-states/percepcion';
@@ -39,8 +40,8 @@ describe('las amenazas (FAI-1)', () => {
 
 	test('un ciervo | el jugador cerca es una amenaza; lejos, no', () => {
 		jugadorEn(2, 5);
-		const cerca = actorEn('ciervo', 7, 5);
-		const lejos = actorEn('ciervo', 12, 5);
+		const cerca = yaLoDescubrio(actorEn('ciervo', 7, 5));
+		const lejos = yaLoDescubrio(actorEn('ciervo', 12, 5));
 
 		expect(amenazasALaVista(cerca)).toEqual([jugador]);
 		expect(amenazasALaVista(lejos)).toEqual([]);
@@ -67,7 +68,7 @@ describe('deambular (FAI-2)', () => {
 
 	test('un ciervo que ve al jugador a 5 tiles | huye y se aleja', () => {
 		jugadorEn(2, 5);
-		const ciervo = actorEn('ciervo', 7, 5);
+		const ciervo = yaLoDescubrio(actorEn('ciervo', 7, 5));
 
 		turno(ciervo);
 
@@ -77,7 +78,7 @@ describe('deambular (FAI-2)', () => {
 
 	test('un ciervo que ve al jugador a 8 tiles | sigue deambulando', () => {
 		jugadorEn(2, 5);
-		const ciervo = actorEn('ciervo', 10, 5);
+		const ciervo = yaLoDescubrio(actorEn('ciervo', 10, 5));
 
 		turno(ciervo);
 
@@ -109,7 +110,7 @@ describe('deambular (FAI-2)', () => {
 
 	test('un jabalí atacado | pelea: va hacia el jugador y lo ataca', () => {
 		jugadorEn(2, 5);
-		const jabali = actorEn('jabali', 4, 5);
+		const jabali = yaLoDescubrio(actorEn('jabali', 4, 5));
 		jabali.aiComp.agresores = [jugador.idInstancia];
 		const ataques = escuchar('ataque');
 
@@ -123,7 +124,7 @@ describe('deambular (FAI-2)', () => {
 
 	test('un lobo que ve al jugador | entra en combate y avisa a la manada', () => {
 		jugadorEn(2, 5);
-		const lobo = actorEn('lobo', 8, 5);
+		const lobo = yaLoDescubrio(actorEn('lobo', 8, 5));
 		const otro = actorEn('lobo', 16, 5);
 		const avisos = escuchar('aviso');
 
@@ -140,7 +141,7 @@ describe('huir de las amenazas (FAI-3)', () => {
 
 	test('un ciervo asustado | sin amenazas a la vista, vuelve a idle', () => {
 		jugadorEn(2, 5);
-		const ciervo = actorEn('ciervo', 7, 5);
+		const ciervo = yaLoDescubrio(actorEn('ciervo', 7, 5));
 		turno(ciervo);
 		expect(ciervo.aiComp.estadoActual).toBe('flee');
 		for (let i = 0; i < 5 && ciervo.aiComp.estadoActual === 'flee'; i++) turno(ciervo);
@@ -175,7 +176,7 @@ describe('huir de las amenazas (FAI-3)', () => {
 
 	test('un ciervo provocado | huye del jugador aunque esté lejos', () => {
 		jugadorEn(2, 5);
-		const ciervo = actorEn('ciervo', 12, 5);
+		const ciervo = yaLoDescubrio(actorEn('ciervo', 12, 5));
 		ciervo.aiComp.agresores = [jugador.idInstancia];
 
 		turno(ciervo);

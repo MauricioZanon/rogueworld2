@@ -4,6 +4,7 @@ import { Stats } from '../../src/entidades/stats/stats';
 import EntidadFactory from '../../src/entidades/EntidadFactory';
 import Tile from '../../src/mapa/Tile';
 import { describirTile } from '../../src/vistas/gamescreen/utils/describirTile';
+import { yaLoDescubrio } from '../sigiloDePrueba';
 
 function nuevoTile(tx: number): Tile {
 	const tile = new Tile({ cx: 0, cy: 0, cz: 1, tx, ty: 0 });
@@ -69,7 +70,7 @@ describe('describirTile (look)', () => {
 		const tile = nuevoTile(1);
 		const jugador = EntidadFactory.crearEntidad('jugador');
 		nuevoTile(2).actor = jugador;
-		tile.actor = EntidadFactory.crearEntidad('goblin');
+		tile.actor = yaLoDescubrio(EntidadFactory.crearEntidad('goblin'));
 
 		expect(describirTile(tile, verTodo(tile), jugador)).toEqual(['Goblin', 'Carries: rusty dagger', 'Looks weaker than you', 'Dirt floor']);
 	});

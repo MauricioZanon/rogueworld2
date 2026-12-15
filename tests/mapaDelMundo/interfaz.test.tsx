@@ -313,6 +313,23 @@ describe('las notas (MAPI-5)', () => {
 		expect(notaEn(jugador, { cx: 0, cy: 0, cz: 1 })).toBeNull();
 	});
 
+	test('el mouse mientras escribe | no mueve el cursor ni viaja: la nota queda en el chunk elegido', () => {
+		const container = abrirMapa();
+		teclear('ArrowRight');
+
+		teclear('N');
+		teclear('X');
+		fireEvent.mouseEnter(celda(container, 4, 0));
+		fireEvent.contextMenu(celda(container, 4, 0));
+		fireEvent.click(celda(container, 4, 0));
+		teclear('Enter');
+
+		expect(celda(container, 1, 0)).toHaveClass('cursor');
+		expect(notaEn(jugador, { cx: 1, cy: 0, cz: 1 })).toBe('X');
+		expect(notaEn(jugador, { cx: 4, cy: 0, cz: 1 })).toBeNull();
+		expect(jugador.actividad).toBeUndefined();
+	});
+
 	test('la tecla Delete | borra la nota', () => {
 		abrirMapa();
 		teclear('N');
