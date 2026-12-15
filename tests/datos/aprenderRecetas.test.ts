@@ -10,9 +10,9 @@ import { EventManager } from '../../src/utils/event-manager/eventManager';
 const RECETA = {
 	id: 'cosa_hecha',
 	categoria: 'herramientas',
-	resultado: { id: 'cuchillo_piedra' },
-	componentes: [[{ id: 'piedra' }]],
-	skill: 'carpinteria',
+	resultado: { id: 'stone_knife' },
+	componentes: [[{ id: 'stone' }]],
+	skill: 'woodworking',
 	tiempo: 60,
 };
 
@@ -22,7 +22,7 @@ const LIBRO = {
 	nombreComp: { nombre: 'test book' },
 	renderComp: { simbolo: '?', colorSimbolo: '#aa8844' },
 	peso: 0.5,
-	lecturaComp: { recetas: ['flechas'], tiempo: 600 },
+	lecturaComp: { recetas: ['arrows'], tiempo: 600 },
 };
 
 const LECTOR = {
@@ -30,7 +30,7 @@ const LECTOR = {
 	tipo: 'ACTOR',
 	nombreComp: { nombre: 'reader' },
 	renderComp: { simbolo: 'r', colorSimbolo: '#ffffff' },
-	recetasIniciales: ['antorcha'],
+	recetasIniciales: ['torch'],
 };
 
 /** Los datos del juego copiados, con lo de `agregar` al final de cada archivo. */
@@ -57,13 +57,13 @@ describe('los datos (APD-1 a APD-5)', () => {
 	});
 
 	test.each([
-		['un actor con una receta inicial que no existe', { 'actores.json': [{ ...LECTOR, recetasIniciales: ['antorcha', 'sopa'] }] },
+		['un actor con una receta inicial que no existe', { 'actores.json': [{ ...LECTOR, recetasIniciales: ['torch', 'sopa'] }] },
 			/actores\.json: lector_de_prueba: recetasIniciales\.1: no existe la receta: sopa/],
 		['un item que enseña una receta que no existe', { 'items.json': [{ ...LIBRO, lecturaComp: { recetas: ['sopa'], tiempo: 600 } }] },
 			/items\.json: libro_de_prueba: lecturaComp\.recetas\.0: no existe la receta: sopa/],
 		['un item que no enseña nada', { 'items.json': [{ ...LIBRO, lecturaComp: { recetas: [], tiempo: 600 } }] },
 			/items\.json: libro_de_prueba: lecturaComp\.recetas/],
-		['un item que se lee en 0 segundos', { 'items.json': [{ ...LIBRO, lecturaComp: { recetas: ['flechas'], tiempo: 0 } }] },
+		['un item que se lee en 0 segundos', { 'items.json': [{ ...LIBRO, lecturaComp: { recetas: ['arrows'], tiempo: 0 } }] },
 			/items\.json: libro_de_prueba: lecturaComp\.tiempo/],
 		['un item que se lee y se usa', { 'items.json': [{ ...LIBRO, usoComp: { verbo: 'usar', curacion: 1 } }] },
 			/items\.json: libro_de_prueba: usoComp: .*lecturaComp/],
@@ -78,7 +78,7 @@ describe('los datos (APD-1 a APD-5)', () => {
 	});
 
 	test('el flag LEE | existe y lo tiene el jugador', () => {
-		expect(Definiciones.obtener('jugador').flags.has('LEE')).toBe(true);
+		expect(Definiciones.obtener('player').flags.has('LEE')).toBe(true);
 		expect(Definiciones.obtener('goblin').flags.has('LEE')).toBe(false);
 	});
 
@@ -87,28 +87,28 @@ describe('los datos (APD-1 a APD-5)', () => {
 describe('el contenido (APC-1 a APC-3)', () => {
 
 	test('el jugador | conoce las recetas básicas', () => {
-		expect(Definiciones.obtener('jugador').recetasIniciales).toEqual([
-			'cuchillo_piedra', 'hacha_piedra', 'antorcha', 'fogata', 'carne_asada', 'venda',
+		expect(Definiciones.obtener('player').recetasIniciales).toEqual([
+			'stone_knife', 'stone_axe', 'torch', 'campfire', 'piece_of_roasted_meat', 'bandage',
 			// Las de construcción y las básicas de herrería (CONC-6, CONC-7 de `specs/archivo/construccion-y-muebles.md`).
-			'martillo_piedra', 'empalizada', 'pared_madera', 'puerta', 'cama', 'banco_trabajo', 'horno', 'lingote_hierro', 'yunque', 'clavos',
+			'stone_hammer', 'palisade', 'wooden_wall', 'closed_door', 'straw_bed', 'workbench', 'furnace', 'iron_ingot', 'anvil', 'nails',
 			// El cofre y la bolsa de fibra (CTX-3 de `specs/archivo/contenedores.md`).
-			'cofre', 'bolsa_fibra',
+			'wooden_chest', 'fiber_sack',
 			// La ropa de abrigo básica (CLIN-5 de `specs/archivo/clima-y-temperatura.md`).
-			'gorro_cuero', 'botas_cuero',
+			'leather_cap', 'leather_boots',
 		]);
 	});
 
 	test('las flechas, el arco y la armadura de cuero | se aprenden con la práctica', () => {
-		expect(RegistroDeRecetas.obtener('flechas')).toMatchObject({ skill: 'carpinteria', conPractica: 1 });
-		expect(RegistroDeRecetas.obtener('arco_corto')).toMatchObject({ skill: 'carpinteria', conPractica: 2 });
-		expect(RegistroDeRecetas.obtener('armadura_cuero')).toMatchObject({ skill: 'sastreria', conPractica: 1 });
-		expect(RegistroDeRecetas.obtener('cataplasma_milenrama').conPractica).toBeUndefined();
+		expect(RegistroDeRecetas.obtener('arrows')).toMatchObject({ skill: 'woodworking', conPractica: 1 });
+		expect(RegistroDeRecetas.obtener('short_bow')).toMatchObject({ skill: 'woodworking', conPractica: 2 });
+		expect(RegistroDeRecetas.obtener('leather_armor')).toMatchObject({ skill: 'tailoring', conPractica: 1 });
+		expect(RegistroDeRecetas.obtener('yarrow_poultice').conPractica).toBeUndefined();
 	});
 
 	test.each([
-		['libro_flecheria', 'fletcher\'s handbook', ['flechas', 'arco_corto'], 3600, undefined],
-		['libro_herbolaria', 'herbal', ['cataplasma_milenrama'], 1800, undefined],
-		['patron_armadura_cuero', 'leather armor pattern', ['armadura_cuero'], 1200, true],
+		['fletchers_handbook', 'fletcher\'s handbook', ['arrows', 'short_bow'], 3600, undefined],
+		['herbal', 'herbal', ['yarrow_poultice'], 1800, undefined],
+		['leather_armor_pattern', 'leather armor pattern', ['leather_armor'], 1200, true],
 	])('%s | se llama %s y enseña sus recetas', (id, nombre, recetas, tiempo, soloDibujos) => {
 		const item = Definiciones.obtener(id);
 
@@ -118,7 +118,7 @@ describe('el contenido (APC-1 a APC-3)', () => {
 	});
 
 	test('toda receta | se puede aprender: es inicial del jugador, tiene conPractica o la enseña un item', () => {
-		const iniciales = Definiciones.obtener('jugador').recetasIniciales as readonly string[];
+		const iniciales = Definiciones.obtener('player').recetasIniciales as readonly string[];
 		const enLibros = new Set(Definiciones.todas().flatMap((definicion) => definicion.lecturaComp?.recetas ?? []));
 
 		RegistroDeRecetas.todas().forEach((receta) => {

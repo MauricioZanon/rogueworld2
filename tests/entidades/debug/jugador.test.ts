@@ -29,7 +29,7 @@ function golpe(daño: number): void {
 	// Solo da el golpe: no está en el mapa, así que no puede quedar en la cola.
 	EventManager.quitar(goblin);
 	const resultado = { acerto: true, critico: false, daño, absorbido: 0, efectos: [] } as unknown as ResultadoDeAtaque;
-	golpear(goblin, Mapa.obtenerTile(jugador.posicion), resultado, { tipo: 'cuerpoACuerpo', skill: 'desarmado' });
+	golpear(goblin, Mapa.obtenerTile(jugador.posicion), resultado, { tipo: 'cuerpoACuerpo', skill: 'unarmed' });
 }
 
 function guardarYCargar(): Actor {
@@ -51,16 +51,16 @@ describe('Full heal (DBGJ-1)', () => {
 
 	test('deja la vida y el maná al máximo, sin carencias y sin efectos', () => {
 		jugador.statsComp.salud.actual = 3;
-		Necesidades.fijar(jugador, 'hambre', 400);
-		Efectos.aplicar(jugador, 'sangrado');
+		Necesidades.fijar(jugador, 'hunger', 400);
+		Efectos.aplicar(jugador, 'bleeding');
 		Mana.gastar(jugador, Mana.maximo(jugador) / 2);
-		expect(Efectos.tiene(jugador, 'hambriento')).toBe(true);
+		expect(Efectos.tiene(jugador, 'hungry')).toBe(true);
 
 		curarDelTodo(jugador);
 
 		expect(jugador.statsComp.salud.actual).toBe(Stats.valor(jugador, 'saludMaxima'));
 		expect(Mana.actual(jugador)).toBe(Mana.maximo(jugador));
-		expect(Necesidades.carencia(jugador, 'hambre')).toBe(0);
+		expect(Necesidades.carencia(jugador, 'hunger')).toBe(0);
 		expect(Efectos.activos(jugador)).toHaveLength(0);
 	});
 
@@ -171,17 +171,17 @@ describe('Skills (DBGJ-6)', () => {
 	test('la skill toma el nivel elegido, también para bajar', () => {
 		const subidas = jest.fn();
 		Eventos.suscribir('skillSubio', subidas);
-		Skills.fijarNivel(jugador, 'armas_cortas', 3);
-		expect(Skills.nivel(jugador, 'armas_cortas')).toBe(3);
+		Skills.fijarNivel(jugador, 'short_blades', 3);
+		expect(Skills.nivel(jugador, 'short_blades')).toBe(3);
 		expect(subidas).toHaveBeenCalledTimes(1);
 
-		Skills.fijarNivel(jugador, 'armas_cortas', 1);
-		expect(Skills.nivel(jugador, 'armas_cortas')).toBe(1);
-		expect(Skills.experiencia(jugador, 'armas_cortas')).toBe(experienciaParaNivel(1));
+		Skills.fijarNivel(jugador, 'short_blades', 1);
+		expect(Skills.nivel(jugador, 'short_blades')).toBe(1);
+		expect(Skills.experiencia(jugador, 'short_blades')).toBe(experienciaParaNivel(1));
 		expect(subidas).toHaveBeenCalledTimes(1);
 
-		Skills.fijarNivel(jugador, 'armas_cortas', 0);
-		expect(Skills.experiencia(jugador, 'armas_cortas')).toBe(0);
+		Skills.fijarNivel(jugador, 'short_blades', 0);
+		expect(Skills.experiencia(jugador, 'short_blades')).toBe(0);
 	});
 
 });
@@ -189,12 +189,12 @@ describe('Skills (DBGJ-6)', () => {
 describe('Needs (DBGJ-7)', () => {
 
 	test('en el umbral, tiene su efecto y no el del anterior; en 0, ninguno', () => {
-		Necesidades.fijar(jugador, 'sed', 720);
-		expect(Efectos.tiene(jugador, 'muy_sediento')).toBe(true);
-		expect(Efectos.tiene(jugador, 'sediento')).toBe(false);
-		Necesidades.fijar(jugador, 'sed', 0);
-		expect(Efectos.tiene(jugador, 'muy_sediento')).toBe(false);
-		expect(Efectos.tiene(jugador, 'sediento')).toBe(false);
+		Necesidades.fijar(jugador, 'thirst', 720);
+		expect(Efectos.tiene(jugador, 'very_thirsty')).toBe(true);
+		expect(Efectos.tiene(jugador, 'thirsty')).toBe(false);
+		Necesidades.fijar(jugador, 'thirst', 0);
+		expect(Efectos.tiene(jugador, 'very_thirsty')).toBe(false);
+		expect(Efectos.tiene(jugador, 'thirsty')).toBe(false);
 	});
 
 });
@@ -203,9 +203,9 @@ describe('Traits (DBGJ-10)', () => {
 
 	test('un trait que agrega un flag lo da, y quitarlo lo saca', () => {
 		expect(jugador.flags.has('NADA')).toBe(false);
-		expect(alternarTrait(jugador, 'nadador')).toBe(true);
+		expect(alternarTrait(jugador, 'swimmer')).toBe(true);
 		expect(jugador.flags.has('NADA')).toBe(true);
-		expect(alternarTrait(jugador, 'nadador')).toBe(false);
+		expect(alternarTrait(jugador, 'swimmer')).toBe(false);
 		expect(jugador.flags.has('NADA')).toBe(false);
 	});
 
@@ -215,22 +215,22 @@ describe('Guardar y cargar', () => {
 
 	test('conserva lo que cambió el debug, pero no la invulnerabilidad', () => {
 		fijarAtributo(jugador, 'DEX', 14);
-		Skills.fijarNivel(jugador, 'arcos', 2);
-		Necesidades.fijar(jugador, 'hambre', 400);
+		Skills.fijarNivel(jugador, 'bows', 2);
+		Necesidades.fijar(jugador, 'hunger', 400);
 		fijarMana(jugador, 1);
-		Efectos.aplicar(jugador, 'regeneracion');
-		alternarTrait(jugador, 'nadador');
+		Efectos.aplicar(jugador, 'regenerating');
+		alternarTrait(jugador, 'swimmer');
 		fijarSalud(jugador, 4);
 		usarInvulnerabilidad(true);
 
 		const cargado = guardarYCargar();
 
 		expect(Stats.valor(cargado, 'DEX')).toBe(Stats.valor(jugador, 'DEX'));
-		expect(Skills.nivel(cargado, 'arcos')).toBe(2);
-		expect(Necesidades.carencia(cargado, 'hambre')).toBe(400);
+		expect(Skills.nivel(cargado, 'bows')).toBe(2);
+		expect(Necesidades.carencia(cargado, 'hunger')).toBe(400);
 		expect(Mana.actual(cargado)).toBe(1);
-		expect(Efectos.tiene(cargado, 'regeneracion')).toBe(true);
-		expect(cargado.traits).toContain('nadador');
+		expect(Efectos.tiene(cargado, 'regenerating')).toBe(true);
+		expect(cargado.traits).toContain('swimmer');
 		expect(cargado.statsComp.salud.actual).toBe(4);
 		expect(invulnerabilidadPrendida()).toBe(false);
 	});

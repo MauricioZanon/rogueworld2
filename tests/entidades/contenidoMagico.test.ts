@@ -71,34 +71,34 @@ beforeEach(() => {
 	RNG.setSemilla('contenido magico');
 	// Una sala de 21 × 7 con el jugador en (2, 3).
 	excavarArea(0, 0, 20, 6);
-	jugador = actorEn('jugador', 2, 3);
+	jugador = actorEn('player', 2, 3);
 });
 
 describe('enemigos que lanzan hechizos (MAGN-1 a MAGN-6)', () => {
 
 	test('el chamán conoce dardo de fuego y curar heridas, en ese orden; el jugador, ninguno', () => {
-		const chaman = actorEn('goblin_chaman', 7, 3);
+		const chaman = actorEn('goblin_shaman', 7, 3);
 
-		expect(hechizosConocidos(chaman).map(({ id }) => id)).toEqual(['dardo_de_fuego', 'curar_heridas']);
-		expect(conoceHechizo(chaman, 'dardo_de_fuego')).toBe(true);
+		expect(hechizosConocidos(chaman).map(({ id }) => id)).toEqual(['fire_dart', 'mend_wounds']);
+		expect(conoceHechizo(chaman, 'fire_dart')).toBe(true);
 		expect(hechizosConocidos(jugador)).toEqual([]);
 		expect(Mana.maximo(chaman)).toBe(18);
 	});
 
 	test('el chamán con el jugador a 5 tiles | le lanza un dardo de fuego', () => {
-		const chaman = enCombate(actorEn('goblin_chaman', 7, 3));
+		const chaman = enCombate(actorEn('goblin_shaman', 7, 3));
 		calcularFOV(jugador);
 		const lanzamientos = escuchar('lanzamiento');
 
 		expect(turno(chaman)).toBe(true);
 
 		expect(lanzamientos).toHaveLength(1);
-		expect(lanzamientos[0]).toMatchObject({ actor: chaman, hechizo: { id: 'dardo_de_fuego' }, tile: tile(2, 3) });
+		expect(lanzamientos[0]).toMatchObject({ actor: chaman, hechizo: { id: 'fire_dart' }, tile: tile(2, 3) });
 		expect(Mana.actual(chaman)).toBeLessThan(18);
 	});
 
 	test('el chamán sin maná | le tira con la honda', () => {
-		const chaman = enCombate(actorEn('goblin_chaman', 7, 3));
+		const chaman = enCombate(actorEn('goblin_shaman', 7, 3));
 		chaman.mana = 0;
 		calcularFOV(jugador);
 		const ataques = escuchar('ataque');
@@ -109,66 +109,66 @@ describe('enemigos que lanzan hechizos (MAGN-1 a MAGN-6)', () => {
 	});
 
 	test('el chamán herido, sin hierbas ni vendas | se lanza curar heridas', () => {
-		const chaman = enCombate(conVida(actorEn('goblin_chaman', 7, 3), 3));
-		chaman.inventarioComp.items = chaman.inventarioComp.items.filter((item) => item.idDefinicion === 'piedra');
+		const chaman = enCombate(conVida(actorEn('goblin_shaman', 7, 3), 3));
+		chaman.inventarioComp.items = chaman.inventarioComp.items.filter((item) => item.idDefinicion === 'stone');
 		calcularFOV(jugador);
 		const lanzamientos = escuchar('lanzamiento');
 
-		expect(hechizoParaCurarse(chaman)?.id).toBe('curar_heridas');
+		expect(hechizoParaCurarse(chaman)?.id).toBe('mend_wounds');
 		turno(chaman);
 
-		expect(lanzamientos[0]).toMatchObject({ actor: chaman, hechizo: { id: 'curar_heridas' } });
+		expect(lanzamientos[0]).toMatchObject({ actor: chaman, hechizo: { id: 'mend_wounds' } });
 	});
 
 	test('el chamán herido con hierbas | usa la hierba, no el hechizo', () => {
-		const chaman = enCombate(conVida(actorEn('goblin_chaman', 7, 3), 3));
+		const chaman = enCombate(conVida(actorEn('goblin_shaman', 7, 3), 3));
 		const lanzamientos = escuchar('lanzamiento');
 
 		turno(chaman);
 
 		expect(lanzamientos).toHaveLength(0);
-		expect(Efectos.tiene(chaman, 'regeneracion')).toBe(true);
+		expect(Efectos.tiene(chaman, 'regenerating')).toBe(true);
 	});
 
 	test('el nigromante | debilitar primero; con el jugador debilitado, plaga; con un aliado al lado del jugador, no plaga', () => {
-		const nigromante = actorEn('nigromante', 7, 3);
+		const nigromante = actorEn('necromancer', 7, 3);
 		calcularFOV(jugador);
 
-		expect(hechizoContra(nigromante, jugador)?.id).toBe('debilitar');
+		expect(hechizoContra(nigromante, jugador)?.id).toBe('enfeeble');
 
-		Efectos.aplicar(jugador, 'debilitado');
-		expect(hechizoContra(nigromante, jugador)?.id).toBe('plaga');
+		Efectos.aplicar(jugador, 'enfeebled');
+		expect(hechizoContra(nigromante, jugador)?.id).toBe('blight');
 
-		actorEn('esqueleto', 3, 3);
+		actorEn('skeleton', 3, 3);
 		expect(hechizoContra(nigromante, jugador)).toBeNull();
 	});
 
 	test('el nigromante al lado del jugador debilitado y con un esqueleto cerca | toque marchito', () => {
-		const nigromante = actorEn('nigromante', 3, 3);
-		actorEn('esqueleto', 2, 4);
-		Efectos.aplicar(jugador, 'debilitado');
+		const nigromante = actorEn('necromancer', 3, 3);
+		actorEn('skeleton', 2, 4);
+		Efectos.aplicar(jugador, 'enfeebled');
 		calcularFOV(jugador);
 
-		expect(hechizoContra(nigromante, jugador)?.id).toBe('toque_marchito');
+		expect(hechizoContra(nigromante, jugador)?.id).toBe('withering_touch');
 	});
 
 	test('el nigromante | facción no muertos, bastón arcano y una poción', () => {
-		const nigromante = actorEn('nigromante', 7, 3);
+		const nigromante = actorEn('necromancer', 7, 3);
 
-		expect(nigromante.faccion).toBe('no_muertos');
-		expect(itemEn(nigromante, 'manoPrincipal').idDefinicion).toBe('baston_arcano');
-		expect(nigromante.inventarioComp.items.some((item) => item.idDefinicion === 'pocion_curacion')).toBe(true);
+		expect(nigromante.faccion).toBe('undead');
+		expect(itemEn(nigromante, 'manoPrincipal').idDefinicion).toBe('arcane_staff');
+		expect(nigromante.inventarioComp.items.some((item) => item.idDefinicion === 'healing_potion')).toBe(true);
 		expect(Mana.maximo(nigromante)).toBe(14 + 12 + 5);
 	});
 
 	test('guardar y cargar conserva el maná que le queda al chamán', () => {
-		const chaman = actorEn('goblin_chaman', 7, 3);
+		const chaman = actorEn('goblin_shaman', 7, 3);
 		Mana.gastar(chaman, 5);
 
 		restaurarPartida(JSON.parse(JSON.stringify(capturarPartida())));
 
 		const cargado = tile(7, 3).actor;
-		expect(cargado.id).toBe('goblin_chaman');
+		expect(cargado.id).toBe('goblin_shaman');
 		expect(Mana.actual(cargado)).toBe(13);
 	});
 
@@ -177,25 +177,25 @@ describe('enemigos que lanzan hechizos (MAGN-1 a MAGN-6)', () => {
 describe('items mágicos (MAGI-1 a MAGI-5)', () => {
 
 	test('el anillo de las profundidades | deja pisar el agua profunda y no ahogarse; al sacárselo, no', () => {
-		poner(4, 3, 'agua_profunda');
-		poner(5, 3, 'agua_sumergida');
-		const anillo = ponerse(jugador, 'anillo_profundidades');
+		poner(4, 3, 'deep_water');
+		poner(5, 3, 'flooded_passage');
+		const anillo = ponerse(jugador, 'ring_of_the_depths');
 
 		expect(itemEn(jugador, 'anillo')).toBe(anillo);
-		expect(efectosConcedidos(jugador)).toEqual(['respirar_agua']);
-		expect(Efectos.tiene(jugador, 'respirar_agua')).toBe(true);
+		expect(efectosConcedidos(jugador)).toEqual(['water_breathing']);
+		expect(Efectos.tiene(jugador, 'water_breathing')).toBe(true);
 		expect(Efectos.activos(jugador)).toEqual([]);
 		expect(puedePisar(jugador, tile(4, 3).terreno)).toBe(true);
 		expect(esPeligroso(jugador, tile(5, 3))).toBe(false);
 
 		Acciones.desequipar(jugador, 'anillo');
-		expect(Efectos.tiene(jugador, 'respirar_agua')).toBe(false);
+		expect(Efectos.tiene(jugador, 'water_breathing')).toBe(false);
 		expect(puedePisar(jugador, tile(4, 3).terreno)).toBe(false);
 	});
 
 	test('la espada llameante | da luz puesta; guardada, no', () => {
 		expect(daLuz(jugador)).toBe(false);
-		ponerse(jugador, 'espada_llameante');
+		ponerse(jugador, 'flame_sword');
 		expect(daLuz(jugador)).toBe(true);
 
 		Acciones.desequipar(jugador, 'manoPrincipal');
@@ -204,7 +204,7 @@ describe('items mágicos (MAGI-1 a MAGI-5)', () => {
 
 	test('el anillo de fuerza | +2 a la fuerza mientras está puesto', () => {
 		const antes = Stats.valor(jugador, 'STR');
-		ponerse(jugador, 'anillo_fuerza');
+		ponerse(jugador, 'ring_of_strength');
 		expect(Stats.valor(jugador, 'STR')).toBe(antes + 2);
 
 		Acciones.desequipar(jugador, 'anillo');
@@ -212,37 +212,37 @@ describe('items mágicos (MAGI-1 a MAGI-5)', () => {
 	});
 
 	test('un anillo y un amuleto | van en ranuras distintas y se llevan a la vez', () => {
-		ponerse(jugador, 'anillo_proteccion');
-		ponerse(jugador, 'amuleto_arcano');
+		ponerse(jugador, 'ring_of_protection');
+		ponerse(jugador, 'arcane_amulet');
 
-		expect(itemEn(jugador, 'anillo').idDefinicion).toBe('anillo_proteccion');
-		expect(itemEn(jugador, 'cuello').idDefinicion).toBe('amuleto_arcano');
+		expect(itemEn(jugador, 'anillo').idDefinicion).toBe('ring_of_protection');
+		expect(itemEn(jugador, 'cuello').idDefinicion).toBe('arcane_amulet');
 		expect(Stats.valor(jugador, 'armadura')).toBe(1);
 		expect(Mana.maximo(jugador)).toBe(30);
 	});
 
 	test('el pico rúnico cava la roca viva; el pico, no', () => {
-		const roca = poner(3, 3, 'roca_viva');
-		darItem(jugador, 'pico');
+		const roca = poner(3, 3, 'living_rock');
+		darItem(jugador, 'pickaxe');
 		expect(motivoParaNoRecolectar(jugador, roca)).toBeDefined();
 
-		darItem(jugador, 'pico_runico');
+		darItem(jugador, 'runic_pickaxe');
 		expect(motivoParaNoRecolectar(jugador, roca)).toBeUndefined();
 		completarRecoleccion(jugador, roca, 'terreno');
-		expect(roca.terreno.id).toBe('piso_piedra');
+		expect(roca.terreno.id).toBe('stone_floor');
 	});
 
 	test('guardar y cargar conserva el anillo puesto y lo que concede', () => {
-		ponerse(jugador, 'anillo_profundidades');
+		ponerse(jugador, 'ring_of_the_depths');
 
 		const cargado = restaurarPartida(JSON.parse(JSON.stringify(capturarPartida())));
 
-		expect(itemEn(cargado, 'anillo').idDefinicion).toBe('anillo_profundidades');
-		expect(Efectos.tiene(cargado, 'respirar_agua')).toBe(true);
+		expect(itemEn(cargado, 'anillo').idDefinicion).toBe('ring_of_the_depths');
+		expect(Efectos.tiene(cargado, 'water_breathing')).toBe(true);
 	});
 
 	test('guardar y cargar conserva la luz de la espada llameante', () => {
-		ponerse(jugador, 'espada_llameante');
+		ponerse(jugador, 'flame_sword');
 
 		const cargado = restaurarPartida(JSON.parse(JSON.stringify(capturarPartida())));
 
@@ -254,8 +254,8 @@ describe('items mágicos (MAGI-1 a MAGI-5)', () => {
 describe('alquimia (MAGA-1 a MAGA-6)', () => {
 
 	test('la poción de maná | recupera 15 de maná; con el maná lleno, no se puede tomar', () => {
-		const pocion = darItem(jugador, 'pocion_mana');
-		const otra = darItem(jugador, 'pocion_mana');
+		const pocion = darItem(jugador, 'mana_potion');
+		const otra = darItem(jugador, 'mana_potion');
 		expect(motivoParaNoUsar(jugador, pocion)).toBe('It wouldn\'t do anything: your mana is full.');
 
 		Mana.gastar(jugador, 18);
@@ -267,25 +267,25 @@ describe('alquimia (MAGA-1 a MAGA-6)', () => {
 	});
 
 	test('el acólito con la mesa al lado, un frasco y dos raíces | hace un antídoto; sin la mesa, no', () => {
-		const acolito = EntidadFactory.crearEntidad('jugador', { trasfondo: 'acolito' });
+		const acolito = EntidadFactory.crearEntidad('player', { trasfondo: 'acolyte' });
 		tile(10, 3).actor = acolito;
-		darItem(acolito, 'frasco_agua');
-		darItem(acolito, 'raiz_amarga', 2);
-		const receta = RegistroDeRecetas.obtener('antidoto');
+		darItem(acolito, 'flask_of_water');
+		darItem(acolito, 'bitterroot', 2);
+		const receta = RegistroDeRecetas.obtener('antidote');
 
 		expect(motivoParaNoCraftear(acolito, receta)).toMatch(/alchemy bench/);
 
-		tile(11, 3).feature = Definiciones.obtener('mesa_alquimia');
+		tile(11, 3).feature = Definiciones.obtener('alchemy_bench');
 		expect(motivoParaNoCraftear(acolito, receta)).toBeUndefined();
 		completarCrafteo(acolito, receta);
-		expect(acolito.inventarioComp.items.map((item) => item.idDefinicion)).toContain('antidoto');
-		expect(acolito.inventarioComp.items.some((item) => item.idDefinicion === 'raiz_amarga')).toBe(false);
+		expect(acolito.inventarioComp.items.map((item) => item.idDefinicion)).toContain('antidote');
+		expect(acolito.inventarioComp.items.some((item) => item.idDefinicion === 'bitterroot')).toBe(false);
 	});
 
 	test('las hierbas nuevas | se recolectan sin herramienta y dan su hierba', () => {
 		const planta = tile(3, 3);
 		[
-			['hongos_luminosos', 'hongo_luminoso'], ['planta_raiz_amarga', 'raiz_amarga'], ['algas', 'alga'], ['planta_flor_escarcha', 'flor_escarcha'],
+			['glowcap_cluster', 'glowcap'], ['bitterroot_plant', 'bitterroot'], ['waterweed', 'strand_of_waterweed'], ['frostbloom_plant', 'frostbloom'],
 		].forEach(([id, hierba]) => {
 			planta.feature = Definiciones.obtener(id);
 			expect([id, motivoParaNoRecolectar(jugador, planta)]).toEqual([id, undefined]);
@@ -296,13 +296,13 @@ describe('alquimia (MAGA-1 a MAGA-6)', () => {
 	});
 
 	test('el acólito puede empezar a craftear un antídoto como actividad', () => {
-		const acolito = EntidadFactory.crearEntidad('jugador', { trasfondo: 'acolito' });
+		const acolito = EntidadFactory.crearEntidad('player', { trasfondo: 'acolyte' });
 		tile(10, 3).actor = acolito;
-		tile(11, 3).feature = Definiciones.obtener('mesa_alquimia');
-		darItem(acolito, 'frasco_agua');
-		darItem(acolito, 'raiz_amarga', 2);
+		tile(11, 3).feature = Definiciones.obtener('alchemy_bench');
+		darItem(acolito, 'flask_of_water');
+		darItem(acolito, 'bitterroot', 2);
 
-		expect(Actividades.motivoParaEmpezar(acolito, 'craftear', { receta: 'antidoto' })).toBeUndefined();
+		expect(Actividades.motivoParaEmpezar(acolito, 'craftear', { receta: 'antidote' })).toBeUndefined();
 	});
 
 });

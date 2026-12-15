@@ -30,23 +30,23 @@ describe('MAGU-1 a MAGU-4', () => {
 	});
 
 	test('la descripción | lo que concede un anillo, lo que da una espada y el maná de una poción', () => {
-		expect(describirItem(EntidadFactory.crearItem('anillo_profundidades'), null)).toEqual(expect.arrayContaining([
+		expect(describirItem(EntidadFactory.crearItem('ring_of_the_depths'), null)).toEqual(expect.arrayContaining([
 			'Worn on a finger.', 'While worn: water breathing.',
 		]));
-		expect(describirItem(EntidadFactory.crearItem('espada_llameante'), null)).toContain('While worn: magic light.');
-		expect(describirItem(EntidadFactory.crearItem('pocion_mana'), null)).toContain('Restores 15 mana.');
+		expect(describirItem(EntidadFactory.crearItem('flame_sword'), null)).toContain('While worn: magic light.');
+		expect(describirItem(EntidadFactory.crearItem('mana_potion'), null)).toContain('Restores 15 mana.');
 	});
 
 	test('el sidebar | water breathing (worn) con el anillo puesto, y una sola vez si también lo tiene de un hechizo', () => {
-		const jugador = actorEn('jugador', 2, 2);
-		const anillo = agregarAlInventario(jugador, EntidadFactory.crearItem('anillo_profundidades'));
+		const jugador = actorEn('player', 2, 2);
+		const anillo = agregarAlInventario(jugador, EntidadFactory.crearItem('ring_of_the_depths'));
 		Acciones.equipar(jugador, anillo);
 
 		const efectos = efectosParaElSidebar(jugador);
 		expect(efectos.map(textoDelEfecto)).toEqual([`water breathing ${ POR_LO_PUESTO }`]);
 		expect(efectos[0].descripcion).toContain('From the ring of the depths.');
 
-		Efectos.aplicar(jugador, 'respirar_agua');
+		Efectos.aplicar(jugador, 'water_breathing');
 		expect(efectosParaElSidebar(jugador).map(textoDelEfecto)).toEqual(['water breathing 10 min']);
 	});
 
@@ -55,9 +55,9 @@ describe('MAGU-1 a MAGU-4', () => {
 	});
 
 	test('la consola | lo que lanza un enemigo que se ve', () => {
-		const jugador = actorEn('jugador', 2, 2);
-		const chaman = actorEn('goblin_chaman', 5, 2);
-		const lanzamiento = { actor: chaman, hechizo: RegistroDeHechizos.obtener('dardo_de_fuego'), exito: true };
+		const jugador = actorEn('player', 2, 2);
+		const chaman = actorEn('goblin_shaman', 5, 2);
+		const lanzamiento = { actor: chaman, hechizo: RegistroDeHechizos.obtener('fire_dart'), exito: true };
 
 		expect(textosDelLanzamiento(lanzamiento, jugador)).toEqual(['The goblin shaman casts fire dart.']);
 	});

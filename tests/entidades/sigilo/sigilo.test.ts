@@ -56,7 +56,7 @@ function conLuz(): void {
 
 /** El jugador en (x, y), primero en la cola, con su FOV calculado. */
 function jugadorEn(x: number, y: number): Actor {
-	jugador = actorEn('jugador', x, y);
+	jugador = actorEn('player', x, y);
 	calcularFOV(jugador);
 	return jugador;
 }
@@ -98,8 +98,8 @@ describe('andar sigiloso (SIGA-1 a SIGA-3)', () => {
 	});
 
 	test('un paso por pasto | cuesta 1,5 veces más; por agua poco profunda, 3 veces lo de un paso por pasto', () => {
-		tile(3, 3).terreno = EntidadFactory.obtenerDefinicion('piso_pasto');
-		tile(4, 3).terreno = EntidadFactory.obtenerDefinicion('agua_poco_profunda');
+		tile(3, 3).terreno = EntidadFactory.obtenerDefinicion('grass_floor');
+		tile(4, 3).terreno = EntidadFactory.obtenerDefinicion('shallow_water');
 		cambiarSigilo(jugador, true);
 
 		Acciones.bump(jugador, ESTE);
@@ -224,7 +224,7 @@ describe('la sospecha (SIGN-1 a SIGN-7)', () => {
 		expect(goblin.aiComp.sospecha).toBe(UMBRAL_DE_SOSPECHA);
 
 		// Vuelve a verlo, sigiloso, a 5 tiles: alerta, lo nota el doble, pero no lo descubre.
-		tile(4, 3).terreno = EntidadFactory.obtenerDefinicion('piso_tierra');
+		tile(4, 3).terreno = EntidadFactory.obtenerDefinicion('dirt_floor');
 		cambiarSigilo(jugador, true);
 		const donde = obtenerGlobal(goblin.posicion);
 		llevarAlJugador(donde.x - 5, donde.y);
@@ -244,7 +244,7 @@ describe('la sospecha (SIGN-1 a SIGN-7)', () => {
 		excavarArea(0, 0, 20, 10);
 		jugadorEn(2, 5);
 		cambiarSigilo(jugador, true);
-		const ciervo = actorEn('ciervo', 6, 5);
+		const ciervo = actorEn('deer', 6, 5);
 
 		turnoDe(ciervo);
 		expect(distancia(ciervo, jugador)).toBeLessThanOrEqual(6);
@@ -264,7 +264,7 @@ describe('la sospecha (SIGN-1 a SIGN-7)', () => {
 		conLuz();
 		excavarArea(0, 0, 10, 6);
 		jugadorEn(2, 3);
-		const aldeano = actorEn('aldeano', 5, 3);
+		const aldeano = actorEn('villager', 5, 3);
 
 		for (let i = 0; i < 5; i++) turnoDe(aldeano);
 
@@ -347,7 +347,7 @@ describe('el ruido leve e investigar (SIGR-1 a SIGR-4)', () => {
 	 */
 	function salaConPared(): Actor {
 		excavarArea(0, 0, 10, 6);
-		for (let x = 0; x <= 8; x++) tile(x, 2).terreno = EntidadFactory.obtenerDefinicion('pared_tierra');
+		for (let x = 0; x <= 8; x++) tile(x, 2).terreno = EntidadFactory.obtenerDefinicion('dirt_wall');
 		jugadorEn(2, 3);
 		return actorEn('goblin', 3, 1);
 	}
@@ -394,7 +394,7 @@ describe('el ruido leve e investigar (SIGR-1 a SIGR-4)', () => {
 		conLuz();
 		excavarArea(0, 0, 12, 6);
 		jugadorEn(2, 3);
-		const zombi = actorEn('zombi', 3, 3);
+		const zombi = actorEn('zombie', 3, 3);
 		zombi.aiComp.estadoActual = 'combat';
 		levantarPared(5, 0, 6);
 		const goblin = actorEn('goblin', 7, 3);
@@ -492,9 +492,9 @@ describe('el golpe a traición (SIGT-1 a SIGT-4)', () => {
 		Mapa.obtenerTile(goblin.posicion).actor = null;
 		tile(8, 3).actor = goblin;
 		calcularFOV(jugador);
-		const arco = EntidadFactory.crearItem('arco_corto');
+		const arco = EntidadFactory.crearItem('short_bow');
 		ponerEquipo(jugador, arco);
-		agregarAlInventario(jugador, EntidadFactory.crearItem('flecha', 5));
+		agregarAlInventario(jugador, EntidadFactory.crearItem('arrow', 5));
 		const ataques = escuchar('ataque');
 
 		Acciones.disparar(jugador, tile(8, 3), dadosFijos({ acierto: 0.9, tirada: 3 }));
@@ -531,16 +531,16 @@ describe('el golpe a traición (SIGT-1 a SIGT-4)', () => {
 		Mapa.obtenerTile(goblin.posicion).actor = null;
 		EventManager.quitar(goblin);
 		Tiempo.fijarTranscurrido(10 * HORA);
-		const aldeano = actorEn('aldeano', 3, 3);
+		const aldeano = actorEn('villager', 3, 3);
 		aldeano.aiComp.hogar = local(3, 3);
 		expect(duermeElNPC(aldeano)).toBe(true);
-		const reputacion = reputacionCon(jugador, 'aldeanos');
+		const reputacion = reputacionCon(jugador, 'villagers');
 		const ataques = escuchar('ataque');
 
 		Acciones.atacar(jugador, tile(3, 3), dadosFijos({ acierto: 0.9, tirada: 1 }));
 
 		expect(ataques[0]).toMatchObject({ acerto: true, critico: true, aTraicion: true });
-		expect(reputacionCon(jugador, 'aldeanos')).toBeLessThan(reputacion);
+		expect(reputacionCon(jugador, 'villagers')).toBeLessThan(reputacion);
 	});
 
 });

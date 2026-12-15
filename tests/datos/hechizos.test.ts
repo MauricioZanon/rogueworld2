@@ -6,21 +6,21 @@ import Definiciones from '../../src/entidades/Definiciones';
 /** Los datos de las escuelas, los hechizos y los pergaminos (spec `specs/archivo/mana-y-hechizos.md`, puntos 2 y 4). */
 
 const ESCUELAS = [
-	{ id: 'elementos', nombre: 'elements', descripcion: 'Fuego.', aplica: 'hechizo', porNivel: [{ stat: 'lanzarHechizos', valor: 10 }] },
-	{ id: 'arcos', nombre: 'bows', descripcion: 'Arcos.', aplica: 'ataque', porNivel: [{ stat: 'punteria', valor: 1 }] },
+	{ id: 'elements', nombre: 'elements', descripcion: 'Fuego.', aplica: 'hechizo', porNivel: [{ stat: 'lanzarHechizos', valor: 10 }] },
+	{ id: 'bows', nombre: 'bows', descripcion: 'Arcos.', aplica: 'ataque', porNivel: [{ stat: 'punteria', valor: 1 }] },
 ];
 
 const EFECTOS = [
-	{ id: 'quemado', nombre: 'burning', descripcion: 'Arde.', perjudicial: true, duracion: 3, periodico: { cada: 1, daño: 2 } },
-	{ id: 'luz_magica', nombre: 'magic light', descripcion: 'Brilla.', duracion: 600, luz: { radio: 4 } },
+	{ id: 'burning', nombre: 'burning', descripcion: 'Arde.', perjudicial: true, duracion: 3, periodico: { cada: 1, daño: 2 } },
+	{ id: 'magic_light', nombre: 'magic light', descripcion: 'Brilla.', duracion: 600, luz: { radio: 4 } },
 ];
 
 const TERRENOS = [
 	{
-		id: 'piso_tierra', tipo: 'TERRENO', nombreComp: { nombre: 'dirt' }, renderComp: { simbolo: '.', colorSimbolo: '#fff' }, flags: ['PISO'],
+		id: 'dirt_floor', tipo: 'TERRENO', nombreComp: { nombre: 'dirt' }, renderComp: { simbolo: '.', colorSimbolo: '#fff' }, flags: ['PISO'],
 	},
 	{
-		id: 'pared_tierra', tipo: 'TERRENO', nombreComp: { nombre: 'dirt wall' }, renderComp: { simbolo: '#', colorSimbolo: '#fff' }, flags: ['INTRANSITABLE', 'OPACO'],
+		id: 'dirt_wall', tipo: 'TERRENO', nombreComp: { nombre: 'dirt wall' }, renderComp: { simbolo: '#', colorSimbolo: '#fff' }, flags: ['INTRANSITABLE', 'OPACO'],
 	},
 ];
 
@@ -29,7 +29,7 @@ function hechizo(extra: Record<string, unknown> = {}): Record<string, unknown> {
 		id: 'dardo',
 		nombre: 'fire dart',
 		descripcion: 'A dart of fire.',
-		escuela: 'elementos',
+		escuela: 'elements',
 		costo: 5,
 		dificultad: 15,
 		objetivo: 'actor',
@@ -75,27 +75,27 @@ function errorAlCargar(opciones: Parameters<typeof cargar>[0]): string {
 describe('los hechizos (HEZD-2 a HEZD-4)', () => {
 
 	test('un hechizo válido | carga, con el tiempo opcional', () => {
-		const { hechizos } = cargar({ hechizos: [hechizo(), hechizo({ id: 'luz', objetivo: 'propio', alcance: undefined, tiempo: 2, hace: { aplica: ['luz_magica'] } })] });
+		const { hechizos } = cargar({ hechizos: [hechizo(), hechizo({ id: 'light', objetivo: 'propio', alcance: undefined, tiempo: 2, hace: { aplica: ['magic_light'] } })] });
 
-		expect(hechizos.map(({ id }) => id)).toEqual(['dardo', 'luz']);
+		expect(hechizos.map(({ id }) => id)).toEqual(['dardo', 'light']);
 		expect(hechizos[1].tiempo).toBe(2);
 	});
 
 	test('un área con radio y una transformación de terrenos | carga', () => {
 		const { hechizos } = cargar({
-			hechizos: [hechizo({ objetivo: 'area', radio: 1, hace: { daño: { min: 1, max: 2 }, transforma: [{ de: 'pared_tierra', a: 'piso_tierra' }], incendia: true } })],
+			hechizos: [hechizo({ objetivo: 'area', radio: 1, hace: { daño: { min: 1, max: 2 }, transforma: [{ de: 'dirt_wall', a: 'dirt_floor' }], incendia: true } })],
 		});
 
 		expect(hechizos[0].radio).toBe(1);
 	});
 
 	test.each([
-		['una escuela que no es de hechizos', { escuela: 'arcos' }, 'escuela: no es una escuela: arcos'],
+		['una escuela que no es de hechizos', { escuela: 'bows' }, 'escuela: no es una escuela: bows'],
 		['una escuela que no existe', { escuela: 'nigromancia' }, 'escuela: no es una escuela: nigromancia'],
 		['un efecto que no existe', { hace: { aplica: ['peste'] } }, 'hace.aplica.0: no existe el efecto: peste'],
 		['un efecto a quitar que no existe', { hace: { quita: ['peste'] } }, 'hace.quita.0: no existe el efecto: peste'],
 		['un efecto del contragolpe que no existe', { contragolpe: { aplica: ['peste'] } }, 'contragolpe.aplica.0: no existe el efecto: peste'],
-		['un terreno que no existe', { hace: { transforma: [{ de: 'pared_tierra', a: 'lava' }] } }, 'hace.transforma.0.a: no existe el terreno: lava'],
+		['un terreno que no existe', { hace: { transforma: [{ de: 'dirt_wall', a: 'lava' }] } }, 'hace.transforma.0.a: no existe el terreno: lava'],
 		['un propio con alcance', { objetivo: 'propio', alcance: 3 }, 'alcance'],
 		['un actor sin alcance', { alcance: undefined }, 'alcance'],
 		['un área sin radio', { objetivo: 'area' }, 'radio'],
@@ -123,8 +123,8 @@ describe('un efecto con luz (HEZD-5)', () => {
 		const sinLuz = { ...EFECTOS[1], luz: { radio: 0 } };
 		const demasiada = { ...EFECTOS[1], luz: { radio: 11 } };
 
-		expect(errorAlCargar({ efectos: [EFECTOS[0], sinLuz] })).toContain('efectos.json: luz_magica: luz.radio');
-		expect(errorAlCargar({ efectos: [EFECTOS[0], demasiada] })).toContain('efectos.json: luz_magica: luz.radio');
+		expect(errorAlCargar({ efectos: [EFECTOS[0], sinLuz] })).toContain('efectos.json: magic_light: luz.radio');
+		expect(errorAlCargar({ efectos: [EFECTOS[0], demasiada] })).toContain('efectos.json: magic_light: luz.radio');
 	});
 
 });
@@ -138,7 +138,7 @@ describe('los pergaminos (PERG-1)', () => {
 	});
 
 	test('un pergamino con un hechizo que no existe | no carga', () => {
-		expect(errorAlCargar({ items: [pergamino('bola_de_fuego')] })).toContain('items.json: pergamino_dardo: pergaminoComp.hechizo: no existe el hechizo: bola_de_fuego');
+		expect(errorAlCargar({ items: [pergamino('fireball')] })).toContain('items.json: pergamino_dardo: pergaminoComp.hechizo: no existe el hechizo: fireball');
 	});
 
 	test('un pergamino que no es apilable o que se usa | no carga', () => {
@@ -153,19 +153,19 @@ describe('los datos del juego', () => {
 	test('hay cinco escuelas y cada hechizo es de una', () => {
 		const escuelas = RegistroDeSkills.todas().filter(({ aplica }) => aplica === 'hechizo').map(({ id }) => id);
 
-		expect(escuelas).toEqual(['elementos', 'vida', 'mente', 'tierra', 'sombra']);
+		expect(escuelas).toEqual(['elements', 'life', 'mind', 'earth', 'shadow']);
 		RegistroDeHechizos.todos().forEach((datos) => expect(escuelas).toContain(datos.escuela));
 	});
 
 	test('los hechizos del contenido (PERG-3, CNH-1, BMC-2; el velo de sombras, SIGC-5 de `specs/archivo/sigilo.md`) | los dieciocho con su pergamino y los cinco de los santuarios sin pergamino', () => {
 		const ids = RegistroDeHechizos.todos().map(({ id }) => id);
-		const deLosSantuarios = ['bola_de_fuego', 'renovacion', 'onda_mental', 'terremoto', 'plaga'];
+		const deLosSantuarios = ['fireball', 'renewal', 'mind_blast', 'earthquake', 'blight'];
 
 		expect(ids).toEqual([
-			'luz', 'chispa', 'dardo_de_fuego', 'rafaga_de_escarcha', 'curar_heridas', 'purificar', 'ojos_de_gato', 'aturdir', 'piel_de_piedra',
-			'moldear_tierra', 'temblor', 'debilitar', 'velo_de_sombras', 'toque_marchito',
+			'light', 'kindle', 'fire_dart', 'frost_blast', 'mend_wounds', 'cleanse', 'cats_eyes', 'daze', 'stoneskin',
+			'shape_earth', 'tremor', 'enfeeble', 'shadow_veil', 'withering_touch',
 			// Los de las barreras mágicas (BMS-3, BMA-5 y BMC-1 de `specs/archivo/barreras-magicas.md`).
-			'calor_interior', 'respirar_bajo_el_agua', 'romper_sello', 'moldear_piedra',
+			'inner_warmth', 'water_breathing', 'break_seal', 'shape_stone',
 			...deLosSantuarios,
 		]);
 		const pergaminos = Definiciones.todas().filter((definicion) => definicion.pergaminoComp).map((definicion) => definicion.pergaminoComp.hechizo);

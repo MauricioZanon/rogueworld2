@@ -28,7 +28,7 @@ describe('la zona del jugador (BIOI-1)', () => {
 	test('en la superficie | el nombre del bioma de la zona, con mayúscula inicial, y su descripción', () => {
 		expect(zonaParaElSidebar({ cx: 0, cy: 0, cz: 0, tx: 12, ty: 12 })).toEqual({
 			nombre: 'Meadow',
-			descripcion: RegistroDeBiomas.obtener('pradera').descripcion,
+			descripcion: RegistroDeBiomas.obtener('meadow').descripcion,
 		});
 	});
 
@@ -45,10 +45,10 @@ describe('la zona del jugador (BIOI-1)', () => {
 		act(() => sincronizarSidebar());
 		render(<MemoryRouter><SideBarVC /></MemoryRouter>);
 
-		expect(screen.getByText('Meadow')).toHaveAttribute('title', RegistroDeBiomas.obtener('pradera').descripcion);
+		expect(screen.getByText('Meadow')).toHaveAttribute('title', RegistroDeBiomas.obtener('meadow').descripcion);
 
 		const abajo = Mapa.obtenerTile({ cx: 0, cy: 0, cz: 1, tx: 12, ty: 12 });
-		abajo.terreno = EntidadFactory.obtenerDefinicion('piso_tierra');
+		abajo.terreno = EntidadFactory.obtenerDefinicion('dirt_floor');
 		act(() => {
 			Mapa.obtenerTile(jugador().posicion).actor = null;
 			abajo.actor = jugador();

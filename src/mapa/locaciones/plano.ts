@@ -89,7 +89,7 @@ export class Plano {
 				const { terreno } = this.tile(dx, dy, dz);
 				if (terreno.flags.has('INTRANSITABLE')) {
 					// La referencia de pisoEquivalente ya se validó al cargar los datos.
-					this.terreno(dx, dy, (terreno.pisoEquivalente ?? 'piso_pasto') as IdEntidad, dz);
+					this.terreno(dx, dy, (terreno.pisoEquivalente ?? 'grass_floor') as IdEntidad, dz);
 				}
 			}
 		}

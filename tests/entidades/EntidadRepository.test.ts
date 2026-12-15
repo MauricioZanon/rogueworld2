@@ -50,7 +50,7 @@ describe('EntidadRepository', () => {
 		const ids = EntidadRepository.obtenerEntidades().map((entidad) => entidad.id);
 
 		expect(ids).toEqual(EntidadRepository.obtenerDefiniciones().definiciones.map((entidad) => entidad.id));
-		expect(ids).not.toContain('humanoide');
+		expect(ids).not.toContain('humanoid');
 	});
 
 	test('las entidades quedan normalizadas | flags como Set', () => {

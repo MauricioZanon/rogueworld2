@@ -40,7 +40,7 @@ export const CHANCE_POR_NIVEL_DE_HERRAMIENTA = 10;
 /** La chance nunca baja ni sube de estos valores, en %. */
 export const CHANCE_MINIMA = 5;
 export const CHANCE_MAXIMA = 95;
-/** Lo que practica `cerrajeria` cada intento con una ganzúa, y si lo logra. */
+/** Lo que practica `lockpicking` cada intento con una ganzúa, y si lo logra. */
 export const PRACTICA_POR_INTENTO = 1;
 export const PRACTICA_AL_LOGRARLO = 3;
 
@@ -148,7 +148,7 @@ export function chanceDeForzar(actor: Entidad, tile: Tile, metodo: MetodoDeForza
 /**
  * Un intento de forzarla, al terminar su tiempo (CER-4): tira la chance con el `RNG`; si la logra, la puerta queda en
  * `cerradura.queda` (ganzúa) o `cerradura.rota` (pata de cabra). Si falla con la ganzúa, una tirada más puede romperla.
- * Con la ganzúa practica `cerrajeria`; con la pata de cabra hace ruido. Emite `forzar` y devuelve si la logró. No mira
+ * Con la ganzúa practica `lockpicking`; con la pata de cabra hace ruido. Emite `forzar` y devuelve si la logró. No mira
  * los motivos: eso lo hace la actividad.
  */
 export function intentarForzar(actor: Entidad, tile: Tile, metodo: MetodoDeForzar): boolean {

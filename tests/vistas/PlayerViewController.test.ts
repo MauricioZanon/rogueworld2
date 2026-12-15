@@ -26,7 +26,7 @@ function tile(x: number, y: number): Tile {
 function excavarArea(x0: number, y0: number, x1: number, y1: number): void {
 	for (let x = x0; x <= x1; x++) {
 		for (let y = y0; y <= y1; y++) {
-			tile(x, y).terreno = EntidadFactory.obtenerDefinicion('piso_tierra');
+			tile(x, y).terreno = EntidadFactory.obtenerDefinicion('dirt_floor');
 			tile(x, y).actor = null;
 		}
 	}
@@ -47,7 +47,7 @@ beforeEach(() => {
 	excavarArea(0, 0, 6, 6);
 	// Los clics, como las teclas, solo hacen algo en el turno del jugador (MOUSE-4): es el único en la cola.
 	EventManager.reiniciar();
-	jugador = EntidadFactory.crearEntidad('jugador');
+	jugador = EntidadFactory.crearEntidad('player');
 	tile(1, 1).actor = jugador;
 	useStore.getState().usarComoPlayer(jugador);
 	useStore.setState({ mirada: null });
@@ -194,7 +194,7 @@ describe('cerrar puertas (c) (PUERTA-9)', () => {
 	}
 
 	function abrirPuerta(x: number, y: number): void {
-		tile(x, y).terreno = EntidadFactory.obtenerDefinicion('puerta_abierta');
+		tile(x, y).terreno = EntidadFactory.obtenerDefinicion('open_door');
 	}
 
 	beforeEach(() => {
@@ -209,7 +209,7 @@ describe('cerrar puertas (c) (PUERTA-9)', () => {
 
 		presionar('c');
 
-		expect(tile(1, 0).terreno.id).toBe('puerta_cerrada');
+		expect(tile(1, 0).terreno.id).toBe('closed_door');
 		expect(jugador.aiComp.proximoTurno).toBeGreaterThan(turno);
 		expect(useStore.getState().accionPendiente).toBeNull();
 	});
@@ -221,12 +221,12 @@ describe('cerrar puertas (c) (PUERTA-9)', () => {
 		presionar('c');
 
 		expect(useStore.getState().accionPendiente).not.toBeNull();
-		expect(tile(1, 0).terreno.id).toBe('puerta_abierta');
+		expect(tile(1, 0).terreno.id).toBe('open_door');
 
 		presionar('Numpad8');
 
-		expect(tile(1, 0).terreno.id).toBe('puerta_cerrada');
-		expect(tile(0, 1).terreno.id).toBe('puerta_abierta');
+		expect(tile(1, 0).terreno.id).toBe('closed_door');
+		expect(tile(0, 1).terreno.id).toBe('open_door');
 		expect(useStore.getState().accionPendiente).toBeNull();
 	});
 
@@ -239,7 +239,7 @@ describe('cerrar puertas (c) (PUERTA-9)', () => {
 		presionar('Escape');
 
 		expect(useStore.getState().accionPendiente).toBeNull();
-		expect(tile(1, 0).terreno.id).toBe('puerta_abierta');
+		expect(tile(1, 0).terreno.id).toBe('open_door');
 		expect(jugador.aiComp.proximoTurno).toBe(turno);
 	});
 
@@ -251,7 +251,7 @@ describe('cerrar puertas (c) (PUERTA-9)', () => {
 
 		presionar('Numpad3');
 
-		expect(tile(1, 0).terreno.id).toBe('puerta_abierta');
+		expect(tile(1, 0).terreno.id).toBe('open_door');
 		expect(jugador.aiComp.proximoTurno).toBe(turno);
 		expect(useStore.getState().accionPendiente).toBeNull();
 	});
@@ -382,7 +382,7 @@ describe('clic y movimiento hasta el tile', () => {
 
 	test('clic rodeando una pared, con goblins en la cola | el jugador llega por el camino libre', () => {
 		for (let y = 0; y <= 5; y++) {
-			tile(3, y).terreno = EntidadFactory.obtenerDefinicion('pared_piedra');
+			tile(3, y).terreno = EntidadFactory.obtenerDefinicion('stone_wall');
 		}
 		const goblin = EntidadFactory.crearEntidad('goblin');
 		tile(0, 6).actor = goblin;
@@ -413,7 +413,7 @@ describe('items: recoger (g) (ITEM-9; el inventario y soltar, en ventanasDelJueg
 	});
 
 	test('g con un item en el tile del jugador | lo recoge y consume el turno', () => {
-		const daga = EntidadFactory.crearItem('daga_oxidada');
+		const daga = EntidadFactory.crearItem('rusty_dagger');
 		tile(1, 1).agregarItem(daga);
 		const turno = jugador.aiComp.proximoTurno;
 
@@ -435,9 +435,9 @@ describe('items: recoger (g) (ITEM-9; el inventario y soltar, en ventanasDelJueg
 
 	test('g con un item demasiado pesado | lo avisa en la consola, no lo recoge y no consume el turno', () => {
 		while (pesoCargado(jugador) + 3 <= Stats.valor(jugador, 'pesoMaximo')) {
-			jugador.inventarioComp.items.push(EntidadFactory.crearItem('escudo_madera'));
+			jugador.inventarioComp.items.push(EntidadFactory.crearItem('wooden_shield'));
 		}
-		const escudo = EntidadFactory.crearItem('escudo_madera');
+		const escudo = EntidadFactory.crearItem('wooden_shield');
 		tile(1, 1).agregarItem(escudo);
 		const turno = jugador.aiComp.proximoTurno;
 
@@ -485,21 +485,21 @@ describe('las teclas explican por qué no se puede (ACC-8)', () => {
 	});
 
 	test('c con la única puerta abierta ocupada por un item | dice por qué no la cierra', () => {
-		tile(1, 0).terreno = EntidadFactory.obtenerDefinicion('puerta_abierta');
-		tile(1, 0).agregarItem(EntidadFactory.crearItem('hueso'));
+		tile(1, 0).terreno = EntidadFactory.obtenerDefinicion('open_door');
+		tile(1, 0).agregarItem(EntidadFactory.crearItem('bone'));
 		calcularFOV(jugador);
 
 		presionar('c');
 
 		expect(ultimoMensaje()).toBe('There are things in the doorway.');
-		expect(tile(1, 0).terreno.id).toBe('puerta_abierta');
+		expect(tile(1, 0).terreno.id).toBe('open_door');
 	});
 
 	test('moverse contra un neutral | dice que no es un enemigo y no consume el turno', () => {
 		const aldeano = new Entidad('aldeano_prueba', Tipo.ACTOR);
 		aldeano.nombreComp = { nombre: 'villager' };
 		aldeano.renderComp = { simbolo: 'v', colorSimbolo: '#fff' };
-		aldeano.faccion = 'aldeanos';
+		aldeano.faccion = 'villagers';
 		aldeano.statsComp = { base: { STR: 5, DEX: 5, INT: 5, CUN: 5, WIS: 5, CON: 2 }, salud: { actual: 10, regeneracion: 0 } };
 		tile(2, 1).actor = aldeano;
 		calcularFOV(jugador);
@@ -541,7 +541,7 @@ describe('teclas alternativas (TECLA-3, TECLA-4)', () => {
 	});
 
 	test.each(['<', ','])('%s sobre una escalera de subida | sube', (tecla) => {
-		tile(1, 1).feature = EntidadFactory.obtenerDefinicion('escalera_subida');
+		tile(1, 1).feature = EntidadFactory.obtenerDefinicion('upstairs');
 
 		teclear(tecla);
 
@@ -549,7 +549,7 @@ describe('teclas alternativas (TECLA-3, TECLA-4)', () => {
 	});
 
 	test('< con cualquier code (teclado de EE. UU.: shift + coma) | sube', () => {
-		tile(1, 1).feature = EntidadFactory.obtenerDefinicion('escalera_subida');
+		tile(1, 1).feature = EntidadFactory.obtenerDefinicion('upstairs');
 
 		teclear('<', { code: 'Comma', shiftKey: true });
 
@@ -574,15 +574,15 @@ describe('teclas alternativas (TECLA-3, TECLA-4)', () => {
 	});
 
 	test('con una dirección pendiente, la flecha izquierda | cierra la puerta del oeste', () => {
-		tile(0, 1).terreno = EntidadFactory.obtenerDefinicion('puerta_abierta');
-		tile(1, 0).terreno = EntidadFactory.obtenerDefinicion('puerta_abierta');
+		tile(0, 1).terreno = EntidadFactory.obtenerDefinicion('open_door');
+		tile(1, 0).terreno = EntidadFactory.obtenerDefinicion('open_door');
 		calcularFOV(jugador);
 
 		teclear('c');
 		teclear('ArrowLeft');
 
-		expect(tile(0, 1).terreno.id).toBe('puerta_cerrada');
-		expect(tile(1, 0).terreno.id).toBe('puerta_abierta');
+		expect(tile(0, 1).terreno.id).toBe('closed_door');
+		expect(tile(1, 0).terreno.id).toBe('open_door');
 	});
 
 	test('? | abre la ayuda, que tiene la tecla de mirar', () => {

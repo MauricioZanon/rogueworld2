@@ -28,14 +28,14 @@ describe('el mapa de los biomas (MAPD-1, MAPD-3)', () => {
 	test('los símbolos del contenido', () => {
 		const simbolos = Object.fromEntries(RegistroDeBiomas.todos().map(({ id, mapa }) => [id, mapa.simbolo]));
 		expect(simbolos).toEqual({
-			montana: '^', colinas: 'n', lago: '~', costa: ',', tundra: '*', pantano: '%', bosque_profundo: '♣', bosque: '♠', pradera: '"',
+			mountains: '^', hills: 'n', lake: '~', shore: ',', tundra: '*', swamp: '%', deep_forest: '♣', forest: '♠', meadow: '"',
 		});
 	});
 
 	test.each([
-		['sin mapa', (bioma: Record<string, unknown>) => delete bioma.mapa, /biomas\.json: montana: mapa/],
-		['un símbolo de dos caracteres', (bioma: Record<string, unknown>) => bioma.mapa = { simbolo: '^^', color: '#ffffff' }, /montana: mapa\.simbolo/],
-		['un color que no es hexadecimal', (bioma: Record<string, unknown>) => bioma.mapa = { simbolo: '^', color: 'gray' }, /montana: mapa\.color/],
+		['sin mapa', (bioma: Record<string, unknown>) => delete bioma.mapa, /biomas\.json: mountains: mapa/],
+		['un símbolo de dos caracteres', (bioma: Record<string, unknown>) => bioma.mapa = { simbolo: '^^', color: '#ffffff' }, /mountains: mapa\.simbolo/],
+		['un color que no es hexadecimal', (bioma: Record<string, unknown>) => bioma.mapa = { simbolo: '^', color: 'gray' }, /mountains: mapa\.color/],
 	])('%s | error de carga con el archivo, el id y el campo', (_caso, cambio, error) => {
 		expect(() => cargarCambiando('biomas.json', (biomas) => cambio(biomas[0]))).toThrow(error);
 	});
@@ -54,19 +54,19 @@ describe('el mapa de las locaciones (MAPD-2, MAPD-3)', () => {
 	test('las letras del contenido, sin repetir', () => {
 		const simbolos = Object.fromEntries(RegistroDeLocaciones.todos().map(({ id, mapa }) => [id, mapa.simbolo]));
 		expect(simbolos).toEqual({
-			granja: 'F', ermita: 'H', cueva_goblin: 'C', dungeon: 'D', cementerio: 'G', mina_abandonada: 'M', campamento_bandidos: 'B',
-			torre_en_ruinas: 'T', ruinas_antiguas: 'R', aldea: 'V', circulo_de_piedras: 'O',
+			abandoned_farm: 'F', hermitage: 'H', goblin_cave: 'C', old_dungeon: 'D', graveyard: 'G', abandoned_mine: 'M', bandit_camp: 'B',
+			ruined_tower: 'T', ancient_ruins: 'R', village: 'V', stone_circle: 'O',
 			// Las de las barreras mágicas (BML-3 y BML-4 de `specs/archivo/barreras-magicas.md`).
-			ruinas_sumergidas: 'S', pantano_maldito: 'X',
+			sunken_ruins: 'S', cursed_mire: 'X',
 			// MAGL-1 de `specs/archivo/contenido-magico.md`.
-			boveda_arcana: 'A',
+			arcane_vault: 'A',
 		});
 	});
 
 	test.each([
-		['sin mapa', (tipo: Record<string, unknown>) => delete tipo.mapa, /locaciones\.json: granja: mapa/],
-		['un símbolo que no es una letra', (tipo: Record<string, unknown>) => tipo.mapa = { simbolo: '#', color: '#ffffff' }, /granja: mapa\.simbolo/],
-		['un color que no es hexadecimal', (tipo: Record<string, unknown>) => tipo.mapa = { simbolo: 'F', color: 'brown' }, /granja: mapa\.color/],
+		['sin mapa', (tipo: Record<string, unknown>) => delete tipo.mapa, /locaciones\.json: abandoned_farm: mapa/],
+		['un símbolo que no es una letra', (tipo: Record<string, unknown>) => tipo.mapa = { simbolo: '#', color: '#ffffff' }, /abandoned_farm: mapa\.simbolo/],
+		['un color que no es hexadecimal', (tipo: Record<string, unknown>) => tipo.mapa = { simbolo: 'F', color: 'brown' }, /abandoned_farm: mapa\.color/],
 	])('%s | error de carga con el archivo, el id y el campo', (_caso, cambio, error) => {
 		expect(() => cargarCambiando('locaciones.json', (tipos) => cambio(tipos[0]))).toThrow(error);
 	});

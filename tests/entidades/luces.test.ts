@@ -39,7 +39,7 @@ beforeEach(() => {
 	Tiempo.reiniciar();
 	Eventos.reiniciar();
 	excavarArea(0, 0, 20, 20);
-	jugador = actorEn('jugador', 10, 10);
+	jugador = actorEn('player', 10, 10);
 	// Sin lo que trae: cada test le da lo suyo.
 	jugador.inventarioComp.items.length = 0;
 });
@@ -47,8 +47,8 @@ beforeEach(() => {
 describe('encender (ANT-2)', () => {
 
 	test('con un yesquero | encender una antorcha del inventario se la pone en la mano secundaria, encendida', () => {
-		darle(jugador, 'yesquero');
-		const antorcha = darle(jugador, 'antorcha');
+		darle(jugador, 'tinderbox');
+		const antorcha = darle(jugador, 'torch');
 		const eventos = escuchar('encender');
 
 		expect(Acciones.encender(jugador, antorcha)).toBe(true);
@@ -63,10 +63,10 @@ describe('encender (ANT-2)', () => {
 	});
 
 	test('con un escudo puesto | lo quita, y cuesta las dos ranuras', () => {
-		darle(jugador, 'yesquero');
-		const escudo = EntidadFactory.crearItem('escudo_madera');
+		darle(jugador, 'tinderbox');
+		const escudo = EntidadFactory.crearItem('wooden_shield');
 		ponerEquipo(jugador, escudo);
-		const antorcha = darle(jugador, 'antorcha');
+		const antorcha = darle(jugador, 'torch');
 
 		Acciones.encender(jugador, antorcha);
 
@@ -75,8 +75,8 @@ describe('encender (ANT-2)', () => {
 	});
 
 	test('la que ya tiene puesta | la enciende sin cambiar el costo', () => {
-		darle(jugador, 'yesquero');
-		const antorcha = EntidadFactory.crearItem('antorcha');
+		darle(jugador, 'tinderbox');
+		const antorcha = EntidadFactory.crearItem('torch');
 		ponerEquipo(jugador, antorcha);
 
 		expect(Acciones.encender(jugador, antorcha)).toBe(true);
@@ -85,7 +85,7 @@ describe('encender (ANT-2)', () => {
 	});
 
 	test('sin yesquero ni fuego al lado | no se puede, con el motivo', () => {
-		const antorcha = darle(jugador, 'antorcha');
+		const antorcha = darle(jugador, 'torch');
 
 		expect(motivoParaNoEncender(jugador, antorcha)).toBe('You have nothing to light it with.');
 		expect(Acciones.encender(jugador, antorcha)).toBe(false);
@@ -93,19 +93,19 @@ describe('encender (ANT-2)', () => {
 	});
 
 	test('al lado de una fogata | se puede sin yesquero', () => {
-		const antorcha = darle(jugador, 'antorcha');
-		tile(11, 10).feature = EntidadFactory.obtenerDefinicion('fogata');
+		const antorcha = darle(jugador, 'torch');
+		tile(11, 10).feature = EntidadFactory.obtenerDefinicion('campfire');
 
 		expect(tieneConQueEncender(jugador)).toBe(true);
 		expect(Acciones.encender(jugador, antorcha)).toBe(true);
 	});
 
 	test('con una antorcha encendida | se enciende otra luz (y la antorcha vuelve al inventario, apagada)', () => {
-		darle(jugador, 'yesquero');
-		const antorcha = darle(jugador, 'antorcha');
+		darle(jugador, 'tinderbox');
+		const antorcha = darle(jugador, 'torch');
 		Acciones.encender(jugador, antorcha);
-		jugador.inventarioComp.items.splice(jugador.inventarioComp.items.findIndex((item) => item.idDefinicion === 'yesquero'), 1);
-		const farol = darle(jugador, 'farol');
+		jugador.inventarioComp.items.splice(jugador.inventarioComp.items.findIndex((item) => item.idDefinicion === 'tinderbox'), 1);
+		const farol = darle(jugador, 'lantern');
 
 		expect(Acciones.encender(jugador, farol)).toBe(true);
 
@@ -115,32 +115,32 @@ describe('encender (ANT-2)', () => {
 	});
 
 	test('con un farol encendido | no sirve para encender (no prende fuego)', () => {
-		const farol = EntidadFactory.crearItem('farol');
+		const farol = EntidadFactory.crearItem('lantern');
 		ponerEquipo(jugador, farol);
 		farol.encendida = true;
-		const antorcha = darle(jugador, 'antorcha');
+		const antorcha = darle(jugador, 'torch');
 
 		expect(motivoParaNoEncender(jugador, antorcha)).toBe('You have nothing to light it with.');
 	});
 
 	test('una ya encendida, o algo que no es una luz | no se puede', () => {
-		darle(jugador, 'yesquero');
-		const antorcha = darle(jugador, 'antorcha');
+		darle(jugador, 'tinderbox');
+		const antorcha = darle(jugador, 'torch');
 		Acciones.encender(jugador, antorcha);
 
 		expect(motivoParaNoEncender(jugador, antorcha)).toBe('The torch is already lit.');
-		expect(motivoParaNoEncender(jugador, darle(jugador, 'pan'))).toBe('You can\'t light that.');
-		expect(motivoParaNoEncender(jugador, EntidadFactory.crearItem('antorcha'))).toBe('You aren\'t carrying it.');
+		expect(motivoParaNoEncender(jugador, darle(jugador, 'bread'))).toBe('You can\'t light that.');
+		expect(motivoParaNoEncender(jugador, EntidadFactory.crearItem('torch'))).toBe('You aren\'t carrying it.');
 	});
 
 	test('un farol vacío | sin aceite no se enciende; con aceite, se llena y se enciende', () => {
-		darle(jugador, 'yesquero');
-		const farol = darle(jugador, 'farol');
+		darle(jugador, 'tinderbox');
+		const farol = darle(jugador, 'lantern');
 		farol.restante = 0;
 
 		expect(motivoParaNoEncender(jugador, farol)).toBe('The lantern is empty.');
 
-		const aceite = darle(jugador, 'aceite', 2);
+		const aceite = darle(jugador, 'flask_of_lamp_oil', 2);
 		const eventos = escuchar('encender');
 
 		expect(Acciones.encender(jugador, farol)).toBe(true);
@@ -154,8 +154,8 @@ describe('encender (ANT-2)', () => {
 describe('apagar (ANT-3)', () => {
 
 	test('la antorcha encendida | se apaga y sigue puesta', () => {
-		darle(jugador, 'yesquero');
-		const antorcha = darle(jugador, 'antorcha');
+		darle(jugador, 'tinderbox');
+		const antorcha = darle(jugador, 'torch');
 		Acciones.encender(jugador, antorcha);
 		const eventos = escuchar('apagar');
 
@@ -168,17 +168,17 @@ describe('apagar (ANT-3)', () => {
 	});
 
 	test('una apagada | no se puede, con el motivo', () => {
-		const antorcha = darle(jugador, 'antorcha');
+		const antorcha = darle(jugador, 'torch');
 
 		expect(motivoParaNoApagar(jugador, antorcha)).toBe('The torch isn\'t lit.');
 		expect(Acciones.apagar(jugador, antorcha)).toBe(false);
 	});
 
 	test('ponerse el arco con la antorcha encendida | la deja apagada en el inventario', () => {
-		darle(jugador, 'yesquero');
-		const antorcha = darle(jugador, 'antorcha');
+		darle(jugador, 'tinderbox');
+		const antorcha = darle(jugador, 'torch');
 		Acciones.encender(jugador, antorcha);
-		const arco = darle(jugador, 'arco_corto');
+		const arco = darle(jugador, 'short_bow');
 
 		Acciones.equipar(jugador, arco);
 
@@ -188,8 +188,8 @@ describe('apagar (ANT-3)', () => {
 	});
 
 	test('quitársela | se apaga', () => {
-		darle(jugador, 'yesquero');
-		const antorcha = darle(jugador, 'antorcha');
+		darle(jugador, 'tinderbox');
+		const antorcha = darle(jugador, 'torch');
 		Acciones.encender(jugador, antorcha);
 
 		Acciones.desequipar(jugador, 'manoSecundaria');
@@ -199,8 +199,8 @@ describe('apagar (ANT-3)', () => {
 
 	test('un goblin muere con la antorcha encendida | queda en su tile, apagada', () => {
 		const goblin = actorEn('goblin', 12, 12);
-		darle(goblin, 'yesquero');
-		const antorcha = darle(goblin, 'antorcha');
+		darle(goblin, 'tinderbox');
+		const antorcha = darle(goblin, 'torch');
 		Acciones.encender(goblin, antorcha);
 
 		Acciones.morir(goblin);
@@ -215,9 +215,9 @@ describe('apagar (ANT-3)', () => {
 describe('recargar (ANT-4)', () => {
 
 	test('un farol a medias con aceite | se llena y gasta una unidad', () => {
-		const farol = darle(jugador, 'farol');
+		const farol = darle(jugador, 'lantern');
 		farol.restante = HORA;
-		const aceite = darle(jugador, 'aceite', 3);
+		const aceite = darle(jugador, 'flask_of_lamp_oil', 3);
 		const eventos = escuchar('recargar');
 
 		expect(Acciones.recargar(jugador, farol)).toBe(true);
@@ -228,9 +228,9 @@ describe('recargar (ANT-4)', () => {
 	});
 
 	test('los motivos | no se recarga, está lleno, no hay aceite', () => {
-		const farol = darle(jugador, 'farol');
+		const farol = darle(jugador, 'lantern');
 
-		expect(motivoParaNoRecargar(jugador, darle(jugador, 'antorcha'))).toBe('It can\'t be refilled.');
+		expect(motivoParaNoRecargar(jugador, darle(jugador, 'torch'))).toBe('It can\'t be refilled.');
 		expect(motivoParaNoRecargar(jugador, farol)).toBe('It\'s already full.');
 		farol.restante = HORA;
 		expect(motivoParaNoRecargar(jugador, farol)).toBe('You have no flasks of lamp oil.');
@@ -242,8 +242,8 @@ describe('recargar (ANT-4)', () => {
 describe('se gastan (ANT-5)', () => {
 
 	test('la antorcha | después de 1 h ya no está, y se emitió luzAgotada', () => {
-		darle(jugador, 'yesquero');
-		const antorcha = darle(jugador, 'antorcha');
+		darle(jugador, 'tinderbox');
+		const antorcha = darle(jugador, 'torch');
 		Acciones.encender(jugador, antorcha);
 		const agotadas = escuchar('luzAgotada');
 
@@ -259,8 +259,8 @@ describe('se gastan (ANT-5)', () => {
 	});
 
 	test('con 5 min de combustible | avisa una vez', () => {
-		darle(jugador, 'yesquero');
-		const antorcha = darle(jugador, 'antorcha');
+		darle(jugador, 'tinderbox');
+		const antorcha = darle(jugador, 'torch');
 		Acciones.encender(jugador, antorcha);
 		const avisos = escuchar('luzPorAgotarse');
 
@@ -273,7 +273,7 @@ describe('se gastan (ANT-5)', () => {
 	});
 
 	test('apagada | no se gasta', () => {
-		const antorcha = EntidadFactory.crearItem('antorcha');
+		const antorcha = EntidadFactory.crearItem('torch');
 		ponerEquipo(jugador, antorcha);
 
 		avanzarLuces(jugador, HORA);
@@ -282,8 +282,8 @@ describe('se gastan (ANT-5)', () => {
 	});
 
 	test('el farol | a las 4 h queda puesto, apagado y vacío; con aceite vuelve a durar 4 h', () => {
-		darle(jugador, 'yesquero');
-		const farol = darle(jugador, 'farol');
+		darle(jugador, 'tinderbox');
+		const farol = darle(jugador, 'lantern');
 		Acciones.encender(jugador, farol);
 		const agotadas = escuchar('luzAgotada');
 
@@ -294,15 +294,15 @@ describe('se gastan (ANT-5)', () => {
 		expect(farol.restante).toBe(0);
 		expect(agotadas[0].consumida).toBe(false);
 
-		darle(jugador, 'aceite');
+		darle(jugador, 'flask_of_lamp_oil');
 		Acciones.recargar(jugador, farol);
 
 		expect(farol.restante).toBe(4 * HORA);
 	});
 
 	test('en la cola de turnos | cada acción del portador gasta su costo', () => {
-		darle(jugador, 'yesquero');
-		const antorcha = darle(jugador, 'antorcha');
+		darle(jugador, 'tinderbox');
+		const antorcha = darle(jugador, 'torch');
 		Acciones.encender(jugador, antorcha);
 		EventManager.agregar(jugador);
 
@@ -317,8 +317,8 @@ describe('se gastan (ANT-5)', () => {
 describe('la luz que lleva (LUZ-2)', () => {
 
 	test('con la antorcha encendida bajo tierra | ve a 5 tiles', () => {
-		darle(jugador, 'yesquero');
-		Acciones.encender(jugador, darle(jugador, 'antorcha'));
+		darle(jugador, 'tinderbox');
+		Acciones.encender(jugador, darle(jugador, 'torch'));
 
 		calcularFOV(jugador);
 
@@ -332,16 +332,16 @@ describe('la luz que lleva (LUZ-2)', () => {
 
 		expect(puedeVer(goblin, jugador)).toBe(false);
 
-		darle(jugador, 'yesquero');
-		Acciones.encender(jugador, darle(jugador, 'antorcha'));
+		darle(jugador, 'tinderbox');
+		Acciones.encender(jugador, darle(jugador, 'torch'));
 		calcularFOV(jugador);
 
 		expect(puedeVer(goblin, jugador)).toBe(true);
 	});
 
 	test('el jugador se mueve con la antorcha | la luz va con él', () => {
-		darle(jugador, 'yesquero');
-		Acciones.encender(jugador, darle(jugador, 'antorcha'));
+		darle(jugador, 'tinderbox');
+		Acciones.encender(jugador, darle(jugador, 'torch'));
 		calcularFOV(jugador);
 
 		tile(10, 10).actor = null;
@@ -356,8 +356,8 @@ describe('la luz que lleva (LUZ-2)', () => {
 describe('guardar y cargar (ANT-1)', () => {
 
 	test('una antorcha encendida a medias | conserva el estado y vuelve a iluminar', () => {
-		darle(jugador, 'yesquero');
-		const antorcha = darle(jugador, 'antorcha');
+		darle(jugador, 'tinderbox');
+		const antorcha = darle(jugador, 'torch');
 		Acciones.encender(jugador, antorcha);
 		avanzarLuces(jugador, 20 * 60 * 1000);
 		const datos = JSON.parse(JSON.stringify(serializar(jugador)));
@@ -372,11 +372,11 @@ describe('guardar y cargar (ANT-1)', () => {
 	});
 
 	test('una antorcha nueva | no guarda el combustible ni el estado', () => {
-		darle(jugador, 'antorcha');
+		darle(jugador, 'torch');
 
 		const datos = serializar(jugador);
 
-		expect(datos.inventario.find((item) => item.definicion === 'antorcha')).toEqual({ definicion: 'antorcha', idInstancia: expect.any(Number) });
+		expect(datos.inventario.find((item) => item.definicion === 'torch')).toEqual({ definicion: 'torch', idInstancia: expect.any(Number) });
 	});
 
 });

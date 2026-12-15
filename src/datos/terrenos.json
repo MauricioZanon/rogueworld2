@@ -1,6 +1,6 @@
 [
 	{
-		"id": "piso",
+		"id": "floor",
 		"abstracto": true,
 		"tipo": "TERRENO",
 		"renderComp": {
@@ -11,7 +11,7 @@
 		]
 	},
 	{
-		"id": "pared",
+		"id": "wall",
 		"abstracto": true,
 		"tipo": "TERRENO",
 		"renderComp": {
@@ -23,8 +23,8 @@
 		]
 	},
 	{
-		"id": "piso_pasto",
-		"copiaDe": "piso",
+		"id": "grass_floor",
+		"copiaDe": "floor",
 		"nombreComp": {
 			"nombre": "grass floor"
 		},
@@ -36,7 +36,7 @@
 		"inflamable": {
 			"duracion": 15,
 			"propagacion": 0.015,
-			"alQuemarse": "piso_tierra"
+			"alQuemarse": "dirt_floor"
 		},
 		"recoleccion": {
 			"accion": "Cut the grass",
@@ -48,19 +48,19 @@
 			"tiempo": 20,
 			"da": [
 				{
-					"id": "fibra",
+					"id": "plant_fiber",
 					"cantidad": {
 						"min": 1,
 						"max": 2
 					}
 				}
 			],
-			"queda": "piso_tierra"
+			"queda": "dirt_floor"
 		}
 	},
 	{
-		"id": "piso_tierra",
-		"copiaDe": "piso",
+		"id": "dirt_floor",
+		"copiaDe": "floor",
 		"nombreComp": {
 			"nombre": "dirt floor"
 		},
@@ -70,7 +70,7 @@
 		}
 	},
 	{
-		"id": "arbol",
+		"id": "tree",
 		"tipo": "TERRENO",
 		"nombreComp": {
 			"nombre": "tree"
@@ -93,26 +93,26 @@
 			"tiempo": 600,
 			"da": [
 				{
-					"id": "tronco",
+					"id": "log",
 					"cantidad": {
 						"min": 2,
 						"max": 3
 					}
 				},
 				{
-					"id": "rama",
+					"id": "branch",
 					"cantidad": {
 						"min": 2,
 						"max": 4
 					}
 				}
 			],
-			"queda": "piso_pasto"
+			"queda": "grass_floor"
 		}
 	},
 	{
-		"id": "pared_tierra",
-		"copiaDe": "pared",
+		"id": "dirt_wall",
+		"copiaDe": "wall",
 		"nombreComp": {
 			"nombre": "dirt wall"
 		},
@@ -120,7 +120,7 @@
 			"colorSimbolo": "#a8835c",
 			"colorFondo": "#7a5b3eff"
 		},
-		"pisoEquivalente": "piso_tierra",
+		"pisoEquivalente": "dirt_floor",
 		"recoleccion": {
 			"accion": "Dig through the dirt wall",
 			"gerundio": "Digging through the dirt wall",
@@ -133,8 +133,8 @@
 		}
 	},
 	{
-		"id": "piso_piedra",
-		"copiaDe": "piso",
+		"id": "stone_floor",
+		"copiaDe": "floor",
 		"nombreComp": {
 			"nombre": "stone floor"
 		},
@@ -144,8 +144,8 @@
 		}
 	},
 	{
-		"id": "pared_piedra",
-		"copiaDe": "pared",
+		"id": "stone_wall",
+		"copiaDe": "wall",
 		"nombreComp": {
 			"nombre": "stone wall"
 		},
@@ -153,7 +153,7 @@
 			"colorSimbolo": "#a3a4a6",
 			"colorFondo": "#717274ff"
 		},
-		"pisoEquivalente": "piso_piedra",
+		"pisoEquivalente": "stone_floor",
 		"recoleccion": {
 			"accion": "Mine the stone wall",
 			"gerundio": "Mining the stone wall",
@@ -164,7 +164,7 @@
 			"tiempo": 600,
 			"da": [
 				{
-					"id": "piedra",
+					"id": "stone",
 					"cantidad": {
 						"min": 1,
 						"max": 3
@@ -174,8 +174,8 @@
 		}
 	},
 	{
-		"id": "veta_hierro",
-		"copiaDe": "pared",
+		"id": "iron_vein",
+		"copiaDe": "wall",
 		"nombreComp": {
 			"nombre": "iron vein"
 		},
@@ -183,7 +183,7 @@
 			"colorSimbolo": "#c27a5a",
 			"colorFondo": "#6e5f5aff"
 		},
-		"pisoEquivalente": "piso_piedra",
+		"pisoEquivalente": "stone_floor",
 		"recoleccion": {
 			"accion": "Mine the iron vein",
 			"gerundio": "Mining the iron vein",
@@ -194,14 +194,14 @@
 			"tiempo": 900,
 			"da": [
 				{
-					"id": "mineral_hierro",
+					"id": "chunk_of_iron_ore",
 					"cantidad": {
 						"min": 1,
 						"max": 2
 					}
 				},
 				{
-					"id": "piedra",
+					"id": "stone",
 					"cantidad": {
 						"min": 1,
 						"max": 2
@@ -211,8 +211,8 @@
 		}
 	},
 	{
-		"id": "piso_madera",
-		"copiaDe": "piso",
+		"id": "wooden_floor",
+		"copiaDe": "floor",
 		"nombreComp": {
 			"nombre": "wooden floor"
 		},
@@ -223,12 +223,12 @@
 		"inflamable": {
 			"duracion": 60,
 			"propagacion": 0.02,
-			"alQuemarse": "piso_ceniza"
+			"alQuemarse": "ash_floor"
 		}
 	},
 	{
-		"id": "pared_madera",
-		"copiaDe": "pared",
+		"id": "wooden_wall",
+		"copiaDe": "wall",
 		"nombreComp": {
 			"nombre": "wooden wall"
 		},
@@ -236,15 +236,15 @@
 			"colorSimbolo": "#bf8a50",
 			"colorFondo": "#8a5b2dff"
 		},
-		"pisoEquivalente": "piso_madera",
+		"pisoEquivalente": "wooden_floor",
 		"inflamable": {
 			"duracion": 90,
 			"propagacion": 0.02,
-			"alQuemarse": "piso_ceniza"
+			"alQuemarse": "ash_floor"
 		},
 		"romper": {
 			"tiempo": 300,
-			"queda": "piso_madera"
+			"queda": "wooden_floor"
 		},
 		"desarmar": {
 			"herramienta": {
@@ -254,16 +254,16 @@
 			"tiempo": 300,
 			"da": [
 				{
-					"id": "tronco",
+					"id": "log",
 					"cantidad": 2
 				}
 			],
-			"queda": "piso_tierra"
+			"queda": "dirt_floor"
 		}
 	},
 	{
-		"id": "empalizada",
-		"copiaDe": "pared",
+		"id": "palisade",
+		"copiaDe": "wall",
 		"nombreComp": {
 			"nombre": "palisade"
 		},
@@ -274,11 +274,11 @@
 		"inflamable": {
 			"duracion": 120,
 			"propagacion": 0.02,
-			"alQuemarse": "piso_ceniza"
+			"alQuemarse": "ash_floor"
 		},
 		"romper": {
 			"tiempo": 600,
-			"queda": "piso_tierra"
+			"queda": "dirt_floor"
 		},
 		"desarmar": {
 			"herramienta": {
@@ -288,16 +288,16 @@
 			"tiempo": 600,
 			"da": [
 				{
-					"id": "tronco",
+					"id": "log",
 					"cantidad": 2
 				}
 			],
-			"queda": "piso_tierra"
+			"queda": "dirt_floor"
 		}
 	},
 	{
-		"id": "piso_ceniza",
-		"copiaDe": "piso",
+		"id": "ash_floor",
+		"copiaDe": "floor",
 		"nombreComp": {
 			"nombre": "ash floor"
 		},
@@ -307,8 +307,8 @@
 		}
 	},
 	{
-		"id": "piso_ladrillo",
-		"copiaDe": "piso",
+		"id": "brick_floor",
+		"copiaDe": "floor",
 		"nombreComp": {
 			"nombre": "brick floor"
 		},
@@ -319,8 +319,8 @@
 		}
 	},
 	{
-		"id": "pared_ladrillo",
-		"copiaDe": "pared",
+		"id": "brick_wall",
+		"copiaDe": "wall",
 		"nombreComp": {
 			"nombre": "brick wall"
 		},
@@ -328,11 +328,11 @@
 			"colorSimbolo": "#b4b7df",
 			"colorFondo": "#868798ff"
 		},
-		"pisoEquivalente": "piso_ladrillo"
+		"pisoEquivalente": "brick_floor"
 	},
 	{
-		"id": "reja_hierro",
-		"copiaDe": "pared",
+		"id": "iron_fence",
+		"copiaDe": "wall",
 		"nombreComp": {
 			"nombre": "iron fence"
 		},
@@ -345,7 +345,7 @@
 		]
 	},
 	{
-		"id": "puerta",
+		"id": "door",
 		"abstracto": true,
 		"tipo": "TERRENO",
 		"nombreComp": {
@@ -363,17 +363,17 @@
 		"inflamable": {
 			"duracion": 45,
 			"propagacion": 0.03,
-			"alQuemarse": "piso_ceniza"
+			"alQuemarse": "ash_floor"
 		},
 		"romper": {
 			"tiempo": 60,
-			"queda": "puerta_rota"
+			"queda": "broken_door"
 		}
 	},
 	{
-		"id": "puerta_cerrada",
-		"copiaDe": "puerta",
-		"abrir": "puerta_abierta",
+		"id": "closed_door",
+		"copiaDe": "door",
+		"abrir": "open_door",
 		"desarmar": {
 			"herramienta": {
 				"cualidad": "MARTILLAR",
@@ -382,14 +382,14 @@
 			"tiempo": 180,
 			"da": [
 				{
-					"id": "tronco"
+					"id": "log"
 				}
 			],
-			"queda": "piso_tierra"
+			"queda": "dirt_floor"
 		}
 	},
 	{
-		"id": "puerta_abierta",
+		"id": "open_door",
 		"tipo": "TERRENO",
 		"nombreComp": {
 			"nombre": "open door"
@@ -399,11 +399,11 @@
 			"colorSimbolo": "#d39b55",
 			"colorFondo": "#3f2914ff"
 		},
-		"cerrar": "puerta_cerrada",
+		"cerrar": "closed_door",
 		"inflamable": {
 			"duracion": 45,
 			"propagacion": 0.03,
-			"alQuemarse": "piso_ceniza"
+			"alQuemarse": "ash_floor"
 		},
 		"desarmar": {
 			"herramienta": {
@@ -413,15 +413,15 @@
 			"tiempo": 180,
 			"da": [
 				{
-					"id": "tronco"
+					"id": "log"
 				}
 			],
-			"queda": "piso_tierra"
+			"queda": "dirt_floor"
 		}
 	},
 	{
-		"id": "puerta_mausoleo_con_llave",
-		"copiaDe": "puerta",
+		"id": "locked_mausoleum_door",
+		"copiaDe": "door",
 		"nombreComp": {
 			"nombre": "locked door"
 		},
@@ -430,36 +430,36 @@
 			"colorFondo": "#4a3a2aff"
 		},
 		"cerradura": {
-			"llave": "llave_mausoleo",
+			"llave": "mausoleum_key",
 			"dificultad": 20,
-			"queda": "puerta_mausoleo_cerrada",
-			"rota": "puerta_cerrada"
+			"queda": "closed_mausoleum_door",
+			"rota": "closed_door"
 		},
 		"romper": {
 			"tiempo": 120
 		}
 	},
 	{
-		"id": "puerta_mausoleo_cerrada",
-		"copiaDe": "puerta",
+		"id": "closed_mausoleum_door",
+		"copiaDe": "door",
 		"renderComp": {
 			"colorSimbolo": "#e0c070",
 			"colorFondo": "#4a3a2aff"
 		},
-		"abrir": "puerta_mausoleo_abierta",
-		"cerrarConLlave": "puerta_mausoleo_con_llave"
+		"abrir": "open_mausoleum_door",
+		"cerrarConLlave": "locked_mausoleum_door"
 	},
 	{
-		"id": "puerta_mausoleo_abierta",
-		"copiaDe": "puerta_abierta",
+		"id": "open_mausoleum_door",
+		"copiaDe": "open_door",
 		"renderComp": {
 			"colorSimbolo": "#e0c070"
 		},
-		"cerrar": "puerta_mausoleo_cerrada"
+		"cerrar": "closed_mausoleum_door"
 	},
 	{
-		"id": "puerta_trabada_norte",
-		"copiaDe": "puerta",
+		"id": "barred_door_north",
+		"copiaDe": "door",
 		"nombreComp": {
 			"nombre": "barred door"
 		},
@@ -469,32 +469,32 @@
 		},
 		"tranca": {
 			"lado": "norte",
-			"queda": "puerta_cerrada"
+			"queda": "closed_door"
 		}
 	},
 	{
-		"id": "puerta_trabada_sur",
-		"copiaDe": "puerta_trabada_norte",
+		"id": "barred_door_south",
+		"copiaDe": "barred_door_north",
 		"tranca": {
 			"lado": "sur"
 		}
 	},
 	{
-		"id": "puerta_trabada_este",
-		"copiaDe": "puerta_trabada_norte",
+		"id": "barred_door_east",
+		"copiaDe": "barred_door_north",
 		"tranca": {
 			"lado": "este"
 		}
 	},
 	{
-		"id": "puerta_trabada_oeste",
-		"copiaDe": "puerta_trabada_norte",
+		"id": "barred_door_west",
+		"copiaDe": "barred_door_north",
 		"tranca": {
 			"lado": "oeste"
 		}
 	},
 	{
-		"id": "puerta_rota",
+		"id": "broken_door",
 		"tipo": "TERRENO",
 		"nombreComp": {
 			"nombre": "broken door"
@@ -510,11 +510,11 @@
 		"inflamable": {
 			"duracion": 30,
 			"propagacion": 0.03,
-			"alQuemarse": "piso_ceniza"
+			"alQuemarse": "ash_floor"
 		}
 	},
 	{
-		"id": "derrumbe",
+		"id": "rubble",
 		"tipo": "TERRENO",
 		"nombreComp": {
 			"nombre": "rubble"
@@ -538,18 +538,18 @@
 			"tiempo": 300,
 			"da": [
 				{
-					"id": "piedra",
+					"id": "stone",
 					"cantidad": {
 						"min": 2,
 						"max": 4
 					}
 				}
 			],
-			"queda": "piso_tierra"
+			"queda": "dirt_floor"
 		}
 	},
 	{
-		"id": "zarzal",
+		"id": "brambles",
 		"tipo": "TERRENO",
 		"nombreComp": {
 			"nombre": "brambles"
@@ -565,7 +565,7 @@
 		"inflamable": {
 			"duracion": 20,
 			"propagacion": 0.03,
-			"alQuemarse": "piso_tierra"
+			"alQuemarse": "dirt_floor"
 		},
 		"recoleccion": {
 			"accion": "Cut through the brambles",
@@ -577,21 +577,21 @@
 			"tiempo": 60,
 			"da": [
 				{
-					"id": "fibra",
+					"id": "plant_fiber",
 					"cantidad": {
 						"min": 1,
 						"max": 2
 					}
 				},
 				{
-					"id": "rama"
+					"id": "branch"
 				}
 			],
-			"queda": "piso_pasto"
+			"queda": "grass_floor"
 		}
 	},
 	{
-		"id": "rastrillo_cerrado",
+		"id": "portcullis",
 		"tipo": "TERRENO",
 		"nombreComp": {
 			"nombre": "portcullis"
@@ -606,7 +606,7 @@
 		]
 	},
 	{
-		"id": "rastrillo_abierto",
+		"id": "raised_portcullis",
 		"tipo": "TERRENO",
 		"nombreComp": {
 			"nombre": "raised portcullis"
@@ -621,8 +621,8 @@
 		]
 	},
 	{
-		"id": "rastrillo_sellado",
-		"copiaDe": "rastrillo_cerrado",
+		"id": "sealed_portcullis",
+		"copiaDe": "portcullis",
 		"nombreComp": {
 			"nombre": "sealed portcullis"
 		},
@@ -635,7 +635,7 @@
 		}
 	},
 	{
-		"id": "puerta_sellada",
+		"id": "sealed_door",
 		"tipo": "TERRENO",
 		"nombreComp": {
 			"nombre": "sealed door"
@@ -654,8 +654,8 @@
 		}
 	},
 	{
-		"id": "roca_viva",
-		"copiaDe": "pared",
+		"id": "living_rock",
+		"copiaDe": "wall",
 		"nombreComp": {
 			"nombre": "living rock"
 		},
@@ -663,7 +663,7 @@
 			"colorSimbolo": "#7d7f8c",
 			"colorFondo": "#3c3d47ff"
 		},
-		"pisoEquivalente": "piso_piedra",
+		"pisoEquivalente": "stone_floor",
 		"paso": {
 			"motivo": "This rock is too hard for any ordinary tool."
 		},
@@ -677,7 +677,7 @@
 			"tiempo": 600,
 			"da": [
 				{
-					"id": "piedra",
+					"id": "stone",
 					"cantidad": {
 						"min": 2,
 						"max": 4
@@ -687,7 +687,7 @@
 		}
 	},
 	{
-		"id": "agua_poco_profunda",
+		"id": "shallow_water",
 		"tipo": "TERRENO",
 		"nombreComp": {
 			"nombre": "shallow water"
@@ -702,12 +702,12 @@
 		],
 		"costoMovimiento": 2,
 		"peligro": {
-			"efecto": "mojado",
+			"efecto": "wet",
 			"aviso": "You'll get wet."
 		}
 	},
 	{
-		"id": "agua_profunda",
+		"id": "deep_water",
 		"tipo": "TERRENO",
 		"nombreComp": {
 			"nombre": "deep water"
@@ -728,18 +728,18 @@
 					"flag": "NADA"
 				},
 				{
-					"efecto": "respirar_agua"
+					"efecto": "water_breathing"
 				}
 			],
 			"motivo": "You can't swim."
 		},
 		"peligro": {
-			"efecto": "mojado",
+			"efecto": "wet",
 			"aviso": "You'll get soaked."
 		}
 	},
 	{
-		"id": "agua_sumergida",
+		"id": "flooded_passage",
 		"tipo": "TERRENO",
 		"nombreComp": {
 			"nombre": "flooded passage"
@@ -760,24 +760,24 @@
 					"flag": "NADA"
 				},
 				{
-					"efecto": "respirar_agua"
+					"efecto": "water_breathing"
 				}
 			],
 			"motivo": "You can't swim."
 		},
 		"peligro": {
-			"efecto": "ahogo",
+			"efecto": "drowning",
 			"salvo": [
 				{
-					"efecto": "respirar_agua"
+					"efecto": "water_breathing"
 				}
 			],
 			"aviso": "There's no air down there: you'll have to hold your breath."
 		}
 	},
 	{
-		"id": "piso_arena",
-		"copiaDe": "piso",
+		"id": "sand",
+		"copiaDe": "floor",
 		"nombreComp": {
 			"nombre": "sand"
 		},
@@ -787,8 +787,8 @@
 		}
 	},
 	{
-		"id": "piso_barro",
-		"copiaDe": "piso",
+		"id": "mud",
+		"copiaDe": "floor",
 		"nombreComp": {
 			"nombre": "mud"
 		},
@@ -800,8 +800,8 @@
 		"costoMovimiento": 2
 	},
 	{
-		"id": "barro_maldito",
-		"copiaDe": "piso_barro",
+		"id": "cursed_mire",
+		"copiaDe": "mud",
 		"nombreComp": {
 			"nombre": "cursed mire"
 		},
@@ -810,21 +810,21 @@
 			"colorFondo": "#2c2a1aff"
 		},
 		"peligro": {
-			"efecto": "fiebre_del_pantano",
+			"efecto": "marsh_sick",
 			"salvo": [
 				{
-					"efecto": "fiebre_del_pantano"
+					"efecto": "marsh_sick"
 				},
 				{
-					"efecto": "podredumbre"
+					"efecto": "rotting"
 				}
 			],
 			"aviso": "The cursed mire will make you sick."
 		}
 	},
 	{
-		"id": "piso_nieve",
-		"copiaDe": "piso",
+		"id": "snow",
+		"copiaDe": "floor",
 		"nombreComp": {
 			"nombre": "snow"
 		},
@@ -834,8 +834,8 @@
 		}
 	},
 	{
-		"id": "piso_hojarasca",
-		"copiaDe": "piso",
+		"id": "forest_floor",
+		"copiaDe": "floor",
 		"nombreComp": {
 			"nombre": "forest floor"
 		},
@@ -847,12 +847,12 @@
 		"inflamable": {
 			"duracion": 20,
 			"propagacion": 0.02,
-			"alQuemarse": "piso_tierra"
+			"alQuemarse": "dirt_floor"
 		}
 	},
 	{
-		"id": "pino",
-		"copiaDe": "arbol",
+		"id": "pine_tree",
+		"copiaDe": "tree",
 		"nombreComp": {
 			"nombre": "pine tree"
 		},
@@ -864,12 +864,12 @@
 		"recoleccion": {
 			"accion": "Chop down the pine tree",
 			"gerundio": "Chopping down the pine tree",
-			"queda": "piso_nieve"
+			"queda": "snow"
 		}
 	},
 	{
-		"id": "arbol_viejo",
-		"copiaDe": "arbol",
+		"id": "old_tree",
+		"copiaDe": "tree",
 		"nombreComp": {
 			"nombre": "old tree"
 		},
@@ -887,21 +887,21 @@
 			"tiempo": 1200,
 			"da": [
 				{
-					"id": "tronco",
+					"id": "log",
 					"cantidad": {
 						"min": 4,
 						"max": 6
 					}
 				},
 				{
-					"id": "rama",
+					"id": "branch",
 					"cantidad": {
 						"min": 3,
 						"max": 6
 					}
 				}
 			],
-			"queda": "piso_hojarasca"
+			"queda": "forest_floor"
 		}
 	}
 ]

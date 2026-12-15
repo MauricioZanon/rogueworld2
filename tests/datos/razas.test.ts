@@ -6,12 +6,12 @@ import { RegistroDeRazas } from '../../src/entidades/razas/RegistroDeRazas';
 /** Los datos de las razas (spec `specs/archivo/razas.md`, puntos 1 y 4). */
 
 const ENANO = {
-	id: 'enano',
+	id: 'dwarf',
 	nombre: 'dwarf',
 	descripcion: 'Stout people.',
 	modificadores: [{ stat: 'CON', tipo: 'suma', valor: 2 }],
-	skills: { herreria: 1 },
-	necesidades: { hambre: 1.5 },
+	skills: { smithing: 1 },
+	necesidades: { hunger: 1.5 },
 	relaciones: { goblins: -50 },
 };
 
@@ -38,9 +38,9 @@ describe('razas.json (RAD-1, RAD-2)', () => {
 	});
 
 	test('solo con id, nombre y descripción | la acepta', () => {
-		const { razas } = cargar([{ id: 'humano', nombre: 'human', descripcion: 'Folk.' }]);
+		const { razas } = cargar([{ id: 'human', nombre: 'human', descripcion: 'Folk.' }]);
 
-		expect(razas.map(({ id }) => id)).toEqual(['humano']);
+		expect(razas.map(({ id }) => id)).toEqual(['human']);
 	});
 
 	test.each([
@@ -48,26 +48,26 @@ describe('razas.json (RAD-1, RAD-2)', () => {
 		['un tipo desconocido', { modificadores: [{ stat: 'CON', tipo: 'resta', valor: 1 }] }, /modificadores\.0\.tipo/],
 		['un valor 0', { modificadores: [{ stat: 'CON', tipo: 'suma', valor: 0 }] }, /modificadores\.0\.valor/],
 		['un multiplicador 0', { modificadores: [{ stat: 'CON', tipo: 'multiplicador', valor: 0 }] }, /modificadores\.0\.valor/],
-		['un nivel 0', { skills: { herreria: 0 } }, /skills\.herreria/],
-		['un nivel mayor que el máximo', { skills: { herreria: 11 } }, /skills\.herreria/],
-		['un nivel con decimales', { skills: { herreria: 1.5 } }, /skills\.herreria/],
+		['un nivel 0', { skills: { smithing: 0 } }, /skills\.smithing/],
+		['un nivel mayor que el máximo', { skills: { smithing: 11 } }, /skills\.smithing/],
+		['un nivel con decimales', { skills: { smithing: 1.5 } }, /skills\.smithing/],
 		['una skill que no existe', { skills: { magia: 1 } }, /skills\.magia: .*magia/],
 		['una necesidad que no existe', { necesidades: { aburrimiento: 1 } }, /necesidades\.aburrimiento: .*aburrimiento/],
-		['un factor negativo', { necesidades: { hambre: -1 } }, /necesidades\.hambre/],
+		['un factor negativo', { necesidades: { hunger: -1 } }, /necesidades\.hunger/],
 		['una facción que no existe', { relaciones: { orcos: -50 } }, /relaciones\.orcos: .*orcos/],
 		['una relación que no es un número', { relaciones: { goblins: 'amistosa' } }, /relaciones\.goblins/],
 		['una relación fuera de rango', { relaciones: { goblins: 150 } }, /relaciones\.goblins/],
-		['un campo desconocido', { velocidad: 120 }, /enano: /],
+		['un campo desconocido', { velocidad: 120 }, /dwarf: /],
 		['una descripción vacía', { descripcion: ' ' }, /descripcion/],
 	])('%s | error de carga con el archivo, el id y el campo', (_caso, cambio, campo) => {
 		const rara = { ...ENANO, ...cambio };
 
-		expect(() => cargar([rara])).toThrow(/razas\.json: enano: /);
+		expect(() => cargar([rara])).toThrow(/razas\.json: dwarf: /);
 		expect(() => cargar([rara])).toThrow(campo);
 	});
 
 	test('un id repetido | error que lo nombra', () => {
-		expect(() => cargar([ENANO, ENANO])).toThrow(/enano: id repetido/);
+		expect(() => cargar([ENANO, ENANO])).toThrow(/dwarf: id repetido/);
 	});
 
 });
@@ -77,9 +77,9 @@ describe('el registro (RAD-3)', () => {
 	beforeAll(() => Definiciones.recargar());
 
 	test('las razas del juego | están cargadas, en orden', () => {
-		expect(RegistroDeRazas.todas().map(({ id }) => id)).toEqual(['humano', 'enano', 'elfo', 'semielfo']);
-		expect(RegistroDeRazas.obtener('enano').nombre).toBe('dwarf');
-		expect(RegistroDeRazas.existe('enano')).toBe(true);
+		expect(RegistroDeRazas.todas().map(({ id }) => id)).toEqual(['human', 'dwarf', 'elf', 'half_elf']);
+		expect(RegistroDeRazas.obtener('dwarf').nombre).toBe('dwarf');
+		expect(RegistroDeRazas.existe('dwarf')).toBe(true);
 	});
 
 	test('una que no existe | obtener lanza un error que la nombra', () => {
@@ -95,7 +95,7 @@ describe('el contenido (RAC-1)', () => {
 		const { razas } = cargarDefiniciones(ARCHIVOS_DE_DATOS);
 
 		expect(razas.map(({ id, nombre }) => [id, nombre])).toEqual([
-			['humano', 'human'], ['enano', 'dwarf'], ['elfo', 'elf'], ['semielfo', 'half-elf'],
+			['human', 'human'], ['dwarf', 'dwarf'], ['elf', 'elf'], ['half_elf', 'half-elf'],
 		]);
 	});
 

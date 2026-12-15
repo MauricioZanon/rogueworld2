@@ -7,7 +7,7 @@ import { Plano } from '../locaciones/plano';
 import Tile from '../Tile';
 
 /** Los grimorios (spec `specs/archivo/aprender-hechizos.md`, CNH-3): el de la cámara sale al azar. */
-export const GRIMORIOS: IdEntidad[] = ['grimorio_elementos', 'grimorio_mente', 'grimorio_tierra', 'grimorio_sombra'];
+export const GRIMORIOS: IdEntidad[] = ['tome_of_the_elements', 'book_of_the_mind', 'book_of_stone', 'black_grimoire'];
 
 /** El muro de la torre: los tiles a esta distancia euclídea del centro, del interior (excluido) al exterior (excluido). */
 const MURO = { interior: 4.5, exterior: 5.5 };
@@ -72,43 +72,43 @@ export default class TorreFactory {
 			for (let dy = -6; dy <= 6; dy++) {
 				const distancia = Math.hypot(dx, dy);
 				if (distancia < MURO.interior) {
-					p.piso(dx, dy, 'piso_piedra');
+					p.piso(dx, dy, 'stone_floor');
 				} else if (distancia < MURO.exterior) {
 					const entrada = dx === 0 && dy > 0;
 					if (entrada || RNG.getRandom() < CHANCE_DE_HUECO) {
-						p.piso(dx, dy, 'piso_piedra');
-						if (!entrada) p.feature(dx, dy, 'piedras_sueltas');
+						p.piso(dx, dy, 'stone_floor');
+						if (!entrada) p.feature(dx, dy, 'loose_stones');
 					} else {
-						p.terreno(dx, dy, 'pared_piedra');
+						p.terreno(dx, dy, 'stone_wall');
 					}
 				}
 			}
 		}
-		this.escalera = p.feature(0, 0, 'escalera_bajada');
+		this.escalera = p.feature(0, 0, 'downstairs');
 	}
 
 	private construirSotano(): void {
 		const p = this.plano;
 		const { x0, y0, x1, y1 } = SOTANO;
-		p.rectangulo(x0, y0, x1, y1, 'pared_piedra', 'piso_piedra', 1);
-		this.subida = p.feature(0, 0, 'escalera_subida', 1);
+		p.rectangulo(x0, y0, x1, y1, 'stone_wall', 'stone_floor', 1);
+		this.subida = p.feature(0, 0, 'upstairs', 1);
 	}
 
 	private construirCamara(): void {
 		const p = this.plano;
 		const { x0, y0, x1, y1 } = CAMARA;
-		p.rectangulo(x0, y0, x1, y1, 'pared_piedra', 'piso_piedra', 1);
+		p.rectangulo(x0, y0, x1, y1, 'stone_wall', 'stone_floor', 1);
 		// La tranca, del lado de la cámara (al este de la puerta).
-		this.puerta = p.terreno(x0, 0, 'puerta_trabada_este', 1);
-		this.cofre = p.feature(x1 - 1, 0, 'cofre', 1);
+		this.puerta = p.terreno(x0, 0, 'barred_door_east', 1);
+		this.cofre = p.feature(x1 - 1, 0, 'wooden_chest', 1);
 		p.items(x1 - 1, 0, botin(this.nivel, this.nivel + 1), 1);
 	}
 
 	private excavarTunel(): void {
 		const p = this.plano;
-		TUNEL.forEach(([dx, dy]) => p.piso(dx, dy, 'piso_piedra', 1));
+		TUNEL.forEach(([dx, dy]) => p.piso(dx, dy, 'stone_floor', 1));
 		const [primero] = TUNEL;
-		this.derrumbe = p.terreno(primero[0], primero[1], 'derrumbe', 1);
+		this.derrumbe = p.terreno(primero[0], primero[1], 'rubble', 1);
 	}
 
 	/** Los guardianes del sótano, en pisos libres que no son la escalera. */
@@ -117,7 +117,7 @@ export default class TorreFactory {
 		for (let i = 0; i < this.nivel; i++) {
 			const dx = RNG.getRandomEntre(x0 + 1, x1 - 1);
 			const dy = RNG.getRandomEntre(y0 + 1, y1 - 1);
-			const esqueleto = this.plano.actor(dx, dy, 'esqueleto', 1, 3, (tile) => tile !== this.subida && this.enElSotano(tile));
+			const esqueleto = this.plano.actor(dx, dy, 'skeleton', 1, 3, (tile) => tile !== this.subida && this.enElSotano(tile));
 			if (esqueleto) this.esqueletos.push(esqueleto);
 		}
 	}

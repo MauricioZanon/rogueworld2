@@ -33,31 +33,31 @@ describe('Spawn item (DBGI-1)', () => {
 	test('lista todos los items de los datos, por nombre', () => {
 		const nombres = definicionesDeItems().map((item) => item.nombreComp.nombre);
 		expect(nombres).toEqual([...nombres].sort((a, b) => a.localeCompare(b)));
-		expect(definicionesDeItems().map(({ id }) => id)).toContain('flecha');
+		expect(definicionesDeItems().map(({ id }) => id)).toContain('arrow');
 	});
 
 	test('las pilas se juntan con las del inventario', () => {
-		darItem(jugador, 'flecha', 5);
-		darItem(jugador, 'flecha', 20);
-		expect(cantidadDe(jugador, 'flecha')).toBe(25);
-		expect(jugador.inventarioComp.items.filter((item) => item.idDefinicion === 'flecha')).toHaveLength(1);
+		darItem(jugador, 'arrow', 5);
+		darItem(jugador, 'arrow', 20);
+		expect(cantidadDe(jugador, 'arrow')).toBe(25);
+		expect(jugador.inventarioComp.items.filter((item) => item.idDefinicion === 'arrow')).toHaveLength(1);
 	});
 
 	test('un item que no se apila se crea tantas veces como se pide', () => {
-		darItem(jugador, 'daga_oxidada', 3);
-		expect(jugador.inventarioComp.items.filter((item) => item.idDefinicion === 'daga_oxidada')).toHaveLength(3);
+		darItem(jugador, 'rusty_dagger', 3);
+		expect(jugador.inventarioComp.items.filter((item) => item.idDefinicion === 'rusty_dagger')).toHaveLength(3);
 	});
 
 	test('lo agrega aunque pase del peso máximo', () => {
-		darItem(jugador, 'tronco', 100);
-		expect(cantidadDe(jugador, 'tronco')).toBe(100);
+		darItem(jugador, 'log', 100);
+		expect(cantidadDe(jugador, 'log')).toBe(100);
 		expect(pesoCargado(jugador)).toBeGreaterThan(Stats.valor(jugador, 'pesoMaximo'));
 	});
 
 	test('al suelo, va al tile del jugador', () => {
-		darItem(jugador, 'piedra', 4, true);
+		darItem(jugador, 'stone', 4, true);
 		const tile = Mapa.obtenerTile(jugador.posicion);
-		expect(tile.items.some((item) => item.idDefinicion === 'piedra' && item.cantidad >= 4)).toBe(true);
+		expect(tile.items.some((item) => item.idDefinicion === 'stone' && item.cantidad >= 4)).toBe(true);
 	});
 
 });
@@ -65,7 +65,7 @@ describe('Spawn item (DBGI-1)', () => {
 describe('Remove item (DBGI-2)', () => {
 
 	test('saca un item puesto: no queda ni en el inventario ni en la ranura, y pierde sus modificadores', () => {
-		const espada = EntidadFactory.crearItem('espada_corta');
+		const espada = EntidadFactory.crearItem('short_sword');
 		ponerEquipo(jugador, espada);
 		expect(itemsEquipados(jugador)).toContain(espada);
 
@@ -103,13 +103,13 @@ describe('Learn recipes and spells (DBGI-3, DBGI-4)', () => {
 describe('Guardar y cargar', () => {
 
 	test('conserva los items, las recetas y los hechizos dados con el debug', () => {
-		darItem(jugador, 'flecha', 30);
+		darItem(jugador, 'arrow', 30);
 		aprenderRecetasSinReglas(jugador);
 		aprenderHechizosSinReglas(jugador);
 
 		const cargado = restaurarPartida(JSON.parse(JSON.stringify(capturarPartida())));
 
-		expect(cantidadDe(cargado, 'flecha')).toBe(cantidadDe(jugador, 'flecha'));
+		expect(cantidadDe(cargado, 'arrow')).toBe(cantidadDe(jugador, 'arrow'));
 		expect(recetasConocidas(cargado)).toHaveLength(RegistroDeRecetas.todas().length);
 		expect(hechizosConocidos(cargado)).toHaveLength(RegistroDeHechizos.todos().length);
 	});

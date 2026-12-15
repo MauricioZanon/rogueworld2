@@ -33,10 +33,10 @@ export default class PantanoMalditoFactory {
 	public construir(): void {
 		this.construirBarro();
 		const p = this.plano;
-		this.sarcofago = p.feature(0, 0, 'sarcofago');
+		this.sarcofago = p.feature(0, 0, 'sarcophagus');
 		p.items(0, 0, botin(this.nivel + 1, 3));
-		this.huesos = p.feature(HUESOS.dx, HUESOS.dy, 'huesos');
-		p.items(HUESOS.dx, HUESOS.dy, [{ id: 'tonico_amargo' }, { id: 'venda', cantidad: 2 }]);
+		this.huesos = p.feature(HUESOS.dx, HUESOS.dy, 'pile_of_bones');
+		p.items(HUESOS.dx, HUESOS.dy, [{ id: 'bitter_tonic' }, { id: 'bandage', cantidad: 2 }]);
 		this.ponerZombis();
 	}
 
@@ -45,7 +45,7 @@ export default class PantanoMalditoFactory {
 		for (let dx = -radio; dx <= radio; dx++) {
 			for (let dy = -radio; dy <= radio; dy++) {
 				if (Math.sqrt((dx * dx) + (dy * dy)) > RADIO_DEL_BARRO) continue;
-				const tile = this.plano.terreno(dx, dy, 'barro_maldito');
+				const tile = this.plano.terreno(dx, dy, 'cursed_mire');
 				if (tile) this.barro.push(tile);
 			}
 		}
@@ -53,12 +53,12 @@ export default class PantanoMalditoFactory {
 
 	/** Repartidos en un anillo alrededor del barro, cada uno en el tile libre más cercano que no es barro maldito. */
 	private ponerZombis(): void {
-		const fuera = (tile: Tile): boolean => tile.terreno.id !== 'barro_maldito';
+		const fuera = (tile: Tile): boolean => tile.terreno.id !== 'cursed_mire';
 		for (let i = 0; i < this.nivel; i++) {
 			const angulo = (2 * Math.PI * i) / this.nivel;
 			const dx = Math.round(DISTANCIA_DE_LOS_ZOMBIS * Math.cos(angulo));
 			const dy = Math.round(DISTANCIA_DE_LOS_ZOMBIS * Math.sin(angulo));
-			const zombi = this.plano.actor(dx, dy, 'zombi', 0, 4, fuera);
+			const zombi = this.plano.actor(dx, dy, 'zombie', 0, 4, fuera);
 			if (zombi) this.zombis.push(zombi);
 		}
 	}

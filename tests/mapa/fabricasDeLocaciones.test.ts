@@ -137,7 +137,7 @@ describe('cada fábrica (LOCG-4, LOCN)', () => {
 			mundo(semilla);
 			FABRICAS.ermita(contexto(5));
 
-			expect(actores().map((actor) => actor.id)).toEqual(['ermitano']);
+			expect(actores().map((actor) => actor.id)).toEqual(['hermit']);
 		});
 	});
 
@@ -168,7 +168,7 @@ describe('la cueva, el dungeon y el cementerio con el nivel (LOCF-1)', () => {
 		const dungeon = crearDungeon({ ...CENTRO }, 2);
 
 		expect(dungeon.esqueletos).toHaveLength(2);
-		expect(actores().filter((actor) => actor.id === 'esqueleto')).toHaveLength(2);
+		expect(actores().filter((actor) => actor.id === 'skeleton')).toHaveLength(2);
 		dungeon.esqueletos.forEach((esqueleto) => {
 			const tile = Mapa.obtenerTile(esqueleto.posicion);
 			expect(dungeon.habitaciones[0].pisos.has(tile)).toBe(false);
@@ -180,7 +180,7 @@ describe('la cueva, el dungeon y el cementerio con el nivel (LOCF-1)', () => {
 		mundo('cementerio');
 		FABRICAS.cementerio(contexto(2));
 
-		expect(actores().filter((actor) => actor.id === 'zombi')).toHaveLength(8);
+		expect(actores().filter((actor) => actor.id === 'zombie')).toHaveLength(8);
 	});
 
 });
@@ -192,9 +192,9 @@ describe('la granja (LOCN-3)', () => {
 		const granja = new GranjaFactory(contexto(1));
 		granja.construir();
 
-		expect(granja.puerta.terreno.id).toBe('puerta_cerrada');
-		expect(granja.cama.feature.id).toBe('cama');
-		expect(granja.barril.items.map(({ id }) => id)).toContain('pan');
+		expect(granja.puerta.terreno.id).toBe('closed_door');
+		expect(granja.cama.feature.id).toBe('straw_bed');
+		expect(granja.barril.items.map(({ id }) => id)).toContain('bread');
 		expect(granja.cofre.items.some((item) => item.cualidades && Object.keys(item.cualidades).length > 0 || item.armaComp)).toBe(true);
 		expect(granja.pozo.terreno.flags.has('AGUA')).toBe(true);
 		expect(granja.arbustos.length).toBeGreaterThan(0);
@@ -213,10 +213,10 @@ describe('la ermita (LOCN-4)', () => {
 		const ermita = new ErmitaFactory(contexto(1));
 		ermita.construir();
 
-		expect(ermita.cama.feature.id).toBe('cama');
-		expect(ermita.brasero.feature.id).toBe('brasero');
-		expect(ermita.altar.items.map(({ id }) => id)).toContain('pocion_curacion');
-		expect(ermita.cofre.items.map(({ id }) => id)).toContain('venda');
+		expect(ermita.cama.feature.id).toBe('straw_bed');
+		expect(ermita.brasero.feature.id).toBe('brazier');
+		expect(ermita.altar.items.map(({ id }) => id)).toContain('healing_potion');
+		expect(ermita.cofre.items.map(({ id }) => id)).toContain('bandage');
 		expect(alcanzables(tileRelativo(0, 6), conPuertas).has(ermita.cofre)).toBe(true);
 	});
 
@@ -230,17 +230,17 @@ describe('el campamento de bandidos (LOCN-5)', () => {
 		campamento.construir();
 
 		expect(campamento.bandidos).toHaveLength(6);
-		expect(campamento.bandidos.map(({ id }) => id)).toEqual(['bandido', 'bandido', 'bandido_arquero', 'bandido', 'bandido', 'bandido_arquero']);
+		expect(campamento.bandidos.map(({ id }) => id)).toEqual(['bandit', 'bandit', 'bandit_archer', 'bandit', 'bandit', 'bandit_archer']);
 		campamento.bandidos.forEach((bandido) => {
 			const { dx, dy } = relativa(Mapa.obtenerTile(bandido.posicion));
 			expect(Math.max(Math.abs(dx), Math.abs(dy))).toBeLessThan(7);
 		});
 		const { cofre } = campamento;
-		expect(cofre.feature.id).toBe('cofre_bandidos');
-		expect(cofre.feature.cerradura.llave).toBe('llave_bandidos');
+		expect(cofre.feature.id).toBe('iron_bound_chest');
+		expect(cofre.feature.cerradura.llave).toBe('iron_key');
 		expect(cofre.items.length).toBeGreaterThan(1);
-		expect(campamento.bandidos[0].inventarioComp.items.map(({ id }) => id)).toContain('llave_bandidos');
-		expect(campamento.fogata.feature.id).toBe('fogata');
+		expect(campamento.bandidos[0].inventarioComp.items.map(({ id }) => id)).toContain('iron_key');
+		expect(campamento.fogata.feature.id).toBe('campfire');
 		// Por el portón se llega al cofre.
 		expect(alcanzables(tileRelativo(0, 9), transitable).has(cofre)).toBe(true);
 	});
@@ -266,20 +266,20 @@ describe('la mina abandonada (LOCN-6)', () => {
 		const mina = new MinaFactory(contexto(2));
 		mina.construir();
 
-		expect(mina.escalera.feature.id).toBe('escalera_bajada');
-		expect(mina.subida.feature.id).toBe('escalera_subida');
+		expect(mina.escalera.feature.id).toBe('downstairs');
+		expect(mina.subida.feature.id).toBe('upstairs');
 		expect(transitable(tileRelativo(14, 0, 1))).toBe(true);
 		expect(transitable(tileRelativo(-14, 0, 1))).toBe(true);
 		expect(mina.vetas.length).toBeGreaterThan(0);
-		mina.vetas.forEach((veta) => expect(veta.terreno.id).toBe('veta_hierro'));
+		mina.vetas.forEach((veta) => expect(veta.terreno.id).toBe('iron_vein'));
 		expect(mina.zombis).toHaveLength(3);
 		mina.zombis.forEach((zombi) => {
 			const { dx, dy } = relativa(Mapa.obtenerTile(zombi.posicion));
 			expect(Math.max(Math.abs(dx), Math.abs(dy))).toBeGreaterThanOrEqual(6);
 		});
-		expect([...mina.pisos].some((tile) => tile.items.some(({ id }) => id === 'pico'))).toBe(true);
-		expect(mina.derrumbe.terreno.id).toBe('derrumbe');
-		expect(mina.botin.items.map(({ id }) => id)).toEqual(expect.arrayContaining(['farol', 'aceite', 'mineral_hierro']));
+		expect([...mina.pisos].some((tile) => tile.items.some(({ id }) => id === 'pickaxe'))).toBe(true);
+		expect(mina.derrumbe.terreno.id).toBe('rubble');
+		expect(mina.botin.items.map(({ id }) => id)).toEqual(expect.arrayContaining(['lantern', 'flask_of_lamp_oil', 'chunk_of_iron_ore']));
 		expect(alcanzables(mina.subida, transitable).has(mina.botin)).toBe(false);
 		expect(alcanzables(mina.subida, (tile) => transitable(tile) || tile === mina.derrumbe).has(mina.botin)).toBe(true);
 	});
@@ -306,11 +306,11 @@ describe('la torre en ruinas (LOCN-7)', () => {
 		const torre = new TorreFactory(contexto(3));
 		torre.construir();
 
-		expect(torre.escalera.feature.id).toBe('escalera_bajada');
-		expect(torre.subida.feature.id).toBe('escalera_subida');
+		expect(torre.escalera.feature.id).toBe('downstairs');
+		expect(torre.subida.feature.id).toBe('upstairs');
 		expect(torre.esqueletos).toHaveLength(3);
 		expect(torre.puerta.terreno.tranca?.lado).toBe('este');
-		expect(torre.cofre.feature.id).toBe('cofre');
+		expect(torre.cofre.feature.id).toBe('wooden_chest');
 		expect(torre.cofre.items.length).toBeGreaterThan(1);
 		// Desde la cámara se llega a la puerta (se destraba de ese lado).
 		const camara = alcanzables(torre.cofre, transitable);
@@ -334,7 +334,7 @@ describe('las ruinas antiguas (LOCN-8)', () => {
 		ruinas.construir();
 
 		expect(ruinas.rastrillos).toHaveLength(4);
-		ruinas.rastrillos.forEach((rastrillo) => expect(rastrillo.terreno.id).toBe('rastrillo_sellado'));
+		ruinas.rastrillos.forEach((rastrillo) => expect(rastrillo.terreno.id).toBe('sealed_portcullis'));
 		expect(ruinas.sarcofagos.some((sarcofago) => sarcofago.items.length > 0)).toBe(true);
 		expect(ruinas.noMuertos).toHaveLength(5);
 		ruinas.noMuertos.forEach((noMuerto) => {
@@ -347,21 +347,21 @@ describe('las ruinas antiguas (LOCN-8)', () => {
 		expect(alcanzables(afuera, transitable).has(ruinas.palanca)).toBe(true);
 
 		// El jugador acciona la palanca desde su tile (si está ocupado, desde uno de al lado).
-		const jugador = EntidadFactory.crearEntidad('jugador');
+		const jugador = EntidadFactory.crearEntidad('player');
 		const lugar = Mapa.buscarTileLibreCercano(ruinas.palanca.posicion, 1);
 		lugar.actor = jugador;
 		expect(Acciones.accionar(jugador, ruinas.palanca)).toBe(true);
-		ruinas.rastrillos.forEach((rastrillo) => expect(rastrillo.terreno.id).toBe('rastrillo_sellado'));
+		ruinas.rastrillos.forEach((rastrillo) => expect(rastrillo.terreno.id).toBe('sealed_portcullis'));
 		expect(alcanzables(afuera, transitable).has(sarcofago)).toBe(false);
 
 		// Romper los sellos (como lo hace el hechizo); la palanca quedó baja: se vuelve a subir y se baja otra vez.
 		ruinas.rastrillos.forEach((rastrillo) => {
-			rastrillo.terreno = EntidadFactory.obtenerDefinicion('rastrillo_cerrado');
+			rastrillo.terreno = EntidadFactory.obtenerDefinicion('portcullis');
 		});
 		expect(Acciones.accionar(jugador, ruinas.palanca)).toBe(true);
 		expect(Acciones.accionar(jugador, ruinas.palanca)).toBe(true);
 
-		ruinas.rastrillos.forEach((rastrillo) => expect(rastrillo.terreno.id).toBe('rastrillo_abierto'));
+		ruinas.rastrillos.forEach((rastrillo) => expect(rastrillo.terreno.id).toBe('raised_portcullis'));
 		expect(alcanzables(afuera, transitable).has(sarcofago)).toBe(true);
 	});
 

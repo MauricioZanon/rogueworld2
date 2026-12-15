@@ -24,13 +24,13 @@ function tile(x: number, y: number): Tile {
 function excavarArea(x0: number, y0: number, x1: number, y1: number): void {
 	for (let x = x0; x <= x1; x++) {
 		for (let y = y0; y <= y1; y++) {
-			tile(x, y).terreno = EntidadFactory.obtenerDefinicion('piso_tierra');
+			tile(x, y).terreno = EntidadFactory.obtenerDefinicion('dirt_floor');
 			tile(x, y).actor = null;
 		}
 	}
 }
 
-function crearEn(id: 'goblin' | 'zombi' | 'esqueleto' | 'jugador', x: number, y: number): Entidad {
+function crearEn(id: 'goblin' | 'zombie' | 'skeleton' | 'player', x: number, y: number): Entidad {
 	const actor = EntidadFactory.crearEntidad(id);
 	tile(x, y).actor = actor;
 	return actor;
@@ -41,7 +41,7 @@ function aldeanoEn(x: number, y: number): Entidad {
 	const aldeano = new Entidad('aldeano_prueba', Tipo.ACTOR);
 	aldeano.nombreComp = { nombre: 'villager' };
 	aldeano.renderComp = { simbolo: 'v', colorSimbolo: '#fff' };
-	aldeano.faccion = 'aldeanos';
+	aldeano.faccion = 'villagers';
 	aldeano.statsComp = { base: { STR: 5, DEX: 5, INT: 5, CUN: 5, WIS: 5, CON: 2 }, salud: { actual: 10, regeneracion: 0 } };
 	tile(x, y).actor = aldeano;
 	return aldeano;
@@ -67,24 +67,24 @@ beforeEach(() => {
 describe('las relaciones entre facciones (FACC-3, FACC-8)', () => {
 
 	test('los actores de los datos tienen su facción', () => {
-		expect(EntidadFactory.crearEntidad('jugador').faccion).toBe('jugador');
+		expect(EntidadFactory.crearEntidad('player').faccion).toBe('player');
 		expect(EntidadFactory.crearEntidad('goblin').faccion).toBe('goblins');
-		expect(EntidadFactory.crearEntidad('zombi').faccion).toBe('no_muertos');
-		expect(EntidadFactory.crearEntidad('esqueleto').faccion).toBe('no_muertos');
+		expect(EntidadFactory.crearEntidad('zombie').faccion).toBe('undead');
+		expect(EntidadFactory.crearEntidad('skeleton').faccion).toBe('undead');
 	});
 
 	test.each([
-		['goblins', 'jugador', 'hostil'],
-		['goblins', 'no_muertos', 'hostil'],
+		['goblins', 'player', 'hostil'],
+		['goblins', 'undead', 'hostil'],
 		['goblins', 'goblins', 'aliado'],
-		['no_muertos', 'no_muertos', 'aliado'],
-		['aldeanos', 'jugador', 'neutral'],
+		['undead', 'undead', 'aliado'],
+		['villagers', 'player', 'neutral'],
 		// Los aldeanos no tienen nada contra los no muertos, pero los no muertos son hostiles con todos.
-		['aldeanos', 'no_muertos', 'hostil'],
-		['no_muertos', 'aldeanos', 'hostil'],
+		['villagers', 'undead', 'hostil'],
+		['undead', 'villagers', 'hostil'],
 		// Sin facción: la actitud por defecto de la otra.
-		[undefined, 'no_muertos', 'hostil'],
-		[undefined, 'aldeanos', 'neutral'],
+		[undefined, 'undead', 'hostil'],
+		[undefined, 'villagers', 'neutral'],
 		[undefined, undefined, 'neutral'],
 	])('relacion(%s, %s) | %s', (a, b, esperada) => {
 		expect(Facciones.relacion(a, b)).toBe(esperada);
@@ -92,7 +92,7 @@ describe('las relaciones entre facciones (FACC-3, FACC-8)', () => {
 
 	test('sonEnemigos | un actor no es enemigo de sí mismo', () => {
 		const goblin = EntidadFactory.crearEntidad('goblin');
-		const zombi = EntidadFactory.crearEntidad('zombi');
+		const zombi = EntidadFactory.crearEntidad('zombie');
 
 		expect(sonEnemigos(goblin, zombi)).toBe(true);
 		expect(sonEnemigos(goblin, EntidadFactory.crearEntidad('goblin'))).toBe(false);
@@ -114,7 +114,7 @@ describe('bump contra otro actor (FACC-4)', () => {
 
 	test('un goblin contra un zombi | lo ataca', () => {
 		const goblin = crearEn('goblin', 2, 3);
-		const zombi = crearEn('zombi', 3, 3);
+		const zombi = crearEn('zombie', 3, 3);
 
 		expect(Acciones.bump(goblin, ESTE)).toBe(true);
 
@@ -122,7 +122,7 @@ describe('bump contra otro actor (FACC-4)', () => {
 	});
 
 	test('el jugador contra un aldeano | no lo ataca y no consume el turno', () => {
-		const jugador = crearEn('jugador', 2, 3);
+		const jugador = crearEn('player', 2, 3);
 		const aldeano = aldeanoEn(3, 3);
 
 		expect(Acciones.bump(jugador, ESTE)).toBe(false);
@@ -136,7 +136,7 @@ describe('ver a otros actores (FACC-5)', () => {
 
 	test('dos NPC en una sala abierta, dentro del rango | se ven', () => {
 		const goblin = crearEn('goblin', 2, 3);
-		const zombi = crearEn('zombi', 7, 3);
+		const zombi = crearEn('zombie', 7, 3);
 
 		expect(puedeVer(goblin, zombi)).toBe(true);
 		expect(hayLineaDeVision(goblin.posicion, zombi.posicion)).toBe(true);
@@ -144,8 +144,8 @@ describe('ver a otros actores (FACC-5)', () => {
 
 	test('dos NPC con una pared en el medio | no se ven', () => {
 		const goblin = crearEn('goblin', 2, 3);
-		const zombi = crearEn('zombi', 7, 3);
-		for (let y = 0; y <= 6; y++) tile(5, y).terreno = EntidadFactory.obtenerDefinicion('pared_piedra');
+		const zombi = crearEn('zombie', 7, 3);
+		for (let y = 0; y <= 6; y++) tile(5, y).terreno = EntidadFactory.obtenerDefinicion('stone_wall');
 
 		expect(puedeVer(goblin, zombi)).toBe(false);
 		expect(puedeVer(zombi, goblin)).toBe(false);
@@ -154,14 +154,14 @@ describe('ver a otros actores (FACC-5)', () => {
 	test('fuera del rango del observador | no lo ve, aunque el otro sí lo vea', () => {
 		// Goblin: rango 9; zombi: rango 6.
 		const goblin = crearEn('goblin', 2, 3);
-		const zombi = crearEn('zombi', 10, 3);
+		const zombi = crearEn('zombie', 10, 3);
 
 		expect(puedeVer(goblin, zombi)).toBe(true);
 		expect(puedeVer(zombi, goblin)).toBe(false);
 	});
 
 	test('al jugador lo sigue viendo con el campo visual del jugador', () => {
-		const jugador = crearEn('jugador', 2, 3);
+		const jugador = crearEn('player', 2, 3);
 		const goblin = crearEn('goblin', 7, 3);
 		calcularFOV(jugador);
 
@@ -178,7 +178,7 @@ describe('la IA pelea con otras facciones (FACC-5, FACC-6)', () => {
 
 	test('un goblin ve a un zombi, sin el jugador | pasa a combate y se acerca', () => {
 		const goblin = crearEn('goblin', 2, 3);
-		crearEn('zombi', 7, 3);
+		crearEn('zombie', 7, 3);
 
 		expect(turno(goblin)).toBe(true);
 
@@ -188,7 +188,7 @@ describe('la IA pelea con otras facciones (FACC-5, FACC-6)', () => {
 
 	test('adyacentes | el goblin ataca al zombi', () => {
 		const goblin = crearEn('goblin', 2, 3);
-		const zombi = crearEn('zombi', 3, 3);
+		const zombi = crearEn('zombie', 3, 3);
 		goblin.aiComp.estadoActual = 'combat';
 
 		turno(goblin);
@@ -197,7 +197,7 @@ describe('la IA pelea con otras facciones (FACC-5, FACC-6)', () => {
 	});
 
 	test('un esqueleto quieto ve a un goblin | pasa a combate', () => {
-		const esqueleto = crearEn('esqueleto', 2, 3);
+		const esqueleto = crearEn('skeleton', 2, 3);
 		crearEn('goblin', 6, 3);
 
 		turno(esqueleto);
@@ -206,9 +206,9 @@ describe('la IA pelea con otras facciones (FACC-5, FACC-6)', () => {
 	});
 
 	test('un zombi a 2 tiles y el jugador a 5 | el goblin persigue al zombi, el más cercano', () => {
-		const jugador = crearEn('jugador', 12, 3);
+		const jugador = crearEn('player', 12, 3);
 		const goblin = crearEn('goblin', 7, 3);
-		crearEn('zombi', 5, 3);
+		crearEn('zombie', 5, 3);
 		calcularFOV(jugador);
 		goblin.aiComp.estadoActual = 'combat';
 
@@ -223,7 +223,7 @@ describe('la IA pelea con otras facciones (FACC-5, FACC-6)', () => {
 		excavarArea(0, 10, 10, 10);
 		const goblin = crearEn('goblin', 1, 10);
 		const aliado = crearEn('goblin', 2, 10);
-		crearEn('zombi', 5, 10);
+		crearEn('zombie', 5, 10);
 		goblin.aiComp.estadoActual = 'combat';
 
 		expect(turno(goblin)).toBe(true);
@@ -234,9 +234,9 @@ describe('la IA pelea con otras facciones (FACC-5, FACC-6)', () => {
 
 	test('un goblin con el camino al jugador bloqueado por un zombi | ataca al zombi', () => {
 		excavarArea(0, 10, 10, 10);
-		const jugador = crearEn('jugador', 6, 10);
+		const jugador = crearEn('player', 6, 10);
 		const goblin = crearEn('goblin', 1, 10);
-		const zombi = crearEn('zombi', 2, 10);
+		const zombi = crearEn('zombie', 2, 10);
 		calcularFOV(jugador);
 		goblin.aiComp.estadoActual = 'combat';
 		goblin.aiComp.ultimaPosicionVista = { ...jugador.posicion };
@@ -261,7 +261,7 @@ describe('la IA pelea con otras facciones (FACC-5, FACC-6)', () => {
 describe('el camino del jugador (FACC-7)', () => {
 
 	test('aparece un aldeano a la vista | no interrumpe el camino', () => {
-		const jugador = crearEn('jugador', 2, 3);
+		const jugador = crearEn('player', 2, 3);
 		calcularFOV(jugador);
 		jugador.movimientoComp.path = [tile(3, 3), tile(4, 3), tile(5, 3)];
 		const playerAI = new PlayerAI();
@@ -275,7 +275,7 @@ describe('el camino del jugador (FACC-7)', () => {
 	});
 
 	test('aparece un goblin a la vista | interrumpe el camino', () => {
-		const jugador = crearEn('jugador', 2, 3);
+		const jugador = crearEn('player', 2, 3);
 		calcularFOV(jugador);
 		jugador.movimientoComp.path = [tile(3, 3), tile(4, 3), tile(5, 3)];
 		const playerAI = new PlayerAI();

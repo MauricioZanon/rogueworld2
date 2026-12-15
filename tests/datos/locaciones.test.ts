@@ -8,19 +8,19 @@ import { RegistroDeLocaciones } from '../../src/mapa/locaciones/RegistroDeLocaci
 /** Los datos de las locaciones (spec `specs/archivo/locaciones-procedurales.md`, punto 1). */
 
 const GRANJA = {
-	id: 'granja',
+	id: 'abandoned_farm',
 	nombre: 'abandoned farm',
 	descripcion: 'A farm.',
 	fabrica: 'granja',
 	peso: 3,
 	radio: 15,
-	biomas: ['pradera', 'bosque'],
+	biomas: ['meadow', 'forest'],
 	distancia: { min: 2, max: 24 },
 	mapa: { simbolo: 'F', color: '#c8a060' },
 };
 
 const ERMITA = {
-	id: 'ermita', nombre: 'hermitage', descripcion: 'A hut.', fabrica: 'ermita', peso: 1, radio: 10, mapa: { simbolo: 'H', color: '#a0c0a0' },
+	id: 'hermitage', nombre: 'hermitage', descripcion: 'A hut.', fabrica: 'ermita', peso: 1, radio: 10, mapa: { simbolo: 'H', color: '#a0c0a0' },
 };
 
 /** Todos los datos del juego, con estas locaciones en lugar de las de `locaciones.json`. */
@@ -40,9 +40,9 @@ describe('locaciones.json (LOCD-1, LOCD-2)', () => {
 	});
 
 	test.each([
-		['un campo desconocido', { color: '#00ff00' }, /granja: /],
+		['un campo desconocido', { color: '#00ff00' }, /abandoned_farm: /],
 		['una fábrica que no existe', { fabrica: 'castillo' }, /fabrica/],
-		['un bioma que no existe', { biomas: ['pradera', 'volcan'] }, /biomas\.1: .*volcan/],
+		['un bioma que no existe', { biomas: ['meadow', 'volcan'] }, /biomas\.1: .*volcan/],
 		['una lista de biomas vacía', { biomas: [] }, /biomas/],
 		['una distancia con min mayor que max', { distancia: { min: 5, max: 3 } }, /distancia/],
 		['una distancia negativa', { distancia: { min: -1 } }, /distancia\.min/],
@@ -53,12 +53,12 @@ describe('locaciones.json (LOCD-1, LOCD-2)', () => {
 	])('%s | error de carga con el archivo, el id y el campo', (_caso, cambio, campo) => {
 		const rara = { ...GRANJA, ...cambio };
 
-		expect(() => cargar([rara, ERMITA])).toThrow(/locaciones\.json: granja: /);
+		expect(() => cargar([rara, ERMITA])).toThrow(/locaciones\.json: abandoned_farm: /);
 		expect(() => cargar([rara, ERMITA])).toThrow(campo);
 	});
 
 	test('un id repetido | error que lo nombra', () => {
-		expect(() => cargar([GRANJA, GRANJA])).toThrow(/granja: id repetido/);
+		expect(() => cargar([GRANJA, GRANJA])).toThrow(/abandoned_farm: id repetido/);
 	});
 
 	test('los datos del juego | cargan', () => {
@@ -74,13 +74,13 @@ describe('RegistroDeLocaciones (LOCD-3)', () => {
 	test('después de cargar los datos | están todas, en orden', () => {
 		const ids = RegistroDeLocaciones.todos().map(({ id }) => id);
 
-		expect(ids).toEqual(['granja', 'ermita', 'cueva_goblin', 'dungeon', 'cementerio', 'mina_abandonada', 'campamento_bandidos', 'torre_en_ruinas', 'ruinas_antiguas', 'aldea', 'circulo_de_piedras',
+		expect(ids).toEqual(['abandoned_farm', 'hermitage', 'goblin_cave', 'old_dungeon', 'graveyard', 'abandoned_mine', 'bandit_camp', 'ruined_tower', 'ancient_ruins', 'village', 'stone_circle',
 			// Las de las barreras mágicas (BML-3 y BML-4 de `specs/archivo/barreras-magicas.md`).
-			'ruinas_sumergidas', 'pantano_maldito',
+			'sunken_ruins', 'cursed_mire',
 			// La bóveda arcana (MAGL-1 de `specs/archivo/contenido-magico.md`).
-			'boveda_arcana',
+			'arcane_vault',
 		]);
-		expect(RegistroDeLocaciones.obtener('granja').nombre).toBe('abandoned farm');
+		expect(RegistroDeLocaciones.obtener('abandoned_farm').nombre).toBe('abandoned farm');
 		expect(RegistroDeLocaciones.existe('castillo')).toBe(false);
 	});
 
@@ -90,7 +90,7 @@ describe('RegistroDeLocaciones (LOCD-3)', () => {
 
 	test('son de solo lectura', () => {
 		expect(() => {
-			(RegistroDeLocaciones.obtener('granja') as { peso: number }).peso = 10;
+			(RegistroDeLocaciones.obtener('abandoned_farm') as { peso: number }).peso = 10;
 		}).toThrow(TypeError);
 	});
 

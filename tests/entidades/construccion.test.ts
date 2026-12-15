@@ -67,9 +67,9 @@ function ponerGoblin(x: number, y: number): Entidad {
 }
 
 function materialesDelMuro(): void {
-	darle('tronco', 3);
-	darle('fibra', 4);
-	darle('martillo_piedra');
+	darle('log', 3);
+	darle('plant_fiber', 4);
+	darle('stone_hammer');
 }
 
 /** Como el game loop: avanza mientras el jugador tiene una actividad en curso (con un tope). */
@@ -101,11 +101,11 @@ beforeEach(() => {
 	EventManager.reiniciar();
 	for (let x = 0; x <= 20; x++) {
 		for (let y = 0; y <= 20; y++) {
-			poner(x, y, 'piso_tierra');
+			poner(x, y, 'dirt_floor');
 			tile(x, y).actor = null;
 		}
 	}
-	jugador = EntidadFactory.crearEntidad('jugador');
+	jugador = EntidadFactory.crearEntidad('player');
 	jugador.inventarioComp.items.length = 0;
 	conociendoTodasLasRecetas(jugador);
 	tile(10, 10).actor = jugador;
@@ -119,23 +119,23 @@ beforeEach(() => {
 describe('construir (CONS-1 a CONS-4)', () => {
 
 	test('las recetas de terrenos y features | se construyen, con el verbo build', () => {
-		expect(seConstruye(receta('pared_madera'))).toBe(true);
-		expect(seConstruye(receta('cama'))).toBe(true);
-		expect(seConstruye(receta('fogata'))).toBe(true);
-		expect(seConstruye(receta('hacha_piedra'))).toBe(false);
-		expect(verboDeLaReceta(receta('pared_madera'))).toBe('build');
-		expect(verboDeLaReceta(receta('lingote_hierro'))).toBe('smelt');
+		expect(seConstruye(receta('wooden_wall'))).toBe(true);
+		expect(seConstruye(receta('straw_bed'))).toBe(true);
+		expect(seConstruye(receta('campfire'))).toBe(true);
+		expect(seConstruye(receta('stone_axe'))).toBe(false);
+		expect(verboDeLaReceta(receta('wooden_wall'))).toBe('build');
+		expect(verboDeLaReceta(receta('iron_ingot'))).toBe('smelt');
 	});
 
 	test.each([
 		['el propio tile', (): Tile => tile(10, 10), 'You can\'t build where you stand.'],
 		['uno lejos', (): Tile => tile(12, 10), 'It\'s too far away.'],
-		['una pared', (): Tile => poner(11, 10, 'pared_piedra'), 'You can\'t build on the stone wall.'],
-		['el agua', (): Tile => poner(11, 10, 'agua_poco_profunda'), 'You can\'t build on the shallow water.'],
-		['una puerta abierta', (): Tile => poner(11, 10, 'puerta_abierta'), 'You can\'t build on the open door.'],
-		['una feature', (): Tile => poner(11, 10, 'piso_tierra', 'fogata'), 'There\'s already a campfire there.'],
+		['una pared', (): Tile => poner(11, 10, 'stone_wall'), 'You can\'t build on the stone wall.'],
+		['el agua', (): Tile => poner(11, 10, 'shallow_water'), 'You can\'t build on the shallow water.'],
+		['una puerta abierta', (): Tile => poner(11, 10, 'open_door'), 'You can\'t build on the open door.'],
+		['una feature', (): Tile => poner(11, 10, 'dirt_floor', 'campfire'), 'There\'s already a campfire there.'],
 		['un actor', (): Tile => { ponerGoblin(11, 10); return tile(11, 10); }, 'The goblin is in the way.'],
-		['items', (): Tile => { tile(11, 10).agregarItem(EntidadFactory.crearItem('piedra')); return tile(11, 10); }, 'Move the items out of the way first.'],
+		['items', (): Tile => { tile(11, 10).agregarItem(EntidadFactory.crearItem('stone')); return tile(11, 10); }, 'Move the items out of the way first.'],
 	])('en %s | no se puede construir, y el motivo lo dice', (_caso, elTile, motivo) => {
 		const lugar = elTile();
 
@@ -149,68 +149,68 @@ describe('construir (CONS-1 a CONS-4)', () => {
 	});
 
 	test('el muro de madera | se puede con los materiales y un martillo; sin martillo, el motivo lo dice', () => {
-		darle('tronco', 3);
-		darle('fibra', 4);
+		darle('log', 3);
+		darle('plant_fiber', 4);
 
-		expect(motivoParaNoCraftear(jugador, receta('pared_madera'))).toBe('Missing: a tool to hammer (like a stone hammer).');
-		darle('martillo_piedra');
-		expect(motivoParaNoCraftear(jugador, receta('pared_madera'))).toBeUndefined();
-		expect(motivoParaNoCraftear(jugador, receta('pared_madera'), tile(10, 10).posicion)).toBe('You can\'t build where you stand.');
+		expect(motivoParaNoCraftear(jugador, receta('wooden_wall'))).toBe('Missing: a tool to hammer (like a stone hammer).');
+		darle('stone_hammer');
+		expect(motivoParaNoCraftear(jugador, receta('wooden_wall'))).toBeUndefined();
+		expect(motivoParaNoCraftear(jugador, receta('wooden_wall'), tile(10, 10).posicion)).toBe('You can\'t build where you stand.');
 	});
 
 	test('construir el muro | al terminar, el tile es un muro, se gastaron los materiales y tapa la vista', () => {
 		materialesDelMuro();
-		poner(12, 10, 'piso_tierra', 'tumba');
+		poner(12, 10, 'dirt_floor', 'grave');
 		calcularFOV(jugador);
 		expect(jugador.visionComp.tilesVisibles.has(tile(12, 10))).toBe(true);
 		const lugar = tile(11, 10);
 
-		expect(craftear('pared_madera', lugar)).toBe(true);
+		expect(craftear('wooden_wall', lugar)).toBe(true);
 		avanzarMientrasHaga();
 
-		expect(lugar.terreno.id).toBe('pared_madera');
-		expect(cuantos('tronco', jugador.inventarioComp.items)).toBe(0);
-		expect(cuantos('fibra', jugador.inventarioComp.items)).toBe(0);
-		expect(cuantos('martillo_piedra', jugador.inventarioComp.items)).toBe(1);
+		expect(lugar.terreno.id).toBe('wooden_wall');
+		expect(cuantos('log', jugador.inventarioComp.items)).toBe(0);
+		expect(cuantos('plant_fiber', jugador.inventarioComp.items)).toBe(0);
+		expect(cuantos('stone_hammer', jugador.inventarioComp.items)).toBe(1);
 		expect(jugador.visionComp.tilesVisibles.has(tile(12, 10))).toBe(false);
-		expect(crafteos[0]).toMatchObject({ receta: receta('pared_madera'), tile: lugar });
-		expect(Skills.experiencia(jugador, 'carpinteria')).toBeGreaterThan(0);
+		expect(crafteos[0]).toMatchObject({ receta: receta('wooden_wall'), tile: lugar });
+		expect(Skills.experiencia(jugador, 'woodworking')).toBeGreaterThan(0);
 	});
 
 	test('la puerta | queda cerrada', () => {
 		materialesDelMuro();
-		darle('cuchillo_piedra');
+		darle('stone_knife');
 		const lugar = tile(10, 11);
 
-		craftear('puerta', lugar);
+		craftear('closed_door', lugar);
 		avanzarMientrasHaga();
 
-		expect(lugar.terreno.id).toBe('puerta_cerrada');
+		expect(lugar.terreno.id).toBe('closed_door');
 	});
 
 	test('si alguien se para en el lugar | la construcción se pausa con el motivo', () => {
 		materialesDelMuro();
 		const lugar = tile(11, 10);
-		craftear('pared_madera', lugar);
+		craftear('wooden_wall', lugar);
 		EventManager.avanzar({ pasosDeActividad: 5 });
 		const goblin = ponerGoblin(11, 10);
 		goblin.aiComp.estadoActual = 'idle';
 		EventManager.avanzar({ pasosDeActividad: 5 });
 
 		expect(jugador.actividad.pausa).toBeDefined();
-		expect(lugar.terreno.id).toBe('piso_tierra');
+		expect(lugar.terreno.id).toBe('dirt_floor');
 	});
 
 	test('guardar y cargar con un muro a medio construir | retomarlo da lo mismo', () => {
 		materialesDelMuro();
 		const lugar = tile(9, 10);
-		craftear('pared_madera', lugar);
+		craftear('wooden_wall', lugar);
 		EventManager.avanzar({ pasosDeActividad: 20 });
 		Actividades.detener(jugador);
 
 		const copia = deserializar(JSON.parse(JSON.stringify(serializar(jugador))));
 
-		expect(copia.actividad).toMatchObject({ id: 'craftear', receta: 'pared_madera', origen: { ...lugar.posicion }, pausa: 'you stopped' });
+		expect(copia.actividad).toMatchObject({ id: 'craftear', receta: 'wooden_wall', origen: { ...lugar.posicion }, pausa: 'you stopped' });
 		EventManager.quitar(jugador);
 		tile(10, 10).actor = null;
 		tile(10, 10).actor = copia;
@@ -220,22 +220,22 @@ describe('construir (CONS-1 a CONS-4)', () => {
 		expect(Actividades.retomar(jugador)).toBe(true);
 		avanzarMientrasHaga();
 
-		expect(lugar.terreno.id).toBe('pared_madera');
+		expect(lugar.terreno.id).toBe('wooden_wall');
 	});
 
 	test('el horno | habilita el lingote de hierro; el yunque, el martillo de hierro', () => {
-		darle('mineral_hierro', 2);
-		expect(motivoParaNoCraftear(jugador, receta('lingote_hierro'))).toBe('Missing: to be next to a furnace.');
-		poner(11, 10, 'piso_tierra', 'horno');
-		expect(motivoParaNoCraftear(jugador, receta('lingote_hierro'))).toBeUndefined();
+		darle('chunk_of_iron_ore', 2);
+		expect(motivoParaNoCraftear(jugador, receta('iron_ingot'))).toBe('Missing: to be next to a furnace.');
+		poner(11, 10, 'dirt_floor', 'furnace');
+		expect(motivoParaNoCraftear(jugador, receta('iron_ingot'))).toBeUndefined();
 
-		darle('lingote_hierro');
-		darle('rama');
-		darle('martillo_piedra');
-		expect(motivoParaNoCraftear(jugador, receta('martillo'))).toContain('to be next to an anvil');
-		poner(9, 10, 'piso_tierra', 'yunque');
-		jugador.skills = { herreria: 20 };
-		expect(motivoParaNoCraftear(jugador, receta('martillo'))).toBeUndefined();
+		darle('iron_ingot');
+		darle('branch');
+		darle('stone_hammer');
+		expect(motivoParaNoCraftear(jugador, receta('hammer'))).toContain('to be next to an anvil');
+		poner(9, 10, 'dirt_floor', 'anvil');
+		jugador.skills = { smithing: 20 };
+		expect(motivoParaNoCraftear(jugador, receta('hammer'))).toBeUndefined();
 	});
 
 });
@@ -243,51 +243,51 @@ describe('construir (CONS-1 a CONS-4)', () => {
 describe('desarmar (DES-1 a DES-4)', () => {
 
 	test('lo desarmable de un tile | la feature antes que el terreno', () => {
-		expect(desarmableDe(poner(11, 10, 'pared_madera'))).toMatchObject({ parte: 'terreno', definicion: { id: 'pared_madera' } });
-		expect(desarmableDe(poner(11, 10, 'puerta_cerrada', 'cama'))).toMatchObject({ parte: 'feature', definicion: { id: 'cama' } });
-		expect(desarmableDe(poner(11, 10, 'pared_piedra'))).toBeNull();
-		expect(desarmableDe(poner(11, 10, 'puerta_mausoleo_con_llave'))).toBeNull();
+		expect(desarmableDe(poner(11, 10, 'wooden_wall'))).toMatchObject({ parte: 'terreno', definicion: { id: 'wooden_wall' } });
+		expect(desarmableDe(poner(11, 10, 'closed_door', 'straw_bed'))).toMatchObject({ parte: 'feature', definicion: { id: 'straw_bed' } });
+		expect(desarmableDe(poner(11, 10, 'stone_wall'))).toBeNull();
+		expect(desarmableDe(poner(11, 10, 'locked_mausoleum_door'))).toBeNull();
 	});
 
 	test.each([
-		['lejos', (): Tile => poner(12, 10, 'pared_madera'), 'It\'s too far away.'],
+		['lejos', (): Tile => poner(12, 10, 'wooden_wall'), 'It\'s too far away.'],
 		['nada que desarmar', (): Tile => tile(11, 10), 'There\'s nothing to take apart there.'],
-		['sin martillo', (): Tile => poner(11, 10, 'pared_madera'), 'You need something to hammer with, like a stone hammer.'],
-		['alguien encima', (): Tile => { poner(11, 10, 'piso_tierra', 'cama'); ponerGoblin(11, 10); return tile(11, 10); }, 'The goblin is in the way.'],
+		['sin martillo', (): Tile => poner(11, 10, 'wooden_wall'), 'You need something to hammer with, like a stone hammer.'],
+		['alguien encima', (): Tile => { poner(11, 10, 'dirt_floor', 'straw_bed'); ponerGoblin(11, 10); return tile(11, 10); }, 'The goblin is in the way.'],
 	])('%s | no se puede desarmar', (_caso, elTile, motivo) => {
 		expect(motivoParaNoDesarmar(jugador, elTile())).toBe(motivo);
 	});
 
 	test('la duración | es el tiempo por el nivel pedido sobre el de la herramienta', () => {
-		const muro = Definiciones.obtener('pared_madera').desarmar;
-		darle('martillo_piedra');
+		const muro = Definiciones.obtener('wooden_wall').desarmar;
+		darle('stone_hammer');
 		expect(duracionDeDesarmar(jugador, muro)).toBe(muro.tiempo * SEGUNDO);
-		darle('martillo');
+		darle('hammer');
 		expect(duracionDeDesarmar(jugador, muro)).toBe(muro.tiempo * SEGUNDO / 2);
 	});
 
 	test('el muro de madera con un martillo | se desarma en su tiempo: queda piso de tierra y da troncos', () => {
-		darle('martillo_piedra');
-		const muro = poner(11, 10, 'pared_madera');
+		darle('stone_hammer');
+		const muro = poner(11, 10, 'wooden_wall');
 		calcularFOV(jugador);
 		const antes = Tiempo.obtenerTranscurrido();
 
 		expect(desarmar(muro)).toBe(true);
-		expect(jugador.actividad).toMatchObject({ id: 'desarmar', parte: 'terreno', recurso: 'pared_madera' });
+		expect(jugador.actividad).toMatchObject({ id: 'desarmar', parte: 'terreno', recurso: 'wooden_wall' });
 		expect(Actividades.nombres(jugador.actividad)).toEqual({ verbo: 'take apart the wooden wall', gerundio: 'Taking apart the wooden wall' });
 		avanzarMientrasHaga();
 
-		expect(muro.terreno.id).toBe('piso_tierra');
-		expect(cuantos('tronco', jugador.inventarioComp.items)).toBe(2);
+		expect(muro.terreno.id).toBe('dirt_floor');
+		expect(cuantos('log', jugador.inventarioComp.items)).toBe(2);
 		expect(Tiempo.obtenerTranscurrido() - antes).toBeGreaterThanOrEqual(300 * SEGUNDO);
 		expect(desarmados).toHaveLength(1);
-		expect(desarmados[0]).toMatchObject({ actor: jugador, tile: muro, definicion: { id: 'pared_madera' } });
-		expect(desarmados[0].obtenidos.map((item) => item.id)).toEqual(['tronco']);
+		expect(desarmados[0]).toMatchObject({ actor: jugador, tile: muro, definicion: { id: 'wooden_wall' } });
+		expect(desarmados[0].obtenidos.map((item) => item.id)).toEqual(['log']);
 	});
 
 	test('una cama | desaparece al desarmarla; si mientras tanto ya no está, se pausa', () => {
-		darle('martillo_piedra');
-		const cama = poner(10, 11, 'piso_tierra', 'cama');
+		darle('stone_hammer');
+		const cama = poner(10, 11, 'dirt_floor', 'straw_bed');
 		desarmar(cama);
 		EventManager.avanzar({ pasosDeActividad: 5 });
 		cama.feature = null;
@@ -297,32 +297,32 @@ describe('desarmar (DES-1 a DES-4)', () => {
 	});
 
 	test('la fogata | se desarma en el propio tile, sin herramienta, y devuelve piedras', () => {
-		const aqui = poner(10, 10, 'piso_tierra', 'fogata');
+		const aqui = poner(10, 10, 'dirt_floor', 'campfire');
 		jugador.efectos = [];
 
 		expect(motivoParaNoDesarmar(jugador, aqui)).toBeUndefined();
 	});
 
 	test('las acciones posibles | ofrecen desarmar al lado, sin turno y nunca por defecto', () => {
-		darle('martillo_piedra');
-		const muro = poner(11, 10, 'pared_madera');
+		darle('stone_hammer');
+		const muro = poner(11, 10, 'wooden_wall');
 		calcularFOV(jugador);
 
 		expect(accionesPosibles(jugador, muro)).toContainEqual({ id: 'desarmar', texto: 'Take apart the wooden wall' });
-		expect(buscarAccion(jugador, poner(12, 12, 'pared_madera'), 'desarmar').motivo).toBe('It\'s too far away.');
+		expect(buscarAccion(jugador, poner(12, 12, 'wooden_wall'), 'desarmar').motivo).toBe('It\'s too far away.');
 		expect(buscarAccion(jugador, tile(9, 9), 'desarmar').motivo).toBe('There\'s nothing to take apart there.');
 	});
 
 	test('guardar y cargar con un desarmado pausado | retomarlo da lo mismo', () => {
-		darle('martillo_piedra');
-		const muro = poner(11, 10, 'pared_madera');
+		darle('stone_hammer');
+		const muro = poner(11, 10, 'wooden_wall');
 		desarmar(muro);
 		EventManager.avanzar({ pasosDeActividad: 20 });
 		Actividades.detener(jugador);
 
 		const copia = deserializar(JSON.parse(JSON.stringify(serializar(jugador))));
 
-		expect(copia.actividad).toMatchObject({ id: 'desarmar', origen: { ...muro.posicion }, parte: 'terreno', recurso: 'pared_madera' });
+		expect(copia.actividad).toMatchObject({ id: 'desarmar', origen: { ...muro.posicion }, parte: 'terreno', recurso: 'wooden_wall' });
 		EventManager.quitar(jugador);
 		tile(10, 10).actor = null;
 		tile(10, 10).actor = copia;
@@ -332,7 +332,7 @@ describe('desarmar (DES-1 a DES-4)', () => {
 		expect(Actividades.retomar(jugador)).toBe(true);
 		avanzarMientrasHaga();
 
-		expect(muro.terreno.id).toBe('piso_tierra');
+		expect(muro.terreno.id).toBe('dirt_floor');
 	});
 
 });
@@ -340,15 +340,15 @@ describe('desarmar (DES-1 a DES-4)', () => {
 describe('las camas (CAMA-1)', () => {
 
 	function cansancioQueBajaEnUnaHora(): number {
-		jugador.carencias = { hambre: 0, sed: 0, cansancio: 1000 };
+		jugador.carencias = { hunger: 0, thirst: 0, fatigue: 1000 };
 		jugador.actividad = { id: 'dormir', transcurrido: 0 };
 		Necesidades.avanzar(jugador, 60 * MINUTO);
-		return 1000 - jugador.carencias.cansancio;
+		return 1000 - jugador.carencias.fatigue;
 	}
 
 	test('durmiendo sobre la cama de paja | el cansancio baja 1,5 veces lo que baja sin cama bajo tierra', () => {
 		const sinCama = cansancioQueBajaEnUnaHora();
-		tile(10, 10).feature = EntidadFactory.obtenerDefinicion('cama' as IdEntidad);
+		tile(10, 10).feature = EntidadFactory.obtenerDefinicion('straw_bed' as IdEntidad);
 
 		expect(Necesidades.eficaciaDelDescanso(jugador)).toBe(1.5);
 		expect(cansancioQueBajaEnUnaHora()).toBeCloseTo(sinCama * 1.5);
@@ -358,12 +358,12 @@ describe('las camas (CAMA-1)', () => {
 		tile(10, 10).actor = null;
 		const arriba = tile(10, 10, 0);
 		arriba.actor = null;
-		arriba.terreno = EntidadFactory.obtenerDefinicion('piso_tierra');
+		arriba.terreno = EntidadFactory.obtenerDefinicion('dirt_floor');
 		arriba.feature = null;
 		arriba.actor = jugador;
 
 		expect(Necesidades.eficaciaDelDescanso(jugador)).toBe(EFICACIA_AL_AIRE_LIBRE);
-		arriba.feature = EntidadFactory.obtenerDefinicion('cama' as IdEntidad);
+		arriba.feature = EntidadFactory.obtenerDefinicion('straw_bed' as IdEntidad);
 		expect(Necesidades.eficaciaDelDescanso(jugador)).toBe(1.5);
 	});
 

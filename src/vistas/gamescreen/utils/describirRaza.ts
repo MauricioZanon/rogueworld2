@@ -9,9 +9,9 @@ import { NOMBRES_DE_STATS } from './describirStat';
 
 /** Cómo se dice que la raza no tiene una necesidad y que la siente más rápido o más despacio (`hungry`). */
 const NECESIDADES: Record<string, { sin: string, adjetivo: string }> = {
-	hambre: { sin: 'Never needs to eat.', adjetivo: 'hungry' },
-	sed: { sin: 'Never needs to drink.', adjetivo: 'thirsty' },
-	cansancio: { sin: 'Never needs to sleep.', adjetivo: 'tired' },
+	hunger: { sin: 'Never needs to eat.', adjetivo: 'hungry' },
+	thirst: { sin: 'Never needs to drink.', adjetivo: 'thirsty' },
+	fatigue: { sin: 'Never needs to sleep.', adjetivo: 'tired' },
 };
 
 /** Cómo trata una facción a los de la raza, con su nombre (`Predators`). */

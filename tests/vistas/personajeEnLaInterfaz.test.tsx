@@ -63,13 +63,13 @@ beforeEach(() => {
 	Mapa.reiniciar();
 	for (let x = 0; x <= 4; x++) {
 		for (let y = 0; y <= 4; y++) {
-			tile(x, y).terreno = EntidadFactory.obtenerDefinicion('piso_tierra');
+			tile(x, y).terreno = EntidadFactory.obtenerDefinicion('dirt_floor');
 			tile(x, y).actor = null;
 		}
 	}
 	EventManager.reiniciar();
 	Eventos.reiniciar();
-	jugador = EntidadFactory.crearEntidad('jugador');
+	jugador = EntidadFactory.crearEntidad('player');
 	tile(1, 1).actor = jugador;
 	useStore.getState().usarComoPlayer(jugador);
 	useStore.setState({ mirada: null, accionPendiente: null, ventana: null, mensajesConsola: [], partidaTerminada: false });
@@ -105,7 +105,7 @@ describe('la ventana del personaje (SKI-1, SKI-2)', () => {
 	});
 
 	test('una skill con 40 de experiencia | nivel 1 a mitad de camino; resaltada, la práctica y lo que da', () => {
-		jugador.skills = { armas_cortas: 40 };
+		jugador.skills = { short_blades: 40 };
 		renderizar();
 		teclear('C');
 
@@ -119,7 +119,7 @@ describe('la ventana del personaje (SKI-1, SKI-2)', () => {
 	});
 
 	test('una skill que aplica siempre | no dice que no la usa', () => {
-		jugador.skills = { esquiva: 60 };
+		jugador.skills = { dodge: 60 };
 		renderizar();
 		teclear('C');
 
@@ -130,7 +130,7 @@ describe('la ventana del personaje (SKI-1, SKI-2)', () => {
 	});
 
 	test('una skill en el máximo | lo dice', () => {
-		jugador.skills = { esquiva: 5000 };
+		jugador.skills = { dodge: 5000 };
 		renderizar();
 		teclear('C');
 
@@ -203,7 +203,7 @@ describe('el menú de acciones y la ayuda (SKI-1)', () => {
 describe('los avisos en la consola (SKI-3)', () => {
 
 	test('el jugador sube desarmado a 1 | lo dice', () => {
-		Skills.practicar(jugador, 'desarmado', 20);
+		Skills.practicar(jugador, 'unarmed', 20);
 
 		expect(mensajes()).toContain('Your unarmed skill rises to 1.');
 	});
@@ -211,7 +211,7 @@ describe('los avisos en la consola (SKI-3)', () => {
 	test('un goblin sube una skill | no dice nada', () => {
 		const goblin = EntidadFactory.crearEntidad('goblin');
 
-		Skills.practicar(goblin, 'esquiva', 100);
+		Skills.practicar(goblin, 'dodge', 100);
 
 		expect(mensajes()).toEqual([]);
 	});
@@ -221,9 +221,9 @@ describe('los avisos en la consola (SKI-3)', () => {
 describe('la skill en la descripción de un item (SKI-4)', () => {
 
 	test('la daga | Skill: short blades.; el escudo | escudos; el pan | nada', () => {
-		expect(describirItem(EntidadFactory.crearItem('daga_oxidada'))).toContain('Skill: short blades.');
-		expect(describirItem(EntidadFactory.crearItem('escudo_madera'))).toContain('Skill: shields.');
-		expect(describirItem(EntidadFactory.crearItem('pan')).join(' ')).not.toMatch(/Skill/);
+		expect(describirItem(EntidadFactory.crearItem('rusty_dagger'))).toContain('Skill: short blades.');
+		expect(describirItem(EntidadFactory.crearItem('wooden_shield'))).toContain('Skill: shields.');
+		expect(describirItem(EntidadFactory.crearItem('bread')).join(' ')).not.toMatch(/Skill/);
 	});
 
 });

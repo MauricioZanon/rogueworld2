@@ -17,7 +17,7 @@ import type { RegionPos } from '../mapa/locaciones/regiones';
 import type { NotaDelMapa } from './mapaDelMundo/notas';
 
 export default class Entidad {
-	/** Id de la definición (`pared_tierra`): identifica a la entidad. El nombre visible (`nombreComp`) solo se muestra. */
+	/** Id de la definición (`dirt_wall`): identifica a la entidad. El nombre visible (`nombreComp`) solo se muestra. */
 	public id: string;
 	public tipo: Tipo;
 	public posicion: PosicionLocal;

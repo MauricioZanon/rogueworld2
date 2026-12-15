@@ -19,8 +19,8 @@ export const CANTIDAD_FOGATAS = 6;
 export const CANTIDAD_BARRILES = 4;
 /** Lo que hay en cada barril, por su orden: se alternan. */
 const CONTENIDO_DE_LOS_BARRILES: { id: IdEntidad; cantidad: number }[][] = [
-	[{ id: 'pan', cantidad: 1 }, { id: 'baya', cantidad: 6 }],
-	[{ id: 'flecha', cantidad: 10 }],
+	[{ id: 'bread', cantidad: 1 }, { id: 'berry', cantidad: 6 }],
+	[{ id: 'arrow', cantidad: 10 }],
 ];
 
 export default class CuevaFactory {
@@ -84,10 +84,10 @@ export default class CuevaFactory {
 	}
 
 	private tapar (paso: Tile, fondo: Tile): void {
-		paso.terreno = EntidadFactory.obtenerDefinicion('derrumbe');
-		fondo.agregarItem(EntidadFactory.crearItem('pata_de_cabra'));
+		paso.terreno = EntidadFactory.obtenerDefinicion('rubble');
+		fondo.agregarItem(EntidadFactory.crearItem('crowbar'));
 		// Con un patrón que enseña la armadura de cuero (APC-4 de `specs/archivo/aprender-recetas.md`).
-		fondo.agregarItem(EntidadFactory.crearItem('patron_armadura_cuero'));
+		fondo.agregarItem(EntidadFactory.crearItem('leather_armor_pattern'));
 		this.derrumbe = paso;
 		this.pataDeCabra = fondo;
 	}
@@ -114,7 +114,7 @@ export default class CuevaFactory {
 		const candidatos = Array.from(tilesExcavados).filter((tile) => tile.estaLibre() && !tile.feature);
 		for (let i = 0; i < CANTIDAD_FOGATAS && candidatos.length; i++) {
 			const tile = candidatos[Math.floor((i + 0.5) * candidatos.length / CANTIDAD_FOGATAS)];
-			tile.feature = EntidadFactory.obtenerDefinicion('fogata');
+			tile.feature = EntidadFactory.obtenerDefinicion('campfire');
 		}
 	}
 
@@ -127,7 +127,7 @@ export default class CuevaFactory {
 		for (let i = 0; i < CANTIDAD_BARRILES && candidatos.length; i++) {
 			const tile = candidatos[Math.floor((i + 0.25) * candidatos.length / CANTIDAD_BARRILES)];
 			if (tile.feature) continue;
-			tile.feature = EntidadFactory.obtenerDefinicion('barril');
+			tile.feature = EntidadFactory.obtenerDefinicion('barrel');
 			CONTENIDO_DE_LOS_BARRILES[i % CONTENIDO_DE_LOS_BARRILES.length]
 				.forEach(({ id, cantidad }) => tile.agregarItem(EntidadFactory.crearItem(id, cantidad)));
 			this.barriles.push(tile);
@@ -137,11 +137,11 @@ export default class CuevaFactory {
 	/** Pone la escalera de bajada en la entrada y la de subida debajo, y devuelve la posición de esta última. No modifica la entrada. */
 	private excavarEntrada (posicionEntrada: PosicionLocal): PosicionLocal {
 		const bajada: Tile = Mapa.obtenerTile(posicionEntrada);
-		bajada.feature = EntidadFactory.obtenerDefinicion('escalera_bajada');
+		bajada.feature = EntidadFactory.obtenerDefinicion('downstairs');
 
 		const debajo: PosicionLocal = { ...posicionEntrada, cz: posicionEntrada.cz + 1 };
 		const subida: Tile = Mapa.obtenerTile(debajo);
-		subida.feature = EntidadFactory.obtenerDefinicion('escalera_subida');
+		subida.feature = EntidadFactory.obtenerDefinicion('upstairs');
 		excavar(subida);
 		return debajo;
 	}
@@ -201,9 +201,9 @@ function transitable (tile: Tile): boolean {
  * Qué goblin va en el lugar `i` (IAD-4 de `specs/archivo/ia-ampliada.md`): uno de cada diez es chamán y uno de cada cinco, arquero.
  * Por el orden y no por azar: la cueva consume los mismos números del `RNG` que antes.
  */
-function goblinNumero(i: number): 'goblin' | 'goblin_arquero' | 'goblin_chaman' {
-	if (i % 10 === 9) return 'goblin_chaman';
-	if (i % 5 === 3) return 'goblin_arquero';
+function goblinNumero(i: number): 'goblin' | 'goblin_archer' | 'goblin_shaman' {
+	if (i % 10 === 9) return 'goblin_shaman';
+	if (i % 5 === 3) return 'goblin_archer';
 	return 'goblin';
 }
 

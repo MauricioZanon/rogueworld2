@@ -9,7 +9,7 @@ function cargarEfectos(datos: unknown[], ruta = 'efectos.json'): ReturnType<type
 }
 
 const VENENO = {
-	id: 'veneno',
+	id: 'poisoned',
 	nombre: 'poisoned',
 	descripcion: 'Pierdes vida poco a poco.',
 	perjudicial: true,
@@ -22,10 +22,10 @@ describe('datos de los efectos (EFD)', () => {
 	test('efectos.json carga y tiene el contenido mínimo (EFD-5)', () => {
 		const { efectos } = cargarDefiniciones(JSON.parse(JSON.stringify(ARCHIVOS_DE_DATOS)));
 
-		expect(efectos.map((efecto) => efecto.id)).toEqual(expect.arrayContaining(['veneno', 'regeneracion', 'fuerza_de_gigante']));
-		expect(efectos.find((efecto) => efecto.id === 'veneno').periodico).toHaveProperty('daño');
-		expect(efectos.find((efecto) => efecto.id === 'regeneracion').periodico).toHaveProperty('curacion');
-		expect(efectos.find((efecto) => efecto.id === 'fuerza_de_gigante').modificadores[0].stat).toBe('STR');
+		expect(efectos.map((efecto) => efecto.id)).toEqual(expect.arrayContaining(['poisoned', 'regenerating', 'giant_strength']));
+		expect(efectos.find((efecto) => efecto.id === 'poisoned').periodico).toHaveProperty('daño');
+		expect(efectos.find((efecto) => efecto.id === 'regenerating').periodico).toHaveProperty('curacion');
+		expect(efectos.find((efecto) => efecto.id === 'giant_strength').modificadores[0].stat).toBe('STR');
 	});
 
 	test('un efecto válido | lo devuelve en efectos (EFD-3)', () => {
@@ -43,15 +43,15 @@ describe('datos de los efectos (EFD)', () => {
 	});
 
 	test.each([
-		['un campo desconocido', { ...VENENO, color: '#00ff00' }, /efectos.json: veneno: .*color/],
-		['sin descripción', { ...VENENO, descripcion: undefined }, /efectos.json: veneno: descripcion: /],
-		['con duración 0', { ...VENENO, duracion: 0 }, /efectos.json: veneno: duracion: /],
-		['con un stat que no existe', { ...VENENO, modificadores: [{ stat: 'SUERTE', tipo: 'suma', valor: 1 }] }, /efectos.json: veneno: modificadores.0.stat: /],
-		['con un multiplicador negativo', { ...VENENO, modificadores: [{ stat: 'STR', tipo: 'multiplicador', valor: -1 }] }, /efectos.json: veneno: modificadores.0.valor: /],
-		['con daño y curación a la vez', { ...VENENO, periodico: { cada: 2, daño: 1, curacion: 1 } }, /efectos.json: veneno: periodico: /],
-		['con un periódico sin cantidad', { ...VENENO, periodico: { cada: 2 } }, /efectos.json: veneno: periodico: /],
-		['con un periódico cada 0 segundos', { ...VENENO, periodico: { cada: 0, daño: 1 } }, /efectos.json: veneno: periodico.cada: /],
-		['con un nombre vacío', { ...VENENO, nombre: ' ' }, /efectos.json: veneno: nombre: /],
+		['un campo desconocido', { ...VENENO, color: '#00ff00' }, /efectos.json: poisoned: .*color/],
+		['sin descripción', { ...VENENO, descripcion: undefined }, /efectos.json: poisoned: descripcion: /],
+		['con duración 0', { ...VENENO, duracion: 0 }, /efectos.json: poisoned: duracion: /],
+		['con un stat que no existe', { ...VENENO, modificadores: [{ stat: 'SUERTE', tipo: 'suma', valor: 1 }] }, /efectos.json: poisoned: modificadores.0.stat: /],
+		['con un multiplicador negativo', { ...VENENO, modificadores: [{ stat: 'STR', tipo: 'multiplicador', valor: -1 }] }, /efectos.json: poisoned: modificadores.0.valor: /],
+		['con daño y curación a la vez', { ...VENENO, periodico: { cada: 2, daño: 1, curacion: 1 } }, /efectos.json: poisoned: periodico: /],
+		['con un periódico sin cantidad', { ...VENENO, periodico: { cada: 2 } }, /efectos.json: poisoned: periodico: /],
+		['con un periódico cada 0 segundos', { ...VENENO, periodico: { cada: 0, daño: 1 } }, /efectos.json: poisoned: periodico.cada: /],
+		['con un nombre vacío', { ...VENENO, nombre: ' ' }, /efectos.json: poisoned: nombre: /],
 	])('%s | no se carga y el error nombra el archivo, el id y el campo (EFD-1, EFD-2)', (_caso, efecto, error) => {
 		expect(() => cargarEfectos([efecto])).toThrow(error);
 	});
@@ -60,7 +60,7 @@ describe('datos de los efectos (EFD)', () => {
 		expect(() => cargarDefiniciones([
 			{ ruta: 'efectos.json', datos: [VENENO] },
 			{ ruta: 'efectos/otros.json', datos: [VENENO] },
-		])).toThrow(/veneno: id repetido \(en efectos.json, efectos\/otros.json\)/);
+		])).toThrow(/poisoned: id repetido \(en efectos.json, efectos\/otros.json\)/);
 	});
 
 	test('un archivo de efectos que no es un array | es un error', () => {
@@ -69,7 +69,7 @@ describe('datos de los efectos (EFD)', () => {
 
 	test('Efectos.obtener con un id inexistente | lanza "Efecto desconocido" (EFD-3)', () => {
 		expect(() => Efectos.obtener('no_existe')).toThrow('Efecto desconocido: no_existe');
-		expect(Efectos.obtener('veneno').nombre).toBe('poisoned');
+		expect(Efectos.obtener('poisoned').nombre).toBe('poisoned');
 	});
 
 	test('el JSON Schema de los efectos | existe y rechaza campos desconocidos (EFD-4)', () => {

@@ -17,7 +17,7 @@ beforeEach(() => {
 	RNG.setSemilla('datos del sigilo');
 	Mapa.reiniciar();
 	EventManager.reiniciar();
-	jugador = EntidadFactory.crearEntidad('jugador');
+	jugador = EntidadFactory.crearEntidad('player');
 });
 
 /** Deja el atributo en ese valor con un ajuste de la creación del personaje. */

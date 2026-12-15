@@ -23,7 +23,7 @@ function local(x: number, y: number): PosicionLocal {
 function excavarArea(x0: number, y0: number, x1: number, y1: number): void {
 	for (let x = x0; x <= x1; x++) {
 		for (let y = y0; y <= y1; y++) {
-			tile(x, y).terreno = EntidadFactory.obtenerDefinicion('piso_tierra');
+			tile(x, y).terreno = EntidadFactory.obtenerDefinicion('dirt_floor');
 			tile(x, y).actor = null;
 		}
 	}
@@ -73,7 +73,7 @@ describe('searching (BuscandoAI)', () => {
 	});
 
 	test('ve al jugador | pasa a combate en el mismo turno y olvida la búsqueda', () => {
-		const jugador = EntidadFactory.crearEntidad('jugador');
+		const jugador = EntidadFactory.crearEntidad('player');
 		tile(23, 20).actor = jugador;
 		calcularFOV(jugador);
 		yaLoDescubrio(goblin);

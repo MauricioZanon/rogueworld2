@@ -100,13 +100,13 @@ beforeEach(() => {
 	Mapa.reiniciar();
 	for (let x = 0; x <= 14; x++) {
 		for (let y = 0; y <= 6; y++) {
-			tile(x, y).terreno = EntidadFactory.obtenerDefinicion('piso_tierra');
+			tile(x, y).terreno = EntidadFactory.obtenerDefinicion('dirt_floor');
 			tile(x, y).actor = null;
 		}
 	}
 	EventManager.reiniciar();
 	Eventos.reiniciar();
-	jugador = EntidadFactory.crearEntidad('jugador');
+	jugador = EntidadFactory.crearEntidad('player');
 	tile(1, 1).actor = jugador;
 	useStore.getState().usarComoPlayer(jugador);
 	useStore.setState({ mirada: null, apuntado: null, accionPendiente: null, ventana: null, mensajesConsola: [], partidaTerminada: false });
@@ -147,40 +147,40 @@ describe('la barra de hechizos (HEZI-2)', () => {
 	});
 
 	test('con dos pergaminos de luz | un botón con la tecla 1, el nombre, cuántos y el costo', () => {
-		darle('pergamino_luz', 2);
+		darle('scroll_of_light', 2);
 		renderizar();
 
 		const boton = botonDelHechizo('Light');
 		expect(boton).toHaveTextContent('1');
 		expect(boton).toHaveTextContent('Light ×2 · 3 mp');
 		expect(boton).toBeEnabled();
-		expect(boton.getAttribute('title')).toContain(`${ chanceDeLanzar(jugador, RegistroDeHechizos.obtener('luz')) }% to cast`);
+		expect(boton.getAttribute('title')).toContain(`${ chanceDeLanzar(jugador, RegistroDeHechizos.obtener('light')) }% to cast`);
 	});
 
 	test('apretar 1 | lanza la luz: el jugador ilumina y gasta el pergamino', () => {
-		const pergamino = darle('pergamino_luz');
+		const pergamino = darle('scroll_of_light');
 		renderizar();
 		proximaTirada(0);
 
 		teclear('1');
 
-		expect(Efectos.tiene(jugador, 'luz_magica')).toBe(true);
+		expect(Efectos.tiene(jugador, 'magic_light')).toBe(true);
 		expect(jugador.inventarioComp.items).not.toContain(pergamino);
 		expect(mensajes()).toContain('You read the scroll of light. The spell works.');
 	});
 
 	test('un clic en el botón | también lo lanza', () => {
-		darle('pergamino_luz');
+		darle('scroll_of_light');
 		renderizar();
 		proximaTirada(0);
 
 		fireEvent.click(botonDelHechizo('Light'));
 
-		expect(Efectos.tiene(jugador, 'luz_magica')).toBe(true);
+		expect(Efectos.tiene(jugador, 'magic_light')).toBe(true);
 	});
 
 	test('sin maná | deshabilitado con Not enough mana', () => {
-		darle('pergamino_luz');
+		darle('scroll_of_light');
 		jugador.mana = 1;
 		renderizar();
 
@@ -189,14 +189,14 @@ describe('la barra de hechizos (HEZI-2)', () => {
 	});
 
 	test('apretar 1 sin maná | la consola lo dice y no pasa nada', () => {
-		darle('pergamino_luz');
+		darle('scroll_of_light');
 		jugador.mana = 1;
 		renderizar();
 
 		teclear('1');
 
 		expect(mensajes()).toContain('Not enough mana: 1/3.');
-		expect(Efectos.tiene(jugador, 'luz_magica')).toBe(false);
+		expect(Efectos.tiene(jugador, 'magic_light')).toBe(false);
 	});
 
 });
@@ -213,8 +213,8 @@ describe('la ventana de hechizos (HEZI-3)', () => {
 	});
 
 	test('con pergaminos | p abre Cast a spell con los hechizos y su descripción', () => {
-		darle('pergamino_luz');
-		darle('pergamino_dardo_de_fuego');
+		darle('scroll_of_light');
+		darle('scroll_of_fire_dart');
 		renderizar();
 
 		teclear('p');
@@ -227,7 +227,7 @@ describe('la ventana de hechizos (HEZI-3)', () => {
 	});
 
 	test('elegir la luz | cierra la ventana y la lanza', () => {
-		darle('pergamino_luz');
+		darle('scroll_of_light');
 		renderizar();
 		teclear('p');
 		proximaTirada(0);
@@ -235,7 +235,7 @@ describe('la ventana de hechizos (HEZI-3)', () => {
 		teclear('Enter');
 
 		expect(useStore.getState().ventana).toBeNull();
-		expect(Efectos.tiene(jugador, 'luz_magica')).toBe(true);
+		expect(Efectos.tiene(jugador, 'magic_light')).toBe(true);
 	});
 
 });
@@ -243,11 +243,11 @@ describe('la ventana de hechizos (HEZI-3)', () => {
 describe('apuntar un hechizo (HEZI-4)', () => {
 
 	test('dardo de fuego con un goblin a la vista | 1 apunta al goblin con la chance; Enter lo lanza', () => {
-		darle('pergamino_dardo_de_fuego');
+		darle('scroll_of_fire_dart');
 		const goblin = goblinEn(5, 1);
 		calcularFOV(jugador);
 		renderizar();
-		const chance = chanceDeLanzar(jugador, RegistroDeHechizos.obtener('dardo_de_fuego'));
+		const chance = chanceDeLanzar(jugador, RegistroDeHechizos.obtener('fire_dart'));
 
 		teclear('1');
 
@@ -268,7 +268,7 @@ describe('apuntar un hechizo (HEZI-4)', () => {
 	});
 
 	test('un objetivo fuera de alcance | dice el motivo y sigue apuntando', () => {
-		darle('pergamino_dardo_de_fuego');
+		darle('scroll_of_fire_dart');
 		goblinEn(12, 1);
 		calcularFOV(jugador);
 		renderizar();
@@ -282,7 +282,7 @@ describe('apuntar un hechizo (HEZI-4)', () => {
 	});
 
 	test('temblor | el modo muestra los tiles del área', () => {
-		darle('pergamino_temblor');
+		darle('scroll_of_tremor');
 		goblinEn(5, 3);
 		calcularFOV(jugador);
 		renderizar();
@@ -296,7 +296,7 @@ describe('apuntar un hechizo (HEZI-4)', () => {
 	});
 
 	test('escape | sale sin lanzar', () => {
-		darle('pergamino_dardo_de_fuego');
+		darle('scroll_of_fire_dart');
 		goblinEn(5, 1);
 		calcularFOV(jugador);
 		renderizar();
@@ -305,12 +305,12 @@ describe('apuntar un hechizo (HEZI-4)', () => {
 		teclear('Escape');
 
 		expect(useStore.getState().apuntado).toBeNull();
-		expect(jugador.inventarioComp.items.some((item) => item.id === 'pergamino_dardo_de_fuego')).toBe(true);
+		expect(jugador.inventarioComp.items.some((item) => item.id === 'scroll_of_fire_dart')).toBe(true);
 	});
 
 	test('dañino contra un aldeano | pide confirmación con el aviso', () => {
-		darle('pergamino_dardo_de_fuego');
-		const aldeano = EntidadFactory.crearEntidad('aldeano');
+		darle('scroll_of_fire_dart');
+		const aldeano = EntidadFactory.crearEntidad('villager');
 		tile(4, 1).actor = aldeano;
 		calcularFOV(jugador);
 		renderizar();
@@ -335,8 +335,8 @@ describe('apuntar un hechizo (HEZI-4)', () => {
 describe('los pergaminos en el inventario (HEZI-5)', () => {
 
 	test('describirItem dice el hechizo, la escuela y la chance', () => {
-		const pergamino = darle('pergamino_dardo_de_fuego');
-		const chance = chanceDeLanzar(jugador, RegistroDeHechizos.obtener('dardo_de_fuego'));
+		const pergamino = darle('scroll_of_fire_dart');
+		const chance = chanceDeLanzar(jugador, RegistroDeHechizos.obtener('fire_dart'));
 
 		const lineas = describirItem(pergamino, jugador);
 
@@ -349,7 +349,7 @@ describe('los pergaminos en el inventario (HEZI-5)', () => {
 	test('el inventario ofrece Cast en un pergamino', () => {
 		// Así el pergamino es el primer item.
 		jugador.inventarioComp.items = [];
-		darle('pergamino_luz');
+		darle('scroll_of_light');
 		renderizar();
 
 		teclear('i');
@@ -361,7 +361,7 @@ describe('los pergaminos en el inventario (HEZI-5)', () => {
 	test('Cast lanza el hechizo y cierra el inventario', () => {
 		// Así el pergamino es el primer item.
 		jugador.inventarioComp.items = [];
-		darle('pergamino_luz');
+		darle('scroll_of_light');
 		renderizar();
 		teclear('i');
 		teclear('Enter');
@@ -369,7 +369,7 @@ describe('los pergaminos en el inventario (HEZI-5)', () => {
 
 		fireEvent.click(within(screen.getByRole('listbox', { name: 'Actions' })).getByRole('option', { name: /Cast/ }));
 
-		expect(Efectos.tiene(jugador, 'luz_magica')).toBe(true);
+		expect(Efectos.tiene(jugador, 'magic_light')).toBe(true);
 		expect(useStore.getState().ventana).toBeNull();
 	});
 
@@ -378,7 +378,7 @@ describe('los pergaminos en el inventario (HEZI-5)', () => {
 describe('los mensajes de la magia (HEZI-6)', () => {
 
 	test('un hechizo que falla | The spell fails.', () => {
-		darle('pergamino_ojos_de_gato');
+		darle('scroll_of_cats_eyes');
 		renderizar();
 		// Falla y no hay contragolpe.
 		jest.spyOn(RNG, 'getRandom').mockReturnValueOnce(0.99).mockReturnValueOnce(0.99);
@@ -389,7 +389,7 @@ describe('los mensajes de la magia (HEZI-6)', () => {
 	});
 
 	test('un contragolpe | The spell backfires: N damage.', () => {
-		darle('pergamino_luz');
+		darle('scroll_of_light');
 		renderizar();
 		// Falla y hay contragolpe.
 		jest.spyOn(RNG, 'getRandom').mockReturnValueOnce(0.99).mockReturnValueOnce(0);
@@ -400,7 +400,7 @@ describe('los mensajes de la magia (HEZI-6)', () => {
 	});
 
 	test('curar heridas | You heal N health.', () => {
-		darle('pergamino_curar_heridas');
+		darle('scroll_of_mend_wounds');
 		jugador.statsComp.salud.actual = 5;
 		renderizar();
 		proximaTirada(0);

@@ -25,7 +25,7 @@ function local(x: number, y: number): PosicionLocal {
 function excavarArea(x0: number, y0: number, x1: number, y1: number): void {
 	for (let x = x0; x <= x1; x++) {
 		for (let y = y0; y <= y1; y++) {
-			tile(x, y).terreno = EntidadFactory.obtenerDefinicion('piso_tierra');
+			tile(x, y).terreno = EntidadFactory.obtenerDefinicion('dirt_floor');
 			tile(x, y).actor = null;
 		}
 	}
@@ -35,7 +35,7 @@ function x(entidad: Entidad): number {
 	return obtenerGlobal(entidad.posicion).x;
 }
 
-function crearEn(id: 'goblin' | 'zombi' | 'jugador', x: number, y: number): Entidad {
+function crearEn(id: 'goblin' | 'zombie' | 'player', x: number, y: number): Entidad {
 	const actor = EntidadFactory.crearEntidad(id);
 	tile(x, y).actor = actor;
 	return actor;
@@ -60,32 +60,32 @@ beforeEach(() => {
 	// Una habitación (0..4, 0..6), una puerta cerrada en (5, 3) y un pasillo hacia el este (6..12, 3).
 	excavarArea(0, 0, 4, 6);
 	excavarArea(6, 3, 12, 3);
-	puerta().terreno = EntidadFactory.obtenerDefinicion('puerta_cerrada');
+	puerta().terreno = EntidadFactory.obtenerDefinicion('closed_door');
 });
 
 describe('los datos de las puertas (PUERTA-1, PUERTA-3)', () => {
 
 	test('la puerta cerrada es intransitable y opaca, y se abre en la abierta', () => {
-		const cerrada = EntidadFactory.obtenerDefinicion('puerta_cerrada');
+		const cerrada = EntidadFactory.obtenerDefinicion('closed_door');
 
 		expect(cerrada.flags.has('INTRANSITABLE')).toBe(true);
 		expect(cerrada.flags.has('OPACO')).toBe(true);
-		expect(cerrada.abrir).toBe('puerta_abierta');
+		expect(cerrada.abrir).toBe('open_door');
 	});
 
 	test('la puerta abierta es transitable y transparente, y se cierra en la cerrada', () => {
-		const abierta = EntidadFactory.obtenerDefinicion('puerta_abierta');
+		const abierta = EntidadFactory.obtenerDefinicion('open_door');
 
 		expect(abierta.flags.has('INTRANSITABLE')).toBe(false);
 		expect(abierta.flags.has('OPACO')).toBe(false);
-		expect(abierta.cerrar).toBe('puerta_cerrada');
+		expect(abierta.cerrar).toBe('closed_door');
 	});
 
 	test('el jugador y los goblins abren puertas; los no muertos no (PUERTA-5)', () => {
-		expect(EntidadFactory.crearEntidad('jugador').flags.has('ABRE_PUERTAS')).toBe(true);
+		expect(EntidadFactory.crearEntidad('player').flags.has('ABRE_PUERTAS')).toBe(true);
 		expect(EntidadFactory.crearEntidad('goblin').flags.has('ABRE_PUERTAS')).toBe(true);
-		expect(EntidadFactory.crearEntidad('zombi').flags.has('ABRE_PUERTAS')).toBe(false);
-		expect(EntidadFactory.crearEntidad('esqueleto').flags.has('ABRE_PUERTAS')).toBe(false);
+		expect(EntidadFactory.crearEntidad('zombie').flags.has('ABRE_PUERTAS')).toBe(false);
+		expect(EntidadFactory.crearEntidad('skeleton').flags.has('ABRE_PUERTAS')).toBe(false);
 	});
 
 });
@@ -97,23 +97,23 @@ describe('abrir y cerrar (PUERTA-4, PUERTA-5)', () => {
 
 		expect(Acciones.bump(goblin, OESTE)).toBe(true);
 
-		expect(puerta().terreno.id).toBe('puerta_abierta');
+		expect(puerta().terreno.id).toBe('open_door');
 		expect(x(goblin)).toBe(6);
 	});
 
 	test('un zombi hace bump contra la puerta cerrada | no la abre: la golpea (spec `specs/archivo/cerraduras-y-barreras.md`, IAB-3)', () => {
-		const zombi = crearEn('zombi', 6, 3);
+		const zombi = crearEn('zombie', 6, 3);
 		// Un golpe que no la rompe: la chance es de un golpe en decenas.
 		jest.spyOn(RNG, 'getRandom').mockReturnValueOnce(0.99);
 
 		expect(Acciones.bump(zombi, OESTE)).toBe(true);
 
-		expect(puerta().terreno.id).toBe('puerta_cerrada');
+		expect(puerta().terreno.id).toBe('closed_door');
 		expect(x(zombi)).toBe(6);
 	});
 
 	test('un zombi hace bump contra una pared de tierra | no la golpea: no consume el turno', () => {
-		const zombi = crearEn('zombi', 6, 3);
+		const zombi = crearEn('zombie', 6, 3);
 
 		expect(Acciones.bump(zombi, NORTE)).toBe(false);
 	});
@@ -131,7 +131,7 @@ describe('abrir y cerrar (PUERTA-4, PUERTA-5)', () => {
 		const goblin = crearEn('goblin', 6, 3);
 
 		expect(Acciones.abrir(goblin, tile(7, 3))).toBe(false);
-		expect(tile(7, 3).terreno.id).toBe('piso_tierra');
+		expect(tile(7, 3).terreno.id).toBe('dirt_floor');
 	});
 
 	test('cerrar una puerta abierta | la cierra y consume el turno', () => {
@@ -140,17 +140,17 @@ describe('abrir y cerrar (PUERTA-4, PUERTA-5)', () => {
 
 		expect(Acciones.cerrar(goblin, puerta())).toBe(true);
 
-		expect(puerta().terreno.id).toBe('puerta_cerrada');
+		expect(puerta().terreno.id).toBe('closed_door');
 	});
 
 	test('cerrar con un actor en la puerta | no la cierra y no consume el turno', () => {
 		const goblin = crearEn('goblin', 6, 3);
 		Acciones.abrir(goblin, puerta());
-		crearEn('zombi', PUERTA.x, PUERTA.y);
+		crearEn('zombie', PUERTA.x, PUERTA.y);
 
 		expect(Acciones.cerrar(goblin, puerta())).toBe(false);
 
-		expect(puerta().terreno.id).toBe('puerta_abierta');
+		expect(puerta().terreno.id).toBe('open_door');
 	});
 
 	test('cerrar algo que no es una puerta abierta | no consume el turno', () => {
@@ -165,7 +165,7 @@ describe('abrir y cerrar (PUERTA-4, PUERTA-5)', () => {
 describe('la vista del jugador (PUERTA-6)', () => {
 
 	test('otro actor abre la puerta que ve el jugador | el jugador ve el pasillo sin moverse', () => {
-		const jugador = crearEn('jugador', 2, 3);
+		const jugador = crearEn('player', 2, 3);
 		const goblin = crearEn('goblin', 6, 3);
 		calcularFOV(jugador);
 		expect(jugador.visionComp.tilesVisibles.has(tile(9, 3))).toBe(false);
@@ -177,7 +177,7 @@ describe('la vista del jugador (PUERTA-6)', () => {
 	});
 
 	test('la cierra | deja de ver el pasillo y recuerda la puerta cerrada', () => {
-		const jugador = crearEn('jugador', 2, 3);
+		const jugador = crearEn('player', 2, 3);
 		const goblin = crearEn('goblin', 6, 3);
 		Acciones.abrir(goblin, puerta());
 		calcularFOV(jugador);
@@ -194,14 +194,14 @@ describe('la vista del jugador (PUERTA-6)', () => {
 describe('la IA y los caminos (PUERTA-7, PUERTA-8)', () => {
 
 	test('un goblin en combate con el jugador detrás de la puerta | la abre y después avanza', () => {
-		const jugador = crearEn('jugador', 2, 3);
+		const jugador = crearEn('player', 2, 3);
 		const goblin = crearEn('goblin', 6, 3);
 		calcularFOV(jugador);
 		goblin.aiComp.estadoActual = 'combat';
 		goblin.aiComp.ultimaPosicionVista = { ...jugador.posicion };
 
 		expect(turno(goblin)).toBe(true);
-		expect(puerta().terreno.id).toBe('puerta_abierta');
+		expect(puerta().terreno.id).toBe('open_door');
 		expect(x(goblin)).toBe(6);
 
 		expect(turno(goblin)).toBe(true);
@@ -209,26 +209,26 @@ describe('la IA y los caminos (PUERTA-7, PUERTA-8)', () => {
 	});
 
 	test('un zombi en combate con el jugador detrás de la puerta | no la abre', () => {
-		const jugador = crearEn('jugador', 2, 3);
-		const zombi = crearEn('zombi', 6, 3);
+		const jugador = crearEn('player', 2, 3);
+		const zombi = crearEn('zombie', 6, 3);
 		calcularFOV(jugador);
 		zombi.aiComp.estadoActual = 'combat';
 		zombi.aiComp.ultimaPosicionVista = { ...jugador.posicion };
 
 		turno(zombi);
 
-		expect(puerta().terreno.id).toBe('puerta_cerrada');
+		expect(puerta().terreno.id).toBe('closed_door');
 		expect(x(zombi)).toBe(6);
 	});
 
 	test('el jugador sigue un camino que cruza una puerta cerrada | un turno la abre y el siguiente entra', () => {
-		const jugador = crearEn('jugador', 4, 3);
+		const jugador = crearEn('player', 4, 3);
 		calcularFOV(jugador);
 		jugador.movimientoComp.path = [puerta(), tile(6, 3)];
 		const playerAI = new PlayerAI();
 
 		expect(playerAI.actuar(jugador)).toBe(true);
-		expect(puerta().terreno.id).toBe('puerta_abierta');
+		expect(puerta().terreno.id).toBe('open_door');
 		expect(x(jugador)).toBe(4);
 		expect(jugador.movimientoComp.path).toHaveLength(2);
 
@@ -237,7 +237,7 @@ describe('la IA y los caminos (PUERTA-7, PUERTA-8)', () => {
 	});
 
 	test('bump del jugador hacia el este desde la puerta abierta | avanza por el pasillo', () => {
-		const jugador = crearEn('jugador', 4, 3);
+		const jugador = crearEn('player', 4, 3);
 		Acciones.bump(jugador, ESTE);
 		Acciones.bump(jugador, ESTE);
 

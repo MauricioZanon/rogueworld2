@@ -25,23 +25,23 @@ beforeEach(() => {
 
 describe('el contenido carga (LUZD-1 a LUZD-4)', () => {
 
-	test.each(['antorcha', 'farol', 'aceite', 'yesquero', 'fogata', 'brasero', 'fuego', 'piso_ceniza'])('%s | existe', (id) => {
+	test.each(['torch', 'lantern', 'flask_of_lamp_oil', 'tinderbox', 'campfire', 'brazier', 'fire', 'ash_floor'])('%s | existe', (id) => {
 		expect(() => Definiciones.obtener(id)).not.toThrow();
 	});
 
 	test('la antorcha | ilumina a 5 tiles durante 1 h y prende fuego', () => {
-		expect(Definiciones.obtener('antorcha').luzComp).toEqual({ radio: 5, duracion: 3600, prendeFuego: true });
+		expect(Definiciones.obtener('torch').luzComp).toEqual({ radio: 5, duracion: 3600, prendeFuego: true });
 	});
 
 	test('el farol | se recarga con aceite', () => {
-		expect(Definiciones.obtener('farol').luzComp).toMatchObject({ recarga: 'aceite' });
+		expect(Definiciones.obtener('lantern').luzComp).toMatchObject({ recarga: 'flask_of_lamp_oil' });
 	});
 
 	test('el yesquero | es un encendedor', () => {
-		expect(Definiciones.obtener('yesquero').flags.has('ENCENDEDOR')).toBe(true);
+		expect(Definiciones.obtener('tinderbox').flags.has('ENCENDEDOR')).toBe(true);
 	});
 
-	test.each(['fogata', 'brasero', 'fuego'])('%s | quema y da luz', (id) => {
+	test.each(['campfire', 'brazier', 'fire'])('%s | quema y da luz', (id) => {
 		const feature = Definiciones.obtener(id);
 
 		expect(feature.flags.has('QUEMA')).toBe(true);
@@ -49,10 +49,10 @@ describe('el contenido carga (LUZD-1 a LUZD-4)', () => {
 	});
 
 	test('el pasto | arde y queda tierra; la madera, ceniza', () => {
-		expect(Definiciones.obtener('piso_pasto').inflamable.alQuemarse).toBe('piso_tierra');
-		expect(Definiciones.obtener('pared_madera').inflamable.alQuemarse).toBe('piso_ceniza');
-		expect(Definiciones.obtener('puerta_cerrada').inflamable.alQuemarse).toBe('piso_ceniza');
-		expect(Definiciones.obtener('piso_piedra').inflamable).toBeUndefined();
+		expect(Definiciones.obtener('grass_floor').inflamable.alQuemarse).toBe('dirt_floor');
+		expect(Definiciones.obtener('wooden_wall').inflamable.alQuemarse).toBe('ash_floor');
+		expect(Definiciones.obtener('closed_door').inflamable.alQuemarse).toBe('ash_floor');
+		expect(Definiciones.obtener('stone_floor').inflamable).toBeUndefined();
 	});
 
 });
@@ -65,7 +65,7 @@ describe('validación (LUZD-1, LUZD-3, LUZD-6)', () => {
 
 	test.each([
 		['apilable', { luzComp: LUZ, apilable: true }, /cosa: apilable/],
-		['con armaComp', { luzComp: LUZ, armaComp: { daño: { min: 1, max: 2 }, skill: 'desarmado' } }, /cosa: luzComp/],
+		['con armaComp', { luzComp: LUZ, armaComp: { daño: { min: 1, max: 2 }, skill: 'unarmed' } }, /cosa: luzComp/],
 		['con armaduraComp', { luzComp: LUZ, armaduraComp: { ranura: 'manoSecundaria' } }, /cosa: luzComp/],
 		['radio 0', { luzComp: { radio: 0, duracion: 60 } }, /cosa: luzComp\.radio/],
 		['sin duración', { luzComp: { radio: 3 } }, /cosa: luzComp\.duracion/],
@@ -113,26 +113,26 @@ describe('validación (LUZD-1, LUZD-3, LUZD-6)', () => {
 describe('la ranura de las luces (LUZD-1)', () => {
 
 	test('la antorcha | va en la mano secundaria', () => {
-		expect(ranuraDe(EntidadFactory.crearItem('antorcha'))).toBe('manoSecundaria');
+		expect(ranuraDe(EntidadFactory.crearItem('torch'))).toBe('manoSecundaria');
 	});
 
 	test('ponerse la antorcha con un arco puesto | quita el arco', () => {
 		const goblin = EntidadFactory.crearEntidad('goblin');
-		ponerEquipo(goblin, EntidadFactory.crearItem('arco_corto'));
+		ponerEquipo(goblin, EntidadFactory.crearItem('short_bow'));
 
-		const quitados = ponerEquipo(goblin, EntidadFactory.crearItem('antorcha'));
+		const quitados = ponerEquipo(goblin, EntidadFactory.crearItem('torch'));
 
-		expect(quitados.map((otro) => otro.idDefinicion)).toEqual(['arco_corto']);
-		expect(itemEn(goblin, 'manoSecundaria').idDefinicion).toBe('antorcha');
+		expect(quitados.map((otro) => otro.idDefinicion)).toEqual(['short_bow']);
+		expect(itemEn(goblin, 'manoSecundaria').idDefinicion).toBe('torch');
 	});
 
 	test('ponerse la antorcha con un escudo | quita el escudo', () => {
 		const goblin = EntidadFactory.crearEntidad('goblin');
-		ponerEquipo(goblin, EntidadFactory.crearItem('escudo_madera'));
+		ponerEquipo(goblin, EntidadFactory.crearItem('wooden_shield'));
 
-		const quitados = ponerEquipo(goblin, EntidadFactory.crearItem('antorcha'));
+		const quitados = ponerEquipo(goblin, EntidadFactory.crearItem('torch'));
 
-		expect(quitados.map((otro) => otro.idDefinicion)).toEqual(['escudo_madera']);
+		expect(quitados.map((otro) => otro.idDefinicion)).toEqual(['wooden_shield']);
 	});
 
 	test('un jugador con equipo inicial de antorcha y escudo | no carga (comparten ranura)', () => {
@@ -155,11 +155,11 @@ describe('la ranura de las luces (LUZD-1)', () => {
 describe('la visión en la oscuridad (LUZD-5)', () => {
 
 	test.each([
-		['jugador', 1],
+		['player', 1],
 		['goblin', 5],
-		['goblin_arquero', 5],
-		['esqueleto', 4],
-		['zombi', 3],
+		['goblin_archer', 5],
+		['skeleton', 4],
+		['zombie', 3],
 	] as const)('%s | ve sin luz a %i tiles', (id, tiles) => {
 		expect(Stats.valor(EntidadFactory.crearEntidad(id), 'visionEnLaOscuridad')).toBe(tiles);
 	});

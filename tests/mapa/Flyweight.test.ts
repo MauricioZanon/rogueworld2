@@ -32,11 +32,11 @@ beforeEach(() => {
 
 describe('terrenos y features compartidos', () => {
 
-	test('dos tiles de piso_tierra | tienen la misma definición', () => {
+	test('dos tiles de dirt_floor | tienen la misma definición', () => {
 		const primero = new Tile({ cx: 0, cy: 0, cz: 1, tx: 1, ty: 1 });
 		const segundo = new Tile({ cx: 0, cy: 0, cz: 1, tx: 2, ty: 1 });
-		primero.terreno = EntidadFactory.obtenerDefinicion('piso_tierra');
-		segundo.terreno = EntidadFactory.obtenerDefinicion('piso_tierra');
+		primero.terreno = EntidadFactory.obtenerDefinicion('dirt_floor');
+		segundo.terreno = EntidadFactory.obtenerDefinicion('dirt_floor');
 
 		expect(primero.terreno).toBe(segundo.terreno);
 	});
@@ -55,12 +55,12 @@ describe('terrenos y features compartidos', () => {
 	});
 
 	test('las features | también se comparten', () => {
-		expect(EntidadFactory.obtenerDefinicion('escalera_bajada')).toBe(EntidadFactory.obtenerDefinicion('escalera_bajada'));
+		expect(EntidadFactory.obtenerDefinicion('downstairs')).toBe(EntidadFactory.obtenerDefinicion('downstairs'));
 	});
 
 	test('crearEntidad con un terreno o una feature | error: se usa la definición compartida', () => {
-		expect(() => EntidadFactory.crearEntidad('piso_tierra')).toThrow(/obtenerDefinicion/);
-		expect(() => EntidadFactory.crearEntidad('escalera_subida')).toThrow(/obtenerDefinicion/);
+		expect(() => EntidadFactory.crearEntidad('dirt_floor')).toThrow(/obtenerDefinicion/);
+		expect(() => EntidadFactory.crearEntidad('upstairs')).toThrow(/obtenerDefinicion/);
 	});
 
 	test('obtenerDefinicion con un id inexistente | error que lo nombra', () => {
@@ -81,7 +81,7 @@ describe('definiciones inmutables', () => {
 
 	test('modificar los flags de un terreno | TypeError', () => {
 		const tile = new Tile({ cx: 0, cy: 0, cz: 1, tx: 1, ty: 1 });
-		tile.terreno = EntidadFactory.obtenerDefinicion('pared_piedra');
+		tile.terreno = EntidadFactory.obtenerDefinicion('stone_wall');
 
 		expect(() => tile.terreno.flags.add('PISO')).toThrow(TypeError);
 		expect(() => tile.terreno.flags.delete('OPACO')).toThrow(TypeError);
@@ -92,12 +92,12 @@ describe('definiciones inmutables', () => {
 
 	test('modificar el símbolo de un terreno | TypeError', () => {
 		const tile = new Tile({ cx: 0, cy: 0, cz: 1, tx: 1, ty: 1 });
-		tile.terreno = EntidadFactory.obtenerDefinicion('pared_piedra');
+		tile.terreno = EntidadFactory.obtenerDefinicion('stone_wall');
 
 		expect(() => {
 			tile.terreno.renderComp.simbolo = 'X';
 		}).toThrow(TypeError);
-		expect(EntidadFactory.obtenerDefinicion('pared_piedra').renderComp.simbolo).toBe('#');
+		expect(EntidadFactory.obtenerDefinicion('stone_wall').renderComp.simbolo).toBe('#');
 	});
 
 	test('modificar una definición de actor | TypeError, y las instancias modifican solo su estado', () => {
@@ -147,14 +147,14 @@ describe('variación del color de fondo', () => {
 		expect(RNG.getRandom()).toBe(esperado);
 	});
 
-	test('excavar una pared_tierra | el tile queda con la definición piso_tierra y el color del piso con su variación', () => {
+	test('excavar una dirt_wall | el tile queda con la definición dirt_floor y el color del piso con su variación', () => {
 		const tile = new Tile({ cx: 0, cy: 0, cz: 1, tx: 3, ty: 3 });
-		tile.terreno = EntidadFactory.obtenerDefinicion('pared_tierra');
+		tile.terreno = EntidadFactory.obtenerDefinicion('dirt_wall');
 		const colorPared = tile.colorFondo;
 
 		excavar(tile);
 
-		expect(tile.terreno).toBe(EntidadFactory.obtenerDefinicion('piso_tierra'));
+		expect(tile.terreno).toBe(EntidadFactory.obtenerDefinicion('dirt_floor'));
 		expect(tile.colorFondo).not.toBe(colorPared);
 		esperarColorDentroDelRango(tile);
 	});

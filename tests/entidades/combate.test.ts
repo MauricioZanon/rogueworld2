@@ -25,7 +25,7 @@ beforeEach(() => {
 	RNG.setSemilla('combate');
 	EventManager.reiniciar();
 	Eventos.reiniciar();
-	jugador = EntidadFactory.crearEntidad('jugador');
+	jugador = EntidadFactory.crearEntidad('player');
 	// Ya descubrió al jugador: sus golpes no son a traición (spec `specs/archivo/sigilo.md`).
 	goblin = yaLoDescubrio(EntidadFactory.crearEntidad('goblin'));
 });
@@ -33,7 +33,7 @@ beforeEach(() => {
 describe('los stats de combate (COM-2)', () => {
 
 	test('punteria y esquiva salen de DEX; armadura, de la natural; critico, de CUN', () => {
-		const esqueleto = EntidadFactory.crearEntidad('esqueleto');
+		const esqueleto = EntidadFactory.crearEntidad('skeleton');
 
 		expect(Stats.valor(jugador, 'punteria')).toBe(Stats.valor(jugador, 'DEX'));
 		expect(Stats.valor(goblin, 'esquiva')).toBe(Stats.valor(goblin, 'DEX'));
@@ -122,7 +122,7 @@ describe('resolverAtaque (COM-3)', () => {
 describe('chances y daño esperado (COM-5)', () => {
 
 	test('chanceDeAcertar | 0,75 con lo mismo; 5 % por punto de diferencia, entre 0,05 y 0,95', () => {
-		const igual = EntidadFactory.crearEntidad('jugador');
+		const igual = EntidadFactory.crearEntidad('player');
 
 		expect(chanceDeAcertar(jugador, igual)).toBeCloseTo(0.75);
 		Stats.agregarModificador(jugador, mod('punteria', 10));
@@ -140,7 +140,7 @@ describe('chances y daño esperado (COM-5)', () => {
 	});
 
 	test('dañoEsperado | coincide con el promedio de 20.000 ataques simulados', () => {
-		const esqueleto = EntidadFactory.crearEntidad('esqueleto');
+		const esqueleto = EntidadFactory.crearEntidad('skeleton');
 		RNG.setSemilla('promedio');
 		let total = 0;
 		const n = 20_000;
@@ -189,7 +189,7 @@ describe('peligrosidad (PEL-1)', () => {
 	});
 
 	test('dos jugadores iguales | parejo', () => {
-		expect(peligrosidad(EntidadFactory.crearEntidad('jugador'), jugador)).toBe('parejo');
+		expect(peligrosidad(EntidadFactory.crearEntidad('player'), jugador)).toBe('parejo');
 	});
 
 	test('no usa el RNG', () => {

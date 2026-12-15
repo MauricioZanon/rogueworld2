@@ -18,7 +18,7 @@ import { RegistroDePersonajes } from './RegistroDePersonajes';
  */
 
 /** El actor que se crea: la definición del jugador. */
-export const DEFINICION_DEL_PERSONAJE: IdEntidad = 'jugador';
+export const DEFINICION_DEL_PERSONAJE: IdEntidad = 'player';
 
 /** Todo lo que se elige al crear un personaje (CRC-1). Cualquier campo puede faltar. */
 export type EleccionDePersonaje = {

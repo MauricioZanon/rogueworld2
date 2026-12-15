@@ -60,12 +60,12 @@ beforeEach(() => {
 	Mapa.reiniciar();
 	for (let x = 0; x <= 6; x++) {
 		for (let y = 0; y <= 6; y++) {
-			tile(x, y).terreno = EntidadFactory.obtenerDefinicion('piso_tierra');
+			tile(x, y).terreno = EntidadFactory.obtenerDefinicion('dirt_floor');
 			tile(x, y).actor = null;
 		}
 	}
 	EventManager.reiniciar();
-	jugador = soloConPan(EntidadFactory.crearEntidad('jugador'));
+	jugador = soloConPan(EntidadFactory.crearEntidad('player'));
 	tile(1, 1).actor = jugador;
 	useStore.getState().usarComoPlayer(jugador);
 	useStore.setState({ mirada: null, accionPendiente: null, ventana: null, mensajesConsola: [] });
@@ -136,7 +136,7 @@ describe('el inventario en una ventana (VENT-5)', () => {
 	});
 
 	test('dos items: un clic en el segundo y después en Soltar | lo deja en el tile, consume el turno y cierra', () => {
-		const daga = EntidadFactory.crearItem('daga_oxidada');
+		const daga = EntidadFactory.crearItem('rusty_dagger');
 		jugador.inventarioComp.items.push(daga);
 		renderizar();
 		const turno = jugador.aiComp.proximoTurno;
@@ -230,7 +230,7 @@ describe('el inventario en una ventana (VENT-5)', () => {
 
 	test('las letras de los items | no usan las teclas de la ventana (i, d)', () => {
 		for (let i = 0; i < 9; i++) {
-			jugador.inventarioComp.items.push(EntidadFactory.crearItem('hueso'));
+			jugador.inventarioComp.items.push(EntidadFactory.crearItem('bone'));
 		}
 		renderizar();
 
@@ -308,7 +308,7 @@ describe('guardar y volver al menú (VENT-6, PART-4)', () => {
 		expect(await screen.findByText('menú principal')).toBeInTheDocument();
 		expect(useStore.getState().ventana).toBeNull();
 		const guardada = JSON.parse(await almacen.leer());
-		expect(guardada.actores.find((actor: { definicion: string }) => actor.definicion === 'jugador').posicion).toEqual(jugador.posicion);
+		expect(guardada.actores.find((actor: { definicion: string }) => actor.definicion === 'player').posicion).toEqual(jugador.posicion);
 	});
 
 	test('con la partida terminada | Escape vuelve al menú sin preguntar', () => {

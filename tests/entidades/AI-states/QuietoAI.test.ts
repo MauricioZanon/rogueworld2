@@ -24,7 +24,7 @@ function local(x: number, y: number): PosicionLocal {
 }
 
 function esqueletoEn(x: number, y: number): Entidad {
-	const esqueleto = EntidadFactory.crearEntidad('esqueleto');
+	const esqueleto = EntidadFactory.crearEntidad('skeleton');
 	tile(x, y).actor = esqueleto;
 	return esqueleto;
 }
@@ -44,10 +44,10 @@ beforeEach(() => {
 	// Una sala de 21 × 7 con el jugador en (2, 3).
 	for (let x = 0; x <= 20; x++) {
 		for (let y = 0; y <= 6; y++) {
-			tile(x, y).terreno = EntidadFactory.obtenerDefinicion('piso_piedra');
+			tile(x, y).terreno = EntidadFactory.obtenerDefinicion('stone_floor');
 		}
 	}
-	jugador = EntidadFactory.crearEntidad('jugador');
+	jugador = EntidadFactory.crearEntidad('player');
 	tile(2, 3).actor = jugador;
 });
 
@@ -55,7 +55,7 @@ describe('QuietoAI', () => {
 
 	test('el esqueleto | espera con quieto y pelea con meleeCombat; el zombi deambula', () => {
 		const esqueleto = esqueletoEn(10, 3);
-		const zombi = EntidadFactory.crearEntidad('zombi');
+		const zombi = EntidadFactory.crearEntidad('zombie');
 
 		expect(esqueleto.aiComp.estados.idle).toBeInstanceOf(QuietoAI);
 		expect(esqueleto.aiComp.estados.combat).toBeInstanceOf(MeleeCombatAI);
@@ -89,7 +89,7 @@ describe('QuietoAI', () => {
 
 	test('detrás de una pared | no lo ve y sigue quieto', () => {
 		for (let y = 0; y <= 6; y++) {
-			tile(5, y).terreno = EntidadFactory.obtenerDefinicion('pared_piedra');
+			tile(5, y).terreno = EntidadFactory.obtenerDefinicion('stone_wall');
 		}
 		const esqueleto = esqueletoEn(7, 3);
 		calcularFOV(jugador);

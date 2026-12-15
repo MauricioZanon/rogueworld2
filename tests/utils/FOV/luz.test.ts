@@ -10,7 +10,7 @@ import { actorEn, excavarArea, tile } from '../../entidades/AI-states/mapaDePrue
 
 /** La luz y la visión (spec `specs/archivo/luz-y-fuego.md`, punto 2). Bajo tierra (`z = 1`), donde no hay luz natural. */
 
-const FOGATA = () => EntidadFactory.obtenerDefinicion('fogata');
+const FOGATA = () => EntidadFactory.obtenerDefinicion('campfire');
 
 /** Los tiles visibles del jugador como `x,y`, para comparar. */
 function visiblesDe(tiles: Set<Tile>): string[] {
@@ -48,14 +48,14 @@ describe('lo que ve el jugador (LUZ-3)', () => {
 	function dosHabitaciones(): void {
 		excavarArea(2, 2, 18, 18);
 		for (let y = 2; y <= 18; y++) {
-			tile(10, y).terreno = EntidadFactory.obtenerDefinicion('pared_tierra');
+			tile(10, y).terreno = EntidadFactory.obtenerDefinicion('dirt_wall');
 		}
 		tile(7, 10).feature = FOGATA();
 	}
 
 	test('una pared iluminada del otro lado | no se ve iluminada desde este', () => {
 		dosHabitaciones();
-		const jugador = actorEn('jugador', 14, 10);
+		const jugador = actorEn('player', 14, 10);
 
 		calcularFOV(jugador);
 
@@ -68,7 +68,7 @@ describe('lo que ve el jugador (LUZ-3)', () => {
 
 	test('una pared iluminada de este lado | se ve iluminada, con su brillo', () => {
 		dosHabitaciones();
-		const jugador = actorEn('jugador', 4, 10);
+		const jugador = actorEn('player', 4, 10);
 
 		calcularFOV(jugador);
 
@@ -78,7 +78,7 @@ describe('lo que ve el jugador (LUZ-3)', () => {
 
 	test('una pared iluminada del otro lado, pero al lado del jugador | se ve como a oscuras', () => {
 		dosHabitaciones();
-		const jugador = actorEn('jugador', 11, 10);
+		const jugador = actorEn('player', 11, 10);
 
 		calcularFOV(jugador);
 
@@ -88,8 +88,8 @@ describe('lo que ve el jugador (LUZ-3)', () => {
 
 	test('una puerta cerrada iluminada del otro lado | tampoco', () => {
 		dosHabitaciones();
-		tile(10, 10).terreno = EntidadFactory.obtenerDefinicion('puerta_cerrada');
-		const jugador = actorEn('jugador', 14, 10);
+		tile(10, 10).terreno = EntidadFactory.obtenerDefinicion('closed_door');
+		const jugador = actorEn('player', 14, 10);
 
 		calcularFOV(jugador);
 
@@ -98,7 +98,7 @@ describe('lo que ve el jugador (LUZ-3)', () => {
 
 	test('bajo tierra, sin luces | solo su tile y los de al lado', () => {
 		excavarArea(0, 0, 20, 20);
-		const jugador = actorEn('jugador', 10, 10);
+		const jugador = actorEn('player', 10, 10);
 
 		calcularFOV(jugador);
 
@@ -111,7 +111,7 @@ describe('lo que ve el jugador (LUZ-3)', () => {
 
 	test('lo de al lado, a oscuras | se ve con poco brillo', () => {
 		excavarArea(0, 0, 20, 20);
-		const jugador = actorEn('jugador', 10, 10);
+		const jugador = actorEn('player', 10, 10);
 
 		calcularFOV(jugador);
 
@@ -120,7 +120,7 @@ describe('lo que ve el jugador (LUZ-3)', () => {
 
 	test('una fogata a 6 tiles en un pasillo | la ve, y lo que ilumina hasta su radio', () => {
 		excavarArea(0, 10, 30, 10);
-		const jugador = actorEn('jugador', 2, 10);
+		const jugador = actorEn('player', 2, 10);
 		tile(8, 10).feature = FOGATA();
 
 		calcularFOV(jugador);
@@ -137,7 +137,7 @@ describe('lo que ve el jugador (LUZ-3)', () => {
 
 	test('el brillo | 1 junto a la fogata y menos lejos', () => {
 		excavarArea(0, 10, 30, 10);
-		const jugador = actorEn('jugador', 2, 10);
+		const jugador = actorEn('player', 2, 10);
 		tile(8, 10).feature = FOGATA();
 
 		calcularFOV(jugador);
@@ -150,7 +150,7 @@ describe('lo que ve el jugador (LUZ-3)', () => {
 
 	test('una fogata detrás de una pared | no ilumina lo que tapa la pared', () => {
 		excavarArea(0, 0, 20, 20);
-		for (let y = 0; y <= 20; y++) tile(10, y).terreno = EntidadFactory.obtenerDefinicion('pared_tierra');
+		for (let y = 0; y <= 20; y++) tile(10, y).terreno = EntidadFactory.obtenerDefinicion('dirt_wall');
 		tile(12, 5).feature = FOGATA();
 
 		expect(estaIluminado(tile(14, 5))).toBe(true);
@@ -160,7 +160,7 @@ describe('lo que ve el jugador (LUZ-3)', () => {
 
 	test('lo que no ve por la oscuridad | no lo recuerda', () => {
 		excavarArea(0, 0, 20, 20);
-		const jugador = actorEn('jugador', 10, 10);
+		const jugador = actorEn('player', 10, 10);
 
 		calcularFOV(jugador);
 
@@ -169,7 +169,7 @@ describe('lo que ve el jugador (LUZ-3)', () => {
 	});
 
 	test('en la superficie a mediodía | ve todo su campo visual', () => {
-		const jugador = EntidadFactory.crearEntidad('jugador');
+		const jugador = EntidadFactory.crearEntidad('player');
 		Mapa.obtenerTile({ cx: 0, cy: 0, cz: 0, tx: 12, ty: 12 }).actor = jugador;
 
 		calcularFOV(jugador);
@@ -179,7 +179,7 @@ describe('lo que ve el jugador (LUZ-3)', () => {
 
 	test('en la superficie a medianoche | solo lo de al lado', () => {
 		Tiempo.fijarTranscurrido(12 * 60 * 60 * 1000);
-		const jugador = EntidadFactory.crearEntidad('jugador');
+		const jugador = EntidadFactory.crearEntidad('player');
 		const origen = Mapa.obtenerTile({ cx: 0, cy: 0, cz: 0, tx: 12, ty: 12 });
 		origen.actor = jugador;
 
@@ -195,7 +195,7 @@ describe('los NPC y la oscuridad (LUZ-4)', () => {
 
 	test('un goblin a 4 tiles en la oscuridad | ve al jugador, y el jugador no lo ve a él', () => {
 		excavarArea(0, 10, 30, 10);
-		const jugador = actorEn('jugador', 2, 10);
+		const jugador = actorEn('player', 2, 10);
 		const goblin = actorEn('goblin', 6, 10);
 		calcularFOV(jugador);
 
@@ -205,7 +205,7 @@ describe('los NPC y la oscuridad (LUZ-4)', () => {
 
 	test('un goblin a 8 tiles | ve al jugador solo si está iluminado', () => {
 		excavarArea(0, 10, 30, 10);
-		const jugador = actorEn('jugador', 2, 10);
+		const jugador = actorEn('player', 2, 10);
 		const goblin = actorEn('goblin', 10, 10);
 		calcularFOV(jugador);
 
@@ -219,13 +219,13 @@ describe('los NPC y la oscuridad (LUZ-4)', () => {
 
 	test('un esqueleto a 5 tiles en la oscuridad | no ve al jugador; a 4, sí', () => {
 		excavarArea(0, 10, 30, 10);
-		const jugador = actorEn('jugador', 2, 10);
-		const esqueleto = actorEn('esqueleto', 7, 10);
+		const jugador = actorEn('player', 2, 10);
+		const esqueleto = actorEn('skeleton', 7, 10);
 		calcularFOV(jugador);
 
 		expect(puedeVer(esqueleto, jugador)).toBe(false);
 
-		const otro = actorEn('esqueleto', 6, 10);
+		const otro = actorEn('skeleton', 6, 10);
 
 		expect(puedeVer(otro, jugador)).toBe(true);
 	});
@@ -233,7 +233,7 @@ describe('los NPC y la oscuridad (LUZ-4)', () => {
 	test('entre dos NPC a oscuras | el goblin ve al zombi a 4 y el zombi no lo ve a él', () => {
 		excavarArea(0, 10, 30, 10);
 		const goblin = actorEn('goblin', 2, 10);
-		const zombi = actorEn('zombi', 6, 10);
+		const zombi = actorEn('zombie', 6, 10);
 
 		expect(puedeVer(goblin, zombi)).toBe(true);
 		expect(puedeVer(zombi, goblin)).toBe(false);
@@ -256,7 +256,7 @@ describe('recalcular cuando cambia la luz (LUZ-5)', () => {
 
 	test('poner una fogata en la acción del jugador | al terminarla, ve lo que ilumina', () => {
 		excavarArea(0, 10, 30, 10);
-		const jugador = actorEn('jugador', 2, 10);
+		const jugador = actorEn('player', 2, 10);
 		calcularFOV(jugador);
 		EventManager.agregar(jugador);
 
@@ -270,7 +270,7 @@ describe('recalcular cuando cambia la luz (LUZ-5)', () => {
 
 	test('quitar la fogata | al terminar la acción, deja de verlo', () => {
 		excavarArea(0, 10, 30, 10);
-		const jugador = actorEn('jugador', 2, 10);
+		const jugador = actorEn('player', 2, 10);
 		tile(8, 10).feature = FOGATA();
 		calcularFOV(jugador);
 		EventManager.agregar(jugador);
@@ -285,8 +285,8 @@ describe('recalcular cuando cambia la luz (LUZ-5)', () => {
 
 	test('abrir una puerta | deja pasar la luz', () => {
 		excavarArea(0, 10, 30, 10);
-		const jugador = actorEn('jugador', 2, 10);
-		tile(6, 10).terreno = EntidadFactory.obtenerDefinicion('puerta_cerrada');
+		const jugador = actorEn('player', 2, 10);
+		tile(6, 10).terreno = EntidadFactory.obtenerDefinicion('closed_door');
 		tile(9, 10).feature = FOGATA();
 		calcularFOV(jugador);
 
@@ -294,7 +294,7 @@ describe('recalcular cuando cambia la luz (LUZ-5)', () => {
 
 		EventManager.agregar(jugador);
 		EventManager.accionDelJugador(() => {
-			tile(6, 10).terreno = EntidadFactory.obtenerDefinicion('puerta_abierta');
+			tile(6, 10).terreno = EntidadFactory.obtenerDefinicion('open_door');
 			return true;
 		});
 
@@ -304,7 +304,7 @@ describe('recalcular cuando cambia la luz (LUZ-5)', () => {
 	test('el anochecer en la superficie | al avanzar el reloj, deja de ver lo lejano', () => {
 		// Un claro: el terreno de la superficie depende de la semilla, y podría taparle la vista.
 		excavarArea(2, 2, 22, 22, 0);
-		const jugador = actorEn('jugador', 12, 12, 0);
+		const jugador = actorEn('player', 12, 12, 0);
 		calcularFOV(jugador);
 		const deDia = jugador.visionComp.tilesVisibles.size;
 		Tiempo.fijarTranscurrido((12 * 60 * 60 * 1000) - 2000);

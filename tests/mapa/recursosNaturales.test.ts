@@ -23,11 +23,11 @@ function contar(z: number, lado: number, x0 = 0, y0 = 0): { terrenos: Map<string
 	let pastoOriginal = 0;
 	for (let x = x0; x < x0 + lado; x++) {
 		for (let y = y0; y < y0 + lado; y++) {
-			if (z === 0 && biomaDelTile(obtenerLocal({ x, y, z })).id !== 'pradera') continue;
+			if (z === 0 && biomaDelTile(obtenerLocal({ x, y, z })).id !== 'meadow') continue;
 			const { terreno, feature } = contenidoNatural(obtenerLocal({ x, y, z }));
 			terrenos.set(terreno.id, (terrenos.get(terreno.id) ?? 0) + 1);
 			if (feature) features.set(feature.id, (features.get(feature.id) ?? 0) + 1);
-			if (terreno.id === 'piso_pasto' || terreno.id === 'arbol') pastoOriginal++;
+			if (terreno.id === 'grass_floor' || terreno.id === 'tree') pastoOriginal++;
 		}
 	}
 	return { terrenos, features, pastoOriginal };
@@ -92,29 +92,29 @@ describe('los recursos al generar (RECG-2)', () => {
 	test('en la pradera | árboles, arbustos y ramas en el pasto, y piedras en la tierra, en sus proporciones', () => {
 		RNG.setSemilla('recursos');
 		const { terrenos, features, pastoOriginal } = contar(0, 300, -150, -150);
-		const tierra = terrenos.get('piso_tierra') ?? 0;
+		const tierra = terrenos.get('dirt_floor') ?? 0;
 
 		expect(pastoOriginal).toBeGreaterThan(1000);
 		expect(tierra).toBeGreaterThan(500);
-		entre((terrenos.get('arbol') ?? 0) / pastoOriginal, 0.02, 0.04);
-		entre((features.get('arbusto_bayas') ?? 0) / pastoOriginal, 0.006, 0.014);
-		entre((features.get('ramas_caidas') ?? 0) / pastoOriginal, 0.006, 0.014);
+		entre((terrenos.get('tree') ?? 0) / pastoOriginal, 0.02, 0.04);
+		entre((features.get('berry_bush') ?? 0) / pastoOriginal, 0.006, 0.014);
+		entre((features.get('fallen_branches') ?? 0) / pastoOriginal, 0.006, 0.014);
 		// La milenrama (HERI-7 de `specs/archivo/heridas-y-enfermedades.md`).
-		entre((features.get('planta_milenrama') ?? 0) / pastoOriginal, 0.006, 0.014);
-		entre((features.get('piedras_sueltas') ?? 0) / tierra, 0.015, 0.045);
-		expect(features.get('arbusto_bayas')).toBeGreaterThan(0);
-		expect(features.get('ramas_caidas')).toBeGreaterThan(0);
-		expect(features.get('piedras_sueltas')).toBeGreaterThan(0);
+		entre((features.get('yarrow_plant') ?? 0) / pastoOriginal, 0.006, 0.014);
+		entre((features.get('loose_stones') ?? 0) / tierra, 0.015, 0.045);
+		expect(features.get('berry_bush')).toBeGreaterThan(0);
+		expect(features.get('fallen_branches')).toBeGreaterThan(0);
+		expect(features.get('loose_stones')).toBeGreaterThan(0);
 	});
 
 	test('en la pradera | las features solo en el pasto y en la tierra', () => {
 		RNG.setSemilla('recursos');
 		for (let x = 0; x < 100; x++) {
 			for (let y = 0; y < 100; y++) {
-				if (biomaDelTile(obtenerLocal({ x, y, z: 0 })).id !== 'pradera') continue;
+				if (biomaDelTile(obtenerLocal({ x, y, z: 0 })).id !== 'meadow') continue;
 				const { terreno, feature } = contenidoNatural(obtenerLocal({ x, y, z: 0 }));
-				if (feature?.id === 'piedras_sueltas') expect(terreno.id).toBe('piso_tierra');
-				if (['arbusto_bayas', 'ramas_caidas', 'planta_milenrama'].includes(feature?.id)) expect(terreno.id).toBe('piso_pasto');
+				if (feature?.id === 'loose_stones') expect(terreno.id).toBe('dirt_floor');
+				if (['berry_bush', 'fallen_branches', 'yarrow_plant'].includes(feature?.id)) expect(terreno.id).toBe('grass_floor');
 			}
 		}
 	});
@@ -122,8 +122,8 @@ describe('los recursos al generar (RECG-2)', () => {
 	test('bajo tierra | vetas de hierro en las paredes, sin features', () => {
 		RNG.setSemilla('recursos');
 		const { terrenos, features } = contar(1, 200);
-		const vetas = terrenos.get('veta_hierro') ?? 0;
-		const paredes = (terrenos.get('pared_piedra') ?? 0) + (terrenos.get('pared_tierra') ?? 0) + vetas;
+		const vetas = terrenos.get('iron_vein') ?? 0;
+		const paredes = (terrenos.get('stone_wall') ?? 0) + (terrenos.get('dirt_wall') ?? 0) + vetas;
 
 		// Casi todo es tierra: el 0,5 %, con un poco más por la piedra.
 		entre(vetas / paredes, 0.004, 0.008);
@@ -139,7 +139,7 @@ describe('los recursos al generar (RECG-2)', () => {
 				const posicion = obtenerLocal({ x, y, z: 1 });
 				if (RNG.getNoise(x, y, 1) <= 210) continue;
 				piedra++;
-				if (contenidoNatural(posicion).terreno.id === 'veta_hierro') vetasEnPiedra++;
+				if (contenidoNatural(posicion).terreno.id === 'iron_vein') vetasEnPiedra++;
 			}
 		}
 
@@ -148,7 +148,7 @@ describe('los recursos al generar (RECG-2)', () => {
 	});
 
 	test('el árbol | bloquea el paso pero no la vista', () => {
-		const arbol = EntidadFactory.obtenerDefinicion('arbol');
+		const arbol = EntidadFactory.obtenerDefinicion('tree');
 
 		expect(arbol.flags.has('INTRANSITABLE')).toBe(true);
 		expect(arbol.flags.has('OPACO')).toBe(false);
@@ -156,11 +156,11 @@ describe('los recursos al generar (RECG-2)', () => {
 
 	test('las cuevas, el dungeon y la cripta | excavan una veta como cualquier pared', () => {
 		const tile = Mapa.obtenerTile({ cx: 0, cy: 0, cz: 1, tx: 3, ty: 3 });
-		tile.terreno = EntidadFactory.obtenerDefinicion('veta_hierro');
+		tile.terreno = EntidadFactory.obtenerDefinicion('iron_vein');
 
 		excavar(tile);
 
-		expect(tile.terreno.id).toBe('piso_piedra');
+		expect(tile.terreno.id).toBe('stone_floor');
 	});
 
 });
@@ -180,18 +180,18 @@ describe('el claro inicial (RECG-4)', () => {
 
 	test.each(['semilla 1', 'semilla 2', 42])('%s | hay un hacha, un pico y los cuatro recursos sueltos', (semilla) => {
 		RNG.setSemilla(semilla);
-		const jugador: Entidad = EntidadFactory.crearEntidad('jugador');
+		const jugador: Entidad = EntidadFactory.crearEntidad('player');
 		crearMundoInicial(jugador);
 		const claro = delClaro();
 
 		const items = claro.flatMap((tile) => tile.items.map((item) => item.id));
-		expect(items).toContain('hacha');
-		expect(items).toContain('pico');
+		expect(items).toContain('axe');
+		expect(items).toContain('pickaxe');
 		const features = claro.map((tile) => tile.feature?.id);
-		expect(features).toContain('arbusto_bayas');
-		expect(features).toContain('ramas_caidas');
-		expect(features).toContain('piedras_sueltas');
-		expect(features).toContain('planta_milenrama');
+		expect(features).toContain('berry_bush');
+		expect(features).toContain('fallen_branches');
+		expect(features).toContain('loose_stones');
+		expect(features).toContain('yarrow_plant');
 	});
 
 });

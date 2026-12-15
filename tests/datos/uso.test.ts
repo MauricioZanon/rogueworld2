@@ -4,8 +4,8 @@ import Entidad from '../../src/entidades/Entidad';
 /** Los datos de uso de los items (spec `specs/archivo/usar-items.md`, punto 1): `usoComp`. */
 
 const EFECTOS = [
-	{ id: 'veneno', nombre: 'poisoned', descripcion: 'Pierdes vida.', perjudicial: true, duracion: 20, periodico: { cada: 2, daño: 1 } },
-	{ id: 'saciado', nombre: 'saciado', descripcion: 'Recuperas vida.', duracion: 120, periodico: { cada: 10, curacion: 1 } },
+	{ id: 'poisoned', nombre: 'poisoned', descripcion: 'Pierdes vida.', perjudicial: true, duracion: 20, periodico: { cada: 2, daño: 1 } },
+	{ id: 'well_fed', nombre: 'saciado', descripcion: 'Recuperas vida.', duracion: 120, periodico: { cada: 10, curacion: 1 } },
 ];
 
 /** Carga los items junto con los efectos de prueba. */
@@ -30,7 +30,7 @@ function item(id: string, usoComp: unknown): Record<string, unknown> {
 describe('usoComp (USOD-1, USOD-3)', () => {
 
 	test('un item que cura, aplica un efecto y quita otro | lo acepta tal cual', () => {
-		const uso = { verbo: 'beber', curacion: 5, efectos: ['saciado'], quitaEfectos: ['veneno'] };
+		const uso = { verbo: 'beber', curacion: 5, efectos: ['well_fed'], quitaEfectos: ['poisoned'] };
 
 		const [pocion] = cargar([item('pocion', uso)]);
 
@@ -53,13 +53,13 @@ describe('usoComp (USOD-1, USOD-3)', () => {
 describe('los efectos de usoComp tienen que existir (USOD-2)', () => {
 
 	test('un efecto que no existe en efectos | error que lo nombra', () => {
-		expect(() => cargar([item('pan', { verbo: 'comer', efectos: ['saciado', 'empachado'] })]))
-			.toThrow(/items\.json: pan: usoComp\.efectos\.1: no existe el efecto: empachado/);
+		expect(() => cargar([item('bread', { verbo: 'comer', efectos: ['well_fed', 'empachado'] })]))
+			.toThrow(/items\.json: bread: usoComp\.efectos\.1: no existe el efecto: empachado/);
 	});
 
 	test('un efecto que no existe en quitaEfectos | error que lo nombra', () => {
-		expect(() => cargar([item('antidoto', { verbo: 'beber', quitaEfectos: ['peste'] })]))
-			.toThrow(/items\.json: antidoto: usoComp\.quitaEfectos\.0: no existe el efecto: peste/);
+		expect(() => cargar([item('antidote', { verbo: 'beber', quitaEfectos: ['peste'] })]))
+			.toThrow(/items\.json: antidote: usoComp\.quitaEfectos\.0: no existe el efecto: peste/);
 	});
 
 });

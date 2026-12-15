@@ -5,7 +5,7 @@ import { Plano } from '../locaciones/plano';
 import Tile from '../Tile';
 
 /** Los santuarios, uno por escuela (spec `specs/archivo/aprender-hechizos.md`, CNH-2): el de un círculo o unas ruinas sale al azar. */
-export const SANTUARIOS: IdEntidad[] = ['santuario_elementos', 'santuario_vida', 'santuario_mente', 'santuario_tierra', 'santuario_sombra'];
+export const SANTUARIOS: IdEntidad[] = ['shrine_of_flame', 'shrine_of_life', 'shrine_of_thought', 'shrine_of_stone', 'shrine_of_shadow'];
 
 /** Las ocho piedras del anillo, a 4 tiles del centro. */
 const PIEDRAS = [[0, -4], [3, -3], [4, 0], [3, 3], [0, 4], [-3, 3], [-4, 0], [-3, -3]];
@@ -29,11 +29,11 @@ export default class CirculoFactory {
 		p.despejar(-6, -6, 6, 6);
 		for (let dx = -1; dx <= 1; dx++) {
 			for (let dy = -1; dy <= 1; dy++) {
-				p.piso(dx, dy, 'piso_piedra');
+				p.piso(dx, dy, 'stone_floor');
 			}
 		}
 		PIEDRAS.forEach(([dx, dy]) => {
-			const piedra = p.terreno(dx, dy, 'pared_piedra');
+			const piedra = p.terreno(dx, dy, 'stone_wall');
 			if (!piedra) return;
 			p.feature(dx, dy, null);
 			this.piedras.push(piedra);

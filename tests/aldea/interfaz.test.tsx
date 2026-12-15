@@ -95,18 +95,18 @@ beforeEach(() => {
 	for (let x = 5; x <= 15; x++) {
 		for (let y = 5; y <= 13; y++) {
 			const dentro = x >= 6 && x <= 14 && y >= 8 && y <= 12;
-			poner(x, y, dentro || y < 7 ? 'piso_tierra' : 'pared_tierra');
+			poner(x, y, dentro || y < 7 ? 'dirt_floor' : 'dirt_wall');
 			tile(x, y).actor = null;
 		}
 	}
-	poner(10, 7, 'puerta_cerrada');
-	jugador = EntidadFactory.crearEntidad('jugador');
+	poner(10, 7, 'closed_door');
+	jugador = EntidadFactory.crearEntidad('player');
 	jugador.inventarioComp.items.length = 0;
-	agregarAlInventario(jugador, EntidadFactory.crearItem('moneda', 200));
+	agregarAlInventario(jugador, EntidadFactory.crearItem('coin', 200));
 	tile(10, 10).actor = jugador;
-	mercader = npcEn('mercader', 11, 10);
-	herrero = npcEn('herrero', 9, 10);
-	agregarAlInventario(mercader, EntidadFactory.crearItem('moneda', 100));
+	mercader = npcEn('merchant', 11, 10);
+	herrero = npcEn('blacksmith', 9, 10);
+	agregarAlInventario(mercader, EntidadFactory.crearItem('coin', 100));
 	useStore.getState().usarComoPlayer(jugador);
 	useStore.setState({ mirada: null, apuntado: null, accionPendiente: null, construccion: null, ventana: null, mensajesConsola: [] });
 	calcularFOV(jugador);
@@ -150,7 +150,7 @@ describe('hablar (ALDI-1)', () => {
 
 		expect(useStore.getState().ventana?.tipo).toBe('conversacion');
 		expect(jugador.aiComp.proximoTurno).toBe(turno);
-		expect(mercader.statsComp.salud.actual).toBe(EntidadFactory.crearEntidad('mercader').statsComp.salud.actual);
+		expect(mercader.statsComp.salud.actual).toBe(EntidadFactory.crearEntidad('merchant').statsComp.salud.actual);
 	});
 
 	test('hablar va antes que atacar en el menú contextual, y atacar tiene el aviso', () => {
@@ -172,7 +172,7 @@ describe('hablar (ALDI-1)', () => {
 	});
 
 	test('hostil | no hay acción de hablar', () => {
-		cambiarReputacion(jugador, 'aldeanos', -50);
+		cambiarReputacion(jugador, 'villagers', -50);
 
 		expect(opcionesDelMenu(mercader.posicion).map(({ id }) => id)).not.toContain('hablar');
 	});
@@ -247,7 +247,7 @@ describe('el comercio (ALDI-3)', () => {
 	});
 
 	test('vender | pasa el item y las monedas', () => {
-		const espada = agregarAlInventario(jugador, EntidadFactory.crearItem('espada_corta'));
+		const espada = agregarAlInventario(jugador, EntidadFactory.crearItem('short_sword'));
 		abrirComercio();
 
 		fireEvent.click(within(screen.getByRole('listbox', { name: 'You (sell)' })).getByRole('option', { name: /short sword/ }));
@@ -332,7 +332,7 @@ describe('las lecciones (ALDI-4)', () => {
 		fireEvent.click(within(dialogo()).getByRole('option', { name: /smithing 1/i }));
 
 		expect(useStore.getState().ventana).toBeNull();
-		expect(jugador.actividad).toMatchObject({ id: 'leccion', recurso: 'herreria', nivel: 1 });
+		expect(jugador.actividad).toMatchObject({ id: 'leccion', recurso: 'smithing', nivel: 1 });
 		expect(monedasDe(jugador)).toBe(200 - 15);
 		expect(mensajes()[0]).toBe('You pay the blacksmith 15 coins for a lesson in smithing.');
 	});
@@ -349,7 +349,7 @@ describe('la confirmación de atacar (ALDI-5)', () => {
 		expect(screen.getByText('Attack the merchant? The villagers will turn hostile.')).toBeInTheDocument();
 		fireEvent.click(screen.getByRole('button', { name: /Yes/ }));
 
-		expect(jugador.reputacion).toEqual({ aldeanos: -50 });
+		expect(jugador.reputacion).toEqual({ villagers: -50 });
 		expect(mensajes()).toContain('The villagers are now hostile to you.');
 	});
 
@@ -363,7 +363,7 @@ describe('los avisos de la reputación (RB-10 de specs/archivo/reputacion-bidire
 		cambiarReputacion(jugador, 'goblins', 10);
 		cambiarReputacion(jugador, 'goblins', -40);
 		cambiarReputacion(jugador, 'goblins', -50);
-		cambiarReputacion(jugador, 'no_muertos', 100);
+		cambiarReputacion(jugador, 'undead', 100);
 
 		expect(mensajes()).toEqual(expect.arrayContaining([
 			'The goblins are no longer hostile to you.',
@@ -389,10 +389,10 @@ describe('las descripciones (ALDI-6)', () => {
 	});
 
 	test('un item con valor | dice cuánto vale; las monedas y lo que no vale, no', () => {
-		expect(describirItem(EntidadFactory.crearItem('espada_corta'))).toContain('Value: 40 coins.');
-		expect(describirItem(EntidadFactory.crearItem('flecha', 5))).toContain('Value: 1 coin each.');
-		expect(describirItem(EntidadFactory.crearItem('moneda', 5)).some((linea) => linea.startsWith('Value'))).toBe(false);
-		expect(describirItem(EntidadFactory.crearItem('piedra')).some((linea) => linea.startsWith('Value'))).toBe(false);
+		expect(describirItem(EntidadFactory.crearItem('short_sword'))).toContain('Value: 40 coins.');
+		expect(describirItem(EntidadFactory.crearItem('arrow', 5))).toContain('Value: 1 coin each.');
+		expect(describirItem(EntidadFactory.crearItem('coin', 5)).some((linea) => linea.startsWith('Value'))).toBe(false);
+		expect(describirItem(EntidadFactory.crearItem('stone')).some((linea) => linea.startsWith('Value'))).toBe(false);
 	});
 
 	test('la pantalla del personaje | la reputación con cada facción que no es implacable (RB-13)', () => {
@@ -400,7 +400,7 @@ describe('las descripciones (ALDI-6)', () => {
 
 		expect(reputacion()).toEqual(['Goblins: -50 (hostile)', 'Villagers: 0 (neutral)', 'Animals: 0 (neutral)', 'Bandits: -50 (hostile)']);
 
-		cambiarReputacion(jugador, 'aldeanos', -50);
+		cambiarReputacion(jugador, 'villagers', -50);
 
 		expect(reputacion()).toContain('Villagers: -50 (hostile)');
 	});

@@ -14,7 +14,7 @@ let jugador: Actor;
 beforeEach(() => {
 	RNG.setSemilla('describirStat');
 	EventManager.reiniciar();
-	jugador = EntidadFactory.crearEntidad('jugador');
+	jugador = EntidadFactory.crearEntidad('player');
 });
 
 describe('Stats.explicar (EXP-1)', () => {

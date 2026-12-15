@@ -35,11 +35,11 @@ beforeEach(() => {
 	Eventos.suscribir('muerte', (datos) => muertes.push(datos));
 	for (let x = 0; x <= 4; x++) {
 		for (let y = 0; y <= 4; y++) {
-			tile(x, y).terreno = EntidadFactory.obtenerDefinicion('piso_tierra');
+			tile(x, y).terreno = EntidadFactory.obtenerDefinicion('dirt_floor');
 			tile(x, y).actor = null;
 		}
 	}
-	jugador = EntidadFactory.crearEntidad('jugador');
+	jugador = EntidadFactory.crearEntidad('player');
 	tile(1, 1).actor = jugador;
 });
 
@@ -48,15 +48,15 @@ const ids = (actor: Actor): string[] => Efectos.activos(actor).map(({ id }) => i
 describe('las carencias iniciales (NECA-1)', () => {
 
 	test('el jugador | empieza con hambre 180, sed 120, cansancio 360 y sin frío ni calor', () => {
-		expect(jugador.carencias).toEqual({ hambre: 180, sed: 120, cansancio: 360, frio: 0, calor: 0 });
-		expect(Necesidades.carencia(jugador, 'hambre')).toBe(180);
+		expect(jugador.carencias).toEqual({ hunger: 180, thirst: 120, fatigue: 360, cold: 0, heat: 0 });
+		expect(Necesidades.carencia(jugador, 'hunger')).toBe(180);
 	});
 
 	test('un goblin | no tiene carencias', () => {
 		const goblin = EntidadFactory.crearEntidad('goblin');
 
 		expect(goblin.carencias).toBeUndefined();
-		expect(Necesidades.carencia(goblin, 'hambre')).toBeUndefined();
+		expect(Necesidades.carencia(goblin, 'hunger')).toBeUndefined();
 	});
 
 });
@@ -66,21 +66,21 @@ describe('crecer con el reloj y los umbrales (NECA-2, NECA-3)', () => {
 	test('3 h de juego | el jugador tiene hambre, con su efecto y el evento', () => {
 		Necesidades.avanzar(jugador, 3 * HORA);
 
-		expect(Necesidades.carencia(jugador, 'hambre')).toBeCloseTo(360);
-		expect(Efectos.tiene(jugador, 'hambriento')).toBe(true);
-		const hambre = cambios.find(({ necesidad }) => necesidad.id === 'hambre');
-		expect(hambre).toMatchObject({ actor: jugador, umbral: { efecto: 'hambriento' }, empeoro: true });
+		expect(Necesidades.carencia(jugador, 'hunger')).toBeCloseTo(360);
+		expect(Efectos.tiene(jugador, 'hungry')).toBe(true);
+		const hambre = cambios.find(({ necesidad }) => necesidad.id === 'hunger');
+		expect(hambre).toMatchObject({ actor: jugador, umbral: { efecto: 'hungry' }, empeoro: true });
 	});
 
 	test('pasar a muy hambriento | quita el efecto anterior, aplica el nuevo y sus modificadores se ven', () => {
 		const fuerza = Stats.valor(jugador, 'STR');
-		jugador.carencias = { hambre: 1439, sed: 0, cansancio: 0 };
+		jugador.carencias = { hunger: 1439, thirst: 0, fatigue: 0 };
 		Necesidades.avanzar(jugador, 0);
-		expect(ids(jugador)).toEqual(['hambriento']);
+		expect(ids(jugador)).toEqual(['hungry']);
 
 		Necesidades.avanzar(jugador, 2 * MINUTO);
 
-		expect(ids(jugador)).toEqual(['muy_hambriento']);
+		expect(ids(jugador)).toEqual(['very_hungry']);
 		expect(Stats.valor(jugador, 'STR')).toBe(fuerza - 1);
 	});
 
@@ -88,15 +88,15 @@ describe('crecer con el reloj y los umbrales (NECA-2, NECA-3)', () => {
 		Necesidades.avanzar(jugador, MINUTO);
 
 		expect(cambios).toEqual([]);
-		expect(Necesidades.carencia(jugador, 'sed')).toBeCloseTo(121);
+		expect(Necesidades.carencia(jugador, 'thirst')).toBeCloseTo(121);
 	});
 
 	test('el nivel | 0 sin umbral, y el número del umbral', () => {
-		jugador.carencias = { hambre: 2000, sed: 0, cansancio: 960 };
+		jugador.carencias = { hunger: 2000, thirst: 0, fatigue: 960 };
 
-		expect(Necesidades.nivel(jugador, 'hambre')).toBe(2);
-		expect(Necesidades.nivel(jugador, 'sed')).toBe(0);
-		expect(Necesidades.nivel(jugador, 'cansancio')).toBe(1);
+		expect(Necesidades.nivel(jugador, 'hunger')).toBe(2);
+		expect(Necesidades.nivel(jugador, 'thirst')).toBe(0);
+		expect(Necesidades.nivel(jugador, 'fatigue')).toBe(1);
 	});
 
 });
@@ -104,7 +104,7 @@ describe('crecer con el reloj y los umbrales (NECA-2, NECA-3)', () => {
 describe('el extremo mata (NECA-4)', () => {
 
 	test('la sed a un minuto de la muerte | dos minutos más lo matan por deshidratación y sale de la cola', () => {
-		jugador.carencias = { hambre: 0, sed: 2159, cansancio: 0 };
+		jugador.carencias = { hunger: 0, thirst: 2159, fatigue: 0 };
 
 		Necesidades.avanzar(jugador, 2 * MINUTO);
 
@@ -116,7 +116,7 @@ describe('el extremo mata (NECA-4)', () => {
 	});
 
 	test('muriendo por el reloj del EventManager | no vuelve a la cola', () => {
-		jugador.carencias = { hambre: 0, sed: 2159.99, cansancio: 0 };
+		jugador.carencias = { hunger: 0, thirst: 2159.99, fatigue: 0 };
 
 		EventManager.accionDelJugador(() => true);
 
@@ -129,27 +129,27 @@ describe('el extremo mata (NECA-4)', () => {
 describe('aliviar (NECA-5)', () => {
 
 	test('aliviar la sed por debajo del primer umbral | quita su efecto y emite sin umbral', () => {
-		jugador.carencias = { hambre: 0, sed: 300, cansancio: 0 };
+		jugador.carencias = { hunger: 0, thirst: 300, fatigue: 0 };
 		Necesidades.avanzar(jugador, 0);
 		cambios = [];
 
-		Necesidades.aliviar(jugador, 'sed', 200);
+		Necesidades.aliviar(jugador, 'thirst', 200);
 
-		expect(Necesidades.carencia(jugador, 'sed')).toBe(100);
-		expect(Efectos.tiene(jugador, 'sediento')).toBe(false);
+		expect(Necesidades.carencia(jugador, 'thirst')).toBe(100);
+		expect(Efectos.tiene(jugador, 'thirsty')).toBe(false);
 		expect(cambios).toEqual([expect.objectContaining({ umbral: null, empeoro: false })]);
 	});
 
 	test('aliviar más de lo que falta | queda en 0', () => {
-		Necesidades.aliviar(jugador, 'hambre', 1000);
+		Necesidades.aliviar(jugador, 'hunger', 1000);
 
-		expect(Necesidades.carencia(jugador, 'hambre')).toBe(0);
+		expect(Necesidades.carencia(jugador, 'hunger')).toBe(0);
 	});
 
 	test('aliviar una necesidad que no tiene | no hace nada', () => {
 		const goblin = EntidadFactory.crearEntidad('goblin');
 
-		Necesidades.aliviar(goblin, 'hambre', 10);
+		Necesidades.aliviar(goblin, 'hunger', 10);
 
 		expect(goblin.carencias).toBeUndefined();
 	});
@@ -160,12 +160,12 @@ describe('el EventManager las avanza (NECA-2)', () => {
 
 	test('una acción del jugador | sube las carencias con su costo', () => {
 		EventManager.agregar(jugador);
-		const antes = Necesidades.carencia(jugador, 'hambre');
+		const antes = Necesidades.carencia(jugador, 'hunger');
 
 		EventManager.accionDelJugador(() => true);
 
 		const minutos = jugador.aiComp.proximoTurno / MINUTO;
-		expect(Necesidades.carencia(jugador, 'hambre')).toBeCloseTo(antes + minutos);
+		expect(Necesidades.carencia(jugador, 'hunger')).toBeCloseTo(antes + minutos);
 	});
 
 	test('un actor que despierta de la simulación | se pone al día con Necesidades.avanzar', () => {
@@ -197,14 +197,14 @@ describe('el EventManager las avanza (NECA-2)', () => {
 describe('guardar y cargar (NECA-6)', () => {
 
 	test('con hambre | conserva las carencias y el efecto sin duplicar modificadores', () => {
-		jugador.carencias = { hambre: 1500, sed: 10, cansancio: 20 };
+		jugador.carencias = { hunger: 1500, thirst: 10, fatigue: 20 };
 		Necesidades.avanzar(jugador, 0);
 		const fuerza = Stats.valor(jugador, 'STR');
 
 		const copia = deserializar(JSON.parse(JSON.stringify(serializar(jugador))));
 
 		expect(copia.carencias).toEqual(jugador.carencias);
-		expect(ids(copia)).toEqual(['muy_hambriento']);
+		expect(ids(copia)).toEqual(['very_hungry']);
 		expect(Stats.valor(copia, 'STR')).toBe(fuerza);
 		Necesidades.avanzar(copia, 0);
 		expect(Stats.valor(copia, 'STR')).toBe(fuerza);
@@ -214,7 +214,7 @@ describe('guardar y cargar (NECA-6)', () => {
 		const datos = serializar(jugador);
 		delete datos.carencias;
 
-		expect(deserializar(datos).carencias).toEqual({ hambre: 180, sed: 120, cansancio: 360, frio: 0, calor: 0 });
+		expect(deserializar(datos).carencias).toEqual({ hunger: 180, thirst: 120, fatigue: 360, cold: 0, heat: 0 });
 	});
 
 	test('una necesidad que ya no existe | error que la nombra', () => {

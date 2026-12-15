@@ -20,7 +20,7 @@ let jugador: Actor;
 beforeEach(() => {
 	Mapa.reiniciar();
 	EventManager.reiniciar();
-	jugador = EntidadFactory.crearEntidad('jugador');
+	jugador = EntidadFactory.crearEntidad('player');
 	conAtributo(jugador, 'INT', 12);
 	conAtributo(jugador, 'WIS', 10);
 });

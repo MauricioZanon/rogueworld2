@@ -1,36 +1,36 @@
 [
 	{
-		"id": "robusto",
+		"id": "robust",
 		"nombre": "robust",
 		"descripcion": "Broad-shouldered and hard to bring down.",
 		"costo": 2,
 		"modificadores": [
 			{ "stat": "CON", "tipo": "suma", "valor": 2 }
 		],
-		"excluye": ["fragil"]
+		"excluye": ["frail"]
 	},
 	{
-		"id": "ojo_de_halcon",
+		"id": "hawk_eye",
 		"nombre": "hawk eye",
 		"descripcion": "You spot things far away long before others do.",
 		"costo": 1,
 		"modificadores": [
 			{ "stat": "rangoVision", "tipo": "suma", "valor": 4 }
 		],
-		"excluye": ["miope"]
+		"excluye": ["near_sighted"]
 	},
 	{
-		"id": "pies_ligeros",
+		"id": "light_footed",
 		"nombre": "light-footed",
 		"descripcion": "You move quietly and are hard to notice.",
 		"costo": 1,
 		"modificadores": [
 			{ "stat": "sigilo", "tipo": "suma", "valor": 3 }
 		],
-		"excluye": ["torpe"]
+		"excluye": ["clumsy"]
 	},
 	{
-		"id": "vision_en_la_oscuridad",
+		"id": "dark_sight",
 		"nombre": "dark sight",
 		"descripcion": "Your eyes need little light: you make out shapes where others see only black.",
 		"costo": 3,
@@ -39,7 +39,7 @@
 		]
 	},
 	{
-		"id": "aprende_rapido",
+		"id": "quick_learner",
 		"nombre": "quick learner",
 		"descripcion": "You pick up anything you practice faster than most.",
 		"costo": 2,
@@ -48,7 +48,7 @@
 		]
 	},
 	{
-		"id": "dedos_habiles",
+		"id": "nimble_fingers",
 		"nombre": "nimble fingers",
 		"descripcion": "Deft hands for locks and fine work.",
 		"costo": 1,
@@ -56,10 +56,10 @@
 			{ "stat": "forzarCerraduras", "tipo": "suma", "valor": 15 },
 			{ "stat": "ritmoDeCrafteo", "tipo": "suma", "valor": 10 }
 		],
-		"excluye": ["torpe"]
+		"excluye": ["clumsy"]
 	},
 	{
-		"id": "recolector",
+		"id": "forager",
 		"nombre": "forager",
 		"descripcion": "You grew up living off the land: chopping, digging and gathering come easily.",
 		"costo": 1,
@@ -68,18 +68,18 @@
 		]
 	},
 	{
-		"id": "sueno_liviano",
+		"id": "light_sleeper",
 		"nombre": "light sleeper",
 		"descripcion": "The faintest sound wakes you up.",
 		"costo": 1,
 		"modificadores": [
 			{ "stat": "alerta", "tipo": "suma", "valor": 30 }
 		],
-		"excluye": ["sueno_pesado"],
-		"excluyeRazas": ["semielfo"]
+		"excluye": ["heavy_sleeper"],
+		"excluyeRazas": ["half_elf"]
 	},
 	{
-		"id": "piel_gruesa",
+		"id": "thick_skin",
 		"nombre": "thick skin",
 		"descripcion": "Your hide is tough as leather: blows hurt you a little less.",
 		"costo": 2,
@@ -88,25 +88,25 @@
 		]
 	},
 	{
-		"id": "sangre_de_forja",
+		"id": "forge_blooded",
 		"nombre": "forge-blooded",
 		"descripcion": "Born among anvils and furnaces: your hands know how to make things.",
 		"costo": 1,
 		"modificadores": [
 			{ "stat": "ritmoDeCrafteo", "tipo": "suma", "valor": 20 }
 		],
-		"razas": ["enano"]
+		"razas": ["dwarf"]
 	},
 	{
-		"id": "nadador",
+		"id": "swimmer",
 		"nombre": "swimmer",
 		"descripcion": "You learned to swim as a child: you can cross deep water, slowly, and come out soaked.",
 		"costo": 1,
 		"agregaFlags": ["NADA"],
-		"excluyeRazas": ["enano"]
+		"excluyeRazas": ["dwarf"]
 	},
 	{
-		"id": "fragil",
+		"id": "frail",
 		"nombre": "frail",
 		"descripcion": "A sickly body that doesn't take much punishment.",
 		"costo": -2,
@@ -115,7 +115,7 @@
 		]
 	},
 	{
-		"id": "miope",
+		"id": "near_sighted",
 		"nombre": "near-sighted",
 		"descripcion": "Everything past a few steps is a blur.",
 		"costo": -1,
@@ -124,7 +124,7 @@
 		]
 	},
 	{
-		"id": "torpe",
+		"id": "clumsy",
 		"nombre": "clumsy",
 		"descripcion": "You trip over your own feet: you hit and dodge worse.",
 		"costo": -2,
@@ -133,27 +133,27 @@
 		]
 	},
 	{
-		"id": "metabolismo_rapido",
+		"id": "fast_metabolism",
 		"nombre": "fast metabolism",
 		"descripcion": "You burn through food and water quickly.",
 		"costo": -1,
-		"necesidades": { "hambre": 1.5, "sed": 1.25 }
+		"necesidades": { "hunger": 1.5, "thirst": 1.25 }
 	},
 	{
-		"id": "analfabeto",
+		"id": "illiterate",
 		"nombre": "illiterate",
 		"descripcion": "You never learned your letters: books are useless to you, though drawings still help.",
 		"costo": -1,
 		"quitaFlags": ["LEE"]
 	},
 	{
-		"id": "sueno_pesado",
+		"id": "heavy_sleeper",
 		"nombre": "heavy sleeper",
 		"descripcion": "Once you fall asleep, it takes a lot to wake you.",
 		"costo": -1,
 		"modificadores": [
 			{ "stat": "alerta", "tipo": "multiplicador", "valor": 0.5 }
 		],
-		"excluyeRazas": ["semielfo"]
+		"excluyeRazas": ["half_elf"]
 	}
 ]

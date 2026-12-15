@@ -20,7 +20,7 @@ function terreno(id: string, extra: Record<string, unknown> = {}): Record<string
 	};
 }
 
-const PISO = terreno('piso', { flags: ['PISO'] });
+const PISO = terreno('floor', { flags: ['PISO'] });
 const ABIERTA = terreno('abierta', { flags: [], cerrar: 'cerrada' });
 const CERRADA = terreno('cerrada', { abrir: 'abierta' });
 const LLAVE = { id: 'llave', tipo: 'ITEM', nombreComp: { nombre: 'key' }, renderComp: { simbolo: '-', colorSimbolo: '#fff' }, peso: 0.1 };
@@ -64,7 +64,7 @@ describe('cerraduras, trancas y romper (BARD-1, BARD-2, BARD-4)', () => {
 				conLlave(),
 				terreno('cerrable', { abrir: 'abierta', cerrarConLlave: 'con_llave' }),
 				terreno('trabada', { tranca: { lado: 'norte', queda: 'cerrada' } }),
-				terreno('rompible', { abrir: 'abierta', romper: { tiempo: 60, queda: 'piso' } }),
+				terreno('rompible', { abrir: 'abierta', romper: { tiempo: 60, queda: 'floor' } }),
 			],
 		});
 
@@ -73,9 +73,9 @@ describe('cerraduras, trancas y romper (BARD-1, BARD-2, BARD-4)', () => {
 
 	test.each([
 		['con abrir', conLlave({}, { abrir: 'abierta' }), 'terrenos.json: con_llave: abrir: una puerta con cerradura se abre con la llave'],
-		['con una llave que no es un item', conLlave({ llave: 'piso' }), 'terrenos.json: con_llave: cerradura.llave: piso no es un item'],
-		['con una llave que no existe', conLlave({ llave: 'ganzua' }), 'terrenos.json: con_llave: cerradura.llave: no es una entidad existente: ganzua'],
-		['con un queda que no es una puerta cerrada', conLlave({ queda: 'piso' }), 'terrenos.json: con_llave: cerradura.queda: piso no es una puerta cerrada'],
+		['con una llave que no es un item', conLlave({ llave: 'floor' }), 'terrenos.json: con_llave: cerradura.llave: floor no es un item'],
+		['con una llave que no existe', conLlave({ llave: 'lockpick' }), 'terrenos.json: con_llave: cerradura.llave: no es una entidad existente: lockpick'],
+		['con un queda que no es una puerta cerrada', conLlave({ queda: 'floor' }), 'terrenos.json: con_llave: cerradura.queda: floor no es una puerta cerrada'],
 		['con una dificultad de más de 100', conLlave({ dificultad: 120 }), 'terrenos.json: con_llave: cerradura.dificultad'],
 		['con cerradura y tranca', conLlave({}, { tranca: { lado: 'sur', queda: 'cerrada' } }), 'terrenos.json: con_llave: tranca: una puerta no puede tener cerradura y tranca'],
 	])('una puerta con llave %s | no carga', (_, definicion, mensaje) => {
@@ -130,11 +130,11 @@ describe('mecanismos (BARD-3, BARD-4)', () => {
 describe('el stat y la skill de forzar cerraduras (BARD-6)', () => {
 
 	test('con DEX 10, forzarCerraduras es 50', () => {
-		expect(Stats.valor(EntidadFactory.crearEntidad('jugador'), 'forzarCerraduras')).toBe(50);
+		expect(Stats.valor(EntidadFactory.crearEntidad('player'), 'forzarCerraduras')).toBe(50);
 	});
 
 	test('con DEX 14 y cerrajería 2, es 90', () => {
-		const jugador = EntidadFactory.crearEntidad('jugador');
+		const jugador = EntidadFactory.crearEntidad('player');
 		Stats.agregarModificador(jugador, { fuente: 'prueba', nombre: 'prueba', stat: 'DEX', tipo: 'suma', valor: 4 });
 		Skills.practicar(jugador, IDS_SKILLS.cerrajeria, experienciaParaNivel(2) * 100 / Stats.valor(jugador, 'aprendizaje'));
 
@@ -151,20 +151,20 @@ describe('los datos del juego (BARI-5)', () => {
 		const ids = definiciones.map(({ id }) => id);
 
 		expect(ids).toEqual(expect.arrayContaining([
-			'puerta_mausoleo_con_llave', 'puerta_mausoleo_cerrada', 'puerta_mausoleo_abierta',
-			'puerta_trabada_norte', 'puerta_trabada_sur', 'puerta_trabada_este', 'puerta_trabada_oeste', 'puerta_rota',
-			'derrumbe', 'zarzal', 'rastrillo_cerrado', 'rastrillo_abierto', 'palanca_arriba', 'palanca_abajo',
-			'llave_mausoleo', 'ganzua', 'pata_de_cabra',
+			'locked_mausoleum_door', 'closed_mausoleum_door', 'open_mausoleum_door',
+			'barred_door_north', 'barred_door_south', 'barred_door_east', 'barred_door_west', 'broken_door',
+			'rubble', 'brambles', 'portcullis', 'raised_portcullis', 'lever_up', 'lever_down',
+			'mausoleum_key', 'lockpick', 'crowbar',
 		]));
-		expect(Definiciones.obtener('puerta_mausoleo_con_llave').cerradura).toEqual({
-			llave: 'llave_mausoleo', dificultad: 20, queda: 'puerta_mausoleo_cerrada', rota: 'puerta_cerrada',
+		expect(Definiciones.obtener('locked_mausoleum_door').cerradura).toEqual({
+			llave: 'mausoleum_key', dificultad: 20, queda: 'closed_mausoleum_door', rota: 'closed_door',
 		});
-		expect(Definiciones.obtener('puerta_trabada_este').tranca).toEqual({ lado: 'este', queda: 'puerta_cerrada' });
-		expect(Definiciones.obtener('puerta_cerrada').romper).toEqual({ tiempo: 60, queda: 'puerta_rota' });
+		expect(Definiciones.obtener('barred_door_east').tranca).toEqual({ lado: 'este', queda: 'closed_door' });
+		expect(Definiciones.obtener('closed_door').romper).toEqual({ tiempo: 60, queda: 'broken_door' });
 	});
 
 	test('los no muertos rompen puertas y no las abren', () => {
-		const zombi = Definiciones.obtener('zombi');
+		const zombi = Definiciones.obtener('zombie');
 
 		expect(zombi.flags.has('ROMPE_PUERTAS')).toBe(true);
 		expect(zombi.flags.has('ABRE_PUERTAS')).toBe(false);

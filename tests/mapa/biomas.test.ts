@@ -114,25 +114,25 @@ describe('el bioma de un clima (BIOC-3)', () => {
 	beforeAll(() => Definiciones.recargar());
 
 	test.each([
-		['montaña', { altitud: 0.95, temperatura: 0.5, humedad: 0.5 }, 'montana'],
-		['colinas', { altitud: 0.8, temperatura: 0.5, humedad: 0.95 }, 'colinas'],
-		['lago', { altitud: 0.02, temperatura: 0.05, humedad: 0.5 }, 'lago'],
+		['montaña', { altitud: 0.95, temperatura: 0.5, humedad: 0.5 }, 'mountains'],
+		['hills', { altitud: 0.8, temperatura: 0.5, humedad: 0.95 }, 'hills'],
+		['lake', { altitud: 0.02, temperatura: 0.05, humedad: 0.5 }, 'lake'],
 		// La costa también tiene que estar cerca de un lago: sin saber dónde, no se elige.
-		['clima de costa, sin el lugar', { altitud: 0.08, temperatura: 0.5, humedad: 0.9 }, 'pantano'],
+		['clima de costa, sin el lugar', { altitud: 0.08, temperatura: 0.5, humedad: 0.9 }, 'swamp'],
 		['tundra', { altitud: 0.5, temperatura: 0.1, humedad: 0.9 }, 'tundra'],
-		['pantano', { altitud: 0.5, temperatura: 0.5, humedad: 0.9 }, 'pantano'],
-		['bosque profundo: húmedo y frío', { altitud: 0.5, temperatura: 0.3, humedad: 0.9 }, 'bosque_profundo'],
-		['bosque', { altitud: 0.5, temperatura: 0.5, humedad: 0.5 }, 'bosque'],
-		['nada especial', { altitud: 0.5, temperatura: 0.5, humedad: 0.3 }, 'pradera'],
+		['swamp', { altitud: 0.5, temperatura: 0.5, humedad: 0.9 }, 'swamp'],
+		['bosque profundo: húmedo y frío', { altitud: 0.5, temperatura: 0.3, humedad: 0.9 }, 'deep_forest'],
+		['forest', { altitud: 0.5, temperatura: 0.5, humedad: 0.5 }, 'forest'],
+		['nada especial', { altitud: 0.5, temperatura: 0.5, humedad: 0.3 }, 'meadow'],
 	])('%s | %s', (_caso, clima, bioma) => {
 		expect(biomaDelClima(clima).id).toBe(bioma);
 	});
 
 	test('el clima del inicio | es una pradera, también moviéndolo lo que mueve la mezcla', () => {
-		expect(biomaDelClima(CLIMA_DEL_INICIO).id).toBe('pradera');
+		expect(biomaDelClima(CLIMA_DEL_INICIO).id).toBe('meadow');
 		CAMPOS_DEL_CLIMA.forEach((campo) => {
-			expect(biomaDelClima({ ...CLIMA_DEL_INICIO, [campo]: CLIMA_DEL_INICIO[campo] + MEZCLA }).id).toBe('pradera');
-			expect(biomaDelClima({ ...CLIMA_DEL_INICIO, [campo]: CLIMA_DEL_INICIO[campo] - MEZCLA }).id).toBe('pradera');
+			expect(biomaDelClima({ ...CLIMA_DEL_INICIO, [campo]: CLIMA_DEL_INICIO[campo] + MEZCLA }).id).toBe('meadow');
+			expect(biomaDelClima({ ...CLIMA_DEL_INICIO, [campo]: CLIMA_DEL_INICIO[campo] - MEZCLA }).id).toBe('meadow');
 		});
 	});
 
@@ -178,12 +178,12 @@ describe('el bioma de la zona, del chunk y del tile (BIOC-4)', () => {
 
 		for (let cx = -1; cx <= 1; cx++) {
 			for (let cy = -1; cy <= 1; cy++) {
-				expect(biomaDelChunk({ cx, cy, cz: 0 }).id).toBe('pradera');
+				expect(biomaDelChunk({ cx, cy, cz: 0 }).id).toBe('meadow');
 			}
 		}
 		for (let x = 0; x < TAMAÑO_CHUNK; x++) {
 			for (let y = 0; y < TAMAÑO_CHUNK; y++) {
-				expect(biomaDelTile(local(x, y)).id).toBe('pradera');
+				expect(biomaDelTile(local(x, y)).id).toBe('meadow');
 			}
 		}
 	});
@@ -238,8 +238,8 @@ describe('el tamaño de los biomas', () => {
 
 	/** Los pares de biomas parecidos: una mancha chica de uno rodeada del otro no desentona (un bosque profundo en un bosque). */
 	const PARECIDOS = new Set([
-		'bosque|bosque_profundo', 'bosque_profundo|pantano', 'bosque|pantano', 'bosque|pradera',
-		'colinas|montana', 'colinas|pradera', 'costa|lago',
+		'forest|deep_forest', 'deep_forest|swamp', 'forest|swamp', 'forest|meadow',
+		'hills|mountains', 'hills|meadow', 'shore|lake',
 	]);
 	const parecidos = (a: string, b: string): boolean => a === b || PARECIDOS.has(`${ a }|${ b }`) || PARECIDOS.has(`${ b }|${ a }`);
 
@@ -294,7 +294,7 @@ describe('el tamaño de los biomas', () => {
 	});
 
 	test.each(['clima', 'b', 7])('semilla %s | la tundra, la costa, el lago, las colinas y la montaña casi nunca quedan en un chunk suelto', (semilla) => {
-		const DRAMATICOS = ['tundra', 'costa', 'lago', 'colinas', 'montana'];
+		const DRAMATICOS = ['tundra', 'shore', 'lake', 'hills', 'mountains'];
 		const sueltos = manchas(semilla).filter((mancha) => DRAMATICOS.includes(mancha.id) && desentona(mancha));
 
 		// Con el clima de antes eran unas 900 cada 10000 chunks (unas 120 de tundra).
@@ -323,24 +323,24 @@ describe('la costa, solo junto a un lago', () => {
 		const r = Math.ceil(radio / PASO);
 		for (let di = -r; di <= r; di++) {
 			for (let dj = -r; dj <= r; dj++) {
-				if (Math.hypot(di, dj) * PASO <= radio && ids[i + di]?.[j + dj] === 'lago') return true;
+				if (Math.hypot(di, dj) * PASO <= radio && ids[i + di]?.[j + dj] === 'lake') return true;
 			}
 		}
 		return false;
 	}
 
 	test('la costa | está a la distancia de los datos de un lago', () => {
-		expect(RegistroDeBiomas.obtener('costa').cercaDe).toEqual({ bioma: 'lago', distancia: expect.any(Number) });
+		expect(RegistroDeBiomas.obtener('shore').cercaDe).toEqual({ bioma: 'lake', distancia: expect.any(Number) });
 	});
 
 	test.each(['clima', 'b', 7])('semilla %s | toda zona de costa tiene un lago cerca, y hay costa', (semilla) => {
 		RNG.setSemilla(semilla);
-		const { distancia } = RegistroDeBiomas.obtener('costa').cercaDe!;
+		const { distancia } = RegistroDeBiomas.obtener('shore').cercaDe!;
 		const ids = zonas();
 		let costas = 0;
 		let lejos = 0;
 		ids.forEach((fila, i) => fila.forEach((id, j) => {
-			if (id !== 'costa') return;
+			if (id !== 'shore') return;
 			costas++;
 			// Con un margen por la rejilla del clima (cada 5 tiles) y la de las muestras.
 			if (!hayLagoCerca(ids, i, j, distancia + 5)) lejos++;
@@ -352,15 +352,15 @@ describe('la costa, solo junto a un lago', () => {
 
 	test.each(['clima', 'b', 7])('semilla %s | un lugar con la altitud de la costa lejos de un lago | es de otro bioma', (semilla) => {
 		RNG.setSemilla(semilla);
-		const { distancia } = RegistroDeBiomas.obtener('costa').cercaDe!;
-		const altitudDeCosta = RegistroDeBiomas.obtener('costa').clima!.altitud!.max!;
+		const { distancia } = RegistroDeBiomas.obtener('shore').cercaDe!;
+		const altitudDeCosta = RegistroDeBiomas.obtener('shore').clima!.altitud!.max!;
 		const ids = zonas();
 		let lejosDelAgua = 0;
 		ids.forEach((fila, i) => fila.forEach((id, j) => {
 			const { altitud } = climaEn(X0 + (i * PASO), Y0 + (j * PASO));
-			if (altitud >= altitudDeCosta || id === 'lago' || hayLagoCerca(ids, i, j, distancia + 5)) return;
+			if (altitud >= altitudDeCosta || id === 'lake' || hayLagoCerca(ids, i, j, distancia + 5)) return;
 			lejosDelAgua++;
-			expect(id).not.toBe('costa');
+			expect(id).not.toBe('shore');
 		}));
 
 		// Las hondonadas sin lago existen: son las que antes eran costa.
@@ -369,12 +369,12 @@ describe('la costa, solo junto a un lago', () => {
 
 	test.each(['clima', 'b'])('semilla %s | el terreno de costa (el bioma del tile) también está junto a un lago', (semilla) => {
 		RNG.setSemilla(semilla);
-		const { distancia } = RegistroDeBiomas.obtener('costa').cercaDe!;
+		const { distancia } = RegistroDeBiomas.obtener('shore').cercaDe!;
 		const ids = zonas();
 		let costas = 0;
 		for (let i = 0; i < ids.length; i += 3) {
 			for (let j = 0; j < ids.length; j += 3) {
-				if (biomaDelTile(local(X0 + (i * PASO), Y0 + (j * PASO))).id !== 'costa') continue;
+				if (biomaDelTile(local(X0 + (i * PASO), Y0 + (j * PASO))).id !== 'shore') continue;
 				costas++;
 				// El borde de la costa se mueve unos tiles con la mezcla del tile.
 				expect(hayLagoCerca(ids, i, j, distancia + 10)).toBe(true);

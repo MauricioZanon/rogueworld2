@@ -68,7 +68,7 @@ describe('Ventana (VENT-2, VENT-4)', () => {
 		const alElegir = jest.fn();
 		render(
 			<Ventana titulo="Inventory" alCerrar={ alCerrar }>
-				<ListaDeOpciones etiqueta="Items" opciones={ [{ id: 'pan', texto: 'Pan', letra: 'a' }] } alElegir={ alElegir } />
+				<ListaDeOpciones etiqueta="Items" opciones={ [{ id: 'bread', texto: 'Pan', letra: 'a' }] } alElegir={ alElegir } />
 			</Ventana>
 		);
 
@@ -85,7 +85,7 @@ describe('Ventana (VENT-2, VENT-4)', () => {
 		const elegirAccion = jest.fn();
 		render(
 			<Ventana titulo="Inventory" alCerrar={ jest.fn() }>
-				<ListaDeOpciones etiqueta="Items" opciones={ [{ id: 'pan', texto: 'Pan', letra: 'a' }] } alElegir={ elegirItem } />
+				<ListaDeOpciones etiqueta="Items" opciones={ [{ id: 'bread', texto: 'Pan', letra: 'a' }] } alElegir={ elegirItem } />
 				<ListaDeOpciones etiqueta="Actions" opciones={ [{ id: 'soltar', texto: 'Drop', teclas: ['d'] }] } alElegir={ elegirAccion } />
 			</Ventana>
 		);
@@ -117,7 +117,7 @@ describe('Ventana (VENT-2, VENT-4)', () => {
 		const alResponder = jest.fn();
 		render(
 			<Ventana titulo="Options" alCerrar={ jest.fn() }>
-				<ListaDeOpciones etiqueta="Items" opciones={ [{ id: 'pan', texto: 'Pan', letra: 'a' }] } alElegir={ alElegir } />
+				<ListaDeOpciones etiqueta="Items" opciones={ [{ id: 'bread', texto: 'Pan', letra: 'a' }] } alElegir={ alElegir } />
 				<DialogoDeConfirmacion pregunta="¿Seguro?" alResponder={ alResponder } />
 			</Ventana>
 		);

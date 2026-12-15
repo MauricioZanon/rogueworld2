@@ -29,8 +29,8 @@ conTodoIluminado();
 
 const SEGUNDO = 1000;
 const INICIALES = [
-	'cuchillo_piedra', 'hacha_piedra', 'antorcha', 'fogata', 'carne_asada', 'venda', 'gorro_cuero', 'botas_cuero', 'bolsa_fibra',
-	'martillo_piedra', 'empalizada', 'pared_madera', 'puerta', 'cama', 'cofre', 'banco_trabajo', 'horno', 'lingote_hierro', 'yunque', 'clavos',
+	'stone_knife', 'stone_axe', 'torch', 'campfire', 'piece_of_roasted_meat', 'bandage', 'leather_cap', 'leather_boots', 'fiber_sack',
+	'stone_hammer', 'palisade', 'wooden_wall', 'closed_door', 'straw_bed', 'wooden_chest', 'workbench', 'furnace', 'iron_ingot', 'anvil', 'nails',
 ];
 
 function tile(x: number, y: number): Tile {
@@ -69,11 +69,11 @@ beforeEach(() => {
 	EventManager.reiniciar();
 	for (let x = 0; x <= 20; x++) {
 		for (let y = 0; y <= 20; y++) {
-			tile(x, y).terreno = EntidadFactory.obtenerDefinicion('piso_tierra');
+			tile(x, y).terreno = EntidadFactory.obtenerDefinicion('dirt_floor');
 			tile(x, y).actor = null;
 		}
 	}
-	jugador = EntidadFactory.crearEntidad('jugador');
+	jugador = EntidadFactory.crearEntidad('player');
 	jugador.inventarioComp.items.length = 0;
 	tile(10, 10).actor = jugador;
 	calcularFOV(jugador);
@@ -85,19 +85,19 @@ describe('conocer y aprender (CON-1, CON-2)', () => {
 
 	test('el jugador recién creado | conoce sus recetas iniciales y no las demás', () => {
 		expect(recetasConocidas(jugador).map(({ id }) => id)).toEqual(INICIALES);
-		expect(conoceReceta(jugador, receta('arco_corto'))).toBe(false);
+		expect(conoceReceta(jugador, receta('short_bow'))).toBe(false);
 		expect(jugador.recetasAprendidas).toEqual([]);
 	});
 
 	test('aprenderRecetas | le enseña las que no conocía y emite el evento una vez; repetirlo no hace nada', () => {
-		const nuevas = aprenderRecetas(jugador, ['antorcha', 'cataplasma_milenrama']);
+		const nuevas = aprenderRecetas(jugador, ['torch', 'yarrow_poultice']);
 
-		expect(nuevas.map(({ id }) => id)).toEqual(['cataplasma_milenrama']);
-		expect(conoceReceta(jugador, receta('cataplasma_milenrama'))).toBe(true);
-		expect(jugador.recetasAprendidas).toEqual(['cataplasma_milenrama']);
-		expect(aprendidas).toEqual([{ actor: jugador, recetas: [receta('cataplasma_milenrama')] }]);
+		expect(nuevas.map(({ id }) => id)).toEqual(['yarrow_poultice']);
+		expect(conoceReceta(jugador, receta('yarrow_poultice'))).toBe(true);
+		expect(jugador.recetasAprendidas).toEqual(['yarrow_poultice']);
+		expect(aprendidas).toEqual([{ actor: jugador, recetas: [receta('yarrow_poultice')] }]);
 
-		expect(aprenderRecetas(jugador, ['cataplasma_milenrama'])).toEqual([]);
+		expect(aprenderRecetas(jugador, ['yarrow_poultice'])).toEqual([]);
 		expect(aprendidas).toHaveLength(1);
 	});
 
@@ -110,32 +110,32 @@ describe('practicar enseña (CON-3)', () => {
 		Eventos.suscribir('skillSubio', () => orden.push('skillSubio'));
 		Eventos.suscribir('aprenderRecetas', () => orden.push('aprenderRecetas'));
 
-		expect(conoceReceta(jugador, receta('flechas'))).toBe(false);
-		Skills.practicar(jugador, 'carpinteria', experienciaParaNivel(1));
+		expect(conoceReceta(jugador, receta('arrows'))).toBe(false);
+		Skills.practicar(jugador, 'woodworking', experienciaParaNivel(1));
 
-		expect(conoceReceta(jugador, receta('flechas'))).toBe(true);
-		expect(conoceReceta(jugador, receta('arco_corto'))).toBe(false);
+		expect(conoceReceta(jugador, receta('arrows'))).toBe(true);
+		expect(conoceReceta(jugador, receta('short_bow'))).toBe(false);
 		// El escudo de madera también es de carpintería 1.
 		expect(aprendidas).toHaveLength(1);
 		expect(aprendidas[0].actor).toBe(jugador);
-		expect(aprendidas[0].recetas.map(({ id }) => id)).toEqual(['flechas', 'escudo_madera']);
-		expect(aprendidas[0].skill?.id).toBe('carpinteria');
+		expect(aprendidas[0].recetas.map(({ id }) => id)).toEqual(['arrows', 'wooden_shield']);
+		expect(aprendidas[0].skill?.id).toBe('woodworking');
 		expect(orden).toEqual(['skillSubio', 'aprenderRecetas']);
 		// Se deduce del nivel: no queda entre las aprendidas.
 		expect(jugador.recetasAprendidas).toEqual([]);
 	});
 
 	test('subir dos niveles de una vez | enseña las de los dos', () => {
-		Skills.practicar(jugador, 'carpinteria', experienciaParaNivel(2));
+		Skills.practicar(jugador, 'woodworking', experienciaParaNivel(2));
 
-		expect(aprendidas[0].recetas.map(({ id }) => id)).toEqual(['arco_corto', 'flechas', 'escudo_madera']);
+		expect(aprendidas[0].recetas.map(({ id }) => id)).toEqual(['short_bow', 'arrows', 'wooden_shield']);
 	});
 
 	test('una receta que ya conocía leyendo | no se vuelve a avisar al subir', () => {
-		aprenderRecetas(jugador, ['flechas', 'escudo_madera']);
+		aprenderRecetas(jugador, ['arrows', 'wooden_shield']);
 		aprendidas.length = 0;
 
-		Skills.practicar(jugador, 'carpinteria', experienciaParaNivel(1));
+		Skills.practicar(jugador, 'woodworking', experienciaParaNivel(1));
 
 		expect(aprendidas).toEqual([]);
 	});
@@ -145,22 +145,22 @@ describe('practicar enseña (CON-3)', () => {
 describe('para craftear hay que conocer la receta (CON-4)', () => {
 
 	test('sin conocer las flechas, aunque tenga todo | You don\'t know how to make that.', () => {
-		darle('cuchillo_piedra');
-		darle('rama');
-		darle('piedra');
-		darle('fibra');
+		darle('stone_knife');
+		darle('branch');
+		darle('stone');
+		darle('plant_fiber');
 
-		expect(motivoParaNoCraftear(jugador, receta('flechas'))).toBe('You don\'t know how to make that.');
+		expect(motivoParaNoCraftear(jugador, receta('arrows'))).toBe('You don\'t know how to make that.');
 		EventManager.avanzar();
-		expect(Actividades.motivoParaEmpezar(jugador, 'craftear', { receta: 'flechas' })).toBe('You don\'t know how to make that.');
-		expect(Actividades.empezar(jugador, 'craftear', { receta: 'flechas' })).toBe(false);
+		expect(Actividades.motivoParaEmpezar(jugador, 'craftear', { receta: 'arrows' })).toBe('You don\'t know how to make that.');
+		expect(Actividades.empezar(jugador, 'craftear', { receta: 'arrows' })).toBe(false);
 
-		aprenderRecetas(jugador, ['flechas']);
-		expect(motivoParaNoCraftear(jugador, receta('flechas'))).toBeUndefined();
+		aprenderRecetas(jugador, ['arrows']);
+		expect(motivoParaNoCraftear(jugador, receta('arrows'))).toBeUndefined();
 	});
 
 	test('sin conocer la receta y sin materiales | el motivo es que no la conoce', () => {
-		expect(motivoParaNoCraftear(jugador, receta('arco_corto'))).toBe('You don\'t know how to make that.');
+		expect(motivoParaNoCraftear(jugador, receta('short_bow'))).toBe('You don\'t know how to make that.');
 	});
 
 });
@@ -168,14 +168,14 @@ describe('para craftear hay que conocer la receta (CON-4)', () => {
 describe('guardar y cargar (CON-5)', () => {
 
 	test('conserva las recetas aprendidas', () => {
-		aprenderRecetas(jugador, ['cataplasma_milenrama', 'flechas']);
+		aprenderRecetas(jugador, ['yarrow_poultice', 'arrows']);
 
 		const datos = JSON.parse(JSON.stringify(serializar(jugador)));
 		const copia = deserializar(datos);
 
-		expect(datos.recetasAprendidas).toEqual(['cataplasma_milenrama', 'flechas']);
-		expect(copia.recetasAprendidas).toEqual(['cataplasma_milenrama', 'flechas']);
-		expect(conoceReceta(copia, receta('flechas'))).toBe(true);
+		expect(datos.recetasAprendidas).toEqual(['yarrow_poultice', 'arrows']);
+		expect(copia.recetasAprendidas).toEqual(['yarrow_poultice', 'arrows']);
+		expect(conoceReceta(copia, receta('arrows'))).toBe(true);
 	});
 
 	test('sin recetas aprendidas | no guarda el campo', () => {
@@ -193,38 +193,38 @@ describe('guardar y cargar (CON-5)', () => {
 describe('leer (LEE-1 a LEE-3)', () => {
 
 	test('el manual del flechero | dura su tiempo, enseña sus recetas y queda en el inventario', () => {
-		const libro = darle('libro_flecheria');
+		const libro = darle('fletchers_handbook');
 
 		expect(motivoParaNoLeer(jugador, libro)).toBeUndefined();
 		expect(duracionDeLectura(jugador, libro)).toBe(3600 * SEGUNDO);
 		expect(leer(libro)).toBe(true);
-		expect(jugador.actividad).toMatchObject({ id: 'leer', duracion: 3600 * SEGUNDO, item: libro.idInstancia, recurso: 'libro_flecheria' });
+		expect(jugador.actividad).toMatchObject({ id: 'leer', duracion: 3600 * SEGUNDO, item: libro.idInstancia, recurso: 'fletchers_handbook' });
 		expect(Actividades.nombres(jugador.actividad)).toEqual({
 			verbo: 'read the fletcher\'s handbook', gerundio: 'Reading the fletcher\'s handbook',
 		});
 		avanzarMientrasHaga();
 
 		expect(jugador.actividad).toBeUndefined();
-		expect(conoceReceta(jugador, receta('flechas'))).toBe(true);
-		expect(conoceReceta(jugador, receta('arco_corto'))).toBe(true);
+		expect(conoceReceta(jugador, receta('arrows'))).toBe(true);
+		expect(conoceReceta(jugador, receta('short_bow'))).toBe(true);
 		expect(jugador.inventarioComp.items).toContain(libro);
-		expect(aprendidas).toEqual([{ actor: jugador, recetas: [receta('flechas'), receta('arco_corto')], libro }]);
+		expect(aprendidas).toEqual([{ actor: jugador, recetas: [receta('arrows'), receta('short_bow')], libro }]);
 	});
 
 	test('con INT 14 | tarda menos', () => {
-		const libro = darle('libro_flecheria');
+		const libro = darle('fletchers_handbook');
 		Stats.agregarModificador(jugador, { fuente: 'prueba', nombre: 'test', stat: 'INT', tipo: 'suma', valor: 4 });
 
 		expect(duracionDeLectura(jugador, libro)).toBe(3000 * SEGUNDO);
 	});
 
 	test('sin lecturaComp | no hay nada que aprender', () => {
-		expect(motivoParaNoLeer(jugador, darle('pan'))).toBe('There\'s nothing to learn from it.');
+		expect(motivoParaNoLeer(jugador, darle('bread'))).toBe('There\'s nothing to learn from it.');
 	});
 
 	test('si ya conoce todo lo que enseña | You already know everything in it.', () => {
-		const libro = darle('libro_herbolaria');
-		aprenderRecetas(jugador, ['cataplasma_milenrama']);
+		const libro = darle('herbal');
+		aprenderRecetas(jugador, ['yarrow_poultice']);
 
 		expect(motivoParaNoLeer(jugador, libro)).toBe('You already know everything in it.');
 	});
@@ -232,14 +232,14 @@ describe('leer (LEE-1 a LEE-3)', () => {
 	test('a oscuras | no se puede empezar', () => {
 		usarLuzNatural(() => 0);
 		calcularFOV(jugador);
-		const libro = darle('libro_flecheria');
+		const libro = darle('fletchers_handbook');
 
 		expect(motivoParaNoLeer(jugador, libro)).toBe('It\'s too dark to read.');
 		expect(leer(libro)).toBe(false);
 	});
 
 	test('si se apaga la luz a mitad | se pausa con el motivo, y retomarla con luz sigue con el progreso', () => {
-		const libro = darle('libro_flecheria');
+		const libro = darle('fletchers_handbook');
 		leer(libro);
 		for (let i = 0; i < 5; i++) EventManager.avanzar({ pasosDeActividad: 20 });
 		usarLuzNatural(() => 0);
@@ -254,11 +254,11 @@ describe('leer (LEE-1 a LEE-3)', () => {
 		expect(Actividades.retomar(jugador)).toBe(true);
 		expect(jugador.actividad.transcurrido).toBe(transcurrido);
 		avanzarMientrasHaga();
-		expect(conoceReceta(jugador, receta('arco_corto'))).toBe(true);
+		expect(conoceReceta(jugador, receta('short_bow'))).toBe(true);
 	});
 
 	test('si suelta el libro | se pausa: no lo lleva', () => {
-		const libro = darle('libro_flecheria');
+		const libro = darle('fletchers_handbook');
 		leer(libro);
 		EventManager.avanzar({ pasosDeActividad: 20 });
 		jugador.inventarioComp.items.length = 0;
@@ -272,15 +272,15 @@ describe('leer (LEE-1 a LEE-3)', () => {
 		const goblin = EntidadFactory.crearEntidad('goblin');
 		EventManager.quitar(goblin);
 		tile(12, 12).actor = goblin;
-		const libro = EntidadFactory.crearItem('libro_flecheria' as IdEntidad);
-		const patron = EntidadFactory.crearItem('patron_armadura_cuero' as IdEntidad);
+		const libro = EntidadFactory.crearItem('fletchers_handbook' as IdEntidad);
+		const patron = EntidadFactory.crearItem('leather_armor_pattern' as IdEntidad);
 
 		expect(motivoParaNoLeer(goblin, libro)).toBe('You can\'t read.');
 		expect(motivoParaNoLeer(goblin, patron)).toBeUndefined();
 	});
 
 	test('guardar y cargar con una lectura pausada a la mitad | retomarla da lo mismo que no haber guardado', () => {
-		const libro = darle('libro_herbolaria');
+		const libro = darle('herbal');
 		leer(libro);
 		for (let i = 0; i < 5; i++) EventManager.avanzar({ pasosDeActividad: 20 });
 		Actividades.detener(jugador);
@@ -288,7 +288,7 @@ describe('leer (LEE-1 a LEE-3)', () => {
 		const copia = deserializar(JSON.parse(JSON.stringify(serializar(jugador))));
 
 		expect(copia.actividad).toEqual({
-			id: 'leer', item: libro.idInstancia, recurso: 'libro_herbolaria',
+			id: 'leer', item: libro.idInstancia, recurso: 'herbal',
 			duracion: 1800 * SEGUNDO, transcurrido: jugador.actividad.transcurrido, pausa: 'you stopped',
 		});
 		EventManager.quitar(jugador);
@@ -300,7 +300,7 @@ describe('leer (LEE-1 a LEE-3)', () => {
 		expect(Actividades.retomar(jugador)).toBe(true);
 		avanzarMientrasHaga();
 
-		expect(conoceReceta(jugador, receta('cataplasma_milenrama'))).toBe(true);
+		expect(conoceReceta(jugador, receta('yarrow_poultice'))).toBe(true);
 	});
 
 });

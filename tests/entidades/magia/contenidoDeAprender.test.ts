@@ -16,7 +16,7 @@ import RNG from '../../../src/utils/RNG/RNG';
 
 const CENTRO: PosicionLocal = { cx: 40, cy: 40, cz: 0, tx: 12, ty: 12 };
 const SEMILLAS = ['h1', 'h2', 'h3'];
-const ESCUELAS = ['elementos', 'vida', 'mente', 'tierra', 'sombra'];
+const ESCUELAS = ['elements', 'life', 'mind', 'earth', 'shadow'];
 
 function mundo(semilla: string): void {
 	RNG.setSemilla(semilla);
@@ -43,15 +43,16 @@ test('toda escuela tiene un santuario con un hechizo que no enseña ningún perg
 	const { pergaminos, grimorios, maestros, santuarios } = fuentes();
 
 	expect(SANTUARIOS).toHaveLength(ESCUELAS.length);
-	ESCUELAS.forEach((escuela) => {
-		const santuario = Definiciones.obtener(`santuario_${ escuela }`);
+	// `SANTUARIOS` está en el orden de las escuelas.
+	ESCUELAS.forEach((escuela, i) => {
+		const santuario = Definiciones.obtener(SANTUARIOS[i]);
 		expect(santuario.santuario.hechizos.length).toBeGreaterThan(0);
 		santuario.santuario.hechizos.forEach((id) => {
 			expect(RegistroDeHechizos.obtener(id).escuela).toBe(escuela);
 			expect(pergaminos.has(id) || grimorios.has(id) || maestros.has(id)).toBe(false);
 		});
 	});
-	expect(santuarios.get('bola_de_fuego')).toBe('santuario_elementos');
+	expect(santuarios.get('fireball')).toBe('shrine_of_flame');
 });
 
 test('todo hechizo se puede aprender: lo enseña un grimorio, un pergamino, un maestro o un santuario', () => {
@@ -65,38 +66,38 @@ test('todo hechizo se puede aprender: lo enseña un grimorio, un pergamino, un m
 // Con los de las barreras mágicas al final (BMC-3 de `specs/archivo/barreras-magicas.md`).
 test('los grimorios | enseñan lo de la spec y se leen sabiendo leer', () => {
 	expect(GRIMORIOS.map((id) => [id, Definiciones.obtener(id).lecturaComp.hechizos])).toEqual([
-		['grimorio_elementos', ['luz', 'chispa', 'dardo_de_fuego', 'rafaga_de_escarcha', 'calor_interior']],
-		['grimorio_mente', ['ojos_de_gato', 'aturdir', 'romper_sello']],
-		['grimorio_tierra', ['piel_de_piedra', 'moldear_tierra', 'temblor', 'moldear_piedra']],
-		['grimorio_sombra', ['debilitar', 'toque_marchito', 'velo_de_sombras']],
+		['tome_of_the_elements', ['light', 'kindle', 'fire_dart', 'frost_blast', 'inner_warmth']],
+		['book_of_the_mind', ['cats_eyes', 'daze', 'break_seal']],
+		['book_of_stone', ['stoneskin', 'shape_earth', 'tremor', 'shape_stone']],
+		['black_grimoire', ['enfeeble', 'withering_touch', 'shadow_veil']],
 	]);
 	GRIMORIOS.forEach((id) => expect(Definiciones.obtener(id).lecturaComp.soloDibujos).toBeFalsy());
 });
 
 test('el nivel para aprender | ráfaga de escarcha y temblor piden 1; la bola de fuego y el terremoto, 2', () => {
-	expect(['rafaga_de_escarcha', 'temblor', 'bola_de_fuego', 'terremoto'].map((id) => RegistroDeHechizos.obtener(id).nivel)).toEqual([1, 1, 2, 2]);
+	expect(['frost_blast', 'tremor', 'fireball', 'earthquake'].map((id) => RegistroDeHechizos.obtener(id).nivel)).toEqual([1, 1, 2, 2]);
 });
 
 test('los maestros | el curandero enseña los de vida y el ermitaño algunos de elementos, mente y tierra', () => {
-	const curandero = EntidadFactory.crearEntidad('curandero');
-	const ermitano = EntidadFactory.crearEntidad('ermitano' as never);
+	const curandero = EntidadFactory.crearEntidad('healer');
+	const ermitano = EntidadFactory.crearEntidad('hermit' as never);
 	EventManager.reiniciar();
 
 	// Con los de las barreras mágicas al final (BMC-3 de `specs/archivo/barreras-magicas.md`).
-	expect(curandero.maestro.hechizos).toEqual(['curar_heridas', 'purificar', 'respirar_bajo_el_agua']);
-	expect(curandero.maestro.skills).toContainEqual({ id: 'vida', hasta: 2 });
-	expect(ermitano.maestro.hechizos).toEqual(['luz', 'ojos_de_gato', 'aturdir', 'piel_de_piedra', 'moldear_tierra', 'calor_interior']);
-	expect(ermitano.maestro.skills).toEqual(expect.arrayContaining([{ id: 'mente', hasta: 2 }, { id: 'tierra', hasta: 2 }]));
-	expect(ermitano.faccion).toBe('aldeanos');
+	expect(curandero.maestro.hechizos).toEqual(['mend_wounds', 'cleanse', 'water_breathing']);
+	expect(curandero.maestro.skills).toContainEqual({ id: 'life', hasta: 2 });
+	expect(ermitano.maestro.hechizos).toEqual(['light', 'cats_eyes', 'daze', 'stoneskin', 'shape_earth', 'inner_warmth']);
+	expect(ermitano.maestro.skills).toEqual(expect.arrayContaining([{ id: 'mind', hasta: 2 }, { id: 'earth', hasta: 2 }]));
+	expect(ermitano.faccion).toBe('villagers');
 	expect(ermitano.inventarioComp.items.some((item) => item.pergaminoComp)).toBe(true);
 });
 
 test('el aprendiz | conoce luz y chispa, empieza con elementos 1 y dos pergaminos de dardo de fuego', () => {
-	const aprendiz = EntidadFactory.crearEntidad('jugador', { trasfondo: 'aprendiz' });
+	const aprendiz = EntidadFactory.crearEntidad('player', { trasfondo: 'apprentice' });
 	EventManager.reiniciar();
 
-	expect(Skills.nivel(aprendiz, 'elementos')).toBe(1);
-	expect(aprendiz.inventarioComp.items.find(({ id }) => id === 'pergamino_dardo_de_fuego')?.cantidad).toBe(2);
+	expect(Skills.nivel(aprendiz, 'elements')).toBe(1);
+	expect(aprendiz.inventarioComp.items.find(({ id }) => id === 'scroll_of_fire_dart')?.cantidad).toBe(2);
 });
 
 describe('dónde están', () => {
@@ -132,15 +133,15 @@ describe('dónde están', () => {
 		const ermita = new ErmitaFactory({ centro: { ...CENTRO }, nivel: 1 });
 		ermita.construir();
 
-		expect(ermita.ermitano?.id).toBe('ermitano');
+		expect(ermita.ermitano?.id).toBe('hermit');
 		expect(ermita.ermitano.aiComp.hogar).toBeDefined();
 	});
 
 	test('el botín | da grimorios desde el nivel 3, no antes', () => {
 		const ids = (nivel: number): Set<string> => new Set(Array.from({ length: 200 }, () => botin(nivel, 3)).flat().map(({ id }) => id));
 
-		expect([...ids(1)].some((id) => id.startsWith('grimorio_'))).toBe(false);
-		expect([...ids(5)].some((id) => id.startsWith('grimorio_'))).toBe(true);
+		expect(GRIMORIOS.some((id) => ids(1).has(id))).toBe(false);
+		expect(GRIMORIOS.some((id) => ids(5).has(id))).toBe(true);
 	});
 
 });

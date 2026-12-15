@@ -39,7 +39,7 @@ function global(t: Tile): Omit<PosicionGlobal, 'z'> {
 }
 
 function pared(x: number, y: number): void {
-	tile(x, y).terreno = EntidadFactory.obtenerDefinicion('pared_tierra');
+	tile(x, y).terreno = EntidadFactory.obtenerDefinicion('dirt_wall');
 }
 
 function darle(actor: Actor, id: string, cantidad = 1): Item {
@@ -82,11 +82,11 @@ beforeEach(() => {
 	Eventos.reiniciar();
 	for (let x = 0; x <= 14; x++) {
 		for (let y = 0; y <= 6; y++) {
-			tile(x, y).terreno = EntidadFactory.obtenerDefinicion('piso_tierra');
+			tile(x, y).terreno = EntidadFactory.obtenerDefinicion('dirt_floor');
 			tile(x, y).actor = null;
 		}
 	}
-	jugador = colocar('jugador', 1, 1);
+	jugador = colocar('player', 1, 1);
 });
 
 describe('trayectoria (DIS-1)', () => {
@@ -134,8 +134,8 @@ describe('disparar (DIS-4, DIS-6, DIS-8)', () => {
 	let goblin: Actor;
 
 	beforeEach(() => {
-		ponerle(jugador, 'arco_corto');
-		flechas = darle(jugador, 'flecha', 10);
+		ponerle(jugador, 'short_bow');
+		flechas = darle(jugador, 'arrow', 10);
 		goblin = colocar('goblin', 5, 1);
 		ve(tile(2, 1), tile(3, 1), tile(4, 1), tile(5, 1));
 	});
@@ -149,25 +149,25 @@ describe('disparar (DIS-4, DIS-6, DIS-8)', () => {
 		expect(Acciones.disparar(jugador, tile(5, 1), dadosFijos({ tirada: 5 }))).toBe(true);
 
 		expect(flechas.cantidad).toBe(9);
-		expect(tile(5, 1).itemDeArriba.idDefinicion).toBe('flecha');
+		expect(tile(5, 1).itemDeArriba.idDefinicion).toBe('arrow');
 		expect(goblin.statsComp.salud.actual).toBe(saludAntes - 5);
 		expect(ataques).toHaveLength(1);
 		expect(ataques[0]).toMatchObject({ atacante: jugador, objetivo: goblin, tipo: 'disparo', acerto: true, daño: 5 });
-		expect(ataques[0].proyectil.idDefinicion).toBe('flecha');
+		expect(ataques[0].proyectil.idDefinicion).toBe('arrow');
 		expect(ataques[0].proyectil.cantidad).toBe(1);
 	});
 
 	test('practica la skill del arco, no la del ataque sin arma', () => {
 		Acciones.disparar(jugador, tile(5, 1), dadosFijos({ acierto: 0.99 }));
 
-		expect(Skills.experiencia(jugador, 'arcos')).toBe(1);
-		expect(Skills.experiencia(jugador, 'desarmado')).toBe(0);
+		expect(Skills.experiencia(jugador, 'bows')).toBe(1);
+		expect(Skills.experiencia(jugador, 'unarmed')).toBe(0);
 	});
 
 	test('un disparo fallado | la flecha también queda en su tile', () => {
 		Acciones.disparar(jugador, tile(5, 1), dadosFijos({ acierto: 0.99 }));
 
-		expect(tile(5, 1).itemDeArriba.idDefinicion).toBe('flecha');
+		expect(tile(5, 1).itemDeArriba.idDefinicion).toBe('arrow');
 		expect(flechas.cantidad).toBe(9);
 	});
 
@@ -210,8 +210,8 @@ describe('disparar (DIS-4, DIS-6, DIS-8)', () => {
 	});
 
 	test('a un neutral | se puede: es una ofensa (REP-3 de `specs/archivo/aldeas-npc-y-comercio.md`)', () => {
-		const aldeano = new Entidad('aldeano', Tipo.ACTOR);
-		aldeano.faccion = 'aldeanos';
+		const aldeano = new Entidad('villager', Tipo.ACTOR);
+		aldeano.faccion = 'villagers';
 		aldeano.nombreComp = { nombre: 'villager' };
 		aldeano.renderComp = { simbolo: 'v', colorSimbolo: '#fff' };
 		tile(4, 3).actor = aldeano;
@@ -234,7 +234,7 @@ describe('arrojar (DIS-3, DIS-5, DIS-7)', () => {
 	let goblin: Actor;
 
 	beforeEach(() => {
-		piedras = darle(jugador, 'piedra', 5);
+		piedras = darle(jugador, 'stone', 5);
 		goblin = colocar('goblin', 4, 1);
 		ve(tile(2, 1), tile(3, 1), tile(4, 1), tile(2, 2), tile(7, 1));
 	});
@@ -248,27 +248,27 @@ describe('arrojar (DIS-3, DIS-5, DIS-7)', () => {
 		expect(Acciones.arrojar(jugador, piedras, tile(4, 1), dadosFijos({ tirada: 2 }))).toBe(true);
 
 		expect(piedras.cantidad).toBe(4);
-		expect(tile(4, 1).itemDeArriba.idDefinicion).toBe('piedra');
+		expect(tile(4, 1).itemDeArriba.idDefinicion).toBe('stone');
 		expect(goblin.statsComp.salud.actual).toBe(saludAntes - 4);
 		expect(ataques[0]).toMatchObject({ tipo: 'arrojar', daño: 4 });
 		expect(arrojados).toHaveLength(1);
 		expect(arrojados[0]).toMatchObject({ actor: jugador, objetivo: goblin, tile: tile(4, 1) });
-		expect(Skills.experiencia(jugador, 'arrojar')).toBe(1);
+		expect(Skills.experiencia(jugador, 'throwing')).toBe(1);
 	});
 
 	test('la puntería del ataque arrojado | tiene la bonificación de arrojar y no la del arma en la mano', () => {
-		ponerle(jugador, 'daga_oxidada');
-		jugador.skills = { arrojar: 60 + 120, armas_cortas: 60 };
+		ponerle(jugador, 'rusty_dagger');
+		jugador.skills = { throwing: 60 + 120, short_blades: 60 };
 
 		const fuentes = Stats.explicar(vistaDelAtaque(jugador, 'arrojar'), 'punteria').partes
 			.flatMap((parte) => ('fuente' in parte ? [`${ parte.fuente } ${ parte.valor }`] : []));
 
-		expect(fuentes).toEqual(['skill:arrojar 3']);
+		expect(fuentes).toEqual(['skill:throwing 3']);
 		expect(vistaDelAtaque(jugador, 'cuerpoACuerpo')).toBe(jugador);
 	});
 
 	test('el pan a un tile vacío | cae ahí, sin objetivo y sin tirar dados', () => {
-		const pan = jugador.inventarioComp.items.find((item) => item.idDefinicion === 'pan');
+		const pan = jugador.inventarioComp.items.find((item) => item.idDefinicion === 'bread');
 		const arrojados = escuchar('arrojar');
 		const antes = RNG.obtenerEstado();
 
@@ -282,19 +282,19 @@ describe('arrojar (DIS-3, DIS-5, DIS-7)', () => {
 
 	test('el alcance | ⌊STR / 2⌋ − ⌊peso⌋, como mínimo 1', () => {
 		expect(alcanceDeArrojar(jugador, piedras)).toBe(5);
-		expect(alcanceDeArrojar(jugador, EntidadFactory.crearItem('lanza'))).toBe(3);
+		expect(alcanceDeArrojar(jugador, EntidadFactory.crearItem('spear'))).toBe(3);
 		cambiarStat(jugador, 'STR', 2);
-		expect(alcanceDeArrojar(jugador, EntidadFactory.crearItem('lanza'))).toBe(1);
+		expect(alcanceDeArrojar(jugador, EntidadFactory.crearItem('spear'))).toBe(1);
 	});
 
 	test('la cota de malla | muy pesada', () => {
-		const cota = darle(jugador, 'cota_malla');
+		const cota = darle(jugador, 'chain_mail');
 
 		expect(motivoParaNoArrojar(jugador, cota)).toBe('It\'s too heavy to throw.');
 	});
 
 	test('lo que tiene puesto | no se arroja', () => {
-		const daga = ponerle(jugador, 'daga_oxidada');
+		const daga = ponerle(jugador, 'rusty_dagger');
 
 		expect(motivoParaNoArrojar(jugador, daga)).toBe('You aren\'t carrying it.');
 	});
@@ -313,7 +313,7 @@ describe('arrojar (DIS-3, DIS-5, DIS-7)', () => {
 		expect(algoParaArrojar(jugador)).toBe(true);
 		jugador.inventarioComp.items.splice(0);
 		expect(algoParaArrojar(jugador)).toBe(false);
-		darle(jugador, 'cota_malla');
+		darle(jugador, 'chain_mail');
 		expect(algoParaArrojar(jugador)).toBe(false);
 	});
 
@@ -325,9 +325,9 @@ describe('la IA atacada de lejos (DIS-9)', () => {
 		['acierta', 0],
 		['falla', 0.99],
 	])('un esqueleto quieto al que le disparan desde fuera de su visión y %s | pasa a combat y va hacia el jugador', (_caso, acierto) => {
-		ponerle(jugador, 'arco_corto');
-		darle(jugador, 'flecha', 5);
-		const esqueleto = colocar('esqueleto', 9, 1);
+		ponerle(jugador, 'short_bow');
+		darle(jugador, 'arrow', 5);
+		const esqueleto = colocar('skeleton', 9, 1);
 		ve(...[2, 3, 4, 5, 6, 7, 8, 9].map((x) => tile(x, 1)));
 
 		Acciones.disparar(jugador, tile(9, 1), dadosFijos({ acierto, tirada: 3 }));
@@ -348,7 +348,7 @@ describe('guardar y cargar', () => {
 		RNG.setSemilla('flechas en el suelo');
 		comenzarNuevaPartida();
 		const jugadorDeLaPartida = useStore.getState().player;
-		const flecha = agregarAlInventario(jugadorDeLaPartida, EntidadFactory.crearItem('flecha', 3));
+		const flecha = agregarAlInventario(jugadorDeLaPartida, EntidadFactory.crearItem('arrow', 3));
 		const destino = Mapa.obtenerTile({ ...jugadorDeLaPartida.posicion, ty: jugadorDeLaPartida.posicion.ty - 2 });
 		EventManager.avanzar();
 		EventManager.accionDelJugador((actor) => Acciones.arrojar(actor, flecha, destino));
@@ -356,8 +356,8 @@ describe('guardar y cargar', () => {
 		const cargado = restaurarPartida(JSON.parse(JSON.stringify(capturarPartida())));
 
 		const tileCargado = Mapa.obtenerTile(destino.posicion);
-		expect(tileCargado.itemDeArriba.idDefinicion).toBe('flecha');
-		expect(cargado.inventarioComp.items.find((item) => item.idDefinicion === 'flecha').cantidad).toBe(2);
+		expect(tileCargado.itemDeArriba.idDefinicion).toBe('arrow');
+		expect(cargado.inventarioComp.items.find((item) => item.idDefinicion === 'arrow').cantidad).toBe(2);
 	});
 
 });

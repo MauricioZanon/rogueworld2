@@ -90,12 +90,12 @@ beforeEach(() => {
 	Eventos.reiniciar();
 	for (let x = 0; x <= 8; x++) {
 		for (let y = 0; y <= 8; y++) {
-			poner(x, y, 'piso_tierra');
+			poner(x, y, 'dirt_floor');
 			tile(x, y).actor = null;
 		}
 	}
 	EventManager.reiniciar();
-	jugador = EntidadFactory.crearEntidad('jugador');
+	jugador = EntidadFactory.crearEntidad('player');
 	jugador.inventarioComp.items.length = 0;
 	tile(4, 4).actor = jugador;
 	useStore.getState().usarComoPlayer(jugador);
@@ -119,19 +119,19 @@ describe('el comando recolectar (RECI-1)', () => {
 
 	test('un único árbol al lado, con un hacha | G empieza a talar', () => {
 		renderizar();
-		darle('hacha');
-		const arbol = poner(5, 4, 'arbol');
+		darle('axe');
+		const arbol = poner(5, 4, 'tree');
 
 		teclear('G');
 
-		expect(jugador.actividad).toMatchObject({ id: 'recolectar', recurso: 'arbol', origen: { ...arbol.posicion } });
+		expect(jugador.actividad).toMatchObject({ id: 'recolectar', recurso: 'tree', origen: { ...arbol.posicion } });
 	});
 
 	test('un árbol y un arbusto al lado | pide la dirección; la elegida empieza', () => {
 		renderizar();
-		darle('hacha');
-		poner(5, 4, 'arbol');
-		const arbusto = poner(3, 4, 'piso_pasto', 'arbusto_bayas');
+		darle('axe');
+		poner(5, 4, 'tree');
+		const arbusto = poner(3, 4, 'grass_floor', 'berry_bush');
 
 		teclear('G');
 		expect(useStore.getState().accionPendiente).toMatchObject({ accion: 'recolectar' });
@@ -140,19 +140,19 @@ describe('el comando recolectar (RECI-1)', () => {
 		teclear('h');
 
 		expect(useStore.getState().accionPendiente).toBeNull();
-		expect(jugador.actividad).toMatchObject({ recurso: 'arbusto_bayas', origen: { ...arbusto.posicion } });
+		expect(jugador.actividad).toMatchObject({ recurso: 'berry_bush', origen: { ...arbusto.posicion } });
 	});
 
 	test('con ramas bajo los pies y un árbol al lado | la tecla de esperar elige el propio tile', () => {
 		renderizar();
-		darle('hacha');
-		poner(5, 4, 'arbol');
-		poner(4, 4, 'piso_tierra', 'ramas_caidas');
+		darle('axe');
+		poner(5, 4, 'tree');
+		poner(4, 4, 'dirt_floor', 'fallen_branches');
 
 		teclear('G');
 		teclear('s');
 
-		expect(jugador.actividad).toMatchObject({ recurso: 'ramas_caidas' });
+		expect(jugador.actividad).toMatchObject({ recurso: 'fallen_branches' });
 	});
 
 	test('sin recursos cerca | la consola lo dice, sin empezar nada, y el botón está deshabilitado con el motivo', () => {
@@ -167,7 +167,7 @@ describe('el comando recolectar (RECI-1)', () => {
 
 	test('solo un árbol, sin hacha | el motivo de ese árbol', () => {
 		renderizar();
-		poner(5, 4, 'arbol');
+		poner(5, 4, 'tree');
 
 		teclear('G');
 
@@ -176,7 +176,7 @@ describe('el comando recolectar (RECI-1)', () => {
 	});
 
 	test('con algo para recolectar | el botón está habilitado', () => {
-		poner(5, 4, 'piso_tierra', 'ramas_caidas');
+		poner(5, 4, 'dirt_floor', 'fallen_branches');
 
 		expect(motivosDelMenuDeAcciones().recolectar).toBeUndefined();
 	});
@@ -186,8 +186,8 @@ describe('el comando recolectar (RECI-1)', () => {
 describe('el menú contextual (RECI-2)', () => {
 
 	test('un árbol | ofrece talarlo, con la tecla G', () => {
-		darle('hacha');
-		const arbol = poner(5, 4, 'arbol');
+		darle('axe');
+		const arbol = poner(5, 4, 'tree');
 
 		const opcion = opcionesDelMenu(arbol.posicion).find((posible) => posible.id === 'recolectar');
 
@@ -195,7 +195,7 @@ describe('el menú contextual (RECI-2)', () => {
 	});
 
 	test('sin hacha | la opción está deshabilitada con el motivo', () => {
-		const arbol = poner(5, 4, 'arbol');
+		const arbol = poner(5, 4, 'tree');
 
 		const opcion = opcionesDelMenu(arbol.posicion).find((posible) => posible.id === 'recolectar');
 
@@ -207,16 +207,16 @@ describe('el menú contextual (RECI-2)', () => {
 describe('el panel y la consola (RECI-3, RECI-4)', () => {
 
 	test('talando | el panel dice qué hace', () => {
-		darle('hacha');
-		poner(5, 4, 'arbol');
+		darle('axe');
+		poner(5, 4, 'tree');
 		PlayerViewController.resolverBoton('recolectar');
 
 		expect(describirActividad(jugador).nombre).toBe('Chopping down the tree');
 	});
 
 	test('ver un goblin | la consola dice qué dejó de hacer y por qué', () => {
-		darle('hacha');
-		poner(5, 4, 'arbol');
+		darle('axe');
+		poner(5, 4, 'tree');
 		PlayerViewController.resolverBoton('recolectar');
 		EventManager.avanzar({ pasosDeActividad: 5 });
 		const goblin: Entidad = EntidadFactory.crearEntidad('goblin');
@@ -229,8 +229,8 @@ describe('el panel y la consola (RECI-3, RECI-4)', () => {
 	});
 
 	test('al terminar de talar | la consola dice qué consiguió', () => {
-		darle('hacha');
-		poner(5, 4, 'arbol');
+		darle('axe');
+		poner(5, 4, 'tree');
 		PlayerViewController.resolverBoton('recolectar');
 
 		avanzarMientrasHaga();
@@ -239,12 +239,12 @@ describe('el panel y la consola (RECI-3, RECI-4)', () => {
 	});
 
 	test.each([
-		['con lo obtenido', [crearItem('tronco', 3), crearItem('rama', 2)], [], 'You chop down the tree: 3 logs and 2 branches.'],
-		['con una sola cosa', [crearItem('tronco', 1)], [], 'You chop down the tree: a log.'],
-		['con algo en el suelo', [crearItem('rama', 2)], [crearItem('tronco', 1)], 'You chop down the tree: 2 branches. You can\'t carry a log: it\'s on the ground.'],
+		['con lo obtenido', [crearItem('log', 3), crearItem('branch', 2)], [], 'You chop down the tree: 3 logs and 2 branches.'],
+		['con una sola cosa', [crearItem('log', 1)], [], 'You chop down the tree: a log.'],
+		['con algo en el suelo', [crearItem('branch', 2)], [crearItem('log', 1)], 'You chop down the tree: 2 branches. You can\'t carry a log: it\'s on the ground.'],
 		['sin nada', [], [], 'You chop down the tree.'],
 	])('el mensaje %s', (_caso, obtenidos, enElSuelo, esperado) => {
-		const recoleccion = EntidadFactory.obtenerDefinicion('arbol').recoleccion;
+		const recoleccion = EntidadFactory.obtenerDefinicion('tree').recoleccion;
 
 		expect(mensajeDeRecoleccion(recoleccion, obtenidos, enElSuelo)).toBe(esperado);
 	});
@@ -252,7 +252,7 @@ describe('el panel y la consola (RECI-3, RECI-4)', () => {
 	test('lo que recolectan los demás | no va a la consola', () => {
 		const goblin: Entidad = EntidadFactory.crearEntidad('goblin');
 		Eventos.emitir('recolectar', {
-			actor: goblin, tile: tile(1, 1), recoleccion: EntidadFactory.obtenerDefinicion('arbol').recoleccion, obtenidos: [], enElSuelo: [],
+			actor: goblin, tile: tile(1, 1), recoleccion: EntidadFactory.obtenerDefinicion('tree').recoleccion, obtenidos: [], enElSuelo: [],
 		});
 
 		expect(mensajes()).toEqual([]);
@@ -263,18 +263,18 @@ describe('el panel y la consola (RECI-3, RECI-4)', () => {
 describe('las descripciones (RECI-5)', () => {
 
 	test('el hacha | dice sus cualidades de herramienta', () => {
-		expect(describirItem(crearItem('hacha'))).toContain('Tool: chop 2, cut 1.');
+		expect(describirItem(crearItem('axe'))).toContain('Tool: chop 2, cut 1.');
 	});
 
 	test('un item sin cualidades | no dice nada de herramientas', () => {
-		expect(describirItem(crearItem('pan')).some((linea) => linea.startsWith('Tool:'))).toBe(false);
+		expect(describirItem(crearItem('bread')).some((linea) => linea.startsWith('Tool:'))).toBe(false);
 	});
 
 	test('la pantalla del personaje | muestra el ritmo de recolección y la skill', () => {
 		const lineas = vistaDelPersonaje(jugador);
 
 		expect(lineas.find((linea) => linea.id === 'ritmoDeRecoleccion')).toMatchObject({ grupo: 'Other', texto: 'Gathering speed 100' });
-		expect(lineas.find((linea) => linea.id === 'skill:recoleccion')).toMatchObject({ grupo: 'Skills' });
+		expect(lineas.find((linea) => linea.id === 'skill:gathering')).toMatchObject({ grupo: 'Skills' });
 	});
 
 });

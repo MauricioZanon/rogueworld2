@@ -4,17 +4,17 @@ import { ItemDelPlano } from './plano';
 
 /** Los items mágicos (MAGI-5 de `specs/archivo/contenido-magico.md`), por el nivel desde el que aparecen en el botín. */
 export const OBJETOS_MAGICOS: { desde: number, id: IdEntidad }[] = [
-	{ desde: 3, id: 'anillo_proteccion' },
-	{ desde: 3, id: 'anillo_fuerza' },
-	{ desde: 3, id: 'amuleto_buho' },
-	{ desde: 3, id: 'amuleto_calor' },
-	{ desde: 3, id: 'daga_venenosa' },
-	{ desde: 4, id: 'anillo_profundidades' },
-	{ desde: 4, id: 'amuleto_arcano' },
-	{ desde: 4, id: 'espada_escarcha' },
-	{ desde: 4, id: 'espada_llameante' },
-	{ desde: 4, id: 'baston_arcano' },
-	{ desde: 4, id: 'pico_runico' },
+	{ desde: 3, id: 'ring_of_protection' },
+	{ desde: 3, id: 'ring_of_strength' },
+	{ desde: 3, id: 'owl_amulet' },
+	{ desde: 3, id: 'amulet_of_warmth' },
+	{ desde: 3, id: 'venom_dagger' },
+	{ desde: 4, id: 'ring_of_the_depths' },
+	{ desde: 4, id: 'arcane_amulet' },
+	{ desde: 4, id: 'frost_blade' },
+	{ desde: 4, id: 'flame_sword' },
+	{ desde: 4, id: 'arcane_staff' },
+	{ desde: 4, id: 'runic_pickaxe' },
 ];
 
 /**
@@ -22,50 +22,50 @@ export const OBJETOS_MAGICOS: { desde: number, id: IdEntidad }[] = [
  * por el nivel desde el que aparece: con más nivel, mejores cosas (y también las de antes).
  */
 const BOTIN: { desde: number, id: IdEntidad, cantidad?: [number, number] }[] = [
-	{ desde: 1, id: 'pocion_curacion' },
-	{ desde: 1, id: 'venda', cantidad: [2, 3] },
-	{ desde: 1, id: 'hierba_curativa', cantidad: [1, 3] },
-	{ desde: 1, id: 'antorcha' },
-	{ desde: 1, id: 'flecha', cantidad: [8, 15] },
+	{ desde: 1, id: 'healing_potion' },
+	{ desde: 1, id: 'bandage', cantidad: [2, 3] },
+	{ desde: 1, id: 'healing_herb', cantidad: [1, 3] },
+	{ desde: 1, id: 'torch' },
+	{ desde: 1, id: 'arrow', cantidad: [8, 15] },
 	// Los pergaminos (PERG-4 de `specs/archivo/mana-y-hechizos.md`): los fáciles desde el nivel 1, los demás después.
-	{ desde: 1, id: 'pergamino_luz' as IdEntidad },
-	{ desde: 1, id: 'pergamino_curar_heridas' as IdEntidad },
-	{ desde: 1, id: 'pergamino_toque_marchito' as IdEntidad },
-	{ desde: 2, id: 'pergamino_dardo_de_fuego' as IdEntidad },
-	{ desde: 2, id: 'pergamino_ojos_de_gato' as IdEntidad },
-	{ desde: 2, id: 'pergamino_piel_de_piedra' as IdEntidad },
-	{ desde: 2, id: 'pergamino_aturdir' as IdEntidad },
-	{ desde: 2, id: 'pergamino_debilitar' as IdEntidad },
-	{ desde: 2, id: 'pergamino_velo_de_sombras' as IdEntidad },
-	{ desde: 3, id: 'pergamino_rafaga_de_escarcha' as IdEntidad },
-	{ desde: 3, id: 'pergamino_purificar' as IdEntidad },
-	{ desde: 3, id: 'pergamino_temblor' as IdEntidad },
-	{ desde: 3, id: 'pergamino_moldear_tierra' as IdEntidad },
-	{ desde: 2, id: 'espada_corta' },
-	{ desde: 2, id: 'escudo_madera' },
-	{ desde: 2, id: 'armadura_cuero' },
-	{ desde: 2, id: 'farol' },
-	{ desde: 2, id: 'ganzua', cantidad: [1, 3] },
-	{ desde: 2, id: 'antidoto' },
-	{ desde: 3, id: 'espada_larga' },
-	{ desde: 3, id: 'cota_malla' },
-	{ desde: 3, id: 'arco_corto' },
-	{ desde: 3, id: 'mochila_cuero' },
+	{ desde: 1, id: 'scroll_of_light' as IdEntidad },
+	{ desde: 1, id: 'scroll_of_mend_wounds' as IdEntidad },
+	{ desde: 1, id: 'scroll_of_withering_touch' as IdEntidad },
+	{ desde: 2, id: 'scroll_of_fire_dart' as IdEntidad },
+	{ desde: 2, id: 'scroll_of_cats_eyes' as IdEntidad },
+	{ desde: 2, id: 'scroll_of_stoneskin' as IdEntidad },
+	{ desde: 2, id: 'scroll_of_daze' as IdEntidad },
+	{ desde: 2, id: 'scroll_of_enfeeble' as IdEntidad },
+	{ desde: 2, id: 'scroll_of_shadow_veil' as IdEntidad },
+	{ desde: 3, id: 'scroll_of_frost_blast' as IdEntidad },
+	{ desde: 3, id: 'scroll_of_cleanse' as IdEntidad },
+	{ desde: 3, id: 'scroll_of_tremor' as IdEntidad },
+	{ desde: 3, id: 'scroll_of_shape_earth' as IdEntidad },
+	{ desde: 2, id: 'short_sword' },
+	{ desde: 2, id: 'wooden_shield' },
+	{ desde: 2, id: 'leather_armor' },
+	{ desde: 2, id: 'lantern' },
+	{ desde: 2, id: 'lockpick', cantidad: [1, 3] },
+	{ desde: 2, id: 'antidote' },
+	{ desde: 3, id: 'long_sword' },
+	{ desde: 3, id: 'chain_mail' },
+	{ desde: 3, id: 'short_bow' },
+	{ desde: 3, id: 'leather_backpack' },
 	// Los grimorios (CNH-4 de `specs/archivo/aprender-hechizos.md`), desde el nivel 3.
-	{ desde: 3, id: 'grimorio_elementos' },
-	{ desde: 3, id: 'grimorio_mente' },
-	{ desde: 3, id: 'grimorio_tierra' },
-	{ desde: 3, id: 'grimorio_sombra' },
+	{ desde: 3, id: 'tome_of_the_elements' },
+	{ desde: 3, id: 'book_of_the_mind' },
+	{ desde: 3, id: 'book_of_stone' },
+	{ desde: 3, id: 'black_grimoire' },
 	// Lo que abre las barreras mágicas (BMC-4 de `specs/archivo/barreras-magicas.md`), al final: el botín de antes no cambia.
-	{ desde: 2, id: 'pergamino_romper_sello' },
-	{ desde: 2, id: 'pocion_respirar_agua' },
-	{ desde: 2, id: 'tonico_amargo' },
-	{ desde: 3, id: 'pergamino_respirar_bajo_el_agua' },
-	{ desde: 3, id: 'pergamino_calor_interior' },
-	{ desde: 4, id: 'pergamino_moldear_piedra' },
+	{ desde: 2, id: 'scroll_of_break_seal' },
+	{ desde: 2, id: 'water_breathing_potion' },
+	{ desde: 2, id: 'bitter_tonic' },
+	{ desde: 3, id: 'scroll_of_water_breathing' },
+	{ desde: 3, id: 'scroll_of_inner_warmth' },
+	{ desde: 4, id: 'scroll_of_shape_stone' },
 	// La alquimia (MAGA-6 de `specs/archivo/contenido-magico.md`) y los items mágicos (MAGI-5), al final: el botín de antes no cambia.
-	{ desde: 2, id: 'notas_alquimista' },
-	{ desde: 2, id: 'pocion_mana' },
+	{ desde: 2, id: 'alchemists_notes' },
+	{ desde: 2, id: 'mana_potion' },
 	...OBJETOS_MAGICOS,
 ];
 
@@ -86,6 +86,6 @@ export function botin(nivel: number, cuantos: number): ItemDelPlano[] {
 		const { id, cantidad } = RNG.getElementoRandom(posibles);
 		items.push({ id, cantidad: cantidad ? RNG.getRandomEntre(...cantidad) : 1 });
 	}
-	items.push({ id: 'moneda', cantidad: 5 * nivel });
+	items.push({ id: 'coin', cantidad: 5 * nivel });
 	return items;
 }

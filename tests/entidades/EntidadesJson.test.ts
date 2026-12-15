@@ -32,26 +32,26 @@ describe('datos de las entidades', () => {
 	test('las plantillas de los datos | abstractas, no se pueden usar', () => {
 		const { abstractas } = cargarDefiniciones(ARCHIVOS_DE_DATOS);
 
-		expect(abstractas).toEqual(expect.arrayContaining(['piso', 'pared', 'humanoide', 'no_muerto']));
+		expect(abstractas).toEqual(expect.arrayContaining(['floor', 'wall', 'humanoid', 'undead']));
 		abstractas.forEach((id) => {
 			expect(() => EntidadFactory.obtenerDefinicion(id as IdEntidad)).toThrow(/abstracta/);
 		});
 	});
 
 	test('con herencia | las paredes y los pisos conservan sus flags y su símbolo', () => {
-		const paredTierra = EntidadFactory.obtenerDefinicion('pared_tierra');
-		const pisoLadrillo = EntidadFactory.obtenerDefinicion('piso_ladrillo');
+		const paredTierra = EntidadFactory.obtenerDefinicion('dirt_wall');
+		const pisoLadrillo = EntidadFactory.obtenerDefinicion('brick_floor');
 
 		expect([...paredTierra.flags].sort()).toEqual(['INTRANSITABLE', 'OPACO']);
 		expect(paredTierra.renderComp.simbolo).toBe('#');
-		expect(paredTierra.pisoEquivalente).toBe('piso_tierra');
+		expect(paredTierra.pisoEquivalente).toBe('dirt_floor');
 		expect([...pisoLadrillo.flags]).toEqual(['PISO']);
 		expect(pisoLadrillo.renderComp.simbolo).toBe('·');
 		expect(EntidadFactory.crearEntidad('goblin').movimientoComp).toEqual({ tipoMovimiento: 'walk' });
 	});
 
 	test('jugador tiene el flag JUGADOR', () => {
-		expect(EntidadFactory.crearEntidad('jugador').flags.has('JUGADOR')).toBe(true);
+		expect(EntidadFactory.crearEntidad('player').flags.has('JUGADOR')).toBe(true);
 	});
 
 });
@@ -84,13 +84,13 @@ describe('crearEntidad con los datos reales', () => {
 
 	test('una entidad recién creada | no tiene posición hasta que un tile la coloca', () => {
 		expect(EntidadFactory.crearEntidad('goblin').posicion).toBeUndefined();
-		expect(EntidadFactory.obtenerDefinicion('pared_tierra').posicion).toBeUndefined();
+		expect(EntidadFactory.obtenerDefinicion('dirt_wall').posicion).toBeUndefined();
 	});
 
-	test('pared_tierra | devuelve la entidad con nombre visible dirt wall', () => {
-		const pared = EntidadFactory.obtenerDefinicion('pared_tierra');
+	test('dirt_wall | devuelve la entidad con nombre visible dirt wall', () => {
+		const pared = EntidadFactory.obtenerDefinicion('dirt_wall');
 
-		expect(pared.id).toBe('pared_tierra');
+		expect(pared.id).toBe('dirt_wall');
 		expect(pared.nombreComp.nombre).toBe('dirt wall');
 	});
 
@@ -130,7 +130,7 @@ describe('crearEntidad con los datos reales', () => {
 		const errores = jest.spyOn(console, 'error').mockImplementation(() => undefined);
 
 		EntidadFactory.crearEntidad('goblin');
-		EntidadFactory.crearEntidad('jugador');
+		EntidadFactory.crearEntidad('player');
 
 		expect(errores).not.toHaveBeenCalled();
 		errores.mockRestore();

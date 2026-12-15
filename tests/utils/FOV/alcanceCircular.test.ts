@@ -17,7 +17,7 @@ beforeEach(() => {
 	usarLuzNatural(() => 1);
 	for (let x = -30; x <= 30; x++) {
 		for (let y = -30; y <= 30; y++) {
-			tile(x, y).terreno = EntidadFactory.obtenerDefinicion('piso_pasto');
+			tile(x, y).terreno = EntidadFactory.obtenerDefinicion('grass_floor');
 		}
 	}
 });
@@ -25,7 +25,7 @@ beforeEach(() => {
 afterEach(() => usarLuzNatural(null));
 
 test('el campo visual es un círculo del radio del alcance, no un cuadrado', () => {
-	const jugador = EntidadFactory.crearEntidad('jugador');
+	const jugador = EntidadFactory.crearEntidad('player');
 	tile(0, 0).actor = jugador;
 	calcularFOV(jugador);
 	const alcance = alcanceDeLaVista(jugador);

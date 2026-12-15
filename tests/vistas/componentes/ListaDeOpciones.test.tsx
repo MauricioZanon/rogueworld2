@@ -8,9 +8,9 @@ function teclear(key: string, code = ''): void {
 }
 
 const OPCIONES: Opcion[] = [
-	{ id: 'pan', texto: 'Pan', letra: 'a' },
+	{ id: 'bread', texto: 'Pan', letra: 'a' },
 	{ id: 'daga', texto: 'Daga', letra: 'b' },
-	{ id: 'hueso', texto: 'Hueso', letra: 'c' },
+	{ id: 'bone', texto: 'Hueso', letra: 'c' },
 ];
 
 let alElegir: jest.Mock;
@@ -45,7 +45,7 @@ describe('ListaDeOpciones (VENT-1)', () => {
 
 		teclear('c');
 
-		expect(alElegir.mock.calls[0][0].id).toBe('hueso');
+		expect(alElegir.mock.calls[0][0].id).toBe('bone');
 	});
 
 	test('un clic | elige la primera', () => {
@@ -53,7 +53,7 @@ describe('ListaDeOpciones (VENT-1)', () => {
 
 		fireEvent.click(screen.getByRole('option', { name: /Pan/ }));
 
-		expect(alElegir.mock.calls[0][0].id).toBe('pan');
+		expect(alElegir.mock.calls[0][0].id).toBe('bread');
 	});
 
 	test('muestra la letra de cada opción', () => {
@@ -113,8 +113,8 @@ describe('ListaDeOpciones (VENT-1)', () => {
 	describe('una opción deshabilitada', () => {
 
 		const CON_DESHABILITADA: Opcion[] = [
-			{ id: 'pan', texto: 'Pan', letra: 'a' },
-			{ id: 'yunque', texto: 'Yunque', letra: 'b', motivo: 'Pesa demasiado.' },
+			{ id: 'bread', texto: 'Pan', letra: 'a' },
+			{ id: 'anvil', texto: 'Yunque', letra: 'b', motivo: 'Pesa demasiado.' },
 		];
 
 		test('se ve su motivo al lado', () => {

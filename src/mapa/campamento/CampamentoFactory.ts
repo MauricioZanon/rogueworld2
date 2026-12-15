@@ -12,8 +12,8 @@ const RADIO = 7;
 /** Las camas, alrededor de la fogata. */
 const CAMAS = [[-3, -3], [3, -3], [-3, 3], [3, 3]];
 const BARRILES: [number, number, ItemDelPlano[]][] = [
-	[-5, -5, [{ id: 'pan' }, { id: 'pan' }, { id: 'baya', cantidad: 6 }]],
-	[5, -5, [{ id: 'flecha', cantidad: 15 }]],
+	[-5, -5, [{ id: 'bread' }, { id: 'bread' }, { id: 'berry', cantidad: 6 }]],
+	[5, -5, [{ id: 'arrow', cantidad: 15 }]],
 ];
 const COFRE = { dx: 0, dy: -5 };
 /** Donde esperan los bandidos, por su orden: alrededor de la fogata y, los que sobran, cerca del portón. */
@@ -41,15 +41,15 @@ export default class CampamentoFactory {
 	public construir(): void {
 		const p = this.plano;
 		p.despejar(-RADIO - 2, -RADIO - 2, RADIO + 2, RADIO + 2);
-		p.rectangulo(-RADIO, -RADIO, RADIO, RADIO, 'empalizada', 'piso_tierra');
-		this.porton = p.piso(0, RADIO, 'piso_tierra');
-		this.fogata = p.feature(0, 0, 'fogata');
-		CAMAS.forEach(([dx, dy]) => p.feature(dx, dy, 'cama'));
+		p.rectangulo(-RADIO, -RADIO, RADIO, RADIO, 'palisade', 'dirt_floor');
+		this.porton = p.piso(0, RADIO, 'dirt_floor');
+		this.fogata = p.feature(0, 0, 'campfire');
+		CAMAS.forEach(([dx, dy]) => p.feature(dx, dy, 'straw_bed'));
 		BARRILES.forEach(([dx, dy, items]) => {
-			p.feature(dx, dy, 'barril');
+			p.feature(dx, dy, 'barrel');
 			p.items(dx, dy, items);
 		});
-		this.cofre = p.feature(COFRE.dx, COFRE.dy, 'cofre_bandidos');
+		this.cofre = p.feature(COFRE.dx, COFRE.dy, 'iron_bound_chest');
 		p.items(COFRE.dx, COFRE.dy, botin(this.nivel, 1 + this.nivel));
 		this.ponerBandidos();
 	}
@@ -63,12 +63,12 @@ export default class CampamentoFactory {
 		};
 		for (let i = 0; i < cuantos; i++) {
 			const [dx, dy] = PUESTOS[i % PUESTOS.length];
-			const id: IdEntidad = i % 3 === 2 ? 'bandido_arquero' : 'bandido';
+			const id: IdEntidad = i % 3 === 2 ? 'bandit_archer' : 'bandit';
 			const bandido = this.plano.actor(dx, dy, id, 0, RADIO - 1, adentro);
 			if (!bandido) continue;
 			this.bandidos.push(bandido);
 		}
-		if (this.bandidos.length) agregarAlInventario(this.bandidos[0], EntidadFactory.crearItem('llave_bandidos'));
+		if (this.bandidos.length) agregarAlInventario(this.bandidos[0], EntidadFactory.crearItem('iron_key'));
 	}
 
 }

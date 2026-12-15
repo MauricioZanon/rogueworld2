@@ -12,14 +12,14 @@ import RNG from '../../src/utils/RNG/RNG';
  * empieza).
  */
 
-const MONSTRUOS = ['goblin', 'esqueleto', 'zombi'] as const;
+const MONSTRUOS = ['goblin', 'skeleton', 'zombie'] as const;
 const PELEAS = 500;
 
 type Resultado = { gano: boolean, vidaPerdida: number };
 
 /** El jugador contra `enemigos` a la vez: ataca al primero que sigue vivo, y después lo atacan todos los vivos. */
 function pelear(enemigos: Actor[], opciones: OpcionesDeActor = {}): Resultado {
-	const jugador = EntidadFactory.crearEntidad('jugador', opciones);
+	const jugador = EntidadFactory.crearEntidad('player', opciones);
 	const vidaInicial = jugador.statsComp.salud.actual;
 	const vivos = [...enemigos];
 	while (vivos.length > 0 && jugador.statsComp.salud.actual > 0) {
@@ -49,7 +49,7 @@ beforeEach(() => {
 describe('ningún monstruo muere de un golpe al empezar (BAL-1)', () => {
 
 	test.each(MONSTRUOS)('%s | el golpe más fuerte del jugador (un crítico) no lo mata', (id) => {
-		const jugador = EntidadFactory.crearEntidad('jugador');
+		const jugador = EntidadFactory.crearEntidad('player');
 		const monstruo = EntidadFactory.crearEntidad(id);
 		const golpeMaximo = (rangoDeDaño(jugador).max * MULTIPLICADOR_DE_CRITICO) - Stats.valor(monstruo, 'armadura');
 
@@ -69,7 +69,7 @@ describe('los duelos (BAL-2)', () => {
 
 	test('el zombi | cuesta más vida que el goblin', () => {
 		const goblin = simular(() => [EntidadFactory.crearEntidad('goblin')]);
-		const zombi = simular(() => [EntidadFactory.crearEntidad('zombi')]);
+		const zombi = simular(() => [EntidadFactory.crearEntidad('zombie')]);
 
 		expect(zombi.vidaPerdida).toBeGreaterThan(goblin.vidaPerdida);
 	});
@@ -95,7 +95,7 @@ describe('pelear contra varios (BAL-3)', () => {
 
 describe('los animales (FAI de specs/archivo/fauna-y-caza.md)', () => {
 
-	test.each(['lobo', 'jabali'] as const)('%s | el jugador gana el duelo al menos el 90 %%', (id) => {
+	test.each(['wolf', 'boar'] as const)('%s | el jugador gana el duelo al menos el 90 %%', (id) => {
 		const { victorias, vidaPerdida } = simular(() => [EntidadFactory.crearEntidad(id)]);
 
 		expect(victorias).toBeGreaterThanOrEqual(0.9);
@@ -103,20 +103,20 @@ describe('los animales (FAI de specs/archivo/fauna-y-caza.md)', () => {
 	});
 
 	test('tres lobos a la vez | el jugador gana menos de la mitad', () => {
-		const { victorias } = simular(() => [1, 2, 3].map(() => EntidadFactory.crearEntidad('lobo')));
+		const { victorias } = simular(() => [1, 2, 3].map(() => EntidadFactory.crearEntidad('wolf')));
 
 		expect(victorias).toBeLessThan(0.5);
 	});
 
 	test('el oso | gana más de la mitad de las veces', () => {
-		const { victorias } = simular(() => [EntidadFactory.crearEntidad('oso')]);
+		const { victorias } = simular(() => [EntidadFactory.crearEntidad('bear')]);
 
 		expect(victorias).toBeLessThan(0.5);
 	});
 
 	test('el conejo y el ciervo | no son peligrosos: el jugador siempre gana', () => {
-		expect(simular(() => [EntidadFactory.crearEntidad('conejo')]).victorias).toBe(1);
-		expect(simular(() => [EntidadFactory.crearEntidad('ciervo')]).victorias).toBe(1);
+		expect(simular(() => [EntidadFactory.crearEntidad('rabbit')]).victorias).toBe(1);
+		expect(simular(() => [EntidadFactory.crearEntidad('deer')]).victorias).toBe(1);
 	});
 
 });
@@ -124,7 +124,7 @@ describe('los animales (FAI de specs/archivo/fauna-y-caza.md)', () => {
 describe('los bandidos (LOCN-5 de specs/archivo/locaciones-procedurales.md)', () => {
 
 	test('el bandido | el jugador gana el duelo al menos el 90 %, pierde vida y le cuesta más que un goblin', () => {
-		const bandido = simular(() => [EntidadFactory.crearEntidad('bandido')]);
+		const bandido = simular(() => [EntidadFactory.crearEntidad('bandit')]);
 		const goblin = simular(() => [EntidadFactory.crearEntidad('goblin')]);
 
 		expect(bandido.victorias).toBeGreaterThanOrEqual(0.9);
@@ -132,8 +132,8 @@ describe('los bandidos (LOCN-5 de specs/archivo/locaciones-procedurales.md)', ()
 	});
 
 	test('el bandido | no muere de un golpe', () => {
-		const jugador = EntidadFactory.crearEntidad('jugador');
-		const bandido = EntidadFactory.crearEntidad('bandido');
+		const jugador = EntidadFactory.crearEntidad('player');
+		const bandido = EntidadFactory.crearEntidad('bandit');
 
 		expect((rangoDeDaño(jugador).max * MULTIPLICADOR_DE_CRITICO) - Stats.valor(bandido, 'armadura')).toBeLessThan(Stats.valor(bandido, 'saludMaxima'));
 	});
@@ -142,7 +142,7 @@ describe('los bandidos (LOCN-5 de specs/archivo/locaciones-procedurales.md)', ()
 
 describe('las razas (RAC-1 de specs/archivo/razas.md)', () => {
 
-	const RAZAS = ['humano', 'enano', 'elfo', 'semielfo'];
+	const RAZAS = ['human', 'dwarf', 'elf', 'half_elf'];
 
 	test.each(RAZAS.flatMap((raza) => MONSTRUOS.map((monstruo) => [raza, monstruo])))('%s contra %s | gana al menos el 95 %%', (raza, id) => {
 		const { victorias } = simular(() => [EntidadFactory.crearEntidad(id as typeof MONSTRUOS[number])], { raza });
@@ -161,7 +161,7 @@ describe('las razas (RAC-1 de specs/archivo/razas.md)', () => {
 describe('los traits (TRC-1 de specs/archivo/traits.md)', () => {
 
 	test.each(MONSTRUOS)('un humano frágil y torpe contra %s | gana al menos el 80 %%', (id) => {
-		const { victorias } = simular(() => [EntidadFactory.crearEntidad(id)], { raza: 'humano', traits: ['fragil', 'torpe'] });
+		const { victorias } = simular(() => [EntidadFactory.crearEntidad(id)], { raza: 'human', traits: ['frail', 'clumsy'] });
 
 		expect(victorias).toBeGreaterThanOrEqual(0.8);
 	});
@@ -171,7 +171,7 @@ describe('los traits (TRC-1 de specs/archivo/traits.md)', () => {
 describe('los personajes armados (CRT-2 de specs/archivo/creacion-de-personaje.md)', () => {
 
 	test.each(MONSTRUOS)('el soldado recomendado contra %s | gana al menos el 95 %%', (id) => {
-		const { victorias } = simular(() => [EntidadFactory.crearEntidad(id)], eleccionDelPersonaje('soldado', () => 0));
+		const { victorias } = simular(() => [EntidadFactory.crearEntidad(id)], eleccionDelPersonaje('soldier', () => 0));
 
 		expect(victorias).toBeGreaterThanOrEqual(0.95);
 	});

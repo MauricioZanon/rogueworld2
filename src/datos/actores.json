@@ -1,6 +1,6 @@
 [
 	{
-		"id": "humanoide",
+		"id": "humanoid",
 		"abstracto": true,
 		"tipo": "ACTOR",
 		"flags": [
@@ -17,10 +17,10 @@
 		}
 	},
 	{
-		"id": "no_muerto",
+		"id": "undead",
 		"abstracto": true,
-		"copiaDe": "humanoide",
-		"faccion": "no_muertos",
+		"copiaDe": "humanoid",
+		"faccion": "undead",
 		"flags": [
 			"ROMPE_PUERTAS"
 		],
@@ -34,7 +34,7 @@
 		"id": "animal",
 		"abstracto": true,
 		"tipo": "ACTOR",
-		"faccion": "fauna",
+		"faccion": "animals",
 		"flags": [
 			"ANIMAL"
 		],
@@ -48,10 +48,10 @@
 		}
 	},
 	{
-		"id": "aldeano_base",
+		"id": "villager_base",
 		"abstracto": true,
-		"copiaDe": "humanoide",
-		"faccion": "aldeanos",
+		"copiaDe": "humanoid",
+		"faccion": "villagers",
 		"statsComp": {
 			"base": {
 				"STR": 9,
@@ -70,9 +70,9 @@
 		},
 		"inventarioComp": {
 			"inicial": [
-				"pan",
+				"bread",
 				{
-					"id": "moneda",
+					"id": "coin",
 					"cantidad": 5
 				}
 			]
@@ -85,9 +85,9 @@
 		}
 	},
 	{
-		"id": "jugador",
-		"copiaDe": "humanoide",
-		"faccion": "jugador",
+		"id": "player",
+		"copiaDe": "humanoid",
+		"faccion": "player",
 		"nombreComp": {
 			"nombre": "player"
 		},
@@ -118,44 +118,44 @@
 		},
 		"inventarioComp": {
 			"inicial": [
-				"pan",
-				"antorcha",
-				"antorcha",
-				"yesquero",
+				"bread",
+				"torch",
+				"torch",
+				"tinderbox",
 				{
-					"id": "venda",
+					"id": "bandage",
 					"cantidad": 3
 				}
 			]
 		},
 		"necesidades": [
-			"hambre",
-			"sed",
-			"cansancio",
-			"frio",
-			"calor"
+			"hunger",
+			"thirst",
+			"fatigue",
+			"cold",
+			"heat"
 		],
 		"recetasIniciales": [
-			"cuchillo_piedra",
-			"hacha_piedra",
-			"antorcha",
-			"fogata",
-			"carne_asada",
-			"venda",
-			"martillo_piedra",
-			"empalizada",
-			"pared_madera",
-			"puerta",
-			"cama",
-			"banco_trabajo",
-			"horno",
-			"lingote_hierro",
-			"yunque",
-			"clavos",
-			"cofre",
-			"bolsa_fibra",
-			"gorro_cuero",
-			"botas_cuero"
+			"stone_knife",
+			"stone_axe",
+			"torch",
+			"campfire",
+			"piece_of_roasted_meat",
+			"bandage",
+			"stone_hammer",
+			"palisade",
+			"wooden_wall",
+			"closed_door",
+			"straw_bed",
+			"workbench",
+			"furnace",
+			"iron_ingot",
+			"anvil",
+			"nails",
+			"wooden_chest",
+			"fiber_sack",
+			"leather_cap",
+			"leather_boots"
 		],
 		"aiComp": {
 			"idle": "playerIdle",
@@ -165,7 +165,7 @@
 	},
 	{
 		"id": "goblin",
-		"copiaDe": "humanoide",
+		"copiaDe": "humanoid",
 		"faccion": "goblins",
 		"nombreComp": {
 			"nombre": "goblin"
@@ -194,12 +194,12 @@
 		"inventarioComp": {
 			"inicial": [
 				{
-					"id": "moneda",
+					"id": "coin",
 					"cantidad": 3
 				}
 			],
 			"equipoInicial": [
-				"daga_oxidada"
+				"rusty_dagger"
 			]
 		},
 		"aiComp": {
@@ -209,10 +209,10 @@
 			"huyeConVida": 0.3,
 			"radioDeAviso": 8
 		},
-		"cadaver": "cadaver_goblin"
+		"cadaver": "goblin_corpse"
 	},
 	{
-		"id": "goblin_arquero",
+		"id": "goblin_archer",
 		"copiaDe": "goblin",
 		"nombreComp": {
 			"nombre": "goblin archer"
@@ -224,13 +224,13 @@
 		"inventarioComp": {
 			"inicial": [
 				{
-					"id": "flecha",
+					"id": "arrow",
 					"cantidad": 12
 				},
-				"daga_oxidada"
+				"rusty_dagger"
 			],
 			"equipoInicial": [
-				"arco_corto"
+				"short_bow"
 			]
 		},
 		"aiComp": {
@@ -238,7 +238,7 @@
 		}
 	},
 	{
-		"id": "goblin_chaman",
+		"id": "goblin_shaman",
 		"copiaDe": "goblin",
 		"nombreComp": {
 			"nombre": "goblin shaman"
@@ -250,20 +250,20 @@
 		"inventarioComp": {
 			"inicial": [
 				{
-					"id": "piedra",
+					"id": "stone",
 					"cantidad": 10
 				},
 				{
-					"id": "hierba_curativa",
+					"id": "healing_herb",
 					"cantidad": 3
 				},
 				{
-					"id": "venda",
+					"id": "bandage",
 					"cantidad": 2
 				}
 			],
 			"equipoInicial": [
-				"honda"
+				"sling"
 			]
 		},
 		"aiComp": {
@@ -276,14 +276,14 @@
 			}
 		},
 		"hechizosIniciales": [
-			"dardo_de_fuego",
-			"curar_heridas"
+			"fire_dart",
+			"mend_wounds"
 		]
 	},
 	{
-		"id": "bandido",
-		"copiaDe": "humanoide",
-		"faccion": "bandidos",
+		"id": "bandit",
+		"copiaDe": "humanoid",
+		"faccion": "bandits",
 		"nombreComp": {
 			"nombre": "bandit"
 		},
@@ -310,13 +310,13 @@
 		"inventarioComp": {
 			"inicial": [
 				{
-					"id": "moneda",
+					"id": "coin",
 					"cantidad": 4
 				},
-				"pan"
+				"bread"
 			],
 			"equipoInicial": [
-				"garrote"
+				"club"
 			]
 		},
 		"aiComp": {
@@ -328,8 +328,8 @@
 		}
 	},
 	{
-		"id": "bandido_arquero",
-		"copiaDe": "bandido",
+		"id": "bandit_archer",
+		"copiaDe": "bandit",
 		"nombreComp": {
 			"nombre": "bandit archer"
 		},
@@ -340,17 +340,17 @@
 		"inventarioComp": {
 			"inicial": [
 				{
-					"id": "moneda",
+					"id": "coin",
 					"cantidad": 4
 				},
 				{
-					"id": "flecha",
+					"id": "arrow",
 					"cantidad": 12
 				},
-				"daga_oxidada"
+				"rusty_dagger"
 			],
 			"equipoInicial": [
-				"arco_corto"
+				"short_bow"
 			]
 		},
 		"aiComp": {
@@ -358,8 +358,8 @@
 		}
 	},
 	{
-		"id": "aldeano",
-		"copiaDe": "aldeano_base",
+		"id": "villager",
+		"copiaDe": "villager_base",
 		"nombreComp": {
 			"nombre": "villager"
 		},
@@ -375,8 +375,8 @@
 		]
 	},
 	{
-		"id": "mercader",
-		"copiaDe": "aldeano_base",
+		"id": "merchant",
+		"copiaDe": "villager_base",
 		"nombreComp": {
 			"nombre": "merchant"
 		},
@@ -390,39 +390,39 @@
 		},
 		"inventarioComp": {
 			"inicial": [
-				"pan",
-				"pan",
-				"pan",
+				"bread",
+				"bread",
+				"bread",
 				{
-					"id": "frasco_agua",
+					"id": "flask_of_water",
 					"cantidad": 4
 				},
-				"antorcha",
-				"antorcha",
+				"torch",
+				"torch",
 				{
-					"id": "aceite",
+					"id": "flask_of_lamp_oil",
 					"cantidad": 3
 				},
 				{
-					"id": "venda",
+					"id": "bandage",
 					"cantidad": 6
 				},
 				{
-					"id": "pergamino_luz",
+					"id": "scroll_of_light",
 					"cantidad": 2
 				},
-				"pergamino_curar_heridas",
-				"pergamino_dardo_de_fuego",
+				"scroll_of_mend_wounds",
+				"scroll_of_fire_dart",
 				{
-					"id": "flecha",
+					"id": "arrow",
 					"cantidad": 30
 				},
-				"yesquero",
-				"honda",
-				"gorro_cuero",
-				"botas_cuero",
-				"bolsa_fibra",
-				"pala"
+				"tinderbox",
+				"sling",
+				"leather_cap",
+				"leather_boots",
+				"fiber_sack",
+				"shovel"
 			]
 		},
 		"saludos": [
@@ -432,8 +432,8 @@
 		]
 	},
 	{
-		"id": "herrero",
-		"copiaDe": "aldeano_base",
+		"id": "blacksmith",
+		"copiaDe": "villager_base",
 		"nombreComp": {
 			"nombre": "blacksmith"
 		},
@@ -460,30 +460,30 @@
 		},
 		"maestro": {
 			"recetas": [
-				"martillo",
-				"hacha",
-				"pico",
-				"espada_corta"
+				"hammer",
+				"axe",
+				"pickaxe",
+				"short_sword"
 			],
 			"skills": [
 				{
-					"id": "herreria",
+					"id": "smithing",
 					"hasta": 3
 				}
 			]
 		},
 		"inventarioComp": {
 			"inicial": [
-				"martillo",
-				"hacha",
-				"pico",
-				"espada_corta",
+				"hammer",
+				"axe",
+				"pickaxe",
+				"short_sword",
 				{
-					"id": "clavo",
+					"id": "nail",
 					"cantidad": 30
 				},
 				{
-					"id": "lingote_hierro",
+					"id": "iron_ingot",
 					"cantidad": 4
 				}
 			]
@@ -495,8 +495,8 @@
 		]
 	},
 	{
-		"id": "curandero",
-		"copiaDe": "aldeano_base",
+		"id": "healer",
+		"copiaDe": "villager_base",
 		"nombreComp": {
 			"nombre": "healer"
 		},
@@ -510,50 +510,50 @@
 		},
 		"maestro": {
 			"recetas": [
-				"cataplasma_milenrama",
-				"mesa_alquimia",
-				"pocion_curacion",
-				"antidoto",
-				"tonico_amargo"
+				"yarrow_poultice",
+				"alchemy_bench",
+				"healing_potion",
+				"antidote",
+				"bitter_tonic"
 			],
 			"skills": [
 				{
-					"id": "herbolaria",
+					"id": "herbalism",
 					"hasta": 3
 				},
 				{
-					"id": "vida",
+					"id": "life",
 					"hasta": 2
 				}
 			],
 			"hechizos": [
-				"curar_heridas",
-				"purificar",
-				"respirar_bajo_el_agua"
+				"mend_wounds",
+				"cleanse",
+				"water_breathing"
 			]
 		},
 		"inventarioComp": {
 			"inicial": [
-				"pocion_curacion",
-				"pocion_curacion",
-				"antidoto",
+				"healing_potion",
+				"healing_potion",
+				"antidote",
 				{
-					"id": "venda",
+					"id": "bandage",
 					"cantidad": 8
 				},
 				{
-					"id": "hierba_curativa",
+					"id": "healing_herb",
 					"cantidad": 6
 				},
 				{
-					"id": "milenrama",
+					"id": "sprig_of_yarrow",
 					"cantidad": 6
 				},
-				"tonico_amargo",
-				"tonico_amargo",
-				"notas_alquimista",
+				"bitter_tonic",
+				"bitter_tonic",
+				"alchemists_notes",
 				{
-					"id": "frasco_agua",
+					"id": "flask_of_water",
 					"cantidad": 4
 				}
 			]
@@ -565,8 +565,8 @@
 		]
 	},
 	{
-		"id": "ermitano",
-		"copiaDe": "aldeano_base",
+		"id": "hermit",
+		"copiaDe": "villager_base",
 		"nombreComp": {
 			"nombre": "hermit"
 		},
@@ -594,43 +594,43 @@
 		"maestro": {
 			"skills": [
 				{
-					"id": "mente",
+					"id": "mind",
 					"hasta": 2
 				},
 				{
-					"id": "tierra",
+					"id": "earth",
 					"hasta": 2
 				}
 			],
 			"hechizos": [
-				"luz",
-				"ojos_de_gato",
-				"aturdir",
-				"piel_de_piedra",
-				"moldear_tierra",
-				"calor_interior"
+				"light",
+				"cats_eyes",
+				"daze",
+				"stoneskin",
+				"shape_earth",
+				"inner_warmth"
 			],
 			"recetas": [
-				"pocion_mana",
-				"pocion_calor"
+				"mana_potion",
+				"warming_draught"
 			]
 		},
 		"inventarioComp": {
 			"inicial": [
-				"pan",
+				"bread",
 				{
-					"id": "moneda",
+					"id": "coin",
 					"cantidad": 20
 				},
 				{
-					"id": "pergamino_luz",
+					"id": "scroll_of_light",
 					"cantidad": 2
 				},
-				"pergamino_aturdir",
-				"pergamino_moldear_tierra",
-				"pocion_curacion",
-				"amuleto_arcano",
-				"pocion_mana"
+				"scroll_of_daze",
+				"scroll_of_shape_earth",
+				"healing_potion",
+				"arcane_amulet",
+				"mana_potion"
 			]
 		},
 		"saludos": [
@@ -640,8 +640,8 @@
 		]
 	},
 	{
-		"id": "guardia",
-		"copiaDe": "aldeano_base",
+		"id": "guard",
+		"copiaDe": "villager_base",
 		"nombreComp": {
 			"nombre": "guard"
 		},
@@ -665,30 +665,30 @@
 		"maestro": {
 			"skills": [
 				{
-					"id": "armas_cortas",
+					"id": "short_blades",
 					"hasta": 2
 				},
 				{
-					"id": "lanzas",
+					"id": "spears",
 					"hasta": 2
 				},
 				{
-					"id": "escudos",
+					"id": "shields",
 					"hasta": 2
 				}
 			]
 		},
 		"inventarioComp": {
 			"inicial": [
-				"pan",
+				"bread",
 				{
-					"id": "moneda",
+					"id": "coin",
 					"cantidad": 8
 				}
 			],
 			"equipoInicial": [
-				"lanza",
-				"armadura_cuero"
+				"spear",
+				"leather_armor"
 			]
 		},
 		"aiComp": {
@@ -704,8 +704,8 @@
 		]
 	},
 	{
-		"id": "esqueleto",
-		"copiaDe": "no_muerto",
+		"id": "skeleton",
+		"copiaDe": "undead",
 		"nombreComp": {
 			"nombre": "skeleton"
 		},
@@ -735,16 +735,16 @@
 		},
 		"inventarioComp": {
 			"inicial": [
-				"hueso"
+				"bone"
 			],
 			"equipoInicial": [
-				"garrote"
+				"club"
 			]
 		}
 	},
 	{
-		"id": "zombi",
-		"copiaDe": "no_muerto",
+		"id": "zombie",
+		"copiaDe": "undead",
 		"nombreComp": {
 			"nombre": "zombie"
 		},
@@ -778,7 +778,7 @@
 				{
 					"chance": 25,
 					"efectos": [
-						"fiebre_de_tumba"
+						"feverish"
 					]
 				}
 			]
@@ -788,12 +788,12 @@
 			"combat": "meleeCombat",
 			"searching": "searching"
 		},
-		"cadaver": "cadaver_zombi"
+		"cadaver": "zombie_corpse"
 	},
 	{
-		"id": "nigromante",
-		"copiaDe": "humanoide",
-		"faccion": "no_muertos",
+		"id": "necromancer",
+		"copiaDe": "humanoid",
+		"faccion": "undead",
 		"nombreComp": {
 			"nombre": "necromancer"
 		},
@@ -820,20 +820,20 @@
 		},
 		"inventarioComp": {
 			"inicial": [
-				"pocion_curacion",
+				"healing_potion",
 				{
-					"id": "moneda",
+					"id": "coin",
 					"cantidad": 30
 				}
 			],
 			"equipoInicial": [
-				"baston_arcano"
+				"arcane_staff"
 			]
 		},
 		"hechizosIniciales": [
-			"debilitar",
-			"plaga",
-			"toque_marchito"
+			"enfeeble",
+			"blight",
+			"withering_touch"
 		],
 		"aiComp": {
 			"idle": "quieto",
@@ -842,7 +842,7 @@
 		}
 	},
 	{
-		"id": "conejo",
+		"id": "rabbit",
 		"copiaDe": "animal",
 		"nombreComp": {
 			"nombre": "rabbit"
@@ -877,10 +877,10 @@
 		"aiComp": {
 			"distanciaDeHuida": 4
 		},
-		"cadaver": "cadaver_conejo"
+		"cadaver": "rabbit_corpse"
 	},
 	{
-		"id": "pez",
+		"id": "fish",
 		"copiaDe": "animal",
 		"nombreComp": {
 			"nombre": "fish"
@@ -925,10 +925,10 @@
 		"aiComp": {
 			"distanciaDeHuida": 3
 		},
-		"cadaver": "cadaver_pez"
+		"cadaver": "dead_fish"
 	},
 	{
-		"id": "ciervo",
+		"id": "deer",
 		"copiaDe": "animal",
 		"nombreComp": {
 			"nombre": "deer"
@@ -967,10 +967,10 @@
 		"aiComp": {
 			"distanciaDeHuida": 6
 		},
-		"cadaver": "cadaver_ciervo"
+		"cadaver": "deer_corpse"
 	},
 	{
-		"id": "jabali",
+		"id": "boar",
 		"copiaDe": "animal",
 		"nombreComp": {
 			"nombre": "boar"
@@ -1009,8 +1009,8 @@
 				{
 					"chance": 20,
 					"efectos": [
-						"sangrado",
-						"herida"
+						"bleeding",
+						"wounded"
 					]
 				}
 			]
@@ -1018,12 +1018,12 @@
 		"aiComp": {
 			"combat": "meleeCombat"
 		},
-		"cadaver": "cadaver_jabali"
+		"cadaver": "boar_corpse"
 	},
 	{
-		"id": "lobo",
+		"id": "wolf",
 		"copiaDe": "animal",
-		"faccion": "depredadores",
+		"faccion": "predators",
 		"nombreComp": {
 			"nombre": "wolf"
 		},
@@ -1061,8 +1061,8 @@
 				{
 					"chance": 25,
 					"efectos": [
-						"sangrado",
-						"herida"
+						"bleeding",
+						"wounded"
 					]
 				}
 			]
@@ -1072,12 +1072,12 @@
 			"huyeConVida": 0.25,
 			"radioDeAviso": 10
 		},
-		"cadaver": "cadaver_lobo"
+		"cadaver": "wolf_corpse"
 	},
 	{
-		"id": "oso",
+		"id": "bear",
 		"copiaDe": "animal",
-		"faccion": "depredadores",
+		"faccion": "predators",
 		"nombreComp": {
 			"nombre": "bear"
 		},
@@ -1116,8 +1116,8 @@
 				{
 					"chance": 30,
 					"efectos": [
-						"sangrado",
-						"herida"
+						"bleeding",
+						"wounded"
 					]
 				}
 			]
@@ -1125,6 +1125,6 @@
 		"aiComp": {
 			"combat": "meleeCombat"
 		},
-		"cadaver": "cadaver_oso"
+		"cadaver": "bear_corpse"
 	}
 ]

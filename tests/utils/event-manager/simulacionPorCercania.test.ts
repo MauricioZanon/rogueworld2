@@ -22,7 +22,7 @@ function en(cx: number, cy: number, cz = 0, tx = 12, ty = 12): PosicionLocal {
 
 function colocar(entidad: Entidad, posicion: PosicionLocal): void {
 	const tile = Mapa.obtenerTile(posicion);
-	tile.terreno = EntidadFactory.obtenerDefinicion('piso_tierra');
+	tile.terreno = EntidadFactory.obtenerDefinicion('dirt_floor');
 	tile.feature = null;
 	tile.actor = null;
 	tile.actor = entidad;
@@ -75,7 +75,7 @@ beforeEach(() => {
 	Mapa.reiniciar();
 	EventManager.reiniciar();
 	Eventos.reiniciar();
-	jugador = EntidadFactory.crearEntidad('jugador');
+	jugador = EntidadFactory.crearEntidad('player');
 	colocar(jugador, en(0, 0));
 });
 
@@ -171,7 +171,7 @@ describe('el jugador cambia de chunk o de nivel (SIM-2, SIM-3)', () => {
 
 	test('un goblin activo camina fuera del radio | se duerme al terminar ese turno', () => {
 		const destino = Mapa.obtenerTile(en(3, 0, 0, 0, 12));
-		destino.terreno = EntidadFactory.obtenerDefinicion('piso_tierra');
+		destino.terreno = EntidadFactory.obtenerDefinicion('dirt_floor');
 		destino.actor = null;
 		const { goblin } = crearGoblin(en(2, 0, 0, 24, 12), (entidad) => {
 			Acciones.avanzar(entidad, Mapa.obtenerTile(entidad.posicion), destino);
@@ -250,14 +250,14 @@ describe('el mundo inicial (SIM-1, SIM-4)', () => {
 	test('con el jugador en la superficie la cola tiene al jugador, la fauna y los aldeanos cercanos; en la cueva, cada activo está cerca y cada dormido lejos', () => {
 		EventManager.reiniciar();
 		Mapa.reiniciar();
-		const nuevo = EntidadFactory.crearEntidad('jugador');
+		const nuevo = EntidadFactory.crearEntidad('player');
 		useStore.getState().usarComoPlayer(nuevo);
 		crearMundoInicial(nuevo);
 
 		// Los ids y no los actores: si falla, jest no intenta mostrar actores con el mapa adentro.
 		// El ermitaño de una ermita cercana (spec `specs/archivo/aprender-hechizos.md`, CNH-5) es de los aldeanos.
-		const deLaCola = EventManager.obtenerCola().filter((actor) => !actor.flags.has('ANIMAL') && actor.faccion !== 'aldeanos').map((actor) => actor.id);
-		expect(deLaCola).toEqual(['jugador']);
+		const deLaCola = EventManager.obtenerCola().filter((actor) => !actor.flags.has('ANIMAL') && actor.faccion !== 'villagers').map((actor) => actor.id);
+		expect(deLaCola).toEqual(['player']);
 		expect(EventManager.obtenerActores().length).toBeGreaterThan(20);
 
 		const enLaCueva = Mapa.buscarTileLibreCercano(en(0, -4, 1, 0, 0));
@@ -299,7 +299,7 @@ describe('ponerse al día al despertar (DIA-1 a DIA-3)', () => {
 
 	test('envenenado y dormido unos 10 segundos | recibe los pulsos de esos segundos', () => {
 		const { goblin } = crearGoblin(en(3, 0));
-		Efectos.aplicar(goblin, 'veneno');
+		Efectos.aplicar(goblin, 'poisoned');
 		EventManager.actualizarCercania();
 		const dormidoDesde = goblin.aiComp.proximoTurno;
 		turnosDelJugador(10);
@@ -315,7 +315,7 @@ describe('ponerse al día al despertar (DIA-1 a DIA-3)', () => {
 	test('el veneno lo mata mientras despierta | no vuelve a la cola, su tile queda vacío y se emite muerte', () => {
 		const { goblin } = crearGoblin(en(3, 0));
 		goblin.statsComp.salud.actual = 2;
-		Efectos.aplicar(goblin, 'veneno');
+		Efectos.aplicar(goblin, 'poisoned');
 		EventManager.actualizarCercania();
 		const tile = Mapa.obtenerTile(goblin.posicion);
 		const muertes: unknown[] = [];
@@ -346,7 +346,7 @@ describe('ponerse al día al despertar (DIA-1 a DIA-3)', () => {
 	test('ponerse al día | no consume números aleatorios', () => {
 		const { goblin } = crearGoblin(en(3, 0));
 		goblin.statsComp.salud.actual = 2;
-		Efectos.aplicar(goblin, 'veneno');
+		Efectos.aplicar(goblin, 'poisoned');
 		EventManager.actualizarCercania();
 		turnosDelJugador(10);
 		EventManager.avanzar();

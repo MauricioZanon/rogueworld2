@@ -63,12 +63,12 @@ beforeEach(() => {
 	Eventos.reiniciar();
 	for (let x = 0; x <= 8; x++) {
 		for (let y = 0; y <= 8; y++) {
-			tile(x, y).terreno = EntidadFactory.obtenerDefinicion('piso_tierra');
+			tile(x, y).terreno = EntidadFactory.obtenerDefinicion('dirt_floor');
 			tile(x, y).actor = null;
 		}
 	}
 	EventManager.reiniciar();
-	jugador = EntidadFactory.crearEntidad('jugador');
+	jugador = EntidadFactory.crearEntidad('player');
 	jugador.inventarioComp.items.length = 0;
 	tile(4, 4).actor = jugador;
 	useStore.getState().usarComoPlayer(jugador);
@@ -86,16 +86,16 @@ afterEach(() => {
 describe('la descripción de un animal (FAUI-1)', () => {
 
 	test('un ciervo tranquilo | dice que no es hostil', () => {
-		const ciervo = quietoEn('ciervo', 6, 4);
+		const ciervo = quietoEn('deer', 6, 4);
 
 		expect(describirTile(tile(6, 4), jugador.visionComp, jugador)).toContain('Not hostile');
 		expect(ciervo.aiComp.agresores).toBeUndefined();
 	});
 
 	test('un ciervo provocado y un lobo | no lo dicen', () => {
-		const ciervo = quietoEn('ciervo', 6, 4);
+		const ciervo = quietoEn('deer', 6, 4);
 		ciervo.aiComp.agresores = [jugador.idInstancia];
-		quietoEn('lobo', 6, 6);
+		quietoEn('wolf', 6, 6);
 
 		expect(describirTile(tile(6, 4), jugador.visionComp, jugador)).not.toContain('Not hostile');
 		expect(describirTile(tile(6, 6), jugador.visionComp, jugador)).not.toContain('Not hostile');
@@ -110,21 +110,21 @@ describe('la descripción de un animal (FAUI-1)', () => {
 describe('el menú contextual (FAUI-2)', () => {
 
 	test('un ciervo al lado | Attack the deer, sin motivo', () => {
-		const ciervo = yaLoDescubrio(quietoEn('ciervo', 5, 4));
+		const ciervo = yaLoDescubrio(quietoEn('deer', 5, 4));
 
 		expect(opcionesDelMenu(ciervo.posicion).find((opcion) => opcion.id === 'atacar')).toMatchObject({ texto: 'Attack the deer', motivo: undefined });
 	});
 
 	test('un ciervo muerto al lado, con una daga | Butcher the deer corpse con G', () => {
-		agregarAlInventario(jugador, EntidadFactory.crearItem('daga_oxidada'));
-		Morir(quietoEn('ciervo', 5, 4));
+		agregarAlInventario(jugador, EntidadFactory.crearItem('rusty_dagger'));
+		Morir(quietoEn('deer', 5, 4));
 
 		expect(opcionesDelMenu(tile(5, 4).posicion).find((opcion) => opcion.id === 'recolectar'))
 			.toMatchObject({ texto: 'Butcher the deer corpse', teclas: ['G'], motivo: undefined });
 	});
 
 	test('sin nada que corte | la opción está deshabilitada con el motivo', () => {
-		Morir(quietoEn('ciervo', 5, 4));
+		Morir(quietoEn('deer', 5, 4));
 
 		expect(opcionesDelMenu(tile(5, 4).posicion).find((opcion) => opcion.id === 'recolectar').motivo)
 			.toBe('You need something to cut with, like a rusty dagger.');
@@ -136,11 +136,11 @@ describe('carnear desde la interfaz (FAUI-3)', () => {
 
 	test('G al lado de un cadáver | empieza a carnear y, al terminar, la consola lo cuenta', () => {
 		renderizar();
-		agregarAlInventario(jugador, EntidadFactory.crearItem('daga_oxidada'));
-		Morir(quietoEn('conejo', 5, 4));
+		agregarAlInventario(jugador, EntidadFactory.crearItem('rusty_dagger'));
+		Morir(quietoEn('rabbit', 5, 4));
 
 		fireEvent.keyDown(window, { key: 'G', shiftKey: true });
-		expect(jugador.actividad).toMatchObject({ id: 'recolectar', parte: 'item', recurso: 'cadaver_conejo' });
+		expect(jugador.actividad).toMatchObject({ id: 'recolectar', parte: 'item', recurso: 'rabbit_corpse' });
 		expect(Actividades.nombres(jugador.actividad).gerundio).toBe('Butchering the rabbit corpse');
 		for (let i = 0; i < 500 && Actividades.enCurso(jugador); i++) {
 			EventManager.avanzar({ pasosDeActividad: 20 });

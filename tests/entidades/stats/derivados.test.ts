@@ -25,7 +25,7 @@ function tile(x: number, y: number): Tile {
 function excavarArea(x0: number, y0: number, x1: number, y1: number): void {
 	for (let x = x0; x <= x1; x++) {
 		for (let y = y0; y <= y1; y++) {
-			tile(x, y).terreno = EntidadFactory.obtenerDefinicion('piso_tierra');
+			tile(x, y).terreno = EntidadFactory.obtenerDefinicion('dirt_floor');
 			tile(x, y).actor = null;
 		}
 	}
@@ -37,16 +37,16 @@ beforeEach(() => {
 	RNG.setSemilla('derivados');
 	Mapa.reiniciar();
 	EventManager.reiniciar();
-	jugador = EntidadFactory.crearEntidad('jugador');
+	jugador = EntidadFactory.crearEntidad('player');
 });
 
 describe('vida máxima (DER-1, DER-4, DER-8)', () => {
 
 	test.each([
-		['jugador', 50],
+		['player', 50],
 		['goblin', 10],
-		['esqueleto', 10],
-		['zombi', 20],
+		['skeleton', 10],
+		['zombie', 20],
 	] as const)('un %s nuevo | %i de vida máxima y de vida actual', (id, vida) => {
 		const actor = EntidadFactory.crearEntidad(id);
 
@@ -92,9 +92,9 @@ describe('peso máximo (DER-1, DER-5)', () => {
 	test('con -2 de STR (24 kg) | no puede cargar un item que lo haría pasar de 24 kg', () => {
 		jugador.inventarioComp.items.length = 0;
 		while (jugador.inventarioComp.items.length < 8) {
-			jugador.inventarioComp.items.push(EntidadFactory.crearItem('escudo_madera'));
+			jugador.inventarioComp.items.push(EntidadFactory.crearItem('wooden_shield'));
 		}
-		const escudo = EntidadFactory.crearItem('escudo_madera');
+		const escudo = EntidadFactory.crearItem('wooden_shield');
 		expect(puedeCargar(jugador, escudo)).toBe(true);
 
 		Stats.agregarModificador(jugador, modificador('STR', -2));
@@ -165,7 +165,7 @@ describe('rango de visión (DER-7)', () => {
 
 	test('un goblin (rango 9) a 12 tiles de un zombi | no lo ve; con +5 de rango, sí', () => {
 		const goblin = EntidadFactory.crearEntidad('goblin');
-		const zombi = EntidadFactory.crearEntidad('zombi');
+		const zombi = EntidadFactory.crearEntidad('zombie');
 		tile(1, 1).actor = goblin;
 		tile(13, 1).actor = zombi;
 

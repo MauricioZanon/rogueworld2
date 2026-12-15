@@ -1,65 +1,65 @@
 [
 	{
-		"id": "vagabundo",
+		"id": "wanderer",
 		"nombre": "wanderer",
 		"descripcion": "You've lived off the roads and the woods, sleeping wherever night found you: you know what can be eaten.",
 		"items": [
-			"frasco_agua",
-			{ "id": "baya", "cantidad": 10 }
+			"flask_of_water",
+			{ "id": "berry", "cantidad": 10 }
 		],
-		"skills": { "recoleccion": 1 }
+		"skills": { "gathering": 1 }
 	},
 	{
-		"id": "cazador",
+		"id": "hunter",
 		"nombre": "hunter",
 		"descripcion": "You fed your village with your bow: you shoot well and make your own arrows.",
 		"items": [
-			{ "id": "flecha", "cantidad": 20 },
-			"cuchillo_piedra"
+			{ "id": "arrow", "cantidad": 20 },
+			"stone_knife"
 		],
-		"equipo": ["arco_corto"],
-		"skills": { "arcos": 1, "sigilo": 1 },
-		"recetas": ["flechas"]
+		"equipo": ["short_bow"],
+		"skills": { "bows": 1, "stealth": 1 },
+		"recetas": ["arrows"]
 	},
 	{
-		"id": "herrero",
+		"id": "smith",
 		"nombre": "smith",
 		"descripcion": "You worked the forge of a town that is no more: you know iron, and how to swing a hammer.",
 		"items": [
-			{ "id": "lingote_hierro", "cantidad": 2 },
-			{ "id": "clavo", "cantidad": 5 }
+			{ "id": "iron_ingot", "cantidad": 2 },
+			{ "id": "nail", "cantidad": 5 }
 		],
-		"equipo": ["martillo"],
-		"skills": { "herreria": 1, "contundentes": 1 },
-		"recetas": ["hacha", "pico"]
+		"equipo": ["hammer"],
+		"skills": { "smithing": 1, "blunt_weapons": 1 },
+		"recetas": ["axe", "pickaxe"]
 	},
 	{
-		"id": "acolito",
+		"id": "acolyte",
 		"nombre": "acolyte",
 		"descripcion": "You served at a shrine, tending the sick: you know herbs and how to dress a wound.",
 		"items": [
-			{ "id": "milenrama", "cantidad": 3 },
-			{ "id": "hierba_curativa", "cantidad": 2 },
-			{ "id": "venda", "cantidad": 3 }
+			{ "id": "sprig_of_yarrow", "cantidad": 3 },
+			{ "id": "healing_herb", "cantidad": 2 },
+			{ "id": "bandage", "cantidad": 3 }
 		],
-		"skills": { "herbolaria": 1 },
-		"recetas": ["cataplasma_milenrama", "mesa_alquimia", "antidoto"]
+		"skills": { "herbalism": 1 },
+		"recetas": ["yarrow_poultice", "alchemy_bench", "antidote"]
 	},
 	{
-		"id": "desertor",
+		"id": "deserter",
 		"nombre": "deserter",
 		"descripcion": "You fled a lord's army with your sword and your armor: you know how to fight, and how to get out of the way.",
-		"equipo": ["espada_corta", "armadura_cuero"],
-		"skills": { "armas_cortas": 1, "esquiva": 1 }
+		"equipo": ["short_sword", "leather_armor"],
+		"skills": { "short_blades": 1, "dodge": 1 }
 	},
 	{
-		"id": "aprendiz",
+		"id": "apprentice",
 		"nombre": "apprentice",
 		"descripcion": "You swept the floors of a hedge wizard's tower until he taught you a few words of power: light, and a spark.",
 		"items": [
-			{ "id": "pergamino_dardo_de_fuego", "cantidad": 2 }
+			{ "id": "scroll_of_fire_dart", "cantidad": 2 }
 		],
-		"skills": { "elementos": 1 },
-		"hechizos": ["luz", "chispa"]
+		"skills": { "elements": 1 },
+		"hechizos": ["light", "kindle"]
 	}
 ]

@@ -81,13 +81,13 @@ beforeEach(() => {
 	Mapa.reiniciar();
 	for (let x = 0; x <= 6; x++) {
 		for (let y = 0; y <= 6; y++) {
-			tile(x, y).terreno = EntidadFactory.obtenerDefinicion('piso_tierra');
+			tile(x, y).terreno = EntidadFactory.obtenerDefinicion('dirt_floor');
 			tile(x, y).actor = null;
 		}
 	}
 	EventManager.reiniciar();
 	Eventos.reiniciar();
-	jugador = EntidadFactory.crearEntidad('jugador');
+	jugador = EntidadFactory.crearEntidad('player');
 	tile(1, 1).actor = jugador;
 	useStore.getState().usarComoPlayer(jugador);
 	useStore.setState({ mirada: null, accionPendiente: null, ventana: null, mensajesConsola: [], partidaTerminada: false });
@@ -129,7 +129,7 @@ describe('la ventana de equipo (EQI-1, EQI-2)', () => {
 	});
 
 	test('elegir la mano principal y la espada | la equipa, consume el turno, cierra y lo dice; elegirla otra vez y Quitar la quita', () => {
-		const espada = darle('espada_corta');
+		const espada = darle('short_sword');
 		renderizar();
 		const turno = jugador.aiComp.proximoTurno;
 		teclear('e');
@@ -154,7 +154,7 @@ describe('la ventana de equipo (EQI-1, EQI-2)', () => {
 	});
 
 	test('con el teclado | la letra de la ranura y la del item', () => {
-		const espada = darle('espada_corta');
+		const espada = darle('short_sword');
 		renderizar();
 		teclear('e');
 
@@ -165,7 +165,7 @@ describe('la ventana de equipo (EQI-1, EQI-2)', () => {
 	});
 
 	test('Escape en la lista de items | vuelve a las ranuras sin cerrar la ventana', () => {
-		darle('espada_corta');
+		darle('short_sword');
 		renderizar();
 		teclear('e');
 		teclear('a');
@@ -185,7 +185,7 @@ describe('la ventana de equipo (EQI-1, EQI-2)', () => {
 	});
 
 	test('con una lanza | la mano secundaria dice que la ocupa y no se puede elegir', () => {
-		Acciones.equipar(jugador, darle('lanza'));
+		Acciones.equipar(jugador, darle('spear'));
 		renderizar();
 		teclear('e');
 
@@ -194,8 +194,8 @@ describe('la ventana de equipo (EQI-1, EQI-2)', () => {
 	});
 
 	test('una ranura ocupada | ofrece los items que van ahí para cambiar', () => {
-		Acciones.equipar(jugador, darle('espada_corta'));
-		const hacha = darle('hacha');
+		Acciones.equipar(jugador, darle('short_sword'));
+		const hacha = darle('axe');
 		renderizar();
 		teclear('e');
 
@@ -210,8 +210,8 @@ describe('la ventana de equipo (EQI-1, EQI-2)', () => {
 	});
 
 	test('cambiar de arma | el mensaje dice lo que se quitó', () => {
-		Acciones.equipar(jugador, darle('escudo_madera'));
-		darle('lanza');
+		Acciones.equipar(jugador, darle('wooden_shield'));
+		darle('spear');
 		renderizar();
 		teclear('e');
 
@@ -226,7 +226,7 @@ describe('la ventana de equipo (EQI-1, EQI-2)', () => {
 describe('la comparación con lo equipado (EQI-4)', () => {
 
 	test('al resaltar la cota de malla | se ve qué cambia: la armadura y la esquiva', () => {
-		darle('cota_malla');
+		darle('chain_mail');
 		renderizar();
 		teclear('e');
 		fireEvent.click(ranura(/Torso/));
@@ -239,7 +239,7 @@ describe('la comparación con lo equipado (EQI-4)', () => {
 	});
 
 	test('un arma | compara el daño con el ataque actual', () => {
-		darle('espada_corta');
+		darle('short_sword');
 		renderizar();
 		teclear('e');
 		fireEvent.click(ranura(/Main hand/));
@@ -252,7 +252,7 @@ describe('la comparación con lo equipado (EQI-4)', () => {
 describe('equipar desde el inventario (EQI-3)', () => {
 
 	test('la acción Equipar | equipa el item y cierra', () => {
-		const cota = darle('armadura_cuero');
+		const cota = darle('leather_armor');
 		renderizar();
 		teclear('i');
 
@@ -296,8 +296,8 @@ describe('el menú de acciones (EQI-1)', () => {
 describe('el ataque y la armadura (EQI-6)', () => {
 
 	test('la ventana de equipo | muestra el ataque con el arma y la armadura con su explicación', () => {
-		Acciones.equipar(jugador, darle('espada_corta'));
-		Acciones.equipar(jugador, darle('armadura_cuero'));
+		Acciones.equipar(jugador, darle('short_sword'));
+		Acciones.equipar(jugador, darle('leather_armor'));
 		renderizar();
 
 		act(() => teclear('e'));
@@ -307,7 +307,7 @@ describe('el ataque y la armadura (EQI-6)', () => {
 	});
 
 	test('el sidebar | no muestra ni el ataque ni la armadura', () => {
-		Acciones.equipar(jugador, darle('espada_corta'));
+		Acciones.equipar(jugador, darle('short_sword'));
 		render(<MemoryRouter><SideBarVC /></MemoryRouter>);
 
 		act(() => sincronizarSidebar());
@@ -330,7 +330,7 @@ describe('lo que lleva un actor (EQI-7)', () => {
 	});
 
 	test('el jugador | no dice lo que lleva', () => {
-		Acciones.equipar(jugador, darle('espada_corta'));
+		Acciones.equipar(jugador, darle('short_sword'));
 
 		expect(describirParaElJugador(jugador.posicion, jugador)).not.toContain('Carries: short sword');
 	});

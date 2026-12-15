@@ -84,7 +84,7 @@ describe('posición inicial del jugador (B5)', () => {
 		RNG.setSemilla(semilla);
 		Mapa.reiniciar();
 		EventManager.reiniciar();
-		const jugador = EntidadFactory.crearEntidad('jugador');
+		const jugador = EntidadFactory.crearEntidad('player');
 
 		crearMundoInicial(jugador);
 
@@ -100,9 +100,9 @@ describe('posición inicial del jugador (B5)', () => {
 		RNG.setSemilla('j0');
 		Mapa.reiniciar();
 		EventManager.reiniciar();
-		const delStore = EntidadFactory.crearEntidad('jugador');
+		const delStore = EntidadFactory.crearEntidad('player');
 		useStore.getState().usarComoPlayer(delStore);
-		const jugador = EntidadFactory.crearEntidad('jugador');
+		const jugador = EntidadFactory.crearEntidad('player');
 
 		crearMundoInicial(jugador);
 
@@ -115,7 +115,7 @@ describe('posición inicial del jugador (B5)', () => {
 		RNG.setSemilla('j0');
 		Mapa.reiniciar();
 		EventManager.reiniciar();
-		const delStore = EntidadFactory.crearEntidad('jugador');
+		const delStore = EntidadFactory.crearEntidad('player');
 		useStore.getState().usarComoPlayer(delStore);
 
 		crearMundoInicial();
@@ -136,7 +136,7 @@ describe('buscarTileLibreCercano', () => {
 
 	test('el tile pedido está libre | lo devuelve', () => {
 		const tile = Mapa.obtenerTile(CENTRO);
-		tile.terreno = EntidadFactory.obtenerDefinicion('piso_tierra');
+		tile.terreno = EntidadFactory.obtenerDefinicion('dirt_floor');
 
 		expect(Mapa.buscarTileLibreCercano(CENTRO)).toBe(tile);
 	});
@@ -144,17 +144,17 @@ describe('buscarTileLibreCercano', () => {
 	test('el tile pedido es pared y hay un piso a dos tiles | devuelve ese piso', () => {
 		// En z = 1 todo es pared.
 		const piso = Mapa.obtenerTile({ ...CENTRO, tx: 7 });
-		piso.terreno = EntidadFactory.obtenerDefinicion('piso_tierra');
+		piso.terreno = EntidadFactory.obtenerDefinicion('dirt_floor');
 
 		expect(Mapa.buscarTileLibreCercano(CENTRO)).toBe(piso);
 	});
 
 	test('el piso más cercano tiene un actor | devuelve el siguiente libre', () => {
 		const ocupado = Mapa.obtenerTile({ ...CENTRO, tx: 6 });
-		ocupado.terreno = EntidadFactory.obtenerDefinicion('piso_tierra');
+		ocupado.terreno = EntidadFactory.obtenerDefinicion('dirt_floor');
 		ocupado.actor = EntidadFactory.crearEntidad('goblin');
 		const libre = Mapa.obtenerTile({ ...CENTRO, tx: 2 });
-		libre.terreno = EntidadFactory.obtenerDefinicion('piso_tierra');
+		libre.terreno = EntidadFactory.obtenerDefinicion('dirt_floor');
 
 		expect(Mapa.buscarTileLibreCercano(CENTRO)).toBe(libre);
 	});
@@ -196,8 +196,8 @@ describe('goblins de la cueva (B1)', () => {
 
 		const ids = EventManager.obtenerActores().filter((actor) => actor.faccion === 'goblins').map((actor) => actor.id);
 		expect(ids.filter((id) => id === 'goblin')).toHaveLength(14);
-		expect(ids.filter((id) => id === 'goblin_arquero')).toHaveLength(4);
-		expect(ids.filter((id) => id === 'goblin_chaman')).toHaveLength(2);
+		expect(ids.filter((id) => id === 'goblin_archer')).toHaveLength(4);
+		expect(ids.filter((id) => id === 'goblin_shaman')).toHaveLength(2);
 	});
 
 });
@@ -230,7 +230,7 @@ describe('mundo inicial', () => {
 	 */
 	function sePuedePasar(terreno: Entidad): boolean {
 		if (!terreno.flags.has('INTRANSITABLE') || terreno.abrir || terreno.cerradura || terreno.tranca) return true;
-		return terreno.id === 'rastrillo_cerrado' || terreno.id === 'derrumbe';
+		return terreno.id === 'portcullis' || terreno.id === 'rubble';
 	}
 
 	/** Los tiles transitables alcanzables desde el tile, caminando en 8 direcciones y abriendo puertas (con un tope). */
@@ -256,7 +256,7 @@ describe('mundo inicial', () => {
 		RNG.setSemilla(semilla);
 		Mapa.reiniciar();
 		EventManager.reiniciar();
-		jugador = EntidadFactory.crearEntidad('jugador');
+		jugador = EntidadFactory.crearEntidad('player');
 		crearMundoInicial(jugador);
 	}
 
@@ -292,12 +292,12 @@ describe('mundo inicial', () => {
 		// Con esta semilla, el terreno alrededor del jugador es tierra.
 		const semilla = SEMILLAS.find((s) => {
 			RNG.setSemilla(s);
-			return crearChunk({ cx: 0, cy: 0, cz: 0 }).obtenerTile({ tx: 12, ty: 12 }).terreno.id === 'piso_tierra';
+			return crearChunk({ cx: 0, cy: 0, cz: 0 }).obtenerTile({ tx: 12, ty: 12 }).terreno.id === 'dirt_floor';
 		});
 		expect(semilla).toBeDefined();
 		crearMundo(semilla);
 
-		expect(Mapa.obtenerTile(jugador.posicion).terreno.id).toBe('piso_tierra');
+		expect(Mapa.obtenerTile(jugador.posicion).terreno.id).toBe('dirt_floor');
 	});
 
 	test.each(SEMILLAS)('semilla %s | la entrada de la cueva está 4 chunks al norte de (0,0) y lleva a la cueva con los goblins', (semilla) => {
@@ -325,9 +325,9 @@ describe('mundo inicial', () => {
 		const { x, y } = obtenerGlobal(bajada.posicion);
 		const subida = tileGlobal(x, y, 1);
 		expect(subida.feature?.flags.has('SUBIDA')).toBe(true);
-		expect(subida.terreno.id).toBe('piso_ladrillo');
+		expect(subida.terreno.id).toBe('brick_floor');
 		// Al menos 12 habitaciones de 3×3 por dentro, conectadas por puertas.
-		const pisosDelDungeon = alcanzables(subida).filter((tile) => tile.terreno.id === 'piso_ladrillo');
+		const pisosDelDungeon = alcanzables(subida).filter((tile) => tile.terreno.id === 'brick_floor');
 		expect(pisosDelDungeon.length).toBeGreaterThanOrEqual(12 * 9);
 	});
 
@@ -337,15 +337,15 @@ describe('mundo inicial', () => {
 		const terrenos = new Set(tiles.map((tile) => tile.terreno.id));
 		const x = 12 - (4 * TAMAÑO_CHUNK);
 
-		expect(tileGlobal(x, 14, 0).terreno.id).toBe('puerta_mausoleo_con_llave');
-		const llave = tiles.find((tile) => tile.items.some((item) => item.id === 'llave_mausoleo'));
-		expect(llave.feature?.id).toBe('tumba');
-		expect(terrenos).toContain('rastrillo_cerrado');
-		expect(tiles.some((tile) => tile.feature?.id === 'palanca_arriba')).toBe(true);
+		expect(tileGlobal(x, 14, 0).terreno.id).toBe('locked_mausoleum_door');
+		const llave = tiles.find((tile) => tile.items.some((item) => item.id === 'mausoleum_key'));
+		expect(llave.feature?.id).toBe('grave');
+		expect(terrenos).toContain('portcullis');
+		expect(tiles.some((tile) => tile.feature?.id === 'lever_up')).toBe(true);
 		expect(tiles.some((tile) => tile.terreno.tranca && tile.posicion.cz === 1)).toBe(true);
-		const derrumbes = tiles.filter((tile) => tile.terreno.id === 'derrumbe' && tile.posicion.cz === 1);
+		const derrumbes = tiles.filter((tile) => tile.terreno.id === 'rubble' && tile.posicion.cz === 1);
 		expect(derrumbes.length).toBeGreaterThanOrEqual(1);
-		expect(tiles.some((tile) => tile.posicion.cz === 1 && tile.items.some((item) => item.id === 'pata_de_cabra'))).toBe(true);
+		expect(tiles.some((tile) => tile.posicion.cz === 1 && tile.items.some((item) => item.id === 'crowbar'))).toBe(true);
 	});
 
 	test.each(SEMILLAS)('semilla %s | los libros: el manual en el dungeon, el herbario sobre el altar y el patrón junto a la pata de cabra (APC-4 de specs/archivo/aprender-recetas.md)', (semilla) => {
@@ -353,16 +353,16 @@ describe('mundo inicial', () => {
 		const tiles = Mapa.obtenerChunksGenerados().flatMap((chunk) => chunk.obtenerTiles());
 		const con = (id: string): Tile[] => tiles.filter((tile) => tile.items.some((item) => item.id === id));
 
-		const manual = con('libro_flecheria');
+		const manual = con('fletchers_handbook');
 		expect(manual).toHaveLength(1);
 		expect(manual[0].posicion.cz).toBe(1);
-		expect(manual[0].terreno.id).toBe('piso_ladrillo');
-		const herbario = con('libro_herbolaria');
+		expect(manual[0].terreno.id).toBe('brick_floor');
+		const herbario = con('herbal');
 		expect(herbario).toHaveLength(1);
 		expect(herbario[0].feature?.id).toBe('altar');
-		const patron = con('patron_armadura_cuero');
+		const patron = con('leather_armor_pattern');
 		expect(patron).toHaveLength(1);
-		expect(patron[0].items.map((item) => item.id)).toContain('pata_de_cabra');
+		expect(patron[0].items.map((item) => item.id)).toContain('crowbar');
 	});
 
 	test.each(SEMILLAS)('semilla %s | el cementerio está 4 chunks al oeste del jugador y su cripta tiene a los no muertos', (semilla) => {
@@ -371,11 +371,11 @@ describe('mundo inicial', () => {
 		const x = 12 - (4 * TAMAÑO_CHUNK);
 		const bajada = tileGlobal(x, 12, 0);
 		expect(bajada.feature?.flags.has('BAJADA')).toBe(true);
-		expect(tileGlobal(x - 10, 12, 0).terreno.id).toBe('reja_hierro');
+		expect(tileGlobal(x - 10, 12, 0).terreno.id).toBe('iron_fence');
 		const subida = tileGlobal(x, 12, 1);
 		expect(subida.feature?.flags.has('SUBIDA')).toBe(true);
 		const cripta = new Set(alcanzables(subida));
-		const noMuertos = EventManager.obtenerActores().filter((actor) => actor.id === 'esqueleto' || actor.id === 'zombi');
+		const noMuertos = EventManager.obtenerActores().filter((actor) => actor.id === 'skeleton' || actor.id === 'zombie');
 		expect(noMuertos.length).toBeGreaterThan(6);
 		noMuertos.forEach((actor) => expect(cripta.has(Mapa.obtenerTile(actor.posicion))).toBe(true));
 	});

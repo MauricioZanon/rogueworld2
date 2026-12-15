@@ -43,7 +43,7 @@ function aldeano(): Entidad {
 	const actor = new Entidad('aldeano_prueba', Tipo.ACTOR);
 	actor.nombreComp = { nombre: 'villager' };
 	actor.renderComp = { simbolo: 'v', colorSimbolo: '#fff' };
-	actor.faccion = 'aldeanos';
+	actor.faccion = 'villagers';
 	actor.statsComp = { base: { STR: 5, DEX: 5, INT: 5, CUN: 5, WIS: 5, CON: 2 }, salud: { actual: 10, regeneracion: 0 } };
 	return actor;
 }
@@ -70,12 +70,12 @@ beforeEach(() => {
 	Mapa.reiniciar();
 	for (let x = 0; x <= 6; x++) {
 		for (let y = 0; y <= 6; y++) {
-			tile(x, y).terreno = EntidadFactory.obtenerDefinicion('piso_tierra');
+			tile(x, y).terreno = EntidadFactory.obtenerDefinicion('dirt_floor');
 			tile(x, y).actor = null;
 		}
 	}
 	EventManager.reiniciar();
-	jugador = EntidadFactory.crearEntidad('jugador');
+	jugador = EntidadFactory.crearEntidad('player');
 	tile(1, 1).actor = jugador;
 	useStore.getState().usarComoPlayer(jugador);
 	useStore.setState({ mirada: null, accionPendiente: null, ventana: null, tooltip: null, mensajesConsola: [] });
@@ -124,17 +124,17 @@ describe('clic izquierdo: la acción por defecto (MOUSE-1)', () => {
 	});
 
 	test('en una puerta cerrada adyacente | la abre', () => {
-		tile(1, 0).terreno = EntidadFactory.obtenerDefinicion('puerta_cerrada');
+		tile(1, 0).terreno = EntidadFactory.obtenerDefinicion('closed_door');
 		calcularFOV(jugador);
 
 		PlayerViewController.resolverClick(tile(1, 0));
 
-		expect(tile(1, 0).terreno.id).toBe('puerta_abierta');
+		expect(tile(1, 0).terreno.id).toBe('open_door');
 		expect(jugador.posicion).toEqual(tile(1, 1).posicion);
 	});
 
 	test('en el tile del jugador con un item | lo recoge', () => {
-		const daga = EntidadFactory.crearItem('daga_oxidada');
+		const daga = EntidadFactory.crearItem('rusty_dagger');
 		tile(1, 1).agregarItem(daga);
 
 		PlayerViewController.resolverClick(tile(1, 1));
@@ -143,7 +143,7 @@ describe('clic izquierdo: la acción por defecto (MOUSE-1)', () => {
 	});
 
 	test('en una pared adyacente | "No puedes pasar." y el turno no se consume', () => {
-		tile(0, 0).terreno = EntidadFactory.obtenerDefinicion('pared_piedra');
+		tile(0, 0).terreno = EntidadFactory.obtenerDefinicion('stone_wall');
 		calcularFOV(jugador);
 		const turno = jugador.aiComp.proximoTurno;
 
@@ -171,7 +171,7 @@ describe('clic izquierdo: la acción por defecto (MOUSE-1)', () => {
 	});
 
 	test('fuera del turno del jugador | no hace nada (MOUSE-4)', () => {
-		const daga = EntidadFactory.crearItem('daga_oxidada');
+		const daga = EntidadFactory.crearItem('rusty_dagger');
 		tile(1, 1).agregarItem(daga);
 		const goblin = goblinQuieto();
 		tile(5, 5).actor = goblin;
@@ -191,7 +191,7 @@ describe('clic izquierdo: la acción por defecto (MOUSE-1)', () => {
 	});
 
 	test('con la partida terminada | no hace nada (MOUSE-4)', () => {
-		const daga = EntidadFactory.crearItem('daga_oxidada');
+		const daga = EntidadFactory.crearItem('rusty_dagger');
 		tile(1, 1).agregarItem(daga);
 		EventManager.terminarPartida();
 
@@ -255,7 +255,7 @@ describe('clic derecho: el menú contextual (MOUSE-2)', () => {
 		fireEvent.click(within(menu()).getByRole('option', { name: /Attack/ }));
 		fireEvent.click(screen.getByRole('button', { name: /Yes/ }));
 
-		expect(jugador.reputacion).toEqual({ aldeanos: -50 });
+		expect(jugador.reputacion).toEqual({ villagers: -50 });
 	});
 
 	test('el título | es la primera línea de lo que el jugador sabe del tile', () => {
@@ -279,7 +279,7 @@ describe('clic derecho: el menú contextual (MOUSE-2)', () => {
 	});
 
 	test('elegir "Pick up" en el tile del jugador | lo recoge y cierra el menú; muestra la tecla del comando', () => {
-		const daga = EntidadFactory.crearItem('daga_oxidada');
+		const daga = EntidadFactory.crearItem('rusty_dagger');
 		tile(1, 1).agregarItem(daga);
 		renderizar();
 		abrirMenu(1, 1);

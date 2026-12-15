@@ -50,11 +50,11 @@ beforeEach(() => {
 	Eventos.reiniciar();
 	for (let x = 0; x <= 8; x++) {
 		for (let y = 0; y <= 4; y++) {
-			tile(x, y).terreno = EntidadFactory.obtenerDefinicion('piso_tierra');
+			tile(x, y).terreno = EntidadFactory.obtenerDefinicion('dirt_floor');
 			tile(x, y).actor = null;
 		}
 	}
-	jugador = EntidadFactory.crearEntidad('jugador');
+	jugador = EntidadFactory.crearEntidad('player');
 	tile(1, 1).actor = jugador;
 	calcularFOV(jugador);
 	Actividades.empezar(jugador, 'descansar', { duracion: 10 * MINUTO });

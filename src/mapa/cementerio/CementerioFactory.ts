@@ -44,8 +44,8 @@ const DISTANCIA_DEL_RASTRILLO = RADIO_SALA + 1;
 const CANTIDAD_HUESOS = 10;
 /** Lo que guardan los sarcófagos que guardan algo (CTX-6 de `specs/archivo/contenedores.md`), por su orden: se alternan. */
 const CONTENIDO_DE_LOS_SARCOFAGOS: { id: IdEntidad; cantidad: number }[] = [
-	{ id: 'moneda', cantidad: 5 },
-	{ id: 'hueso', cantidad: 1 },
+	{ id: 'coin', cantidad: 5 },
+	{ id: 'bone', cantidad: 1 },
 ];
 
 type Celda = { i: number, j: number };
@@ -104,17 +104,17 @@ export default class CementerioFactory {
 				const enLaCerca = dx === x0 || dx === x1 || dy === y0 || dy === y1;
 				const adentro = dx > x0 && dx < x1 && dy > y0 && dy < y1;
 				if (enLaCerca) {
-					tile.terreno = this.definicion(dx === 0 && dy === y1 ? 'piso_tierra' : 'reja_hierro');
+					tile.terreno = this.definicion(dx === 0 && dy === y1 ? 'dirt_floor' : 'iron_fence');
 				} else if (adentro) {
-					tile.terreno = this.definicion('piso_pasto');
+					tile.terreno = this.definicion('grass_floor');
 				} else if (tile.terreno.flags.has('INTRANSITABLE')) {
-					tile.terreno = this.definicion('piso_pasto');
+					tile.terreno = this.definicion('grass_floor');
 				}
 			}
 		}
 		// El sendero de tierra, del portón a la puerta del mausoleo.
 		for (let dy = RADIO_MAUSOLEO + 1; dy < y1; dy++) {
-			this.superficie(0, dy).terreno = this.definicion('piso_tierra');
+			this.superficie(0, dy).terreno = this.definicion('dirt_floor');
 		}
 		this.crearMausoleo();
 		this.crearTumbas();
@@ -127,12 +127,12 @@ export default class CementerioFactory {
 			for (let dy = -r; dy <= r; dy++) {
 				const esPared = Math.abs(dx) === r || Math.abs(dy) === r;
 				const esPuerta = dx === 0 && dy === r;
-				let terreno: IdEntidad = esPared ? 'pared_piedra' : 'piso_piedra';
-				if (esPuerta) terreno = 'puerta_mausoleo_con_llave';
+				let terreno: IdEntidad = esPared ? 'stone_wall' : 'stone_floor';
+				if (esPuerta) terreno = 'locked_mausoleum_door';
 				this.superficie(dx, dy).terreno = this.definicion(terreno);
 			}
 		}
-		this.superficie(0, 0).feature = this.definicion('escalera_bajada');
+		this.superficie(0, 0).feature = this.definicion('downstairs');
 	}
 
 	private crearTumbas(): void {
@@ -140,7 +140,7 @@ export default class CementerioFactory {
 			FILAS_TUMBAS.forEach((dy) => {
 				if (RNG.getRandom() < CHANCE_TUMBA) {
 					const tile = this.superficie(dx, dy);
-					tile.feature = this.definicion('tumba');
+					tile.feature = this.definicion('grave');
 					this.tumbas.push(tile);
 				}
 			});
@@ -150,7 +150,7 @@ export default class CementerioFactory {
 	/** La llave del mausoleo, sobre la tumba del medio de la lista (sin azar) o, si no hay tumbas, en el portón. */
 	private ponerLlave(): void {
 		this.llave = this.tumbas[Math.floor(this.tumbas.length / 2)] ?? this.superficie(0, CERCA.y1);
-		this.llave.agregarItem(EntidadFactory.crearItem('llave_mausoleo'));
+		this.llave.agregarItem(EntidadFactory.crearItem('mausoleum_key'));
 	}
 
 	// --- Cripta ---
@@ -163,7 +163,7 @@ export default class CementerioFactory {
 		celdas.forEach((celda) => this.excavar(this.centro(celda)));
 		conexiones.forEach(([a, b]) => this.excavarPasillo(a, b));
 		this.excavarSala(this.centro(inicio));
-		this.cripta(0, 0).feature = this.definicion('escalera_subida');
+		this.cripta(0, 0).feature = this.definicion('upstairs');
 
 		const fondo = this.buscarCeldaMasLejana(inicio, celdas, conexiones);
 		if (fondo) {
@@ -190,7 +190,7 @@ export default class CementerioFactory {
 			for (let dy = -r; dy <= r; dy++) {
 				const tile = this.cripta(dx, dy);
 				if (tile.terreno.flags.has('INTRANSITABLE')) {
-					tile.terreno = this.definicion('pared_piedra');
+					tile.terreno = this.definicion('stone_wall');
 				}
 			}
 		}
@@ -270,7 +270,7 @@ export default class CementerioFactory {
 			const dx = centro.dx + (DISTANCIA_DEL_RASTRILLO * Math.sign(hacia.dx - centro.dx));
 			const dy = centro.dy + (DISTANCIA_DEL_RASTRILLO * Math.sign(hacia.dy - centro.dy));
 			const tile = this.cripta(dx, dy);
-			tile.terreno = this.definicion('rastrillo_cerrado');
+			tile.terreno = this.definicion('portcullis');
 			this.rastrillos.push(tile);
 		});
 	}
@@ -290,7 +290,7 @@ export default class CementerioFactory {
 		});
 		const { dx, dy } = elegida ? this.centro(elegida) : { dx: this.centro(inicio).dx + 1, dy: this.centro(inicio).dy };
 		this.palanca = this.cripta(dx, dy);
-		this.palanca.feature = this.definicion('palanca_arriba');
+		this.palanca.feature = this.definicion('lever_up');
 	}
 
 	private excavarPasillo(a: Celda, b: Celda): void {
@@ -327,7 +327,7 @@ export default class CementerioFactory {
 			const nicho = { dx: pasillo.dx + (lado * pasoY), dy: pasillo.dy + (lado * pasoX) };
 			if (this.cabeNicho(nicho, pasillo)) {
 				const tile = this.excavar(nicho);
-				tile.feature = this.definicion('sarcofago');
+				tile.feature = this.definicion('sarcophagus');
 				this.nichos.push(tile);
 			}
 		});
@@ -346,7 +346,7 @@ export default class CementerioFactory {
 		const candidatos = Array.from(this.pisosCripta).filter((tile) => !tile.feature && !tile.terreno.flags.has('INTRANSITABLE'));
 		for (let i = 0; i < CANTIDAD_HUESOS && candidatos.length; i++) {
 			const [tile] = candidatos.splice(RNG.getRandomHasta(candidatos.length), 1);
-			tile.feature = this.definicion('huesos');
+			tile.feature = this.definicion('pile_of_bones');
 		}
 	}
 
@@ -354,21 +354,21 @@ export default class CementerioFactory {
 	private poblarOsario(): void {
 		if (!this.osario) return;
 		this.osario.feature = this.definicion('altar');
-		this.osario.agregarItem(EntidadFactory.crearItem('espada_corta'));
+		this.osario.agregarItem(EntidadFactory.crearItem('short_sword'));
 		// Y el herbario, que enseña la cataplasma de milenrama (APC-4 de `specs/archivo/aprender-recetas.md`).
-		this.osario.agregarItem(EntidadFactory.crearItem('libro_herbolaria'));
+		this.osario.agregarItem(EntidadFactory.crearItem('herbal'));
 		const { x, y } = obtenerGlobal(this.osario.posicion);
 		const alrededor = Array.from(this.pisosCripta).filter((tile) => {
 			const otro = obtenerGlobal(tile.posicion);
 			return tile !== this.osario && Math.max(Math.abs(otro.x - x), Math.abs(otro.y - y)) <= RADIO_SALA;
 		});
-		this.colocarActores('esqueleto', alrededor, ESQUELETOS_EN_EL_OSARIO);
+		this.colocarActores('skeleton', alrededor, ESQUELETOS_EN_EL_OSARIO);
 	}
 
 	private poblarNichos(): void {
 		this.nichos.forEach((nicho, i) => {
 			if (RNG.getRandom() < this.preferencias.chanceEsqueletoEnNicho) {
-				this.colocarActores('esqueleto', [nicho], 1);
+				this.colocarActores('skeleton', [nicho], 1);
 			}
 			// Uno de cada tres sarcófagos guarda algo (CTX-6 de `specs/archivo/contenedores.md`): por su orden, sin azar.
 			if (i % 3 === 0) {
@@ -384,7 +384,7 @@ export default class CementerioFactory {
 			const { x, y } = obtenerGlobal(tile.posicion);
 			return Math.max(Math.abs(x - this.entrada.x), Math.abs(y - this.entrada.y)) > RADIO_SALA;
 		});
-		this.colocarActores('zombi', lejosDeLaEntrada, this.preferencias.cantidadZombis);
+		this.colocarActores('zombie', lejosDeLaEntrada, this.preferencias.cantidadZombis);
 	}
 
 	/**
@@ -411,7 +411,7 @@ export default class CementerioFactory {
 	private excavar({ dx, dy }: Relativa): Tile {
 		const tile = this.cripta(dx, dy);
 		if (!tile.terreno.flags.has('PISO')) {
-			tile.terreno = this.definicion('piso_piedra');
+			tile.terreno = this.definicion('stone_floor');
 		}
 		this.pisosCripta.add(tile);
 		return tile;

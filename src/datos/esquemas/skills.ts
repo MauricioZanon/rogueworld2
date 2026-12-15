@@ -8,7 +8,7 @@ const STATS = [...ATRIBUTOS, ...STATS_DERIVADOS] as const;
 
 /**
  * Cuándo da una skill su bonificación (ver `entidades/skills/bonificaciones.ts`):
- * - `ataque`: si es la skill con la que ataca (la del arma de la mano principal o, sin arma, `desarmado`).
+ * - `ataque`: si es la skill con la que ataca (la del arma de la mano principal o, sin arma, `unarmed`).
  * - `equipo`: si tiene puesto un item de esa skill (un escudo).
  * - `siempre`: siempre (la esquiva).
  * - `crafteo`: si craftea una receta de esa skill (ver `vistaDelCrafteo` en `entidades/crafteo/crafteo.ts`).

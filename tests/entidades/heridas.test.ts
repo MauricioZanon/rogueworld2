@@ -40,12 +40,12 @@ beforeEach(() => {
 	RNG.setSemilla('heridas');
 	EventManager.reiniciar();
 	Eventos.reiniciar();
-	jugador = EntidadFactory.crearEntidad('jugador');
+	jugador = EntidadFactory.crearEntidad('player');
 	goblin = yaLoDescubrio(EntidadFactory.crearEntidad('goblin'));
 	new Tile({ cx: 0, cy: 0, cz: 1, tx: 1, ty: 1 }).actor = jugador;
 	tileDelGoblin = new Tile({ cx: 0, cy: 0, cz: 1, tx: 2, ty: 1 });
 	tileDelGoblin.actor = goblin;
-	armar(jugador, 'daga_oxidada');
+	armar(jugador, 'rusty_dagger');
 });
 
 describe('un golpe que hiere (HERC-1 a HERC-3)', () => {
@@ -56,8 +56,8 @@ describe('un golpe que hiere (HERC-1 a HERC-3)', () => {
 
 		Acciones.atacar(jugador, tileDelGoblin, dadosFijos({ tirada: 2, herida: 0 }));
 
-		expect(ids(goblin)).toEqual(['sangrado', 'herida']);
-		expect(ataques[0].efectos).toEqual(['sangrado', 'herida']);
+		expect(ids(goblin)).toEqual(['bleeding', 'wounded']);
+		expect(ataques[0].efectos).toEqual(['bleeding', 'wounded']);
 	});
 
 	test('con una tirada de herida que no entra | no hiere', () => {
@@ -75,7 +75,7 @@ describe('un golpe que hiere (HERC-1 a HERC-3)', () => {
 
 		const resultado = resolverAtaque(jugador, goblin, dados);
 
-		expect(resultado.efectos).toEqual(['sangrado', 'herida']);
+		expect(resultado.efectos).toEqual(['bleeding', 'wounded']);
 		expect(tiradas).toEqual([]);
 	});
 
@@ -87,7 +87,7 @@ describe('un golpe que hiere (HERC-1 a HERC-3)', () => {
 		Stats.agregarModificador(goblin, { fuente: 'test', nombre: 'test', stat: 'armadura', tipo: 'suma', valor: 20 });
 		expect(resolverAtaque(jugador, goblin, { ...delRng, acierto: () => 0 }).efectos).toEqual([]);
 		Stats.quitarModificadores(goblin, 'test');
-		armar(jugador, 'garrote');
+		armar(jugador, 'club');
 		expect(resolverAtaque(jugador, goblin, { ...delRng, acierto: () => 0 }).efectos).toEqual([]);
 		expect(RNG.obtenerEstado()).toEqual(antes);
 	});
@@ -103,7 +103,7 @@ describe('un golpe que hiere (HERC-1 a HERC-3)', () => {
 	});
 
 	test('la mordida de un zombi | contagia la fiebre de tumba', () => {
-		const zombi = EntidadFactory.crearEntidad('zombi');
+		const zombi = EntidadFactory.crearEntidad('zombie');
 		tileDelGoblin.actor = null;
 		tileDelGoblin.actor = zombi;
 		const tileDelJugador = new Tile({ cx: 0, cy: 0, cz: 1, tx: 1, ty: 1 });
@@ -112,19 +112,19 @@ describe('un golpe que hiere (HERC-1 a HERC-3)', () => {
 
 		Acciones.atacar(zombi, tileDelJugador, dadosFijos({ tirada: 2, herida: 0 }));
 
-		expect(ids(jugador)).toEqual(['fiebre_de_tumba']);
+		expect(ids(jugador)).toEqual(['feverish']);
 	});
 
 	test('una flecha y una lanza arrojada | también hieren', () => {
-		const arco = EntidadFactory.crearEntidad('goblin_arquero');
+		const arco = EntidadFactory.crearEntidad('goblin_archer');
 		new Tile({ cx: 0, cy: 0, cz: 1, tx: 5, ty: 1 }).actor = arco;
 
 		const disparo = { ataque: ataqueADistancia(arco), distancia: 4 };
-		const lanza = EntidadFactory.crearItem('lanza');
+		const lanza = EntidadFactory.crearItem('spear');
 
-		expect(resolverAtaque(arco, jugador, dadosFijos({ tirada: 3, herida: 0 }), disparo).efectos).toEqual(['sangrado', 'herida']);
+		expect(resolverAtaque(arco, jugador, dadosFijos({ tirada: 3, herida: 0 }), disparo).efectos).toEqual(['bleeding', 'wounded']);
 		expect(ataqueArrojando(lanza).alGolpear).toEqual(lanza.arrojadizoComp.alGolpear);
-		expect(ataqueArrojando(EntidadFactory.crearItem('piedra')).alGolpear).toBeUndefined();
+		expect(ataqueArrojando(EntidadFactory.crearItem('stone')).alGolpear).toBeUndefined();
 	});
 
 });
@@ -132,7 +132,7 @@ describe('un golpe que hiere (HERC-1 a HERC-3)', () => {
 describe('el sangrado y la herida con el tiempo (HERC-4)', () => {
 
 	test('sangrar 3 minutos | quita 9 de vida y después termina', () => {
-		Efectos.aplicar(jugador, 'sangrado');
+		Efectos.aplicar(jugador, 'bleeding');
 		const vida = jugador.statsComp.salud.actual;
 
 		Efectos.avanzar(jugador, 3 * MINUTO);
@@ -142,9 +142,9 @@ describe('el sangrado y la herida con el tiempo (HERC-4)', () => {
 	});
 
 	test('una venda | corta el sangrado', () => {
-		Efectos.aplicar(jugador, 'sangrado');
+		Efectos.aplicar(jugador, 'bleeding');
 
-		expect(Acciones.usar(jugador, jugador.inventarioComp.items.find((item) => item.id === 'venda'))).toBe(true);
+		expect(Acciones.usar(jugador, jugador.inventarioComp.items.find((item) => item.id === 'bandage'))).toBe(true);
 
 		expect(ids(jugador)).toEqual([]);
 	});
@@ -154,23 +154,23 @@ describe('el sangrado y la herida con el tiempo (HERC-4)', () => {
 		const terminados: string[] = [];
 		Eventos.suscribir('efectoEvoluciono', ({ efecto, siguiente }) => evoluciones.push(`${ efecto.id }>${ siguiente.id }`));
 		Eventos.suscribir('efectoTerminado', ({ efecto }) => terminados.push(efecto.id));
-		Efectos.aplicar(jugador, 'herida');
+		Efectos.aplicar(jugador, 'wounded');
 		const constitucion = Stats.valor(jugador, 'CON');
 
 		Efectos.avanzar(jugador, HORA);
 
-		expect(ids(jugador)).toEqual(['infeccion']);
+		expect(ids(jugador)).toEqual(['infected']);
 		expect(Stats.valor(jugador, 'CON')).toBe(constitucion - 2);
 		Efectos.avanzar(jugador, 12 * HORA);
-		expect(ids(jugador)).toEqual(['septicemia']);
+		expect(ids(jugador)).toEqual(['septic']);
 		expect(Stats.valor(jugador, 'CON')).toBe(constitucion - 4);
-		expect(evoluciones).toEqual(['herida>infeccion', 'infeccion>septicemia']);
+		expect(evoluciones).toEqual(['wounded>infected', 'infected>septic']);
 		expect(terminados).toEqual([]);
 	});
 
 	test('la milenrama | quita la herida, que ya no evoluciona', () => {
-		Efectos.aplicar(jugador, 'herida');
-		const milenrama = EntidadFactory.crearItem('milenrama');
+		Efectos.aplicar(jugador, 'wounded');
+		const milenrama = EntidadFactory.crearItem('sprig_of_yarrow');
 		agregarAlInventario(jugador, milenrama);
 
 		Acciones.usar(jugador, milenrama);
@@ -180,17 +180,17 @@ describe('el sangrado y la herida con el tiempo (HERC-4)', () => {
 	});
 
 	test('2 h de una vez (un actor que se pone al día) | pasa a la infección y la infección ya lleva 1 h', () => {
-		Efectos.aplicar(goblin, 'herida');
+		Efectos.aplicar(goblin, 'wounded');
 
 		Efectos.avanzar(goblin, 2 * HORA);
 
-		expect(Efectos.activos(goblin)).toEqual([expect.objectContaining({ id: 'infeccion', restante: 11 * HORA })]);
+		expect(Efectos.activos(goblin)).toEqual([expect.objectContaining({ id: 'infected', restante: 11 * HORA })]);
 	});
 
 	test('la septicemia | mata con el tiempo, con su causa', () => {
 		const muertes: EventosDeJuego['muerte'][] = [];
 		Eventos.suscribir('muerte', (datos) => muertes.push(datos));
-		Efectos.aplicar(goblin, 'septicemia');
+		Efectos.aplicar(goblin, 'septic');
 
 		Efectos.avanzar(goblin, 2 * HORA);
 
@@ -198,15 +198,15 @@ describe('el sangrado y la herida con el tiempo (HERC-4)', () => {
 	});
 
 	test('guardar y cargar | conserva la herida con su tiempo, y vence a la misma hora', () => {
-		Efectos.aplicar(jugador, 'herida');
+		Efectos.aplicar(jugador, 'wounded');
 		Efectos.avanzar(jugador, 20 * MINUTO);
 
 		const copia = deserializar(JSON.parse(JSON.stringify(serializar(jugador))));
 		Efectos.avanzar(copia, 40 * MINUTO - 1);
-		expect(ids(copia)).toEqual(['herida']);
+		expect(ids(copia)).toEqual(['wounded']);
 		Efectos.avanzar(copia, 1);
 
-		expect(ids(copia)).toEqual(['infeccion']);
+		expect(ids(copia)).toEqual(['infected']);
 	});
 
 });
@@ -214,9 +214,9 @@ describe('el sangrado y la herida con el tiempo (HERC-4)', () => {
 describe('no se descansa sangrando (HERC-5)', () => {
 
 	test('sangrando | no se puede descansar ni dormir, con el motivo', () => {
-		Efectos.aplicar(jugador, 'sangrado');
+		Efectos.aplicar(jugador, 'bleeding');
 		jugador.statsComp.salud.actual = 10;
-		jugador.carencias.cansancio = 1000;
+		jugador.carencias.fatigue = 1000;
 
 		expect(Actividades.motivoParaEmpezar(jugador, 'descansar')).toBe('You can\'t rest while you\'re bleeding.');
 		expect(Actividades.motivoParaEmpezar(jugador, 'descansar', { duracion: MINUTO })).toBe('You can\'t rest while you\'re bleeding.');
@@ -224,7 +224,7 @@ describe('no se descansa sangrando (HERC-5)', () => {
 	});
 
 	test('con la herida pero sin sangrar | se puede descansar', () => {
-		Efectos.aplicar(jugador, 'herida');
+		Efectos.aplicar(jugador, 'wounded');
 		jugador.statsComp.salud.actual = 10;
 
 		expect(Actividades.motivoParaEmpezar(jugador, 'descansar')).toBeUndefined();
@@ -233,11 +233,11 @@ describe('no se descansa sangrando (HERC-5)', () => {
 	test('descansando, empieza a sangrar y se pausa | no se puede retomar hasta vendarse', () => {
 		jugador.statsComp.salud.actual = 10;
 		Actividades.empezar(jugador, 'descansar');
-		Efectos.aplicar(jugador, 'sangrado');
+		Efectos.aplicar(jugador, 'bleeding');
 		Actividades.interrumpir(jugador, 'you are losing health');
 
 		expect(Actividades.motivoParaRetomar(jugador)).toBe('You can\'t rest while you\'re bleeding.');
-		Efectos.quitar(jugador, 'sangrado');
+		Efectos.quitar(jugador, 'bleeding');
 		expect(Actividades.motivoParaRetomar(jugador)).toBeUndefined();
 	});
 
@@ -246,11 +246,11 @@ describe('no se descansa sangrando (HERC-5)', () => {
 describe('la IA se cura las heridas (HERC-6)', () => {
 
 	test('un goblin que sangra y lleva una venda | la elige para curarse', () => {
-		Efectos.aplicar(goblin, 'sangrado');
-		agregarAlInventario(goblin, EntidadFactory.crearItem('venda'));
+		Efectos.aplicar(goblin, 'bleeding');
+		agregarAlInventario(goblin, EntidadFactory.crearItem('bandage'));
 
 		expect(necesitaCura(goblin)).toBe(true);
-		expect(itemParaCurar(goblin, goblin)?.id).toBe('venda');
+		expect(itemParaCurar(goblin, goblin)?.id).toBe('bandage');
 	});
 
 });

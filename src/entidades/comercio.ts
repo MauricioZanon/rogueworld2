@@ -8,11 +8,11 @@ import { Stats } from './stats/stats';
 
 /**
  * El comercio (spec `specs/archivo/aldeas-npc-y-comercio.md`, punto 4): lo que vale cada item, lo que cobra y paga un mercader y por qué
- * no se puede comprar o vender algo. Se paga con monedas (el item `moneda`), que se llevan en el inventario. Sin
+ * no se puede comprar o vender algo. Se paga con monedas (el item `coin`), que se llevan en el inventario. Sin
  * dependencias de `Acciones`: lo usan las acciones (`acciones/Comerciar.ts`), los maestros y la vista.
  */
 
-export const ID_MONEDA = 'moneda';
+export const ID_MONEDA = 'coin';
 
 export function esMoneda(item: Item): boolean {
 	return item.id === ID_MONEDA;

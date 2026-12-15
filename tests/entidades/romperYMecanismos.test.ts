@@ -57,8 +57,8 @@ beforeEach(() => {
 	Eventos.reiniciar();
 	EventManager.reiniciar();
 	excavarArea(0, 0, 40, 20);
-	puerta = poner(10, 9, 'puerta_cerrada');
-	jugador = EntidadFactory.crearEntidad('jugador');
+	puerta = poner(10, 9, 'closed_door');
+	jugador = EntidadFactory.crearEntidad('player');
 	jugador.inventarioComp.items.length = 0;
 	tile(10, 10).actor = jugador;
 	calcularFOV(jugador);
@@ -73,7 +73,7 @@ describe('romper (ROM-1, ROM-2, ROM-5)', () => {
 	test('con STR 10 tarda 60 s en romper una puerta común y 20 s con un hacha', () => {
 		expect(duracionDeRomper(jugador, puerta.terreno.romper)).toBe(60000);
 
-		darle('hacha');
+		darle('axe');
 
 		expect(duracionDeRomper(jugador, puerta.terreno.romper)).toBe(20000);
 	});
@@ -87,8 +87,8 @@ describe('romper (ROM-1, ROM-2, ROM-5)', () => {
 	});
 
 	test('la pared de madera también se rompe; la de tierra, no', () => {
-		poner(11, 9, 'pared_madera');
-		poner(9, 9, 'pared_tierra');
+		poner(11, 9, 'wooden_wall');
+		poner(9, 9, 'dirt_wall');
 
 		expect(buscarAccion(jugador, tile(11, 9), 'romper').texto).toBe('Break down the wooden wall');
 		expect(buscarAccion(jugador, tile(9, 9), 'romper').motivo).toBe('That can\'t be broken.');
@@ -103,8 +103,8 @@ describe('romper (ROM-1, ROM-2, ROM-5)', () => {
 		expect(ejecutarAccion(jugador, puerta, 'romper')).toBe(true);
 		avanzarMientrasHaga();
 
-		expect(puerta.terreno.id).toBe('puerta_rota');
-		expect(rotas).toEqual([{ actor: jugador, tile: puerta, terreno: 'puerta_cerrada', rompio: true }]);
+		expect(puerta.terreno.id).toBe('broken_door');
+		expect(rotas).toEqual([{ actor: jugador, tile: puerta, terreno: 'closed_door', rompio: true }]);
 		expect(Tiempo.obtenerTranscurrido() - antes).toBeGreaterThanOrEqual(60000);
 		expect(Tiempo.obtenerTranscurrido() - antes).toBeLessThan(62000);
 		EventManager.avanzar();
@@ -117,14 +117,14 @@ describe('romper (ROM-1, ROM-2, ROM-5)', () => {
 		ejecutarAccion(jugador, puerta, 'romper');
 		EventManager.avanzar({ pasosDeActividad: 5 });
 
-		poner(10, 9, 'puerta_abierta');
+		poner(10, 9, 'open_door');
 		avanzarMientrasHaga();
 
 		expect(jugador.actividad?.pausa).toBe('The closed door is gone.');
 	});
 
 	test('con items encima, no se rompe', () => {
-		puerta.agregarItem(EntidadFactory.crearItem('piedra'));
+		puerta.agregarItem(EntidadFactory.crearItem('stone'));
 
 		expect(buscarAccion(jugador, puerta, 'romper').motivo).toBe('There are things in the way.');
 	});
@@ -136,10 +136,10 @@ describe('ruido (ROM-4)', () => {
 	test('al romperse la puerta, un goblin en idle a 10 tiles pasa a combat hacia ella; uno a 20 tiles, no', () => {
 		// Cada goblin en un hueco de la pared: no ven al jugador (que no empezaría a romper) ni se mueven.
 		for (let x = 13; x <= 40; x++) {
-			for (let y = 0; y <= 20; y++) poner(x, y, 'pared_tierra');
+			for (let y = 0; y <= 20; y++) poner(x, y, 'dirt_wall');
 		}
-		poner(20, 9, 'piso_tierra');
-		poner(30, 9, 'piso_tierra');
+		poner(20, 9, 'dirt_floor');
+		poner(30, 9, 'dirt_floor');
 		const cerca = enReposo(actorEn('goblin', 20, 9));
 		const lejos = enReposo(actorEn('goblin', 30, 9));
 		calcularFOV(jugador);
@@ -162,10 +162,10 @@ describe('ruido (ROM-4)', () => {
 	});
 
 	test('un aliado de quien hace el ruido, un animal y quien ya está en combate no van a ver', () => {
-		const zombi = actorEn('zombi', 20, 15);
+		const zombi = actorEn('zombie', 20, 15);
 		const goblin = enReposo(actorEn('goblin', 15, 15));
-		const otroZombi = enReposo(actorEn('zombi', 25, 15));
-		const conejo = enReposo(actorEn('conejo', 5, 15));
+		const otroZombi = enReposo(actorEn('zombie', 25, 15));
+		const conejo = enReposo(actorEn('rabbit', 5, 15));
 		zombi.aiComp.estadoActual = 'combat';
 		const ruidos: EventosDeJuego['ruido'][] = [];
 		Eventos.suscribir('ruido', (datos) => ruidos.push(datos));
@@ -180,7 +180,7 @@ describe('ruido (ROM-4)', () => {
 
 	test('despierta al jugador que duerme a esa distancia', () => {
 		jugador.actividad = { id: 'dormir', transcurrido: 0 };
-		const zombi = actorEn('zombi', 10, 8);
+		const zombi = actorEn('zombie', 10, 8);
 
 		hacerRuido(puerta, RADIO_DEL_RUIDO_DE_ROMPER, zombi);
 
@@ -194,24 +194,24 @@ describe('golpearPuerta (ROM-3)', () => {
 	test('un zombi con la tirada a favor la rompe; con la tirada en contra, no, y consume el turno', () => {
 		tile(10, 10).actor = null;
 		tile(30, 20).actor = jugador;
-		const zombi = actorEn('zombi', 10, 8);
+		const zombi = actorEn('zombie', 10, 8);
 		const golpes: EventosDeJuego['romper'][] = [];
 		Eventos.suscribir('romper', (datos) => golpes.push(datos));
 		const getRandom = jest.spyOn(RNG, 'getRandom');
 
 		getRandom.mockReturnValueOnce(0.99);
 		expect(Acciones.golpearPuerta(zombi, puerta)).toBe(true);
-		expect(puerta.terreno.id).toBe('puerta_cerrada');
-		expect(golpes).toEqual([{ actor: zombi, tile: puerta, terreno: 'puerta_cerrada', rompio: false }]);
+		expect(puerta.terreno.id).toBe('closed_door');
+		expect(golpes).toEqual([{ actor: zombi, tile: puerta, terreno: 'closed_door', rompio: false }]);
 
 		getRandom.mockReturnValueOnce(0);
 		expect(Acciones.golpearPuerta(zombi, puerta)).toBe(true);
-		expect(puerta.terreno.id).toBe('puerta_rota');
+		expect(puerta.terreno.id).toBe('broken_door');
 	});
 
 	test('no golpea lo que no se rompe ni lo que no tiene al lado', () => {
-		const zombi = actorEn('zombi', 10, 5);
-		poner(10, 6, 'pared_tierra');
+		const zombi = actorEn('zombie', 10, 5);
+		poner(10, 6, 'dirt_wall');
 
 		expect(Acciones.golpearPuerta(zombi, puerta)).toBe(false);
 		expect(Acciones.golpearPuerta(zombi, tile(10, 6))).toBe(false);
@@ -225,9 +225,9 @@ describe('palancas y rastrillos (MEC-1, MEC-2)', () => {
 
 	beforeEach(() => {
 		palanca = tile(11, 10);
-		palanca.feature = EntidadFactory.obtenerDefinicion('palanca_arriba');
-		poner(20, 5, 'rastrillo_cerrado');
-		poner(45, 5, 'rastrillo_cerrado');
+		palanca.feature = EntidadFactory.obtenerDefinicion('lever_up');
+		poner(20, 5, 'portcullis');
+		poner(45, 5, 'portcullis');
 	});
 
 	test('accionarla levanta los rastrillos a 30 tiles o menos y la deja baja; otra vez los baja', () => {
@@ -236,14 +236,14 @@ describe('palancas y rastrillos (MEC-1, MEC-2)', () => {
 
 		expect(Acciones.accionar(jugador, palanca)).toBe(true);
 
-		expect(tile(20, 5).terreno.id).toBe('rastrillo_abierto');
-		expect(tile(45, 5).terreno.id).toBe('rastrillo_cerrado');
-		expect(palanca.feature.id).toBe('palanca_abajo');
+		expect(tile(20, 5).terreno.id).toBe('raised_portcullis');
+		expect(tile(45, 5).terreno.id).toBe('portcullis');
+		expect(palanca.feature.id).toBe('lever_down');
 		expect(accionadas).toEqual([{ actor: jugador, tile: palanca, accion: 'Pull the lever', cambiados: [tile(20, 5)] }]);
 
 		expect(Acciones.accionar(jugador, palanca)).toBe(true);
-		expect(tile(20, 5).terreno.id).toBe('rastrillo_cerrado');
-		expect(palanca.feature.id).toBe('palanca_arriba');
+		expect(tile(20, 5).terreno.id).toBe('portcullis');
+		expect(palanca.feature.id).toBe('lever_up');
 	});
 
 	test('un rastrillo con un actor debajo no baja', () => {
@@ -252,7 +252,7 @@ describe('palancas y rastrillos (MEC-1, MEC-2)', () => {
 
 		Acciones.accionar(jugador, palanca);
 
-		expect(tile(20, 5).terreno.id).toBe('rastrillo_abierto');
+		expect(tile(20, 5).terreno.id).toBe('raised_portcullis');
 		expect(tile(20, 5).actor).toBe(goblin);
 	});
 
@@ -281,8 +281,8 @@ describe('palancas y rastrillos (MEC-1, MEC-2)', () => {
 		Mapa.reiniciar();
 		restaurarChunks(guardado);
 
-		expect(tile(20, 5).terreno.id).toBe('rastrillo_abierto');
-		expect(tile(11, 10).feature.id).toBe('palanca_abajo');
+		expect(tile(20, 5).terreno.id).toBe('raised_portcullis');
+		expect(tile(11, 10).feature.id).toBe('lever_down');
 	});
 
 });
@@ -290,32 +290,32 @@ describe('palancas y rastrillos (MEC-1, MEC-2)', () => {
 describe('derrumbes y zarzales (MEC-3)', () => {
 
 	test('sin herramienta, despejar un derrumbe pide algo para cavar; con un pico, queda tierra y da piedras', () => {
-		const derrumbe = poner(10, 9, 'derrumbe');
+		const derrumbe = poner(10, 9, 'rubble');
 
 		expect(buscarAccion(jugador, derrumbe, 'recolectar').motivo).toBe('You need something to dig with, like a pickaxe.');
 
-		darle('pico');
+		darle('pickaxe');
 		EventManager.avanzar();
 		expect(ejecutarAccion(jugador, derrumbe, 'recolectar')).toBe(true);
 		avanzarMientrasHaga();
 
-		expect(derrumbe.terreno.id).toBe('piso_tierra');
-		const piedras = jugador.inventarioComp.items.find(({ id }) => id === 'piedra')?.cantidad
-			?? tile(10, 10).items.find(({ id }) => id === 'piedra')?.cantidad;
+		expect(derrumbe.terreno.id).toBe('dirt_floor');
+		const piedras = jugador.inventarioComp.items.find(({ id }) => id === 'stone')?.cantidad
+			?? tile(10, 10).items.find(({ id }) => id === 'stone')?.cantidad;
 		expect(piedras).toBeGreaterThanOrEqual(2);
 		expect(piedras).toBeLessThanOrEqual(4);
 	});
 
 	test('el zarzal se corta con algo con filo y queda pasto', () => {
-		const zarzal = poner(10, 9, 'zarzal');
-		darle('daga_oxidada');
+		const zarzal = poner(10, 9, 'brambles');
+		darle('rusty_dagger');
 
 		EventManager.avanzar();
 		ejecutarAccion(jugador, zarzal, 'recolectar');
 		avanzarMientrasHaga();
 
-		expect(zarzal.terreno.id).toBe('piso_pasto');
-		expect(jugador.inventarioComp.items.map(({ id }) => id)).toEqual(expect.arrayContaining(['fibra', 'rama']));
+		expect(zarzal.terreno.id).toBe('grass_floor');
+		expect(jugador.inventarioComp.items.map(({ id }) => id)).toEqual(expect.arrayContaining(['plant_fiber', 'branch']));
 	});
 
 });

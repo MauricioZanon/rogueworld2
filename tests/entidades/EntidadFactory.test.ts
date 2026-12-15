@@ -10,7 +10,7 @@ jest.mock('../../src/entidades/EntidadRepository', () => ({
 	default: {
 		obtenerDefiniciones: () => ({ abstractas: ['plantilla_prueba'], definiciones: [
 			{
-				id: 'piso_pasto',
+				id: 'grass_floor',
 				tipo: 'TERRENO',
 				renderComp: {
 					simbolo: '"',
@@ -56,25 +56,25 @@ jest.mock('../../src/entidades/EntidadRepository', () => ({
 describe('obtenerDefinicion', () => {
 
 	test('con id existente | devuelve la definición, siempre la misma', () => {
-		const definicion = EntidadFactory.obtenerDefinicion('piso_pasto');
+		const definicion = EntidadFactory.obtenerDefinicion('grass_floor');
 
-		expect(definicion.id).toBe('piso_pasto');
+		expect(definicion.id).toBe('grass_floor');
 		expect(definicion.nombreComp.nombre).toBe('grass floor');
-		expect(EntidadFactory.obtenerDefinicion('piso_pasto')).toBe(definicion);
+		expect(EntidadFactory.obtenerDefinicion('grass_floor')).toBe(definicion);
 	});
 
 	test('dos ids con el mismo nombre visible | cada id devuelve su propia definición', () => {
-		const pasto = EntidadFactory.obtenerDefinicion('piso_pasto');
+		const pasto = EntidadFactory.obtenerDefinicion('grass_floor');
 		const seco = EntidadFactory.obtenerDefinicion('piso_pasto_seco' as IdEntidad);
 
-		expect(pasto.id).toBe('piso_pasto');
+		expect(pasto.id).toBe('grass_floor');
 		expect(pasto.renderComp.simbolo).toBe('"');
 		expect(seco.id).toBe('piso_pasto_seco');
 		expect(seco.renderComp.simbolo).toBe(',');
 	});
 
 	test('la definición | congelada en profundidad, con flags que no se pueden modificar', () => {
-		const definicion = EntidadFactory.obtenerDefinicion('piso_pasto');
+		const definicion = EntidadFactory.obtenerDefinicion('grass_floor');
 
 		expect(Object.isFrozen(definicion)).toBe(true);
 		expect(Object.isFrozen(definicion.renderComp)).toBe(true);
@@ -96,11 +96,11 @@ describe('crearEntidad', () => {
 
 	test('con un id que no está en los datos | lanza un error que lo nombra', () => {
 		// Un id de IDS_ENTIDADES que el repositorio mockeado no tiene.
-		expect(() => EntidadFactory.crearEntidad('jugador')).toThrow('Entidad desconocida: jugador');
+		expect(() => EntidadFactory.crearEntidad('player')).toThrow('Entidad desconocida: player');
 	});
 
 	test('con un terreno | lanza un error: los terrenos se comparten', () => {
-		expect(() => EntidadFactory.crearEntidad('piso_pasto')).toThrow(/obtenerDefinicion/);
+		expect(() => EntidadFactory.crearEntidad('grass_floor')).toThrow(/obtenerDefinicion/);
 	});
 
 	test('un actor | instancia propia, con los flags de su definición, que no se pueden modificar', () => {

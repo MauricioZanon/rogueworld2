@@ -52,9 +52,9 @@ function darle(id: string, cantidad = 1): Item {
 }
 
 function materialesDelCuchillo(): void {
-	darle('piedra');
-	darle('rama');
-	darle('fibra', 2);
+	darle('stone');
+	darle('branch');
+	darle('plant_fiber', 2);
 }
 
 let jugador: Actor;
@@ -98,12 +98,12 @@ beforeEach(() => {
 	Eventos.reiniciar();
 	for (let x = 0; x <= 8; x++) {
 		for (let y = 0; y <= 8; y++) {
-			poner(x, y, 'piso_tierra');
+			poner(x, y, 'dirt_floor');
 			tile(x, y).actor = null;
 		}
 	}
 	EventManager.reiniciar();
-	jugador = EntidadFactory.crearEntidad('jugador');
+	jugador = EntidadFactory.crearEntidad('player');
 	jugador.inventarioComp.items.length = 0;
 	conociendoTodasLasRecetas(jugador);
 	tile(4, 4).actor = jugador;
@@ -158,21 +158,21 @@ describe('la pantalla (CRI-2)', () => {
 
 		const recetas = recetasParaLaPantalla(jugador, { categoria: null, busqueda: '' });
 
-		expect(recetas[0]).toMatchObject({ id: 'cuchillo_piedra', texto: 'Stone knife', grupo: GRUPO_SE_PUEDE });
+		expect(recetas[0]).toMatchObject({ id: 'stone_knife', texto: 'Stone knife', grupo: GRUPO_SE_PUEDE });
 		expect(recetas[0].motivo).toBeUndefined();
-		expect(recetas.find(({ id }) => id === 'arco_corto')).toMatchObject({
+		expect(recetas.find(({ id }) => id === 'short_bow')).toMatchObject({
 			grupo: GRUPO_FALTA, motivo: 'Missing: woodworking 1; a tool to cut (like a rusty dagger); 2 branches or a log; 5 plant fibers.',
 		});
 		// Con lo mismo se hacen también una antorcha y un martillo de piedra.
-		expect(recetas.filter(({ grupo }) => grupo === GRUPO_SE_PUEDE).map(({ id }) => id)).toEqual(['cuchillo_piedra', 'antorcha', 'martillo_piedra']);
+		expect(recetas.filter(({ grupo }) => grupo === GRUPO_SE_PUEDE).map(({ id }) => id)).toEqual(['stone_knife', 'torch', 'stone_hammer']);
 		expect(recetas).toHaveLength(RegistroDeRecetas.todas().length);
 	});
 
 	test('el detalle | dice qué es, qué gasta y qué pide, con ✓ o ✗, la skill y el tiempo', () => {
-		darle('piedra', 2);
-		darle('rama');
+		darle('stone', 2);
+		darle('branch');
 
-		const hacha = recetasParaLaPantalla(jugador, { categoria: null, busqueda: '' }).find(({ id }) => id === 'hacha_piedra');
+		const hacha = recetasParaLaPantalla(jugador, { categoria: null, busqueda: '' }).find(({ id }) => id === 'stone_axe');
 
 		expect(hacha.detalle).toEqual(expect.arrayContaining([
 			'One-handed weapon: damage 2–6.',
@@ -188,7 +188,7 @@ describe('la pantalla (CRI-2)', () => {
 	});
 
 	test('el detalle de la fogata | dice dónde va, que da luz y para qué sirve', () => {
-		const fogata = recetasParaLaPantalla(jugador, { categoria: 'fuego', busqueda: '' }).find(({ id }) => id === 'fogata');
+		const fogata = recetasParaLaPantalla(jugador, { categoria: 'fuego', busqueda: '' }).find(({ id }) => id === 'campfire');
 
 		expect(fogata.detalle).toEqual(expect.arrayContaining([
 			'Built on a free tile next to you.',
@@ -260,7 +260,7 @@ describe('craftear desde la pantalla (CRI-3)', () => {
 		fireEvent.click(screen.getByText('Stone knife'));
 
 		expect(useStore.getState().ventana).toBeNull();
-		expect(jugador.actividad).toMatchObject({ id: 'craftear', receta: 'cuchillo_piedra' });
+		expect(jugador.actividad).toMatchObject({ id: 'craftear', receta: 'stone_knife' });
 		avanzarMientrasHaga();
 		expect(ultimoMensaje()).toBe('You make a stone knife.');
 	});
@@ -272,7 +272,7 @@ describe('craftear desde la pantalla (CRI-3)', () => {
 
 		teclear('Enter');
 
-		expect(jugador.actividad).toMatchObject({ id: 'craftear', receta: 'cuchillo_piedra' });
+		expect(jugador.actividad).toMatchObject({ id: 'craftear', receta: 'stone_knife' });
 	});
 
 	test('una que no se puede | no se elige', () => {
@@ -301,33 +301,33 @@ describe('craftear desde la pantalla (CRI-3)', () => {
 	});
 
 	test('la fogata con varios lugares libres | entra en el modo construir; una tecla de movimiento la pone ahí y repetirla la construye', () => {
-		darle('tronco');
-		darle('piedra', 3);
-		darle('yesquero');
+		darle('log');
+		darle('stone', 3);
+		darle('tinderbox');
 		renderizar();
 		teclear('m');
 
 		fireEvent.click(screen.getByText('Campfire'));
 
 		expect(useStore.getState().ventana).toBeNull();
-		expect(useStore.getState().construccion).toMatchObject({ receta: 'fogata' });
+		expect(useStore.getState().construccion).toMatchObject({ receta: 'campfire' });
 		expect(jugador.actividad).toBeUndefined();
 		teclear('l');
 		expect(useStore.getState().construccion.posicion).toEqual(tile(5, 4).posicion);
 		expect(jugador.actividad).toBeUndefined();
 		teclear('l');
 		expect(useStore.getState().construccion).toBeNull();
-		expect(jugador.actividad).toMatchObject({ id: 'craftear', receta: 'fogata', origen: { ...tile(5, 4).posicion } });
+		expect(jugador.actividad).toMatchObject({ id: 'craftear', receta: 'campfire', origen: { ...tile(5, 4).posicion } });
 		avanzarMientrasHaga();
-		expect(tile(5, 4).feature?.id).toBe('fogata');
+		expect(tile(5, 4).feature?.id).toBe('campfire');
 		expect(ultimoMensaje()).toBe('You build a campfire.');
 	});
 
 	test('la fogata con un solo lugar libre | el cursor empieza ahí, y Enter la construye', () => {
-		darle('tronco');
-		darle('piedra', 3);
-		darle('yesquero');
-		[[3, 3], [4, 3], [5, 3], [3, 4], [3, 5], [4, 5], [5, 5]].forEach(([x, y]) => poner(x, y, 'pared_tierra'));
+		darle('log');
+		darle('stone', 3);
+		darle('tinderbox');
+		[[3, 3], [4, 3], [5, 3], [3, 4], [3, 5], [4, 5], [5, 5]].forEach(([x, y]) => poner(x, y, 'dirt_wall'));
 		calcularFOV(jugador);
 		renderizar();
 		teclear('m');
@@ -336,13 +336,13 @@ describe('craftear desde la pantalla (CRI-3)', () => {
 
 		expect(useStore.getState().construccion).toMatchObject({ posicion: tile(5, 4).posicion, lugares: [tile(5, 4).posicion] });
 		teclear('Enter');
-		expect(jugador.actividad).toMatchObject({ receta: 'fogata', origen: { ...tile(5, 4).posicion } });
+		expect(jugador.actividad).toMatchObject({ receta: 'campfire', origen: { ...tile(5, 4).posicion } });
 	});
 
 	test('en el modo construir, Escape | sale sin construir', () => {
-		darle('tronco');
-		darle('piedra', 3);
-		darle('yesquero');
+		darle('log');
+		darle('stone', 3);
+		darle('tinderbox');
 		renderizar();
 		teclear('m');
 		fireEvent.click(screen.getByText('Campfire'));
@@ -382,17 +382,17 @@ describe('el panel y la consola (CRI-4)', () => {
 	});
 
 	test.each([
-		['las flechas', 'flechas', [], 'You make 5 arrows.'],
-		['la carne', 'carne_asada', [], 'You cook a piece of roasted meat.'],
-		['la fogata', 'fogata', [], 'You build a campfire.'],
-		['algo que no entra', 'hacha_piedra', [EntidadFactory.crearItem('hacha_piedra' as IdEntidad)], 'You make a stone axe. You can\'t carry a stone axe: it\'s on the ground.'],
+		['las flechas', 'arrows', [], 'You make 5 arrows.'],
+		['la carne', 'piece_of_roasted_meat', [], 'You cook a piece of roasted meat.'],
+		['la fogata', 'campfire', [], 'You build a campfire.'],
+		['algo que no entra', 'stone_axe', [EntidadFactory.crearItem('stone_axe' as IdEntidad)], 'You make a stone axe. You can\'t carry a stone axe: it\'s on the ground.'],
 	])('el mensaje de %s', (_caso, receta, enElSuelo, esperado) => {
 		expect(mensajeDeCrafteo(RegistroDeRecetas.obtener(receta), enElSuelo)).toBe(esperado);
 	});
 
 	test('lo que craftean los demás | no va a la consola', () => {
 		const goblin: Entidad = EntidadFactory.crearEntidad('goblin');
-		Eventos.emitir('craftear', { actor: goblin, receta: RegistroDeRecetas.obtener('venda'), obtenidos: [], enElSuelo: [] });
+		Eventos.emitir('craftear', { actor: goblin, receta: RegistroDeRecetas.obtener('bandage'), obtenidos: [], enElSuelo: [] });
 
 		expect(mensajes()).toEqual([]);
 	});
@@ -405,10 +405,10 @@ describe('la pantalla del personaje (CRI-5)', () => {
 		const lineas = vistaDelPersonaje(jugador);
 
 		expect(lineas.find((linea) => linea.id === 'ritmoDeCrafteo')).toMatchObject({ grupo: 'Other', texto: 'Crafting speed 100' });
-		['carpinteria', 'sastreria', 'cocina', 'herbolaria'].forEach((id) => {
+		['woodworking', 'tailoring', 'cooking', 'herbalism'].forEach((id) => {
 			expect(lineas.find((linea) => linea.id === `skill:${ id }`)).toMatchObject({ grupo: 'Skills' });
 		});
-		expect(lineas.find((linea) => linea.id === 'skill:carpinteria').detalle.join(' ')).toContain('when crafting its recipes');
+		expect(lineas.find((linea) => linea.id === 'skill:woodworking').detalle.join(' ')).toContain('when crafting its recipes');
 	});
 
 });

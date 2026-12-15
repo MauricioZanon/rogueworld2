@@ -31,10 +31,10 @@ beforeEach(() => {
 	Eventos.reiniciar();
 	Tiempo.reiniciar();
 	excavarArea(0, 0, 20, 10);
-	jugador = actorEn('jugador', 5, 5);
-	mercader = actorEn('mercader', 6, 5);
+	jugador = actorEn('player', 5, 5);
+	mercader = actorEn('merchant', 6, 5);
 	EventManager.quitar(mercader);
-	agregarAlInventario(mercader, EntidadFactory.crearItem('moneda', 100));
+	agregarAlInventario(mercader, EntidadFactory.crearItem('coin', 100));
 });
 
 afterAll(() => Tiempo.reiniciar());
@@ -50,7 +50,7 @@ function delMercader(id: string): Item {
 describe('Precios (COMR-1)', () => {
 
 	test('una espada corta de valor 40 | se compra a 60 y se vende a 16', () => {
-		const espada = EntidadFactory.crearItem('espada_corta');
+		const espada = EntidadFactory.crearItem('short_sword');
 
 		expect(valorDe(espada)).toBe(40);
 		expect(precioDeVenta(mercader, espada)).toBe(60);
@@ -58,7 +58,7 @@ describe('Precios (COMR-1)', () => {
 	});
 
 	test('10 flechas de valor 1 | se compran a 20 y se venden a 10: el precio se redondea por unidad', () => {
-		const flechas = EntidadFactory.crearItem('flecha', 10);
+		const flechas = EntidadFactory.crearItem('arrow', 10);
 
 		expect(precioDeVenta(mercader, flechas)).toBe(20);
 		expect(precioDeVenta(mercader, flechas, 4)).toBe(8);
@@ -66,8 +66,8 @@ describe('Precios (COMR-1)', () => {
 	});
 
 	test('sin valor o podrido | no vale nada', () => {
-		const piedra = EntidadFactory.crearItem('piedra');
-		const pan = EntidadFactory.crearItem('pan');
+		const piedra = EntidadFactory.crearItem('stone');
+		const pan = EntidadFactory.crearItem('bread');
 		pan.vence = -1;
 
 		expect(valorDe(piedra)).toBe(0);
@@ -77,11 +77,11 @@ describe('Precios (COMR-1)', () => {
 	});
 
 	test('las monedas | las del inventario', () => {
-		darAlJugador('moneda', 7);
+		darAlJugador('coin', 7);
 
 		expect(monedasDe(jugador)).toBe(7);
 		expect(monedasDe(mercader)).toBe(100);
-		expect(mercanciasDe(mercader).some((item) => item.id === 'moneda')).toBe(false);
+		expect(mercanciasDe(mercader).some((item) => item.id === 'coin')).toBe(false);
 	});
 
 });
@@ -89,8 +89,8 @@ describe('Precios (COMR-1)', () => {
 describe('Comprar y vender (COMR-4)', () => {
 
 	test('comprar | pasa el item y las monedas, y avisa', () => {
-		darAlJugador('moneda', 20);
-		const honda = delMercader('honda');
+		darAlJugador('coin', 20);
+		const honda = delMercader('sling');
 		const avisos: unknown[] = [];
 		Eventos.suscribir('comercio', (datos) => avisos.push(datos));
 
@@ -104,18 +104,18 @@ describe('Comprar y vender (COMR-4)', () => {
 	});
 
 	test('comprar parte de una pila | se junta con la que lleva', () => {
-		darAlJugador('moneda', 20);
-		darAlJugador('flecha', 5);
+		darAlJugador('coin', 20);
+		darAlJugador('arrow', 5);
 
-		Acciones.comprar(jugador, mercader, delMercader('flecha'), 10);
+		Acciones.comprar(jugador, mercader, delMercader('arrow'), 10);
 
-		expect(jugador.inventarioComp.items.find((item) => item.id === 'flecha').cantidad).toBe(15);
-		expect(delMercader('flecha').cantidad).toBe(20);
+		expect(jugador.inventarioComp.items.find((item) => item.id === 'arrow').cantidad).toBe(15);
+		expect(delMercader('arrow').cantidad).toBe(20);
 		expect(monedasDe(jugador)).toBe(0);
 	});
 
 	test('vender | pasa el item y las monedas al revés', () => {
-		const espada = darAlJugador('espada_corta');
+		const espada = darAlJugador('short_sword');
 
 		expect(Acciones.vender(jugador, mercader, espada)).toBe(true);
 
@@ -130,8 +130,8 @@ describe('Comprar y vender (COMR-4)', () => {
 describe('Lo que no se puede (COMR-2, COMR-3)', () => {
 
 	test('sin monedas | no compra, y dice cuánto falta', () => {
-		darAlJugador('moneda', 5);
-		const pala = delMercader('pala');
+		darAlJugador('coin', 5);
+		const pala = delMercader('shovel');
 
 		expect(motivoParaNoComprar(jugador, mercader, pala)).toBe('You need 23 coins; you have 5.');
 		expect(Acciones.comprar(jugador, mercader, pala)).toBe(false);
@@ -153,21 +153,21 @@ describe('Lo que no se puede (COMR-2, COMR-3)', () => {
 	});
 
 	test('con el mercader hostil | no comercia', () => {
-		cambiarReputacion(jugador, 'aldeanos', -50);
+		cambiarReputacion(jugador, 'villagers', -50);
 
 		expect(motivoParaNoComerciar(jugador, mercader)).toBe('The merchant won\'t trade with you.');
 	});
 
 	test('con alguien que no comercia | no', () => {
-		const aldeano = actorEn('aldeano', 4, 5);
+		const aldeano = actorEn('villager', 4, 5);
 
 		expect(motivoParaNoComerciar(jugador, aldeano)).toBe('They don\'t trade.');
 	});
 
 	test('vender monedas, algo sin valor o podrido | no', () => {
-		const monedas = darAlJugador('moneda', 3);
-		const piedra = darAlJugador('piedra');
-		const pan = darAlJugador('pan');
+		const monedas = darAlJugador('coin', 3);
+		const piedra = darAlJugador('stone');
+		const pan = darAlJugador('bread');
 		pan.vence = -1;
 
 		expect(motivoParaNoVender(jugador, mercader, monedas)).toBe('Coins are what you pay with.');
@@ -176,21 +176,21 @@ describe('Lo que no se puede (COMR-2, COMR-3)', () => {
 	});
 
 	test('venderle más de lo que puede pagar | no', () => {
-		const cota = darAlJugador('cota_malla');
+		const cota = darAlJugador('chain_mail');
 		const pago = precioDeCompra(mercader, cota);
-		Acciones.vender(jugador, mercader, darAlJugador('espada_larga'));
+		Acciones.vender(jugador, mercader, darAlJugador('long_sword'));
 
 		expect(pago).toBe(48);
 		expect(monedasDe(mercader)).toBe(68);
-		Acciones.vender(jugador, mercader, darAlJugador('espada_larga'));
+		Acciones.vender(jugador, mercader, darAlJugador('long_sword'));
 		expect(motivoParaNoVender(jugador, mercader, cota)).toBe('The merchant can\'t pay that much.');
 	});
 
 	test('comprar más de lo que carga | no', () => {
-		darAlJugador('moneda', 500);
-		agregarAlInventario(mercader, EntidadFactory.crearItem('tronco', 20));
+		darAlJugador('coin', 500);
+		agregarAlInventario(mercader, EntidadFactory.crearItem('log', 20));
 
-		expect(motivoParaNoComprar(jugador, mercader, delMercader('tronco'))).toMatch(/^You can't carry that much: /);
+		expect(motivoParaNoComprar(jugador, mercader, delMercader('log'))).toMatch(/^You can't carry that much: /);
 	});
 
 });
@@ -198,13 +198,13 @@ describe('Lo que no se puede (COMR-2, COMR-3)', () => {
 describe('Guardar y cargar', () => {
 
 	test('conserva lo comprado y las monedas de los dos', () => {
-		darAlJugador('moneda', 20);
-		Acciones.comprar(jugador, mercader, delMercader('honda'));
+		darAlJugador('coin', 20);
+		Acciones.comprar(jugador, mercader, delMercader('sling'));
 
 		const jugadorCargado = deserializar(JSON.parse(JSON.stringify(serializar(jugador))));
 		const mercaderCargado = deserializar(JSON.parse(JSON.stringify(serializar(mercader))));
 
-		expect(jugadorCargado.inventarioComp.items.some((item) => item.id === 'honda')).toBe(true);
+		expect(jugadorCargado.inventarioComp.items.some((item) => item.id === 'sling')).toBe(true);
 		expect(monedasDe(jugadorCargado)).toBe(14);
 		expect(monedasDe(mercaderCargado)).toBe(106);
 	});

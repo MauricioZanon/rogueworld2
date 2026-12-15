@@ -45,7 +45,7 @@ export const SOSPECHA_MAXIMA_POR_RUIDO = SOSPECHA_MAXIMA - 1;
 export const RUIDO_DE_PASOS = 2;
 /** A cuántos tiles se oye cada ataque del jugador. */
 export const RUIDO_DE_PELEA = 5;
-/** Lo que practica `sigilo` un golpe a traición (SIGT-4). */
+/** Lo que practica `stealth` un golpe a traición (SIGT-4). */
 export const PRACTICA_POR_TRAICION = 5;
 
 function esJugador(entidad: Entidad): boolean {
@@ -216,7 +216,7 @@ export function quienesLoEstanNotando(jugador: Entidad): Entidad[] {
 
 /**
  * Al terminar un turno del jugador (SIGN-6; lo llama el `EventManager`): si anda sigiloso y algún NPC que lo vigila lo ve
- * sin haberlo descubierto, practica `sigilo` un punto (una vez, aunque sean varios).
+ * sin haberlo descubierto, practica `stealth` un punto (una vez, aunque sean varios).
  */
 export function practicarSigilo(jugador: Entidad): void {
 	if (!andaSigiloso(jugador) || !jugador.posicion) return;

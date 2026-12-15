@@ -25,13 +25,13 @@ function tile(x: number, y: number, z = 1): Tile {
 function excavarArea(x0: number, y0: number, x1: number, y1: number, z = 1): void {
 	for (let x = x0; x <= x1; x++) {
 		for (let y = y0; y <= y1; y++) {
-			tile(x, y, z).terreno = EntidadFactory.obtenerDefinicion('piso_tierra');
+			tile(x, y, z).terreno = EntidadFactory.obtenerDefinicion('dirt_floor');
 			tile(x, y, z).actor = null;
 		}
 	}
 }
 
-function crearEn(id: 'goblin' | 'zombi', x: number, y: number): Actor {
+function crearEn(id: 'goblin' | 'zombie', x: number, y: number): Actor {
 	const actor = EntidadFactory.crearEntidad(id);
 	tile(x, y).actor = actor;
 	return actor;
@@ -42,7 +42,7 @@ function aldeanoEn(x: number, y: number): Entidad {
 	const aldeano = new Entidad('aldeano_prueba', Tipo.ACTOR);
 	aldeano.nombreComp = { nombre: 'villager' };
 	aldeano.renderComp = { simbolo: 'v', colorSimbolo: '#fff' };
-	aldeano.faccion = 'aldeanos';
+	aldeano.faccion = 'villagers';
 	aldeano.statsComp = { base: { STR: 5, DEX: 5, INT: 5, CUN: 5, WIS: 5, CON: 2 }, salud: { actual: 10, regeneracion: 0 } };
 	tile(x, y).actor = aldeano;
 	return aldeano;
@@ -65,7 +65,7 @@ beforeEach(() => {
 	Eventos.reiniciar();
 	// Una habitación de 0..10 × 0..6; el jugador en (2, 3).
 	excavarArea(0, 0, 10, 6);
-	jugador = EntidadFactory.crearEntidad('jugador');
+	jugador = EntidadFactory.crearEntidad('player');
 	tile(2, 3).actor = jugador;
 	calcularFOV(jugador);
 });
@@ -126,19 +126,19 @@ describe('atacar (ACC-4, ACC-6)', () => {
 describe('puertas (ACC-4, ACC-6)', () => {
 
 	test('una puerta cerrada adyacente | abrir por defecto, y ejecutarla la abre', () => {
-		tile(3, 3).terreno = EntidadFactory.obtenerDefinicion('puerta_cerrada');
+		tile(3, 3).terreno = EntidadFactory.obtenerDefinicion('closed_door');
 
 		const acciones = accionesEn(3, 3);
 
 		expect(accionPorDefecto(acciones)?.id).toBe('abrir');
 		expect(ejecutarAccion(jugador, tile(3, 3), 'abrir')).toBe(true);
-		expect(tile(3, 3).terreno.id).toBe('puerta_abierta');
+		expect(tile(3, 3).terreno.id).toBe('open_door');
 	});
 
 	test('un actor sin ABRE_PUERTAS | abrir bloqueada', () => {
-		const zombi = crearEn('zombi', 5, 5);
+		const zombi = crearEn('zombie', 5, 5);
 		calcularFOV(zombi);
-		tile(5, 4).terreno = EntidadFactory.obtenerDefinicion('puerta_cerrada');
+		tile(5, 4).terreno = EntidadFactory.obtenerDefinicion('closed_door');
 		calcularFOV(zombi);
 
 		const acciones = accionesPosibles(zombi, tile(5, 4));
@@ -149,8 +149,8 @@ describe('puertas (ACC-4, ACC-6)', () => {
 	});
 
 	test('una puerta abierta adyacente con un item | cerrar bloqueada', () => {
-		tile(3, 3).terreno = EntidadFactory.obtenerDefinicion('puerta_abierta');
-		tile(3, 3).agregarItem(EntidadFactory.crearItem('hueso'));
+		tile(3, 3).terreno = EntidadFactory.obtenerDefinicion('open_door');
+		tile(3, 3).agregarItem(EntidadFactory.crearItem('bone'));
 
 		const acciones = accionesEn(3, 3);
 
@@ -159,17 +159,17 @@ describe('puertas (ACC-4, ACC-6)', () => {
 	});
 
 	test('una puerta abierta adyacente vacía | cerrar disponible, y ejecutarla la cierra', () => {
-		tile(3, 3).terreno = EntidadFactory.obtenerDefinicion('puerta_abierta');
+		tile(3, 3).terreno = EntidadFactory.obtenerDefinicion('open_door');
 
 		const acciones = accionesEn(3, 3);
 
 		expect(accion(acciones, 'cerrar').motivo).toBeUndefined();
 		expect(ejecutarAccion(jugador, tile(3, 3), 'cerrar')).toBe(true);
-		expect(tile(3, 3).terreno.id).toBe('puerta_cerrada');
+		expect(tile(3, 3).terreno.id).toBe('closed_door');
 	});
 
 	test('una puerta cerrada lejos | abrir bloqueada por la distancia', () => {
-		tile(6, 3).terreno = EntidadFactory.obtenerDefinicion('puerta_cerrada');
+		tile(6, 3).terreno = EntidadFactory.obtenerDefinicion('closed_door');
 
 		expect(accion(accionesEn(6, 3), 'abrir').motivo).toBe('It\'s too far away.');
 	});
@@ -179,8 +179,8 @@ describe('puertas (ACC-4, ACC-6)', () => {
 describe('el tile del jugador (ACC-3)', () => {
 
 	test('con dos items | recoger el de arriba, por defecto', () => {
-		tile(2, 3).agregarItem(EntidadFactory.crearItem('hueso'));
-		const daga = EntidadFactory.crearItem('daga_oxidada');
+		tile(2, 3).agregarItem(EntidadFactory.crearItem('bone'));
+		const daga = EntidadFactory.crearItem('rusty_dagger');
 		tile(2, 3).agregarItem(daga);
 
 		const acciones = accionesEn(2, 3);
@@ -192,9 +192,9 @@ describe('el tile del jugador (ACC-3)', () => {
 	});
 
 	test('un item que pesa demasiado | recoger bloqueada con el peso cargado y el máximo', () => {
-		const espada = EntidadFactory.crearItem('espada_corta');
+		const espada = EntidadFactory.crearItem('short_sword');
 		while (jugador.inventarioComp.items.reduce((t, i) => t + i.peso, 0) + espada.peso <= Stats.valor(jugador, 'pesoMaximo')) {
-			jugador.inventarioComp.items.push(EntidadFactory.crearItem('espada_corta'));
+			jugador.inventarioComp.items.push(EntidadFactory.crearItem('short_sword'));
 		}
 		tile(2, 3).agregarItem(espada);
 
@@ -207,15 +207,15 @@ describe('el tile del jugador (ACC-3)', () => {
 		Stats.agregarModificador(jugador, { fuente: 'prueba', nombre: 'prueba', stat: 'STR', tipo: 'suma', valor: -2 });
 		jugador.inventarioComp.items.length = 0;
 		for (let i = 0; i < 8; i++) {
-			jugador.inventarioComp.items.push(EntidadFactory.crearItem('escudo_madera'));
+			jugador.inventarioComp.items.push(EntidadFactory.crearItem('wooden_shield'));
 		}
-		tile(2, 3).agregarItem(EntidadFactory.crearItem('escudo_madera'));
+		tile(2, 3).agregarItem(EntidadFactory.crearItem('wooden_shield'));
 
 		expect(accion(accionesEn(2, 3), 'recoger').motivo).toMatch(/: 24\/24 kg\.$/);
 	});
 
 	test('una escalera de bajada | bajar disponible y por defecto; no hay subir', () => {
-		tile(2, 3).feature = EntidadFactory.obtenerDefinicion('escalera_bajada');
+		tile(2, 3).feature = EntidadFactory.obtenerDefinicion('downstairs');
 		excavarArea(1, 2, 3, 4, 2);
 
 		const acciones = accionesEn(2, 3);
@@ -225,7 +225,7 @@ describe('el tile del jugador (ACC-3)', () => {
 	});
 
 	test('una escalera de bajada con el otro lado bloqueado | bajar bloqueada', () => {
-		tile(2, 3).feature = EntidadFactory.obtenerDefinicion('escalera_bajada');
+		tile(2, 3).feature = EntidadFactory.obtenerDefinicion('downstairs');
 		// En z = 2 todo es pared.
 
 		expect(accion(accionesEn(2, 3), 'bajar').motivo).toBe('The other side is blocked.');
@@ -241,7 +241,7 @@ describe('el tile del jugador (ACC-3)', () => {
 	});
 
 	test('items en otro tile | recoger bloqueada: hay que estar encima', () => {
-		tile(5, 3).agregarItem(EntidadFactory.crearItem('hueso'));
+		tile(5, 3).agregarItem(EntidadFactory.crearItem('bone'));
 
 		expect(accion(accionesEn(5, 3), 'recoger').motivo).toBe('You have to stand on it.');
 	});
@@ -251,7 +251,7 @@ describe('el tile del jugador (ACC-3)', () => {
 describe('caminar (ACC-4, ACC-5)', () => {
 
 	test('una pared adyacente | caminar bloqueada, sin acción por defecto', () => {
-		tile(2, 2).terreno = EntidadFactory.obtenerDefinicion('pared_tierra');
+		tile(2, 2).terreno = EntidadFactory.obtenerDefinicion('dirt_wall');
 
 		const acciones = accionesEn(2, 2);
 

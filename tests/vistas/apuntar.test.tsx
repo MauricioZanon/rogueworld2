@@ -77,16 +77,16 @@ beforeEach(() => {
 	Mapa.reiniciar();
 	for (let x = 0; x <= 12; x++) {
 		for (let y = 0; y <= 6; y++) {
-			tile(x, y).terreno = EntidadFactory.obtenerDefinicion('piso_tierra');
+			tile(x, y).terreno = EntidadFactory.obtenerDefinicion('dirt_floor');
 			tile(x, y).actor = null;
 		}
 	}
 	EventManager.reiniciar();
 	Eventos.reiniciar();
-	jugador = EntidadFactory.crearEntidad('jugador');
+	jugador = EntidadFactory.crearEntidad('player');
 	tile(1, 1).actor = jugador;
-	ponerEquipo(jugador, EntidadFactory.crearItem('arco_corto'));
-	flechas = darle('flecha', 10);
+	ponerEquipo(jugador, EntidadFactory.crearItem('short_bow'));
+	flechas = darle('arrow', 10);
 	useStore.getState().usarComoPlayer(jugador);
 	useStore.setState({ mirada: null, apuntado: null, accionPendiente: null, ventana: null, mensajesConsola: [], partidaTerminada: false });
 	reiniciarTeclado();
@@ -185,7 +185,7 @@ describe('el modo apuntar con el teclado (APU-2, APU-3, APU-4)', () => {
 
 		expect(useStore.getState().apuntado).toBeNull();
 		expect(flechas.cantidad).toBe(9);
-		expect(tile(6, 1).itemDeArriba.idDefinicion).toBe('flecha');
+		expect(tile(6, 1).itemDeArriba.idDefinicion).toBe('arrow');
 		expect(lejos.statsComp.salud.actual).toBeLessThanOrEqual(saludAntes);
 
 		teclear('f');
@@ -246,7 +246,7 @@ describe('el modo apuntar con el teclado (APU-2, APU-3, APU-4)', () => {
 	});
 
 	test('t, la piedra y Enter | se la arroja al goblin', () => {
-		const piedras = darle('piedra', 5);
+		const piedras = darle('stone', 5);
 
 		teclear('t');
 		fireEvent.click(within(screen.getByRole('listbox', { name: 'Items' })).getByRole('option', { name: /stone/ }));
@@ -259,7 +259,7 @@ describe('el modo apuntar con el teclado (APU-2, APU-3, APU-4)', () => {
 		teclear('Enter');
 
 		expect(piedras.cantidad).toBe(4);
-		expect(tile(4, 3).itemDeArriba.idDefinicion).toBe('piedra');
+		expect(tile(4, 3).itemDeArriba.idDefinicion).toBe('stone');
 	});
 
 });
@@ -283,7 +283,7 @@ describe('el modo apuntar con el mouse (APU-5)', () => {
 
 		expect(useStore.getState().apuntado).toBeNull();
 		expect(flechas.cantidad).toBe(9);
-		expect(tile(6, 1).itemDeArriba.idDefinicion).toBe('flecha');
+		expect(tile(6, 1).itemDeArriba.idDefinicion).toBe('arrow');
 	});
 
 	test('el clic derecho | sale del modo sin abrir el menú', () => {
@@ -309,7 +309,7 @@ describe('arrojar desde el menú contextual (APU-6)', () => {
 
 	test('Throw something at the goblin…, la piedra | se la arroja', () => {
 		goblinEn(4, 3);
-		const piedras = darle('piedra', 5);
+		const piedras = darle('stone', 5);
 		calcularFOV(jugador);
 		renderizar();
 
@@ -321,7 +321,7 @@ describe('arrojar desde el menú contextual (APU-6)', () => {
 		fireEvent.click(within(screen.getByRole('listbox', { name: 'Items' })).getByRole('option', { name: /stone/ }));
 
 		expect(piedras.cantidad).toBe(4);
-		expect(tile(4, 3).itemDeArriba.idDefinicion).toBe('piedra');
+		expect(tile(4, 3).itemDeArriba.idDefinicion).toBe('stone');
 		expect(useStore.getState().ventana).toBeNull();
 	});
 

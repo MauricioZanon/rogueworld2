@@ -59,7 +59,7 @@ let jugador: Actor;
 function prepararJugador(traits: string[] = []): void {
 	if (jugador) Mapa.obtenerTile(jugador.posicion).actor = null;
 	EventManager.reiniciar();
-	jugador = EntidadFactory.crearEntidad('jugador', { traits });
+	jugador = EntidadFactory.crearEntidad('player', { traits });
 	tile(4, 4).actor = jugador;
 	useStore.getState().usarComoPlayer(jugador);
 	calcularFOV(jugador);
@@ -71,11 +71,11 @@ beforeEach(() => {
 	Eventos.reiniciar();
 	for (let x = 0; x <= 8; x++) {
 		for (let y = 0; y <= 8; y++) {
-			tile(x, y).terreno = Definiciones.obtener('piso_tierra');
+			tile(x, y).terreno = Definiciones.obtener('dirt_floor');
 			tile(x, y).actor = null;
 		}
 	}
-	poner(5, 4, 'agua_profunda');
+	poner(5, 4, 'deep_water');
 	jugador = undefined;
 	prepararJugador();
 	useStore.setState({ mirada: null, accionPendiente: null, ventana: null, mensajesConsola: [] });
@@ -95,7 +95,7 @@ describe('por qué no pasa (TRAU-1)', () => {
 	});
 
 	test('un clic en el agua profunda sin nadar, más allá de la orilla | también lo dice', () => {
-		poner(6, 4, 'agua_profunda');
+		poner(6, 4, 'deep_water');
 		calcularFOV(jugador);
 		EventManager.avanzar();
 
@@ -114,12 +114,12 @@ describe('mirar (TRAU-2)', () => {
 			'Deep water', 'You can\'t swim.', 'The spell water breathing would get you through.', 'You\'ll get soaked.',
 		]);
 
-		prepararJugador(['nadador']);
+		prepararJugador(['swimmer']);
 		expect(describirTile(tile(5, 4), jugador.visionComp, jugador)).toEqual(['Deep water', 'You\'ll get soaked.']);
 	});
 
 	test('el trait nadador | dice que nada', () => {
-		expect(describirTrait(RegistroDeTraits.obtener('nadador'))).toContain('Can swim across deep water.');
+		expect(describirTrait(RegistroDeTraits.obtener('swimmer'))).toContain('Can swim across deep water.');
 	});
 
 });
@@ -130,9 +130,9 @@ describe('la confirmación (TRAU-3)', () => {
 		const veneno = new Entidad('terreno_de_prueba', Tipo.TERRENO);
 		veneno.nombreComp = { nombre: 'toxic bog' };
 		veneno.renderComp = { simbolo: '~', colorSimbolo: '#00ff00' };
-		veneno.peligro = { efecto: 'veneno', aviso: 'The fumes are toxic.' };
+		veneno.peligro = { efecto: 'poisoned', aviso: 'The fumes are toxic.' };
 		tile(3, 4).terreno = veneno;
-		poner(4, 5, 'agua_poco_profunda');
+		poner(4, 5, 'shallow_water');
 		calcularFOV(jugador);
 		renderizar();
 		EventManager.avanzar();

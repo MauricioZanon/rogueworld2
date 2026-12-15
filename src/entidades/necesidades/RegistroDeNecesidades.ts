@@ -1,7 +1,7 @@
 import { DatosNecesidad } from '../../datos/esquemas/necesidades';
 
 /** Las necesidades que usa el código directamente (beber del agua alivia la sed; dormir, el cansancio). Un test verifica que existan. */
-export const IDS_NECESIDADES = ['hambre', 'sed', 'cansancio', 'frio', 'calor'] as const;
+export const IDS_NECESIDADES = ['hunger', 'thirst', 'fatigue', 'cold', 'heat'] as const;
 export type IdNecesidad = typeof IDS_NECESIDADES[number];
 
 /**

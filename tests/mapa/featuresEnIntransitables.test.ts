@@ -6,7 +6,7 @@ import { obtenerLocal } from '../../src/mapa/Posicion';
 import RNG from '../../src/utils/RNG/RNG';
 
 const centro = obtenerLocal({ x: 500, y: 500, z: 0 });
-const bayas = () => EntidadFactory.obtenerDefinicion('arbusto_bayas');
+const bayas = () => EntidadFactory.obtenerDefinicion('berry_bush');
 
 beforeEach(() => {
 	RNG.setSemilla('rejas');
@@ -22,7 +22,7 @@ test('el cementerio no deja vegetación natural sobre la cerca, adentro ni en su
 	new CementerioFactory({ posicionEntrada: centro, celdasCripta: { minimo: 5, maximo: 5 }, cantidadZombis: 0, chanceEsqueletoEnNicho: 0 }).crearCementerio();
 
 	for (let dx = -12; dx <= 12; dx++) {
-		for (let dy = -8; dy <= 11; dy++) expect(p.tile(dx, dy).feature?.id).not.toBe('arbusto_bayas');
+		for (let dy = -8; dy <= 11; dy++) expect(p.tile(dx, dy).feature?.id).not.toBe('berry_bush');
 	}
 });
 
@@ -31,9 +31,9 @@ test('un plano que pone un terreno intransitable quita la feature', () => {
 	p.tile(0, 0).feature = bayas();
 	p.tile(1, 0).feature = bayas();
 
-	p.terreno(0, 0, 'pared_piedra');
-	p.terreno(1, 0, 'piso_piedra');
+	p.terreno(0, 0, 'stone_wall');
+	p.terreno(1, 0, 'stone_floor');
 
 	expect(p.tile(0, 0).feature).toBeNull();
-	expect(p.tile(1, 0).feature?.id).toBe('arbusto_bayas');
+	expect(p.tile(1, 0).feature?.id).toBe('berry_bush');
 });

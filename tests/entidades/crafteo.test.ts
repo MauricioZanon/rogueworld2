@@ -61,9 +61,9 @@ function receta(id: string): ReturnType<typeof RegistroDeRecetas.obtener> {
 
 /** Lo necesario para el cuchillo de piedra. */
 function materialesDelCuchillo(): void {
-	darle('piedra');
-	darle('rama');
-	darle('fibra', 2);
+	darle('stone');
+	darle('branch');
+	darle('plant_fiber', 2);
 }
 
 /** Un goblin quieto en el tile, fuera de la cola de turnos: su IA no actúa. */
@@ -97,11 +97,11 @@ beforeEach(() => {
 	EventManager.reiniciar();
 	for (let x = 0; x <= 20; x++) {
 		for (let y = 0; y <= 20; y++) {
-			poner(x, y, 'piso_tierra');
+			poner(x, y, 'dirt_floor');
 			tile(x, y).actor = null;
 		}
 	}
-	jugador = EntidadFactory.crearEntidad('jugador');
+	jugador = EntidadFactory.crearEntidad('player');
 	jugador.inventarioComp.items.length = 0;
 	conociendoTodasLasRecetas(jugador);
 	tile(10, 10).actor = jugador;
@@ -113,17 +113,17 @@ beforeEach(() => {
 describe('lo que hay cerca (CRA-1)', () => {
 
 	test('los items del inventario y del suelo del tile y de los de al lado | sí; los de más lejos, no', () => {
-		const enLaMochila = darle('rama');
-		const aqui = enElSuelo(10, 10, 'piedra');
-		const alLado = enElSuelo(11, 11, 'fibra', 3);
-		enElSuelo(12, 10, 'tronco');
+		const enLaMochila = darle('branch');
+		const aqui = enElSuelo(10, 10, 'stone');
+		const alLado = enElSuelo(11, 11, 'plant_fiber', 3);
+		enElSuelo(12, 10, 'log');
 
 		expect(itemsCercanos(jugador).map(({ item }) => item)).toEqual([enLaMochila, aqui, alLado]);
 		expect(itemsCercanos(jugador).map(({ tile: elTile }) => elTile)).toEqual([null, tile(10, 10), tile(11, 11)]);
 	});
 
 	test('lo podrido | no cuenta', () => {
-		darle('carne_cruda');
+		darle('chunk_of_raw_meat');
 		Tiempo.avanzar(2 * 86400 * SEGUNDO);
 
 		expect(itemsCercanos(jugador)).toEqual([]);
@@ -132,10 +132,10 @@ describe('lo que hay cerca (CRA-1)', () => {
 	test('las herramientas | cuentan llevadas o en el suelo de al lado', () => {
 		expect(nivelDeCualidadCerca(jugador, 'CORTAR')).toBe(0);
 
-		enElSuelo(9, 9, 'cuchillo_piedra');
+		enElSuelo(9, 9, 'stone_knife');
 
 		expect(nivelDeCualidadCerca(jugador, 'CORTAR')).toBe(1);
-		darle('hacha');
+		darle('axe');
 		expect(nivelDeCualidadCerca(jugador, 'TALAR')).toBe(2);
 	});
 
@@ -146,103 +146,103 @@ describe('qué falta (CRA-2, CRA-3)', () => {
 	test('con 1 piedra, 1 rama y 2 de fibra | el cuchillo de piedra se puede hacer', () => {
 		materialesDelCuchillo();
 
-		expect(faltantes(jugador, receta('cuchillo_piedra'))).toEqual([]);
-		expect(motivoParaNoCraftear(jugador, receta('cuchillo_piedra'))).toBeUndefined();
+		expect(faltantes(jugador, receta('stone_knife'))).toEqual([]);
+		expect(motivoParaNoCraftear(jugador, receta('stone_knife'))).toBeUndefined();
 	});
 
 	test('sin la fibra | el motivo dice qué falta', () => {
-		darle('piedra');
-		darle('rama');
+		darle('stone');
+		darle('branch');
 
-		expect(motivoParaNoCraftear(jugador, receta('cuchillo_piedra'))).toBe('Missing: 2 plant fibers.');
+		expect(motivoParaNoCraftear(jugador, receta('stone_knife'))).toBe('Missing: 2 plant fibers.');
 	});
 
 	test('las ramas en el suelo de al lado | sirven; las de dos tiles más allá, no', () => {
-		darle('piedra');
-		darle('fibra', 2);
-		enElSuelo(12, 10, 'rama');
+		darle('stone');
+		darle('plant_fiber', 2);
+		enElSuelo(12, 10, 'branch');
 
-		expect(motivoParaNoCraftear(jugador, receta('cuchillo_piedra'))).toBe('Missing: a branch.');
-		enElSuelo(11, 10, 'rama');
-		expect(motivoParaNoCraftear(jugador, receta('cuchillo_piedra'))).toBeUndefined();
+		expect(motivoParaNoCraftear(jugador, receta('stone_knife'))).toBe('Missing: a branch.');
+		enElSuelo(11, 10, 'branch');
+		expect(motivoParaNoCraftear(jugador, receta('stone_knife'))).toBeUndefined();
 	});
 
 	test('la antorcha | se hace con fibra si hay y, si no, con aceite', () => {
-		darle('rama');
-		darle('aceite');
+		darle('branch');
+		darle('flask_of_lamp_oil');
 
-		expect(planDeReceta(jugador, receta('antorcha')).map(({ elegida }) => elegida)).toEqual([
-			{ id: 'rama', cantidad: 1 }, { id: 'aceite', cantidad: 1 },
+		expect(planDeReceta(jugador, receta('torch')).map(({ elegida }) => elegida)).toEqual([
+			{ id: 'branch', cantidad: 1 }, { id: 'flask_of_lamp_oil', cantidad: 1 },
 		]);
-		darle('fibra', 2);
-		expect(planDeReceta(jugador, receta('antorcha'))[1].elegida).toEqual({ id: 'fibra', cantidad: 2 });
+		darle('plant_fiber', 2);
+		expect(planDeReceta(jugador, receta('torch'))[1].elegida).toEqual({ id: 'plant_fiber', cantidad: 2 });
 	});
 
 	test('sin ninguna alternativa | dice las dos', () => {
-		darle('rama');
+		darle('branch');
 
-		expect(motivoParaNoCraftear(jugador, receta('antorcha'))).toBe('Missing: 2 plant fibers or a flask of lamp oil.');
+		expect(motivoParaNoCraftear(jugador, receta('torch'))).toBe('Missing: 2 plant fibers or a flask of lamp oil.');
 	});
 
 	test('dos componentes del mismo item | suman: las flechas con una rama y la punta de piedra necesitan las dos cosas', () => {
-		darle('cuchillo_piedra');
-		darle('fibra');
-		darle('rama');
-		darle('piedra');
+		darle('stone_knife');
+		darle('plant_fiber');
+		darle('branch');
+		darle('stone');
 
-		expect(faltantes(jugador, receta('flechas'))).toEqual([]);
+		expect(faltantes(jugador, receta('arrows'))).toEqual([]);
 		// Sin piedra, la punta de hueso.
-		jugador.inventarioComp.items.splice(jugador.inventarioComp.items.findIndex((item) => item.id === 'piedra'), 1);
-		expect(faltantes(jugador, receta('flechas'))).toEqual(['a stone or a bone']);
+		jugador.inventarioComp.items.splice(jugador.inventarioComp.items.findIndex((item) => item.id === 'stone'), 1);
+		expect(faltantes(jugador, receta('arrows'))).toEqual(['a stone or a bone']);
 	});
 
 	test('una receta con 2 ramas en un componente y 1 en otro | necesita 3', () => {
-		const dosYUna = { ...receta('cuchillo_piedra'), componentes: [[{ id: 'rama', cantidad: 2 }], [{ id: 'rama' }]] };
-		darle('rama', 2);
+		const dosYUna = { ...receta('stone_knife'), componentes: [[{ id: 'branch', cantidad: 2 }], [{ id: 'branch' }]] };
+		darle('branch', 2);
 
 		expect(motivoParaNoCraftear(jugador, dosYUna)).toBe('Missing: a branch.');
-		darle('rama');
+		darle('branch');
 		expect(motivoParaNoCraftear(jugador, dosYUna)).toBeUndefined();
 	});
 
 	test('el hacha de piedra sin nada que corte | dice qué herramienta falta, con un ejemplo', () => {
-		darle('piedra', 2);
-		darle('rama');
-		darle('fibra', 3);
+		darle('stone', 2);
+		darle('branch');
+		darle('plant_fiber', 3);
 
-		expect(motivoParaNoCraftear(jugador, receta('hacha_piedra'))).toBe('Missing: a tool to cut (like a rusty dagger).');
-		enElSuelo(11, 10, 'cuchillo_piedra');
-		expect(motivoParaNoCraftear(jugador, receta('hacha_piedra'))).toBeUndefined();
+		expect(motivoParaNoCraftear(jugador, receta('stone_axe'))).toBe('Missing: a tool to cut (like a rusty dagger).');
+		enElSuelo(11, 10, 'stone_knife');
+		expect(motivoParaNoCraftear(jugador, receta('stone_axe'))).toBeUndefined();
 	});
 
 	test('el arco sin el nivel de carpintería | lo dice primero, y después lo demás', () => {
-		expect(faltantes(jugador, receta('arco_corto'))).toEqual([
+		expect(faltantes(jugador, receta('short_bow'))).toEqual([
 			'woodworking 1', 'a tool to cut (like a rusty dagger)', '2 branches or a log', '5 plant fibers',
 		]);
-		expect(motivoParaNoCraftear(jugador, receta('arco_corto')))
+		expect(motivoParaNoCraftear(jugador, receta('short_bow')))
 			.toBe('Missing: woodworking 1; a tool to cut (like a rusty dagger); 2 branches or a log; 5 plant fibers.');
 
-		jugador.skills = { carpinteria: experienciaParaNivel(1) };
-		expect(faltantes(jugador, receta('arco_corto'))[0]).toBe('a tool to cut (like a rusty dagger)');
+		jugador.skills = { woodworking: experienciaParaNivel(1) };
+		expect(faltantes(jugador, receta('short_bow'))[0]).toBe('a tool to cut (like a rusty dagger)');
 	});
 
 	test('la carne asada | solo junto al fuego, y la podrida no sirve', () => {
-		darle('carne_cruda');
+		darle('chunk_of_raw_meat');
 
-		expect(motivoParaNoCraftear(jugador, receta('carne_asada'))).toBe('Missing: to be next to a campfire, a brazier, a fire or a furnace.');
-		poner(11, 11, 'piso_tierra', 'fogata');
-		expect(motivoParaNoCraftear(jugador, receta('carne_asada'))).toBeUndefined();
+		expect(motivoParaNoCraftear(jugador, receta('piece_of_roasted_meat'))).toBe('Missing: to be next to a campfire, a brazier, a fire or a furnace.');
+		poner(11, 11, 'dirt_floor', 'campfire');
+		expect(motivoParaNoCraftear(jugador, receta('piece_of_roasted_meat'))).toBeUndefined();
 		Tiempo.avanzar(2 * 86400 * SEGUNDO);
-		expect(motivoParaNoCraftear(jugador, receta('carne_asada'))).toBe('Missing: a chunk of raw meat.');
+		expect(motivoParaNoCraftear(jugador, receta('piece_of_roasted_meat'))).toBe('Missing: a chunk of raw meat.');
 	});
 
 	test('la fogata | pide con qué encender', () => {
-		darle('rama', 5);
-		darle('piedra', 3);
+		darle('branch', 5);
+		darle('stone', 3);
 
-		expect(motivoParaNoCraftear(jugador, receta('fogata'))).toBe('Missing: something to light it with (like a tinderbox).');
-		darle('yesquero');
-		expect(motivoParaNoCraftear(jugador, receta('fogata'))).toBeUndefined();
+		expect(motivoParaNoCraftear(jugador, receta('campfire'))).toBe('Missing: something to light it with (like a tinderbox).');
+		darle('tinderbox');
+		expect(motivoParaNoCraftear(jugador, receta('campfire'))).toBeUndefined();
 	});
 
 });
@@ -250,10 +250,10 @@ describe('qué falta (CRA-2, CRA-3)', () => {
 describe('el lugar de una feature (CRA-5)', () => {
 
 	test('los lugares | son los tiles de al lado transitables, sin agua, feature, actor ni items', () => {
-		poner(9, 9, 'pared_tierra');
-		poner(10, 9, 'agua_poco_profunda');
-		poner(11, 9, 'piso_tierra', 'tumba');
-		enElSuelo(9, 10, 'piedra');
+		poner(9, 9, 'dirt_wall');
+		poner(10, 9, 'shallow_water');
+		poner(11, 9, 'dirt_floor', 'grave');
+		enElSuelo(9, 10, 'stone');
 		ponerGoblin(11, 10);
 
 		expect(lugaresParaConstruir(jugador)).toEqual(expect.arrayContaining([tile(9, 11), tile(10, 11), tile(11, 11)]));
@@ -261,17 +261,17 @@ describe('el lugar de una feature (CRA-5)', () => {
 	});
 
 	test('sin lugar | no se puede, y con un lugar que no sirve tampoco', () => {
-		darle('rama', 5);
-		darle('piedra', 3);
-		darle('yesquero');
+		darle('branch', 5);
+		darle('stone', 3);
+		darle('tinderbox');
 		const rodeado = [[9, 9], [10, 9], [11, 9], [9, 10], [11, 10], [9, 11], [10, 11], [11, 11]];
-		rodeado.forEach(([x, y]) => poner(x, y, 'pared_tierra'));
+		rodeado.forEach(([x, y]) => poner(x, y, 'dirt_wall'));
 
-		expect(motivoParaNoCraftear(jugador, receta('fogata'))).toBe('There\'s no room next to you to build it.');
-		poner(11, 10, 'piso_tierra');
-		expect(motivoParaNoCraftear(jugador, receta('fogata'))).toBeUndefined();
-		expect(motivoParaNoCraftear(jugador, receta('fogata'), tile(9, 9).posicion)).toBe('You can\'t build on the dirt wall.');
-		expect(motivoParaNoCraftear(jugador, receta('fogata'), tile(11, 10).posicion)).toBeUndefined();
+		expect(motivoParaNoCraftear(jugador, receta('campfire'))).toBe('There\'s no room next to you to build it.');
+		poner(11, 10, 'dirt_floor');
+		expect(motivoParaNoCraftear(jugador, receta('campfire'))).toBeUndefined();
+		expect(motivoParaNoCraftear(jugador, receta('campfire'), tile(9, 9).posicion)).toBe('You can\'t build on the dirt wall.');
+		expect(motivoParaNoCraftear(jugador, receta('campfire'), tile(11, 10).posicion)).toBeUndefined();
 	});
 
 });
@@ -279,109 +279,109 @@ describe('el lugar de una feature (CRA-5)', () => {
 describe('la actividad (CRA-4, CRA-6, CRA-7)', () => {
 
 	test('el hacha de piedra | dura 900 s; con carpintería en el nivel 5, 600 s', () => {
-		expect(duracionDeCrafteo(jugador, receta('hacha_piedra'))).toBe(900 * SEGUNDO);
+		expect(duracionDeCrafteo(jugador, receta('stone_axe'))).toBe(900 * SEGUNDO);
 
-		jugador.skills = { carpinteria: experienciaParaNivel(5) };
+		jugador.skills = { woodworking: experienciaParaNivel(5) };
 
-		expect(duracionDeCrafteo(jugador, receta('hacha_piedra'))).toBe(600 * SEGUNDO);
+		expect(duracionDeCrafteo(jugador, receta('stone_axe'))).toBe(600 * SEGUNDO);
 		// La cocina no acelera la carpintería.
-		jugador.skills = { cocina: experienciaParaNivel(5) };
-		expect(duracionDeCrafteo(jugador, receta('hacha_piedra'))).toBe(900 * SEGUNDO);
+		jugador.skills = { cooking: experienciaParaNivel(5) };
+		expect(duracionDeCrafteo(jugador, receta('stone_axe'))).toBe(900 * SEGUNDO);
 	});
 
 	test('sin lo necesario | no empieza', () => {
-		expect(craftear('cuchillo_piedra')).toBe(false);
-		expect(Actividades.motivoParaEmpezar(jugador, 'craftear', { receta: 'cuchillo_piedra' })).toBe('Missing: a stone; a branch; 2 plant fibers.');
+		expect(craftear('stone_knife')).toBe(false);
+		expect(Actividades.motivoParaEmpezar(jugador, 'craftear', { receta: 'stone_knife' })).toBe('Missing: a stone; a branch; 2 plant fibers.');
 		expect(Actividades.motivoParaEmpezar(jugador, 'craftear', { receta: 'nada' })).toBe('You don\'t know how to make that.');
 	});
 
 	test('hacer el hacha de piedra | dura su tiempo, gasta lo que usa, da el hacha, practica y avisa', () => {
-		darle('piedra', 3);
-		darle('rama');
-		darle('fibra', 3);
-		enElSuelo(11, 10, 'cuchillo_piedra');
+		darle('stone', 3);
+		darle('branch');
+		darle('plant_fiber', 3);
+		enElSuelo(11, 10, 'stone_knife');
 		const antes = Tiempo.obtenerTranscurrido();
 
-		expect(craftear('hacha_piedra')).toBe(true);
-		expect(jugador.actividad).toMatchObject({ id: 'craftear', receta: 'hacha_piedra', duracion: 900 * SEGUNDO });
+		expect(craftear('stone_axe')).toBe(true);
+		expect(jugador.actividad).toMatchObject({ id: 'craftear', receta: 'stone_axe', duracion: 900 * SEGUNDO });
 		avanzarMientrasHaga();
 
 		expect(jugador.actividad).toBeUndefined();
 		expect(Tiempo.obtenerTranscurrido() - antes).toBeGreaterThanOrEqual(900 * SEGUNDO);
 		const items = jugador.inventarioComp.items;
-		expect(cuantos('hacha_piedra', items)).toBe(1);
-		expect(cuantos('piedra', items)).toBe(1);
-		expect(cuantos('rama', items)).toBe(0);
-		expect(cuantos('fibra', items)).toBe(0);
+		expect(cuantos('stone_axe', items)).toBe(1);
+		expect(cuantos('stone', items)).toBe(1);
+		expect(cuantos('branch', items)).toBe(0);
+		expect(cuantos('plant_fiber', items)).toBe(0);
 		// La herramienta no se gasta.
-		expect(tile(11, 10).items.map((item) => item.id)).toEqual(['cuchillo_piedra']);
-		expect(Skills.experiencia(jugador, 'carpinteria')).toBe(15);
+		expect(tile(11, 10).items.map((item) => item.id)).toEqual(['stone_knife']);
+		expect(Skills.experiencia(jugador, 'woodworking')).toBe(15);
 		expect(crafteos).toHaveLength(1);
-		expect(crafteos[0]).toMatchObject({ actor: jugador, receta: { id: 'hacha_piedra' }, enElSuelo: [] });
-		expect(crafteos[0].obtenidos.map((item) => item.id)).toEqual(['hacha_piedra']);
+		expect(crafteos[0]).toMatchObject({ actor: jugador, receta: { id: 'stone_axe' }, enElSuelo: [] });
+		expect(crafteos[0].obtenidos.map((item) => item.id)).toEqual(['stone_axe']);
 	});
 
 	test('los componentes | se gastan primero del inventario y después del suelo', () => {
-		darle('fibra');
-		enElSuelo(11, 10, 'fibra', 3);
-		darle('piedra');
-		darle('rama');
+		darle('plant_fiber');
+		enElSuelo(11, 10, 'plant_fiber', 3);
+		darle('stone');
+		darle('branch');
 
-		craftear('cuchillo_piedra');
+		craftear('stone_knife');
 		avanzarMientrasHaga();
 
-		expect(cuantos('fibra', jugador.inventarioComp.items)).toBe(0);
-		expect(cuantos('fibra', tile(11, 10).items)).toBe(2);
-		expect(cuantos('cuchillo_piedra', jugador.inventarioComp.items)).toBe(1);
+		expect(cuantos('plant_fiber', jugador.inventarioComp.items)).toBe(0);
+		expect(cuantos('plant_fiber', tile(11, 10).items)).toBe(2);
+		expect(cuantos('stone_knife', jugador.inventarioComp.items)).toBe(1);
 	});
 
 	test('las flechas | salen de a 5, en una pila', () => {
-		darle('cuchillo_piedra');
-		darle('rama');
-		darle('hueso');
-		darle('fibra');
+		darle('stone_knife');
+		darle('branch');
+		darle('bone');
+		darle('plant_fiber');
 
-		craftear('flechas');
+		craftear('arrows');
 		avanzarMientrasHaga();
 
-		expect(cuantos('flecha', jugador.inventarioComp.items)).toBe(5);
-		expect(cuantos('hueso', jugador.inventarioComp.items)).toBe(0);
+		expect(cuantos('arrow', jugador.inventarioComp.items)).toBe(5);
+		expect(cuantos('bone', jugador.inventarioComp.items)).toBe(0);
 	});
 
 	test('lo que no entra en el inventario | queda en el suelo', () => {
 		materialesDelCuchillo();
 		// Lleno: después de gastar los materiales, el cuchillo (0.3 kg) no entra.
-		darle('flecha', Math.round((Stats.valor(jugador, 'pesoMaximo') - 0.1) / 0.02));
+		darle('arrow', Math.round((Stats.valor(jugador, 'pesoMaximo') - 0.1) / 0.02));
 
-		craftear('cuchillo_piedra');
+		craftear('stone_knife');
 		avanzarMientrasHaga();
 
-		expect(crafteos[0].enElSuelo.map((item) => item.id)).toEqual(['cuchillo_piedra']);
-		expect(cuantos('cuchillo_piedra', tile(10, 10).items)).toBe(1);
+		expect(crafteos[0].enElSuelo.map((item) => item.id)).toEqual(['stone_knife']);
+		expect(cuantos('stone_knife', tile(10, 10).items)).toBe(1);
 	});
 
 	test('la fogata | queda en el lugar elegido e ilumina', () => {
 		usarLuzNatural(() => 0);
-		darle('tronco');
-		darle('piedra', 3);
-		darle('yesquero');
+		darle('log');
+		darle('stone', 3);
+		darle('tinderbox');
 		const lugar = tile(11, 10);
 
-		expect(craftear('fogata')).toBe(false);
-		expect(Actividades.motivoParaEmpezar(jugador, 'craftear', { receta: 'fogata' })).toBe('Choose where to build it.');
-		expect(craftear('fogata', lugar)).toBe(true);
+		expect(craftear('campfire')).toBe(false);
+		expect(Actividades.motivoParaEmpezar(jugador, 'craftear', { receta: 'campfire' })).toBe('Choose where to build it.');
+		expect(craftear('campfire', lugar)).toBe(true);
 		avanzarMientrasHaga();
 
-		expect(lugar.feature?.id).toBe('fogata');
+		expect(lugar.feature?.id).toBe('campfire');
 		expect(estaIluminado(tile(12, 10))).toBe(true);
-		expect(cuantos('tronco', jugador.inventarioComp.items)).toBe(0);
+		expect(cuantos('log', jugador.inventarioComp.items)).toBe(0);
 		expect(crafteos[0].tile).toBe(lugar);
-		expect(Skills.experiencia(jugador, 'carpinteria')).toBe(0);
+		expect(Skills.experiencia(jugador, 'woodworking')).toBe(0);
 	});
 
 	test('ver un goblin | pausa el crafteo; retomarlo sigue con el progreso', () => {
 		materialesDelCuchillo();
-		craftear('cuchillo_piedra');
+		craftear('stone_knife');
 		for (let i = 0; i < 5; i++) EventManager.avanzar({ pasosDeActividad: 20 });
 		ponerGoblin(14, 10);
 		calcularFOV(jugador);
@@ -396,16 +396,16 @@ describe('la actividad (CRA-4, CRA-6, CRA-7)', () => {
 		expect(Actividades.retomar(jugador)).toBe(true);
 		avanzarMientrasHaga();
 
-		expect(cuantos('cuchillo_piedra', jugador.inventarioComp.items)).toBe(1);
+		expect(cuantos('stone_knife', jugador.inventarioComp.items)).toBe(1);
 	});
 
 	test('si falta algo en el medio | se pausa sola con el motivo, y retomar no se puede', () => {
 		materialesDelCuchillo();
-		craftear('cuchillo_piedra');
+		craftear('stone_knife');
 		EventManager.avanzar({ pasosDeActividad: 20 });
-		const rama = jugador.inventarioComp.items.find((item) => item.id === 'rama');
+		const rama = jugador.inventarioComp.items.find((item) => item.id === 'branch');
 		jugador.inventarioComp.items.splice(jugador.inventarioComp.items.indexOf(rama), 1);
-		enElSuelo(14, 10, 'rama');
+		enElSuelo(14, 10, 'branch');
 		EventManager.avanzar({ pasosDeActividad: 20 });
 
 		expect(jugador.actividad.pausa).toBe('Missing: a branch.');
@@ -413,18 +413,18 @@ describe('la actividad (CRA-4, CRA-6, CRA-7)', () => {
 	});
 
 	test('serializar un crafteo pausado | conserva la receta, el lugar y el progreso, y retomarlo da lo mismo', () => {
-		darle('tronco');
-		darle('piedra', 3);
-		darle('yesquero');
+		darle('log');
+		darle('stone', 3);
+		darle('tinderbox');
 		const lugar = tile(9, 10);
-		craftear('fogata', lugar);
+		craftear('campfire', lugar);
 		EventManager.avanzar({ pasosDeActividad: 20 });
 		Actividades.detener(jugador);
 
 		const copia = deserializar(JSON.parse(JSON.stringify(serializar(jugador))));
 
 		expect(copia.actividad).toEqual({
-			id: 'craftear', receta: 'fogata', origen: { ...lugar.posicion },
+			id: 'craftear', receta: 'campfire', origen: { ...lugar.posicion },
 			duracion: 120 * SEGUNDO, transcurrido: jugador.actividad.transcurrido, pausa: 'you stopped',
 		});
 		EventManager.quitar(jugador);
@@ -436,7 +436,7 @@ describe('la actividad (CRA-4, CRA-6, CRA-7)', () => {
 		expect(Actividades.retomar(jugador)).toBe(true);
 		avanzarMientrasHaga();
 
-		expect(lugar.feature?.id).toBe('fogata');
+		expect(lugar.feature?.id).toBe('campfire');
 	});
 
 });

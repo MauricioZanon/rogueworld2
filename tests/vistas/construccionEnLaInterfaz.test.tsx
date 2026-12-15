@@ -57,9 +57,9 @@ function darle(id: string, cantidad = 1): Item {
 }
 
 function materialesDelMuro(): void {
-	darle('tronco', 3);
-	darle('fibra', 4);
-	darle('martillo_piedra');
+	darle('log', 3);
+	darle('plant_fiber', 4);
+	darle('stone_hammer');
 }
 
 let jugador: Actor;
@@ -101,13 +101,13 @@ beforeEach(() => {
 	Eventos.reiniciar();
 	for (let x = 0; x <= 8; x++) {
 		for (let y = 0; y <= 8; y++) {
-			poner(x, y, 'piso_tierra');
+			poner(x, y, 'dirt_floor');
 			tile(x, y).actor = null;
 		}
 	}
-	[[3, 3], [4, 3], [5, 3], [3, 5], [4, 5], [5, 5]].forEach(([x, y]) => poner(x, y, 'pared_tierra'));
+	[[3, 3], [4, 3], [5, 3], [3, 5], [4, 5], [5, 5]].forEach(([x, y]) => poner(x, y, 'dirt_wall'));
 	EventManager.reiniciar();
-	jugador = EntidadFactory.crearEntidad('jugador');
+	jugador = EntidadFactory.crearEntidad('player');
 	jugador.inventarioComp.items.length = 0;
 	tile(4, 4).actor = jugador;
 	useStore.getState().usarComoPlayer(jugador);
@@ -156,9 +156,9 @@ describe('el modo construir (CONI-2, CONI-3)', () => {
 		const construccion = useStore.getState().construccion;
 		expect(useStore.getState().ventana).toBeNull();
 		expect(construccion).toMatchObject({
-			receta: 'pared_madera',
+			receta: 'wooden_wall',
 			titulo: 'Building: wooden wall',
-			simbolo: Definiciones.obtener('pared_madera').renderComp.simbolo,
+			simbolo: Definiciones.obtener('wooden_wall').renderComp.simbolo,
 		});
 		expect(construccion.lugares).toHaveLength(2);
 		expect(construccion.lugares).toEqual(expect.arrayContaining([tile(3, 4).posicion, tile(5, 4).posicion]));
@@ -171,10 +171,10 @@ describe('el modo construir (CONI-2, CONI-3)', () => {
 		teclear('Enter');
 
 		expect(useStore.getState().construccion).toBeNull();
-		expect(jugador.actividad).toMatchObject({ id: 'craftear', receta: 'pared_madera', origen: segundo });
+		expect(jugador.actividad).toMatchObject({ id: 'craftear', receta: 'wooden_wall', origen: segundo });
 		expect(describirActividad(jugador).nombre).toBe('Building a wooden wall');
 		avanzarMientrasHaga();
-		expect(Mapa.obtenerTile(segundo).terreno.id).toBe('pared_madera');
+		expect(Mapa.obtenerTile(segundo).terreno.id).toBe('wooden_wall');
 		expect(ultimoMensaje()).toBe('You build a wooden wall.');
 	});
 
@@ -216,7 +216,7 @@ describe('el modo construir (CONI-2, CONI-3)', () => {
 		PlayerViewController.resolverClick(tile(5, 4));
 
 		expect(useStore.getState().construccion).toBeNull();
-		expect(jugador.actividad).toMatchObject({ receta: 'pared_madera', origen: tile(5, 4).posicion });
+		expect(jugador.actividad).toMatchObject({ receta: 'wooden_wall', origen: tile(5, 4).posicion });
 	});
 
 	test('el clic derecho | sale del modo sin abrir el menú', () => {
@@ -243,7 +243,7 @@ describe('el modo construir (CONI-2, CONI-3)', () => {
 	});
 
 	test('sin los materiales | elegirlo dice qué falta y no entra en el modo', () => {
-		craftear('pared_madera');
+		craftear('wooden_wall');
 
 		expect(useStore.getState().construccion).toBeNull();
 		expect(ultimoMensaje()).toMatch(/^Missing: /);
@@ -252,7 +252,7 @@ describe('el modo construir (CONI-2, CONI-3)', () => {
 
 	test('si muere el jugador | sale del modo', () => {
 		materialesDelMuro();
-		craftear('pared_madera');
+		craftear('wooden_wall');
 		expect(useStore.getState().construccion).not.toBeNull();
 
 		EventManager.terminarPartida();
@@ -267,7 +267,7 @@ describe('el sidebar y el detalle (CONI-4, CONI-7)', () => {
 
 	test('el panel | dice qué se construye, por qué no ahí y las teclas', () => {
 		materialesDelMuro();
-		craftear('pared_madera');
+		craftear('wooden_wall');
 		render(
 			<MemoryRouter initialEntries={ ['/game screen'] }>
 				<Route path="/game screen" component={ SideBarVC } />
@@ -282,10 +282,10 @@ describe('el sidebar y el detalle (CONI-4, CONI-7)', () => {
 	});
 
 	test.each([
-		['el muro', 'pared_madera', ['Built on a free tile next to you.', 'Blocks the way and the view.', 'It can be taken apart.']],
-		['la puerta', 'puerta', ['A door: it opens and closes.']],
-		['la cama', 'cama', ['Sleeping on it rests you 50% faster.', 'It can be taken apart.']],
-		['el horno', 'horno', ['Gives light (radius 2).', 'Needed nearby to make: piece of roasted meat, iron ingot, anvil.']],
+		['el muro', 'wooden_wall', ['Built on a free tile next to you.', 'Blocks the way and the view.', 'It can be taken apart.']],
+		['la puerta', 'closed_door', ['A door: it opens and closes.']],
+		['la cama', 'straw_bed', ['Sleeping on it rests you 50% faster.', 'It can be taken apart.']],
+		['el horno', 'furnace', ['Gives light (radius 2).', 'Needed nearby to make: piece of roasted meat, iron ingot, anvil.']],
 	])('el detalle de %s', (_caso, receta, lineas) => {
 		const mostrada = recetasParaLaPantalla(jugador, { categoria: null, busqueda: '' }).find(({ id }) => id === receta);
 
@@ -297,8 +297,8 @@ describe('el sidebar y el detalle (CONI-4, CONI-7)', () => {
 describe('desarmar (CONI-5, CONI-6)', () => {
 
 	test('D junto a una cama | empieza a desarmarla; al terminar, la consola dice qué devolvió', () => {
-		poner(5, 4, 'piso_tierra', 'cama');
-		darle('martillo_piedra');
+		poner(5, 4, 'dirt_floor', 'straw_bed');
+		darle('stone_hammer');
 		calcularFOV(jugador);
 		renderizar();
 
@@ -312,9 +312,9 @@ describe('desarmar (CONI-5, CONI-6)', () => {
 	});
 
 	test('con dos cosas para desarmar | pide la dirección', () => {
-		poner(5, 4, 'piso_tierra', 'cama');
-		poner(3, 4, 'piso_tierra', 'banco_trabajo');
-		darle('martillo_piedra');
+		poner(5, 4, 'dirt_floor', 'straw_bed');
+		poner(3, 4, 'dirt_floor', 'workbench');
+		darle('stone_hammer');
 		calcularFOV(jugador);
 		renderizar();
 
@@ -335,8 +335,8 @@ describe('desarmar (CONI-5, CONI-6)', () => {
 	});
 
 	test('el menú contextual | ofrece desarmar la cama, con la tecla', () => {
-		poner(5, 4, 'piso_tierra', 'cama');
-		darle('martillo_piedra');
+		poner(5, 4, 'dirt_floor', 'straw_bed');
+		darle('stone_hammer');
 		calcularFOV(jugador);
 
 		expect(opcionesDelMenu(tile(5, 4).posicion)).toContainEqual(expect.objectContaining({
@@ -345,10 +345,10 @@ describe('desarmar (CONI-5, CONI-6)', () => {
 	});
 
 	test('el mensaje | dice lo que no entró', () => {
-		const tronco = EntidadFactory.crearItem('tronco' as IdEntidad, 2);
-		const piedra = EntidadFactory.crearItem('piedra' as IdEntidad);
+		const tronco = EntidadFactory.crearItem('log' as IdEntidad, 2);
+		const piedra = EntidadFactory.crearItem('stone' as IdEntidad);
 
-		expect(mensajeDeDesarmar(Definiciones.obtener('horno'), [tronco], [piedra]))
+		expect(mensajeDeDesarmar(Definiciones.obtener('furnace'), [tronco], [piedra]))
 			.toBe('You take apart the furnace: 2 logs. You can\'t carry a stone: it\'s on the ground.');
 	});
 

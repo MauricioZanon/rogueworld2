@@ -49,7 +49,7 @@ export type Actividad = {
 	/** Recolectar y desarmar: de qué parte del tile es el recurso o lo que se desarma. */
 	parte?: ParteDelTile;
 	/**
-	 * Recolectar: el id de la definición del recurso (`arbol`); romper: el del terreno. Si el tile ya no lo tiene, no sigue.
+	 * Recolectar: el id de la definición del recurso (`tree`); romper: el del terreno. Si el tile ya no lo tiene, no sigue.
 	 * Leer: el del item, para nombrarla. Una lección: el de la skill (spec `specs/archivo/aldeas-npc-y-comercio.md`, MAE-3). Meditar: el
 	 * del santuario (spec `specs/archivo/aprender-hechizos.md`, SAN-3).
 	 */

@@ -82,7 +82,7 @@ describe('lo que ve el jugador', () => {
 
 	test('el brillo de cada tile | es el del tiempo que hace en él', () => {
 		usarTiempo(({ tx }) => (tx >= 14 ? 'tormenta' : 'despejado'));
-		const jugador = actorEn('jugador', 12, 12, 0);
+		const jugador = actorEn('player', 12, 12, 0);
 
 		calcularFOV(jugador);
 
@@ -93,7 +93,7 @@ describe('lo que ve el jugador', () => {
 	test('al anochecer, con la tormenta más allá | no ve lo que está bajo ella', () => {
 		Tiempo.fijarTranscurrido(AL_ANOCHECER);
 		usarTiempo(({ tx }) => (tx >= 16 ? 'tormenta' : 'despejado'));
-		const jugador = actorEn('jugador', 12, 12, 0);
+		const jugador = actorEn('player', 12, 12, 0);
 
 		calcularFOV(jugador);
 
@@ -103,8 +103,8 @@ describe('lo que ve el jugador', () => {
 
 	test('una fogata | ilumina igual aunque haya tormenta', () => {
 		usarTiempo('tormenta');
-		tile(15, 12, 0).feature = EntidadFactory.obtenerDefinicion('fogata');
-		const jugador = actorEn('jugador', 12, 12, 0);
+		tile(15, 12, 0).feature = EntidadFactory.obtenerDefinicion('campfire');
+		const jugador = actorEn('player', 12, 12, 0);
 
 		calcularFOV(jugador);
 
@@ -114,7 +114,7 @@ describe('lo que ve el jugador', () => {
 	test('de noche | lo de al lado se ve igual con cualquier tiempo', () => {
 		Tiempo.fijarTranscurrido(12 * HORA);
 		usarTiempo('tormenta');
-		const jugador = actorEn('jugador', 12, 12, 0);
+		const jugador = actorEn('player', 12, 12, 0);
 
 		calcularFOV(jugador);
 
@@ -126,7 +126,7 @@ describe('lo que ve el jugador', () => {
 describe('recalcular cuando cambia el tiempo', () => {
 
 	function jugadorEnLaCola() {
-		const jugador = actorEn('jugador', 12, 12, 0);
+		const jugador = actorEn('player', 12, 12, 0);
 		EventManager.agregar(jugador);
 		calcularFOV(jugador);
 		return jugador;

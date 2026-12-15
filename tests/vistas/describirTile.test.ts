@@ -8,7 +8,7 @@ import { yaLoDescubrio } from '../sigiloDePrueba';
 
 function nuevoTile(tx: number): Tile {
 	const tile = new Tile({ cx: 0, cy: 0, cz: 1, tx, ty: 0 });
-	tile.terreno = EntidadFactory.obtenerDefinicion('piso_tierra');
+	tile.terreno = EntidadFactory.obtenerDefinicion('dirt_floor');
 	return tile;
 }
 
@@ -26,7 +26,7 @@ describe('describirTile (look)', () => {
 
 	test('tile visible con actor y feature | nombra el actor, la feature y el terreno, en ese orden', () => {
 		const tile = nuevoTile(1);
-		tile.feature = EntidadFactory.obtenerDefinicion('tumba');
+		tile.feature = EntidadFactory.obtenerDefinicion('grave');
 		tile.actor = EntidadFactory.crearEntidad('goblin');
 
 		expect(describirTile(tile, verTodo(tile))).toEqual(['Goblin', 'Carries: rusty dagger', 'Grave', 'Dirt floor']);
@@ -60,7 +60,7 @@ describe('describirTile (look)', () => {
 
 	test('el tile del jugador | se describe como "Tú"', () => {
 		const tile = nuevoTile(1);
-		const jugador = EntidadFactory.crearEntidad('jugador');
+		const jugador = EntidadFactory.crearEntidad('player');
 		tile.actor = jugador;
 
 		expect(describirTile(tile, verTodo(tile), jugador)).toEqual(['You', 'Dirt floor']);
@@ -68,7 +68,7 @@ describe('describirTile (look)', () => {
 
 	test('un goblin a la vista, con el jugador | agrega qué tan peligroso parece (PEL-2)', () => {
 		const tile = nuevoTile(1);
-		const jugador = EntidadFactory.crearEntidad('jugador');
+		const jugador = EntidadFactory.crearEntidad('player');
 		nuevoTile(2).actor = jugador;
 		tile.actor = yaLoDescubrio(EntidadFactory.crearEntidad('goblin'));
 
@@ -77,7 +77,7 @@ describe('describirTile (look)', () => {
 
 	test('un goblin con el jugador malherido | parece más fuerte', () => {
 		const tile = nuevoTile(1);
-		const jugador = EntidadFactory.crearEntidad('jugador');
+		const jugador = EntidadFactory.crearEntidad('player');
 		jugador.statsComp.salud.actual = 3;
 		tile.actor = EntidadFactory.crearEntidad('goblin');
 
@@ -86,7 +86,7 @@ describe('describirTile (look)', () => {
 
 	test('el tile del jugador | no dice qué tan peligroso parece', () => {
 		const tile = nuevoTile(1);
-		const jugador = EntidadFactory.crearEntidad('jugador');
+		const jugador = EntidadFactory.crearEntidad('player');
 		tile.actor = jugador;
 
 		expect(describirTile(tile, verTodo(tile), jugador).some((linea) => linea.startsWith('Looks'))).toBe(false);
@@ -106,8 +106,8 @@ describe('describirTile (look)', () => {
 
 	test('tile visible con items | los nombra después del actor, de arriba hacia abajo (ITEM-10)', () => {
 		const tile = nuevoTile(1);
-		tile.agregarItem(EntidadFactory.crearItem('pan'));
-		tile.agregarItem(EntidadFactory.crearItem('daga_oxidada'));
+		tile.agregarItem(EntidadFactory.crearItem('bread'));
+		tile.agregarItem(EntidadFactory.crearItem('rusty_dagger'));
 		tile.actor = EntidadFactory.crearEntidad('goblin');
 
 		expect(describirTile(tile, verTodo(tile))).toEqual(['Goblin', 'Carries: rusty dagger', 'Rusty dagger', 'Bread', 'Dirt floor']);
@@ -115,7 +115,7 @@ describe('describirTile (look)', () => {
 
 	test('más de tres items | nombra los tres de arriba y cuántos más hay (ITEM-10)', () => {
 		const tile = nuevoTile(1);
-		['pan', 'hueso', 'pan', 'daga_oxidada', 'escudo_madera'].forEach((id: 'pan') => tile.agregarItem(EntidadFactory.crearItem(id)));
+		['bread', 'bone', 'bread', 'rusty_dagger', 'wooden_shield'].forEach((id: 'bread') => tile.agregarItem(EntidadFactory.crearItem(id)));
 
 		expect(describirTile(tile, verTodo(tile))).toEqual(['Wooden shield', 'Rusty dagger', 'Bread', 'And 2 more things', 'Dirt floor']);
 	});

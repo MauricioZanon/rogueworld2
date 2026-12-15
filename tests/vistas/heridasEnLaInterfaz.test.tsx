@@ -61,7 +61,7 @@ function mensajes(): string[] {
 }
 
 function panPodrido(): Item {
-	const pan = jugador.inventarioComp.items.find((item) => item.id === 'pan');
+	const pan = jugador.inventarioComp.items.find((item) => item.id === 'bread');
 	pan.vence = -1;
 	return pan;
 }
@@ -71,13 +71,13 @@ beforeEach(() => {
 	Mapa.reiniciar();
 	for (let x = 0; x <= 8; x++) {
 		for (let y = 0; y <= 4; y++) {
-			tile(x, y).terreno = EntidadFactory.obtenerDefinicion('piso_tierra');
+			tile(x, y).terreno = EntidadFactory.obtenerDefinicion('dirt_floor');
 			tile(x, y).actor = null;
 		}
 	}
 	EventManager.reiniciar();
 	Eventos.reiniciar();
-	jugador = EntidadFactory.crearEntidad('jugador');
+	jugador = EntidadFactory.crearEntidad('player');
 	tile(1, 1).actor = jugador;
 	useStore.getState().usarComoPlayer(jugador);
 	useStore.setState({ mirada: null, accionPendiente: null, ventana: null, mensajesConsola: [], partidaTerminada: false });
@@ -93,15 +93,15 @@ describe('con qué se trata cada estado (HERI-1, HERI-2)', () => {
 
 	test('los tratamientos | salen de los items que quitan el efecto', () => {
 		// La cataplasma de milenrama, que se craftea (spec `specs/archivo/recetas-y-crafteo.md`), también.
-		expect(tratamientosDe('sangrado')).toEqual(['bandage', 'yarrow poultice']);
-		expect(comoSeTrata('sangrado')).toBe('Treat it with a bandage or a yarrow poultice.');
-		expect(comoSeTrata('intoxicacion')).toBe('Treat it with an antidote.');
-		expect(comoSeTrata('quemado')).toBeUndefined();
+		expect(tratamientosDe('bleeding')).toEqual(['bandage', 'yarrow poultice']);
+		expect(comoSeTrata('bleeding')).toBe('Treat it with a bandage or a yarrow poultice.');
+		expect(comoSeTrata('sick')).toBe('Treat it with an antidote.');
+		expect(comoSeTrata('burning')).toBeUndefined();
 	});
 
 	test('en el sidebar | el title del sangrado dice cómo se trata; el de la herida, en qué se convierte y cuándo', () => {
-		Efectos.aplicar(jugador, 'sangrado');
-		Efectos.aplicar(jugador, 'herida');
+		Efectos.aplicar(jugador, 'bleeding');
+		Efectos.aplicar(jugador, 'wounded');
 
 		sincronizarSidebar();
 
@@ -119,13 +119,13 @@ describe('con qué se trata cada estado (HERI-1, HERI-2)', () => {
 describe('la consola (HERI-3, HERI-4)', () => {
 
 	test('recibir una herida | el aviso dice cómo se trata', () => {
-		Efectos.aplicar(jugador, 'sangrado');
+		Efectos.aplicar(jugador, 'bleeding');
 
 		expect(mensajes()).toContain('You are affected by: bleeding. Treat it with a bandage or a yarrow poultice.');
 	});
 
 	test('que la herida se infecte | lo dice con su tratamiento, sin decir que la herida terminó', () => {
-		Efectos.aplicar(jugador, 'herida');
+		Efectos.aplicar(jugador, 'wounded');
 
 		Efectos.avanzar(jugador, 60 * MINUTO);
 
@@ -137,7 +137,7 @@ describe('la consola (HERI-3, HERI-4)', () => {
 		const goblin = yaLoDescubrio(EntidadFactory.crearEntidad('goblin'));
 		tile(2, 1).actor = goblin;
 		calcularFOV(jugador);
-		const daga = agregarAlInventario(jugador, EntidadFactory.crearItem('daga_oxidada'));
+		const daga = agregarAlInventario(jugador, EntidadFactory.crearItem('rusty_dagger'));
 		Acciones.equipar(jugador, daga);
 
 		Acciones.atacar(jugador, tile(2, 1), dadosFijos({ tirada: 2, herida: 0 }));
@@ -150,7 +150,7 @@ describe('la consola (HERI-3, HERI-4)', () => {
 describe('la comida podrida (HERI-5, HERI-6)', () => {
 
 	test('el nombre y la descripción | dicen que está podrida; la fresca, cuánto le falta', () => {
-		expect(describirItem(jugador.inventarioComp.items.find((item) => item.id === 'pan'))).toContain('It will go bad in about 5 days.');
+		expect(describirItem(jugador.inventarioComp.items.find((item) => item.id === 'bread'))).toContain('It will go bad in about 5 days.');
 		const pan = panPodrido();
 
 		expect(pan.nombreConCantidad()).toBe('bread (rotten)');
@@ -158,7 +158,7 @@ describe('la comida podrida (HERI-5, HERI-6)', () => {
 	});
 
 	test('la venda | dice qué quita', () => {
-		expect(describirItem(jugador.inventarioComp.items.find((item) => item.id === 'venda'))).toContain('Removes: bleeding.');
+		expect(describirItem(jugador.inventarioComp.items.find((item) => item.id === 'bandage'))).toContain('Removes: bleeding.');
 	});
 
 	test('comer el pan podrido | pide confirmación; con No, el pan sigue ahí', () => {
@@ -203,16 +203,16 @@ describe('la comida podrida (HERI-5, HERI-6)', () => {
 describe('el contenido (HERI-7)', () => {
 
 	test('el jugador empieza con 3 vendas, y el chamán goblin lleva 2', () => {
-		expect(jugador.inventarioComp.items.find((item) => item.id === 'venda').cantidad).toBe(3);
-		expect(EntidadFactory.crearEntidad('goblin_chaman').inventarioComp.items.find((item) => item.id === 'venda').cantidad).toBe(2);
+		expect(jugador.inventarioComp.items.find((item) => item.id === 'bandage').cantidad).toBe(3);
+		expect(EntidadFactory.crearEntidad('goblin_shaman').inventarioComp.items.find((item) => item.id === 'bandage').cantidad).toBe(2);
 	});
 
 	test('recolectar una planta de milenrama | da milenrama y la planta desaparece', () => {
-		tile(2, 1).feature = EntidadFactory.obtenerDefinicion('planta_milenrama');
+		tile(2, 1).feature = EntidadFactory.obtenerDefinicion('yarrow_plant');
 
 		const { obtenidos } = completarRecoleccion(jugador, tile(2, 1), 'feature');
 
-		expect(obtenidos.map((item) => item.id)).toEqual(['milenrama']);
+		expect(obtenidos.map((item) => item.id)).toEqual(['sprig_of_yarrow']);
 		expect(tile(2, 1).feature).toBeNull();
 	});
 

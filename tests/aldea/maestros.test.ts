@@ -32,13 +32,13 @@ beforeEach(() => {
 	Eventos.reiniciar();
 	Tiempo.reiniciar();
 	excavarArea(0, 0, 20, 10);
-	jugador = actorEn('jugador', 5, 5);
-	herrero = actorEn('herrero', 6, 5);
+	jugador = actorEn('player', 5, 5);
+	herrero = actorEn('blacksmith', 6, 5);
 	EventManager.quitar(herrero);
 });
 
 function darMonedas(cantidad: number): void {
-	agregarAlInventario(jugador, EntidadFactory.crearItem('moneda', cantidad));
+	agregarAlInventario(jugador, EntidadFactory.crearItem('coin', cantidad));
 }
 
 /** El jugador hace su actividad hasta que termina (o se pausa), como el `EventManager` en cada turno. */
@@ -57,20 +57,20 @@ describe('Lo que enseña un maestro (MAE-1)', () => {
 		const lecciones = leccionesDe(herrero, jugador);
 
 		expect(lecciones.map((leccion) => (leccion.tipo === 'receta' ? [leccion.receta.id, leccion.precio] : leccion.tipo === 'skill' ? [leccion.skill.id, leccion.nivel, leccion.precio] : [leccion.hechizo.id, leccion.precio])))
-			.toEqual([['martillo', 20], ['hacha', 30], ['pico', 30], ['espada_corta', 40], ['herreria', 1, 15]]);
+			.toEqual([['hammer', 20], ['axe', 30], ['pickaxe', 30], ['short_sword', 40], ['smithing', 1, 15]]);
 		expect(lecciones.every((leccion) => leccion.motivo === undefined)).toBe(true);
 	});
 
 	test('una receta conocida | con motivo', () => {
 		darMonedas(200);
-		jugador.recetasAprendidas = ['martillo'];
+		jugador.recetasAprendidas = ['hammer'];
 
 		expect(leccionesDe(herrero, jugador)[0].motivo).toBe('You already know it.');
 	});
 
 	test('una skill en el nivel que enseña | con motivo', () => {
 		darMonedas(200);
-		jugador.skills = { herreria: experienciaParaNivel(3) };
+		jugador.skills = { smithing: experienciaParaNivel(3) };
 
 		expect(leccionesDe(herrero, jugador).slice(-1)[0].motivo).toBe('The blacksmith can\'t teach you more smithing.');
 	});
@@ -80,7 +80,7 @@ describe('Lo que enseña un maestro (MAE-1)', () => {
 	});
 
 	test('precios y duración', () => {
-		expect(precioDeReceta(RegistroDeRecetas.obtener('espada_corta'))).toBe(40);
+		expect(precioDeReceta(RegistroDeRecetas.obtener('short_sword'))).toBe(40);
 		expect(precioDeLeccion(2)).toBe(30);
 		expect(duracionDeLeccion(jugador, 2)).toBe(2 * TIEMPO_DE_LECCION);
 	});
@@ -94,22 +94,22 @@ describe('Aprender una receta (MAE-2)', () => {
 		const avisos: unknown[] = [];
 		Eventos.suscribir('aprenderRecetas', (datos) => avisos.push(datos));
 
-		expect(Acciones.aprenderReceta(jugador, herrero, 'martillo')).toBe(true);
+		expect(Acciones.aprenderReceta(jugador, herrero, 'hammer')).toBe(true);
 
-		expect(conoceReceta(jugador, RegistroDeRecetas.obtener('martillo'))).toBe(true);
+		expect(conoceReceta(jugador, RegistroDeRecetas.obtener('hammer'))).toBe(true);
 		expect(monedasDe(jugador)).toBe(5);
 		expect(monedasDe(herrero)).toBe(20);
-		expect(avisos).toEqual([{ actor: jugador, recetas: [RegistroDeRecetas.obtener('martillo')], maestro: herrero }]);
+		expect(avisos).toEqual([{ actor: jugador, recetas: [RegistroDeRecetas.obtener('hammer')], maestro: herrero }]);
 	});
 
 	test('una conocida o sin monedas | no hace nada', () => {
 		darMonedas(10);
 
-		expect(Acciones.aprenderReceta(jugador, herrero, 'martillo')).toBe(false);
+		expect(Acciones.aprenderReceta(jugador, herrero, 'hammer')).toBe(false);
 		expect(monedasDe(jugador)).toBe(10);
-		jugador.recetasAprendidas = ['martillo'];
+		jugador.recetasAprendidas = ['hammer'];
 		darMonedas(100);
-		expect(Acciones.aprenderReceta(jugador, herrero, 'martillo')).toBe(false);
+		expect(Acciones.aprenderReceta(jugador, herrero, 'hammer')).toBe(false);
 		expect(monedasDe(jugador)).toBe(110);
 	});
 
@@ -122,25 +122,25 @@ describe('Una lección (MAE-3)', () => {
 		const subidas: unknown[] = [];
 		Eventos.suscribir('skillSubio', ({ nivel }) => subidas.push(nivel));
 
-		expect(Acciones.tomarLeccion(jugador, herrero, 'herreria')).toBe(true);
+		expect(Acciones.tomarLeccion(jugador, herrero, 'smithing')).toBe(true);
 
 		expect(monedasDe(jugador)).toBe(0);
-		expect(jugador.actividad).toMatchObject({ id: 'leccion', recurso: 'herreria', nivel: 1, duracion: TIEMPO_DE_LECCION });
+		expect(jugador.actividad).toMatchObject({ id: 'leccion', recurso: 'smithing', nivel: 1, duracion: TIEMPO_DE_LECCION });
 		hastaTerminar();
 		expect(jugador.actividad).toBeUndefined();
-		expect(Skills.nivel(jugador, 'herreria')).toBe(1);
+		expect(Skills.nivel(jugador, 'smithing')).toBe(1);
 		expect(subidas).toEqual([1]);
 	});
 
 	test('con más INT | dura menos', () => {
-		const listo = EntidadFactory.crearEntidad('jugador', { atributos: { INT: 4 } });
+		const listo = EntidadFactory.crearEntidad('player', { atributos: { INT: 4 } });
 
 		expect(duracionDeLeccion(listo, 1)).toBeLessThan(TIEMPO_DE_LECCION);
 	});
 
 	test('pausada y retomada | no vuelve a pagar', () => {
 		darMonedas(40);
-		Acciones.tomarLeccion(jugador, herrero, 'herreria');
+		Acciones.tomarLeccion(jugador, herrero, 'smithing');
 		Actividades.continuar(jugador);
 		Actividades.avanzar(jugador, 1000);
 
@@ -149,7 +149,7 @@ describe('Una lección (MAE-3)', () => {
 		hastaTerminar();
 
 		expect(monedasDe(jugador)).toBe(25);
-		expect(Skills.nivel(jugador, 'herreria')).toBe(1);
+		expect(Skills.nivel(jugador, 'smithing')).toBe(1);
 	});
 
 	test('con un enemigo a la vista | no empieza ni paga', () => {
@@ -157,19 +157,19 @@ describe('Una lección (MAE-3)', () => {
 		actorEn('goblin', 9, 5);
 		calcularFOV(jugador);
 
-		expect(Acciones.tomarLeccion(jugador, herrero, 'herreria')).toBe(false);
+		expect(Acciones.tomarLeccion(jugador, herrero, 'smithing')).toBe(false);
 		expect(monedasDe(jugador)).toBe(40);
 	});
 
 	test('guardar y cargar | conserva la lección en curso', () => {
 		darMonedas(40);
-		Acciones.tomarLeccion(jugador, herrero, 'herreria');
+		Acciones.tomarLeccion(jugador, herrero, 'smithing');
 		Actividades.continuar(jugador);
 		Actividades.avanzar(jugador, 1000);
 
 		const copia = deserializar(JSON.parse(JSON.stringify(serializar(jugador))));
 
-		expect(copia.actividad).toEqual({ id: 'leccion', transcurrido: 1000, duracion: TIEMPO_DE_LECCION, recurso: 'herreria', nivel: 1 });
+		expect(copia.actividad).toEqual({ id: 'leccion', transcurrido: 1000, duracion: TIEMPO_DE_LECCION, recurso: 'smithing', nivel: 1 });
 	});
 
 });

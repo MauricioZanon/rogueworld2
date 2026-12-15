@@ -116,13 +116,13 @@ export const DERIVADOS: Record<StatDerivado, Derivado> = {
 		},
 		minimo: 10,
 	},
-	// Divide el tiempo de recolectar (ver `entidades/recoleccion.ts`), en %: la skill `recoleccion` lo sube.
+	// Divide el tiempo de recolectar (ver `entidades/recoleccion.ts`), en %: la skill `gathering` lo sube.
 	ritmoDeRecoleccion: {
 		base: () => ({ valor: RITMO_DE_RECOLECCION_BASE, descripcion: `base ${ RITMO_DE_RECOLECCION_BASE }` }),
 		minimo: 10,
 	},
 	// La chance de forzar una cerradura con una ganzúa, antes de su dificultad (ver `acciones/Cerraduras.ts`), en %: la skill
-	// `cerrajeria` lo sube (spec `specs/archivo/cerraduras-y-barreras.md`, BARD-6).
+	// `lockpicking` lo sube (spec `specs/archivo/cerraduras-y-barreras.md`, BARD-6).
 	forzarCerraduras: {
 		base: (_entidad, atributo) => {
 			const dex = atributo('DEX');

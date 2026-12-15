@@ -46,7 +46,7 @@ function aguaAlAlcance(actor: Entidad, origen: Actividad['origen']): boolean {
 
 /** Por qué no puede beber del agua ahora: no tiene sed (o no le da sed), o el agua no está a su alcance. */
 export function motivoParaNoBeberAgua(actor: Entidad, origen: Actividad['origen']): string | undefined {
-	const sed = Necesidades.carencia(actor, 'sed');
+	const sed = Necesidades.carencia(actor, 'thirst');
 	if (sed === undefined) return 'You don\'t get thirsty.';
 	if (sed <= 0) return 'You aren\'t thirsty.';
 	if (!aguaAlAlcance(actor, origen)) return 'The water is too far away.';
@@ -85,14 +85,14 @@ export const BEBER: DefinicionDeActividad = {
 	},
 	duracionDe: duracionDelItem,
 	// Del agua, sin duración: hasta no tener sed.
-	terminada: (actor) => (Necesidades.carencia(actor, 'sed') ?? 0) <= 0,
+	terminada: (actor) => (Necesidades.carencia(actor, 'thirst') ?? 0) <= 0,
 	progreso: (actor, actividad): Progreso => {
-		const restante = ((Necesidades.carencia(actor, 'sed') ?? 0) / SED_POR_SEGUNDO) * MS_POR_SEGUNDO;
+		const restante = ((Necesidades.carencia(actor, 'thirst') ?? 0) / SED_POR_SEGUNDO) * MS_POR_SEGUNDO;
 		const total = actividad.transcurrido + restante;
 		return { tipo: 'tiempo', fraccion: total > 0 ? actividad.transcurrido / total : 1, transcurrido: actividad.transcurrido, total };
 	},
 	pasaElTiempo: (actor, actividad, milisegundos) => {
-		if (actividad.item === undefined) Necesidades.aliviar(actor, 'sed', SED_POR_SEGUNDO * (milisegundos / MS_POR_SEGUNDO));
+		if (actividad.item === undefined) Necesidades.aliviar(actor, 'thirst', SED_POR_SEGUNDO * (milisegundos / MS_POR_SEGUNDO));
 	},
 	alTerminar: gastarElItem,
 	silenciosaAlTerminar: true,

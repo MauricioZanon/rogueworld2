@@ -1,15 +1,15 @@
 [
 	{
-		"id": "luz",
+		"id": "light",
 		"nombre": "light",
 		"descripcion": "A soft light floats around you for 10 minutes, lighting 4 tiles. It needs no hand and no fuel.",
-		"escuela": "elementos",
+		"escuela": "elements",
 		"costo": 3,
 		"dificultad": 0,
 		"objetivo": "propio",
 		"hace": {
 			"aplica": [
-				"luz_magica"
+				"magic_light"
 			]
 		},
 		"contragolpe": {
@@ -20,10 +20,10 @@
 		}
 	},
 	{
-		"id": "chispa",
+		"id": "kindle",
 		"nombre": "kindle",
 		"descripcion": "Sets a tile on fire from afar, if it can burn.",
-		"escuela": "elementos",
+		"escuela": "elements",
 		"costo": 3,
 		"dificultad": 5,
 		"objetivo": "tile",
@@ -33,15 +33,15 @@
 		},
 		"contragolpe": {
 			"aplica": [
-				"quemado"
+				"burning"
 			]
 		}
 	},
 	{
-		"id": "dardo_de_fuego",
+		"id": "fire_dart",
 		"nombre": "fire dart",
 		"descripcion": "A dart of fire that strikes someone you can see. Armor doesn't stop it.",
-		"escuela": "elementos",
+		"escuela": "elements",
 		"costo": 5,
 		"dificultad": 15,
 		"objetivo": "actor",
@@ -60,10 +60,10 @@
 		}
 	},
 	{
-		"id": "rafaga_de_escarcha",
+		"id": "frost_blast",
 		"nombre": "frost blast",
 		"descripcion": "A line of frost that hurts and chills everyone in its way, up to the first wall.",
-		"escuela": "elementos",
+		"escuela": "elements",
 		"costo": 7,
 		"dificultad": 25,
 		"nivel": 1,
@@ -75,109 +75,109 @@
 				"max": 6
 			},
 			"aplica": [
-				"helado"
+				"frost_chilled"
 			]
 		},
 		"contragolpe": {
 			"aplica": [
-				"helado"
+				"frost_chilled"
 			]
 		}
 	},
 	{
-		"id": "curar_heridas",
+		"id": "mend_wounds",
 		"nombre": "mend wounds",
 		"descripcion": "Heals 8 health and stops bleeding.",
-		"escuela": "vida",
+		"escuela": "life",
 		"costo": 5,
 		"dificultad": 10,
 		"objetivo": "propio",
 		"hace": {
 			"curacion": 8,
 			"quita": [
-				"sangrado"
+				"bleeding"
 			]
 		},
 		"contragolpe": {
 			"aplica": [
-				"aturdido"
+				"dazed"
 			]
 		}
 	},
 	{
-		"id": "purificar",
+		"id": "cleanse",
 		"nombre": "cleanse",
 		"descripcion": "Cures poison, food poisoning, grave fever and the mire sickness in someone next to you, or in yourself.",
-		"escuela": "vida",
+		"escuela": "life",
 		"costo": 6,
 		"dificultad": 20,
 		"objetivo": "actor",
 		"alcance": 1,
 		"hace": {
 			"quita": [
-				"veneno",
-				"intoxicacion",
-				"fiebre_de_tumba",
-				"fiebre_del_pantano",
-				"podredumbre"
+				"poisoned",
+				"sick",
+				"feverish",
+				"marsh_sick",
+				"rotting"
 			]
 		},
 		"contragolpe": {
 			"aplica": [
-				"aturdido"
+				"dazed"
 			]
 		}
 	},
 	{
-		"id": "ojos_de_gato",
+		"id": "cats_eyes",
 		"nombre": "cat's eyes",
 		"descripcion": "For 10 minutes you see in the dark, 4 tiles farther than usual.",
-		"escuela": "mente",
+		"escuela": "mind",
 		"costo": 4,
 		"dificultad": 10,
 		"objetivo": "propio",
 		"hace": {
 			"aplica": [
-				"ojos_de_gato"
+				"cats_eyes"
 			]
 		},
 		"contragolpe": {
 			"aplica": [
-				"aturdido"
+				"dazed"
 			]
 		}
 	},
 	{
-		"id": "aturdir",
+		"id": "daze",
 		"nombre": "daze",
 		"descripcion": "Clouds the mind of someone you can see: -3 to hit and to dodge for 15 seconds.",
-		"escuela": "mente",
+		"escuela": "mind",
 		"costo": 5,
 		"dificultad": 15,
 		"objetivo": "actor",
 		"alcance": 6,
 		"hace": {
 			"aplica": [
-				"aturdido"
+				"dazed"
 			]
 		},
 		"contragolpe": {
 			"aplica": [
-				"aturdido"
+				"dazed"
 			]
 		}
 	},
 	{
-		"id": "piel_de_piedra",
+		"id": "stoneskin",
 		"nombre": "stoneskin",
 		"descripcion": "Your skin hardens like stone for 2 minutes: +2 armor.",
-		"escuela": "tierra",
+		"escuela": "earth",
 		"costo": 6,
 		"dificultad": 15,
 		"objetivo": "propio",
 		"hace": {
 			"aplica": [
-				"piel_de_piedra"
+				"stoneskin"
 			]
 		},
 		"contragolpe": {
@@ -188,10 +188,10 @@
 		}
 	},
 	{
-		"id": "moldear_tierra",
+		"id": "shape_earth",
 		"nombre": "shape earth",
 		"descripcion": "Opens a way through an earth wall or rubble next to you.",
-		"escuela": "tierra",
+		"escuela": "earth",
 		"costo": 6,
 		"dificultad": 20,
 		"objetivo": "tile",
@@ -199,12 +199,12 @@
 		"hace": {
 			"transforma": [
 				{
-					"de": "pared_tierra",
-					"a": "piso_tierra"
+					"de": "dirt_wall",
+					"a": "dirt_floor"
 				},
 				{
-					"de": "derrumbe",
-					"a": "piso_tierra"
+					"de": "rubble",
+					"a": "dirt_floor"
 				}
 			]
 		},
@@ -216,10 +216,10 @@
 		}
 	},
 	{
-		"id": "temblor",
+		"id": "tremor",
 		"nombre": "tremor",
 		"descripcion": "The ground shakes around a spot you can see, hurting everyone within 1 tile of it.",
-		"escuela": "tierra",
+		"escuela": "earth",
 		"costo": 8,
 		"dificultad": 30,
 		"nivel": 1,
@@ -240,49 +240,49 @@
 		}
 	},
 	{
-		"id": "debilitar",
+		"id": "enfeeble",
 		"nombre": "enfeeble",
 		"descripcion": "Drains the strength of someone you can see: -3 strength for 30 seconds.",
-		"escuela": "sombra",
+		"escuela": "shadow",
 		"costo": 5,
 		"dificultad": 15,
 		"objetivo": "actor",
 		"alcance": 6,
 		"hace": {
 			"aplica": [
-				"debilitado"
+				"enfeebled"
 			]
 		},
 		"contragolpe": {
 			"aplica": [
-				"debilitado"
+				"enfeebled"
 			]
 		}
 	},
 	{
-		"id": "velo_de_sombras",
+		"id": "shadow_veil",
 		"nombre": "shadow veil",
 		"descripcion": "For 10 minutes, shadows hide you: you are much harder to notice (+6 stealth).",
-		"escuela": "sombra",
+		"escuela": "shadow",
 		"costo": 4,
 		"dificultad": 10,
 		"objetivo": "propio",
 		"hace": {
 			"aplica": [
-				"velado"
+				"veiled"
 			]
 		},
 		"contragolpe": {
 			"aplica": [
-				"debilitado"
+				"enfeebled"
 			]
 		}
 	},
 	{
-		"id": "toque_marchito",
+		"id": "withering_touch",
 		"nombre": "withering touch",
 		"descripcion": "Your touch withers someone next to you. Armor doesn't stop it.",
-		"escuela": "sombra",
+		"escuela": "shadow",
 		"costo": 4,
 		"dificultad": 10,
 		"objetivo": "actor",
@@ -301,48 +301,48 @@
 		}
 	},
 	{
-		"id": "calor_interior",
+		"id": "inner_warmth",
 		"nombre": "inner warmth",
 		"descripcion": "A warmth burns inside you for an hour: +10 warmth against the cold.",
-		"escuela": "elementos",
+		"escuela": "elements",
 		"costo": 4,
 		"dificultad": 10,
 		"objetivo": "propio",
 		"hace": {
 			"aplica": [
-				"calor_interior"
+				"inner_warmth"
 			]
 		},
 		"contragolpe": {
 			"aplica": [
-				"helado"
+				"frost_chilled"
 			]
 		}
 	},
 	{
-		"id": "respirar_bajo_el_agua",
+		"id": "water_breathing",
 		"nombre": "water breathing",
 		"descripcion": "For 10 minutes you breathe water like air: you don't drown, and you can walk along the bottom of deep water.",
-		"escuela": "vida",
+		"escuela": "life",
 		"costo": 5,
 		"dificultad": 15,
 		"objetivo": "propio",
 		"hace": {
 			"aplica": [
-				"respirar_agua"
+				"water_breathing"
 			]
 		},
 		"contragolpe": {
 			"aplica": [
-				"aturdido"
+				"dazed"
 			]
 		}
 	},
 	{
-		"id": "romper_sello",
+		"id": "break_seal",
 		"nombre": "break seal",
 		"descripcion": "Breaks the magic seal of a door or a portcullis next to you.",
-		"escuela": "mente",
+		"escuela": "mind",
 		"costo": 8,
 		"dificultad": 25,
 		"nivel": 1,
@@ -351,12 +351,12 @@
 		"hace": {
 			"transforma": [
 				{
-					"de": "puerta_sellada",
-					"a": "puerta_cerrada"
+					"de": "sealed_door",
+					"a": "closed_door"
 				},
 				{
-					"de": "rastrillo_sellado",
-					"a": "rastrillo_cerrado"
+					"de": "sealed_portcullis",
+					"a": "portcullis"
 				}
 			]
 		},
@@ -366,15 +366,15 @@
 				"max": 5
 			},
 			"aplica": [
-				"aturdido"
+				"dazed"
 			]
 		}
 	},
 	{
-		"id": "moldear_piedra",
+		"id": "shape_stone",
 		"nombre": "shape stone",
 		"descripcion": "Opens a way through a stone wall or living rock next to you.",
-		"escuela": "tierra",
+		"escuela": "earth",
 		"costo": 10,
 		"dificultad": 35,
 		"nivel": 2,
@@ -383,12 +383,12 @@
 		"hace": {
 			"transforma": [
 				{
-					"de": "roca_viva",
-					"a": "piso_piedra"
+					"de": "living_rock",
+					"a": "stone_floor"
 				},
 				{
-					"de": "pared_piedra",
-					"a": "piso_piedra"
+					"de": "stone_wall",
+					"a": "stone_floor"
 				}
 			]
 		},
@@ -400,10 +400,10 @@
 		}
 	},
 	{
-		"id": "bola_de_fuego",
+		"id": "fireball",
 		"nombre": "fireball",
 		"descripcion": "A ball of fire bursts on a spot you can see, burning everyone within 2 tiles of it and setting the ground alight. Only the shrine of flame teaches it.",
-		"escuela": "elementos",
+		"escuela": "elements",
 		"costo": 12,
 		"dificultad": 40,
 		"nivel": 2,
@@ -423,15 +423,15 @@
 				"max": 6
 			},
 			"aplica": [
-				"quemado"
+				"burning"
 			]
 		}
 	},
 	{
-		"id": "renovacion",
+		"id": "renewal",
 		"nombre": "renewal",
 		"descripcion": "Life flows back into you: heals 12, stops bleeding, closes wounds and keeps healing you for a while. Only the shrine of life teaches it.",
-		"escuela": "vida",
+		"escuela": "life",
 		"costo": 8,
 		"dificultad": 25,
 		"nivel": 1,
@@ -439,24 +439,24 @@
 		"hace": {
 			"curacion": 12,
 			"aplica": [
-				"regeneracion"
+				"regenerating"
 			],
 			"quita": [
-				"sangrado",
-				"herida"
+				"bleeding",
+				"wounded"
 			]
 		},
 		"contragolpe": {
 			"aplica": [
-				"aturdido"
+				"dazed"
 			]
 		}
 	},
 	{
-		"id": "onda_mental",
+		"id": "mind_blast",
 		"nombre": "mind blast",
 		"descripcion": "A wave of thought crashes on a spot you can see, hurting and dazing everyone within 1 tile of it. Only the shrine of thought teaches it.",
-		"escuela": "mente",
+		"escuela": "mind",
 		"costo": 8,
 		"dificultad": 30,
 		"nivel": 1,
@@ -469,20 +469,20 @@
 				"max": 3
 			},
 			"aplica": [
-				"aturdido"
+				"dazed"
 			]
 		},
 		"contragolpe": {
 			"aplica": [
-				"aturdido"
+				"dazed"
 			]
 		}
 	},
 	{
-		"id": "terremoto",
+		"id": "earthquake",
 		"nombre": "earthquake",
 		"descripcion": "The earth heaves around a spot you can see, hurting and dazing everyone within 2 tiles of it. Only the shrine of stone teaches it.",
-		"escuela": "tierra",
+		"escuela": "earth",
 		"costo": 12,
 		"dificultad": 40,
 		"nivel": 2,
@@ -495,7 +495,7 @@
 				"max": 7
 			},
 			"aplica": [
-				"aturdido"
+				"dazed"
 			]
 		},
 		"contragolpe": {
@@ -506,10 +506,10 @@
 		}
 	},
 	{
-		"id": "plaga",
+		"id": "blight",
 		"nombre": "blight",
 		"descripcion": "A sickly mist settles around a spot you can see, poisoning and weakening everyone within 1 tile of it. Only the shrine of shadow teaches it.",
-		"escuela": "sombra",
+		"escuela": "shadow",
 		"costo": 9,
 		"dificultad": 30,
 		"nivel": 1,
@@ -518,13 +518,13 @@
 		"radio": 1,
 		"hace": {
 			"aplica": [
-				"veneno",
-				"debilitado"
+				"poisoned",
+				"enfeebled"
 			]
 		},
 		"contragolpe": {
 			"aplica": [
-				"veneno"
+				"poisoned"
 			]
 		}
 	}

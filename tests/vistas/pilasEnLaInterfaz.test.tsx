@@ -57,7 +57,7 @@ function selector(): HTMLElement | null {
 }
 
 function flechasLlevadas(): number {
-	return jugador.inventarioComp.items.find((item) => item.id === 'flecha')?.cantidad ?? 0;
+	return jugador.inventarioComp.items.find((item) => item.id === 'arrow')?.cantidad ?? 0;
 }
 
 beforeEach(() => {
@@ -65,13 +65,13 @@ beforeEach(() => {
 	Mapa.reiniciar();
 	for (let x = 0; x <= 6; x++) {
 		for (let y = 0; y <= 6; y++) {
-			tile(x, y).terreno = EntidadFactory.obtenerDefinicion('piso_tierra');
+			tile(x, y).terreno = EntidadFactory.obtenerDefinicion('dirt_floor');
 			tile(x, y).actor = null;
 		}
 	}
 	EventManager.reiniciar();
 	Eventos.reiniciar();
-	jugador = soloConPan(EntidadFactory.crearEntidad('jugador'));
+	jugador = soloConPan(EntidadFactory.crearEntidad('player'));
 	tile(1, 1).actor = jugador;
 	useStore.getState().usarComoPlayer(jugador);
 	useStore.setState({ mirada: null, accionPendiente: null, ventana: null, mensajesConsola: [], itemsAqui: [] });
@@ -82,7 +82,7 @@ beforeEach(() => {
 describe('la cantidad en lo que nombra un item (PILI-1)', () => {
 
 	test('el inventario | muestra "20 arrows"', () => {
-		jugador.inventarioComp.items.push(pila('flecha', 20));
+		jugador.inventarioComp.items.push(pila('arrow', 20));
 		renderizar();
 
 		teclear('i');
@@ -91,7 +91,7 @@ describe('la cantidad en lo que nombra un item (PILI-1)', () => {
 	});
 
 	test('Aquí hay y la descripción del tile | "10 arrows"', () => {
-		tile(1, 1).agregarItem(pila('flecha', 10));
+		tile(1, 1).agregarItem(pila('arrow', 10));
 
 		sincronizarSidebar();
 
@@ -101,7 +101,7 @@ describe('la cantidad en lo que nombra un item (PILI-1)', () => {
 
 	test('los mensajes | la cantidad movida', () => {
 		const dejarDeEscuchar = escucharItems();
-		const flechas = pila('flecha', 10);
+		const flechas = pila('arrow', 10);
 		tile(1, 1).agregarItem(flechas);
 
 		Acciones.recoger(jugador, flechas, 5);
@@ -123,7 +123,7 @@ describe('soltar una pila desde el inventario (PILI-3)', () => {
 	}
 
 	beforeEach(() => {
-		jugador.inventarioComp.items.push(pila('flecha', 20));
+		jugador.inventarioComp.items.push(pila('arrow', 20));
 	});
 
 	test('Soltar sobre 20 flechas | muestra el selector con todas', () => {
@@ -163,7 +163,7 @@ describe('soltar una pila desde el inventario (PILI-3)', () => {
 		fireEvent.click(screen.getByRole('option', { name: /Drop/ }));
 
 		expect(selector()).toBeNull();
-		expect(tile(1, 1).itemDeArriba.id).toBe('pan');
+		expect(tile(1, 1).itemDeArriba.id).toBe('bread');
 	});
 
 	test('en el modo soltar, elegir la pila | muestra el selector', () => {
@@ -186,7 +186,7 @@ describe('recoger una parte desde el menú contextual (PILI-4)', () => {
 	}
 
 	test('con 10 flechas | "Recoger 10 arrows" y "Pick up some…"', () => {
-		tile(1, 1).agregarItem(pila('flecha', 10));
+		tile(1, 1).agregarItem(pila('arrow', 10));
 
 		const textos = opcionesDelMenu(tile(1, 1).posicion).map((opcion) => opcion.texto);
 
@@ -194,13 +194,13 @@ describe('recoger una parte desde el menú contextual (PILI-4)', () => {
 	});
 
 	test('con una daga | no hay "Pick up some…"', () => {
-		tile(1, 1).agregarItem(EntidadFactory.crearItem('daga_oxidada'));
+		tile(1, 1).agregarItem(EntidadFactory.crearItem('rusty_dagger'));
 
 		expect(opcionesDelMenu(tile(1, 1).posicion).map((opcion) => opcion.id)).not.toContain('recogerParte');
 	});
 
 	test('elegirla | abre el selector; aceptar con 4 recoge 4', () => {
-		tile(1, 1).agregarItem(pila('flecha', 10));
+		tile(1, 1).agregarItem(pila('arrow', 10));
 		renderizar();
 		abrirMenu();
 
@@ -215,7 +215,7 @@ describe('recoger una parte desde el menú contextual (PILI-4)', () => {
 	});
 
 	test('Escape en el selector | cierra la ventana sin recoger', () => {
-		tile(1, 1).agregarItem(pila('flecha', 10));
+		tile(1, 1).agregarItem(pila('arrow', 10));
 		renderizar();
 		abrirMenu();
 		fireEvent.click(screen.getByRole('option', { name: /Pick up some/ }));

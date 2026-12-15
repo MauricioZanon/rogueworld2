@@ -43,21 +43,21 @@ beforeEach(() => {
 describe('lo que cambia cada trait (TRI-2)', () => {
 
 	test('stats, necesidades y flags | una línea por cosa', () => {
-		expect(describirTrait(RegistroDeTraits.obtener('ojo_de_halcon'))).toEqual(['+4 Vision']);
-		expect(describirTrait(RegistroDeTraits.obtener('sueno_pesado'))).toEqual(['×0.5 Alertness']);
-		expect(describirTrait(RegistroDeTraits.obtener('metabolismo_rapido'))).toEqual(['Gets hungry 50 % faster.', 'Gets thirsty 25 % faster.']);
-		expect(describirTrait(RegistroDeTraits.obtener('analfabeto'))).toEqual(['Can\'t read: only learns from drawings.']);
+		expect(describirTrait(RegistroDeTraits.obtener('hawk_eye'))).toEqual(['+4 Vision']);
+		expect(describirTrait(RegistroDeTraits.obtener('heavy_sleeper'))).toEqual(['×0.5 Alertness']);
+		expect(describirTrait(RegistroDeTraits.obtener('fast_metabolism'))).toEqual(['Gets hungry 50 % faster.', 'Gets thirsty 25 % faster.']);
+		expect(describirTrait(RegistroDeTraits.obtener('illiterate'))).toEqual(['Can\'t read: only learns from drawings.']);
 	});
 
 	test('las restricciones | las exclusiones en los dos sentidos y las razas', () => {
-		expect(restriccionesDelTrait(RegistroDeTraits.obtener('sueno_liviano'))).toEqual(['Can\'t go with heavy sleeper.', 'Not available to the half-elf race.']);
-		expect(restriccionesDelTrait(RegistroDeTraits.obtener('sueno_pesado'))).toEqual(['Can\'t go with light sleeper.', 'Not available to the half-elf race.']);
-		expect(restriccionesDelTrait(RegistroDeTraits.obtener('sangre_de_forja'))).toEqual(['Only available to the dwarf race.']);
-		expect(restriccionesDelTrait(RegistroDeTraits.obtener('recolector'))).toEqual([]);
+		expect(restriccionesDelTrait(RegistroDeTraits.obtener('light_sleeper'))).toEqual(['Can\'t go with heavy sleeper.', 'Not available to the half-elf race.']);
+		expect(restriccionesDelTrait(RegistroDeTraits.obtener('heavy_sleeper'))).toEqual(['Can\'t go with light sleeper.', 'Not available to the half-elf race.']);
+		expect(restriccionesDelTrait(RegistroDeTraits.obtener('forge_blooded'))).toEqual(['Only available to the dwarf race.']);
+		expect(restriccionesDelTrait(RegistroDeTraits.obtener('forager'))).toEqual([]);
 	});
 
 	test('la raza | nombra sus traits innatos después de los stats', () => {
-		const lineas = describirRaza(RegistroDeRazas.obtener('enano'));
+		const lineas = describirRaza(RegistroDeRazas.obtener('dwarf'));
 
 		expect(lineas).toContain('Innate: dark sight.');
 		expect(lineas).not.toContain('+4 Dark vision');
@@ -137,7 +137,7 @@ describe('elegir los traits al empezar (TRI-1; la pestaña Traits de la pantalla
 
 		fireEvent.mouseEnter(opcion(/Hawk eye/));
 
-		expect(ventana()).toHaveTextContent(RegistroDeTraits.obtener('ojo_de_halcon').descripcion);
+		expect(ventana()).toHaveTextContent(RegistroDeTraits.obtener('hawk_eye').descripcion);
 		expect(ventana()).toHaveTextContent('+4 Vision');
 		expect(ventana()).toHaveTextContent('Can\'t go with near-sighted.');
 	});
@@ -149,7 +149,7 @@ describe('elegir los traits al empezar (TRI-1; la pestaña Traits de la pantalla
 		fireEvent.click(within(ventana()).getByRole('button', { name: 'Start the game' }));
 
 		expect(await screen.findByText('pantalla de juego')).toBeInTheDocument();
-		expect(useStore.getState().player.traits).toEqual(['ojo_de_halcon']);
+		expect(useStore.getState().player.traits).toEqual(['hawk_eye']);
 	});
 
 	test('un enano | la visión en la oscuridad está marcada como innata y deshabilitada', async () => {
@@ -196,7 +196,7 @@ describe('los traits en la pantalla del personaje (TRI-3)', () => {
 		Mapa.reiniciar();
 		for (let x = 0; x <= 2; x++) {
 			for (let y = 0; y <= 2; y++) {
-				tile(x, y).terreno = EntidadFactory.obtenerDefinicion('piso_tierra');
+				tile(x, y).terreno = EntidadFactory.obtenerDefinicion('dirt_floor');
 				tile(x, y).actor = null;
 			}
 		}
@@ -205,7 +205,7 @@ describe('los traits en la pantalla del personaje (TRI-3)', () => {
 	});
 
 	test('un miope | el grupo Traits, después de la raza; resaltado, lo que cambia', () => {
-		const ventana = abrirPersonaje(EntidadFactory.crearEntidad('jugador', { raza: 'humano', traits: ['miope'] }));
+		const ventana = abrirPersonaje(EntidadFactory.crearEntidad('player', { raza: 'human', traits: ['near_sighted'] }));
 
 		const opciones = within(ventana).getAllByRole('option');
 		expect(opciones[0]).toHaveTextContent('Human');
@@ -214,24 +214,24 @@ describe('los traits en la pantalla del personaje (TRI-3)', () => {
 
 		fireEvent.mouseEnter(opciones[1]);
 
-		expect(ventana).toHaveTextContent(RegistroDeTraits.obtener('miope').descripcion);
+		expect(ventana).toHaveTextContent(RegistroDeTraits.obtener('near_sighted').descripcion);
 		expect(ventana).toHaveTextContent('-6 Vision');
 	});
 
 	test('un enano | su trait innato, marcado', () => {
-		const lineas = vistaDelPersonaje(EntidadFactory.crearEntidad('jugador', { raza: 'enano' }));
+		const lineas = vistaDelPersonaje(EntidadFactory.crearEntidad('player', { raza: 'dwarf' }));
 
 		expect(lineas.find(({ grupo }) => grupo === 'Traits')).toMatchObject({ texto: 'Dark sight (innate)' });
 	});
 
 	test('sin traits | no hay grupo Traits', () => {
-		const lineas = vistaDelPersonaje(EntidadFactory.crearEntidad('jugador', { raza: 'humano' }));
+		const lineas = vistaDelPersonaje(EntidadFactory.crearEntidad('player', { raza: 'human' }));
 
 		expect(lineas.some(({ grupo }) => grupo === 'Traits')).toBe(false);
 	});
 
 	test('alerta | en Other, con su descripción; la WIS dice que la da', () => {
-		const lineas = vistaDelPersonaje(EntidadFactory.crearEntidad('jugador'));
+		const lineas = vistaDelPersonaje(EntidadFactory.crearEntidad('player'));
 
 		expect(lineas.find(({ id }) => id === 'alerta')).toMatchObject({ grupo: 'Other', texto: 'Alertness 10' });
 		expect(lineas.find(({ id }) => id === 'WIS').detalle[0]).toMatch(/alertness/);

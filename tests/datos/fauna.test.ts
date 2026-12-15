@@ -17,7 +17,7 @@ function actor(campos: Record<string, unknown>): Record<string, unknown> {
 	return { id: 'bicho', tipo: 'ACTOR', nombreComp: { nombre: 'bicho' }, renderComp: RENDER, ...campos };
 }
 
-const ANIMALES = ['conejo', 'ciervo', 'jabali', 'lobo', 'oso'] as const;
+const ANIMALES = ['rabbit', 'deer', 'boar', 'wolf', 'bear'] as const;
 
 beforeEach(() => {
 	EventManager.reiniciar();
@@ -29,25 +29,25 @@ describe('los animales (FAUD-1, FAUD-5)', () => {
 		const animal = EntidadFactory.crearEntidad(id);
 
 		expect(animal.flags.has('ANIMAL')).toBe(true);
-		expect(Definiciones.obtener(`cadaver_${ id }`).tipo).toBe('ITEM');
-		expect(animal.cadaver).toBe(`cadaver_${ id }`);
+		expect(Definiciones.obtener(`${ id }_corpse`).tipo).toBe('ITEM');
+		expect(animal.cadaver).toBe(`${ id }_corpse`);
 	});
 
 	test.each([
-		['conejo', 'fauna'],
-		['ciervo', 'fauna'],
-		['jabali', 'fauna'],
-		['lobo', 'depredadores'],
-		['oso', 'depredadores'],
+		['rabbit', 'animals'],
+		['deer', 'animals'],
+		['boar', 'animals'],
+		['wolf', 'predators'],
+		['bear', 'predators'],
 	])('%s | es de la facción %s', (id, faccion) => {
 		expect(EntidadFactory.crearEntidad(id as typeof ANIMALES[number]).faccion).toBe(faccion);
 	});
 
 	test('las presas | huyen a su distancia; el jabalí y los depredadores, no', () => {
-		expect(EntidadFactory.crearEntidad('conejo').aiComp.distanciaDeHuida).toBe(4);
-		expect(EntidadFactory.crearEntidad('ciervo').aiComp.distanciaDeHuida).toBe(6);
-		expect(EntidadFactory.crearEntidad('jabali').aiComp.distanciaDeHuida).toBeUndefined();
-		expect(EntidadFactory.crearEntidad('lobo').aiComp.distanciaDeHuida).toBeUndefined();
+		expect(EntidadFactory.crearEntidad('rabbit').aiComp.distanciaDeHuida).toBe(4);
+		expect(EntidadFactory.crearEntidad('deer').aiComp.distanciaDeHuida).toBe(6);
+		expect(EntidadFactory.crearEntidad('boar').aiComp.distanciaDeHuida).toBeUndefined();
+		expect(EntidadFactory.crearEntidad('wolf').aiComp.distanciaDeHuida).toBeUndefined();
 	});
 
 	test('los animales | no abren puertas', () => {
@@ -55,19 +55,19 @@ describe('los animales (FAUD-1, FAUD-5)', () => {
 	});
 
 	test('las relaciones | la fauna es neutral, los depredadores hostiles salvo con la fauna', () => {
-		expect(Facciones.relacion('fauna', 'jugador')).toBe('neutral');
-		expect(Facciones.relacion('fauna', 'no_muertos')).toBe('hostil');
-		expect(Facciones.relacion('depredadores', 'jugador')).toBe('hostil');
-		expect(Facciones.relacion('depredadores', 'fauna')).toBe('neutral');
+		expect(Facciones.relacion('animals', 'player')).toBe('neutral');
+		expect(Facciones.relacion('animals', 'undead')).toBe('hostil');
+		expect(Facciones.relacion('predators', 'player')).toBe('hostil');
+		expect(Facciones.relacion('predators', 'animals')).toBe('neutral');
 	});
 
 	test('el goblin, el arquero, el chamán y el zombi | dejan cadáver; el esqueleto y el jugador, no', () => {
-		expect(EntidadFactory.crearEntidad('goblin').cadaver).toBe('cadaver_goblin');
-		expect(EntidadFactory.crearEntidad('goblin_arquero').cadaver).toBe('cadaver_goblin');
-		expect(EntidadFactory.crearEntidad('goblin_chaman').cadaver).toBe('cadaver_goblin');
-		expect(EntidadFactory.crearEntidad('zombi').cadaver).toBe('cadaver_zombi');
-		expect(EntidadFactory.crearEntidad('esqueleto').cadaver).toBeUndefined();
-		expect(EntidadFactory.crearEntidad('jugador').cadaver).toBeUndefined();
+		expect(EntidadFactory.crearEntidad('goblin').cadaver).toBe('goblin_corpse');
+		expect(EntidadFactory.crearEntidad('goblin_archer').cadaver).toBe('goblin_corpse');
+		expect(EntidadFactory.crearEntidad('goblin_shaman').cadaver).toBe('goblin_corpse');
+		expect(EntidadFactory.crearEntidad('zombie').cadaver).toBe('zombie_corpse');
+		expect(EntidadFactory.crearEntidad('skeleton').cadaver).toBeUndefined();
+		expect(EntidadFactory.crearEntidad('player').cadaver).toBeUndefined();
 	});
 
 });
@@ -75,36 +75,36 @@ describe('los animales (FAUD-1, FAUD-5)', () => {
 describe('los cadáveres y lo que dan (FAUD-3, FAUD-6)', () => {
 
 	test.each(ANIMALES)('el cadáver de %s | se carnea con algo que corte y da carne', (id) => {
-		const { recoleccion, apilable } = Definiciones.obtener(`cadaver_${ id }`);
+		const { recoleccion, apilable } = Definiciones.obtener(`${ id }_corpse`);
 
 		expect(apilable).toBeFalsy();
 		expect(recoleccion.herramienta).toEqual({ cualidad: 'CORTAR', nivel: 1 });
 		expect(recoleccion.accion).toMatch(/^Butcher the /);
-		expect(recoleccion.da.map((dado) => dado.id)).toContain('carne_cruda');
+		expect(recoleccion.da.map((dado) => dado.id)).toContain('chunk_of_raw_meat');
 	});
 
 	test('el cadáver del ciervo | pesa más de lo que carga el jugador', () => {
-		expect(Definiciones.obtener('cadaver_ciervo').peso).toBe(60);
-		expect(Definiciones.obtener('cadaver_conejo').peso).toBe(2);
+		expect(Definiciones.obtener('deer_corpse').peso).toBe(60);
+		expect(Definiciones.obtener('rabbit_corpse').peso).toBe(2);
 	});
 
 	test('los cadáveres del goblin y del zombi | no se carnean', () => {
-		expect(Definiciones.obtener('cadaver_goblin').recoleccion).toBeUndefined();
-		expect(Definiciones.obtener('cadaver_zombi').recoleccion).toBeUndefined();
+		expect(Definiciones.obtener('goblin_corpse').recoleccion).toBeUndefined();
+		expect(Definiciones.obtener('zombie_corpse').recoleccion).toBeUndefined();
 	});
 
 	test('la carne cruda | se come y alivia el hambre menos que el pan', () => {
-		const carne = Definiciones.obtener('carne_cruda');
+		const carne = Definiciones.obtener('chunk_of_raw_meat');
 
 		expect(carne.apilable).toBe(true);
 		expect(carne.usoComp.verbo).toBe('comer');
-		expect(carne.usoComp.alivia.hambre).toBeLessThan(Definiciones.obtener('pan').usoComp.alivia.hambre);
+		expect(carne.usoComp.alivia.hunger).toBeLessThan(Definiciones.obtener('bread').usoComp.alivia.hunger);
 	});
 
 	test('el cuero y el hueso | son apilables', () => {
-		expect(Definiciones.obtener('cuero').apilable).toBe(true);
-		expect(Definiciones.obtener('hueso').apilable).toBe(true);
-		expect(EntidadFactory.crearItem('hueso', 3).nombreConCantidad()).toBe('3 bones');
+		expect(Definiciones.obtener('hide').apilable).toBe(true);
+		expect(Definiciones.obtener('bone').apilable).toBe(true);
+		expect(EntidadFactory.crearItem('bone', 3).nombreConCantidad()).toBe('3 bones');
 	});
 
 });

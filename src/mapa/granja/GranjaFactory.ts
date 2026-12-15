@@ -5,8 +5,8 @@ import { ItemDelPlano, Plano } from '../locaciones/plano';
 import Tile from '../Tile';
 
 /** Las herramientas que pueden quedar en el cofre de la casa: una, al azar. */
-const HERRAMIENTAS: IdEntidad[] = ['pala', 'hacha', 'pico', 'garrote'];
-const EN_EL_BARRIL: ItemDelPlano[] = [{ id: 'pan' }, { id: 'pan' }, { id: 'baya', cantidad: 8 }, { id: 'frasco_agua', cantidad: 2 }];
+const HERRAMIENTAS: IdEntidad[] = ['shovel', 'axe', 'pickaxe', 'club'];
+const EN_EL_BARRIL: ItemDelPlano[] = [{ id: 'bread' }, { id: 'bread' }, { id: 'berry', cantidad: 8 }, { id: 'flask_of_water', cantidad: 2 }];
 /** El huerto: la empalizada (los extremos incluidos) y el portón, en el medio del lado sur. */
 const HUERTO = { x0: 1, y0: -6, x1: 9, y1: 3, porton: 5 };
 /** Las filas de arbustos del huerto (una sí y una no) y su chance de seguir en pie. */
@@ -35,29 +35,29 @@ export default class GranjaFactory {
 	public construir(): void {
 		this.plano.despejar(-10, -8, 10, 6);
 		this.construirCasa();
-		this.pozo = this.plano.piso(-6, 2, 'agua_poco_profunda');
+		this.pozo = this.plano.piso(-6, 2, 'shallow_water');
 		this.construirHuerto();
 	}
 
 	private construirCasa(): void {
 		const p = this.plano;
-		p.rectangulo(-8, -6, -1, -1, 'pared_madera', 'piso_madera');
-		this.puerta = p.terreno(-4, -1, 'puerta_cerrada');
-		this.cama = p.feature(-7, -5, 'cama');
-		this.barril = p.feature(-2, -5, 'barril');
+		p.rectangulo(-8, -6, -1, -1, 'wooden_wall', 'wooden_floor');
+		this.puerta = p.terreno(-4, -1, 'closed_door');
+		this.cama = p.feature(-7, -5, 'straw_bed');
+		this.barril = p.feature(-2, -5, 'barrel');
 		p.items(-2, -5, EN_EL_BARRIL);
-		this.cofre = p.feature(-2, -2, 'cofre');
-		p.items(-2, -2, [{ id: RNG.getElementoRandom(HERRAMIENTAS) }, { id: 'fibra', cantidad: 4 }, { id: 'venda', cantidad: 2 }]);
+		this.cofre = p.feature(-2, -2, 'wooden_chest');
+		p.items(-2, -2, [{ id: RNG.getElementoRandom(HERRAMIENTAS) }, { id: 'plant_fiber', cantidad: 4 }, { id: 'bandage', cantidad: 2 }]);
 	}
 
 	private construirHuerto(): void {
 		const p = this.plano;
 		const { x0, y0, x1, y1, porton } = HUERTO;
-		p.rectangulo(x0, y0, x1, y1, 'empalizada', 'piso_tierra');
-		p.piso(porton, y1, 'piso_tierra');
+		p.rectangulo(x0, y0, x1, y1, 'palisade', 'dirt_floor');
+		p.piso(porton, y1, 'dirt_floor');
 		FILAS_DEL_HUERTO.forEach((dy) => {
 			for (let dx = x0 + 2; dx < x1; dx += 2) {
-				if (RNG.getRandom() < CHANCE_DE_ARBUSTO) this.arbustos.push(p.feature(dx, dy, 'arbusto_bayas'));
+				if (RNG.getRandom() < CHANCE_DE_ARBUSTO) this.arbustos.push(p.feature(dx, dy, 'berry_bush'));
 			}
 		});
 	}

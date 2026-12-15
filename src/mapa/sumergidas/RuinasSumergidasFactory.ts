@@ -55,20 +55,20 @@ export default class RuinasSumergidasFactory {
 				const distancia = Math.sqrt((dx * dx) + (dy * dy));
 				if (distancia > RADIO_DEL_AGUA) continue;
 				if (distancia <= RADIO_DE_LA_ISLA) {
-					p.piso(dx, dy, 'piso_ladrillo');
-				} else if (p.terreno(dx, dy, 'agua_profunda')) {
+					p.piso(dx, dy, 'brick_floor');
+				} else if (p.terreno(dx, dy, 'deep_water')) {
 					p.feature(dx, dy, null);
 				}
 			}
 		}
-		COLUMNAS.forEach(([dx, dy]) => p.terreno(dx, dy, 'pared_ladrillo'));
-		this.escalera = p.feature(0, 0, 'escalera_bajada');
+		COLUMNAS.forEach(([dx, dy]) => p.terreno(dx, dy, 'brick_wall'));
+		this.escalera = p.feature(0, 0, 'downstairs');
 	}
 
 	private construirCuarto(): void {
-		this.plano.rectangulo(-2, -2, 2, 2, 'pared_ladrillo', 'piso_ladrillo', 1);
-		this.subida = this.plano.feature(0, 0, 'escalera_subida', 1);
-		this.plano.piso(2, 0, 'piso_ladrillo', 1);
+		this.plano.rectangulo(-2, -2, 2, 2, 'brick_wall', 'brick_floor', 1);
+		this.subida = this.plano.feature(0, 0, 'upstairs', 1);
+		this.plano.piso(2, 0, 'brick_floor', 1);
 	}
 
 	/** El pasaje, hacia el este desde la puerta del cuarto. Devuelve el `dx` de su último tile. */
@@ -78,9 +78,9 @@ export default class RuinasSumergidasFactory {
 		const fin = 3 + largo;
 		for (let dx = 3; dx <= fin; dx++) {
 			if (dx === medio) {
-				this.bolsa = this.plano.piso(dx, 0, 'piso_ladrillo', 1);
+				this.bolsa = this.plano.piso(dx, 0, 'brick_floor', 1);
 			} else {
-				this.pasaje.push(this.plano.piso(dx, 0, 'agua_sumergida', 1));
+				this.pasaje.push(this.plano.piso(dx, 0, 'flooded_passage', 1));
 			}
 			this.pared(dx, -1);
 			this.pared(dx, 1);
@@ -92,19 +92,19 @@ export default class RuinasSumergidasFactory {
 	private construirCamara(puerta: number): void {
 		const p = this.plano;
 		const este = puerta + ANCHO_DE_LA_CAMARA + 1;
-		p.rectangulo(puerta, -ALTO_DE_LA_CAMARA - 1, este, ALTO_DE_LA_CAMARA + 1, 'pared_ladrillo', 'piso_ladrillo', 1);
-		this.sello = p.terreno(puerta, 0, 'puerta_sellada', 1);
+		p.rectangulo(puerta, -ALTO_DE_LA_CAMARA - 1, este, ALTO_DE_LA_CAMARA + 1, 'brick_wall', 'brick_floor', 1);
+		this.sello = p.terreno(puerta, 0, 'sealed_door', 1);
 		const medio = puerta + Math.ceil(ANCHO_DE_LA_CAMARA / 2);
-		this.cofre = p.feature(medio, 0, 'cofre', 1);
+		this.cofre = p.feature(medio, 0, 'wooden_chest', 1);
 		p.items(medio, 0, botin(this.nivel + 1, 3), 1);
-		p.feature(medio - 1, -ALTO_DE_LA_CAMARA, 'huesos', 1);
-		p.feature(medio + 1, ALTO_DE_LA_CAMARA, 'huesos', 1);
+		p.feature(medio - 1, -ALTO_DE_LA_CAMARA, 'pile_of_bones', 1);
+		p.feature(medio + 1, ALTO_DE_LA_CAMARA, 'pile_of_bones', 1);
 		const adentro = (tile: Tile): boolean => {
 			const { dx, dy } = p.relativa(tile);
 			return tile !== this.cofre && dx > puerta && dx < este && Math.abs(dy) <= ALTO_DE_LA_CAMARA;
 		};
 		for (let i = 0; i < this.nivel; i++) {
-			const zombi = p.actor(medio + 1, i % 2 === 0 ? -1 : 1, 'zombi', 1, 3, adentro);
+			const zombi = p.actor(medio + 1, i % 2 === 0 ? -1 : 1, 'zombie', 1, 3, adentro);
 			if (zombi) this.zombis.push(zombi);
 		}
 	}
@@ -112,7 +112,7 @@ export default class RuinasSumergidasFactory {
 	/** Una pared de ladrillo, solo donde es intransitable: no tapa los pisos de otra estructura. */
 	private pared(dx: number, dy: number): void {
 		const tile = this.plano.tile(dx, dy, 1);
-		if (tile.terreno.flags.has('INTRANSITABLE')) this.plano.terreno(dx, dy, 'pared_ladrillo', 1);
+		if (tile.terreno.flags.has('INTRANSITABLE')) this.plano.terreno(dx, dy, 'brick_wall', 1);
 	}
 
 }

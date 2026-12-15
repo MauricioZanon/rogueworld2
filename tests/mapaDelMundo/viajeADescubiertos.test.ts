@@ -41,7 +41,7 @@ function aplanar(cxDesde: number, cxHasta: number): void {
 	for (let cx = cxDesde; cx <= cxHasta; cx++) {
 		for (let cy = -1; cy <= 1; cy++) {
 			Mapa.obtenerChunk({ cx, cy, cz: 0 }).obtenerTiles().forEach((elTile) => {
-				elTile.terreno = EntidadFactory.obtenerDefinicion('piso_tierra');
+				elTile.terreno = EntidadFactory.obtenerDefinicion('dirt_floor');
 				elTile.feature = null;
 				if (elTile.actor && elTile.actor !== jugador) {
 					EventManager.quitar(elTile.actor);
@@ -71,7 +71,7 @@ beforeEach(() => {
 	EventManager.reiniciar();
 	Eventos.reiniciar();
 	Tiempo.reiniciar();
-	jugador = EntidadFactory.crearEntidad('jugador');
+	jugador = EntidadFactory.crearEntidad('player');
 	jugador.visionComp.memoria = new Map();
 });
 
@@ -129,7 +129,7 @@ describe('viajar', () => {
 
 	test('una pared que aparece en el camino | la rodea y llega', () => {
 		prepararElMundo();
-		for (let y = -20; y <= 40; y++) poner(70, y, 'pared_tierra');
+		for (let y = -20; y <= 40; y++) poner(70, y, 'dirt_wall');
 
 		viajarA(jugador, DESTINO);
 		avanzarMientrasViaja();
@@ -140,7 +140,7 @@ describe('viajar', () => {
 	test('el centro es agua profunda | llega al lugar más cercano que puede pisar', () => {
 		prepararElMundo();
 		for (let x = CENTRO_DEL_DESTINO.x - 2; x <= CENTRO_DEL_DESTINO.x + 2; x++) {
-			for (let y = CENTRO_DEL_DESTINO.y - 2; y <= CENTRO_DEL_DESTINO.y + 2; y++) poner(x, y, 'agua_profunda' as IdEntidad);
+			for (let y = CENTRO_DEL_DESTINO.y - 2; y <= CENTRO_DEL_DESTINO.y + 2; y++) poner(x, y, 'deep_water' as IdEntidad);
 		}
 
 		viajarA(jugador, DESTINO);
@@ -154,10 +154,10 @@ describe('viajar', () => {
 	test('un destino rodeado de paredes | se pausa: no conoce un camino', () => {
 		prepararElMundo();
 		for (let d = -3; d <= 3; d++) {
-			poner(CENTRO_DEL_DESTINO.x + d, CENTRO_DEL_DESTINO.y - 3, 'pared_tierra');
-			poner(CENTRO_DEL_DESTINO.x + d, CENTRO_DEL_DESTINO.y + 3, 'pared_tierra');
-			poner(CENTRO_DEL_DESTINO.x - 3, CENTRO_DEL_DESTINO.y + d, 'pared_tierra');
-			poner(CENTRO_DEL_DESTINO.x + 3, CENTRO_DEL_DESTINO.y + d, 'pared_tierra');
+			poner(CENTRO_DEL_DESTINO.x + d, CENTRO_DEL_DESTINO.y - 3, 'dirt_wall');
+			poner(CENTRO_DEL_DESTINO.x + d, CENTRO_DEL_DESTINO.y + 3, 'dirt_wall');
+			poner(CENTRO_DEL_DESTINO.x - 3, CENTRO_DEL_DESTINO.y + d, 'dirt_wall');
+			poner(CENTRO_DEL_DESTINO.x + 3, CENTRO_DEL_DESTINO.y + d, 'dirt_wall');
 		}
 
 		viajarA(jugador, DESTINO);

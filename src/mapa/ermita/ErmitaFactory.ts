@@ -6,12 +6,12 @@ import { ItemDelPlano, Plano } from '../locaciones/plano';
 import Tile from '../Tile';
 
 const EN_EL_COFRE: ItemDelPlano[] = [
-	{ id: 'venda', cantidad: 3 },
-	{ id: 'hierba_curativa', cantidad: 2 },
-	{ id: 'milenrama', cantidad: 3 },
-	{ id: 'antidoto' },
+	{ id: 'bandage', cantidad: 3 },
+	{ id: 'healing_herb', cantidad: 2 },
+	{ id: 'sprig_of_yarrow', cantidad: 3 },
+	{ id: 'antidote' },
 ];
-const EN_EL_ALTAR: ItemDelPlano[] = [{ id: 'pocion_curacion' }];
+const EN_EL_ALTAR: ItemDelPlano[] = [{ id: 'healing_potion' }];
 /** Donde puede crecer la milenrama: un anillo alrededor de la choza. */
 const HUERTA = [[-4, -4], [0, -4], [4, -4], [-4, 0], [4, 0], [-4, 4], [4, 4], [-3, 5], [3, 5], [5, -2], [-5, 2]];
 const CHANCE_DE_MILENRAMA = 0.6;
@@ -39,18 +39,18 @@ export default class ErmitaFactory {
 	public construir(): void {
 		const p = this.plano;
 		p.despejar(-7, -7, 7, 7);
-		p.rectangulo(-2, -2, 2, 2, 'pared_piedra', 'piso_piedra');
-		p.terreno(0, 2, 'puerta_cerrada');
-		this.cama = p.feature(-1, -1, 'cama');
-		this.brasero = p.feature(0, -1, 'brasero');
+		p.rectangulo(-2, -2, 2, 2, 'stone_wall', 'stone_floor');
+		p.terreno(0, 2, 'closed_door');
+		this.cama = p.feature(-1, -1, 'straw_bed');
+		this.brasero = p.feature(0, -1, 'brazier');
 		this.altar = p.feature(1, -1, 'altar');
 		p.items(1, -1, EN_EL_ALTAR);
-		this.cofre = p.feature(1, 1, 'cofre');
+		this.cofre = p.feature(1, 1, 'wooden_chest');
 		p.items(1, 1, EN_EL_COFRE);
 		HUERTA.forEach(([dx, dy]) => {
 			const tile = p.tile(dx, dy);
 			if (RNG.getRandom() >= CHANCE_DE_MILENRAMA || tile.feature || tile.terreno.flags.has('INTRANSITABLE') || tile.terreno.flags.has('AGUA')) return;
-			this.milenrama.push(p.feature(dx, dy, 'planta_milenrama'));
+			this.milenrama.push(p.feature(dx, dy, 'yarrow_plant'));
 		});
 		this.ponerErmitano();
 	}
@@ -62,7 +62,7 @@ export default class ErmitaFactory {
 			const { dx, dy } = p.relativa(tile);
 			return Math.abs(dx) <= 1 && Math.abs(dy) <= 1;
 		};
-		const ermitano = p.actor(0, 0, 'ermitano', 0, 2, dentro, { raza: 'humano', nombre: nombreAlAzar('humano', (n) => RNG.getRandomHasta(n)) });
+		const ermitano = p.actor(0, 0, 'hermit', 0, 2, dentro, { raza: 'human', nombre: nombreAlAzar('human', (n) => RNG.getRandomHasta(n)) });
 		if (!ermitano) return;
 		ermitano.aiComp.hogar = p.posicion(-1, -1);
 		ermitano.aiComp.trabajo = p.posicion(0, 0);

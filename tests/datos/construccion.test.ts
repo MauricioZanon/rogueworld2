@@ -75,18 +75,18 @@ describe('desarmar y las camas en los datos (COND-2, COND-3)', () => {
 describe('el contenido (CONC-1 a CONC-7)', () => {
 
 	test('la herrería | es una skill de crafteo que acelera sus recetas', () => {
-		expect(RegistroDeSkills.obtener('herreria')).toMatchObject({ nombre: 'smithing', aplica: 'crafteo', porNivel: [{ stat: 'ritmoDeCrafteo', valor: 10 }] });
+		expect(RegistroDeSkills.obtener('smithing')).toMatchObject({ nombre: 'smithing', aplica: 'crafteo', porNivel: [{ stat: 'ritmoDeCrafteo', valor: 10 }] });
 	});
 
 	test('los martillos | martillan; el de hierro, mejor', () => {
-		expect(Definiciones.obtener('martillo_piedra').cualidades).toEqual({ MARTILLAR: 1 });
-		expect(Definiciones.obtener('martillo').cualidades).toEqual({ MARTILLAR: 2 });
-		expect(Definiciones.obtener('lingote_hierro').apilable).toBe(true);
-		expect(Definiciones.obtener('clavo').apilable).toBe(true);
+		expect(Definiciones.obtener('stone_hammer').cualidades).toEqual({ MARTILLAR: 1 });
+		expect(Definiciones.obtener('hammer').cualidades).toEqual({ MARTILLAR: 2 });
+		expect(Definiciones.obtener('iron_ingot').apilable).toBe(true);
+		expect(Definiciones.obtener('nail').apilable).toBe(true);
 	});
 
 	test('la empalizada | es intransitable, opaca, arde y se rompe', () => {
-		const empalizada = Definiciones.obtener('empalizada');
+		const empalizada = Definiciones.obtener('palisade');
 
 		expect(empalizada.tipo).toBe(Tipo.TERRENO);
 		expect(empalizada.nombreComp.nombre).toBe('palisade');
@@ -96,70 +96,70 @@ describe('el contenido (CONC-1 a CONC-7)', () => {
 	});
 
 	test('los muebles | la cama descansa, el horno da luz', () => {
-		expect(Definiciones.obtener('cama')).toMatchObject({ tipo: Tipo.FEATURE, nombreComp: { nombre: 'straw bed' }, cama: { descanso: 1.5 } });
-		expect(Definiciones.obtener('horno').luzComp.radio).toBeGreaterThan(0);
-		['banco_trabajo', 'yunque'].forEach((id) => expect(Definiciones.obtener(id).tipo).toBe(Tipo.FEATURE));
+		expect(Definiciones.obtener('straw_bed')).toMatchObject({ tipo: Tipo.FEATURE, nombreComp: { nombre: 'straw bed' }, cama: { descanso: 1.5 } });
+		expect(Definiciones.obtener('furnace').luzComp.radio).toBeGreaterThan(0);
+		['workbench', 'anvil'].forEach((id) => expect(Definiciones.obtener(id).tipo).toBe(Tipo.FEATURE));
 	});
 
 	test.each([
-		['pared_madera', 'piso_tierra'], ['empalizada', 'piso_tierra'], ['puerta_cerrada', 'piso_tierra'], ['puerta_abierta', 'piso_tierra'],
+		['wooden_wall', 'dirt_floor'], ['palisade', 'dirt_floor'], ['closed_door', 'dirt_floor'], ['open_door', 'dirt_floor'],
 	])('%s | se desarma y queda en %s', (id, queda) => {
 		expect(Definiciones.obtener(id).desarmar.queda).toBe(queda);
 	});
 
-	test.each(['cama', 'banco_trabajo', 'horno', 'yunque', 'fogata'])('%s | se desarma y desaparece', (id) => {
+	test.each(['straw_bed', 'workbench', 'furnace', 'anvil', 'campfire'])('%s | se desarma y desaparece', (id) => {
 		expect(Definiciones.obtener(id).desarmar).toBeDefined();
 		expect(Definiciones.obtener(id).desarmar.queda).toBeUndefined();
 	});
 
 	test('las puertas con llave o trabadas | no se desarman: serían un atajo', () => {
-		['puerta_mausoleo_con_llave', 'puerta_trabada_norte', 'puerta_trabada_sur'].forEach((id) => {
+		['locked_mausoleum_door', 'barred_door_north', 'barred_door_south'].forEach((id) => {
 			expect(Definiciones.obtener(id).desarmar).toBeUndefined();
 		});
 	});
 
 	test('las construcciones | dan un terreno o una feature y se hacen con carpintería', () => {
-		[['empalizada', 'construccion'], ['pared_madera', 'construccion'], ['puerta', 'construccion'], ['cama', 'muebles'], ['banco_trabajo', 'muebles']].forEach(([id, categoria]) => {
+		[['palisade', 'construccion'], ['wooden_wall', 'construccion'], ['closed_door', 'construccion'], ['straw_bed', 'muebles'], ['workbench', 'muebles']].forEach(([id, categoria]) => {
 			const receta = RegistroDeRecetas.obtener(id);
 			expect(receta.categoria).toBe(categoria);
-			expect(receta.skill).toBe('carpinteria');
+			expect(receta.skill).toBe('woodworking');
 			expect([Tipo.TERRENO, Tipo.FEATURE]).toContain(Definiciones.obtener(receta.resultado.id).tipo);
 		});
-		expect(RegistroDeRecetas.obtener('puerta').resultado.id).toBe('puerta_cerrada');
-		expect(RegistroDeRecetas.obtener('pared_madera').herramientas).toEqual([{ cualidad: 'MARTILLAR' }]);
+		expect(RegistroDeRecetas.obtener('closed_door').resultado.id).toBe('closed_door');
+		expect(RegistroDeRecetas.obtener('wooden_wall').herramientas).toEqual([{ cualidad: 'MARTILLAR' }]);
 	});
 
 	test('con lo del claro inicial | se hace un martillo de piedra, y con él un muro de madera', () => {
-		const materiales = new Set(['piedra', 'rama', 'fibra', 'tronco']);
-		['martillo_piedra', 'pared_madera'].forEach((id) => {
+		const materiales = new Set(['stone', 'branch', 'plant_fiber', 'log']);
+		['stone_hammer', 'wooden_wall'].forEach((id) => {
 			RegistroDeRecetas.obtener(id).componentes.forEach((alternativas) => {
 				expect(alternativas.some((alternativa) => materiales.has(alternativa.id))).toBe(true);
 			});
 		});
-		expect(RegistroDeRecetas.obtener('martillo_piedra').herramientas).toBeUndefined();
-		expect(Definiciones.obtener('arbol').recoleccion.da.map(({ id }: { id: string }) => id)).toContain('tronco');
+		expect(RegistroDeRecetas.obtener('stone_hammer').herramientas).toBeUndefined();
+		expect(Definiciones.obtener('tree').recoleccion.da.map(({ id }: { id: string }) => id)).toContain('log');
 	});
 
 	test('del mineral al hacha | lingotes en el horno, el yunque junto al horno, y el martillo y el hacha junto al yunque', () => {
-		expect(RegistroDeRecetas.obtener('lingote_hierro')).toMatchObject({ cerca: ['horno'], skill: 'herreria', componentes: [[{ id: 'mineral_hierro' }]] });
-		expect(RegistroDeRecetas.obtener('yunque')).toMatchObject({ cerca: ['horno'], resultado: { id: 'yunque' } });
-		['clavos', 'martillo', 'hacha', 'pico', 'espada_corta'].forEach((id) => {
-			expect(RegistroDeRecetas.obtener(id)).toMatchObject({ cerca: ['yunque'], skill: 'herreria', herramientas: [{ cualidad: 'MARTILLAR' }] });
+		expect(RegistroDeRecetas.obtener('iron_ingot')).toMatchObject({ cerca: ['furnace'], skill: 'smithing', componentes: [[{ id: 'chunk_of_iron_ore' }]] });
+		expect(RegistroDeRecetas.obtener('anvil')).toMatchObject({ cerca: ['furnace'], resultado: { id: 'anvil' } });
+		['nails', 'hammer', 'axe', 'pickaxe', 'short_sword'].forEach((id) => {
+			expect(RegistroDeRecetas.obtener(id)).toMatchObject({ cerca: ['anvil'], skill: 'smithing', herramientas: [{ cualidad: 'MARTILLAR' }] });
 		});
-		expect(RegistroDeRecetas.obtener('hacha').resultado.id).toBe('hacha');
-		expect(RegistroDeRecetas.obtener('carne_asada').cerca).toContain('horno');
-		expect(RegistroDeRecetas.obtener('escudo_madera').cerca).toEqual(['banco_trabajo']);
+		expect(RegistroDeRecetas.obtener('axe').resultado.id).toBe('axe');
+		expect(RegistroDeRecetas.obtener('piece_of_roasted_meat').cerca).toContain('furnace');
+		expect(RegistroDeRecetas.obtener('wooden_shield').cerca).toEqual(['workbench']);
 	});
 
 	test('el jugador | conoce las construcciones y las básicas de herrería; el resto, con la práctica', () => {
-		const jugador = EntidadFactory.crearEntidad('jugador');
+		const jugador = EntidadFactory.crearEntidad('player');
 
-		['martillo_piedra', 'empalizada', 'pared_madera', 'puerta', 'cama', 'banco_trabajo', 'horno', 'lingote_hierro', 'yunque', 'clavos'].forEach((id) => {
+		['stone_hammer', 'palisade', 'wooden_wall', 'closed_door', 'straw_bed', 'workbench', 'furnace', 'iron_ingot', 'anvil', 'nails'].forEach((id) => {
 			expect(conoceReceta(jugador, RegistroDeRecetas.obtener(id))).toBe(true);
 		});
-		[['martillo', 1], ['hacha', 2], ['pico', 2], ['espada_corta', 3]].forEach(([id, nivel]) => {
+		[['hammer', 1], ['axe', 2], ['pickaxe', 2], ['short_sword', 3]].forEach(([id, nivel]) => {
 			expect(conoceReceta(jugador, RegistroDeRecetas.obtener(id as string))).toBe(false);
-			expect(RegistroDeRecetas.obtener(id as string)).toMatchObject({ skill: 'herreria', conPractica: nivel });
+			expect(RegistroDeRecetas.obtener(id as string)).toMatchObject({ skill: 'smithing', conPractica: nivel });
 		});
 	});
 

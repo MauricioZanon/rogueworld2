@@ -38,7 +38,7 @@ beforeEach(() => {
 describe('lo que da cada trasfondo (CRI-3)', () => {
 
 	test('el cazador | lo puesto primero, las skills y las recetas', () => {
-		expect(describirTrasfondo(RegistroDeTrasfondos.obtener('cazador'))).toEqual([
+		expect(describirTrasfondo(RegistroDeTrasfondos.obtener('hunter'))).toEqual([
 			'Starts with: a short bow (worn), 20 arrows and a stone knife.',
 			'Skills: bows 1, stealth 1.',
 			'Knows how to make: arrows.',
@@ -46,7 +46,7 @@ describe('lo que da cada trasfondo (CRI-3)', () => {
 	});
 
 	test('el desertor | sin recetas', () => {
-		expect(describirTrasfondo(RegistroDeTrasfondos.obtener('desertor'))).toEqual([
+		expect(describirTrasfondo(RegistroDeTrasfondos.obtener('deserter'))).toEqual([
 			'Starts with: a short sword (worn) and a leather armor (worn).',
 			'Skills: short blades 1, dodge 1.',
 		]);
@@ -58,7 +58,7 @@ describe('el resumen del personaje (CRI-2)', () => {
 
 	test('el soldado | el nombre, los atributos con la raza, la vida y lo que lleva; sin puntos', () => {
 		const { lineas, puntos, avisos, motivo } = resumenDelPersonaje({
-			raza: 'humano', trasfondo: 'desertor', atributos: { STR: 2, CON: 2 }, traits: ['robusto'], nombre: 'Aldric',
+			raza: 'human', trasfondo: 'deserter', atributos: { STR: 2, CON: 2 }, traits: ['robust'], nombre: 'Aldric',
 		});
 
 		expect(lineas[0]).toBe('Aldric, human deserter');
@@ -72,7 +72,7 @@ describe('el resumen del personaje (CRI-2)', () => {
 	});
 
 	test('una combinación difícil | sus avisos y el de la combinación', () => {
-		const { avisos } = resumenDelPersonaje({ raza: 'enano', atributos: { STR: -3 }, traits: ['miope'], nombre: 'Orsk' });
+		const { avisos } = resumenDelPersonaje({ raza: 'dwarf', atributos: { STR: -3 }, traits: ['near_sighted'], nombre: 'Orsk' });
 
 		expect(avisos).toContain('This combination is very hard: not recommended for a first game.');
 	});
@@ -140,8 +140,8 @@ describe('elegir un personaje y crearlo (CRI-1, CRI-2)', () => {
 
 		expect(await screen.findByText('pantalla de juego')).toBeInTheDocument();
 		const jugador = useStore.getState().player;
-		expect(jugador).toMatchObject({ raza: 'humano', trasfondo: 'desertor', atributos: { STR: 2, CON: 2 }, traits: ['robusto'] });
-		expect(RegistroDeRazas.obtener('humano').nombres).toContain(jugador.nombrePropio);
+		expect(jugador).toMatchObject({ raza: 'human', trasfondo: 'deserter', atributos: { STR: 2, CON: 2 }, traits: ['robust'] });
+		expect(RegistroDeRazas.obtener('human').nombres).toContain(jugador.nombrePropio);
 	});
 
 	test('crear uno propio | humano, vagabundo y 6 puntos; los atributos se suben con las flechas y tienen tope', async () => {
@@ -225,7 +225,7 @@ describe('el personaje en el juego (CRI-4)', () => {
 	});
 
 	test('el sidebar | muestra el nombre', () => {
-		comenzarNuevaPartida('normal', { raza: 'humano', nombre: 'Aldric' });
+		comenzarNuevaPartida('normal', { raza: 'human', nombre: 'Aldric' });
 		sincronizarSidebar();
 
 		render(
@@ -238,7 +238,7 @@ describe('el personaje en el juego (CRI-4)', () => {
 	});
 
 	test('la pantalla del personaje de un cazador | Background después de Race, con lo que da', () => {
-		const lineas = vistaDelPersonaje(EntidadFactory.crearEntidad('jugador', { raza: 'elfo', trasfondo: 'cazador' }));
+		const lineas = vistaDelPersonaje(EntidadFactory.crearEntidad('player', { raza: 'elf', trasfondo: 'hunter' }));
 
 		expect(lineas.map(({ grupo }) => grupo).slice(0, 2)).toEqual(['Race', 'Background']);
 		expect(lineas[1]).toMatchObject({ texto: 'Hunter' });

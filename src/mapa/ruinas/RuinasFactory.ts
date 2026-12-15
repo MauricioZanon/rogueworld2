@@ -19,7 +19,7 @@ const CHANCE_DE_DERRUMBE = 0.3;
 const CHANCE_DE_HUESOS = 0.06;
 /** Los sarcófagos de la cámara. */
 const SARCOFAGOS = [[-1, -1], [1, -1], [-1, 1], [1, 1]];
-const NO_MUERTOS: IdEntidad[] = ['esqueleto', 'zombi'];
+const NO_MUERTOS: IdEntidad[] = ['skeleton', 'zombie'];
 
 /**
  * Unas ruinas antiguas (spec `specs/archivo/locaciones-procedurales.md`, LOCN-8): una grilla de 3 × 3 cuartos de ladrillo, con aberturas entre
@@ -61,9 +61,9 @@ export default class RuinasFactory {
 		for (let dx = -BORDE; dx <= BORDE; dx++) {
 			for (let dy = -BORDE; dy <= BORDE; dy++) {
 				if (LINEAS.includes(dx) || LINEAS.includes(dy)) {
-					this.plano.terreno(dx, dy, 'pared_ladrillo');
+					this.plano.terreno(dx, dy, 'brick_wall');
 				} else {
-					this.plano.piso(dx, dy, 'piso_ladrillo');
+					this.plano.piso(dx, dy, 'brick_floor');
 				}
 			}
 		}
@@ -72,8 +72,8 @@ export default class RuinasFactory {
 	/** Una abertura en el medio de cada pared entre dos cuartos, y en el medio de cada lado de afuera. */
 	private abrirPasos(): void {
 		LINEAS.forEach((linea) => CENTROS.forEach((centro) => {
-			this.plano.piso(linea, centro, 'piso_ladrillo');
-			this.plano.piso(centro, linea, 'piso_ladrillo');
+			this.plano.piso(linea, centro, 'brick_floor');
+			this.plano.piso(centro, linea, 'brick_floor');
 		}));
 	}
 
@@ -82,10 +82,10 @@ export default class RuinasFactory {
 		for (let dx = -BORDE; dx <= BORDE; dx++) {
 			for (let dy = -BORDE; dy <= BORDE; dy++) {
 				const tile = this.plano.tile(dx, dy);
-				if (tile.terreno.id !== 'pared_ladrillo' || this.esDeLaCamara(dx, dy)) continue;
+				if (tile.terreno.id !== 'brick_wall' || this.esDeLaCamara(dx, dy)) continue;
 				if (RNG.getRandom() >= CHANCE_DE_DERRUMBE) continue;
-				this.plano.piso(dx, dy, 'piso_ladrillo');
-				if (RNG.getRandom() < 0.5) this.plano.feature(dx, dy, 'piedras_sueltas');
+				this.plano.piso(dx, dy, 'brick_floor');
+				if (RNG.getRandom() < 0.5) this.plano.feature(dx, dy, 'loose_stones');
 			}
 		}
 	}
@@ -96,11 +96,11 @@ export default class RuinasFactory {
 
 	private cerrarCamara(): void {
 		[[0, -CAMARA], [0, CAMARA], [-CAMARA, 0], [CAMARA, 0]].forEach(([dx, dy]) => {
-			const rastrillo = this.plano.terreno(dx, dy, 'rastrillo_sellado');
+			const rastrillo = this.plano.terreno(dx, dy, 'sealed_portcullis');
 			if (rastrillo) this.rastrillos.push(rastrillo);
 		});
 		SARCOFAGOS.forEach(([dx, dy], i) => {
-			const sarcofago = this.plano.feature(dx, dy, 'sarcofago');
+			const sarcofago = this.plano.feature(dx, dy, 'sarcophagus');
 			// La mitad guarda algo, por su orden.
 			if (i % 2 === 0) this.plano.items(dx, dy, botin(this.nivel, 1));
 			this.sarcofagos.push(sarcofago);
@@ -112,7 +112,7 @@ export default class RuinasFactory {
 	private ponerPalanca(): void {
 		const cuartos = CENTROS.flatMap((x) => CENTROS.map((y) => [x, y])).filter(([x, y]) => x !== 0 || y !== 0);
 		const [dx, dy] = RNG.getElementoRandom(cuartos);
-		this.palanca = this.plano.feature(dx, dy, 'palanca_arriba');
+		this.palanca = this.plano.feature(dx, dy, 'lever_up');
 	}
 
 	private decorar(): void {
@@ -120,7 +120,7 @@ export default class RuinasFactory {
 			for (let dy = -BORDE + 1; dy < BORDE; dy++) {
 				const tile = this.plano.tile(dx, dy);
 				if (this.esDeLaCamara(dx, dy) || tile.feature || tile.terreno.flags.has('INTRANSITABLE')) continue;
-				if (RNG.getRandom() < CHANCE_DE_HUESOS) this.plano.feature(dx, dy, 'huesos');
+				if (RNG.getRandom() < CHANCE_DE_HUESOS) this.plano.feature(dx, dy, 'pile_of_bones');
 			}
 		}
 	}

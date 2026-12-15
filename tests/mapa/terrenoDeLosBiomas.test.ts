@@ -41,44 +41,44 @@ describe('el terreno de cada bioma (BIOT-1)', () => {
 	});
 
 	test('en una zona grande | aparecen los nueve biomas', () => {
-		expect([...porBioma.keys()].sort()).toEqual(['bosque', 'bosque_profundo', 'colinas', 'costa', 'lago', 'montana', 'pantano', 'pradera', 'tundra']);
+		expect([...porBioma.keys()].sort()).toEqual(['deep_forest', 'forest', 'hills', 'lake', 'meadow', 'mountains', 'shore', 'swamp', 'tundra']);
 	});
 
 	test('el bosque | tiene muchos más árboles que la pradera', () => {
-		expect(fraccion(porBioma.get('bosque'), 'arbol')).toBeGreaterThan(3 * fraccion(porBioma.get('pradera'), 'arbol'));
+		expect(fraccion(porBioma.get('forest'), 'tree')).toBeGreaterThan(3 * fraccion(porBioma.get('meadow'), 'tree'));
 	});
 
 	test('el bosque profundo | tiene árboles viejos, que tapan la vista', () => {
-		expect(fraccion(porBioma.get('bosque_profundo'), 'arbol_viejo')).toBeGreaterThan(0.05);
+		expect(fraccion(porBioma.get('deep_forest'), 'old_tree')).toBeGreaterThan(0.05);
 	});
 
 	test('el lago | casi todo es agua profunda', () => {
-		expect(fraccion(porBioma.get('lago'), 'agua_profunda')).toBeGreaterThan(0.7);
+		expect(fraccion(porBioma.get('lake'), 'deep_water')).toBeGreaterThan(0.7);
 	});
 
 	test('la tundra | casi todo es nieve, con pinos', () => {
 		const tundra = porBioma.get('tundra');
-		expect(fraccion(tundra, 'piso_nieve')).toBeGreaterThan(0.8);
-		expect(fraccion(tundra, 'pino')).toBeGreaterThan(0.02);
+		expect(fraccion(tundra, 'snow')).toBeGreaterThan(0.8);
+		expect(fraccion(tundra, 'pine_tree')).toBeGreaterThan(0.02);
 	});
 
 	test('la montaña | más de la mitad es pared de piedra, con vetas de hierro', () => {
-		const montana = porBioma.get('montana');
-		expect(fraccion(montana, 'pared_piedra')).toBeGreaterThan(0.5);
-		expect(fraccion(montana, 'veta_hierro')).toBeGreaterThan(0.01);
+		const montana = porBioma.get('mountains');
+		expect(fraccion(montana, 'stone_wall')).toBeGreaterThan(0.5);
+		expect(fraccion(montana, 'iron_vein')).toBeGreaterThan(0.01);
 	});
 
 	test('el pantano | barro, agua poco profunda y juncos', () => {
-		const pantano = porBioma.get('pantano');
-		expect(fraccion(pantano, 'piso_barro')).toBeGreaterThan(0.2);
-		expect(fraccion(pantano, 'agua_poco_profunda')).toBeGreaterThan(0.2);
-		expect(pantano.features.get('juncos')).toBeGreaterThan(0);
+		const pantano = porBioma.get('swamp');
+		expect(fraccion(pantano, 'mud')).toBeGreaterThan(0.2);
+		expect(fraccion(pantano, 'shallow_water')).toBeGreaterThan(0.2);
+		expect(pantano.features.get('reeds')).toBeGreaterThan(0);
 	});
 
 	test('la costa | arena y agua poco profunda', () => {
-		const costa = porBioma.get('costa');
-		expect(fraccion(costa, 'piso_arena')).toBeGreaterThan(0.3);
-		expect(fraccion(costa, 'agua_poco_profunda')).toBeGreaterThan(0.1);
+		const costa = porBioma.get('shore');
+		expect(fraccion(costa, 'sand')).toBeGreaterThan(0.3);
+		expect(fraccion(costa, 'shallow_water')).toBeGreaterThan(0.1);
 	});
 
 	test('cada terreno y cada feature de un tile | es una capa o un recurso de su bioma', () => {

@@ -32,7 +32,7 @@ describe('escaleras', () => {
 	/** Como en el juego: el otro extremo de la escalera es transitable. */
 	function prepararDestino(posicion: PosicionLocal): Tile {
 		const destino = Mapa.obtenerTile(posicion);
-		destino.terreno = EntidadFactory.obtenerDefinicion('piso_tierra');
+		destino.terreno = EntidadFactory.obtenerDefinicion('dirt_floor');
 		destino.actor = null;
 		return destino;
 	}
@@ -42,7 +42,7 @@ describe('escaleras', () => {
 		prepararDestino({ ...posicion, cz: 0 });
 		const origen = Mapa.obtenerTile(posicion);
 		origen.feature = crearFeature('escalera rara', 'SUBIDA');
-		const player = EntidadFactory.crearEntidad('jugador');
+		const player = EntidadFactory.crearEntidad('player');
 		origen.actor = player;
 
 		expect(Acciones.ascender(player)).toBe(true);
@@ -59,7 +59,7 @@ describe('escaleras', () => {
 		prepararDestino({ ...posicion, cz: 1 });
 		const origen = Mapa.obtenerTile(posicion);
 		origen.feature = crearFeature('agujero', 'BAJADA');
-		const player = EntidadFactory.crearEntidad('jugador');
+		const player = EntidadFactory.crearEntidad('player');
 		origen.actor = player;
 
 		expect(Acciones.descender(player)).toBe(true);
@@ -73,7 +73,7 @@ describe('escaleras', () => {
 		const posicion: PosicionLocal = { cx: 0, cy: 0, cz: 1, tx: 5, ty: 5 };
 		const origen = Mapa.obtenerTile(posicion);
 		origen.feature = crearFeature('upstairs', 'BAJADA');
-		const player = EntidadFactory.crearEntidad('jugador');
+		const player = EntidadFactory.crearEntidad('player');
 		origen.actor = player;
 
 		expect(Acciones.ascender(player)).toBe(false);
@@ -89,7 +89,7 @@ describe('escaleras', () => {
 		destino.actor = goblin;
 		const origen = Mapa.obtenerTile(posicion);
 		origen.feature = crearFeature('agujero', 'BAJADA');
-		const player = EntidadFactory.crearEntidad('jugador');
+		const player = EntidadFactory.crearEntidad('player');
 		origen.actor = player;
 
 		expect(Acciones.descender(player)).toBe(false);
@@ -101,10 +101,10 @@ describe('escaleras', () => {
 
 	test('ascender a un tile intransitable | no se mueve ni consume el turno', () => {
 		const posicion: PosicionLocal = { cx: 0, cy: 0, cz: 1, tx: 5, ty: 5 };
-		Mapa.obtenerTile({ ...posicion, cz: 0 }).terreno = EntidadFactory.obtenerDefinicion('pared_piedra');
+		Mapa.obtenerTile({ ...posicion, cz: 0 }).terreno = EntidadFactory.obtenerDefinicion('stone_wall');
 		const origen = Mapa.obtenerTile(posicion);
 		origen.feature = crearFeature('escalera', 'SUBIDA');
-		const player = EntidadFactory.crearEntidad('jugador');
+		const player = EntidadFactory.crearEntidad('player');
 		origen.actor = player;
 
 		expect(Acciones.ascender(player)).toBe(false);
@@ -124,8 +124,8 @@ describe('avanzar', () => {
 	test('contra una pared | no se mueve ni consume el turno', () => {
 		const origen = Mapa.obtenerTile({ cx: 0, cy: 0, cz: 0, tx: 5, ty: 5 });
 		const destino = Mapa.obtenerTile({ cx: 0, cy: 0, cz: 0, tx: 5, ty: 4 });
-		origen.terreno = EntidadFactory.obtenerDefinicion('piso_tierra');
-		destino.terreno = EntidadFactory.obtenerDefinicion('pared_piedra');
+		origen.terreno = EntidadFactory.obtenerDefinicion('dirt_floor');
+		destino.terreno = EntidadFactory.obtenerDefinicion('stone_wall');
 		destino.actor = null;
 		const goblin = EntidadFactory.crearEntidad('goblin');
 		origen.actor = goblin;
@@ -137,8 +137,8 @@ describe('avanzar', () => {
 	test('a un piso libre | se mueve y consume el turno', () => {
 		const origen = Mapa.obtenerTile({ cx: 0, cy: 0, cz: 0, tx: 5, ty: 5 });
 		const destino = Mapa.obtenerTile({ cx: 0, cy: 0, cz: 0, tx: 5, ty: 4 });
-		origen.terreno = EntidadFactory.obtenerDefinicion('piso_tierra');
-		destino.terreno = EntidadFactory.obtenerDefinicion('piso_tierra');
+		origen.terreno = EntidadFactory.obtenerDefinicion('dirt_floor');
+		destino.terreno = EntidadFactory.obtenerDefinicion('dirt_floor');
 		destino.actor = null;
 		const goblin = EntidadFactory.crearEntidad('goblin');
 		origen.actor = goblin;
@@ -150,8 +150,8 @@ describe('avanzar', () => {
 	test('a un tile con otro actor | no se mueve ni consume el turno', () => {
 		const origen = Mapa.obtenerTile({ cx: 0, cy: 0, cz: 0, tx: 5, ty: 5 });
 		const destino = Mapa.obtenerTile({ cx: 0, cy: 0, cz: 0, tx: 5, ty: 4 });
-		origen.terreno = EntidadFactory.obtenerDefinicion('piso_tierra');
-		destino.terreno = EntidadFactory.obtenerDefinicion('piso_tierra');
+		origen.terreno = EntidadFactory.obtenerDefinicion('dirt_floor');
+		destino.terreno = EntidadFactory.obtenerDefinicion('dirt_floor');
 		const goblin = EntidadFactory.crearEntidad('goblin');
 		const otro = EntidadFactory.crearEntidad('goblin');
 		origen.actor = goblin;
@@ -165,10 +165,10 @@ describe('avanzar', () => {
 	test('el tile de origen tiene a otro actor (estado inconsistente) | ese actor no desaparece del mapa (B2)', () => {
 		const origen = Mapa.obtenerTile({ cx: 0, cy: 0, cz: 0, tx: 5, ty: 5 });
 		const destino = Mapa.obtenerTile({ cx: 0, cy: 0, cz: 0, tx: 5, ty: 4 });
-		origen.terreno = EntidadFactory.obtenerDefinicion('piso_tierra');
-		destino.terreno = EntidadFactory.obtenerDefinicion('piso_tierra');
+		origen.terreno = EntidadFactory.obtenerDefinicion('dirt_floor');
+		destino.terreno = EntidadFactory.obtenerDefinicion('dirt_floor');
 		destino.actor = null;
-		const jugador = EntidadFactory.crearEntidad('jugador');
+		const jugador = EntidadFactory.crearEntidad('player');
 		origen.actor = jugador;
 		// Un actor que cree estar en el tile del jugador sin estar en el mapa.
 		const fantasma = EntidadFactory.crearEntidad('goblin');
@@ -188,7 +188,7 @@ describe('FOV al moverse (rendimiento 1)', () => {
 		Mapa.reiniciar();
 		for (let tx = 1; tx <= 6; tx++) {
 			const tile = Mapa.obtenerTile({ cx: 0, cy: 0, cz: 1, tx, ty: 1 });
-			tile.terreno = EntidadFactory.obtenerDefinicion('piso_tierra');
+			tile.terreno = EntidadFactory.obtenerDefinicion('dirt_floor');
 			tile.actor = null;
 		}
 	});
@@ -204,7 +204,7 @@ describe('FOV al moverse (rendimiento 1)', () => {
 	});
 
 	test('el jugador camina | se recalcula su FOV desde la posición nueva', () => {
-		const jugador = EntidadFactory.crearEntidad('jugador');
+		const jugador = EntidadFactory.crearEntidad('player');
 		Mapa.obtenerTile({ cx: 0, cy: 0, cz: 1, tx: 4, ty: 1 }).actor = jugador;
 		const visiblesAntes = jugador.visionComp.tilesVisibles;
 

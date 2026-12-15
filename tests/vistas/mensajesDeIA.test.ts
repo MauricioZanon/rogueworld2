@@ -32,7 +32,7 @@ beforeEach(() => {
 	EventManager.reiniciar();
 	Eventos.reiniciar();
 	excavarArea(0, 0, 30, 6);
-	jugador = actorEn('jugador', 2, 3);
+	jugador = actorEn('player', 2, 3);
 	useStore.getState().usarComoPlayer(jugador);
 	useStore.setState({ mensajesConsola: [] });
 	const dejarIA = escucharIA();
@@ -53,7 +53,7 @@ describe('lo que usan los demás (IAI-1)', () => {
 
 	test('un goblin visible bebe una poción | The goblin drinks a healing potion.', () => {
 		const goblin = conVida(actorEn('goblin', 6, 3), 3);
-		const pocion = agregarAlInventario(goblin, EntidadFactory.crearItem('pocion_curacion'));
+		const pocion = agregarAlInventario(goblin, EntidadFactory.crearItem('healing_potion'));
 		verDesdeElJugador();
 
 		Acciones.usar(goblin, pocion);
@@ -63,7 +63,7 @@ describe('lo que usan los demás (IAI-1)', () => {
 
 	test('un goblin visible come una baya | The goblin eats a berry.', () => {
 		const goblin = conVida(actorEn('goblin', 6, 3), 3);
-		const baya = agregarAlInventario(goblin, EntidadFactory.crearItem('baya' as IdEntidad, 2));
+		const baya = agregarAlInventario(goblin, EntidadFactory.crearItem('berry' as IdEntidad, 2));
 		verDesdeElJugador();
 
 		Acciones.usar(goblin, baya);
@@ -72,9 +72,9 @@ describe('lo que usan los demás (IAI-1)', () => {
 	});
 
 	test('el chamán cura a un goblin | The goblin shaman uses a healing herb on the goblin.', () => {
-		const chaman = actorEn('goblin_chaman', 6, 3);
+		const chaman = actorEn('goblin_shaman', 6, 3);
 		const goblin = conVida(actorEn('goblin', 7, 3), 3);
-		const hierba = chaman.inventarioComp.items.find((item) => item.idDefinicion === 'hierba_curativa');
+		const hierba = chaman.inventarioComp.items.find((item) => item.idDefinicion === 'healing_herb');
 		verDesdeElJugador();
 
 		Acciones.usar(chaman, hierba, goblin);
@@ -85,7 +85,7 @@ describe('lo que usan los demás (IAI-1)', () => {
 	test('un goblin que el jugador no ve | nada', () => {
 		levantarPared(4, 0, 6);
 		const goblin = conVida(actorEn('goblin', 6, 3), 3);
-		const pocion = agregarAlInventario(goblin, EntidadFactory.crearItem('pocion_curacion'));
+		const pocion = agregarAlInventario(goblin, EntidadFactory.crearItem('healing_potion'));
 		verDesdeElJugador();
 
 		Acciones.usar(goblin, pocion);
@@ -119,7 +119,7 @@ describe('huir y avisar (IAI-2)', () => {
 	test('un goblin que no ve grita a 8 tiles o menos del jugador | You hear a shout.', () => {
 		levantarPared(4, 0, 6);
 		const goblin = yaLoDescubrio(actorEn('goblin', 9, 3));
-		actorEn('zombi', 11, 3);
+		actorEn('zombie', 11, 3);
 		verDesdeElJugador();
 
 		turno(goblin);
@@ -131,7 +131,7 @@ describe('huir y avisar (IAI-2)', () => {
 	test('un grito lejos del jugador y que no ve | nada', () => {
 		levantarPared(4, 0, 6);
 		const goblin = yaLoDescubrio(actorEn('goblin', 20, 3));
-		actorEn('zombi', 22, 3);
+		actorEn('zombie', 22, 3);
 		verDesdeElJugador();
 
 		turno(goblin);

@@ -44,13 +44,13 @@ beforeEach(() => {
 	EventManager.reiniciar();
 	Eventos.reiniciar();
 	excavarArea(0, 0, 6, 6);
-	jugador = actorEn('jugador', 2, 2);
+	jugador = actorEn('player', 2, 2);
 });
 
 describe('cuándo se pudre (POD-1)', () => {
 
 	test('un pan nuevo | no está podrido; pasado su tiempo, sí', () => {
-		const pan = crear('pan');
+		const pan = crear('bread');
 
 		expect(pan.vence).toBe(Tiempo.obtenerTranscurrido() + (pan.perecedero * SEGUNDO));
 		expect(pan.podrido).toBe(false);
@@ -61,7 +61,7 @@ describe('cuándo se pudre (POD-1)', () => {
 	});
 
 	test('un item que no es perecedero | nunca se pudre', () => {
-		const frasco = crear('frasco_agua');
+		const frasco = crear('flask_of_water');
 		pasar(365 * DIA);
 
 		expect(frasco.vence).toBeUndefined();
@@ -70,11 +70,11 @@ describe('cuándo se pudre (POD-1)', () => {
 	});
 
 	test('el nombre | dice que está podrido', () => {
-		const bayas = crear('baya', 3);
+		const bayas = crear('berry', 3);
 		pasar(bayas.perecedero * SEGUNDO);
 
 		expect(bayas.nombreConCantidad()).toBe('3 berries (rotten)');
-		expect(crear('pan').nombreConCantidad()).toBe('bread');
+		expect(crear('bread').nombreConCantidad()).toBe('bread');
 	});
 
 });
@@ -82,9 +82,9 @@ describe('cuándo se pudre (POD-1)', () => {
 describe('las pilas (POD-2)', () => {
 
 	test('1 baya a punto de pudrirse con 3 frescas | una pila de 4 con el promedio pesado', () => {
-		const vieja = crear('baya');
+		const vieja = crear('berry');
 		pasar(DIA);
-		const frescas = crear('baya', 3);
+		const frescas = crear('berry', 3);
 		const esperado = Math.round(((vieja.vence * 1) + (frescas.vence * 3)) / 4);
 
 		const pila = agregarAlInventario(jugador, frescas);
@@ -95,24 +95,24 @@ describe('las pilas (POD-2)', () => {
 	});
 
 	test('una baya podrida y una fresca | no se juntan, ni en el inventario ni en el tile', () => {
-		const podrida = crear('baya');
+		const podrida = crear('berry');
 		pasar(podrida.perecedero * SEGUNDO);
-		const fresca = crear('baya');
+		const fresca = crear('berry');
 
 		agregarAlInventario(jugador, podrida);
 		agregarAlInventario(jugador, fresca);
 		const suelo = tile(4, 4);
-		suelo.agregarItem(crear('baya'));
-		const otraPodrida = crear('baya');
+		suelo.agregarItem(crear('berry'));
+		const otraPodrida = crear('berry');
 		otraPodrida.vence = 0;
 		suelo.agregarItem(otraPodrida);
 
-		expect(jugador.inventarioComp.items.filter((item) => item.id === 'baya')).toHaveLength(2);
+		expect(jugador.inventarioComp.items.filter((item) => item.id === 'berry')).toHaveLength(2);
 		expect(suelo.items).toHaveLength(2);
 	});
 
 	test('separar 2 de una pila | conserva su vence', () => {
-		const bayas = crear('baya', 5);
+		const bayas = crear('berry', 5);
 		pasar(HORA);
 
 		expect(bayas.separar(2).vence).toBe(bayas.vence);
@@ -125,20 +125,20 @@ describe('las pilas (POD-2)', () => {
 describe('guardar y cargar (POD-3)', () => {
 
 	test('un pan en el inventario y una baya en el piso | conservan su vence y se pudren a la misma hora', () => {
-		const pan = agregarAlInventario(jugador, crear('pan'));
+		const pan = agregarAlInventario(jugador, crear('bread'));
 		pasar(2 * DIA);
-		const baya = crear('baya');
+		const baya = crear('berry');
 		const vencePan = pan.vence;
 
 		const copia = deserializar(JSON.parse(JSON.stringify(serializar(jugador))));
 		const bayaCopia = deserializarItem(JSON.parse(JSON.stringify(serializarItem(baya))), 'del tile de prueba');
 
-		expect(copia.inventarioComp.items.find((item) => item.id === 'pan').vence).toBe(vencePan);
+		expect(copia.inventarioComp.items.find((item) => item.id === 'bread').vence).toBe(vencePan);
 		expect(bayaCopia.vence).toBe(baya.vence);
 	});
 
 	test('un item perecedero guardado sin vence (una partida vieja) | se pudre como uno nuevo', () => {
-		const datos = serializarItem(crear('pan'));
+		const datos = serializarItem(crear('bread'));
 		delete datos.vence;
 
 		expect(deserializarItem(datos, 'de prueba').podrido).toBe(false);
@@ -151,31 +151,31 @@ describe('comer podrido (POD-4, POD-6)', () => {
 	test('carne podrida | alivia el hambre, intoxica y el evento lo dice', () => {
 		const usos: EventosDeJuego['usar'][] = [];
 		Eventos.suscribir('usar', (datos) => usos.push(datos));
-		const carne = agregarAlInventario(jugador, crear('carne_cruda'));
-		jugador.carencias.hambre = 500;
+		const carne = agregarAlInventario(jugador, crear('chunk_of_raw_meat'));
+		jugador.carencias.hunger = 500;
 		pasar(DIA);
 
 		consumir(jugador, carne);
 
-		expect(Necesidades.carencia(jugador, 'hambre')).toBe(500 - 120);
-		expect(Efectos.tiene(jugador, 'intoxicacion')).toBe(true);
+		expect(Necesidades.carencia(jugador, 'hunger')).toBe(500 - 120);
+		expect(Efectos.tiene(jugador, 'sick')).toBe(true);
 		expect(usos[0].podrido).toBe(true);
 	});
 
 	test('carne fresca | no intoxica', () => {
-		jugador.carencias.hambre = 500;
+		jugador.carencias.hunger = 500;
 
-		consumir(jugador, agregarAlInventario(jugador, crear('carne_cruda')));
+		consumir(jugador, agregarAlInventario(jugador, crear('chunk_of_raw_meat')));
 
-		expect(Efectos.tiene(jugador, 'intoxicacion')).toBe(false);
+		expect(Efectos.tiene(jugador, 'sick')).toBe(false);
 	});
 
 	test('el antídoto | quita la intoxicación', () => {
-		Efectos.aplicar(jugador, 'intoxicacion');
+		Efectos.aplicar(jugador, 'sick');
 
-		expect(Acciones.usar(jugador, agregarAlInventario(jugador, crear('antidoto')))).toBe(true);
+		expect(Acciones.usar(jugador, agregarAlInventario(jugador, crear('antidote')))).toBe(true);
 
-		expect(Efectos.tiene(jugador, 'intoxicacion')).toBe(false);
+		expect(Efectos.tiene(jugador, 'sick')).toBe(false);
 	});
 
 });
@@ -183,7 +183,7 @@ describe('comer podrido (POD-4, POD-6)', () => {
 describe('carnear un cadáver (POD-5)', () => {
 
 	function ciervoMuerto(): Tile {
-		Morir(actorEn('ciervo', 3, 2));
+		Morir(actorEn('deer', 3, 2));
 		return tile(3, 2);
 	}
 
@@ -191,23 +191,23 @@ describe('carnear un cadáver (POD-5)', () => {
 		const elTile = ciervoMuerto();
 		pasar(DIA + HORA);
 
-		const { obtenidos, enElSuelo } = completarRecoleccion(jugador, elTile, 'item', 'cadaver_ciervo');
+		const { obtenidos, enElSuelo } = completarRecoleccion(jugador, elTile, 'item', 'deer_corpse');
 
-		const carne = [...obtenidos, ...enElSuelo].find((item) => item.id === 'carne_cruda');
+		const carne = [...obtenidos, ...enElSuelo].find((item) => item.id === 'chunk_of_raw_meat');
 		expect(carne.podrido).toBe(true);
 	});
 
 	test('un ciervo recién muerto | da carne fresca, que se pudre cuando se pudría el cadáver', () => {
 		const elTile = ciervoMuerto();
-		const vence = elTile.items.find((item) => item.id === 'cadaver_ciervo').vence;
+		const vence = elTile.items.find((item) => item.id === 'deer_corpse').vence;
 		pasar(HORA);
 
-		const { obtenidos, enElSuelo } = completarRecoleccion(jugador, elTile, 'item', 'cadaver_ciervo');
+		const { obtenidos, enElSuelo } = completarRecoleccion(jugador, elTile, 'item', 'deer_corpse');
 
-		const carne = [...obtenidos, ...enElSuelo].find((item) => item.id === 'carne_cruda');
+		const carne = [...obtenidos, ...enElSuelo].find((item) => item.id === 'chunk_of_raw_meat');
 		expect(carne.podrido).toBe(false);
 		expect(carne.vence).toBe(vence);
-		expect([...obtenidos, ...enElSuelo].find((item) => item.id === 'cuero').vence).toBeUndefined();
+		expect([...obtenidos, ...enElSuelo].find((item) => item.id === 'hide').vence).toBeUndefined();
 	});
 
 });

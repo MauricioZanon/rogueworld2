@@ -33,7 +33,7 @@ function crearGoblinFalso(proximoTurno: number): Entidad {
 }
 
 function crearJugador(proximoTurno = 0): Entidad {
-	const jugador = EntidadFactory.crearEntidad('jugador');
+	const jugador = EntidadFactory.crearEntidad('player');
 	jugador.aiComp.proximoTurno = proximoTurno;
 	return jugador;
 }
@@ -47,7 +47,7 @@ function armarCola(...entidades: Entidad[]): void {
 /** Deja el tile transitable y vacío. */
 function prepararPiso(posicion: PosicionLocal): void {
 	const tile = Mapa.obtenerTile(posicion);
-	tile.terreno = EntidadFactory.obtenerDefinicion('piso_tierra');
+	tile.terreno = EntidadFactory.obtenerDefinicion('dirt_floor');
 	tile.feature = null;
 	tile.actor = null;
 }
@@ -118,7 +118,7 @@ describe('acciones que no consumen el turno (TURNO-2, TURNO-3)', () => {
 		const goblin = EntidadFactory.crearEntidad('goblin');
 		colocar(goblin, POSICION);
 		Mapa.obtenerTilesAdyacentes(POSICION).forEach((tile) => {
-			tile.terreno = EntidadFactory.obtenerDefinicion('pared_piedra');
+			tile.terreno = EntidadFactory.obtenerDefinicion('stone_wall');
 			tile.actor = null;
 		});
 		armarCola(goblin);
@@ -136,7 +136,7 @@ describe('acciones que no consumen el turno (TURNO-2, TURNO-3)', () => {
 		const jugador = crearJugador(0);
 		colocar(jugador, POSICION);
 		const norte = aplicarDireccion(POSICION, NORTE);
-		Mapa.obtenerTile(norte).terreno = EntidadFactory.obtenerDefinicion('pared_piedra');
+		Mapa.obtenerTile(norte).terreno = EntidadFactory.obtenerDefinicion('stone_wall');
 		jugador.movimientoComp.path = [Mapa.obtenerTile(norte)];
 		armarCola(jugador);
 
@@ -350,7 +350,7 @@ describe('muerte del jugador (B3)', () => {
 describe('tiempo del juego (TURNO-10)', () => {
 
 	test('10 turnos del jugador con los NPC del mundo inicial (más de 20) | el reloj avanza unos 10 segundos', () => {
-		const jugador = EntidadFactory.crearEntidad('jugador');
+		const jugador = EntidadFactory.crearEntidad('player');
 		useStore.getState().usarComoPlayer(jugador);
 		crearMundoInicial(jugador);
 		expect(EventManager.obtenerActores().length).toBeGreaterThan(21);

@@ -8,17 +8,17 @@ import EntidadFactory from '../../src/entidades/EntidadFactory';
 
 const ITEM = { id: 'llave', tipo: 'ITEM', nombreComp: { nombre: 'key' }, renderComp: { simbolo: '-', colorSimbolo: '#fff' }, peso: 0.1 };
 const PISO = {
-	id: 'piso', tipo: 'TERRENO', nombreComp: { nombre: 'floor' }, renderComp: { simbolo: '.', colorSimbolo: '#fff' }, flags: ['PISO'],
+	id: 'floor', tipo: 'TERRENO', nombreComp: { nombre: 'floor' }, renderComp: { simbolo: '.', colorSimbolo: '#fff' }, flags: ['PISO'],
 };
 
 function feature(id: string, extra: Record<string, unknown> = {}): Record<string, unknown> {
 	return { id, tipo: 'FEATURE', nombreComp: { nombre: id }, renderComp: { simbolo: '=', colorSimbolo: '#fff' }, ...extra };
 }
 
-const COFRE = feature('cofre', { contenedor: { capacidad: 60 } });
+const COFRE = feature('wooden_chest', { contenedor: { capacidad: 60 } });
 
 function cerrado(cerradura: Record<string, unknown> = {}, extra: Record<string, unknown> = {}): Record<string, unknown> {
-	return feature('cerrado', { contenedor: { capacidad: 60 }, cerradura: { dificultad: 20, queda: 'cofre', ...cerradura }, ...extra });
+	return feature('cerrado', { contenedor: { capacidad: 60 }, cerradura: { dificultad: 20, queda: 'wooden_chest', ...cerradura }, ...extra });
 }
 
 function cargar(features: unknown[]) {
@@ -41,14 +41,14 @@ function errorAlCargar(features: unknown[]): string {
 describe('los datos (CTD-1, CTD-2, CTD-3)', () => {
 
 	test('un contenedor, uno cerrado con llave y uno cerrado sin llave | cargan', () => {
-		const { definiciones } = cargar([cerrado({ llave: 'llave', rota: 'cofre' }), feature('sin_llave', { contenedor: { capacidad: 5 }, cerradura: { dificultad: 50, queda: 'cofre' } })]);
+		const { definiciones } = cargar([cerrado({ llave: 'llave', rota: 'wooden_chest' }), feature('sin_llave', { contenedor: { capacidad: 5 }, cerradura: { dificultad: 50, queda: 'wooden_chest' } })]);
 
-		expect(definiciones.map(({ id }) => id)).toEqual(expect.arrayContaining(['cofre', 'cerrado', 'sin_llave']));
+		expect(definiciones.map(({ id }) => id)).toEqual(expect.arrayContaining(['wooden_chest', 'cerrado', 'sin_llave']));
 	});
 
 	test.each([
 		['un contenedor con capacidad 0', feature('vacio', { contenedor: { capacidad: 0 } }), 'features.json: vacio: contenedor.capacidad'],
-		['una cerradura en algo que no es un contenedor', feature('cerrado', { cerradura: { dificultad: 20, queda: 'cofre' } }), 'features.json: cerrado: cerradura: solo un contenedor'],
+		['una cerradura en algo que no es un contenedor', feature('cerrado', { cerradura: { dificultad: 20, queda: 'wooden_chest' } }), 'features.json: cerrado: cerradura: solo un contenedor'],
 	])('%s | no carga', (_, definicion, mensaje) => {
 		expect(errorAlCargar([definicion])).toContain(mensaje);
 	});
@@ -66,7 +66,7 @@ describe('los datos (CTD-1, CTD-2, CTD-3)', () => {
 	});
 
 	test('una llave de cofre que no es un item | no carga', () => {
-		expect(errorAlCargar([cerrado({ llave: 'piso' })])).toContain('features.json: cerrado: cerradura.llave: piso no es un item');
+		expect(errorAlCargar([cerrado({ llave: 'floor' })])).toContain('features.json: cerrado: cerradura.llave: floor no es un item');
 	});
 
 });
@@ -80,19 +80,19 @@ describe('el contenido (CTX-1, CTX-2, CTX-3)', () => {
 	test('el cofre, el cofre cerrado, el roto, el barril y el sarcófago | son contenedores; el cerrado no tiene llave', () => {
 		const capacidad = (id: string): number | undefined => EntidadFactory.obtenerDefinicion(id as never).contenedor?.capacidad;
 
-		expect(capacidad('cofre')).toBe(60);
-		expect(capacidad('cofre_cerrado')).toBe(60);
-		expect(capacidad('cofre_roto')).toBe(60);
-		expect(capacidad('barril')).toBe(40);
-		expect(capacidad('sarcofago')).toBe(50);
-		const cerradura = EntidadFactory.obtenerDefinicion('cofre_cerrado').cerradura;
+		expect(capacidad('wooden_chest')).toBe(60);
+		expect(capacidad('locked_wooden_chest')).toBe(60);
+		expect(capacidad('broken_chest')).toBe(60);
+		expect(capacidad('barrel')).toBe(40);
+		expect(capacidad('sarcophagus')).toBe(50);
+		const cerradura = EntidadFactory.obtenerDefinicion('locked_wooden_chest').cerradura;
 		expect(cerradura.llave).toBeUndefined();
-		expect(cerradura).toMatchObject({ dificultad: 20, queda: 'cofre', rota: 'cofre_roto' });
+		expect(cerradura).toMatchObject({ dificultad: 20, queda: 'wooden_chest', rota: 'broken_chest' });
 	});
 
 	test('la bolsa y la mochila | van en la espalda y suben el peso máximo', () => {
-		const bolsa = EntidadFactory.crearItem('bolsa_fibra');
-		const mochila = EntidadFactory.crearItem('mochila_cuero');
+		const bolsa = EntidadFactory.crearItem('fiber_sack');
+		const mochila = EntidadFactory.crearItem('leather_backpack');
 
 		expect(bolsa.armaduraComp.ranura).toBe('espalda');
 		expect(bolsa.armaduraComp.modificadores).toEqual([expect.objectContaining({ stat: 'pesoMaximo', tipo: 'suma', valor: 6 })]);
@@ -100,13 +100,13 @@ describe('el contenido (CTX-1, CTX-2, CTX-3)', () => {
 	});
 
 	test('las recetas | el cofre y la bolsa se conocen al empezar; la mochila, con la práctica de sastrería', () => {
-		const jugador = EntidadFactory.crearEntidad('jugador');
+		const jugador = EntidadFactory.crearEntidad('player');
 
-		expect(conoceReceta(jugador, RegistroDeRecetas.obtener('cofre'))).toBe(true);
-		expect(conoceReceta(jugador, RegistroDeRecetas.obtener('bolsa_fibra'))).toBe(true);
-		expect(conoceReceta(jugador, RegistroDeRecetas.obtener('mochila_cuero'))).toBe(false);
-		expect(RegistroDeRecetas.obtener('mochila_cuero')).toMatchObject({ skill: 'sastreria', nivel: 1, conPractica: 1 });
-		expect(RegistroDeRecetas.obtener('cofre')).toMatchObject({ categoria: 'muebles', resultado: { id: 'cofre' } });
+		expect(conoceReceta(jugador, RegistroDeRecetas.obtener('wooden_chest'))).toBe(true);
+		expect(conoceReceta(jugador, RegistroDeRecetas.obtener('fiber_sack'))).toBe(true);
+		expect(conoceReceta(jugador, RegistroDeRecetas.obtener('leather_backpack'))).toBe(false);
+		expect(RegistroDeRecetas.obtener('leather_backpack')).toMatchObject({ skill: 'tailoring', nivel: 1, conPractica: 1 });
+		expect(RegistroDeRecetas.obtener('wooden_chest')).toMatchObject({ categoria: 'muebles', resultado: { id: 'wooden_chest' } });
 	});
 
 });

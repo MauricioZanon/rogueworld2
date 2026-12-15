@@ -18,7 +18,7 @@ beforeEach(() => {
 	Mapa.reiniciar();
 	EventManager.reiniciar();
 	Eventos.reiniciar();
-	jugador = EntidadFactory.crearEntidad('jugador');
+	jugador = EntidadFactory.crearEntidad('player');
 	goblin = EntidadFactory.crearEntidad('goblin');
 	useStore.getState().usarComoPlayer(jugador);
 	useStore.setState({ mensajesConsola: [] });

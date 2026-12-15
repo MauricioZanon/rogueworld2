@@ -151,7 +151,7 @@ describe('autoguardado (PART-5)', () => {
 
 		expect(Partida.autoguardarSiHaceFalta(inicio + 1000)).toBe(true);
 		await Partida.escrituraEnCurso();
-		expect((await guardada()).actores.find((actor) => actor.definicion === 'jugador').posicion.cz).toBe(1);
+		expect((await guardada()).actores.find((actor) => actor.definicion === 'player').posicion.cz).toBe(1);
 		esperar();
 		expect(Partida.autoguardarSiHaceFalta(inicio + 2000)).toBe(false);
 	});
@@ -214,7 +214,7 @@ describe('morir (PART-6)', () => {
 
 		await Partida.alTerminar();
 		await Partida.guardar();
-		expect((await guardada()).actores.find((actor) => actor.definicion === 'jugador').posicion).toEqual(posicion);
+		expect((await guardada()).actores.find((actor) => actor.definicion === 'player').posicion).toEqual(posicion);
 
 		await Partida.continuar();
 

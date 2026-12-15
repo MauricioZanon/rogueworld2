@@ -26,11 +26,11 @@ import { Tiempo } from '../../src/utils/tiempo/Tiempo';
 /** Las regiones, sus locaciones y cuándo se construyen (spec `specs/archivo/locaciones-procedurales.md`, puntos 2 y 3). */
 
 const FIJAS: [RegionPos, string, PosicionLocal][] = [
-	[{ rx: 0, ry: -1 }, 'cueva_goblin', { cx: 0, cy: -4, cz: 0, tx: 0, ty: 0 }],
-	[{ rx: 0, ry: 1 }, 'dungeon', { cx: 0, cy: 4, cz: 0, tx: 12, ty: 12 }],
-	[{ rx: -1, ry: 0 }, 'cementerio', { cx: -4, cy: 0, cz: 0, tx: 12, ty: 12 }],
+	[{ rx: 0, ry: -1 }, 'goblin_cave', { cx: 0, cy: -4, cz: 0, tx: 0, ty: 0 }],
+	[{ rx: 0, ry: 1 }, 'old_dungeon', { cx: 0, cy: 4, cz: 0, tx: 12, ty: 12 }],
+	[{ rx: -1, ry: 0 }, 'graveyard', { cx: -4, cy: 0, cz: 0, tx: 12, ty: 12 }],
 	// La aldea del inicio (ALD-1 de `specs/archivo/aldeas-npc-y-comercio.md`).
-	[{ rx: 1, ry: 0 }, 'aldea', { cx: 4, cy: 0, cz: 0, tx: 12, ty: 12 }],
+	[{ rx: 1, ry: 0 }, 'village', { cx: 4, cy: 0, cz: 0, tx: 12, ty: 12 }],
 ];
 
 function esFija({ rx, ry }: RegionPos): boolean {
@@ -183,7 +183,7 @@ describe('la locación de cada región (LOCR-2, LOCR-3)', () => {
 			RNG.setSemilla(semilla);
 			regiones(2).filter((region) => !esFija(region)).map(locacionDeLaRegion)
 				.filter((locacion) => locacion && locacion.distancia < 6)
-				.forEach((locacion) => expect(['granja', 'ermita']).toContain(locacion.tipo.id));
+				.forEach((locacion) => expect(['abandoned_farm', 'hermitage']).toContain(locacion.tipo.id));
 		});
 	});
 
@@ -247,7 +247,7 @@ describe('construir una región (LOCG-2, LOCG-4)', () => {
 
 	test('dos veces | la segunda no cambia nada', () => {
 		mundoVacio('construir');
-		const campamento = regionCon('campamento_bandidos');
+		const campamento = regionCon('bandit_camp');
 		construirRegion(campamento.region);
 		const primera = describirArea(campamento);
 		const actores = EventManager.obtenerActores().length;
@@ -259,14 +259,14 @@ describe('construir una región (LOCG-2, LOCG-4)', () => {
 		expect(RegionesConstruidas.estaConstruida(campamento.region)).toBe(true);
 	});
 
-	test.each(['campamento_bandidos', 'cueva_goblin', 'mina_abandonada'])('%s | da lo mismo si antes se construyó otra o se consumió el RNG', (tipo) => {
+	test.each(['bandit_camp', 'goblin_cave', 'abandoned_mine'])('%s | da lo mismo si antes se construyó otra o se consumió el RNG', (tipo) => {
 		mundoVacio('orden');
 		const locacion = regionCon(tipo);
 		construirRegion(locacion.region);
 		const sola = describirArea(locacion);
 
 		mundoVacio('orden');
-		const otra = locacionDeLaRegion({ rx: locacion.region.rx + 3, ry: locacion.region.ry }) ?? regionCon('granja');
+		const otra = locacionDeLaRegion({ rx: locacion.region.rx + 3, ry: locacion.region.ry }) ?? regionCon('abandoned_farm');
 		construirRegion(otra.region);
 		[1, 2, 3, 4, 5, 6, 7].forEach(() => RNG.getRandom());
 		construirRegion(locacion.region);
@@ -276,7 +276,7 @@ describe('construir una región (LOCG-2, LOCG-4)', () => {
 
 	test('construir | no consume el RNG', () => {
 		mundoVacio('consumo');
-		const locacion = regionCon('cueva_goblin');
+		const locacion = regionCon('goblin_cave');
 		const antes = RNG.obtenerEstado();
 
 		construirRegion(locacion.region);
@@ -362,7 +362,7 @@ describe('cuándo se construyen (LOCG-3)', () => {
 		partidaNueva('cola');
 
 		const deLaCola = EventManager.obtenerCola().filter((actor) => !actor.flags.has('ANIMAL')).map((actor) => actor.id);
-		expect(deLaCola).toEqual(['jugador']);
+		expect(deLaCola).toEqual(['player']);
 	});
 
 	test('caminar hacia el este | se construyen las que quedan a 4 chunks, con la superficie fuera de la zona activa', () => {
@@ -419,8 +419,8 @@ describe('cuándo se construyen (LOCG-3)', () => {
 			};
 		}
 
-		test('la versión del guardado | 4 (las aldeas: reputación, hogar y trabajo)', () => {
-			expect(VERSION_DEL_GUARDADO).toBe(4);
+		test('la versión del guardado | 5 (los ids de los datos, en inglés)', () => {
+			expect(VERSION_DEL_GUARDADO).toBe(5);
 		});
 
 		test('el guardado | tiene las regiones construidas', () => {

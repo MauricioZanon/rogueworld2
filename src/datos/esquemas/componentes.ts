@@ -161,7 +161,7 @@ export const esquemaArmadura = z.strictObject({
 	modificadores: z.array(esquemaModificador).optional(),
 	/**
 	 * La skill que se practica al recibir un ataque con ella puesta y que da su bonificación (id de `skills.json`, de
-	 * `aplica: equipo`): el escudo, `escudos`. Sin el campo, ninguna.
+	 * `aplica: equipo`): el escudo, `shields`. Sin el campo, ninguna.
 	 */
 	skill: z.string().optional(),
 	/**
@@ -189,9 +189,9 @@ export const esquemaUso = z.strictObject({
 	mana: z.number().positive().optional(),
 	/** Los efectos que aplica (ids de `efectos.json`). */
 	efectos: z.array(z.string()).optional(),
-	/** Los efectos que quita, si los tiene (el antídoto: `veneno`). */
+	/** Los efectos que quita, si los tiene (el antídoto: `poisoned`). */
 	quitaEfectos: z.array(z.string()).optional(),
-	/** Los minutos de carencia que baja de cada necesidad, por id (el pan: `{ "hambre": 300 }`). */
+	/** Los minutos de carencia que baja de cada necesidad, por id (el pan: `{ "hunger": 300 }`). */
 	alivia: z.record(z.string(), z.number().positive()).optional(),
 	/**
 	 * Segundos de juego que lleva comerlo o beberlo: con el campo, se usa en una actividad (`comer` o `beber`) y se gasta

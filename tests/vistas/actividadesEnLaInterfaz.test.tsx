@@ -77,11 +77,11 @@ beforeEach(() => {
 	Eventos.reiniciar();
 	for (let x = 0; x <= 8; x++) {
 		for (let y = 0; y <= 4; y++) {
-			tile(x, y).terreno = EntidadFactory.obtenerDefinicion('piso_tierra');
+			tile(x, y).terreno = EntidadFactory.obtenerDefinicion('dirt_floor');
 			tile(x, y).actor = null;
 		}
 	}
-	jugador = EntidadFactory.crearEntidad('jugador');
+	jugador = EntidadFactory.crearEntidad('player');
 	tile(1, 1).actor = jugador;
 	useStore.getState().usarComoPlayer(jugador);
 	useStore.setState({
@@ -242,7 +242,7 @@ describe('los mensajes de la consola (ACTI-6)', () => {
 
 	test('la actividad de otro actor | nada', () => {
 		const goblin = EntidadFactory.crearEntidad('goblin');
-		tile(30, 30).terreno = EntidadFactory.obtenerDefinicion('piso_tierra');
+		tile(30, 30).terreno = EntidadFactory.obtenerDefinicion('dirt_floor');
 		tile(30, 30).actor = goblin;
 		Actividades.empezar(goblin, 'descansar', { duracion: 5 * MINUTO });
 		Actividades.detener(goblin);

@@ -116,14 +116,14 @@ describe('herencia al cargar las definiciones', () => {
 			salud: { regeneracion: 1 },
 		},
 	};
-	const ARQUERO = { id: 'goblin_arquero', copiaDe: 'goblin', renderComp: { colorSimbolo: '#3c8f3c' } };
+	const ARQUERO = { id: 'goblin_archer', copiaDe: 'goblin', renderComp: { colorSimbolo: '#3c8f3c' } };
 
 	function porId(entidades: Entidad[]): Map<string, Entidad> {
 		return new Map(entidades.map((entidad) => [entidad.id, entidad]));
 	}
 
-	test('goblin_arquero | tiene los stats del goblin y su propio color', () => {
-		const arquero = porId(cargarDefiniciones([{ ruta: 'actores/goblins.json', datos: [GOBLIN, ARQUERO] }]).definiciones).get('goblin_arquero');
+	test('goblin_archer | tiene los stats del goblin y su propio color', () => {
+		const arquero = porId(cargarDefiniciones([{ ruta: 'actores/goblins.json', datos: [GOBLIN, ARQUERO] }]).definiciones).get('goblin_archer');
 
 		expect(arquero.statsComp).toEqual(GOBLIN.statsComp);
 		expect(arquero.renderComp).toEqual({ simbolo: 'g', colorSimbolo: '#3c8f3c' });
@@ -134,7 +134,7 @@ describe('herencia al cargar las definiciones', () => {
 		const fuerte = { ...GOBLIN, statsComp: { ...GOBLIN.statsComp, base: { ...GOBLIN.statsComp.base, STR: 8, DEX: 2 } } };
 		const conDestreza = { ...ARQUERO, statsComp: { base: { DEX: 12 } } };
 
-		const arquero = porId(cargarDefiniciones([{ ruta: 'actores/goblins.json', datos: [fuerte, conDestreza] }]).definiciones).get('goblin_arquero');
+		const arquero = porId(cargarDefiniciones([{ ruta: 'actores/goblins.json', datos: [fuerte, conDestreza] }]).definiciones).get('goblin_archer');
 
 		expect(arquero.statsComp.base.STR).toBe(8);
 		expect(arquero.statsComp.base.DEX).toBe(12);
@@ -142,10 +142,10 @@ describe('herencia al cargar las definiciones', () => {
 
 	test('flags del hijo | reemplazan a los del padre', () => {
 		const pared = {
-			id: 'pared', tipo: 'TERRENO', nombreComp: { nombre: 'pared' },
+			id: 'wall', tipo: 'TERRENO', nombreComp: { nombre: 'pared' },
 			renderComp: { simbolo: '#', colorSimbolo: '#fff' }, flags: ['OPACO', 'INTRANSITABLE'],
 		};
-		const vidrio = { id: 'vidrio', copiaDe: 'pared', flags: ['OPACO'] };
+		const vidrio = { id: 'vidrio', copiaDe: 'wall', flags: ['OPACO'] };
 
 		const resultado = porId(cargarDefiniciones([{ ruta: 'terrenos/paredes.json', datos: [pared, vidrio] }]).definiciones);
 
@@ -158,23 +158,23 @@ describe('herencia al cargar las definiciones', () => {
 			{ ruta: 'actores/goblins.json', datos: [GOBLIN] },
 		]);
 
-		expect(porId(definiciones).get('goblin_arquero').statsComp).toEqual(GOBLIN.statsComp);
+		expect(porId(definiciones).get('goblin_archer').statsComp).toEqual(GOBLIN.statsComp);
 	});
 
 	test('una abstracta | no está entre las definiciones, pero sí entre las abstractas', () => {
-		const humanoide = { id: 'humanoide', abstracto: true, tipo: 'ACTOR', movimientoComp: { tipoMovimiento: 'walk' } };
-		const goblin = { ...GOBLIN, copiaDe: 'humanoide' };
+		const humanoide = { id: 'humanoid', abstracto: true, tipo: 'ACTOR', movimientoComp: { tipoMovimiento: 'walk' } };
+		const goblin = { ...GOBLIN, copiaDe: 'humanoid' };
 
 		const { definiciones, abstractas } = cargarDefiniciones([{ ruta: 'actores/goblins.json', datos: [humanoide, goblin] }]);
 
 		expect(definiciones.map((definicion) => definicion.id)).toEqual(['goblin']);
-		expect(abstractas).toEqual(['humanoide']);
+		expect(abstractas).toEqual(['humanoid']);
 		expect(definiciones[0].movimientoComp).toEqual({ tipoMovimiento: 'walk' });
 	});
 
 	test('las definiciones resueltas | no tienen copiaDe ni abstracto', () => {
-		const humanoide = { id: 'humanoide', abstracto: true, tipo: 'ACTOR' };
-		const { definiciones } = cargarDefiniciones([{ ruta: 'actores/goblins.json', datos: [humanoide, { ...GOBLIN, copiaDe: 'humanoide' }, ARQUERO] }]);
+		const humanoide = { id: 'humanoid', abstracto: true, tipo: 'ACTOR' };
+		const { definiciones } = cargarDefiniciones([{ ruta: 'actores/goblins.json', datos: [humanoide, { ...GOBLIN, copiaDe: 'humanoid' }, ARQUERO] }]);
 
 		definiciones.forEach((definicion) => {
 			expect(definicion).not.toHaveProperty('copiaDe');
@@ -205,18 +205,18 @@ describe('herencia al cargar las definiciones', () => {
 
 	test('un padre inexistente | error con los dos ids', () => {
 		expect(() => cargarDefiniciones([{ ruta: 'actores/goblins.json', datos: [ARQUERO] }]))
-			.toThrow(/goblin_arquero: copiaDe: .*goblin/);
+			.toThrow(/goblin_archer: copiaDe: .*goblin/);
 	});
 
 	test('pisoEquivalente a una abstracta | error', () => {
 		const pisoBase = { id: 'piso_base', abstracto: true, tipo: 'TERRENO', flags: ['PISO'] };
 		const pared = {
-			id: 'pared', tipo: 'TERRENO', nombreComp: { nombre: 'pared' },
+			id: 'wall', tipo: 'TERRENO', nombreComp: { nombre: 'pared' },
 			renderComp: { simbolo: '#', colorSimbolo: '#fff' }, pisoEquivalente: 'piso_base',
 		};
 
 		expect(() => cargarDefiniciones([{ ruta: 'terrenos/prueba.json', datos: [pisoBase, pared] }]))
-			.toThrow(/pared: pisoEquivalente: .*piso_base.*abstracta/);
+			.toThrow(/wall: pisoEquivalente: .*piso_base.*abstracta/);
 	});
 
 });

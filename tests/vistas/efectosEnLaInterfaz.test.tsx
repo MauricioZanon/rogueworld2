@@ -44,11 +44,11 @@ beforeEach(() => {
 	useStore.setState({ mensajesConsola: [], efectosJugador: [] });
 	for (let x = 0; x <= 8; x++) {
 		for (let y = 0; y <= 8; y++) {
-			tile(x, y).terreno = EntidadFactory.obtenerDefinicion('piso_tierra');
+			tile(x, y).terreno = EntidadFactory.obtenerDefinicion('dirt_floor');
 			tile(x, y).actor = null;
 		}
 	}
-	jugador = EntidadFactory.crearEntidad('jugador');
+	jugador = EntidadFactory.crearEntidad('player');
 	tile(1, 1).actor = jugador;
 	useStore.getState().usarComoPlayer(jugador);
 	calcularFOV(jugador);
@@ -82,19 +82,19 @@ describe('tiempoRestante (EFI-1)', () => {
 describe('los efectos en el sidebar (EFI-1 a EFI-3)', () => {
 
 	test('envenenado y con giant strength | quedan en el store en orden, con su tiempo', () => {
-		Efectos.aplicar(jugador, 'veneno');
-		Efectos.aplicar(jugador, 'fuerza_de_gigante');
+		Efectos.aplicar(jugador, 'poisoned');
+		Efectos.aplicar(jugador, 'giant_strength');
 
 		sincronizarSidebar();
 
 		expect(useStore.getState().efectosJugador).toEqual([
-			{ id: 'veneno', nombre: 'poisoned', descripcion: `${ Efectos.obtener('veneno').descripcion } Treat it with an antidote.`, perjudicial: true, restante: `${ Efectos.obtener('veneno').duracion } s` },
-			{ id: 'fuerza_de_gigante', nombre: 'giant strength', descripcion: Efectos.obtener('fuerza_de_gigante').descripcion, perjudicial: false, restante: '1 min' },
+			{ id: 'poisoned', nombre: 'poisoned', descripcion: `${ Efectos.obtener('poisoned').descripcion } Treat it with an antidote.`, perjudicial: true, restante: `${ Efectos.obtener('poisoned').duracion } s` },
+			{ id: 'giant_strength', nombre: 'giant strength', descripcion: Efectos.obtener('giant_strength').descripcion, perjudicial: false, restante: '1 min' },
 		]);
 	});
 
 	test('dos llamadas sin cambios | no vuelven a escribir los efectos', () => {
-		Efectos.aplicar(jugador, 'veneno');
+		Efectos.aplicar(jugador, 'poisoned');
 		sincronizarSidebar();
 		const antes = useStore.getState().efectosJugador;
 
@@ -104,16 +104,16 @@ describe('los efectos en el sidebar (EFI-1 a EFI-3)', () => {
 	});
 
 	test('el sidebar | muestra el perjudicial con su marca y la descripción en el title', () => {
-		Efectos.aplicar(jugador, 'veneno');
-		Efectos.aplicar(jugador, 'fuerza_de_gigante');
+		Efectos.aplicar(jugador, 'poisoned');
+		Efectos.aplicar(jugador, 'giant_strength');
 		sincronizarSidebar();
 
 		render(<MemoryRouter><SideBarVC /></MemoryRouter>);
 
-		const veneno = screen.getByText(`! poisoned ${ Efectos.obtener('veneno').duracion } s`);
-		expect(veneno.getAttribute('title')).toBe(`${ Efectos.obtener('veneno').descripcion } Treat it with an antidote.`);
+		const veneno = screen.getByText(`! poisoned ${ Efectos.obtener('poisoned').duracion } s`);
+		expect(veneno.getAttribute('title')).toBe(`${ Efectos.obtener('poisoned').descripcion } Treat it with an antidote.`);
 		expect(veneno.className).toContain('efecto-perjudicial');
-		expect(screen.getByText('giant strength 1 min').getAttribute('title')).toBe(Efectos.obtener('fuerza_de_gigante').descripcion);
+		expect(screen.getByText('giant strength 1 min').getAttribute('title')).toBe(Efectos.obtener('giant_strength').descripcion);
 	});
 
 	test('sin efectos | el sidebar no muestra la sección', () => {
@@ -129,10 +129,10 @@ describe('los efectos en el sidebar (EFI-1 a EFI-3)', () => {
 describe('mensajes de los efectos (EFI-4)', () => {
 
 	test('un efecto en el jugador | avisa al empezar y al terminar', () => {
-		Efectos.aplicar(jugador, 'fuerza_de_gigante');
+		Efectos.aplicar(jugador, 'giant_strength');
 		expect(textosDeLaConsola()).toEqual(['You are affected by: giant strength.']);
 
-		Efectos.quitar(jugador, 'fuerza_de_gigante');
+		Efectos.quitar(jugador, 'giant_strength');
 
 		expect(textosDeLaConsola()[0]).toBe('You are no longer affected by: giant strength.');
 	});
@@ -141,8 +141,8 @@ describe('mensajes de los efectos (EFI-4)', () => {
 		const goblin = EntidadFactory.crearEntidad('goblin');
 		tile(3, 3).actor = goblin;
 
-		Efectos.aplicar(goblin, 'veneno');
-		Efectos.quitar(goblin, 'veneno');
+		Efectos.aplicar(goblin, 'poisoned');
+		Efectos.quitar(goblin, 'poisoned');
 
 		expect(textosDeLaConsola()).toEqual([]);
 	});
@@ -151,7 +151,7 @@ describe('mensajes de los efectos (EFI-4)', () => {
 		const goblin = EntidadFactory.crearEntidad('goblin');
 		tile(3, 3).actor = goblin;
 		goblin.statsComp.salud.actual = 1;
-		Efectos.aplicar(goblin, 'veneno');
+		Efectos.aplicar(goblin, 'poisoned');
 
 		Efectos.avanzar(goblin, 60 * SEGUNDO);
 
@@ -162,7 +162,7 @@ describe('mensajes de los efectos (EFI-4)', () => {
 		const goblin = EntidadFactory.crearEntidad('goblin');
 		Mapa.obtenerTile(obtenerLocal({ x: 40, y: 40, z: 0 })).actor = goblin;
 		goblin.statsComp.salud.actual = 1;
-		Efectos.aplicar(goblin, 'veneno');
+		Efectos.aplicar(goblin, 'poisoned');
 
 		Efectos.avanzar(goblin, 60 * SEGUNDO);
 
@@ -171,7 +171,7 @@ describe('mensajes de los efectos (EFI-4)', () => {
 
 	test('el jugador muere envenenado | "You died: poisoned."', () => {
 		jugador.statsComp.salud.actual = 1;
-		Efectos.aplicar(jugador, 'veneno');
+		Efectos.aplicar(jugador, 'poisoned');
 
 		Efectos.avanzar(jugador, 60 * SEGUNDO);
 

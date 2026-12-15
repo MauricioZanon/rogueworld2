@@ -114,7 +114,7 @@ export const esquemaActor = z.strictObject({
 	movimientoComp: esquemaMovimiento.optional(),
 	/** Puede cargar items (y empieza con los de `inicial`). */
 	inventarioComp: esquemaInventario.optional(),
-	/** Las necesidades que tiene (ids de `necesidades.json`: el jugador, `hambre`, `sed` y `cansancio`). Sin el campo, ninguna. */
+	/** Las necesidades que tiene (ids de `necesidades.json`: el jugador, `hunger`, `thirst` y `fatigue`). Sin el campo, ninguna. */
 	necesidades: z.array(esquemaId).optional(),
 	/** El item que deja al morir, debajo de lo que llevaba (un item que no se apila). Sin el campo, ninguno. */
 	cadaver: esquemaId.optional(),

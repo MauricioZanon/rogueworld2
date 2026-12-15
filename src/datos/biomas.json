@@ -1,6 +1,6 @@
 [
 	{
-		"id": "montana",
+		"id": "mountains",
 		"nombre": "mountains",
 		"descripcion": "Bare rock and narrow passes. Hard to cross, but rich in stone and iron.",
 		"clima": {
@@ -13,24 +13,24 @@
 			"capas": [
 				{
 					"hasta": 0.4,
-					"id": "piso_piedra"
+					"id": "stone_floor"
 				},
 				{
-					"id": "pared_piedra"
+					"id": "stone_wall"
 				}
 			]
 		},
 		"recursos": {
-			"piso_piedra": [
+			"stone_floor": [
 				{
 					"chance": 0.06,
-					"feature": "piedras_sueltas"
+					"feature": "loose_stones"
 				}
 			],
-			"pared_piedra": [
+			"stone_wall": [
 				{
 					"chance": 0.04,
-					"terreno": "veta_hierro"
+					"terreno": "iron_vein"
 				}
 			]
 		},
@@ -38,12 +38,12 @@
 			"chance": 0.15,
 			"especies": [
 				{
-					"id": "oso",
+					"id": "bear",
 					"peso": 50,
 					"cantidad": 1
 				},
 				{
-					"id": "lobo",
+					"id": "wolf",
 					"peso": 50,
 					"cantidad": {
 						"min": 2,
@@ -68,7 +68,7 @@
 		}
 	},
 	{
-		"id": "colinas",
+		"id": "hills",
 		"nombre": "hills",
 		"descripcion": "Rolling hills with rocky outcrops and loose stones. Iron shows in the rock.",
 		"clima": {
@@ -81,42 +81,42 @@
 			"capas": [
 				{
 					"hasta": 0.3,
-					"id": "piso_tierra"
+					"id": "dirt_floor"
 				},
 				{
 					"hasta": 0.85,
-					"id": "piso_pasto"
+					"id": "grass_floor"
 				},
 				{
-					"id": "pared_piedra"
+					"id": "stone_wall"
 				}
 			]
 		},
 		"recursos": {
-			"piso_tierra": [
+			"dirt_floor": [
 				{
 					"chance": 0.08,
-					"feature": "piedras_sueltas"
+					"feature": "loose_stones"
 				}
 			],
-			"piso_pasto": [
+			"grass_floor": [
 				{
 					"chance": 0.025,
-					"terreno": "arbol"
+					"terreno": "tree"
 				},
 				{
 					"chance": 0.01,
-					"feature": "arbusto_bayas"
+					"feature": "berry_bush"
 				},
 				{
 					"chance": 0.02,
-					"feature": "piedras_sueltas"
+					"feature": "loose_stones"
 				}
 			],
-			"pared_piedra": [
+			"stone_wall": [
 				{
 					"chance": 0.04,
-					"terreno": "veta_hierro"
+					"terreno": "iron_vein"
 				}
 			]
 		},
@@ -124,7 +124,7 @@
 			"chance": 0.35,
 			"especies": [
 				{
-					"id": "ciervo",
+					"id": "deer",
 					"peso": 35,
 					"cantidad": {
 						"min": 2,
@@ -132,7 +132,7 @@
 					}
 				},
 				{
-					"id": "conejo",
+					"id": "rabbit",
 					"peso": 30,
 					"cantidad": {
 						"min": 1,
@@ -140,7 +140,7 @@
 					}
 				},
 				{
-					"id": "lobo",
+					"id": "wolf",
 					"peso": 20,
 					"cantidad": {
 						"min": 2,
@@ -148,7 +148,7 @@
 					}
 				},
 				{
-					"id": "oso",
+					"id": "bear",
 					"peso": 15,
 					"cantidad": 1
 				}
@@ -170,7 +170,7 @@
 		}
 	},
 	{
-		"id": "lago",
+		"id": "lake",
 		"nombre": "lake",
 		"descripcion": "Deep water that can't be crossed on foot.",
 		"clima": {
@@ -182,10 +182,10 @@
 			"capas": [
 				{
 					"hasta": 0.85,
-					"id": "agua_profunda"
+					"id": "deep_water"
 				},
 				{
-					"id": "agua_poco_profunda"
+					"id": "shallow_water"
 				}
 			]
 		},
@@ -193,7 +193,7 @@
 			"chance": 0.5,
 			"especies": [
 				{
-					"id": "pez",
+					"id": "fish",
 					"peso": 1,
 					"cantidad": {
 						"min": 1,
@@ -217,16 +217,16 @@
 			"color": "#4f8fd8"
 		},
 		"recursos": {
-			"agua_poco_profunda": [
+			"shallow_water": [
 				{
 					"chance": 0.04,
-					"feature": "algas"
+					"feature": "waterweed"
 				}
 			]
 		}
 	},
 	{
-		"id": "costa",
+		"id": "shore",
 		"nombre": "shore",
 		"descripcion": "Sand and shallow water at the edge of a lake, with reeds and driftwood.",
 		"clima": {
@@ -235,57 +235,57 @@
 			}
 		},
 		"cercaDe": {
-			"bioma": "lago",
+			"bioma": "lake",
 			"distancia": 12
 		},
 		"terreno": {
 			"capas": [
 				{
 					"hasta": 0.25,
-					"id": "agua_poco_profunda"
+					"id": "shallow_water"
 				},
 				{
 					"hasta": 0.75,
-					"id": "piso_arena"
+					"id": "sand"
 				},
 				{
-					"id": "piso_pasto"
+					"id": "grass_floor"
 				}
 			]
 		},
 		"recursos": {
-			"agua_poco_profunda": [
+			"shallow_water": [
 				{
 					"chance": 0.03,
-					"feature": "juncos"
+					"feature": "reeds"
 				},
 				{
 					"chance": 0.02,
-					"feature": "algas"
+					"feature": "waterweed"
 				}
 			],
-			"piso_arena": [
+			"sand": [
 				{
 					"chance": 0.02,
-					"feature": "ramas_caidas"
+					"feature": "fallen_branches"
 				},
 				{
 					"chance": 0.02,
-					"feature": "piedras_sueltas"
+					"feature": "loose_stones"
 				}
 			],
-			"piso_pasto": [
+			"grass_floor": [
 				{
 					"chance": 0.015,
-					"terreno": "arbol"
+					"terreno": "tree"
 				},
 				{
 					"chance": 0.04,
-					"feature": "juncos"
+					"feature": "reeds"
 				},
 				{
 					"chance": 0.01,
-					"feature": "arbusto_bayas"
+					"feature": "berry_bush"
 				}
 			]
 		},
@@ -293,7 +293,7 @@
 			"chance": 0.2,
 			"especies": [
 				{
-					"id": "conejo",
+					"id": "rabbit",
 					"peso": 60,
 					"cantidad": {
 						"min": 1,
@@ -301,7 +301,7 @@
 					}
 				},
 				{
-					"id": "jabali",
+					"id": "boar",
 					"peso": 40,
 					"cantidad": {
 						"min": 1,
@@ -309,7 +309,7 @@
 					}
 				},
 				{
-					"id": "pez",
+					"id": "fish",
 					"peso": 40,
 					"cantidad": {
 						"min": 1,
@@ -346,30 +346,30 @@
 			"capas": [
 				{
 					"hasta": 0.93,
-					"id": "piso_nieve"
+					"id": "snow"
 				},
 				{
-					"id": "pared_piedra"
+					"id": "stone_wall"
 				}
 			]
 		},
 		"recursos": {
-			"piso_nieve": [
+			"snow": [
 				{
 					"chance": 0.025,
-					"terreno": "pino"
+					"terreno": "pine_tree"
 				},
 				{
 					"chance": 0.01,
-					"feature": "piedras_sueltas"
+					"feature": "loose_stones"
 				},
 				{
 					"chance": 0.01,
-					"feature": "ramas_caidas"
+					"feature": "fallen_branches"
 				},
 				{
 					"chance": 0.02,
-					"feature": "planta_flor_escarcha"
+					"feature": "frostbloom_plant"
 				}
 			]
 		},
@@ -377,7 +377,7 @@
 			"chance": 0.2,
 			"especies": [
 				{
-					"id": "lobo",
+					"id": "wolf",
 					"peso": 50,
 					"cantidad": {
 						"min": 2,
@@ -385,7 +385,7 @@
 					}
 				},
 				{
-					"id": "ciervo",
+					"id": "deer",
 					"peso": 30,
 					"cantidad": {
 						"min": 2,
@@ -393,7 +393,7 @@
 					}
 				},
 				{
-					"id": "oso",
+					"id": "bear",
 					"peso": 20,
 					"cantidad": 1
 				}
@@ -415,7 +415,7 @@
 		}
 	},
 	{
-		"id": "pantano",
+		"id": "swamp",
 		"nombre": "swamp",
 		"descripcion": "Mud and shallow water that slow you down. Reeds and herbs, and water everywhere.",
 		"clima": {
@@ -430,50 +430,50 @@
 			"capas": [
 				{
 					"hasta": 0.3,
-					"id": "agua_poco_profunda"
+					"id": "shallow_water"
 				},
 				{
 					"hasta": 0.65,
-					"id": "piso_barro"
+					"id": "mud"
 				},
 				{
-					"id": "piso_pasto"
+					"id": "grass_floor"
 				}
 			]
 		},
 		"recursos": {
-			"agua_poco_profunda": [
+			"shallow_water": [
 				{
 					"chance": 0.06,
-					"feature": "juncos"
+					"feature": "reeds"
 				}
 			],
-			"piso_barro": [
+			"mud": [
 				{
 					"chance": 0.1,
-					"feature": "juncos"
+					"feature": "reeds"
 				},
 				{
 					"chance": 0.03,
-					"feature": "planta_raiz_amarga"
+					"feature": "bitterroot_plant"
 				}
 			],
-			"piso_pasto": [
+			"grass_floor": [
 				{
 					"chance": 0.025,
-					"terreno": "arbol"
+					"terreno": "tree"
 				},
 				{
 					"chance": 0.05,
-					"feature": "juncos"
+					"feature": "reeds"
 				},
 				{
 					"chance": 0.03,
-					"feature": "planta_milenrama"
+					"feature": "yarrow_plant"
 				},
 				{
 					"chance": 0.02,
-					"feature": "planta_raiz_amarga"
+					"feature": "bitterroot_plant"
 				}
 			]
 		},
@@ -481,7 +481,7 @@
 			"chance": 0.25,
 			"especies": [
 				{
-					"id": "jabali",
+					"id": "boar",
 					"peso": 50,
 					"cantidad": {
 						"min": 1,
@@ -489,7 +489,7 @@
 					}
 				},
 				{
-					"id": "conejo",
+					"id": "rabbit",
 					"peso": 30,
 					"cantidad": {
 						"min": 1,
@@ -497,7 +497,7 @@
 					}
 				},
 				{
-					"id": "lobo",
+					"id": "wolf",
 					"peso": 20,
 					"cantidad": {
 						"min": 2,
@@ -522,7 +522,7 @@
 		}
 	},
 	{
-		"id": "bosque_profundo",
+		"id": "deep_forest",
 		"nombre": "deep forest",
 		"descripcion": "Old, dense woods. The trees block the view; wolves and bears live here.",
 		"clima": {
@@ -534,48 +534,48 @@
 			"capas": [
 				{
 					"hasta": 0.6,
-					"id": "piso_hojarasca"
+					"id": "forest_floor"
 				},
 				{
-					"id": "piso_pasto"
+					"id": "grass_floor"
 				}
 			]
 		},
 		"recursos": {
-			"piso_hojarasca": [
+			"forest_floor": [
 				{
 					"chance": 0.1,
-					"terreno": "arbol_viejo"
+					"terreno": "old_tree"
 				},
 				{
 					"chance": 0.08,
-					"terreno": "arbol"
+					"terreno": "tree"
 				},
 				{
 					"chance": 0.04,
-					"feature": "ramas_caidas"
+					"feature": "fallen_branches"
 				},
 				{
 					"chance": 0.02,
-					"feature": "planta_milenrama"
+					"feature": "yarrow_plant"
 				},
 				{
 					"chance": 0.02,
-					"feature": "hongos_luminosos"
+					"feature": "glowcap_cluster"
 				}
 			],
-			"piso_pasto": [
+			"grass_floor": [
 				{
 					"chance": 0.15,
-					"terreno": "arbol"
+					"terreno": "tree"
 				},
 				{
 					"chance": 0.02,
-					"feature": "arbusto_bayas"
+					"feature": "berry_bush"
 				},
 				{
 					"chance": 0.02,
-					"feature": "ramas_caidas"
+					"feature": "fallen_branches"
 				}
 			]
 		},
@@ -583,7 +583,7 @@
 			"chance": 0.5,
 			"especies": [
 				{
-					"id": "lobo",
+					"id": "wolf",
 					"peso": 30,
 					"cantidad": {
 						"min": 3,
@@ -591,7 +591,7 @@
 					}
 				},
 				{
-					"id": "jabali",
+					"id": "boar",
 					"peso": 30,
 					"cantidad": {
 						"min": 1,
@@ -599,12 +599,12 @@
 					}
 				},
 				{
-					"id": "oso",
+					"id": "bear",
 					"peso": 20,
 					"cantidad": 1
 				},
 				{
-					"id": "ciervo",
+					"id": "deer",
 					"peso": 20,
 					"cantidad": {
 						"min": 2,
@@ -629,7 +629,7 @@
 		}
 	},
 	{
-		"id": "bosque",
+		"id": "forest",
 		"nombre": "forest",
 		"descripcion": "Woods full of timber, berries and game.",
 		"clima": {
@@ -641,44 +641,44 @@
 			"capas": [
 				{
 					"hasta": 0.1,
-					"id": "piso_tierra"
+					"id": "dirt_floor"
 				},
 				{
-					"id": "piso_pasto"
+					"id": "grass_floor"
 				}
 			]
 		},
 		"recursos": {
-			"piso_tierra": [
+			"dirt_floor": [
 				{
 					"chance": 0.02,
-					"feature": "piedras_sueltas"
+					"feature": "loose_stones"
 				},
 				{
 					"chance": 0.02,
-					"feature": "ramas_caidas"
+					"feature": "fallen_branches"
 				}
 			],
-			"piso_pasto": [
+			"grass_floor": [
 				{
 					"chance": 0.12,
-					"terreno": "arbol"
+					"terreno": "tree"
 				},
 				{
 					"chance": 0.02,
-					"feature": "arbusto_bayas"
+					"feature": "berry_bush"
 				},
 				{
 					"chance": 0.03,
-					"feature": "ramas_caidas"
+					"feature": "fallen_branches"
 				},
 				{
 					"chance": 0.01,
-					"feature": "planta_milenrama"
+					"feature": "yarrow_plant"
 				},
 				{
 					"chance": 0.005,
-					"terreno": "zarzal"
+					"terreno": "brambles"
 				}
 			]
 		},
@@ -686,7 +686,7 @@
 			"chance": 0.45,
 			"especies": [
 				{
-					"id": "ciervo",
+					"id": "deer",
 					"peso": 35,
 					"cantidad": {
 						"min": 2,
@@ -694,7 +694,7 @@
 					}
 				},
 				{
-					"id": "jabali",
+					"id": "boar",
 					"peso": 25,
 					"cantidad": {
 						"min": 1,
@@ -702,7 +702,7 @@
 					}
 				},
 				{
-					"id": "conejo",
+					"id": "rabbit",
 					"peso": 20,
 					"cantidad": {
 						"min": 1,
@@ -710,7 +710,7 @@
 					}
 				},
 				{
-					"id": "lobo",
+					"id": "wolf",
 					"peso": 12,
 					"cantidad": {
 						"min": 2,
@@ -718,7 +718,7 @@
 					}
 				},
 				{
-					"id": "oso",
+					"id": "bear",
 					"peso": 8,
 					"cantidad": 1
 				}
@@ -740,51 +740,51 @@
 		}
 	},
 	{
-		"id": "pradera",
+		"id": "meadow",
 		"nombre": "meadow",
 		"descripcion": "Open grassland with scattered trees. Rabbits and deer graze here.",
 		"terreno": {
 			"capas": [
 				{
 					"hasta": 0.075,
-					"id": "piso_tierra"
+					"id": "dirt_floor"
 				},
 				{
 					"hasta": 0.991,
-					"id": "piso_pasto"
+					"id": "grass_floor"
 				},
 				{
-					"id": "pared_piedra"
+					"id": "stone_wall"
 				}
 			]
 		},
 		"recursos": {
-			"piso_pasto": [
+			"grass_floor": [
 				{
 					"chance": 0.03,
-					"terreno": "arbol"
+					"terreno": "tree"
 				},
 				{
 					"chance": 0.01,
-					"feature": "arbusto_bayas"
+					"feature": "berry_bush"
 				},
 				{
 					"chance": 0.01,
-					"feature": "ramas_caidas"
+					"feature": "fallen_branches"
 				},
 				{
 					"chance": 0.01,
-					"feature": "planta_milenrama"
+					"feature": "yarrow_plant"
 				},
 				{
 					"chance": 0.003,
-					"terreno": "zarzal"
+					"terreno": "brambles"
 				}
 			],
-			"piso_tierra": [
+			"dirt_floor": [
 				{
 					"chance": 0.03,
-					"feature": "piedras_sueltas"
+					"feature": "loose_stones"
 				}
 			]
 		},
@@ -792,7 +792,7 @@
 			"chance": 0.35,
 			"especies": [
 				{
-					"id": "conejo",
+					"id": "rabbit",
 					"peso": 35,
 					"cantidad": {
 						"min": 1,
@@ -800,7 +800,7 @@
 					}
 				},
 				{
-					"id": "ciervo",
+					"id": "deer",
 					"peso": 30,
 					"cantidad": {
 						"min": 2,
@@ -808,7 +808,7 @@
 					}
 				},
 				{
-					"id": "jabali",
+					"id": "boar",
 					"peso": 15,
 					"cantidad": {
 						"min": 1,
@@ -816,7 +816,7 @@
 					}
 				},
 				{
-					"id": "lobo",
+					"id": "wolf",
 					"peso": 12,
 					"cantidad": {
 						"min": 2,
@@ -824,7 +824,7 @@
 					}
 				},
 				{
-					"id": "oso",
+					"id": "bear",
 					"peso": 8,
 					"cantidad": 1
 				}

@@ -72,9 +72,9 @@ beforeEach(() => {
 	interrumpidas = [];
 	Eventos.suscribir('actividadTerminada', (datos) => terminadas.push(datos));
 	Eventos.suscribir('actividadInterrumpida', (datos) => interrumpidas.push(datos));
-	jugador = EntidadFactory.crearEntidad('jugador');
+	jugador = EntidadFactory.crearEntidad('player');
 	jugador.visionComp.memoria = new Map();
-	for (let x = 0; x <= FIN; x++) poner(x, 0, 'piso_tierra');
+	for (let x = 0; x <= FIN; x++) poner(x, 0, 'dirt_floor');
 	tile(2, 0).actor = jugador;
 	calcularFOV(jugador);
 });
@@ -104,13 +104,13 @@ describe('el destino y los motivos (MAPV-1, MAPV-3)', () => {
 	});
 
 	test('un piso recordado sin camino conocido | You don\'t know a way there.', () => {
-		poner(10, 60, 'piso_tierra');
+		poner(10, 60, 'dirt_floor');
 
 		expect(motivoParaViajar(jugador, { cx: 0, cy: 2, cz: 1 })).toBe('You don\'t know a way there.');
 	});
 
 	test('una pared en el medio del pasillo | You don\'t know a way there.', () => {
-		poner(70, 0, 'pared_tierra');
+		poner(70, 0, 'dirt_wall');
 
 		expect(motivoParaViajar(jugador, DESTINO)).toBe('You don\'t know a way there.');
 		expect(viajarA(jugador, DESTINO)).toBe(false);
@@ -118,7 +118,7 @@ describe('el destino y los motivos (MAPV-1, MAPV-3)', () => {
 	});
 
 	test('con un enemigo a la vista | no empieza', () => {
-		poner(3, 1, 'piso_tierra');
+		poner(3, 1, 'dirt_floor');
 		ponerActor('goblin', 3, 1);
 		calcularFOV(jugador);
 
@@ -170,17 +170,17 @@ describe('viajar (MAPV-4, MAPV-5)', () => {
 	});
 
 	test('una puerta cerrada en el pasillo | la abre y sigue', () => {
-		poner(50, 0, 'puerta_cerrada');
+		poner(50, 0, 'closed_door');
 		viajarA(jugador, DESTINO);
 
 		avanzarMientrasViaja();
 
-		expect(tile(50, 0).terreno.id).toBe('puerta_abierta');
+		expect(tile(50, 0).terreno.id).toBe('open_door');
 		expect(posicionDelJugador()).toEqual({ x: 137, y: 0 });
 	});
 
 	test('un neutral en el pasillo, sin lugar para pasar | se pausa: the way is blocked', () => {
-		ponerActor('conejo', 30, 0);
+		ponerActor('rabbit', 30, 0);
 		viajarA(jugador, DESTINO);
 
 		avanzarMientrasViaja();
@@ -190,8 +190,8 @@ describe('viajar (MAPV-4, MAPV-5)', () => {
 	});
 
 	test('un neutral en el pasillo, con lugar para rodearlo | lo rodea y llega', () => {
-		ponerActor('conejo', 30, 0);
-		[29, 30, 31].forEach((x) => poner(x, 1, 'piso_tierra'));
+		ponerActor('rabbit', 30, 0);
+		[29, 30, 31].forEach((x) => poner(x, 1, 'dirt_floor'));
 		viajarA(jugador, DESTINO);
 
 		avanzarMientrasViaja();
@@ -200,7 +200,7 @@ describe('viajar (MAPV-4, MAPV-5)', () => {
 	});
 
 	test('el destino ocupado | termina al lado', () => {
-		ponerActor('conejo', 137, 0);
+		ponerActor('rabbit', 137, 0);
 		viajarA(jugador, DESTINO);
 
 		avanzarMientrasViaja();
@@ -222,7 +222,7 @@ describe('viajar (MAPV-4, MAPV-5)', () => {
 describe('interrumpir, retomar, guardar y cargar (MAPV-6)', () => {
 
 	test('un enemigo que aparece a la vista | la pausa; sin él, retomar sigue hasta el destino', () => {
-		poner(60, 1, 'piso_tierra');
+		poner(60, 1, 'dirt_floor');
 		const goblin = ponerActor('goblin', 60, 1);
 		viajarA(jugador, DESTINO);
 

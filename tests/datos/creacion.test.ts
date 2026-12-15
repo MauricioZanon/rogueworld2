@@ -7,23 +7,23 @@ import { RegistroDeTrasfondos } from '../../src/entidades/trasfondos/RegistroDeT
 /** Los datos de la creación de personaje: trasfondos, personajes armados y nombres de las razas (spec `specs/archivo/creacion-de-personaje.md`, punto 1). */
 
 const CAZADOR = {
-	id: 'cazador',
+	id: 'hunter',
 	nombre: 'hunter',
 	descripcion: 'You hunt.',
-	items: [{ id: 'flecha', cantidad: 20 }, 'cuchillo_piedra'],
-	equipo: ['arco_corto'],
-	skills: { arcos: 1 },
-	recetas: ['flechas'],
+	items: [{ id: 'arrow', cantidad: 20 }, 'stone_knife'],
+	equipo: ['short_bow'],
+	skills: { bows: 1 },
+	recetas: ['arrows'],
 };
 
 const SOLDADO = {
-	id: 'soldado',
+	id: 'soldier',
 	nombre: 'soldier',
 	descripcion: 'Fights.',
-	raza: 'humano',
-	trasfondo: 'cazador',
+	raza: 'human',
+	trasfondo: 'hunter',
 	atributos: { STR: 2 },
-	traits: ['robusto'],
+	traits: ['robust'],
 	recomendado: true,
 };
 
@@ -49,22 +49,22 @@ describe('trasfondos.json (CRD-1, CRD-2)', () => {
 	});
 
 	test.each([
-		['un item que no existe', { items: ['espada_de_fuego'] }, /trasfondos\.json: cazador: items\.0: .*espada_de_fuego/],
-		['algo que no es un item', { items: ['goblin'] }, /trasfondos\.json: cazador: items\.0: goblin no es un item/],
-		['un item no apilable con cantidad', { items: [{ id: 'cuchillo_piedra', cantidad: 2 }] }, /items\.0\.cantidad: cuchillo_piedra no es apilable/],
-		['un equipo que no se equipa', { equipo: ['pan'] }, /equipo\.0: pan no se puede equipar/],
-		['dos que comparten ranura', { equipo: ['arco_corto', 'espada_corta'] }, /equipo\.1: espada_corta y arco_corto ocupan la misma ranura/],
+		['un item que no existe', { items: ['espada_de_fuego'] }, /trasfondos\.json: hunter: items\.0: .*espada_de_fuego/],
+		['algo que no es un item', { items: ['goblin'] }, /trasfondos\.json: hunter: items\.0: goblin no es un item/],
+		['un item no apilable con cantidad', { items: [{ id: 'stone_knife', cantidad: 2 }] }, /items\.0\.cantidad: stone_knife no es apilable/],
+		['un equipo que no se equipa', { equipo: ['bread'] }, /equipo\.0: bread no se puede equipar/],
+		['dos que comparten ranura', { equipo: ['short_bow', 'short_sword'] }, /equipo\.1: short_sword y short_bow ocupan la misma ranura/],
 		['una skill que no existe', { skills: { magia: 1 } }, /skills\.magia: .*magia/],
-		['un nivel de skill fuera de rango', { skills: { arcos: 11 } }, /skills\.arcos/],
+		['un nivel de skill fuera de rango', { skills: { bows: 11 } }, /skills\.bows/],
 		['una receta que no existe', { recetas: ['pocion'] }, /recetas\.0: .*pocion/],
-		['un campo desconocido', { conjuros: ['luz'] }, /cazador: .*conjuros/],
-		['un hechizo que no existe', { hechizos: ['luzz'] }, /cazador: hechizos\.0: .*luzz/],
+		['un campo desconocido', { conjuros: ['light'] }, /hunter: .*conjuros/],
+		['un hechizo que no existe', { hechizos: ['luzz'] }, /hunter: hechizos\.0: .*luzz/],
 	])('%s | no carga y el error nombra el archivo, el id y el campo', (_, cambio, error) => {
 		expect(() => cargar([{ ...CAZADOR, ...cambio }])).toThrow(error);
 	});
 
 	test('un id repetido | no carga', () => {
-		expect(() => cargar([CAZADOR, CAZADOR])).toThrow(/cazador: id repetido/);
+		expect(() => cargar([CAZADOR, CAZADOR])).toThrow(/hunter: id repetido/);
 	});
 
 });
@@ -76,11 +76,11 @@ describe('personajes.json (CRD-3)', () => {
 	});
 
 	test.each([
-		['una raza que no existe', { raza: 'orco' }, /personajes\.json: soldado: raza: .*orco/],
-		['un trasfondo que no existe', { trasfondo: 'pirata' }, /personajes\.json: soldado: trasfondo: .*pirata/],
-		['un trait que no existe', { traits: ['dragon'] }, /personajes\.json: soldado: traits\.0: .*dragon/],
-		['un atributo desconocido', { atributos: { LUCK: 1 } }, /soldado: atributos/],
-		['un atributo en 0', { atributos: { STR: 0 } }, /soldado: atributos\.STR/],
+		['una raza que no existe', { raza: 'orco' }, /personajes\.json: soldier: raza: .*orco/],
+		['un trasfondo que no existe', { trasfondo: 'pirata' }, /personajes\.json: soldier: trasfondo: .*pirata/],
+		['un trait que no existe', { traits: ['dragon'] }, /personajes\.json: soldier: traits\.0: .*dragon/],
+		['un atributo desconocido', { atributos: { LUCK: 1 } }, /soldier: atributos/],
+		['un atributo en 0', { atributos: { STR: 0 } }, /soldier: atributos\.STR/],
 	])('%s | no carga y el error nombra el archivo, el id y el campo', (_, cambio, error) => {
 		expect(() => cargar([CAZADOR], [{ ...SOLDADO, ...cambio }])).toThrow(error);
 	});
@@ -93,13 +93,13 @@ describe('personajes.json (CRD-3)', () => {
 
 describe('los nombres de las razas (CRD-4)', () => {
 
-	const HUMANO = { id: 'humano', nombre: 'human', descripcion: 'Folk.' };
+	const HUMANO = { id: 'human', nombre: 'human', descripcion: 'Folk.' };
 
 	test.each([
 		['vacío', ' '],
 		['de más de 20 caracteres', 'Aldricmiraelenabrams'.padEnd(21, 'x')],
 	])('un nombre %s | no carga', (_, nombre) => {
-		expect(() => cargar([CAZADOR], [], [{ ...HUMANO, nombres: [nombre] }])).toThrow(/razas\.json: humano: nombres\.0/);
+		expect(() => cargar([CAZADOR], [], [{ ...HUMANO, nombres: [nombre] }])).toThrow(/razas\.json: human: nombres\.0/);
 	});
 
 });
@@ -111,8 +111,8 @@ describe('los registros (CRD-5)', () => {
 	});
 
 	test('los trasfondos y los personajes de los datos | en orden, con errores claros', () => {
-		expect(RegistroDeTrasfondos.todos().map(({ id }) => id)).toEqual(['vagabundo', 'cazador', 'herrero', 'acolito', 'desertor', 'aprendiz']);
-		expect(RegistroDePersonajes.todos().map(({ id }) => id)).toEqual(['soldado', 'cazador', 'herrero', 'curandero']);
+		expect(RegistroDeTrasfondos.todos().map(({ id }) => id)).toEqual(['wanderer', 'hunter', 'smith', 'acolyte', 'deserter', 'apprentice']);
+		expect(RegistroDePersonajes.todos().map(({ id }) => id)).toEqual(['soldier', 'hunter', 'smith', 'healer']);
 		expect(() => RegistroDeTrasfondos.obtener('pirata')).toThrow('Trasfondo desconocido: pirata');
 		expect(() => RegistroDePersonajes.obtener('pirata')).toThrow('Personaje desconocido: pirata');
 	});

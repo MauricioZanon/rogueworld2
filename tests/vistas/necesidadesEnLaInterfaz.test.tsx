@@ -66,14 +66,14 @@ beforeEach(() => {
 	Mapa.reiniciar();
 	for (let x = 0; x <= 8; x++) {
 		for (let y = 0; y <= 4; y++) {
-			tile(x, y).terreno = EntidadFactory.obtenerDefinicion('piso_tierra');
+			tile(x, y).terreno = EntidadFactory.obtenerDefinicion('dirt_floor');
 			tile(x, y).actor = null;
 		}
 	}
-	tile(2, 1).terreno = EntidadFactory.obtenerDefinicion('agua_poco_profunda');
+	tile(2, 1).terreno = EntidadFactory.obtenerDefinicion('shallow_water');
 	EventManager.reiniciar();
 	Eventos.reiniciar();
-	jugador = EntidadFactory.crearEntidad('jugador');
+	jugador = EntidadFactory.crearEntidad('player');
 	tile(1, 1).actor = jugador;
 	useStore.getState().usarComoPlayer(jugador);
 	useStore.setState({ mirada: null, accionPendiente: null, ventana: null, mensajesConsola: [], partidaTerminada: false });
@@ -93,27 +93,27 @@ describe('el sidebar (NECI-1)', () => {
 		sincronizarSidebar();
 
 		const { necesidadesJugador, efectosJugador } = useStore.getState();
-		const hambre = necesidadesJugador.find(({ id }) => id === 'hambre');
+		const hambre = necesidadesJugador.find(({ id }) => id === 'hunger');
 		expect(hambre).toMatchObject({ nombre: 'Hunger', estado: 'Hungry', nivel: 1 });
 		expect(textoDeNecesidad(hambre)).toBe('Hunger: Hungry');
-		expect(efectosJugador.map(({ id }) => id)).not.toContain('hambriento');
+		expect(efectosJugador.map(({ id }) => id)).not.toContain('hungry');
 	});
 
 	test('sin umbral | el estado normal y cuánto falta para el primero', () => {
 		sincronizarSidebar();
 
-		const sed = useStore.getState().necesidadesJugador.find(({ id }) => id === 'sed');
+		const sed = useStore.getState().necesidadesJugador.find(({ id }) => id === 'thirst');
 		expect(sed).toMatchObject({ estado: 'Not thirsty', nivel: 0 });
 		expect(sed.titulo).toBe('You will be thirsty in about 2 h.');
 	});
 
 	test('en el último umbral | la marca y cuánto falta para morir', () => {
-		jugador.carencias.hambre = 3120;
+		jugador.carencias.hunger = 3120;
 		Necesidades.avanzar(jugador, 0);
 
 		sincronizarSidebar();
 
-		const hambre = useStore.getState().necesidadesJugador.find(({ id }) => id === 'hambre');
+		const hambre = useStore.getState().necesidadesJugador.find(({ id }) => id === 'hunger');
 		expect(textoDeNecesidad(hambre)).toBe('Hunger: ! Starving');
 		expect(hambre.titulo).toMatch(/You will die of starvation in about 20 h\.$/);
 	});
@@ -129,11 +129,11 @@ describe('la consola (NECI-2)', () => {
 	});
 
 	test('beber hasta 0 | You are no longer thirsty.', () => {
-		jugador.carencias.sed = 300;
+		jugador.carencias.thirst = 300;
 		Necesidades.avanzar(jugador, 0);
 		useStore.setState({ mensajesConsola: [] });
 
-		Necesidades.aliviar(jugador, 'sed', 300);
+		Necesidades.aliviar(jugador, 'thirst', 300);
 
 		expect(mensajes()).toEqual(['You are no longer thirsty.']);
 	});
@@ -153,7 +153,7 @@ describe('los comandos (NECI-3)', () => {
 	});
 
 	test('Z cansado | empieza a dormir sin consumir el turno', () => {
-		jugador.carencias.cansancio = 900;
+		jugador.carencias.fatigue = 900;
 		const turno = jugador.aiComp.proximoTurno;
 		renderizar();
 
@@ -164,7 +164,7 @@ describe('los comandos (NECI-3)', () => {
 	});
 
 	test('q al lado del agua | empieza a beber', () => {
-		jugador.carencias.sed = 100;
+		jugador.carencias.thirst = 100;
 		renderizar();
 
 		teclear('q');

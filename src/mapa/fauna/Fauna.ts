@@ -26,7 +26,7 @@ export const DISTANCIA_DE_DEPREDADORES = 3;
 
 /** Si los de esa especie son hostiles al jugador por su facción (los depredadores). */
 export function esHostilAlJugador(id: string): boolean {
-	return Facciones.relacion(Definiciones.obtener(id).faccion, 'jugador') === 'hostil';
+	return Facciones.relacion(Definiciones.obtener(id).faccion, 'player') === 'hostil';
 }
 
 /** El grupo de un chunk: qué especie, cuántos y alrededor de qué tile. */

@@ -90,13 +90,13 @@ beforeEach(() => {
 	Mapa.reiniciar();
 	for (let x = 0; x <= 14; x++) {
 		for (let y = 0; y <= 6; y++) {
-			tile(x, y).terreno = EntidadFactory.obtenerDefinicion('piso_tierra');
+			tile(x, y).terreno = EntidadFactory.obtenerDefinicion('dirt_floor');
 			tile(x, y).actor = null;
 		}
 	}
 	EventManager.reiniciar();
 	Eventos.reiniciar();
-	jugador = EntidadFactory.crearEntidad('jugador');
+	jugador = EntidadFactory.crearEntidad('player');
 	jugador.inventarioComp.items = [];
 	tile(1, 1).actor = jugador;
 	calcularFOV(jugador);
@@ -115,7 +115,7 @@ afterEach(() => {
 describe('la barra y la ventana de hechizos (APHI-1)', () => {
 
 	test('con luz aprendida y sin pergaminos | la barra muestra Light sin × y 1 lo lanza', () => {
-		aprenderHechizos(jugador, ['luz']);
+		aprenderHechizos(jugador, ['light']);
 		renderizar();
 
 		expect(botonDelHechizo('Light')).toHaveTextContent('Light · 3 mp');
@@ -124,12 +124,12 @@ describe('la barra y la ventana de hechizos (APHI-1)', () => {
 
 		teclear('1');
 
-		expect(Efectos.tiene(jugador, 'luz_magica')).toBe(true);
+		expect(Efectos.tiene(jugador, 'magic_light')).toBe(true);
 	});
 
 	test('la ventana | pone los conocidos en Known y los pergaminos en Scrolls', () => {
-		aprenderHechizos(jugador, ['luz']);
-		darle('pergamino_dardo_de_fuego');
+		aprenderHechizos(jugador, ['light']);
+		darle('scroll_of_fire_dart');
 		renderizar();
 
 		teclear('p');
@@ -155,16 +155,16 @@ describe('la barra y la ventana de hechizos (APHI-1)', () => {
 describe('describirHechizo (APHI-2)', () => {
 
 	test('con la escuela en 2 | el daño con la potencia y de dónde sale; el nivel para aprenderlo', () => {
-		jugador.skills.elementos = experienciaParaNivel(2);
+		jugador.skills.elements = experienciaParaNivel(2);
 
-		expect(describirHechizo(jugador, hechizo('dardo_de_fuego'))).toContain('Damage 5–11 (+20% from elements 2).');
-		expect(describirHechizo(jugador, hechizo('bola_de_fuego'))).toContain('To learn it: elements 2.');
+		expect(describirHechizo(jugador, hechizo('fire_dart'))).toContain('Damage 5–11 (+20% from elements 2).');
+		expect(describirHechizo(jugador, hechizo('fireball'))).toContain('To learn it: elements 2.');
 	});
 
 	test('de memoria | no dice que el pergamino se deshace', () => {
-		aprenderHechizos(jugador, ['luz']);
+		aprenderHechizos(jugador, ['light']);
 
-		expect(describirHechizo(jugador, hechizo('luz')).join(' ')).not.toMatch(/crumbles/);
+		expect(describirHechizo(jugador, hechizo('light')).join(' ')).not.toMatch(/crumbles/);
 	});
 
 });
@@ -172,7 +172,7 @@ describe('describirHechizo (APHI-2)', () => {
 describe('el inventario (APHI-3)', () => {
 
 	test('un pergamino | ofrece Study y lo empieza a estudiar', () => {
-		darle('pergamino_luz');
+		darle('scroll_of_light');
 		renderizar();
 
 		teclear('i');
@@ -180,12 +180,12 @@ describe('el inventario (APHI-3)', () => {
 		fireEvent.click(within(screen.getByRole('listbox', { name: 'Actions' })).getByRole('option', { name: /Study/ }));
 
 		expect(useStore.getState().ventana).toBeNull();
-		expect(jugador.actividad).toMatchObject({ id: 'leer', recurso: 'pergamino_luz' });
+		expect(jugador.actividad).toMatchObject({ id: 'leer', recurso: 'scroll_of_light' });
 	});
 
 	test('un grimorio | describirItem marca lo conocido y lo que pide nivel', () => {
-		const grimorio = darle('grimorio_elementos');
-		aprenderHechizos(jugador, ['luz']);
+		const grimorio = darle('tome_of_the_elements');
+		aprenderHechizos(jugador, ['light']);
 
 		expect(describirItem(grimorio, jugador)).toContain(
 			'Teaches spells: light (known), kindle, fire dart, frost blast (needs elements 1), inner warmth.'
@@ -193,11 +193,11 @@ describe('el inventario (APHI-3)', () => {
 	});
 
 	test('un pergamino | cuánto tarda estudiarlo, o que ya lo sabe', () => {
-		const pergamino = darle('pergamino_luz');
+		const pergamino = darle('scroll_of_light');
 
 		expect(describirItem(pergamino, jugador)).toContain('Study it to learn the spell for good: it takes 20 min and the scroll crumbles.');
 
-		aprenderHechizos(jugador, ['luz']);
+		aprenderHechizos(jugador, ['light']);
 		expect(describirItem(pergamino, jugador)).toContain('You know this spell: casting it from memory keeps the scroll.');
 	});
 
@@ -206,11 +206,11 @@ describe('el inventario (APHI-3)', () => {
 describe('las lecciones (APHI-4)', () => {
 
 	test('el curandero | lista sus hechizos con el precio; aprender uno lo dice en la consola', () => {
-		const curandero = EntidadFactory.crearEntidad('curandero');
+		const curandero = EntidadFactory.crearEntidad('healer');
 		EventManager.quitar(curandero);
 		tile(2, 1).actor = curandero;
 		EventManager.agregar(jugador);
-		darle('moneda', 100);
+		darle('coin', 100);
 
 		const hechizos = opcionesDeLecciones(curandero.posicion).filter(({ grupo }) => grupo === 'Spells');
 
@@ -218,7 +218,7 @@ describe('las lecciones (APHI-4)', () => {
 		expect(hechizos.map(({ texto }) => texto)).toEqual(['Spell: mend wounds (40 c)', 'Spell: cleanse (60 c)', 'Spell: water breathing (50 c)']);
 		expect(hechizos[0].motivo).toBeUndefined();
 
-		act(() => aprenderDe(curandero.posicion, 'hechizo:curar_heridas'));
+		act(() => aprenderDe(curandero.posicion, 'hechizo:mend_wounds'));
 
 		expect(mensajes()).toContain('The healer teaches you the spell mend wounds.');
 	});
@@ -229,7 +229,7 @@ describe('los santuarios (APHI-5)', () => {
 
 	test('describirTile dice qué enseña; el menú contextual ofrece meditar y el comando interactuar lo cuenta', () => {
 		const santuario = tile(2, 1);
-		santuario.feature = EntidadFactory.obtenerDefinicion('santuario_elementos' as IdEntidad);
+		santuario.feature = EntidadFactory.obtenerDefinicion('shrine_of_flame' as IdEntidad);
 		calcularFOV(jugador);
 
 		expect(describirTile(santuario, jugador.visionComp, jugador)).toContain('It teaches fireball (needs elements 2).');
@@ -244,7 +244,7 @@ describe('los santuarios (APHI-5)', () => {
 describe('el personaje y el trasfondo (APHI-6)', () => {
 
 	test('la pantalla del personaje | lista los hechizos conocidos', () => {
-		aprenderHechizos(jugador, ['luz', 'aturdir']);
+		aprenderHechizos(jugador, ['light', 'daze']);
 
 		const hechizos = vistaDelPersonaje(jugador).filter(({ grupo }) => grupo === 'Spells');
 
@@ -252,7 +252,7 @@ describe('el personaje y el trasfondo (APHI-6)', () => {
 	});
 
 	test('el aprendiz | Spells: light, kindle.', () => {
-		expect(describirTrasfondo(RegistroDeTrasfondos.obtener('aprendiz'))).toContain('Spells: light, kindle.');
+		expect(describirTrasfondo(RegistroDeTrasfondos.obtener('apprentice'))).toContain('Spells: light, kindle.');
 	});
 
 });
@@ -260,24 +260,24 @@ describe('el personaje y el trasfondo (APHI-6)', () => {
 describe('la consola (APHI-7)', () => {
 
 	test('los mensajes de cada forma de aprender', () => {
-		const pergamino = EntidadFactory.crearItem('pergamino_luz' as IdEntidad);
-		const curandero = EntidadFactory.crearEntidad('curandero');
+		const pergamino = EntidadFactory.crearItem('scroll_of_light' as IdEntidad);
+		const curandero = EntidadFactory.crearEntidad('healer');
 
-		expect(mensajeDeHechizosAprendidos([hechizo('luz')])).toBe('You learn the spell light.');
-		expect(mensajeDeHechizosAprendidos([hechizo('luz'), hechizo('chispa'), hechizo('dardo_de_fuego')]))
+		expect(mensajeDeHechizosAprendidos([hechizo('light')])).toBe('You learn the spell light.');
+		expect(mensajeDeHechizosAprendidos([hechizo('light'), hechizo('kindle'), hechizo('fire_dart')]))
 			.toBe('You learn the spells light, kindle and fire dart.');
-		expect(mensajeDeHechizosAprendidos([hechizo('luz')], { libro: pergamino })).toBe('You learn the spell light. The scroll crumbles to dust.');
-		expect(mensajeDeHechizosAprendidos([hechizo('curar_heridas')], { maestro: curandero })).toBe('The healer teaches you the spell mend wounds.');
-		expect(mensajeDeHechizosAprendidos([hechizo('bola_de_fuego')], { santuario: 'santuario_elementos' }))
+		expect(mensajeDeHechizosAprendidos([hechizo('light')], { libro: pergamino })).toBe('You learn the spell light. The scroll crumbles to dust.');
+		expect(mensajeDeHechizosAprendidos([hechizo('mend_wounds')], { maestro: curandero })).toBe('The healer teaches you the spell mend wounds.');
+		expect(mensajeDeHechizosAprendidos([hechizo('fireball')], { santuario: 'shrine_of_flame' }))
 			.toBe('At the shrine of flame, you come to understand the spell fireball.');
 	});
 
 	test('solo los del jugador', () => {
-		const otro = EntidadFactory.crearEntidad('jugador');
+		const otro = EntidadFactory.crearEntidad('player');
 		EventManager.quitar(otro);
 
-		aprenderHechizos(otro, ['luz']);
-		aprenderHechizos(jugador, ['luz']);
+		aprenderHechizos(otro, ['light']);
+		aprenderHechizos(jugador, ['light']);
 
 		expect(mensajes()).toEqual(['You learn the spell light.']);
 	});

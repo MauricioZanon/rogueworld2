@@ -16,8 +16,8 @@ import { EventManager } from '../../src/utils/event-manager/eventManager';
 const RECETA = {
 	id: 'cosa_hecha',
 	categoria: 'herramientas',
-	resultado: { id: 'cuchillo_piedra' },
-	componentes: [[{ id: 'piedra' }]],
+	resultado: { id: 'stone_knife' },
+	componentes: [[{ id: 'stone' }]],
 	tiempo: 60,
 };
 
@@ -38,19 +38,19 @@ describe('las recetas de los datos (RCD-1, RCD-2)', () => {
 		const ids = RegistroDeRecetas.todas().map(({ id }) => id);
 
 		expect(ids).toEqual([
-			'cuchillo_piedra', 'hacha_piedra', 'antorcha', 'fogata', 'carne_asada', 'venda', 'cataplasma_milenrama', 'arco_corto', 'flechas', 'armadura_cuero',
+			'stone_knife', 'stone_axe', 'torch', 'campfire', 'piece_of_roasted_meat', 'bandage', 'yarrow_poultice', 'short_bow', 'arrows', 'leather_armor',
 			// La ropa de abrigo (CLIN-5 de `specs/archivo/clima-y-temperatura.md`).
-			'gorro_cuero', 'botas_cuero', 'pantalones_cuero', 'abrigo_piel',
+			'leather_cap', 'leather_boots', 'leather_trousers', 'hide_coat',
 			// Las mochilas (CTX-3 de `specs/archivo/contenedores.md`).
-			'bolsa_fibra', 'mochila_cuero',
+			'fiber_sack', 'leather_backpack',
 			// Construcción y herrería (spec `specs/archivo/construccion-y-muebles.md`, punto 5).
-			'martillo_piedra', 'empalizada', 'pared_madera', 'puerta', 'cama', 'cofre', 'banco_trabajo', 'horno', 'lingote_hierro', 'yunque', 'clavos', 'martillo',
-			'hacha', 'pico', 'espada_corta', 'escudo_madera',
+			'stone_hammer', 'palisade', 'wooden_wall', 'closed_door', 'straw_bed', 'wooden_chest', 'workbench', 'furnace', 'iron_ingot', 'anvil', 'nails', 'hammer',
+			'axe', 'pickaxe', 'short_sword', 'wooden_shield',
 			// La alquimia (MAGA-4 y MAGA-5 de `specs/archivo/contenido-magico.md`).
-			'mesa_alquimia', 'pocion_curacion', 'antidoto', 'tonico_amargo', 'pocion_mana', 'pocion_calor', 'pocion_respirar_agua',
+			'alchemy_bench', 'healing_potion', 'antidote', 'bitter_tonic', 'mana_potion', 'warming_draught', 'water_breathing_potion',
 		]);
-		expect(Object.isFrozen(RegistroDeRecetas.obtener('antorcha').componentes[1])).toBe(true);
-		expect(RegistroDeRecetas.existe('fogata')).toBe(true);
+		expect(Object.isFrozen(RegistroDeRecetas.obtener('torch').componentes[1])).toBe(true);
+		expect(RegistroDeRecetas.existe('campfire')).toBe(true);
 		expect(() => RegistroDeRecetas.obtener('nada')).toThrow('Receta desconocida: nada');
 	});
 
@@ -62,11 +62,11 @@ describe('las recetas de los datos (RCD-1, RCD-2)', () => {
 	test.each([
 		['un resultado que no existe', { resultado: { id: 'espada_de_luz' } }, /recetas\.json: cosa_hecha: resultado\.id: no existe: espada_de_luz/],
 		['un resultado que es un actor', { resultado: { id: 'goblin' } }, /cosa_hecha: resultado\.id: goblin no es un item, una feature ni un terreno/],
-		['un componente que es un terreno', { componentes: [[{ id: 'piedra' }, { id: 'pared_tierra' }]] }, /cosa_hecha: componentes\.0\.1\.id: pared_tierra no es un item/],
-		['un componente abstracto', { componentes: [[{ id: 'cadaver' }]] }, /cosa_hecha: componentes\.0\.0\.id: cadaver es abstracta/],
+		['un componente que es un terreno', { componentes: [[{ id: 'stone' }, { id: 'dirt_wall' }]] }, /cosa_hecha: componentes\.0\.1\.id: dirt_wall no es un item/],
+		['un componente abstracto', { componentes: [[{ id: 'corpse' }]] }, /cosa_hecha: componentes\.0\.0\.id: corpse es abstracta/],
 		['una feature cercana que no existe', { cerca: ['forja_magica'] }, /cosa_hecha: cerca\.0: no existe: forja_magica/],
-		['una feature cercana que es un item', { cerca: ['piedra'] }, /cosa_hecha: cerca\.0: piedra no es una feature/],
-		['una skill que no es de crafteo', { skill: 'recoleccion' }, /cosa_hecha: skill: recoleccion no es una skill de crafteo/],
+		['una feature cercana que es un item', { cerca: ['stone'] }, /cosa_hecha: cerca\.0: stone no es una feature/],
+		['una skill que no es de crafteo', { skill: 'gathering' }, /cosa_hecha: skill: gathering no es una skill de crafteo/],
 		['una skill que no existe', { skill: 'alquimia' }, /cosa_hecha: skill: no existe la skill: alquimia/],
 		['un nivel sin skill', { nivel: 1 }, /cosa_hecha: nivel: pide una skill/],
 		['sin componentes', { componentes: [] }, /cosa_hecha: componentes: tiene que gastar algo/],
@@ -80,18 +80,18 @@ describe('las recetas de los datos (RCD-1, RCD-2)', () => {
 	});
 
 	test('una receta que da 5 de un item no apilable | no carga', () => {
-		expect(() => cargarCon({ ...RECETA, resultado: { id: 'cuchillo_piedra', cantidad: 5 } }))
-			.toThrow(/cosa_hecha: resultado\.cantidad: cuchillo_piedra no es apilable/);
+		expect(() => cargarCon({ ...RECETA, resultado: { id: 'stone_knife', cantidad: 5 } }))
+			.toThrow(/cosa_hecha: resultado\.cantidad: stone_knife no es apilable/);
 	});
 
 	test('una receta que da 2 muros de madera | no carga: un terreno sale de a uno (COND-1)', () => {
-		expect(() => cargarCon({ ...RECETA, resultado: { id: 'pared_madera', cantidad: 2 } }))
-			.toThrow(/cosa_hecha: resultado\.cantidad: pared_madera es un terreno/);
+		expect(() => cargarCon({ ...RECETA, resultado: { id: 'wooden_wall', cantidad: 2 } }))
+			.toThrow(/cosa_hecha: resultado\.cantidad: wooden_wall es un terreno/);
 	});
 
 	test('una receta que da 2 fogatas | no carga: una feature sale de a una', () => {
-		expect(() => cargarCon({ ...RECETA, resultado: { id: 'fogata', cantidad: 2 } }))
-			.toThrow(/cosa_hecha: resultado\.cantidad: fogata es una feature/);
+		expect(() => cargarCon({ ...RECETA, resultado: { id: 'campfire', cantidad: 2 } }))
+			.toThrow(/cosa_hecha: resultado\.cantidad: campfire es una feature/);
 	});
 
 	test('dos recetas con el mismo id | no cargan', () => {
@@ -112,10 +112,10 @@ describe('las recetas de los datos (RCD-1, RCD-2)', () => {
 describe('las skills de crafteo y el ritmo (RCD-3, RCD-4, CRC-1)', () => {
 
 	test.each([
-		['carpinteria', 'woodworking'],
-		['sastreria', 'tailoring'],
-		['cocina', 'cooking'],
-		['herbolaria', 'herbalism'],
+		['woodworking', 'woodworking'],
+		['tailoring', 'tailoring'],
+		['cooking', 'cooking'],
+		['herbalism', 'herbalism'],
 	])('%s | es de crafteo, se llama %s y suma 10 al ritmo de crafteo por nivel', (id, nombre) => {
 		const skill = RegistroDeSkills.obtener(id);
 
@@ -123,18 +123,18 @@ describe('las skills de crafteo y el ritmo (RCD-3, RCD-4, CRC-1)', () => {
 	});
 
 	test('el ritmo de crafteo | es 100 sin práctica', () => {
-		const jugador = EntidadFactory.crearEntidad('jugador');
+		const jugador = EntidadFactory.crearEntidad('player');
 
 		expect(Stats.valor(jugador, 'ritmoDeCrafteo')).toBe(100);
 	});
 
 	test('con carpintería en el nivel 2 | es 120 en una receta de carpintería y 100 en una de cocina o fuera de una receta', () => {
-		const jugador = EntidadFactory.crearEntidad('jugador');
-		jugador.skills = { carpinteria: experienciaParaNivel(2) };
+		const jugador = EntidadFactory.crearEntidad('player');
+		jugador.skills = { woodworking: experienciaParaNivel(2) };
 
-		expect(Stats.valor(vistaDelCrafteo(jugador, RegistroDeRecetas.obtener('hacha_piedra')), 'ritmoDeCrafteo')).toBe(120);
-		expect(Stats.valor(vistaDelCrafteo(jugador, RegistroDeRecetas.obtener('carne_asada')), 'ritmoDeCrafteo')).toBe(100);
-		expect(Stats.valor(vistaDelCrafteo(jugador, RegistroDeRecetas.obtener('fogata')), 'ritmoDeCrafteo')).toBe(100);
+		expect(Stats.valor(vistaDelCrafteo(jugador, RegistroDeRecetas.obtener('stone_axe')), 'ritmoDeCrafteo')).toBe(120);
+		expect(Stats.valor(vistaDelCrafteo(jugador, RegistroDeRecetas.obtener('piece_of_roasted_meat')), 'ritmoDeCrafteo')).toBe(100);
+		expect(Stats.valor(vistaDelCrafteo(jugador, RegistroDeRecetas.obtener('campfire')), 'ritmoDeCrafteo')).toBe(100);
 		expect(Stats.valor(jugador, 'ritmoDeCrafteo')).toBe(100);
 	});
 
@@ -145,21 +145,21 @@ describe('el contenido (CRC-2, CRC-3)', () => {
 	test('lo que da el claro inicial | alcanza para el cuchillo de piedra y, con él, para el hacha de piedra', () => {
 		// En el claro hay piedras sueltas, ramas caídas, pasto y un hacha (que corta el pasto: fibra).
 		const da = (id: string): string[] => Definiciones.obtener(id).recoleccion.da.map((item: { id: string }) => item.id);
-		const pasto = Definiciones.obtener('piso_pasto').recoleccion;
-		expect(da('piedras_sueltas')).toContain('piedra');
-		expect(da('ramas_caidas')).toContain('rama');
-		expect(da('piso_pasto')).toContain('fibra');
-		expect(Definiciones.obtener('hacha').cualidades[pasto.herramienta.cualidad]).toBeGreaterThanOrEqual(pasto.herramienta.nivel);
+		const pasto = Definiciones.obtener('grass_floor').recoleccion;
+		expect(da('loose_stones')).toContain('stone');
+		expect(da('fallen_branches')).toContain('branch');
+		expect(da('grass_floor')).toContain('plant_fiber');
+		expect(Definiciones.obtener('axe').cualidades[pasto.herramienta.cualidad]).toBeGreaterThanOrEqual(pasto.herramienta.nivel);
 
-		const materiales = new Set(['piedra', 'rama', 'fibra']);
-		['cuchillo_piedra', 'hacha_piedra'].forEach((id) => {
+		const materiales = new Set(['stone', 'branch', 'plant_fiber']);
+		['stone_knife', 'stone_axe'].forEach((id) => {
 			const receta = RegistroDeRecetas.obtener(id);
 			receta.componentes.forEach((alternativas) => expect(alternativas.some((alternativa) => materiales.has(alternativa.id))).toBe(true));
 			expect(receta.nivel ?? 0).toBe(0);
 		});
-		expect(RegistroDeRecetas.obtener('cuchillo_piedra').herramientas).toBeUndefined();
-		expect(RegistroDeRecetas.obtener('hacha_piedra').herramientas).toEqual([{ cualidad: 'CORTAR' }]);
-		expect(Definiciones.obtener('cuchillo_piedra').cualidades.CORTAR).toBe(1);
+		expect(RegistroDeRecetas.obtener('stone_knife').herramientas).toBeUndefined();
+		expect(RegistroDeRecetas.obtener('stone_axe').herramientas).toEqual([{ cualidad: 'CORTAR' }]);
+		expect(Definiciones.obtener('stone_knife').cualidades.CORTAR).toBe(1);
 	});
 
 	test('cada categoría tiene al menos una receta', () => {
@@ -175,33 +175,33 @@ describe('el contenido (CRC-2, CRC-3)', () => {
 	});
 
 	test('las herramientas de piedra | cortan, y el hacha de piedra tala peor que el hacha', () => {
-		expect(Definiciones.obtener('cuchillo_piedra').cualidades).toEqual({ CORTAR: 1 });
-		expect(Definiciones.obtener('hacha_piedra').cualidades).toEqual({ TALAR: 1, CORTAR: 1 });
-		expect(Definiciones.obtener('hacha').cualidades.TALAR).toBeGreaterThan(Definiciones.obtener('hacha_piedra').cualidades.TALAR);
+		expect(Definiciones.obtener('stone_knife').cualidades).toEqual({ CORTAR: 1 });
+		expect(Definiciones.obtener('stone_axe').cualidades).toEqual({ TALAR: 1, CORTAR: 1 });
+		expect(Definiciones.obtener('axe').cualidades.TALAR).toBeGreaterThan(Definiciones.obtener('stone_axe').cualidades.TALAR);
 	});
 
 	test('la carne asada | quita más hambre que la cruda y tarda más en pudrirse', () => {
-		const asada = Definiciones.obtener('carne_asada');
-		const cruda = Definiciones.obtener('carne_cruda');
+		const asada = Definiciones.obtener('piece_of_roasted_meat');
+		const cruda = Definiciones.obtener('chunk_of_raw_meat');
 
-		expect(asada.usoComp.alivia.hambre).toBeGreaterThan(cruda.usoComp.alivia.hambre);
+		expect(asada.usoComp.alivia.hunger).toBeGreaterThan(cruda.usoComp.alivia.hunger);
 		expect(asada.perecedero).toBeGreaterThan(cruda.perecedero);
 	});
 
 	test('la cataplasma | quita el sangrado, la herida y la infección, y aplica regeneración', () => {
-		const { usoComp } = Definiciones.obtener('cataplasma_milenrama');
+		const { usoComp } = Definiciones.obtener('yarrow_poultice');
 
-		expect(usoComp.quitaEfectos).toEqual(expect.arrayContaining(['sangrado', 'herida', 'infeccion']));
-		expect(usoComp.efectos).toEqual(['regeneracion']);
+		expect(usoComp.quitaEfectos).toEqual(expect.arrayContaining(['bleeding', 'wounded', 'infected']));
+		expect(usoComp.efectos).toEqual(['regenerating']);
 	});
 
 	test('el arco y la armadura de cuero | piden nivel 1 de su skill', () => {
-		expect(RegistroDeRecetas.obtener('arco_corto')).toMatchObject({ skill: 'carpinteria', nivel: 1 });
-		expect(RegistroDeRecetas.obtener('armadura_cuero')).toMatchObject({ skill: 'sastreria', nivel: 1 });
+		expect(RegistroDeRecetas.obtener('short_bow')).toMatchObject({ skill: 'woodworking', nivel: 1 });
+		expect(RegistroDeRecetas.obtener('leather_armor')).toMatchObject({ skill: 'tailoring', nivel: 1 });
 	});
 
 	test('las flechas | salen de a 5', () => {
-		expect(RegistroDeRecetas.obtener('flechas').resultado).toEqual({ id: 'flecha', cantidad: 5 });
+		expect(RegistroDeRecetas.obtener('arrows').resultado).toEqual({ id: 'arrow', cantidad: 5 });
 	});
 
 });

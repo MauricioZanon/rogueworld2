@@ -7,7 +7,7 @@ import { ModoDePartida, obtenerModo, usarModo } from './modo';
 import { reiniciarEstadoDePartida } from './reiniciarPartida';
 
 /** La raza del jugador de una partida nueva si no se eligió otra (RAC-2 de `specs/archivo/razas.md`): un hot reload, los tests. */
-export const RAZA_POR_DEFECTO = 'humano';
+export const RAZA_POR_DEFECTO = 'human';
 
 /**
  * Descarta todo el estado de la partida anterior (singletons y consola) y arma una nueva en ese modo:

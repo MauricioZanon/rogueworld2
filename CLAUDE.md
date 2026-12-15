@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Proyecto
 
-RogueWorld 2: roguelike por turnos con gráficos ASCII. Electron + React 19 + TypeScript, renderizado del mapa con PIXI.js 7, estado global con Zustand 3. Todo el código, los nombres y los commits están en español; mantener esa convención. Los textos que ve el jugador (interfaz, consola, motivos, descripciones, nombres en los datos) van en **inglés**; los errores para el desarrollador (validación de datos, `console.warn`) siguen en español.
+RogueWorld 2: roguelike por turnos con gráficos ASCII. Electron + React 19 + TypeScript, renderizado del mapa con PIXI.js 7, estado global con Zustand 3. Todo el código, los nombres y los commits están en español; mantener esa convención. Los textos que ve el jugador (interfaz, consola, motivos, descripciones, nombres en los datos) y los `id` de `src/datos/*.json` (ver `src/datos/CLAUDE.md`) van en **inglés**; los errores para el desarrollador (validación de datos, `console.warn`) siguen en español.
 
 ## Comandos
 

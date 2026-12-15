@@ -27,7 +27,7 @@ function local(x: number, y: number): PosicionLocal {
 function excavarArea(x0: number, y0: number, x1: number, y1: number): void {
 	for (let x = x0; x <= x1; x++) {
 		for (let y = y0; y <= y1; y++) {
-			tile(x, y).terreno = EntidadFactory.obtenerDefinicion('piso_tierra');
+			tile(x, y).terreno = EntidadFactory.obtenerDefinicion('dirt_floor');
 			tile(x, y).actor = null;
 		}
 	}
@@ -35,7 +35,7 @@ function excavarArea(x0: number, y0: number, x1: number, y1: number): void {
 
 function levantarPared(x: number, y0: number, y1: number): void {
 	for (let y = y0; y <= y1; y++) {
-		tile(x, y).terreno = EntidadFactory.obtenerDefinicion('pared_tierra');
+		tile(x, y).terreno = EntidadFactory.obtenerDefinicion('dirt_wall');
 	}
 }
 
@@ -66,7 +66,7 @@ beforeEach(() => {
 	EventManager.reiniciar();
 	// Una sala de 21 × 7 con el jugador en (2, 3).
 	excavarArea(0, 0, 20, 6);
-	jugador = EntidadFactory.crearEntidad('jugador');
+	jugador = EntidadFactory.crearEntidad('player');
 	tile(2, 3).actor = jugador;
 });
 

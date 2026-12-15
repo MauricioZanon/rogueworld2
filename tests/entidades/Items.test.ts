@@ -27,15 +27,15 @@ function tile(x: number, y: number): Tile {
 function excavarArea(x0: number, y0: number, x1: number, y1: number): void {
 	for (let x = x0; x <= x1; x++) {
 		for (let y = y0; y <= y1; y++) {
-			tile(x, y).terreno = EntidadFactory.obtenerDefinicion('piso_tierra');
+			tile(x, y).terreno = EntidadFactory.obtenerDefinicion('dirt_floor');
 			tile(x, y).actor = null;
 		}
 	}
 }
 
-function crearEn(id: 'goblin' | 'zombi' | 'jugador', x: number, y: number): Actor {
+function crearEn(id: 'goblin' | 'zombie' | 'player', x: number, y: number): Actor {
 	const actor = EntidadFactory.crearEntidad(id);
-	if (id === 'jugador') soloConPan(actor);
+	if (id === 'player') soloConPan(actor);
 	tile(x, y).actor = actor;
 	return actor;
 }
@@ -51,28 +51,28 @@ beforeEach(() => {
 describe('instancias de items (ITEM-1, ITEM-2)', () => {
 
 	test('crearItem | instancias distintas, con ids distintos, que leen los datos de la definición', () => {
-		const una = EntidadFactory.crearItem('daga_oxidada');
-		const otra = EntidadFactory.crearItem('daga_oxidada');
+		const una = EntidadFactory.crearItem('rusty_dagger');
+		const otra = EntidadFactory.crearItem('rusty_dagger');
 
 		expect(una).toBeInstanceOf(Item);
 		expect(una).not.toBe(otra);
 		expect(una.idInstancia).not.toBe(otra.idInstancia);
-		expect(una.id).toBe('daga_oxidada');
-		expect(una.renderComp).toBe(EntidadFactory.obtenerDefinicion('daga_oxidada').renderComp);
+		expect(una.id).toBe('rusty_dagger');
+		expect(una.renderComp).toBe(EntidadFactory.obtenerDefinicion('rusty_dagger').renderComp);
 		expect(una.peso).toBeGreaterThan(0);
 	});
 
 	test('crearEntidad con un item | error que remite a crearItem', () => {
-		expect(() => EntidadFactory.crearEntidad('daga_oxidada')).toThrow(/crearItem/);
+		expect(() => EntidadFactory.crearEntidad('rusty_dagger')).toThrow(/crearItem/);
 	});
 
 	test('crearItem con un actor o un terreno | error', () => {
 		expect(() => EntidadFactory.crearItem('goblin')).toThrow(/no es un item/);
-		expect(() => EntidadFactory.crearItem('piso_tierra')).toThrow(/no es un item/);
+		expect(() => EntidadFactory.crearItem('dirt_floor')).toThrow(/no es un item/);
 	});
 
 	test('los items no se pueden modificar', () => {
-		const daga = EntidadFactory.crearItem('daga_oxidada');
+		const daga = EntidadFactory.crearItem('rusty_dagger');
 
 		expect(() => {
 			(daga.renderComp as { simbolo: string }).simbolo = 'X';
@@ -85,8 +85,8 @@ describe('items en un tile (ITEM-3)', () => {
 
 	test('un item en el tile | se ve su símbolo; con un actor encima, el del actor; sin el item, el de la feature', () => {
 		const t = tile(2, 2);
-		t.feature = EntidadFactory.obtenerDefinicion('tumba');
-		const daga = EntidadFactory.crearItem('daga_oxidada');
+		t.feature = EntidadFactory.obtenerDefinicion('grave');
+		const daga = EntidadFactory.crearItem('rusty_dagger');
 
 		t.agregarItem(daga);
 		expect(t.simbolo).toBe(daga.renderComp.simbolo);
@@ -101,8 +101,8 @@ describe('items en un tile (ITEM-3)', () => {
 
 	test('varios items | se ve el último que se agregó (el de arriba)', () => {
 		const t = tile(2, 2);
-		t.agregarItem(EntidadFactory.crearItem('daga_oxidada'));
-		const pan = EntidadFactory.crearItem('pan');
+		t.agregarItem(EntidadFactory.crearItem('rusty_dagger'));
+		const pan = EntidadFactory.crearItem('bread');
 
 		t.agregarItem(pan);
 
@@ -115,14 +115,14 @@ describe('items en un tile (ITEM-3)', () => {
 		const t = tile(2, 2);
 		Tile.tomarCambios();
 
-		t.agregarItem(EntidadFactory.crearItem('pan'));
+		t.agregarItem(EntidadFactory.crearItem('bread'));
 
 		expect(Tile.tomarCambios().tiles.has(t)).toBe(true);
 	});
 
 	test('la memoria del jugador | recuerda el item de arriba', () => {
-		const jugador = crearEn('jugador', 1, 1);
-		const pan = EntidadFactory.crearItem('pan');
+		const jugador = crearEn('player', 1, 1);
+		const pan = EntidadFactory.crearItem('bread');
 		tile(3, 3).agregarItem(pan);
 
 		calcularFOV(jugador);
@@ -135,10 +135,10 @@ describe('items en un tile (ITEM-3)', () => {
 describe('inventario (ITEM-4)', () => {
 
 	test('el jugador empieza con pan, dos antorchas, un yesquero y vendas; un goblin, con monedas (y la daga puesta); un esqueleto, con un hueso; un zombi no tiene inventario', () => {
-		expect(EntidadFactory.crearEntidad('jugador').inventarioComp.items.map((item) => item.id)).toEqual(['pan', 'antorcha', 'antorcha', 'yesquero', 'venda']);
-		expect(EntidadFactory.crearEntidad('goblin').inventarioComp.items.map((item) => item.id)).toEqual(['moneda']);
-		expect(EntidadFactory.crearEntidad('esqueleto').inventarioComp.items.map((item) => item.id)).toEqual(['hueso']);
-		expect(EntidadFactory.crearEntidad('zombi').inventarioComp).toBeUndefined();
+		expect(EntidadFactory.crearEntidad('player').inventarioComp.items.map((item) => item.id)).toEqual(['bread', 'torch', 'torch', 'tinderbox', 'bandage']);
+		expect(EntidadFactory.crearEntidad('goblin').inventarioComp.items.map((item) => item.id)).toEqual(['coin']);
+		expect(EntidadFactory.crearEntidad('skeleton').inventarioComp.items.map((item) => item.id)).toEqual(['bone']);
+		expect(EntidadFactory.crearEntidad('zombie').inventarioComp).toBeUndefined();
 	});
 
 	test('dos goblins | cada uno con su propia daga', () => {
@@ -150,14 +150,14 @@ describe('inventario (ITEM-4)', () => {
 	});
 
 	test('el peso máximo es un stat derivado: no está en el inventario', () => {
-		const jugador = EntidadFactory.crearEntidad('jugador');
+		const jugador = EntidadFactory.crearEntidad('player');
 
 		expect(Stats.valor(jugador, 'pesoMaximo')).toBeGreaterThan(0);
 		expect(jugador.inventarioComp).not.toHaveProperty('pesoMaximo');
 	});
 
 	test('pesoCargado | la suma de los pesos de los items', () => {
-		const jugador = EntidadFactory.crearEntidad('jugador');
+		const jugador = EntidadFactory.crearEntidad('player');
 		const suma = jugador.inventarioComp.items.reduce((total, item) => total + item.peso, 0);
 
 		expect(pesoCargado(jugador)).toBeCloseTo(suma);
@@ -169,8 +169,8 @@ describe('inventario (ITEM-4)', () => {
 describe('recoger y soltar (ITEM-5)', () => {
 
 	test('el jugador recoge un item de su tile | pasa a su inventario, el tile queda vacío y consume el turno', () => {
-		const jugador = crearEn('jugador', 2, 2);
-		const daga = EntidadFactory.crearItem('daga_oxidada');
+		const jugador = crearEn('player', 2, 2);
+		const daga = EntidadFactory.crearItem('rusty_dagger');
 		tile(2, 2).agregarItem(daga);
 
 		expect(Acciones.recoger(jugador, daga)).toBe(true);
@@ -180,8 +180,8 @@ describe('recoger y soltar (ITEM-5)', () => {
 	});
 
 	test('un item de otro tile | no lo recoge', () => {
-		const jugador = crearEn('jugador', 2, 2);
-		const daga = EntidadFactory.crearItem('daga_oxidada');
+		const jugador = crearEn('player', 2, 2);
+		const daga = EntidadFactory.crearItem('rusty_dagger');
 		tile(3, 2).agregarItem(daga);
 
 		expect(Acciones.recoger(jugador, daga)).toBe(false);
@@ -190,14 +190,14 @@ describe('recoger y soltar (ITEM-5)', () => {
 	});
 
 	test('más pesado que lo que le queda | no lo recoge y no consume el turno', () => {
-		const jugador = crearEn('jugador', 2, 2);
+		const jugador = crearEn('player', 2, 2);
 		const escudos: Item[] = [];
-		while (puedeCargar(jugador, EntidadFactory.crearItem('escudo_madera'))) {
-			const escudo = EntidadFactory.crearItem('escudo_madera');
+		while (puedeCargar(jugador, EntidadFactory.crearItem('wooden_shield'))) {
+			const escudo = EntidadFactory.crearItem('wooden_shield');
 			jugador.inventarioComp.items.push(escudo);
 			escudos.push(escudo);
 		}
-		const otro = EntidadFactory.crearItem('escudo_madera');
+		const otro = EntidadFactory.crearItem('wooden_shield');
 		tile(2, 2).agregarItem(otro);
 
 		expect(Acciones.recoger(jugador, otro)).toBe(false);
@@ -207,16 +207,16 @@ describe('recoger y soltar (ITEM-5)', () => {
 	});
 
 	test('un actor sin inventario | no recoge nada', () => {
-		const zombi = crearEn('zombi', 2, 2);
-		const daga = EntidadFactory.crearItem('daga_oxidada');
+		const zombi = crearEn('zombie', 2, 2);
+		const daga = EntidadFactory.crearItem('rusty_dagger');
 		tile(2, 2).agregarItem(daga);
 
 		expect(Acciones.recoger(zombi, daga)).toBe(false);
 	});
 
 	test('soltar un item del inventario | queda arriba de la pila del tile y consume el turno', () => {
-		const jugador = crearEn('jugador', 2, 2);
-		tile(2, 2).agregarItem(EntidadFactory.crearItem('hueso'));
+		const jugador = crearEn('player', 2, 2);
+		tile(2, 2).agregarItem(EntidadFactory.crearItem('bone'));
 		const pan = jugador.inventarioComp.items[0];
 
 		expect(Acciones.soltar(jugador, pan)).toBe(true);
@@ -226,15 +226,15 @@ describe('recoger y soltar (ITEM-5)', () => {
 	});
 
 	test('soltar un item que no lleva | no consume el turno', () => {
-		const jugador = crearEn('jugador', 2, 2);
+		const jugador = crearEn('player', 2, 2);
 
-		expect(Acciones.soltar(jugador, EntidadFactory.crearItem('pan'))).toBe(false);
+		expect(Acciones.soltar(jugador, EntidadFactory.crearItem('bread'))).toBe(false);
 		expect(tile(2, 2).items).toEqual([]);
 	});
 
 	test('recoger y soltar | avisan por Eventos', () => {
-		const jugador = crearEn('jugador', 2, 2);
-		const daga = EntidadFactory.crearItem('daga_oxidada');
+		const jugador = crearEn('player', 2, 2);
+		const daga = EntidadFactory.crearItem('rusty_dagger');
 		tile(2, 2).agregarItem(daga);
 		const eventos: string[] = [];
 		Eventos.suscribir('recoger', ({ actor, item }) => eventos.push(`recoger ${ actor.id } ${ item.id }`));
@@ -243,7 +243,7 @@ describe('recoger y soltar (ITEM-5)', () => {
 		Acciones.recoger(jugador, daga);
 		Acciones.soltar(jugador, daga);
 
-		expect(eventos).toEqual(['recoger jugador daga_oxidada', 'soltar jugador daga_oxidada']);
+		expect(eventos).toEqual(['recoger player rusty_dagger', 'soltar player rusty_dagger']);
 	});
 
 });
@@ -260,7 +260,7 @@ describe('al morir (ITEM-6)', () => {
 		expect(tile(3, 3).actor).toBeNull();
 		expect(tile(3, 3).items).toEqual(expect.arrayContaining([daga, monedas]));
 		expect(tile(3, 3).items).toHaveLength(3);
-		expect(tile(3, 3).items[0].id).toBe('cadaver_goblin');
+		expect(tile(3, 3).items[0].id).toBe('goblin_corpse');
 		expect(goblin.inventarioComp.items).toEqual([]);
 	});
 
@@ -269,14 +269,14 @@ describe('al morir (ITEM-6)', () => {
 describe('puertas con items (ITEM-7)', () => {
 
 	test('cerrar una puerta con un item | no la cierra y no consume el turno', () => {
-		const jugador: Entidad = crearEn('jugador', 2, 2);
+		const jugador: Entidad = crearEn('player', 2, 2);
 		const puerta = tile(3, 2);
-		puerta.terreno = EntidadFactory.obtenerDefinicion('puerta_abierta');
-		puerta.agregarItem(EntidadFactory.crearItem('pan'));
+		puerta.terreno = EntidadFactory.obtenerDefinicion('open_door');
+		puerta.agregarItem(EntidadFactory.crearItem('bread'));
 
 		expect(Acciones.cerrar(jugador, puerta)).toBe(false);
 
-		expect(puerta.terreno.id).toBe('puerta_abierta');
+		expect(puerta.terreno.id).toBe('open_door');
 	});
 
 });
@@ -284,8 +284,8 @@ describe('puertas con items (ITEM-7)', () => {
 describe('serialización del inventario (ITEM-8)', () => {
 
 	test('serializar y deserializar al jugador | conserva los items (definición e id)', () => {
-		const jugador = crearEn('jugador', 2, 2);
-		jugador.inventarioComp.items.push(EntidadFactory.crearItem('daga_oxidada'));
+		const jugador = crearEn('player', 2, 2);
+		jugador.inventarioComp.items.push(EntidadFactory.crearItem('rusty_dagger'));
 
 		const datos = JSON.parse(JSON.stringify(serializar(jugador)));
 		const copia = deserializar(datos);
@@ -297,17 +297,17 @@ describe('serialización del inventario (ITEM-8)', () => {
 	});
 
 	test('deserializar | reserva los ids de los items', () => {
-		const jugador = crearEn('jugador', 2, 2);
+		const jugador = crearEn('player', 2, 2);
 		const datos = serializar(jugador);
-		datos.inventario = [{ definicion: 'pan', idInstancia: 5000 }];
+		datos.inventario = [{ definicion: 'bread', idInstancia: 5000 }];
 
 		deserializar(datos);
 
-		expect(EntidadFactory.crearItem('pan').idInstancia).toBeGreaterThan(5000);
+		expect(EntidadFactory.crearItem('bread').idInstancia).toBeGreaterThan(5000);
 	});
 
 	test('un item que ya no existe | error que nombra el id', () => {
-		const datos = serializar(crearEn('jugador', 2, 2));
+		const datos = serializar(crearEn('player', 2, 2));
 		datos.inventario = [{ definicion: 'no_existe', idInstancia: 9 }];
 
 		expect(() => deserializar(datos)).toThrow(/no_existe/);

@@ -32,7 +32,7 @@ beforeEach(() => {
 	Eventos.reiniciar();
 	// Una sala de 41 × 7 con el jugador en (2, 3).
 	excavarArea(0, 0, 40, 6);
-	jugador = actorEn('jugador', 2, 3);
+	jugador = actorEn('player', 2, 3);
 });
 
 function verDesdeElJugador(): void {
@@ -44,7 +44,7 @@ describe('un goblin que ve al jugador (AVI-1, AVI-2)', () => {
 	test('avisa a los goblins a 8 tiles o menos en idle | pasan a combate sabiendo dónde está el jugador', () => {
 		const goblin = yaLoDescubrio(actorEn('goblin', 8, 3));
 		const cerca = actorEn('goblin', 16, 3);
-		const arquero = actorEn('goblin_arquero', 12, 0);
+		const arquero = actorEn('goblin_archer', 12, 0);
 		verDesdeElJugador();
 		const avisos = escuchar('aviso');
 
@@ -67,7 +67,7 @@ describe('un goblin que ve al jugador (AVI-1, AVI-2)', () => {
 		const peleando = actorEn('goblin', 10, 5);
 		peleando.aiComp.estadoActual = 'combat';
 		peleando.aiComp.ultimaPosicionVista = local(20, 5);
-		const esqueleto = actorEn('esqueleto', 10, 1);
+		const esqueleto = actorEn('skeleton', 10, 1);
 		verDesdeElJugador();
 
 		turno(goblin);
@@ -123,8 +123,8 @@ describe('un goblin que ve al jugador (AVI-1, AVI-2)', () => {
 describe('quién avisa', () => {
 
 	test('un esqueleto que ve al jugador | no avisa', () => {
-		const esqueleto = yaLoDescubrio(actorEn('esqueleto', 6, 3));
-		const otro = actorEn('esqueleto', 9, 3);
+		const esqueleto = yaLoDescubrio(actorEn('skeleton', 6, 3));
+		const otro = actorEn('skeleton', 9, 3);
 		verDesdeElJugador();
 		const avisos = escuchar('aviso');
 
@@ -138,8 +138,8 @@ describe('quién avisa', () => {
 	test('un goblin en idle al que le disparan de lejos | avisa', () => {
 		const goblin = actorEn('goblin', 8, 3);
 		const otro = actorEn('goblin', 14, 3);
-		ponerEquipo(jugador, EntidadFactory.crearItem('arco_corto'));
-		agregarAlInventario(jugador, EntidadFactory.crearItem('flecha', 5));
+		ponerEquipo(jugador, EntidadFactory.crearItem('short_bow'));
+		agregarAlInventario(jugador, EntidadFactory.crearItem('arrow', 5));
 		verDesdeElJugador();
 		const avisos = escuchar('aviso');
 
@@ -154,8 +154,8 @@ describe('quién avisa', () => {
 		const goblin = actorEn('goblin', 8, 3);
 		goblin.aiComp.estadoActual = 'combat';
 		const otro = actorEn('goblin', 14, 3);
-		ponerEquipo(jugador, EntidadFactory.crearItem('arco_corto'));
-		agregarAlInventario(jugador, EntidadFactory.crearItem('flecha', 5));
+		ponerEquipo(jugador, EntidadFactory.crearItem('short_bow'));
+		agregarAlInventario(jugador, EntidadFactory.crearItem('arrow', 5));
 		verDesdeElJugador();
 		const avisos = escuchar('aviso');
 

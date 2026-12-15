@@ -59,7 +59,7 @@ export function cambiarDeNivel(actor: Entidad, cambio: -1 | 1): Tile | null {
 	if (tile) return tile;
 	const excavado = Mapa.obtenerTile(destino);
 	if (excavado.actor) return null;
-	excavado.terreno = EntidadFactory.obtenerDefinicion((excavado.terreno?.pisoEquivalente ?? 'piso_tierra') as IdEntidad);
+	excavado.terreno = EntidadFactory.obtenerDefinicion((excavado.terreno?.pisoEquivalente ?? 'dirt_floor') as IdEntidad);
 	return teletransportar(actor, destino);
 }
 

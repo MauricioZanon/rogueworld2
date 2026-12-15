@@ -28,7 +28,7 @@ const MINUTO = 60_000;
 const HORA = 60 * MINUTO;
 
 function jugadorCon(traits: string[], raza?: string): Actor {
-	return EntidadFactory.crearEntidad('jugador', { traits, ...(raza ? { raza } : {}) });
+	return EntidadFactory.crearEntidad('player', { traits, ...(raza ? { raza } : {}) });
 }
 
 beforeEach(() => {
@@ -41,14 +41,14 @@ beforeEach(() => {
 describe('dar los traits al crear (TRA-1)', () => {
 
 	test('con la opción | el actor tiene esos traits, en el orden de los datos y sin repetir', () => {
-		const jugador = jugadorCon(['miope', 'robusto', 'miope']);
+		const jugador = jugadorCon(['near_sighted', 'robust', 'near_sighted']);
 
-		expect(jugador.traits).toEqual(['robusto', 'miope']);
-		expect(traitsDe(jugador).map(({ id }) => id)).toEqual(['robusto', 'miope']);
+		expect(jugador.traits).toEqual(['robust', 'near_sighted']);
+		expect(traitsDe(jugador).map(({ id }) => id)).toEqual(['robust', 'near_sighted']);
 	});
 
 	test('sin la opción | no tiene traits', () => {
-		const jugador = EntidadFactory.crearEntidad('jugador');
+		const jugador = EntidadFactory.crearEntidad('player');
 
 		expect(jugador.traits).toEqual([]);
 		expect(traitsDe(jugador)).toEqual([]);
@@ -60,10 +60,10 @@ describe('dar los traits al crear (TRA-1)', () => {
 	});
 
 	test('un enano | tiene la visión en la oscuridad innata, primero, aunque no la eligió', () => {
-		const enano = jugadorCon(['ojo_de_halcon'], 'enano');
+		const enano = jugadorCon(['hawk_eye'], 'dwarf');
 
-		expect(enano.traits).toEqual(['ojo_de_halcon']);
-		expect(traitsDe(enano).map(({ id }) => id)).toEqual(['vision_en_la_oscuridad', 'ojo_de_halcon']);
+		expect(enano.traits).toEqual(['hawk_eye']);
+		expect(traitsDe(enano).map(({ id }) => id)).toEqual(['dark_sight', 'hawk_eye']);
 	});
 
 });
@@ -71,7 +71,7 @@ describe('dar los traits al crear (TRA-1)', () => {
 describe('los stats de los traits (TRA-2)', () => {
 
 	test('ojo de halcón | ve 4 tiles más, explicado con el trait y sin marca de cambio', () => {
-		const jugador = jugadorCon(['ojo_de_halcon']);
+		const jugador = jugadorCon(['hawk_eye']);
 
 		expect(Stats.valor(jugador, 'rangoVision')).toBe(23);
 		expect(describirStat(jugador, 'rangoVision')).toBe('Vision 23: base 19, +4 (hawk eye)');
@@ -79,27 +79,27 @@ describe('los stats de los traits (TRA-2)', () => {
 	});
 
 	test('robusto | empieza con 10 de vida más, la máxima', () => {
-		const jugador = jugadorCon(['robusto']);
+		const jugador = jugadorCon(['robust']);
 
 		expect(Stats.valor(jugador, 'saludMaxima')).toBe(60);
 		expect(jugador.statsComp.salud.actual).toBe(60);
 	});
 
 	test('un enano | ve 5 tiles en la oscuridad, por su trait innato', () => {
-		const enano = jugadorCon([], 'enano');
+		const enano = jugadorCon([], 'dwarf');
 
 		expect(Stats.valor(enano, 'visionEnLaOscuridad')).toBe(5);
 		expect(describirStat(enano, 'visionEnLaOscuridad')).toBe('Dark vision 5: base 1, +4 (dark sight)');
 	});
 
 	test('los de la raza van antes que los de los traits', () => {
-		const enano = jugadorCon(['miope'], 'enano');
+		const enano = jugadorCon(['near_sighted'], 'dwarf');
 
 		expect(describirStat(enano, 'rangoVision')).toBe('Vision 8: base 19, -5 (dwarf), -6 (near-sighted)');
 	});
 
 	test('sin traits | los valores de la definición', () => {
-		const jugador = EntidadFactory.crearEntidad('jugador');
+		const jugador = EntidadFactory.crearEntidad('player');
 
 		expect(Stats.valor(jugador, 'rangoVision')).toBe(19);
 		expect(Stats.valor(jugador, 'CON')).toBe(10);
@@ -111,16 +111,16 @@ describe('las necesidades de los traits (TRA-3)', () => {
 
 	test('metabolismo rápido | 150 % del hambre de uno sin traits; con elfo, 112,5 %', () => {
 		const comun = jugadorCon([]);
-		const rapido = jugadorCon(['metabolismo_rapido']);
-		const elfo = jugadorCon(['metabolismo_rapido'], 'elfo');
+		const rapido = jugadorCon(['fast_metabolism']);
+		const elfo = jugadorCon(['fast_metabolism'], 'elf');
 
 		[comun, rapido, elfo].forEach((actor) => Necesidades.avanzar(actor, 4 * HORA));
 
-		expect(Necesidades.ritmo(rapido, 'hambre')).toBe(1.5);
-		expect(Necesidades.ritmo(elfo, 'hambre')).toBeCloseTo(1.125);
-		expect(rapido.carencias.hambre - 180).toBeCloseTo(1.5 * (comun.carencias.hambre - 180));
-		expect(elfo.carencias.hambre - 180).toBeCloseTo(1.125 * (comun.carencias.hambre - 180));
-		expect(rapido.carencias.sed - 120).toBeCloseTo(1.25 * (comun.carencias.sed - 120));
+		expect(Necesidades.ritmo(rapido, 'hunger')).toBe(1.5);
+		expect(Necesidades.ritmo(elfo, 'hunger')).toBeCloseTo(1.125);
+		expect(rapido.carencias.hunger - 180).toBeCloseTo(1.5 * (comun.carencias.hunger - 180));
+		expect(elfo.carencias.hunger - 180).toBeCloseTo(1.125 * (comun.carencias.hunger - 180));
+		expect(rapido.carencias.thirst - 120).toBeCloseTo(1.25 * (comun.carencias.thirst - 120));
 	});
 
 });
@@ -128,16 +128,16 @@ describe('las necesidades de los traits (TRA-3)', () => {
 describe('los flags de los traits (TRA-4)', () => {
 
 	test('analfabeto | no tiene LEE: no lee el manual, sí el patrón', () => {
-		const jugador = jugadorCon(['analfabeto']);
+		const jugador = jugadorCon(['illiterate']);
 
 		expect(jugador.flags.has('LEE')).toBe(false);
 		expect(jugador.flags.has('JUGADOR')).toBe(true);
-		expect(motivoParaNoLeer(jugador, EntidadFactory.crearItem('libro_flecheria'))).toBe(NO_SABE_LEER);
-		expect(motivoParaNoLeer(jugador, EntidadFactory.crearItem('patron_armadura_cuero'))).not.toBe(NO_SABE_LEER);
+		expect(motivoParaNoLeer(jugador, EntidadFactory.crearItem('fletchers_handbook'))).toBe(NO_SABE_LEER);
+		expect(motivoParaNoLeer(jugador, EntidadFactory.crearItem('leather_armor_pattern'))).not.toBe(NO_SABE_LEER);
 	});
 
 	test('analfabeto | los flags de la definición no cambian, y son inmutables', () => {
-		const jugador = jugadorCon(['analfabeto']);
+		const jugador = jugadorCon(['illiterate']);
 
 		expect(jugador.definicion.flags.has('LEE')).toBe(true);
 		expect(jugadorCon([]).flags.has('LEE')).toBe(true);
@@ -145,7 +145,7 @@ describe('los flags de los traits (TRA-4)', () => {
 	});
 
 	test('sin traits que cambien flags | el conjunto de la definición', () => {
-		const jugador = jugadorCon(['robusto']);
+		const jugador = jugadorCon(['robust']);
 
 		expect(jugador.flags).toBe(jugador.definicion.flags);
 	});
@@ -156,8 +156,8 @@ describe('el sueño (TRA-5)', () => {
 
 	test('alerta | vale la WIS; con el sueño liviano, 30 más; con el pesado, la mitad', () => {
 		expect(Stats.valor(jugadorCon([]), 'alerta')).toBe(10);
-		expect(Stats.valor(jugadorCon(['sueno_liviano']), 'alerta')).toBe(40);
-		expect(Stats.valor(jugadorCon(['sueno_pesado']), 'alerta')).toBe(5);
+		expect(Stats.valor(jugadorCon(['light_sleeper']), 'alerta')).toBe(40);
+		expect(Stats.valor(jugadorCon(['heavy_sleeper']), 'alerta')).toBe(5);
 	});
 
 	describe('dormido con un enemigo cerca', () => {
@@ -193,24 +193,24 @@ describe('el sueño (TRA-5)', () => {
 describe('guardar y cargar los traits (TRA-6)', () => {
 
 	test('un miope robusto | conserva los traits y sus stats', () => {
-		const jugador = jugadorCon(['robusto', 'miope']);
+		const jugador = jugadorCon(['robust', 'near_sighted']);
 
 		const copia = deserializar(JSON.parse(JSON.stringify(serializar(jugador))));
 
-		expect(copia.traits).toEqual(['robusto', 'miope']);
+		expect(copia.traits).toEqual(['robust', 'near_sighted']);
 		expect(Stats.valor(copia, 'rangoVision')).toBe(13);
 		expect(Stats.valor(copia, 'saludMaxima')).toBe(60);
 	});
 
 	test('sin traits | no guarda el campo y queda sin traits', () => {
-		const datos = serializar(jugadorCon([], 'enano'));
+		const datos = serializar(jugadorCon([], 'dwarf'));
 
 		expect(datos).not.toHaveProperty('traits');
 		expect(deserializar(datos).traits).toEqual([]);
 	});
 
 	test('un trait que ya no existe | error que nombra al actor y el trait', () => {
-		const datos = { ...serializar(jugadorCon(['miope'])), traits: ['dragon'] };
+		const datos = { ...serializar(jugadorCon(['near_sighted'])), traits: ['dragon'] };
 
 		expect(() => deserializar(datos)).toThrow(/actor \d+.*dragon/);
 	});
@@ -222,57 +222,57 @@ describe('elegir: puntos y restricciones (TRE)', () => {
 	test('los puntos (los de la creación, CRC-1 de specs/archivo/creacion-de-personaje.md) | 6 sin traits; con ojo de halcón y frágil, 7', () => {
 		expect(PUNTOS_DE_CREACION).toBe(6);
 		expect(MAXIMO_DE_PUNTOS_POR_DEFECTOS).toBe(4);
-		expect(puntosRestantes({ raza: 'humano', traits: [] })).toBe(6);
-		expect(puntosRestantes({ raza: 'humano', traits: ['ojo_de_halcon', 'fragil'] })).toBe(7);
-		expect(puntosPorDefectos({ raza: 'humano', traits: ['ojo_de_halcon', 'fragil'] })).toBe(2);
+		expect(puntosRestantes({ raza: 'human', traits: [] })).toBe(6);
+		expect(puntosRestantes({ raza: 'human', traits: ['hawk_eye', 'frail'] })).toBe(7);
+		expect(puntosPorDefectos({ raza: 'human', traits: ['hawk_eye', 'frail'] })).toBe(2);
 	});
 
 	test('las exclusiones | valen en los dos sentidos', () => {
-		expect(motivoParaElegir({ raza: 'humano', traits: ['miope'] }, 'ojo_de_halcon')).toBe('It can\'t go with near-sighted.');
-		expect(motivoParaElegir({ raza: 'humano', traits: ['ojo_de_halcon'] }, 'miope')).toBe('It can\'t go with hawk eye.');
-		expect(motivoParaElegir({ raza: 'humano', traits: ['fragil'] }, 'robusto')).toBe('It can\'t go with frail.');
+		expect(motivoParaElegir({ raza: 'human', traits: ['near_sighted'] }, 'hawk_eye')).toBe('It can\'t go with near-sighted.');
+		expect(motivoParaElegir({ raza: 'human', traits: ['hawk_eye'] }, 'near_sighted')).toBe('It can\'t go with hawk eye.');
+		expect(motivoParaElegir({ raza: 'human', traits: ['frail'] }, 'robust')).toBe('It can\'t go with frail.');
 	});
 
 	test('las razas | solo para unas, no para otras, innato', () => {
-		expect(motivoParaElegir({ raza: 'semielfo', traits: [] }, 'sueno_liviano')).toBe('Not available to the half-elf race.');
-		expect(motivoParaElegir({ raza: 'humano', traits: [] }, 'sangre_de_forja')).toBe('Only available to the dwarf race.');
-		expect(motivoParaElegir({ raza: 'enano', traits: [] }, 'sangre_de_forja')).toBeUndefined();
-		expect(motivoParaElegir({ raza: 'enano', traits: [] }, 'vision_en_la_oscuridad')).toBe('Your race already has it.');
+		expect(motivoParaElegir({ raza: 'half_elf', traits: [] }, 'light_sleeper')).toBe('Not available to the half-elf race.');
+		expect(motivoParaElegir({ raza: 'human', traits: [] }, 'forge_blooded')).toBe('Only available to the dwarf race.');
+		expect(motivoParaElegir({ raza: 'dwarf', traits: [] }, 'forge_blooded')).toBeUndefined();
+		expect(motivoParaElegir({ raza: 'dwarf', traits: [] }, 'dark_sight')).toBe('Your race already has it.');
 	});
 
 	test('ya elegido | no se vuelve a agregar', () => {
-		expect(motivoParaElegir({ raza: 'humano', traits: ['miope'] }, 'miope')).toBe('You already have it.');
+		expect(motivoParaElegir({ raza: 'human', traits: ['near_sighted'] }, 'near_sighted')).toBe('You already have it.');
 	});
 
 	test('los puntos | no alcanzan; los defectos ya dan el máximo', () => {
-		expect(motivoParaElegir({ raza: 'humano', traits: ['ojo_de_halcon'], atributos: { STR: 3 } }, 'robusto')).toBe('Not enough points: it costs 2 and you have 1 left.');
-		expect(motivoParaElegir({ raza: 'humano', traits: ['fragil', 'torpe'] }, 'miope')).toBe('Drawbacks can\'t give more than 4 points.');
-		expect(motivoParaElegir({ raza: 'humano', traits: ['fragil'] }, 'torpe')).toBeUndefined();
+		expect(motivoParaElegir({ raza: 'human', traits: ['hawk_eye'], atributos: { STR: 3 } }, 'robust')).toBe('Not enough points: it costs 2 and you have 1 left.');
+		expect(motivoParaElegir({ raza: 'human', traits: ['frail', 'clumsy'] }, 'near_sighted')).toBe('Drawbacks can\'t give more than 4 points.');
+		expect(motivoParaElegir({ raza: 'human', traits: ['frail'] }, 'clumsy')).toBeUndefined();
 	});
 
 	test('quitar | un defecto cuyos puntos ya se gastaron, no', () => {
-		const eleccion = { raza: 'humano', traits: ['aprende_rapido', 'piel_gruesa', 'fragil'], atributos: { STR: 3 } };
+		const eleccion = { raza: 'human', traits: ['quick_learner', 'thick_skin', 'frail'], atributos: { STR: 3 } };
 
 		expect(puntosRestantes(eleccion)).toBe(0);
-		expect(motivoParaQuitar(eleccion, 'fragil')).toBe('You\'ve spent the points it gives: remove an advantage first.');
-		expect(motivoParaQuitar(eleccion, 'piel_gruesa')).toBeUndefined();
-		expect(motivoParaQuitar({ raza: 'humano', traits: ['fragil'] }, 'fragil')).toBeUndefined();
+		expect(motivoParaQuitar(eleccion, 'frail')).toBe('You\'ve spent the points it gives: remove an advantage first.');
+		expect(motivoParaQuitar(eleccion, 'thick_skin')).toBeUndefined();
+		expect(motivoParaQuitar({ raza: 'human', traits: ['frail'] }, 'frail')).toBeUndefined();
 	});
 
 	test('una elección completa (TRE-4) | el primer problema, o nada', () => {
-		expect(motivoContraLaEleccion({ raza: 'humano', traits: ['ojo_de_halcon', 'fragil'] })).toBeUndefined();
-		expect(motivoContraLaEleccion({ raza: 'humano', traits: ['ojo_de_halcon', 'miope'] })).toBe('It can\'t go with near-sighted.');
-		expect(motivoContraLaEleccion({ raza: 'humano', traits: ['vision_en_la_oscuridad'], atributos: { STR: 4 } })).toBe('Not enough points: it costs 3 and you have 0 left.');
-		expect(motivoContraLaEleccion({ raza: 'humano', traits: ['dragon'] })).toBe('Trait desconocido: dragon');
-		expect(motivoContraLaEleccion({ raza: 'humano', traits: ['miope', 'miope'] })).toBe('You already have it.');
+		expect(motivoContraLaEleccion({ raza: 'human', traits: ['hawk_eye', 'frail'] })).toBeUndefined();
+		expect(motivoContraLaEleccion({ raza: 'human', traits: ['hawk_eye', 'near_sighted'] })).toBe('It can\'t go with near-sighted.');
+		expect(motivoContraLaEleccion({ raza: 'human', traits: ['dark_sight'], atributos: { STR: 4 } })).toBe('Not enough points: it costs 3 and you have 0 left.');
+		expect(motivoContraLaEleccion({ raza: 'human', traits: ['dragon'] })).toBe('Trait desconocido: dragon');
+		expect(motivoContraLaEleccion({ raza: 'human', traits: ['near_sighted', 'near_sighted'] })).toBe('You already have it.');
 	});
 
 	test('comenzarNuevaPartida | con los traits; con una elección inválida, lanza un error y no la empieza', () => {
-		comenzarNuevaPartida('normal', { raza: 'humano', traits: ['ojo_de_halcon'] });
+		comenzarNuevaPartida('normal', { raza: 'human', traits: ['hawk_eye'] });
 		const jugador = useStore.getState().player;
-		expect(jugador.traits).toEqual(['ojo_de_halcon']);
+		expect(jugador.traits).toEqual(['hawk_eye']);
 
-		expect(() => comenzarNuevaPartida('normal', { raza: 'humano', traits: ['robusto', 'piel_gruesa', 'vision_en_la_oscuridad'] })).toThrow(/Personaje inválido: Not enough points/);
+		expect(() => comenzarNuevaPartida('normal', { raza: 'human', traits: ['robust', 'thick_skin', 'dark_sight'] })).toThrow(/Personaje inválido: Not enough points/);
 		expect(useStore.getState().player).toBe(jugador);
 	});
 

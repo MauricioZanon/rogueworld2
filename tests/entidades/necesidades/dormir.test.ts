@@ -45,7 +45,7 @@ function avanzarMientrasDuerma(llamadas = 5000): void {
 function prepararHabitacion(z: number): void {
 	for (let x = 0; x <= 12; x++) {
 		for (let y = 0; y <= 4; y++) {
-			tile(x, y, z).terreno = EntidadFactory.obtenerDefinicion('piso_tierra');
+			tile(x, y, z).terreno = EntidadFactory.obtenerDefinicion('dirt_floor');
 			tile(x, y, z).feature = null;
 			tile(x, y, z).actor = null;
 		}
@@ -56,10 +56,10 @@ let jugador: Actor;
 let interrumpidas: EventosDeJuego['actividadInterrumpida'][];
 
 function ponerJugador(z = 1): void {
-	jugador = EntidadFactory.crearEntidad('jugador');
+	jugador = EntidadFactory.crearEntidad('player');
 	tile(1, 1, z).actor = jugador;
 	// Sin hambre ni sed: que no despierte por eso.
-	jugador.carencias = { hambre: 0, sed: 0, cansancio: 960 };
+	jugador.carencias = { hunger: 0, thirst: 0, fatigue: 960 };
 	calcularFOV(jugador);
 }
 
@@ -78,7 +78,7 @@ beforeEach(() => {
 describe('empezar y terminar (DOR-1)', () => {
 
 	test('con cansancio 300 | no puede dormir', () => {
-		jugador.carencias.cansancio = 300;
+		jugador.carencias.fatigue = 300;
 
 		expect(Actividades.motivoParaEmpezar(jugador, 'dormir')).toBe('You aren\'t tired enough to sleep.');
 	});
@@ -94,7 +94,7 @@ describe('empezar y terminar (DOR-1)', () => {
 		avanzarMientrasDuerma();
 
 		expect(jugador.actividad).toBeUndefined();
-		expect(Necesidades.carencia(jugador, 'cansancio')).toBe(0);
+		expect(Necesidades.carencia(jugador, 'fatigue')).toBe(0);
 		expect(Tiempo.obtenerTranscurrido() / MINUTO).toBeCloseTo(320, -1);
 	});
 
@@ -106,7 +106,7 @@ describe('empezar y terminar (DOR-1)', () => {
 		Actividades.empezar(jugador, 'dormir');
 		avanzarMientrasDuerma();
 
-		expect(Necesidades.carencia(jugador, 'cansancio')).toBe(0);
+		expect(Necesidades.carencia(jugador, 'fatigue')).toBe(0);
 		expect(Tiempo.obtenerTranscurrido() / MINUTO).toBeCloseTo(320 * 4 / 3, -1);
 	});
 
@@ -124,13 +124,13 @@ describe('empezar y terminar (DOR-1)', () => {
 describe('las necesidades mientras duerme (DOR-2)', () => {
 
 	test('6 h dormido | el hambre sube la mitad: 180', () => {
-		jugador.carencias.cansancio = 2100;
+		jugador.carencias.fatigue = 2100;
 		Actividades.empezar(jugador, 'dormir');
 
 		Necesidades.avanzar(jugador, 6 * HORA);
 
-		expect(Necesidades.carencia(jugador, 'hambre')).toBeCloseTo(180);
-		expect(Necesidades.carencia(jugador, 'cansancio')).toBeCloseTo(2100 - (3 * 360));
+		expect(Necesidades.carencia(jugador, 'hunger')).toBeCloseTo(180);
+		expect(Necesidades.carencia(jugador, 'fatigue')).toBeCloseTo(2100 - (3 * 360));
 	});
 
 	test('con la actividad pausada | no duerme: las necesidades crecen normal', () => {
@@ -140,7 +140,7 @@ describe('las necesidades mientras duerme (DOR-2)', () => {
 		Necesidades.avanzar(jugador, HORA);
 
 		expect(duerme(jugador)).toBe(false);
-		expect(Necesidades.carencia(jugador, 'cansancio')).toBeCloseTo(960 + 60);
+		expect(Necesidades.carencia(jugador, 'fatigue')).toBeCloseTo(960 + 60);
 	});
 
 });

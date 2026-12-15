@@ -15,13 +15,13 @@ function tile(x: number, y: number, z = Z): Tile {
 
 function piso(x: number, y: number, z = Z): void {
 	const t = tile(x, y, z);
-	t.terreno = EntidadFactory.obtenerDefinicion('piso_tierra');
+	t.terreno = EntidadFactory.obtenerDefinicion('dirt_floor');
 	t.feature = null;
 	t.actor = null;
 }
 
 function pared(x: number, y: number, z = Z): void {
-	tile(x, y, z).terreno = EntidadFactory.obtenerDefinicion('pared_piedra');
+	tile(x, y, z).terreno = EntidadFactory.obtenerDefinicion('stone_wall');
 }
 
 function excavarArea(x0: number, y0: number, x1: number, y1: number): void {
@@ -247,7 +247,7 @@ describe('con puertas (PUERTA-7)', () => {
 		excavarArea(0, 0, 6, 4);
 		// La columna x = 3 es pared, salvo una puerta cerrada en (3, 2).
 		for (let y = 0; y <= 4; y++) pared(3, y);
-		tile(3, 2).terreno = EntidadFactory.obtenerDefinicion('puerta_cerrada');
+		tile(3, 2).terreno = EntidadFactory.obtenerDefinicion('closed_door');
 	});
 
 	test('sin abrePuertas | la puerta cerrada es una pared: no hay camino', () => {

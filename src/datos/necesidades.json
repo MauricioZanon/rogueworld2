@@ -1,6 +1,6 @@
 [
 	{
-		"id": "hambre",
+		"id": "hunger",
 		"nombre": "hunger",
 		"normal": "Not hungry",
 		"alivio": "You are no longer hungry.",
@@ -10,17 +10,17 @@
 		"umbrales": [
 			{
 				"desde": 360,
-				"efecto": "hambriento",
+				"efecto": "hungry",
 				"aviso": "You are getting hungry. Eat something soon."
 			},
 			{
 				"desde": 1440,
-				"efecto": "muy_hambriento",
+				"efecto": "very_hungry",
 				"aviso": "You are very hungry: it is weakening you."
 			},
 			{
 				"desde": 2880,
-				"efecto": "famelico",
+				"efecto": "starving",
 				"aviso": "You are starving! Eat something or you will die."
 			}
 		],
@@ -30,7 +30,7 @@
 		}
 	},
 	{
-		"id": "sed",
+		"id": "thirst",
 		"nombre": "thirst",
 		"normal": "Not thirsty",
 		"alivio": "You are no longer thirsty.",
@@ -40,17 +40,17 @@
 		"umbrales": [
 			{
 				"desde": 240,
-				"efecto": "sediento",
+				"efecto": "thirsty",
 				"aviso": "You are getting thirsty. Drink something soon."
 			},
 			{
 				"desde": 720,
-				"efecto": "muy_sediento",
+				"efecto": "very_thirsty",
 				"aviso": "You are very thirsty: it is weakening you."
 			},
 			{
 				"desde": 1440,
-				"efecto": "deshidratado",
+				"efecto": "dehydrated",
 				"aviso": "You are dehydrated! Drink something or you will die."
 			}
 		],
@@ -60,7 +60,7 @@
 		}
 	},
 	{
-		"id": "cansancio",
+		"id": "fatigue",
 		"nombre": "fatigue",
 		"normal": "Rested",
 		"alivio": "You feel rested.",
@@ -70,17 +70,17 @@
 		"umbrales": [
 			{
 				"desde": 960,
-				"efecto": "cansado",
+				"efecto": "tired",
 				"aviso": "You are getting tired. Sleep when you can."
 			},
 			{
 				"desde": 1440,
-				"efecto": "muy_cansado",
+				"efecto": "very_tired",
 				"aviso": "You are very tired: it is weakening you."
 			},
 			{
 				"desde": 2160,
-				"efecto": "exhausto",
+				"efecto": "exhausted",
 				"aviso": "You are exhausted! Sleep or you will die."
 			}
 		],
@@ -90,7 +90,7 @@
 		}
 	},
 	{
-		"id": "frio",
+		"id": "cold",
 		"nombre": "cold",
 		"normal": "Comfortable",
 		"alivio": "You are warm again.",
@@ -104,17 +104,17 @@
 		"umbrales": [
 			{
 				"desde": 60,
-				"efecto": "con_frio",
+				"efecto": "chilled",
 				"aviso": "You are getting cold. Find warmth or put on warmer clothes."
 			},
 			{
 				"desde": 180,
-				"efecto": "hipotermia",
+				"efecto": "hypothermic",
 				"aviso": "You are hypothermic: the cold is weakening you."
 			},
 			{
 				"desde": 360,
-				"efecto": "hipotermia_grave",
+				"efecto": "freezing",
 				"aviso": "You are freezing! Get warm or you will die."
 			}
 		],
@@ -124,7 +124,7 @@
 		}
 	},
 	{
-		"id": "calor",
+		"id": "heat",
 		"nombre": "heat",
 		"normal": "Comfortable",
 		"alivio": "You have cooled down.",
@@ -138,17 +138,17 @@
 		"umbrales": [
 			{
 				"desde": 60,
-				"efecto": "acalorado",
+				"efecto": "overheated",
 				"aviso": "You are getting too hot. Take off some clothes or find shade."
 			},
 			{
 				"desde": 180,
-				"efecto": "golpe_de_calor",
+				"efecto": "heatstroke",
 				"aviso": "You have heatstroke: the heat is weakening you."
 			},
 			{
 				"desde": 360,
-				"efecto": "golpe_de_calor_grave",
+				"efecto": "severe_heatstroke",
 				"aviso": "You are burning up! Cool down or you will die."
 			}
 		],

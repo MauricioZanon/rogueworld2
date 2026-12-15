@@ -1,6 +1,6 @@
 [
 	{
-		"id": "desarmado",
+		"id": "unarmed",
 		"nombre": "unarmed",
 		"descripcion": "Fighting with your fists. Improves when you attack without a weapon in hand.",
 		"aplica": "ataque",
@@ -10,7 +10,7 @@
 		]
 	},
 	{
-		"id": "armas_cortas",
+		"id": "short_blades",
 		"nombre": "short blades",
 		"descripcion": "Daggers, knives and short swords. Improves when you attack with them.",
 		"aplica": "ataque",
@@ -20,7 +20,7 @@
 		]
 	},
 	{
-		"id": "armas_largas",
+		"id": "long_blades",
 		"nombre": "long blades",
 		"descripcion": "Long swords. Improves when you attack with them.",
 		"aplica": "ataque",
@@ -30,7 +30,7 @@
 		]
 	},
 	{
-		"id": "hachas",
+		"id": "axes",
 		"nombre": "axes",
 		"descripcion": "Battle axes and woodcutter's axes. Improves when you attack with them.",
 		"aplica": "ataque",
@@ -40,7 +40,7 @@
 		]
 	},
 	{
-		"id": "contundentes",
+		"id": "blunt_weapons",
 		"nombre": "blunt weapons",
 		"descripcion": "Clubs, maces and hammers. Improves when you attack with them.",
 		"aplica": "ataque",
@@ -50,7 +50,7 @@
 		]
 	},
 	{
-		"id": "lanzas",
+		"id": "spears",
 		"nombre": "spears",
 		"descripcion": "Spears and polearms. Improves when you attack with them.",
 		"aplica": "ataque",
@@ -60,7 +60,7 @@
 		]
 	},
 	{
-		"id": "arcos",
+		"id": "bows",
 		"nombre": "bows",
 		"descripcion": "Shooting arrows with a bow. Improves when you shoot with one.",
 		"aplica": "ataque",
@@ -70,7 +70,7 @@
 		]
 	},
 	{
-		"id": "arrojar",
+		"id": "throwing",
 		"nombre": "throwing",
 		"descripcion": "Throwing stones, knives and spears, by hand or with a sling. Improves when you throw something or shoot a sling.",
 		"aplica": "ataque",
@@ -80,7 +80,7 @@
 		]
 	},
 	{
-		"id": "escudos",
+		"id": "shields",
 		"nombre": "shields",
 		"descripcion": "Deflecting blows with a shield. Improves when you are attacked with a shield equipped.",
 		"aplica": "equipo",
@@ -89,7 +89,7 @@
 		]
 	},
 	{
-		"id": "esquiva",
+		"id": "dodge",
 		"nombre": "dodge",
 		"descripcion": "Getting out of the way of blows. Improves when you are attacked.",
 		"aplica": "siempre",
@@ -98,7 +98,7 @@
 		]
 	},
 	{
-		"id": "recoleccion",
+		"id": "gathering",
 		"nombre": "gathering",
 		"descripcion": "Chopping trees, digging, picking berries and gathering what the land gives. Improves each time you finish gathering something.",
 		"aplica": "siempre",
@@ -107,7 +107,7 @@
 		]
 	},
 	{
-		"id": "cerrajeria",
+		"id": "lockpicking",
 		"nombre": "lockpicking",
 		"descripcion": "Opening locks with a lockpick. Improves each time you try to pick a lock.",
 		"aplica": "siempre",
@@ -116,7 +116,7 @@
 		]
 	},
 	{
-		"id": "sigilo",
+		"id": "stealth",
 		"nombre": "stealth",
 		"descripcion": "Moving unnoticed. Improves when you sneak near enemies that haven't noticed you, and with sneak attacks.",
 		"aplica": "siempre",
@@ -125,7 +125,7 @@
 		]
 	},
 	{
-		"id": "carpinteria",
+		"id": "woodworking",
 		"nombre": "woodworking",
 		"descripcion": "Shaping wood and stone: stone tools, bows, arrows and torches. Improves each time you make one of its recipes.",
 		"aplica": "crafteo",
@@ -134,7 +134,7 @@
 		]
 	},
 	{
-		"id": "sastreria",
+		"id": "tailoring",
 		"nombre": "tailoring",
 		"descripcion": "Working hides and plant fiber: clothes, armor and bandages. Improves each time you make one of its recipes.",
 		"aplica": "crafteo",
@@ -143,7 +143,7 @@
 		]
 	},
 	{
-		"id": "cocina",
+		"id": "cooking",
 		"nombre": "cooking",
 		"descripcion": "Preparing food over a fire. Improves each time you cook something.",
 		"aplica": "crafteo",
@@ -152,7 +152,7 @@
 		]
 	},
 	{
-		"id": "herbolaria",
+		"id": "herbalism",
 		"nombre": "herbalism",
 		"descripcion": "Preparing remedies from plants. Improves each time you make one of its recipes.",
 		"aplica": "crafteo",
@@ -161,7 +161,7 @@
 		]
 	},
 	{
-		"id": "herreria",
+		"id": "smithing",
 		"nombre": "smithing",
 		"descripcion": "Smelting iron in a furnace and forging it on an anvil: nails, tools and weapons. Improves each time you make one of its recipes.",
 		"aplica": "crafteo",
@@ -170,7 +170,7 @@
 		]
 	},
 	{
-		"id": "elementos",
+		"id": "elements",
 		"nombre": "elements",
 		"descripcion": "The magic of fire, frost and light. Makes its spells easier to cast; improves each time you cast one.",
 		"aplica": "hechizo",
@@ -182,7 +182,7 @@
 		]
 	},
 	{
-		"id": "vida",
+		"id": "life",
 		"nombre": "life",
 		"descripcion": "The magic of healing and cleansing. Makes its spells easier to cast; improves each time you cast one.",
 		"aplica": "hechizo",
@@ -194,7 +194,7 @@
 		]
 	},
 	{
-		"id": "mente",
+		"id": "mind",
 		"nombre": "mind",
 		"descripcion": "The magic of the senses and the will. Makes its spells easier to cast; improves each time you cast one.",
 		"aplica": "hechizo",
@@ -206,7 +206,7 @@
 		]
 	},
 	{
-		"id": "tierra",
+		"id": "earth",
 		"nombre": "earth",
 		"descripcion": "The magic of stone and soil. Makes its spells easier to cast; improves each time you cast one.",
 		"aplica": "hechizo",
@@ -218,7 +218,7 @@
 		]
 	},
 	{
-		"id": "sombra",
+		"id": "shadow",
 		"nombre": "shadow",
 		"descripcion": "The magic of decay and weakness. Makes its spells easier to cast; improves each time you cast one.",
 		"aplica": "hechizo",

@@ -19,7 +19,7 @@ describe('serialización con el mapa', () => {
 	});
 
 	test('el jugador con camino y memoria del FOV | se reconstruye igual, con los mismos tiles', () => {
-		const jugador = EntidadFactory.crearEntidad('jugador');
+		const jugador = EntidadFactory.crearEntidad('player');
 		crearMundoInicial(jugador);
 		const este = Mapa.obtenerTile(aplicarDireccion(jugador.posicion, ESTE));
 		const esteEste = Mapa.obtenerTile(aplicarDireccion(este.posicion, ESTE));
@@ -37,7 +37,7 @@ describe('serialización con el mapa', () => {
 	});
 
 	test('serializar el jugador | sin datos de la definición', () => {
-		const jugador = EntidadFactory.crearEntidad('jugador');
+		const jugador = EntidadFactory.crearEntidad('player');
 		crearMundoInicial(jugador);
 
 		const texto = JSON.stringify(serializar(jugador));

@@ -39,7 +39,7 @@ describe('CuevaFactory', () => {
 
 		const fogatas = Mapa.obtenerChunksGenerados()
 			.flatMap((chunk) => chunk.obtenerTiles())
-			.filter((tile) => tile.feature?.id === 'fogata');
+			.filter((tile) => tile.feature?.id === 'campfire');
 		expect(fogatas).toHaveLength(CANTIDAD_FOGATAS);
 		fogatas.forEach((tile) => {
 			expect(tile.posicion.cz).toBe(1);
@@ -54,8 +54,8 @@ describe('CuevaFactory', () => {
 
 		const cueva = crearCueva(entrada);
 
-		expect(cueva.derrumbe?.terreno.id).toBe('derrumbe');
-		expect(cueva.pataDeCabra.items.map((item) => item.id)).toEqual(['pata_de_cabra', 'patron_armadura_cuero']);
+		expect(cueva.derrumbe?.terreno.id).toBe('rubble');
+		expect(cueva.pataDeCabra.items.map((item) => item.id)).toEqual(['crowbar', 'leather_armor_pattern']);
 		// El único vecino transitable del fondo es el derrumbe: no se llega sin despejarlo.
 		const vecinos = Mapa.obtenerTilesAdyacentes(cueva.pataDeCabra.posicion)
 			.filter((tile) => !tile.terreno.flags.has('INTRANSITABLE') || tile === cueva.derrumbe);

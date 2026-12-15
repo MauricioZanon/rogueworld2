@@ -65,12 +65,12 @@ beforeEach(() => {
 	Mapa.reiniciar();
 	for (let x = 0; x <= 6; x++) {
 		for (let y = 0; y <= 6; y++) {
-			tile(x, y).terreno = EntidadFactory.obtenerDefinicion('piso_tierra');
+			tile(x, y).terreno = EntidadFactory.obtenerDefinicion('dirt_floor');
 			tile(x, y).actor = null;
 		}
 	}
 	EventManager.reiniciar();
-	jugador = EntidadFactory.crearEntidad('jugador');
+	jugador = EntidadFactory.crearEntidad('player');
 	tile(1, 1).actor = jugador;
 	useStore.getState().usarComoPlayer(jugador);
 	useStore.setState({ mirada: null, accionPendiente: null, ventana: null, mensajesConsola: [], partidaTerminada: false });
@@ -152,7 +152,7 @@ describe('la ayuda (AYUDA-1)', () => {
 		expect(ventana('Help')).toHaveTextContent('Pick up: w');
 		teclear('Escape');
 
-		const daga = EntidadFactory.crearItem('daga_oxidada');
+		const daga = EntidadFactory.crearItem('rusty_dagger');
 		tile(1, 1).agregarItem(daga);
 		teclear('w');
 

@@ -1,6 +1,6 @@
 [
 	{
-		"id": "cadaver",
+		"id": "corpse",
 		"abstracto": true,
 		"tipo": "ITEM",
 		"nombreComp": {
@@ -14,7 +14,7 @@
 		"perecedero": 86400
 	},
 	{
-		"id": "daga_oxidada",
+		"id": "rusty_dagger",
 		"tipo": "ITEM",
 		"nombreComp": {
 			"nombre": "rusty dagger"
@@ -33,13 +33,13 @@
 				"min": 2,
 				"max": 6
 			},
-			"skill": "armas_cortas",
+			"skill": "short_blades",
 			"alGolpear": [
 				{
 					"chance": 20,
 					"efectos": [
-						"sangrado",
-						"herida"
+						"bleeding",
+						"wounded"
 					]
 				}
 			]
@@ -53,15 +53,15 @@
 				{
 					"chance": 20,
 					"efectos": [
-						"sangrado",
-						"herida"
+						"bleeding",
+						"wounded"
 					]
 				}
 			]
 		}
 	},
 	{
-		"id": "espada_corta",
+		"id": "short_sword",
 		"tipo": "ITEM",
 		"nombreComp": {
 			"nombre": "short sword"
@@ -80,20 +80,20 @@
 				"min": 3,
 				"max": 7
 			},
-			"skill": "armas_cortas",
+			"skill": "short_blades",
 			"alGolpear": [
 				{
 					"chance": 25,
 					"efectos": [
-						"sangrado",
-						"herida"
+						"bleeding",
+						"wounded"
 					]
 				}
 			]
 		}
 	},
 	{
-		"id": "espada_larga",
+		"id": "long_sword",
 		"tipo": "ITEM",
 		"nombreComp": {
 			"nombre": "long sword"
@@ -112,20 +112,20 @@
 				"min": 3,
 				"max": 8
 			},
-			"skill": "armas_largas",
+			"skill": "long_blades",
 			"alGolpear": [
 				{
 					"chance": 30,
 					"efectos": [
-						"sangrado",
-						"herida"
+						"bleeding",
+						"wounded"
 					]
 				}
 			]
 		}
 	},
 	{
-		"id": "escudo_madera",
+		"id": "wooden_shield",
 		"tipo": "ITEM",
 		"nombreComp": {
 			"nombre": "wooden shield"
@@ -145,11 +145,11 @@
 					"valor": 2
 				}
 			],
-			"skill": "escudos"
+			"skill": "shields"
 		}
 	},
 	{
-		"id": "garrote",
+		"id": "club",
 		"tipo": "ITEM",
 		"nombreComp": {
 			"nombre": "club"
@@ -165,11 +165,11 @@
 				"min": 2,
 				"max": 5
 			},
-			"skill": "contundentes"
+			"skill": "blunt_weapons"
 		}
 	},
 	{
-		"id": "hacha",
+		"id": "axe",
 		"tipo": "ITEM",
 		"nombreComp": {
 			"nombre": "axe"
@@ -189,7 +189,7 @@
 				"min": 3,
 				"max": 8
 			},
-			"skill": "hachas",
+			"skill": "axes",
 			"modificadores": [
 				{
 					"stat": "punteria",
@@ -201,15 +201,15 @@
 				{
 					"chance": 25,
 					"efectos": [
-						"sangrado",
-						"herida"
+						"bleeding",
+						"wounded"
 					]
 				}
 			]
 		}
 	},
 	{
-		"id": "lanza",
+		"id": "spear",
 		"tipo": "ITEM",
 		"nombreComp": {
 			"nombre": "spear"
@@ -225,14 +225,14 @@
 				"min": 4,
 				"max": 9
 			},
-			"skill": "lanzas",
+			"skill": "spears",
 			"dosManos": true,
 			"alGolpear": [
 				{
 					"chance": 25,
 					"efectos": [
-						"sangrado",
-						"herida"
+						"bleeding",
+						"wounded"
 					]
 				}
 			]
@@ -246,15 +246,15 @@
 				{
 					"chance": 25,
 					"efectos": [
-						"sangrado",
-						"herida"
+						"bleeding",
+						"wounded"
 					]
 				}
 			]
 		}
 	},
 	{
-		"id": "arco_corto",
+		"id": "short_bow",
 		"tipo": "ITEM",
 		"nombreComp": {
 			"nombre": "short bow"
@@ -270,7 +270,7 @@
 				"min": 1,
 				"max": 2
 			},
-			"skill": "arcos",
+			"skill": "bows",
 			"dosManos": true,
 			"disparo": {
 				"daño": {
@@ -279,14 +279,14 @@
 				},
 				"alcance": 8,
 				"municion": [
-					"flecha"
+					"arrow"
 				],
 				"alGolpear": [
 					{
 						"chance": 30,
 						"efectos": [
-							"sangrado",
-							"herida"
+							"bleeding",
+							"wounded"
 						]
 					}
 				]
@@ -294,7 +294,7 @@
 		}
 	},
 	{
-		"id": "honda",
+		"id": "sling",
 		"tipo": "ITEM",
 		"nombreComp": {
 			"nombre": "sling"
@@ -310,7 +310,7 @@
 				"min": 1,
 				"max": 1
 			},
-			"skill": "arrojar",
+			"skill": "throwing",
 			"disparo": {
 				"daño": {
 					"min": 2,
@@ -318,13 +318,13 @@
 				},
 				"alcance": 6,
 				"municion": [
-					"piedra"
+					"stone"
 				]
 			}
 		}
 	},
 	{
-		"id": "armadura_cuero",
+		"id": "leather_armor",
 		"tipo": "ITEM",
 		"nombreComp": {
 			"nombre": "leather armor"
@@ -342,7 +342,7 @@
 		}
 	},
 	{
-		"id": "cota_malla",
+		"id": "chain_mail",
 		"tipo": "ITEM",
 		"nombreComp": {
 			"nombre": "chain mail"
@@ -371,7 +371,7 @@
 		}
 	},
 	{
-		"id": "bolsa_fibra",
+		"id": "fiber_sack",
 		"tipo": "ITEM",
 		"nombreComp": {
 			"nombre": "fiber sack"
@@ -394,7 +394,7 @@
 		}
 	},
 	{
-		"id": "mochila_cuero",
+		"id": "leather_backpack",
 		"tipo": "ITEM",
 		"nombreComp": {
 			"nombre": "leather backpack"
@@ -417,7 +417,7 @@
 		}
 	},
 	{
-		"id": "gorro_cuero",
+		"id": "leather_cap",
 		"tipo": "ITEM",
 		"nombreComp": {
 			"nombre": "leather cap"
@@ -434,7 +434,7 @@
 		}
 	},
 	{
-		"id": "botas_cuero",
+		"id": "leather_boots",
 		"tipo": "ITEM",
 		"nombreComp": {
 			"nombre": "leather boots"
@@ -451,7 +451,7 @@
 		}
 	},
 	{
-		"id": "pantalones_cuero",
+		"id": "leather_trousers",
 		"tipo": "ITEM",
 		"nombreComp": {
 			"nombre": "leather trousers"
@@ -468,7 +468,7 @@
 		}
 	},
 	{
-		"id": "abrigo_piel",
+		"id": "hide_coat",
 		"tipo": "ITEM",
 		"nombreComp": {
 			"nombre": "hide coat"
@@ -486,7 +486,7 @@
 		}
 	},
 	{
-		"id": "hueso",
+		"id": "bone",
 		"tipo": "ITEM",
 		"nombreComp": {
 			"nombre": "bone",
@@ -501,7 +501,7 @@
 		"valor": 1
 	},
 	{
-		"id": "pan",
+		"id": "bread",
 		"tipo": "ITEM",
 		"nombreComp": {
 			"nombre": "bread"
@@ -515,17 +515,17 @@
 		"usoComp": {
 			"verbo": "comer",
 			"efectos": [
-				"saciado"
+				"well_fed"
 			],
 			"alivia": {
-				"hambre": 300
+				"hunger": 300
 			},
 			"tiempo": 60
 		},
 		"perecedero": 432000
 	},
 	{
-		"id": "hierba_curativa",
+		"id": "healing_herb",
 		"tipo": "ITEM",
 		"nombreComp": {
 			"nombre": "healing herb",
@@ -541,12 +541,12 @@
 		"usoComp": {
 			"verbo": "comer",
 			"efectos": [
-				"regeneracion"
+				"regenerating"
 			]
 		}
 	},
 	{
-		"id": "pocion_curacion",
+		"id": "healing_potion",
 		"tipo": "ITEM",
 		"nombreComp": {
 			"nombre": "healing potion"
@@ -563,7 +563,7 @@
 		}
 	},
 	{
-		"id": "antidoto",
+		"id": "antidote",
 		"tipo": "ITEM",
 		"nombreComp": {
 			"nombre": "antidote"
@@ -577,13 +577,13 @@
 		"usoComp": {
 			"verbo": "beber",
 			"quitaEfectos": [
-				"veneno",
-				"intoxicacion"
+				"poisoned",
+				"sick"
 			]
 		}
 	},
 	{
-		"id": "pocion_respirar_agua",
+		"id": "water_breathing_potion",
 		"tipo": "ITEM",
 		"nombreComp": {
 			"nombre": "water-breathing potion"
@@ -597,12 +597,12 @@
 		"usoComp": {
 			"verbo": "beber",
 			"efectos": [
-				"respirar_agua"
+				"water_breathing"
 			]
 		}
 	},
 	{
-		"id": "tonico_amargo",
+		"id": "bitter_tonic",
 		"tipo": "ITEM",
 		"nombreComp": {
 			"nombre": "bitter tonic"
@@ -616,15 +616,15 @@
 		"usoComp": {
 			"verbo": "beber",
 			"quitaEfectos": [
-				"podredumbre"
+				"rotting"
 			],
 			"efectos": [
-				"fiebre_del_pantano"
+				"marsh_sick"
 			]
 		}
 	},
 	{
-		"id": "venda",
+		"id": "bandage",
 		"tipo": "ITEM",
 		"nombreComp": {
 			"nombre": "bandage",
@@ -640,12 +640,12 @@
 		"usoComp": {
 			"verbo": "usar",
 			"quitaEfectos": [
-				"sangrado"
+				"bleeding"
 			]
 		}
 	},
 	{
-		"id": "milenrama",
+		"id": "sprig_of_yarrow",
 		"tipo": "ITEM",
 		"nombreComp": {
 			"nombre": "sprig of yarrow",
@@ -662,15 +662,15 @@
 		"usoComp": {
 			"verbo": "comer",
 			"quitaEfectos": [
-				"herida",
-				"infeccion",
-				"septicemia",
-				"fiebre_de_tumba"
+				"wounded",
+				"infected",
+				"septic",
+				"feverish"
 			]
 		}
 	},
 	{
-		"id": "flecha",
+		"id": "arrow",
 		"tipo": "ITEM",
 		"nombreComp": {
 			"nombre": "arrow",
@@ -685,7 +685,7 @@
 		"valor": 1
 	},
 	{
-		"id": "moneda",
+		"id": "coin",
 		"tipo": "ITEM",
 		"nombreComp": {
 			"nombre": "coin",
@@ -700,7 +700,7 @@
 		"valor": 1
 	},
 	{
-		"id": "piedra",
+		"id": "stone",
 		"tipo": "ITEM",
 		"nombreComp": {
 			"nombre": "stone",
@@ -720,7 +720,7 @@
 		}
 	},
 	{
-		"id": "baya",
+		"id": "berry",
 		"tipo": "ITEM",
 		"nombreComp": {
 			"nombre": "berry",
@@ -736,15 +736,15 @@
 			"verbo": "comer",
 			"curacion": 1,
 			"alivia": {
-				"hambre": 15,
-				"sed": 5
+				"hunger": 15,
+				"thirst": 5
 			},
 			"tiempo": 5
 		},
 		"perecedero": 259200
 	},
 	{
-		"id": "frasco_agua",
+		"id": "flask_of_water",
 		"tipo": "ITEM",
 		"nombreComp": {
 			"nombre": "flask of water",
@@ -760,13 +760,13 @@
 		"usoComp": {
 			"verbo": "beber",
 			"alivia": {
-				"sed": 240
+				"thirst": 240
 			},
 			"tiempo": 10
 		}
 	},
 	{
-		"id": "antorcha",
+		"id": "torch",
 		"tipo": "ITEM",
 		"nombreComp": {
 			"nombre": "torch",
@@ -785,7 +785,7 @@
 		}
 	},
 	{
-		"id": "farol",
+		"id": "lantern",
 		"tipo": "ITEM",
 		"nombreComp": {
 			"nombre": "lantern"
@@ -799,11 +799,11 @@
 		"luzComp": {
 			"radio": 7,
 			"duracion": 14400,
-			"recarga": "aceite"
+			"recarga": "flask_of_lamp_oil"
 		}
 	},
 	{
-		"id": "aceite",
+		"id": "flask_of_lamp_oil",
 		"tipo": "ITEM",
 		"nombreComp": {
 			"nombre": "flask of lamp oil",
@@ -818,7 +818,7 @@
 		"valor": 5
 	},
 	{
-		"id": "yesquero",
+		"id": "tinderbox",
 		"tipo": "ITEM",
 		"nombreComp": {
 			"nombre": "tinderbox"
@@ -834,7 +834,7 @@
 		"valor": 6
 	},
 	{
-		"id": "pico",
+		"id": "pickaxe",
 		"tipo": "ITEM",
 		"nombreComp": {
 			"nombre": "pickaxe"
@@ -853,12 +853,12 @@
 				"min": 2,
 				"max": 7
 			},
-			"skill": "contundentes",
+			"skill": "blunt_weapons",
 			"dosManos": true
 		}
 	},
 	{
-		"id": "pala",
+		"id": "shovel",
 		"tipo": "ITEM",
 		"nombreComp": {
 			"nombre": "shovel"
@@ -877,12 +877,12 @@
 				"min": 1,
 				"max": 4
 			},
-			"skill": "contundentes",
+			"skill": "blunt_weapons",
 			"dosManos": true
 		}
 	},
 	{
-		"id": "llave_mausoleo",
+		"id": "mausoleum_key",
 		"tipo": "ITEM",
 		"nombreComp": {
 			"nombre": "mausoleum key"
@@ -894,7 +894,7 @@
 		"peso": 0.05
 	},
 	{
-		"id": "llave_bandidos",
+		"id": "iron_key",
 		"tipo": "ITEM",
 		"nombreComp": {
 			"nombre": "iron key"
@@ -906,7 +906,7 @@
 		"peso": 0.05
 	},
 	{
-		"id": "ganzua",
+		"id": "lockpick",
 		"tipo": "ITEM",
 		"nombreComp": {
 			"nombre": "lockpick",
@@ -924,7 +924,7 @@
 		}
 	},
 	{
-		"id": "pata_de_cabra",
+		"id": "crowbar",
 		"tipo": "ITEM",
 		"nombreComp": {
 			"nombre": "crowbar"
@@ -943,11 +943,11 @@
 				"min": 2,
 				"max": 5
 			},
-			"skill": "contundentes"
+			"skill": "blunt_weapons"
 		}
 	},
 	{
-		"id": "tronco",
+		"id": "log",
 		"tipo": "ITEM",
 		"nombreComp": {
 			"nombre": "log",
@@ -962,7 +962,7 @@
 		"valor": 3
 	},
 	{
-		"id": "rama",
+		"id": "branch",
 		"tipo": "ITEM",
 		"nombreComp": {
 			"nombre": "branch",
@@ -976,7 +976,7 @@
 		"apilable": true
 	},
 	{
-		"id": "fibra",
+		"id": "plant_fiber",
 		"tipo": "ITEM",
 		"nombreComp": {
 			"nombre": "plant fiber",
@@ -990,7 +990,7 @@
 		"apilable": true
 	},
 	{
-		"id": "mineral_hierro",
+		"id": "chunk_of_iron_ore",
 		"tipo": "ITEM",
 		"nombreComp": {
 			"nombre": "chunk of iron ore",
@@ -1005,8 +1005,8 @@
 		"valor": 4
 	},
 	{
-		"id": "cadaver_conejo",
-		"copiaDe": "cadaver",
+		"id": "rabbit_corpse",
+		"copiaDe": "corpse",
 		"nombreComp": {
 			"nombre": "rabbit corpse"
 		},
@@ -1025,19 +1025,19 @@
 			"tiempo": 300,
 			"da": [
 				{
-					"id": "carne_cruda",
+					"id": "chunk_of_raw_meat",
 					"cantidad": 1
 				},
 				{
-					"id": "hueso",
+					"id": "bone",
 					"cantidad": 1
 				}
 			]
 		}
 	},
 	{
-		"id": "cadaver_pez",
-		"copiaDe": "cadaver",
+		"id": "dead_fish",
+		"copiaDe": "corpse",
 		"nombreComp": {
 			"nombre": "dead fish"
 		},
@@ -1056,15 +1056,15 @@
 			"tiempo": 120,
 			"da": [
 				{
-					"id": "carne_cruda",
+					"id": "chunk_of_raw_meat",
 					"cantidad": 1
 				}
 			]
 		}
 	},
 	{
-		"id": "cadaver_ciervo",
-		"copiaDe": "cadaver",
+		"id": "deer_corpse",
+		"copiaDe": "corpse",
 		"nombreComp": {
 			"nombre": "deer corpse"
 		},
@@ -1083,18 +1083,18 @@
 			"tiempo": 1800,
 			"da": [
 				{
-					"id": "carne_cruda",
+					"id": "chunk_of_raw_meat",
 					"cantidad": {
 						"min": 6,
 						"max": 9
 					}
 				},
 				{
-					"id": "cuero",
+					"id": "hide",
 					"cantidad": 2
 				},
 				{
-					"id": "hueso",
+					"id": "bone",
 					"cantidad": {
 						"min": 3,
 						"max": 5
@@ -1104,8 +1104,8 @@
 		}
 	},
 	{
-		"id": "cadaver_jabali",
-		"copiaDe": "cadaver",
+		"id": "boar_corpse",
+		"copiaDe": "corpse",
 		"nombreComp": {
 			"nombre": "boar corpse"
 		},
@@ -1124,18 +1124,18 @@
 			"tiempo": 1800,
 			"da": [
 				{
-					"id": "carne_cruda",
+					"id": "chunk_of_raw_meat",
 					"cantidad": {
 						"min": 7,
 						"max": 10
 					}
 				},
 				{
-					"id": "cuero",
+					"id": "hide",
 					"cantidad": 2
 				},
 				{
-					"id": "hueso",
+					"id": "bone",
 					"cantidad": {
 						"min": 3,
 						"max": 5
@@ -1145,8 +1145,8 @@
 		}
 	},
 	{
-		"id": "cadaver_lobo",
-		"copiaDe": "cadaver",
+		"id": "wolf_corpse",
+		"copiaDe": "corpse",
 		"nombreComp": {
 			"nombre": "wolf corpse"
 		},
@@ -1165,18 +1165,18 @@
 			"tiempo": 1200,
 			"da": [
 				{
-					"id": "carne_cruda",
+					"id": "chunk_of_raw_meat",
 					"cantidad": {
 						"min": 3,
 						"max": 5
 					}
 				},
 				{
-					"id": "cuero",
+					"id": "hide",
 					"cantidad": 1
 				},
 				{
-					"id": "hueso",
+					"id": "bone",
 					"cantidad": {
 						"min": 2,
 						"max": 3
@@ -1186,8 +1186,8 @@
 		}
 	},
 	{
-		"id": "cadaver_oso",
-		"copiaDe": "cadaver",
+		"id": "bear_corpse",
+		"copiaDe": "corpse",
 		"nombreComp": {
 			"nombre": "bear corpse"
 		},
@@ -1206,21 +1206,21 @@
 			"tiempo": 3600,
 			"da": [
 				{
-					"id": "carne_cruda",
+					"id": "chunk_of_raw_meat",
 					"cantidad": {
 						"min": 15,
 						"max": 20
 					}
 				},
 				{
-					"id": "cuero",
+					"id": "hide",
 					"cantidad": {
 						"min": 3,
 						"max": 4
 					}
 				},
 				{
-					"id": "hueso",
+					"id": "bone",
 					"cantidad": {
 						"min": 6,
 						"max": 8
@@ -1230,8 +1230,8 @@
 		}
 	},
 	{
-		"id": "cadaver_goblin",
-		"copiaDe": "cadaver",
+		"id": "goblin_corpse",
+		"copiaDe": "corpse",
 		"nombreComp": {
 			"nombre": "goblin corpse"
 		},
@@ -1242,8 +1242,8 @@
 		"peso": 30
 	},
 	{
-		"id": "cadaver_zombi",
-		"copiaDe": "cadaver",
+		"id": "zombie_corpse",
+		"copiaDe": "corpse",
 		"nombreComp": {
 			"nombre": "zombie corpse"
 		},
@@ -1254,7 +1254,7 @@
 		"peso": 60
 	},
 	{
-		"id": "carne_cruda",
+		"id": "chunk_of_raw_meat",
 		"tipo": "ITEM",
 		"nombreComp": {
 			"nombre": "chunk of raw meat",
@@ -1270,14 +1270,14 @@
 		"usoComp": {
 			"verbo": "comer",
 			"alivia": {
-				"hambre": 120
+				"hunger": 120
 			},
 			"tiempo": 60
 		},
 		"perecedero": 86400
 	},
 	{
-		"id": "cuero",
+		"id": "hide",
 		"tipo": "ITEM",
 		"nombreComp": {
 			"nombre": "hide",
@@ -1292,7 +1292,7 @@
 		"valor": 6
 	},
 	{
-		"id": "cuchillo_piedra",
+		"id": "stone_knife",
 		"tipo": "ITEM",
 		"nombreComp": {
 			"nombre": "stone knife",
@@ -1312,20 +1312,20 @@
 				"min": 1,
 				"max": 4
 			},
-			"skill": "armas_cortas",
+			"skill": "short_blades",
 			"alGolpear": [
 				{
 					"chance": 10,
 					"efectos": [
-						"sangrado",
-						"herida"
+						"bleeding",
+						"wounded"
 					]
 				}
 			]
 		}
 	},
 	{
-		"id": "hacha_piedra",
+		"id": "stone_axe",
 		"tipo": "ITEM",
 		"nombreComp": {
 			"nombre": "stone axe",
@@ -1346,7 +1346,7 @@
 				"min": 2,
 				"max": 6
 			},
-			"skill": "hachas",
+			"skill": "axes",
 			"modificadores": [
 				{
 					"stat": "punteria",
@@ -1358,15 +1358,15 @@
 				{
 					"chance": 15,
 					"efectos": [
-						"sangrado",
-						"herida"
+						"bleeding",
+						"wounded"
 					]
 				}
 			]
 		}
 	},
 	{
-		"id": "carne_asada",
+		"id": "piece_of_roasted_meat",
 		"tipo": "ITEM",
 		"nombreComp": {
 			"nombre": "piece of roasted meat",
@@ -1383,14 +1383,14 @@
 			"verbo": "comer",
 			"curacion": 1,
 			"alivia": {
-				"hambre": 240
+				"hunger": 240
 			},
 			"tiempo": 60
 		},
 		"perecedero": 259200
 	},
 	{
-		"id": "cataplasma_milenrama",
+		"id": "yarrow_poultice",
 		"tipo": "ITEM",
 		"nombreComp": {
 			"nombre": "yarrow poultice",
@@ -1406,18 +1406,18 @@
 		"usoComp": {
 			"verbo": "usar",
 			"quitaEfectos": [
-				"sangrado",
-				"herida",
-				"infeccion"
+				"bleeding",
+				"wounded",
+				"infected"
 			],
 			"efectos": [
-				"regeneracion"
+				"regenerating"
 			]
 		},
 		"perecedero": 172800
 	},
 	{
-		"id": "libro_flecheria",
+		"id": "fletchers_handbook",
 		"tipo": "ITEM",
 		"nombreComp": {
 			"nombre": "fletcher's handbook",
@@ -1431,14 +1431,14 @@
 		"valor": 50,
 		"lecturaComp": {
 			"recetas": [
-				"flechas",
-				"arco_corto"
+				"arrows",
+				"short_bow"
 			],
 			"tiempo": 3600
 		}
 	},
 	{
-		"id": "libro_herbolaria",
+		"id": "herbal",
 		"tipo": "ITEM",
 		"nombreComp": {
 			"nombre": "herbal",
@@ -1452,13 +1452,13 @@
 		"valor": 50,
 		"lecturaComp": {
 			"recetas": [
-				"cataplasma_milenrama"
+				"yarrow_poultice"
 			],
 			"tiempo": 1800
 		}
 	},
 	{
-		"id": "patron_armadura_cuero",
+		"id": "leather_armor_pattern",
 		"tipo": "ITEM",
 		"nombreComp": {
 			"nombre": "leather armor pattern",
@@ -1472,14 +1472,14 @@
 		"valor": 30,
 		"lecturaComp": {
 			"recetas": [
-				"armadura_cuero"
+				"leather_armor"
 			],
 			"tiempo": 1200,
 			"soloDibujos": true
 		}
 	},
 	{
-		"id": "grimorio_elementos",
+		"id": "tome_of_the_elements",
 		"tipo": "ITEM",
 		"nombreComp": {
 			"nombre": "tome of the elements",
@@ -1493,17 +1493,17 @@
 		"valor": 150,
 		"lecturaComp": {
 			"hechizos": [
-				"luz",
-				"chispa",
-				"dardo_de_fuego",
-				"rafaga_de_escarcha",
-				"calor_interior"
+				"light",
+				"kindle",
+				"fire_dart",
+				"frost_blast",
+				"inner_warmth"
 			],
 			"tiempo": 7200
 		}
 	},
 	{
-		"id": "grimorio_mente",
+		"id": "book_of_the_mind",
 		"tipo": "ITEM",
 		"nombreComp": {
 			"nombre": "book of the mind",
@@ -1517,15 +1517,15 @@
 		"valor": 150,
 		"lecturaComp": {
 			"hechizos": [
-				"ojos_de_gato",
-				"aturdir",
-				"romper_sello"
+				"cats_eyes",
+				"daze",
+				"break_seal"
 			],
 			"tiempo": 7200
 		}
 	},
 	{
-		"id": "grimorio_tierra",
+		"id": "book_of_stone",
 		"tipo": "ITEM",
 		"nombreComp": {
 			"nombre": "book of stone",
@@ -1539,16 +1539,16 @@
 		"valor": 150,
 		"lecturaComp": {
 			"hechizos": [
-				"piel_de_piedra",
-				"moldear_tierra",
-				"temblor",
-				"moldear_piedra"
+				"stoneskin",
+				"shape_earth",
+				"tremor",
+				"shape_stone"
 			],
 			"tiempo": 7200
 		}
 	},
 	{
-		"id": "grimorio_sombra",
+		"id": "black_grimoire",
 		"tipo": "ITEM",
 		"nombreComp": {
 			"nombre": "black grimoire",
@@ -1562,15 +1562,15 @@
 		"valor": 150,
 		"lecturaComp": {
 			"hechizos": [
-				"debilitar",
-				"toque_marchito",
-				"velo_de_sombras"
+				"enfeeble",
+				"withering_touch",
+				"shadow_veil"
 			],
 			"tiempo": 7200
 		}
 	},
 	{
-		"id": "martillo_piedra",
+		"id": "stone_hammer",
 		"tipo": "ITEM",
 		"nombreComp": {
 			"nombre": "stone hammer",
@@ -1590,11 +1590,11 @@
 				"min": 1,
 				"max": 4
 			},
-			"skill": "contundentes"
+			"skill": "blunt_weapons"
 		}
 	},
 	{
-		"id": "martillo",
+		"id": "hammer",
 		"tipo": "ITEM",
 		"nombreComp": {
 			"nombre": "hammer",
@@ -1614,11 +1614,11 @@
 				"min": 2,
 				"max": 5
 			},
-			"skill": "contundentes"
+			"skill": "blunt_weapons"
 		}
 	},
 	{
-		"id": "lingote_hierro",
+		"id": "iron_ingot",
 		"tipo": "ITEM",
 		"nombreComp": {
 			"nombre": "iron ingot",
@@ -1633,7 +1633,7 @@
 		"valor": 10
 	},
 	{
-		"id": "clavo",
+		"id": "nail",
 		"tipo": "ITEM",
 		"nombreComp": {
 			"nombre": "nail",
@@ -1648,7 +1648,7 @@
 		"valor": 1
 	},
 	{
-		"id": "pergamino",
+		"id": "scroll",
 		"abstracto": true,
 		"tipo": "ITEM",
 		"nombreComp": {
@@ -1662,223 +1662,223 @@
 		"apilable": true
 	},
 	{
-		"id": "pergamino_luz",
-		"copiaDe": "pergamino",
+		"id": "scroll_of_light",
+		"copiaDe": "scroll",
 		"nombreComp": {
 			"nombre": "scroll of light",
 			"plural": "scrolls of light"
 		},
 		"valor": 10,
 		"pergaminoComp": {
-			"hechizo": "luz"
+			"hechizo": "light"
 		}
 	},
 	{
-		"id": "pergamino_chispa",
-		"copiaDe": "pergamino",
+		"id": "scroll_of_kindle",
+		"copiaDe": "scroll",
 		"nombreComp": {
 			"nombre": "scroll of kindle",
 			"plural": "scrolls of kindle"
 		},
 		"valor": 15,
 		"pergaminoComp": {
-			"hechizo": "chispa"
+			"hechizo": "kindle"
 		}
 	},
 	{
-		"id": "pergamino_dardo_de_fuego",
-		"copiaDe": "pergamino",
+		"id": "scroll_of_fire_dart",
+		"copiaDe": "scroll",
 		"nombreComp": {
 			"nombre": "scroll of fire dart",
 			"plural": "scrolls of fire dart"
 		},
 		"valor": 25,
 		"pergaminoComp": {
-			"hechizo": "dardo_de_fuego"
+			"hechizo": "fire_dart"
 		}
 	},
 	{
-		"id": "pergamino_rafaga_de_escarcha",
-		"copiaDe": "pergamino",
+		"id": "scroll_of_frost_blast",
+		"copiaDe": "scroll",
 		"nombreComp": {
 			"nombre": "scroll of frost blast",
 			"plural": "scrolls of frost blast"
 		},
 		"valor": 35,
 		"pergaminoComp": {
-			"hechizo": "rafaga_de_escarcha"
+			"hechizo": "frost_blast"
 		}
 	},
 	{
-		"id": "pergamino_curar_heridas",
-		"copiaDe": "pergamino",
+		"id": "scroll_of_mend_wounds",
+		"copiaDe": "scroll",
 		"nombreComp": {
 			"nombre": "scroll of mend wounds",
 			"plural": "scrolls of mend wounds"
 		},
 		"valor": 20,
 		"pergaminoComp": {
-			"hechizo": "curar_heridas"
+			"hechizo": "mend_wounds"
 		}
 	},
 	{
-		"id": "pergamino_purificar",
-		"copiaDe": "pergamino",
+		"id": "scroll_of_cleanse",
+		"copiaDe": "scroll",
 		"nombreComp": {
 			"nombre": "scroll of cleanse",
 			"plural": "scrolls of cleanse"
 		},
 		"valor": 30,
 		"pergaminoComp": {
-			"hechizo": "purificar"
+			"hechizo": "cleanse"
 		}
 	},
 	{
-		"id": "pergamino_ojos_de_gato",
-		"copiaDe": "pergamino",
+		"id": "scroll_of_cats_eyes",
+		"copiaDe": "scroll",
 		"nombreComp": {
 			"nombre": "scroll of cat's eyes",
 			"plural": "scrolls of cat's eyes"
 		},
 		"valor": 20,
 		"pergaminoComp": {
-			"hechizo": "ojos_de_gato"
+			"hechizo": "cats_eyes"
 		}
 	},
 	{
-		"id": "pergamino_aturdir",
-		"copiaDe": "pergamino",
+		"id": "scroll_of_daze",
+		"copiaDe": "scroll",
 		"nombreComp": {
 			"nombre": "scroll of daze",
 			"plural": "scrolls of daze"
 		},
 		"valor": 25,
 		"pergaminoComp": {
-			"hechizo": "aturdir"
+			"hechizo": "daze"
 		}
 	},
 	{
-		"id": "pergamino_piel_de_piedra",
-		"copiaDe": "pergamino",
+		"id": "scroll_of_stoneskin",
+		"copiaDe": "scroll",
 		"nombreComp": {
 			"nombre": "scroll of stoneskin",
 			"plural": "scrolls of stoneskin"
 		},
 		"valor": 25,
 		"pergaminoComp": {
-			"hechizo": "piel_de_piedra"
+			"hechizo": "stoneskin"
 		}
 	},
 	{
-		"id": "pergamino_moldear_tierra",
-		"copiaDe": "pergamino",
+		"id": "scroll_of_shape_earth",
+		"copiaDe": "scroll",
 		"nombreComp": {
 			"nombre": "scroll of shape earth",
 			"plural": "scrolls of shape earth"
 		},
 		"valor": 30,
 		"pergaminoComp": {
-			"hechizo": "moldear_tierra"
+			"hechizo": "shape_earth"
 		}
 	},
 	{
-		"id": "pergamino_temblor",
-		"copiaDe": "pergamino",
+		"id": "scroll_of_tremor",
+		"copiaDe": "scroll",
 		"nombreComp": {
 			"nombre": "scroll of tremor",
 			"plural": "scrolls of tremor"
 		},
 		"valor": 40,
 		"pergaminoComp": {
-			"hechizo": "temblor"
+			"hechizo": "tremor"
 		}
 	},
 	{
-		"id": "pergamino_debilitar",
-		"copiaDe": "pergamino",
+		"id": "scroll_of_enfeeble",
+		"copiaDe": "scroll",
 		"nombreComp": {
 			"nombre": "scroll of enfeeble",
 			"plural": "scrolls of enfeeble"
 		},
 		"valor": 25,
 		"pergaminoComp": {
-			"hechizo": "debilitar"
+			"hechizo": "enfeeble"
 		}
 	},
 	{
-		"id": "pergamino_velo_de_sombras",
-		"copiaDe": "pergamino",
+		"id": "scroll_of_shadow_veil",
+		"copiaDe": "scroll",
 		"nombreComp": {
 			"nombre": "scroll of shadow veil",
 			"plural": "scrolls of shadow veil"
 		},
 		"valor": 25,
 		"pergaminoComp": {
-			"hechizo": "velo_de_sombras"
+			"hechizo": "shadow_veil"
 		}
 	},
 	{
-		"id": "pergamino_toque_marchito",
-		"copiaDe": "pergamino",
+		"id": "scroll_of_withering_touch",
+		"copiaDe": "scroll",
 		"nombreComp": {
 			"nombre": "scroll of withering touch",
 			"plural": "scrolls of withering touch"
 		},
 		"valor": 20,
 		"pergaminoComp": {
-			"hechizo": "toque_marchito"
+			"hechizo": "withering_touch"
 		}
 	},
 	{
-		"id": "pergamino_calor_interior",
-		"copiaDe": "pergamino",
+		"id": "scroll_of_inner_warmth",
+		"copiaDe": "scroll",
 		"nombreComp": {
 			"nombre": "scroll of inner warmth",
 			"plural": "scrolls of inner warmth"
 		},
 		"valor": 25,
 		"pergaminoComp": {
-			"hechizo": "calor_interior"
+			"hechizo": "inner_warmth"
 		}
 	},
 	{
-		"id": "pergamino_respirar_bajo_el_agua",
-		"copiaDe": "pergamino",
+		"id": "scroll_of_water_breathing",
+		"copiaDe": "scroll",
 		"nombreComp": {
 			"nombre": "scroll of water breathing",
 			"plural": "scrolls of water breathing"
 		},
 		"valor": 30,
 		"pergaminoComp": {
-			"hechizo": "respirar_bajo_el_agua"
+			"hechizo": "water_breathing"
 		}
 	},
 	{
-		"id": "pergamino_romper_sello",
-		"copiaDe": "pergamino",
+		"id": "scroll_of_break_seal",
+		"copiaDe": "scroll",
 		"nombreComp": {
 			"nombre": "scroll of break seal",
 			"plural": "scrolls of break seal"
 		},
 		"valor": 45,
 		"pergaminoComp": {
-			"hechizo": "romper_sello"
+			"hechizo": "break_seal"
 		}
 	},
 	{
-		"id": "pergamino_moldear_piedra",
-		"copiaDe": "pergamino",
+		"id": "scroll_of_shape_stone",
+		"copiaDe": "scroll",
 		"nombreComp": {
 			"nombre": "scroll of shape stone",
 			"plural": "scrolls of shape stone"
 		},
 		"valor": 60,
 		"pergaminoComp": {
-			"hechizo": "moldear_piedra"
+			"hechizo": "shape_stone"
 		}
 	},
 	{
-		"id": "anillo_profundidades",
+		"id": "ring_of_the_depths",
 		"tipo": "ITEM",
 		"nombreComp": {
 			"nombre": "ring of the depths"
@@ -1892,12 +1892,12 @@
 		"armaduraComp": {
 			"ranura": "anillo",
 			"concede": [
-				"respirar_agua"
+				"water_breathing"
 			]
 		}
 	},
 	{
-		"id": "anillo_fuerza",
+		"id": "ring_of_strength",
 		"tipo": "ITEM",
 		"nombreComp": {
 			"nombre": "ring of strength"
@@ -1920,7 +1920,7 @@
 		}
 	},
 	{
-		"id": "anillo_proteccion",
+		"id": "ring_of_protection",
 		"tipo": "ITEM",
 		"nombreComp": {
 			"nombre": "ring of protection"
@@ -1937,7 +1937,7 @@
 		}
 	},
 	{
-		"id": "amuleto_arcano",
+		"id": "arcane_amulet",
 		"tipo": "ITEM",
 		"nombreComp": {
 			"nombre": "arcane amulet"
@@ -1965,7 +1965,7 @@
 		}
 	},
 	{
-		"id": "amuleto_buho",
+		"id": "owl_amulet",
 		"tipo": "ITEM",
 		"nombreComp": {
 			"nombre": "owl amulet"
@@ -1988,7 +1988,7 @@
 		}
 	},
 	{
-		"id": "amuleto_calor",
+		"id": "amulet_of_warmth",
 		"tipo": "ITEM",
 		"nombreComp": {
 			"nombre": "amulet of warmth"
@@ -2005,7 +2005,7 @@
 		}
 	},
 	{
-		"id": "espada_escarcha",
+		"id": "frost_blade",
 		"tipo": "ITEM",
 		"nombreComp": {
 			"nombre": "frost blade"
@@ -2024,26 +2024,26 @@
 				"min": 3,
 				"max": 7
 			},
-			"skill": "armas_cortas",
+			"skill": "short_blades",
 			"alGolpear": [
 				{
 					"chance": 35,
 					"efectos": [
-						"helado"
+						"frost_chilled"
 					]
 				},
 				{
 					"chance": 25,
 					"efectos": [
-						"sangrado",
-						"herida"
+						"bleeding",
+						"wounded"
 					]
 				}
 			]
 		}
 	},
 	{
-		"id": "espada_llameante",
+		"id": "flame_sword",
 		"tipo": "ITEM",
 		"nombreComp": {
 			"nombre": "flame sword"
@@ -2062,29 +2062,29 @@
 				"min": 3,
 				"max": 8
 			},
-			"skill": "armas_largas",
+			"skill": "long_blades",
 			"alGolpear": [
 				{
 					"chance": 25,
 					"efectos": [
-						"quemado"
+						"burning"
 					]
 				},
 				{
 					"chance": 30,
 					"efectos": [
-						"sangrado",
-						"herida"
+						"bleeding",
+						"wounded"
 					]
 				}
 			],
 			"concede": [
-				"luz_magica"
+				"magic_light"
 			]
 		}
 	},
 	{
-		"id": "daga_venenosa",
+		"id": "venom_dagger",
 		"tipo": "ITEM",
 		"nombreComp": {
 			"nombre": "venom dagger"
@@ -2103,19 +2103,19 @@
 				"min": 2,
 				"max": 6
 			},
-			"skill": "armas_cortas",
+			"skill": "short_blades",
 			"alGolpear": [
 				{
 					"chance": 30,
 					"efectos": [
-						"veneno"
+						"poisoned"
 					]
 				},
 				{
 					"chance": 20,
 					"efectos": [
-						"sangrado",
-						"herida"
+						"bleeding",
+						"wounded"
 					]
 				}
 			]
@@ -2129,14 +2129,14 @@
 				{
 					"chance": 30,
 					"efectos": [
-						"veneno"
+						"poisoned"
 					]
 				}
 			]
 		}
 	},
 	{
-		"id": "baston_arcano",
+		"id": "arcane_staff",
 		"tipo": "ITEM",
 		"nombreComp": {
 			"nombre": "arcane staff"
@@ -2152,7 +2152,7 @@
 				"min": 2,
 				"max": 5
 			},
-			"skill": "contundentes",
+			"skill": "blunt_weapons",
 			"dosManos": true,
 			"modificadores": [
 				{
@@ -2169,7 +2169,7 @@
 		}
 	},
 	{
-		"id": "pico_runico",
+		"id": "runic_pickaxe",
 		"tipo": "ITEM",
 		"nombreComp": {
 			"nombre": "runic pickaxe"
@@ -2188,12 +2188,12 @@
 				"min": 2,
 				"max": 7
 			},
-			"skill": "contundentes",
+			"skill": "blunt_weapons",
 			"dosManos": true
 		}
 	},
 	{
-		"id": "hongo_luminoso",
+		"id": "glowcap",
 		"tipo": "ITEM",
 		"nombreComp": {
 			"nombre": "glowcap",
@@ -2209,7 +2209,7 @@
 		"perecedero": 432000
 	},
 	{
-		"id": "raiz_amarga",
+		"id": "bitterroot",
 		"tipo": "ITEM",
 		"nombreComp": {
 			"nombre": "bitterroot",
@@ -2225,7 +2225,7 @@
 		"perecedero": 864000
 	},
 	{
-		"id": "alga",
+		"id": "strand_of_waterweed",
 		"tipo": "ITEM",
 		"nombreComp": {
 			"nombre": "strand of waterweed",
@@ -2241,7 +2241,7 @@
 		"perecedero": 259200
 	},
 	{
-		"id": "flor_escarcha",
+		"id": "frostbloom",
 		"tipo": "ITEM",
 		"nombreComp": {
 			"nombre": "frostbloom",
@@ -2257,7 +2257,7 @@
 		"perecedero": 432000
 	},
 	{
-		"id": "pocion_mana",
+		"id": "mana_potion",
 		"tipo": "ITEM",
 		"nombreComp": {
 			"nombre": "mana potion"
@@ -2274,7 +2274,7 @@
 		}
 	},
 	{
-		"id": "pocion_calor",
+		"id": "warming_draught",
 		"tipo": "ITEM",
 		"nombreComp": {
 			"nombre": "warming draught"
@@ -2288,12 +2288,12 @@
 		"usoComp": {
 			"verbo": "beber",
 			"efectos": [
-				"calor_interior"
+				"inner_warmth"
 			]
 		}
 	},
 	{
-		"id": "notas_alquimista",
+		"id": "alchemists_notes",
 		"tipo": "ITEM",
 		"nombreComp": {
 			"nombre": "alchemist's notes",
@@ -2307,13 +2307,13 @@
 		"valor": 60,
 		"lecturaComp": {
 			"recetas": [
-				"mesa_alquimia",
-				"pocion_curacion",
-				"antidoto",
-				"tonico_amargo",
-				"pocion_mana",
-				"pocion_calor",
-				"pocion_respirar_agua"
+				"alchemy_bench",
+				"healing_potion",
+				"antidote",
+				"bitter_tonic",
+				"mana_potion",
+				"warming_draught",
+				"water_breathing_potion"
 			],
 			"tiempo": 3600
 		}

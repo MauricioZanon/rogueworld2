@@ -35,8 +35,8 @@ const primero = (): number => 0;
 describe('lo que el personaje recibe (CRP)', () => {
 
 	test('los atributos | son la base, sin marca de cambio, y la vida empieza en la máxima', () => {
-		const jugador = EntidadFactory.crearEntidad('jugador', { atributos: { STR: 2, CON: 2 } });
-		const normal = EntidadFactory.crearEntidad('jugador');
+		const jugador = EntidadFactory.crearEntidad('player', { atributos: { STR: 2, CON: 2 } });
+		const normal = EntidadFactory.crearEntidad('player');
 
 		expect(Stats.valor(jugador, 'STR')).toBe(12);
 		expect(describirStat(jugador, 'STR')).toBe('Strength 12: base 12');
@@ -46,40 +46,40 @@ describe('lo que el personaje recibe (CRP)', () => {
 	});
 
 	test('un elfo cazador | arcos 2, el arco puesto, las flechas y la receta sin aprenderla', () => {
-		const jugador = EntidadFactory.crearEntidad('jugador', { raza: 'elfo', trasfondo: 'cazador' });
+		const jugador = EntidadFactory.crearEntidad('player', { raza: 'elf', trasfondo: 'hunter' });
 
-		expect(Skills.nivel(jugador, 'arcos')).toBe(2);
-		expect(itemEn(jugador, 'manoPrincipal')?.id).toBe('arco_corto');
-		expect(jugador.inventarioComp.items.find((item) => item.id === 'flecha')?.cantidad).toBe(20);
-		expect(jugador.inventarioComp.items.map((item) => item.id)).toEqual(expect.arrayContaining(['pan', 'cuchillo_piedra']));
-		expect(conoceReceta(jugador, RegistroDeRecetas.obtener('flechas'))).toBe(true);
+		expect(Skills.nivel(jugador, 'bows')).toBe(2);
+		expect(itemEn(jugador, 'manoPrincipal')?.id).toBe('short_bow');
+		expect(jugador.inventarioComp.items.find((item) => item.id === 'arrow')?.cantidad).toBe(20);
+		expect(jugador.inventarioComp.items.map((item) => item.id)).toEqual(expect.arrayContaining(['bread', 'stone_knife']));
+		expect(conoceReceta(jugador, RegistroDeRecetas.obtener('arrows'))).toBe(true);
 		expect(jugador.recetasAprendidas).toEqual([]);
 	});
 
 	test('el nombre | queda en el actor', () => {
-		expect(EntidadFactory.crearEntidad('jugador', { nombre: 'Aldric' }).nombrePropio).toBe('Aldric');
+		expect(EntidadFactory.crearEntidad('player', { nombre: 'Aldric' }).nombrePropio).toBe('Aldric');
 	});
 
 	test('un atributo desconocido o un trasfondo que no existe | error al crearlo', () => {
-		expect(() => EntidadFactory.crearEntidad('jugador', { atributos: { LUCK: 1 } as never })).toThrow('Atributo desconocido: LUCK');
-		expect(() => EntidadFactory.crearEntidad('jugador', { trasfondo: 'pirata' })).toThrow('Trasfondo desconocido: pirata');
+		expect(() => EntidadFactory.crearEntidad('player', { atributos: { LUCK: 1 } as never })).toThrow('Atributo desconocido: LUCK');
+		expect(() => EntidadFactory.crearEntidad('player', { trasfondo: 'pirata' })).toThrow('Trasfondo desconocido: pirata');
 	});
 
 	test('guardar y cargar | conserva el nombre, el trasfondo, sus recetas, los atributos y sus stats', () => {
 		Mapa.reiniciar();
-		const jugador = EntidadFactory.crearEntidad('jugador', { raza: 'enano', trasfondo: 'herrero', atributos: { STR: 3, INT: -1 }, nombre: 'Dagny' });
+		const jugador = EntidadFactory.crearEntidad('player', { raza: 'dwarf', trasfondo: 'smith', atributos: { STR: 3, INT: -1 }, nombre: 'Dagny' });
 
 		const cargado = deserializar(JSON.parse(JSON.stringify(serializar(jugador))));
 
 		expect(cargado.nombrePropio).toBe('Dagny');
-		expect(cargado.trasfondo).toBe('herrero');
+		expect(cargado.trasfondo).toBe('smith');
 		expect(cargado.atributos).toEqual({ STR: 3, INT: -1 });
 		expect(Stats.valor(cargado, 'STR')).toBe(Stats.valor(jugador, 'STR'));
-		expect(conoceReceta(cargado, RegistroDeRecetas.obtener('pico'))).toBe(true);
+		expect(conoceReceta(cargado, RegistroDeRecetas.obtener('pickaxe'))).toBe(true);
 	});
 
 	test('cargar con un trasfondo que ya no existe | error que lo nombra', () => {
-		const datos = { ...serializar(EntidadFactory.crearEntidad('jugador', { trasfondo: 'cazador' })), trasfondo: 'pirata' };
+		const datos = { ...serializar(EntidadFactory.crearEntidad('player', { trasfondo: 'hunter' })), trasfondo: 'pirata' };
 
 		expect(() => deserializar(datos)).toThrow(/actor \d+.*pirata/);
 	});
@@ -90,10 +90,10 @@ describe('crear: puntos y atributos (CRC-1, CRC-2, CRC-3)', () => {
 
 	test('los puntos | 6 sin nada; STR +2 y ojo de halcón, 3; STR +4, 0; WIS −2 y frágil, 10', () => {
 		expect(PUNTOS_DE_CREACION).toBe(6);
-		expect(puntosDeLaEleccion({ raza: 'humano' })).toBe(6);
-		expect(puntosDeLaEleccion({ raza: 'humano', atributos: { STR: 2 }, traits: ['ojo_de_halcon'] })).toBe(3);
-		expect(puntosDeLaEleccion({ raza: 'humano', atributos: { STR: 4 } })).toBe(0);
-		expect(puntosDeLaEleccion({ raza: 'humano', atributos: { WIS: -2 }, traits: ['fragil'] })).toBe(10);
+		expect(puntosDeLaEleccion({ raza: 'human' })).toBe(6);
+		expect(puntosDeLaEleccion({ raza: 'human', atributos: { STR: 2 }, traits: ['hawk_eye'] })).toBe(3);
+		expect(puntosDeLaEleccion({ raza: 'human', atributos: { STR: 4 } })).toBe(0);
+		expect(puntosDeLaEleccion({ raza: 'human', atributos: { WIS: -2 }, traits: ['frail'] })).toBe(10);
 		expect([-3, -1, 0, 1, 2, 3, 4].map(costoDeAtributo)).toEqual([-3, -1, 0, 1, 2, 4, 6]);
 	});
 
@@ -108,9 +108,9 @@ describe('crear: puntos y atributos (CRC-1, CRC-2, CRC-3)', () => {
 	});
 
 	test('los traits cuentan los atributos | robusto no alcanza con STR +4; miope sí se elige; frágil no se quita', () => {
-		expect(motivoParaElegir({ raza: 'humano', traits: [], atributos: { STR: 4 } }, 'robusto')).toBe('Not enough points: it costs 2 and you have 0 left.');
-		expect(motivoParaElegir({ raza: 'humano', traits: [], atributos: { STR: 4 } }, 'miope')).toBeUndefined();
-		expect(motivoParaQuitar({ raza: 'humano', traits: ['fragil'], atributos: { STR: 4, DEX: 2 } }, 'fragil'))
+		expect(motivoParaElegir({ raza: 'human', traits: [], atributos: { STR: 4 } }, 'robust')).toBe('Not enough points: it costs 2 and you have 0 left.');
+		expect(motivoParaElegir({ raza: 'human', traits: [], atributos: { STR: 4 } }, 'near_sighted')).toBeUndefined();
+		expect(motivoParaQuitar({ raza: 'human', traits: ['frail'], atributos: { STR: 4, DEX: 2 } }, 'frail'))
 			.toBe('You\'ve spent the points it gives: remove an advantage first.');
 	});
 
@@ -133,35 +133,35 @@ describe('crear: el nombre y la elección completa (CRC-4, CRC-5)', () => {
 		expect(motivoContraLaCreacion({ trasfondo: 'pirata' })).toBe('Trasfondo desconocido: pirata');
 		expect(motivoContraLaCreacion({ atributos: { STR: 5 } })).toBe('Strength can\'t go above 14.');
 		expect(motivoContraLaCreacion({ atributos: { STR: -3, DEX: -2 } })).toBe('Lowering attributes can\'t give more than 4 points.');
-		expect(motivoContraLaCreacion({ raza: 'humano', atributos: { STR: 4, DEX: 1 } })).toBe('Not enough points: you\'ve spent 1 more than you have.');
-		expect(motivoContraLaCreacion({ raza: 'humano', traits: ['ojo_de_halcon', 'miope'] })).toBe('It can\'t go with near-sighted.');
-		expect(motivoContraLaCreacion({ raza: 'humano', nombre: '' })).toBe('Choose a name.');
+		expect(motivoContraLaCreacion({ raza: 'human', atributos: { STR: 4, DEX: 1 } })).toBe('Not enough points: you\'ve spent 1 more than you have.');
+		expect(motivoContraLaCreacion({ raza: 'human', traits: ['hawk_eye', 'near_sighted'] })).toBe('It can\'t go with near-sighted.');
+		expect(motivoContraLaCreacion({ raza: 'human', nombre: '' })).toBe('Choose a name.');
 	});
 
 	test('comenzarNuevaPartida | crea al jugador con todo; con una elección inválida, no la empieza', () => {
-		comenzarNuevaPartida('normal', { raza: 'enano', trasfondo: 'herrero', atributos: { STR: 2 }, traits: ['piel_gruesa'], nombre: ' Dagny ' });
+		comenzarNuevaPartida('normal', { raza: 'dwarf', trasfondo: 'smith', atributos: { STR: 2 }, traits: ['thick_skin'], nombre: ' Dagny ' });
 		const jugador = useStore.getState().player;
 
-		expect(jugador.raza).toBe('enano');
-		expect(jugador.trasfondo).toBe('herrero');
+		expect(jugador.raza).toBe('dwarf');
+		expect(jugador.trasfondo).toBe('smith');
 		expect(jugador.atributos).toEqual({ STR: 2 });
-		expect(jugador.traits).toEqual(['piel_gruesa']);
+		expect(jugador.traits).toEqual(['thick_skin']);
 		expect(jugador.nombrePropio).toBe('Dagny');
 
-		expect(() => comenzarNuevaPartida('normal', { raza: 'humano', atributos: { STR: 4 }, traits: ['robusto'] }))
+		expect(() => comenzarNuevaPartida('normal', { raza: 'human', atributos: { STR: 4 }, traits: ['robust'] }))
 			.toThrow(/Personaje inválido: Not enough points/);
 		expect(useStore.getState().player).toBe(jugador);
 	});
 
 	test('cambiar de raza | quita los traits que no puede tener y cambia el nombre de la raza anterior', () => {
-		const humano = { raza: 'humano', traits: ['sueno_liviano', 'recolector'], nombre: 'Aldric' };
+		const humano = { raza: 'human', traits: ['light_sleeper', 'forager'], nombre: 'Aldric' };
 
-		const semielfo = conRaza(humano, 'semielfo', primero);
+		const semielfo = conRaza(humano, 'half_elf', primero);
 
-		expect(semielfo.traits).toEqual(['recolector']);
+		expect(semielfo.traits).toEqual(['forager']);
 		expect(semielfo.nombre).toBe('Elwyn');
-		expect(conRaza({ ...humano, nombre: 'Zed' }, 'semielfo', primero).nombre).toBe('Zed');
-		expect(conRaza({ raza: 'humano', traits: ['vision_en_la_oscuridad'] }, 'enano', primero).traits).toEqual([]);
+		expect(conRaza({ ...humano, nombre: 'Zed' }, 'half_elf', primero).nombre).toBe('Zed');
+		expect(conRaza({ raza: 'human', traits: ['dark_sight'] }, 'dwarf', primero).traits).toEqual([]);
 	});
 
 });
@@ -169,23 +169,23 @@ describe('crear: el nombre y la elección completa (CRC-4, CRC-5)', () => {
 describe('crear: vista previa, avisos y azar (CRC-6, CRC-7)', () => {
 
 	test('la vista previa | tiene los stats y las skills, sin items ni cola de turnos', () => {
-		const actor = vistaPreviaDelPersonaje({ raza: 'elfo', trasfondo: 'cazador', atributos: { DEX: 2 } });
+		const actor = vistaPreviaDelPersonaje({ raza: 'elf', trasfondo: 'hunter', atributos: { DEX: 2 } });
 
 		expect(Stats.valor(actor, 'DEX')).toBe(14);
-		expect(Skills.nivel(actor, 'arcos')).toBe(2);
+		expect(Skills.nivel(actor, 'bows')).toBe(2);
 		expect(actor.inventarioComp.items).toEqual([]);
 		expect(EventManager.obtenerActores()).not.toContain(actor);
 	});
 
 	test('los avisos | la vida sola; la fuerza, la vista y la combinación; nada para un elfo', () => {
-		expect(avisosDeLaCreacion({ raza: 'humano', atributos: { CON: -3 }, traits: ['fragil'] }))
+		expect(avisosDeLaCreacion({ raza: 'human', atributos: { CON: -3 }, traits: ['frail'] }))
 			.toEqual(['Very little health: a few blows can kill you.']);
-		expect(avisosDeLaCreacion({ raza: 'enano', atributos: { STR: -3 }, traits: ['miope'] })).toEqual([
+		expect(avisosDeLaCreacion({ raza: 'dwarf', atributos: { STR: -3 }, traits: ['near_sighted'] })).toEqual([
 			'Very weak: you can carry little.',
 			'Short-sighted: you\'ll see danger late.',
 			AVISO_MUY_DIFICIL,
 		]);
-		expect(avisosDeLaCreacion({ raza: 'elfo' })).toEqual([]);
+		expect(avisosDeLaCreacion({ raza: 'elf' })).toEqual([]);
 	});
 
 	test('el aleatorio | con la misma semilla, el mismo; 200 son válidos y sin avisos', () => {
@@ -202,8 +202,8 @@ describe('crear: vista previa, avisos y azar (CRC-6, CRC-7)', () => {
 	});
 
 	test('un personaje armado | su elección, con un nombre de su raza', () => {
-		expect(eleccionDelPersonaje('soldado', primero)).toEqual({
-			raza: 'humano', trasfondo: 'desertor', atributos: { STR: 2, CON: 2 }, traits: ['robusto'], nombre: 'Aldric',
+		expect(eleccionDelPersonaje('soldier', primero)).toEqual({
+			raza: 'human', trasfondo: 'deserter', atributos: { STR: 2, CON: 2 }, traits: ['robust'], nombre: 'Aldric',
 		});
 	});
 
@@ -220,7 +220,7 @@ describe('el contenido (CRT)', () => {
 	});
 
 	test('exactamente un recomendado, el soldado', () => {
-		expect(RegistroDePersonajes.todos().filter(({ recomendado }) => recomendado).map(({ id }) => id)).toEqual(['soldado']);
+		expect(RegistroDePersonajes.todos().filter(({ recomendado }) => recomendado).map(({ id }) => id)).toEqual(['soldier']);
 	});
 
 	test('cada raza | al menos seis nombres', () => {

@@ -14,11 +14,11 @@ beforeEach(() => {
 });
 
 test('en el claro del inicio | un pergamino de luz y uno de dardo de fuego', () => {
-	crearMundoInicial(EntidadFactory.crearEntidad('jugador'));
+	crearMundoInicial(EntidadFactory.crearEntidad('player'));
 
 	const ids = PERGAMINOS_INICIALES.flatMap(({ tx, ty }) => Mapa.obtenerTile({ cx: 0, cy: 0, cz: 0, tx, ty }).items.map((item) => item.idDefinicion));
 
-	expect(ids).toEqual(['pergamino_luz', 'pergamino_dardo_de_fuego']);
+	expect(ids).toEqual(['scroll_of_light', 'scroll_of_fire_dart']);
 });
 
 test('en el dungeon | al menos un pergamino, en el suelo de una habitación', () => {
@@ -31,11 +31,11 @@ test('en el dungeon | al menos un pergamino, en el suelo de una habitación', ()
 test('en el botín | aparecen pergaminos desde el nivel 1', () => {
 	const ids = new Set(Array.from({ length: 40 }, () => botin(1, 3)).flat().map(({ id }) => id));
 
-	expect([...ids].some((id) => id.startsWith('pergamino_'))).toBe(true);
+	expect([...ids].some((id) => id.startsWith('scroll_of_'))).toBe(true);
 });
 
 test('el mercader | vende pergaminos', () => {
-	const mercader = EntidadFactory.crearEntidad('mercader');
+	const mercader = EntidadFactory.crearEntidad('merchant');
 
 	expect(mercader.inventarioComp.items.some((item) => item.pergaminoComp)).toBe(true);
 });

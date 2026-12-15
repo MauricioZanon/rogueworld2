@@ -55,7 +55,7 @@ let jugador: Actor;
 function prepararJugador(traits: string[] = []): void {
 	if (jugador) Mapa.obtenerTile(jugador.posicion).actor = null;
 	EventManager.reiniciar();
-	jugador = EntidadFactory.crearEntidad('jugador', { traits });
+	jugador = EntidadFactory.crearEntidad('player', { traits });
 	tile(4, 4).actor = jugador;
 	useStore.getState().usarComoPlayer(jugador);
 	calcularFOV(jugador);
@@ -67,7 +67,7 @@ beforeEach(() => {
 	Eventos.reiniciar();
 	for (let x = 0; x <= 8; x++) {
 		for (let y = 0; y <= 8; y++) {
-			tile(x, y).terreno = Definiciones.obtener('piso_tierra');
+			tile(x, y).terreno = Definiciones.obtener('dirt_floor');
 			tile(x, y).actor = null;
 		}
 	}
@@ -80,7 +80,7 @@ beforeEach(() => {
 describe('mirar dice qué falta (BMI-1)', () => {
 
 	test('una puerta sellada | el nombre, el motivo y el hechizo que la abre', () => {
-		poner(5, 4, 'puerta_sellada');
+		poner(5, 4, 'sealed_door');
 		calcularFOV(jugador);
 
 		expect(describirTile(tile(5, 4), jugador.visionComp, jugador)).toEqual([
@@ -89,26 +89,26 @@ describe('mirar dice qué falta (BMI-1)', () => {
 	});
 
 	test('la roca viva | el hechizo que la moldea', () => {
-		poner(5, 4, 'roca_viva');
+		poner(5, 4, 'living_rock');
 		calcularFOV(jugador);
 
 		expect(describirTile(tile(5, 4), jugador.visionComp, jugador)).toContain('The spell shape stone could open it.');
 	});
 
 	test('el agua profunda | para quien no nada, el hechizo que deja pasar; para un nadador, nada de eso', () => {
-		poner(5, 4, 'agua_profunda');
+		poner(5, 4, 'deep_water');
 		calcularFOV(jugador);
 		expect(describirTile(tile(5, 4), jugador.visionComp, jugador)).toEqual([
 			'Deep water', 'You can\'t swim.', 'The spell water breathing would get you through.', 'You\'ll get soaked.',
 		]);
 
-		prepararJugador(['nadador']);
+		prepararJugador(['swimmer']);
 		expect(describirTile(tile(5, 4), jugador.visionComp, jugador)).toEqual(['Deep water', 'You\'ll get soaked.']);
 	});
 
 	test('el pasaje inundado | para un nadador, el aviso y el hechizo que protege', () => {
-		poner(5, 4, 'agua_sumergida');
-		prepararJugador(['nadador']);
+		poner(5, 4, 'flooded_passage');
+		prepararJugador(['swimmer']);
 
 		expect(describirTile(tile(5, 4), jugador.visionComp, jugador)).toEqual([
 			'Flooded passage', 'There\'s no air down there: you\'ll have to hold your breath.', 'The spell water breathing would protect you.',
@@ -124,11 +124,11 @@ describe('mirar dice qué falta (BMI-1)', () => {
 describe('lanzar sobre la barrera (BMI-2)', () => {
 
 	test('con el pergamino de romper sello | el menú ofrece lanzarlo y elegirlo rompe el sello', () => {
-		const puerta = poner(5, 4, 'puerta_sellada');
+		const puerta = poner(5, 4, 'sealed_door');
 		calcularFOV(jugador);
 		expect(accionesPosibles(jugador, puerta).some(({ id }) => id === 'lanzarSobre')).toBe(false);
 
-		agregarAlInventario(jugador, EntidadFactory.crearItem('pergamino_romper_sello' as IdEntidad));
+		agregarAlInventario(jugador, EntidadFactory.crearItem('scroll_of_break_seal' as IdEntidad));
 		const accion = accionesPosibles(jugador, puerta).find(({ id }) => id === 'lanzarSobre');
 		expect(accion?.texto).toMatch(/^Cast break seal \(\d+%\)$/);
 		expect(accion?.motivo).toBeUndefined();
@@ -137,20 +137,20 @@ describe('lanzar sobre la barrera (BMI-2)', () => {
 		const azar = jest.spyOn(RNG, 'getRandom').mockReturnValue(0);
 		expect(ejecutarAccion(jugador, puerta, 'lanzarSobre')).toBe(true);
 		azar.mockRestore();
-		expect(puerta.terreno.id).toBe('puerta_cerrada');
+		expect(puerta.terreno.id).toBe('closed_door');
 	});
 
 	test('lejos | aparece con el motivo', () => {
-		const puerta = poner(7, 4, 'puerta_sellada');
-		agregarAlInventario(jugador, EntidadFactory.crearItem('pergamino_romper_sello' as IdEntidad));
+		const puerta = poner(7, 4, 'sealed_door');
+		agregarAlInventario(jugador, EntidadFactory.crearItem('scroll_of_break_seal' as IdEntidad));
 		calcularFOV(jugador);
 
 		expect(accionesPosibles(jugador, puerta).find(({ id }) => id === 'lanzarSobre')?.motivo).toBe('It\'s out of range (1 tile).');
 	});
 
 	test('el menú contextual | la muestra, y la puerta sellada cuenta para el comando interactuar', () => {
-		poner(5, 4, 'puerta_sellada');
-		agregarAlInventario(jugador, EntidadFactory.crearItem('pergamino_romper_sello' as IdEntidad));
+		poner(5, 4, 'sealed_door');
+		agregarAlInventario(jugador, EntidadFactory.crearItem('scroll_of_break_seal' as IdEntidad));
 		calcularFOV(jugador);
 		renderizar();
 		EventManager.avanzar();
@@ -165,9 +165,9 @@ describe('lanzar sobre la barrera (BMI-2)', () => {
 describe('confirmar una vez (BMI-3)', () => {
 
 	test('el primer paso al pasaje inundado pregunta; el segundo, no', () => {
-		poner(5, 4, 'agua_sumergida');
-		poner(6, 4, 'agua_sumergida');
-		prepararJugador(['nadador']);
+		poner(5, 4, 'flooded_passage');
+		poner(6, 4, 'flooded_passage');
+		prepararJugador(['swimmer']);
 		renderizar();
 		EventManager.avanzar();
 

@@ -9,8 +9,8 @@ import Entidad from '../../src/entidades/Entidad';
 /** Carga los items y, si hay, un actor, cada uno en el archivo de su tipo. */
 /** Las skills de las armas y del escudo de prueba (ver `tests/datos/skills.test.ts`). */
 const SKILLS = [
-	{ id: 'armas_cortas', nombre: 'armas cortas', descripcion: 'Dagas.', aplica: 'ataque', porNivel: [{ stat: 'punteria', valor: 1 }] },
-	{ id: 'lanzas', nombre: 'lanzas', descripcion: 'Lanzas.', aplica: 'ataque', porNivel: [{ stat: 'punteria', valor: 1 }] },
+	{ id: 'short_blades', nombre: 'armas cortas', descripcion: 'Dagas.', aplica: 'ataque', porNivel: [{ stat: 'punteria', valor: 1 }] },
+	{ id: 'spears', nombre: 'lanzas', descripcion: 'Lanzas.', aplica: 'ataque', porNivel: [{ stat: 'punteria', valor: 1 }] },
 ];
 
 function cargar(items: Record<string, unknown>[], actor?: Record<string, unknown>): Entidad[] {
@@ -30,11 +30,11 @@ function item(id: string, extra: Record<string, unknown> = {}): Record<string, u
 	};
 }
 
-const ESPADA = item('espada', { armaComp: { daño: { min: 3, max: 7 }, skill: 'armas_cortas' } });
-const LANZA = item('lanza', { armaComp: { daño: { min: 4, max: 9 }, skill: 'lanzas', dosManos: true } });
+const ESPADA = item('espada', { armaComp: { daño: { min: 3, max: 7 }, skill: 'short_blades' } });
+const LANZA = item('spear', { armaComp: { daño: { min: 4, max: 9 }, skill: 'spears', dosManos: true } });
 const ESCUDO = item('escudo', { armaduraComp: { ranura: 'manoSecundaria', modificadores: [{ stat: 'esquiva', tipo: 'suma', valor: 2 }] } });
 const COTA = item('cota', { armaduraComp: { ranura: 'torso', armadura: 2 } });
-const PAN = item('pan');
+const PAN = item('bread');
 
 function actorCon(equipoInicial: string[]): Record<string, unknown> {
 	return {
@@ -60,15 +60,15 @@ describe('armaComp y armaduraComp (EQD-1)', () => {
 	});
 
 	test('un item con armaComp y armaduraComp | error con el id', () => {
-		const lasDos = item('raro', { armaComp: { daño: { min: 1, max: 2 }, skill: 'armas_cortas' }, armaduraComp: { ranura: 'torso', armadura: 1 } });
+		const lasDos = item('raro', { armaComp: { daño: { min: 1, max: 2 }, skill: 'short_blades' }, armaduraComp: { ranura: 'torso', armadura: 1 } });
 
 		expect(() => cargar([lasDos])).toThrow(/items\.json: raro: .*armaComp.*armaduraComp/);
 	});
 
 	test('un item apilable con armaComp | error', () => {
-		const flechas = item('flechas', { apilable: true, armaComp: { daño: { min: 1, max: 2 }, skill: 'armas_cortas' } });
+		const flechas = item('arrows', { apilable: true, armaComp: { daño: { min: 1, max: 2 }, skill: 'short_blades' } });
 
-		expect(() => cargar([flechas])).toThrow(/items\.json: flechas: .*apilable/);
+		expect(() => cargar([flechas])).toThrow(/items\.json: arrows: .*apilable/);
 	});
 
 	test('armaComp.daño.min mayor que el max | error con el campo', () => {
@@ -102,18 +102,18 @@ describe('equipoInicial (EQD-2)', () => {
 	});
 
 	test('un item que no es equipable o que no existe | error con el actor y el campo', () => {
-		expect(() => cargar([PAN], actorCon(['pan']))).toThrow(/actores\.json: goblin: inventarioComp\.equipoInicial: pan no se puede equipar/);
-		expect(() => cargar([PAN], actorCon(['hacha']))).toThrow(/actores\.json: goblin: inventarioComp\.equipoInicial: .*hacha/);
+		expect(() => cargar([PAN], actorCon(['bread']))).toThrow(/actores\.json: goblin: inventarioComp\.equipoInicial: bread no se puede equipar/);
+		expect(() => cargar([PAN], actorCon(['axe']))).toThrow(/actores\.json: goblin: inventarioComp\.equipoInicial: .*axe/);
 	});
 
 	test('dos items de la misma ranura | error que nombra la ranura', () => {
-		const daga = item('daga', { armaComp: { daño: { min: 2, max: 6 }, skill: 'armas_cortas' } });
+		const daga = item('daga', { armaComp: { daño: { min: 2, max: 6 }, skill: 'short_blades' } });
 
 		expect(() => cargar([ESPADA, daga], actorCon(['espada', 'daga']))).toThrow(/goblin: inventarioComp\.equipoInicial: .*manoPrincipal/);
 	});
 
 	test('un arma a dos manos y un escudo | error que nombra la mano secundaria', () => {
-		expect(() => cargar([LANZA, ESCUDO], actorCon(['lanza', 'escudo']))).toThrow(/goblin: inventarioComp\.equipoInicial: .*manoSecundaria/);
+		expect(() => cargar([LANZA, ESCUDO], actorCon(['spear', 'escudo']))).toThrow(/goblin: inventarioComp\.equipoInicial: .*manoSecundaria/);
 	});
 
 });

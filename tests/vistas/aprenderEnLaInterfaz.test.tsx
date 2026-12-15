@@ -86,12 +86,12 @@ beforeEach(() => {
 	Eventos.reiniciar();
 	for (let x = 0; x <= 8; x++) {
 		for (let y = 0; y <= 8; y++) {
-			tile(x, y).terreno = EntidadFactory.obtenerDefinicion('piso_tierra');
+			tile(x, y).terreno = EntidadFactory.obtenerDefinicion('dirt_floor');
 			tile(x, y).actor = null;
 		}
 	}
 	EventManager.reiniciar();
-	jugador = EntidadFactory.crearEntidad('jugador');
+	jugador = EntidadFactory.crearEntidad('player');
 	jugador.inventarioComp.items.length = 0;
 	tile(4, 4).actor = jugador;
 	useStore.getState().usarComoPlayer(jugador);
@@ -111,15 +111,15 @@ describe('la pantalla de crafteo (API-1)', () => {
 	test('con las recetas iniciales | no lista el arco; después de aprenderlo, sí', () => {
 		const ids = (): string[] => recetasParaLaPantalla(jugador, { categoria: null, busqueda: '' }).map(({ id }) => id);
 
-		expect(ids()).not.toContain('arco_corto');
+		expect(ids()).not.toContain('short_bow');
 		expect(ids()).toHaveLength(20);
-		aprenderRecetas(jugador, ['arco_corto']);
-		expect(ids()).toContain('arco_corto');
+		aprenderRecetas(jugador, ['short_bow']);
+		expect(ids()).toContain('short_bow');
 	});
 
 	test('las pestañas | son las categorías que tienen alguna receta conocida', () => {
 		expect(categoriasDeLaPantalla(jugador)).toEqual([null, 'herramientas', 'ropa', 'comida', 'medicina', 'fuego', 'materiales', 'construccion', 'muebles']);
-		aprenderRecetas(jugador, ['arco_corto']);
+		aprenderRecetas(jugador, ['short_bow']);
 		expect(categoriasDeLaPantalla(jugador)).toEqual([null, 'herramientas', 'armas', 'ropa', 'comida', 'medicina', 'fuego', 'materiales', 'construccion', 'muebles']);
 	});
 
@@ -137,7 +137,7 @@ describe('la pantalla de crafteo (API-1)', () => {
 describe('leer desde el inventario (API-2)', () => {
 
 	test('el manual | tiene Read', () => {
-		darle('libro_flecheria');
+		darle('fletchers_handbook');
 
 		const acciones = accionesDelManual();
 
@@ -148,7 +148,7 @@ describe('leer desde el inventario (API-2)', () => {
 	test('a oscuras | Read está deshabilitada con el motivo', () => {
 		usarLuzNatural(() => 0);
 		calcularFOV(jugador);
-		darle('libro_flecheria');
+		darle('fletchers_handbook');
 
 		const leer = within(accionesDelManual()).getByRole('option', { name: /Read/ });
 
@@ -157,7 +157,7 @@ describe('leer desde el inventario (API-2)', () => {
 	});
 
 	test('elegir Read | cierra la ventana y empieza a leer; al terminar, la consola dice qué aprendió', () => {
-		const libro = darle('libro_flecheria');
+		const libro = darle('fletchers_handbook');
 
 		fireEvent.click(within(accionesDelManual()).getByRole('option', { name: /Read/ }));
 
@@ -168,8 +168,8 @@ describe('leer desde el inventario (API-2)', () => {
 	});
 
 	test('el modo usar | muestra lo que se lee, y elegirlo lo lee', () => {
-		const libro = darle('libro_flecheria');
-		darle('piedra');
+		const libro = darle('fletchers_handbook');
+		darle('stone');
 		renderizar();
 
 		teclear('a');
@@ -181,8 +181,8 @@ describe('leer desde el inventario (API-2)', () => {
 	});
 
 	test('si no se puede | la consola dice por qué y no empieza', () => {
-		darle('libro_herbolaria');
-		aprenderRecetas(jugador, ['cataplasma_milenrama']);
+		darle('herbal');
+		aprenderRecetas(jugador, ['yarrow_poultice']);
 		renderizar();
 		teclear('a');
 
@@ -196,8 +196,8 @@ describe('leer desde el inventario (API-2)', () => {
 describe('la descripción (API-3)', () => {
 
 	test('un libro | dice qué enseña, marcando lo conocido, que pide saber leer y cuánto tarda', () => {
-		const libro = darle('libro_flecheria');
-		aprenderRecetas(jugador, ['flechas']);
+		const libro = darle('fletchers_handbook');
+		aprenderRecetas(jugador, ['arrows']);
 
 		expect(describirItem(libro)).toEqual(expect.arrayContaining([
 			'Teaches: arrows (known), short bow.',
@@ -207,7 +207,7 @@ describe('la descripción (API-3)', () => {
 	});
 
 	test('un patrón | se entiende sin saber leer', () => {
-		expect(describirItem(darle('patron_armadura_cuero'))).toEqual(expect.arrayContaining([
+		expect(describirItem(darle('leather_armor_pattern'))).toEqual(expect.arrayContaining([
 			'Teaches: leather armor.',
 			'Only pictures: anyone can follow it.',
 			'Reading it takes 20 min.',
@@ -219,7 +219,7 @@ describe('la descripción (API-3)', () => {
 describe('la consola (API-4)', () => {
 
 	test('subir carpintería a 1 | avisa la skill y después la receta', () => {
-		Skills.practicar(jugador, 'carpinteria', experienciaParaNivel(1));
+		Skills.practicar(jugador, 'woodworking', experienciaParaNivel(1));
 
 		expect(mensajes().slice(0, 2)).toEqual([
 			'With practice, you figure out how to make arrows and a wooden shield.',
@@ -229,7 +229,7 @@ describe('la consola (API-4)', () => {
 
 	test('lo que aprenden los demás | no va a la consola', () => {
 		const goblin: Entidad = EntidadFactory.crearEntidad('goblin');
-		Eventos.emitir('aprenderRecetas', { actor: goblin, recetas: [RegistroDeRecetas.obtener('venda')] });
+		Eventos.emitir('aprenderRecetas', { actor: goblin, recetas: [RegistroDeRecetas.obtener('bandage')] });
 
 		expect(mensajes()).toEqual([]);
 	});
@@ -239,12 +239,12 @@ describe('la consola (API-4)', () => {
 describe('la pantalla del personaje (API-5)', () => {
 
 	test('una skill de crafteo | dice qué recetas enseña con la práctica, marcando las conocidas', () => {
-		aprenderRecetas(jugador, ['flechas']);
+		aprenderRecetas(jugador, ['arrows']);
 
-		const carpinteria = vistaDelPersonaje(jugador).find((linea) => linea.id === 'skill:carpinteria');
+		const carpinteria = vistaDelPersonaje(jugador).find((linea) => linea.id === 'skill:woodworking');
 
 		expect(carpinteria.detalle).toContain('Practice teaches: arrows (level 1, known), wooden shield (level 1), short bow (level 2).');
-		const cocina = vistaDelPersonaje(jugador).find((linea) => linea.id === 'skill:cocina');
+		const cocina = vistaDelPersonaje(jugador).find((linea) => linea.id === 'skill:cooking');
 		expect(cocina.detalle.join(' ')).not.toContain('Practice teaches');
 	});
 

@@ -87,9 +87,9 @@ beforeEach(() => {
 	Eventos.reiniciar();
 	EventManager.reiniciar();
 	Tiempo.reiniciar();
-	jugador = EntidadFactory.crearEntidad('jugador');
+	jugador = EntidadFactory.crearEntidad('player');
 	jugador.visionComp.memoria = new Map();
-	for (let x = 0; x <= 145; x++) poner(x, 0, 'piso_tierra');
+	for (let x = 0; x <= 145; x++) poner(x, 0, 'dirt_floor');
 	tile(2, 0).actor = jugador;
 	useStore.getState().usarComoPlayer(jugador);
 	useStore.setState({ mirada: null, apuntado: null, accionPendiente: null, construccion: null, ventana: null, mensajesConsola: [] });
@@ -346,8 +346,8 @@ describe('las notas (MAPI-5)', () => {
 describe('el rumor en la conversación (MAPI-6)', () => {
 
 	test('Any news? | agrega el rumor y lo avisa una vez', () => {
-		poner(3, 1, 'piso_tierra');
-		const mercader = EntidadFactory.crearEntidad('mercader', { nombre: 'Aldric' });
+		poner(3, 1, 'dirt_floor');
+		const mercader = EntidadFactory.crearEntidad('merchant', { nombre: 'Aldric' });
 		EventManager.quitar(mercader);
 		tile(3, 1).actor = mercader;
 		calcularFOV(jugador);

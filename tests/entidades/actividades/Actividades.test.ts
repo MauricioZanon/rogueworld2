@@ -67,12 +67,12 @@ beforeEach(() => {
 	Eventos.suscribir('actividadInterrumpida', (datos) => interrumpidas.push(datos));
 	for (let x = 0; x <= 8; x++) {
 		for (let y = 0; y <= 4; y++) {
-			tile(x, y).terreno = EntidadFactory.obtenerDefinicion('piso_tierra');
+			tile(x, y).terreno = EntidadFactory.obtenerDefinicion('dirt_floor');
 			tile(x, y).actor = null;
 		}
 	}
-	tile(30, 30).terreno = EntidadFactory.obtenerDefinicion('piso_tierra');
-	jugador = EntidadFactory.crearEntidad('jugador');
+	tile(30, 30).terreno = EntidadFactory.obtenerDefinicion('dirt_floor');
+	jugador = EntidadFactory.crearEntidad('player');
 	tile(1, 1).actor = jugador;
 	calcularFOV(jugador);
 });
@@ -183,7 +183,7 @@ describe('en la cola de turnos (ACT-4 a ACT-6)', () => {
 	test('envenenado, en la cola de turnos | la interrumpe el daño del veneno', () => {
 		// Envenenado no se puede empezar a descansar (HERC-5 de `specs/archivo/heridas-y-enfermedades.md`): lo envenenan descansando.
 		Actividades.empezar(jugador, 'descansar', { duracion: 5 * MINUTO });
-		Efectos.aplicar(jugador, 'veneno');
+		Efectos.aplicar(jugador, 'poisoned');
 
 		avanzarMientrasDescansa(1);
 

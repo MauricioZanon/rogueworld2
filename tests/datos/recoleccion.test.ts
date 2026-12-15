@@ -42,12 +42,12 @@ describe('las cualidades de las herramientas (RECD-1)', () => {
 	});
 
 	test.each([
-		['hacha', { TALAR: 2, CORTAR: 1 }],
-		['pico', { CAVAR: 2 }],
-		['pala', { CAVAR: 1 }],
-		['daga_oxidada', { CORTAR: 1 }],
-		['espada_corta', { CORTAR: 1 }],
-		['espada_larga', { CORTAR: 1 }],
+		['axe', { TALAR: 2, CORTAR: 1 }],
+		['pickaxe', { CAVAR: 2 }],
+		['shovel', { CAVAR: 1 }],
+		['rusty_dagger', { CORTAR: 1 }],
+		['short_sword', { CORTAR: 1 }],
+		['long_sword', { CORTAR: 1 }],
 	])('%s | tiene sus cualidades', (id, cualidades) => {
 		expect(Definiciones.obtener(id).cualidades).toEqual(cualidades);
 	});
@@ -93,15 +93,15 @@ describe('los recursos de los terrenos y las features (RECD-2, RECD-3)', () => {
 		['sin accion', { gerundio: 'b', tiempo: 5, da: [] }, /mata: recoleccion\.accion/],
 		['una cualidad desconocida', { ...RECURSO, herramienta: { cualidad: 'SERRAR', nivel: 1 } }, /mata: recoleccion\.herramienta\.cualidad/],
 		['un nivel 0', { ...RECURSO, herramienta: { cualidad: 'TALAR', nivel: 0 } }, /mata: recoleccion\.herramienta\.nivel/],
-		['un mínimo mayor que el máximo', { ...RECURSO, da: [{ id: 'piedra', cantidad: { min: 3, max: 1 } }] }, /mata: recoleccion\.da\.0\.cantidad/],
+		['un mínimo mayor que el máximo', { ...RECURSO, da: [{ id: 'stone', cantidad: { min: 3, max: 1 } }] }, /mata: recoleccion\.da\.0\.cantidad/],
 		['un item que no existe', { ...RECURSO, da: [{ id: 'no_existe' }] }, /mata: recoleccion\.da\.0\.id: no es una entidad existente: no_existe/],
 		['un queda que no existe', { ...RECURSO, queda: 'no_existe' }, /mata: recoleccion\.queda: no es una entidad existente: no_existe/],
-		['un queda que es un terreno', { ...RECURSO, queda: 'piso_tierra' }, /mata: recoleccion\.queda: piso_tierra no es un feature/],
+		['un queda que es un terreno', { ...RECURSO, queda: 'dirt_floor' }, /mata: recoleccion\.queda: dirt_floor no es un feature/],
 	])('una feature con un recurso %s | no carga', (_caso, recoleccion, error) => {
 		expect(() => cargarDefiniciones([
 			{ ruta: 'features.json', datos: [feature({ recoleccion })] },
-			{ ruta: 'terrenos.json', datos: [terreno({ id: 'piso_tierra' })] },
-			{ ruta: 'items.json', datos: [item({ id: 'piedra', apilable: true })] },
+			{ ruta: 'terrenos.json', datos: [terreno({ id: 'dirt_floor' })] },
+			{ ruta: 'items.json', datos: [item({ id: 'stone', apilable: true })] },
 		])).toThrow(error);
 	});
 
@@ -131,15 +131,15 @@ describe('los recursos de los terrenos y las features (RECD-2, RECD-3)', () => {
 describe('la skill y el ritmo de recolección (RECD-4)', () => {
 
 	test('la skill recoleccion | existe, aplica siempre y da +10 al ritmo por nivel', () => {
-		expect(IDS_SKILLS.recoleccion).toBe('recoleccion');
+		expect(IDS_SKILLS.recoleccion).toBe('gathering');
 	});
 
 	test('el jugador | recolecta al 100 %; con la skill en el nivel 2, al 120 %', () => {
-		const jugador = EntidadFactory.crearEntidad('jugador');
+		const jugador = EntidadFactory.crearEntidad('player');
 
 		expect(Stats.valor(jugador, 'ritmoDeRecoleccion')).toBe(100);
 
-		jugador.skills = { recoleccion: experienciaParaNivel(2) };
+		jugador.skills = { gathering: experienciaParaNivel(2) };
 
 		expect(Stats.valor(jugador, 'ritmoDeRecoleccion')).toBe(120);
 	});

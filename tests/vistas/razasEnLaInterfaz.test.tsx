@@ -42,7 +42,7 @@ beforeEach(() => {
 describe('lo que cambia cada raza (RAI-2)', () => {
 
 	test('el elfo | stats, skills, necesidades y facciones, en orden', () => {
-		expect(describirRaza(RegistroDeRazas.obtener('elfo'))).toEqual([
+		expect(describirRaza(RegistroDeRazas.obtener('elf'))).toEqual([
 			'+2 Dexterity',
 			'+1 Wisdom',
 			'-2 Constitution',
@@ -56,11 +56,11 @@ describe('lo que cambia cada raza (RAI-2)', () => {
 	});
 
 	test('el semielfo | nunca necesita dormir', () => {
-		expect(describirRaza(RegistroDeRazas.obtener('semielfo'))).toContain('Never needs to sleep.');
+		expect(describirRaza(RegistroDeRazas.obtener('half_elf'))).toContain('Never needs to sleep.');
 	});
 
 	test('el humano | aprende más rápido', () => {
-		expect(describirRaza(RegistroDeRazas.obtener('humano'))).toEqual(['+20 Learning']);
+		expect(describirRaza(RegistroDeRazas.obtener('human'))).toEqual(['+20 Learning']);
 	});
 
 	test('factores y actitudes que no usan las razas del juego | también se describen', () => {
@@ -69,8 +69,8 @@ describe('lo que cambia cada raza (RAI-2)', () => {
 			nombre: 'test',
 			descripcion: 'Test.',
 			modificadores: [{ stat: 'aprendizaje' as const, tipo: 'multiplicador' as const, valor: 1.1 }],
-			necesidades: { sed: 1.5 },
-			relaciones: { goblins: 50, fauna: -50 },
+			necesidades: { thirst: 1.5 },
+			relaciones: { goblins: 50, animals: -50 },
 		};
 
 		expect(describirRaza(raza)).toEqual([
@@ -121,7 +121,7 @@ describe('elegir la raza al empezar (RAI-1; la pestaña Race de la pantalla de c
 		const opciones = within(razas()).getAllByRole('option');
 		expect(opciones.map((opcion) => opcion.textContent)).toEqual(['a) [x] Human', 'b) [ ] Dwarf', 'c) [ ] Elf', 'd) [ ] Half-elf']);
 		fireEvent.mouseEnter(opciones[1]);
-		expect(ventana()).toHaveTextContent(RegistroDeRazas.obtener('enano').descripcion);
+		expect(ventana()).toHaveTextContent(RegistroDeRazas.obtener('dwarf').descripcion);
 	});
 
 	test('al resaltar el elfo | muestra lo que cambia', async () => {
@@ -144,7 +144,7 @@ describe('elegir la raza al empezar (RAI-1; la pestaña Race de la pantalla de c
 
 		expect(await screen.findByText('pantalla de juego')).toBeInTheDocument();
 		const jugador = useStore.getState().player;
-		expect(jugador.raza).toBe('enano');
+		expect(jugador.raza).toBe('dwarf');
 		expect(Stats.valor(jugador, 'CON')).toBe(12);
 	});
 
@@ -160,7 +160,7 @@ describe('elegir la raza al empezar (RAI-1; la pestaña Race de la pantalla de c
 	test('una partida nueva sin raza elegida | es de humano (RAC-2)', () => {
 		comenzarNuevaPartida();
 
-		expect(useStore.getState().player.raza).toBe('humano');
+		expect(useStore.getState().player.raza).toBe('human');
 	});
 
 });
@@ -190,7 +190,7 @@ describe('la raza en la pantalla del personaje (RAI-3)', () => {
 		Mapa.reiniciar();
 		for (let x = 0; x <= 2; x++) {
 			for (let y = 0; y <= 2; y++) {
-				tile(x, y).terreno = EntidadFactory.obtenerDefinicion('piso_tierra');
+				tile(x, y).terreno = EntidadFactory.obtenerDefinicion('dirt_floor');
 				tile(x, y).actor = null;
 			}
 		}
@@ -199,7 +199,7 @@ describe('la raza en la pantalla del personaje (RAI-3)', () => {
 	});
 
 	test('un semielfo | la primera línea es su raza; resaltada, la descripción y lo que cambia', () => {
-		const ventana = abrirPersonaje(EntidadFactory.crearEntidad('jugador', { raza: 'semielfo' }));
+		const ventana = abrirPersonaje(EntidadFactory.crearEntidad('player', { raza: 'half_elf' }));
 
 		const opciones = within(ventana).getAllByRole('option');
 		expect(opciones[0]).toHaveTextContent('Half-elf');
@@ -207,12 +207,12 @@ describe('la raza en la pantalla del personaje (RAI-3)', () => {
 
 		fireEvent.mouseEnter(opciones[0]);
 
-		expect(ventana).toHaveTextContent(RegistroDeRazas.obtener('semielfo').descripcion);
+		expect(ventana).toHaveTextContent(RegistroDeRazas.obtener('half_elf').descripcion);
 		expect(ventana).toHaveTextContent('Never needs to sleep.');
 	});
 
 	test('sin raza | no hay línea de raza', () => {
-		const ventana = abrirPersonaje(EntidadFactory.crearEntidad('jugador'));
+		const ventana = abrirPersonaje(EntidadFactory.crearEntidad('player'));
 
 		// Sin raza ni trasfondo ni traits, lo primero es la reputación (RB-13 de `specs/archivo/reputacion-bidireccional.md`).
 		expect(within(ventana).getAllByRole('option')[0]).toHaveTextContent(/Goblins/);

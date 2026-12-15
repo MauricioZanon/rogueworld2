@@ -35,10 +35,10 @@ function tile(x: number, y: number, z = 0): Tile {
 	return Mapa.obtenerTile(obtenerLocal({ x, y, z }));
 }
 
-function prepararZona(z: number, terreno = 'piso_tierra'): void {
+function prepararZona(z: number, terreno = 'dirt_floor'): void {
 	for (let x = 0; x <= 20; x++) {
 		for (let y = 0; y <= 20; y++) {
-			tile(x, y, z).terreno = EntidadFactory.obtenerDefinicion(terreno as 'piso_tierra');
+			tile(x, y, z).terreno = EntidadFactory.obtenerDefinicion(terreno as 'dirt_floor');
 			tile(x, y, z).feature = null;
 			tile(x, y, z).actor = null;
 		}
@@ -50,10 +50,10 @@ let cambiosDelTiempo: EventosDeJuego['cambioDelTiempo'][];
 let muertes: EventosDeJuego['muerte'][];
 
 function ponerJugador(x: number, y: number, z = 0, opciones = {}): Actor {
-	const actor = EntidadFactory.crearEntidad('jugador', opciones);
+	const actor = EntidadFactory.crearEntidad('player', opciones);
 	tile(x, y, z).actor = actor;
 	// Sin hambre, sed ni cansancio: que solo cuente la temperatura.
-	actor.carencias = { ...actor.carencias, hambre: 0, sed: 0, cansancio: 0 };
+	actor.carencias = { ...actor.carencias, hunger: 0, thirst: 0, fatigue: 0 };
 	return actor;
 }
 
@@ -126,7 +126,7 @@ describe('la vista (TIEE-1)', () => {
 describe('el fuego (TIEE-2)', () => {
 
 	function pasto(): void {
-		prepararZona(0, 'piso_pasto');
+		prepararZona(0, 'grass_floor');
 	}
 
 	function segundosQueArde(): { segundos: number, prendidos: number } {
@@ -139,7 +139,7 @@ describe('el fuego (TIEE-2)', () => {
 			segundos++;
 		}
 		Mapa.obtenerTilesAdyacentes(centro.posicion).forEach((vecino) => {
-			if (Fuego.estaArdiendo(vecino) || vecino.terreno.id !== 'piso_pasto') prendidos++;
+			if (Fuego.estaArdiendo(vecino) || vecino.terreno.id !== 'grass_floor') prendidos++;
 		});
 		return { segundos, prendidos };
 	}
@@ -186,7 +186,7 @@ describe('el movimiento (TIEE-3)', () => {
 
 	test('con tormenta en el barro | se multiplican los dos', () => {
 		usarTiempo('tormenta');
-		tile(6, 5).terreno = EntidadFactory.obtenerDefinicion('piso_barro' as 'piso_tierra');
+		tile(6, 5).terreno = EntidadFactory.obtenerDefinicion('mud' as 'dirt_floor');
 		Avanzar(jugador, tile(5, 5), tile(6, 5));
 		expect(jugador.aiComp.multiplicadorDeCosto).toBe(2.5);
 	});
@@ -226,7 +226,7 @@ describe('mojarse (TIEE-4)', () => {
 		usarTiempo('lluvia');
 		avanzarTemperatura(jugador, 1000);
 		usarTiempo('despejado');
-		tile(6, 5).feature = EntidadFactory.obtenerDefinicion('fogata');
+		tile(6, 5).feature = EntidadFactory.obtenerDefinicion('campfire');
 
 		expect(minutosHastaSecarse()).toBeLessThan(10);
 	});
@@ -281,19 +281,19 @@ describe('el calor de un fuego y la sensación térmica (TEMP-2, TEMP-3)', () =>
 
 	test('al lado de una fogata | la sensación sube 15 °C', () => {
 		const antes = sensacionTermica(jugador);
-		tile(6, 6).feature = EntidadFactory.obtenerDefinicion('fogata');
+		tile(6, 6).feature = EntidadFactory.obtenerDefinicion('campfire');
 
 		expect(calorCercano(jugador)).toBe(15);
 		expect(sensacionTermica(jugador)).toBeCloseTo(antes + 15);
 	});
 
 	test('a 3 tiles | menos; detrás de una pared, nada', () => {
-		tile(8, 5).feature = EntidadFactory.obtenerDefinicion('fogata');
+		tile(8, 5).feature = EntidadFactory.obtenerDefinicion('campfire');
 		expect(calorCercano(jugador)).toBeCloseTo(5);
 
-		tile(7, 5).terreno = EntidadFactory.obtenerDefinicion('pared_tierra');
-		tile(7, 4).terreno = EntidadFactory.obtenerDefinicion('pared_tierra');
-		tile(7, 6).terreno = EntidadFactory.obtenerDefinicion('pared_tierra');
+		tile(7, 5).terreno = EntidadFactory.obtenerDefinicion('dirt_wall');
+		tile(7, 4).terreno = EntidadFactory.obtenerDefinicion('dirt_wall');
+		tile(7, 6).terreno = EntidadFactory.obtenerDefinicion('dirt_wall');
 		expect(calorCercano(jugador)).toBe(0);
 	});
 
@@ -317,14 +317,14 @@ describe('el frío y el calor (TEMP-4, TEMP-5)', () => {
 	test('con la sensación 5 °C bajo el límite | el frío crece 0,5 por minuto: a los 120 min, chilled', () => {
 		conAbrigo(jugador, -12);
 		expect(sensacionTermica(jugador)).toBe(0);
-		expect(Necesidades.cambioPorMinuto(jugador, 'frio')).toBeCloseTo(0.5);
+		expect(Necesidades.cambioPorMinuto(jugador, 'cold')).toBeCloseTo(0.5);
 
 		Necesidades.avanzar(jugador, 119 * MINUTO);
-		expect(Efectos.tiene(jugador, 'con_frio')).toBe(false);
+		expect(Efectos.tiene(jugador, 'chilled')).toBe(false);
 		Necesidades.avanzar(jugador, MINUTO);
-		expect(Necesidades.carencia(jugador, 'frio')).toBeCloseTo(60);
-		expect(Efectos.tiene(jugador, 'con_frio')).toBe(true);
-		expect(Efectos.obtener('con_frio').nombre).toBe('chilled');
+		expect(Necesidades.carencia(jugador, 'cold')).toBeCloseTo(60);
+		expect(Efectos.tiene(jugador, 'chilled')).toBe(true);
+		expect(Efectos.obtener('chilled').nombre).toBe('chilled');
 	});
 
 	test('si se calienta | el frío baja', () => {
@@ -332,34 +332,34 @@ describe('el frío y el calor (TEMP-4, TEMP-5)', () => {
 		Necesidades.avanzar(jugador, 2 * HORA);
 		conAbrigo(jugador, 0);
 
-		expect(Necesidades.cambioPorMinuto(jugador, 'frio')).toBeCloseTo(-(1 + 0.7));
+		expect(Necesidades.cambioPorMinuto(jugador, 'cold')).toBeCloseTo(-(1 + 0.7));
 		Necesidades.avanzar(jugador, 10 * MINUTO);
-		expect(Necesidades.carencia(jugador, 'frio')).toBeCloseTo(60 - 17);
-		expect(Efectos.tiene(jugador, 'con_frio')).toBe(false);
+		expect(Necesidades.carencia(jugador, 'cold')).toBeCloseTo(60 - 17);
+		expect(Efectos.tiene(jugador, 'chilled')).toBe(false);
 	});
 
 	test('con mucho abrigo | crece el calor, no el frío', () => {
 		conAbrigo(jugador, 25);
 
-		expect(Necesidades.cambioPorMinuto(jugador, 'calor')).toBeCloseTo(0.7);
-		expect(Necesidades.cambioPorMinuto(jugador, 'frio')).toBeLessThan(0);
+		expect(Necesidades.cambioPorMinuto(jugador, 'heat')).toBeCloseTo(0.7);
+		expect(Necesidades.cambioPorMinuto(jugador, 'cold')).toBeLessThan(0);
 		Necesidades.avanzar(jugador, 90 * MINUTO);
-		expect(Efectos.tiene(jugador, 'acalorado')).toBe(true);
+		expect(Efectos.tiene(jugador, 'overheated')).toBe(true);
 	});
 
 	test('un enano | siente la mitad del frío (CLIN-6)', () => {
-		const enano = ponerJugador(8, 8, 1, { raza: 'enano' });
+		const enano = ponerJugador(8, 8, 1, { raza: 'dwarf' });
 		conAbrigo(enano, -12);
 
-		expect(Necesidades.cambioPorMinuto(enano, 'frio')).toBeCloseTo(0.25);
+		expect(Necesidades.cambioPorMinuto(enano, 'cold')).toBeCloseTo(0.25);
 	});
 
 	test('sin crecer | no se muere: Infinity', () => {
-		expect(Necesidades.minutosParaMorir(jugador, 'frio')).toBe(Infinity);
+		expect(Necesidades.minutosParaMorir(jugador, 'cold')).toBe(Infinity);
 	});
 
 	test('dormir con frío | se interrumpe al cruzar el primer umbral', () => {
-		jugador.carencias.cansancio = 2100;
+		jugador.carencias.fatigue = 2100;
 		conAbrigo(jugador, -12);
 		calcularFOV(jugador);
 		const interrumpidas: EventosDeJuego['actividadInterrumpida'][] = [];
@@ -369,21 +369,21 @@ describe('el frío y el calor (TEMP-4, TEMP-5)', () => {
 		for (let i = 0; i < 5000 && Actividades.enCurso(jugador); i++) EventManager.avanzar({ pasosDeActividad: 20 });
 
 		expect(interrumpidas).toHaveLength(1);
-		expect(Necesidades.nivel(jugador, 'frio')).toBe(1);
-		expect(Necesidades.carencia(jugador, 'cansancio')).toBeGreaterThan(0);
+		expect(Necesidades.nivel(jugador, 'cold')).toBe(1);
+		expect(Necesidades.carencia(jugador, 'fatigue')).toBeGreaterThan(0);
 	});
 
 	test('guardar y cargar | conserva el frío, el calor y el efecto mojado', () => {
 		conAbrigo(jugador, -12);
 		Necesidades.avanzar(jugador, 6 * HORA);
 		Efectos.aplicar(jugador, EFECTO_MOJADO);
-		jugador.carencias.calor = 12;
+		jugador.carencias.heat = 12;
 
 		const copia = deserializar(JSON.parse(JSON.stringify(serializar(jugador))));
 
-		expect(copia.carencias.frio).toBeCloseTo(jugador.carencias.frio);
-		expect(copia.carencias.calor).toBe(12);
-		expect(Efectos.tiene(copia, 'hipotermia')).toBe(true);
+		expect(copia.carencias.cold).toBeCloseTo(jugador.carencias.cold);
+		expect(copia.carencias.heat).toBe(12);
+		expect(Efectos.tiene(copia, 'hypothermic')).toBe(true);
 		expect(Efectos.tiene(copia, EFECTO_MOJADO)).toBe(true);
 	});
 
@@ -406,9 +406,9 @@ describe('morir de frío (TEMP-5)', () => {
 		// La mitad del invierno, a las 3.
 		Tiempo.fijarTranscurrido(((90 + 15 - 1 - 14) * DIA) - (9 * HORA));
 		const enLaTundra = obtenerLocal({ x, y, z: 0 });
-		Mapa.obtenerTile(enLaTundra).terreno = EntidadFactory.obtenerDefinicion('piso_nieve' as 'piso_tierra');
+		Mapa.obtenerTile(enLaTundra).terreno = EntidadFactory.obtenerDefinicion('snow' as 'dirt_floor');
 		Mapa.obtenerTile(enLaTundra).actor = null;
-		const helado = EntidadFactory.crearEntidad('jugador');
+		const helado = EntidadFactory.crearEntidad('player');
 		Mapa.obtenerTile(enLaTundra).actor = helado;
 		Efectos.aplicar(helado, EFECTO_MOJADO);
 		const abajo = ponerJugador(5, 5, 1);
@@ -423,7 +423,7 @@ describe('morir de frío (TEMP-5)', () => {
 
 		expect(muertes).toHaveLength(1);
 		expect(muertes[0]).toMatchObject({ objetivo: helado, causa: 'hypothermia' });
-		expect(Necesidades.carencia(abajo, 'frio')).toBe(0);
+		expect(Necesidades.carencia(abajo, 'cold')).toBe(0);
 	});
 
 });

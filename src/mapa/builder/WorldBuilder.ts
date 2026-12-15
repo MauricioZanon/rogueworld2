@@ -29,26 +29,26 @@ const ZONA_INICIAL = { tx0: 5, ty0: 8, tx1: 24, ty1: 15 };
  * Los terrenos de los biomas (`specs/archivo/biomas.md`, BION-3): el pino detrás de la nieve y el árbol viejo detrás de la hojarasca.
  */
 const MUESTRARIO: [IdEntidad, IdEntidad | null][] = [
-	['piso_arena' as IdEntidad, 'empalizada' as IdEntidad],
-	['piso_pasto', 'arbol'],
-	['piso_tierra', 'pared_tierra'],
-	['piso_piedra', 'pared_piedra'],
-	['piso_madera', 'pared_madera'],
-	['piso_ladrillo', 'pared_ladrillo'],
-	['piso_barro' as IdEntidad, 'reja_hierro'],
-	['puerta_abierta', 'puerta_cerrada'],
-	['agua_poco_profunda', 'agua_profunda'],
-	['piso_ceniza', 'puerta_trabada_norte'],
-	['piso_piedra', 'veta_hierro'],
-	['puerta_mausoleo_abierta', 'puerta_mausoleo_cerrada'],
-	['puerta_rota', 'puerta_mausoleo_con_llave'],
-	['zarzal', 'derrumbe'],
-	['rastrillo_abierto', 'rastrillo_cerrado'],
-	['piso_tierra', 'puerta_trabada_sur'],
-	['piso_tierra', 'puerta_trabada_este'],
-	['piso_tierra', 'puerta_trabada_oeste'],
-	['piso_nieve' as IdEntidad, 'pino' as IdEntidad],
-	['piso_hojarasca' as IdEntidad, 'arbol_viejo' as IdEntidad],
+	['sand' as IdEntidad, 'palisade' as IdEntidad],
+	['grass_floor', 'tree'],
+	['dirt_floor', 'dirt_wall'],
+	['stone_floor', 'stone_wall'],
+	['wooden_floor', 'wooden_wall'],
+	['brick_floor', 'brick_wall'],
+	['mud' as IdEntidad, 'iron_fence'],
+	['open_door', 'closed_door'],
+	['shallow_water', 'deep_water'],
+	['ash_floor', 'barred_door_north'],
+	['stone_floor', 'iron_vein'],
+	['open_mausoleum_door', 'closed_mausoleum_door'],
+	['broken_door', 'locked_mausoleum_door'],
+	['brambles', 'rubble'],
+	['raised_portcullis', 'portcullis'],
+	['dirt_floor', 'barred_door_south'],
+	['dirt_floor', 'barred_door_east'],
+	['dirt_floor', 'barred_door_west'],
+	['snow' as IdEntidad, 'pine_tree' as IdEntidad],
+	['forest_floor' as IdEntidad, 'old_tree' as IdEntidad],
 ];
 const MUESTRARIO_TX = 5;
 const MUESTRARIO_TY = 9;
@@ -58,11 +58,11 @@ const MUESTRARIO_TY = 9;
  * de abajo. El barro maldito no tiene pared.
  */
 const MUESTRARIO_SUR: [IdEntidad, IdEntidad | null][] = [
-	['piso_ladrillo', 'puerta_sellada'],
-	['rastrillo_abierto', 'rastrillo_sellado'],
-	['piso_piedra', 'roca_viva'],
-	['agua_poco_profunda', 'agua_sumergida'],
-	['barro_maldito', null],
+	['brick_floor', 'sealed_door'],
+	['raised_portcullis', 'sealed_portcullis'],
+	['stone_floor', 'living_rock'],
+	['shallow_water', 'flooded_passage'],
+	['cursed_mire', null],
 ];
 const MUESTRARIO_SUR_TY = 14;
 /** Un montón de piedras dos tiles al este del jugador: una pila para probar recoger y soltar cantidades. */
@@ -72,26 +72,26 @@ const PIEDRAS_INICIALES = { tx: 14, ty: 12, cantidad: 5 };
  * jugador, y un recurso suelto de cada tipo en la fila de abajo (las features no bloquean el paso).
  */
 const HERRAMIENTAS_INICIALES: { tx: number; ty: number; id: IdEntidad }[] = [
-	{ tx: 10, ty: 12, id: 'hacha' },
-	{ tx: 10, ty: 13, id: 'pico' },
+	{ tx: 10, ty: 12, id: 'axe' },
+	{ tx: 10, ty: 13, id: 'pickaxe' },
 ];
 /** Un pergamino de luz y uno de dardo de fuego en el suelo, al lado del jugador (PERG-4 de `specs/archivo/mana-y-hechizos.md`). */
 export const PERGAMINOS_INICIALES: { tx: number; ty: number; id: IdEntidad }[] = [
-	{ tx: 11, ty: 11, id: 'pergamino_luz' as IdEntidad },
-	{ tx: 13, ty: 11, id: 'pergamino_dardo_de_fuego' as IdEntidad },
+	{ tx: 11, ty: 11, id: 'scroll_of_light' as IdEntidad },
+	{ tx: 13, ty: 11, id: 'scroll_of_fire_dart' as IdEntidad },
 ];
 /** Un cofre con fibra adentro, al noreste del jugador, para probar los contenedores (CTX-7 de `specs/archivo/contenedores.md`). */
-export const COFRE_INICIAL = { tx: 15, ty: 11, contenido: { id: 'fibra' as IdEntidad, cantidad: 8 } };
+export const COFRE_INICIAL = { tx: 15, ty: 11, contenido: { id: 'plant_fiber' as IdEntidad, cantidad: 8 } };
 const RECURSOS_INICIALES: { tx: number; ty: number; id: IdEntidad }[] = [
-	{ tx: 14, ty: 13, id: 'arbusto_bayas' },
-	{ tx: 15, ty: 13, id: 'ramas_caidas' },
-	{ tx: 16, ty: 13, id: 'piedras_sueltas' },
-	{ tx: 17, ty: 13, id: 'planta_milenrama' },
+	{ tx: 14, ty: 13, id: 'berry_bush' },
+	{ tx: 15, ty: 13, id: 'fallen_branches' },
+	{ tx: 16, ty: 13, id: 'loose_stones' },
+	{ tx: 17, ty: 13, id: 'yarrow_plant' },
 	// Las hierbas de la alquimia (MAGA-3 de `specs/archivo/contenido-magico.md`).
-	{ tx: 18, ty: 13, id: 'hongos_luminosos' },
-	{ tx: 19, ty: 13, id: 'planta_raiz_amarga' },
-	{ tx: 20, ty: 13, id: 'algas' },
-	{ tx: 21, ty: 13, id: 'planta_flor_escarcha' },
+	{ tx: 18, ty: 13, id: 'glowcap_cluster' },
+	{ tx: 19, ty: 13, id: 'bitterroot_plant' },
+	{ tx: 20, ty: 13, id: 'waterweed' },
+	{ tx: 21, ty: 13, id: 'frostbloom_plant' },
 ];
 
 /**
@@ -130,7 +130,7 @@ function crearZonaInicial(): void {
 			const { terreno } = tile(tx, ty);
 			if (terreno.flags.has('INTRANSITABLE')) {
 				// La referencia de pisoEquivalente ya se validó al cargar los datos.
-				tile(tx, ty).terreno = EntidadFactory.obtenerDefinicion((terreno.pisoEquivalente ?? 'piso_pasto') as IdEntidad);
+				tile(tx, ty).terreno = EntidadFactory.obtenerDefinicion((terreno.pisoEquivalente ?? 'grass_floor') as IdEntidad);
 			}
 		}
 	}
@@ -147,13 +147,13 @@ function crearZonaInicial(): void {
 		}
 	});
 	const { tx, ty, cantidad } = PIEDRAS_INICIALES;
-	tile(tx, ty).agregarItem(EntidadFactory.crearItem('piedra', cantidad));
+	tile(tx, ty).agregarItem(EntidadFactory.crearItem('stone', cantidad));
 	HERRAMIENTAS_INICIALES.forEach((herramienta) => tile(herramienta.tx, herramienta.ty).agregarItem(EntidadFactory.crearItem(herramienta.id)));
 	PERGAMINOS_INICIALES.forEach((pergamino) => tile(pergamino.tx, pergamino.ty).agregarItem(EntidadFactory.crearItem(pergamino.id)));
 	RECURSOS_INICIALES.forEach((recurso) => {
 		tile(recurso.tx, recurso.ty).feature = EntidadFactory.obtenerDefinicion(recurso.id);
 	});
 	const cofre = tile(COFRE_INICIAL.tx, COFRE_INICIAL.ty);
-	cofre.feature = EntidadFactory.obtenerDefinicion('cofre');
+	cofre.feature = EntidadFactory.obtenerDefinicion('wooden_chest');
 	cofre.agregarItem(EntidadFactory.crearItem(COFRE_INICIAL.contenido.id, COFRE_INICIAL.contenido.cantidad));
 }

@@ -15,7 +15,7 @@ beforeEach(() => {
 	RNG.setSemilla('regeneracion');
 	Mapa.reiniciar();
 	EventManager.reiniciar();
-	jugador = EntidadFactory.crearEntidad('jugador');
+	jugador = EntidadFactory.crearEntidad('player');
 });
 
 describe('regenerar', () => {
@@ -59,7 +59,7 @@ describe('regenerar', () => {
 	});
 
 	test('un actor sin regeneración (esqueleto) | no cambia', () => {
-		const esqueleto = EntidadFactory.crearEntidad('esqueleto');
+		const esqueleto = EntidadFactory.crearEntidad('skeleton');
 		esqueleto.statsComp.salud.actual = 1;
 
 		regenerar(esqueleto, 1000 * MINUTO);
@@ -72,7 +72,7 @@ describe('regenerar', () => {
 describe('regeneración en la cola de turnos', () => {
 
 	test('el jugador herido espera 60 turnos | regenera según el tiempo que pasó', () => {
-		Mapa.obtenerTile(obtenerLocal({ x: 0, y: 0, z: 1 })).terreno = EntidadFactory.obtenerDefinicion('piso_tierra');
+		Mapa.obtenerTile(obtenerLocal({ x: 0, y: 0, z: 1 })).terreno = EntidadFactory.obtenerDefinicion('dirt_floor');
 		Mapa.obtenerTile(obtenerLocal({ x: 0, y: 0, z: 1 })).actor = jugador;
 		EventManager.agregar(jugador);
 		const { regeneracion } = jugador.statsComp.salud;

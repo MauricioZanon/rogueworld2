@@ -34,22 +34,22 @@ function percepcion(id: IdEntidad): number {
 describe('lo que cambia el sigilo (SIGC-1 a SIGC-3)', () => {
 
 	test('el elfo con pies ligeros y CUN 10 | sigilo 15; con la cota de malla, 11', () => {
-		const elfo = EntidadFactory.crearEntidad('jugador', { raza: 'elfo', traits: ['pies_ligeros'] }) as Actor;
+		const elfo = EntidadFactory.crearEntidad('player', { raza: 'elf', traits: ['light_footed'] }) as Actor;
 		expect(Stats.valor(elfo, 'sigilo')).toBe(15);
 
-		const cota = EntidadFactory.crearItem('cota_malla' as IdEntidad);
+		const cota = EntidadFactory.crearItem('chain_mail' as IdEntidad);
 		ponerEquipo(elfo, cota);
 		expect(Stats.valor(elfo, 'sigilo')).toBe(11);
 	});
 
 	test('la cota de malla | la descripción dice que hace ruido', () => {
-		const jugador = EntidadFactory.crearEntidad('jugador') as Actor;
-		const cota = EntidadFactory.crearItem('cota_malla' as IdEntidad);
+		const jugador = EntidadFactory.crearEntidad('player') as Actor;
+		const cota = EntidadFactory.crearItem('chain_mail' as IdEntidad);
 		expect(describirItem(cota, jugador).join(' ')).toContain('Noisy: easier to notice.');
 	});
 
 	test('un cazador nuevo | empieza con sigilo 1', () => {
-		const cazador = EntidadFactory.crearEntidad('jugador', { raza: 'humano', trasfondo: 'cazador' }) as Actor;
+		const cazador = EntidadFactory.crearEntidad('player', { raza: 'human', trasfondo: 'hunter' }) as Actor;
 		expect(Skills.nivel(cazador, IDS_SKILLS.sigilo)).toBe(1);
 	});
 
@@ -58,13 +58,13 @@ describe('lo que cambia el sigilo (SIGC-1 a SIGC-3)', () => {
 describe('la percepción de los NPC (SIGC-4)', () => {
 
 	test('el conejo y el ciervo, más atentos; el lobo, algo; los no muertos, torpes; los demás, 10', () => {
-		expect(percepcion('conejo' as IdEntidad)).toBe(14);
-		expect(percepcion('ciervo' as IdEntidad)).toBe(14);
-		expect(percepcion('lobo' as IdEntidad)).toBe(12);
-		expect(percepcion('zombi')).toBe(6);
-		expect(percepcion('esqueleto')).toBe(6);
+		expect(percepcion('rabbit' as IdEntidad)).toBe(14);
+		expect(percepcion('deer' as IdEntidad)).toBe(14);
+		expect(percepcion('wolf' as IdEntidad)).toBe(12);
+		expect(percepcion('zombie')).toBe(6);
+		expect(percepcion('skeleton')).toBe(6);
 		expect(percepcion('goblin')).toBe(10);
-		expect(percepcion('bandido' as IdEntidad)).toBe(10);
+		expect(percepcion('bandit' as IdEntidad)).toBe(10);
 	});
 
 });
@@ -73,23 +73,23 @@ describe('el velo de sombras (SIGC-5)', () => {
 
 	test('lanzarlo | aplica velado, que sube el sigilo 6 mientras dura', () => {
 		excavarArea(0, 0, 6, 6);
-		const jugador = actorEn('jugador', 3, 3);
+		const jugador = actorEn('player', 3, 3);
 		const antes = Stats.valor(jugador, 'sigilo');
-		const pergamino = agregarAlInventario(jugador, EntidadFactory.crearItem('pergamino_velo_de_sombras' as IdEntidad));
+		const pergamino = agregarAlInventario(jugador, EntidadFactory.crearItem('scroll_of_shadow_veil' as IdEntidad));
 
-		expect(Acciones.lanzar(jugador, { hechizo: 'velo_de_sombras', pergamino }, undefined, { lanzar: 0 })).toBe(true);
+		expect(Acciones.lanzar(jugador, { hechizo: 'shadow_veil', pergamino }, undefined, { lanzar: 0 })).toBe(true);
 
-		expect(jugador.efectos.map(({ id }) => id)).toContain('velado');
+		expect(jugador.efectos.map(({ id }) => id)).toContain('veiled');
 		expect(Stats.valor(jugador, 'sigilo')).toBe(antes + 6);
 
-		Efectos.quitar(jugador, 'velado');
+		Efectos.quitar(jugador, 'veiled');
 		expect(Stats.valor(jugador, 'sigilo')).toBe(antes);
 	});
 
 	test('el hechizo | de sombra, sobre uno mismo, fácil; lo enseña el grimorio de sombra', () => {
-		expect(RegistroDeHechizos.obtener('velo_de_sombras')).toMatchObject({ escuela: 'sombra', objetivo: 'propio', dificultad: 10 });
-		const grimorio = EntidadFactory.crearItem('grimorio_sombra' as IdEntidad);
-		expect(grimorio.lecturaComp.hechizos).toContain('velo_de_sombras');
+		expect(RegistroDeHechizos.obtener('shadow_veil')).toMatchObject({ escuela: 'shadow', objetivo: 'propio', dificultad: 10 });
+		const grimorio = EntidadFactory.crearItem('black_grimoire' as IdEntidad);
+		expect(grimorio.lecturaComp.hechizos).toContain('shadow_veil');
 	});
 
 });

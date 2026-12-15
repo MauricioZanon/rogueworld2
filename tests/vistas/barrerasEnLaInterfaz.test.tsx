@@ -78,13 +78,13 @@ beforeEach(() => {
 	Eventos.reiniciar();
 	for (let x = 0; x <= 20; x++) {
 		for (let y = 0; y <= 20; y++) {
-			poner(x, y, y === 9 ? 'pared_tierra' : 'piso_tierra');
+			poner(x, y, y === 9 ? 'dirt_wall' : 'dirt_floor');
 			tile(x, y).actor = null;
 		}
 	}
-	puerta = poner(10, 9, 'puerta_mausoleo_con_llave');
+	puerta = poner(10, 9, 'locked_mausoleum_door');
 	EventManager.reiniciar();
-	jugador = EntidadFactory.crearEntidad('jugador');
+	jugador = EntidadFactory.crearEntidad('player');
 	jugador.inventarioComp.items.length = 0;
 	tile(10, 10).actor = jugador;
 	useStore.getState().usarComoPlayer(jugador);
@@ -109,7 +109,7 @@ describe('moverse contra una puerta que no se abre (BARI-1)', () => {
 	});
 
 	test('contra una trabada del otro lado, que está trabada del otro lado', () => {
-		poner(10, 9, 'puerta_trabada_norte');
+		poner(10, 9, 'barred_door_north');
 
 		moverse(NORTE);
 
@@ -117,7 +117,7 @@ describe('moverse contra una puerta que no se abre (BARI-1)', () => {
 	});
 
 	test('contra una pared, nada', () => {
-		poner(10, 9, 'pared_tierra');
+		poner(10, 9, 'dirt_wall');
 
 		moverse(NORTE);
 
@@ -143,7 +143,7 @@ describe('el comando interactuar (BARI-2)', () => {
 	});
 
 	test('sin nada cerca, lo dice', () => {
-		poner(10, 9, 'pared_tierra');
+		poner(10, 9, 'dirt_wall');
 
 		COMANDOS.interactuar.ejecutar();
 
@@ -153,7 +153,7 @@ describe('el comando interactuar (BARI-2)', () => {
 
 	test('con varias cosas cerca, pide la dirección; la tecla de esperar elige el propio tile', () => {
 		renderizar();
-		tile(10, 10).feature = EntidadFactory.obtenerDefinicion('palanca_arriba');
+		tile(10, 10).feature = EntidadFactory.obtenerDefinicion('lever_up');
 
 		teclear('I');
 		expect(useStore.getState().accionPendiente?.accion).toBe('interactuar');
@@ -165,7 +165,7 @@ describe('el comando interactuar (BARI-2)', () => {
 
 	test('con varias, una tecla de dirección elige ese tile', () => {
 		renderizar();
-		tile(10, 10).feature = EntidadFactory.obtenerDefinicion('palanca_arriba');
+		tile(10, 10).feature = EntidadFactory.obtenerDefinicion('lever_up');
 
 		teclear('I');
 		teclear('Numpad8');
@@ -178,7 +178,7 @@ describe('el comando interactuar (BARI-2)', () => {
 describe('la consola (BARI-3)', () => {
 
 	test('abrir y cerrar con la llave, y destrabar', () => {
-		darle('llave_mausoleo');
+		darle('mausoleum_key');
 
 		Acciones.abrirConLlave(jugador, puerta);
 		expect(ultimoMensaje()).toBe('You unlock the door with the mausoleum key.');
@@ -186,7 +186,7 @@ describe('la consola (BARI-3)', () => {
 		Acciones.cerrarConLlave(jugador, puerta);
 		expect(ultimoMensaje()).toBe('You lock the door.');
 
-		poner(10, 9, 'puerta_trabada_sur');
+		poner(10, 9, 'barred_door_south');
 		Acciones.destrabar(jugador, puerta);
 		expect(ultimoMensaje()).toBe('You unbar the door.');
 	});
@@ -198,14 +198,14 @@ describe('la consola (BARI-3)', () => {
 		expect(mensajeDeForzar(false, true, false)).toBe('You pry the door open, breaking the lock.');
 		expect(mensajeDeForzar(false, false, false)).toBe('You fail to pry the door open.');
 
-		darle('ganzua');
+		darle('lockpick');
 		jest.spyOn(RNG, 'getRandom').mockReturnValueOnce(0.1);
 		intentarForzar(jugador, puerta, 'ganzua');
 		expect(ultimoMensaje()).toBe('You pick the lock.');
 	});
 
 	test('la palanca', () => {
-		tile(10, 10).feature = EntidadFactory.obtenerDefinicion('palanca_arriba');
+		tile(10, 10).feature = EntidadFactory.obtenerDefinicion('lever_up');
 
 		Acciones.accionar(jugador, tile(10, 10));
 
@@ -213,8 +213,8 @@ describe('la consola (BARI-3)', () => {
 	});
 
 	test('un zombi que se ve rompe la puerta; un ruido que no se ve, a su distancia, se oye', () => {
-		poner(10, 9, 'puerta_cerrada');
-		const zombi = EntidadFactory.crearEntidad('zombi');
+		poner(10, 9, 'closed_door');
+		const zombi = EntidadFactory.crearEntidad('zombie');
 		tile(11, 10).actor = zombi;
 		jest.spyOn(RNG, 'getRandom').mockReturnValueOnce(0);
 
@@ -232,10 +232,10 @@ describe('la consola (BARI-3)', () => {
 describe('describirTile de una puerta trabada (BARI-4)', () => {
 
 	test('dice de qué lado está la tranca', () => {
-		poner(10, 9, 'puerta_trabada_sur');
+		poner(10, 9, 'barred_door_south');
 		expect(describirParaElJugador(puerta.posicion, jugador)).toContain('The bar is on this side.');
 
-		poner(10, 9, 'puerta_trabada_norte');
+		poner(10, 9, 'barred_door_north');
 		expect(describirParaElJugador(puerta.posicion, jugador)).toContain('It\'s barred from the other side.');
 	});
 

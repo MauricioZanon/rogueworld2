@@ -25,7 +25,7 @@ import { reiniciarEstadoDePartida } from './reiniciarPartida';
  */
 
 /** Cambia si lo guardado deja de ser compatible: lo guardado con otra versión no se carga (EST-7). */
-export const VERSION_DEL_GUARDADO = 4;
+export const VERSION_DEL_GUARDADO = 5;
 
 /** La partida como datos planos (EST-1). */
 export type PartidaGuardada = {

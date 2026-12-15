@@ -121,7 +121,7 @@ describe('el grupo de un chunk (FAUM-1)', () => {
 		}
 
 		// El lago solo tiene peces (TRAC-4 de `specs/archivo/transitabilidad-por-actor.md`).
-		expect(RegistroDeBiomas.todos().find(({ id }) => id === 'lago')?.fauna?.especies.map(({ id }) => id)).toEqual(['pez']);
+		expect(RegistroDeBiomas.todos().find(({ id }) => id === 'lake')?.fauna?.especies.map(({ id }) => id)).toEqual(['fish']);
 		const conFauna = RegistroDeBiomas.todos().filter((bioma) => bioma.fauna && (porBioma.get(bioma.id)?.chunks ?? 0) >= 200);
 		expect(conFauna.length).toBeGreaterThan(3);
 		conFauna.forEach((bioma) => {
@@ -137,7 +137,7 @@ describe('el grupo de un chunk (FAUM-1)', () => {
 		for (let cx = -60; cx <= 60; cx++) {
 			for (let cy = -60; cy <= 60; cy++) {
 				if (distanciaAlInicio({ cx, cy, cz: 0 }) < DISTANCIA_DE_DEPREDADORES) continue;
-				if (biomaDelChunk({ cx, cy, cz: 0 }).id !== 'pradera') continue;
+				if (biomaDelChunk({ cx, cy, cz: 0 }).id !== 'meadow') continue;
 				const grupo = grupoDelChunk({ cx, cy, cz: 0 });
 				if (!grupo) continue;
 				conGrupo++;
@@ -145,7 +145,7 @@ describe('el grupo de un chunk (FAUM-1)', () => {
 			}
 		}
 
-		const { especies } = RegistroDeBiomas.obtener('pradera').fauna;
+		const { especies } = RegistroDeBiomas.obtener('meadow').fauna;
 		const pesoTotal = especies.reduce((total, especie) => total + especie.peso, 0);
 		expect(conGrupo).toBeGreaterThan(300);
 		especies.forEach(({ id, peso }) => {
@@ -160,17 +160,17 @@ describe('el grupo de un chunk (FAUM-1)', () => {
 			for (let cx = -cerca; cx <= cerca; cx++) {
 				for (let cy = -cerca; cy <= cerca; cy++) {
 					const grupo = grupoDelChunk({ cx, cy, cz: 0 });
-					if (grupo) expect(['lobo', 'oso']).not.toContain(grupo.id);
+					if (grupo) expect(['wolf', 'bear']).not.toContain(grupo.id);
 				}
 			}
 		}
 	});
 
 	test('las especies hostiles al jugador | son los depredadores', () => {
-		expect(esHostilAlJugador('lobo')).toBe(true);
-		expect(esHostilAlJugador('oso')).toBe(true);
-		expect(esHostilAlJugador('ciervo')).toBe(false);
-		expect(esHostilAlJugador('jabali')).toBe(false);
+		expect(esHostilAlJugador('wolf')).toBe(true);
+		expect(esHostilAlJugador('bear')).toBe(true);
+		expect(esHostilAlJugador('deer')).toBe(false);
+		expect(esHostilAlJugador('boar')).toBe(false);
 	});
 
 });
@@ -185,7 +185,7 @@ describe('poblar el mundo (FAUM-2, FAUM-3)', () => {
 		fauna.forEach((animal) => {
 			expect(animal.posicion.cz).toBe(0);
 			expect(animal.posicion.cx !== 0 || animal.posicion.cy !== 0).toBe(true);
-			expect(animal.faccion).toBe('fauna');
+			expect(animal.faccion).toBe('animals');
 			expect(Mapa.obtenerTile(animal.posicion).actor).toBe(animal);
 		});
 		expect(EventManager.obtenerCola()).toEqual(expect.arrayContaining(fauna.filter((animal) => !EventManager.estaDormido(animal))));

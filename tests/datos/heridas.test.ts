@@ -4,11 +4,11 @@ import { IDS_EFECTOS } from '../../src/entidades/efectos/RegistroDeEfectos';
 
 /** Los datos de las heridas y las enfermedades (spec `specs/archivo/heridas-y-enfermedades.md`, punto 1). */
 
-const SANGRADO = { id: 'sangrado', nombre: 'bleeding', descripcion: 'Sangras.', perjudicial: true, duracion: 180, periodico: { cada: 20, daño: 1 } };
-const INFECCION = { id: 'infeccion', nombre: 'infected', descripcion: 'Infectado.', perjudicial: true };
+const SANGRADO = { id: 'bleeding', nombre: 'bleeding', descripcion: 'Sangras.', perjudicial: true, duracion: 180, periodico: { cada: 20, daño: 1 } };
+const INFECCION = { id: 'infected', nombre: 'infected', descripcion: 'Infectado.', perjudicial: true };
 
 function efecto(extra: Record<string, unknown> = {}): Record<string, unknown> {
-	return { id: 'herida', nombre: 'wounded', descripcion: 'Herido.', perjudicial: true, duracion: 3600, alVencer: 'infeccion', ...extra };
+	return { id: 'wounded', nombre: 'wounded', descripcion: 'Herido.', perjudicial: true, duracion: 3600, alVencer: 'infected', ...extra };
 }
 
 function arma(alGolpear: unknown, extra: Record<string, unknown> = {}): Record<string, unknown> {
@@ -18,12 +18,12 @@ function arma(alGolpear: unknown, extra: Record<string, unknown> = {}): Record<s
 		nombreComp: { nombre: 'knife' },
 		renderComp: { simbolo: '/', colorSimbolo: '#fff' },
 		peso: 0.5,
-		armaComp: { daño: { min: 1, max: 3 }, skill: 'armas_cortas', alGolpear },
+		armaComp: { daño: { min: 1, max: 3 }, skill: 'short_blades', alGolpear },
 		...extra,
 	};
 }
 
-const SKILLS = [{ id: 'armas_cortas', nombre: 'short blades', descripcion: 'Dagas.', aplica: 'ataque', porNivel: [{ stat: 'punteria', valor: 1 }] }];
+const SKILLS = [{ id: 'short_blades', nombre: 'short blades', descripcion: 'Dagas.', aplica: 'ataque', porNivel: [{ stat: 'punteria', valor: 1 }] }];
 
 function cargar({ efectos = [SANGRADO, INFECCION, efecto()], items = [] as unknown[], actores = [] as unknown[] } = {}) {
 	return cargarDefiniciones([
@@ -48,17 +48,17 @@ describe('efectos que evolucionan (HERD-1)', () => {
 	test('un efecto con alVencer y duración | carga', () => {
 		const { efectos } = cargar();
 
-		expect(efectos.find(({ id }) => id === 'herida')?.alVencer).toBe('infeccion');
+		expect(efectos.find(({ id }) => id === 'wounded')?.alVencer).toBe('infected');
 	});
 
 	test('alVencer sin duración | no carga, y el error nombra archivo, id y campo', () => {
 		const { duracion: _, ...sinDuracion } = efecto();
 
-		expect(errorAlCargar({ efectos: [SANGRADO, INFECCION, sinDuracion] })).toContain('efectos.json: herida: alVencer: alVencer pide duracion');
+		expect(errorAlCargar({ efectos: [SANGRADO, INFECCION, sinDuracion] })).toContain('efectos.json: wounded: alVencer: alVencer pide duracion');
 	});
 
 	test('alVencer con un efecto que no existe | no carga', () => {
-		expect(errorAlCargar({ efectos: [SANGRADO, efecto()] })).toContain('efectos.json: herida: alVencer: no existe el efecto: infeccion');
+		expect(errorAlCargar({ efectos: [SANGRADO, efecto()] })).toContain('efectos.json: wounded: alVencer: no existe el efecto: infected');
 	});
 
 });
@@ -66,16 +66,16 @@ describe('efectos que evolucionan (HERD-1)', () => {
 describe('ataques que hieren (HERD-2)', () => {
 
 	test('un arma con alGolpear válido | carga', () => {
-		const { definiciones } = cargar({ items: [arma([{ chance: 20, efectos: ['sangrado', 'herida'] }])] });
+		const { definiciones } = cargar({ items: [arma([{ chance: 20, efectos: ['bleeding', 'wounded'] }])] });
 
-		expect(definiciones[0]).toMatchObject({ armaComp: { alGolpear: [{ chance: 20, efectos: ['sangrado', 'herida'] }] } });
+		expect(definiciones[0]).toMatchObject({ armaComp: { alGolpear: [{ chance: 20, efectos: ['bleeding', 'wounded'] }] } });
 	});
 
 	test.each([
-		['una chance de 0', [{ chance: 0, efectos: ['sangrado'] }], 'armaComp.alGolpear.0.chance'],
-		['una chance de más de 100', [{ chance: 101, efectos: ['sangrado'] }], 'armaComp.alGolpear.0.chance'],
+		['una chance de 0', [{ chance: 0, efectos: ['bleeding'] }], 'armaComp.alGolpear.0.chance'],
+		['una chance de más de 100', [{ chance: 101, efectos: ['bleeding'] }], 'armaComp.alGolpear.0.chance'],
 		['sin efectos', [{ chance: 10, efectos: [] }], 'armaComp.alGolpear.0.efectos: tiene que tener al menos un efecto'],
-		['un efecto que no existe', [{ chance: 10, efectos: ['sangrado', 'peste'] }], 'armaComp.alGolpear.0.efectos.1: no existe el efecto: peste'],
+		['un efecto que no existe', [{ chance: 10, efectos: ['bleeding', 'peste'] }], 'armaComp.alGolpear.0.efectos.1: no existe el efecto: peste'],
 	])('un arma con %s | no carga', (_, alGolpear, mensaje) => {
 		expect(errorAlCargar({ items: [arma(alGolpear)] })).toContain(`items.json: cuchillo: ${ mensaje }`);
 	});
@@ -84,20 +84,20 @@ describe('ataques que hieren (HERD-2)', () => {
 		const mal = [{ chance: 10, efectos: ['peste'] }];
 		const arco = arma(undefined, {
 			id: 'arco',
-			armaComp: { daño: { min: 1, max: 2 }, skill: 'armas_cortas', disparo: { daño: { min: 1, max: 3 }, alcance: 5, municion: ['flecha'], alGolpear: mal } },
+			armaComp: { daño: { min: 1, max: 2 }, skill: 'short_blades', disparo: { daño: { min: 1, max: 3 }, alcance: 5, municion: ['arrow'], alGolpear: mal } },
 		});
-		const flecha = { id: 'flecha', tipo: 'ITEM', nombreComp: { nombre: 'arrow' }, renderComp: { simbolo: '/', colorSimbolo: '#fff' }, peso: 0.1, apilable: true };
-		const lanza = arma(undefined, { id: 'lanza', arrojadizoComp: { daño: { min: 1, max: 3 }, alGolpear: mal } });
+		const flecha = { id: 'arrow', tipo: 'ITEM', nombreComp: { nombre: 'arrow' }, renderComp: { simbolo: '/', colorSimbolo: '#fff' }, peso: 0.1, apilable: true };
+		const lanza = arma(undefined, { id: 'spear', arrojadizoComp: { daño: { min: 1, max: 3 }, alGolpear: mal } });
 		const lobo = {
-			id: 'lobo', tipo: 'ACTOR', nombreComp: { nombre: 'wolf' }, renderComp: { simbolo: 'w', colorSimbolo: '#fff' },
+			id: 'wolf', tipo: 'ACTOR', nombreComp: { nombre: 'wolf' }, renderComp: { simbolo: 'w', colorSimbolo: '#fff' },
 			combateComp: { dañoDesarmado: { min: 1, max: 3 }, alGolpear: mal },
 		};
 
 		const error = errorAlCargar({ items: [arco, flecha, lanza], actores: [lobo] });
 
 		expect(error).toContain('items.json: arco: armaComp.disparo.alGolpear.0.efectos.0: no existe el efecto: peste');
-		expect(error).toContain('items.json: lanza: arrojadizoComp.alGolpear.0.efectos.0: no existe el efecto: peste');
-		expect(error).toContain('actores.json: lobo: combateComp.alGolpear.0.efectos.0: no existe el efecto: peste');
+		expect(error).toContain('items.json: spear: arrojadizoComp.alGolpear.0.efectos.0: no existe el efecto: peste');
+		expect(error).toContain('actores.json: wolf: combateComp.alGolpear.0.efectos.0: no existe el efecto: peste');
 	});
 
 });
@@ -105,18 +105,18 @@ describe('ataques que hieren (HERD-2)', () => {
 describe('comida perecedera (HERD-3)', () => {
 
 	test('un item perecedero | carga', () => {
-		const pan = { id: 'pan', tipo: 'ITEM', nombreComp: { nombre: 'bread' }, renderComp: { simbolo: '%', colorSimbolo: '#fff' }, peso: 0.3, perecedero: 60 };
+		const pan = { id: 'bread', tipo: 'ITEM', nombreComp: { nombre: 'bread' }, renderComp: { simbolo: '%', colorSimbolo: '#fff' }, peso: 0.3, perecedero: 60 };
 
 		expect(cargar({ items: [pan] }).definiciones[0]).toMatchObject({ perecedero: 60 });
 	});
 
 	test('una luz perecedera | no carga', () => {
 		const antorcha = {
-			id: 'antorcha', tipo: 'ITEM', nombreComp: { nombre: 'torch' }, renderComp: { simbolo: '/', colorSimbolo: '#fff' }, peso: 0.5,
+			id: 'torch', tipo: 'ITEM', nombreComp: { nombre: 'torch' }, renderComp: { simbolo: '/', colorSimbolo: '#fff' }, peso: 0.5,
 			luzComp: { radio: 4, duracion: 3600 }, perecedero: 60,
 		};
 
-		expect(errorAlCargar({ items: [antorcha] })).toContain('items.json: antorcha: perecedero: un item de luz no puede ser perecedero');
+		expect(errorAlCargar({ items: [antorcha] })).toContain('items.json: torch: perecedero: un item de luz no puede ser perecedero');
 	});
 
 });
@@ -128,12 +128,12 @@ describe('los datos del juego (HERD-4, HERI-7)', () => {
 	const definicion = (id: string) => definiciones.find((d) => d.id === id) as Record<string, any>;
 
 	test('tienen los estados nuevos, todos perjudiciales | la herida vence en la infección y la infección en la septicemia', () => {
-		['sangrado', 'herida', 'infeccion', 'septicemia', 'intoxicacion', 'fiebre_de_tumba'].forEach((id) => {
+		['bleeding', 'wounded', 'infected', 'septic', 'sick', 'feverish'].forEach((id) => {
 			expect(efectoDe(id)?.perjudicial).toBe(true);
 		});
-		expect(efectoDe('herida')?.alVencer).toBe('infeccion');
-		expect(efectoDe('infeccion')?.alVencer).toBe('septicemia');
-		expect(efectoDe('septicemia')?.duracion).toBeUndefined();
+		expect(efectoDe('wounded')?.alVencer).toBe('infected');
+		expect(efectoDe('infected')?.alVencer).toBe('septic');
+		expect(efectoDe('septic')?.duracion).toBeUndefined();
 	});
 
 	test('los ids que usa el código | existen en los datos', () => {
@@ -141,25 +141,25 @@ describe('los datos del juego (HERD-4, HERI-7)', () => {
 	});
 
 	test('la venda quita el sangrado y la milenrama, la herida, la infección, la septicemia y la fiebre', () => {
-		expect(definicion('venda').usoComp.quitaEfectos).toEqual(['sangrado']);
-		expect(definicion('milenrama').usoComp.quitaEfectos).toEqual(['herida', 'infeccion', 'septicemia', 'fiebre_de_tumba']);
-		expect(definicion('antidoto').usoComp.quitaEfectos).toContain('intoxicacion');
+		expect(definicion('bandage').usoComp.quitaEfectos).toEqual(['bleeding']);
+		expect(definicion('sprig_of_yarrow').usoComp.quitaEfectos).toEqual(['wounded', 'infected', 'septic', 'feverish']);
+		expect(definicion('antidote').usoComp.quitaEfectos).toContain('sick');
 	});
 
 	test('las armas con filo y el arco hieren; el garrote, no | el zombi contagia la fiebre', () => {
-		['daga_oxidada', 'espada_corta', 'espada_larga', 'hacha', 'lanza'].forEach((id) => {
-			expect(definicion(id).armaComp.alGolpear[0].efectos).toEqual(['sangrado', 'herida']);
+		['rusty_dagger', 'short_sword', 'long_sword', 'axe', 'spear'].forEach((id) => {
+			expect(definicion(id).armaComp.alGolpear[0].efectos).toEqual(['bleeding', 'wounded']);
 		});
-		expect(definicion('arco_corto').armaComp.disparo.alGolpear[0].efectos).toEqual(['sangrado', 'herida']);
-		expect(definicion('garrote').armaComp.alGolpear).toBeUndefined();
-		expect(definicion('zombi').combateComp.alGolpear[0].efectos).toEqual(['fiebre_de_tumba']);
+		expect(definicion('short_bow').armaComp.disparo.alGolpear[0].efectos).toEqual(['bleeding', 'wounded']);
+		expect(definicion('club').armaComp.alGolpear).toBeUndefined();
+		expect(definicion('zombie').combateComp.alGolpear[0].efectos).toEqual(['feverish']);
 	});
 
 	test('la comida y los cadáveres son perecederos', () => {
-		['pan', 'baya', 'carne_cruda', 'milenrama', 'cadaver_ciervo', 'cadaver_goblin'].forEach((id) => {
+		['bread', 'berry', 'chunk_of_raw_meat', 'sprig_of_yarrow', 'deer_corpse', 'goblin_corpse'].forEach((id) => {
 			expect(definicion(id).perecedero).toBeGreaterThan(0);
 		});
-		expect(definicion('frasco_agua').perecedero).toBeUndefined();
+		expect(definicion('flask_of_water').perecedero).toBeUndefined();
 	});
 
 });

@@ -29,7 +29,7 @@ describe('mensajes de muerte (B8)', () => {
 	/** En `z = 1` todo es pared salvo lo que se excava: el jugador solo ve el área excavada. */
 	function piso(tx: number, ty: number, cz = 1): Tile {
 		const tile = Mapa.obtenerTile({ cx: 0, cy: 0, cz, tx, ty });
-		tile.terreno = EntidadFactory.obtenerDefinicion('piso_tierra');
+		tile.terreno = EntidadFactory.obtenerDefinicion('dirt_floor');
 		tile.actor = null;
 		return tile;
 	}
@@ -59,7 +59,7 @@ describe('mensajes de muerte (B8)', () => {
 				piso(tx, ty);
 			}
 		}
-		jugador = EntidadFactory.crearEntidad('jugador');
+		jugador = EntidadFactory.crearEntidad('player');
 		Mapa.obtenerTile({ cx: 0, cy: 0, cz: 1, tx: 2, ty: 2 }).actor = jugador;
 		useStore.getState().usarComoPlayer(jugador);
 		calcularFOV(jugador);
@@ -107,9 +107,9 @@ describe('mensajes de ataque (MSJ-1, MSJ-2, MSJ-3)', () => {
 
 	/** Un piso en `z = 1`, con el actor `id` (si no, vacío). */
 	/** Con un actor que ya descubrió al jugador: los golpes del jugador no son a traición (ver `specs/archivo/sigilo.md`). */
-	function con(tx: number, ty: number, id?: 'goblin' | 'esqueleto' | 'zombi' | 'aldeano'): Tile {
+	function con(tx: number, ty: number, id?: 'goblin' | 'skeleton' | 'zombie' | 'villager'): Tile {
 		const tile = Mapa.obtenerTile({ cx: 0, cy: 0, cz: 1, tx, ty });
-		tile.terreno = EntidadFactory.obtenerDefinicion('piso_tierra');
+		tile.terreno = EntidadFactory.obtenerDefinicion('dirt_floor');
 		tile.actor = id ? yaLoDescubrio(EntidadFactory.crearEntidad(id)) : null;
 		return tile;
 	}
@@ -123,7 +123,7 @@ describe('mensajes de ataque (MSJ-1, MSJ-2, MSJ-3)', () => {
 				con(tx, ty);
 			}
 		}
-		jugador = EntidadFactory.crearEntidad('jugador');
+		jugador = EntidadFactory.crearEntidad('player');
 		Mapa.obtenerTile({ cx: 0, cy: 0, cz: 1, tx: 2, ty: 2 }).actor = jugador;
 		useStore.getState().usarComoPlayer(jugador);
 		calcularFOV(jugador);
@@ -146,7 +146,7 @@ describe('mensajes de ataque (MSJ-1, MSJ-2, MSJ-3)', () => {
 	test('un goblin golpea a un zombie a la vista | The goblin hits the zombie: 4 damage.', () => {
 		const goblin = con(5, 5, 'goblin').actor;
 
-		Acciones.atacar(goblin, con(6, 5, 'zombi'), dadosFijos({ tirada: 6 }));
+		Acciones.atacar(goblin, con(6, 5, 'zombie'), dadosFijos({ tirada: 6 }));
 
 		expect(textos()).toEqual(['The goblin hits the zombie: 4 damage.']);
 	});
@@ -157,7 +157,7 @@ describe('mensajes de ataque (MSJ-1, MSJ-2, MSJ-3)', () => {
 
 		Acciones.atacar(jugador, tileGoblin, falla);
 		Acciones.atacar(tileGoblin.actor, Mapa.obtenerTile(jugador.posicion), falla);
-		Acciones.atacar(tileGoblin.actor, con(4, 2, 'zombi'), falla);
+		Acciones.atacar(tileGoblin.actor, con(4, 2, 'zombie'), falla);
 
 		expect(textos()).toEqual(['The goblin misses the zombie.', 'The goblin misses you.', 'You miss the goblin.']);
 	});
@@ -172,7 +172,7 @@ describe('mensajes de ataque (MSJ-1, MSJ-2, MSJ-3)', () => {
 	});
 
 	test('la armadura absorbe todo el golpe | pero no le haces daño', () => {
-		const tileEsqueleto = con(3, 2, 'esqueleto');
+		const tileEsqueleto = con(3, 2, 'skeleton');
 
 		Acciones.atacar(jugador, tileEsqueleto, dadosFijos({ tirada: 1 }));
 		Acciones.atacar(con(4, 3, 'goblin').actor, tileEsqueleto, dadosFijos({ tirada: 3 }));
@@ -202,10 +202,10 @@ describe('mensajes de ataque (MSJ-1, MSJ-2, MSJ-3)', () => {
 
 	test('dos goblins pelean donde el jugador no ve | no deja mensaje; a la vista, sí', () => {
 		const lejos = Mapa.obtenerTile({ cx: 0, cy: 0, cz: 2, tx: 6, ty: 6 });
-		lejos.terreno = EntidadFactory.obtenerDefinicion('piso_tierra');
+		lejos.terreno = EntidadFactory.obtenerDefinicion('dirt_floor');
 		lejos.actor = EntidadFactory.crearEntidad('goblin');
 		const otro = Mapa.obtenerTile({ cx: 0, cy: 0, cz: 2, tx: 6, ty: 5 });
-		otro.terreno = EntidadFactory.obtenerDefinicion('piso_tierra');
+		otro.terreno = EntidadFactory.obtenerDefinicion('dirt_floor');
 		otro.actor = EntidadFactory.crearEntidad('goblin');
 
 		Acciones.atacar(otro.actor, lejos, dadosFijos());
@@ -248,7 +248,7 @@ describe('mensajes de ataque (MSJ-1, MSJ-2, MSJ-3)', () => {
 	});
 
 	test('colores (COLC-2) | un neutral, en el color de neutral', () => {
-		const aldeano = con(3, 2, 'aldeano').actor;
+		const aldeano = con(3, 2, 'villager').actor;
 
 		expect(colorDeActor(aldeano, jugador)).toBe(COLORES_CONSOLA.neutral);
 		expect(colorDeActor(con(4, 2, 'goblin').actor, jugador)).toBe(COLORES_CONSOLA.enemigo);
@@ -274,7 +274,7 @@ describe('sin la pantalla de juego', () => {
 		RNG.setSemilla('sin pantalla');
 		Mapa.reiniciar();
 		useStore.setState({ mensajesConsola: [] });
-		const jugador = EntidadFactory.crearEntidad('jugador');
+		const jugador = EntidadFactory.crearEntidad('player');
 		new Tile({ cx: 0, cy: 0, cz: 0, tx: 1, ty: 1 }).actor = jugador;
 		useStore.getState().usarComoPlayer(jugador);
 		const tile = new Tile({ cx: 0, cy: 0, cz: 0, tx: 2, ty: 1 });

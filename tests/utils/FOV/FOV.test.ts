@@ -95,7 +95,7 @@ describe('FOV inicial', () => {
 
 	test('después de crearMundoInicial | el FOV del jugador está calculado desde su posición', () => {
 		Mapa.reiniciar();
-		const jugador = EntidadFactory.crearEntidad('jugador');
+		const jugador = EntidadFactory.crearEntidad('player');
 		crearMundoInicial(jugador);
 
 		expect(jugador.posicion).toEqual(tile({ x: 12, y: 12, z: 0 }).posicion);

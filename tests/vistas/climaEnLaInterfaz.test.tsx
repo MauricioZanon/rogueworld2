@@ -36,13 +36,13 @@ function mensajes(): string[] {
 function ponerJugadorEn(z: number): void {
 	for (let x = 0; x <= 6; x++) {
 		for (let y = 0; y <= 6; y++) {
-			tile(x, y, z).terreno = EntidadFactory.obtenerDefinicion('piso_tierra');
+			tile(x, y, z).terreno = EntidadFactory.obtenerDefinicion('dirt_floor');
 			tile(x, y, z).feature = null;
 			tile(x, y, z).actor = null;
 		}
 	}
-	jugador = EntidadFactory.crearEntidad('jugador');
-	jugador.carencias = { ...jugador.carencias, hambre: 0, sed: 0, cansancio: 0 };
+	jugador = EntidadFactory.crearEntidad('player');
+	jugador.carencias = { ...jugador.carencias, hunger: 0, thirst: 0, fatigue: 0 };
 	tile(3, 3, z).actor = jugador;
 	useStore.getState().usarComoPlayer(jugador);
 }
@@ -112,7 +112,7 @@ describe('el sidebar (CLII-1)', () => {
 	test('chilled | Warmth: Chilled, sin !, y en el title cuánto falta para el siguiente', () => {
 		usarTiempo('ventisca');
 		conAbrigo(-10);
-		jugador.carencias.frio = 70;
+		jugador.carencias.cold = 70;
 		Necesidades.avanzar(jugador, 0);
 
 		const clima = climaParaElSidebar(jugador);
@@ -125,7 +125,7 @@ describe('el sidebar (CLII-1)', () => {
 	test('hypothermic | Warmth: ! Hypothermic, grave', () => {
 		usarTiempo('ventisca');
 		conAbrigo(-10);
-		jugador.carencias.frio = 200;
+		jugador.carencias.cold = 200;
 		Necesidades.avanzar(jugador, 0);
 
 		const clima = climaParaElSidebar(jugador);
@@ -135,7 +135,7 @@ describe('el sidebar (CLII-1)', () => {
 	});
 
 	test('con frío pero ya abrigado | dice que se está recuperando', () => {
-		jugador.carencias.frio = 30;
+		jugador.carencias.cold = 30;
 
 		expect(climaParaElSidebar(jugador).tituloAbrigo).toMatch(/You are warming up\.$/);
 	});
@@ -143,7 +143,7 @@ describe('el sidebar (CLII-1)', () => {
 	test('las necesidades de temperatura no se repiten en la lista de necesidades', () => {
 		sincronizarSidebar();
 
-		expect(useStore.getState().necesidadesJugador.map(({ id }) => id)).toEqual(['hambre', 'sed', 'cansancio']);
+		expect(useStore.getState().necesidadesJugador.map(({ id }) => id)).toEqual(['hunger', 'thirst', 'fatigue']);
 	});
 
 });
@@ -172,7 +172,7 @@ describe('la consola (CLII-2)', () => {
 describe('la ropa y el personaje (CLII-3)', () => {
 
 	test('la descripción del gorro | Warmth +3.', () => {
-		expect(describirItem(EntidadFactory.crearItem('gorro_cuero' as IdEntidad), jugador)).toContain('Warmth +3.');
+		expect(describirItem(EntidadFactory.crearItem('leather_cap' as IdEntidad), jugador)).toContain('Warmth +3.');
 	});
 
 	test('la pantalla del personaje | muestra Warmth con lo que hace', () => {

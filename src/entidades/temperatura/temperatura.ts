@@ -15,10 +15,10 @@ import { Stats } from '../stats/stats';
  */
 
 /** El efecto de estar mojado (TIEE-4): baja el abrigo. */
-export const EFECTO_MOJADO = 'mojado';
+export const EFECTO_MOJADO = 'wet';
 /** La necesidad de frío: quien la tiene se moja con la lluvia. */
-export const NECESIDAD_DE_FRIO = 'frio';
-/** Junto al calor de un fuego, el efecto `mojado` se seca este tanto más rápido (TIEE-4). */
+export const NECESIDAD_DE_FRIO = 'cold';
+/** Junto al calor de un fuego, el efecto `wet` se seca este tanto más rápido (TIEE-4). */
 export const SECADO_JUNTO_AL_FUEGO = 4;
 
 /**
@@ -75,7 +75,7 @@ export function reiniciarTiempoDelJugador(): void {
 
 /**
  * Hace pasar `milisegundos` para lo que el tiempo le hace al actor (TIEE-4, TIEE-5); lo llama `reprogramar` después de las
- * necesidades. A quien siente el frío, la lluvia lo moja (renueva `mojado`) y el calor de un fuego lo seca más rápido. Si
+ * necesidades. A quien siente el frío, la lluvia lo moja (renueva `wet`) y el calor de un fuego lo seca más rápido. Si
  * es el jugador y cambió el tiempo donde está, emite `cambioDelTiempo`.
  */
 export function avanzarTemperatura(actor: Entidad, milisegundos: number): void {
@@ -91,7 +91,7 @@ export function avanzarTemperatura(actor: Entidad, milisegundos: number): void {
 	if (actor.flags.has('JUGADOR')) avisarDelTiempo(actor, tiempo);
 }
 
-/** Junto al calor de un fuego, el efecto `mojado` pierde `SECADO_JUNTO_AL_FUEGO − 1` veces más tiempo (el resto lo gasta `Efectos`). */
+/** Junto al calor de un fuego, el efecto `wet` pierde `SECADO_JUNTO_AL_FUEGO − 1` veces más tiempo (el resto lo gasta `Efectos`). */
 function secar(actor: Entidad, milisegundos: number): void {
 	const mojado = Efectos.activos(actor).find(({ id }) => id === EFECTO_MOJADO);
 	if (!mojado || mojado.restante === undefined || calorCercano(actor) <= 0) return;

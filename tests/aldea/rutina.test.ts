@@ -35,12 +35,12 @@ beforeEach(() => {
 afterAll(() => Tiempo.reiniciar());
 
 /** Un aldeano en (x, y), fuera de la cola (actúa con `turno`), con su hogar y su trabajo. */
-function aldeanoEn(id: 'aldeano' | 'guardia', x: number, y: number, hogar: [number, number], trabajo: [number, number]): Actor {
+function aldeanoEn(id: 'villager' | 'guard', x: number, y: number, hogar: [number, number], trabajo: [number, number]): Actor {
 	const aldeano = actorEn(id, x, y);
 	EventManager.quitar(aldeano);
 	aldeano.aiComp.hogar = local(...hogar);
 	aldeano.aiComp.trabajo = local(...trabajo);
-	tile(...hogar).feature = EntidadFactory.obtenerDefinicion('cama');
+	tile(...hogar).feature = EntidadFactory.obtenerDefinicion('straw_bed');
 	return aldeano;
 }
 
@@ -59,7 +59,7 @@ describe('El día y la noche (RUT-1)', () => {
 describe('La rutina (RUT-2)', () => {
 
 	test('de día, lejos de su trabajo | llega y se queda cerca', () => {
-		const aldeano = aldeanoEn('aldeano', 2, 2, [2, 2], [20, 8]);
+		const aldeano = aldeanoEn('villager', 2, 2, [2, 2], [20, 8]);
 
 		turnos(aldeano, 25);
 		expect(distanciaEntre(aldeano.posicion, local(20, 8))).toBeLessThanOrEqual(RADIO_DE_TRABAJO);
@@ -72,7 +72,7 @@ describe('La rutina (RUT-2)', () => {
 
 	test('de noche | va a su cama, se queda y duerme', () => {
 		Tiempo.fijarTranscurrido(DE_NOCHE);
-		const aldeano = aldeanoEn('aldeano', 20, 8, [2, 2], [20, 8]);
+		const aldeano = aldeanoEn('villager', 20, 8, [2, 2], [20, 8]);
 
 		turnos(aldeano, 25);
 
@@ -83,7 +83,7 @@ describe('La rutina (RUT-2)', () => {
 	});
 
 	test('de día no duerme, aunque esté en su cama', () => {
-		const aldeano = aldeanoEn('aldeano', 2, 2, [2, 2], [20, 8]);
+		const aldeano = aldeanoEn('villager', 2, 2, [2, 2], [20, 8]);
 
 		expect(duermeElNPC(aldeano)).toBe(false);
 	});
@@ -91,8 +91,8 @@ describe('La rutina (RUT-2)', () => {
 	test('una puerta cerrada en el camino | la abre y pasa', () => {
 		Tiempo.fijarTranscurrido(DE_NOCHE);
 		levantarPared(10, 0, 12);
-		tile(10, 6).terreno = EntidadFactory.obtenerDefinicion('puerta_cerrada');
-		const aldeano = aldeanoEn('aldeano', 15, 6, [5, 6], [15, 6]);
+		tile(10, 6).terreno = EntidadFactory.obtenerDefinicion('closed_door');
+		const aldeano = aldeanoEn('villager', 15, 6, [5, 6], [15, 6]);
 
 		turnos(aldeano, 20);
 
@@ -105,7 +105,7 @@ describe('Dormido (RUT-3)', () => {
 
 	test('no reacciona a un enemigo a la vista', () => {
 		Tiempo.fijarTranscurrido(DE_NOCHE);
-		const aldeano = aldeanoEn('aldeano', 2, 2, [2, 2], [20, 8]);
+		const aldeano = aldeanoEn('villager', 2, 2, [2, 2], [20, 8]);
 		actorEn('goblin', 5, 2);
 
 		turnos(aldeano, 5);
@@ -116,7 +116,7 @@ describe('Dormido (RUT-3)', () => {
 
 	test('un golpe lo despierta y huye', () => {
 		Tiempo.fijarTranscurrido(DE_NOCHE);
-		const aldeano = aldeanoEn('aldeano', 2, 2, [2, 2], [20, 8]);
+		const aldeano = aldeanoEn('villager', 2, 2, [2, 2], [20, 8]);
 		// En la cola (así lo ven), pero sin actuar: solo actúa el aldeano.
 		const goblin = actorEn('goblin', 3, 2);
 
@@ -130,7 +130,7 @@ describe('Dormido (RUT-3)', () => {
 
 	test('un ruido lo despierta', () => {
 		Tiempo.fijarTranscurrido(DE_NOCHE);
-		const aldeano = aldeanoEn('aldeano', 2, 2, [2, 2], [20, 8]);
+		const aldeano = aldeanoEn('villager', 2, 2, [2, 2], [20, 8]);
 		EventManager.agregar(aldeano);
 		const goblin = actorEn('goblin', 9, 2);
 		EventManager.quitar(goblin);
@@ -146,7 +146,7 @@ describe('Dormido (RUT-3)', () => {
 describe('Ver a un enemigo despierto (RUT-2)', () => {
 
 	test('un aldeano | huye', () => {
-		const aldeano = aldeanoEn('aldeano', 5, 5, [2, 2], [5, 5]);
+		const aldeano = aldeanoEn('villager', 5, 5, [2, 2], [5, 5]);
 		const goblin = actorEn('goblin', 9, 5);
 
 		turnos(aldeano, 3);
@@ -156,7 +156,7 @@ describe('Ver a un enemigo despierto (RUT-2)', () => {
 	});
 
 	test('un guardia | lo enfrenta', () => {
-		const guardia = aldeanoEn('guardia', 5, 5, [2, 2], [5, 5]);
+		const guardia = aldeanoEn('guard', 5, 5, [2, 2], [5, 5]);
 		const goblin = actorEn('goblin', 9, 5);
 
 		turnos(guardia, 3);
@@ -170,7 +170,7 @@ describe('Ver a un enemigo despierto (RUT-2)', () => {
 describe('Guardar y cargar (RUT-1)', () => {
 
 	test('conserva el hogar y el trabajo', () => {
-		const aldeano = aldeanoEn('aldeano', 5, 5, [2, 2], [20, 8]);
+		const aldeano = aldeanoEn('villager', 5, 5, [2, 2], [20, 8]);
 
 		const copia = deserializar(JSON.parse(JSON.stringify(serializar(aldeano))));
 

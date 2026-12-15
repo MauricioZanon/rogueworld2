@@ -65,7 +65,7 @@ describe('Teleport (DBGM-2)', () => {
 
 	test('a una pared: queda en el tile libre más cercano', () => {
 		const pared = Mapa.obtenerTile(lejos());
-		pared.terreno = EntidadFactory.obtenerDefinicion('pared_piedra');
+		pared.terreno = EntidadFactory.obtenerDefinicion('stone_wall');
 		const tile = teletransportar(jugador, lejos());
 		expect(tile).not.toBe(pared);
 		expect(tile.estaLibre()).toBe(false);
@@ -126,10 +126,10 @@ describe('Advance time (DBGM-5)', () => {
 
 	test('5 horas: el reloj avanza 5 horas y las carencias no cambian', () => {
 		const antes = Tiempo.obtenerTranscurrido();
-		const carencias = Necesidades.carencia(jugador, 'hambre');
+		const carencias = Necesidades.carencia(jugador, 'hunger');
 		adelantarHoras(5);
 		expect(Tiempo.obtenerTranscurrido() - antes).toBe(5 * HORA);
-		expect(Necesidades.carencia(jugador, 'hambre')).toBe(carencias);
+		expect(Necesidades.carencia(jugador, 'hunger')).toBe(carencias);
 	});
 
 	test('hasta las 3: es esa hora en punto, y si ya lo es, al día siguiente', () => {

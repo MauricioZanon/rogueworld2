@@ -1,52 +1,52 @@
 [
 	{
-		"id": "cuchillo_piedra",
+		"id": "stone_knife",
 		"categoria": "herramientas",
 		"resultado": {
-			"id": "cuchillo_piedra"
+			"id": "stone_knife"
 		},
 		"componentes": [
 			[
 				{
-					"id": "piedra"
+					"id": "stone"
 				}
 			],
 			[
 				{
-					"id": "rama"
+					"id": "branch"
 				}
 			],
 			[
 				{
-					"id": "fibra",
+					"id": "plant_fiber",
 					"cantidad": 2
 				}
 			]
 		],
-		"skill": "carpinteria",
+		"skill": "woodworking",
 		"tiempo": 300
 	},
 	{
-		"id": "hacha_piedra",
+		"id": "stone_axe",
 		"categoria": "herramientas",
 		"resultado": {
-			"id": "hacha_piedra"
+			"id": "stone_axe"
 		},
 		"componentes": [
 			[
 				{
-					"id": "piedra",
+					"id": "stone",
 					"cantidad": 2
 				}
 			],
 			[
 				{
-					"id": "rama"
+					"id": "branch"
 				}
 			],
 			[
 				{
-					"id": "fibra",
+					"id": "plant_fiber",
 					"cantidad": 3
 				}
 			]
@@ -56,53 +56,53 @@
 				"cualidad": "CORTAR"
 			}
 		],
-		"skill": "carpinteria",
+		"skill": "woodworking",
 		"tiempo": 900
 	},
 	{
-		"id": "antorcha",
+		"id": "torch",
 		"categoria": "fuego",
 		"resultado": {
-			"id": "antorcha"
+			"id": "torch"
 		},
 		"componentes": [
 			[
 				{
-					"id": "rama"
+					"id": "branch"
 				}
 			],
 			[
 				{
-					"id": "fibra",
+					"id": "plant_fiber",
 					"cantidad": 2
 				},
 				{
-					"id": "aceite"
+					"id": "flask_of_lamp_oil"
 				}
 			]
 		],
-		"skill": "carpinteria",
+		"skill": "woodworking",
 		"tiempo": 60
 	},
 	{
-		"id": "fogata",
+		"id": "campfire",
 		"categoria": "fuego",
 		"resultado": {
-			"id": "fogata"
+			"id": "campfire"
 		},
 		"componentes": [
 			[
 				{
-					"id": "tronco"
+					"id": "log"
 				},
 				{
-					"id": "rama",
+					"id": "branch",
 					"cantidad": 5
 				}
 			],
 			[
 				{
-					"id": "piedra",
+					"id": "stone",
 					"cantidad": 3
 				}
 			]
@@ -111,81 +111,81 @@
 		"tiempo": 120
 	},
 	{
-		"id": "carne_asada",
+		"id": "piece_of_roasted_meat",
 		"categoria": "comida",
 		"resultado": {
-			"id": "carne_asada"
+			"id": "piece_of_roasted_meat"
 		},
 		"componentes": [
 			[
 				{
-					"id": "carne_cruda"
+					"id": "chunk_of_raw_meat"
 				}
 			]
 		],
 		"cerca": [
-			"fogata",
-			"brasero",
-			"fuego",
-			"horno"
+			"campfire",
+			"brazier",
+			"fire",
+			"furnace"
 		],
-		"skill": "cocina",
+		"skill": "cooking",
 		"verbo": "cook",
 		"tiempo": 120
 	},
 	{
-		"id": "venda",
+		"id": "bandage",
 		"categoria": "medicina",
 		"resultado": {
-			"id": "venda"
+			"id": "bandage"
 		},
 		"componentes": [
 			[
 				{
-					"id": "fibra",
+					"id": "plant_fiber",
 					"cantidad": 3
 				}
 			]
 		],
-		"skill": "sastreria",
+		"skill": "tailoring",
 		"tiempo": 120
 	},
 	{
-		"id": "cataplasma_milenrama",
+		"id": "yarrow_poultice",
 		"categoria": "medicina",
 		"resultado": {
-			"id": "cataplasma_milenrama"
+			"id": "yarrow_poultice"
 		},
 		"componentes": [
 			[
 				{
-					"id": "milenrama",
+					"id": "sprig_of_yarrow",
 					"cantidad": 3
 				}
 			]
 		],
-		"skill": "herbolaria",
+		"skill": "herbalism",
 		"tiempo": 180
 	},
 	{
-		"id": "arco_corto",
+		"id": "short_bow",
 		"categoria": "armas",
 		"resultado": {
-			"id": "arco_corto"
+			"id": "short_bow"
 		},
 		"componentes": [
 			[
 				{
-					"id": "rama",
+					"id": "branch",
 					"cantidad": 2
 				},
 				{
-					"id": "tronco"
+					"id": "log"
 				}
 			],
 			[
 				{
-					"id": "fibra",
+					"id": "plant_fiber",
 					"cantidad": 5
 				}
 			]
@@ -195,35 +195,35 @@
 				"cualidad": "CORTAR"
 			}
 		],
-		"skill": "carpinteria",
+		"skill": "woodworking",
 		"nivel": 1,
 		"conPractica": 2,
 		"tiempo": 1800
 	},
 	{
-		"id": "flechas",
+		"id": "arrows",
 		"categoria": "armas",
 		"resultado": {
-			"id": "flecha",
+			"id": "arrow",
 			"cantidad": 5
 		},
 		"componentes": [
 			[
 				{
-					"id": "rama"
+					"id": "branch"
 				}
 			],
 			[
 				{
-					"id": "piedra"
+					"id": "stone"
 				},
 				{
-					"id": "hueso"
+					"id": "bone"
 				}
 			],
 			[
 				{
-					"id": "fibra"
+					"id": "plant_fiber"
 				}
 			]
 		],
@@ -232,26 +232,26 @@
 				"cualidad": "CORTAR"
 			}
 		],
-		"skill": "carpinteria",
+		"skill": "woodworking",
 		"conPractica": 1,
 		"tiempo": 600
 	},
 	{
-		"id": "armadura_cuero",
+		"id": "leather_armor",
 		"categoria": "ropa",
 		"resultado": {
-			"id": "armadura_cuero"
+			"id": "leather_armor"
 		},
 		"componentes": [
 			[
 				{
-					"id": "cuero",
+					"id": "hide",
 					"cantidad": 3
 				}
 			],
 			[
 				{
-					"id": "fibra",
+					"id": "plant_fiber",
 					"cantidad": 4
 				}
 			]
@@ -261,21 +261,21 @@
 				"cualidad": "CORTAR"
 			}
 		],
-		"skill": "sastreria",
+		"skill": "tailoring",
 		"nivel": 1,
 		"conPractica": 1,
 		"tiempo": 3600
 	},
 	{
-		"id": "gorro_cuero",
+		"id": "leather_cap",
 		"categoria": "ropa",
 		"resultado": {
-			"id": "gorro_cuero"
+			"id": "leather_cap"
 		},
 		"componentes": [
 			[
 				{
-					"id": "cuero",
+					"id": "hide",
 					"cantidad": 1
 				}
 			]
@@ -285,25 +285,25 @@
 				"cualidad": "CORTAR"
 			}
 		],
-		"skill": "sastreria",
+		"skill": "tailoring",
 		"tiempo": 900
 	},
 	{
-		"id": "botas_cuero",
+		"id": "leather_boots",
 		"categoria": "ropa",
 		"resultado": {
-			"id": "botas_cuero"
+			"id": "leather_boots"
 		},
 		"componentes": [
 			[
 				{
-					"id": "cuero",
+					"id": "hide",
 					"cantidad": 2
 				}
 			],
 			[
 				{
-					"id": "fibra",
+					"id": "plant_fiber",
 					"cantidad": 2
 				}
 			]
@@ -313,25 +313,25 @@
 				"cualidad": "CORTAR"
 			}
 		],
-		"skill": "sastreria",
+		"skill": "tailoring",
 		"tiempo": 1200
 	},
 	{
-		"id": "pantalones_cuero",
+		"id": "leather_trousers",
 		"categoria": "ropa",
 		"resultado": {
-			"id": "pantalones_cuero"
+			"id": "leather_trousers"
 		},
 		"componentes": [
 			[
 				{
-					"id": "cuero",
+					"id": "hide",
 					"cantidad": 2
 				}
 			],
 			[
 				{
-					"id": "fibra",
+					"id": "plant_fiber",
 					"cantidad": 3
 				}
 			]
@@ -341,27 +341,27 @@
 				"cualidad": "CORTAR"
 			}
 		],
-		"skill": "sastreria",
+		"skill": "tailoring",
 		"nivel": 1,
 		"conPractica": 1,
 		"tiempo": 2400
 	},
 	{
-		"id": "abrigo_piel",
+		"id": "hide_coat",
 		"categoria": "ropa",
 		"resultado": {
-			"id": "abrigo_piel"
+			"id": "hide_coat"
 		},
 		"componentes": [
 			[
 				{
-					"id": "cuero",
+					"id": "hide",
 					"cantidad": 4
 				}
 			],
 			[
 				{
-					"id": "fibra",
+					"id": "plant_fiber",
 					"cantidad": 4
 				}
 			]
@@ -371,21 +371,21 @@
 				"cualidad": "CORTAR"
 			}
 		],
-		"skill": "sastreria",
+		"skill": "tailoring",
 		"nivel": 1,
 		"conPractica": 1,
 		"tiempo": 3600
 	},
 	{
-		"id": "bolsa_fibra",
+		"id": "fiber_sack",
 		"categoria": "ropa",
 		"resultado": {
-			"id": "bolsa_fibra"
+			"id": "fiber_sack"
 		},
 		"componentes": [
 			[
 				{
-					"id": "fibra",
+					"id": "plant_fiber",
 					"cantidad": 8
 				}
 			]
@@ -395,25 +395,25 @@
 				"cualidad": "CORTAR"
 			}
 		],
-		"skill": "sastreria",
+		"skill": "tailoring",
 		"tiempo": 900
 	},
 	{
-		"id": "mochila_cuero",
+		"id": "leather_backpack",
 		"categoria": "ropa",
 		"resultado": {
-			"id": "mochila_cuero"
+			"id": "leather_backpack"
 		},
 		"componentes": [
 			[
 				{
-					"id": "cuero",
+					"id": "hide",
 					"cantidad": 2
 				}
 			],
 			[
 				{
-					"id": "fibra",
+					"id": "plant_fiber",
 					"cantidad": 4
 				}
 			]
@@ -423,48 +423,48 @@
 				"cualidad": "CORTAR"
 			}
 		],
-		"skill": "sastreria",
+		"skill": "tailoring",
 		"nivel": 1,
 		"conPractica": 1,
 		"tiempo": 2400
 	},
 	{
-		"id": "martillo_piedra",
+		"id": "stone_hammer",
 		"categoria": "herramientas",
 		"resultado": {
-			"id": "martillo_piedra"
+			"id": "stone_hammer"
 		},
 		"componentes": [
 			[
 				{
-					"id": "piedra"
+					"id": "stone"
 				}
 			],
 			[
 				{
-					"id": "rama"
+					"id": "branch"
 				}
 			],
 			[
 				{
-					"id": "fibra",
+					"id": "plant_fiber",
 					"cantidad": 2
 				}
 			]
 		],
-		"skill": "carpinteria",
+		"skill": "woodworking",
 		"tiempo": 300
 	},
 	{
-		"id": "empalizada",
+		"id": "palisade",
 		"categoria": "construccion",
 		"resultado": {
-			"id": "empalizada"
+			"id": "palisade"
 		},
 		"componentes": [
 			[
 				{
-					"id": "tronco",
+					"id": "log",
 					"cantidad": 3
 				}
 			]
@@ -474,25 +474,25 @@
 				"cualidad": "CAVAR"
 			}
 		],
-		"skill": "carpinteria",
+		"skill": "woodworking",
 		"tiempo": 900
 	},
 	{
-		"id": "pared_madera",
+		"id": "wooden_wall",
 		"categoria": "construccion",
 		"resultado": {
-			"id": "pared_madera"
+			"id": "wooden_wall"
 		},
 		"componentes": [
 			[
 				{
-					"id": "tronco",
+					"id": "log",
 					"cantidad": 3
 				}
 			],
 			[
 				{
-					"id": "fibra",
+					"id": "plant_fiber",
 					"cantidad": 4
 				}
 			]
@@ -502,25 +502,25 @@
 				"cualidad": "MARTILLAR"
 			}
 		],
-		"skill": "carpinteria",
+		"skill": "woodworking",
 		"tiempo": 1200
 	},
 	{
-		"id": "puerta",
+		"id": "closed_door",
 		"categoria": "construccion",
 		"resultado": {
-			"id": "puerta_cerrada"
+			"id": "closed_door"
 		},
 		"componentes": [
 			[
 				{
-					"id": "tronco",
+					"id": "log",
 					"cantidad": 2
 				}
 			],
 			[
 				{
-					"id": "fibra",
+					"id": "plant_fiber",
 					"cantidad": 4
 				}
 			]
@@ -533,29 +533,29 @@
 				"cualidad": "CORTAR"
 			}
 		],
-		"skill": "carpinteria",
+		"skill": "woodworking",
 		"tiempo": 1200
 	},
 	{
-		"id": "cama",
+		"id": "straw_bed",
 		"categoria": "muebles",
 		"resultado": {
-			"id": "cama"
+			"id": "straw_bed"
 		},
 		"componentes": [
 			[
 				{
-					"id": "tronco",
+					"id": "log",
 					"cantidad": 2
 				}
 			],
 			[
 				{
-					"id": "fibra",
+					"id": "plant_fiber",
 					"cantidad": 6
 				},
 				{
-					"id": "cuero",
+					"id": "hide",
 					"cantidad": 2
 				}
 			]
@@ -565,19 +565,19 @@
 				"cualidad": "MARTILLAR"
 			}
 		],
-		"skill": "carpinteria",
+		"skill": "woodworking",
 		"tiempo": 1800
 	},
 	{
-		"id": "cofre",
+		"id": "wooden_chest",
 		"categoria": "muebles",
 		"resultado": {
-			"id": "cofre"
+			"id": "wooden_chest"
 		},
 		"componentes": [
 			[
 				{
-					"id": "tronco",
+					"id": "log",
 					"cantidad": 4
 				}
 			]
@@ -587,19 +587,19 @@
 				"cualidad": "MARTILLAR"
 			}
 		],
-		"skill": "carpinteria",
+		"skill": "woodworking",
 		"tiempo": 2400
 	},
 	{
-		"id": "banco_trabajo",
+		"id": "workbench",
 		"categoria": "muebles",
 		"resultado": {
-			"id": "banco_trabajo"
+			"id": "workbench"
 		},
 		"componentes": [
 			[
 				{
-					"id": "tronco",
+					"id": "log",
 					"cantidad": 3
 				}
 			]
@@ -612,19 +612,19 @@
 				"cualidad": "CORTAR"
 			}
 		],
-		"skill": "carpinteria",
+		"skill": "woodworking",
 		"tiempo": 1800
 	},
 	{
-		"id": "horno",
+		"id": "furnace",
 		"categoria": "muebles",
 		"resultado": {
-			"id": "horno"
+			"id": "furnace"
 		},
 		"componentes": [
 			[
 				{
-					"id": "piedra",
+					"id": "stone",
 					"cantidad": 12
 				}
 			]
@@ -633,36 +633,36 @@
 		"tiempo": 2400
 	},
 	{
-		"id": "lingote_hierro",
+		"id": "iron_ingot",
 		"categoria": "materiales",
 		"resultado": {
-			"id": "lingote_hierro"
+			"id": "iron_ingot"
 		},
 		"componentes": [
 			[
 				{
-					"id": "mineral_hierro",
+					"id": "chunk_of_iron_ore",
 					"cantidad": 2
 				}
 			]
 		],
 		"cerca": [
-			"horno"
+			"furnace"
 		],
-		"skill": "herreria",
+		"skill": "smithing",
 		"verbo": "smelt",
 		"tiempo": 900
 	},
 	{
-		"id": "yunque",
+		"id": "anvil",
 		"categoria": "muebles",
 		"resultado": {
-			"id": "yunque"
+			"id": "anvil"
 		},
 		"componentes": [
 			[
 				{
-					"id": "lingote_hierro",
+					"id": "iron_ingot",
 					"cantidad": 4
 				}
 			]
@@ -673,22 +673,22 @@
 			}
 		],
 		"cerca": [
-			"horno"
+			"furnace"
 		],
-		"skill": "herreria",
+		"skill": "smithing",
 		"tiempo": 1800
 	},
 	{
-		"id": "clavos",
+		"id": "nails",
 		"categoria": "materiales",
 		"resultado": {
-			"id": "clavo",
+			"id": "nail",
 			"cantidad": 20
 		},
 		"componentes": [
 			[
 				{
-					"id": "lingote_hierro"
+					"id": "iron_ingot"
 				}
 			]
 		],
@@ -698,27 +698,27 @@
 			}
 		],
 		"cerca": [
-			"yunque"
+			"anvil"
 		],
-		"skill": "herreria",
+		"skill": "smithing",
 		"verbo": "forge",
 		"tiempo": 600
 	},
 	{
-		"id": "martillo",
+		"id": "hammer",
 		"categoria": "herramientas",
 		"resultado": {
-			"id": "martillo"
+			"id": "hammer"
 		},
 		"componentes": [
 			[
 				{
-					"id": "lingote_hierro"
+					"id": "iron_ingot"
 				}
 			],
 			[
 				{
-					"id": "rama"
+					"id": "branch"
 				}
 			]
 		],
@@ -728,30 +728,30 @@
 			}
 		],
 		"cerca": [
-			"yunque"
+			"anvil"
 		],
-		"skill": "herreria",
+		"skill": "smithing",
 		"nivel": 1,
 		"conPractica": 1,
 		"verbo": "forge",
 		"tiempo": 900
 	},
 	{
-		"id": "hacha",
+		"id": "axe",
 		"categoria": "herramientas",
 		"resultado": {
-			"id": "hacha"
+			"id": "axe"
 		},
 		"componentes": [
 			[
 				{
-					"id": "lingote_hierro",
+					"id": "iron_ingot",
 					"cantidad": 2
 				}
 			],
 			[
 				{
-					"id": "rama"
+					"id": "branch"
 				}
 			]
 		],
@@ -761,30 +761,30 @@
 			}
 		],
 		"cerca": [
-			"yunque"
+			"anvil"
 		],
-		"skill": "herreria",
+		"skill": "smithing",
 		"nivel": 2,
 		"conPractica": 2,
 		"verbo": "forge",
 		"tiempo": 1800
 	},
 	{
-		"id": "pico",
+		"id": "pickaxe",
 		"categoria": "herramientas",
 		"resultado": {
-			"id": "pico"
+			"id": "pickaxe"
 		},
 		"componentes": [
 			[
 				{
-					"id": "lingote_hierro",
+					"id": "iron_ingot",
 					"cantidad": 3
 				}
 			],
 			[
 				{
-					"id": "rama"
+					"id": "branch"
 				}
 			]
 		],
@@ -794,33 +794,33 @@
 			}
 		],
 		"cerca": [
-			"yunque"
+			"anvil"
 		],
-		"skill": "herreria",
+		"skill": "smithing",
 		"nivel": 2,
 		"conPractica": 2,
 		"verbo": "forge",
 		"tiempo": 2400
 	},
 	{
-		"id": "espada_corta",
+		"id": "short_sword",
 		"categoria": "armas",
 		"resultado": {
-			"id": "espada_corta"
+			"id": "short_sword"
 		},
 		"componentes": [
 			[
 				{
-					"id": "lingote_hierro",
+					"id": "iron_ingot",
 					"cantidad": 3
 				}
 			],
 			[
 				{
-					"id": "cuero"
+					"id": "hide"
 				},
 				{
-					"id": "fibra",
+					"id": "plant_fiber",
 					"cantidad": 3
 				}
 			]
@@ -831,29 +831,29 @@
 			}
 		],
 		"cerca": [
-			"yunque"
+			"anvil"
 		],
-		"skill": "herreria",
+		"skill": "smithing",
 		"nivel": 3,
 		"conPractica": 3,
 		"verbo": "forge",
 		"tiempo": 3600
 	},
 	{
-		"id": "escudo_madera",
+		"id": "wooden_shield",
 		"categoria": "armas",
 		"resultado": {
-			"id": "escudo_madera"
+			"id": "wooden_shield"
 		},
 		"componentes": [
 			[
 				{
-					"id": "tronco"
+					"id": "log"
 				}
 			],
 			[
 				{
-					"id": "clavo",
+					"id": "nail",
 					"cantidad": 6
 				}
 			]
@@ -867,29 +867,29 @@
 			}
 		],
 		"cerca": [
-			"banco_trabajo"
+			"workbench"
 		],
-		"skill": "carpinteria",
+		"skill": "woodworking",
 		"nivel": 1,
 		"conPractica": 1,
 		"tiempo": 1800
 	},
 	{
-		"id": "mesa_alquimia",
+		"id": "alchemy_bench",
 		"categoria": "muebles",
 		"resultado": {
-			"id": "mesa_alquimia"
+			"id": "alchemy_bench"
 		},
 		"componentes": [
 			[
 				{
-					"id": "tronco",
+					"id": "log",
 					"cantidad": 2
 				}
 			],
 			[
 				{
-					"id": "piedra",
+					"id": "stone",
 					"cantidad": 4
 				}
 			]
@@ -899,170 +899,170 @@
 				"cualidad": "CORTAR"
 			}
 		],
-		"skill": "carpinteria",
+		"skill": "woodworking",
 		"tiempo": 1200
 	},
 	{
-		"id": "pocion_curacion",
+		"id": "healing_potion",
 		"categoria": "alquimia",
 		"resultado": {
-			"id": "pocion_curacion"
+			"id": "healing_potion"
 		},
 		"componentes": [
 			[
 				{
-					"id": "frasco_agua"
+					"id": "flask_of_water"
 				}
 			],
 			[
 				{
-					"id": "milenrama",
+					"id": "sprig_of_yarrow",
 					"cantidad": 2
 				}
 			],
 			[
 				{
-					"id": "baya",
+					"id": "berry",
 					"cantidad": 3
 				}
 			]
 		],
 		"cerca": [
-			"mesa_alquimia"
+			"alchemy_bench"
 		],
-		"skill": "herbolaria",
+		"skill": "herbalism",
 		"tiempo": 600
 	},
 	{
-		"id": "antidoto",
+		"id": "antidote",
 		"categoria": "alquimia",
 		"resultado": {
-			"id": "antidoto"
+			"id": "antidote"
 		},
 		"componentes": [
 			[
 				{
-					"id": "frasco_agua"
+					"id": "flask_of_water"
 				}
 			],
 			[
 				{
-					"id": "raiz_amarga",
+					"id": "bitterroot",
 					"cantidad": 2
 				}
 			]
 		],
 		"cerca": [
-			"mesa_alquimia"
+			"alchemy_bench"
 		],
-		"skill": "herbolaria",
+		"skill": "herbalism",
 		"tiempo": 600
 	},
 	{
-		"id": "tonico_amargo",
+		"id": "bitter_tonic",
 		"categoria": "alquimia",
 		"resultado": {
-			"id": "tonico_amargo"
+			"id": "bitter_tonic"
 		},
 		"componentes": [
 			[
 				{
-					"id": "frasco_agua"
+					"id": "flask_of_water"
 				}
 			],
 			[
 				{
-					"id": "raiz_amarga",
+					"id": "bitterroot",
 					"cantidad": 2
 				}
 			],
 			[
 				{
-					"id": "milenrama",
+					"id": "sprig_of_yarrow",
 					"cantidad": 1
 				}
 			]
 		],
 		"cerca": [
-			"mesa_alquimia"
+			"alchemy_bench"
 		],
-		"skill": "herbolaria",
+		"skill": "herbalism",
 		"tiempo": 600
 	},
 	{
-		"id": "pocion_mana",
+		"id": "mana_potion",
 		"categoria": "alquimia",
 		"resultado": {
-			"id": "pocion_mana"
+			"id": "mana_potion"
 		},
 		"componentes": [
 			[
 				{
-					"id": "frasco_agua"
+					"id": "flask_of_water"
 				}
 			],
 			[
 				{
-					"id": "hongo_luminoso",
+					"id": "glowcap",
 					"cantidad": 2
 				}
 			]
 		],
 		"cerca": [
-			"mesa_alquimia"
+			"alchemy_bench"
 		],
-		"skill": "herbolaria",
+		"skill": "herbalism",
 		"tiempo": 600
 	},
 	{
-		"id": "pocion_calor",
+		"id": "warming_draught",
 		"categoria": "alquimia",
 		"resultado": {
-			"id": "pocion_calor"
+			"id": "warming_draught"
 		},
 		"componentes": [
 			[
 				{
-					"id": "frasco_agua"
+					"id": "flask_of_water"
 				}
 			],
 			[
 				{
-					"id": "flor_escarcha",
+					"id": "frostbloom",
 					"cantidad": 2
 				}
 			]
 		],
 		"cerca": [
-			"mesa_alquimia"
+			"alchemy_bench"
 		],
-		"skill": "herbolaria",
+		"skill": "herbalism",
 		"nivel": 1,
 		"tiempo": 600
 	},
 	{
-		"id": "pocion_respirar_agua",
+		"id": "water_breathing_potion",
 		"categoria": "alquimia",
 		"resultado": {
-			"id": "pocion_respirar_agua"
+			"id": "water_breathing_potion"
 		},
 		"componentes": [
 			[
 				{
-					"id": "frasco_agua"
+					"id": "flask_of_water"
 				}
 			],
 			[
 				{
-					"id": "alga",
+					"id": "strand_of_waterweed",
 					"cantidad": 3
 				}
 			]
 		],
 		"cerca": [
-			"mesa_alquimia"
+			"alchemy_bench"
 		],
-		"skill": "herbolaria",
+		"skill": "herbalism",
 		"nivel": 2,
 		"tiempo": 600
 	}

@@ -71,13 +71,13 @@ beforeEach(() => {
 	Mapa.reiniciar();
 	for (let x = 0; x <= 4; x++) {
 		for (let y = 0; y <= 4; y++) {
-			tile(x, y).terreno = EntidadFactory.obtenerDefinicion('piso_tierra');
+			tile(x, y).terreno = EntidadFactory.obtenerDefinicion('dirt_floor');
 			tile(x, y).actor = null;
 		}
 	}
 	EventManager.reiniciar();
 	Eventos.reiniciar();
-	jugador = soloConPan(EntidadFactory.crearEntidad('jugador'));
+	jugador = soloConPan(EntidadFactory.crearEntidad('player'));
 	tile(1, 1).actor = jugador;
 	useStore.getState().usarComoPlayer(jugador);
 	useStore.setState({ mirada: null, accionPendiente: null, ventana: null, mensajesConsola: [], partidaTerminada: false });
@@ -92,8 +92,8 @@ afterEach(() => dejarDeEscuchar());
 describe('el comando usar (USOI-1, USOI-2)', () => {
 
 	test('a | abre ¿Qué usas? con la poción y el pan, sin la daga; con la vida llena, la poción tiene su motivo', () => {
-		darle('pocion_curacion');
-		darle('daga_oxidada');
+		darle('healing_potion');
+		darle('rusty_dagger');
 		renderizar();
 
 		teclear('a');
@@ -118,7 +118,7 @@ describe('el comando usar (USOI-1, USOI-2)', () => {
 	});
 
 	test('elegir la poción herido | la bebe, consume el turno, cierra la ventana y lo dice', () => {
-		darle('pocion_curacion');
+		darle('healing_potion');
 		jugador.statsComp.salud.actual = 10;
 		renderizar();
 		const turno = jugador.aiComp.proximoTurno;
@@ -126,14 +126,14 @@ describe('el comando usar (USOI-1, USOI-2)', () => {
 
 		fireEvent.click(opcionDelItem(/healing potion/));
 
-		expect(jugador.inventarioComp.items.map(({ id }) => id)).toEqual(['pan']);
+		expect(jugador.inventarioComp.items.map(({ id }) => id)).toEqual(['bread']);
 		expect(jugador.aiComp.proximoTurno).toBeGreaterThan(turno);
 		expect(useStore.getState().ventana).toBeNull();
 		expect(mensajes()).toContain('You drink: healing potion. You recover 20 health.');
 	});
 
 	test('E | abre ¿Qué comes o bebes? con lo que se come o se bebe', () => {
-		darle('pocion_curacion');
+		darle('healing_potion');
 		renderizar();
 
 		teclear('E');
@@ -167,7 +167,7 @@ describe('la acción de uso en el inventario (USOI-3, USOI-5)', () => {
 
 	test('la poción con 30 de vida | Beber, con la tecla E, antes de Soltar; elegirla la bebe y lo dice', () => {
 		jugador.statsComp.salud.actual = 30;
-		darle('pocion_curacion');
+		darle('healing_potion');
 		renderizar();
 		teclear('i');
 
@@ -192,7 +192,7 @@ describe('la acción de uso en el inventario (USOI-3, USOI-5)', () => {
 	});
 
 	test('la poción con la vida llena | Beber deshabilitado con el motivo', () => {
-		darle('pocion_curacion');
+		darle('healing_potion');
 		renderizar();
 		teclear('i');
 
@@ -204,7 +204,7 @@ describe('la acción de uso en el inventario (USOI-3, USOI-5)', () => {
 	});
 
 	test('la daga | no tiene acción de uso', () => {
-		darle('daga_oxidada');
+		darle('rusty_dagger');
 		renderizar();
 		teclear('i');
 
@@ -218,7 +218,7 @@ describe('la acción de uso en el inventario (USOI-3, USOI-5)', () => {
 describe('la descripción de los items (USOI-4)', () => {
 
 	test('al resaltar la poción en el inventario | se ve lo que hace y su peso', () => {
-		darle('pocion_curacion');
+		darle('healing_potion');
 		renderizar();
 		teclear('i');
 
@@ -229,29 +229,29 @@ describe('la descripción de los items (USOI-4)', () => {
 	});
 
 	test('la cota de malla | dónde se lleva, la armadura y la esquiva', () => {
-		const descripcion = describirItem(EntidadFactory.crearItem('cota_malla' as IdEntidad));
+		const descripcion = describirItem(EntidadFactory.crearItem('chain_mail' as IdEntidad));
 
 		expect(descripcion).toEqual(expect.arrayContaining(['Worn on the torso.', 'Armor +2.', 'Dodge -1.']));
 	});
 
 	test('el pan | el efecto, con su duración y su descripción', () => {
-		const descripcion = describirItem(EntidadFactory.crearItem('pan'));
+		const descripcion = describirItem(EntidadFactory.crearItem('bread'));
 
 		expect(descripcion[0]).toMatch(/^Effect: well fed \(2 min\): /);
 	});
 
 	test('el antídoto | lo que quita', () => {
-		expect(describirItem(EntidadFactory.crearItem('antidoto' as IdEntidad))).toContain('Removes: poisoned, sick.');
+		expect(describirItem(EntidadFactory.crearItem('antidote' as IdEntidad))).toContain('Removes: poisoned, sick.');
 	});
 
 	test('las armas | de una o de dos manos, con su daño y sus modificadores', () => {
-		expect(describirItem(EntidadFactory.crearItem('espada_corta'))).toContain('One-handed weapon: damage 3–7.');
-		expect(describirItem(EntidadFactory.crearItem('lanza'))).toContain('Two-handed weapon: damage 4–9.');
-		expect(describirItem(EntidadFactory.crearItem('hacha'))).toContain('Accuracy -1.');
+		expect(describirItem(EntidadFactory.crearItem('short_sword'))).toContain('One-handed weapon: damage 3–7.');
+		expect(describirItem(EntidadFactory.crearItem('spear'))).toContain('Two-handed weapon: damage 4–9.');
+		expect(describirItem(EntidadFactory.crearItem('axe'))).toContain('Accuracy -1.');
 	});
 
 	test('una pila | el peso de cada uno y el total', () => {
-		expect(describirItem(EntidadFactory.crearItem('flecha', 20))).toContain('Weighs 0.02 kg each (0.4 kg in total).');
+		expect(describirItem(EntidadFactory.crearItem('arrow', 20))).toContain('Weighs 0.02 kg each (0.4 kg in total).');
 	});
 
 });

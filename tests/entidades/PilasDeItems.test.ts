@@ -23,9 +23,9 @@ function tile(x: number, y: number): Tile {
 	return Mapa.obtenerTile(obtenerLocal({ x, y, z: 1 }));
 }
 
-function crearEn(id: 'goblin' | 'jugador', x: number, y: number): Actor {
+function crearEn(id: 'goblin' | 'player', x: number, y: number): Actor {
 	const actor = EntidadFactory.crearEntidad(id);
-	if (id === 'jugador') soloConPan(actor);
+	if (id === 'player') soloConPan(actor);
 	tile(x, y).actor = actor;
 	return actor;
 }
@@ -36,8 +36,8 @@ function pila(id: string, cantidad: number): Item {
 
 /** Llena el inventario con escudos hasta que no entre otro. */
 function llenarConEscudos(actor: Actor): void {
-	while (puedeCargar(actor, EntidadFactory.crearItem('escudo_madera'))) {
-		actor.inventarioComp.items.push(EntidadFactory.crearItem('escudo_madera'));
+	while (puedeCargar(actor, EntidadFactory.crearItem('wooden_shield'))) {
+		actor.inventarioComp.items.push(EntidadFactory.crearItem('wooden_shield'));
 	}
 }
 
@@ -48,7 +48,7 @@ beforeEach(() => {
 	Eventos.reiniciar();
 	for (let x = 0; x <= 6; x++) {
 		for (let y = 0; y <= 6; y++) {
-			tile(x, y).terreno = EntidadFactory.obtenerDefinicion('piso_tierra');
+			tile(x, y).terreno = EntidadFactory.obtenerDefinicion('dirt_floor');
 			tile(x, y).actor = null;
 		}
 	}
@@ -57,7 +57,7 @@ beforeEach(() => {
 describe('el estado de una pila (PILE-1 a PILE-5)', () => {
 
 	test('crearItem con cantidad | la pila tiene esa cantidad y pesa por todas', () => {
-		const flechas = pila('flecha', 20);
+		const flechas = pila('arrow', 20);
 
 		expect(flechas.cantidad).toBe(20);
 		expect(flechas.apilable).toBe(true);
@@ -65,71 +65,71 @@ describe('el estado de una pila (PILE-1 a PILE-5)', () => {
 	});
 
 	test('sin cantidad | 1', () => {
-		expect(EntidadFactory.crearItem('daga_oxidada').cantidad).toBe(1);
+		expect(EntidadFactory.crearItem('rusty_dagger').cantidad).toBe(1);
 	});
 
 	test.each([
-		['daga_oxidada', 2],
-		['flecha', 0],
-		['flecha', 1.5],
-		['flecha', -3],
+		['rusty_dagger', 2],
+		['arrow', 0],
+		['arrow', 1.5],
+		['arrow', -3],
 	])('crearItem(%s, %s) | error', (id, cantidad) => {
 		expect(() => pila(id, cantidad)).toThrow(/cantidad/);
 	});
 
 	test('nombreConCantidad | el nombre para 1, la cantidad y el plural para más', () => {
-		const flechas = pila('flecha', 20);
+		const flechas = pila('arrow', 20);
 
-		expect(pila('flecha', 1).nombreConCantidad()).toBe('arrow');
+		expect(pila('arrow', 1).nombreConCantidad()).toBe('arrow');
 		expect(flechas.nombreConCantidad()).toBe('20 arrows');
 		expect(flechas.nombreConCantidad(3)).toBe('3 arrows');
 		expect(flechas.nombreConCantidad(1)).toBe('arrow');
 	});
 
 	test('sin plural en los datos | usa el nombre', () => {
-		expect(EntidadFactory.crearItem('pan').nombreConCantidad(2)).toBe('2 bread');
+		expect(EntidadFactory.crearItem('bread').nombreConCantidad(2)).toBe('2 bread');
 	});
 
 	test('apilaCon | solo dos instancias distintas, apilables, de la misma definición', () => {
-		const flechas = pila('flecha', 2);
+		const flechas = pila('arrow', 2);
 
-		expect(flechas.apilaCon(pila('flecha', 3))).toBe(true);
+		expect(flechas.apilaCon(pila('arrow', 3))).toBe(true);
 		expect(flechas.apilaCon(flechas)).toBe(false);
-		expect(flechas.apilaCon(pila('moneda', 3))).toBe(false);
-		expect(EntidadFactory.crearItem('daga_oxidada').apilaCon(EntidadFactory.crearItem('daga_oxidada'))).toBe(false);
+		expect(flechas.apilaCon(pila('coin', 3))).toBe(false);
+		expect(EntidadFactory.crearItem('rusty_dagger').apilaCon(EntidadFactory.crearItem('rusty_dagger'))).toBe(false);
 	});
 
 	test('juntar | suma la cantidad y conserva el id', () => {
-		const flechas = pila('flecha', 2);
+		const flechas = pila('arrow', 2);
 		const id = flechas.idInstancia;
 
-		flechas.juntar(pila('flecha', 3));
+		flechas.juntar(pila('arrow', 3));
 
 		expect(flechas.cantidad).toBe(5);
 		expect(flechas.idInstancia).toBe(id);
 	});
 
 	test('separar una parte | un item nuevo, con otro id, y el resto queda en la pila', () => {
-		const flechas = pila('flecha', 10);
+		const flechas = pila('arrow', 10);
 
 		const parte = flechas.separar(4);
 
 		expect(parte).not.toBe(flechas);
-		expect(parte.id).toBe('flecha');
+		expect(parte.id).toBe('arrow');
 		expect(parte.idInstancia).not.toBe(flechas.idInstancia);
 		expect(parte.cantidad).toBe(4);
 		expect(flechas.cantidad).toBe(6);
 	});
 
 	test('separar todas | el mismo item', () => {
-		const flechas = pila('flecha', 10);
+		const flechas = pila('arrow', 10);
 
 		expect(flechas.separar(10)).toBe(flechas);
 		expect(flechas.cantidad).toBe(10);
 	});
 
 	test.each([0, 11, 2.5])('separar %s de 10 | error y no cambia nada', (cantidad) => {
-		const flechas = pila('flecha', 10);
+		const flechas = pila('arrow', 10);
 
 		expect(() => flechas.separar(cantidad)).toThrow(/cantidad/);
 		expect(flechas.cantidad).toBe(10);
@@ -141,12 +141,12 @@ describe('pilas en un tile (PILE-6)', () => {
 
 	test('flechas sobre un tile con flechas debajo de una daga | se juntan con la pila que estaba, que pasa arriba', () => {
 		const t = tile(2, 2);
-		const flechas = pila('flecha', 10);
-		const daga = EntidadFactory.crearItem('daga_oxidada');
+		const flechas = pila('arrow', 10);
+		const daga = EntidadFactory.crearItem('rusty_dagger');
 		t.agregarItem(flechas);
 		t.agregarItem(daga);
 
-		const resultado = t.agregarItem(pila('flecha', 5));
+		const resultado = t.agregarItem(pila('arrow', 5));
 
 		expect(resultado).toBe(flechas);
 		expect(t.items).toEqual([daga, flechas]);
@@ -156,15 +156,15 @@ describe('pilas en un tile (PILE-6)', () => {
 
 	test('dos dagas | no se apilan', () => {
 		const t = tile(2, 2);
-		t.agregarItem(EntidadFactory.crearItem('daga_oxidada'));
-		t.agregarItem(EntidadFactory.crearItem('daga_oxidada'));
+		t.agregarItem(EntidadFactory.crearItem('rusty_dagger'));
+		t.agregarItem(EntidadFactory.crearItem('rusty_dagger'));
 
 		expect(t.items).toHaveLength(2);
 	});
 
 	test('quitar una parte | devuelve un item nuevo y deja el resto; registra el tile como modificado', () => {
 		const t = tile(2, 2);
-		const flechas = pila('flecha', 10);
+		const flechas = pila('arrow', 10);
 		t.agregarItem(flechas);
 		Tile.tomarCambios();
 
@@ -179,7 +179,7 @@ describe('pilas en un tile (PILE-6)', () => {
 
 	test('quitar toda la pila | la saca', () => {
 		const t = tile(2, 2);
-		const flechas = pila('flecha', 10);
+		const flechas = pila('arrow', 10);
 		t.agregarItem(flechas);
 
 		expect(t.quitarItem(flechas)).toBe(flechas);
@@ -188,7 +188,7 @@ describe('pilas en un tile (PILE-6)', () => {
 
 	test.each([0, 11])('quitar %s de 10 | null y no cambia nada', (cantidad) => {
 		const t = tile(2, 2);
-		const flechas = pila('flecha', 10);
+		const flechas = pila('arrow', 10);
 		t.agregarItem(flechas);
 
 		expect(t.quitarItem(flechas, cantidad)).toBeNull();
@@ -197,7 +197,7 @@ describe('pilas en un tile (PILE-6)', () => {
 	});
 
 	test('quitar un item que no está | null', () => {
-		expect(tile(2, 2).quitarItem(pila('flecha', 2))).toBeNull();
+		expect(tile(2, 2).quitarItem(pila('arrow', 2))).toBeNull();
 	});
 
 });
@@ -205,20 +205,20 @@ describe('pilas en un tile (PILE-6)', () => {
 describe('pilas en el inventario (PILE-7, PILE-8)', () => {
 
 	test('monedas a un inventario con una pila de monedas en el segundo lugar | la pila crece y sigue segunda', () => {
-		const jugador = crearEn('jugador', 1, 1);
-		const monedas = pila('moneda', 2);
-		jugador.inventarioComp.items.push(monedas, EntidadFactory.crearItem('daga_oxidada'));
+		const jugador = crearEn('player', 1, 1);
+		const monedas = pila('coin', 2);
+		jugador.inventarioComp.items.push(monedas, EntidadFactory.crearItem('rusty_dagger'));
 
-		const resultado = agregarAlInventario(jugador, pila('moneda', 5));
+		const resultado = agregarAlInventario(jugador, pila('coin', 5));
 
 		expect(resultado).toBe(monedas);
 		expect(monedas.cantidad).toBe(7);
-		expect(jugador.inventarioComp.items.map((i) => i.id)).toEqual(['pan', 'moneda', 'daga_oxidada']);
+		expect(jugador.inventarioComp.items.map((i) => i.id)).toEqual(['bread', 'coin', 'rusty_dagger']);
 	});
 
 	test('quitarDelInventario una parte | devuelve la parte y deja el resto en su lugar', () => {
-		const jugador = crearEn('jugador', 1, 1);
-		const monedas = pila('moneda', 5);
+		const jugador = crearEn('player', 1, 1);
+		const monedas = pila('coin', 5);
 		jugador.inventarioComp.items.push(monedas);
 
 		const parte = quitarDelInventario(jugador, monedas, 2);
@@ -234,16 +234,16 @@ describe('pilas en el inventario (PILE-7, PILE-8)', () => {
 	test('un goblin | empieza con una pila de 3 monedas (y la daga puesta)', () => {
 		const goblin = EntidadFactory.crearEntidad('goblin');
 
-		expect(goblin.inventarioComp.items.map((i) => [i.id, i.cantidad])).toEqual([['moneda', 3]]);
+		expect(goblin.inventarioComp.items.map((i) => [i.id, i.cantidad])).toEqual([['coin', 3]]);
 	});
 
 	test('muere un goblin con 3 monedas sobre un tile con 2 monedas | el tile tiene una pila de 5', () => {
 		const goblin = crearEn('goblin', 3, 3);
-		tile(3, 3).agregarItem(pila('moneda', 2));
+		tile(3, 3).agregarItem(pila('coin', 2));
 
 		Acciones.morir(goblin);
 
-		const monedas = tile(3, 3).items.filter((i) => i.id === 'moneda');
+		const monedas = tile(3, 3).items.filter((i) => i.id === 'coin');
 		expect(monedas).toHaveLength(1);
 		expect(monedas[0].cantidad).toBe(5);
 	});
@@ -253,22 +253,22 @@ describe('pilas en el inventario (PILE-7, PILE-8)', () => {
 describe('serialización de las pilas (PILE-9)', () => {
 
 	test('serializar y deserializar | conserva la cantidad; un item de 1 no la guarda', () => {
-		const jugador = crearEn('jugador', 1, 1);
-		jugador.inventarioComp.items.push(pila('flecha', 12));
+		const jugador = crearEn('player', 1, 1);
+		jugador.inventarioComp.items.push(pila('arrow', 12));
 
 		const datos = JSON.parse(JSON.stringify(serializar(jugador)));
 		const copia = deserializar(datos);
 
 		expect(datos.inventario[0]).not.toHaveProperty('cantidad');
 		expect(datos.inventario[1].cantidad).toBe(12);
-		expect(copia.inventarioComp.items.map((i) => [i.id, i.cantidad])).toEqual([['pan', 1], ['flecha', 12]]);
+		expect(copia.inventarioComp.items.map((i) => [i.id, i.cantidad])).toEqual([['bread', 1], ['arrow', 12]]);
 	});
 
 	test('un item no apilable con cantidad 2 | error que nombra el item', () => {
-		const datos = serializar(crearEn('jugador', 1, 1));
-		datos.inventario = [{ definicion: 'daga_oxidada', idInstancia: 9, cantidad: 2 }];
+		const datos = serializar(crearEn('player', 1, 1));
+		datos.inventario = [{ definicion: 'rusty_dagger', idInstancia: 9, cantidad: 2 }];
 
-		expect(() => deserializar(datos)).toThrow(/daga_oxidada/);
+		expect(() => deserializar(datos)).toThrow(/rusty_dagger/);
 	});
 
 });
@@ -276,13 +276,13 @@ describe('serialización de las pilas (PILE-9)', () => {
 describe('recoger y soltar cantidades (PILA-1 a PILA-4)', () => {
 
 	test('recoger 4 de 10 flechas | lleva 4 (otro item), quedan 6 y consume el turno', () => {
-		const jugador = crearEn('jugador', 2, 2);
-		const flechas = pila('flecha', 10);
+		const jugador = crearEn('player', 2, 2);
+		const flechas = pila('arrow', 10);
 		tile(2, 2).agregarItem(flechas);
 
 		expect(Acciones.recoger(jugador, flechas, 4)).toBe(true);
 
-		const llevadas = jugador.inventarioComp.items.find((i) => i.id === 'flecha');
+		const llevadas = jugador.inventarioComp.items.find((i) => i.id === 'arrow');
 		expect(llevadas.cantidad).toBe(4);
 		expect(llevadas).not.toBe(flechas);
 		expect(tile(2, 2).items).toEqual([flechas]);
@@ -290,33 +290,33 @@ describe('recoger y soltar cantidades (PILA-1 a PILA-4)', () => {
 	});
 
 	test('recoger flechas llevando flechas | la pila del inventario crece', () => {
-		const jugador = crearEn('jugador', 2, 2);
-		const llevadas = pila('flecha', 3);
+		const jugador = crearEn('player', 2, 2);
+		const llevadas = pila('arrow', 3);
 		jugador.inventarioComp.items.push(llevadas);
-		const flechas = pila('flecha', 10);
+		const flechas = pila('arrow', 10);
 		tile(2, 2).agregarItem(flechas);
 
 		Acciones.recoger(jugador, flechas);
 
-		expect(jugador.inventarioComp.items.filter((i) => i.id === 'flecha')).toEqual([llevadas]);
+		expect(jugador.inventarioComp.items.filter((i) => i.id === 'arrow')).toEqual([llevadas]);
 		expect(llevadas.cantidad).toBe(13);
 		expect(tile(2, 2).items).toEqual([]);
 	});
 
 	test.each([0, 11, 2.5])('recoger %s de 10 | false y nada cambia', (cantidad) => {
-		const jugador = crearEn('jugador', 2, 2);
-		const flechas = pila('flecha', 10);
+		const jugador = crearEn('player', 2, 2);
+		const flechas = pila('arrow', 10);
 		tile(2, 2).agregarItem(flechas);
 
 		expect(Acciones.recoger(jugador, flechas, cantidad)).toBe(false);
 		expect(flechas.cantidad).toBe(10);
-		expect(jugador.inventarioComp.items.map((i) => i.id)).toEqual(['pan']);
+		expect(jugador.inventarioComp.items.map((i) => i.id)).toEqual(['bread']);
 	});
 
 	test('una pila que no entra entera | no la recoge; cantidadQuePuedeCargar dice cuántas entran, y esas sí', () => {
-		const jugador = crearEn('jugador', 2, 2);
+		const jugador = crearEn('player', 2, 2);
 		llenarConEscudos(jugador);
-		const piedras = pila('piedra', 100);
+		const piedras = pila('stone', 100);
 		tile(2, 2).agregarItem(piedras);
 		const libre = Stats.valor(jugador, 'pesoMaximo') - pesoCargado(jugador);
 		const entran = Math.floor((libre / piedras.pesoUnitario) + 1e-9);
@@ -329,19 +329,19 @@ describe('recoger y soltar cantidades (PILA-1 a PILA-4)', () => {
 	});
 
 	test('cantidadQuePuedeCargar | todas si entran; 0 sin inventario', () => {
-		const jugador = crearEn('jugador', 2, 2);
+		const jugador = crearEn('player', 2, 2);
 
-		expect(cantidadQuePuedeCargar(jugador, pila('flecha', 10))).toBe(10);
-		expect(cantidadQuePuedeCargar(EntidadFactory.crearEntidad('zombi'), pila('flecha', 10))).toBe(0);
+		expect(cantidadQuePuedeCargar(jugador, pila('arrow', 10))).toBe(10);
+		expect(cantidadQuePuedeCargar(EntidadFactory.crearEntidad('zombie'), pila('arrow', 10))).toBe(0);
 	});
 
 	test('soltar 3 de 5 monedas sobre un tile con 2 | lleva 2, el tile tiene una pila de 5 arriba', () => {
-		const jugador = crearEn('jugador', 2, 2);
-		const llevadas = pila('moneda', 5);
+		const jugador = crearEn('player', 2, 2);
+		const llevadas = pila('coin', 5);
 		jugador.inventarioComp.items.push(llevadas);
-		const enElTile = pila('moneda', 2);
+		const enElTile = pila('coin', 2);
 		tile(2, 2).agregarItem(enElTile);
-		tile(2, 2).agregarItem(EntidadFactory.crearItem('hueso'));
+		tile(2, 2).agregarItem(EntidadFactory.crearItem('bone'));
 
 		expect(Acciones.soltar(jugador, llevadas, 3)).toBe(true);
 
@@ -351,8 +351,8 @@ describe('recoger y soltar cantidades (PILA-1 a PILA-4)', () => {
 	});
 
 	test('soltar más de las que lleva | false', () => {
-		const jugador = crearEn('jugador', 2, 2);
-		const llevadas = pila('moneda', 5);
+		const jugador = crearEn('player', 2, 2);
+		const llevadas = pila('coin', 5);
 		jugador.inventarioComp.items.push(llevadas);
 
 		expect(Acciones.soltar(jugador, llevadas, 6)).toBe(false);
@@ -361,10 +361,10 @@ describe('recoger y soltar cantidades (PILA-1 a PILA-4)', () => {
 	});
 
 	test('los eventos | dicen la cantidad movida y la pila en que quedó', () => {
-		const jugador = crearEn('jugador', 2, 2);
-		const llevadas = pila('flecha', 3);
+		const jugador = crearEn('player', 2, 2);
+		const llevadas = pila('arrow', 3);
 		jugador.inventarioComp.items.push(llevadas);
-		const flechas = pila('flecha', 10);
+		const flechas = pila('arrow', 10);
 		tile(2, 2).agregarItem(flechas);
 		const eventos: [string, Item, number][] = [];
 		Eventos.suscribir('recoger', ({ item, cantidad }) => eventos.push(['recoger', item, cantidad]));
@@ -383,7 +383,7 @@ describe('recoger pilas en accionesPosibles (PILA-5)', () => {
 	let jugador: Actor;
 
 	beforeEach(() => {
-		jugador = crearEn('jugador', 2, 2);
+		jugador = crearEn('player', 2, 2);
 		calcularFOV(jugador);
 	});
 
@@ -392,14 +392,14 @@ describe('recoger pilas en accionesPosibles (PILA-5)', () => {
 	}
 
 	test('una pila que entra entera | "Recoger 10 arrows"', () => {
-		tile(2, 2).agregarItem(pila('flecha', 10));
+		tile(2, 2).agregarItem(pila('arrow', 10));
 
 		expect(recoger()).toEqual({ id: 'recoger', texto: 'Pick up 10 arrows', motivo: undefined });
 	});
 
 	test('una pila que entra en parte | lo dice, y ejecutarla recoge lo que entra', () => {
 		llenarConEscudos(jugador);
-		const piedras = pila('piedra', 100);
+		const piedras = pila('stone', 100);
 		tile(2, 2).agregarItem(piedras);
 		const entran = cantidadQuePuedeCargar(jugador, piedras);
 
@@ -411,10 +411,10 @@ describe('recoger pilas en accionesPosibles (PILA-5)', () => {
 
 	test('una pila de la que no entra ninguna | bloqueada con el motivo de siempre', () => {
 		llenarConEscudos(jugador);
-		while (cantidadQuePuedeCargar(jugador, pila('piedra', 1)) > 0) {
-			agregarAlInventario(jugador, pila('piedra', 1));
+		while (cantidadQuePuedeCargar(jugador, pila('stone', 1)) > 0) {
+			agregarAlInventario(jugador, pila('stone', 1));
 		}
-		tile(2, 2).agregarItem(pila('piedra', 5));
+		tile(2, 2).agregarItem(pila('stone', 5));
 
 		expect(recoger().motivo).toMatch(/^You can't carry stone: [\d.]+\/30 kg\.$/);
 	});

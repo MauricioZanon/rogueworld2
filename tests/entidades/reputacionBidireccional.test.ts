@@ -27,7 +27,7 @@ beforeEach(() => {
 	EventManager.reiniciar();
 	Eventos.reiniciar();
 	excavarArea(0, 0, 20, 10);
-	jugador = actorEn('jugador', 5, 5);
+	jugador = actorEn('player', 5, 5);
 	calcularFOV(jugador);
 });
 
@@ -41,14 +41,14 @@ function quietoEn(id: Parameters<typeof actorEn>[0], x: number, y: number): Acto
 describe('Las relaciones numéricas en los datos (RB-1 a RB-5)', () => {
 
 	test('el par goblins ↔ jugador es uno solo, −50, hostil', () => {
-		expect(Facciones.valorBase('goblins', 'jugador')).toBe(-50);
-		expect(Facciones.valorBase('jugador', 'goblins')).toBe(-50);
-		expect(Facciones.relacion('goblins', 'jugador')).toBe('hostil');
+		expect(Facciones.valorBase('goblins', 'player')).toBe(-50);
+		expect(Facciones.valorBase('player', 'goblins')).toBe(-50);
+		expect(Facciones.relacion('goblins', 'player')).toBe('hostil');
 	});
 
 	test('por defecto: los no muertos con los aldeanos, −50; los depredadores con la fauna, 0', () => {
-		expect(Facciones.valorBase('no_muertos', 'aldeanos')).toBe(-50);
-		expect(Facciones.valorBase('depredadores', 'fauna')).toBe(0);
+		expect(Facciones.valorBase('undead', 'villagers')).toBe(-50);
+		expect(Facciones.valorBase('predators', 'animals')).toBe(0);
 	});
 
 	test.each([
@@ -76,27 +76,27 @@ describe('La relación entre dos actores (RB-6 a RB-8)', () => {
 	});
 
 	test('el jugador con 100 con los no muertos | un esqueleto sigue hostil (implacable)', () => {
-		const esqueleto = quietoEn('esqueleto', 7, 5);
+		const esqueleto = quietoEn('skeleton', 7, 5);
 
-		fijarReputacion(jugador, 'no_muertos', 100);
+		fijarReputacion(jugador, 'undead', 100);
 
 		expect(Facciones.entre(jugador, esqueleto)).toBe('hostil');
 		expect(sonEnemigos(jugador, esqueleto)).toBe(true);
 	});
 
 	test('el jugador con −40 con los aldeanos | un aldeano es hostil; sin nada guardado, neutral', () => {
-		const aldeano = quietoEn('aldeano', 7, 5);
+		const aldeano = quietoEn('villager', 7, 5);
 
 		expect(Facciones.entre(jugador, aldeano)).toBe('neutral');
 
-		fijarReputacion(jugador, 'aldeanos', -40);
+		fijarReputacion(jugador, 'villagers', -40);
 		expect(Facciones.entre(jugador, aldeano)).toBe('hostil');
 	});
 
 	test('un aliado por reputación | no se puede atacar ni es una ofensa', () => {
-		const aldeano = quietoEn('aldeano', 6, 5);
+		const aldeano = quietoEn('villager', 6, 5);
 
-		fijarReputacion(jugador, 'aldeanos', 40);
+		fijarReputacion(jugador, 'villagers', 40);
 
 		expect(motivoParaNoAtacar(jugador, aldeano)).toBe('It\'s your ally.');
 		expect(ofensaDeAtacar(jugador, aldeano)).toBeUndefined();
@@ -104,11 +104,11 @@ describe('La relación entre dos actores (RB-6 a RB-8)', () => {
 
 	test('un goblin con −60 con los aldeanos y un aldeano sin nada | hostiles', () => {
 		const goblin = quietoEn('goblin', 7, 5);
-		const aldeano = quietoEn('aldeano', 9, 5);
+		const aldeano = quietoEn('villager', 9, 5);
 
-		cambiarReputacion(goblin, 'aldeanos', -10);
+		cambiarReputacion(goblin, 'villagers', -10);
 
-		expect(reputacionCon(goblin, 'aldeanos')).toBe(-60);
+		expect(reputacionCon(goblin, 'villagers')).toBe(-60);
 		expect(Facciones.entre(goblin, aldeano)).toBe('hostil');
 	});
 
@@ -116,19 +116,19 @@ describe('La relación entre dos actores (RB-6 a RB-8)', () => {
 		const goblin = quietoEn('goblin', 7, 5);
 
 		fijarReputacion(jugador, 'goblins', 100);
-		fijarReputacion(goblin, 'jugador', 0);
+		fijarReputacion(goblin, 'player', 0);
 
 		expect(Facciones.entre(jugador, goblin)).toBe('neutral');
 	});
 
 	test('la raza sigue mandando sobre la facción: un lobo con un elfo, neutral; con un humano, hostil', () => {
-		const elfo = EntidadFactory.crearEntidad('jugador', { raza: 'elfo' });
-		const humano = EntidadFactory.crearEntidad('jugador', { raza: 'humano' });
-		const lobo = EntidadFactory.crearEntidad('lobo');
+		const elfo = EntidadFactory.crearEntidad('player', { raza: 'elf' });
+		const humano = EntidadFactory.crearEntidad('player', { raza: 'human' });
+		const lobo = EntidadFactory.crearEntidad('wolf');
 
 		expect(Facciones.entre(lobo, elfo)).toBe('neutral');
 		expect(Facciones.entre(lobo, humano)).toBe('hostil');
-		expect(reputacionCon(elfo, 'depredadores')).toBe(0);
+		expect(reputacionCon(elfo, 'predators')).toBe(0);
 	});
 
 	test('regresión: con 100 con los goblins, un goblin al lado no ataca durante varios turnos', () => {
@@ -161,11 +161,11 @@ describe('Cambiar la reputación y avisarlo (RB-9 a RB-12)', () => {
 	});
 
 	test('el valor tiene tope: 100 y −100', () => {
-		cambiarReputacion(jugador, 'aldeanos', 200);
-		expect(reputacionCon(jugador, 'aldeanos')).toBe(100);
+		cambiarReputacion(jugador, 'villagers', 200);
+		expect(reputacionCon(jugador, 'villagers')).toBe(100);
 
-		cambiarReputacion(jugador, 'aldeanos', -500);
-		expect(reputacionCon(jugador, 'aldeanos')).toBe(-100);
+		cambiarReputacion(jugador, 'villagers', -500);
+		expect(reputacionCon(jugador, 'villagers')).toBe(-100);
 	});
 
 	test('volver al valor base | la facción sale del registro', () => {
@@ -185,9 +185,9 @@ describe('Cambiar la reputación y avisarlo (RB-9 a RB-12)', () => {
 	});
 
 	test('una partida vieja con aldeanos en −50 | aldeanos y goblins hostiles', () => {
-		const datos = { ...serializar(jugador), reputacion: { aldeanos: -50 } };
+		const datos = { ...serializar(jugador), reputacion: { villagers: -50 } };
 		const cargado = deserializar(JSON.parse(JSON.stringify(datos)));
-		const aldeano = quietoEn('aldeano', 7, 5);
+		const aldeano = quietoEn('villager', 7, 5);
 		const goblin = quietoEn('goblin', 9, 5);
 
 		expect(sonEnemigos(cargado, aldeano)).toBe(true);
@@ -210,7 +210,7 @@ describe('La interfaz (RB-13)', () => {
 	});
 
 	test('con 40 con los aldeanos | aliados', () => {
-		fijarReputacion(jugador, 'aldeanos', 40);
+		fijarReputacion(jugador, 'villagers', 40);
 
 		expect(reputacion()).toContain('Villagers: 40 (ally)');
 	});

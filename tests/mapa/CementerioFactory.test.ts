@@ -31,7 +31,7 @@ function alcanzables(desde: Tile, radio = 20, conRastrillos = false): Set<Tile> 
 			if (Math.max(Math.abs(x + d.x - X), Math.abs(y + d.y - Y)) > radio) return;
 			const vecino = tileGlobal(x + d.x, y + d.y, z);
 			const { terreno } = vecino;
-			const pasa = !terreno.flags.has('INTRANSITABLE') || terreno.abrir || terreno.cerradura || (conRastrillos && terreno.id === 'rastrillo_cerrado');
+			const pasa = !terreno.flags.has('INTRANSITABLE') || terreno.abrir || terreno.cerradura || (conRastrillos && terreno.id === 'portcullis');
 			if (!vistos.has(vecino) && pasa) {
 				vistos.add(vecino);
 				pendientes.push(vecino);
@@ -57,9 +57,9 @@ describe('cementerio en la superficie', () => {
 
 		const bajada = tileGlobal(X, Y, 0);
 		expect(bajada.feature?.flags.has('BAJADA')).toBe(true);
-		expect(bajada.terreno.id).toBe('piso_piedra');
+		expect(bajada.terreno.id).toBe('stone_floor');
 		// La puerta del mausoleo, al sur de la escalera (PUERTA-10), con llave (BARI-5 de `specs/archivo/cerraduras-y-barreras.md`).
-		expect(tileGlobal(X, Y + 2, 0).terreno.id).toBe('puerta_mausoleo_con_llave');
+		expect(tileGlobal(X, Y + 2, 0).terreno.id).toBe('locked_mausoleum_door');
 		// Afuera de la cerca, en una esquina del margen despejado.
 		const afuera = tileGlobal(X - 12, Y - 8, 0);
 		expect(afuera.estaLibre()).toBe(true);
@@ -73,13 +73,13 @@ describe('cementerio en la superficie', () => {
 		for (let dx = -10; dx <= 10; dx++) cerca.push(tileGlobal(X + dx, Y - 6, 0), tileGlobal(X + dx, Y + 9, 0));
 		for (let dy = -5; dy <= 8; dy++) cerca.push(tileGlobal(X - 10, Y + dy, 0), tileGlobal(X + 10, Y + dy, 0));
 		const porton = tileGlobal(X, Y + 9, 0);
-		cerca.filter((tile) => tile !== porton).forEach((tile) => expect(tile.terreno.id).toBe('reja_hierro'));
+		cerca.filter((tile) => tile !== porton).forEach((tile) => expect(tile.terreno.id).toBe('iron_fence'));
 		expect(porton.estaLibre()).toBe(true);
 
 		expect(cementerio.tumbas.length).toBeGreaterThan(0);
 		cementerio.tumbas.forEach((tile) => {
 			const { x, y } = obtenerGlobal(tile.posicion);
-			expect(tile.feature.id).toBe('tumba');
+			expect(tile.feature.id).toBe('grave');
 			expect(Math.abs(x - X)).toBeLessThan(10);
 			expect(y - Y).toBeGreaterThan(-6);
 			expect(y - Y).toBeLessThan(9);
@@ -90,7 +90,7 @@ describe('cementerio en la superficie', () => {
 		const cementerio = crearCementerio(semilla);
 
 		expect(cementerio.tumbas).toContain(cementerio.llave);
-		expect(cementerio.llave.items.map((item) => item.id)).toEqual(['llave_mausoleo']);
+		expect(cementerio.llave.items.map((item) => item.id)).toEqual(['mausoleum_key']);
 		expect(alcanzables(tileGlobal(X - 12, Y - 8, 0)).has(cementerio.llave)).toBe(true);
 	});
 
@@ -129,21 +129,21 @@ describe('cripta', () => {
 
 		expect(cementerio.rastrillos.length).toBeGreaterThan(0);
 		cementerio.rastrillos.forEach((tile) => {
-			expect(tile.terreno.id).toBe('rastrillo_cerrado');
+			expect(tile.terreno.id).toBe('portcullis');
 			expect(tile.actor).toBeNull();
 			expect(tile.feature).toBeNull();
 		});
 		const sinRastrillos = alcanzables(subida);
 		expect(sinRastrillos.has(cementerio.osario)).toBe(false);
-		expect(cementerio.palanca.feature.id).toBe('palanca_arriba');
+		expect(cementerio.palanca.feature.id).toBe('lever_up');
 		expect(sinRastrillos.has(cementerio.palanca)).toBe(true);
 
 		// Accionarla desde la palanca misma (ya no hay nadie encima: se vacía).
-		const jugador = EntidadFactory.crearEntidad('jugador');
+		const jugador = EntidadFactory.crearEntidad('player');
 		cementerio.palanca.actor = null;
 		cementerio.palanca.actor = jugador;
 		expect(Acciones.accionar(jugador, cementerio.palanca)).toBe(true);
-		cementerio.rastrillos.forEach((tile) => expect(tile.terreno.id).toBe('rastrillo_abierto'));
+		cementerio.rastrillos.forEach((tile) => expect(tile.terreno.id).toBe('raised_portcullis'));
 	});
 
 	test.each(SEMILLAS)('semilla %s | los nichos tienen un sarcófago y dan a un solo pasillo', (semilla) => {
@@ -151,7 +151,7 @@ describe('cripta', () => {
 
 		expect(cementerio.nichos.length).toBeGreaterThan(0);
 		cementerio.nichos.forEach((nicho) => {
-			expect(nicho.feature.id).toBe('sarcofago');
+			expect(nicho.feature.id).toBe('sarcophagus');
 			const pisosVecinos = Mapa.obtenerTilesAdyacentesOrtogonales(nicho.posicion).filter((t) => t.terreno.flags.has('PISO'));
 			expect(pisosVecinos).toHaveLength(1);
 		});
@@ -163,7 +163,7 @@ describe('cripta', () => {
 		expect(cementerio.osario).not.toBeNull();
 		expect(cementerio.osario.feature.id).toBe('altar');
 		// Sobre el altar, una espada corta (ITEM-11) y el herbario (APC-4 de specs/archivo/aprender-recetas.md).
-		expect(cementerio.osario.items.map((item) => item.id)).toEqual(['espada_corta', 'libro_herbolaria']);
+		expect(cementerio.osario.items.map((item) => item.id)).toEqual(['short_sword', 'herbal']);
 		const { x, y } = obtenerGlobal(cementerio.osario.posicion);
 		expect(Math.abs(x - X) + Math.abs(y - Y)).toBeGreaterThanOrEqual(8);
 	});
@@ -173,8 +173,8 @@ describe('cripta', () => {
 
 		const cola = EventManager.obtenerCola();
 		expect(cola).toHaveLength(cementerio.actores.length);
-		const zombis = cementerio.actores.filter((actor) => actor.id === 'zombi');
-		const esqueletos = cementerio.actores.filter((actor) => actor.id === 'esqueleto');
+		const zombis = cementerio.actores.filter((actor) => actor.id === 'zombie');
+		const esqueletos = cementerio.actores.filter((actor) => actor.id === 'skeleton');
 		expect(zombis).toHaveLength(6);
 		expect(esqueletos.length).toBeGreaterThanOrEqual(3);
 		const tiles = cementerio.actores.map((actor) => Mapa.obtenerTile(actor.posicion));
@@ -206,16 +206,16 @@ describe('cripta', () => {
 		EventManager.reiniciar();
 		// Un pasillo de tierra que entra al área de la cripta, con un goblin.
 		const pasillo = Array.from({ length: 6 }, (_, i) => tileGlobal(X - 18 + i, Y + 13, 1));
-		pasillo.forEach((tile) => tile.terreno = EntidadFactory.obtenerDefinicion('piso_tierra'));
+		pasillo.forEach((tile) => tile.terreno = EntidadFactory.obtenerDefinicion('dirt_floor'));
 		const goblin = EntidadFactory.crearEntidad('goblin');
 		pasillo[4].actor = goblin;
 
 		new CementerioFactory({ posicionEntrada: { ...ENTRADA }, ...PREFERENCIAS }).crearCementerio();
 
-		pasillo.forEach((tile) => expect(tile.terreno.id).toBe('piso_tierra'));
+		pasillo.forEach((tile) => expect(tile.terreno.id).toBe('dirt_floor'));
 		expect(pasillo[4].actor).toBe(goblin);
 		// Las paredes del área, en cambio, pasan a ser de piedra.
-		expect(tileGlobal(X - 15, Y + 12, 1).terreno.id).toBe('pared_piedra');
+		expect(tileGlobal(X - 15, Y + 12, 1).terreno.id).toBe('stone_wall');
 	});
 
 });

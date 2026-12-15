@@ -14,7 +14,7 @@ const LARGO_DE_RAMAL = { min: 3, max: 6 };
 /** La fracción de las paredes de la mina que son vetas de hierro. */
 const CHANCE_DE_VETA = 0.12;
 /** Lo que quedó detrás del derrumbe. */
-const DETRAS_DEL_DERRUMBE: ItemDelPlano[] = [{ id: 'farol' }, { id: 'aceite', cantidad: 2 }, { id: 'mineral_hierro', cantidad: 3 }];
+const DETRAS_DEL_DERRUMBE: ItemDelPlano[] = [{ id: 'lantern' }, { id: 'flask_of_lamp_oil', cantidad: 2 }, { id: 'chunk_of_iron_ore', cantidad: 3 }];
 /** Los zombis no aparecen a menos de esto de la escalera: el que baja tiene un momento para ver dónde está. */
 const DISTANCIA_DE_LOS_ZOMBIS = 6;
 
@@ -54,7 +54,7 @@ export default class MinaFactory {
 		this.ponerVetas();
 		this.ponerZombis();
 		// Al final, por lo mismo: el botín usa el `RNG`.
-		this.plano.items(this.oesteDeLaCamara() + 2, 0, [...botin(this.nivel + 1, 2), { id: 'mineral_hierro', cantidad: 4 }], 1);
+		this.plano.items(this.oesteDeLaCamara() + 2, 0, [...botin(this.nivel + 1, 2), { id: 'chunk_of_iron_ore', cantidad: 4 }], 1);
 	}
 
 	/** Donde empieza la cámara profunda: justo después del final de la galería, al este. */
@@ -69,7 +69,7 @@ export default class MinaFactory {
 	 */
 	private construirCamaraProfunda(): void {
 		const oeste = this.oesteDeLaCamara();
-		const { paredes } = this.plano.rectangulo(oeste, -2, oeste + 4, 2, 'roca_viva', 'piso_piedra', 1);
+		const { paredes } = this.plano.rectangulo(oeste, -2, oeste + 4, 2, 'living_rock', 'stone_floor', 1);
 		this.rocaViva.push(...paredes);
 		this.camaraProfunda = this.plano.tile(oeste + 2, 0, 1);
 	}
@@ -77,18 +77,18 @@ export default class MinaFactory {
 	private construirCobertizo(): void {
 		const p = this.plano;
 		p.despejar(-4, -4, 4, 4);
-		p.rectangulo(-2, -2, 2, 2, 'pared_madera', 'piso_madera');
-		p.terreno(0, 2, 'puerta_cerrada');
-		this.escalera = p.feature(0, 0, 'escalera_bajada');
+		p.rectangulo(-2, -2, 2, 2, 'wooden_wall', 'wooden_floor');
+		p.terreno(0, 2, 'closed_door');
+		this.escalera = p.feature(0, 0, 'downstairs');
 		[[-3, 3], [3, -3], [3, 3]].forEach(([dx, dy]) => {
-			if (!p.tile(dx, dy).feature) p.feature(dx, dy, 'piedras_sueltas');
+			if (!p.tile(dx, dy).feature) p.feature(dx, dy, 'loose_stones');
 		});
 	}
 
 	private excavarGaleria(): void {
 		const largo = 10 + (2 * this.nivel);
 		this.subida = this.excavar(0, 0);
-		this.subida.feature = EntidadFactory.obtenerDefinicion('escalera_subida');
+		this.subida.feature = EntidadFactory.obtenerDefinicion('upstairs');
 		for (let dx = 1; dx <= largo; dx++) {
 			this.excavar(dx, 0);
 			this.excavar(-dx, 0);
@@ -107,12 +107,12 @@ export default class MinaFactory {
 				for (let y = centro - 1; y <= centro + 1; y++) this.excavar(x, y);
 			}
 			if (i === ramales.length - 1) {
-				this.derrumbe = this.plano.terreno(dx, sentido, 'derrumbe', 1);
+				this.derrumbe = this.plano.terreno(dx, sentido, 'rubble', 1);
 				this.botin = this.plano.items(dx, centro, DETRAS_DEL_DERRUMBE, 1);
 			}
 		});
 		const galeria = [...this.pisos].filter((tile) => tile !== this.subida && tile.items.length === 0 && this.plano.relativa(tile).dy === 0);
-		if (galeria.length) RNG.getElementoRandom(galeria).agregarItem(EntidadFactory.crearItem('pico'));
+		if (galeria.length) RNG.getElementoRandom(galeria).agregarItem(EntidadFactory.crearItem('pickaxe'));
 	}
 
 	/** Lo intransitable de ese tile del subsuelo pasa a su piso (o a piso de tierra); lo transitable (otra estructura) no cambia. */
@@ -120,7 +120,7 @@ export default class MinaFactory {
 		const tile = this.plano.tile(dx, dy, 1);
 		if (tile.terreno.flags.has('INTRANSITABLE')) {
 			// La referencia de pisoEquivalente ya se validó al cargar los datos.
-			this.plano.terreno(dx, dy, (tile.terreno.pisoEquivalente ?? 'piso_tierra') as IdEntidad, 1);
+			this.plano.terreno(dx, dy, (tile.terreno.pisoEquivalente ?? 'dirt_floor') as IdEntidad, 1);
 		}
 		this.pisos.add(tile);
 		return tile;
@@ -130,11 +130,11 @@ export default class MinaFactory {
 	private ponerVetas(): void {
 		const paredes = new Set<Tile>();
 		this.pisos.forEach((piso) => Mapa.obtenerTilesAdyacentesOrtogonales(piso.posicion).forEach((vecino) => {
-			if (vecino.terreno.id === 'pared_tierra' || vecino.terreno.id === 'pared_piedra') paredes.add(vecino);
+			if (vecino.terreno.id === 'dirt_wall' || vecino.terreno.id === 'stone_wall') paredes.add(vecino);
 		}));
 		paredes.forEach((pared) => {
 			if (RNG.getRandom() >= CHANCE_DE_VETA) return;
-			pared.terreno = EntidadFactory.obtenerDefinicion('veta_hierro');
+			pared.terreno = EntidadFactory.obtenerDefinicion('iron_vein');
 			this.vetas.push(pared);
 		});
 	}
@@ -149,7 +149,7 @@ export default class MinaFactory {
 		const libres = [...this.pisos].filter((tile) => tile.estaLibre() && lejos(tile) && !detras.has(tile));
 		for (let i = 0; i < 1 + this.nivel && libres.length; i++) {
 			const [tile] = libres.splice(RNG.getRandomHasta(libres.length), 1);
-			const zombi = EntidadFactory.crearEntidad('zombi');
+			const zombi = EntidadFactory.crearEntidad('zombie');
 			tile.actor = zombi;
 			this.zombis.push(zombi);
 		}

@@ -44,7 +44,7 @@ describe('DungeonFactory', () => {
 			const factory = new DungeonFactory({ posicionEntrada: { cx: 0, cy: 0, cz: 0, tx: 12, ty: 12 }, preferenciasHabitacion: PREFERENCIAS_HABITACION });
 			factory.crearDungeon();
 			factory.braseros.forEach((tile) => {
-				expect(tile.feature.id).toBe('brasero');
+				expect(tile.feature.id).toBe('brazier');
 				expect(tile.terreno.flags.has('PISO')).toBe(true);
 				expect(tile.items).toEqual([]);
 				expect(factory.habitaciones[0].pisos.has(tile)).toBe(false);
@@ -81,7 +81,7 @@ describe('DungeonFactory', () => {
 		factory.crearDungeon();
 
 		expect(factory.puertas.length).toBe(factory.habitaciones.length - 1);
-		factory.puertas.forEach((puerta) => expect(puerta.terreno.id).toBe('puerta_cerrada'));
+		factory.puertas.forEach((puerta) => expect(puerta.terreno.id).toBe('closed_door'));
 		// Recorre los pisos y las puertas desde la escalera, en 4 direcciones.
 		const subida = Mapa.obtenerTile({ ...entrada, cz: 1 });
 		const vistos = new Set<Tile>([subida]);

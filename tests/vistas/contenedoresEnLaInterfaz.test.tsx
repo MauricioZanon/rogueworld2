@@ -91,16 +91,16 @@ beforeEach(() => {
 	for (let x = 5; x <= 15; x++) {
 		for (let y = 5; y <= 13; y++) {
 			const dentro = x >= 6 && x <= 14 && y >= 8 && y <= 12;
-			poner(x, y, dentro || y < 7 ? 'piso_tierra' : 'pared_tierra');
+			poner(x, y, dentro || y < 7 ? 'dirt_floor' : 'dirt_wall');
 			tile(x, y).actor = null;
 		}
 	}
-	poner(10, 7, 'puerta_cerrada');
-	jugador = EntidadFactory.crearEntidad('jugador');
+	poner(10, 7, 'closed_door');
+	jugador = EntidadFactory.crearEntidad('player');
 	jugador.inventarioComp.items.length = 0;
 	tile(10, 10).actor = jugador;
 	cofre = tile(10, 9);
-	cofre.feature = EntidadFactory.obtenerDefinicion('cofre');
+	cofre.feature = EntidadFactory.obtenerDefinicion('wooden_chest');
 	useStore.getState().usarComoPlayer(jugador);
 	useStore.setState({ mirada: null, apuntado: null, accionPendiente: null, construccion: null, ventana: null, mensajesConsola: [] });
 	calcularFOV(jugador);
@@ -147,7 +147,7 @@ describe('abrir la pantalla (CTI-1, CTI-2)', () => {
 	});
 
 	test('el clic en un cofre cerrado con llave | la consola dice que está cerrado y no abre nada', () => {
-		cofre.feature = EntidadFactory.obtenerDefinicion('cofre_cerrado');
+		cofre.feature = EntidadFactory.obtenerDefinicion('locked_wooden_chest');
 		renderizar();
 
 		PlayerViewController.resolverClick(cofre);
@@ -157,8 +157,8 @@ describe('abrir la pantalla (CTI-1, CTI-2)', () => {
 	});
 
 	test('con varios items en el tile del jugador | el menú contextual ofrece elegir qué recoger, y lo abre', () => {
-		tile(10, 10).agregarItem(crear('pan'));
-		tile(10, 10).agregarItem(crear('piedra', 3));
+		tile(10, 10).agregarItem(crear('bread'));
+		tile(10, 10).agregarItem(crear('stone', 3));
 
 		const opcion = opcionesDelMenu(tile(10, 10).posicion).find(({ id }) => id === 'elegirQueRecoger');
 
@@ -166,8 +166,8 @@ describe('abrir la pantalla (CTI-1, CTI-2)', () => {
 	});
 
 	test('un cofre cerrado en la pantalla | muestra el motivo en vez de los items', () => {
-		cofre.feature = EntidadFactory.obtenerDefinicion('cofre_cerrado');
-		cofre.agregarItem(crear('pan'));
+		cofre.feature = EntidadFactory.obtenerDefinicion('locked_wooden_chest');
+		cofre.agregarItem(crear('bread'));
 		renderizar();
 
 		abrirElCofre();
@@ -181,14 +181,14 @@ describe('abrir la pantalla (CTI-1, CTI-2)', () => {
 describe('pasar items (CTI-3, CTI-4, CTI-5)', () => {
 
 	test('Enter sobre el pan del cofre | lo pasa al inventario en un turno, la pantalla sigue abierta y la consola lo dice', () => {
-		cofre.agregarItem(crear('pan'));
+		cofre.agregarItem(crear('bread'));
 		const turno = jugador.aiComp.proximoTurno;
 		renderizar();
 		abrirElCofre();
 
 		teclear('Enter');
 
-		expect(cuantas('pan')).toBe(1);
+		expect(cuantas('bread')).toBe(1);
 		expect(cofre.items).toEqual([]);
 		expect(jugador.aiComp.proximoTurno).toBeGreaterThan(turno);
 		expect(pantalla()).toBeInTheDocument();
@@ -197,19 +197,19 @@ describe('pasar items (CTI-3, CTI-4, CTI-5)', () => {
 	});
 
 	test('guardar desde el inventario | la flecha izquierda pasa a la columna del jugador y Enter lo guarda', () => {
-		agregarAlInventario(jugador, crear('espada_corta'));
+		agregarAlInventario(jugador, crear('short_sword'));
 		renderizar();
 		abrirElCofre();
 
 		teclear('ArrowLeft');
 		teclear('Enter');
 
-		expect(cofre.items.map((item) => item.id)).toEqual(['espada_corta']);
+		expect(cofre.items.map((item) => item.id)).toEqual(['short_sword']);
 		expect(mensajes()[0]).toBe('You put in the wooden chest: short sword.');
 	});
 
 	test('20 flechas | pregunta cuántas, con todas; elegir 5 deja 15', () => {
-		cofre.agregarItem(crear('flecha', 20));
+		cofre.agregarItem(crear('arrow', 20));
 		renderizar();
 		abrirElCofre();
 
@@ -219,25 +219,25 @@ describe('pasar items (CTI-3, CTI-4, CTI-5)', () => {
 		teclear('5');
 		teclear('Enter');
 
-		expect(cuantas('flecha')).toBe(5);
+		expect(cuantas('arrow')).toBe(5);
 		expect(cofre.items[0].cantidad).toBe(15);
 		expect(mensajes()[0]).toBe('You take from the wooden chest: 5 arrows.');
 	});
 
 	test('g con la pantalla abierta | pasa todo lo que entra, deja el resto y lo dice una sola vez', () => {
 		// Más troncos de los que entran en el inventario.
-		cofre.agregarItem(crear('tronco', Math.ceil(Stats.valor(jugador, 'pesoMaximo') / 5)));
-		cofre.agregarItem(crear('pan'));
-		cofre.agregarItem(crear('piedra', 20));
+		cofre.agregarItem(crear('log', Math.ceil(Stats.valor(jugador, 'pesoMaximo') / 5)));
+		cofre.agregarItem(crear('bread'));
+		cofre.agregarItem(crear('stone', 20));
 		renderizar();
 		abrirElCofre();
 
 		teclear('g');
 
-		expect(cuantas('piedra')).toBe(20);
-		expect(cuantas('pan')).toBe(1);
-		expect(cuantas('tronco')).toBeGreaterThan(0);
-		expect(cofre.items.map((item) => item.id)).toEqual(['tronco']);
+		expect(cuantas('stone')).toBe(20);
+		expect(cuantas('bread')).toBe(1);
+		expect(cuantas('log')).toBeGreaterThan(0);
+		expect(cofre.items.map((item) => item.id)).toEqual(['log']);
 		expect(pantalla()).toBeInTheDocument();
 		const avisos = mensajes().filter((mensaje) => !mensaje.startsWith('You take from the wooden chest'));
 		expect(avisos).toHaveLength(1);
@@ -247,8 +247,8 @@ describe('pasar items (CTI-3, CTI-4, CTI-5)', () => {
 	test('lo que no entra | está deshabilitado con el motivo', () => {
 		// Al jugador le falta 1 kg para el máximo y el cofre está lleno.
 		const maximo = Stats.valor(jugador, 'pesoMaximo');
-		agregarAlInventario(jugador, crear('piedra', (maximo - 1) * 2));
-		cofre.agregarItem(crear('tronco', 12));
+		agregarAlInventario(jugador, crear('stone', (maximo - 1) * 2));
+		cofre.agregarItem(crear('log', 12));
 		renderizar();
 		abrirElCofre();
 
@@ -260,8 +260,8 @@ describe('pasar items (CTI-3, CTI-4, CTI-5)', () => {
 	});
 
 	test('un goblin que aparece mientras se pasan items | cierra la pantalla con su aviso', () => {
-		cofre.agregarItem(crear('pan'));
-		cofre.agregarItem(crear('piedra'));
+		cofre.agregarItem(crear('bread'));
+		cofre.agregarItem(crear('stone'));
 		const goblin = EntidadFactory.crearEntidad('goblin');
 		tile(10, 6).actor = goblin;
 		// Sabe dónde está el jugador: en su turno abre la puerta y el jugador lo ve.
@@ -272,7 +272,7 @@ describe('pasar items (CTI-3, CTI-4, CTI-5)', () => {
 
 		teclear('Enter');
 
-		expect(tile(10, 7).terreno.id).toBe('puerta_abierta');
+		expect(tile(10, 7).terreno.id).toBe('open_door');
 		expect(useStore.getState().ventana).toBeNull();
 		expect(mensajes()[0]).toBe('You stop: you see a goblin.');
 	});
@@ -282,8 +282,8 @@ describe('pasar items (CTI-3, CTI-4, CTI-5)', () => {
 describe('lo que se ve de un cofre (CTI-6)', () => {
 
 	test('mirar un cofre cerrado con llave | dice que está cerrado y no nombra lo de adentro', () => {
-		cofre.feature = EntidadFactory.obtenerDefinicion('cofre_cerrado');
-		cofre.agregarItem(crear('pan'));
+		cofre.feature = EntidadFactory.obtenerDefinicion('locked_wooden_chest');
+		cofre.agregarItem(crear('bread'));
 
 		const descripcion = describirTile(cofre, jugador.visionComp, jugador);
 
@@ -294,7 +294,7 @@ describe('lo que se ve de un cofre (CTI-6)', () => {
 	test('parado sobre un cofre | el sidebar no muestra lo de adentro', () => {
 		tile(10, 10).actor = null;
 		cofre.actor = jugador;
-		cofre.agregarItem(crear('pan'));
+		cofre.agregarItem(crear('bread'));
 
 		sincronizarSidebar();
 

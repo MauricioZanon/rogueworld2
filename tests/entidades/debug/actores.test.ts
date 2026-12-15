@@ -28,7 +28,7 @@ function junto(dx: number, dy = 0): PosicionLocal {
 /** El tile a `dx`, `dy` del jugador, vacío y de piso. */
 function piso(dx: number, dy = 0): Tile {
 	const tile = Mapa.obtenerTile(junto(dx, dy));
-	tile.terreno = EntidadFactory.obtenerDefinicion('piso_tierra');
+	tile.terreno = EntidadFactory.obtenerDefinicion('dirt_floor');
 	tile.feature = null;
 	tile.actor = null;
 	return tile;
@@ -50,7 +50,7 @@ describe('Spawn actor (DBGA-1)', () => {
 	test('la lista tiene a los actores de los datos, sin el jugador', () => {
 		const ids = definicionesDeActores().map(({ id }) => id);
 		expect(ids).toContain('goblin');
-		expect(ids).not.toContain('jugador');
+		expect(ids).not.toContain('player');
 	});
 
 	test('un goblin junto al jugador: está en el tile, en la cola y actúa', () => {
@@ -76,7 +76,7 @@ describe('Select actor (DBGA-2)', () => {
 		const muertes = jest.fn();
 		Eventos.suscribir('muerte', muertes);
 		const goblin = crearActor('goblin', piso(2).posicion);
-		const daga = EntidadFactory.crearItem('daga_oxidada');
+		const daga = EntidadFactory.crearItem('rusty_dagger');
 		agregarAlInventario(goblin, daga);
 		const tile = Mapa.obtenerTile(goblin.posicion);
 
@@ -118,9 +118,9 @@ describe('Kill visible enemies (DBGA-3)', () => {
 	test('mata solo a los enemigos que el jugador ve', () => {
 		for (let dx = -1; dx <= 6; dx++) for (let dy = -1; dy <= 1; dy++) if (dx !== 0 || dy !== 0) piso(dx, dy);
 		const visible = crearActor('goblin', junto(2));
-		const aldeano = crearActor('aldeano', junto(0, 1));
+		const aldeano = crearActor('villager', junto(0, 1));
 		const pared = Mapa.obtenerTile(junto(4));
-		pared.terreno = EntidadFactory.obtenerDefinicion('pared_piedra');
+		pared.terreno = EntidadFactory.obtenerDefinicion('stone_wall');
 		const oculto = crearActor('goblin', junto(5));
 		calcularFOV(jugador);
 		expect(jugador.visionComp.tilesVisibles.has(Mapa.obtenerTile(oculto.posicion))).toBe(false);
@@ -137,12 +137,12 @@ describe('Kill visible enemies (DBGA-3)', () => {
 describe('Reputation (DBGA-4)', () => {
 
 	test('en −40 la aldea es hostil; en 0, no', () => {
-		const aldeano = EntidadFactory.crearEntidad('aldeano');
+		const aldeano = EntidadFactory.crearEntidad('villager');
 		EventManager.quitar(aldeano);
-		fijarReputacion(jugador, 'aldeanos', -40);
-		expect(reputacionCon(jugador, 'aldeanos')).toBe(-40);
+		fijarReputacion(jugador, 'villagers', -40);
+		expect(reputacionCon(jugador, 'villagers')).toBe(-40);
 		expect(sonEnemigosPorFaccion(jugador, aldeano)).toBe(true);
-		fijarReputacion(jugador, 'aldeanos', 0);
+		fijarReputacion(jugador, 'villagers', 0);
 		expect(sonEnemigosPorFaccion(jugador, aldeano)).toBe(false);
 	});
 
@@ -154,14 +154,14 @@ describe('Guardar y cargar', () => {
 		const creado = crearActor('goblin', piso(2).posicion);
 		const quitado = crearActor('goblin', piso(3).posicion);
 		quitarDelMundo(quitado);
-		fijarReputacion(jugador, 'aldeanos', -40);
+		fijarReputacion(jugador, 'villagers', -40);
 
 		const cargado = guardarYCargar();
 
 		const actores = EventManager.obtenerActores();
 		expect(actores.some((actor) => (actor as Actor).idInstancia === creado.idInstancia)).toBe(true);
 		expect(actores.some((actor) => (actor as Actor).idInstancia === quitado.idInstancia)).toBe(false);
-		expect(reputacionCon(cargado, 'aldeanos')).toBe(-40);
+		expect(reputacionCon(cargado, 'villagers')).toBe(-40);
 	});
 
 });

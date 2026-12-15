@@ -13,7 +13,7 @@ export default class HabitacionDungeon {
 	private crearPisos (area: Tile[][]): void {
 		area.flat().forEach((tile) => {
 			this.pisos.add(tile);
-			tile.terreno = EntidadFactory.obtenerDefinicion('piso_ladrillo');
+			tile.terreno = EntidadFactory.obtenerDefinicion('brick_floor');
 		});
 	}
 
@@ -33,6 +33,6 @@ export default class HabitacionDungeon {
 
 	private crearPared(tile: Tile): void {
 		this.paredes.add(tile);
-		tile.terreno = EntidadFactory.obtenerDefinicion('pared_ladrillo');
+		tile.terreno = EntidadFactory.obtenerDefinicion('brick_wall');
 	}
 }

@@ -2,7 +2,7 @@
 
 **Sigilo** (spec `specs/archivo/sigilo.md`, `entidades/sigilo.ts`, sin dependencias de `Acciones`): un NPC tranquilo que ve al jugador no lo descubre en el acto: se le va llenando la **sospecha** (0 a `SOSPECHA_MAXIMA`, 100) y, al llegar al máximo, lo descubre. Solo se esconde el jugador: entre NPC se ven y se descubren como siempre. Nada de esto usa el `RNG`.
 
-**Stats**: `sigilo` = `CUN` (cuánto cuesta notar al jugador) y `percepcion` = `WIS` (cuánto nota un NPC), derivados comunes (no menores que 0). La skill `sigilo` (`stealth`, `aplica: 'siempre'`) da +2 de `sigilo` por nivel.
+**Stats**: `sigilo` = `CUN` (cuánto cuesta notar al jugador) y `percepcion` = `WIS` (cuánto nota un NPC), derivados comunes (no menores que 0). La skill `stealth` (`stealth`, `aplica: 'siempre'`) da +2 de `sigilo` por nivel.
 
 **Andar sigiloso**: `actor.sigiloso` (`true` o sin el campo), con `andaSigiloso`, `cambiarSigilo(actor, sigiloso)` (emite `sigilo`; no es una acción ni consume el turno) y `motivoParaNoAndarSigiloso` (hoy siempre se puede; queda para las monturas). `Avanzar` multiplica el costo por `COSTO_SIGILOSO` (1,5), además del terreno, y no hace ruido. Como el camino del clic, el viaje y cualquier paso pasan por `Avanzar`, el modo sigue en todos.
 
@@ -16,11 +16,11 @@
 
 **Ruido leve** (`hacerRuidoLeve(tile, radio, actor)` en `ruido.ts`): solo el del jugador. Sus pasos sin andar sigiloso (`RUIDO_DE_PASOS`, 2 tiles) y cada ataque (`RUIDO_DE_PELEA`, 5) suman `SOSPECHA_POR_RUIDO` (30) a los NPC que lo vigilan, lo oyen y no lo ven, con la pista en el tile del ruido; un ruido leve nunca descubre (hasta 99). Emite `ruido` con `leve`. El ruido fuerte (`hacerRuido`, ver Barreras) sigue poniendo en `combat` a los que lo oyen.
 
-**Golpe a traición**: `estaDesprevenido(defensor, atacante)` (el atacante es el jugador y el defensor lo vigila sin haberlo descubierto, o duerme). Su `esquiva` cuenta 0 (`chanceDeAcertar(…, distancia, desprevenido)`) y, cuerpo a cuerpo, el golpe es siempre crítico, sin tirar ese dado; a distancia solo ignora la esquiva. `golpear` lo avisa con `aTraicion` en el evento `ataque`, da `PRACTICA_POR_TRAICION` (5) de `sigilo` y, si el defensor sobrevive, lo descubre y va a buscarlo (avisando a los suyos). La magia no cambia.
+**Golpe a traición**: `estaDesprevenido(defensor, atacante)` (el atacante es el jugador y el defensor lo vigila sin haberlo descubierto, o duerme). Su `esquiva` cuenta 0 (`chanceDeAcertar(…, distancia, desprevenido)`) y, cuerpo a cuerpo, el golpe es siempre crítico, sin tirar ese dado; a distancia solo ignora la esquiva. `golpear` lo avisa con `aTraicion` en el evento `ataque`, da `PRACTICA_POR_TRAICION` (5) de `stealth` y, si el defensor sobrevive, lo descubre y va a buscarlo (avisando a los suyos). La magia no cambia.
 
 **Práctica**: `practicarSigilo`, una vez por turno del jugador, si anda sigiloso y alguien que lo vigila lo ve sin haberlo descubierto (`quienesLoEstanNotando`).
 
-**Contenido**: la cota de malla (`sigilo` −4), el elfo (+2), el trait `pies_ligeros` (+3), el trasfondo cazador (`sigilo` 1) y el efecto `velado` (+6, 10 minutos), que aplica el hechizo de sombra `velo_de_sombras` (del grimorio de sombra o de su pergamino). La `WIS` de los NPC es su percepción: el conejo y el ciervo, 14; el lobo, 12; el zombi y el esqueleto, 6; los demás, 10, salvo los que lanzan hechizos, que conservan la suya (también es su maná).
+**Contenido**: la cota de malla (`sigilo` −4), el elfo (+2), el trait `light_footed` (+3), el trasfondo cazador (`stealth` 1) y el efecto `veiled` (+6, 10 minutos), que aplica el hechizo de sombra `shadow_veil` (del grimorio de sombra o de su pergamino). La `WIS` de los NPC es su percepción: el conejo y el ciervo, 14; el lobo, 12; el zombi y el esqueleto, 6; los demás, 10, salvo los que lanzan hechizos, que conservan la suya (también es su maná).
 
 **Guardado**: `sigiloso` del actor, y `sospecha` y `pista` en su `ia`; los tres son opcionales. Un NPC que despierta de la simulación por cercanía empieza en 0 y sin pista.
 

@@ -55,7 +55,7 @@ describe('la bóveda arcana (MAGL-1, MAGL-2)', () => {
 		const boveda = construir(semilla);
 		const afuera = Mapa.obtenerTile(obtenerLocal({ ...obtenerGlobal(CENTRO), y: obtenerGlobal(CENTRO).y + 4 }));
 
-		expect(boveda.sello.terreno.id).toBe('puerta_sellada');
+		expect(boveda.sello.terreno.id).toBe('sealed_door');
 		expect(alcanzables(afuera, transitable).has(boveda.escalera)).toBe(false);
 		expect(alcanzables(afuera, (tile) => transitable(tile) || tile === boveda.sello).has(boveda.escalera)).toBe(true);
 	});
@@ -67,7 +67,7 @@ describe('la bóveda arcana (MAGL-1, MAGL-2)', () => {
 
 		expect(boveda.rocaViva).toHaveLength(2);
 		expect(boveda.pasaje).toHaveLength(6);
-		boveda.pasaje.forEach((tile) => expect(tile.terreno.id).toBe('agua_sumergida'));
+		boveda.pasaje.forEach((tile) => expect(tile.terreno.id).toBe('flooded_passage'));
 		const sinRoca = alcanzables(boveda.subida, (tile) => transitable(tile) || agua.has(tile));
 		const sinAgua = alcanzables(boveda.subida, (tile) => transitable(tile) || roca.has(tile));
 		const conTodo = alcanzables(boveda.subida, (tile) => transitable(tile) || roca.has(tile) || agua.has(tile));
@@ -79,10 +79,10 @@ describe('la bóveda arcana (MAGL-1, MAGL-2)', () => {
 	test.each(SEMILLAS)('semilla %s | el nigromante, los esqueletos y un objeto mágico en el cofre de la cámara', (semilla) => {
 		const boveda = construir(semilla, 5);
 
-		expect(boveda.nigromante?.id).toBe('nigromante');
+		expect(boveda.nigromante?.id).toBe('necromancer');
 		expect(boveda.esqueletos).toHaveLength(3);
 		const magicos = new Set<string>(OBJETOS_MAGICOS.map(({ id }) => id));
-		expect(boveda.cofre.feature.id).toBe('cofre');
+		expect(boveda.cofre.feature.id).toBe('wooden_chest');
 		expect(boveda.cofre.items.some((item) => magicos.has(item.idDefinicion))).toBe(true);
 	});
 

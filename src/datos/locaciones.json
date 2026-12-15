@@ -1,16 +1,16 @@
 [
 	{
-		"id": "granja",
+		"id": "abandoned_farm",
 		"nombre": "abandoned farm",
 		"descripcion": "A farmhouse and its fenced garden, left behind long ago.",
 		"fabrica": "granja",
 		"peso": 3,
 		"radio": 14,
 		"biomas": [
-			"pradera",
-			"colinas",
-			"bosque",
-			"costa"
+			"meadow",
+			"hills",
+			"forest",
+			"shore"
 		],
 		"distancia": {
 			"min": 2,
@@ -22,19 +22,19 @@
 		}
 	},
 	{
-		"id": "ermita",
+		"id": "hermitage",
 		"nombre": "hermitage",
 		"descripcion": "A small stone hut where a hermit lives alone among the herbs. He teaches a little magic, for a price.",
 		"fabrica": "ermita",
 		"peso": 2,
 		"radio": 10,
 		"biomas": [
-			"bosque",
-			"bosque_profundo",
-			"colinas",
-			"montana",
+			"forest",
+			"deep_forest",
+			"hills",
+			"mountains",
 			"tundra",
-			"pantano"
+			"swamp"
 		],
 		"distancia": {
 			"min": 2
@@ -45,18 +45,18 @@
 		}
 	},
 	{
-		"id": "cueva_goblin",
+		"id": "goblin_cave",
 		"nombre": "goblin cave",
 		"descripcion": "A cave under the ground where goblins have made their home.",
 		"fabrica": "cueva",
 		"peso": 3,
 		"radio": 30,
 		"biomas": [
-			"colinas",
-			"montana",
-			"bosque",
-			"bosque_profundo",
-			"pradera",
+			"hills",
+			"mountains",
+			"forest",
+			"deep_forest",
+			"meadow",
 			"tundra"
 		],
 		"distancia": {
@@ -68,21 +68,21 @@
 		}
 	},
 	{
-		"id": "dungeon",
+		"id": "old_dungeon",
 		"nombre": "old dungeon",
 		"descripcion": "Brick halls and rooms beneath the surface, closed by old doors.",
 		"fabrica": "dungeon",
 		"peso": 2,
 		"radio": 30,
 		"biomas": [
-			"montana",
-			"colinas",
-			"costa",
+			"mountains",
+			"hills",
+			"shore",
 			"tundra",
-			"pantano",
-			"bosque_profundo",
-			"bosque",
-			"pradera"
+			"swamp",
+			"deep_forest",
+			"forest",
+			"meadow"
 		],
 		"distancia": {
 			"min": 6
@@ -93,17 +93,17 @@
 		}
 	},
 	{
-		"id": "cementerio",
+		"id": "graveyard",
 		"nombre": "graveyard",
 		"descripcion": "A fenced graveyard with a mausoleum; the dead below do not rest.",
 		"fabrica": "cementerio",
 		"peso": 2,
 		"radio": 18,
 		"biomas": [
-			"pradera",
-			"colinas",
-			"bosque",
-			"pantano",
+			"meadow",
+			"hills",
+			"forest",
+			"swamp",
 			"tundra"
 		],
 		"distancia": {
@@ -115,15 +115,15 @@
 		}
 	},
 	{
-		"id": "mina_abandonada",
+		"id": "abandoned_mine",
 		"nombre": "abandoned mine",
 		"descripcion": "Tunnels dug for iron and then abandoned. Something still walks in them.",
 		"fabrica": "mina",
 		"peso": 2,
 		"radio": 25,
 		"biomas": [
-			"montana",
-			"colinas",
+			"mountains",
+			"hills",
 			"tundra"
 		],
 		"distancia": {
@@ -135,18 +135,18 @@
 		}
 	},
 	{
-		"id": "campamento_bandidos",
+		"id": "bandit_camp",
 		"nombre": "bandit camp",
 		"descripcion": "A palisade around a campfire. The bandits keep their loot in a locked chest.",
 		"fabrica": "campamento",
 		"peso": 3,
 		"radio": 12,
 		"biomas": [
-			"pradera",
-			"bosque",
-			"colinas",
-			"costa",
-			"bosque_profundo"
+			"meadow",
+			"forest",
+			"hills",
+			"shore",
+			"deep_forest"
 		],
 		"distancia": {
 			"min": 8
@@ -157,19 +157,19 @@
 		}
 	},
 	{
-		"id": "torre_en_ruinas",
+		"id": "ruined_tower",
 		"nombre": "ruined tower",
 		"descripcion": "The broken walls of a stone tower, with a vault in its cellar.",
 		"fabrica": "torre",
 		"peso": 2,
 		"radio": 12,
 		"biomas": [
-			"colinas",
-			"pradera",
-			"costa",
+			"hills",
+			"meadow",
+			"shore",
 			"tundra",
-			"montana",
-			"pantano"
+			"mountains",
+			"swamp"
 		],
 		"distancia": {
 			"min": 10
@@ -180,18 +180,18 @@
 		}
 	},
 	{
-		"id": "ruinas_antiguas",
+		"id": "ancient_ruins",
 		"nombre": "ancient ruins",
 		"descripcion": "Crumbling brick rooms around a sealed chamber. The dead guard it.",
 		"fabrica": "ruinas",
 		"peso": 1,
 		"radio": 14,
 		"biomas": [
-			"bosque_profundo",
-			"pantano",
-			"pradera",
+			"deep_forest",
+			"swamp",
+			"meadow",
 			"tundra",
-			"colinas"
+			"hills"
 		],
 		"distancia": {
 			"min": 14
@@ -202,17 +202,17 @@
 		}
 	},
 	{
-		"id": "aldea",
+		"id": "village",
 		"nombre": "village",
 		"descripcion": "A few wooden houses around a square with a well. The villagers trade and teach.",
 		"fabrica": "aldea",
 		"peso": 2,
 		"radio": 16,
 		"biomas": [
-			"pradera",
-			"bosque",
-			"colinas",
-			"costa"
+			"meadow",
+			"forest",
+			"hills",
+			"shore"
 		],
 		"distancia": {
 			"min": 6
@@ -223,21 +223,21 @@
 		}
 	},
 	{
-		"id": "circulo_de_piedras",
+		"id": "stone_circle",
 		"nombre": "stone circle",
 		"descripcion": "Standing stones around an old shrine. Those who meditate there learn a spell no book teaches.",
 		"fabrica": "circulo",
 		"peso": 1,
 		"radio": 8,
 		"biomas": [
-			"pradera",
-			"bosque",
-			"bosque_profundo",
-			"colinas",
-			"montana",
+			"meadow",
+			"forest",
+			"deep_forest",
+			"hills",
+			"mountains",
 			"tundra",
-			"pantano",
-			"costa"
+			"swamp",
+			"shore"
 		],
 		"distancia": {
 			"min": 6
@@ -248,14 +248,14 @@
 		}
 	},
 	{
-		"id": "ruinas_sumergidas",
+		"id": "sunken_ruins",
 		"nombre": "sunken ruins",
 		"descripcion": "Broken columns on an island in a lake. Below, a flooded passage leads to a sealed vault.",
 		"fabrica": "sumergidas",
 		"peso": 2,
 		"radio": 30,
 		"biomas": [
-			"lago"
+			"lake"
 		],
 		"distancia": {
 			"min": 10
@@ -266,14 +266,14 @@
 		}
 	},
 	{
-		"id": "pantano_maldito",
+		"id": "cursed_mire",
 		"nombre": "cursed mire",
 		"descripcion": "A stretch of foul mud around a sunken sarcophagus. Those who wade in fall sick.",
 		"fabrica": "pantano",
 		"peso": 2,
 		"radio": 12,
 		"biomas": [
-			"pantano"
+			"swamp"
 		],
 		"distancia": {
 			"min": 8
@@ -284,17 +284,17 @@
 		}
 	},
 	{
-		"id": "boveda_arcana",
+		"id": "arcane_vault",
 		"nombre": "arcane vault",
 		"descripcion": "A sealed vault where a necromancer guards the treasures of a forgotten order, behind living rock and flooded halls.",
 		"fabrica": "boveda",
 		"peso": 1,
 		"radio": 14,
 		"biomas": [
-			"montana",
-			"colinas",
+			"mountains",
+			"hills",
 			"tundra",
-			"bosque_profundo"
+			"deep_forest"
 		],
 		"distancia": {
 			"min": 18

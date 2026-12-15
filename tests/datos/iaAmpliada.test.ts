@@ -57,7 +57,7 @@ describe('el contenido (IAD-2, IAD-3)', () => {
 		expect(aiComp.radioDeAviso).toBe(8);
 	});
 
-	test.each(['esqueleto', 'zombi'])('el %s | no huye ni avisa', (id) => {
+	test.each(['skeleton', 'zombie'])('el %s | no huye ni avisa', (id) => {
 		const { aiComp } = Definiciones.obtener(id) as unknown as { aiComp: Record<string, unknown> };
 
 		expect(aiComp.huyeConVida).toBeUndefined();
@@ -65,29 +65,29 @@ describe('el contenido (IAD-2, IAD-3)', () => {
 	});
 
 	test('el arquero goblin | el arco puesto, 12 flechas y la daga, y pelea a distancia', () => {
-		const arquero = EntidadFactory.crearEntidad('goblin_arquero');
+		const arquero = EntidadFactory.crearEntidad('goblin_archer');
 
 		expect(arquero.faccion).toBe('goblins');
-		expect(itemEn(arquero, 'manoPrincipal').idDefinicion).toBe('arco_corto');
-		expect(arquero.inventarioComp.items.find((item) => item.idDefinicion === 'flecha').cantidad).toBe(12);
-		expect(arquero.inventarioComp.items.some((item) => item.idDefinicion === 'daga_oxidada')).toBe(true);
-		expect((Definiciones.obtener('goblin_arquero') as unknown as { aiComp: Record<string, unknown> }).aiComp)
+		expect(itemEn(arquero, 'manoPrincipal').idDefinicion).toBe('short_bow');
+		expect(arquero.inventarioComp.items.find((item) => item.idDefinicion === 'arrow').cantidad).toBe(12);
+		expect(arquero.inventarioComp.items.some((item) => item.idDefinicion === 'rusty_dagger')).toBe(true);
+		expect((Definiciones.obtener('goblin_archer') as unknown as { aiComp: Record<string, unknown> }).aiComp)
 			.toMatchObject({ combat: 'aDistancia', huyeConVida: 0.3, radioDeAviso: 8 });
 	});
 
 	test('el chamán goblin | la honda puesta, 10 piedras y 3 hierbas, y cura', () => {
-		const chaman = EntidadFactory.crearEntidad('goblin_chaman');
+		const chaman = EntidadFactory.crearEntidad('goblin_shaman');
 
-		expect(itemEn(chaman, 'manoPrincipal').idDefinicion).toBe('honda');
-		expect(chaman.inventarioComp.items.find((item) => item.idDefinicion === 'piedra').cantidad).toBe(10);
-		expect(chaman.inventarioComp.items.find((item) => item.idDefinicion === 'hierba_curativa').cantidad).toBe(3);
+		expect(itemEn(chaman, 'manoPrincipal').idDefinicion).toBe('sling');
+		expect(chaman.inventarioComp.items.find((item) => item.idDefinicion === 'stone').cantidad).toBe(10);
+		expect(chaman.inventarioComp.items.find((item) => item.idDefinicion === 'healing_herb').cantidad).toBe(3);
 		// Desde el punto 38, un mago (MAGN-5 de `specs/archivo/contenido-magico.md`): cura como el curandero.
-		expect((Definiciones.obtener('goblin_chaman') as unknown as { aiComp: Record<string, unknown> }).aiComp.combat).toBe('mago');
+		expect((Definiciones.obtener('goblin_shaman') as unknown as { aiComp: Record<string, unknown> }).aiComp.combat).toBe('mago');
 	});
 
 	test('un actor nuevo | tiene el estado flee, que es un huir', () => {
 		expect(EntidadFactory.crearEntidad('goblin').aiComp.estados.flee).toBeInstanceOf(HuirAI);
-		expect(EntidadFactory.crearEntidad('esqueleto').aiComp.estados.flee).toBeInstanceOf(HuirAI);
+		expect(EntidadFactory.crearEntidad('skeleton').aiComp.estados.flee).toBeInstanceOf(HuirAI);
 	});
 
 });

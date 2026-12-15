@@ -40,7 +40,7 @@ describe('la locación en la zona del jugador (LOCI-2)', () => {
 	test('al lado de la entrada de la cueva | el nombre de la locación con mayúscula inicial y su descripción', () => {
 		expect(zonaParaElSidebar(JUNTO_A_LA_CUEVA)?.lugar).toEqual({
 			nombre: 'Goblin cave',
-			descripcion: RegistroDeLocaciones.obtener('cueva_goblin').descripcion,
+			descripcion: RegistroDeLocaciones.obtener('goblin_cave').descripcion,
 		});
 	});
 
@@ -64,7 +64,7 @@ describe('la locación en la zona del jugador (LOCI-2)', () => {
 			llevarAlJugador(JUNTO_A_LA_CUEVA);
 			sincronizarSidebar();
 		});
-		expect(screen.getByText('Goblin cave')).toHaveAttribute('title', RegistroDeLocaciones.obtener('cueva_goblin').descripcion);
+		expect(screen.getByText('Goblin cave')).toHaveAttribute('title', RegistroDeLocaciones.obtener('goblin_cave').descripcion);
 
 		act(() => {
 			llevarAlJugador({ cx: 0, cy: 0, cz: 0, tx: 12, ty: 12 });

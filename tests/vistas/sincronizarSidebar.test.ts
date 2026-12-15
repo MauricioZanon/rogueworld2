@@ -31,11 +31,11 @@ beforeEach(() => {
 	EventManager.reiniciar();
 	for (let x = 0; x <= 6; x++) {
 		for (let y = 0; y <= 6; y++) {
-			tile(x, y).terreno = EntidadFactory.obtenerDefinicion('piso_tierra');
+			tile(x, y).terreno = EntidadFactory.obtenerDefinicion('dirt_floor');
 			tile(x, y).actor = null;
 		}
 	}
-	jugador = EntidadFactory.crearEntidad('jugador');
+	jugador = EntidadFactory.crearEntidad('player');
 	tile(1, 1).actor = jugador;
 	useStore.getState().usarComoPlayer(jugador);
 });
@@ -184,8 +184,8 @@ describe('mirar (look) en el sidebar', () => {
 describe('items en el tile del jugador (ITEM-9)', () => {
 
 	test('el jugador está sobre items | el sidebar los nombra, el de arriba primero', () => {
-		tile(1, 1).agregarItem(EntidadFactory.crearItem('pan'));
-		tile(1, 1).agregarItem(EntidadFactory.crearItem('daga_oxidada'));
+		tile(1, 1).agregarItem(EntidadFactory.crearItem('bread'));
+		tile(1, 1).agregarItem(EntidadFactory.crearItem('rusty_dagger'));
 
 		sincronizarSidebar();
 

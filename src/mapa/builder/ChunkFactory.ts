@@ -78,8 +78,8 @@ function delBioma (bioma: DatosBioma, x: number, y: number, azar: number): Recur
  * de la superficie son de cada bioma (`biomas.json`).
  */
 const RECURSOS_DEL_SUBSUELO: Partial<Record<IdEntidad, { hasta: number; terreno: IdEntidad }[]>> = {
-	pared_piedra: [{ hasta: 0.05, terreno: 'veta_hierro' }],
-	pared_tierra: [{ hasta: 0.005, terreno: 'veta_hierro' }],
+	stone_wall: [{ hasta: 0.05, terreno: 'iron_vein' }],
+	dirt_wall: [{ hasta: 0.005, terreno: 'iron_vein' }],
 };
 
 function recursoDelSubsuelo (terreno: IdEntidad, azar: number): Recurso {
@@ -87,6 +87,6 @@ function recursoDelSubsuelo (terreno: IdEntidad, azar: number): Recurso {
 	return { terreno: recurso?.terreno ?? terreno, feature: null };
 }
 
-function terrenoSubterraneo (ruido: number): 'pared_piedra' | 'pared_tierra' {
-	return ruido > 210 ? 'pared_piedra' : 'pared_tierra';
+function terrenoSubterraneo (ruido: number): 'stone_wall' | 'dirt_wall' {
+	return ruido > 210 ? 'stone_wall' : 'dirt_wall';
 }

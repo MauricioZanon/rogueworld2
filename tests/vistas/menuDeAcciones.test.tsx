@@ -51,12 +51,12 @@ beforeEach(() => {
 	Mapa.reiniciar();
 	for (let x = 0; x <= 6; x++) {
 		for (let y = 0; y <= 6; y++) {
-			tile(x, y).terreno = EntidadFactory.obtenerDefinicion('piso_tierra');
+			tile(x, y).terreno = EntidadFactory.obtenerDefinicion('dirt_floor');
 			tile(x, y).actor = null;
 		}
 	}
 	EventManager.reiniciar();
-	jugador = EntidadFactory.crearEntidad('jugador');
+	jugador = EntidadFactory.crearEntidad('player');
 	tile(1, 1).actor = jugador;
 	useStore.getState().usarComoPlayer(jugador);
 	useStore.setState({ mirada: null, accionPendiente: null, ventana: null, mensajesConsola: [], partidaTerminada: false });
@@ -102,7 +102,7 @@ describe('el menú de acciones (PANT-3)', () => {
 	});
 
 	test('con un item | un clic en "Pick up" cierra el menú y lo recoge', () => {
-		const daga = EntidadFactory.crearItem('daga_oxidada');
+		const daga = EntidadFactory.crearItem('rusty_dagger');
 		tile(1, 1).agregarItem(daga);
 		renderizar();
 		abrirElMenu();
@@ -140,7 +140,7 @@ describe('el menú de acciones: primero lo de este lugar (MENL-1, MENL-2 de `spe
 	}
 
 	test('con una puerta cerrada al norte | la primera opción es "Open the door (north)" y elegirla la abre', () => {
-		tile(1, 0).terreno = EntidadFactory.obtenerDefinicion('puerta_cerrada');
+		tile(1, 0).terreno = EntidadFactory.obtenerDefinicion('closed_door');
 		calcularFOV(jugador);
 		renderizar();
 		abrirElMenu();
@@ -151,13 +151,13 @@ describe('el menú de acciones: primero lo de este lugar (MENL-1, MENL-2 de `spe
 		fireEvent.click(opcion('Open the door \\(north\\)'));
 
 		expect(useStore.getState().ventana).toBeNull();
-		expect(tile(1, 0).terreno.id).toBe('puerta_abierta');
+		expect(tile(1, 0).terreno.id).toBe('open_door');
 	});
 
 	test('con agua en dos tiles de al lado | "Drink the water" aparece una sola vez y "Drink water" no se repite', () => {
-		tile(2, 1).terreno = EntidadFactory.obtenerDefinicion('agua_poco_profunda');
-		tile(2, 2).terreno = EntidadFactory.obtenerDefinicion('agua_poco_profunda');
-		jugador.carencias.sed = 300;
+		tile(2, 1).terreno = EntidadFactory.obtenerDefinicion('shallow_water');
+		tile(2, 2).terreno = EntidadFactory.obtenerDefinicion('shallow_water');
+		jugador.carencias.thirst = 300;
 		calcularFOV(jugador);
 		renderizar();
 		abrirElMenu();
@@ -167,7 +167,7 @@ describe('el menú de acciones: primero lo de este lugar (MENL-1, MENL-2 de `spe
 	});
 
 	test('con un item a los pies | "Pick up" está en Here y el comando recoger no se repite', () => {
-		tile(1, 1).agregarItem(EntidadFactory.crearItem('daga_oxidada'));
+		tile(1, 1).agregarItem(EntidadFactory.crearItem('rusty_dagger'));
 		calcularFOV(jugador);
 
 		const lugar = accionesDelLugar(jugador);
@@ -189,7 +189,7 @@ describe('el menú de acciones: primero lo de este lugar (MENL-1, MENL-2 de `spe
 	});
 
 	test('con la partida terminada | no hay nada en Here', () => {
-		tile(1, 0).terreno = EntidadFactory.obtenerDefinicion('puerta_cerrada');
+		tile(1, 0).terreno = EntidadFactory.obtenerDefinicion('closed_door');
 		calcularFOV(jugador);
 		EventManager.terminarPartida();
 

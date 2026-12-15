@@ -40,7 +40,7 @@ function tile(x: number, y: number): Tile {
 
 function pasto(x: number, y: number): Tile {
 	const elTile = tile(x, y);
-	elTile.terreno = EntidadFactory.obtenerDefinicion('piso_pasto');
+	elTile.terreno = EntidadFactory.obtenerDefinicion('grass_floor');
 	return elTile;
 }
 
@@ -80,12 +80,12 @@ beforeEach(() => {
 	Eventos.reiniciar();
 	for (let x = 0; x <= 8; x++) {
 		for (let y = 0; y <= 8; y++) {
-			tile(x, y).terreno = EntidadFactory.obtenerDefinicion('piso_tierra');
+			tile(x, y).terreno = EntidadFactory.obtenerDefinicion('dirt_floor');
 			tile(x, y).actor = null;
 		}
 	}
 	EventManager.reiniciar();
-	jugador = EntidadFactory.crearEntidad('jugador');
+	jugador = EntidadFactory.crearEntidad('player');
 	jugador.inventarioComp.items.length = 0;
 	tile(4, 4).actor = jugador;
 	useStore.getState().usarComoPlayer(jugador);
@@ -103,8 +103,8 @@ describe('encender y apagar con L (LUZI-2)', () => {
 
 	test('con una antorcha y un yesquero | L la enciende; otra vez, la apaga; la consola lo dice', () => {
 		renderizar();
-		darle('yesquero');
-		const antorcha = darle('antorcha');
+		darle('tinderbox');
+		const antorcha = darle('torch');
 
 		teclear('L');
 		expect(luzEncendida(jugador)).toBe(antorcha);
@@ -129,7 +129,7 @@ describe('encender y apagar con L (LUZI-2)', () => {
 
 	test('una antorcha sin nada para encenderla | el motivo lo dice', () => {
 		renderizar();
-		darle('antorcha');
+		darle('torch');
 
 		teclear('L');
 
@@ -143,8 +143,8 @@ describe('prender fuego con F (LUZI-3)', () => {
 
 	test('al lado del pasto con la antorcha encendida | lo prende y la consola lo dice', () => {
 		renderizar();
-		darle('yesquero');
-		encenderLuz(jugador, darle('antorcha'));
+		darle('tinderbox');
+		encenderLuz(jugador, darle('torch'));
 		const elPasto = pasto(5, 4);
 
 		teclear('F');
@@ -155,7 +155,7 @@ describe('prender fuego con F (LUZI-3)', () => {
 
 	test('con dos tiles que pueden arder | pregunta la dirección y prende el elegido', () => {
 		renderizar();
-		darle('yesquero');
+		darle('tinderbox');
 		const este = pasto(5, 4);
 		const oeste = pasto(3, 4);
 
@@ -179,7 +179,7 @@ describe('prender fuego con F (LUZI-3)', () => {
 	});
 
 	test('el menú contextual | ofrece prenderle fuego al pasto de al lado, con su tecla', () => {
-		darle('yesquero');
+		darle('tinderbox');
 		const elPasto = pasto(5, 4);
 		calcularFOV(jugador);
 
@@ -240,8 +240,8 @@ describe('entrar al fuego (LUZI-4)', () => {
 describe('el inventario y los nombres (LUZI-5)', () => {
 
 	test('las luces dicen su estado en el nombre', () => {
-		const antorcha = darle('antorcha');
-		const farol = darle('farol');
+		const antorcha = darle('torch');
+		const farol = darle('lantern');
 		expect(antorcha.nombreConCantidad()).toBe('torch');
 
 		farol.restante = 0;
@@ -253,23 +253,23 @@ describe('el inventario y los nombres (LUZI-5)', () => {
 	});
 
 	test('describirItem | el radio, lo que dura, con qué se recarga y si prende fuego', () => {
-		const farol = darle('farol');
+		const farol = darle('lantern');
 		farol.restante = 30 * 60_000;
 		expect(describirItem(farol)).toEqual(expect.arrayContaining([
 			'Light: radius 7, lasts 4 h.',
 			'Fuel left: 30 min.',
 			'Refill with flasks of lamp oil.',
 		]));
-		expect(describirItem(darle('antorcha'))).toContain('While lit, it can set things on fire.');
-		expect(describirItem(darle('yesquero'))).toContain('Lights torches, lanterns and fires.');
+		expect(describirItem(darle('torch'))).toContain('While lit, it can set things on fire.');
+		expect(describirItem(darle('tinderbox'))).toContain('Lights torches, lanterns and fires.');
 	});
 
 	test('en el inventario | una antorcha ofrece Light; un farol vacío, también Refill con su motivo', () => {
 		renderizar();
-		darle('yesquero');
-		const farol = darle('farol');
+		darle('tinderbox');
+		const farol = darle('lantern');
 		farol.restante = 0;
-		darle('antorcha');
+		darle('torch');
 
 		teclear('i');
 		fireEvent.click(screen.getByRole('option', { name: /lantern \(empty\)/ }));
@@ -280,8 +280,8 @@ describe('el inventario y los nombres (LUZI-5)', () => {
 
 	test('en el inventario | elegir Light en la antorcha la enciende y cierra la ventana', () => {
 		renderizar();
-		darle('yesquero');
-		const antorcha = darle('antorcha');
+		darle('tinderbox');
+		const antorcha = darle('torch');
 
 		teclear('i');
 		fireEvent.click(screen.getByRole('option', { name: /torch/ }));
@@ -305,8 +305,8 @@ describe('la luz en el sidebar (LUZI-6)', () => {
 
 	test('con la antorcha encendida | Light: torch (1 h); con lo que ilumina en el title', () => {
 		usarLuzNatural(() => 0);
-		darle('yesquero');
-		encenderLuz(jugador, darle('antorcha'));
+		darle('tinderbox');
+		encenderLuz(jugador, darle('torch'));
 
 		expect(luzParaElSidebar(jugador)).toEqual({ texto: 'Light: torch (1 h)', titulo: 'Your torch lights 5 tiles around you.' });
 	});
@@ -315,7 +315,7 @@ describe('la luz en el sidebar (LUZI-6)', () => {
 		expect(luzParaElSidebar(jugador).texto).toBe('Light: daylight');
 
 		usarLuzNatural(() => 0);
-		tile(5, 5).feature = EntidadFactory.obtenerDefinicion('fogata');
+		tile(5, 5).feature = EntidadFactory.obtenerDefinicion('campfire');
 		expect(luzParaElSidebar(jugador).texto).toBe('Light: lit');
 	});
 
@@ -324,8 +324,8 @@ describe('la luz en el sidebar (LUZI-6)', () => {
 describe('los avisos de la consola (LUZI-7)', () => {
 
 	test('una antorcha que se agota | avisa a los 5 minutos y al terminarse', () => {
-		darle('yesquero');
-		const antorcha = darle('antorcha');
+		darle('tinderbox');
+		const antorcha = darle('torch');
 		encenderLuz(jugador, antorcha);
 		antorcha.restante = 5 * 60_000 + 1000;
 
@@ -337,7 +337,7 @@ describe('los avisos de la consola (LUZI-7)', () => {
 
 	test('de otro actor | no hay mensaje', () => {
 		const goblin = EntidadFactory.crearEntidad('goblin');
-		Eventos.emitir('apagar', { actor: goblin, item: EntidadFactory.crearItem('antorcha') });
+		Eventos.emitir('apagar', { actor: goblin, item: EntidadFactory.crearItem('torch') });
 		expect(ultimoMensaje()).toBeUndefined();
 	});
 

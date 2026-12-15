@@ -78,22 +78,22 @@ describe('cargarDefiniciones', () => {
 
 		test('dos entidades con el mismo nombre visible y distinto id | cargan sin error', () => {
 			const entidades = cargar([
-				datos('piso_pasto', { nombreComp: { nombre: 'grass floor' } }),
+				datos('grass_floor', { nombreComp: { nombre: 'grass floor' } }),
 				datos('piso_pasto_seco', { nombreComp: { nombre: 'grass floor' } }),
 			]);
 
-			expect(entidades.map((entidad) => entidad.id)).toEqual(['piso_pasto', 'piso_pasto_seco']);
+			expect(entidades.map((entidad) => entidad.id)).toEqual(['grass_floor', 'piso_pasto_seco']);
 		});
 
 		test('con pisoEquivalente a un piso existente | lo acepta', () => {
-			const entidades = cargar([datos('pared', { pisoEquivalente: 'piso' }), piso('piso')]);
+			const entidades = cargar([datos('wall', { pisoEquivalente: 'floor' }), piso('floor')]);
 
-			expect(entidades[0].pisoEquivalente).toBe('piso');
+			expect(entidades[0].pisoEquivalente).toBe('floor');
 		});
 
 		test('con el piso definido después de la pared | lo acepta igual', () => {
-			expect(() => cargar([piso('piso'), datos('pared', { pisoEquivalente: 'piso' })])).not.toThrow();
-			expect(() => cargar([datos('pared', { pisoEquivalente: 'piso' }), piso('piso')])).not.toThrow();
+			expect(() => cargar([piso('floor'), datos('wall', { pisoEquivalente: 'floor' })])).not.toThrow();
+			expect(() => cargar([datos('wall', { pisoEquivalente: 'floor' }), piso('floor')])).not.toThrow();
 		});
 
 	});
@@ -101,8 +101,8 @@ describe('cargarDefiniciones', () => {
 	describe('ids', () => {
 
 		test('con dos entidades con el mismo id | error que menciona el id y que está repetido', () => {
-			expect(() => cargar([datos('piso_tierra'), datos('piso_tierra')]))
-				.toThrow(/piso_tierra.*repetido/);
+			expect(() => cargar([datos('dirt_floor'), datos('dirt_floor')]))
+				.toThrow(/dirt_floor.*repetido/);
 		});
 
 		test('con un id con formato inválido | error que menciona el id', () => {
@@ -172,27 +172,27 @@ describe('cargarDefiniciones', () => {
 	describe('referencias', () => {
 
 		test('con pisoEquivalente inexistente | error con la entidad, el campo y el id', () => {
-			expect(() => cargar([datos('pared', { pisoEquivalente: 'no_existe' })]))
-				.toThrow(/pared: pisoEquivalente: .*no_existe/);
+			expect(() => cargar([datos('wall', { pisoEquivalente: 'no_existe' })]))
+				.toThrow(/wall: pisoEquivalente: .*no_existe/);
 		});
 
 		test('con pisoEquivalente igual al nombre visible de otra entidad | error: se referencia por id', () => {
-			const pared = datos('pared', { pisoEquivalente: 'piso_de_tierra' });
-			const pisoDeTierra = datos('piso', { flags: ['PISO'], nombreComp: { nombre: 'piso_de_tierra' } });
+			const pared = datos('wall', { pisoEquivalente: 'piso_de_tierra' });
+			const pisoDeTierra = datos('floor', { flags: ['PISO'], nombreComp: { nombre: 'piso_de_tierra' } });
 
-			expect(() => cargar([pared, pisoDeTierra])).toThrow(/pared: pisoEquivalente: .*piso_de_tierra/);
+			expect(() => cargar([pared, pisoDeTierra])).toThrow(/wall: pisoEquivalente: .*piso_de_tierra/);
 		});
 
 		test('con pisoEquivalente a un actor | error: no es un terreno', () => {
-			expect(() => cargar([datos('pared', { pisoEquivalente: 'goblin' }), actor('goblin')]))
-				.toThrow(/pared: pisoEquivalente: .*goblin.*no es un terreno/);
+			expect(() => cargar([datos('wall', { pisoEquivalente: 'goblin' }), actor('goblin')]))
+				.toThrow(/wall: pisoEquivalente: .*goblin.*no es un terreno/);
 		});
 
 		test('con pisoEquivalente a un terreno sin el flag PISO | error: no es un piso', () => {
-			const pared = datos('pared', { pisoEquivalente: 'pared_piedra' });
-			const paredPiedra = datos('pared_piedra', { flags: ['OPACO', 'INTRANSITABLE'] });
+			const pared = datos('wall', { pisoEquivalente: 'stone_wall' });
+			const paredPiedra = datos('stone_wall', { flags: ['OPACO', 'INTRANSITABLE'] });
 
-			expect(() => cargar([pared, paredPiedra])).toThrow(/pared: pisoEquivalente: .*pared_piedra.*no es un piso/);
+			expect(() => cargar([pared, paredPiedra])).toThrow(/wall: pisoEquivalente: .*stone_wall.*no es un piso/);
 		});
 
 		test('una puerta con abrir y cerrar entre terrenos existentes | la acepta (PUERTA-2)', () => {
@@ -208,11 +208,11 @@ describe('cargarDefiniciones', () => {
 		test('un actor con una facción existente | la acepta, y devuelve las facciones (FACC-2)', () => {
 			const { definiciones, facciones } = cargarDefiniciones([
 				{ ruta: 'actores.json', datos: [actor('goblin', { faccion: 'goblins' })] },
-				{ ruta: 'facciones.json', datos: [{ id: 'goblins', nombre: 'goblins', relaciones: { jugador: -50 } }, { id: 'jugador', nombre: 'player' }] },
+				{ ruta: 'facciones.json', datos: [{ id: 'goblins', nombre: 'goblins', relaciones: { player: -50 } }, { id: 'player', nombre: 'player' }] },
 			]);
 
 			expect(definiciones[0].faccion).toBe('goblins');
-			expect(facciones.map((faccion) => faccion.id)).toEqual(['goblins', 'jugador']);
+			expect(facciones.map((faccion) => faccion.id)).toEqual(['goblins', 'player']);
 		});
 
 		test('un actor con una facción inexistente | error con el actor, el campo y el id (FACC-2)', () => {
@@ -276,8 +276,8 @@ describe('cargarDefiniciones', () => {
 		test('un inventario inicial con un id que no es un item | error con el actor, el campo y el id (ITEM-4)', () => {
 			expect(() => cargar([actor('goblin', { statsComp: STATS, inventarioComp: { inicial: ['no_existe'] } })]))
 				.toThrow(/goblin: inventarioComp.inicial: .*no_existe/);
-			expect(() => cargar([actor('goblin', { statsComp: STATS, inventarioComp: { inicial: ['piso'] } }), piso('piso')]))
-				.toThrow(/goblin: inventarioComp.inicial: .*piso.*no es un item/);
+			expect(() => cargar([actor('goblin', { statsComp: STATS, inventarioComp: { inicial: ['floor'] } }), piso('floor')]))
+				.toThrow(/goblin: inventarioComp.inicial: .*floor.*no es un item/);
 		});
 
 		test('con salud.max o inventarioComp.pesoMaximo | error: salen de los atributos (DER-2)', () => {
@@ -313,13 +313,13 @@ describe('cargarDefiniciones', () => {
 		});
 
 		test('con cerrar a una feature | error: no es un terreno (PUERTA-2)', () => {
-			expect(() => cargar([datos('abierta', { cerrar: 'tumba' }), datos('tumba', { tipo: 'FEATURE' })]))
-				.toThrow(/abierta: cerrar: .*tumba.*no es un terreno/);
+			expect(() => cargar([datos('abierta', { cerrar: 'grave' }), datos('grave', { tipo: 'FEATURE' })]))
+				.toThrow(/abierta: cerrar: .*grave.*no es un terreno/);
 		});
 
 		test('con abrir a una abstracta | error (PUERTA-2)', () => {
-			expect(() => cargar([datos('cerrada', { abrir: 'puerta' }), { id: 'puerta', abstracto: true, tipo: 'TERRENO' }]))
-				.toThrow(/cerrada: abrir: .*puerta.*abstracta/);
+			expect(() => cargar([datos('cerrada', { abrir: 'door' }), { id: 'door', abstracto: true, tipo: 'TERRENO' }]))
+				.toThrow(/cerrada: abrir: .*door.*abstracta/);
 		});
 
 	});
@@ -329,13 +329,13 @@ describe('cargarDefiniciones', () => {
 		test('dos errores en dos entidades distintas | un solo error que menciona los dos ids', () => {
 			const conError = (): void => {
 				cargar([
-					datos('pared', { pisoEquivalente: 'no_existe' }),
-					piso('piso'),
+					datos('wall', { pisoEquivalente: 'no_existe' }),
+					piso('floor'),
 					actor('goblin', { statsComp: { ...STATS, base: { ...STATS.base, STR: '6' } } }),
 				]);
 			};
 
-			expect(conError).toThrow(/pared: pisoEquivalente/);
+			expect(conError).toThrow(/wall: pisoEquivalente/);
 			expect(conError).toThrow(/goblin: statsComp\.base\.STR/);
 		});
 
@@ -371,13 +371,13 @@ describe('cargarDefiniciones', () => {
 
 		test('un archivo por tipo (terrenos.json, features.json, actores.json) | carga cada definición', () => {
 			const { definiciones } = cargarDefiniciones([
-				{ ruta: 'terrenos.json', datos: [piso('piso_tierra')] },
+				{ ruta: 'terrenos.json', datos: [piso('dirt_floor')] },
 				{ ruta: 'features.json', datos: [datos('escalera', { tipo: 'FEATURE' })] },
 				{ ruta: 'actores.json', datos: [actor('goblin')] },
 			]);
 
 			expect(definiciones.map(({ id, tipo }) => [id, tipo])).toEqual([
-				['piso_tierra', 'TERRENO'],
+				['dirt_floor', 'TERRENO'],
 				['escalera', 'FEATURE'],
 				['goblin', 'ACTOR'],
 			]);
@@ -386,34 +386,34 @@ describe('cargarDefiniciones', () => {
 		test('actores.json y la carpeta actores/ a la vez | se cargan las dos, y se puede heredar entre ellas', () => {
 			const { definiciones } = cargarDefiniciones([
 				{ ruta: 'actores.json', datos: [actor('goblin')] },
-				{ ruta: 'actores/arqueros.json', datos: [{ id: 'goblin_arquero', copiaDe: 'goblin', nombreComp: { nombre: 'arquero' } }] },
+				{ ruta: 'actores/arqueros.json', datos: [{ id: 'goblin_archer', copiaDe: 'goblin', nombreComp: { nombre: 'arquero' } }] },
 			]);
 
-			expect(definiciones.find(({ id }) => id === 'goblin_arquero')).toMatchObject({ tipo: 'ACTOR', nombreComp: { nombre: 'arquero' } });
+			expect(definiciones.find(({ id }) => id === 'goblin_archer')).toMatchObject({ tipo: 'ACTOR', nombreComp: { nombre: 'arquero' } });
 		});
 
 		test('el mismo id en terrenos.json y en terrenos/ | error que nombra los dos archivos', () => {
 			const archivos = [
-				{ ruta: 'terrenos.json', datos: [piso('piso_tierra')] },
-				{ ruta: 'terrenos/tierra.json', datos: [piso('piso_tierra')] },
+				{ ruta: 'terrenos.json', datos: [piso('dirt_floor')] },
+				{ ruta: 'terrenos/tierra.json', datos: [piso('dirt_floor')] },
 			];
 
-			expect(() => cargarDefiniciones(archivos)).toThrow(/piso_tierra: id repetido.*terrenos\.json.*terrenos\/tierra\.json/);
+			expect(() => cargarDefiniciones(archivos)).toThrow(/dirt_floor: id repetido.*terrenos\.json.*terrenos\/tierra\.json/);
 		});
 
 		test('un error | nombra el archivo, además del id y el campo', () => {
-			const archivos = [{ ruta: 'terrenos/tierra.json', datos: [datos('pared', { flags: ['VOLADOR'] })] }];
+			const archivos = [{ ruta: 'terrenos/tierra.json', datos: [datos('wall', { flags: ['VOLADOR'] })] }];
 
-			expect(() => cargarDefiniciones(archivos)).toThrow(/terrenos\/tierra\.json: pared: flags\.0: .*VOLADOR/);
+			expect(() => cargarDefiniciones(archivos)).toThrow(/terrenos\/tierra\.json: wall: flags\.0: .*VOLADOR/);
 		});
 
 		test('un id repetido en dos archivos | error que nombra el id y los dos archivos', () => {
 			const archivos = [
-				{ ruta: 'terrenos/tierra.json', datos: [piso('piso_tierra')] },
-				{ ruta: 'terrenos/piedra.json', datos: [piso('piso_tierra')] },
+				{ ruta: 'terrenos/tierra.json', datos: [piso('dirt_floor')] },
+				{ ruta: 'terrenos/piedra.json', datos: [piso('dirt_floor')] },
 			];
 
-			expect(() => cargarDefiniciones(archivos)).toThrow(/piso_tierra: id repetido.*terrenos\/tierra\.json.*terrenos\/piedra\.json/);
+			expect(() => cargarDefiniciones(archivos)).toThrow(/dirt_floor: id repetido.*terrenos\/tierra\.json.*terrenos\/piedra\.json/);
 		});
 
 		test('un ACTOR en terrenos.json | error que nombra el archivo, el id y dónde va', () => {
@@ -436,15 +436,15 @@ describe('cargarDefiniciones', () => {
 		});
 
 		test('un archivo que no es un array | error que nombra el archivo', () => {
-			const archivos = [{ ruta: 'terrenos/tierra.json', datos: { id: 'piso' } as unknown as unknown[] }];
+			const archivos = [{ ruta: 'terrenos/tierra.json', datos: { id: 'floor' } as unknown as unknown[] }];
 
 			expect(() => cargarDefiniciones(archivos)).toThrow(/terrenos\/tierra\.json: .*array/);
 		});
 
 		test('pisoEquivalente a un piso de otro archivo | lo acepta', () => {
 			const archivos = [
-				{ ruta: 'terrenos/paredes.json', datos: [datos('pared', { pisoEquivalente: 'piso' })] },
-				{ ruta: 'terrenos/pisos.json', datos: [piso('piso')] },
+				{ ruta: 'terrenos/paredes.json', datos: [datos('wall', { pisoEquivalente: 'floor' })] },
+				{ ruta: 'terrenos/pisos.json', datos: [piso('floor')] },
 			];
 
 			expect(() => cargarDefiniciones(archivos)).not.toThrow();
@@ -453,11 +453,11 @@ describe('cargarDefiniciones', () => {
 		test('mover una definición a otro archivo | las mismas definiciones', () => {
 			const porId = (entidades: Entidad[]): Map<string, Entidad> => new Map(entidades.map((entidad) => [entidad.id, entidad]));
 			const { definiciones: antes } = cargarDefiniciones([
-				{ ruta: 'terrenos/tierra.json', datos: [piso('piso_tierra'), datos('pared_tierra', { pisoEquivalente: 'piso_tierra' })] },
+				{ ruta: 'terrenos/tierra.json', datos: [piso('dirt_floor'), datos('dirt_wall', { pisoEquivalente: 'dirt_floor' })] },
 			]);
 			const { definiciones: despues } = cargarDefiniciones([
-				{ ruta: 'terrenos/paredes.json', datos: [datos('pared_tierra', { pisoEquivalente: 'piso_tierra' })] },
-				{ ruta: 'terrenos/pisos.json', datos: [piso('piso_tierra')] },
+				{ ruta: 'terrenos/paredes.json', datos: [datos('dirt_wall', { pisoEquivalente: 'dirt_floor' })] },
+				{ ruta: 'terrenos/pisos.json', datos: [piso('dirt_floor')] },
 			]);
 
 			expect(porId(despues)).toEqual(porId(antes));

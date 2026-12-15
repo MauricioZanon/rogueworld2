@@ -32,7 +32,7 @@ export type DatosDelGolpe = { tipo: TipoDeAtaque, skill: string, proyectil?: Ite
  * (DIS-9 de `specs/archivo/ataques-a-distancia.md`). Si sobrevive, recibe los efectos del golpe (las heridas, HERC-3 de
  * `specs/archivo/heridas-y-enfermedades.md`). Practicar no tira dados. `Morir` se importa directo y no por `Acciones`, que
  * importa a quienes usan esta función. Cada ataque del jugador hace un ruido leve (SIGR-2 de `specs/archivo/sigilo.md`). Un golpe a traición
- * (SIGT-3 y SIGT-4) se avisa con `aTraicion`, hace practicar `sigilo` y, si sobrevive, el defensor descubre al atacante y lo va a
+ * (SIGT-3 y SIGT-4) se avisa con `aTraicion`, hace practicar `stealth` y, si sobrevive, el defensor descubre al atacante y lo va a
  * buscar (avisando a los suyos).
  */
 export function golpear(atacante: Entidad, tile: Tile, resultado: ResultadoDeAtaque, { tipo, skill, proyectil, aTraicion }: DatosDelGolpe): void {

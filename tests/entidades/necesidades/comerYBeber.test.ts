@@ -47,7 +47,7 @@ function avanzarMientrasHaga(): void {
 }
 
 function pan(): Item {
-	return jugador.inventarioComp.items.find((item) => item.id === 'pan');
+	return jugador.inventarioComp.items.find((item) => item.id === 'bread');
 }
 
 let jugador: Actor;
@@ -69,14 +69,14 @@ beforeEach(() => {
 	Eventos.suscribir('actividadInterrumpida', (datos) => interrumpidas.push(datos));
 	for (let x = 0; x <= 8; x++) {
 		for (let y = 0; y <= 4; y++) {
-			tile(x, y).terreno = EntidadFactory.obtenerDefinicion('piso_tierra');
+			tile(x, y).terreno = EntidadFactory.obtenerDefinicion('dirt_floor');
 			tile(x, y).actor = null;
 		}
 	}
-	tile(3, 1).terreno = EntidadFactory.obtenerDefinicion('agua_poco_profunda');
-	tile(3, 2).terreno = EntidadFactory.obtenerDefinicion('agua_profunda');
-	tile(30, 30).terreno = EntidadFactory.obtenerDefinicion('piso_tierra');
-	jugador = EntidadFactory.crearEntidad('jugador');
+	tile(3, 1).terreno = EntidadFactory.obtenerDefinicion('shallow_water');
+	tile(3, 2).terreno = EntidadFactory.obtenerDefinicion('deep_water');
+	tile(30, 30).terreno = EntidadFactory.obtenerDefinicion('dirt_floor');
+	jugador = EntidadFactory.crearEntidad('player');
 	tile(1, 1).actor = jugador;
 	calcularFOV(jugador);
 });
@@ -84,17 +84,17 @@ beforeEach(() => {
 describe('lo que alivia un item (COM-1)', () => {
 
 	test('el pan con hambre | se puede comer; usarlo al instante baja el hambre', () => {
-		const antes = Necesidades.carencia(jugador, 'hambre');
+		const antes = Necesidades.carencia(jugador, 'hunger');
 
 		expect(Acciones.usar(jugador, pan())).toBe(true);
 
-		expect(Necesidades.carencia(jugador, 'hambre')).toBe(Math.max(0, antes - 300));
+		expect(Necesidades.carencia(jugador, 'hunger')).toBe(Math.max(0, antes - 300));
 	});
 
 	test('un frasco de agua sin sed | no se puede: no le haría nada', () => {
-		jugador.carencias.sed = 0;
+		jugador.carencias.thirst = 0;
 		// Se apila con los frascos que trae.
-		const frasco = agregarAlInventario(jugador, EntidadFactory.crearItem('frasco_agua'));
+		const frasco = agregarAlInventario(jugador, EntidadFactory.crearItem('flask_of_water'));
 
 		expect(motivoParaNoUsar(jugador, frasco)).toBe('It wouldn\'t do anything: you aren\'t thirsty.');
 	});
@@ -102,7 +102,7 @@ describe('lo que alivia un item (COM-1)', () => {
 	test('un frasco de agua en un goblin (sin necesidades) | no le haría nada', () => {
 		const goblin = ponerGoblin(2, 1);
 		// Se apila con los frascos que trae.
-		const frasco = agregarAlInventario(jugador, EntidadFactory.crearItem('frasco_agua'));
+		const frasco = agregarAlInventario(jugador, EntidadFactory.crearItem('flask_of_water'));
 
 		expect(motivoParaNoUsar(jugador, frasco, goblin)).toBe('It wouldn\'t do anything: the goblin isn\'t thirsty.');
 	});
@@ -119,7 +119,7 @@ describe('comer un item en una actividad (COM-2)', () => {
 
 	test('empezar a comer el pan | no lo gasta; al terminar, lo gastó, bajó el hambre y emitió usar', () => {
 		const item = pan();
-		jugador.carencias.hambre = 400;
+		jugador.carencias.hunger = 400;
 
 		expect(Actividades.empezar(jugador, 'comer', { item: item.idInstancia })).toBe(true);
 		expect(jugador.inventarioComp.items).toContain(item);
@@ -128,7 +128,7 @@ describe('comer un item en una actividad (COM-2)', () => {
 		avanzarMientrasHaga();
 
 		expect(jugador.inventarioComp.items).not.toContain(item);
-		expect(Necesidades.carencia(jugador, 'hambre')).toBeLessThan(400 - 300 + 2);
+		expect(Necesidades.carencia(jugador, 'hunger')).toBeLessThan(400 - 300 + 2);
 		expect(usos).toHaveLength(1);
 		expect(usos[0]).toMatchObject({ actor: jugador, verbo: 'comer' });
 		expect(terminadas).toHaveLength(1);
@@ -178,13 +178,13 @@ describe('comer un item en una actividad (COM-2)', () => {
 
 	test('beber un frasco de agua | es la actividad beber', () => {
 		// Se apila con los frascos que trae.
-		const frasco = agregarAlInventario(jugador, EntidadFactory.crearItem('frasco_agua'));
+		const frasco = agregarAlInventario(jugador, EntidadFactory.crearItem('flask_of_water'));
 
 		expect(Actividades.empezar(jugador, 'beber', { item: frasco.idInstancia })).toBe(true);
 		avanzarMientrasHaga();
 
 		expect(usos[0]).toMatchObject({ verbo: 'beber' });
-		expect(Necesidades.carencia(jugador, 'sed')).toBe(0);
+		expect(Necesidades.carencia(jugador, 'thirst')).toBe(0);
 	});
 
 	test('a mitad de comer, guardar y cargar | conserva el item y el progreso', () => {
@@ -203,7 +203,7 @@ describe('comer un item en una actividad (COM-2)', () => {
 describe('beber del agua (COM-3, COM-4)', () => {
 
 	test('el agua poco profunda de al lado | beber baja la sed a 0 y termina', () => {
-		jugador.carencias.sed = 300;
+		jugador.carencias.thirst = 300;
 		tile(1, 1).actor = null;
 		tile(2, 1).actor = jugador;
 		calcularFOV(jugador);
@@ -211,14 +211,14 @@ describe('beber del agua (COM-3, COM-4)', () => {
 		expect(ejecutarAccion(jugador, tile(3, 1), 'beber')).toBe(true);
 		avanzarMientrasHaga();
 
-		expect(Necesidades.carencia(jugador, 'sed')).toBe(0);
+		expect(Necesidades.carencia(jugador, 'thirst')).toBe(0);
 		expect(terminadas.map(({ actividad }) => actividad.id)).toEqual(['beber']);
 		// 300 minutos de sed a 10 por segundo: unos 30 segundos.
 		expect(Tiempo.obtenerTranscurrido()).toBeLessThan(40_000);
 	});
 
 	test('sin sed | no se puede', () => {
-		jugador.carencias.sed = 0;
+		jugador.carencias.thirst = 0;
 		tile(1, 1).actor = null;
 		tile(2, 1).actor = jugador;
 		calcularFOV(jugador);
@@ -255,7 +255,7 @@ describe('beber del agua (COM-3, COM-4)', () => {
 	});
 
 	test('alejarse del agua con la actividad pausada | no se puede retomar', () => {
-		jugador.carencias.sed = 300;
+		jugador.carencias.thirst = 300;
 		tile(1, 1).actor = null;
 		tile(2, 1).actor = jugador;
 		calcularFOV(jugador);
@@ -272,7 +272,7 @@ describe('beber del agua (COM-3, COM-4)', () => {
 describe('cruzar un umbral interrumpe (COM-5)', () => {
 
 	test('con la sed a 1 minuto del umbral | descansar 1 h se pausa con you are thirsty', () => {
-		jugador.carencias.sed = 239;
+		jugador.carencias.thirst = 239;
 		Actividades.empezar(jugador, 'descansar', { duracion: 60 * MINUTO });
 
 		avanzarMientrasHaga();

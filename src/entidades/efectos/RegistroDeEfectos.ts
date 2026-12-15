@@ -47,5 +47,5 @@ function congelar<T>(valor: T): T {
  * `specs/archivo/heridas-y-enfermedades.md`).
  */
 export const IDS_EFECTOS = Object.freeze({
-	intoxicacion: 'intoxicacion',
+	intoxicacion: 'sick',
 } as const);

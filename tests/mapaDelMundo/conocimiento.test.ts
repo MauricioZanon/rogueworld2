@@ -34,7 +34,7 @@ beforeEach(() => {
 	RNG.setSemilla('conocimiento del mundo');
 	Mapa.reiniciar();
 	EventManager.reiniciar();
-	jugador = EntidadFactory.crearEntidad('jugador');
+	jugador = EntidadFactory.crearEntidad('player');
 	jugador.visionComp.memoria = new Map();
 });
 
@@ -102,7 +102,7 @@ describe('los rumores (MAPC-3, MAPC-4)', () => {
 
 	/** Un aldeano en el claro del inicio, fuera de la cola. */
 	function aldeano(): Actor {
-		const npc = EntidadFactory.crearEntidad('aldeano');
+		const npc = EntidadFactory.crearEntidad('villager');
 		EventManager.quitar(npc);
 		const tile = Mapa.buscarTileLibreCercano({ cx: 0, cy: 0, cz: 0, tx: 12, ty: 12 });
 		tile.actor = npc;
@@ -144,7 +144,7 @@ describe('los rumores (MAPC-3, MAPC-4)', () => {
 		jugador.rumores = [{ rx: 0, ry: -1 }, { rx: 2, ry: 3 }];
 
 		expect(idaYVuelta(jugador).rumores).toEqual([{ rx: 0, ry: -1 }, { rx: 2, ry: 3 }]);
-		expect(serializar(EntidadFactory.crearEntidad('jugador')).rumores).toBeUndefined();
+		expect(serializar(EntidadFactory.crearEntidad('player')).rumores).toBeUndefined();
 	});
 
 });
@@ -187,7 +187,7 @@ describe('las notas (MAPN-1)', () => {
 		escribirNota(jugador, CHUNK, 'Wolves here');
 
 		expect(notaEn(idaYVuelta(jugador), CHUNK)).toBe('Wolves here');
-		expect(serializar(EntidadFactory.crearEntidad('jugador')).notas).toBeUndefined();
+		expect(serializar(EntidadFactory.crearEntidad('player')).notas).toBeUndefined();
 	});
 
 });

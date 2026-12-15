@@ -28,9 +28,9 @@ beforeEach(() => {
 	EventManager.reiniciar();
 	Eventos.reiniciar();
 	[1, 2].forEach((x) => {
-		tile(x, 1).terreno = EntidadFactory.obtenerDefinicion('piso_tierra');
+		tile(x, 1).terreno = EntidadFactory.obtenerDefinicion('dirt_floor');
 	});
-	jugador = EntidadFactory.crearEntidad('jugador');
+	jugador = EntidadFactory.crearEntidad('player');
 	tile(1, 1).actor = jugador;
 	useStore.getState().usarComoPlayer(jugador);
 	useStore.setState({ mensajesConsola: [] });
@@ -42,7 +42,7 @@ afterEach(() => dejarDeEscuchar());
 describe('mensajes de items en la consola (ITEM-9)', () => {
 
 	test('el jugador recoge y suelta | un mensaje por cada uno, el último primero', () => {
-		const daga = EntidadFactory.crearItem('daga_oxidada');
+		const daga = EntidadFactory.crearItem('rusty_dagger');
 		tile(1, 1).agregarItem(daga);
 
 		Acciones.recoger(jugador, daga);
@@ -54,7 +54,7 @@ describe('mensajes de items en la consola (ITEM-9)', () => {
 	test('otro actor recoge | no hay mensaje', () => {
 		const goblin = EntidadFactory.crearEntidad('goblin');
 		tile(2, 1).actor = goblin;
-		const pan = EntidadFactory.crearItem('pan');
+		const pan = EntidadFactory.crearItem('bread');
 		tile(2, 1).agregarItem(pan);
 
 		Acciones.recoger(goblin, pan);
@@ -75,7 +75,7 @@ describe('mensajes de items en la consola (ITEM-9)', () => {
 describe('colores de los mensajes de items (COLC-3 de `specs/archivo/mejoras-de-interfaz.md`)', () => {
 
 	test('You pick up: bread. | el item, en el color de los items', () => {
-		const pan = EntidadFactory.crearItem('pan');
+		const pan = EntidadFactory.crearItem('bread');
 		tile(1, 1).agregarItem(pan);
 
 		Acciones.recoger(jugador, pan);

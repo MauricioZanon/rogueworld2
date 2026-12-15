@@ -24,9 +24,9 @@ export function seMojaElFuego(tile: Tile): boolean {
 /** Cada cuánto actúan los fuegos (en milisegundos de juego): queman, se propagan y se gastan (FUE-1). */
 export const PULSO_DEL_FUEGO = 1000;
 /** El efecto que sufre quien está en un tile que quema. */
-export const EFECTO_DE_QUEMADURA = 'quemado';
+export const EFECTO_DE_QUEMADURA = 'burning';
 /** La feature del fuego que se propaga. */
-const FEATURE_DEL_FUEGO = 'fuego';
+const FEATURE_DEL_FUEGO = 'fire';
 
 /** Lo que se guarda de los fuegos (FUE-5). */
 export type FuegosGuardados = {
@@ -35,7 +35,7 @@ export type FuegosGuardados = {
 };
 
 /**
- * El fuego que se propaga (spec `specs/archivo/luz-y-fuego.md`, parte 4): la feature `fuego` en un tile cuyo terreno es
+ * El fuego que se propaga (spec `specs/archivo/luz-y-fuego.md`, parte 4): la feature `fire` en un tile cuyo terreno es
  * `inflamable`. Arde la `duracion` del terreno, en cada pulso puede prender los tiles adyacentes (con la `propagacion`
  * de cada uno) y quema a quien está encima; al terminarse, el terreno pasa a ser el de `alQuemarse`. Solo avanzan los
  * fuegos de los chunks activos. El estado está en `RegistroDeFuegos`.

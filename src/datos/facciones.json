@@ -1,46 +1,46 @@
 [
 	{
-		"id": "jugador",
+		"id": "player",
 		"nombre": "player"
 	},
 	{
 		"id": "goblins",
 		"nombre": "goblins",
 		"relaciones": {
-			"jugador": -50,
-			"aldeanos": -50,
-			"bandidos": -50
+			"player": -50,
+			"villagers": -50,
+			"bandits": -50
 		}
 	},
 	{
-		"id": "no_muertos",
+		"id": "undead",
 		"nombre": "undead",
 		"relacionPorDefecto": -50,
 		"implacable": true
 	},
 	{
-		"id": "aldeanos",
+		"id": "villagers",
 		"nombre": "villagers"
 	},
 	{
-		"id": "fauna",
+		"id": "animals",
 		"nombre": "animals"
 	},
 	{
-		"id": "depredadores",
+		"id": "predators",
 		"nombre": "predators",
 		"relacionPorDefecto": -50,
 		"implacable": true,
 		"relaciones": {
-			"fauna": 0
+			"animals": 0
 		}
 	},
 	{
-		"id": "bandidos",
+		"id": "bandits",
 		"nombre": "bandits",
 		"relaciones": {
-			"jugador": -50,
-			"aldeanos": -50
+			"player": -50,
+			"villagers": -50
 		}
 	}
 ]

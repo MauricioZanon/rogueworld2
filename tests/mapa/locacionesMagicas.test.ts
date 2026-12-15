@@ -70,19 +70,19 @@ describe('las ruinas antiguas (BML-1)', () => {
 		ruinas.construir();
 
 		expect(ruinas.rastrillos).toHaveLength(4);
-		ruinas.rastrillos.forEach((rastrillo) => expect(rastrillo.terreno.id).toBe('rastrillo_sellado'));
-		const jugador = EntidadFactory.crearEntidad('jugador');
+		ruinas.rastrillos.forEach((rastrillo) => expect(rastrillo.terreno.id).toBe('sealed_portcullis'));
+		const jugador = EntidadFactory.crearEntidad('player');
 		Mapa.buscarTileLibreCercano(ruinas.palanca.posicion, 1).actor = jugador;
 
 		Acciones.accionar(jugador, ruinas.palanca);
-		ruinas.rastrillos.forEach((rastrillo) => expect(rastrillo.terreno.id).toBe('rastrillo_sellado'));
+		ruinas.rastrillos.forEach((rastrillo) => expect(rastrillo.terreno.id).toBe('sealed_portcullis'));
 
-		ruinas.palanca.feature = Definiciones.obtener('palanca_arriba');
+		ruinas.palanca.feature = Definiciones.obtener('lever_up');
 		ruinas.rastrillos.forEach((rastrillo) => {
-			rastrillo.terreno = Definiciones.obtener('rastrillo_cerrado');
+			rastrillo.terreno = Definiciones.obtener('portcullis');
 		});
 		Acciones.accionar(jugador, ruinas.palanca);
-		ruinas.rastrillos.forEach((rastrillo) => expect(rastrillo.terreno.id).toBe('rastrillo_abierto'));
+		ruinas.rastrillos.forEach((rastrillo) => expect(rastrillo.terreno.id).toBe('raised_portcullis'));
 	});
 
 });
@@ -95,7 +95,7 @@ describe('la mina (BML-2)', () => {
 		mina.construir();
 
 		expect(mina.rocaViva.length).toBeGreaterThan(0);
-		mina.rocaViva.forEach((tile) => expect(tile.terreno.id).toBe('roca_viva'));
+		mina.rocaViva.forEach((tile) => expect(tile.terreno.id).toBe('living_rock'));
 		expect(mina.camaraProfunda.items.length).toBeGreaterThan(0);
 		const sinMagia = (tile: Tile): boolean => transitable(tile) || tile === mina.derrumbe;
 		expect(alcanzables(mina.subida, sinMagia).has(mina.camaraProfunda)).toBe(false);
@@ -112,24 +112,24 @@ describe('las ruinas sumergidas (BML-3)', () => {
 		const ruinas = new RuinasSumergidasFactory(contexto(2));
 		ruinas.construir();
 
-		expect(ruinas.escalera.feature.id).toBe('escalera_bajada');
-		expect(ruinas.subida.feature.id).toBe('escalera_subida');
+		expect(ruinas.escalera.feature.id).toBe('downstairs');
+		expect(ruinas.subida.feature.id).toBe('upstairs');
 		// A la isla no se llega sin pisar el agua profunda.
 		const orilla = tileRelativo(12, 0);
 		expect(alcanzables(orilla, transitable).has(ruinas.escalera)).toBe(false);
-		const nadando = (tile: Tile): boolean => transitable(tile) || tile.terreno.id === 'agua_profunda';
+		const nadando = (tile: Tile): boolean => transitable(tile) || tile.terreno.id === 'deep_water';
 		expect(alcanzables(orilla, nadando).has(ruinas.escalera)).toBe(true);
 
 		expect(ruinas.pasaje).toHaveLength(16 + (2 * 2));
-		ruinas.pasaje.forEach((tile) => expect(tile.terreno.id).toBe('agua_sumergida'));
+		ruinas.pasaje.forEach((tile) => expect(tile.terreno.id).toBe('flooded_passage'));
 		expect(transitable(ruinas.bolsa)).toBe(true);
-		expect(ruinas.sello.terreno.id).toBe('puerta_sellada');
-		expect(ruinas.cofre.feature.id).toBe('cofre');
+		expect(ruinas.sello.terreno.id).toBe('sealed_door');
+		expect(ruinas.cofre.feature.id).toBe('wooden_chest');
 		expect(ruinas.cofre.items.length).toBeGreaterThan(0);
 		expect(ruinas.zombis).toHaveLength(2);
 
 		// A la cámara no se llega sin cruzar el pasaje y romper el sello.
-		const buceando = (tile: Tile): boolean => conPuertas(tile) || tile.terreno.id === 'agua_sumergida';
+		const buceando = (tile: Tile): boolean => conPuertas(tile) || tile.terreno.id === 'flooded_passage';
 		expect(alcanzables(ruinas.subida, conPuertas).has(ruinas.cofre)).toBe(false);
 		expect(alcanzables(ruinas.subida, buceando).has(ruinas.cofre)).toBe(false);
 		expect(alcanzables(ruinas.subida, (tile) => buceando(tile) || tile === ruinas.sello).has(ruinas.cofre)).toBe(true);
@@ -148,13 +148,13 @@ describe('el pantano maldito (BML-4)', () => {
 		pantano.construir();
 
 		expect(pantano.barro.length).toBeGreaterThan(100);
-		pantano.barro.forEach((tile) => expect(tile.terreno.id).toBe('barro_maldito'));
-		expect(pantano.sarcofago.feature.id).toBe('sarcofago');
-		expect(pantano.sarcofago.terreno.id).toBe('barro_maldito');
+		pantano.barro.forEach((tile) => expect(tile.terreno.id).toBe('cursed_mire'));
+		expect(pantano.sarcofago.feature.id).toBe('sarcophagus');
+		expect(pantano.sarcofago.terreno.id).toBe('cursed_mire');
 		expect(pantano.sarcofago.items.length).toBeGreaterThan(0);
-		expect(pantano.huesos.items.map(({ id }) => id)).toContain('tonico_amargo');
+		expect(pantano.huesos.items.map(({ id }) => id)).toContain('bitter_tonic');
 		expect(pantano.zombis).toHaveLength(2);
-		pantano.zombis.forEach((zombi) => expect(Mapa.obtenerTile(zombi.posicion).terreno.id).not.toBe('barro_maldito'));
+		pantano.zombis.forEach((zombi) => expect(Mapa.obtenerTile(zombi.posicion).terreno.id).not.toBe('cursed_mire'));
 	});
 
 });

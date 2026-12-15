@@ -39,10 +39,10 @@ const TILE_MAXIMO_DEL_CENTRO = 18;
  * `specs/archivo/aldeas-npc-y-comercio.md`), con nivel 1.
  */
 export const LOCACIONES_DEL_INICIO: readonly { tipo: string, centro: PosicionLocal }[] = [
-	{ tipo: 'cueva_goblin', centro: { cx: 0, cy: -4, cz: 0, tx: 0, ty: 0 } },
-	{ tipo: 'dungeon', centro: { cx: 0, cy: 4, cz: 0, tx: 12, ty: 12 } },
-	{ tipo: 'cementerio', centro: { cx: -4, cy: 0, cz: 0, tx: 12, ty: 12 } },
-	{ tipo: 'aldea', centro: { cx: 4, cy: 0, cz: 0, tx: 12, ty: 12 } },
+	{ tipo: 'goblin_cave', centro: { cx: 0, cy: -4, cz: 0, tx: 0, ty: 0 } },
+	{ tipo: 'old_dungeon', centro: { cx: 0, cy: 4, cz: 0, tx: 12, ty: 12 } },
+	{ tipo: 'graveyard', centro: { cx: -4, cy: 0, cz: 0, tx: 12, ty: 12 } },
+	{ tipo: 'village', centro: { cx: 4, cy: 0, cz: 0, tx: 12, ty: 12 } },
 ];
 
 /** La locación de una región: qué tipo, dónde está su centro (en la superficie), a cuántos chunks del inicio y con qué nivel. */

@@ -18,43 +18,43 @@ const MAX_INTENTOS_ENTRADA = 1000;
 const CHANCE_ITEM_POR_HABITACION = 0.4;
 /** Los pergaminos del dungeon (PERG-4 de `specs/archivo/mana-y-hechizos.md`), en el orden en que se reparten (ver `colocarPergaminos`). */
 const PERGAMINOS_DEL_DUNGEON: IdEntidad[] = [
-	'pergamino_curar_heridas' as IdEntidad, 'pergamino_luz' as IdEntidad, 'pergamino_moldear_tierra' as IdEntidad, 'pergamino_aturdir' as IdEntidad, 'pergamino_chispa' as IdEntidad,
+	'scroll_of_mend_wounds' as IdEntidad, 'scroll_of_light' as IdEntidad, 'scroll_of_shape_earth' as IdEntidad, 'scroll_of_daze' as IdEntidad, 'scroll_of_kindle' as IdEntidad,
 ];
 /** Los items apilables tienen `cantidad`: la pila tiene entre esas dos cantidades (incluidas). */
 const ITEMS_DEL_DUNGEON: { id: IdEntidad; cantidad?: [number, number] }[] = [
-	{ id: 'daga_oxidada' },
-	{ id: 'espada_corta' },
-	{ id: 'espada_larga' },
-	{ id: 'escudo_madera' },
-	{ id: 'garrote' },
-	{ id: 'hacha' },
-	{ id: 'lanza' },
-	{ id: 'arco_corto' },
-	{ id: 'honda' },
-	{ id: 'armadura_cuero' },
-	{ id: 'cota_malla' },
-	{ id: 'pan' },
-	{ id: 'baya', cantidad: [3, 10] },
-	{ id: 'frasco_agua', cantidad: [1, 3] },
-	{ id: 'pocion_curacion' },
-	{ id: 'hierba_curativa', cantidad: [1, 3] },
-	{ id: 'antidoto' },
-	{ id: 'venda', cantidad: [1, 3] },
-	{ id: 'milenrama', cantidad: [1, 3] },
-	{ id: 'flecha', cantidad: [5, 20] },
-	{ id: 'moneda', cantidad: [3, 15] },
-	{ id: 'antorcha' },
-	{ id: 'aceite', cantidad: [1, 2] },
-	{ id: 'farol' },
-	{ id: 'pico' },
-	{ id: 'pala' },
-	{ id: 'ganzua', cantidad: [1, 3] },
+	{ id: 'rusty_dagger' },
+	{ id: 'short_sword' },
+	{ id: 'long_sword' },
+	{ id: 'wooden_shield' },
+	{ id: 'club' },
+	{ id: 'axe' },
+	{ id: 'spear' },
+	{ id: 'short_bow' },
+	{ id: 'sling' },
+	{ id: 'leather_armor' },
+	{ id: 'chain_mail' },
+	{ id: 'bread' },
+	{ id: 'berry', cantidad: [3, 10] },
+	{ id: 'flask_of_water', cantidad: [1, 3] },
+	{ id: 'healing_potion' },
+	{ id: 'healing_herb', cantidad: [1, 3] },
+	{ id: 'antidote' },
+	{ id: 'bandage', cantidad: [1, 3] },
+	{ id: 'sprig_of_yarrow', cantidad: [1, 3] },
+	{ id: 'arrow', cantidad: [5, 20] },
+	{ id: 'coin', cantidad: [3, 15] },
+	{ id: 'torch' },
+	{ id: 'flask_of_lamp_oil', cantidad: [1, 2] },
+	{ id: 'lantern' },
+	{ id: 'pickaxe' },
+	{ id: 'shovel' },
+	{ id: 'lockpick', cantidad: [1, 3] },
 ];
 /** Lo que hay en el cofre cerrado con llave de la habitación más alejada (CTX-4 de `specs/archivo/contenedores.md`). */
 const CONTENIDO_DEL_COFRE_CERRADO: { id: IdEntidad; cantidad?: number }[] = [
-	{ id: 'mochila_cuero' },
-	{ id: 'pocion_curacion' },
-	{ id: 'moneda', cantidad: 20 },
+	{ id: 'leather_backpack' },
+	{ id: 'healing_potion' },
+	{ id: 'coin', cantidad: 20 },
 ];
 /** Cuántas puertas trabadas pone como atajos, como máximo (BARI-5 de `specs/archivo/cerraduras-y-barreras.md`). */
 const MAX_ATAJOS_TRABADOS = 2;
@@ -62,10 +62,10 @@ const MAX_ATAJOS_TRABADOS = 2;
 const DISTANCIA_MINIMA_DEL_ATAJO = 2;
 /** La puerta trabada con la tranca hacia cada lado: el lado es la dirección de la habitación de la tranca. */
 const TRABADA_HACIA: [Direccion, IdEntidad][] = [
-	[NORTE, 'puerta_trabada_norte'],
-	[SUR, 'puerta_trabada_sur'],
-	[ESTE, 'puerta_trabada_este'],
-	[OESTE, 'puerta_trabada_oeste'],
+	[NORTE, 'barred_door_north'],
+	[SUR, 'barred_door_south'],
+	[ESTE, 'barred_door_east'],
+	[OESTE, 'barred_door_west'],
 ];
 
 /**
@@ -124,7 +124,7 @@ export default class DungeonFactory {
 			const habitacion = otras[i % otras.length];
 			const libres = [...habitacion.pisos].filter((tile) => tile.terreno.flags.has('PISO') && tile.estaLibre());
 			if (!libres.length) continue;
-			const esqueleto = EntidadFactory.crearEntidad('esqueleto');
+			const esqueleto = EntidadFactory.crearEntidad('skeleton');
 			RNG.getElementoRandom(libres).actor = esqueleto;
 			this.esqueletos.push(esqueleto);
 		}
@@ -149,7 +149,7 @@ export default class DungeonFactory {
 			return Math.max(Math.abs(x - centro.x), Math.abs(y - centro.y));
 		};
 		const [tile, siguiente] = [...pisos].sort((a, b) => distancia(a) - distancia(b));
-		tile.agregarItem(EntidadFactory.crearItem('libro_flecheria'));
+		tile.agregarItem(EntidadFactory.crearItem('fletchers_handbook'));
 		this.tilesConItems.push(tile);
 		if (siguiente) this.colocarCofreCerrado(siguiente);
 	}
@@ -181,7 +181,7 @@ export default class DungeonFactory {
 	 * o con la pata de cabra de la cueva. Adentro, la mochila de cuero, una poción de curación y monedas.
 	 */
 	private colocarCofreCerrado(tile: Tile): void {
-		tile.feature = EntidadFactory.obtenerDefinicion('cofre_cerrado');
+		tile.feature = EntidadFactory.obtenerDefinicion('locked_wooden_chest');
 		CONTENIDO_DEL_COFRE_CERRADO.forEach(({ id, cantidad }) => tile.agregarItem(EntidadFactory.crearItem(id, cantidad)));
 		this.cofreCerrado = tile;
 	}
@@ -213,7 +213,7 @@ export default class DungeonFactory {
 			// La puerta, la pared del lado de la tranca; la otra (en una pared doble), piso.
 			const [puerta, otra] = paredes;
 			puerta.terreno = EntidadFactory.obtenerDefinicion(TRABADA_HACIA.find(([direccion]) => direccion === hacia)[1]);
-			if (otra) otra.terreno = EntidadFactory.obtenerDefinicion('piso_ladrillo');
+			if (otra) otra.terreno = EntidadFactory.obtenerDefinicion('brick_floor');
 			this.trabadas.push(puerta);
 			pares.add(par);
 		}
@@ -282,7 +282,7 @@ export default class DungeonFactory {
 			if (i % 2 === 0) return;
 			const centro = centroDe(habitacion);
 			if (!centro || !centro.terreno.flags.has('PISO') || centro.feature) return;
-			centro.feature = EntidadFactory.obtenerDefinicion('brasero');
+			centro.feature = EntidadFactory.obtenerDefinicion('brazier');
 			this.braseros.push(centro);
 		});
 	}
@@ -299,7 +299,7 @@ export default class DungeonFactory {
 			this.tilesConItems.push(tile);
 			// Uno de cada dos, en un cofre (CTX-4 de `specs/archivo/contenedores.md`): por su orden, sin azar.
 			if (this.tilesConItems.length % 2 === 0) {
-				tile.feature = EntidadFactory.obtenerDefinicion('cofre');
+				tile.feature = EntidadFactory.obtenerDefinicion('wooden_chest');
 				this.cofres.push(tile);
 			}
 		});
@@ -308,11 +308,11 @@ export default class DungeonFactory {
 	private colocarEscaleras(): void {
 		const posicion = this.preferencias.posicionEntrada;
 		const tileEntrada: Tile = Mapa.obtenerTile(posicion);
-		tileEntrada.feature = EntidadFactory.obtenerDefinicion('escalera_bajada');
+		tileEntrada.feature = EntidadFactory.obtenerDefinicion('downstairs');
 		posicion.cz++;
 
 		const tileSalida: Tile = Mapa.obtenerTile(posicion);
-		tileSalida.feature = EntidadFactory.obtenerDefinicion('escalera_subida');
+		tileSalida.feature = EntidadFactory.obtenerDefinicion('upstairs');
 	}
 
 	/** La habitación que contiene a la escalera de subida, siempre en su interior (no en la pared). */
@@ -347,7 +347,7 @@ export default class DungeonFactory {
 			this.habitaciones.push(new HabitacionDungeon(areaHabitacion));
 			this.padres.push(padre);
 			this.profundidades.push(this.profundidades[padre] + 1);
-			entrada.terreno = EntidadFactory.obtenerDefinicion('puerta_cerrada');
+			entrada.terreno = EntidadFactory.obtenerDefinicion('closed_door');
 			this.puertas.push(entrada);
 		}
 	}

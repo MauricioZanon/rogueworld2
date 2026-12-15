@@ -87,7 +87,7 @@ beforeEach(() => {
 	Eventos.reiniciar();
 	Tiempo.reiniciar();
 	excavarArea(0, 0, 14, 10);
-	jugador = actorEn('jugador', 2, 5);
+	jugador = actorEn('player', 2, 5);
 	jugador.inventarioComp.items.length = 0;
 	conAtributo(jugador, 'INT', 10);
 	conAtributo(jugador, 'WIS', 10);
@@ -98,35 +98,35 @@ beforeEach(() => {
 describe('conocer hechizos (CONH-2 a CONH-4)', () => {
 
 	test('el aprendiz conoce luz y chispa; el vagabundo, ninguno', () => {
-		const aprendiz = EntidadFactory.crearEntidad('jugador', { trasfondo: 'aprendiz' });
-		const vagabundo = EntidadFactory.crearEntidad('jugador', { trasfondo: 'vagabundo' });
+		const aprendiz = EntidadFactory.crearEntidad('player', { trasfondo: 'apprentice' });
+		const vagabundo = EntidadFactory.crearEntidad('player', { trasfondo: 'wanderer' });
 
-		expect(hechizosConocidos(aprendiz).map(({ id }) => id)).toEqual(['luz', 'chispa']);
-		expect(conoceHechizo(aprendiz, 'luz')).toBe(true);
+		expect(hechizosConocidos(aprendiz).map(({ id }) => id)).toEqual(['light', 'kindle']);
+		expect(conoceHechizo(aprendiz, 'light')).toBe(true);
 		expect(hechizosConocidos(vagabundo)).toEqual([]);
 	});
 
 	test('aprenderHechizos | lo enseña y avisa una vez; volver a enseñarlo no hace nada', () => {
 		const eventos = escuchar('aprenderHechizos');
 
-		expect(aprenderHechizos(jugador, ['luz']).map(({ id }) => id)).toEqual(['luz']);
-		expect(aprenderHechizos(jugador, ['luz'])).toEqual([]);
+		expect(aprenderHechizos(jugador, ['light']).map(({ id }) => id)).toEqual(['light']);
+		expect(aprenderHechizos(jugador, ['light'])).toEqual([]);
 
-		expect(jugador.hechizosAprendidos).toEqual(['luz']);
+		expect(jugador.hechizosAprendidos).toEqual(['light']);
 		expect(eventos).toHaveLength(1);
-		expect(eventos[0].hechizos.map(({ id }) => id)).toEqual(['luz']);
-		expect(motivoParaAprenderHechizo(jugador, RegistroDeHechizos.obtener('luz'))).toBe('You already know it.');
+		expect(eventos[0].hechizos.map(({ id }) => id)).toEqual(['light']);
+		expect(motivoParaAprenderHechizo(jugador, RegistroDeHechizos.obtener('light'))).toBe('You already know it.');
 	});
 
 	test('sin el nivel de la escuela | no se aprende y el motivo lo dice', () => {
-		const bola = RegistroDeHechizos.obtener('bola_de_fuego');
+		const bola = RegistroDeHechizos.obtener('fireball');
 
 		expect(motivoParaAprenderHechizo(jugador, bola)).toBe('You need elements 2 to learn fireball.');
-		expect(aprenderHechizos(jugador, ['bola_de_fuego'])).toEqual([]);
+		expect(aprenderHechizos(jugador, ['fireball'])).toEqual([]);
 
-		conEscuela(jugador, 'elementos', 2);
+		conEscuela(jugador, 'elements', 2);
 		expect(motivoParaAprenderHechizo(jugador, bola)).toBeUndefined();
-		expect(aprenderHechizos(jugador, ['bola_de_fuego'])).toHaveLength(1);
+		expect(aprenderHechizos(jugador, ['fireball'])).toHaveLength(1);
 	});
 
 	test('un id que no existe | lanza un error que lo nombra', () => {
@@ -138,59 +138,59 @@ describe('conocer hechizos (CONH-2 a CONH-4)', () => {
 describe('lanzar de memoria (CONH-5 a CONH-7)', () => {
 
 	test('un hechizo conocido | se lanza sin pergamino, sin saber leer y a oscuras', () => {
-		const analfabeto = EntidadFactory.crearEntidad('jugador', { traits: ['analfabeto'] });
+		const analfabeto = EntidadFactory.crearEntidad('player', { traits: ['illiterate'] });
 		EventManager.quitar(analfabeto);
 		tile(4, 5).actor = analfabeto;
-		analfabeto.hechizosAprendidos = ['luz'];
-		aprenderHechizos(jugador, ['luz']);
+		analfabeto.hechizosAprendidos = ['light'];
+		aprenderHechizos(jugador, ['light']);
 		usarLuzNatural(() => 0);
 
-		expect(motivoParaLanzar(jugador, { hechizo: 'luz' })).toBeUndefined();
-		expect(motivoParaLanzar(analfabeto, { hechizo: 'luz' })).toBeUndefined();
-		expect(Acciones.lanzar(jugador, comoLanzar(jugador, 'luz'), undefined, SALE_BIEN)).toBe(true);
+		expect(motivoParaLanzar(jugador, { hechizo: 'light' })).toBeUndefined();
+		expect(motivoParaLanzar(analfabeto, { hechizo: 'light' })).toBeUndefined();
+		expect(Acciones.lanzar(jugador, comoLanzar(jugador, 'light'), undefined, SALE_BIEN)).toBe(true);
 	});
 
 	test('uno desconocido sin pergamino | no se lanza', () => {
-		expect(motivoParaLanzar(jugador, { hechizo: 'luz' })).toBe('You don\'t know that spell.');
+		expect(motivoParaLanzar(jugador, { hechizo: 'light' })).toBe('You don\'t know that spell.');
 	});
 
 	test('conocerlo y llevar el pergamino | lo lanza de memoria y el pergamino queda', () => {
-		const pergamino = darle('pergamino_luz', 2);
-		aprenderHechizos(jugador, ['luz']);
+		const pergamino = darle('scroll_of_light', 2);
+		aprenderHechizos(jugador, ['light']);
 
-		const como = comoLanzar(jugador, 'luz');
+		const como = comoLanzar(jugador, 'light');
 		expect(como.pergamino).toBeUndefined();
 		expect(Acciones.lanzar(jugador, como, undefined, SALE_BIEN)).toBe(true);
 		expect(pergamino.cantidad).toBe(2);
 	});
 
 	test('sin conocerlo | comoLanzar usa la primera pila de sus pergaminos', () => {
-		const pergamino = darle('pergamino_luz');
+		const pergamino = darle('scroll_of_light');
 
-		expect(comoLanzar(jugador, 'luz')).toEqual({ hechizo: 'luz', pergamino });
+		expect(comoLanzar(jugador, 'light')).toEqual({ hechizo: 'light', pergamino });
 	});
 
 	test('hechizosDisponibles | los conocidos primero y después los pergaminos de los que no conoce', () => {
-		darle('pergamino_dardo_de_fuego', 3);
-		const luz = darle('pergamino_luz', 2);
-		aprenderHechizos(jugador, ['chispa', 'luz']);
+		darle('scroll_of_fire_dart', 3);
+		const luz = darle('scroll_of_light', 2);
+		aprenderHechizos(jugador, ['kindle', 'light']);
 
 		const disponibles = hechizosDisponibles(jugador);
 
 		expect(disponibles.map(({ hechizo, conocido, cantidad }) => [hechizo.id, conocido, cantidad])).toEqual([
-			['chispa', true, 0],
-			['luz', true, 2],
-			['dardo_de_fuego', false, 3],
+			['kindle', true, 0],
+			['light', true, 2],
+			['fire_dart', false, 3],
 		]);
 		expect(disponibles[1].pergamino).toBeUndefined();
 		expect(luz.cantidad).toBe(2);
 	});
 
 	test('con la escuela en 2 | el dardo de fuego con una tirada de 5 hace 6 de daño; curar heridas cura 10', () => {
-		conEscuela(jugador, 'elementos', 2);
-		conEscuela(jugador, 'vida', 2);
-		aprenderHechizos(jugador, ['dardo_de_fuego', 'curar_heridas']);
-		expect(potenciaDe(jugador, RegistroDeHechizos.obtener('dardo_de_fuego'))).toBeCloseTo(1.2);
+		conEscuela(jugador, 'elements', 2);
+		conEscuela(jugador, 'life', 2);
+		aprenderHechizos(jugador, ['fire_dart', 'mend_wounds']);
+		expect(potenciaDe(jugador, RegistroDeHechizos.obtener('fire_dart'))).toBeCloseTo(1.2);
 		const goblin = actorEn('goblin', 4, 5);
 		EventManager.quitar(goblin);
 		conAtributo(goblin, 'CON', 40);
@@ -200,12 +200,12 @@ describe('lanzar de memoria (CONH-5 a CONH-7)', () => {
 
 		const tirada = jest.spyOn(RNG, 'getRandomEntre').mockReturnValue(5);
 		try {
-			expect(Acciones.lanzar(jugador, { hechizo: 'dardo_de_fuego' }, tile(4, 5), SALE_BIEN)).toBe(true);
+			expect(Acciones.lanzar(jugador, { hechizo: 'fire_dart' }, tile(4, 5), SALE_BIEN)).toBe(true);
 		} finally {
 			tirada.mockRestore();
 		}
 		jugador.statsComp.salud.actual = 1;
-		Acciones.lanzar(jugador, { hechizo: 'curar_heridas' }, undefined, SALE_BIEN);
+		Acciones.lanzar(jugador, { hechizo: 'mend_wounds' }, undefined, SALE_BIEN);
 
 		expect(alcanzo.map(({ daño, curado }) => [daño, curado])).toEqual([[6, 0], [0, 10]]);
 	});
@@ -215,12 +215,12 @@ describe('lanzar de memoria (CONH-5 a CONH-7)', () => {
 describe('guardar y cargar (CONH-8)', () => {
 
 	test('conserva los hechizos aprendidos', () => {
-		aprenderHechizos(jugador, ['luz', 'aturdir']);
+		aprenderHechizos(jugador, ['light', 'daze']);
 
 		const copia = deserializar(JSON.parse(JSON.stringify(serializar(jugador))));
 
-		expect(copia.hechizosAprendidos).toEqual(['luz', 'aturdir']);
-		expect(conoceHechizo(copia, 'aturdir')).toBe(true);
+		expect(copia.hechizosAprendidos).toEqual(['light', 'daze']);
+		expect(conoceHechizo(copia, 'daze')).toBe(true);
 	});
 
 	test('sin hechizos aprendidos | no guarda el campo', () => {
@@ -240,46 +240,46 @@ describe('leer grimorios y estudiar pergaminos (punto 2)', () => {
 
 	// Calor interior, desde las barreras mágicas (BMC-3 de `specs/archivo/barreras-magicas.md`).
 	test('el grimorio de los elementos | enseña luz, chispa, dardo de fuego y calor interior, no la ráfaga; queda; con elementos 1, la enseña', () => {
-		const grimorio = darle('grimorio_elementos');
+		const grimorio = darle('tome_of_the_elements');
 		const eventos = escuchar('aprenderHechizos');
 
 		expect(leer(grimorio)).toBe(true);
 		avanzarMientrasHaga();
 
-		expect(jugador.hechizosAprendidos).toEqual(['luz', 'chispa', 'dardo_de_fuego', 'calor_interior']);
+		expect(jugador.hechizosAprendidos).toEqual(['light', 'kindle', 'fire_dart', 'inner_warmth']);
 		expect(eventos).toHaveLength(1);
 		expect(eventos[0].libro).toBe(grimorio);
 		expect(jugador.inventarioComp.items).toContain(grimorio);
 		expect(motivoParaNoLeer(jugador, grimorio)).toBe('You need elements 1 to learn frost blast.');
 
-		conEscuela(jugador, 'elementos', 1);
+		conEscuela(jugador, 'elements', 1);
 		sinNecesidades(jugador);
 		expect(leer(grimorio)).toBe(true);
 		avanzarMientrasHaga();
-		expect(conoceHechizo(jugador, 'rafaga_de_escarcha')).toBe(true);
+		expect(conoceHechizo(jugador, 'frost_blast')).toBe(true);
 		expect(motivoParaNoLeer(jugador, grimorio)).toBe('You already know everything in it.');
 	});
 
 	test('estudiar un pergamino de luz | 20 minutos con INT 10, lo enseña y gasta uno de la pila', () => {
-		const pergamino = darle('pergamino_luz', 2);
+		const pergamino = darle('scroll_of_light', 2);
 		const eventos = escuchar('aprenderHechizos');
 
 		expect(duracionDeLectura(jugador, pergamino)).toBe(20 * MINUTO);
 		expect(leer(pergamino)).toBe(true);
 		avanzarMientrasHaga();
 
-		expect(conoceHechizo(jugador, 'luz')).toBe(true);
+		expect(conoceHechizo(jugador, 'light')).toBe(true);
 		expect(pergamino.cantidad).toBe(1);
-		expect(eventos[0].libro?.id).toBe('pergamino_luz');
+		expect(eventos[0].libro?.id).toBe('scroll_of_light');
 		expect(motivoParaNoLeer(jugador, pergamino)).toBe('You already know everything in it.');
 	});
 
 	test('un pergamino más difícil | tarda un minuto más por punto de dificultad', () => {
-		expect(duracionDeLectura(jugador, darle('pergamino_temblor'))).toBe(50 * MINUTO);
+		expect(duracionDeLectura(jugador, darle('scroll_of_tremor'))).toBe(50 * MINUTO);
 	});
 
 	test('a oscuras o sin saber leer | no se puede', () => {
-		const pergamino = darle('pergamino_luz');
+		const pergamino = darle('scroll_of_light');
 		usarLuzNatural(() => 0);
 		expect(motivoParaNoLeer(jugador, pergamino)).toBe('It\'s too dark to read.');
 
@@ -289,7 +289,7 @@ describe('leer grimorios y estudiar pergaminos (punto 2)', () => {
 	});
 
 	test('guardar y cargar con el estudio a la mitad | retomarlo da lo mismo que no haber guardado', () => {
-		const pergamino = darle('pergamino_luz', 2);
+		const pergamino = darle('scroll_of_light', 2);
 		leer(pergamino);
 		for (let i = 0; i < 5; i++) EventManager.avanzar({ pasosDeActividad: 20 });
 		Actividades.detener(jugador);
@@ -306,8 +306,8 @@ describe('leer grimorios y estudiar pergaminos (punto 2)', () => {
 		expect(Actividades.retomar(jugador)).toBe(true);
 		avanzarMientrasHaga();
 
-		expect(conoceHechizo(jugador, 'luz')).toBe(true);
-		expect(jugador.inventarioComp.items.find(({ id }) => id === 'pergamino_luz')?.cantidad).toBe(1);
+		expect(conoceHechizo(jugador, 'light')).toBe(true);
+		expect(jugador.inventarioComp.items.find(({ id }) => id === 'scroll_of_light')?.cantidad).toBe(1);
 	});
 
 });
@@ -317,36 +317,36 @@ describe('maestros de hechizos (punto 3)', () => {
 	let curandero: Actor;
 
 	beforeEach(() => {
-		curandero = actorEn('curandero', 3, 5);
+		curandero = actorEn('healer', 3, 5);
 		EventManager.quitar(curandero);
 	});
 
 	test('el curandero enseña curar heridas a 40 monedas | la enseña, pasa las monedas y avisa con el maestro', () => {
-		darle('moneda', 50);
+		darle('coin', 50);
 		const suyas = monedasDe(curandero);
 		const eventos = escuchar('aprenderHechizos');
 
-		expect(precioDeHechizo(RegistroDeHechizos.obtener('curar_heridas'))).toBe(40);
-		expect(leccionDe(curandero, jugador, 'hechizo', 'curar_heridas')).toMatchObject({ precio: 40 });
-		expect(leccionDe(curandero, jugador, 'hechizo', 'curar_heridas').motivo).toBeUndefined();
-		expect(Acciones.aprenderHechizo(jugador, curandero, 'curar_heridas')).toBe(true);
+		expect(precioDeHechizo(RegistroDeHechizos.obtener('mend_wounds'))).toBe(40);
+		expect(leccionDe(curandero, jugador, 'hechizo', 'mend_wounds')).toMatchObject({ precio: 40 });
+		expect(leccionDe(curandero, jugador, 'hechizo', 'mend_wounds').motivo).toBeUndefined();
+		expect(Acciones.aprenderHechizo(jugador, curandero, 'mend_wounds')).toBe(true);
 
-		expect(conoceHechizo(jugador, 'curar_heridas')).toBe(true);
+		expect(conoceHechizo(jugador, 'mend_wounds')).toBe(true);
 		expect(monedasDe(jugador)).toBe(10);
 		expect(monedasDe(curandero)).toBe(suyas + 40);
 		expect(eventos).toHaveLength(1);
 		expect(eventos[0].maestro).toBe(curandero);
-		expect(leccionDe(curandero, jugador, 'hechizo', 'curar_heridas').motivo).toBe('You already know it.');
-		expect(Acciones.aprenderHechizo(jugador, curandero, 'curar_heridas')).toBe(false);
+		expect(leccionDe(curandero, jugador, 'hechizo', 'mend_wounds').motivo).toBe('You already know it.');
+		expect(Acciones.aprenderHechizo(jugador, curandero, 'mend_wounds')).toBe(false);
 	});
 
 	test('sin monedas suficientes | no se puede y dice por qué', () => {
-		darle('moneda', 10);
+		darle('coin', 10);
 
-		expect(leccionDe(curandero, jugador, 'hechizo', 'curar_heridas').motivo).toMatch(/coins|afford/i);
-		expect(Acciones.aprenderHechizo(jugador, curandero, 'curar_heridas')).toBe(false);
+		expect(leccionDe(curandero, jugador, 'hechizo', 'mend_wounds').motivo).toMatch(/coins|afford/i);
+		expect(Acciones.aprenderHechizo(jugador, curandero, 'mend_wounds')).toBe(false);
 		expect(monedasDe(jugador)).toBe(10);
-		expect(conoceHechizo(jugador, 'curar_heridas')).toBe(false);
+		expect(conoceHechizo(jugador, 'mend_wounds')).toBe(false);
 	});
 
 });
@@ -354,52 +354,52 @@ describe('maestros de hechizos (punto 3)', () => {
 describe('santuarios (punto 4)', () => {
 
 	test('junto al santuario de las llamas con elementos 2 | meditar dura una hora y enseña la bola de fuego', () => {
-		const santuario = ponerSantuario('santuario_elementos', 3, 5);
-		conEscuela(jugador, 'elementos', 2);
+		const santuario = ponerSantuario('shrine_of_flame', 3, 5);
+		conEscuela(jugador, 'elements', 2);
 		const eventos = escuchar('aprenderHechizos');
 
 		expect(motivoParaMeditar(jugador, santuario)).toBeUndefined();
 		expect(duracionDeMeditar(jugador)).toBe(TIEMPO_EN_EL_SANTUARIO);
 		expect(TIEMPO_EN_EL_SANTUARIO).toBe(60 * MINUTO);
 		EventManager.avanzar();
-		expect(Actividades.empezar(jugador, 'meditar', { origen: santuario.posicion, recurso: 'santuario_elementos' })).toBe(true);
+		expect(Actividades.empezar(jugador, 'meditar', { origen: santuario.posicion, recurso: 'shrine_of_flame' })).toBe(true);
 		expect(Actividades.nombres(jugador.actividad).gerundio).toBe('Meditating at the shrine of flame');
 		avanzarMientrasHaga();
 
-		expect(conoceHechizo(jugador, 'bola_de_fuego')).toBe(true);
-		expect(eventos.map(({ santuario: id }) => id)).toEqual(['santuario_elementos']);
-		expect(santuario.feature.id).toBe('santuario_elementos');
+		expect(conoceHechizo(jugador, 'fireball')).toBe(true);
+		expect(eventos.map(({ santuario: id }) => id)).toEqual(['shrine_of_flame']);
+		expect(santuario.feature.id).toBe('shrine_of_flame');
 		expect(motivoParaMeditar(jugador, santuario)).toBe('The shrine has nothing more to teach you.');
 	});
 
 	test('con elementos 1 | no se puede', () => {
-		const santuario = ponerSantuario('santuario_elementos', 3, 5);
-		conEscuela(jugador, 'elementos', 1);
+		const santuario = ponerSantuario('shrine_of_flame', 3, 5);
+		conEscuela(jugador, 'elements', 1);
 
 		expect(motivoParaMeditar(jugador, santuario)).toBe('You need elements 2 to learn fireball.');
 	});
 
 	test('a dos tiles o sin santuario | no se puede', () => {
-		const lejos = ponerSantuario('santuario_vida', 4, 5);
-		conEscuela(jugador, 'vida', 1);
+		const lejos = ponerSantuario('shrine_of_life', 4, 5);
+		conEscuela(jugador, 'life', 1);
 
 		expect(motivoParaMeditar(jugador, lejos)).toBe('You need to be next to the shrine.');
 		expect(motivoParaMeditar(jugador, tile(3, 5))).toBe('There\'s no shrine there.');
 	});
 
 	test('a oscuras | se puede: no pide luz ni leer', () => {
-		const santuario = ponerSantuario('santuario_vida', 3, 5);
-		conEscuela(jugador, 'vida', 1);
+		const santuario = ponerSantuario('shrine_of_life', 3, 5);
+		conEscuela(jugador, 'life', 1);
 		usarLuzNatural(() => 0);
 
 		expect(motivoParaMeditar(jugador, santuario)).toBeUndefined();
 	});
 
 	test('si el santuario desaparece | se pausa', () => {
-		const santuario = ponerSantuario('santuario_vida', 3, 5);
-		conEscuela(jugador, 'vida', 1);
+		const santuario = ponerSantuario('shrine_of_life', 3, 5);
+		conEscuela(jugador, 'life', 1);
 		EventManager.avanzar();
-		Actividades.empezar(jugador, 'meditar', { origen: santuario.posicion, recurso: 'santuario_vida' });
+		Actividades.empezar(jugador, 'meditar', { origen: santuario.posicion, recurso: 'shrine_of_life' });
 		EventManager.avanzar({ pasosDeActividad: 20 });
 		santuario.feature = null;
 		EventManager.avanzar({ pasosDeActividad: 20 });
@@ -408,8 +408,8 @@ describe('santuarios (punto 4)', () => {
 	});
 
 	test('accionesPosibles | ofrece meditar en el santuario de al lado y no es la acción por defecto', () => {
-		const santuario = ponerSantuario('santuario_vida', 3, 5);
-		conEscuela(jugador, 'vida', 1);
+		const santuario = ponerSantuario('shrine_of_life', 3, 5);
+		conEscuela(jugador, 'life', 1);
 
 		const acciones = accionesPosibles(jugador, santuario);
 		const meditar = acciones.find(({ id }) => id === 'meditar');
@@ -419,10 +419,10 @@ describe('santuarios (punto 4)', () => {
 	});
 
 	test('guardar y cargar con la meditación a la mitad | retomarla la termina', () => {
-		const santuario = ponerSantuario('santuario_vida', 3, 5);
-		conEscuela(jugador, 'vida', 1);
+		const santuario = ponerSantuario('shrine_of_life', 3, 5);
+		conEscuela(jugador, 'life', 1);
 		EventManager.avanzar();
-		Actividades.empezar(jugador, 'meditar', { origen: santuario.posicion, recurso: 'santuario_vida' });
+		Actividades.empezar(jugador, 'meditar', { origen: santuario.posicion, recurso: 'shrine_of_life' });
 		for (let i = 0; i < 5; i++) EventManager.avanzar({ pasosDeActividad: 20 });
 		Actividades.detener(jugador);
 
@@ -435,7 +435,7 @@ describe('santuarios (punto 4)', () => {
 		expect(Actividades.retomar(jugador)).toBe(true);
 		avanzarMientrasHaga();
 
-		expect(conoceHechizo(jugador, 'renovacion')).toBe(true);
+		expect(conoceHechizo(jugador, 'renewal')).toBe(true);
 	});
 
 });

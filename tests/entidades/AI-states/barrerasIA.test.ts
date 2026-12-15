@@ -56,7 +56,7 @@ beforeEach(() => {
 });
 
 function jugadorEn(x: number, y: number): Actor {
-	jugador = actorEn('jugador', x, y);
+	jugador = actorEn('player', x, y);
 	jugador.inventarioComp.items.length = 0;
 	calcularFOV(jugador);
 	return jugador;
@@ -67,24 +67,24 @@ describe('comoAtravesar (IAB-1)', () => {
 	test('cada actor pasa por cada puerta a su manera', () => {
 		jugadorEn(8, 2);
 		const goblin = actorEn('goblin', 4, 2);
-		const zombi = actorEn('zombi', 4, 3);
+		const zombi = actorEn('zombie', 4, 3);
 		const puerta = tile(PUERTA.x, PUERTA.y);
 
-		ponerPuerta('puerta_cerrada');
+		ponerPuerta('closed_door');
 		expect(comoAtravesar(goblin, puerta)).toBe('abrir');
 		expect(comoAtravesar(zombi, puerta)).toBe('romper');
 
-		ponerPuerta('puerta_mausoleo_con_llave');
+		ponerPuerta('locked_mausoleum_door');
 		expect(comoAtravesar(goblin, puerta)).toBeNull();
-		agregarAlInventario(goblin, EntidadFactory.crearItem('llave_mausoleo'));
+		agregarAlInventario(goblin, EntidadFactory.crearItem('mausoleum_key'));
 		expect(comoAtravesar(goblin, puerta)).toBe('abrirConLlave');
 
-		ponerPuerta('puerta_trabada_oeste');
+		ponerPuerta('barred_door_west');
 		expect(comoAtravesar(goblin, puerta)).toBe('destrabar');
 		expect(comoAtravesar(jugador, puerta)).toBeNull();
 		expect(comoAtravesar(jugador, puerta, local(4, 1))).toBe('destrabar');
 
-		ponerPuerta('rastrillo_cerrado');
+		ponerPuerta('portcullis');
 		expect(comoAtravesar(zombi, puerta)).toBeNull();
 	});
 
@@ -93,55 +93,55 @@ describe('comoAtravesar (IAB-1)', () => {
 describe('la persecución (IAB-2 a IAB-4)', () => {
 
 	test('un goblin con la llave persigue al jugador a través de la puerta del mausoleo; sin la llave, no', () => {
-		ponerPuerta('puerta_mausoleo_con_llave');
+		ponerPuerta('locked_mausoleum_door');
 		jugadorEn(8, 2);
 		const sinLlave = persiguiendo(actorEn('goblin', 2, 2));
 
 		expect(pasa(sinLlave, true, 15)).toBe(false);
-		expect(tile(PUERTA.x, PUERTA.y).terreno.id).toBe('puerta_mausoleo_con_llave');
+		expect(tile(PUERTA.x, PUERTA.y).terreno.id).toBe('locked_mausoleum_door');
 
-		agregarAlInventario(sinLlave, EntidadFactory.crearItem('llave_mausoleo'));
+		agregarAlInventario(sinLlave, EntidadFactory.crearItem('mausoleum_key'));
 		persiguiendo(sinLlave);
 
 		expect(pasa(sinLlave, true, 15)).toBe(true);
-		expect(tile(PUERTA.x, PUERTA.y).terreno.id).toBe('puerta_mausoleo_abierta');
+		expect(tile(PUERTA.x, PUERTA.y).terreno.id).toBe('open_mausoleum_door');
 	});
 
 	test('un zombi golpea la puerta cerrada hasta romperla', () => {
-		ponerPuerta('puerta_cerrada');
+		ponerPuerta('closed_door');
 		jugadorEn(8, 2);
-		const zombi = persiguiendo(actorEn('zombi', 2, 2));
+		const zombi = persiguiendo(actorEn('zombie', 2, 2));
 
 		expect(pasa(zombi, true, 500)).toBe(true);
-		expect(tile(PUERTA.x, PUERTA.y).terreno.id).toBe('puerta_rota');
+		expect(tile(PUERTA.x, PUERTA.y).terreno.id).toBe('broken_door');
 	});
 
 	test('con un camino de pocos pasos alrededor, el zombi lo prefiere y no toca la puerta', () => {
-		ponerPuerta('puerta_cerrada');
+		ponerPuerta('closed_door');
 		excavarArea(PUERTA.x, 5, PUERTA.x, 5);
 		jugadorEn(8, 2);
-		const zombi = persiguiendo(actorEn('zombi', 2, 2));
+		const zombi = persiguiendo(actorEn('zombie', 2, 2));
 
 		expect(pasa(zombi, true, 15)).toBe(true);
-		expect(tile(PUERTA.x, PUERTA.y).terreno.id).toBe('puerta_cerrada');
+		expect(tile(PUERTA.x, PUERTA.y).terreno.id).toBe('closed_door');
 	});
 
 	test('un goblin del lado de la tranca la destraba para pasar; del otro lado, no', () => {
-		ponerPuerta('puerta_trabada_oeste');
+		ponerPuerta('barred_door_west');
 		jugadorEn(8, 2);
 		const goblin = persiguiendo(actorEn('goblin', 2, 2));
 
 		expect(pasa(goblin, true, 15)).toBe(true);
-		expect(tile(PUERTA.x, PUERTA.y).terreno.id).toBe('puerta_abierta');
+		expect(tile(PUERTA.x, PUERTA.y).terreno.id).toBe('open_door');
 	});
 
 	test('del otro lado de la tranca, el goblin no pasa', () => {
-		ponerPuerta('puerta_trabada_este');
+		ponerPuerta('barred_door_east');
 		jugadorEn(8, 2);
 		const goblin = persiguiendo(actorEn('goblin', 2, 2));
 
 		expect(pasa(goblin, true, 15)).toBe(false);
-		expect(tile(PUERTA.x, PUERTA.y).terreno.id).toBe('puerta_trabada_este');
+		expect(tile(PUERTA.x, PUERTA.y).terreno.id).toBe('barred_door_east');
 	});
 
 });
@@ -162,7 +162,7 @@ describe('el camino del clic (IAB-4)', () => {
 	}
 
 	test('a través de una puerta trabada de su lado: la destraba, la abre y pasa', () => {
-		ponerPuerta('puerta_trabada_este');
+		ponerPuerta('barred_door_east');
 		jugadorEn(8, 2);
 		recordarTodo();
 
@@ -170,11 +170,11 @@ describe('el camino del clic (IAB-4)', () => {
 		caminarHasta(2, 2);
 
 		expect(dondeEsta(jugador)).toEqual({ x: 2, y: 2 });
-		expect(tile(PUERTA.x, PUERTA.y).terreno.id).toBe('puerta_abierta');
+		expect(tile(PUERTA.x, PUERTA.y).terreno.id).toBe('open_door');
 	});
 
 	test('trabada del otro lado, no hay camino', () => {
-		ponerPuerta('puerta_trabada_oeste');
+		ponerPuerta('barred_door_west');
 		jugadorEn(8, 2);
 		recordarTodo();
 
@@ -182,17 +182,17 @@ describe('el camino del clic (IAB-4)', () => {
 	});
 
 	test('con la llave del mausoleo pasa; sin ella, no hay camino, y nunca rompe una puerta', () => {
-		ponerPuerta('puerta_mausoleo_con_llave');
+		ponerPuerta('locked_mausoleum_door');
 		jugadorEn(8, 2);
 		recordarTodo();
 
 		expect(buscarAccion(jugador, tile(2, 2), 'caminar').motivo).toBe('You don\'t know a way there.');
 
-		agregarAlInventario(jugador, EntidadFactory.crearItem('llave_mausoleo'));
+		agregarAlInventario(jugador, EntidadFactory.crearItem('mausoleum_key'));
 		caminarHasta(2, 2);
 
 		expect(dondeEsta(jugador)).toEqual({ x: 2, y: 2 });
-		expect(tile(PUERTA.x, PUERTA.y).terreno.id).toBe('puerta_mausoleo_abierta');
+		expect(tile(PUERTA.x, PUERTA.y).terreno.id).toBe('open_mausoleum_door');
 	});
 
 });

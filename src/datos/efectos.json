@@ -1,6 +1,6 @@
 [
 	{
-		"id": "veneno",
+		"id": "poisoned",
 		"nombre": "poisoned",
 		"descripcion": "You lose 1 health every 2 seconds.",
 		"perjudicial": true,
@@ -11,7 +11,7 @@
 		}
 	},
 	{
-		"id": "regeneracion",
+		"id": "regenerating",
 		"nombre": "regenerating",
 		"descripcion": "You recover 1 health every 3 seconds.",
 		"duracion": 30,
@@ -21,7 +21,7 @@
 		}
 	},
 	{
-		"id": "fuerza_de_gigante",
+		"id": "giant_strength",
 		"nombre": "giant strength",
 		"descripcion": "You are much stronger: +4 strength.",
 		"duracion": 60,
@@ -34,7 +34,7 @@
 		]
 	},
 	{
-		"id": "saciado",
+		"id": "well_fed",
 		"nombre": "well fed",
 		"descripcion": "You recover 1 health every 10 seconds.",
 		"duracion": 120,
@@ -44,12 +44,12 @@
 		}
 	},
 	{
-		"id": "hambriento",
+		"id": "hungry",
 		"nombre": "hungry",
 		"descripcion": "You should eat something soon."
 	},
 	{
-		"id": "muy_hambriento",
+		"id": "very_hungry",
 		"nombre": "very hungry",
 		"descripcion": "Hunger weakens you: -1 strength and dexterity.",
 		"perjudicial": true,
@@ -67,7 +67,7 @@
 		]
 	},
 	{
-		"id": "famelico",
+		"id": "starving",
 		"nombre": "starving",
 		"descripcion": "You are starving: -3 strength, -2 dexterity and constitution. Eat or you will die.",
 		"perjudicial": true,
@@ -90,12 +90,12 @@
 		]
 	},
 	{
-		"id": "sediento",
+		"id": "thirsty",
 		"nombre": "thirsty",
 		"descripcion": "You should drink something soon."
 	},
 	{
-		"id": "muy_sediento",
+		"id": "very_thirsty",
 		"nombre": "very thirsty",
 		"descripcion": "Thirst weakens you: -1 dexterity and intelligence.",
 		"perjudicial": true,
@@ -113,7 +113,7 @@
 		]
 	},
 	{
-		"id": "deshidratado",
+		"id": "dehydrated",
 		"nombre": "dehydrated",
 		"descripcion": "You are dehydrated: -2 strength, dexterity, intelligence and wisdom. Drink or you will die.",
 		"perjudicial": true,
@@ -141,12 +141,12 @@
 		]
 	},
 	{
-		"id": "cansado",
+		"id": "tired",
 		"nombre": "tired",
 		"descripcion": "You should sleep when you can."
 	},
 	{
-		"id": "muy_cansado",
+		"id": "very_tired",
 		"nombre": "very tired",
 		"descripcion": "Fatigue weakens you: -1 dexterity and intelligence, -2 wisdom.",
 		"perjudicial": true,
@@ -169,7 +169,7 @@
 		]
 	},
 	{
-		"id": "exhausto",
+		"id": "exhausted",
 		"nombre": "exhausted",
 		"descripcion": "You are exhausted: -1 strength, -2 dexterity and intelligence, -3 wisdom. Sleep or you will die.",
 		"perjudicial": true,
@@ -197,7 +197,7 @@
 		]
 	},
 	{
-		"id": "quemado",
+		"id": "burning",
 		"nombre": "burning",
 		"descripcion": "You lose 2 health every second.",
 		"perjudicial": true,
@@ -208,7 +208,7 @@
 		}
 	},
 	{
-		"id": "sangrado",
+		"id": "bleeding",
 		"nombre": "bleeding",
 		"descripcion": "You lose 1 health every 20 seconds. It stops on its own after a while.",
 		"perjudicial": true,
@@ -219,20 +219,20 @@
 		}
 	},
 	{
-		"id": "herida",
+		"id": "wounded",
 		"nombre": "wounded",
 		"descripcion": "You have an open wound. If it isn't cleaned, it will get infected.",
 		"perjudicial": true,
 		"duracion": 3600,
-		"alVencer": "infeccion"
+		"alVencer": "infected"
 	},
 	{
-		"id": "infeccion",
+		"id": "infected",
 		"nombre": "infected",
 		"descripcion": "Your wound is infected: -2 constitution. Left untreated, it will spread to your blood.",
 		"perjudicial": true,
 		"duracion": 43200,
-		"alVencer": "septicemia",
+		"alVencer": "septic",
 		"modificadores": [
 			{
 				"stat": "CON",
@@ -242,7 +242,7 @@
 		]
 	},
 	{
-		"id": "septicemia",
+		"id": "septic",
 		"nombre": "septic",
 		"descripcion": "The infection is in your blood: -4 constitution, and you lose 1 health every 2 minutes. You will die without treatment.",
 		"perjudicial": true,
@@ -259,7 +259,7 @@
 		}
 	},
 	{
-		"id": "intoxicacion",
+		"id": "sick",
 		"nombre": "sick",
 		"descripcion": "Something you ate made you sick: -2 strength and dexterity, -1 constitution.",
 		"perjudicial": true,
@@ -283,7 +283,7 @@
 		]
 	},
 	{
-		"id": "fiebre_de_tumba",
+		"id": "feverish",
 		"nombre": "feverish",
 		"descripcion": "Grave fever, from an undead bite: -2 strength and constitution, -1 wisdom.",
 		"perjudicial": true,
@@ -307,7 +307,7 @@
 		]
 	},
 	{
-		"id": "mojado",
+		"id": "wet",
 		"nombre": "wet",
 		"descripcion": "Your clothes are soaked: -5 warmth. Get out of the rain or dry off by a fire.",
 		"perjudicial": true,
@@ -321,7 +321,7 @@
 		]
 	},
 	{
-		"id": "con_frio",
+		"id": "chilled",
 		"nombre": "chilled",
 		"descripcion": "You are cold and stiff: -1 dexterity. Find warmth or put on warmer clothes.",
 		"perjudicial": true,
@@ -334,7 +334,7 @@
 		]
 	},
 	{
-		"id": "hipotermia",
+		"id": "hypothermic",
 		"nombre": "hypothermic",
 		"descripcion": "The cold is getting into you: -2 strength and dexterity. Warm up soon.",
 		"perjudicial": true,
@@ -352,7 +352,7 @@
 		]
 	},
 	{
-		"id": "hipotermia_grave",
+		"id": "freezing",
 		"nombre": "freezing",
 		"descripcion": "You are freezing to death: -4 strength and dexterity, -2 constitution. Get to a fire or underground.",
 		"perjudicial": true,
@@ -375,7 +375,7 @@
 		]
 	},
 	{
-		"id": "acalorado",
+		"id": "overheated",
 		"nombre": "overheated",
 		"descripcion": "You are too hot: -1 dexterity. Take off some clothes or move away from the fire.",
 		"perjudicial": true,
@@ -388,7 +388,7 @@
 		]
 	},
 	{
-		"id": "golpe_de_calor",
+		"id": "heatstroke",
 		"nombre": "heatstroke",
 		"descripcion": "The heat is overwhelming you: -2 strength and constitution. Cool down soon.",
 		"perjudicial": true,
@@ -406,7 +406,7 @@
 		]
 	},
 	{
-		"id": "golpe_de_calor_grave",
+		"id": "severe_heatstroke",
 		"nombre": "severe heatstroke",
 		"descripcion": "You are burning up: -4 strength, -3 constitution. Cool down or you will die.",
 		"perjudicial": true,
@@ -424,7 +424,7 @@
 		]
 	},
 	{
-		"id": "luz_magica",
+		"id": "magic_light",
 		"nombre": "magic light",
 		"descripcion": "A soft light floats around you, lighting 4 tiles in every direction.",
 		"duracion": 600,
@@ -433,7 +433,7 @@
 		}
 	},
 	{
-		"id": "helado",
+		"id": "frost_chilled",
 		"nombre": "chilled",
 		"descripcion": "The cold stiffens your limbs: -2 dexterity.",
 		"perjudicial": true,
@@ -447,7 +447,7 @@
 		]
 	},
 	{
-		"id": "aturdido",
+		"id": "dazed",
 		"nombre": "dazed",
 		"descripcion": "You can't think straight: -3 to hit and to dodge.",
 		"perjudicial": true,
@@ -466,7 +466,7 @@
 		]
 	},
 	{
-		"id": "ojos_de_gato",
+		"id": "cats_eyes",
 		"nombre": "cat's eyes",
 		"descripcion": "You see in the dark: +4 tiles of dark sight.",
 		"duracion": 600,
@@ -479,7 +479,7 @@
 		]
 	},
 	{
-		"id": "piel_de_piedra",
+		"id": "stoneskin",
 		"nombre": "stoneskin",
 		"descripcion": "Your skin is hard as stone: +2 armor.",
 		"duracion": 120,
@@ -492,7 +492,7 @@
 		]
 	},
 	{
-		"id": "velado",
+		"id": "veiled",
 		"nombre": "veiled",
 		"descripcion": "Shadows cling to you, hiding you: +6 stealth.",
 		"duracion": 600,
@@ -505,7 +505,7 @@
 		]
 	},
 	{
-		"id": "debilitado",
+		"id": "enfeebled",
 		"nombre": "enfeebled",
 		"descripcion": "Your strength drains away: -3 strength.",
 		"perjudicial": true,
@@ -519,7 +519,7 @@
 		]
 	},
 	{
-		"id": "ahogo",
+		"id": "drowning",
 		"nombre": "drowning",
 		"descripcion": "There's no air under the water. You can hold your breath for 10 seconds; after that you lose 8 health every 10 seconds until you reach air.",
 		"perjudicial": true,
@@ -530,18 +530,18 @@
 		}
 	},
 	{
-		"id": "respirar_agua",
+		"id": "water_breathing",
 		"nombre": "water breathing",
 		"descripcion": "You breathe water like air: you don't drown, and you can walk along the bottom of deep water.",
 		"duracion": 600
 	},
 	{
-		"id": "fiebre_del_pantano",
+		"id": "marsh_sick",
 		"nombre": "marsh-sick",
 		"descripcion": "The cursed mire has made you sick: -1 strength and constitution. Left untreated, it will rot you from the inside.",
 		"perjudicial": true,
 		"duracion": 21600,
-		"alVencer": "podredumbre",
+		"alVencer": "rotting",
 		"modificadores": [
 			{
 				"stat": "STR",
@@ -556,7 +556,7 @@
 		]
 	},
 	{
-		"id": "podredumbre",
+		"id": "rotting",
 		"nombre": "rotting",
 		"descripcion": "The mire sickness is rotting you: -2 constitution, and you lose 1 health every 90 seconds. Only magic can cure it.",
 		"perjudicial": true,
@@ -573,7 +573,7 @@
 		}
 	},
 	{
-		"id": "calor_interior",
+		"id": "inner_warmth",
 		"nombre": "inner warmth",
 		"descripcion": "A warmth burns inside you: +10 warmth.",
 		"duracion": 3600,

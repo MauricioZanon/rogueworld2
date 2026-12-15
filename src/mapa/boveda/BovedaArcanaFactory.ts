@@ -49,15 +49,15 @@ export default class BovedaArcanaFactory {
 	private construirEdificio(): void {
 		const p = this.plano;
 		p.despejar(-DESPEJE, -DESPEJE, DESPEJE, DESPEJE);
-		p.rectangulo(-2, -2, 2, 2, 'pared_ladrillo', 'piso_ladrillo');
-		this.sello = p.terreno(0, 2, 'puerta_sellada');
-		this.escalera = p.feature(0, 0, 'escalera_bajada');
+		p.rectangulo(-2, -2, 2, 2, 'brick_wall', 'brick_floor');
+		this.sello = p.terreno(0, 2, 'sealed_door');
+		this.escalera = p.feature(0, 0, 'downstairs');
 	}
 
 	private construirVestibulo(): void {
-		this.plano.rectangulo(-2, -2, 2, 2, 'pared_ladrillo', 'piso_ladrillo', 1);
-		this.subida = this.plano.feature(0, 0, 'escalera_subida', 1);
-		this.plano.piso(2, 0, 'piso_ladrillo', 1);
+		this.plano.rectangulo(-2, -2, 2, 2, 'brick_wall', 'brick_floor', 1);
+		this.subida = this.plano.feature(0, 0, 'upstairs', 1);
+		this.plano.piso(2, 0, 'brick_floor', 1);
 	}
 
 	/** La roca viva y el pasaje inundado, entre paredes. Devuelve el `dx` de la entrada a la cámara. */
@@ -65,9 +65,9 @@ export default class BovedaArcanaFactory {
 		const fin = PRIMERA_ROCA + TILES_DE_ROCA + TILES_INUNDADOS;
 		for (let dx = PRIMERA_ROCA; dx < fin; dx++) {
 			if (dx < PRIMERA_ROCA + TILES_DE_ROCA) {
-				this.rocaViva.push(this.plano.piso(dx, 0, 'roca_viva', 1));
+				this.rocaViva.push(this.plano.piso(dx, 0, 'living_rock', 1));
 			} else {
-				this.pasaje.push(this.plano.piso(dx, 0, 'agua_sumergida', 1));
+				this.pasaje.push(this.plano.piso(dx, 0, 'flooded_passage', 1));
 			}
 			this.pared(dx, -1);
 			this.pared(dx, 1);
@@ -79,21 +79,21 @@ export default class BovedaArcanaFactory {
 	private construirCamara(entrada: number): void {
 		const p = this.plano;
 		const este = entrada + ANCHO_DE_LA_CAMARA + 1;
-		p.rectangulo(entrada, -ALTO_DE_LA_CAMARA - 1, este, ALTO_DE_LA_CAMARA + 1, 'pared_ladrillo', 'piso_ladrillo', 1);
-		p.piso(entrada, 0, 'piso_ladrillo', 1);
+		p.rectangulo(entrada, -ALTO_DE_LA_CAMARA - 1, este, ALTO_DE_LA_CAMARA + 1, 'brick_wall', 'brick_floor', 1);
+		p.piso(entrada, 0, 'brick_floor', 1);
 		const fondo = este - 2;
-		this.cofre = p.feature(fondo, 0, 'cofre', 1);
+		this.cofre = p.feature(fondo, 0, 'wooden_chest', 1);
 		p.items(fondo, 0, [...botin(this.nivel + 1, 3), objetoMagico(this.nivel)], 1);
-		p.feature(fondo, -ALTO_DE_LA_CAMARA, 'huesos', 1);
-		p.feature(fondo, ALTO_DE_LA_CAMARA, 'huesos', 1);
+		p.feature(fondo, -ALTO_DE_LA_CAMARA, 'pile_of_bones', 1);
+		p.feature(fondo, ALTO_DE_LA_CAMARA, 'pile_of_bones', 1);
 		const adentro = (tile: Tile): boolean => {
 			const { dx, dy } = p.relativa(tile);
 			return tile !== this.cofre && dx > entrada && dx < este && Math.abs(dy) <= ALTO_DE_LA_CAMARA;
 		};
-		this.nigromante = p.actor(fondo - 1, 0, 'nigromante', 1, 3, adentro);
+		this.nigromante = p.actor(fondo - 1, 0, 'necromancer', 1, 3, adentro);
 		const esqueletos = Math.max(1, this.nivel - 2);
 		for (let i = 0; i < esqueletos; i++) {
-			const esqueleto = p.actor(entrada + 2 + (i % 3), i % 2 === 0 ? -1 : 1, 'esqueleto', 1, 3, adentro);
+			const esqueleto = p.actor(entrada + 2 + (i % 3), i % 2 === 0 ? -1 : 1, 'skeleton', 1, 3, adentro);
 			if (esqueleto) this.esqueletos.push(esqueleto);
 		}
 	}
@@ -101,7 +101,7 @@ export default class BovedaArcanaFactory {
 	/** Una pared de ladrillo, solo donde es intransitable: no tapa los pisos de otra estructura. */
 	private pared(dx: number, dy: number): void {
 		const tile = this.plano.tile(dx, dy, 1);
-		if (tile.terreno.flags.has('INTRANSITABLE')) this.plano.terreno(dx, dy, 'pared_ladrillo', 1);
+		if (tile.terreno.flags.has('INTRANSITABLE')) this.plano.terreno(dx, dy, 'brick_wall', 1);
 	}
 
 }

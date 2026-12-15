@@ -104,7 +104,7 @@ describe('el tiempo que hace (TIEM-1 a TIEM-3)', () => {
 			return delBioma.filter(({ tiempo }) => tiempo === 'niebla').length / delBioma.length;
 		};
 
-		expect(fraccionDeNiebla('lago')).toBeGreaterThan(fraccionDeNiebla('pradera'));
+		expect(fraccionDeNiebla('lake')).toBeGreaterThan(fraccionDeNiebla('meadow'));
 	});
 
 	test('con la temperatura bajo cero | precipita nieve o ventisca, nunca lluvia; sobre 0 °C, nunca nieve', () => {

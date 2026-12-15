@@ -7,9 +7,9 @@ import { IDS_SKILLS, RegistroDeSkills } from '../../src/entidades/skills/Registr
 /** Los datos de las skills (spec `specs/archivo/skills-y-practica.md`, punto 1). */
 
 const SKILLS = [
-	{ id: 'armas_cortas', nombre: 'armas cortas', descripcion: 'Dagas.', aplica: 'ataque', porNivel: [{ stat: 'punteria', valor: 1 }] },
-	{ id: 'escudos', nombre: 'escudos', descripcion: 'Escudos.', aplica: 'equipo', porNivel: [{ stat: 'esquiva', valor: 1 }] },
-	{ id: 'esquiva', nombre: 'esquiva', descripcion: 'Esquivar.', aplica: 'siempre', porNivel: [{ stat: 'esquiva', valor: 1 }] },
+	{ id: 'short_blades', nombre: 'armas cortas', descripcion: 'Dagas.', aplica: 'ataque', porNivel: [{ stat: 'punteria', valor: 1 }] },
+	{ id: 'shields', nombre: 'escudos', descripcion: 'Escudos.', aplica: 'equipo', porNivel: [{ stat: 'esquiva', valor: 1 }] },
+	{ id: 'dodge', nombre: 'esquiva', descripcion: 'Esquivar.', aplica: 'siempre', porNivel: [{ stat: 'esquiva', valor: 1 }] },
 ];
 
 function cargar(skills: unknown[], items: Record<string, unknown>[] = []): { skills: unknown[], definiciones: Entidad[] } {
@@ -37,17 +37,17 @@ describe('skills.json (SKD-1)', () => {
 		['con porNivel vacío', { porNivel: [] }, /porNivel/],
 		['un stat desconocido', { porNivel: [{ stat: 'suerte', valor: 1 }] }, /porNivel\.0\.stat/],
 		['un valor 0', { porNivel: [{ stat: 'esquiva', valor: 0 }] }, /porNivel\.0\.valor/],
-		['un campo desconocido', { nivelMaximo: 5 }, /esquiva: /],
+		['un campo desconocido', { nivelMaximo: 5 }, /dodge: /],
 		['una descripción vacía', { descripcion: ' ' }, /descripcion/],
 	])('%s | error de carga con su campo', (_caso, cambio, campo) => {
 		const rara = { ...SKILLS[2], ...cambio };
 
-		expect(() => cargar([rara])).toThrow(/skills\.json: esquiva: /);
+		expect(() => cargar([rara])).toThrow(/skills\.json: dodge: /);
 		expect(() => cargar([rara])).toThrow(campo);
 	});
 
 	test('un id repetido | error que lo nombra', () => {
-		expect(() => cargar([SKILLS[2], SKILLS[2]])).toThrow(/esquiva: id repetido/);
+		expect(() => cargar([SKILLS[2], SKILLS[2]])).toThrow(/dodge: id repetido/);
 	});
 
 });
@@ -56,12 +56,12 @@ describe('la skill de las armas y las armaduras (SKD-2)', () => {
 
 	test('un arma y un escudo con su skill | los acepta', () => {
 		const { definiciones } = cargar(SKILLS, [
-			item('daga', { armaComp: { daño: { min: 1, max: 2 }, skill: 'armas_cortas' } }),
-			item('escudo', { armaduraComp: { ranura: 'manoSecundaria', skill: 'escudos' } }),
+			item('daga', { armaComp: { daño: { min: 1, max: 2 }, skill: 'short_blades' } }),
+			item('escudo', { armaduraComp: { ranura: 'manoSecundaria', skill: 'shields' } }),
 		]);
 
-		expect(definiciones[0].armaComp.skill).toBe('armas_cortas');
-		expect(definiciones[1].armaduraComp.skill).toBe('escudos');
+		expect(definiciones[0].armaComp.skill).toBe('short_blades');
+		expect(definiciones[1].armaduraComp.skill).toBe('shields');
 	});
 
 	test('un arma sin skill | error con el campo', () => {
@@ -75,13 +75,13 @@ describe('la skill de las armas y las armaduras (SKD-2)', () => {
 	});
 
 	test('un arma con una skill que no es de ataque | error que lo explica', () => {
-		expect(() => cargar(SKILLS, [item('daga', { armaComp: { daño: { min: 1, max: 2 }, skill: 'esquiva' } })]))
-			.toThrow(/items\.json: daga: armaComp\.skill: esquiva no es una skill de ataque/);
+		expect(() => cargar(SKILLS, [item('daga', { armaComp: { daño: { min: 1, max: 2 }, skill: 'dodge' } })]))
+			.toThrow(/items\.json: daga: armaComp\.skill: dodge no es una skill de ataque/);
 	});
 
 	test('una armadura con una skill de ataque | error que lo explica', () => {
-		expect(() => cargar(SKILLS, [item('escudo', { armaduraComp: { ranura: 'manoSecundaria', skill: 'armas_cortas' } })]))
-			.toThrow(/items\.json: escudo: armaduraComp\.skill: armas_cortas no es una skill de equipo/);
+		expect(() => cargar(SKILLS, [item('escudo', { armaduraComp: { ranura: 'manoSecundaria', skill: 'short_blades' } })]))
+			.toThrow(/items\.json: escudo: armaduraComp\.skill: short_blades no es una skill de equipo/);
 	});
 
 });
@@ -111,8 +111,8 @@ describe('los datos del juego (SKD-3, SKD-4)', () => {
 		const ids = RegistroDeSkills.todas().map(({ id }) => id);
 
 		expect(ids).toEqual(cargados.skills.map(({ id }) => id));
-		expect(ids).toEqual(['desarmado', 'armas_cortas', 'armas_largas', 'hachas', 'contundentes', 'lanzas', 'arcos', 'arrojar', 'escudos', 'esquiva', 'recoleccion', 'cerrajeria', 'sigilo', 'carpinteria', 'sastreria', 'cocina', 'herbolaria', 'herreria', 'elementos', 'vida', 'mente', 'tierra', 'sombra']);
-		expect(Object.isFrozen(RegistroDeSkills.obtener('esquiva').porNivel[0])).toBe(true);
+		expect(ids).toEqual(['unarmed', 'short_blades', 'long_blades', 'axes', 'blunt_weapons', 'spears', 'bows', 'throwing', 'shields', 'dodge', 'gathering', 'lockpicking', 'stealth', 'woodworking', 'tailoring', 'cooking', 'herbalism', 'smithing', 'elements', 'life', 'mind', 'earth', 'shadow']);
+		expect(Object.isFrozen(RegistroDeSkills.obtener('dodge').porNivel[0])).toBe(true);
 	});
 
 	test('una skill que no existe | Skill desconocida', () => {

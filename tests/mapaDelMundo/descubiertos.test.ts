@@ -30,7 +30,7 @@ beforeEach(() => {
 	RNG.setSemilla('chunks descubiertos');
 	Mapa.reiniciar();
 	EventManager.reiniciar();
-	jugador = EntidadFactory.crearEntidad('jugador');
+	jugador = EntidadFactory.crearEntidad('player');
 	jugador.visionComp.memoria = new Map();
 });
 

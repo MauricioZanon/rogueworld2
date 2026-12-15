@@ -75,12 +75,12 @@ beforeEach(() => {
 	EventManager.reiniciar();
 	for (let x = 0; x <= 20; x++) {
 		for (let y = 0; y <= 20; y++) {
-			poner(x, y, 'piso_tierra');
+			poner(x, y, 'dirt_floor');
 			tile(x, y).actor = null;
 		}
 	}
-	puerta = poner(10, 9, 'puerta_mausoleo_con_llave');
-	jugador = EntidadFactory.crearEntidad('jugador');
+	puerta = poner(10, 9, 'locked_mausoleum_door');
+	jugador = EntidadFactory.crearEntidad('player');
 	jugador.inventarioComp.items.length = 0;
 	tile(10, 10).actor = jugador;
 	calcularFOV(jugador);
@@ -95,50 +95,50 @@ afterEach(() => {
 describe('abrir y cerrar con la llave (CER-1 a CER-3, CER-7)', () => {
 
 	test('con la llave, abrirConLlave la deja cerrada sin llave y consume el turno; otro bump la abre', () => {
-		const llave = darle('llave_mausoleo');
+		const llave = darle('mausoleum_key');
 		const abiertas: EventosDeJuego['abrirConLlave'][] = [];
 		Eventos.suscribir('abrirConLlave', (datos) => abiertas.push(datos));
 
 		expect(llaveDe(jugador, puerta)).toBe(llave);
 		expect(Acciones.abrirConLlave(jugador, puerta)).toBe(true);
 
-		expect(puerta.terreno.id).toBe('puerta_mausoleo_cerrada');
+		expect(puerta.terreno.id).toBe('closed_mausoleum_door');
 		expect(abiertas).toEqual([{ actor: jugador, tile: puerta, llave, parte: 'terreno' }]);
 		expect(Acciones.bump(jugador, NORTE)).toBe(true);
-		expect(puerta.terreno.id).toBe('puerta_mausoleo_abierta');
+		expect(puerta.terreno.id).toBe('open_mausoleum_door');
 	});
 
 	test('bump contra la puerta con la llave le abre la cerradura (un turno)', () => {
-		darle('llave_mausoleo');
+		darle('mausoleum_key');
 
 		expect(Acciones.bump(jugador, NORTE)).toBe(true);
 
-		expect(puerta.terreno.id).toBe('puerta_mausoleo_cerrada');
+		expect(puerta.terreno.id).toBe('closed_mausoleum_door');
 	});
 
 	test('sin la llave, no hace nada y el motivo dice qué falta', () => {
 		expect(Acciones.abrirConLlave(jugador, puerta)).toBe(false);
 		expect(Acciones.bump(jugador, NORTE)).toBe(false);
 
-		expect(puerta.terreno.id).toBe('puerta_mausoleo_con_llave');
+		expect(puerta.terreno.id).toBe('locked_mausoleum_door');
 		expect(motivoParaNoAbrirConLlave(jugador, puerta)).toBe('It\'s locked. You need its key, or something to force it open, like a lockpick or a crowbar.');
 	});
 
 	test('con la puerta cerrada y la llave, cerrarConLlave la vuelve a cerrar con llave; sin la llave, el motivo nombra la llave', () => {
-		poner(10, 9, 'puerta_mausoleo_cerrada');
+		poner(10, 9, 'closed_mausoleum_door');
 
 		expect(buscarAccion(jugador, puerta, 'cerrarConLlave').motivo).toBe('You need the mausoleum key.');
 		expect(Acciones.cerrarConLlave(jugador, puerta)).toBe(false);
 
-		darle('llave_mausoleo');
+		darle('mausoleum_key');
 		expect(buscarAccion(jugador, puerta, 'cerrarConLlave').motivo).toBeUndefined();
 		expect(Acciones.cerrarConLlave(jugador, puerta)).toBe(true);
-		expect(puerta.terreno.id).toBe('puerta_mausoleo_con_llave');
+		expect(puerta.terreno.id).toBe('locked_mausoleum_door');
 	});
 
 	test('una puerta común no se cierra con llave', () => {
-		poner(10, 9, 'puerta_cerrada');
-		darle('llave_mausoleo');
+		poner(10, 9, 'closed_door');
+		darle('mausoleum_key');
 
 		expect(accionesPosibles(jugador, puerta).map(({ id }) => id)).not.toContain('cerrarConLlave');
 		expect(Acciones.cerrarConLlave(jugador, puerta)).toBe(false);
@@ -149,7 +149,7 @@ describe('abrir y cerrar con la llave (CER-1 a CER-3, CER-7)', () => {
 describe('forzar (CER-4, CER-5)', () => {
 
 	test('chanceDeForzar con DEX 10, una ganzúa de nivel 1 y dificultad 20 es 30 %; nunca baja de 5 % ni pasa de 95 %', () => {
-		darle('ganzua');
+		darle('lockpick');
 
 		expect(chanceDeForzar(jugador, puerta, 'ganzua')).toBeCloseTo(0.3);
 		Stats.agregarModificador(jugador, { fuente: 'prueba', nombre: 'torpe', stat: 'DEX', tipo: 'suma', valor: -9 });
@@ -160,7 +160,7 @@ describe('forzar (CER-4, CER-5)', () => {
 	});
 
 	test('con la pata de cabra, la chance sale de STR', () => {
-		darle('pata_de_cabra');
+		darle('crowbar');
 
 		expect(chanceDeForzar(jugador, puerta, 'palanca')).toBeCloseTo(0.3);
 		Stats.agregarModificador(jugador, { fuente: 'prueba', nombre: 'fuerte', stat: 'STR', tipo: 'suma', valor: 4 });
@@ -173,29 +173,29 @@ describe('forzar (CER-4, CER-5)', () => {
 	});
 
 	test('un intento con la ganzúa y la tirada a favor | la deja sin llave y practica cerrajería', () => {
-		darle('ganzua');
+		darle('lockpick');
 		jest.spyOn(RNG, 'getRandom').mockReturnValueOnce(0.1);
 
 		expect(intentarForzar(jugador, puerta, 'ganzua')).toBe(true);
 
-		expect(puerta.terreno.id).toBe('puerta_mausoleo_cerrada');
+		expect(puerta.terreno.id).toBe('closed_mausoleum_door');
 		expect(Skills.experiencia(jugador, IDS_SKILLS.cerrajeria)).toBeGreaterThan(0);
 		expect(forzados).toEqual([{ actor: jugador, tile: puerta, metodo: 'ganzua', exito: true, rompioLaGanzua: false, parte: 'terreno' }]);
 	});
 
 	test('un intento fallido con la tirada de romper a favor | gasta una ganzúa', () => {
-		darle('ganzua', 3);
+		darle('lockpick', 3);
 		jest.spyOn(RNG, 'getRandom').mockReturnValueOnce(0.9).mockReturnValueOnce(0.1);
 
 		expect(intentarForzar(jugador, puerta, 'ganzua')).toBe(false);
 
-		expect(puerta.terreno.id).toBe('puerta_mausoleo_con_llave');
-		expect(cuantas('ganzua')).toBe(2);
+		expect(puerta.terreno.id).toBe('locked_mausoleum_door');
+		expect(cuantas('lockpick')).toBe(2);
 		expect(forzados[0]).toMatchObject({ exito: false, rompioLaGanzua: true });
 	});
 
 	test('la actividad con la tirada a favor | dura un intento de 30 s y la deja sin llave', () => {
-		darle('ganzua');
+		darle('lockpick');
 		jest.spyOn(RNG, 'getRandom').mockReturnValue(0.1);
 		const antes = Tiempo.obtenerTranscurrido();
 
@@ -203,14 +203,14 @@ describe('forzar (CER-4, CER-5)', () => {
 		expect(jugador.actividad).toMatchObject({ id: 'forzar', metodo: 'ganzua', duracion: TIEMPO_CON_GANZUA });
 		avanzarMientrasHaga();
 
-		expect(puerta.terreno.id).toBe('puerta_mausoleo_cerrada');
+		expect(puerta.terreno.id).toBe('closed_mausoleum_door');
 		expect(jugador.actividad).toBeUndefined();
 		expect(Tiempo.obtenerTranscurrido() - antes).toBeGreaterThanOrEqual(TIEMPO_CON_GANZUA);
 		expect(Tiempo.obtenerTranscurrido() - antes).toBeLessThan(TIEMPO_CON_GANZUA + 2000);
 	});
 
 	test('la actividad con la tirada en contra | sigue intentando; sin ganzúas, se pausa', () => {
-		darle('ganzua');
+		darle('lockpick');
 		// Con la chance en el mínimo (5 %), 0.1 falla y rompe la ganzúa.
 		Stats.agregarModificador(jugador, { fuente: 'prueba', nombre: 'torpe', stat: 'DEX', tipo: 'suma', valor: -9 });
 		jest.spyOn(RNG, 'getRandom').mockReturnValue(0.1);
@@ -218,13 +218,13 @@ describe('forzar (CER-4, CER-5)', () => {
 		hacer('forzarCerradura');
 		avanzarMientrasHaga();
 
-		expect(puerta.terreno.id).toBe('puerta_mausoleo_con_llave');
-		expect(cuantas('ganzua')).toBe(0);
+		expect(puerta.terreno.id).toBe('locked_mausoleum_door');
+		expect(cuantas('lockpick')).toBe(0);
 		expect(jugador.actividad?.pausa).toBe('You need something to pick the lock with, like a lockpick.');
 	});
 
 	test('con varias ganzúas y la tirada en contra | reintenta solo: cada intento falla y gasta una', () => {
-		darle('ganzua', 3);
+		darle('lockpick', 3);
 		Stats.agregarModificador(jugador, { fuente: 'prueba', nombre: 'torpe', stat: 'DEX', tipo: 'suma', valor: -9 });
 		jest.spyOn(RNG, 'getRandom').mockReturnValue(0.1);
 
@@ -232,12 +232,12 @@ describe('forzar (CER-4, CER-5)', () => {
 		avanzarMientrasHaga();
 
 		expect(forzados).toHaveLength(3);
-		expect(cuantas('ganzua')).toBe(0);
+		expect(cuantas('lockpick')).toBe(0);
 	});
 
 	test('con la pata de cabra | la deja como una puerta común, que ya no se cierra con llave, y cada intento hace ruido', () => {
-		darle('pata_de_cabra');
-		darle('llave_mausoleo');
+		darle('crowbar');
+		darle('mausoleum_key');
 		const ruidos: EventosDeJuego['ruido'][] = [];
 		Eventos.suscribir('ruido', (datos) => ruidos.push(datos));
 		jest.spyOn(RNG, 'getRandom').mockReturnValue(0.1);
@@ -246,14 +246,14 @@ describe('forzar (CER-4, CER-5)', () => {
 		expect(jugador.actividad).toMatchObject({ metodo: 'palanca', duracion: TIEMPO_CON_PALANCA });
 		avanzarMientrasHaga();
 
-		expect(puerta.terreno.id).toBe('puerta_cerrada');
+		expect(puerta.terreno.id).toBe('closed_door');
 		expect(ruidos).toHaveLength(1);
 		expect(ruidos[0]).toMatchObject({ tile: puerta, actor: jugador });
 		expect(accionesPosibles(jugador, puerta).map(({ id }) => id)).not.toContain('cerrarConLlave');
 	});
 
 	test('guardar y cargar a mitad de un intento conserva la actividad con su progreso, y termina igual', () => {
-		darle('ganzua');
+		darle('lockpick');
 		hacer('forzarCerradura');
 		for (let i = 0; i < 10; i++) EventManager.avanzar({ pasosDeActividad: 1 });
 		const guardado = JSON.parse(JSON.stringify(serializar(jugador)));
@@ -278,13 +278,13 @@ describe('accionesPosibles en una puerta con llave (CER-6)', () => {
 	});
 
 	test('con la llave | abrir con la llave es la acción por defecto', () => {
-		darle('llave_mausoleo');
+		darle('mausoleum_key');
 
 		expect(accionPorDefecto(accionesPosibles(jugador, puerta))?.id).toBe('abrirConLlave');
 	});
 
 	test('con una ganzúa | forzar está disponible pero nunca es la acción por defecto, y empezar no consume el turno', () => {
-		darle('ganzua');
+		darle('lockpick');
 		const acciones = accionesPosibles(jugador, puerta);
 
 		expect(acciones.find(({ id }) => id === 'forzarCerradura')?.motivo).toBeUndefined();
@@ -292,7 +292,7 @@ describe('accionesPosibles en una puerta con llave (CER-6)', () => {
 	});
 
 	test('lejos | todo bloqueado por la distancia', () => {
-		darle('llave_mausoleo');
+		darle('mausoleum_key');
 		tile(10, 10).actor = null;
 		tile(10, 14).actor = jugador;
 		calcularFOV(jugador);
@@ -306,8 +306,8 @@ describe('trancas (TRA-1 a TRA-3)', () => {
 
 	beforeEach(() => {
 		// La puerta en una pared: no se puede dar la vuelta.
-		for (let x = 0; x <= 20; x++) poner(x, 9, 'pared_tierra');
-		poner(10, 9, 'puerta_trabada_norte');
+		for (let x = 0; x <= 20; x++) poner(x, 9, 'dirt_wall');
+		poner(10, 9, 'barred_door_north');
 		calcularFOV(jugador);
 	});
 
@@ -322,7 +322,7 @@ describe('trancas (TRA-1 a TRA-3)', () => {
 		expect(Acciones.destrabar(jugador, puerta)).toBe(false);
 		expect(Acciones.bump(jugador, NORTE)).toBe(false);
 
-		expect(puerta.terreno.id).toBe('puerta_trabada_norte');
+		expect(puerta.terreno.id).toBe('barred_door_north');
 		expect(buscarAccion(jugador, puerta, 'destrabar').motivo).toBe('It\'s barred from the other side.');
 		expect(accionPorDefecto(accionesPosibles(jugador, puerta))).toBeNull();
 	});
@@ -337,7 +337,7 @@ describe('trancas (TRA-1 a TRA-3)', () => {
 		expect(accionPorDefecto(accionesPosibles(jugador, puerta))?.id).toBe('destrabar');
 		expect(Acciones.bump(jugador, SUDESTE)).toBe(true);
 
-		expect(puerta.terreno.id).toBe('puerta_cerrada');
+		expect(puerta.terreno.id).toBe('closed_door');
 		expect(destrabadas).toEqual([{ actor: jugador, tile: puerta }]);
 	});
 

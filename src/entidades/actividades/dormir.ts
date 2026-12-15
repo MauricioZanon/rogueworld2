@@ -27,7 +27,7 @@ const MS_POR_MINUTO = 60_000;
 
 /** Cuántos minutos de cansancio baja por minuto dormido donde está (en la superficie, menos; en una cama, más). */
 function recuperacionPorMinuto(actor: Entidad): number {
-	const { porMinutoDurmiendo } = Necesidades.obtener('cansancio');
+	const { porMinutoDurmiendo } = Necesidades.obtener('fatigue');
 	const ritmo = Math.max(0, -(porMinutoDurmiendo ?? 0));
 	return ritmo * Necesidades.eficaciaDelDescanso(actor);
 }
@@ -50,15 +50,15 @@ export const DORMIR: DefinicionDeActividad = {
 	verbo: 'sleep',
 	gerundio: 'Sleeping',
 	motivoParaNoHacer: (actor) => {
-		const cansancio = Necesidades.carencia(actor, 'cansancio');
+		const cansancio = Necesidades.carencia(actor, 'fatigue');
 		if (cansancio === undefined) return 'You don\'t need to sleep.';
 		if (cansancio < CANSANCIO_PARA_DORMIR) return 'You aren\'t tired enough to sleep.';
 		return motivoPorLosEfectos(actor);
 	},
-	terminada: (actor) => (Necesidades.carencia(actor, 'cansancio') ?? 0) <= 0,
+	terminada: (actor) => (Necesidades.carencia(actor, 'fatigue') ?? 0) <= 0,
 	progreso: (actor, actividad): Progreso => {
 		const ritmo = recuperacionPorMinuto(actor);
-		const cansancio = Necesidades.carencia(actor, 'cansancio') ?? 0;
+		const cansancio = Necesidades.carencia(actor, 'fatigue') ?? 0;
 		const restante = ritmo > 0 ? (cansancio / ritmo) * MS_POR_MINUTO : 0;
 		const total = actividad.transcurrido + restante;
 		return { tipo: 'tiempo', fraccion: total > 0 ? actividad.transcurrido / total : 1, transcurrido: actividad.transcurrido, total };

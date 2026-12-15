@@ -27,7 +27,7 @@ export type TipoDeTiempo = {
 	luz: number,
 	/** Apaga el fuego: no se propaga, se gasta más rápido y no se puede prender. */
 	apagaElFuego: boolean,
-	/** Moja a quien está al aire libre (el efecto `mojado`). */
+	/** Moja a quien está al aire libre (el efecto `wet`). */
 	moja: boolean,
 	/** Multiplica el costo de moverse. */
 	movimiento: number,

@@ -84,7 +84,7 @@ beforeEach(() => {
 	usarLuzNatural(() => 1);
 	excavarArea(0, 0, 10, 8);
 	EventManager.reiniciar();
-	jugador = EntidadFactory.crearEntidad('jugador');
+	jugador = EntidadFactory.crearEntidad('player');
 	tile(4, 4).actor = jugador;
 	useStore.getState().usarComoPlayer(jugador);
 	useStore.setState({ mirada: null, accionPendiente: null, apuntado: null, ventana: null, tooltip: null, mensajesConsola: [], partidaTerminada: false });
@@ -297,9 +297,9 @@ describe('el golpe a traición en el menú (SIGI-5)', () => {
 	});
 
 	test('el disparo muestra la chance con la esquiva en 0', () => {
-		const arco = EntidadFactory.crearItem('arco_corto');
+		const arco = EntidadFactory.crearItem('short_bow');
 		agregarAlInventario(jugador, arco);
-		agregarAlInventario(jugador, EntidadFactory.crearItem('flecha', 5));
+		agregarAlInventario(jugador, EntidadFactory.crearItem('arrow', 5));
 		ponerEquipo(jugador, arco);
 		const goblin = quietoEn('goblin', 9, 4);
 		const textoDelDisparo = (): string => accionesPosibles(jugador, tile(9, 4)).find(({ id }) => id === 'disparar').texto;

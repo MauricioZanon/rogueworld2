@@ -55,13 +55,13 @@ beforeEach(() => {
 	Mapa.reiniciar();
 	for (let x = 0; x <= 12; x++) {
 		for (let y = 0; y <= 6; y++) {
-			tile(x, y).terreno = EntidadFactory.obtenerDefinicion('piso_tierra');
+			tile(x, y).terreno = EntidadFactory.obtenerDefinicion('dirt_floor');
 			tile(x, y).actor = null;
 		}
 	}
 	EventManager.reiniciar();
 	Eventos.reiniciar();
-	jugador = EntidadFactory.crearEntidad('jugador');
+	jugador = EntidadFactory.crearEntidad('player');
 	tile(1, 1).actor = jugador;
 	goblin = EntidadFactory.crearEntidad('goblin');
 	tile(5, 1).actor = goblin;
@@ -79,8 +79,8 @@ describe('el tooltip con un arma a distancia (DII-1)', () => {
 	beforeEach(() => registrarMovimientoDelPuntero());
 
 	test('con el arco, sobre un goblin lejano | anticipa el disparo y tiene la trayectoria', () => {
-		ponerEquipo(jugador, EntidadFactory.crearItem('arco_corto'));
-		darle('flecha', 10);
+		ponerEquipo(jugador, EntidadFactory.crearItem('short_bow'));
+		darle('arrow', 10);
 
 		sincronizarTooltip({ tile: tile(5, 1), punto: PUNTO });
 
@@ -139,18 +139,18 @@ describe('el sidebar (DII-2, DII-6)', () => {
 	test('el disparo del arma | Ranged 3–7 (10 arrows), sin flechas (no arrows) y sin arco, nada', () => {
 		expect(resumenDeCombate(jugador).distancia).toBeUndefined();
 
-		ponerEquipo(jugador, EntidadFactory.crearItem('arco_corto'));
+		ponerEquipo(jugador, EntidadFactory.crearItem('short_bow'));
 
 		expect(resumenDeCombate(jugador).distancia).toBe('Ranged 3–7 (no arrows)');
 
-		darle('flecha', 10);
+		darle('arrow', 10);
 
 		expect(resumenDeCombate(jugador).distancia).toBe('Ranged 3–7 (10 arrows)');
 	});
 
 	test('la ventana de equipo muestra el disparo', () => {
-		ponerEquipo(jugador, EntidadFactory.crearItem('arco_corto'));
-		darle('flecha', 10);
+		ponerEquipo(jugador, EntidadFactory.crearItem('short_bow'));
+		darle('arrow', 10);
 		render(<MemoryRouter><CapaDeVentanas /></MemoryRouter>);
 
 		act(() => useStore.getState().setVentana({ tipo: 'equipo' }));
@@ -166,8 +166,8 @@ describe('la consola (DII-3)', () => {
 	let piedra: Item;
 
 	beforeEach(() => {
-		esqueleto = EntidadFactory.crearEntidad('esqueleto');
-		piedra = EntidadFactory.crearItem('piedra');
+		esqueleto = EntidadFactory.crearEntidad('skeleton');
+		piedra = EntidadFactory.crearItem('stone');
 	});
 
 	test.each([
@@ -220,7 +220,7 @@ describe('el inventario (DII-4)', () => {
 	}
 
 	test('t | la cota de malla, deshabilitada con el motivo', () => {
-		darle('cota_malla');
+		darle('chain_mail');
 		renderizar();
 
 		fireEvent.keyDown(window, { key: 't', code: '' });
@@ -232,7 +232,7 @@ describe('el inventario (DII-4)', () => {
 	});
 
 	test('Throw en el modo ver | entra en el modo apuntar con ese item', () => {
-		darle('piedra', 3);
+		darle('stone', 3);
 		renderizar();
 
 		fireEvent.keyDown(window, { key: 'i', code: '' });
@@ -248,9 +248,9 @@ describe('el inventario (DII-4)', () => {
 describe('la descripción de los items (DII-5)', () => {
 
 	test('el arco y la piedra', () => {
-		expect(describirItem(EntidadFactory.crearItem('arco_corto'))).toContain('Ranged: damage 3–7, range 8, shoots arrows.');
-		expect(describirItem(EntidadFactory.crearItem('piedra'))).toContain('Thrown: damage 1–3.');
-		expect(describirItem(EntidadFactory.crearItem('arco_corto'))).toContain('Skill: bows.');
+		expect(describirItem(EntidadFactory.crearItem('short_bow'))).toContain('Ranged: damage 3–7, range 8, shoots arrows.');
+		expect(describirItem(EntidadFactory.crearItem('stone'))).toContain('Thrown: damage 1–3.');
+		expect(describirItem(EntidadFactory.crearItem('short_bow'))).toContain('Skill: bows.');
 	});
 
 });
@@ -267,8 +267,8 @@ describe('la barra (DII-7)', () => {
 	});
 
 	test('con el arco y flechas | Fire habilitado', () => {
-		ponerEquipo(jugador, EntidadFactory.crearItem('arco_corto'));
-		darle('flecha', 2);
+		ponerEquipo(jugador, EntidadFactory.crearItem('short_bow'));
+		darle('arrow', 2);
 
 		expect(motivosDelMenuDeAcciones().disparar).toBeUndefined();
 	});

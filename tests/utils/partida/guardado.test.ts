@@ -30,7 +30,7 @@ function en(cx: number, cy: number, cz = 0, tx = 12, ty = 12): PosicionLocal {
 
 function colocar(entidad: Entidad, posicion: PosicionLocal): void {
 	const tile = Mapa.obtenerTile(posicion);
-	tile.terreno = EntidadFactory.obtenerDefinicion('piso_tierra');
+	tile.terreno = EntidadFactory.obtenerDefinicion('dirt_floor');
 	tile.feature = null;
 	tile.actor = null;
 	tile.actor = entidad;
@@ -121,7 +121,7 @@ describe('cargar y seguir jugando (EST-6)', () => {
 				if (elTile.actor) continue;
 				elTile.feature = null;
 				const distancia = Math.max(Math.abs(dx), Math.abs(dy));
-				elTile.terreno = EntidadFactory.obtenerDefinicion(distancia >= 2 ? 'piso_pasto' : 'piso_tierra');
+				elTile.terreno = EntidadFactory.obtenerDefinicion(distancia >= 2 ? 'grass_floor' : 'dirt_floor');
 			}
 		}
 		Fuego.prender(Mapa.obtenerTile(obtenerLocal({ x: centro.x + 3, y: centro.y, z: centro.z })));
@@ -141,11 +141,11 @@ describe('cargar y seguir jugando (EST-6)', () => {
 
 	test('sin fuegos | el guardado no los menciona; una partida nueva no tiene ninguno', () => {
 		const deAntes = Mapa.obtenerTile(en(0, 0, 1));
-		deAntes.terreno = EntidadFactory.obtenerDefinicion('piso_pasto');
+		deAntes.terreno = EntidadFactory.obtenerDefinicion('grass_floor');
 		Fuego.prender(deAntes);
 		partidaEnLaCueva();
 		expect(Fuego.capturar().fuegos).toEqual([]);
-		expect(capturarPartida()).not.toHaveProperty('fuego');
+		expect(capturarPartida()).not.toHaveProperty('fire');
 	});
 
 	test('cargar | el jugador está en su tile, en la cola, con el FOV calculado', () => {
@@ -186,7 +186,7 @@ describe('el reloj, el turno y los ids (EST-1)', () => {
 		const hora = Tiempo.obtenerHora();
 		const turno = EventManager.obtenerTurnoActual();
 		// Un id que ya no está en ningún actor ni item (como el de un item que se juntó con otra pila).
-		EntidadFactory.crearItem('piedra');
+		EntidadFactory.crearItem('stone');
 		const siguiente = ContadorDeInstancias.obtenerSiguiente();
 		const guardado = guardarComoTexto();
 		comenzarNuevaPartida();
@@ -197,7 +197,7 @@ describe('el reloj, el turno y los ids (EST-1)', () => {
 		expect(Tiempo.obtenerTranscurrido()).toBe(transcurrido);
 		expect(Tiempo.obtenerHora()).toBe(hora);
 		expect(EventManager.obtenerTurnoActual()).toBe(turno);
-		expect(EntidadFactory.crearItem('piedra').idInstancia).toBe(siguiente);
+		expect(EntidadFactory.crearItem('stone').idInstancia).toBe(siguiente);
 	});
 
 });
@@ -237,9 +237,9 @@ describe('los chunks modificados (EST-2, EST-3)', () => {
 		const actor = Mapa.obtenerChunk({ cx: 3, cy: 0, cz: 0 });
 		[terreno, feature, items, actor].forEach((chunk) => expect(chunk.modificado).toBe(false));
 
-		Mapa.obtenerTile(en(0, 0)).terreno = EntidadFactory.obtenerDefinicion('piso_madera');
-		Mapa.obtenerTile(en(1, 0)).feature = EntidadFactory.obtenerDefinicion('tumba');
-		Mapa.obtenerTile(en(2, 0)).agregarItem(EntidadFactory.crearItem('piedra'));
+		Mapa.obtenerTile(en(0, 0)).terreno = EntidadFactory.obtenerDefinicion('wooden_floor');
+		Mapa.obtenerTile(en(1, 0)).feature = EntidadFactory.obtenerDefinicion('grave');
+		Mapa.obtenerTile(en(2, 0)).agregarItem(EntidadFactory.crearItem('stone'));
 		const tileDelActor = Mapa.obtenerTile(en(3, 0));
 		tileDelActor.actor = EntidadFactory.crearEntidad('goblin');
 		tileDelActor.actor = null;
@@ -251,30 +251,30 @@ describe('los chunks modificados (EST-2, EST-3)', () => {
 	});
 
 	test('un tile excavado, una puerta abierta, una feature y una pila en el piso | se guardan y se cargan; los demás tiles no se guardan', () => {
-		const jugador = EntidadFactory.crearEntidad('jugador');
+		const jugador = EntidadFactory.crearEntidad('player');
 		colocar(jugador, en(0, 0));
 		const excavado = Mapa.obtenerTile(en(0, 0, 0, 3, 3));
-		excavado.terreno = EntidadFactory.obtenerDefinicion('piso_piedra');
+		excavado.terreno = EntidadFactory.obtenerDefinicion('stone_floor');
 		const puerta = Mapa.obtenerTile(en(0, 0, 0, 4, 3));
-		puerta.terreno = EntidadFactory.obtenerDefinicion('puerta_abierta');
+		puerta.terreno = EntidadFactory.obtenerDefinicion('open_door');
 		const conFeature = Mapa.obtenerTile(en(0, 0, 0, 5, 3));
-		conFeature.feature = EntidadFactory.obtenerDefinicion('tumba');
+		conFeature.feature = EntidadFactory.obtenerDefinicion('grave');
 		const conItems = Mapa.obtenerTile(en(0, 0, 0, 6, 3));
-		conItems.agregarItem(EntidadFactory.crearItem('espada_corta'));
-		conItems.agregarItem(EntidadFactory.crearItem('flecha', 12));
+		conItems.agregarItem(EntidadFactory.crearItem('short_sword'));
+		conItems.agregarItem(EntidadFactory.crearItem('arrow', 12));
 		const ids = conItems.items.map((item) => item.idInstancia);
 		const guardado = guardarComoTexto();
 		const datos: PartidaGuardada = JSON.parse(guardado);
 
 		cargarTexto(guardado);
 
-		expect(Mapa.obtenerTile(excavado.posicion).terreno.id).toBe('piso_piedra');
-		expect(Mapa.obtenerTile(puerta.posicion).terreno.id).toBe('puerta_abierta');
-		expect(Mapa.obtenerTile(conFeature.posicion).feature.id).toBe('tumba');
+		expect(Mapa.obtenerTile(excavado.posicion).terreno.id).toBe('stone_floor');
+		expect(Mapa.obtenerTile(puerta.posicion).terreno.id).toBe('open_door');
+		expect(Mapa.obtenerTile(conFeature.posicion).feature.id).toBe('grave');
 		const items = Mapa.obtenerTile(conItems.posicion).items;
 		expect(items.map((item) => [item.idDefinicion, item.cantidad, item.idInstancia])).toEqual([
-			['espada_corta', 1, ids[0]],
-			['flecha', 12, ids[1]],
+			['short_sword', 1, ids[0]],
+			['arrow', 12, ids[1]],
 		]);
 		// El tile del jugador se cambió a piso de tierra (`colocar`) si no lo era: puede estar o no.
 		const posiciones = datos.chunks.flatMap((chunk) => chunk.tiles.map(({ tx, ty }) => `${ tx },${ ty }`));
@@ -282,24 +282,24 @@ describe('los chunks modificados (EST-2, EST-3)', () => {
 		expect(posiciones.filter((p) => !['3,3', '4,3', '5,3', '6,3', '12,12'].includes(p))).toEqual([]);
 		const tileConItems = datos.chunks[0].tiles.find(({ tx, ty }) => tx === 6 && ty === 3);
 		expect(tileConItems).toEqual({ tx: 6, ty: 3, items: [
-			{ definicion: 'espada_corta', idInstancia: ids[0] },
-			{ definicion: 'flecha', idInstancia: ids[1], cantidad: 12 },
+			{ definicion: 'short_sword', idInstancia: ids[0] },
+			{ definicion: 'arrow', idInstancia: ids[1], cantidad: 12 },
 		] });
 	});
 
 	test('una baya en el piso y un pan en el inventario | conservan cuándo se pudren (POD-3 de heridas-y-enfermedades)', () => {
 		Tiempo.reiniciar();
-		const jugador = EntidadFactory.crearEntidad('jugador');
+		const jugador = EntidadFactory.crearEntidad('player');
 		colocar(jugador, en(0, 0));
 		Tiempo.avanzar(3 * 60 * MINUTO);
 		const piso = Mapa.obtenerTile(en(0, 0, 0, 6, 3));
-		const baya = piso.agregarItem(EntidadFactory.crearItem('baya', 4));
-		const pan = jugador.inventarioComp.items.find((item) => item.id === 'pan');
+		const baya = piso.agregarItem(EntidadFactory.crearItem('berry', 4));
+		const pan = jugador.inventarioComp.items.find((item) => item.id === 'bread');
 		const [vencePan, venceBaya] = [pan.vence, baya.vence];
 
 		const cargado = cargarTexto(guardarComoTexto());
 
-		expect(cargado.inventarioComp.items.find((item) => item.id === 'pan').vence).toBe(vencePan);
+		expect(cargado.inventarioComp.items.find((item) => item.id === 'bread').vence).toBe(vencePan);
 		expect(Mapa.obtenerTile(piso.posicion).items[0].vence).toBe(venceBaya);
 		expect(Tiempo.obtenerTranscurrido()).toBe(3 * 60 * MINUTO);
 	});
@@ -308,31 +308,31 @@ describe('los chunks modificados (EST-2, EST-3)', () => {
 		Mapa.obtenerChunk({ cx: 5, cy: 5, cz: 0 });
 		const tile = Mapa.obtenerTile(en(6, 5));
 		const original = tile.terreno;
-		tile.terreno = EntidadFactory.obtenerDefinicion('piso_madera');
+		tile.terreno = EntidadFactory.obtenerDefinicion('wooden_floor');
 		tile.terreno = original;
 		const pila = Mapa.obtenerTile(en(7, 5));
-		pila.agregarItem(EntidadFactory.crearItem('piedra'));
+		pila.agregarItem(EntidadFactory.crearItem('stone'));
 		pila.quitarItem(pila.items[0]);
 
 		expect(serializarChunks()).toEqual([]);
 	});
 
 	test('una feature puesta | se guarda solo la feature', () => {
-		Mapa.obtenerTile(en(0, 0, 0, 1, 1)).feature = EntidadFactory.obtenerDefinicion('tumba');
+		Mapa.obtenerTile(en(0, 0, 0, 1, 1)).feature = EntidadFactory.obtenerDefinicion('grave');
 
-		expect(serializarChunks()).toEqual([{ cx: 0, cy: 0, cz: 0, tiles: [{ tx: 1, ty: 1, feature: 'tumba' }] }]);
+		expect(serializarChunks()).toEqual([{ cx: 0, cy: 0, cz: 0, tiles: [{ tx: 1, ty: 1, feature: 'grave' }] }]);
 	});
 
 	test('los chunks guardados | en un orden que no depende del orden en que se generaron', () => {
-		Mapa.obtenerTile(en(2, 0)).feature = EntidadFactory.obtenerDefinicion('tumba');
-		Mapa.obtenerTile(en(-1, 0)).feature = EntidadFactory.obtenerDefinicion('tumba');
-		Mapa.obtenerTile(en(0, 0, 1)).feature = EntidadFactory.obtenerDefinicion('tumba');
+		Mapa.obtenerTile(en(2, 0)).feature = EntidadFactory.obtenerDefinicion('grave');
+		Mapa.obtenerTile(en(-1, 0)).feature = EntidadFactory.obtenerDefinicion('grave');
+		Mapa.obtenerTile(en(0, 0, 1)).feature = EntidadFactory.obtenerDefinicion('grave');
 		const orden = serializarChunks().map(({ cx, cy, cz }) => toString({ cx, cy, cz }));
 
 		Mapa.reiniciar();
-		Mapa.obtenerTile(en(0, 0, 1)).feature = EntidadFactory.obtenerDefinicion('tumba');
-		Mapa.obtenerTile(en(-1, 0)).feature = EntidadFactory.obtenerDefinicion('tumba');
-		Mapa.obtenerTile(en(2, 0)).feature = EntidadFactory.obtenerDefinicion('tumba');
+		Mapa.obtenerTile(en(0, 0, 1)).feature = EntidadFactory.obtenerDefinicion('grave');
+		Mapa.obtenerTile(en(-1, 0)).feature = EntidadFactory.obtenerDefinicion('grave');
+		Mapa.obtenerTile(en(2, 0)).feature = EntidadFactory.obtenerDefinicion('grave');
 
 		expect(serializarChunks().map(({ cx, cy, cz }) => toString({ cx, cy, cz }))).toEqual(orden);
 	});
@@ -348,7 +348,7 @@ describe('EventManager.restaurar (EST-5)', () => {
 	});
 
 	test('un goblin cerca y otro lejos | el cercano en la cola y el lejano dormido, con su turno; al acercarse, el dormido se pone al día', () => {
-		const jugador = EntidadFactory.crearEntidad('jugador');
+		const jugador = EntidadFactory.crearEntidad('player');
 		const cerca = EntidadFactory.crearEntidad('goblin');
 		const lejos = EntidadFactory.crearEntidad('goblin');
 		colocar(jugador, en(0, 0));
@@ -401,7 +401,7 @@ describe('datos que no sirven (EST-7)', () => {
 
 	test('sin actores o sin jugador | error', () => {
 		esperarErrorYPartidaVacia({ ...guardado, actores: undefined }, /actores/);
-		esperarErrorYPartidaVacia({ ...guardado, actores: guardado.actores.filter((actor) => actor.definicion !== 'jugador') }, /player/);
+		esperarErrorYPartidaVacia({ ...guardado, actores: guardado.actores.filter((actor) => actor.definicion !== 'player') }, /player/);
 	});
 
 	test('un actor de una definición que no existe | error que nombra el actor', () => {
@@ -445,29 +445,29 @@ describe('recolectar (spec herramientas-y-recoleccion)', () => {
 		const jugador = useStore.getState().player;
 		const arbol = Mapa.obtenerTile(en(0, 0, 0, 13, 12));
 		arbol.feature = null;
-		arbol.terreno = EntidadFactory.obtenerDefinicion('arbol');
-		agregarAlInventario(jugador, EntidadFactory.crearItem('hacha'));
+		arbol.terreno = EntidadFactory.obtenerDefinicion('tree');
+		agregarAlInventario(jugador, EntidadFactory.crearItem('axe'));
 		EventManager.avanzar();
 		EventManager.accionDelJugador((actor) => ejecutarAccion(actor, arbol, 'recolectar') && false);
 		for (let i = 0; i < 3; i++) EventManager.avanzar({ pasosDeActividad: 20 });
 		Actividades.detener(jugador);
 		const guardado = guardarComoTexto();
 		retomarYTerminar(jugador);
-		expect(arbol.terreno.id).toBe('piso_pasto');
+		expect(arbol.terreno.id).toBe('grass_floor');
 		const sinGuardar = foto();
 		const despuesDeTalar = guardarComoTexto();
 
 		RNG.setSemilla('otra');
 		comenzarNuevaPartida();
 		const cargado = cargarTexto(guardado);
-		expect(cargado.actividad).toMatchObject({ id: 'recolectar', parte: 'terreno', recurso: 'arbol', pausa: 'you stopped' });
+		expect(cargado.actividad).toMatchObject({ id: 'recolectar', parte: 'terreno', recurso: 'tree', pausa: 'you stopped' });
 		retomarYTerminar(cargado);
 
 		expect(foto()).toEqual(sinGuardar);
 
 		comenzarNuevaPartida();
 		cargarTexto(despuesDeTalar);
-		expect(Mapa.obtenerTile(en(0, 0, 0, 13, 12)).terreno.id).toBe('piso_pasto');
+		expect(Mapa.obtenerTile(en(0, 0, 0, 13, 12)).terreno.id).toBe('grass_floor');
 	});
 
 });

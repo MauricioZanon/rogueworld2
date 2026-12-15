@@ -29,7 +29,7 @@ function terreno(x: number, y: number, id: IdEntidad): void {
 function excavarArea(x0: number, y0: number, x1: number, y1: number): void {
 	for (let x = x0; x <= x1; x++) {
 		for (let y = y0; y <= y1; y++) {
-			terreno(x, y, 'piso_tierra');
+			terreno(x, y, 'dirt_floor');
 			tile(x, y).actor = null;
 		}
 	}
@@ -42,7 +42,7 @@ beforeEach(() => {
 	Mapa.reiniciar();
 	EventManager.reiniciar();
 	excavarArea(0, 0, 10, 10);
-	jugador = EntidadFactory.crearEntidad('jugador');
+	jugador = EntidadFactory.crearEntidad('player');
 	tile(1, 1).actor = jugador;
 });
 
@@ -56,14 +56,14 @@ function costoDe(accion: (jugador: Entidad) => boolean): number {
 describe('los datos del agua (AGUA-2)', () => {
 
 	test('el agua poco profunda es transitable y cuesta el doble', () => {
-		const agua = EntidadFactory.obtenerDefinicion('agua_poco_profunda');
+		const agua = EntidadFactory.obtenerDefinicion('shallow_water');
 
 		expect(agua.flags.has('INTRANSITABLE')).toBe(false);
 		expect(agua.costoMovimiento).toBe(2);
 	});
 
 	test('el agua profunda es intransitable pero no opaca', () => {
-		const agua = EntidadFactory.obtenerDefinicion('agua_profunda');
+		const agua = EntidadFactory.obtenerDefinicion('deep_water');
 
 		expect(agua.flags.has('INTRANSITABLE')).toBe(true);
 		expect(agua.flags.has('OPACO')).toBe(false);
@@ -74,13 +74,13 @@ describe('los datos del agua (AGUA-2)', () => {
 describe('el costo de moverse (AGUA-3)', () => {
 
 	test('avanzar a agua poco profunda | el próximo turno llega el doble de tarde que avanzando a tierra', () => {
-		terreno(2, 1, 'agua_poco_profunda');
+		terreno(2, 1, 'shallow_water');
 		RNG.setSemilla('mismo costo');
 		const enAgua = costoDe((j) => Acciones.bump(j, ESTE));
 
 		tile(2, 1).actor = null;
 		tile(1, 1).actor = jugador;
-		terreno(2, 1, 'piso_tierra');
+		terreno(2, 1, 'dirt_floor');
 		RNG.setSemilla('mismo costo');
 		const enTierra = costoDe((j) => Acciones.bump(j, ESTE));
 
@@ -88,7 +88,7 @@ describe('el costo de moverse (AGUA-3)', () => {
 	});
 
 	test('después de un paso en el agua, un paso en tierra | vuelve a costar lo normal', () => {
-		terreno(2, 1, 'agua_poco_profunda');
+		terreno(2, 1, 'shallow_water');
 		costoDe((j) => Acciones.bump(j, ESTE));
 
 		const costo = costoDe((j) => Acciones.bump(j, ESTE));
@@ -98,7 +98,7 @@ describe('el costo de moverse (AGUA-3)', () => {
 	});
 
 	test('atacar desde el agua | cuesta lo normal', () => {
-		terreno(2, 1, 'agua_poco_profunda');
+		terreno(2, 1, 'shallow_water');
 		costoDe((j) => Acciones.bump(j, ESTE));
 		const goblin = EntidadFactory.crearEntidad('goblin');
 		tile(3, 1).actor = goblin;
@@ -117,7 +117,7 @@ describe('el costo de moverse (AGUA-3)', () => {
 	});
 
 	test('el multiplicador vuelve a 1 al reprogramar', () => {
-		terreno(2, 1, 'agua_poco_profunda');
+		terreno(2, 1, 'shallow_water');
 
 		costoDe((j) => Acciones.bump(j, ESTE));
 
@@ -129,7 +129,7 @@ describe('el costo de moverse (AGUA-3)', () => {
 describe('el agua profunda', () => {
 
 	test('el jugador no puede entrar y no consume el turno', () => {
-		terreno(2, 1, 'agua_profunda');
+		terreno(2, 1, 'deep_water');
 
 		expect(Acciones.bump(jugador, ESTE)).toBe(false);
 
@@ -137,7 +137,7 @@ describe('el agua profunda', () => {
 	});
 
 	test('el jugador ve a través de ella', () => {
-		for (let y = 0; y <= 10; y++) terreno(3, y, 'agua_profunda');
+		for (let y = 0; y <= 10; y++) terreno(3, y, 'deep_water');
 
 		calcularFOV(jugador);
 
@@ -149,26 +149,26 @@ describe('el agua profunda', () => {
 describe('A* con el costo del terreno (AGUA-4)', () => {
 
 	test('un charco en línea recta que se puede rodear sin pasos extra | lo rodea', () => {
-		terreno(5, 0, 'agua_poco_profunda');
-		terreno(5, 1, 'agua_poco_profunda');
+		terreno(5, 0, 'shallow_water');
+		terreno(5, 1, 'shallow_water');
 
 		const camino = aStar({ x: 1, y: 1, z: Z }, { x: 9, y: 1, z: Z });
 
 		expect(camino).toHaveLength(8);
-		camino.forEach((paso) => expect(tile(paso.x, paso.y).terreno.id).toBe('piso_tierra'));
+		camino.forEach((paso) => expect(tile(paso.x, paso.y).terreno.id).toBe('dirt_floor'));
 	});
 
 	test('un río con el vado muy lejos | lo cruza por el agua', () => {
-		for (let y = 0; y <= 9; y++) terreno(5, y, 'agua_poco_profunda');
+		for (let y = 0; y <= 9; y++) terreno(5, y, 'shallow_water');
 
 		const camino = aStar({ x: 1, y: 1, z: Z }, { x: 9, y: 1, z: Z });
 
 		expect(camino).toHaveLength(8);
-		expect(camino.some((paso) => tile(paso.x, paso.y).terreno.id === 'agua_poco_profunda')).toBe(true);
+		expect(camino.some((paso) => tile(paso.x, paso.y).terreno.id === 'shallow_water')).toBe(true);
 	});
 
 	test('un río de agua profunda sin vado | no hay camino', () => {
-		for (let y = 0; y <= 10; y++) terreno(5, y, 'agua_profunda');
+		for (let y = 0; y <= 10; y++) terreno(5, y, 'deep_water');
 
 		expect(aStar({ x: 1, y: 1, z: Z }, { x: 9, y: 1, z: Z })).toBeNull();
 	});

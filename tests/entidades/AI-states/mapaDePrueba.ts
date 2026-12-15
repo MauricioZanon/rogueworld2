@@ -19,7 +19,7 @@ export function local(x: number, y: number, z = 1): PosicionLocal {
 export function excavarArea(x0: number, y0: number, x1: number, y1: number, z = 1): void {
 	for (let x = x0; x <= x1; x++) {
 		for (let y = y0; y <= y1; y++) {
-			tile(x, y, z).terreno = EntidadFactory.obtenerDefinicion('piso_tierra');
+			tile(x, y, z).terreno = EntidadFactory.obtenerDefinicion('dirt_floor');
 			tile(x, y, z).actor = null;
 		}
 	}
@@ -27,7 +27,7 @@ export function excavarArea(x0: number, y0: number, x1: number, y1: number, z = 
 
 export function levantarPared(x: number, y0: number, y1: number): void {
 	for (let y = y0; y <= y1; y++) {
-		tile(x, y).terreno = EntidadFactory.obtenerDefinicion('pared_tierra');
+		tile(x, y).terreno = EntidadFactory.obtenerDefinicion('dirt_wall');
 	}
 }
 

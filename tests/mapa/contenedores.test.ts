@@ -45,9 +45,9 @@ describe('el dungeon (CTX-4)', () => {
 
 		const cofre = factory.cofreCerrado;
 		expect(cofre).not.toBeNull();
-		expect(cofre.feature.id).toBe('cofre_cerrado');
-		expect(contenido(cofre)).toEqual(['mochila_cuero', 'pocion_curacion', 'moneda']);
-		const manual = factory.tilesConItems.find((tile) => contenido(tile).includes('libro_flecheria'));
+		expect(cofre.feature.id).toBe('locked_wooden_chest');
+		expect(contenido(cofre)).toEqual(['leather_backpack', 'healing_potion', 'coin']);
+		const manual = factory.tilesConItems.find((tile) => contenido(tile).includes('fletchers_handbook'));
 		const habitacion = factory.habitaciones.find(({ pisos }) => pisos.has(manual));
 		expect(habitacion.pisos.has(cofre)).toBe(true);
 	});
@@ -57,7 +57,7 @@ describe('el dungeon (CTX-4)', () => {
 
 		expect(factory.cofres.length).toBeGreaterThan(0);
 		factory.cofres.forEach((cofre) => {
-			expect(cofre.feature.id).toBe('cofre');
+			expect(cofre.feature.id).toBe('wooden_chest');
 			expect(cofre.items.length).toBeGreaterThan(0);
 		});
 		const sueltos = factory.tilesConItems.filter((tile) => !contenedorDe(tile));
@@ -81,11 +81,11 @@ describe('la cueva y la cripta (CTX-5, CTX-6)', () => {
 
 		expect(cueva.barriles).toHaveLength(CANTIDAD_BARRILES);
 		cueva.barriles.forEach((barril) => {
-			expect(barril.feature.id).toBe('barril');
+			expect(barril.feature.id).toBe('barrel');
 			expect(barril.items.length).toBeGreaterThan(0);
 			expect(barril.actor).toBeNull();
 		});
-		expect(cueva.barriles.flatMap(contenido)).toEqual(expect.arrayContaining(['pan', 'baya', 'flecha']));
+		expect(cueva.barriles.flatMap(contenido)).toEqual(expect.arrayContaining(['bread', 'berry', 'arrow']));
 	});
 
 	test.each(SEMILLAS)('semilla %s | uno de cada tres sarcófagos de la cripta guarda algo', (semilla) => {
@@ -101,7 +101,7 @@ describe('la cueva y la cripta (CTX-5, CTX-6)', () => {
 
 		const conAlgo = cementerio.nichos.filter((nicho) => nicho.items.length > 0);
 		expect(conAlgo).toHaveLength(Math.ceil(cementerio.nichos.length / 3));
-		conAlgo.forEach((nicho) => expect(contenedorDe(nicho)?.id).toBe('sarcofago'));
+		conAlgo.forEach((nicho) => expect(contenedorDe(nicho)?.id).toBe('sarcophagus'));
 	});
 
 });
@@ -110,20 +110,20 @@ describe('el claro inicial (CTX-7)', () => {
 
 	test('el cofre del claro | tiene fibra para la bolsa, que se hace con el hacha del suelo', () => {
 		reiniciar('claro');
-		const jugador = EntidadFactory.crearEntidad('jugador');
+		const jugador = EntidadFactory.crearEntidad('player');
 		crearMundoInicial(jugador);
 		const cofre = Mapa.obtenerTile({ ...ENTRADA, tx: COFRE_INICIAL.tx, ty: COFRE_INICIAL.ty });
 		// El hacha está en el suelo del claro, en (10, 12) (`HERRAMIENTAS_INICIALES`).
-		const hacha = Mapa.obtenerTile({ ...ENTRADA, tx: 10, ty: 12 }).items.find((item) => item.id === 'hacha');
+		const hacha = Mapa.obtenerTile({ ...ENTRADA, tx: 10, ty: 12 }).items.find((item) => item.id === 'axe');
 
-		expect(cofre.feature.id).toBe('cofre');
-		expect(cofre.items.map((item) => [item.id, item.cantidad])).toEqual([['fibra', 8]]);
+		expect(cofre.feature.id).toBe('wooden_chest');
+		expect(cofre.items.map((item) => [item.id, item.cantidad])).toEqual([['plant_fiber', 8]]);
 
 		cofre.quitarItem(cofre.items[0]);
-		agregarAlInventario(jugador, EntidadFactory.crearItem('fibra' as never, 8));
+		agregarAlInventario(jugador, EntidadFactory.crearItem('plant_fiber' as never, 8));
 		agregarAlInventario(jugador, hacha);
 
-		expect(motivoParaNoCraftear(jugador, RegistroDeRecetas.obtener('bolsa_fibra'))).toBeUndefined();
+		expect(motivoParaNoCraftear(jugador, RegistroDeRecetas.obtener('fiber_sack'))).toBeUndefined();
 	});
 
 });

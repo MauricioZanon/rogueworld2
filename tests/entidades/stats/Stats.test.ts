@@ -14,7 +14,7 @@ function modificador(fuente: string, nombre: string, cambios: Partial<Modificado
 	return { fuente, nombre, stat: 'STR', tipo: 'suma', valor: 0, ...cambios };
 }
 
-const FUERZA_DE_GIGANTE = modificador('efecto:fuerza_de_gigante', 'giant strength', { valor: 2 });
+const FUERZA_DE_GIGANTE = modificador('efecto:giant_strength', 'giant strength', { valor: 2 });
 const BENDECIDO = modificador('efecto:bendecido', 'bendecido', { tipo: 'multiplicador', valor: 1.5 });
 
 let jugador: Actor;
@@ -22,7 +22,7 @@ let jugador: Actor;
 beforeEach(() => {
 	RNG.setSemilla('stats');
 	EventManager.reiniciar();
-	jugador = EntidadFactory.crearEntidad('jugador');
+	jugador = EntidadFactory.crearEntidad('player');
 });
 
 describe('Stats.valor', () => {
@@ -87,12 +87,12 @@ describe('agregar y quitar modificadores', () => {
 	});
 
 	test('los modificadores son de la instancia | otro actor y la definición no cambian', () => {
-		const otro = EntidadFactory.crearEntidad('jugador');
+		const otro = EntidadFactory.crearEntidad('player');
 
 		Stats.agregarModificador(jugador, FUERZA_DE_GIGANTE);
 
 		expect(Stats.valor(otro, 'STR')).toBe(10);
-		expect(Definiciones.obtener('jugador').statsComp.base.STR).toBe(10);
+		expect(Definiciones.obtener('player').statsComp.base.STR).toBe(10);
 		expect(otro.modificadores).toEqual([]);
 	});
 
