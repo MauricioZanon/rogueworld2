@@ -6,7 +6,7 @@ import { RegistroDeBiomas } from '../../src/mapa/biomas/RegistroDeBiomas';
 /** Los datos de los biomas (spec `specs/archivo/biomas.md`, punto 1). */
 
 /** El tiempo de un bioma (CLID-1 de `specs/archivo/clima-y-temperatura.md`). */
-const TIEMPO = { temperatura: { primavera: 11, verano: 20, otono: 10, invierno: -3 }, precipitacion: 0.25, niebla: 0.1 };
+const TIEMPO = { temperatura: { primavera: 11, verano: 20, otono: 10, invierno: -3 } };
 
 const BOSQUE = {
 	id: 'forest',
@@ -60,6 +60,10 @@ describe('biomas.json (BIOD-1, BIOD-2)', () => {
 		['un recurso con terreno y feature', { recursos: { grass_floor: [{ chance: 0.1, terreno: 'tree', feature: 'berry_bush' }] } }, /recursos\.grass_floor\.0/],
 		['un recurso sin terreno ni feature', { recursos: { grass_floor: [{ chance: 0.1 }] } }, /recursos\.grass_floor\.0/],
 		['un recurso con una feature que es un terreno', { recursos: { grass_floor: [{ chance: 0.1, feature: 'tree' }] } }, /recursos\.grass_floor\.0\.feature: .*tree/],
+		['un recurso con feature e item', { recursos: { grass_floor: [{ chance: 0.1, feature: 'berry_bush', item: { id: 'branch' } }] } }, /recursos\.grass_floor\.0/],
+		['un recurso con un item que es una feature', { recursos: { grass_floor: [{ chance: 0.1, item: { id: 'berry_bush' } }] } }, /recursos\.grass_floor\.0\.item\.id: .*berry_bush/],
+		['un recurso con varios de un item no apilable', { recursos: { grass_floor: [{ chance: 0.1, item: { id: 'axe', cantidad: 2 } }] } }, /recursos\.grass_floor\.0\.item\.cantidad: .*axe/],
+		['un recurso con un item perecedero', { recursos: { grass_floor: [{ chance: 0.1, item: { id: 'bread' } }] } }, /recursos\.grass_floor\.0\.item\.id: .*perecedero/],
 		['un recurso con un terreno que no existe', { recursos: { grass_floor: [{ chance: 0.1, terreno: 'roble' }] } }, /recursos\.grass_floor\.0\.terreno: .*roble/],
 		['un recurso de un terreno que no está en las capas', { recursos: { snow: [{ chance: 0.1, terreno: 'pine_tree' }] } }, /recursos\.snow: /],
 		['chances que suman más de 1', { recursos: { grass_floor: [{ chance: 0.7, terreno: 'tree' }, { chance: 0.4, feature: 'berry_bush' }] } }, /recursos\.grass_floor/],
@@ -72,8 +76,6 @@ describe('biomas.json (BIOD-1, BIOD-2)', () => {
 		['una descripción vacía', { descripcion: ' ' }, /descripcion/],
 		// CLID-1 de `specs/archivo/clima-y-temperatura.md`.
 		['sin tiempo', { tiempo: undefined }, /tiempo/],
-		['una precipitación mayor que 1', { tiempo: { ...TIEMPO, precipitacion: 1.2 } }, /tiempo\.precipitacion/],
-		['una niebla negativa', { tiempo: { ...TIEMPO, niebla: -0.1 } }, /tiempo\.niebla/],
 		['sin la temperatura de una estación', { tiempo: { ...TIEMPO, temperatura: { primavera: 1, verano: 2, otono: 3 } } }, /tiempo\.temperatura\.invierno/],
 		['una estación desconocida', { tiempo: { ...TIEMPO, temperatura: { ...TIEMPO.temperatura, monzon: 30 } } }, /tiempo\.temperatura/],
 	])('%s | error de carga con el archivo, el id y el campo', (_caso, cambio, campo) => {

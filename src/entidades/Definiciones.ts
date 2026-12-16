@@ -58,6 +58,11 @@ export default class Definiciones {
 		return Definiciones.versionActual;
 	}
 
+	/** Si hay una definición con ese id que se pueda usar. */
+	public static existe(id: string): boolean {
+		return Definiciones.definiciones.has(id);
+	}
+
 	/** La definición compartida e inmutable. Lanza un error si el id no existe o es de una definición abstracta. */
 	public static obtener(id: string): Entidad {
 		const definicion = Definiciones.definiciones.get(id);

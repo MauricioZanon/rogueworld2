@@ -58,9 +58,7 @@
 				"verano": 10,
 				"otono": 1,
 				"invierno": -12
-			},
-			"precipitacion": 0.3,
-			"niebla": 0.15
+			}
 		},
 		"mapa": {
 			"simbolo": "^",
@@ -160,9 +158,7 @@
 				"verano": 19,
 				"otono": 8,
 				"invierno": -5
-			},
-			"precipitacion": 0.25,
-			"niebla": 0.08
+			}
 		},
 		"mapa": {
 			"simbolo": "n",
@@ -208,9 +204,7 @@
 				"verano": 20,
 				"otono": 11,
 				"invierno": -2
-			},
-			"precipitacion": 0.25,
-			"niebla": 0.25
+			}
 		},
 		"mapa": {
 			"simbolo": "~",
@@ -267,7 +261,13 @@
 			"sand": [
 				{
 					"chance": 0.02,
-					"feature": "fallen_branches"
+					"item": {
+						"id": "branch",
+						"cantidad": {
+							"min": 1,
+							"max": 3
+						}
+					}
 				},
 				{
 					"chance": 0.02,
@@ -324,9 +324,7 @@
 				"verano": 21,
 				"otono": 13,
 				"invierno": 2
-			},
-			"precipitacion": 0.3,
-			"niebla": 0.2
+			}
 		},
 		"mapa": {
 			"simbolo": ",",
@@ -365,7 +363,13 @@
 				},
 				{
 					"chance": 0.01,
-					"feature": "fallen_branches"
+					"item": {
+						"id": "branch",
+						"cantidad": {
+							"min": 1,
+							"max": 3
+						}
+					}
 				},
 				{
 					"chance": 0.02,
@@ -405,9 +409,7 @@
 				"verano": 5,
 				"otono": -8,
 				"invierno": -22
-			},
-			"precipitacion": 0.2,
-			"niebla": 0.1
+			}
 		},
 		"mapa": {
 			"simbolo": "*",
@@ -512,9 +514,7 @@
 				"verano": 25,
 				"otono": 13,
 				"invierno": 1
-			},
-			"precipitacion": 0.35,
-			"niebla": 0.3
+			}
 		},
 		"mapa": {
 			"simbolo": "%",
@@ -553,7 +553,13 @@
 				},
 				{
 					"chance": 0.04,
-					"feature": "fallen_branches"
+					"item": {
+						"id": "branch",
+						"cantidad": {
+							"min": 1,
+							"max": 3
+						}
+					}
 				},
 				{
 					"chance": 0.02,
@@ -575,7 +581,13 @@
 				},
 				{
 					"chance": 0.02,
-					"feature": "fallen_branches"
+					"item": {
+						"id": "branch",
+						"cantidad": {
+							"min": 1,
+							"max": 3
+						}
+					}
 				}
 			]
 		},
@@ -619,9 +631,7 @@
 				"verano": 19,
 				"otono": 9,
 				"invierno": -4
-			},
-			"precipitacion": 0.3,
-			"niebla": 0.15
+			}
 		},
 		"mapa": {
 			"simbolo": "♣",
@@ -656,7 +666,13 @@
 				},
 				{
 					"chance": 0.02,
-					"feature": "fallen_branches"
+					"item": {
+						"id": "branch",
+						"cantidad": {
+							"min": 1,
+							"max": 3
+						}
+					}
 				}
 			],
 			"grass_floor": [
@@ -670,7 +686,13 @@
 				},
 				{
 					"chance": 0.03,
-					"feature": "fallen_branches"
+					"item": {
+						"id": "branch",
+						"cantidad": {
+							"min": 1,
+							"max": 3
+						}
+					}
 				},
 				{
 					"chance": 0.01,
@@ -730,9 +752,7 @@
 				"verano": 20,
 				"otono": 10,
 				"invierno": -3
-			},
-			"precipitacion": 0.25,
-			"niebla": 0.1
+			}
 		},
 		"mapa": {
 			"simbolo": "♠",
@@ -770,7 +790,13 @@
 				},
 				{
 					"chance": 0.01,
-					"feature": "fallen_branches"
+					"item": {
+						"id": "branch",
+						"cantidad": {
+							"min": 1,
+							"max": 3
+						}
+					}
 				},
 				{
 					"chance": 0.01,
@@ -836,9 +862,7 @@
 				"verano": 22,
 				"otono": 11,
 				"invierno": -3
-			},
-			"precipitacion": 0.2,
-			"niebla": 0.08
+			}
 		},
 		"mapa": {
 			"simbolo": "\"",

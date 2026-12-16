@@ -60,7 +60,8 @@ const esquemaPosicion = z.object({
 });
 const esquemaItem = z.object({
 	definicion: z.string(),
-	idInstancia: entero.positive(),
+	/** Negativo en los que generó la semilla (ver `ChunkFactory`). */
+	idInstancia: entero,
 	cantidad: entero.positive().optional(),
 	encendida: z.literal(true).optional(),
 	restante: z.number().min(0).optional(),

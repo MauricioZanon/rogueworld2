@@ -151,6 +151,20 @@ describe('los efectos del tiempo en el mapa', () => {
 		expect(copos).toEqual([]);
 	});
 
+	test('nublado | los bordes de la sombra son suaves: entre dos celdas vecinas casi no cambia', () => {
+		for (let segundos = 0; segundos < 200; segundos += 10) {
+			const alfas = new Map(dibujar(todas('nublado'), segundos).velos.map(({ i, j, alfa }) => [`${ i },${ j }`, alfa]));
+			const alfaEn = (i: number, j: number): number => alfas.get(`${ i },${ j }`) ?? 0;
+			let mayorSalto = 0;
+			for (let i = 0; i < AREA.ancho - 1; i++) {
+				for (let j = 0; j < AREA.alto - 1; j++) {
+					mayorSalto = Math.max(mayorSalto, Math.abs(alfaEn(i, j) - alfaEn(i + 1, j)), Math.abs(alfaEn(i, j) - alfaEn(i, j + 1)));
+				}
+			}
+			expect(mayorSalto).toBeLessThan(0.016);
+		}
+	});
+
 	test('tormenta | a veces cae un rayo: un destello blanco sobre las celdas con tormenta, también de noche', () => {
 		const t = momentoConRelampago();
 		const celda = (i: number): CeldaDelTiempo => ({ tiempo: i < 5 ? 'tormenta' : 'lluvia', brillo: 0 });

@@ -191,7 +191,7 @@
 			"nombre": "yarrow plant"
 		},
 		"renderComp": {
-			"simbolo": "\"",
+			"simbolo": "ψ",
 			"colorSimbolo": "#e6e0a8"
 		},
 		"recoleccion": {
@@ -216,7 +216,7 @@
 			"nombre": "glowcap cluster"
 		},
 		"renderComp": {
-			"simbolo": ",",
+			"simbolo": "τ",
 			"colorSimbolo": "#7fe0d0"
 		},
 		"recoleccion": {
@@ -241,7 +241,7 @@
 			"nombre": "bitterroot plant"
 		},
 		"renderComp": {
-			"simbolo": "\"",
+			"simbolo": "ψ",
 			"colorSimbolo": "#a07850"
 		},
 		"recoleccion": {
@@ -266,7 +266,7 @@
 			"nombre": "waterweed"
 		},
 		"renderComp": {
-			"simbolo": "\"",
+			"simbolo": "ψ",
 			"colorSimbolo": "#4f9f6f"
 		},
 		"recoleccion": {
@@ -321,38 +321,13 @@
 		}
 	},
 	{
-		"id": "fallen_branches",
-		"tipo": "FEATURE",
-		"nombreComp": {
-			"nombre": "fallen branches"
-		},
-		"renderComp": {
-			"simbolo": "/",
-			"colorSimbolo": "#a0703c"
-		},
-		"recoleccion": {
-			"accion": "Gather the fallen branches",
-			"gerundio": "Gathering branches",
-			"tiempo": 15,
-			"da": [
-				{
-					"id": "branch",
-					"cantidad": {
-						"min": 1,
-						"max": 3
-					}
-				}
-			]
-		}
-	},
-	{
 		"id": "loose_stones",
 		"tipo": "FEATURE",
 		"nombreComp": {
 			"nombre": "loose stones"
 		},
 		"renderComp": {
-			"simbolo": ":",
+			"simbolo": "•",
 			"colorSimbolo": "#9a9a9a"
 		},
 		"recoleccion": {
@@ -402,7 +377,7 @@
 			"nombre": "lever"
 		},
 		"renderComp": {
-			"simbolo": "/",
+			"simbolo": "┴",
 			"colorSimbolo": "#c8b27a"
 		},
 		"mecanismo": {
@@ -424,7 +399,7 @@
 			"nombre": "lever"
 		},
 		"renderComp": {
-			"simbolo": "\\",
+			"simbolo": "┬",
 			"colorSimbolo": "#c8b27a"
 		},
 		"mecanismo": {

@@ -15,16 +15,17 @@ export type BiomasCargados = {
 	errores: string[],
 };
 
-const NOMBRE_DEL_TIPO: Record<Tipo.TERRENO | Tipo.FEATURE | Tipo.ACTOR, string> = {
+const NOMBRE_DEL_TIPO: Record<Tipo.TERRENO | Tipo.FEATURE | Tipo.ACTOR | Tipo.ITEM, string> = {
 	[Tipo.TERRENO]: 'un terreno',
 	[Tipo.FEATURE]: 'una feature',
 	[Tipo.ACTOR]: 'un actor',
+	[Tipo.ITEM]: 'un item',
 };
 
 /**
  * Valida los biomas (`esquemaBioma`, spec `specs/archivo/biomas.md`, BIOD-2): cada uno con su esquema, que los ids no se repitan, que haya
- * al menos uno (si hay archivos de biomas), que solo el último acepte todo (sin `clima`), que las capas y los recursos nombren terrenos y features
- * existentes (los recursos, de terrenos de las capas), que las especies sean actores y que `cercaDe` nombre un bioma anterior
+ * al menos uno (si hay archivos de biomas), que solo el último acepte todo (sin `clima`), que las capas y los recursos nombren terrenos, features e items
+ * existentes (los recursos, de terrenos de las capas; los items, apilables si pueden ser más de uno y no perecederos), que las especies sean actores y que `cercaDe` nombre un bioma anterior
  * sin `cercaDe` (y que no lo tenga el último, que acepta todo). No lanza errores: los devuelve para
  * que `cargarDefiniciones` los informe junto a los de las definiciones.
  */
@@ -59,7 +60,7 @@ export function cargarBiomas(archivos: ArchivoDeDatos[], definiciones: Map<strin
 				errores.push(`${ prefijo }: cercaDe.bioma: ${ referido } también tiene cercaDe: no puede depender de otro`);
 			}
 		}
-		const revisar = (campo: string, id: string, tipo: Tipo.TERRENO | Tipo.FEATURE | Tipo.ACTOR): void => {
+		const revisar = (campo: string, id: string, tipo: Tipo.TERRENO | Tipo.FEATURE | Tipo.ACTOR | Tipo.ITEM): void => {
 			const definicion = definiciones.get(id);
 			if (!definicion) {
 				errores.push(`${ prefijo }: ${ campo }: no existe: ${ id }`);
@@ -76,6 +77,19 @@ export function cargarBiomas(archivos: ArchivoDeDatos[], definiciones: Map<strin
 			recursos.forEach((recurso, i) => {
 				if (recurso.terreno) revisar(`recursos.${ terreno }.${ i }.terreno`, recurso.terreno, Tipo.TERRENO);
 				if (recurso.feature) revisar(`recursos.${ terreno }.${ i }.feature`, recurso.feature, Tipo.FEATURE);
+				if (recurso.item) {
+					const { id, cantidad = 1 } = recurso.item;
+					const campo = `recursos.${ terreno }.${ i }.item`;
+					revisar(`${ campo }.id`, id, Tipo.ITEM);
+					const item = definiciones.get(id);
+					if (item?.tipo !== Tipo.ITEM) return;
+					if ((typeof cantidad === 'object' ? cantidad.max : cantidad) > 1 && !item.apilable) {
+						errores.push(`${ prefijo }: ${ campo }.cantidad: ${ id } no es apilable: no puede haber más de 1`);
+					}
+					if (item.perecedero !== undefined) {
+						errores.push(`${ prefijo }: ${ campo }.id: ${ id } es perecedero: cuándo se pudre dependería de cuándo se genera el chunk`);
+					}
+				}
 			});
 		});
 		(bioma.fauna?.especies ?? []).forEach(({ id }, i) => revisar(`fauna.especies.${ i }.id`, id, Tipo.ACTOR));

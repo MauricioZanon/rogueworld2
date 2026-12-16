@@ -2,7 +2,7 @@ import Entidad from '../entidades/Entidad';
 import { puedePisar } from '../entidades/transitabilidad';
 import type Item from '../entidades/Item';
 import { Tipo } from '../entidades/Tipos';
-import { mezclarColores, VARIACION_MAXIMA_FONDO } from '../utils/colores/colores';
+import { atenuarSimbolo, mezclarColores, VARIACION_MAXIMA_FONDO } from '../utils/colores/colores';
 import RNG from '../utils/RNG/RNG';
 import type Chunk from './Chunk';
 import { FuentesDeLuz } from './fuentesDeLuz';
@@ -188,6 +188,14 @@ export default class Tile {
 	}
 
 	/**
+	 * Saca los items que generó la semilla (las ramas: los de id negativo, ver `ChunkFactory`), no los que puso alguien: lo usan
+	 * las fábricas donde ponen una pared, un piso o un mueble.
+	 */
+	public quitarItemsNaturales(): void {
+		this._items.filter(({ idInstancia }) => idInstancia < 0).forEach((item) => this.quitarItem(item));
+	}
+
+	/**
 	 * Un actor puede entrar: no hay otro actor y el terreno es transitable. Con `actor`, transitable para él (`puedePisar`, TRA-5
 	 * de `specs/archivo/transitabilidad-por-actor.md`: un nadador, el agua profunda); sin él, sin `INTRANSITABLE`.
 	 */
@@ -219,7 +227,16 @@ export default class Tile {
 		this.registrarModificacion();
 		const visible = this.loQueSeVe();
 		this.simbolo = visible?.renderComp.simbolo ?? '¿';
-		this.colorSimbolo = visible?.renderComp.colorSimbolo ?? '#fff';
+		this.colorSimbolo = visible === this._terreno ? this.colorDelTerreno() : visible.renderComp.colorSimbolo;
+	}
+
+	/** El color del símbolo del terreno: el de un piso, atenuado, para que se destaque lo que hay encima (features, items, actores). */
+	private colorDelTerreno(): string {
+		const render = this._terreno?.renderComp;
+		if (!render) return '#fff';
+		return this._terreno.flags.has('PISO') && render.colorFondo
+			? atenuarSimbolo(render.colorSimbolo, render.colorFondo)
+			: render.colorSimbolo;
 	}
 
 	public toString(): string {

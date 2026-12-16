@@ -106,8 +106,9 @@ export default class CementerioFactory {
 		for (let dx = x0 - m; dx <= x1 + m; dx++) {
 			for (let dy = y0 - m; dy <= y1 + m; dy++) {
 				const tile = this.superficie(dx, dy);
-				// La vegetación y las piedras que generó el bioma no quedan sobre la reja ni entre las tumbas.
+				// La vegetación, las piedras y las ramas que generó el bioma no quedan sobre la reja ni entre las tumbas.
 				tile.feature = null;
+				tile.quitarItemsNaturales();
 				const enLaCerca = dx === x0 || dx === x1 || dy === y0 || dy === y1;
 				const adentro = dx > x0 && dx < x1 && dy > y0 && dy < y1;
 				if (enLaCerca) {

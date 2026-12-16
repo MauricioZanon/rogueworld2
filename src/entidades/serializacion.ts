@@ -294,7 +294,11 @@ export function deserializar(datos: ActorSerializado): Actor {
 		} catch (error) {
 			throw new Error(`No se puede reconstruir el actor ${ datos.idInstancia }: ${ (error as Error).message }`);
 		}
-		actor.actividad = { ...datos.actividad };
+		// Recolectaba algo que ya no existe en los datos (las ramas caídas, que ahora son un item): no hay nada que seguir.
+		const { id, recurso } = datos.actividad;
+		if (id !== 'recolectar' || recurso === undefined || Definiciones.existe(recurso)) {
+			actor.actividad = { ...datos.actividad };
+		}
 	}
 	if (datos.skills) {
 		Object.keys(datos.skills).forEach((id) => {

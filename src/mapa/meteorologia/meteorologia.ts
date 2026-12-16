@@ -8,9 +8,10 @@ import { RegistroDeBiomas } from '../biomas/RegistroDeBiomas';
 import { obtenerGlobal, PosicionLocal } from '../Posicion';
 
 /**
- * El tiempo que hace y la temperatura del aire en cada lugar (spec `specs/archivo/clima-y-temperatura.md`, puntos 3 y 5). En la superficie
- * salen de la semilla, del reloj y del bioma de la zona; bajo tierra no hay tiempo y la temperatura es fija. Nada de esto
- * consume el `RNG` ni se guarda.
+ * El tiempo que hace y la temperatura del aire en cada lugar (spec `specs/archivo/clima-y-temperatura.md`, puntos 3 y 5). El cielo
+ * es uno solo para toda la superficie y sale de la semilla y del reloj; la temperatura sale además del bioma de la zona, y
+ * con ella si lo que cae es lluvia o nieve. Bajo tierra no hay tiempo y la temperatura es fija. Nada de esto consume el
+ * `RNG` ni se guarda.
  */
 
 export const IDS_DE_TIEMPO = ['despejado', 'nublado', 'niebla', 'lluvia', 'tormenta', 'nieve', 'ventisca'] as const;
@@ -52,10 +53,14 @@ export const AMPLITUD_DIARIA = 5;
 /** La hora más cálida del día. */
 const HORA_MAS_CALIDA = 15;
 
-/** La frecuencia espacial de los frentes: miden del orden de cien tiles, así que dos lugares cercanos tienen casi siempre el mismo tiempo. */
-const FRECUENCIA_DEL_TIEMPO = 0.002;
-/** Cuánto se mueven los frentes por hora de juego, en unidades del ruido: un lugar cambia de tiempo cada 4 o 5 horas en promedio. */
+/** Cuánto avanza el cielo por hora de juego, en unidades del ruido: el tiempo cambia cada 4 o 5 horas en promedio. */
 const VELOCIDAD_DEL_TIEMPO = 0.04;
+/** La fila del ruido que recorre el reloj: cualquiera que no pase por los vértices del ruido, que valen siempre lo mismo. */
+const FILA_DEL_RUIDO = 0.37;
+/** La fracción del tiempo en que llueve o nieva. */
+export const PRECIPITACION = 0.25;
+/** La fracción del tiempo en que hay niebla, antes de los factores de la hora y si no precipita. */
+const NIEBLA = 0.12;
 /** Los canales de `RNG.getRuidoSuave`: los del clima son 1 a 3, los de la mezcla de los biomas 4 a 6 y el de su distancia, 9. */
 const CANAL_DE_PRECIPITACION = 7;
 const CANAL_DE_NIEBLA = 8;
@@ -70,7 +75,7 @@ const TEMPERATURA_DE_NIEVE = 0;
 /** La niebla es más frecuente de madrugada (de 3 a 9): su chance se multiplica por esto; el resto del día, por `NIEBLA_DE_DIA`. */
 const NIEBLA_DE_MADRUGADA = 2;
 const NIEBLA_DE_DIA = 0.5;
-/** El tiempo se calcula una vez por celda de este lado (en tiles) y por minuto de juego: los frentes miden cientos de tiles. */
+/** Si lo que cae es nieve se calcula una vez por celda de este lado (en tiles) y por minuto de juego. */
 const CELDA = 5;
 const MS_POR_MINUTO = 60_000;
 /** Las primeras horas de la partida no llueve ni hay niebla (TIEM-2): el jugador empieza con buen tiempo. */
@@ -102,34 +107,47 @@ export function tiempoForzado(): IdTiempo | null {
 	return forzado;
 }
 
-/** La caché del tiempo por celda, del minuto, la semilla y la versión de los biomas con que se calculó. */
-const cache: { clave: string | null, porCelda: Map<string, IdTiempo> } = { clave: null, porCelda: new Map() };
+/** El cielo de toda la superficie: lo que hace, sin decir si lo que cae es lluvia o nieve (depende del frío de cada lugar). */
+type Cielo = 'despejado' | 'nublado' | 'niebla' | 'precipitacion' | 'precipitacionFuerte';
+
+/** La caché del cielo y de las celdas en que nieva, del minuto, la semilla y la versión de los biomas con que se calculó. */
+const cache: { clave: string | null, cielo: Cielo, nieva: Map<string, boolean> } = { clave: null, cielo: 'despejado', nieva: new Map() };
 
 /**
- * El tiempo que hace en el tile (TIEM-2), o `null` bajo tierra. Depende solo de la semilla, de la posición y del reloj: no
- * consume el `RNG`. El de los tests (`usarTiempo`) y el forzado por el debug lo reemplazan.
+ * El tiempo que hace en el tile (TIEM-2), o `null` bajo tierra. El cielo es el mismo en toda la superficie: caminar no
+ * cambia el tiempo, salvo que llueva y se llegue a un lugar bajo cero, donde nieva. Depende solo de la semilla, de la
+ * posición y del reloj: no consume el `RNG`. El de los tests (`usarTiempo`) y el forzado por el debug lo reemplazan.
  */
 export function tiempoEn(posicion: PosicionLocal, transcurrido = Tiempo.obtenerTranscurrido()): IdTiempo | null {
 	if (deLaPrueba) return deLaPrueba(posicion, transcurrido);
-	if (forzado) return posicion.cz > 0 ? null : forzado;
 	if (posicion.cz > 0) return null;
-	const { x, y } = obtenerGlobal(posicion);
+	if (forzado) return forzado;
 	const minuto = Math.floor(transcurrido / MS_POR_MINUTO);
 	const clave = `${ String(RNG.obtenerSemilla()) }|${ minuto }|${ RegistroDeBiomas.version }`;
 	if (cache.clave !== clave) {
 		cache.clave = clave;
-		cache.porCelda.clear();
+		cache.cielo = calcularCielo(minuto * MS_POR_MINUTO);
+		cache.nieva.clear();
 	}
-	const cx = Math.floor(x / CELDA);
-	const cy = Math.floor(y / CELDA);
+	if (cache.cielo === 'precipitacion') return nievaEn(posicion, minuto) ? 'nieve' : 'lluvia';
+	if (cache.cielo === 'precipitacionFuerte') return nievaEn(posicion, minuto) ? 'ventisca' : 'tormenta';
+	return cache.cielo;
+}
+
+/** Si lo que cae en el tile en ese minuto es nieve: la temperatura de su bioma es `TEMPERATURA_DE_NIEVE` o menos. */
+function nievaEn(posicion: PosicionLocal, minuto: number): boolean {
+	const global = obtenerGlobal(posicion);
+	const cx = Math.floor(global.x / CELDA);
+	const cy = Math.floor(global.y / CELDA);
 	const claveDeCelda = `${ cx },${ cy }`;
-	let tiempo = cache.porCelda.get(claveDeCelda);
-	if (!tiempo) {
-		const centro = { x: (cx * CELDA) + Math.floor(CELDA / 2), y: (cy * CELDA) + Math.floor(CELDA / 2) };
-		tiempo = calcularTiempo(centro.x, centro.y, minuto * MS_POR_MINUTO);
-		cache.porCelda.set(claveDeCelda, tiempo);
+	let nieva = cache.nieva.get(claveDeCelda);
+	if (nieva === undefined) {
+		const x = (cx * CELDA) + Math.floor(CELDA / 2);
+		const y = (cy * CELDA) + Math.floor(CELDA / 2);
+		nieva = temperaturaDelBioma(biomaDelClima(climaEn(x, y), { x, y }), minuto * MS_POR_MINUTO) <= TEMPERATURA_DE_NIEVE;
+		cache.nieva.set(claveDeCelda, nieva);
 	}
-	return tiempo;
+	return nieva;
 }
 
 /** El tipo del tiempo que hace en el tile, o `null` bajo tierra. */
@@ -138,30 +156,23 @@ export function tipoDeTiempoEn(posicion: PosicionLocal, transcurrido?: number): 
 	return id ? TIPOS_DE_TIEMPO[id] : null;
 }
 
-function calcularTiempo(x: number, y: number, transcurrido: number): IdTiempo {
-	const bioma = biomaDelClima(climaEn(x, y), { x, y });
+/** El cielo en ese momento: dos campos de ruido suave que recorre el reloj, uno para la precipitación y otro para la niebla. */
+function calcularCielo(transcurrido: number): Cielo {
 	const horas = horasTranscurridas(transcurrido);
 	const alEmpezar = horas < HORAS_DE_BUEN_TIEMPO_AL_EMPEZAR;
-	const precipitacion = alEmpezar ? 0 : bioma.tiempo.precipitacion;
-	const niebla = alEmpezar ? 0 : bioma.tiempo.niebla;
-	const lluvia = percentil(RNG.getRuidoSuave(
-		CANAL_DE_PRECIPITACION, (x * FRECUENCIA_DEL_TIEMPO) + (horas * VELOCIDAD_DEL_TIEMPO), y * FRECUENCIA_DEL_TIEMPO
-	), DESVIO_DEL_RUIDO_SUAVE);
-	if (precipitacion > 0 && lluvia >= 1 - precipitacion) {
-		const fuerte = lluvia >= 1 - (precipitacion * FRACCION_FUERTE);
-		const nieva = temperaturaDelBioma(bioma, transcurrido) <= TEMPERATURA_DE_NIEVE;
-		if (nieva) return fuerte ? 'ventisca' : 'nieve';
-		return fuerte ? 'tormenta' : 'lluvia';
+	const campo = (canal: number): number => (
+		percentil(RNG.getRuidoSuave(canal, horas * VELOCIDAD_DEL_TIEMPO, FILA_DEL_RUIDO), DESVIO_DEL_RUIDO_SUAVE)
+	);
+	const lluvia = campo(CANAL_DE_PRECIPITACION);
+	if (!alEmpezar && lluvia >= 1 - PRECIPITACION) {
+		return lluvia >= 1 - (PRECIPITACION * FRACCION_FUERTE) ? 'precipitacionFuerte' : 'precipitacion';
 	}
 	const hora = horaDelDia(transcurrido);
 	const deMadrugada = hora >= 3 && hora < 9;
-	const chanceDeNiebla = niebla * (deMadrugada ? NIEBLA_DE_MADRUGADA : NIEBLA_DE_DIA);
-	const bruma = percentil(RNG.getRuidoSuave(
-		CANAL_DE_NIEBLA, (x * FRECUENCIA_DEL_TIEMPO) + (horas * VELOCIDAD_DEL_TIEMPO), y * FRECUENCIA_DEL_TIEMPO
-	), DESVIO_DEL_RUIDO_SUAVE);
-	if (chanceDeNiebla > 0 && bruma >= 1 - chanceDeNiebla) return 'niebla';
-	if (lluvia >= 1 - precipitacion - NUBLADO) return 'nublado';
-	return 'despejado';
+	const chanceDeNiebla = NIEBLA * (deMadrugada ? NIEBLA_DE_MADRUGADA : NIEBLA_DE_DIA);
+	if (!alEmpezar && campo(CANAL_DE_NIEBLA) >= 1 - chanceDeNiebla) return 'niebla';
+	// En las primeras horas, lo que sería lluvia queda en nubes.
+	return lluvia >= 1 - PRECIPITACION - NUBLADO ? 'nublado' : 'despejado';
 }
 
 /**

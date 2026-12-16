@@ -99,7 +99,7 @@ describe('cada fábrica (LOCG-4, LOCN)', () => {
 				if (Math.max(Math.abs(dx), Math.abs(dy)) <= ALCANCE_EN_SUPERFICIE) continue;
 				const tile = tileRelativo(dx, dy);
 				const natural = contenidoNatural(tile.posicion);
-				expect([dx, dy, tile.terreno.id, tile.feature?.id ?? null, tile.items.length]).toEqual([dx, dy, natural.terreno.id, natural.feature?.id ?? null, 0]);
+				expect([dx, dy, tile.terreno.id, tile.feature?.id ?? null, tile.items.length]).toEqual([dx, dy, natural.terreno.id, natural.feature?.id ?? null, natural.item ? 1 : 0]);
 			}
 		}
 	});

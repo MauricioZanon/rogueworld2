@@ -969,7 +969,7 @@
 			"plural": "branches"
 		},
 		"renderComp": {
-			"simbolo": "/",
+			"simbolo": "λ",
 			"colorSimbolo": "#a0703c"
 		},
 		"peso": 0.5,

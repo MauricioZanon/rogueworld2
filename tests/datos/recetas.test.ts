@@ -143,11 +143,10 @@ describe('las skills de crafteo y el ritmo (RCD-3, RCD-4, CRC-1)', () => {
 describe('el contenido (CRC-2, CRC-3)', () => {
 
 	test('lo que da el claro inicial | alcanza para el cuchillo de piedra y, con él, para el hacha de piedra', () => {
-		// En el claro hay piedras sueltas, ramas caídas, pasto y un hacha (que corta el pasto: fibra).
+		// En el claro hay piedras sueltas, ramas (un item), pasto y un hacha (que corta el pasto: fibra).
 		const da = (id: string): string[] => Definiciones.obtener(id).recoleccion.da.map((item: { id: string }) => item.id);
 		const pasto = Definiciones.obtener('grass_floor').recoleccion;
 		expect(da('loose_stones')).toContain('stone');
-		expect(da('fallen_branches')).toContain('branch');
 		expect(da('grass_floor')).toContain('plant_fiber');
 		expect(Definiciones.obtener('axe').cualidades[pasto.herramienta.cualidad]).toBeGreaterThanOrEqual(pasto.herramienta.nivel);
 

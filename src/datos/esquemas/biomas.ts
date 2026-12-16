@@ -1,4 +1,4 @@
-import { esquemaCantidadRecolectada, esquemaColor } from './componentes';
+import { esquemaCantidadRecolectada, esquemaColor, esquemaItemRecolectado } from './componentes';
 import { esquemaId } from './definiciones';
 import { z } from './zod';
 
@@ -62,12 +62,13 @@ const esquemaTerrenoDelBioma = z.strictObject({
 	});
 });
 
-/** Un recurso de un terreno: la fracción de sus tiles que lo tienen y lo que es (un terreno que lo reemplaza o una feature). */
+/** Un recurso de un terreno: la fracción de sus tiles que lo tienen y lo que es (un terreno que lo reemplaza, una feature o items en el suelo). */
 const esquemaRecursoDelBioma = z.strictObject({
 	chance: z.number().gt(0).max(1),
 	terreno: esquemaId.optional(),
 	feature: esquemaId.optional(),
-}).refine(({ terreno, feature }) => (terreno === undefined) !== (feature === undefined), { error: 'tiene que tener un terreno o una feature, uno de los dos' });
+	item: esquemaItemRecolectado.optional(),
+}).refine(({ terreno, feature, item }) => [terreno, feature, item].filter((recurso) => recurso !== undefined).length === 1, { error: 'tiene que tener un terreno, una feature o un item, uno solo' });
 
 const esquemaRecursosDelBioma = z.record(esquemaId, z.array(esquemaRecursoDelBioma).min(1)).superRefine((recursos, contexto) => {
 	Object.entries(recursos).forEach(([terreno, lista]) => {
@@ -98,7 +99,7 @@ export type Estacion = typeof ESTACIONES[number];
 
 /**
  * El tiempo de un bioma (spec `specs/archivo/clima-y-temperatura.md`, CLID-1): la temperatura del aire en cada estación (en °C, la de su
- * mitad, a la hora media del día), la fracción del tiempo en que llueve o nieva y la fracción en que hay niebla.
+ * mitad, a la hora media del día). La lluvia y la niebla no son del bioma: el cielo es uno solo (`meteorologia.ts`).
  */
 const esquemaTiempoDelBioma = z.strictObject({
 	temperatura: z.strictObject({
@@ -107,8 +108,6 @@ const esquemaTiempoDelBioma = z.strictObject({
 		otono: z.number(),
 		invierno: z.number(),
 	}),
-	precipitacion: esquemaFraccion,
-	niebla: esquemaFraccion,
 });
 
 /**
@@ -134,7 +133,7 @@ export const esquemaBioma = z.strictObject({
 		chance: z.number().gt(0).max(1),
 		especies: z.array(esquemaEspecie).min(1),
 	}).optional(),
-	/** Su temperatura por estación, su lluvia y su niebla (spec `specs/archivo/clima-y-temperatura.md`, CLID-1). */
+	/** Su temperatura por estación (spec `specs/archivo/clima-y-temperatura.md`, CLID-1). */
 	tiempo: esquemaTiempoDelBioma,
 	/** Cómo se ve en el mapa del mundo (spec `specs/archivo/mapa-del-mundo.md`, MAPD-1). */
 	mapa: esquemaMapaDelBioma,

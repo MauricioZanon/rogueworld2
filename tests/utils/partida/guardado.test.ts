@@ -12,6 +12,7 @@ import { Stats } from '../../../src/entidades/stats/stats';
 import { Direccion, ESTE, NORESTE, NORTE, NOROESTE, OESTE, SUDESTE, SUDOESTE, SUR } from '../../../src/mapa/Direcciones';
 import Mapa from '../../../src/mapa/Mapa';
 import { PosicionLocal, obtenerGlobal, obtenerLocal, toString } from '../../../src/mapa/Posicion';
+import Tile from '../../../src/mapa/Tile';
 import { serializarChunks } from '../../../src/mapa/serializacionMapa';
 import { useStore } from '../../../src/store/store';
 import { EventManager } from '../../../src/utils/event-manager/eventManager';
@@ -315,6 +316,58 @@ describe('los chunks modificados (EST-2, EST-3)', () => {
 		pila.quitarItem(pila.items[0]);
 
 		expect(serializarChunks()).toEqual([]);
+	});
+
+	/** Un tile de la superficie, lejos del inicio, con ramas que generó la semilla. */
+	function tileConRamas(): Tile {
+		for (let cx = 20; cx < 60; cx++) {
+			const tile = Mapa.obtenerChunk({ cx, cy: 20, cz: 0 }).obtenerTiles().find(({ items }) => items.some(({ id }) => id === 'branch'));
+			if (tile) return tile;
+		}
+		throw new Error('No hay ramas');
+	}
+
+	test('las ramas que generó la semilla | no se guardan; si se las llevaron, siguen sin estar al cargar, y las otras son las mismas', () => {
+		RNG.setSemilla('ramas');
+		comenzarNuevaPartida();
+		const jugador = useStore.getState().player;
+		const tile = tileConRamas();
+		const { cx, cy, tx, ty } = tile.posicion;
+		const delChunk = () => serializarChunks().find((chunk) => chunk.cx === cx && chunk.cy === cy);
+		expect(delChunk()).toBeUndefined();
+
+		const ramas = tile.items[0];
+		agregarAlInventario(jugador, tile.quitarItem(ramas));
+		expect(delChunk().tiles).toEqual([{ tx, ty, items: [] }]);
+		const antes = capturarPartida();
+
+		const cargado = cargarTexto(guardarComoTexto());
+
+		expect(Mapa.obtenerTile(tile.posicion).items).toEqual([]);
+		expect(cargado.inventarioComp.items.find(({ id }) => id === 'branch')).toMatchObject({ idInstancia: ramas.idInstancia, cantidad: ramas.cantidad });
+		expect(capturarPartida()).toEqual(antes);
+	});
+
+	test('devolver las ramas a su tile | deja de ser una diferencia', () => {
+		const tile = tileConRamas();
+		tile.agregarItem(tile.quitarItem(tile.items[0]));
+
+		expect(serializarChunks()).toEqual([]);
+	});
+
+	test('un guardado de cuando las ramas caídas eran una feature | se carga, sin ella', () => {
+		RNG.setSemilla('ramas');
+		comenzarNuevaPartida();
+		const datos = JSON.parse(guardarComoTexto()) as PartidaGuardada;
+		datos.chunks.push({ cx: 30, cy: 30, cz: 1, tiles: [{ tx: 1, ty: 1, feature: 'fallen_branches' }] });
+		datos.actores.find(({ definicion }) => definicion === 'player').actividad = {
+			id: 'recolectar', transcurrido: 0, duracion: 15_000, parte: 'feature', recurso: 'fallen_branches', origen: en(30, 30, 1, 1, 1),
+		} as PartidaGuardada['actores'][number]['actividad'];
+
+		const cargado = restaurarPartida(datos);
+
+		expect(cargado.actividad).toBeUndefined();
+		expect(Mapa.obtenerTile(en(30, 30, 1, 1, 1)).feature).toBeNull();
 	});
 
 	test('una feature puesta | se guarda solo la feature', () => {

@@ -51,8 +51,9 @@ export const PARTICULAS_DEL_TIEMPO: Readonly<Partial<Record<IdTiempo, EstiloDePa
 type EstiloDeVelo = { color: number; minimo: number; maximo: number; escala: number; deriva: number };
 
 export const VELOS_DEL_TIEMPO: Readonly<Partial<Record<IdTiempo, EstiloDeVelo>>> = Object.freeze({
-	// La sombra de las nubes: manchas oscuras que pasan despacio.
-	nublado: { color: 0x000000, minimo: 0, maximo: 0.22, escala: 9, deriva: 0.25 },
+	// La sombra de las nubes: manchas oscuras y grandes que pasan despacio. La escala grande y la opacidad baja hacen que de
+	// una celda a la siguiente casi no cambie: así no se nota un borde.
+	nublado: { color: 0x000000, minimo: 0, maximo: 0.18, escala: 18, deriva: 0.25 },
 	niebla: { color: 0xc4c9cf, minimo: 0.18, maximo: 0.42, escala: 4, deriva: 0.4 },
 	// Solo un tinte azulado: lo que oscurecen ya está en el brillo de los tiles (`luz` en `TIPOS_DE_TIEMPO`).
 	lluvia: { color: 0x0a1020, minimo: 0.06, maximo: 0.06, escala: 1, deriva: 0 },

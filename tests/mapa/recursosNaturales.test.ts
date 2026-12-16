@@ -17,20 +17,22 @@ import RNG from '../../src/utils/RNG/RNG';
  * Cuántos tiles de cada terreno y de cada feature genera la semilla en un cuadrado de `lado` tiles en ese nivel desde
  * (`x0`, `y0`). En la superficie, solo los de la pradera (`specs/archivo/biomas.md`): es la superficie de antes de los biomas.
  */
-function contar(z: number, lado: number, x0 = 0, y0 = 0): { terrenos: Map<string, number>; features: Map<string, number>; pastoOriginal: number } {
+function contar(z: number, lado: number, x0 = 0, y0 = 0): { terrenos: Map<string, number>; features: Map<string, number>; items: Map<string, number>; pastoOriginal: number } {
 	const terrenos = new Map<string, number>();
 	const features = new Map<string, number>();
+	const items = new Map<string, number>();
 	let pastoOriginal = 0;
 	for (let x = x0; x < x0 + lado; x++) {
 		for (let y = y0; y < y0 + lado; y++) {
 			if (z === 0 && biomaDelTile(obtenerLocal({ x, y, z })).id !== 'meadow') continue;
-			const { terreno, feature } = contenidoNatural(obtenerLocal({ x, y, z }));
+			const { terreno, feature, item } = contenidoNatural(obtenerLocal({ x, y, z }));
 			terrenos.set(terreno.id, (terrenos.get(terreno.id) ?? 0) + 1);
 			if (feature) features.set(feature.id, (features.get(feature.id) ?? 0) + 1);
+			if (item) items.set(item.id, (items.get(item.id) ?? 0) + 1);
 			if (terreno.id === 'grass_floor' || terreno.id === 'tree') pastoOriginal++;
 		}
 	}
-	return { terrenos, features, pastoOriginal };
+	return { terrenos, features, items, pastoOriginal };
 }
 
 function entre(valor: number, minimo: number, maximo: number): void {
@@ -39,7 +41,7 @@ function entre(valor: number, minimo: number, maximo: number): void {
 }
 
 function idsDe(tile: Tile): string {
-	return `${ tile.terreno.id }|${ tile.feature?.id ?? '' }`;
+	return `${ tile.terreno.id }|${ tile.feature?.id ?? '' }|${ tile.items.map((item) => `${ item.id } ${ item.idInstancia } ${ item.cantidad }`).join() }`;
 }
 
 beforeEach(() => {
@@ -91,30 +93,35 @@ describe('los recursos al generar (RECG-2)', () => {
 
 	test('en la pradera | árboles, arbustos y ramas en el pasto, y piedras en la tierra, en sus proporciones', () => {
 		RNG.setSemilla('recursos');
-		const { terrenos, features, pastoOriginal } = contar(0, 300, -150, -150);
+		const { terrenos, features, items, pastoOriginal } = contar(0, 300, -150, -150);
 		const tierra = terrenos.get('dirt_floor') ?? 0;
 
 		expect(pastoOriginal).toBeGreaterThan(1000);
 		expect(tierra).toBeGreaterThan(500);
 		entre((terrenos.get('tree') ?? 0) / pastoOriginal, 0.02, 0.04);
 		entre((features.get('berry_bush') ?? 0) / pastoOriginal, 0.006, 0.014);
-		entre((features.get('fallen_branches') ?? 0) / pastoOriginal, 0.006, 0.014);
+		entre((items.get('branch') ?? 0) / pastoOriginal, 0.006, 0.014);
 		// La milenrama (HERI-7 de `specs/archivo/heridas-y-enfermedades.md`).
 		entre((features.get('yarrow_plant') ?? 0) / pastoOriginal, 0.006, 0.014);
 		entre((features.get('loose_stones') ?? 0) / tierra, 0.015, 0.045);
 		expect(features.get('berry_bush')).toBeGreaterThan(0);
-		expect(features.get('fallen_branches')).toBeGreaterThan(0);
+		expect(items.get('branch')).toBeGreaterThan(0);
 		expect(features.get('loose_stones')).toBeGreaterThan(0);
 	});
 
-	test('en la pradera | las features solo en el pasto y en la tierra', () => {
+	test('en la pradera | las features y las ramas solo en el pasto y en la tierra', () => {
 		RNG.setSemilla('recursos');
 		for (let x = 0; x < 100; x++) {
 			for (let y = 0; y < 100; y++) {
 				if (biomaDelTile(obtenerLocal({ x, y, z: 0 })).id !== 'meadow') continue;
-				const { terreno, feature } = contenidoNatural(obtenerLocal({ x, y, z: 0 }));
+				const { terreno, feature, item } = contenidoNatural(obtenerLocal({ x, y, z: 0 }));
+				if (item) {
+					expect(item.id).toBe('branch');
+					expect(terreno.id).toBe('grass_floor');
+					entre(item.cantidad, 1, 3);
+				}
 				if (feature?.id === 'loose_stones') expect(terreno.id).toBe('dirt_floor');
-				if (['berry_bush', 'fallen_branches', 'yarrow_plant'].includes(feature?.id)) expect(terreno.id).toBe('grass_floor');
+				if (['berry_bush', 'yarrow_plant'].includes(feature?.id)) expect(terreno.id).toBe('grass_floor');
 			}
 		}
 	});
@@ -187,9 +194,9 @@ describe('el claro inicial (RECG-4)', () => {
 		const items = claro.flatMap((tile) => tile.items.map((item) => item.id));
 		expect(items).toContain('axe');
 		expect(items).toContain('pickaxe');
+		expect(items).toContain('branch');
 		const features = claro.map((tile) => tile.feature?.id);
 		expect(features).toContain('berry_bush');
-		expect(features).toContain('fallen_branches');
 		expect(features).toContain('loose_stones');
 		expect(features).toContain('yarrow_plant');
 	});

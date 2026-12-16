@@ -1,10 +1,8 @@
 import Definiciones from '../../../src/entidades/Definiciones';
-import { biomaDeLaZona } from '../../../src/mapa/biomas/biomas';
-import { RegistroDeBiomas } from '../../../src/mapa/biomas/RegistroDeBiomas';
 import Mapa from '../../../src/mapa/Mapa';
 import {
-	AMPLITUD_DIARIA, HORAS_DE_BUEN_TIEMPO_AL_EMPEZAR, IdTiempo, TEMPERATURA_BAJO_TIERRA, temperaturaDelAire, temperaturaSinElTiempo, tiempoEn,
-	TIPOS_DE_TIEMPO, usarTiempo,
+	AMPLITUD_DIARIA, HORAS_DE_BUEN_TIEMPO_AL_EMPEZAR, IdTiempo, PRECIPITACION, TEMPERATURA_BAJO_TIERRA, temperaturaDelAire,
+	temperaturaSinElTiempo, tiempoEn, TIPOS_DE_TIEMPO, usarTiempo,
 } from '../../../src/mapa/meteorologia/meteorologia';
 import { obtenerLocal, PosicionLocal } from '../../../src/mapa/Posicion';
 import RNG from '../../../src/utils/RNG/RNG';
@@ -68,44 +66,46 @@ describe('el tiempo que hace (TIEM-1 a TIEM-3)', () => {
 		expect(HORAS_DE_BUEN_TIEMPO_AL_EMPEZAR).toBe(6);
 	});
 
-	/** Muchos lugares (lejos del inicio) y momentos, separados para que sean casi independientes, con su bioma y su tiempo. */
-	function muestras(): { bioma: string, tiempo: IdTiempo, posicion: PosicionLocal, transcurrido: number }[] {
+	/** El cielo, sin distinguir si lo que cae es lluvia o nieve (eso depende de la temperatura de cada lugar). */
+	function cielo(tiempo: IdTiempo): string {
+		if (tiempo === 'nieve') return 'lluvia';
+		return tiempo === 'ventisca' ? 'tormenta' : tiempo;
+	}
+
+	test('en un mismo momento | el cielo es el mismo en toda la superficie', () => {
+		const lugares = Array.from({ length: 40 }, (_, i) => lugar((i * 263) - 4000, (i * -151) + 2500));
+		const vistos = new Set<string>();
+		for (let h = 0; h < 400; h++) {
+			const cielos = new Set(lugares.map((posicion) => cielo(tiempoEn(posicion, h * 3 * HORA))));
+			expect([h, cielos.size]).toEqual([h, 1]);
+			cielos.forEach((uno) => vistos.add(uno));
+		}
+		// No es que siempre haga lo mismo.
+		expect([...vistos].sort()).toEqual(['despejado', 'lluvia', 'niebla', 'nublado', 'tormenta']);
+	});
+
+	test('a lo largo de los años | precipita cerca de PRECIPITACION, y despejado es lo más común', () => {
+		const cielos = Array.from({ length: 20_000 }, (_, i) => tiempoEn(lugar(500, 500), DIA + (i * 5 * HORA)));
+		const fraccion = (ids: readonly IdTiempo[]): number => cielos.filter((id) => ids.includes(id)).length / cielos.length;
+
+		expect(Math.abs(fraccion(PRECIPITA) - PRECIPITACION)).toBeLessThan(0.05);
+		expect(fraccion(['niebla'])).toBeGreaterThan(0.02);
+		expect(fraccion(['niebla'])).toBeLessThan(0.2);
+		expect(fraccion(['despejado'])).toBeGreaterThan(0.4);
+	});
+
+	/** Muchos lugares (lejos del inicio) y momentos, con su tiempo. */
+	function muestras(): { tiempo: IdTiempo, posicion: PosicionLocal, transcurrido: number }[] {
 		const lista = [];
 		for (let i = 0; i < 100; i++) {
 			for (let j = 0; j < 100; j++) {
-				const x = 400 + (i * 293) + 2 - ((400 + (i * 293)) % 5);
-				const y = 400 + (j * 311) + 2 - ((400 + (j * 311)) % 5);
-				const posicion = lugar(x, y);
+				const posicion = centroDeCelda(400 + (i * 293), 400 + (j * 311));
 				const transcurrido = DIA + (((i * 61) + (j * 17)) % 360) * DIA / 3 + (j * 7 * HORA);
-				lista.push({ bioma: biomaDeLaZona(posicion).id, tiempo: tiempoEn(posicion, transcurrido), posicion, transcurrido });
+				lista.push({ tiempo: tiempoEn(posicion, transcurrido), posicion, transcurrido });
 			}
 		}
 		return lista;
 	}
-
-	test('sobre muchos lugares y momentos | la fracción que precipita en cada bioma está cerca de su precipitación', () => {
-		const lista = muestras();
-		const biomas = [...new Set(lista.map(({ bioma }) => bioma))];
-		let comparados = 0;
-		biomas.forEach((id) => {
-			const delBioma = lista.filter(({ bioma }) => bioma === id);
-			if (delBioma.length < 400) return;
-			comparados++;
-			const fraccion = delBioma.filter(({ tiempo }) => PRECIPITA.includes(tiempo)).length / delBioma.length;
-			expect({ id, fraccion, cerca: Math.abs(fraccion - fraccionDe(id)) <= 0.05 }).toEqual({ id, fraccion, cerca: true });
-		});
-		expect(comparados).toBeGreaterThanOrEqual(3);
-	});
-
-	test('la niebla | es más frecuente en un bioma con más niebla', () => {
-		const lista = muestras();
-		const fraccionDeNiebla = (id: string): number => {
-			const delBioma = lista.filter(({ bioma }) => bioma === id);
-			return delBioma.filter(({ tiempo }) => tiempo === 'niebla').length / delBioma.length;
-		};
-
-		expect(fraccionDeNiebla('lake')).toBeGreaterThan(fraccionDeNiebla('meadow'));
-	});
 
 	test('con la temperatura bajo cero | precipita nieve o ventisca, nunca lluvia; sobre 0 °C, nunca nieve', () => {
 		const lista = muestras().filter(({ tiempo }) => PRECIPITA.includes(tiempo));
@@ -158,11 +158,6 @@ describe('el tiempo que hace (TIEM-1 a TIEM-3)', () => {
 	});
 
 });
-
-/** La fracción del tiempo con precipitación del bioma en los datos. */
-function fraccionDe(id: string): number {
-	return RegistroDeBiomas.obtener(id).tiempo.precipitacion;
-}
 
 describe('la temperatura del aire (TEMP-1)', () => {
 

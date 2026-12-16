@@ -143,16 +143,16 @@ describe('el comando recolectar (RECI-1)', () => {
 		expect(jugador.actividad).toMatchObject({ recurso: 'berry_bush', origen: { ...arbusto.posicion } });
 	});
 
-	test('con ramas bajo los pies y un árbol al lado | la tecla de esperar elige el propio tile', () => {
+	test('con piedras bajo los pies y un árbol al lado | la tecla de esperar elige el propio tile', () => {
 		renderizar();
 		darle('axe');
 		poner(5, 4, 'tree');
-		poner(4, 4, 'dirt_floor', 'fallen_branches');
+		poner(4, 4, 'dirt_floor', 'loose_stones');
 
 		teclear('G');
 		teclear('s');
 
-		expect(jugador.actividad).toMatchObject({ recurso: 'fallen_branches' });
+		expect(jugador.actividad).toMatchObject({ recurso: 'loose_stones' });
 	});
 
 	test('sin recursos cerca | la consola lo dice, sin empezar nada, y el botón está deshabilitado con el motivo', () => {
@@ -176,7 +176,7 @@ describe('el comando recolectar (RECI-1)', () => {
 	});
 
 	test('con algo para recolectar | el botón está habilitado', () => {
-		poner(5, 4, 'dirt_floor', 'fallen_branches');
+		poner(5, 4, 'dirt_floor', 'loose_stones');
 
 		expect(motivosDelMenuDeAcciones().recolectar).toBeUndefined();
 	});

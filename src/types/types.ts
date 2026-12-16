@@ -45,7 +45,7 @@ export const IDS_ENTIDADES = [
 	'iron_fence', 'closed_door', 'open_door', 'shallow_water', 'deep_water',
 	'ash_floor', 'tree', 'iron_vein',
 	'downstairs', 'upstairs', 'grave', 'sarcophagus', 'pile_of_bones', 'altar', 'fire', 'campfire', 'brazier',
-	'berry_bush', 'bush', 'fallen_branches', 'loose_stones', 'yarrow_plant',
+	'berry_bush', 'bush', 'loose_stones', 'yarrow_plant',
 	'rusty_dagger', 'short_sword', 'long_sword', 'wooden_shield', 'club', 'axe', 'spear', 'leather_armor', 'chain_mail', 'short_bow', 'sling', 'bone', 'bread', 'arrow', 'coin', 'stone',
 	'healing_potion', 'healing_herb', 'antidote', 'bandage', 'sprig_of_yarrow', 'berry', 'flask_of_water', 'torch', 'lantern', 'flask_of_lamp_oil', 'tinderbox',
 	'pickaxe', 'shovel', 'log', 'branch', 'plant_fiber', 'chunk_of_iron_ore',

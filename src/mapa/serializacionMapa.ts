@@ -2,7 +2,7 @@ import Definiciones from '../entidades/Definiciones';
 import Entidad from '../entidades/Entidad';
 import { ItemSerializado, deserializarItem, serializarItem } from '../entidades/serializacion';
 import { Tipo } from '../entidades/Tipos';
-import { contenidoNatural } from './builder/ChunkFactory';
+import { ItemNatural, contenidoNatural } from './builder/ChunkFactory';
 import Chunk from './Chunk';
 import Mapa from './Mapa';
 import { ChunkPos, toString } from './Posicion';
@@ -17,9 +17,12 @@ export type TileSerializado = {
 	ty: number,
 	terreno?: string,
 	feature?: string | null,
-	/** De abajo hacia arriba, como en el tile. */
+	/** De abajo hacia arriba, como en el tile. Reemplazan a los que genera la semilla: `[]` es que se los llevaron. */
 	items?: ItemSerializado[],
 };
+
+/** Features que ya no existen: un guardado viejo que tiene una se carga sin ella. Las ramas caídas ahora son un item. */
+const FEATURES_RETIRADAS: readonly string[] = ['fallen_branches'];
 
 /** Un chunk guardado: su posición y sus tiles con diferencias. Los actores no van acá: se guardan aparte, con su posición. */
 export type ChunkSerializado = ChunkPos & { tiles: TileSerializado[] };
@@ -56,11 +59,17 @@ function serializarTile(tile: Tile): TileSerializado | null {
 		datos.feature = tile.feature?.id ?? null;
 		difiere = true;
 	}
-	if (tile.items.length > 0) {
+	if (!tieneLosItemsNaturales(tile, natural.item)) {
 		datos.items = tile.items.map(serializarItem);
 		difiere = true;
 	}
 	return difiere ? datos : null;
+}
+
+function tieneLosItemsNaturales(tile: Tile, natural: ItemNatural | null): boolean {
+	if (!natural) return tile.items.length === 0;
+	const [item] = tile.items;
+	return tile.items.length === 1 && item.idInstancia === natural.idInstancia && item.cantidad === natural.cantidad;
 }
 
 /**
@@ -83,11 +92,12 @@ function restaurarTile(tile: Tile, datos: TileSerializado, nombre: string): void
 			tile.terreno = definicionDeTipo(datos.terreno, Tipo.TERRENO);
 		}
 		if (datos.feature !== undefined) {
-			tile.feature = datos.feature === null ? null : definicionDeTipo(datos.feature, Tipo.FEATURE);
+			tile.feature = datos.feature === null || FEATURES_RETIRADAS.includes(datos.feature) ? null : definicionDeTipo(datos.feature, Tipo.FEATURE);
 		}
 	} catch (error) {
 		throw new Error(`No se puede reconstruir el tile ${ nombre }: ${ (error as Error).message }`);
 	}
+	if (datos.items) tile.quitarItemsNaturales();
 	datos.items?.forEach((item) => tile.agregarItem(deserializarItem(item, `del tile ${ nombre }`)));
 }
 

@@ -38,22 +38,26 @@ export class Plano {
 
 	/**
 	 * Le pone ese terreno y devuelve el tile, salvo que sea intransitable y haya un actor: ahí no cambia nada (queda un hueco
-	 * en la pared) y devuelve `null`. Un terreno intransitable quita la feature: la vegetación que generó el bioma no queda
-	 * sobre una pared.
+	 * en la pared) y devuelve `null`. Un terreno intransitable quita la feature y los items naturales: la vegetación y las ramas
+	 * que generó el bioma no quedan sobre una pared.
 	 */
 	public terreno(dx: number, dy: number, id: IdEntidad, dz = 0): Tile | null {
 		const tile = this.tile(dx, dy, dz);
 		const terreno = EntidadFactory.obtenerDefinicion(id);
 		if (tile.actor && terreno.flags.has('INTRANSITABLE')) return null;
 		tile.terreno = terreno;
-		if (terreno.flags.has('INTRANSITABLE')) tile.feature = null;
+		if (terreno.flags.has('INTRANSITABLE')) {
+			tile.feature = null;
+			tile.quitarItemsNaturales();
+		}
 		return tile;
 	}
 
-	/** Le pone esa feature (o ninguna, con `null`) y devuelve el tile. */
+	/** Le pone esa feature (o ninguna, con `null`), sin las ramas que generó el bioma, y devuelve el tile. */
 	public feature(dx: number, dy: number, id: IdEntidad | null, dz = 0): Tile {
 		const tile = this.tile(dx, dy, dz);
 		tile.feature = id ? EntidadFactory.obtenerDefinicion(id) : null;
+		tile.quitarItemsNaturales();
 		return tile;
 	}
 

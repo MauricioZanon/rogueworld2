@@ -170,16 +170,16 @@ describe('el recurso de un tile y por qué no se puede (REC-2)', () => {
 	});
 
 	test('con otro actor en el tile | no se puede', () => {
-		const pasto = poner(11, 10, 'grass_floor', 'fallen_branches');
+		const pasto = poner(11, 10, 'grass_floor', 'loose_stones');
 		ponerGoblin(11, 10);
 
 		expect(motivoParaNoRecolectar(jugador, pasto)).toBe('The goblin is in the way.');
 	});
 
-	test('las ramas caídas | no piden herramienta', () => {
-		const ramas = poner(11, 10, 'dirt_floor', 'fallen_branches');
+	test('las piedras sueltas | no piden herramienta', () => {
+		const piedras = poner(11, 10, 'dirt_floor', 'loose_stones');
 
-		expect(motivoParaNoRecolectar(jugador, ramas)).toBeUndefined();
+		expect(motivoParaNoRecolectar(jugador, piedras)).toBeUndefined();
 	});
 
 });
@@ -204,7 +204,7 @@ describe('cuánto tarda (REC-3)', () => {
 	});
 
 	test('sin herramienta pedida | solo cuenta el ritmo', () => {
-		const { recoleccion } = recursoDe(poner(11, 10, 'dirt_floor', 'fallen_branches'));
+		const { recoleccion } = recursoDe(poner(11, 10, 'dirt_floor', 'loose_stones'));
 
 		expect(duracionDeRecoleccion(jugador, recoleccion)).toBe(recoleccion.tiempo * SEGUNDO);
 	});
@@ -267,14 +267,14 @@ describe('recolectar (REC-4 a REC-7)', () => {
 		expect(Skills.experiencia(jugador, 'gathering')).toBe(1);
 	});
 
-	test('juntar las ramas caídas | la feature desaparece', () => {
-		const ramas = poner(11, 10, 'dirt_floor', 'fallen_branches');
+	test('juntar las piedras sueltas | la feature desaparece', () => {
+		const piedras = poner(11, 10, 'dirt_floor', 'loose_stones');
 
-		recolectar(ramas);
+		recolectar(piedras);
 		avanzarMientrasHaga();
 
-		expect(ramas.feature).toBeNull();
-		expect(cuantos('branch', jugador.inventarioComp.items)).toBeGreaterThanOrEqual(1);
+		expect(piedras.feature).toBeNull();
+		expect(cuantos('stone', jugador.inventarioComp.items)).toBeGreaterThanOrEqual(2);
 	});
 
 	test('en el propio tile | se puede', () => {
@@ -467,8 +467,8 @@ describe('en las acciones posibles (REC-8)', () => {
 		expect(buscarAccion(jugador, arbusto, 'recolectar').motivo).toBe('It\'s too far away.');
 	});
 
-	test('en el propio tile, con ramas | después de esperar', () => {
-		const aqui = poner(10, 10, 'dirt_floor', 'fallen_branches');
+	test('en el propio tile, con piedras | después de esperar', () => {
+		const aqui = poner(10, 10, 'dirt_floor', 'loose_stones');
 
 		const ids = accionesPosibles(jugador, aqui).map((accion) => accion.id);
 

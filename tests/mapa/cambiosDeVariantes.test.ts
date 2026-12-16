@@ -396,12 +396,12 @@ function huella(lineas: string[]): string {
 /** Las huellas de antes de las variantes, con las semillas `antes0` a `antes9`: si cambian a propósito (otro dato, otra fábrica), se vuelven a tomar. */
 const HUELLAS_DE_ANTES = {
 	abandoned_mine: [
-		'05bc28a172132c0c', 'f4ea97e76335caa2', '0b0be1bf6aa7dddc', 'd9ad7e04a2124943', '81fdf4e1a0a34251',
-		'75be684562bbb543', '05b949a6b5d6925c', 'bf852a49730c11f5', '6256d6f639815373', 'c8644f8a6907be76',
+		'99db0bddd0939af2', 'f4ea97e76335caa2', '0b0be1bf6aa7dddc', 'd9ad7e04a2124943', '3ca624bcc8eecafc',
+		'75be684562bbb543', '41d8e5427d1cdec7', 'bf852a49730c11f5', '6256d6f639815373', 'c8644f8a6907be76',
 	],
 	graveyard: [
-		'ee899f66f770670e', '1ec57cf77d19ba8a', 'e0c7248a16ce802d', '459b5a8f71d39b69', '42261a2565aece43',
-		'38dee32064b185db', '652eb67cb1833027', '2d0561ecd266aa46', '9e9ae000b73c9349', '4041bac84dec712a',
+		'ee899f66f770670e', '9b2ca9bea1f6b84f', '9360242ef82771b5', '09ed9d3553174b56', 'dd13fb979120ad7c',
+		'49223d36a3a732a9', 'b748b141e1d309e4', '0b8838fc0bd28646', '58f01285174d986d', 'c57c6a777c661ccd',
 	],
 	cueva: [
 		'02d9373c46f2aa01', '5d5f2f3e34da6a36', '2634d317b961e2ed', '763dfe82287502d6', 'ef1bd5871dbcbada',

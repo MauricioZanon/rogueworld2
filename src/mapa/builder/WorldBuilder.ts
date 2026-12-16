@@ -67,6 +67,8 @@ const MUESTRARIO_SUR: [IdEntidad, IdEntidad | null][] = [
 const MUESTRARIO_SUR_TY = 14;
 /** Un montón de piedras dos tiles al este del jugador: una pila para probar recoger y soltar cantidades. */
 const PIEDRAS_INICIALES = { tx: 14, ty: 12, cantidad: 5 };
+/** Unas ramas en la fila de los recursos: como las que hay en el bosque, son un item. */
+const RAMAS_INICIALES = { tx: 15, ty: 13, cantidad: 2 };
 /**
  * Para probar la recolección (RECG-4 de `specs/archivo/herramientas-y-recoleccion.md`): un hacha y un pico en el suelo, al oeste del
  * jugador, y un recurso suelto de cada tipo en la fila de abajo (las features no bloquean el paso).
@@ -84,7 +86,6 @@ export const PERGAMINOS_INICIALES: { tx: number; ty: number; id: IdEntidad }[] =
 export const COFRE_INICIAL = { tx: 15, ty: 11, contenido: { id: 'plant_fiber' as IdEntidad, cantidad: 8 } };
 const RECURSOS_INICIALES: { tx: number; ty: number; id: IdEntidad }[] = [
 	{ tx: 14, ty: 13, id: 'berry_bush' },
-	{ tx: 15, ty: 13, id: 'fallen_branches' },
 	{ tx: 16, ty: 13, id: 'loose_stones' },
 	{ tx: 17, ty: 13, id: 'yarrow_plant' },
 	// Las hierbas de la alquimia (MAGA-3 de `specs/archivo/contenido-magico.md`).
@@ -128,6 +129,8 @@ function crearZonaInicial(): void {
 	for (let tx = tx0; tx <= tx1; tx++) {
 		for (let ty = ty0; ty <= ty1; ty++) {
 			const { terreno } = tile(tx, ty);
+			// Las ramas que generó el bioma taparían el muestrario.
+			tile(tx, ty).quitarItemsNaturales();
 			if (terreno.flags.has('INTRANSITABLE')) {
 				// La referencia de pisoEquivalente ya se validó al cargar los datos.
 				tile(tx, ty).terreno = EntidadFactory.obtenerDefinicion((terreno.pisoEquivalente ?? 'grass_floor') as IdEntidad);
@@ -146,8 +149,8 @@ function crearZonaInicial(): void {
 			tile(MUESTRARIO_TX + i, MUESTRARIO_SUR_TY + 1).terreno = EntidadFactory.obtenerDefinicion(pared);
 		}
 	});
-	const { tx, ty, cantidad } = PIEDRAS_INICIALES;
-	tile(tx, ty).agregarItem(EntidadFactory.crearItem('stone', cantidad));
+	tile(PIEDRAS_INICIALES.tx, PIEDRAS_INICIALES.ty).agregarItem(EntidadFactory.crearItem('stone', PIEDRAS_INICIALES.cantidad));
+	tile(RAMAS_INICIALES.tx, RAMAS_INICIALES.ty).agregarItem(EntidadFactory.crearItem('branch', RAMAS_INICIALES.cantidad));
 	HERRAMIENTAS_INICIALES.forEach((herramienta) => tile(herramienta.tx, herramienta.ty).agregarItem(EntidadFactory.crearItem(herramienta.id)));
 	PERGAMINOS_INICIALES.forEach((pergamino) => tile(pergamino.tx, pergamino.ty).agregarItem(EntidadFactory.crearItem(pergamino.id)));
 	RECURSOS_INICIALES.forEach((recurso) => {
