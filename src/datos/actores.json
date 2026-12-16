@@ -1126,5 +1126,152 @@
 			"combat": "meleeCombat"
 		},
 		"cadaver": "bear_corpse"
+	},
+	{
+		"id": "giant_bat",
+		"copiaDe": "animal",
+		"faccion": "predators",
+		"nombreComp": {
+			"nombre": "giant bat"
+		},
+		"flags": [
+			"ANIMAL",
+			"NADA"
+		],
+		"renderComp": {
+			"simbolo": "v",
+			"colorSimbolo": "#8a6fa8"
+		},
+		"statsComp": {
+			"base": {
+				"STR": 4,
+				"DEX": 15,
+				"INT": 2,
+				"CUN": 6,
+				"WIS": 12,
+				"CON": 1
+			},
+			"salud": {
+				"regeneracion": 0.5
+			}
+		},
+		"visionComp": {
+			"rango": 10,
+			"enLaOscuridad": 10
+		},
+		"combateComp": {
+			"dañoDesarmado": {
+				"min": 1,
+				"max": 2
+			},
+			"alGolpear": [
+				{
+					"chance": 15,
+					"efectos": [
+						"bleeding"
+					]
+				}
+			]
+		},
+		"aiComp": {
+			"combat": "meleeCombat"
+		},
+		"cadaver": "giant_bat_corpse"
+	},
+	{
+		"id": "giant_rat",
+		"copiaDe": "animal",
+		"faccion": "predators",
+		"nombreComp": {
+			"nombre": "giant rat"
+		},
+		"renderComp": {
+			"simbolo": "R",
+			"colorSimbolo": "#a08070"
+		},
+		"statsComp": {
+			"base": {
+				"STR": 5,
+				"DEX": 10,
+				"INT": 2,
+				"CUN": 7,
+				"WIS": 10,
+				"CON": 2
+			},
+			"salud": {
+				"regeneracion": 0.5
+			}
+		},
+		"visionComp": {
+			"rango": 9,
+			"enLaOscuridad": 8
+		},
+		"combateComp": {
+			"dañoDesarmado": {
+				"min": 1,
+				"max": 3
+			},
+			"alGolpear": [
+				{
+					"chance": 15,
+					"efectos": [
+						"wounded"
+					]
+				}
+			]
+		},
+		"aiComp": {
+			"radioDeAviso": 8,
+			"combat": "meleeCombat"
+		},
+		"cadaver": "giant_rat_corpse"
+	},
+	{
+		"id": "giant_spider",
+		"copiaDe": "animal",
+		"faccion": "predators",
+		"nombreComp": {
+			"nombre": "giant spider"
+		},
+		"renderComp": {
+			"simbolo": "x",
+			"colorSimbolo": "#7fb04f"
+		},
+		"statsComp": {
+			"base": {
+				"STR": 8,
+				"DEX": 10,
+				"INT": 2,
+				"CUN": 10,
+				"WIS": 10,
+				"CON": 3
+			},
+			"salud": {
+				"regeneracion": 0.5
+			}
+		},
+		"visionComp": {
+			"rango": 9,
+			"enLaOscuridad": 8
+		},
+		"combateComp": {
+			"dañoDesarmado": {
+				"min": 2,
+				"max": 4
+			},
+			"alGolpear": [
+				{
+					"chance": 30,
+					"efectos": [
+						"poisoned"
+					]
+				}
+			]
+		},
+		"aiComp": {
+			"idle": "quieto",
+			"combat": "meleeCombat"
+		},
+		"cadaver": "giant_spider_corpse"
 	}
 ]

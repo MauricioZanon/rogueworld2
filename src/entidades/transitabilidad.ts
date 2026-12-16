@@ -34,11 +34,19 @@ export function puedePisar(actor: Entidad, terreno: Entidad | null | undefined):
 	return !!terreno.paso?.con?.some((condicion) => cumpleCondicion(actor, condicion));
 }
 
-/** El peligro del terreno del tile para el actor (PELT-2), o `undefined` si no tiene o el actor cumple alguna condición de `salvo`. */
+/**
+ * Los peligros del terreno del tile para el actor (PELT-2): los suyos, sin los que el actor cumple alguna condición de `salvo`.
+ * Primero los dañinos, que son los que se confirman (AGU-3 de `specs/archivo/variantes-de-locaciones.md`).
+ */
+export function peligrosPara(actor: Entidad, tile: Tile): DatosPeligro[] {
+	const peligros = [tile.terreno?.peligro ?? []].flat()
+		.filter(({ salvo }) => !salvo?.some((condicion) => cumpleCondicion(actor, condicion)));
+	return peligros.length > 1 ? [...peligros.filter(esDañino), ...peligros.filter((peligro) => !esDañino(peligro))] : peligros;
+}
+
+/** El principal de `peligrosPara` (el dañino, si hay), o `undefined` si no le toca ninguno. */
 export function peligroPara(actor: Entidad, tile: Tile): DatosPeligro | undefined {
-	const peligro = tile.terreno?.peligro;
-	if (!peligro || peligro.salvo?.some((condicion) => cumpleCondicion(actor, condicion))) return undefined;
-	return peligro;
+	return peligrosPara(actor, tile)[0];
 }
 
 /**
@@ -55,11 +63,18 @@ export function esDañino(peligro: DatosPeligro): boolean {
 }
 
 /**
+ * Si el terreno del tile daña al actor (AGU-5 de `specs/archivo/variantes-de-locaciones.md`): a diferencia del fuego, no se apaga ni se mueve, así que los
+ * caminos lo evitan también donde el actor lo recuerda y no lo está viendo.
+ */
+export function terrenoDañino(actor: Entidad, tile: Tile): boolean {
+	const peligro = peligroPara(actor, tile);
+	return !!peligro && esDañino(peligro);
+}
+
+/**
  * Si el tile es peligroso para el actor (PELT-2): quema (el fuego, una fogata) o tiene un peligro dañino para él. Los NPC no
  * entran (PELT-4) y el jugador lo confirma antes (TRAU-3).
  */
 export function esPeligroso(actor: Entidad, tile: Tile): boolean {
-	if (tile.quema()) return true;
-	const peligro = peligroPara(actor, tile);
-	return !!peligro && esDañino(peligro);
+	return tile.quema() || terrenoDañino(actor, tile);
 }

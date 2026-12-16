@@ -1254,6 +1254,61 @@
 		"peso": 60
 	},
 	{
+		"id": "giant_bat_corpse",
+		"copiaDe": "corpse",
+		"nombreComp": {
+			"nombre": "giant bat corpse"
+		},
+		"renderComp": {
+			"simbolo": "%",
+			"colorSimbolo": "#8a6fa8"
+		},
+		"peso": 2
+	},
+	{
+		"id": "giant_rat_corpse",
+		"copiaDe": "corpse",
+		"nombreComp": {
+			"nombre": "giant rat corpse"
+		},
+		"renderComp": {
+			"simbolo": "%",
+			"colorSimbolo": "#a08070"
+		},
+		"peso": 6,
+		"recoleccion": {
+			"accion": "Butcher the giant rat corpse",
+			"gerundio": "Butchering the giant rat corpse",
+			"herramienta": {
+				"cualidad": "CORTAR",
+				"nivel": 1
+			},
+			"tiempo": 300,
+			"da": [
+				{
+					"id": "chunk_of_raw_meat",
+					"cantidad": 1
+				},
+				{
+					"id": "bone",
+					"cantidad": 1
+				}
+			]
+		}
+	},
+	{
+		"id": "giant_spider_corpse",
+		"copiaDe": "corpse",
+		"nombreComp": {
+			"nombre": "giant spider corpse"
+		},
+		"renderComp": {
+			"simbolo": "%",
+			"colorSimbolo": "#7fb04f"
+		},
+		"peso": 12
+	},
+	{
 		"id": "chunk_of_raw_meat",
 		"tipo": "ITEM",
 		"nombreComp": {

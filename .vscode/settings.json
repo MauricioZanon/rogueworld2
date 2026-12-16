@@ -66,6 +66,10 @@
 		{
 			"fileMatch": ["/src/datos/hechizos.json", "/src/datos/hechizos/*.json"],
 			"url": "./src/datos/esquemas/hechizos.schema.json"
+		},
+		{
+			"fileMatch": ["/src/datos/habitaciones.json", "/src/datos/habitaciones/*.json"],
+			"url": "./src/datos/esquemas/habitaciones.schema.json"
 		}
 	]
 }

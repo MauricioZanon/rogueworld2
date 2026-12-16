@@ -3,6 +3,7 @@ import { esquemaLocacion } from './locaciones';
 import { esquemaActor, esquemaFeature, esquemaItem, esquemaTerreno } from './definiciones';
 import { esquemaEfecto } from './efectos';
 import { esquemaFaccion } from './facciones';
+import { esquemaHabitacion } from './habitaciones';
 import { esquemaHechizo } from './hechizos';
 import { esquemaNecesidad } from './necesidades';
 import { esquemaRaza } from './razas';
@@ -49,6 +50,8 @@ const ARCHIVOS = {
 	locaciones: z.array(esquemaLocacion),
 	// Ni los hechizos.
 	hechizos: z.array(esquemaHechizo),
+	// Ni las formas de las habitaciones del dungeon.
+	habitaciones: z.array(esquemaHabitacion),
 };
 
 export function generarEsquemasJson(): Record<string, object> {

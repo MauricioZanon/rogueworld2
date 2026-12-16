@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import React from 'react';
 import { MemoryRouter, Route } from 'react-router-dom';
 import Actor from '../../src/entidades/Actor';
@@ -16,6 +16,7 @@ import { calcularFOV } from '../../src/utils/FOV/FOV';
 import RNG from '../../src/utils/RNG/RNG';
 import { capturarTeclado, reiniciarTeclado } from '../../src/vistas/componentes/teclado';
 import CapaDeVentanas from '../../src/vistas/gamescreen/components/CapaDeVentanas';
+import { elegirDelMenu } from '../../src/vistas/gamescreen/controllers/menuContextual';
 import PlayerViewController from '../../src/vistas/gamescreen/controllers/PlayerViewController';
 import { describirTrait } from '../../src/vistas/gamescreen/utils/describirTrait';
 import { describirTile } from '../../src/vistas/gamescreen/utils/describirTile';
@@ -82,36 +83,71 @@ beforeEach(() => {
 	reiniciarTeclado();
 });
 
-describe('por qué no pasa (TRAU-1)', () => {
+describe('entrar al agua profunda sin nadar (AGU-5 de specs/archivo/variantes-de-locaciones.md)', () => {
 
-	test('moverse contra el agua profunda sin nadar | la consola dice You can\'t swim.', () => {
+	const PREGUNTA = 'You can\'t swim: you\'ll have to hold your breath. Step in anyway?';
+
+	test('el primer paso pregunta; el segundo, ya en el agua, no', () => {
+		poner(6, 4, 'deep_water');
+		renderizar();
+		EventManager.avanzar();
+
+		teclear('Numpad6');
+		expect(screen.getByText(PREGUNTA)).toBeInTheDocument();
+		teclear('Enter');
+		expect(tile(5, 4).actor).toBe(jugador);
+
+		EventManager.avanzar();
+		teclear('Numpad6');
+		expect(useStore.getState().ventana).toBeNull();
+		expect(tile(6, 4).actor).toBe(jugador);
+	});
+
+	test('un nadador | entra sin que le pregunte', () => {
+		prepararJugador(['swimmer']);
 		renderizar();
 		EventManager.avanzar();
 
 		teclear('Numpad6');
 
-		expect(tile(4, 4).actor).toBe(jugador);
-		expect(ultimoMensaje()).toBe('You can\'t swim.');
+		expect(useStore.getState().ventana).toBeNull();
+		expect(tile(5, 4).actor).toBe(jugador);
 	});
 
-	test('un clic en el agua profunda sin nadar, más allá de la orilla | también lo dice', () => {
-		poner(6, 4, 'deep_water');
+	test('caminar hasta la orilla del lago desde el menú | también pregunta, aunque la recuerde sin verla', () => {
+		poner(6, 5, 'deep_water');
+		calcularFOV(jugador);
+		jugador.visionComp.tilesVisibles.delete(tile(6, 5));
+		renderizar();
+		EventManager.avanzar();
+
+		act(() => elegirDelMenu(tile(6, 5).posicion, 'caminar'));
+
+		expect(screen.getByText(PREGUNTA)).toBeInTheDocument();
+	});
+
+	test('un clic más allá de la orilla | no nada hasta ahí: no hay un camino', () => {
+		for (let y = 3; y <= 5; y++) {
+			poner(5, y, 'deep_water');
+			poner(6, y, 'deep_water');
+			poner(7, y, 'deep_water');
+		}
 		calcularFOV(jugador);
 		EventManager.avanzar();
 
 		PlayerViewController.resolverClick(tile(6, 4));
 
-		expect(ultimoMensaje()).toBe('You can\'t swim.');
+		expect(ultimoMensaje()).toBe('You don\'t know a way there.');
 	});
 
 });
 
 describe('mirar (TRAU-2)', () => {
 
-	test('el agua profunda | el nombre, el motivo y el aviso; un nadador no ve el motivo', () => {
-		// Con el hechizo que deja pasar (BMI-1 de `specs/archivo/barreras-magicas.md`).
+	test('el agua profunda | el nombre y los avisos; un nadador solo se moja', () => {
+		// Con el hechizo que protege (BMI-1 de `specs/archivo/barreras-magicas.md`).
 		expect(describirTile(tile(5, 4), jugador.visionComp, jugador)).toEqual([
-			'Deep water', 'You can\'t swim.', 'The spell water breathing would get you through.', 'You\'ll get soaked.',
+			'Deep water', 'You can\'t swim: you\'ll have to hold your breath.', 'You\'ll get soaked.', 'The spell water breathing would protect you.',
 		]);
 
 		prepararJugador(['swimmer']);

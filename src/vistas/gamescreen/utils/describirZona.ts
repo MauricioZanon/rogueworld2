@@ -1,3 +1,5 @@
+import type Entidad from '../../../entidades/Entidad';
+import { presentacionDe } from '../../../entidades/mapaDelMundo/variantes';
 import { biomaDeLaZona } from '../../../mapa/biomas/biomas';
 import { locacionEn } from '../../../mapa/locaciones/locaciones';
 import { PosicionLocal } from '../../../mapa/Posicion';
@@ -9,14 +11,15 @@ export const ZONA_BAJO_TIERRA: Readonly<ZonaMostrada> = Object.freeze({ nombre: 
 /**
  * Dónde está el jugador, para el sidebar (spec `specs/archivo/biomas.md`, BIOI-1): en la superficie, el bioma de la zona (sin la mezcla
  * del borde: no parpadea al caminar por él), con mayúscula inicial y su descripción; bajo tierra, `Underground`. Si está en una locación
- * (`specs/archivo/locaciones-procedurales.md`, LOCI-2, en cualquier nivel), también su nombre y su descripción, en `lugar`.
+ * (`specs/archivo/locaciones-procedurales.md`, LOCI-2, en cualquier nivel), también su nombre y su descripción, en `lugar`:
+ * los de su variante, si el actor la conoce (VARI-1d de `specs/archivo/variantes-de-locaciones.md`).
  */
-export function zonaParaElSidebar(posicion: PosicionLocal | undefined): ZonaMostrada | null {
+export function zonaParaElSidebar(posicion: PosicionLocal | undefined, actor?: Entidad): ZonaMostrada | null {
 	if (!posicion) return null;
 	const zona: NombreConDescripcion = posicion.cz > 0 ? ZONA_BAJO_TIERRA : conMayuscula(biomaDeLaZona(posicion));
 	const locacion = locacionEn(posicion);
 	if (!locacion) return zona;
-	return { ...zona, lugar: conMayuscula(locacion.tipo) };
+	return { ...zona, lugar: conMayuscula(presentacionDe(locacion, actor)) };
 }
 
 function conMayuscula({ nombre, descripcion }: NombreConDescripcion): NombreConDescripcion {

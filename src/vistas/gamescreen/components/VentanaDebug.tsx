@@ -10,7 +10,7 @@ import { invulnerabilidadPrendida, usarInvulnerabilidad } from '../../../entidad
 import { CANTIDAD_MAXIMA, aprenderHechizosSinReglas, aprenderRecetasSinReglas, darItem, definicionesDeItems, quitarItem } from '../../../entidades/debug/items';
 import { ATRIBUTO_MAXIMO, ATRIBUTO_MINIMO, alternarTrait, atributoBase, curarDelTodo, fijarAtributo, fijarMana, fijarSalud, revivir } from '../../../entidades/debug/jugador';
 import {
-	HORAS_MAXIMAS, adelantarHastaLaHora, adelantarHoras, cambiarDeNivel, dondeEsta, irALaLocacion, locacionesCercanas, revelarMapa, teletransportar
+	HORAS_MAXIMAS, adelantarHastaLaHora, adelantarHoras, cambiarDeNivel, dondeEsta, irALaLocacion, locacionesCercanas, nombreReal, revelarMapa, sePuedeElegirLaVariante, teletransportar
 } from '../../../entidades/debug/mundo';
 import { Efectos } from '../../../entidades/efectos/Efectos';
 import { RegistroDeEfectos } from '../../../entidades/efectos/RegistroDeEfectos';
@@ -25,6 +25,7 @@ import { NIVEL_MAXIMO_DE_SKILL, Skills } from '../../../entidades/skills/Skills'
 import { ATRIBUTOS, Atributo, NOMBRES_DE_ATRIBUTOS } from '../../../entidades/stats/tipos';
 import { Stats } from '../../../entidades/stats/stats';
 import { RegistroDeTraits } from '../../../entidades/traits/RegistroDeTraits';
+import { Locacion, locacionDeLaRegion } from '../../../mapa/locaciones/locaciones';
 import { IDS_DE_TIEMPO, IdTiempo, TIPOS_DE_TIEMPO, forzarTiempo, tiempoForzado } from '../../../mapa/meteorologia/meteorologia';
 import { PosicionLocal } from '../../../mapa/Posicion';
 import { useStore } from '../../../store/store';
@@ -65,6 +66,7 @@ type Paso =
 	| { tipo: 'recetas' }
 	| { tipo: 'hechizos' }
 	| { tipo: 'locaciones' }
+	| { tipo: 'variante'; locacion: Locacion }
 	| { tipo: 'horas' }
 	| { tipo: 'hora' }
 	| { tipo: 'clima' }
@@ -125,6 +127,14 @@ export default function VentanaDebug({ actor }: { actor?: PosicionLocal }): Reac
 	function volver(): void {
 		setPaso({ tipo: 'principal' });
 		refrescar();
+	}
+
+	/** Lleva al jugador a la locación, con esa variante si todavía no se construyó, y cierra la ventana. */
+	function irA(locacion: Locacion, variante?: string | null): void {
+		const llego = irALaLocacion(jugador, locacion, variante);
+		const nombre = nombreReal(locacionDeLaRegion(locacion.region));
+		avisarDebug(llego ? `Teleported to the ${ nombre }.` : 'There\'s nowhere to stand there.');
+		cerrarDebug();
 	}
 
 	/** Deja el aviso en la consola y vuelve a la lista principal. */
@@ -515,15 +525,21 @@ export default function VentanaDebug({ actor }: { actor?: PosicionLocal }): Reac
 				return (
 					<ListaDeHerramientas filtrable etiqueta="Locations" herramientas={ locacionesCercanas(jugador).map(({ locacion, distancia }): Herramienta => ({
 						id: `${ locacion.region.rx },${ locacion.region.ry }`,
-						texto: `${ locacion.tipo.nombre } (level ${ locacion.nivel }, ${ distancia } chunks)`,
-						busqueda: locacion.tipo.nombre,
-						hacer: () => {
-							const llego = irALaLocacion(jugador, locacion);
-							avisarDebug(llego ? `Teleported to the ${ locacion.tipo.nombre }.` : 'There\'s nowhere to stand there.');
-							cerrarDebug();
-						},
+						texto: `${ nombreReal(locacion) } (level ${ locacion.nivel }, ${ distancia } chunks)`,
+						busqueda: nombreReal(locacion),
+						hacer: () => (sePuedeElegirLaVariante(locacion) ? ir({ tipo: 'variante', locacion }) : irA(locacion)),
 					})) } />
 				);
+			case 'variante': {
+				const { locacion } = paso;
+				return (
+					<ListaDeHerramientas etiqueta={ `Which ${ locacion.tipo.nombre }` } herramientas={ [
+						{ id: 'sorteada', texto: `As rolled (${ locacion.variante?.nombre ?? 'normal' })`, hacer: () => irA(locacion) },
+						{ id: 'normal', texto: 'Normal', hacer: () => irA(locacion, null) },
+						...locacion.tipo.variantes.map(({ id, nombre }): Herramienta => ({ id, texto: mayuscula(nombre), hacer: () => irA(locacion, id) })),
+					] } />
+				);
+			}
 			case 'horas':
 				return (
 					<SelectorDeNumero
@@ -640,7 +656,10 @@ export default function VentanaDebug({ actor }: { actor?: PosicionLocal }): Reac
 /** El nombre del tiempo que hace, o `Natural` sin uno forzado. */
 function nombreDelClima(id: IdTiempo | null): string {
 	if (!id) return 'Natural';
-	const { nombre } = TIPOS_DE_TIEMPO[id];
-	return nombre.charAt(0).toUpperCase() + nombre.slice(1);
+	return mayuscula(TIPOS_DE_TIEMPO[id].nombre);
+}
+
+function mayuscula(texto: string): string {
+	return texto.charAt(0).toUpperCase() + texto.slice(1);
 }
 

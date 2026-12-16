@@ -729,14 +729,31 @@
 				},
 				{
 					"efecto": "water_breathing"
+				},
+				{
+					"flag": "JUGADOR"
 				}
 			],
 			"motivo": "You can't swim."
 		},
-		"peligro": {
-			"efecto": "wet",
-			"aviso": "You'll get soaked."
-		}
+		"peligro": [
+			{
+				"efecto": "drowning",
+				"salvo": [
+					{
+						"flag": "NADA"
+					},
+					{
+						"efecto": "water_breathing"
+					}
+				],
+				"aviso": "You can't swim: you'll have to hold your breath."
+			},
+			{
+				"efecto": "wet",
+				"aviso": "You'll get soaked."
+			}
+		]
 	},
 	{
 		"id": "flooded_passage",
@@ -761,6 +778,9 @@
 				},
 				{
 					"efecto": "water_breathing"
+				},
+				{
+					"flag": "JUGADOR"
 				}
 			],
 			"motivo": "You can't swim."

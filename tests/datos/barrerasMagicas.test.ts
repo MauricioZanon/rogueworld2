@@ -86,14 +86,14 @@ describe('bajo el agua (BMA-1 a BMA-5)', () => {
 		expect(terreno.nombreComp.nombre).toBe('flooded passage');
 		expect([...terreno.flags].sort()).toEqual(['AGUA', 'INTRANSITABLE']);
 		expect(terreno.costoMovimiento).toBe(3);
-		expect(terreno.paso).toEqual({ con: [{ flag: 'NADA' }, { efecto: 'water_breathing' }], motivo: 'You can\'t swim.' });
+		expect(terreno.paso).toEqual({ con: [{ flag: 'NADA' }, { efecto: 'water_breathing' }, { flag: 'JUGADOR' }], motivo: 'You can\'t swim.' });
 		expect(terreno.peligro).toEqual({
 			efecto: 'drowning', salvo: [{ efecto: 'water_breathing' }], aviso: 'There\'s no air down there: you\'ll have to hold your breath.',
 		});
 	});
 
 	test('el agua profunda también deja pasar con respirar bajo el agua', () => {
-		expect(Definiciones.obtener('deep_water').paso.con).toEqual([{ flag: 'NADA' }, { efecto: 'water_breathing' }]);
+		expect(Definiciones.obtener('deep_water').paso.con).toEqual([{ flag: 'NADA' }, { efecto: 'water_breathing' }, { flag: 'JUGADOR' }]);
 	});
 
 	test('el hechizo y la poción aplican respirar bajo el agua', () => {

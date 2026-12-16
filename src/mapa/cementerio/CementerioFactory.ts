@@ -2,6 +2,8 @@ import Entidad from '../../entidades/Entidad';
 import EntidadFactory from '../../entidades/EntidadFactory';
 import { IdEntidad } from '../../types/types';
 import RNG from '../../utils/RNG/RNG';
+import { conFactor } from '../locaciones/contexto';
+import { armarEstructura, Estructura } from '../locaciones/estructura';
 import Mapa from '../Mapa';
 import { PosicionGlobal, PosicionLocal, obtenerGlobal, obtenerLocal } from '../Posicion';
 import Tile from '../Tile';
@@ -89,6 +91,11 @@ export default class CementerioFactory {
 	public crearCementerio(): void {
 		this.crearSuperficie();
 		this.crearCripta();
+	}
+
+	/** La cripta, para los cambios de su variante (VARE-1 de `specs/archivo/variantes-de-locaciones.md`). Su fondo es el osario, si tiene. */
+	public estructura(): Estructura {
+		return armarEstructura({ subida: this.cripta(0, 0), pisos: this.pisosCripta, fondo: this.osario });
 	}
 
 	// --- Superficie ---
@@ -362,7 +369,7 @@ export default class CementerioFactory {
 			const otro = obtenerGlobal(tile.posicion);
 			return tile !== this.osario && Math.max(Math.abs(otro.x - x), Math.abs(otro.y - y)) <= RADIO_SALA;
 		});
-		this.colocarActores('skeleton', alrededor, ESQUELETOS_EN_EL_OSARIO);
+		this.colocarActores('skeleton', alrededor, conFactor(ESQUELETOS_EN_EL_OSARIO, this.preferencias));
 	}
 
 	private poblarNichos(): void {
@@ -486,4 +493,6 @@ export type PreferenciasCementerio = {
 	cantidadZombis: number,
 	/** Probabilidad de que un nicho tenga un esqueleto. */
 	chanceEsqueletoEnNicho: number,
+	/** Multiplica los esqueletos del osario (los demás ya vienen multiplicados): por defecto, 1. */
+	factor?: number,
 };

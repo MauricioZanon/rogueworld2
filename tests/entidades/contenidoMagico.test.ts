@@ -17,7 +17,7 @@ import { conoceHechizo, hechizosConocidos } from '../../src/entidades/magia/cono
 import { Mana } from '../../src/entidades/magia/mana';
 import { completarRecoleccion, motivoParaNoRecolectar } from '../../src/entidades/recoleccion';
 import { Stats } from '../../src/entidades/stats/stats';
-import { esPeligroso, puedePisar } from '../../src/entidades/transitabilidad';
+import { esPeligroso } from '../../src/entidades/transitabilidad';
 import Mapa from '../../src/mapa/Mapa';
 import Tile from '../../src/mapa/Tile';
 import { IdEntidad } from '../../src/types/types';
@@ -176,7 +176,7 @@ describe('enemigos que lanzan hechizos (MAGN-1 a MAGN-6)', () => {
 
 describe('items mágicos (MAGI-1 a MAGI-5)', () => {
 
-	test('el anillo de las profundidades | deja pisar el agua profunda y no ahogarse; al sacárselo, no', () => {
+	test('el anillo de las profundidades | deja cruzar el agua profunda sin ahogarse; al sacárselo, no', () => {
 		poner(4, 3, 'deep_water');
 		poner(5, 3, 'flooded_passage');
 		const anillo = ponerse(jugador, 'ring_of_the_depths');
@@ -185,12 +185,12 @@ describe('items mágicos (MAGI-1 a MAGI-5)', () => {
 		expect(efectosConcedidos(jugador)).toEqual(['water_breathing']);
 		expect(Efectos.tiene(jugador, 'water_breathing')).toBe(true);
 		expect(Efectos.activos(jugador)).toEqual([]);
-		expect(puedePisar(jugador, tile(4, 3).terreno)).toBe(true);
+		expect(esPeligroso(jugador, tile(4, 3))).toBe(false);
 		expect(esPeligroso(jugador, tile(5, 3))).toBe(false);
 
 		Acciones.desequipar(jugador, 'anillo');
 		expect(Efectos.tiene(jugador, 'water_breathing')).toBe(false);
-		expect(puedePisar(jugador, tile(4, 3).terreno)).toBe(false);
+		expect(esPeligroso(jugador, tile(4, 3))).toBe(true);
 	});
 
 	test('la espada llameante | da luz puesta; guardada, no', () => {

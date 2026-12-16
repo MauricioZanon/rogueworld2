@@ -21,7 +21,7 @@ import { zonaParaElSidebar } from './describirZona';
  */
 function sincronizarZona(): void {
 	const estado = useStore.getState();
-	const zona = zonaParaElSidebar(estado.player?.posicion);
+	const zona = zonaParaElSidebar(estado.player?.posicion, estado.player);
 	const actual = estado.zonaJugador;
 	if (zona?.nombre !== actual?.nombre || zona?.descripcion !== actual?.descripcion
 		|| zona?.lugar?.nombre !== actual?.lugar?.nombre || zona?.lugar?.descripcion !== actual?.lugar?.descripcion) {

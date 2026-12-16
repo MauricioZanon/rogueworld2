@@ -2,7 +2,7 @@ import { Tipo } from '../../entidades/Tipos';
 import { FLAGS } from '../../types/types';
 import {
 	esquemaArma, esquemaArmadura, esquemaArrojadizo, esquemaCalor, esquemaCama, esquemaCerradura, esquemaCombate, esquemaComercio, esquemaContenedor, esquemaCualidades, esquemaDesarmar, esquemaIA, esquemaInflamable, esquemaInventario, esquemaLuzFeature,
-	esquemaLectura, esquemaLuzItem, esquemaMaestro, esquemaPergamino, esquemaMecanismo, esquemaMovimiento, esquemaNombre, esquemaPaso, esquemaPeligro, esquemaRecoleccion, esquemaRender, esquemaRomper, esquemaSantuario, esquemaStats, esquemaTranca, esquemaUso,
+	esquemaLectura, esquemaLuzItem, esquemaMaestro, esquemaPergamino, esquemaMecanismo, esquemaMovimiento, esquemaNombre, esquemaPaso, esquemaPeligros, esquemaRecoleccion, esquemaRender, esquemaRomper, esquemaSantuario, esquemaStats, esquemaTranca, esquemaUso,
 	esquemaVision
 } from './componentes';
 import { z } from './zod';
@@ -57,7 +57,7 @@ export const esquemaTerreno = z.strictObject({
 	/** Intransitable salvo para quien cumple alguna condición (spec `specs/archivo/transitabilidad-por-actor.md`, TRA-2): el agua profunda. */
 	paso: esquemaPaso.optional(),
 	/** Le aplica un efecto a quien entra o termina su turno ahí (PELT-1): el agua moja. */
-	peligro: esquemaPeligro.optional(),
+	peligro: esquemaPeligros.optional(),
 }).superRefine((terreno, contexto) => {
 	if (terreno.paso && !terreno.flags?.includes('INTRANSITABLE')) {
 		contexto.addIssue({ code: 'custom', path: ['paso'], message: 'solo un terreno INTRANSITABLE puede tener paso' });

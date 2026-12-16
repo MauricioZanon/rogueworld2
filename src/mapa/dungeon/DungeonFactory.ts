@@ -1,9 +1,12 @@
-import { PosicionLocal, modificarTx, modificarTy, obtenerGlobal } from '../Posicion';
+import { PosicionLocal, obtenerGlobal } from '../Posicion';
 import EntidadFactory from '../../entidades/EntidadFactory';
 import Tile from '../Tile';
-import HabitacionDungeon from './HabitacionDungeon';
+import HabitacionDungeon, { TilesDeHabitacion } from './HabitacionDungeon';
+import { CANTIDAD_DE_ORIENTACIONES, dibujoDeRectangulo, Planta, plantaDe } from './planta';
+import { RegistroDeHabitaciones } from './RegistroDeHabitaciones';
 import RNG from '../../utils/RNG/RNG';
 import { Direccion, Direcciones, ESTE, NORTE, OESTE, SUR } from '../Direcciones';
+import { armarEstructura, Estructura } from '../locaciones/estructura';
 import Mapa from '../Mapa';
 import { IdEntidad } from '../../types/types';
 import Entidad from '../../entidades/Entidad';
@@ -69,8 +72,8 @@ const TRABADA_HACIA: [Direccion, IdEntidad][] = [
 ];
 
 /**
- * Un dungeon de habitaciones rectangulares conectadas por puertas, bajo la escalera de `posicionEntrada`.
- * En todo el archivo, `ancho` es la extensión en x y `alto` en y.
+ * Un dungeon de habitaciones conectadas por puertas, bajo la escalera de `posicionEntrada`. La forma de cada una sale de
+ * `habitaciones.json` (spec `specs/archivo/variantes-de-locaciones.md`, FOR-1).
  */
 export default class DungeonFactory {
 	public habitaciones: HabitacionDungeon[] = [];
@@ -86,14 +89,19 @@ export default class DungeonFactory {
 	public pergaminos: Tile[] = [];
 	/** El tile del cofre cerrado con llave de la habitación más alejada (CTX-4), si cupo. */
 	public cofreCerrado: Tile | null = null;
+	/** El tile del manual del flechero, en la habitación más alejada. */
+	public manual: Tile | null = null;
 	/** Las puertas trabadas que son atajos entre habitaciones lejanas por el camino. */
 	public trabadas: Tile[] = [];
 	/** Los esqueletos que guardan las habitaciones (spec `specs/archivo/locaciones-procedurales.md`, LOCF-1): ninguno, salvo que se pidan. */
 	public esqueletos: Entidad[] = [];
+	private subida: Tile;
 	/** De qué habitación sale la puerta de cada una (por índice; la de entrada no tiene: -1). */
 	private readonly padres: number[] = [];
 	/** Cuántas puertas hay entre cada habitación y la de entrada. */
 	private readonly profundidades: number[] = [];
+	/** Las paredes y los macizos de todas las habitaciones: el piso de una nueva no los puede pisar. */
+	private readonly paredesPuestas = new Set<Tile>();
 
 	public constructor(private readonly preferencias: PreferenciasDungeon) { }
 
@@ -114,6 +122,16 @@ export default class DungeonFactory {
 		this.colocarEsqueletos(this.preferencias.esqueletos ?? 0);
 	}
 
+	/** El dungeon, para los cambios de su variante (VARE-1 de `specs/archivo/variantes-de-locaciones.md`). Su fondo es el tile del manual. */
+	public estructura(): Estructura {
+		return armarEstructura({
+			subida: this.subida,
+			pisos: this.habitaciones.flatMap(({ pisos }) => [...pisos]),
+			puertas: this.puertas,
+			fondo: this.manual,
+		});
+	}
+
 	/**
 	 * Los esqueletos (LOCF-1 de `specs/archivo/locaciones-procedurales.md`): cada uno en un piso libre al azar de una habitación que no es la
 	 * de entrada, repartidos por su orden. Al final, para no cambiar lo de antes cuando no hay ninguno.
@@ -122,7 +140,7 @@ export default class DungeonFactory {
 		const otras = this.habitaciones.slice(1);
 		for (let i = 0; i < cantidad && otras.length; i++) {
 			const habitacion = otras[i % otras.length];
-			const libres = [...habitacion.pisos].filter((tile) => tile.terreno.flags.has('PISO') && tile.estaLibre());
+			const libres = [...habitacion.pisos].filter((tile) => tile.terreno.flags.has('PISO') && tile.estaLibre() && !tile.quema());
 			if (!libres.length) continue;
 			const esqueleto = EntidadFactory.crearEntidad('skeleton');
 			RNG.getElementoRandom(libres).actor = esqueleto;
@@ -143,7 +161,7 @@ export default class DungeonFactory {
 		if (lejana < 0) return;
 		const pisos = [...this.habitaciones[lejana].pisos].filter((tile) => tile.terreno.flags.has('PISO') && !tile.feature);
 		if (!pisos.length) return;
-		const centro = obtenerGlobal((centroDe(this.habitaciones[lejana]) ?? pisos[0]).posicion);
+		const centro = obtenerGlobal(this.habitaciones[lejana].centro.posicion);
 		const distancia = (tile: Tile): number => {
 			const { x, y } = obtenerGlobal(tile.posicion);
 			return Math.max(Math.abs(x - centro.x), Math.abs(y - centro.y));
@@ -151,6 +169,7 @@ export default class DungeonFactory {
 		const [tile, siguiente] = [...pisos].sort((a, b) => distancia(a) - distancia(b));
 		tile.agregarItem(EntidadFactory.crearItem('fletchers_handbook'));
 		this.tilesConItems.push(tile);
+		this.manual = tile;
 		if (siguiente) this.colocarCofreCerrado(siguiente);
 	}
 
@@ -164,7 +183,7 @@ export default class DungeonFactory {
 			if (i === 0 || i % 3 !== 2) return;
 			const pisos = [...habitacion.pisos].filter((tile) => tile.terreno.flags.has('PISO') && !tile.feature && tile.items.length === 0);
 			if (!pisos.length) return;
-			const centro = obtenerGlobal((centroDe(habitacion) ?? pisos[0]).posicion);
+			const centro = obtenerGlobal(habitacion.centro.posicion);
 			const distancia = (tile: Tile): number => {
 				const { x, y } = obtenerGlobal(tile.posicion);
 				return Math.max(Math.abs(x - centro.x), Math.abs(y - centro.y));
@@ -225,7 +244,10 @@ export default class DungeonFactory {
 	 * habitaciones están lejos por el árbol de puertas. `paredes` empieza por la que va del lado de la tranca.
 	 */
 	private atajoPorLaPared(pared: Tile, d1: Direccion, d2: Direccion, habitacionDe: Map<Tile, number>): AtajoPosible | null {
-		const esPared = (tile: Tile): boolean => !tile.terreno.flags.has('PISO') && !tile.terreno.abrir && !tile.terreno.tranca;
+		const esPared = (tile: Tile): boolean => (
+			!tile.terreno.flags.has('PISO') && !tile.terreno.abrir && !tile.terreno.tranca
+			&& !this.esMacizo(tile)
+		);
 		const pisosAlCostado = (tile: Tile): boolean => Mapa.obtenerTilesAdyacentesOrtogonales(tile.posicion)
 			.filter((vecino) => vecino.terreno.flags.has('PISO')).some((vecino) => {
 				const direccion = Direcciones.obtenerDireccionDesde(tile.posicion, vecino.posicion);
@@ -255,6 +277,11 @@ export default class DungeonFactory {
 		};
 	}
 
+	/** Si es una columna o un bloque de adentro de una habitación: ahí no va una puerta. */
+	private esMacizo(tile: Tile): boolean {
+		return this.habitaciones.some(({ macizos }) => macizos.has(tile));
+	}
+
 	/** Cuántas puertas hay que cruzar entre las dos habitaciones por el árbol que forman las puertas. */
 	private distanciaEntreHabitaciones(a: number, b: number): number {
 		let x = a;
@@ -275,19 +302,19 @@ export default class DungeonFactory {
 
 	/**
 	 * Un brasero en el centro de una de cada dos habitaciones (la de entrada, a oscuras; LUZI-8 de `specs/archivo/luz-y-fuego.md`),
-	 * si el centro es un piso sin feature: sin azar. Antes de los items, que no van en un tile con feature.
+	 * si no tiene feature: sin azar. Antes de los items, que no van en un tile con feature.
 	 */
 	private colocarBraseros(): void {
 		this.habitaciones.forEach((habitacion, i) => {
 			if (i % 2 === 0) return;
-			const centro = centroDe(habitacion);
-			if (!centro || !centro.terreno.flags.has('PISO') || centro.feature) return;
+			const { centro } = habitacion;
+			if (centro.feature) return;
 			centro.feature = EntidadFactory.obtenerDefinicion('brazier');
 			this.braseros.push(centro);
 		});
 	}
 
-	/** Al final, con todas las habitaciones hechas: una habitación posterior puede pisar las paredes de otra. */
+	/** Al final, con todas las habitaciones hechas. */
 	private colocarItems(): void {
 		this.habitaciones.slice(1).forEach((habitacion) => {
 			if (RNG.getRandom() >= CHANCE_ITEM_POR_HABITACION) return;
@@ -313,95 +340,75 @@ export default class DungeonFactory {
 
 		const tileSalida: Tile = Mapa.obtenerTile(posicion);
 		tileSalida.feature = EntidadFactory.obtenerDefinicion('upstairs');
+		this.subida = tileSalida;
 	}
 
-	/** La habitación que contiene a la escalera de subida, siempre en su interior (no en la pared). */
+	/** La habitación que contiene a la escalera de subida, en uno de sus pisos (FOR-6). */
 	private crearHabitacionDeEntrada(posicion: PosicionLocal): void {
-		const { tamañoMaximo, tamañoMinimo } = this.preferencias.preferenciasHabitacion;
-		const ancho = RNG.getRandomEntre(tamañoMinimo, tamañoMaximo);
-		const alto = RNG.getRandomEntre(tamañoMinimo, tamañoMaximo);
-
-		// La escalera queda entre la columna 1 y la ancho - 2 (y lo mismo en y): la 0 y la última son pared.
-		modificarTx(posicion, -RNG.getRandomEntre(1, ancho - 2));
-		modificarTy(posicion, -RNG.getRandomEntre(1, alto - 2));
-
-		const areaHabitacion: Tile[][] = Mapa.obtenerAreaCuadrada(posicion, alto, ancho);
-
-		this.habitaciones.push(new HabitacionDungeon(areaHabitacion));
-		this.padres.push(-1);
-		this.profundidades.push(0);
-	}
-
-	private crearHabitacion(): void {
-		const posible = this.encontrarPosibleEntrada();
-		if (!posible) return;
-		const { entrada, padre } = posible;
-		const { tamañoMaximo, tamañoMinimo } = this.preferencias.preferenciasHabitacion;
-		const ancho = RNG.getRandomEntre(tamañoMinimo, tamañoMaximo);
-		const alto = RNG.getRandomEntre(tamañoMinimo, tamañoMaximo);
-		const pos00 = this.encontrarPos00DeNuevaHabitacion(entrada, ancho, alto);
-
-		const areaHabitacion: Tile[][] = Mapa.obtenerAreaCuadrada(pos00, alto, ancho);
-
-		if (this.validarAreaParaHabitacion(areaHabitacion)) {
-			this.habitaciones.push(new HabitacionDungeon(areaHabitacion));
-			this.padres.push(padre);
-			this.profundidades.push(this.profundidades[padre] + 1);
-			entrada.terreno = EntidadFactory.obtenerDefinicion('closed_door');
-			this.puertas.push(entrada);
-		}
+		const { forma, planta } = this.elegirPlanta();
+		const { x, y, z } = obtenerGlobal(posicion);
+		const piso = RNG.getElementoRandom(planta.pisos);
+		this.agregarHabitacion(forma, HabitacionDungeon.tilesDe(planta, { x: x - piso.x, y: y - piso.y, z }), -1);
 	}
 
 	/**
-	 * Una pared de alguna habitación que da a un solo piso, con el índice de la habitación de ese piso (`padre`: la
+	 * Una habitación nueva al lado de otra, si entra (FOR-4): una pared de la de antes se hace coincidir con una de la nueva
+	 * que da a un solo piso hacia el otro lado. Ahí va la puerta.
+	 */
+	private crearHabitacion(): void {
+		const posible = this.encontrarPosibleEntrada();
+		if (!posible) return;
+		const { entrada, piso, padre } = posible;
+		const { forma, planta } = this.elegirPlanta();
+		const haciaAfuera = Direcciones.obtenerDireccionDesde(piso.posicion, entrada.posicion);
+		const lugares = planta.puertas.filter(({ haciaElPiso }) => haciaElPiso.x === haciaAfuera.x && haciaElPiso.y === haciaAfuera.y);
+		const { pared } = RNG.getElementoRandom(lugares);
+		const { x, y, z } = obtenerGlobal(entrada.posicion);
+		const tiles = HabitacionDungeon.tilesDe(planta, { x: x - pared.x, y: y - pared.y, z });
+		if (!this.entra(tiles)) return;
+
+		this.agregarHabitacion(forma, tiles, padre);
+		entrada.terreno = EntidadFactory.obtenerDefinicion('closed_door');
+		this.puertas.push(entrada);
+	}
+
+	private agregarHabitacion(forma: string, tiles: TilesDeHabitacion, padre: number): void {
+		const habitacion = new HabitacionDungeon(forma, tiles);
+		this.habitaciones.push(habitacion);
+		[...habitacion.paredes, ...habitacion.macizos].forEach((tile) => this.paredesPuestas.add(tile));
+		this.padres.push(padre);
+		this.profundidades.push(padre < 0 ? 0 : this.profundidades[padre] + 1);
+	}
+
+	/** Una forma de `habitaciones.json` por su peso, en una orientación al azar; un rectángulo, de un tamaño al azar (FOR-3). */
+	private elegirPlanta(): { forma: string; planta: Planta } {
+		const { id, planta, lados } = RegistroDeHabitaciones.porPeso(RNG.getRandom());
+		const dibujo = planta ?? dibujoDeRectangulo(RNG.getRandomEntre(lados.min, lados.max), RNG.getRandomEntre(lados.min, lados.max));
+		return { forma: id, planta: plantaDe(dibujo, RNG.getRandomHasta(CANTIDAD_DE_ORIENTACIONES)) };
+	}
+
+	/**
+	 * Una pared de alguna habitación que da a un solo piso, con ese piso y el índice de su habitación (`padre`: la
 	 * pared puede ser de dos), o `null` si no aparece ninguna en `MAX_INTENTOS_ENTRADA`.
 	 */
-	private encontrarPosibleEntrada(): { entrada: Tile; padre: number } | null {
+	private encontrarPosibleEntrada(): { entrada: Tile; piso: Tile; padre: number } | null {
 		for (let intento = 0; intento < MAX_INTENTOS_ENTRADA; intento++) {
 			const habitacion: HabitacionDungeon = RNG.getElementoRandom(this.habitaciones);
-			const entrada: Tile = RNG.getElementoRandom(habitacion.paredes);
-			if (this.entradaAHabitacionValida(entrada)) {
-				const piso = Mapa.obtenerTilesAdyacentesOrtogonales(entrada.posicion).find((t) => t.terreno.flags.has('PISO'));
-				// La última que lo tiene: una habitación posterior puede convertir en piso la pared de otra.
-				const padre = this.habitaciones.map((otra) => otra.pisos.has(piso)).lastIndexOf(true);
-				return { entrada, padre };
-			}
+			const entrada: Tile = RNG.getElementoRandom([...habitacion.paredes]);
+			const pisos = Mapa.obtenerTilesAdyacentesOrtogonales(entrada.posicion).filter((tile) => tile.terreno.flags.has('PISO'));
+			const padre = this.habitaciones.findIndex((otra) => otra.pisos.has(pisos[0]));
+			if (pisos.length === 1 && padre >= 0 && !this.esMacizo(entrada)) return { entrada, piso: pisos[0], padre };
 		}
 		return null;
 	}
 
-	private encontrarPos00DeNuevaHabitacion(entrada: Tile, ancho: number, alto: number): PosicionLocal {
-		const tileHabitacionAdyacente = Mapa.obtenerTilesAdyacentesOrtogonales(entrada.posicion).find((t) => t.terreno.flags.has('PISO'));
-		const direccionDeLaHabitacion = Direcciones.obtenerDireccionDesde(tileHabitacionAdyacente.posicion, entrada.posicion);
-		const pos00: PosicionLocal = { ...entrada.posicion };
-
-		if (direccionDeLaHabitacion.x < 0) {
-			modificarTx(pos00, -(ancho - 1));
-			modificarTy(pos00, -(RNG.getRandomHasta(alto - 3) + 1));
-		} else if (direccionDeLaHabitacion.x > 0) {
-			const y = -RNG.getRandomEntre(1, alto - 3);
-			modificarTy(pos00, y);
-		} else if (direccionDeLaHabitacion.y < 0) {
-			modificarTy(pos00, -(alto - 1));
-			modificarTx(pos00, -(RNG.getRandomHasta(ancho - 3) + 1));
-		} else if (direccionDeLaHabitacion.y > 0) {
-			const x = -RNG.getRandomEntre(1, ancho - 3);
-			modificarTx(pos00, x);
-		}
-		
-		return pos00;
-	}
-
-	private entradaAHabitacionValida(tile: Tile): boolean {
-		const adyacentes: Tile[] = Mapa.obtenerTilesAdyacentesOrtogonales(tile.posicion);
-		const pisosAdyacentes = adyacentes.filter((t) => t.terreno.flags.has('PISO'));
-
-		return pisosAdyacentes.length === 1;
-	}
-
-	/** El área no pisa pisos ni puertas de otra habitación: taparía la puerta y dejaría habitaciones sin salida. */
-	private validarAreaParaHabitacion(area: Tile[][]): boolean {
-		return !area.flat().some(({ terreno }) => terreno?.flags.has('PISO') || terreno?.abrir || terreno?.cerrar);
+	/**
+	 * La habitación no pisa pisos ni puertas de otra (taparía la puerta y dejaría habitaciones sin salida), y sus pisos no pisan
+	 * las paredes de otra: pueden compartir paredes, pero no comunicarse sin una puerta (FOR-5).
+	 */
+	private entra({ pisos, macizos, paredes }: TilesDeHabitacion): boolean {
+		return ![...pisos, ...macizos, ...paredes].some(({ terreno }) => terreno?.flags.has('PISO') || terreno?.abrir || terreno?.cerrar)
+			&& !pisos.some((tile) => this.paredesPuestas.has(tile));
 	}
 }
 
@@ -417,8 +424,6 @@ export type PreferenciasDungeon = {
 };
 
 type PreferenciasHabitacionDungeon = {
-	tamañoMinimo: number,
-	tamañoMaximo: number,
 	minimo: number,
 	maximo: number,
 };
@@ -427,14 +432,3 @@ type PreferenciasPasillosDungeon = {
 	largoMinimo: number,
 	largoMaximo: number;
 };
-
-/** El tile del medio del rectángulo que ocupan los pisos de la habitación (con sus paredes), o `null` si no tiene. */
-function centroDe(habitacion: HabitacionDungeon): Tile | null {
-	const tiles = [...habitacion.pisos].map((tile) => ({ tile, global: obtenerGlobal(tile.posicion) }));
-	if (!tiles.length) return null;
-	const xs = tiles.map(({ global }) => global.x);
-	const ys = tiles.map(({ global }) => global.y);
-	const x = Math.floor((Math.min(...xs) + Math.max(...xs)) / 2);
-	const y = Math.floor((Math.min(...ys) + Math.max(...ys)) / 2);
-	return tiles.find(({ global }) => global.x === x && global.y === y)?.tile ?? null;
-}

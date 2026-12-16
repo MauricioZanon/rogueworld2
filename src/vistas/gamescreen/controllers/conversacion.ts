@@ -5,6 +5,7 @@ import type Entidad from '../../../entidades/Entidad';
 import { Actividades } from '../../../entidades/actividades/Actividades';
 import Definiciones from '../../../entidades/Definiciones';
 import { Leccion, TipoDeLeccion, idDeLeccion, leccionDe, leccionesDe, motivoParaNoAprender, motivoParaNoAprenderDe } from '../../../entidades/maestros';
+import { presentacionDe } from '../../../entidades/mapaDelMundo/variantes';
 import { escucharRumor } from '../../../entidades/rumores';
 import Mapa from '../../../mapa/Mapa';
 import { PosicionLocal } from '../../../mapa/Posicion';
@@ -91,7 +92,7 @@ export function elegirEnConversacion(posicion: PosicionLocal, id: IdOpcionDeConv
 		// El rumor queda anotado en el mapa del jugador (MAPI-6 de `specs/archivo/mapa-del-mundo.md`).
 		const { texto, locacion, nueva } = escucharRumor(useStore.getState().player, npc);
 		setVentana({ tipo: 'conversacion', posicion: { ...posicion }, respuesta: texto });
-		if (nueva) avisar(`You mark the ${ locacion.tipo.nombre } on your map.`);
+		if (nueva) avisar(`You mark the ${ presentacionDe(locacion, useStore.getState().player).nombre } on your map.`);
 	}
 }
 

@@ -6,8 +6,8 @@ import Tile from '../../mapa/Tile';
 import Acciones from '../acciones/Acciones';
 import { comoAtravesar } from '../acciones/puertas';
 import type Entidad from '../Entidad';
-import { esPeligroso, puedePisar } from '../transitabilidad';
-import { caminoDelViaje, destinoCercaDe, motivoParaIrA, tileRecordado } from '../mapaDelMundo/caminoDelViaje';
+import { esPeligroso } from '../transitabilidad';
+import { caminoDelViaje, destinoCercaDe, motivoParaIrA, seViajaPor, tileRecordado } from '../mapaDelMundo/caminoDelViaje';
 // Solo tipos: `Actividades` importa este archivo para armar sus definiciones.
 import type { Actividad, DefinicionDeActividad, Progreso } from './Actividades';
 
@@ -32,14 +32,14 @@ function mismaPosicion(a: PosicionLocal, b: PosicionLocal): boolean {
 	return ga.x === gb.x && ga.y === gb.y && ga.z === gb.z;
 }
 
-/** Llegó: está en el destino, o al lado de un destino ocupado o que dejó de ser transitable. */
+/** Llegó: está en el destino, o al lado de un destino ocupado o al que no puede entrar (o no sin dañarse). */
 function llego(actor: Entidad, actividad: Actividad): boolean {
 	if (!actividad.origen || !actor.posicion) return true;
 	const distancia = distanciaEntre(actor.posicion, actividad.origen);
 	if (distancia === 0) return true;
 	if (distancia > 1) return false;
 	const destino = Mapa.obtenerTile(actividad.origen);
-	return !!destino.actor || !puedePisar(actor, destino.terreno);
+	return !!destino.actor || !seViajaPor(actor, destino);
 }
 
 /** Un tile con un actor que el viajero ve: lo rodea. */
@@ -54,9 +54,9 @@ function darUnPaso(actor: Entidad, siguiente: Tile): boolean {
 	return !!direccion && Acciones.bump(actor, direccion);
 }
 
-/** Si el actor puede pasar por el tile: pisarlo o abrir lo que lo cierra (sin romperlo). */
+/** Si el actor puede pasar por el tile: pisarlo sin dañarse o abrir lo que lo cierra (sin romperlo). */
 function sePuedePasar(actor: Entidad, tile: Tile): boolean {
-	if (puedePisar(actor, tile.terreno)) return true;
+	if (seViajaPor(actor, tile)) return true;
 	const forma = comoAtravesar(actor, tile);
 	return !!forma && forma !== 'romper';
 }
@@ -81,7 +81,7 @@ function sirveElCamino(actor: Entidad, camino: PosicionLocal[] | undefined): boo
 /** Si el actor ya sabe que no puede pisar el destino (y no está al lado), lo cambia por el lugar más cercano del chunk. */
 function reubicarDestino(actor: Entidad, actividad: Actividad): void {
 	const recordado = tileRecordado(actor, actividad.origen);
-	if (!recordado || puedePisar(actor, recordado.terreno) || distanciaEntre(actor.posicion, actividad.origen) <= 1) return;
+	if (!recordado || seViajaPor(actor, recordado) || distanciaEntre(actor.posicion, actividad.origen) <= 1) return;
 	const nuevo = destinoCercaDe(actor, actividad.origen);
 	if (!nuevo) return;
 	actividad.origen = nuevo;
@@ -138,7 +138,7 @@ export const VIAJAR: DefinicionDeActividad = {
 	gerundio: 'Traveling',
 	nombresDe: (actividad) => {
 		if (actividad.recurso === undefined || !RegistroDeLocaciones.existe(actividad.recurso)) return undefined;
-		const nombre = RegistroDeLocaciones.obtener(actividad.recurso).nombre;
+		const nombre = RegistroDeLocaciones.nombreDe(actividad.recurso);
 		return { verbo: `travel to the ${ nombre }`, gerundio: `Traveling to the ${ nombre }` };
 	},
 	motivoParaNoHacer: (actor, { origen }) => (origen ? motivoParaIrA(actor, origen) : 'You don\'t know where to go.'),

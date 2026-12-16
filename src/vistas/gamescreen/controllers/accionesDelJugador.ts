@@ -14,7 +14,7 @@ import { desarmableDe } from '../../../entidades/construccion/desarmar';
 import { RegistroDeRecetas } from '../../../entidades/crafteo/RegistroDeRecetas';
 import Entidad from '../../../entidades/Entidad';
 import { andaSigiloso, cambiarSigilo, motivoParaNoAndarSigiloso } from '../../../entidades/sigilo';
-import { esPeligroso, peligroPara, puedePisar } from '../../../entidades/transitabilidad';
+import { esPeligroso, peligroPara, puedePisar, terrenoDañino } from '../../../entidades/transitabilidad';
 import { Direccion, Direcciones } from '../../../mapa/Direcciones';
 import Mapa from '../../../mapa/Mapa';
 import { PosicionLocal, distanciaEntre } from '../../../mapa/Posicion';
@@ -182,17 +182,26 @@ export function hacerAccionPorDefecto(tile: Tile): void {
 		return;
 	}
 	if (accion) {
-		// Caminar hasta un fuego que se ve (o un peligro dañino) pide confirmación (LUZI-4 de `specs/archivo/luz-y-fuego.md` y
-		// TRAU-3 de `specs/archivo/transitabilidad-por-actor.md`).
-		if (accion.id === 'caminar' && seVePeligroso(player, tile)) {
-			useStore.getState().setVentana({ tipo: 'entrarAlFuego', accion: 'caminar', posicion: { ...tile.posicion } });
-			return;
-		}
-		intentar(tile, accion.id);
+		if (accion.id === 'caminar') caminarHasta(tile);
+		else intentar(tile, accion.id);
 		return;
 	}
 	const bloqueada = acciones.find((posible) => posible.motivo);
 	if (bloqueada) avisar(bloqueada.motivo);
+}
+
+/**
+ * Caminar hasta el tile, con el clic o desde el menú contextual: hasta un fuego que se ve (o un peligro dañino) pide confirmación
+ * (LUZI-4 de `specs/archivo/luz-y-fuego.md` y TRAU-3 de `specs/archivo/transitabilidad-por-actor.md`).
+ */
+export function caminarHasta(tile: Tile): void {
+	const { player, setVentana } = useStore.getState();
+	const sePuede = EventManager.esTurnoDelJugador() && !buscarAccion(player, tile, 'caminar').motivo;
+	if (sePuede && seVePeligroso(player, tile)) {
+		setVentana({ tipo: 'entrarAlFuego', accion: 'caminar', posicion: { ...tile.posicion } });
+		return;
+	}
+	intentar(tile, 'caminar');
 }
 
 /**
@@ -314,9 +323,12 @@ export function atacarConfirmado(accion: AtaqueAConfirmar, posicion: PosicionLoc
 	intentar(tile, accion, { confirmado: true });
 }
 
-/** Si el jugador ve que el tile es peligroso para él (uno recordado puede haberse apagado o prendido desde que lo vio). */
+/**
+ * Si el jugador sabe que el tile es peligroso para él: lo ve o, si es el terreno lo que lo daña, lo recuerda (un fuego recordado
+ * puede haberse apagado o prendido desde que lo vio).
+ */
 function seVePeligroso(jugador: Entidad, tile: Tile): boolean {
-	return !!jugador.visionComp?.tilesVisibles?.has(tile) && pideConfirmarEntrada(jugador, tile);
+	return (!!jugador.visionComp?.tilesVisibles?.has(tile) || terrenoDañino(jugador, tile)) && pideConfirmarEntrada(jugador, tile);
 }
 
 /**

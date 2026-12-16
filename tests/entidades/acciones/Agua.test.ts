@@ -1,4 +1,5 @@
 import Acciones from '../../../src/entidades/acciones/Acciones';
+import { Efectos } from '../../../src/entidades/efectos/Efectos';
 import Entidad from '../../../src/entidades/Entidad';
 import EntidadFactory from '../../../src/entidades/EntidadFactory';
 import { ESTE } from '../../../src/mapa/Direcciones';
@@ -128,12 +129,19 @@ describe('el costo de moverse (AGUA-3)', () => {
 
 describe('el agua profunda', () => {
 
-	test('el jugador no puede entrar y no consume el turno', () => {
+	test('el jugador entra y contiene la respiración; un goblin, no (AGU-1, AGU-2)', () => {
 		terreno(2, 1, 'deep_water');
 
-		expect(Acciones.bump(jugador, ESTE)).toBe(false);
+		const goblin = EntidadFactory.crearEntidad('goblin');
+		tile(1, 2).actor = goblin;
+		terreno(2, 2, 'deep_water');
 
-		expect(obtenerGlobal(jugador.posicion).x).toBe(1);
+		expect(Acciones.avanzar(goblin, tile(1, 2), tile(2, 2))).toBe(false);
+		expect(Acciones.bump(jugador, ESTE)).toBe(true);
+
+		expect(obtenerGlobal(jugador.posicion).x).toBe(2);
+		expect(Efectos.tiene(jugador, 'drowning')).toBe(true);
+		expect(Efectos.tiene(jugador, 'wet')).toBe(true);
 	});
 
 	test('el jugador ve a través de ella', () => {

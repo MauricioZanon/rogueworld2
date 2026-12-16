@@ -5,6 +5,7 @@ import { Actividades } from '../../src/entidades/actividades/Actividades';
 import Actor from '../../src/entidades/Actor';
 import EntidadFactory from '../../src/entidades/EntidadFactory';
 import { notaEn } from '../../src/entidades/mapaDelMundo/notas';
+import { presentacionDe } from '../../src/entidades/mapaDelMundo/variantes';
 import { locacionDelRumor } from '../../src/entidades/rumores';
 import { RegistroDeBiomas } from '../../src/mapa/biomas/RegistroDeBiomas';
 import Mapa from '../../src/mapa/Mapa';
@@ -359,7 +360,7 @@ describe('el rumor en la conversación (MAPI-6)', () => {
 		fireEvent.click(within(screen.getByRole('dialog')).getByRole('option', { name: /Any news/ }));
 
 		expect(jugador.rumores).toEqual([locacion.region]);
-		expect(mensajes().filter((texto) => texto === `You mark the ${ locacion.tipo.nombre } on your map.`)).toHaveLength(1);
+		expect(mensajes().filter((texto) => texto === `You mark the ${ presentacionDe(locacion, jugador).nombre } on your map.`)).toHaveLength(1);
 		expect(obtenerGlobal(locacion.centro)).toBeDefined();
 	});
 

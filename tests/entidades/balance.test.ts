@@ -1,8 +1,11 @@
+import Acciones from '../../src/entidades/acciones/Acciones';
 import Actor from '../../src/entidades/Actor';
 import { MULTIPLICADOR_DE_CRITICO, rangoDeDaño, resolverAtaque } from '../../src/entidades/combate';
 import EntidadFactory, { OpcionesDeActor } from '../../src/entidades/EntidadFactory';
 import { eleccionDelPersonaje } from '../../src/entidades/creacion/creacion';
+import { Efectos } from '../../src/entidades/efectos/Efectos';
 import { Stats } from '../../src/entidades/stats/stats';
+import Mapa from '../../src/mapa/Mapa';
 import { EventManager } from '../../src/utils/event-manager/eventManager';
 import RNG from '../../src/utils/RNG/RNG';
 
@@ -117,6 +120,34 @@ describe('los animales (FAI de specs/archivo/fauna-y-caza.md)', () => {
 	test('el conejo y el ciervo | no son peligrosos: el jugador siempre gana', () => {
 		expect(simular(() => [EntidadFactory.crearEntidad('rabbit')]).victorias).toBe(1);
 		expect(simular(() => [EntidadFactory.crearEntidad('deer')]).victorias).toBe(1);
+	});
+
+});
+
+describe('los animales de cueva (specs/archivo/variantes-de-locaciones.md, punto 6)', () => {
+
+	test.each(['giant_bat', 'giant_rat', 'giant_spider'] as const)('%s | el jugador gana el duelo al menos el 90 %%, pero pierde algo de vida', (id) => {
+		const { victorias, vidaPerdida } = simular(() => [EntidadFactory.crearEntidad(id)]);
+
+		expect(victorias).toBeGreaterThanOrEqual(0.9);
+		expect(vidaPerdida).toBeGreaterThan(0);
+	});
+
+	test('la araña | su golpe puede envenenar, y el antídoto lo cura', () => {
+		RNG.setSemilla('araña');
+		const jugador = EntidadFactory.crearEntidad('player');
+		const araña = EntidadFactory.crearEntidad('giant_spider');
+		const efectos = Array.from({ length: 100 }, () => resolverAtaque(araña, jugador).efectos).flat();
+		expect(new Set(efectos)).toEqual(new Set(['poisoned']));
+		Efectos.aplicar(jugador, 'poisoned');
+		expect(Efectos.tiene(jugador, 'poisoned')).toBe(true);
+
+		const antidoto = EntidadFactory.crearItem('antidote');
+		jugador.inventarioComp.items.push(antidoto);
+		Mapa.obtenerTile({ cx: 0, cy: 0, cz: 0, tx: 12, ty: 12 }).actor = jugador;
+		expect(Acciones.usar(jugador, antidoto)).toBe(true);
+
+		expect(Efectos.tiene(jugador, 'poisoned')).toBe(false);
 	});
 
 });

@@ -26,7 +26,7 @@ import { Tiempo } from '../../src/utils/tiempo/Tiempo';
 /** Las regiones, sus locaciones y cuándo se construyen (spec `specs/archivo/locaciones-procedurales.md`, puntos 2 y 3). */
 
 const FIJAS: [RegionPos, string, PosicionLocal][] = [
-	[{ rx: 0, ry: -1 }, 'goblin_cave', { cx: 0, cy: -4, cz: 0, tx: 0, ty: 0 }],
+	[{ rx: 0, ry: -1 }, 'cave', { cx: 0, cy: -4, cz: 0, tx: 0, ty: 0 }],
 	[{ rx: 0, ry: 1 }, 'old_dungeon', { cx: 0, cy: 4, cz: 0, tx: 12, ty: 12 }],
 	[{ rx: -1, ry: 0 }, 'graveyard', { cx: -4, cy: 0, cz: 0, tx: 12, ty: 12 }],
 	// La aldea del inicio (ALD-1 de `specs/archivo/aldeas-npc-y-comercio.md`).
@@ -259,7 +259,7 @@ describe('construir una región (LOCG-2, LOCG-4)', () => {
 		expect(RegionesConstruidas.estaConstruida(campamento.region)).toBe(true);
 	});
 
-	test.each(['bandit_camp', 'goblin_cave', 'abandoned_mine'])('%s | da lo mismo si antes se construyó otra o se consumió el RNG', (tipo) => {
+	test.each(['bandit_camp', 'cave', 'abandoned_mine'])('%s | da lo mismo si antes se construyó otra o se consumió el RNG', (tipo) => {
 		mundoVacio('orden');
 		const locacion = regionCon(tipo);
 		construirRegion(locacion.region);
@@ -276,7 +276,7 @@ describe('construir una región (LOCG-2, LOCG-4)', () => {
 
 	test('construir | no consume el RNG', () => {
 		mundoVacio('consumo');
-		const locacion = regionCon('goblin_cave');
+		const locacion = regionCon('cave');
 		const antes = RNG.obtenerEstado();
 
 		construirRegion(locacion.region);

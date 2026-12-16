@@ -7,6 +7,7 @@ import type Entidad from '../Entidad';
 import { NO_ESTUVO, OTRO_NIVEL, SIN_LUGAR, YA_ESTA, caminoDelViaje, destinoCercaDe, motivoParaIrA } from './caminoDelViaje';
 import { conoceLaLocacion, estaExplorado } from './conocimiento';
 import { estaDescubierto } from './descubiertos';
+import { presentacionDe } from './variantes';
 
 export { MAX_NODOS_DE_VIAJE } from './caminoDelViaje';
 
@@ -57,13 +58,13 @@ export function motivoParaViajar(actor: Entidad, chunk: ChunkPos): string | unde
 
 /**
  * Empieza a viajar al chunk (MAPV-3): la actividad `viajar` con el destino (`origen`), la locación conocida del chunk
- * (`recurso`), el camino y su largo (`total`). Devuelve si la empezó.
+ * (`recurso`: el id de su variante, si la conoce, o el de su tipo), el camino y su largo (`total`). Devuelve si la empezó.
  */
 export function viajarA(actor: Entidad, chunk: ChunkPos): boolean {
 	if (motivoParaViajar(actor, chunk)) return false;
 	const destino = destinoEnElChunk(actor, chunk);
 	const locacion = locacionDelChunk(actor, chunk);
-	const opciones = { origen: destino, ...(locacion ? { recurso: locacion.tipo.id } : {}) };
+	const opciones = { origen: destino, ...(locacion ? { recurso: presentacionDe(locacion, actor).id } : {}) };
 	if (!Actividades.empezar(actor, 'viajar', opciones)) return false;
 	const camino = caminoDelViaje(actor, destino);
 	actor.actividad.camino = camino;

@@ -1,5 +1,4 @@
 import { crearCueva } from '../../src/mapa/builder/WorldBuilder';
-import { CANTIDAD_FOGATAS } from '../../src/mapa/cueva/CuevaFactory';
 import Mapa from '../../src/mapa/Mapa';
 import RNG from '../../src/utils/RNG/RNG';
 import { EventManager } from '../../src/utils/event-manager/eventManager';
@@ -30,22 +29,6 @@ describe('CuevaFactory', () => {
 		const subida = Mapa.obtenerTile({ ...entrada, cz: 1 });
 		expect(subida.feature?.flags.has('SUBIDA')).toBe(true);
 		expect(subida.terreno.flags.has('PISO')).toBe(true);
-	});
-
-	test('crear una cueva | tiene fogatas, en pisos sin actores (LUZI-8)', () => {
-		const entrada = { cx: 0, cy: 0, cz: 0, tx: 12, ty: 12 };
-
-		crearCueva(entrada);
-
-		const fogatas = Mapa.obtenerChunksGenerados()
-			.flatMap((chunk) => chunk.obtenerTiles())
-			.filter((tile) => tile.feature?.id === 'campfire');
-		expect(fogatas).toHaveLength(CANTIDAD_FOGATAS);
-		fogatas.forEach((tile) => {
-			expect(tile.posicion.cz).toBe(1);
-			expect(tile.terreno.flags.has('PISO')).toBe(true);
-			expect(tile.actor).toBeNull();
-		});
 	});
 
 	test.each(['cueva', 'cueva1', 'cueva2', 'cueva3', 'cueva4'])('semilla %s | un derrumbe tapa un pasillo sin salida, con la pata de cabra detrás (BARI-5)', (semilla) => {

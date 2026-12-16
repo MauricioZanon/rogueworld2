@@ -520,6 +520,9 @@ export const esquemaPeligro = z.strictObject({
 	aviso: z.string().min(1),
 });
 
+/** Los peligros de un terreno: uno o una lista (el agua profunda moja a todos y ahoga a quien no nada; AGU-3 de `specs/archivo/variantes-de-locaciones.md`). */
+export const esquemaPeligros = z.union([esquemaPeligro, z.array(esquemaPeligro).min(1)]);
+
 /** Una pila del inventario inicial: el id del item y cuántas unidades. */
 export const esquemaItemInicial = z.strictObject({
 	id: z.string(),

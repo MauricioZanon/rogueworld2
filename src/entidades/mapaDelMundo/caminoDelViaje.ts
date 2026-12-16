@@ -6,7 +6,7 @@ import { aStar } from '../../utils/path-finding/AStar';
 import { Tiempo } from '../../utils/tiempo/Tiempo';
 import { atravesarPara } from '../acciones/atravesar';
 import type Entidad from '../Entidad';
-import { esPeligroso, puedePisar } from '../transitabilidad';
+import { esPeligroso, puedePisar, terrenoDañino } from '../transitabilidad';
 import { estaDescubierto } from './descubiertos';
 
 /**
@@ -36,6 +36,11 @@ export function tileRecordado(actor: Entidad, posicion: PosicionLocal): Tile | n
 	return memoria.has(tile) ? tile : null;
 }
 
+/** Si el actor puede viajar por el tile: lo pisa y su terreno no lo daña (AGU-5 de `specs/archivo/variantes-de-locaciones.md`: no cruza un lago sin nadar). */
+export function seViajaPor(actor: Entidad, tile: Tile): boolean {
+	return puedePisar(actor, tile.terreno) && !terrenoDañino(actor, tile);
+}
+
 /** Si el actor no recuerda la posición pero está en un chunk descubierto: el viaje la supone transitable. */
 function esSupuesta(actor: Entidad, posicion: PosicionLocal): boolean {
 	return estaDescubierto(actor, posicion) && !tileRecordado(actor, posicion);
@@ -43,7 +48,7 @@ function esSupuesta(actor: Entidad, posicion: PosicionLocal): boolean {
 
 /**
  * La posición del chunk de `objetivo` más cercana a él (en línea recta) a la que el actor puede viajar: un tile que
- * recuerda y puede pisar o, en un chunk descubierto, uno que no vio. `null` si no hay. No genera el chunk.
+ * recuerda y puede pisar sin dañarse o, en un chunk descubierto, uno que no vio. `null` si no hay. No genera el chunk.
  */
 export function destinoCercaDe(actor: Entidad, objetivo: PosicionLocal): PosicionLocal | null {
 	const centro = obtenerGlobal(objetivo);
@@ -55,7 +60,7 @@ export function destinoCercaDe(actor: Entidad, objetivo: PosicionLocal): Posicio
 		for (let ty = 0; ty < TAMAÑO_CHUNK; ty++) {
 			const posicion: PosicionLocal = { cx, cy, cz, tx, ty };
 			const recordado = tileRecordado(actor, posicion);
-			if (recordado ? !puedePisar(actor, recordado.terreno) : !descubierto) continue;
+			if (recordado ? !seViajaPor(actor, recordado) : !descubierto) continue;
 			const { x, y } = obtenerGlobal(posicion);
 			const distancia = ((x - centro.x) ** 2) + ((y - centro.y) ** 2);
 			if (distancia < distanciaMejor) {
@@ -69,7 +74,7 @@ export function destinoCercaDe(actor: Entidad, objetivo: PosicionLocal): Posicio
 
 /**
  * El camino hasta la posición: por lo que el actor recuerda (como el del clic: abre puertas sin romperlas, rodea el fuego
- * que ve salvo en el destino) y por lo supuesto, sin pisar los tiles que acepta `evitar` (salvo el destino). `null` si no
+ * que ve y el terreno que lo daña, salvo en el destino) y por lo supuesto, sin pisar los tiles que acepta `evitar` (salvo el destino). `null` si no
  * hay.
  */
 function buscarCamino(actor: Entidad, destino: PosicionLocal, evitar?: (tile: Tile) => boolean): PosicionLocal[] | null {
@@ -82,7 +87,9 @@ function buscarCamino(actor: Entidad, destino: PosicionLocal, evitar?: (tile: Ti
 		return x === hasta.x && y === hasta.y;
 	};
 	const camino = aStar(obtenerGlobal(actor.posicion), hasta, {
-		puedePasar: (paso) => memoria.has(paso) && (esDestino(paso) || !((visibles?.has(paso) && esPeligroso(actor, paso)) || evitar?.(paso))),
+		puedePasar: (paso) => memoria.has(paso) && (
+			esDestino(paso) || !((visibles?.has(paso) && esPeligroso(actor, paso)) || terrenoDañino(actor, paso) || evitar?.(paso))
+		),
 		supuesto: (posicion: PosicionGlobal) => esSupuesta(actor, obtenerLocal(posicion)),
 		atravesar: atravesarPara(actor, { rompe: false }),
 		actor,
@@ -129,6 +136,6 @@ export function motivoParaIrA(actor: Entidad, destino: PosicionLocal): string | 
 	const desde = obtenerGlobal(actor.posicion);
 	const hasta = obtenerGlobal(destino);
 	if (desde.x === hasta.x && desde.y === hasta.y) return YA_ESTA;
-	if (recordado && !puedePisar(actor, recordado.terreno)) return SIN_LUGAR;
+	if (recordado && !seViajaPor(actor, recordado)) return SIN_LUGAR;
 	return caminoDelViaje(actor, destino) ? undefined : SIN_CAMINO;
 }

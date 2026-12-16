@@ -5,8 +5,7 @@ import { Fuego, FuegosGuardados } from '../../entidades/fuego/Fuego';
 import { RANURAS } from '../../entidades/ranuras';
 import { ActorSerializado, deserializar, serializar } from '../../entidades/serializacion';
 import { TAMAÑO_CHUNK } from '../../mapa/Chunk';
-import { poblarMundo } from '../../mapa/locaciones/locaciones';
-import { RegionPos } from '../../mapa/locaciones/regiones';
+import { descubrirLaVariante, poblarMundo } from '../../mapa/locaciones/locaciones';
 import Mapa from '../../mapa/Mapa';
 import { ChunkPos } from '../../mapa/Posicion';
 import { RegistroDeFauna } from '../../mapa/registroDeFauna';
@@ -47,8 +46,11 @@ export type PartidaGuardada = {
 	fuego?: FuegosGuardados,
 	/** Los chunks de la superficie que ya tienen su fauna, si hay alguno (FAUM-4 de `specs/archivo/fauna-y-caza.md`). */
 	fauna?: ChunkPos[],
-	/** Las regiones cuya locación ya se construyó, si hay alguna (LOCG-5 de `specs/archivo/locaciones-procedurales.md`). */
-	locaciones?: RegionPos[],
+	/**
+	 * Las regiones cuya locación ya se construyó, si hay alguna (LOCG-5 de `specs/archivo/locaciones-procedurales.md`), y con qué variante (VAR-4
+	 * de `specs/archivo/variantes-de-locaciones.md`): sin el campo, se construyó antes de que hubiera variantes.
+	 */
+	locaciones?: RegionesConstruidas.RegionConstruida[],
 };
 
 const entero = z.number().int();
@@ -93,7 +95,7 @@ const esquemaPartida = z.object({
 		fuegos: z.array(z.object({ posicion: z.object({ x: entero, y: entero, z: entero }), restante: z.number() })),
 	}).optional(),
 	fauna: z.array(z.object({ cx: entero, cy: entero, cz: entero })).optional(),
-	locaciones: z.array(z.object({ rx: entero, ry: entero })).optional(),
+	locaciones: z.array(z.object({ rx: entero, ry: entero, variante: z.string().nullable().optional() })).optional(),
 });
 
 /** La partida en curso como datos planos, listos para `JSON.stringify` (EST-1). */
@@ -152,7 +154,7 @@ export function restaurarPartida(datos: unknown): Actor {
 		// Antes de cualquier revisión de la cercanía: los chunks que ya tenían fauna no se vuelven a poblar.
 		partida.fauna?.forEach((chunk) => RegistroDeFauna.marcar(chunk));
 		// Lo mismo con las locaciones: lo que construyeron está en los chunks.
-		partida.locaciones?.forEach((region) => RegionesConstruidas.marcar(region));
+		partida.locaciones?.forEach((region) => RegionesConstruidas.marcar(region, region.variante));
 		const actores = partida.actores.map(ubicarActor);
 		const jugador = actores.find((actor) => actor.flags.has('JUGADOR'));
 		if (!jugador) {
@@ -165,6 +167,8 @@ export function restaurarPartida(datos: unknown): Actor {
 		ContadorDeInstancias.fijarSiguiente(Math.max(partida.siguienteId, ContadorDeInstancias.obtenerSiguiente()));
 		usarModo(partida.modo);
 		calcularFOV(jugador);
+		// El poblador no corre al cargar: un guardado de antes de las variantes, con el jugador ya adentro de la cueva.
+		descubrirLaVariante(jugador);
 		// Al final: nada de lo anterior puede mover la secuencia.
 		RNG.restaurarEstado(partida.rng);
 		return jugador;

@@ -32,7 +32,7 @@ import { hablaCon, motivoParaNoHablar } from '../conversacion';
 import { Facciones } from '../Facciones';
 import { motivoParaNoAtacar, ofensaDeAtacar } from './motivoParaNoAtacar';
 import { cerraduraDe, comoAtravesar, puedeAbrir } from './puertas';
-import { esPeligroso, puedePisar } from '../transitabilidad';
+import { esPeligroso, puedePisar, terrenoDañino } from '../transitabilidad';
 
 /**
  * Lo que el jugador puede intentar sobre un tile. `mirar` es un modo de la vista, `arrojar` necesita que el jugador
@@ -266,6 +266,10 @@ function enOtroTile(actor: Entidad, tile: Tile, distancia: number): AccionPosibl
 	acciones.push(...barreras(actor, tile));
 	acciones.push(...lanzarSobre(actor, tile));
 	if (adyacente) acciones.push(...accionar(actor, tile));
+	// El clic en el agua de al lado que lo dañaría (la profunda, sin nadar) bebe; en la demás, o si ya está adentro, entra.
+	const bebeAntes = adyacente && terrenoDañino(actor, tile) && !terrenoDañino(actor, Mapa.obtenerTile(actor.posicion));
+	const agua = tile.terreno?.flags.has('AGUA') ? [adyacente ? beber(actor, tile) : { ...NO_HAY.beber, motivo: LEJOS }] : [];
+	if (bebeAntes) acciones.push(...agua);
 	// Con alguien al lado no se camina hasta ahí: se lo ataca o se lo rodea. Lejos, el camino lleva hasta él.
 	if (!adyacente || !tile.actor) {
 		acciones.push(caminar(actor, tile));
@@ -273,10 +277,7 @@ function enOtroTile(actor: Entidad, tile: Tile, distancia: number): AccionPosibl
 	if (!adyacente && tile.itemVisible) {
 		acciones.push({ id: 'recoger', texto: `Pick up ${ tile.itemVisible.nombreConCantidad() }`, motivo: ENCIMA });
 	}
-	// Después de caminar: el clic en el agua poco profunda entra; en la profunda, bebe.
-	if (tile.terreno?.flags.has('AGUA')) {
-		acciones.push(adyacente ? beber(actor, tile) : { ...NO_HAY.beber, motivo: LEJOS });
-	}
+	if (!bebeAntes) acciones.push(...agua);
 	acciones.push(...recolectar(actor, tile));
 	acciones.push(...romper(actor, tile));
 	acciones.push(...meditar(actor, tile));
@@ -454,7 +455,8 @@ function motivoParaNoCaminar(actor: Entidad, tile: Tile): string | undefined {
  * Un camino hasta el tile solo por tiles que el actor recuerda (la memoria incluye los visibles): no revela el terreno
  * que no vio. Pasa por las puertas que el actor abre, les abre la cerradura con la llave o destraba de su lado (IAB-4 de
  * `specs/archivo/cerraduras-y-barreras.md`; nunca las rompe). Rodea el fuego que ve, salvo en el destino (FUE-4 de
- * `specs/archivo/luz-y-fuego.md`: si eligió entrar, entra). No genera chunks: lo recordado ya existe. `maxNodos`: hasta cuántos tiles revisa (el
+ * `specs/archivo/luz-y-fuego.md`: si eligió entrar, entra), y el terreno que lo daña, también el que recuerda sin verlo (AGU-5 de
+ * `specs/archivo/variantes-de-locaciones.md`: el agua profunda de quien no nada). No genera chunks: lo recordado ya existe. `maxNodos`: hasta cuántos tiles revisa (el
  * viaje del mapa del mundo, MAPV-2 de `specs/archivo/mapa-del-mundo.md`, revisa muchos más). `evitar`: tiles que no pisa, salvo el destino (los
  * ocupados, para rodearlos). `null` si no hay.
  */
@@ -463,7 +465,9 @@ export function caminoConocido(actor: Entidad, tile: Tile, maxNodos?: number, ev
 	if (!memoria) return null;
 	const visibles = actor.visionComp.tilesVisibles;
 	const camino = aStar(obtenerGlobal(actor.posicion), obtenerGlobal(tile.posicion), {
-		puedePasar: (paso) => memoria.has(paso) && (paso === tile || !((visibles?.has(paso) && esPeligroso(actor, paso)) || evitar?.(paso))),
+		puedePasar: (paso) => memoria.has(paso) && (
+			paso === tile || !((visibles?.has(paso) && esPeligroso(actor, paso)) || terrenoDañino(actor, paso) || evitar?.(paso))
+		),
 		atravesar: atravesarPara(actor, { rompe: false }),
 		actor,
 		soloChunksGenerados: true,

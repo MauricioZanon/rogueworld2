@@ -10,7 +10,7 @@ import { agregarAlInventario } from '../../src/entidades/inventario';
 import Item from '../../src/entidades/Item';
 import { motivoParaNoRecolectar } from '../../src/entidades/recoleccion';
 import { sensacionTermica } from '../../src/entidades/temperatura/temperatura';
-import { esDañino, esPeligroso, peligroPara, puedePisar } from '../../src/entidades/transitabilidad';
+import { esPeligroso, peligroPara, puedePisar } from '../../src/entidades/transitabilidad';
 import { Direccion, ESTE, OESTE } from '../../src/mapa/Direcciones';
 import Mapa from '../../src/mapa/Mapa';
 import Tile from '../../src/mapa/Tile';
@@ -188,20 +188,23 @@ describe('bajo el agua (BMA-1 a BMA-5)', () => {
 		expect(muertes).toEqual([expect.objectContaining({ objetivo: jugador, causa: 'drowning' })]);
 	});
 
-	test('con respirar bajo el agua | quien no nada pisa el agua profunda y el pasaje, y no se ahoga', () => {
+	test('con respirar bajo el agua | quien no nada no se ahoga en el agua profunda ni en el pasaje (AGU-2)', () => {
 		pasaje();
 		poner(1, 2, 'deep_water');
 		const jugador = actorEn('player', 1, 1);
 		const profunda = Definiciones.obtener('deep_water');
 		const sumergida = Definiciones.obtener('flooded_passage');
 
-		expect(puedePisar(jugador, profunda)).toBe(false);
-		expect(puedePisar(jugador, sumergida)).toBe(false);
+		expect(puedePisar(jugador, profunda)).toBe(true);
+		expect(puedePisar(jugador, sumergida)).toBe(true);
+		expect(peligroPara(jugador, tile(1, 2)).efecto).toBe('drowning');
+		expect(peligroPara(jugador, tile(2, 1)).efecto).toBe('drowning');
 		expect(Acciones.usar(jugador, darItem(jugador, 'water_breathing_potion'))).toBe(true);
 		expect(Efectos.tiene(jugador, 'water_breathing')).toBe(true);
 		expect(puedePisar(jugador, profunda)).toBe(true);
 		expect(puedePisar(jugador, sumergida)).toBe(true);
 		expect(peligroPara(jugador, tile(2, 1))).toBeUndefined();
+		expect(peligroPara(jugador, tile(1, 2)).efecto).toBe('wet');
 	});
 
 	test('el hechizo respirar bajo el agua aplica el efecto', () => {
@@ -308,8 +311,7 @@ describe('el pantano maldito (BMP-1 a BMP-6)', () => {
 		const goblin = actorEn('goblin', 1, 1);
 		const jugador = actorEn('player', 3, 1);
 
-		expect(esDañino(Definiciones.obtener('cursed_mire').peligro)).toBe(true);
-		expect(esDañino(Definiciones.obtener('shallow_water').peligro)).toBe(false);
+		expect(esPeligroso(goblin, tile(2, 1))).toBe(true);
 		expect(Acciones.avanzar(goblin, tile(1, 1), tile(2, 1))).toBe(false);
 		expect(esPeligroso(jugador, tile(2, 1))).toBe(true);
 		Efectos.aplicar(jugador, 'marsh_sick');

@@ -67,15 +67,17 @@ beforeEach(() => {
 
 describe('la regla (TRA-1 a TRA-7)', () => {
 
-	test('sin NADA no pisa el agua profunda; con el trait nadador o el flag de su definición, sí', () => {
+	test('sin NADA no pisa el agua profunda; con el flag de su definición, sí; el jugador, siempre (AGU-1)', () => {
 		const agua = Definiciones.obtener('deep_water');
 		excavarArea(0, 0, 4, 4);
 		const comun = actorEn('player', 1, 1);
 		const conTrait = nadador(2, 1);
 		const ciervo = actorEn('deer', 3, 1);
 		const conejo = actorEn('rabbit', 1, 2);
+		const goblin = actorEn('goblin', 2, 2);
 
-		expect(puedePisar(comun, agua)).toBe(false);
+		expect(puedePisar(goblin, agua)).toBe(false);
+		expect(puedePisar(comun, agua)).toBe(true);
 		expect(puedePisar(conTrait, agua)).toBe(true);
 		expect(puedePisar(ciervo, agua)).toBe(true);
 		expect(puedePisar(conejo, agua)).toBe(false);
@@ -106,11 +108,11 @@ describe('la regla (TRA-1 a TRA-7)', () => {
 		expect(Acciones.avanzar(pez, tile(1, 1), tile(2, 1))).toBe(false);
 	});
 
-	test('estaLibre sin actor | el agua profunda no está libre; con un nadador, sí', () => {
+	test('estaLibre sin actor | el agua profunda no está libre; para un nadador, sí; para quien no nada y no es el jugador, no', () => {
 		excavarArea(0, 0, 4, 4);
 		const agua = poner(2, 2, 'deep_water');
 		const conTrait = nadador(1, 1);
-		const comun = actorEn('player', 3, 3);
+		const comun = actorEn('goblin', 3, 3);
 
 		expect(agua.estaLibre()).toBe(false);
 		expect(agua.estaLibre(conTrait)).toBe(true);
@@ -220,7 +222,7 @@ describe('la IA, los caminos y la fauna (TRAI-1 a TRAI-4)', () => {
 		expect(tile(3, 0).actor === presa).toBe(seMete);
 	});
 
-	test('el camino del clic de un nadador cruza el agua profunda; sin el trait, no hay y caminar dice por qué', () => {
+	test('el camino del clic de un nadador cruza el agua profunda; sin el trait, solo llega hasta ella', () => {
 		excavarArea(0, 0, 8, 2);
 		fila(0, 8, 1, 'deep_water');
 		const conTrait = nadador(4, 0);
@@ -231,7 +233,8 @@ describe('la IA, los caminos y la fauna (TRAI-1 a TRAI-4)', () => {
 		const comun = actorEn('player', 4, 0);
 		calcularFOV(comun);
 		expect(caminoConocido(comun, tile(4, 2))).toBeNull();
-		expect(buscarAccion(comun, tile(4, 1), 'caminar').motivo).toBe('You can\'t swim.');
+		expect(buscarAccion(comun, tile(4, 2), 'caminar').motivo).toBe('You don\'t know a way there.');
+		expect(buscarAccion(comun, tile(4, 1), 'caminar').motivo).toBeUndefined();
 		expect(buscarAccion(conTrait, tile(4, 1), 'caminar').motivo).toBeUndefined();
 	});
 

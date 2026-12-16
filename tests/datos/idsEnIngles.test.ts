@@ -10,6 +10,8 @@ type Dato = {
 	nombre?: string,
 	nombreComp?: { nombre: string, plural?: string },
 	resultado?: { id: string },
+	/** Las de una locación (VARD-4 de `specs/archivo/variantes-de-locaciones.md`). */
+	variantes?: Dato[],
 };
 
 /** Los que no pueden ser su nombre: abstractos sin nombre propio, y los que comparten el nombre visible con otro. */
@@ -20,7 +22,11 @@ const EXCEPCIONES = new Set([
 	'lever_up', 'lever_down', 'locked_wooden_chest', 'frost_chilled',
 ]);
 
-const DATOS = ARCHIVOS_DE_DATOS.flatMap(({ ruta, datos }) => (datos as Dato[]).map((dato) => ({ ruta, dato })));
+/** Las formas de las habitaciones del dungeon no tienen nombre visible. */
+const SIN_NOMBRE = ['habitaciones.json'];
+
+const DATOS = ARCHIVOS_DE_DATOS.filter(({ ruta }) => !SIN_NOMBRE.includes(ruta))
+	.flatMap(({ ruta, datos }) => (datos as Dato[]).flatMap((dato) => [dato, ...(dato.variantes ?? [])]).map((dato) => ({ ruta, dato })));
 
 function enSnakeCase(nombre: string): string {
 	return nombre.toLowerCase().replace(/'/g, '').replace(/[^a-z0-9]+/g, '_');

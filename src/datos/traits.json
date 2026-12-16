@@ -100,7 +100,7 @@
 	{
 		"id": "swimmer",
 		"nombre": "swimmer",
-		"descripcion": "You learned to swim as a child: you can cross deep water, slowly, and come out soaked.",
+		"descripcion": "You learned to swim as a child: you can cross deep water without holding your breath, slowly, and come out soaked.",
 		"costo": 1,
 		"agregaFlags": ["NADA"],
 		"excluyeRazas": ["dwarf"]

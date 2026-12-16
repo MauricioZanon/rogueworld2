@@ -4,6 +4,7 @@ import { LocacionConocida, chunksExplorados, claveDeChunk, locacionesConocidas }
 import { notaEn } from '../../../entidades/mapaDelMundo/notas';
 import { YA_ESTA } from '../../../entidades/mapaDelMundo/caminoDelViaje';
 import { destinoEnElChunk, motivoParaViajar, viajarA } from '../../../entidades/mapaDelMundo/viaje';
+import { presentacionDe } from '../../../entidades/mapaDelMundo/variantes';
 import { nombreDeDireccion } from '../../../entidades/rumores';
 import { biomaDelChunk } from '../../../mapa/biomas/biomas';
 import { TAMAÑO_CHUNK } from '../../../mapa/Chunk';
@@ -127,7 +128,7 @@ export function celdasDelMapa(actor: Entidad, conocimiento: ConocimientoDelMapa,
 }
 
 /**
- * La leyenda de lo que se ve (MAPI-2): el jugador, los biomas (o el subsuelo), las locaciones con su nombre, las de oídas
+ * La leyenda de lo que se ve (MAPI-2): el jugador, los biomas (o el subsuelo), las locaciones con el nombre de su tipo (no el de su variante), las de oídas
  * y las notas, una vez cada uno, en ese orden.
  */
 export function leyendaDelMapa(conocimiento: ConocimientoDelMapa, celdas: CeldaDelMapa[][]): EntradaDeLeyenda[] {
@@ -207,7 +208,7 @@ export function describirChunk(actor: Entidad, conocimiento: ConocimientoDelMapa
 	}
 	const conocida = conocimiento.locaciones.get(clave);
 	if (conocida) {
-		const { nombre, descripcion } = conocida.locacion.tipo;
+		const { nombre, descripcion } = presentacionDe(conocida.locacion, actor);
 		if (conocida.estado === 'rumor') {
 			lineas.push(`${ mayuscula(nombre) } (heard of)`, 'Somebody told you about it.');
 		} else {

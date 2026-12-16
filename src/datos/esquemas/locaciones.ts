@@ -19,13 +19,78 @@ const esquemaMapaDeLaLocacion = z.strictObject({
 	color: esquemaColor,
 });
 
+/** Los items que hay adentro de cada contenedor que esparce una variante. */
+const esquemaItemEsparcido = z.strictObject({ id: esquemaId, cantidad: z.number().int().min(1).optional() });
+
+/**
+ * Un cambio de una variante (spec `specs/archivo/variantes-de-locaciones.md`, VARD-1): lo aplica `mapa/locaciones/aplicarContenido.ts` sobre la
+ * locación ya construida.
+ */
+const esquemaCambio = z.discriminatedUnion('tipo', [
+	z.strictObject({
+		tipo: z.literal('inundar'),
+		/** Qué parte de los pisos queda bajo el agua, como máximo. */
+		parte: z.number().positive().max(0.6),
+	}),
+	z.strictObject({
+		tipo: z.literal('cortar'),
+		/** Lo que tapa el paso: un terreno intransitable que se puede despejar (`rubble`, `brambles`). */
+		terreno: esquemaId,
+		/** Cuántos pasos tapa, como máximo. */
+		cortes: z.number().int().min(1),
+	}),
+	z.strictObject({
+		tipo: z.literal('esparcir'),
+		feature: esquemaId,
+		cantidad: z.number().int().min(1),
+		/** Dónde: en pisos secos (por defecto) o en el agua poco profunda. */
+		en: z.enum(['piso', 'agua']).optional(),
+		/** Lo que hay adentro de cada una, si es un contenedor. */
+		items: z.array(esquemaItemEsparcido).min(1, { error: 'tiene que haber al menos un item (sin items: vacío)' }).optional(),
+	}),
+]);
+
+/** Quién vive en una locación (VARD-1): los de la fábrica, multiplicados por `factor`, y los `extra`. */
+const esquemaHabitantes = z.strictObject({
+	/** Multiplica los enemigos que pone la fábrica, hacia arriba: 0, ninguno. Por defecto, 1. */
+	factor: z.number().min(0).optional(),
+	extra: z.array(z.strictObject({
+		id: esquemaId,
+		/** Cuántos, en una locación de nivel 1. */
+		cantidad: z.number().int().min(0),
+		/** Cuántos más por cada nivel después del primero. */
+		porNivel: z.number().int().min(0).optional(),
+		/** En cualquier piso (por defecto) o en el fondo de la locación. */
+		donde: z.enum(['cualquiera', 'fondo']).optional(),
+	})).min(1, { error: 'tiene que haber al menos uno (sin extra: ninguno)' }).optional(),
+});
+
+/** Lo que una locación tiene de más sobre lo que construye su fábrica: el de una variante o, sin ella, el de su tipo. */
+const camposDeContenido = {
+	/** Los cambios en el terreno, en orden. */
+	cambios: z.array(esquemaCambio).min(1, { error: 'tiene que haber al menos un cambio (sin cambios: ninguno)' }).optional(),
+	habitantes: esquemaHabitantes.optional(),
+};
+
+/** Una variante de un tipo de locación (VARD-1): la misma fábrica, con otro terreno y otros habitantes. */
+export const esquemaVariante = z.strictObject({
+	/** Su nombre en `snake_case`: no se repite entre las variantes ni con los tipos. */
+	id: esquemaId,
+	/** Lo que se muestra cuando el jugador la conoce (`flooded cave`), en minúscula. */
+	nombre: textoNoVacio,
+	descripcion: textoNoVacio,
+	/** Su peso entre las variantes de su tipo. */
+	peso: z.number().positive(),
+	...camposDeContenido,
+});
+
 /**
  * Un tipo de locación de `locaciones.json` (spec `specs/archivo/locaciones-procedurales.md`, LOCD-1). No es una definición de entidad: no
  * tiene `tipo` ni hereda.
  */
 export const esquemaLocacion = z.strictObject({
 	id: esquemaId,
-	/** Lo que se muestra (`goblin cave`), en minúscula: la interfaz la pone en mayúscula al principio de una línea. */
+	/** Lo que se muestra (`old dungeon`), en minúscula: la interfaz la pone en mayúscula al principio de una línea. */
 	nombre: textoNoVacio,
 	/** Qué es, en una frase para el jugador. */
 	descripcion: textoNoVacio,
@@ -40,6 +105,16 @@ export const esquemaLocacion = z.strictObject({
 	distancia: esquemaDistancia.optional(),
 	/** Cómo se ve en el mapa del mundo (spec `specs/archivo/mapa-del-mundo.md`, MAPD-2). */
 	mapa: esquemaMapaDeLaLocacion,
+	/** Lo que tiene la locación normal, sin variante (VARD-0b): una variante lo reemplaza, no lo suma. */
+	...camposDeContenido,
+	/** Lo que puede ser en lugar de una normal (VARD-1), si su fábrica admite variantes. */
+	variantes: z.array(esquemaVariante).min(1, { error: 'tiene que haber al menos una variante (sin variantes: siempre es normal)' }).optional(),
 });
+
+export type DatosCambio = z.infer<typeof esquemaCambio>;
+export type DatosHabitantes = z.infer<typeof esquemaHabitantes>;
+export type DatosVariante = z.infer<typeof esquemaVariante>;
+/** Los cambios y los habitantes de una locación: los de su variante o los de su tipo. */
+export type DatosContenido = { cambios?: DatosCambio[], habitantes?: DatosHabitantes };
 
 export type DatosLocacion = z.infer<typeof esquemaLocacion>;

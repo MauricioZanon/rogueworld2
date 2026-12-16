@@ -36,7 +36,7 @@ export default class Entidad {
 	/** Un terreno intransitable: quién pasa igual (spec `specs/archivo/transitabilidad-por-actor.md`; ver `entidades/transitabilidad.ts`). */
 	public paso?: DatosPaso;
 	/** Un terreno: el efecto que le aplica a quien entra o termina su turno ahí (ver `entidades/peligros.ts`). */
-	public peligro?: DatosPeligro;
+	public peligro?: DatosPeligro | DatosPeligro[];
 	/** Un terreno: arde (ver `entidades/fuego/Fuego.ts`). */
 	public inflamable?: DatosInflamable;
 	/**
@@ -111,6 +111,8 @@ export default class Entidad {
 	public reputacion?: Record<string, number>;
 	/** Un actor: las regiones de las locaciones de las que oyó hablar. Estado de la instancia (MAPC-3 de `specs/archivo/mapa-del-mundo.md`). */
 	public rumores?: RegionPos[];
+	/** Un actor: las regiones de las locaciones de las que sabe la variante. Estado de la instancia (ver `mapaDelMundo/variantes.ts`). */
+	public variantesConocidas?: RegionPos[];
 	/** Un actor: sus notas en el mapa del mundo. Estado de la instancia (MAPN-1 de `specs/archivo/mapa-del-mundo.md`). */
 	public notas?: NotaDelMapa[];
 	/** Un actor: los chunks de la superficie que descubrió en el mapa del mundo, por clave. Estado de la instancia (ver `mapaDelMundo/descubiertos.ts`). */

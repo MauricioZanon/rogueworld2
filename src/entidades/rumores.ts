@@ -3,6 +3,8 @@ import { regionDe } from '../mapa/locaciones/regiones';
 import { obtenerGlobal } from '../mapa/Posicion';
 import type Entidad from './Entidad';
 import { anotarRumor, fueVisitada } from './mapaDelMundo/conocimiento';
+import { aprenderLaVariante } from './mapaDelMundo/variantes';
+import RNG from '../utils/RNG/RNG';
 
 /**
  * Los rumores (spec `specs/archivo/aldeas-npc-y-comercio.md`, ALDI-2): lo que un NPC sabe de los alrededores, la opción `Any news?` de la
@@ -14,6 +16,10 @@ const REGIONES_DE_RUMORES = 3;
 /** Menos de estos tiles es `not far`; menos de `UN_BUEN_TRECHO`, `a fair walk`; más, `far`. */
 export const CERCA = 150;
 export const UN_BUEN_TRECHO = 400;
+/** La chance de que un NPC sepa de qué variante es una locación (VARI-1c de `specs/archivo/variantes-de-locaciones.md`). */
+export const CHANCE_DE_SABER_LA_VARIANTE = 0.5;
+/** El canal de `RNG.getAleatorioDePosicion` de lo que sabe cada NPC: independiente de los del mapa. */
+const CANAL_DE_RUMORES = 10;
 
 /** Los nombres de las ocho direcciones, desde el este y en sentido antihorario (el norte es `y` negativo). */
 const DIRECCIONES = ['east', 'northeast', 'north', 'northwest', 'west', 'southwest', 'south', 'southeast'];
@@ -56,15 +62,24 @@ export function textoDeLaDistancia(tiles: number): string {
 }
 
 /**
- * Lo que cuenta el actor (ALDI-2): `They say there's a goblin cave to the north, not far from here.`; sin locaciones cerca,
- * `I haven't heard anything worth telling.`
+ * Si el NPC sabe de qué variante es la locación (VARI-1c): de una normal no hay nada que saber. Sale de quién es y de la región, sin
+ * consumir el `RNG`: el mismo dice siempre lo mismo.
+ */
+export function sabeLaVariante(npc: Entidad, { region, variante }: Locacion): boolean {
+	const { idInstancia = 0 } = npc as { idInstancia?: number };
+	return !!variante && RNG.getAleatorioDePosicion(idInstancia, region.rx, region.ry, CANAL_DE_RUMORES) < CHANCE_DE_SABER_LA_VARIANTE;
+}
+
+/**
+ * Lo que cuenta el actor (ALDI-2): `They say there's a flooded cave to the north, not far from here.` (o `a cave`, si no sabe cuál es);
+ * sin locaciones cerca, `I haven't heard anything worth telling.`
  */
 export function rumorPara(actor: Entidad): string {
 	const locacion = locacionDelRumor(actor);
 	if (!locacion) return 'I haven\'t heard anything worth telling.';
 	const desde = obtenerGlobal(actor.posicion);
 	const hacia = obtenerGlobal(locacion.centro);
-	const nombre = locacion.tipo.nombre;
+	const { nombre } = sabeLaVariante(actor, locacion) ? locacion.variante : locacion.tipo;
 	const articulo = /^[aeiou]/i.test(nombre) ? 'an' : 'a';
 	const lejos = textoDeLaDistancia(Math.hypot(hacia.x - desde.x, hacia.y - desde.y));
 	const cuanto = lejos === 'far' ? 'far from here' : `${ lejos } from here`;
@@ -76,13 +91,13 @@ export type RumorEscuchado = {
 	texto: string,
 	/** La locación de la que habla, si habla de una. */
 	locacion: Locacion | null,
-	/** Si el oyente no la conocía (ni de oídas ni visitada): la anotó en su mapa. */
+	/** Si el oyente no la conocía (ni de oídas ni visitada) o no sabía cuál era su variante: la anotó en su mapa. */
 	nueva: boolean,
 };
 
 /**
  * El oyente le pregunta al NPC si hay novedades (`Any news?`): lo que cuenta (`rumorPara`) y, si habla de una locación, la
- * anota entre los rumores del oyente (MAPC-3 de `specs/archivo/mapa-del-mundo.md`).
+ * anota entre los rumores del oyente (MAPC-3 de `specs/archivo/mapa-del-mundo.md`). Si nombra su variante, el oyente la aprende.
  */
 export function escucharRumor(oyente: Entidad, npc: Entidad): RumorEscuchado {
 	const texto = rumorPara(npc);
@@ -90,5 +105,6 @@ export function escucharRumor(oyente: Entidad, npc: Entidad): RumorEscuchado {
 	if (!locacion) return { texto, locacion: null, nueva: false };
 	const visitada = fueVisitada(oyente, locacion);
 	const anotada = anotarRumor(oyente, locacion.region);
-	return { texto, locacion, nueva: anotada && !visitada };
+	const aprendida = sabeLaVariante(npc, locacion) && aprenderLaVariante(oyente, locacion.region);
+	return { texto, locacion, nueva: (anotada && !visitada) || aprendida };
 }

@@ -5,6 +5,7 @@ import { regionDe } from '../../mapa/locaciones/regiones';
 import Mapa from '../../mapa/Mapa';
 import { TIPOS_DE_TIEMPO, temperaturaDelAire, tiempoEn } from '../../mapa/meteorologia/meteorologia';
 import { ChunkPos, PosicionLocal, obtenerGlobal } from '../../mapa/Posicion';
+import { RegionesConstruidas } from '../../mapa/regionesConstruidas';
 import Tile from '../../mapa/Tile';
 import { EventManager } from '../../utils/event-manager/eventManager';
 import { actualizarVision } from '../../utils/FOV/FOV';
@@ -14,6 +15,7 @@ import { Tiempo } from '../../utils/tiempo/Tiempo';
 import { IdEntidad } from '../../types/types';
 import type Entidad from '../Entidad';
 import EntidadFactory from '../EntidadFactory';
+import { terrenoDañino } from '../transitabilidad';
 
 /**
  * El mundo y el reloj desde el menú de debug (punto 4 de `specs/archivo/menu-de-debug.md`): mover al jugador a cualquier lado,
@@ -30,12 +32,13 @@ export const HORAS_MAXIMAS = 240;
 const MS_POR_HORA = 60 * 60 * 1000;
 
 /**
- * Lleva al actor a ese tile o, si no puede pararse ahí, al libre más cercano para él (DBGM-2): genera el chunk si no existe,
+ * Lleva al actor a ese tile o, si no puede pararse ahí, al libre más cercano para él que no lo dañe (DBGM-2): genera el chunk si no existe,
  * descarta su camino y su actividad, despierta la zona nueva (con sus locaciones y su fauna) y recalcula su FOV. Devuelve el
  * tile en que quedó, o `null` si no hay ninguno libre cerca (y no lo mueve).
  */
 export function teletransportar(actor: Entidad, destino: PosicionLocal): Tile | null {
-	const tile = Mapa.buscarTileLibreCercano(destino, TAMAÑO_CHUNK, () => true, actor);
+	const elegido = Mapa.obtenerTile(destino);
+	const tile = Mapa.buscarTileLibreCercano(destino, TAMAÑO_CHUNK, (candidato) => candidato === elegido || !terrenoDañino(actor, candidato), actor);
 	if (!tile) return null;
 	const origen = actor.posicion ? Mapa.obtenerTile(actor.posicion) : null;
 	if (origen?.actor === actor) origen.actor = null;
@@ -81,9 +84,22 @@ export function locacionesCercanas(actor: Entidad): LocacionCercana[] {
 	return cercanas.sort((a, b) => a.distancia - b.distancia);
 }
 
-/** Lleva al actor al centro de la locación, construyéndola antes si hace falta (DBGM-2). */
-export function irALaLocacion(actor: Entidad, locacion: Locacion): Tile | null {
-	construirRegion(locacion.region);
+/** El nombre de la locación con su variante, la conozca el jugador o no (VARI-3 de `specs/archivo/variantes-de-locaciones.md`). */
+export function nombreReal({ tipo, variante }: Locacion): string {
+	return (variante ?? tipo).nombre;
+}
+
+/** Si todavía se puede elegir con qué variante construirla (VARI-3). */
+export function sePuedeElegirLaVariante({ region, tipo }: Locacion): boolean {
+	return !!tipo.variantes && !RegionesConstruidas.estaConstruida(region);
+}
+
+/**
+ * Lleva al actor al centro de la locación, construyéndola antes si hace falta (DBGM-2): con la variante sorteada o con esa (un id, o
+ * `null` para la normal).
+ */
+export function irALaLocacion(actor: Entidad, locacion: Locacion, variante?: string | null): Tile | null {
+	construirRegion(locacion.region, variante);
 	return teletransportar(actor, locacion.centro);
 }
 
@@ -135,7 +151,7 @@ export function dondeEsta(actor: Entidad): string[] {
 	const tiempo = tiempoEn(posicion);
 	return [
 		`Chunk ${ posicion.cx }, ${ posicion.cy }, level ${ posicion.cz }; tile ${ posicion.tx }, ${ posicion.ty } (global ${ x }, ${ y }, ${ z }).`,
-		`Region ${ region.rx }, ${ region.ry }; location: ${ locacion ? `${ locacion.tipo.nombre } (level ${ locacion.nivel })` : 'none' }.`,
+		`Region ${ region.rx }, ${ region.ry }; location: ${ locacion ? `${ nombreReal(locacion) } (level ${ locacion.nivel })` : 'none' }.`,
 		`Biome: ${ biomaDelTile(posicion).nombre }; weather: ${ tiempo ? TIPOS_DE_TIEMPO[tiempo].nombre : 'underground' }; air ${ Math.round(temperaturaDelAire(posicion)) } °C.`,
 		`Seed: ${ String(RNG.obtenerSemilla()) }.`,
 	];

@@ -10,8 +10,8 @@ jest.mock('fs', () => ({
 
 describe('EntidadRepository', () => {
 
-	test('sin acceso a fs | carga todas las definiciones de los archivos de datos (las usables y las abstractas), las facciones, los efectos, las skills, las necesidades, las recetas, las razas, los traits, los trasfondos, los personajes armados, los biomas, las locaciones y los hechizos', () => {
-		const { definiciones, abstractas, facciones, efectos, skills, necesidades, recetas, razas, traits, trasfondos, personajes, biomas, locaciones, hechizos } = EntidadRepository.obtenerDefiniciones();
+	test('sin acceso a fs | carga todas las definiciones de los archivos de datos (las usables y las abstractas), las facciones, los efectos, las skills, las necesidades, las recetas, las razas, los traits, los trasfondos, los personajes armados, los biomas, las locaciones, los hechizos y las formas de las habitaciones', () => {
+		const { definiciones, abstractas, facciones, efectos, skills, necesidades, recetas, razas, traits, trasfondos, personajes, biomas, locaciones, hechizos, habitaciones } = EntidadRepository.obtenerDefiniciones();
 		const ids = [
 			...definiciones.map((entidad) => entidad.id),
 			...abstractas,
@@ -27,6 +27,7 @@ describe('EntidadRepository', () => {
 			...biomas.map((bioma) => bioma.id),
 			...locaciones.map((locacion) => locacion.id),
 			...hechizos.map((hechizo) => hechizo.id),
+			...habitaciones.map((habitacion) => habitacion.id),
 		];
 		const idsJson = ARCHIVOS_DE_DATOS.flatMap((archivo) => archivo.datos as { id: string }[]).map((entidad) => entidad.id);
 

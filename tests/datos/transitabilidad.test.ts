@@ -56,6 +56,9 @@ describe('paso, peligro y soloPor', () => {
 		['una condición con un flag que no existe', { paso: { con: [{ flag: 'VUELA_ALTO' }], motivo: 'No.' } }, 'paso.con.0'],
 		['un peligro con un efecto que no existe', { peligro: { efecto: 'peste', aviso: 'No.' } }, 'peligro.efecto: no existe el efecto: peste'],
 		['un salvo con un efecto que no existe', { peligro: { efecto: 'wet', salvo: [{ efecto: 'peste' }], aviso: 'No.' } }, 'peligro.salvo.0.efecto: no existe el efecto: peste'],
+		['una lista de peligros vacía', { peligro: [] }, 'peligro'],
+		['una lista con un efecto que no existe', { peligro: [{ efecto: 'wet', aviso: 'No.' }, { efecto: 'peste', aviso: 'No.' }] }, 'peligro.1.efecto: no existe el efecto: peste'],
+		['una lista con un salvo que no existe', { peligro: [{ efecto: 'wet', salvo: [{ efecto: 'peste' }], aviso: 'No.' }] }, 'peligro.0.salvo.0.efecto: no existe el efecto: peste'],
 	])('un terreno con %s | no carga, y el error nombra archivo, id y campo', (_, extra, mensaje) => {
 		expect(errorAlCargar({ terrenos: [terreno(extra)] })).toContain(`terrenos.json: deep_water: ${ mensaje }`);
 	});

@@ -2,11 +2,13 @@ import { Actividades } from '../../../src/entidades/actividades/Actividades';
 import Actor from '../../../src/entidades/Actor';
 import { crearActor } from '../../../src/entidades/debug/actores';
 import {
-	RADIO_DE_REVELAR, adelantarHastaLaHora, adelantarHoras, cambiarDeNivel, dondeEsta, irALaLocacion, locacionesCercanas, revelarMapa, teletransportar
+	RADIO_DE_REVELAR, adelantarHastaLaHora, adelantarHoras, cambiarDeNivel, dondeEsta, irALaLocacion, locacionesCercanas, nombreReal, revelarMapa, sePuedeElegirLaVariante, teletransportar
 } from '../../../src/entidades/debug/mundo';
 import EntidadFactory from '../../../src/entidades/EntidadFactory';
 import { chunksExplorados } from '../../../src/entidades/mapaDelMundo/conocimiento';
 import { Necesidades } from '../../../src/entidades/necesidades/Necesidades';
+import { Locacion, locacionDeLaRegion } from '../../../src/mapa/locaciones/locaciones';
+import { RegistroDeLocaciones } from '../../../src/mapa/locaciones/RegistroDeLocaciones';
 import Mapa from '../../../src/mapa/Mapa';
 import { RegionesConstruidas } from '../../../src/mapa/regionesConstruidas';
 import { forzarTiempo, tiempoEn } from '../../../src/mapa/meteorologia/meteorologia';
@@ -27,6 +29,22 @@ let jugador: Actor;
 
 function lejos(cx = 40, cy = 40): PosicionLocal {
 	return { cx, cy, cz: 0, tx: 12, ty: 12 };
+}
+
+/** Las locaciones lejanas que todavía no se construyeron. */
+function regionesSinConstruir(): Locacion[] {
+	const lista: Locacion[] = [];
+	for (let rx = -12; rx <= 12; rx++) {
+		for (let ry = -12; ry <= 12; ry++) {
+			const locacion = locacionDeLaRegion({ rx, ry });
+			if (locacion && !RegionesConstruidas.estaConstruida(locacion.region)) lista.push(locacion);
+		}
+	}
+	return lista;
+}
+
+function buscarSinConstruir(tipo: string): Locacion {
+	return regionesSinConstruir().find((locacion) => locacion.tipo.id === tipo);
 }
 
 function guardarYCargar(): Actor {
@@ -87,6 +105,31 @@ describe('Teleport (DBGM-2)', () => {
 		// En el centro o, si está ocupado o es una pared, en el tile libre más cercano.
 		expect(distanciaEntre(jugador.posicion, locacion.centro)).toBeLessThanOrEqual(TAMAÑO_CHUNK);
 		expect(jugador.posicion.cz).toBe(locacion.centro.cz);
+	});
+
+	const VARIANTES = RegistroDeLocaciones.todos().flatMap(({ id, variantes }) => (variantes ?? []).map((variante) => [id, variante.id] as const));
+
+	test.each(VARIANTES)('%s | se puede construir %s, Where am I la nombra, y guardar y cargar la conserva', (tipo, id) => {
+		const { locacion } = locacionesCercanas(jugador).find(({ locacion: otra }) => otra.tipo.id === tipo && sePuedeElegirLaVariante(otra))
+			?? { locacion: buscarSinConstruir(tipo) };
+
+		irALaLocacion(jugador, locacion, id);
+
+		const construida = locacionDeLaRegion(locacion.region);
+		expect(construida.variante.id).toBe(id);
+		expect(sePuedeElegirLaVariante(construida)).toBe(false);
+		expect(dondeEsta(jugador).join('\n')).toContain(`location: ${ nombreReal(construida) } (level`);
+		guardarYCargar();
+		expect(locacionDeLaRegion(locacion.region).variante.id).toBe(id);
+	});
+
+	test('con null | la normal; sin decir cuál, la sorteada', () => {
+		const conVariante = regionesSinConstruir().filter(({ variante }) => variante);
+		irALaLocacion(jugador, conVariante[0], null);
+		irALaLocacion(jugador, conVariante[1]);
+
+		expect(nombreReal(locacionDeLaRegion(conVariante[0].region))).toBe(conVariante[0].tipo.nombre);
+		expect(nombreReal(locacionDeLaRegion(conVariante[1].region))).toBe(conVariante[1].variante.nombre);
 	});
 
 	test('las locaciones cercanas van de la más cercana a la más lejana', () => {

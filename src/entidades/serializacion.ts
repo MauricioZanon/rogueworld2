@@ -86,6 +86,8 @@ export type ActorSerializado = {
 	reputacion?: Record<string, number>,
 	/** Las regiones de las locaciones de las que oyó hablar, en orden (sin el campo, ninguna: MAPC-3 de `specs/archivo/mapa-del-mundo.md`). */
 	rumores?: RegionPos[],
+	/** Las regiones de las locaciones de las que sabe la variante, en orden (sin el campo, ninguna: VARI-1 de `specs/archivo/variantes-de-locaciones.md`). */
+	variantesConocidas?: RegionPos[],
 	/** Sus notas en el mapa del mundo (sin el campo, ninguna: MAPN-1). */
 	notas?: NotaDelMapa[],
 	/** Los chunks de la superficie que descubrió en el mapa del mundo, por clave (sin el campo, ninguno). */
@@ -208,6 +210,9 @@ export function serializar(actor: Actor): ActorSerializado {
 	}
 	if (actor.rumores.length > 0) {
 		datos.rumores = actor.rumores.map((region) => ({ ...region }));
+	}
+	if (actor.variantesConocidas.length > 0) {
+		datos.variantesConocidas = actor.variantesConocidas.map((region) => ({ ...region }));
 	}
 	if (actor.notas.length > 0) {
 		datos.notas = actor.notas.map((nota) => ({ ...nota }));
@@ -333,6 +338,9 @@ export function deserializar(datos: ActorSerializado): Actor {
 	}
 	if (datos.rumores) {
 		actor.rumores = datos.rumores.map(({ rx, ry }) => ({ rx, ry }));
+	}
+	if (datos.variantesConocidas) {
+		actor.variantesConocidas = datos.variantesConocidas.map(({ rx, ry }) => ({ rx, ry }));
 	}
 	if (datos.notas) {
 		actor.notas = datos.notas.map(({ cx, cy, cz, texto }) => ({ cx, cy, cz, texto }));

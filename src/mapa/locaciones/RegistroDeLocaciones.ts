@@ -1,4 +1,4 @@
-import { DatosLocacion } from '../../datos/esquemas/locaciones';
+import { DatosLocacion, DatosVariante } from '../../datos/esquemas/locaciones';
 
 /**
  * Los tipos de locación de `locaciones.json`, por id y en orden, congelados (spec `specs/archivo/locaciones-procedurales.md`, LOCD-3). Los
@@ -25,8 +25,18 @@ export class RegistroDeLocaciones {
 		return locacion;
 	}
 
+	/** Si es el id de un tipo o el de una variante: `nombreDe` lo conoce. */
 	public static existe(id: string): boolean {
-		return RegistroDeLocaciones.locaciones.has(id);
+		return RegistroDeLocaciones.locaciones.has(id) || !!RegistroDeLocaciones.variante(id);
+	}
+
+	private static variante(id: string): DatosVariante | undefined {
+		return RegistroDeLocaciones.todos().flatMap(({ variantes }) => variantes ?? []).find((variante) => variante.id === id);
+	}
+
+	/** El nombre visible de un tipo o de una variante (VARD-3 de `specs/archivo/variantes-de-locaciones.md`). Lanza el mismo error si no existe. */
+	public static nombreDe(id: string): string {
+		return (RegistroDeLocaciones.variante(id) ?? RegistroDeLocaciones.obtener(id)).nombre;
 	}
 
 	/** Todos, en el orden de los datos. */

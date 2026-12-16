@@ -1,4 +1,6 @@
-import { DatosLocacion } from '../../datos/esquemas/locaciones';
+import { DatosLocacion, DatosVariante } from '../../datos/esquemas/locaciones';
+import type Entidad from '../../entidades/Entidad';
+import { aprenderLaVariante } from '../../entidades/mapaDelMundo/variantes';
 import { EventManager } from '../../utils/event-manager/eventManager';
 import RNG from '../../utils/RNG/RNG';
 import { biomaDeLaZona } from '../biomas/biomas';
@@ -6,6 +8,7 @@ import { RegistroDeBiomas } from '../biomas/RegistroDeBiomas';
 import { poblar } from '../fauna/Fauna';
 import { ChunkPos, obtenerGlobal, PosicionLocal } from '../Posicion';
 import { RegionesConstruidas } from '../regionesConstruidas';
+import { aplicarContenido } from './aplicarContenido';
 import { FABRICAS } from './fabricas';
 import { claveDeRegion, primerChunkDe, regionDe, RegionPos } from './regiones';
 import { RegistroDeLocaciones } from './RegistroDeLocaciones';
@@ -19,6 +22,8 @@ import { RegistroDeLocaciones } from './RegistroDeLocaciones';
 export const CANAL_DE_LOCACIONES = 3;
 /** La chance de que una región (que no es la del inicio ni una de las fijas) tenga una locación. */
 export const CHANCE_DE_LOCACION = 0.7;
+/** La chance de que una locación cuyo tipo tiene variantes sea una de ellas (VAR-1 de `specs/archivo/variantes-de-locaciones.md`). */
+export const CHANCE_DE_VARIANTE = 0.25;
 /** Cada cuántos chunks del inicio sube un nivel. */
 export const CHUNKS_POR_NIVEL = 6;
 export const NIVEL_MAXIMO_DE_LOCACION = 5;
@@ -39,16 +44,24 @@ const TILE_MAXIMO_DEL_CENTRO = 18;
  * `specs/archivo/aldeas-npc-y-comercio.md`), con nivel 1.
  */
 export const LOCACIONES_DEL_INICIO: readonly { tipo: string, centro: PosicionLocal }[] = [
-	{ tipo: 'goblin_cave', centro: { cx: 0, cy: -4, cz: 0, tx: 0, ty: 0 } },
+	{ tipo: 'cave', centro: { cx: 0, cy: -4, cz: 0, tx: 0, ty: 0 } },
 	{ tipo: 'old_dungeon', centro: { cx: 0, cy: 4, cz: 0, tx: 12, ty: 12 } },
 	{ tipo: 'graveyard', centro: { cx: -4, cy: 0, cz: 0, tx: 12, ty: 12 } },
 	{ tipo: 'village', centro: { cx: 4, cy: 0, cz: 0, tx: 12, ty: 12 } },
 ];
 
+/**
+ * Lo que era cada tipo en las partidas de antes de las variantes (VAR-4): una región construida que no dice con cuál es eso, y los demás
+ * tipos, normales.
+ */
+const VARIANTES_DE_ANTES: Readonly<Record<string, string>> = { cave: 'goblin_cave' };
+
 /** La locación de una región: qué tipo, dónde está su centro (en la superficie), a cuántos chunks del inicio y con qué nivel. */
 export type Locacion = Readonly<{
 	region: RegionPos,
 	tipo: DatosLocacion,
+	/** La variante de su tipo que le tocó, o `null` si es normal (VAR-1 de `specs/archivo/variantes-de-locaciones.md`). */
+	variante: DatosVariante | null,
 	centro: PosicionLocal,
 	distancia: number,
 	nivel: number,
@@ -62,7 +75,7 @@ export function nivelPorDistancia(distancia: number): number {
 }
 
 /** Los números de la región, uno por pregunta. */
-enum Tirada { HAY, TIPO, CHUNK_X, CHUNK_Y, TILE_X, TILE_Y }
+enum Tirada { HAY, TIPO, CHUNK_X, CHUNK_Y, TILE_X, TILE_Y, HAY_VARIANTE, VARIANTE }
 
 function tirada({ rx, ry }: RegionPos, cual: Tirada): number {
 	return RNG.getAleatorioDePosicion((rx * 8) + cual, ry, 0, CANAL_DE_LOCACIONES);
@@ -71,11 +84,24 @@ function tirada({ rx, ry }: RegionPos, cual: Tirada): number {
 /** Lo ya calculado, por región: vale mientras no cambien la semilla ni los datos. */
 let cache = new Map<string, Locacion | null>();
 let claveDeCache = '';
+/** La variante de cada tipo que fijó un test, o `null` si se sortean. */
+let variantesFijas: Readonly<Record<string, string>> | null = null;
+
+/**
+ * Solo para los tests (VAR-6 de `specs/archivo/variantes-de-locaciones.md`): todas las locaciones de cada tipo tienen esa variante (las de los que
+ * no nombra, ninguna), hasta `usarVariantes(null)`. `{ cave: 'goblin_cave' }` es el mundo de antes de las variantes.
+ */
+export function usarVariantes(variantes: Record<string, string> | null): void {
+	Object.entries(variantes ?? {}).forEach(([tipo, id]) => buscarVariante(RegistroDeLocaciones.obtener(tipo), id));
+	variantesFijas = variantes && { ...variantes };
+	cache = new Map();
+}
 
 /**
  * La locación de la región (LOCR-2), o `null`: la del inicio no tiene; las fijas, la suya; las demás, con la chance
  * `CHANCE_DE_LOCACION`, un tipo por su peso entre los que aceptan el bioma de la zona de su centro y su distancia. No consume
- * el `RNG` y da siempre lo mismo.
+ * el `RNG` y da siempre lo mismo. Su variante sale de la semilla (VAR-1 de `specs/archivo/variantes-de-locaciones.md`) o, si la región ya se construyó,
+ * es la que se construyó (VAR-3).
  */
 export function locacionDeLaRegion(region: RegionPos): Locacion | null {
 	const vigente = `${ RNG.obtenerSemilla() }|${ RegistroDeLocaciones.version }|${ RegistroDeBiomas.version }`;
@@ -85,7 +111,36 @@ export function locacionDeLaRegion(region: RegionPos): Locacion | null {
 	}
 	const clave = claveDeRegion(region);
 	if (!cache.has(clave)) cache.set(clave, calcular(region));
-	return cache.get(clave);
+	const sorteada = cache.get(clave);
+	if (!sorteada || !RegionesConstruidas.estaConstruida(region)) return sorteada;
+	const variante = varianteConstruida(sorteada);
+	if (variante === sorteada.variante) return sorteada;
+	const claveDeLaConstruida = `${ clave } ${ variante?.id ?? '' }`;
+	if (!cache.has(claveDeLaConstruida)) cache.set(claveDeLaConstruida, Object.freeze({ ...sorteada, variante }));
+	return cache.get(claveDeLaConstruida);
+}
+
+/** La variante con que se construyó la región: ninguna si se construyó normal o si ya no está en los datos. */
+function varianteConstruida({ region, tipo }: Locacion): DatosVariante | null {
+	const id = RegionesConstruidas.varianteDe(region);
+	const construida = id === undefined ? VARIANTES_DE_ANTES[tipo.id] : id;
+	return (tipo.variantes ?? []).find((variante) => variante.id === construida) ?? null;
+}
+
+/** Lanza un error que la nombra si no es una variante del tipo. */
+function buscarVariante(tipo: DatosLocacion, id: string): DatosVariante {
+	const variante = (tipo.variantes ?? []).find((otra) => otra.id === id);
+	if (!variante) {
+		throw new Error(`La locación ${ tipo.id } no tiene la variante: ${ id }`);
+	}
+	return variante;
+}
+
+/** La que le toca a una locación de ese tipo en esa región, o `null` si es normal (VAR-1). */
+function sortearVariante(region: RegionPos, tipo: DatosLocacion): DatosVariante | null {
+	if (variantesFijas) return variantesFijas[tipo.id] ? buscarVariante(tipo, variantesFijas[tipo.id]) : null;
+	if (!tipo.variantes || tirada(region, Tirada.HAY_VARIANTE) >= CHANCE_DE_VARIANTE) return null;
+	return porPeso(tipo.variantes, tirada(region, Tirada.VARIANTE));
 }
 
 function calcular(region: RegionPos): Locacion | null {
@@ -122,6 +177,7 @@ function crear(region: RegionPos, tipo: DatosLocacion, centro: PosicionLocal, fi
 	return Object.freeze({
 		region: Object.freeze({ ...region }),
 		tipo,
+		variante: sortearVariante(region, tipo),
 		centro: Object.freeze({ ...centro }),
 		distancia,
 		nivel: fija ? 1 : nivelPorDistancia(distancia),
@@ -133,28 +189,39 @@ function distanciaAlInicio({ cx, cy }: Pick<ChunkPos, 'cx' | 'cy'>): number {
 	return Math.max(Math.abs(cx), Math.abs(cy));
 }
 
-/** El tipo que le toca a `valor` (entre 0 y 1) según los pesos. */
-function porPeso(tipos: DatosLocacion[], valor: number): DatosLocacion {
-	const total = tipos.reduce((suma, tipo) => suma + tipo.peso, 0);
+/** El que le toca a `valor` (entre 0 y 1) según los pesos. */
+function porPeso<T extends { peso: number }>(opciones: readonly T[], valor: number): T {
+	const total = opciones.reduce((suma, opcion) => suma + opcion.peso, 0);
 	let acumulado = 0;
-	for (const tipo of tipos) {
-		acumulado += tipo.peso / total;
-		if (valor < acumulado) return tipo;
+	for (const opcion of opciones) {
+		acumulado += opcion.peso / total;
+		if (valor < acumulado) return opcion;
 	}
-	return tipos[tipos.length - 1];
+	return opciones[opciones.length - 1];
 }
 
 /**
  * Construye la locación de la región, si no se construyó ya (LOCG-2): la marca antes (también si no tiene) y llama a la
- * fábrica de su tipo con una copia del centro y su nivel, dentro de la secuencia de azar de la región.
+ * fábrica de su tipo con una copia del centro y su nivel, dentro de la secuencia de azar de la región; después, aplica lo de su
+ * variante o, si es normal, lo de su tipo (VARE-3 de `specs/archivo/variantes-de-locaciones.md`). Con `variante` (un id, o `null` para la normal),
+ * construye esa en lugar de la sorteada: si no es de su tipo, lanza un error y no marca la región (VAR-5).
  */
-export function construirRegion(region: RegionPos): void {
+export function construirRegion(region: RegionPos, variante?: string | null): void {
 	if (RegionesConstruidas.estaConstruida(region)) return;
-	RegionesConstruidas.marcar(region);
 	const locacion = locacionDeLaRegion(region);
-	if (!locacion) return;
+	if (!locacion) {
+		if (variante) throw new Error(`La región ${ claveDeRegion(region) } no tiene una locación: no puede tener la variante ${ variante }`);
+		RegionesConstruidas.marcar(region, null);
+		return;
+	}
+	const { tipo, centro, nivel } = locacion;
+	let elegida = locacion.variante;
+	if (variante !== undefined) elegida = variante === null ? null : buscarVariante(tipo, variante);
+	RegionesConstruidas.marcar(region, elegida?.id ?? null);
+	const contenido = elegida ?? tipo;
 	RNG.conSecuencia(`locacion ${ claveDeRegion(region) }`, () => {
-		FABRICAS[locacion.tipo.fabrica]({ centro: { ...locacion.centro }, nivel: locacion.nivel });
+		const estructura = FABRICAS[tipo.fabrica]({ centro: { ...centro }, nivel, factor: contenido.habitantes?.factor });
+		if (estructura) aplicarContenido(estructura, contenido, nivel);
 	});
 }
 
@@ -183,11 +250,20 @@ export function construirCerca(centro: ChunkPos): void {
 
 /**
  * El poblador de la partida (LOCG-3, que usa el `EventManager`): primero construye las locaciones cercanas al jugador y después
- * puebla la fauna de los chunks de la zona activa (así ningún animal queda adentro de una pared nueva).
+ * puebla la fauna de los chunks de la zona activa (así ningún animal queda adentro de una pared nueva). Corre al cambiar el jugador de
+ * chunk o de nivel: también anota la variante de la locación a la que entró (VARI-1b de `specs/archivo/variantes-de-locaciones.md`).
  */
 export function poblarMundo(chunks: ChunkPos[], centro: ChunkPos): void {
 	construirCerca(centro);
 	poblar(chunks);
+	descubrirLaVariante(EventManager.obtenerJugador());
+}
+
+/** Si el actor está bajo tierra en una locación, aprende su variante. Verla desde afuera no alcanza. */
+export function descubrirLaVariante(actor: Entidad | null): void {
+	if (!actor?.posicion || actor.posicion.cz === 0) return;
+	const locacion = locacionEn(actor.posicion);
+	if (locacion?.variante) aprenderLaVariante(actor, locacion.region);
 }
 
 /**

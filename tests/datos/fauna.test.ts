@@ -18,6 +18,8 @@ function actor(campos: Record<string, unknown>): Record<string, unknown> {
 }
 
 const ANIMALES = ['rabbit', 'deer', 'boar', 'wolf', 'bear'] as const;
+/** Los que no están en ningún bioma, sino en las cuevas (punto 6 de `specs/archivo/variantes-de-locaciones.md`). */
+const ANIMALES_DE_CUEVA = ['giant_bat', 'giant_rat', 'giant_spider'] as const;
 
 beforeEach(() => {
 	EventManager.reiniciar();
@@ -25,7 +27,7 @@ beforeEach(() => {
 
 describe('los animales (FAUD-1, FAUD-5)', () => {
 
-	test.each(ANIMALES)('%s | carga, es un animal y deja su cadáver', (id) => {
+	test.each([...ANIMALES, ...ANIMALES_DE_CUEVA])('%s | carga, es un animal y deja su cadáver', (id) => {
 		const animal = EntidadFactory.crearEntidad(id);
 
 		expect(animal.flags.has('ANIMAL')).toBe(true);
@@ -39,6 +41,9 @@ describe('los animales (FAUD-1, FAUD-5)', () => {
 		['boar', 'animals'],
 		['wolf', 'predators'],
 		['bear', 'predators'],
+		['giant_bat', 'predators'],
+		['giant_rat', 'predators'],
+		['giant_spider', 'predators'],
 	])('%s | es de la facción %s', (id, faccion) => {
 		expect(EntidadFactory.crearEntidad(id as typeof ANIMALES[number]).faccion).toBe(faccion);
 	});
@@ -51,7 +56,7 @@ describe('los animales (FAUD-1, FAUD-5)', () => {
 	});
 
 	test('los animales | no abren puertas', () => {
-		ANIMALES.forEach((id) => expect(EntidadFactory.crearEntidad(id).flags.has('ABRE_PUERTAS')).toBe(false));
+		[...ANIMALES, ...ANIMALES_DE_CUEVA].forEach((id) => expect(EntidadFactory.crearEntidad(id).flags.has('ABRE_PUERTAS')).toBe(false));
 	});
 
 	test('las relaciones | la fauna es neutral, los depredadores hostiles salvo con la fauna', () => {
@@ -74,7 +79,7 @@ describe('los animales (FAUD-1, FAUD-5)', () => {
 
 describe('los cadáveres y lo que dan (FAUD-3, FAUD-6)', () => {
 
-	test.each(ANIMALES)('el cadáver de %s | se carnea con algo que corte y da carne', (id) => {
+	test.each([...ANIMALES, 'giant_rat'])('el cadáver de %s | se carnea con algo que corte y da carne', (id) => {
 		const { recoleccion, apilable } = Definiciones.obtener(`${ id }_corpse`);
 
 		expect(apilable).toBeFalsy();
@@ -86,6 +91,11 @@ describe('los cadáveres y lo que dan (FAUD-3, FAUD-6)', () => {
 	test('el cadáver del ciervo | pesa más de lo que carga el jugador', () => {
 		expect(Definiciones.obtener('deer_corpse').peso).toBe(60);
 		expect(Definiciones.obtener('rabbit_corpse').peso).toBe(2);
+	});
+
+	test('los cadáveres del murciélago y de la araña | no se carnean', () => {
+		expect(Definiciones.obtener('giant_bat_corpse').recoleccion).toBeUndefined();
+		expect(Definiciones.obtener('giant_spider_corpse').recoleccion).toBeUndefined();
 	});
 
 	test('los cadáveres del goblin y del zombi | no se carnean', () => {

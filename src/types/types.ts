@@ -50,7 +50,7 @@ export const IDS_ENTIDADES = [
 	'healing_potion', 'healing_herb', 'antidote', 'bandage', 'sprig_of_yarrow', 'berry', 'flask_of_water', 'torch', 'lantern', 'flask_of_lamp_oil', 'tinderbox',
 	'pickaxe', 'shovel', 'log', 'branch', 'plant_fiber', 'chunk_of_iron_ore',
 	'goblin', 'goblin_archer', 'goblin_shaman', 'skeleton', 'zombie', 'player',
-	'rabbit', 'deer', 'boar', 'wolf', 'bear', 'chunk_of_raw_meat', 'hide',
+	'rabbit', 'deer', 'boar', 'wolf', 'bear', 'giant_bat', 'giant_rat', 'giant_spider', 'chunk_of_raw_meat', 'hide',
 	'locked_mausoleum_door', 'closed_mausoleum_door', 'open_mausoleum_door', 'barred_door_north', 'barred_door_south', 'barred_door_east', 'barred_door_west', 'broken_door',
 	'rubble', 'brambles', 'portcullis', 'raised_portcullis', 'lever_up', 'lever_down', 'mausoleum_key', 'lockpick', 'crowbar',
 	'fletchers_handbook', 'herbal', 'leather_armor_pattern',

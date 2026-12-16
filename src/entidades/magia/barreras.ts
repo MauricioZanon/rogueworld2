@@ -1,7 +1,7 @@
 import { DatosHechizo } from '../../datos/esquemas/hechizos';
 import type Tile from '../../mapa/Tile';
 import type Entidad from '../Entidad';
-import { peligroPara, puedePisar } from '../transitabilidad';
+import { peligrosPara, puedePisar } from '../transitabilidad';
 import type { ComoLanzar } from './hechizos';
 import { hechizosDisponibles } from './pergaminos';
 import { RegistroDeHechizos } from './RegistroDeHechizos';
@@ -46,11 +46,9 @@ export function pistasParaPasar(actor: Entidad, terreno: Entidad | null | undefi
 	return pistas;
 }
 
-/** Para un peligro que el actor sufriría en el tile (BMI-1): los hechizos que aplican un efecto de su `salvo` (`The spell water breathing would protect you.`). */
+/** Para los peligros que el actor sufriría en el tile (BMI-1): los hechizos que aplican un efecto de su `salvo` (`The spell water breathing would protect you.`). */
 export function pistasParaElPeligro(actor: Entidad, tile: Tile): string[] {
-	const peligro = peligroPara(actor, tile);
-	if (!peligro) return [];
-	const protegen = hechizosQueAplican(efectosDe(peligro.salvo));
+	const protegen = hechizosQueAplican(peligrosPara(actor, tile).flatMap(({ salvo }) => efectosDe(salvo)));
 	return protegen.length ? [`The spell ${ nombres(protegen) } would protect you.`] : [];
 }
 

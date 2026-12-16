@@ -45,9 +45,9 @@
 		}
 	},
 	{
-		"id": "goblin_cave",
-		"nombre": "goblin cave",
-		"descripcion": "A cave under the ground where goblins have made their home.",
+		"id": "cave",
+		"nombre": "cave",
+		"descripcion": "A natural cave. Something moves in the dark.",
 		"fabrica": "cueva",
 		"peso": 3,
 		"radio": 30,
@@ -65,7 +65,177 @@
 		"mapa": {
 			"simbolo": "C",
 			"color": "#e05a4f"
-		}
+		},
+		"cambios": [
+			{
+				"tipo": "esparcir",
+				"feature": "glowcap_cluster",
+				"cantidad": 6
+			}
+		],
+		"habitantes": {
+			"extra": [
+				{
+					"id": "giant_bat",
+					"cantidad": 4,
+					"porNivel": 1
+				},
+				{
+					"id": "giant_rat",
+					"cantidad": 3,
+					"porNivel": 1
+				},
+				{
+					"id": "giant_spider",
+					"cantidad": 1,
+					"porNivel": 1
+				}
+			]
+		},
+		"variantes": [
+			{
+				"id": "goblin_cave",
+				"nombre": "goblin cave",
+				"descripcion": "Goblins have made this cave their home. Their fires burn day and night.",
+				"peso": 4,
+				"cambios": [
+					{
+						"tipo": "esparcir",
+						"feature": "campfire",
+						"cantidad": 6
+					},
+					{
+						"tipo": "esparcir",
+						"feature": "barrel",
+						"cantidad": 2,
+						"items": [
+							{
+								"id": "bread"
+							},
+							{
+								"id": "berry",
+								"cantidad": 6
+							}
+						]
+					},
+					{
+						"tipo": "esparcir",
+						"feature": "barrel",
+						"cantidad": 2,
+						"items": [
+							{
+								"id": "arrow",
+								"cantidad": 10
+							}
+						]
+					}
+				],
+				"habitantes": {
+					"extra": [
+						{
+							"id": "goblin",
+							"cantidad": 14,
+							"porNivel": 3
+						},
+						{
+							"id": "goblin_archer",
+							"cantidad": 4,
+							"porNivel": 1
+						},
+						{
+							"id": "goblin_shaman",
+							"cantidad": 2
+						}
+					]
+				}
+			},
+			{
+				"id": "flooded_cave",
+				"nombre": "flooded cave",
+				"descripcion": "Water has filled the low tunnels. Whoever was inside is still there.",
+				"peso": 2,
+				"cambios": [
+					{
+						"tipo": "inundar",
+						"parte": 0.4
+					},
+					{
+						"tipo": "esparcir",
+						"feature": "waterweed",
+						"cantidad": 8,
+						"en": "agua"
+					}
+				],
+				"habitantes": {
+					"extra": [
+						{
+							"id": "zombie",
+							"cantidad": 2,
+							"porNivel": 1
+						}
+					]
+				}
+			},
+			{
+				"id": "collapsed_cave",
+				"nombre": "collapsed cave",
+				"descripcion": "The roof gave way and buried the tunnels, and whoever was digging in them.",
+				"peso": 2,
+				"cambios": [
+					{
+						"tipo": "cortar",
+						"terreno": "rubble",
+						"cortes": 3
+					},
+					{
+						"tipo": "esparcir",
+						"feature": "loose_stones",
+						"cantidad": 20
+					}
+				],
+				"habitantes": {
+					"extra": [
+						{
+							"id": "skeleton",
+							"cantidad": 3,
+							"porNivel": 1
+						}
+					]
+				}
+			},
+			{
+				"id": "beast_den",
+				"nombre": "beast den",
+				"descripcion": "Gnawed bones and a heavy animal smell. Something big sleeps at the far end.",
+				"peso": 1,
+				"cambios": [
+					{
+						"tipo": "esparcir",
+						"feature": "pile_of_bones",
+						"cantidad": 10
+					},
+					{
+						"tipo": "esparcir",
+						"feature": "glowcap_cluster",
+						"cantidad": 8
+					}
+				],
+				"habitantes": {
+					"extra": [
+						{
+							"id": "wolf",
+							"cantidad": 3,
+							"porNivel": 1
+						},
+						{
+							"id": "bear",
+							"cantidad": 1,
+							"donde": "fondo"
+						}
+					]
+				}
+			}
+		]
 	},
 	{
 		"id": "old_dungeon",
@@ -90,7 +260,87 @@
 		"mapa": {
 			"simbolo": "D",
 			"color": "#c77dd8"
-		}
+		},
+		"variantes": [
+			{
+				"id": "flooded_dungeon",
+				"nombre": "flooded dungeon",
+				"descripcion": "The lower halls are under dark water. Take a deep breath, or find another way.",
+				"peso": 2,
+				"cambios": [
+					{
+						"tipo": "inundar",
+						"parte": 0.35
+					},
+					{
+						"tipo": "esparcir",
+						"feature": "waterweed",
+						"cantidad": 6,
+						"en": "agua"
+					}
+				],
+				"habitantes": {
+					"extra": [
+						{
+							"id": "zombie",
+							"cantidad": 2,
+							"porNivel": 1
+						}
+					]
+				}
+			},
+			{
+				"id": "collapsed_dungeon",
+				"nombre": "collapsed dungeon",
+				"descripcion": "Half the ceilings have come down. Bring something to dig with.",
+				"peso": 2,
+				"cambios": [
+					{
+						"tipo": "cortar",
+						"terreno": "rubble",
+						"cortes": 4
+					},
+					{
+						"tipo": "esparcir",
+						"feature": "loose_stones",
+						"cantidad": 25
+					}
+				]
+			},
+			{
+				"id": "overrun_dungeon",
+				"nombre": "overrun dungeon",
+				"descripcion": "Goblins have moved into the old halls. Their chief keeps to the far end.",
+				"peso": 1,
+				"cambios": [
+					{
+						"tipo": "esparcir",
+						"feature": "campfire",
+						"cantidad": 4
+					}
+				],
+				"habitantes": {
+					"factor": 0,
+					"extra": [
+						{
+							"id": "goblin",
+							"cantidad": 5,
+							"porNivel": 2
+						},
+						{
+							"id": "goblin_archer",
+							"cantidad": 2,
+							"porNivel": 1
+						},
+						{
+							"id": "goblin_shaman",
+							"cantidad": 1,
+							"donde": "fondo"
+						}
+					]
+				}
+			}
+		]
 	},
 	{
 		"id": "graveyard",
@@ -112,7 +362,62 @@
 		"mapa": {
 			"simbolo": "G",
 			"color": "#c0c0d0"
-		}
+		},
+		"variantes": [
+			{
+				"id": "overgrown_graveyard",
+				"nombre": "overgrown graveyard",
+				"descripcion": "Thorns have grown down into the crypt. A good blade would open the way.",
+				"peso": 2,
+				"cambios": [
+					{
+						"tipo": "cortar",
+						"terreno": "brambles",
+						"cortes": 3
+					},
+					{
+						"tipo": "esparcir",
+						"feature": "bush",
+						"cantidad": 8
+					},
+					{
+						"tipo": "esparcir",
+						"feature": "glowcap_cluster",
+						"cantidad": 8
+					}
+				],
+				"habitantes": {
+					"factor": 0.5
+				}
+			},
+			{
+				"id": "desecrated_graveyard",
+				"nombre": "desecrated graveyard",
+				"descripcion": "Someone has been opening the tombs, and has not finished yet.",
+				"peso": 1,
+				"cambios": [
+					{
+						"tipo": "esparcir",
+						"feature": "pile_of_bones",
+						"cantidad": 12
+					}
+				],
+				"habitantes": {
+					"extra": [
+						{
+							"id": "skeleton",
+							"cantidad": 2,
+							"porNivel": 1
+						},
+						{
+							"id": "necromancer",
+							"cantidad": 1,
+							"donde": "fondo"
+						}
+					]
+				}
+			}
+		]
 	},
 	{
 		"id": "abandoned_mine",
@@ -132,7 +437,64 @@
 		"mapa": {
 			"simbolo": "M",
 			"color": "#d08a40"
-		}
+		},
+		"variantes": [
+			{
+				"id": "flooded_mine",
+				"nombre": "flooded mine",
+				"descripcion": "The pumps stopped long ago and the water came up. The deep tunnels are drowned.",
+				"peso": 2,
+				"cambios": [
+					{
+						"tipo": "inundar",
+						"parte": 0.35
+					}
+				],
+				"habitantes": {
+					"factor": 0.5
+				}
+			},
+			{
+				"id": "collapsed_mine",
+				"nombre": "collapsed mine",
+				"descripcion": "The props have rotted and the tunnels have fallen in. Bring something to dig with.",
+				"peso": 2,
+				"cambios": [
+					{
+						"tipo": "cortar",
+						"terreno": "rubble",
+						"cortes": 3
+					},
+					{
+						"tipo": "esparcir",
+						"feature": "loose_stones",
+						"cantidad": 15
+					}
+				]
+			},
+			{
+				"id": "haunted_mine",
+				"nombre": "haunted mine",
+				"descripcion": "Nobody came to bury the miners. They have gone back to work.",
+				"peso": 1,
+				"cambios": [
+					{
+						"tipo": "esparcir",
+						"feature": "pile_of_bones",
+						"cantidad": 8
+					}
+				],
+				"habitantes": {
+					"extra": [
+						{
+							"id": "skeleton",
+							"cantidad": 3,
+							"porNivel": 1
+						}
+					]
+				}
+			}
+		]
 	},
 	{
 		"id": "bandit_camp",

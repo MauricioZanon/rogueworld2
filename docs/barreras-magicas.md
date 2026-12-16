@@ -4,7 +4,7 @@
 
 **Solo con magia**: `sealed_door`, `sealed_portcullis` (las ruinas antiguas) y `living_rock` (`pisoEquivalente: stone_floor`), intransitables con `paso` sin `con` (`A magic seal holds the door shut.`); los transforma el `transforma` de `break_seal` (mente 1: en `closed_door` / `portcullis`; la palanca solo alterna `portcullis`) y `shape_stone` (tierra 2: en `stone_floor`, también la `stone_wall`).
 
-**Bajo el agua**: `flooded_passage` (el pasaje inundado: `paso` con `NADA` o el efecto `water_breathing`; `peligro` `drowning`, que se renueva cada turno sin reiniciar el pulso: daña 8 cada 10 s, salvo con `water_breathing`); `water_breathing` deja pisar también el agua profunda. Lo dan el hechizo `water_breathing` (vida) y la `water_breathing_potion`.
+**Bajo el agua**: `flooded_passage` (el pasaje inundado: `paso` con `NADA`, el efecto `water_breathing` o `JUGADOR`; `peligro` `drowning`, que se renueva cada turno sin reiniciar el pulso: daña 8 cada 10 s, salvo con `water_breathing`); El jugador puede cruzarlos igual, conteniendo la respiración y perdiendo vida (ver Transitabilidad por actor); con `water_breathing`, sin daño, también el agua profunda. Lo dan el hechizo `water_breathing` (vida) y la `water_breathing_potion`.
 
 **El pantano**: `cursed_mire` (`peligro` `marsh_sick`, 6 h, que evoluciona en `rotting`, permanente y con daño periódico: no deja dormir; salvo a quien ya tiene una de las dos); `cleanse` quita las dos y el `bitter_tonic` quita la podredumbre y aplica la fiebre.
 

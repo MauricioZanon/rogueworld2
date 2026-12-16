@@ -10,7 +10,7 @@ import { PuntoEnElMapa, useStore } from '../../../store/store';
 import { EventManager } from '../../../utils/event-manager/eventManager';
 import { Opcion } from '../../componentes/ListaDeOpciones';
 import { describirParaElJugador } from '../utils/describirTile';
-import { PARTIDA_TERMINADA, alternarSigilo, avisar, intentar, mirar } from './accionesDelJugador';
+import { PARTIDA_TERMINADA, alternarSigilo, avisar, caminarHasta, intentar, mirar } from './accionesDelJugador';
 import { abrirContenedores } from './controlContenedores';
 import { abrirInventario } from './controlInventario';
 import { IdComando, teclaVisible, teclasDe } from './teclas';
@@ -159,6 +159,10 @@ export function elegirDelMenu(posicion: PosicionLocal, id: IdOpcionDelMenu): voi
 	}
 	if (id === 'recogerParte') {
 		useStore.getState().setVentana({ tipo: 'recogerParte', posicion: { ...posicion } });
+		return;
+	}
+	if (id === 'caminar') {
+		caminarHasta(Mapa.obtenerTile(posicion));
 		return;
 	}
 	intentar(Mapa.obtenerTile(posicion), id);

@@ -425,69 +425,142 @@
 						"additionalProperties": false
 					},
 					"peligro": {
-						"type": "object",
-						"properties": {
-							"efecto": {
-								"type": "string"
+						"anyOf": [
+							{
+								"type": "object",
+								"properties": {
+									"efecto": {
+										"type": "string"
+									},
+									"salvo": {
+										"minItems": 1,
+										"type": "array",
+										"items": {
+											"anyOf": [
+												{
+													"type": "object",
+													"properties": {
+														"flag": {
+															"type": "string",
+															"enum": [
+																"INTRANSITABLE",
+																"OPACO",
+																"PISO",
+																"SUBIDA",
+																"BAJADA",
+																"JUGADOR",
+																"ABRE_PUERTAS",
+																"AGUA",
+																"QUEMA",
+																"ENCENDEDOR",
+																"ANIMAL",
+																"ROMPE_PUERTAS",
+																"LEE",
+																"NADA"
+															]
+														}
+													},
+													"required": [
+														"flag"
+													],
+													"additionalProperties": false
+												},
+												{
+													"type": "object",
+													"properties": {
+														"efecto": {
+															"type": "string"
+														}
+													},
+													"required": [
+														"efecto"
+													],
+													"additionalProperties": false
+												}
+											]
+										}
+									},
+									"aviso": {
+										"type": "string",
+										"minLength": 1
+									}
+								},
+								"required": [
+									"efecto",
+									"aviso"
+								],
+								"additionalProperties": false
 							},
-							"salvo": {
+							{
 								"minItems": 1,
 								"type": "array",
 								"items": {
-									"anyOf": [
-										{
-											"type": "object",
-											"properties": {
-												"flag": {
-													"type": "string",
-													"enum": [
-														"INTRANSITABLE",
-														"OPACO",
-														"PISO",
-														"SUBIDA",
-														"BAJADA",
-														"JUGADOR",
-														"ABRE_PUERTAS",
-														"AGUA",
-														"QUEMA",
-														"ENCENDEDOR",
-														"ANIMAL",
-														"ROMPE_PUERTAS",
-														"LEE",
-														"NADA"
-													]
-												}
-											},
-											"required": [
-												"flag"
-											],
-											"additionalProperties": false
+									"type": "object",
+									"properties": {
+										"efecto": {
+											"type": "string"
 										},
-										{
-											"type": "object",
-											"properties": {
-												"efecto": {
-													"type": "string"
-												}
-											},
-											"required": [
-												"efecto"
-											],
-											"additionalProperties": false
+										"salvo": {
+											"minItems": 1,
+											"type": "array",
+											"items": {
+												"anyOf": [
+													{
+														"type": "object",
+														"properties": {
+															"flag": {
+																"type": "string",
+																"enum": [
+																	"INTRANSITABLE",
+																	"OPACO",
+																	"PISO",
+																	"SUBIDA",
+																	"BAJADA",
+																	"JUGADOR",
+																	"ABRE_PUERTAS",
+																	"AGUA",
+																	"QUEMA",
+																	"ENCENDEDOR",
+																	"ANIMAL",
+																	"ROMPE_PUERTAS",
+																	"LEE",
+																	"NADA"
+																]
+															}
+														},
+														"required": [
+															"flag"
+														],
+														"additionalProperties": false
+													},
+													{
+														"type": "object",
+														"properties": {
+															"efecto": {
+																"type": "string"
+															}
+														},
+														"required": [
+															"efecto"
+														],
+														"additionalProperties": false
+													}
+												]
+											}
+										},
+										"aviso": {
+											"type": "string",
+											"minLength": 1
 										}
-									]
+									},
+									"required": [
+										"efecto",
+										"aviso"
+									],
+									"additionalProperties": false
 								}
-							},
-							"aviso": {
-								"type": "string",
-								"minLength": 1
 							}
-						},
-						"required": [
-							"efecto",
-							"aviso"
-						],
-						"additionalProperties": false
+						]
 					}
 				},
 				"required": [
@@ -876,65 +949,142 @@
 						"additionalProperties": false
 					},
 					"peligro": {
-						"type": "object",
-						"properties": {
-							"efecto": {
-								"type": "string"
+						"anyOf": [
+							{
+								"type": "object",
+								"properties": {
+									"efecto": {
+										"type": "string"
+									},
+									"salvo": {
+										"minItems": 1,
+										"type": "array",
+										"items": {
+											"anyOf": [
+												{
+													"type": "object",
+													"properties": {
+														"flag": {
+															"type": "string",
+															"enum": [
+																"INTRANSITABLE",
+																"OPACO",
+																"PISO",
+																"SUBIDA",
+																"BAJADA",
+																"JUGADOR",
+																"ABRE_PUERTAS",
+																"AGUA",
+																"QUEMA",
+																"ENCENDEDOR",
+																"ANIMAL",
+																"ROMPE_PUERTAS",
+																"LEE",
+																"NADA"
+															]
+														}
+													},
+													"required": [
+														"flag"
+													],
+													"additionalProperties": false
+												},
+												{
+													"type": "object",
+													"properties": {
+														"efecto": {
+															"type": "string"
+														}
+													},
+													"required": [
+														"efecto"
+													],
+													"additionalProperties": false
+												}
+											]
+										}
+									},
+									"aviso": {
+										"type": "string",
+										"minLength": 1
+									}
+								},
+								"required": [
+									"efecto",
+									"aviso"
+								],
+								"additionalProperties": false
 							},
-							"salvo": {
+							{
 								"minItems": 1,
 								"type": "array",
 								"items": {
-									"anyOf": [
-										{
-											"type": "object",
-											"properties": {
-												"flag": {
-													"type": "string",
-													"enum": [
-														"INTRANSITABLE",
-														"OPACO",
-														"PISO",
-														"SUBIDA",
-														"BAJADA",
-														"JUGADOR",
-														"ABRE_PUERTAS",
-														"AGUA",
-														"QUEMA",
-														"ENCENDEDOR",
-														"ANIMAL",
-														"ROMPE_PUERTAS",
-														"LEE",
-														"NADA"
-													]
-												}
-											},
-											"required": [
-												"flag"
-											],
-											"additionalProperties": false
+									"type": "object",
+									"properties": {
+										"efecto": {
+											"type": "string"
 										},
-										{
-											"type": "object",
-											"properties": {
-												"efecto": {
-													"type": "string"
-												}
-											},
-											"required": [
-												"efecto"
-											],
-											"additionalProperties": false
+										"salvo": {
+											"minItems": 1,
+											"type": "array",
+											"items": {
+												"anyOf": [
+													{
+														"type": "object",
+														"properties": {
+															"flag": {
+																"type": "string",
+																"enum": [
+																	"INTRANSITABLE",
+																	"OPACO",
+																	"PISO",
+																	"SUBIDA",
+																	"BAJADA",
+																	"JUGADOR",
+																	"ABRE_PUERTAS",
+																	"AGUA",
+																	"QUEMA",
+																	"ENCENDEDOR",
+																	"ANIMAL",
+																	"ROMPE_PUERTAS",
+																	"LEE",
+																	"NADA"
+																]
+															}
+														},
+														"required": [
+															"flag"
+														],
+														"additionalProperties": false
+													},
+													{
+														"type": "object",
+														"properties": {
+															"efecto": {
+																"type": "string"
+															}
+														},
+														"required": [
+															"efecto"
+														],
+														"additionalProperties": false
+													}
+												]
+											}
+										},
+										"aviso": {
+											"type": "string",
+											"minLength": 1
 										}
-									]
+									},
+									"required": [
+										"efecto",
+										"aviso"
+									],
+									"additionalProperties": false
 								}
-							},
-							"aviso": {
-								"type": "string",
-								"minLength": 1
 							}
-						},
-						"additionalProperties": false
+						]
 					},
 					"copiaDe": {
 						"type": "string",
@@ -1328,65 +1478,142 @@
 						"additionalProperties": false
 					},
 					"peligro": {
-						"type": "object",
-						"properties": {
-							"efecto": {
-								"type": "string"
+						"anyOf": [
+							{
+								"type": "object",
+								"properties": {
+									"efecto": {
+										"type": "string"
+									},
+									"salvo": {
+										"minItems": 1,
+										"type": "array",
+										"items": {
+											"anyOf": [
+												{
+													"type": "object",
+													"properties": {
+														"flag": {
+															"type": "string",
+															"enum": [
+																"INTRANSITABLE",
+																"OPACO",
+																"PISO",
+																"SUBIDA",
+																"BAJADA",
+																"JUGADOR",
+																"ABRE_PUERTAS",
+																"AGUA",
+																"QUEMA",
+																"ENCENDEDOR",
+																"ANIMAL",
+																"ROMPE_PUERTAS",
+																"LEE",
+																"NADA"
+															]
+														}
+													},
+													"required": [
+														"flag"
+													],
+													"additionalProperties": false
+												},
+												{
+													"type": "object",
+													"properties": {
+														"efecto": {
+															"type": "string"
+														}
+													},
+													"required": [
+														"efecto"
+													],
+													"additionalProperties": false
+												}
+											]
+										}
+									},
+									"aviso": {
+										"type": "string",
+										"minLength": 1
+									}
+								},
+								"required": [
+									"efecto",
+									"aviso"
+								],
+								"additionalProperties": false
 							},
-							"salvo": {
+							{
 								"minItems": 1,
 								"type": "array",
 								"items": {
-									"anyOf": [
-										{
-											"type": "object",
-											"properties": {
-												"flag": {
-													"type": "string",
-													"enum": [
-														"INTRANSITABLE",
-														"OPACO",
-														"PISO",
-														"SUBIDA",
-														"BAJADA",
-														"JUGADOR",
-														"ABRE_PUERTAS",
-														"AGUA",
-														"QUEMA",
-														"ENCENDEDOR",
-														"ANIMAL",
-														"ROMPE_PUERTAS",
-														"LEE",
-														"NADA"
-													]
-												}
-											},
-											"required": [
-												"flag"
-											],
-											"additionalProperties": false
+									"type": "object",
+									"properties": {
+										"efecto": {
+											"type": "string"
 										},
-										{
-											"type": "object",
-											"properties": {
-												"efecto": {
-													"type": "string"
-												}
-											},
-											"required": [
-												"efecto"
-											],
-											"additionalProperties": false
+										"salvo": {
+											"minItems": 1,
+											"type": "array",
+											"items": {
+												"anyOf": [
+													{
+														"type": "object",
+														"properties": {
+															"flag": {
+																"type": "string",
+																"enum": [
+																	"INTRANSITABLE",
+																	"OPACO",
+																	"PISO",
+																	"SUBIDA",
+																	"BAJADA",
+																	"JUGADOR",
+																	"ABRE_PUERTAS",
+																	"AGUA",
+																	"QUEMA",
+																	"ENCENDEDOR",
+																	"ANIMAL",
+																	"ROMPE_PUERTAS",
+																	"LEE",
+																	"NADA"
+																]
+															}
+														},
+														"required": [
+															"flag"
+														],
+														"additionalProperties": false
+													},
+													{
+														"type": "object",
+														"properties": {
+															"efecto": {
+																"type": "string"
+															}
+														},
+														"required": [
+															"efecto"
+														],
+														"additionalProperties": false
+													}
+												]
+											}
+										},
+										"aviso": {
+											"type": "string",
+											"minLength": 1
 										}
-									]
+									},
+									"required": [
+										"efecto",
+										"aviso"
+									],
+									"additionalProperties": false
 								}
-							},
-							"aviso": {
-								"type": "string",
-								"minLength": 1
 							}
-						},
-						"additionalProperties": false
+						]
 					},
 					"copiaDe": {
 						"type": "string",

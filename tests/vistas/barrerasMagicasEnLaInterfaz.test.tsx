@@ -95,11 +95,11 @@ describe('mirar dice qué falta (BMI-1)', () => {
 		expect(describirTile(tile(5, 4), jugador.visionComp, jugador)).toContain('The spell shape stone could open it.');
 	});
 
-	test('el agua profunda | para quien no nada, el hechizo que deja pasar; para un nadador, nada de eso', () => {
+	test('el agua profunda | para quien no nada, el hechizo que protege; para un nadador, nada de eso', () => {
 		poner(5, 4, 'deep_water');
 		calcularFOV(jugador);
 		expect(describirTile(tile(5, 4), jugador.visionComp, jugador)).toEqual([
-			'Deep water', 'You can\'t swim.', 'The spell water breathing would get you through.', 'You\'ll get soaked.',
+			'Deep water', 'You can\'t swim: you\'ll have to hold your breath.', 'You\'ll get soaked.', 'The spell water breathing would protect you.',
 		]);
 
 		prepararJugador(['swimmer']);

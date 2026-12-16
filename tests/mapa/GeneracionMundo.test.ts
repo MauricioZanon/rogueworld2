@@ -12,7 +12,12 @@ import EntidadRepository from '../../src/entidades/EntidadRepository';
 import { Tipo } from '../../src/entidades/Tipos';
 import Tile from '../../src/mapa/Tile';
 import { Direcciones } from '../../src/mapa/Direcciones';
+import { usarVariantes } from '../../src/mapa/locaciones/locaciones';
 import { Flag } from '../../src/types/types';
+
+// El mundo de antes de las variantes (spec `specs/archivo/variantes-de-locaciones.md`, VAR-6): la cueva, de goblins, y las demás, normales.
+beforeEach(() => usarVariantes({ cave: 'goblin_cave' }));
+afterAll(() => usarVariantes(null));
 
 /** Una línea por tile: posición, terreno, feature y actor. */
 function describirChunk(chunk: Chunk): string[] {
@@ -286,6 +291,20 @@ describe('mundo inicial', () => {
 				}
 			}
 		}
+	});
+
+	// Spec `specs/archivo/variantes-de-locaciones.md`: con el sorteo, cualquiera de las del inicio puede ser una variante.
+	test.each(Array.from({ length: 30 }, (_, i) => `sorteo${ i }`))('semilla %s, con el sorteo de variantes | el jugador empieza donde siempre y las tres entradas llevan a su subida', (semilla) => {
+		usarVariantes(null);
+		crearMundo(semilla);
+
+		expect(obtenerGlobal(jugador.posicion)).toEqual({ x: 12, y: 12, z: 0 });
+		[[0, -4 * TAMAÑO_CHUNK], [12, 12 + (4 * TAMAÑO_CHUNK)], [12 - (4 * TAMAÑO_CHUNK), 12]].forEach(([cerca, lejos]) => {
+			const bajada = buscarFeature(cerca, lejos, 0, TAMAÑO_CHUNK, 'BAJADA');
+			const { x, y } = obtenerGlobal(bajada.posicion);
+			expect(tileGlobal(x, y, 1).feature?.flags.has('SUBIDA')).toBe(true);
+			expect(tileGlobal(x, y, 1).terreno.flags.has('INTRANSITABLE')).toBe(false);
+		});
 	});
 
 	test('el claro inicial no es un rectángulo de pasto si el terreno natural es otro', () => {

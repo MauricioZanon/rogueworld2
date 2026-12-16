@@ -54,7 +54,7 @@ describe('el mapa de las locaciones (MAPD-2, MAPD-3)', () => {
 	test('las letras del contenido, sin repetir', () => {
 		const simbolos = Object.fromEntries(RegistroDeLocaciones.todos().map(({ id, mapa }) => [id, mapa.simbolo]));
 		expect(simbolos).toEqual({
-			abandoned_farm: 'F', hermitage: 'H', goblin_cave: 'C', old_dungeon: 'D', graveyard: 'G', abandoned_mine: 'M', bandit_camp: 'B',
+			abandoned_farm: 'F', hermitage: 'H', cave: 'C', old_dungeon: 'D', graveyard: 'G', abandoned_mine: 'M', bandit_camp: 'B',
 			ruined_tower: 'T', ancient_ruins: 'R', village: 'V', stone_circle: 'O',
 			// Las de las barreras mágicas (BML-3 y BML-4 de `specs/archivo/barreras-magicas.md`).
 			sunken_ruins: 'S', cursed_mire: 'X',

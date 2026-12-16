@@ -111,6 +111,8 @@ export default class Actor implements Entidad {
 	public reputacion: Record<string, number> = {};
 	/** Las regiones de las locaciones de las que oyó hablar, en orden (ver `mapaDelMundo/conocimiento.ts`, MAPC-3 de `specs/archivo/mapa-del-mundo.md`). */
 	public rumores: RegionPos[] = [];
+	/** Las regiones de las locaciones de las que sabe la variante, en orden (ver `mapaDelMundo/variantes.ts`, VARI-1 de `specs/archivo/variantes-de-locaciones.md`). */
+	public variantesConocidas: RegionPos[] = [];
 	/** Sus notas en el mapa del mundo, a lo sumo una por chunk (ver `mapaDelMundo/notas.ts`, MAPN-1). */
 	public notas: NotaDelMapa[] = [];
 	/** Los chunks de la superficie que descubrió en el mapa del mundo, por clave (ver `mapaDelMundo/descubiertos.ts`). */

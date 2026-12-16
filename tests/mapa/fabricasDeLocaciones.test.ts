@@ -145,18 +145,14 @@ describe('cada fábrica (LOCG-4, LOCN)', () => {
 
 describe('la cueva, el dungeon y el cementerio con el nivel (LOCF-1)', () => {
 
-	test('una cueva de nivel 3 | 28 goblins', () => {
-		mundo('cueva');
-		FABRICAS.cueva(contexto(3));
+	// Los de la cueva salen de los datos (VARD-0 de `specs/archivo/variantes-de-locaciones.md`): ver `cambiosDeVariantes.test.ts`.
+	test('una cueva | la fábrica no pone a nadie, con ningún nivel', () => {
+		[1, 3].forEach((nivel) => {
+			mundo('cueva');
+			FABRICAS.cueva(contexto(nivel));
 
-		expect(actores().filter((actor) => actor.faccion === 'goblins')).toHaveLength(28);
-	});
-
-	test('una cueva de nivel 1 | 20 goblins', () => {
-		mundo('cueva');
-		FABRICAS.cueva(contexto(1));
-
-		expect(actores().filter((actor) => actor.faccion === 'goblins')).toHaveLength(20);
+			expect(actores()).toHaveLength(0);
+		});
 	});
 
 	test('un dungeon de nivel 1 | sin esqueletos; de nivel 2, 2 en habitaciones que no son la de entrada', () => {

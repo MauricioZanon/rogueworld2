@@ -12,11 +12,12 @@ import { RegistroDeTrasfondos } from './trasfondos/RegistroDeTrasfondos';
 import { RegistroDePersonajes } from './creacion/RegistroDePersonajes';
 import { RegistroDeBiomas } from '../mapa/biomas/RegistroDeBiomas';
 import { RegistroDeLocaciones } from '../mapa/locaciones/RegistroDeLocaciones';
+import { RegistroDeHabitaciones } from '../mapa/dungeon/RegistroDeHabitaciones';
 import { RegistroDeHechizos } from './magia/RegistroDeHechizos';
 
 /**
  * Registro de las definiciones de los datos, compartidas y congeladas, por id (y, al recargar, de las facciones, los
- * efectos, las skills, las necesidades, las recetas, las razas, los traits, los trasfondos, los personajes armados, los biomas, las locaciones y los hechizos). Las carga al importarse: un error en
+ * efectos, las skills, las necesidades, las recetas, las razas, los traits, los trasfondos, los personajes armados, los biomas, las locaciones, los hechizos y las formas de las habitaciones). Las carga al importarse: un error en
  * los datos aparece al arrancar. Las instancias de actores (`Actor`) buscan acá su definición cada vez que leen un
  * dato, así que `recargar` (por ejemplo, después de rebalancear los datos) llega también a los actores existentes.
  */
@@ -32,10 +33,10 @@ export default class Definiciones {
 	 * guardando las definiciones de terreno y feature que tenían hasta que se les asigne otra.
 	 */
 	public static recargar(): void {
-		const { definiciones, abstractas, facciones, efectos, skills, necesidades, recetas, razas, traits, trasfondos, personajes, biomas, locaciones, hechizos } = EntidadRepository.obtenerDefiniciones();
+		const { definiciones, abstractas, facciones, efectos, skills, necesidades, recetas, razas, traits, trasfondos, personajes, biomas, locaciones, hechizos, habitaciones } = EntidadRepository.obtenerDefiniciones();
 		Definiciones.definiciones = new Map(definiciones.map((definicion) => [definicion.id, congelarDefinicion(definicion)]));
 		Definiciones.abstractas = new Set(abstractas);
-		// Un repositorio de prueba puede no tener facciones, efectos, skills, necesidades, recetas, razas, traits, trasfondos, personajes armados, biomas, locaciones ni hechizos.
+		// Un repositorio de prueba puede no tener facciones, efectos, skills, necesidades, recetas, razas, traits, trasfondos, personajes armados, biomas, locaciones, hechizos ni formas de habitaciones.
 		Facciones.cargar(facciones ?? []);
 		RegistroDeEfectos.cargar(efectos ?? []);
 		RegistroDeSkills.cargar(skills ?? []);
@@ -48,6 +49,7 @@ export default class Definiciones {
 		RegistroDeBiomas.cargar(biomas ?? []);
 		RegistroDeLocaciones.cargar(locaciones ?? []);
 		RegistroDeHechizos.cargar(hechizos ?? []);
+		RegistroDeHabitaciones.cargar(habitaciones ?? []);
 		Definiciones.versionActual++;
 	}
 

@@ -10,6 +10,7 @@ import { z } from './esquemas/zod';
 import { cargarBiomas, TIPO_BIOMAS } from './cargarBiomas';
 import { cargarLocaciones, TIPO_LOCACIONES } from './cargarLocaciones';
 import { cargarEfectos, TIPO_EFECTOS } from './cargarEfectos';
+import { cargarHabitaciones, TIPO_HABITACIONES } from './cargarHabitaciones';
 import { cargarHechizos, TIPO_HECHIZOS } from './cargarHechizos';
 import { cargarFacciones, TIPO_FACCIONES } from './cargarFacciones';
 import { cargarNecesidades, TIPO_NECESIDADES } from './cargarNecesidades';
@@ -23,6 +24,7 @@ import { DatosBioma } from './esquemas/biomas';
 import { DatosLocacion } from './esquemas/locaciones';
 import { DatosAlGolpear, DatosCondicion } from './esquemas/componentes';
 import { DatosEfecto } from './esquemas/efectos';
+import { DatosHabitacion } from './esquemas/habitaciones';
 import { DatosHechizo } from './esquemas/hechizos';
 import { DatosFaccion } from './esquemas/facciones';
 import { DatosNecesidad } from './esquemas/necesidades';
@@ -87,6 +89,8 @@ export type DefinicionesCargadas = {
 	locaciones: DatosLocacion[],
 	/** Los hechizos de `hechizos.json` (ver `cargarHechizos`), en orden. */
 	hechizos: DatosHechizo[],
+	/** Las formas de las habitaciones del dungeon, de `habitaciones.json` (ver `cargarHabitaciones`), en orden. */
+	habitaciones: DatosHabitacion[],
 };
 
 /**
@@ -114,8 +118,9 @@ export type DefinicionesCargadas = {
  *   `cargarTraits`, con las necesidades y las razas. Ni los trasfondos (`trasfondos.json`): los valida `cargarTrasfondos`, con las
  *   definiciones, las skills y las recetas. Ni los personajes armados (`personajes.json`): los valida `cargarPersonajes`, con las
  *   razas, los trasfondos y los traits. Ni los biomas (`biomas.json`): los valida `cargarBiomas`, con las definiciones. Ni las
- *   locaciones (`locaciones.json`): las valida `cargarLocaciones`, con los biomas. Ni los hechizos (`hechizos.json`): los valida
+ *   locaciones (`locaciones.json`): las valida `cargarLocaciones`, con los biomas y las definiciones. Ni los hechizos (`hechizos.json`): los valida
  *   `cargarHechizos`, con las skills, los efectos y los terrenos, y el `pergaminoComp.hechizo` de cada item tiene que ser uno de ellos.
+ *   Ni las formas de las habitaciones (`habitaciones.json`): las valida `cargarHabitaciones`.
  * - Convierte `flags` en `Set`.
  * - Avisa una sola vez por cada estado de IA inexistente; esas entidades usan su estado `idle` en su lugar.
  */
@@ -152,14 +157,15 @@ export function cargarDefiniciones(archivos: ArchivoDeDatos[]): DefinicionesCarg
 	const esDeBiomas = ({ ruta }: ArchivoDeDatos): boolean => tipoDeRuta(ruta) === TIPO_BIOMAS;
 	const esDeLocaciones = ({ ruta }: ArchivoDeDatos): boolean => tipoDeRuta(ruta) === TIPO_LOCACIONES;
 	const esDeHechizos = ({ ruta }: ArchivoDeDatos): boolean => tipoDeRuta(ruta) === TIPO_HECHIZOS;
+	const esDeHabitaciones = ({ ruta }: ArchivoDeDatos): boolean => tipoDeRuta(ruta) === TIPO_HABITACIONES;
 	const esDeDefiniciones = (archivo: ArchivoDeDatos): boolean => (
 		!esDeFacciones(archivo) && !esDeEfectos(archivo) && !esDeSkills(archivo) && !esDeNecesidades(archivo) && !esDeRecetas(archivo) && !esDeRazas(archivo) && !esDeTraits(archivo)
-		&& !esDeTrasfondos(archivo) && !esDePersonajes(archivo) && !esDeBiomas(archivo) && !esDeLocaciones(archivo) && !esDeHechizos(archivo)
+		&& !esDeTrasfondos(archivo) && !esDePersonajes(archivo) && !esDeBiomas(archivo) && !esDeLocaciones(archivo) && !esDeHechizos(archivo) && !esDeHabitaciones(archivo)
 	);
 	archivos.filter(esDeDefiniciones).forEach(({ ruta, datos }) => {
 		const nombre = tipoDeRuta(ruta);
 		if (!(nombre in TIPOS_DE_DATOS)) {
-			const esperados = [...Object.keys(TIPOS_DE_DATOS), TIPO_FACCIONES, TIPO_EFECTOS, TIPO_SKILLS, TIPO_NECESIDADES, TIPO_RECETAS, TIPO_RAZAS, TIPO_TRAITS, TIPO_TRASFONDOS, TIPO_PERSONAJES, TIPO_BIOMAS, TIPO_LOCACIONES, TIPO_HECHIZOS].map((tipo) => `${ tipo }.json`).join(', ');
+			const esperados = [...Object.keys(TIPOS_DE_DATOS), TIPO_FACCIONES, TIPO_EFECTOS, TIPO_SKILLS, TIPO_NECESIDADES, TIPO_RECETAS, TIPO_RAZAS, TIPO_TRAITS, TIPO_TRASFONDOS, TIPO_PERSONAJES, TIPO_BIOMAS, TIPO_LOCACIONES, TIPO_HECHIZOS, TIPO_HABITACIONES].map((tipo) => `${ tipo }.json`).join(', ');
 			errores.push(`${ ruta }: tipo de datos desconocido "${ nombre }" (se esperaba ${ esperados }, o un archivo en esa carpeta)`);
 			return;
 		}
@@ -238,8 +244,11 @@ export function cargarDefiniciones(archivos: ArchivoDeDatos[]): DefinicionesCarg
 	// Los biomas nombran terrenos, features y actores.
 	const { biomas, errores: erroresDeBiomas } = cargarBiomas(archivos.filter(esDeBiomas), new Map(validos.map(({ definicion }) => [definicion.id, definicion])));
 	errores.push(...erroresDeBiomas);
-	// Las locaciones nombran biomas.
-	const { locaciones, errores: erroresDeLocaciones } = cargarLocaciones(archivos.filter(esDeLocaciones), new Set(biomas.map(({ id }) => id)));
+	// Las locaciones nombran biomas, y sus variantes, terrenos, features, actores e items.
+	const { locaciones, errores: erroresDeLocaciones } = cargarLocaciones(archivos.filter(esDeLocaciones), {
+		biomas: new Set(biomas.map(({ id }) => id)),
+		definiciones: new Map(validos.map(({ definicion }) => [definicion.id, definicion])),
+	});
 	errores.push(...erroresDeLocaciones);
 	// Los hechizos nombran escuelas (skills), efectos y terrenos; los pergaminos, hechizos.
 	const { hechizos, errores: erroresDeHechizos } = cargarHechizos(archivos.filter(esDeHechizos), {
@@ -250,6 +259,8 @@ export function cargarDefiniciones(archivos: ArchivoDeDatos[]): DefinicionesCarg
 	const idsDeHechizos = new Set(hechizos.map(({ id }) => id));
 	errores.push(...erroresDeHechizos, ...hechizosInexistentes(validos, idsDeHechizos));
 	errores.push(...hechizosDeTrasfondosInexistentes(archivos.filter(esDeTrasfondos), trasfondos, idsDeHechizos));
+	const { habitaciones, errores: erroresDeHabitaciones } = cargarHabitaciones(archivos.filter(esDeHabitaciones));
+	errores.push(...erroresDeHabitaciones);
 
 	if (errores.length) {
 		throw new Error(`Datos de entidades inválidos (${ errores.length } errores):\n${ errores.map((error) => `- ${ error }`).join('\n') }`);
@@ -273,6 +284,7 @@ export function cargarDefiniciones(archivos: ArchivoDeDatos[]): DefinicionesCarg
 		biomas,
 		locaciones,
 		hechizos,
+		habitaciones,
 	};
 }
 
@@ -442,11 +454,13 @@ function efectosDelTerrenoInexistentes(validos: DefinicionUbicada[], efectos: Se
 	validos.forEach(({ definicion, ruta }) => {
 		if (definicion.tipo !== Tipo.TERRENO) return;
 		revisarCondiciones(ruta, definicion.id, 'paso.con', definicion.paso?.con);
-		if (!definicion.peligro) return;
-		if (!efectos.has(definicion.peligro.efecto)) {
-			errores.push(`${ ruta }: ${ definicion.id }: peligro.efecto: no existe el efecto: ${ definicion.peligro.efecto }`);
-		}
-		revisarCondiciones(ruta, definicion.id, 'peligro.salvo', definicion.peligro.salvo);
+		const { peligro } = definicion;
+		const peligros = Array.isArray(peligro) ? peligro.map((uno, i) => [`peligro.${ i }`, uno] as const) : [['peligro', peligro] as const];
+		peligros.forEach(([campo, uno]) => {
+			if (!uno) return;
+			if (!efectos.has(uno.efecto)) errores.push(`${ ruta }: ${ definicion.id }: ${ campo }.efecto: no existe el efecto: ${ uno.efecto }`);
+			revisarCondiciones(ruta, definicion.id, `${ campo }.salvo`, uno.salvo);
+		});
 	});
 	return errores;
 }

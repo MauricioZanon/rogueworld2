@@ -5,7 +5,8 @@ import EntidadFactory from '../../src/entidades/EntidadFactory';
 import { agregarAlInventario } from '../../src/entidades/inventario';
 import { COFRE_INICIAL, crearCueva, crearMundoInicial } from '../../src/mapa/builder/WorldBuilder';
 import CementerioFactory from '../../src/mapa/cementerio/CementerioFactory';
-import { CANTIDAD_BARRILES } from '../../src/mapa/cueva/CuevaFactory';
+import { aplicarContenido } from '../../src/mapa/locaciones/aplicarContenido';
+import { RegistroDeLocaciones } from '../../src/mapa/locaciones/RegistroDeLocaciones';
 import DungeonFactory from '../../src/mapa/dungeon/DungeonFactory';
 import Mapa from '../../src/mapa/Mapa';
 import { toString } from '../../src/mapa/Posicion';
@@ -28,7 +29,7 @@ function crearDungeon(semilla: string): DungeonFactory {
 	reiniciar(semilla);
 	const factory = new DungeonFactory({
 		posicionEntrada: { ...ENTRADA },
-		preferenciasHabitacion: { minimo: 12, maximo: 20, tamañoMinimo: 5, tamañoMaximo: 10 },
+		preferenciasHabitacion: { minimo: 12, maximo: 20 },
 	});
 	factory.crearDungeon();
 	return factory;
@@ -74,18 +75,20 @@ describe('el dungeon (CTX-4)', () => {
 
 describe('la cueva y la cripta (CTX-5, CTX-6)', () => {
 
-	test.each(SEMILLAS)('semilla %s | la cueva tiene barriles con algo adentro, sin actores encima', (semilla) => {
+	test.each(SEMILLAS)('semilla %s | la cueva de goblins tiene barriles con algo adentro, sin actores encima', (semilla) => {
 		reiniciar(semilla);
 
-		const cueva = crearCueva({ ...ENTRADA });
+		const cueva = crearCueva({ ...ENTRADA }).estructura();
+		aplicarContenido(cueva, RegistroDeLocaciones.obtener('cave').variantes.find(({ id }) => id === 'goblin_cave'), 1);
+		const barriles = cueva.pisos.filter(({ feature }) => feature?.id === 'barrel');
 
-		expect(cueva.barriles).toHaveLength(CANTIDAD_BARRILES);
-		cueva.barriles.forEach((barril) => {
+		expect(barriles).toHaveLength(4);
+		barriles.forEach((barril) => {
 			expect(barril.feature.id).toBe('barrel');
 			expect(barril.items.length).toBeGreaterThan(0);
 			expect(barril.actor).toBeNull();
 		});
-		expect(cueva.barriles.flatMap(contenido)).toEqual(expect.arrayContaining(['bread', 'berry', 'arrow']));
+		expect(barriles.flatMap(contenido)).toEqual(expect.arrayContaining(['bread', 'berry', 'arrow']));
 	});
 
 	test.each(SEMILLAS)('semilla %s | uno de cada tres sarcófagos de la cripta guarda algo', (semilla) => {

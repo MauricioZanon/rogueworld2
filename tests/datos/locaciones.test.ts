@@ -74,7 +74,7 @@ describe('RegistroDeLocaciones (LOCD-3)', () => {
 	test('después de cargar los datos | están todas, en orden', () => {
 		const ids = RegistroDeLocaciones.todos().map(({ id }) => id);
 
-		expect(ids).toEqual(['abandoned_farm', 'hermitage', 'goblin_cave', 'old_dungeon', 'graveyard', 'abandoned_mine', 'bandit_camp', 'ruined_tower', 'ancient_ruins', 'village', 'stone_circle',
+		expect(ids).toEqual(['abandoned_farm', 'hermitage', 'cave', 'old_dungeon', 'graveyard', 'abandoned_mine', 'bandit_camp', 'ruined_tower', 'ancient_ruins', 'village', 'stone_circle',
 			// Las de las barreras mágicas (BML-3 y BML-4 de `specs/archivo/barreras-magicas.md`).
 			'sunken_ruins', 'cursed_mire',
 			// La bóveda arcana (MAGL-1 de `specs/archivo/contenido-magico.md`).

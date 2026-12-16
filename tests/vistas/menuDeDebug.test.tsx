@@ -2,8 +2,10 @@ import { act, fireEvent, render, screen } from '@testing-library/react';
 import React from 'react';
 import { MemoryRouter, Route } from 'react-router-dom';
 import Actor from '../../src/entidades/Actor';
+import { locacionesCercanas, nombreReal, sePuedeElegirLaVariante } from '../../src/entidades/debug/mundo';
 import EntidadFactory from '../../src/entidades/EntidadFactory';
 import { Stats } from '../../src/entidades/stats/stats';
+import { locacionDeLaRegion } from '../../src/mapa/locaciones/locaciones';
 import Mapa from '../../src/mapa/Mapa';
 import { obtenerLocal } from '../../src/mapa/Posicion';
 import Tile from '../../src/mapa/Tile';
@@ -219,6 +221,26 @@ describe('la ventana de debug (DBG-3, DBG-6)', () => {
 
 		expect(useStore.getState().cursorDebug).toBeNull();
 		expect(tile(3, 2).actor).toBe(jugador);
+	});
+
+	test('Go to a location: si no se construyó y tiene variantes, pregunta cuál, y dice la que construyó', () => {
+		const { locacion } = locacionesCercanas(jugador).find(({ locacion: otra }) => sePuedeElegirLaVariante(otra));
+		const { nombre } = locacion.tipo.variantes[0];
+		renderizar();
+		teclear('F9');
+		elegir(/location/i);
+
+		act(() => {
+			fireEvent.click(screen.getAllByRole('option').find(({ textContent }) => textContent.includes(`${ nombreReal(locacion) } (level ${ locacion.nivel },`)));
+		});
+
+		expect(screen.getByRole('option', { name: /^As rolled/ })).toBeInTheDocument();
+		expect(screen.getByRole('option', { name: /^Normal/ })).toBeInTheDocument();
+		elegir(new RegExp(`^${ nombre }`, 'i'));
+
+		expect(ultimoMensaje()).toContain(`Teleported to the ${ nombre }.`);
+		expect(nombreReal(locacionDeLaRegion(locacion.region))).toBe(nombre);
+		expect(useStore.getState().ventana).toBeNull();
 	});
 
 	test('Escape con el cursor vuelve a la ventana sin mover al jugador', () => {

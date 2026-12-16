@@ -6,3 +6,9 @@
 export const FABRICAS_DE_LOCACIONES = ['cueva', 'dungeon', 'cementerio', 'granja', 'ermita', 'campamento', 'mina', 'torre', 'ruinas', 'aldea', 'circulo', 'sumergidas', 'pantano', 'boveda'] as const;
 
 export type NombreDeFabrica = typeof FABRICAS_DE_LOCACIONES[number];
+
+/**
+ * Las que admiten `variantes`, `cambios` y `habitantes` (spec `specs/archivo/variantes-de-locaciones.md`, VARD-2): las subterráneas, que devuelven
+ * su `Estructura`.
+ */
+export const FABRICAS_CON_VARIANTES: readonly NombreDeFabrica[] = ['cueva', 'dungeon', 'cementerio', 'mina'];

@@ -85,6 +85,336 @@
 					"color"
 				],
 				"additionalProperties": false
+			},
+			"cambios": {
+				"minItems": 1,
+				"type": "array",
+				"items": {
+					"oneOf": [
+						{
+							"type": "object",
+							"properties": {
+								"tipo": {
+									"type": "string",
+									"const": "inundar"
+								},
+								"parte": {
+									"type": "number",
+									"exclusiveMinimum": 0,
+									"maximum": 0.6
+								}
+							},
+							"required": [
+								"tipo",
+								"parte"
+							],
+							"additionalProperties": false
+						},
+						{
+							"type": "object",
+							"properties": {
+								"tipo": {
+									"type": "string",
+									"const": "cortar"
+								},
+								"terreno": {
+									"type": "string",
+									"pattern": "^[a-z][a-z0-9_]*$"
+								},
+								"cortes": {
+									"type": "integer",
+									"minimum": 1,
+									"maximum": 9007199254740991
+								}
+							},
+							"required": [
+								"tipo",
+								"terreno",
+								"cortes"
+							],
+							"additionalProperties": false
+						},
+						{
+							"type": "object",
+							"properties": {
+								"tipo": {
+									"type": "string",
+									"const": "esparcir"
+								},
+								"feature": {
+									"type": "string",
+									"pattern": "^[a-z][a-z0-9_]*$"
+								},
+								"cantidad": {
+									"type": "integer",
+									"minimum": 1,
+									"maximum": 9007199254740991
+								},
+								"en": {
+									"type": "string",
+									"enum": [
+										"piso",
+										"agua"
+									]
+								},
+								"items": {
+									"minItems": 1,
+									"type": "array",
+									"items": {
+										"type": "object",
+										"properties": {
+											"id": {
+												"type": "string",
+												"pattern": "^[a-z][a-z0-9_]*$"
+											},
+											"cantidad": {
+												"type": "integer",
+												"minimum": 1,
+												"maximum": 9007199254740991
+											}
+										},
+										"required": [
+											"id"
+										],
+										"additionalProperties": false
+									}
+								}
+							},
+							"required": [
+								"tipo",
+								"feature",
+								"cantidad"
+							],
+							"additionalProperties": false
+						}
+					]
+				}
+			},
+			"habitantes": {
+				"type": "object",
+				"properties": {
+					"factor": {
+						"type": "number",
+						"minimum": 0
+					},
+					"extra": {
+						"minItems": 1,
+						"type": "array",
+						"items": {
+							"type": "object",
+							"properties": {
+								"id": {
+									"type": "string",
+									"pattern": "^[a-z][a-z0-9_]*$"
+								},
+								"cantidad": {
+									"type": "integer",
+									"minimum": 0,
+									"maximum": 9007199254740991
+								},
+								"porNivel": {
+									"type": "integer",
+									"minimum": 0,
+									"maximum": 9007199254740991
+								},
+								"donde": {
+									"type": "string",
+									"enum": [
+										"cualquiera",
+										"fondo"
+									]
+								}
+							},
+							"required": [
+								"id",
+								"cantidad"
+							],
+							"additionalProperties": false
+						}
+					}
+				},
+				"additionalProperties": false
+			},
+			"variantes": {
+				"minItems": 1,
+				"type": "array",
+				"items": {
+					"type": "object",
+					"properties": {
+						"id": {
+							"type": "string",
+							"pattern": "^[a-z][a-z0-9_]*$"
+						},
+						"nombre": {
+							"type": "string",
+							"pattern": "\\S"
+						},
+						"descripcion": {
+							"type": "string",
+							"pattern": "\\S"
+						},
+						"peso": {
+							"type": "number",
+							"exclusiveMinimum": 0
+						},
+						"cambios": {
+							"minItems": 1,
+							"type": "array",
+							"items": {
+								"oneOf": [
+									{
+										"type": "object",
+										"properties": {
+											"tipo": {
+												"type": "string",
+												"const": "inundar"
+											},
+											"parte": {
+												"type": "number",
+												"exclusiveMinimum": 0,
+												"maximum": 0.6
+											}
+										},
+										"required": [
+											"tipo",
+											"parte"
+										],
+										"additionalProperties": false
+									},
+									{
+										"type": "object",
+										"properties": {
+											"tipo": {
+												"type": "string",
+												"const": "cortar"
+											},
+											"terreno": {
+												"type": "string",
+												"pattern": "^[a-z][a-z0-9_]*$"
+											},
+											"cortes": {
+												"type": "integer",
+												"minimum": 1,
+												"maximum": 9007199254740991
+											}
+										},
+										"required": [
+											"tipo",
+											"terreno",
+											"cortes"
+										],
+										"additionalProperties": false
+									},
+									{
+										"type": "object",
+										"properties": {
+											"tipo": {
+												"type": "string",
+												"const": "esparcir"
+											},
+											"feature": {
+												"type": "string",
+												"pattern": "^[a-z][a-z0-9_]*$"
+											},
+											"cantidad": {
+												"type": "integer",
+												"minimum": 1,
+												"maximum": 9007199254740991
+											},
+											"en": {
+												"type": "string",
+												"enum": [
+													"piso",
+													"agua"
+												]
+											},
+											"items": {
+												"minItems": 1,
+												"type": "array",
+												"items": {
+													"type": "object",
+													"properties": {
+														"id": {
+															"type": "string",
+															"pattern": "^[a-z][a-z0-9_]*$"
+														},
+														"cantidad": {
+															"type": "integer",
+															"minimum": 1,
+															"maximum": 9007199254740991
+														}
+													},
+													"required": [
+														"id"
+													],
+													"additionalProperties": false
+												}
+											}
+										},
+										"required": [
+											"tipo",
+											"feature",
+											"cantidad"
+										],
+										"additionalProperties": false
+									}
+								]
+							}
+						},
+						"habitantes": {
+							"type": "object",
+							"properties": {
+								"factor": {
+									"type": "number",
+									"minimum": 0
+								},
+								"extra": {
+									"minItems": 1,
+									"type": "array",
+									"items": {
+										"type": "object",
+										"properties": {
+											"id": {
+												"type": "string",
+												"pattern": "^[a-z][a-z0-9_]*$"
+											},
+											"cantidad": {
+												"type": "integer",
+												"minimum": 0,
+												"maximum": 9007199254740991
+											},
+											"porNivel": {
+												"type": "integer",
+												"minimum": 0,
+												"maximum": 9007199254740991
+											},
+											"donde": {
+												"type": "string",
+												"enum": [
+													"cualquiera",
+													"fondo"
+												]
+											}
+										},
+										"required": [
+											"id",
+											"cantidad"
+										],
+										"additionalProperties": false
+									}
+								}
+							},
+							"additionalProperties": false
+						}
+					},
+					"required": [
+						"id",
+						"nombre",
+						"descripcion",
+						"peso"
+					],
+					"additionalProperties": false
+				}
 			}
 		},
 		"required": [

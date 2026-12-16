@@ -3,7 +3,8 @@ import EntidadFactory from '../../entidades/EntidadFactory';
 import { IdEntidad } from '../../types/types';
 import RNG from '../../utils/RNG/RNG';
 import { botin } from '../locaciones/botin';
-import { ContextoDeFabrica } from '../locaciones/contexto';
+import { conFactor, ContextoDeFabrica } from '../locaciones/contexto';
+import { armarEstructura, Estructura } from '../locaciones/estructura';
 import { ItemDelPlano, Plano } from '../locaciones/plano';
 import Mapa from '../Mapa';
 import Tile from '../Tile';
@@ -40,10 +41,12 @@ export default class MinaFactory {
 	public readonly rocaViva: Tile[] = [];
 	private readonly plano: Plano;
 	private readonly nivel: number;
+	private readonly cantidadDeZombis: number;
 
 	public constructor(contexto: ContextoDeFabrica) {
 		this.plano = new Plano(contexto.centro);
 		this.nivel = contexto.nivel;
+		this.cantidadDeZombis = conFactor(1 + contexto.nivel, contexto);
 	}
 
 	public construir(): void {
@@ -55,6 +58,11 @@ export default class MinaFactory {
 		this.ponerZombis();
 		// Al final, por lo mismo: el botín usa el `RNG`.
 		this.plano.items(this.oesteDeLaCamara() + 2, 0, [...botin(this.nivel + 1, 2), { id: 'chunk_of_iron_ore', cantidad: 4 }], 1);
+	}
+
+	/** La mina, para los cambios de su variante (VARE-1 de `specs/archivo/variantes-de-locaciones.md`): sin la cámara de roca viva. */
+	public estructura(): Estructura {
+		return armarEstructura({ subida: this.subida, pisos: this.pisos });
 	}
 
 	/** Donde empieza la cámara profunda: justo después del final de la galería, al este. */
@@ -147,7 +155,7 @@ export default class MinaFactory {
 		};
 		const detras = this.detrasDelDerrumbe();
 		const libres = [...this.pisos].filter((tile) => tile.estaLibre() && lejos(tile) && !detras.has(tile));
-		for (let i = 0; i < 1 + this.nivel && libres.length; i++) {
+		for (let i = 0; i < this.cantidadDeZombis && libres.length; i++) {
 			const [tile] = libres.splice(RNG.getRandomHasta(libres.length), 1);
 			const zombi = EntidadFactory.crearEntidad('zombie');
 			tile.actor = zombi;

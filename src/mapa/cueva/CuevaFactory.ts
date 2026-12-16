@@ -9,36 +9,30 @@ import ExcavadorPasillos from './ExcavadorPasillos';
 import ExcavadorHabitaciones from './ExcavadorHabitaciones';
 
 import RNG from '../../utils/RNG/RNG';
-import { IdEntidad } from '../../types/types';
+import { armarEstructura, Estructura } from '../locaciones/estructura';
 
-/** Los goblins de una cueva de nivel 1 (spec `specs/archivo/locaciones-procedurales.md`, LOCF-1): las preferencias pueden pedir otra cantidad. */
-export const CANTIDAD_GOBLINS = 20;
-/** Las fogatas de la cueva (LUZI-8 de `specs/archivo/luz-y-fuego.md`): repartidas entre los tiles libres, sin azar. */
-export const CANTIDAD_FOGATAS = 6;
-/** Los barriles de la cueva (CTX-5 de `specs/archivo/contenedores.md`): repartidos como las fogatas, con provisiones. */
-export const CANTIDAD_BARRILES = 4;
-/** Lo que hay en cada barril, por su orden: se alternan. */
-const CONTENIDO_DE_LOS_BARRILES: { id: IdEntidad; cantidad: number }[][] = [
-	[{ id: 'bread', cantidad: 1 }, { id: 'berry', cantidad: 6 }],
-	[{ id: 'arrow', cantidad: 10 }],
-];
-
+/**
+ * Una cueva excavada bajo su entrada, con las escaleras y un derrumbe que tapa un pasillo. Quién vive ahí y lo que tienen sale de los
+ * datos (`cave` y sus variantes en `locaciones.json`; spec `specs/archivo/variantes-de-locaciones.md`, VARD-0).
+ */
 export default class CuevaFactory {
 	/** El derrumbe que tapa un pasillo sin salida, o `null` si no encontró dónde ponerlo. */
 	public derrumbe: Tile | null = null;
 	/** Donde está la pata de cabra: el fondo del pasillo, detrás del derrumbe. */
 	public pataDeCabra: Tile | null = null;
-	/** Los tiles de los barriles (CTX-5 de `specs/archivo/contenedores.md`). */
-	public barriles: Tile[] = [];
+	private subida: Tile;
+	private readonly tilesExcavados = new Set<Tile>();
 
 	public crearCueva (preferencias: PreferenciasCuevaConPasillos): void {
-		const tilesExcavados: Set<Tile> = new Set<Tile>();
 		const inicioDeLaCueva = this.excavarEntrada(preferencias.posicionInicial);
-		this.excavarCueva(inicioDeLaCueva, preferencias, tilesExcavados);
-		this.crearActores(tilesExcavados, preferencias.goblins ?? CANTIDAD_GOBLINS);
-		this.encenderFogatas(tilesExcavados);
-		this.ponerBarriles(tilesExcavados);
-		this.taparUnPasillo(Mapa.obtenerTile(inicioDeLaCueva), tilesExcavados);
+		this.subida = Mapa.obtenerTile(inicioDeLaCueva);
+		this.excavarCueva(inicioDeLaCueva, preferencias, this.tilesExcavados);
+		this.taparUnPasillo(this.subida, this.tilesExcavados);
+	}
+
+	/** La cueva, para los cambios de su variante (VARE-1 de `specs/archivo/variantes-de-locaciones.md`). Su fondo es el piso más alejado. */
+	public estructura (): Estructura {
+		return armarEstructura({ subida: this.subida, pisos: this.tilesExcavados });
 	}
 
 	/**
@@ -106,34 +100,6 @@ export default class CuevaFactory {
 		return Array.from(tilesExcavados).every((tile) => tile === tapado || tile === fondo || tile.terreno.flags.has('INTRANSITABLE') || vistos.has(tile));
 	}
 
-	/**
-	 * Pone las fogatas en tiles libres y sin feature, repartidos en el orden en que se excavaron: por el orden y no por
-	 * azar, así la cueva consume los mismos números del `RNG` que antes. Van después de los goblins (no los pisan).
-	 */
-	private encenderFogatas (tilesExcavados: Set<Tile>): void {
-		const candidatos = Array.from(tilesExcavados).filter((tile) => tile.estaLibre() && !tile.feature);
-		for (let i = 0; i < CANTIDAD_FOGATAS && candidatos.length; i++) {
-			const tile = candidatos[Math.floor((i + 0.5) * candidatos.length / CANTIDAD_FOGATAS)];
-			tile.feature = EntidadFactory.obtenerDefinicion('campfire');
-		}
-	}
-
-	/**
-	 * Pone los barriles (CTX-5 de `specs/archivo/contenedores.md`) en tiles libres, sin feature ni items, repartidos por su orden
-	 * entre los que quedaron después de las fogatas: sin azar. Cada uno con su contenido.
-	 */
-	private ponerBarriles (tilesExcavados: Set<Tile>): void {
-		const candidatos = Array.from(tilesExcavados).filter((tile) => tile.estaLibre() && !tile.feature && !tile.items.length);
-		for (let i = 0; i < CANTIDAD_BARRILES && candidatos.length; i++) {
-			const tile = candidatos[Math.floor((i + 0.25) * candidatos.length / CANTIDAD_BARRILES)];
-			if (tile.feature) continue;
-			tile.feature = EntidadFactory.obtenerDefinicion('barrel');
-			CONTENIDO_DE_LOS_BARRILES[i % CONTENIDO_DE_LOS_BARRILES.length]
-				.forEach(({ id, cantidad }) => tile.agregarItem(EntidadFactory.crearItem(id, cantidad)));
-			this.barriles.push(tile);
-		}
-	}
-
 	/** Pone la escalera de bajada en la entrada y la de subida debajo, y devuelve la posición de esta última. No modifica la entrada. */
 	private excavarEntrada (posicionEntrada: PosicionLocal): PosicionLocal {
 		const bajada: Tile = Mapa.obtenerTile(posicionEntrada);
@@ -180,31 +146,10 @@ export default class CuevaFactory {
 			new ExcavadorHabitaciones(posicion, preferencias)];
 	}
 
-	/**
-	 * Ubica goblins en tiles libres distintos. Cada goblin se crea recién cuando ya tiene tile:
-	 * `crearEntidad` lo agrega a la cola de turnos, y uno que no quedara en el mapa actuaría como "fantasma".
-	 */
-	private crearActores (tilesExcavados: Set<Tile>, cantidad: number): void {
-		const tilesLibres: Tile[] = Array.from(tilesExcavados).filter((tile) => tile.estaLibre());
-		for (let i = 0; i < cantidad && tilesLibres.length; i++) {
-			const [tile] = tilesLibres.splice(RNG.getRandomHasta(tilesLibres.length), 1);
-			tile.actor = EntidadFactory.crearEntidad(goblinNumero(i));
-		}
-	}
 }
 
 function transitable (tile: Tile): boolean {
 	return !tile.terreno.flags.has('INTRANSITABLE');
-}
-
-/**
- * Qué goblin va en el lugar `i` (IAD-4 de `specs/archivo/ia-ampliada.md`): uno de cada diez es chamán y uno de cada cinco, arquero.
- * Por el orden y no por azar: la cueva consume los mismos números del `RNG` que antes.
- */
-function goblinNumero(i: number): 'goblin' | 'goblin_archer' | 'goblin_shaman' {
-	if (i % 10 === 9) return 'goblin_shaman';
-	if (i % 5 === 3) return 'goblin_archer';
-	return 'goblin';
 }
 
 type PreferenciasCueva = {
@@ -217,6 +162,4 @@ export type PreferenciasCuevaConPasillos = PreferenciasCueva & {
     largoMinimo?: number,
     largoMaximo?: number,
     direccionInicial?: Direccion;
-    /** Cuántos goblins: por defecto, `CANTIDAD_GOBLINS`. */
-    goblins?: number;
 };
