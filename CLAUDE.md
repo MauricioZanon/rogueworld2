@@ -14,8 +14,10 @@ RogueWorld 2: roguelike por turnos con gráficos ASCII. Electron + React 19 + Ty
 - `npm run lint`: ESLint con `--fix` sobre `src/` (modifica archivos). Para solo revisar: `npx eslint src/`. La configuración es `eslint.config.js` (configuración plana de ESLint 9, con typescript-eslint 8).
 - `npm test`: todos los tests de `tests/`. Un archivo: `npx jest tests/mapa/Posicion.test.ts`; un test por nombre: `npx jest -t "nombre del test"`.
 - `npm run typecheck`: `tsc --noEmit` sobre `src/`, `electron/` y `tests/`.
+- `node herramientas/jugar.js [opciones] [pasos...]` (o `npm run jugar -- ...`): abre el juego sin el dev server, hace una lista de pasos (teclas, clics, `foto`, `texto`) y lo cierra; las capturas quedan en `.jugar/fotos/`. Para ver un cambio de la interfaz o del mapa funcionando: `node herramientas/jugar.js --nueva F9 foto`. Ver `docs/jugar-desde-la-consola.md`.
 - `npm run empaquetar`: compila en modo producción y arma la app, sin instalador, en `packages/` (en Windows, `packages/win-unpacked/`) con electron-builder. Sirve para comprobar que el empaquetado sigue funcionando después de actualizar dependencias.
 - `npm run esquemas`: regenera los JSON Schema de los datos (`src/datos/esquemas/*.schema.json`) después de cambiar un esquema.
+- `.claude/settings.json`: al terminar cada turno, un hook (`.claude/hooks/verificar.js`) corre `typecheck` y ESLint si cambió algo en `src/`, `electron/` o `tests/`, y si fallan, Claude no termina hasta arreglarlo (una vez; si sigue fallando, lo avisa).
 - CI (`.github/workflows/ci.yml`): en cada push corre `typecheck`, `test` y ESLint sobre `src/` con `--max-warnings 0`, así que un aviso de lint lo hace fallar.
 
 ## Tests y tipos
@@ -88,6 +90,7 @@ Cada sistema del juego tiene un archivo en `docs/` con lo que hace y cómo está
 - Biomas (`docs/biomas.md`): clima, terreno, recursos y fauna de la superficie.
 - Locaciones (`docs/locaciones.md`): regiones, qué locación hay en cada una, sus fábricas y sus variantes.
 - Mapa del mundo (`docs/mapa-del-mundo.md`): lo explorado, rumores, notas y viajar.
+- Jugar desde la consola (`docs/jugar-desde-la-consola.md`): abrir el juego, mandarle teclas y clics y sacar capturas, sin jugar a mano.
 - Menú de debug (`docs/menu-de-debug.md`): solo en desarrollo, `F9`; cambiar al jugador, los items, el mundo, el reloj y los actores sin jugar hasta ahí.
 
 ## Especificaciones
