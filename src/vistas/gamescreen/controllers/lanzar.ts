@@ -10,7 +10,7 @@ import { MensajeConsola } from '../utils/MensajeConsola';
 import { empezarAApuntarHechizo } from './apuntar';
 
 /**
- * Lanzar hechizos desde la interfaz (HEZI-2 a HEZI-5 de `specs/archivo/mana-y-hechizos.md`): la barra de hechizos (teclas `1` a `9`), la
+ * Lanzar hechizos desde la interfaz (HEZI-2 a HEZI-5 de `specs/archivo/34-mana-y-hechizos.md`): la barra de hechizos (teclas `1` a `9`), la
  * ventana `hechizos` (comando `lanzar`) y la acción `Cast` del inventario terminan en `empezarALanzar`, que lanza en el acto un
  * hechizo propio y, si no, entra en el modo apuntar (`apuntar.ts`).
  */
@@ -32,7 +32,7 @@ type HechizoParaMostrar = { nombre: string; conocido: boolean; cantidad: number;
 
 /**
  * `Light ×2 · 3 mp`: un hechizo en la barra y en la ventana; uno que se lanza de memoria, sin los pergaminos (`Light · 3 mp`, APHI-1
- * de `specs/archivo/aprender-hechizos.md`).
+ * de `specs/archivo/35-aprender-hechizos.md`).
  */
 export function textoDelHechizoDisponible({ nombre, conocido, cantidad, costo }: HechizoParaMostrar): string {
 	return `${ nombre }${ conocido ? '' : ` ×${ cantidad }` } · ${ costo } mp`;

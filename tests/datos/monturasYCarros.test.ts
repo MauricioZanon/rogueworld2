@@ -3,7 +3,7 @@ import { RegistroDeRecetas } from '../../src/entidades/crafteo/RegistroDeRecetas
 import Definiciones from '../../src/entidades/Definiciones';
 import EntidadFactory from '../../src/entidades/EntidadFactory';
 
-/** Los datos de las monturas, el carro y los pasos estrechos (spec `specs/archivo/monturas-y-carros.md`, punto 1). */
+/** Los datos de las monturas, el carro y los pasos estrechos (spec `specs/archivo/43-monturas-y-carros.md`, punto 1). */
 
 const PISO = {
 	id: 'floor', tipo: 'TERRENO', nombreComp: { nombre: 'floor' }, renderComp: { simbolo: '.', colorSimbolo: '#fff' }, flags: ['PISO'],

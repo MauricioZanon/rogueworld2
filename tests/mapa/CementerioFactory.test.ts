@@ -58,7 +58,7 @@ describe('cementerio en la superficie', () => {
 		const bajada = tileGlobal(X, Y, 0);
 		expect(bajada.feature?.flags.has('BAJADA')).toBe(true);
 		expect(bajada.terreno.id).toBe('stone_floor');
-		// La puerta del mausoleo, al sur de la escalera (PUERTA-10), con llave (BARI-5 de `specs/archivo/cerraduras-y-barreras.md`).
+		// La puerta del mausoleo, al sur de la escalera (PUERTA-10), con llave (BARI-5 de `specs/archivo/20-cerraduras-y-barreras.md`).
 		expect(tileGlobal(X, Y + 2, 0).terreno.id).toBe('locked_mausoleum_door');
 		// Afuera de la cerca, en una esquina del margen despejado.
 		const afuera = tileGlobal(X - 12, Y - 8, 0);
@@ -162,7 +162,7 @@ describe('cripta', () => {
 
 		expect(cementerio.osario).not.toBeNull();
 		expect(cementerio.osario.feature.id).toBe('altar');
-		// Sobre el altar, una espada corta (ITEM-11) y el herbario (APC-4 de specs/archivo/aprender-recetas.md).
+		// Sobre el altar, una espada corta (ITEM-11) y el herbario (APC-4 de specs/archivo/22-aprender-recetas.md).
 		expect(cementerio.osario.items.map((item) => item.id)).toEqual(['short_sword', 'herbal']);
 		const { x, y } = obtenerGlobal(cementerio.osario.posicion);
 		expect(Math.abs(x - X) + Math.abs(y - Y)).toBeGreaterThanOrEqual(8);

@@ -5,8 +5,8 @@ import {
 import { IdConsejo, esIdDeConsejo } from '../../vistas/gamescreen/utils/idsDeConsejos';
 
 /**
- * Las opciones del jugador (AYUDA-4 y TAM-4 de `specs/archivo/interfaz-accesible.md`, RIT-4 de
- * `specs/archivo/acciones-de-varios-turnos.md`, CONS-4 de `specs/archivo/ayuda-en-el-juego.md`): sus teclas, el tamaño del texto, la
+ * Las opciones del jugador (AYUDA-4 y TAM-4 de `specs/archivo/02-interfaz-accesible.md`, RIT-4 de
+ * `specs/archivo/06-acciones-de-varios-turnos.md`, CONS-4 de `specs/archivo/25-ayuda-en-el-juego.md`): sus teclas, el tamaño del texto, la
  * velocidad de las actividades, si el mapa muestra los efectos del tiempo, si se muestran los consejos y cuáles ya vio. Se guardan en `localStorage`, separadas de la partida, y se cargan al iniciar el juego (`App.tsx`). Solo se guardan las
  * diferencias con los valores por defecto: así un comando nuevo o una tecla por defecto nueva llegan solos en la
  * próxima versión.
@@ -34,7 +34,7 @@ export type TamañoDelTexto = typeof TAMAÑOS_DEL_TEXTO[number];
 const TAMAÑO_DEL_TEXTO_POR_DEFECTO: TamañoDelTexto = 100;
 
 /**
- * Las velocidades de las acciones de varios turnos (RIT-4 de `specs/archivo/acciones-de-varios-turnos.md`): cuántos pasos da el
+ * Las velocidades de las acciones de varios turnos (RIT-4 de `specs/archivo/06-acciones-de-varios-turnos.md`): cuántos pasos da el
  * jugador por frame. A 15 frames por segundo, 1, 5 y hasta 25 minutos de juego por segundo (la rápida, si la máquina
  * llega: el game loop también tiene un tope de tiempo real por frame).
  */
@@ -356,7 +356,7 @@ export const Opciones = {
 		escribir();
 	},
 
-	/** Si se muestran los consejos de primera vez (CONS-4 de `specs/archivo/ayuda-en-el-juego.md`, `Show tips`). */
+	/** Si se muestran los consejos de primera vez (CONS-4 de `specs/archivo/25-ayuda-en-el-juego.md`, `Show tips`). */
 	consejos(): boolean {
 		return consejosActivos;
 	},

@@ -1,4 +1,5 @@
-import { CategoriaDeLaEnciclopedia, anotar } from '../../../entidades/enciclopedia/conocimiento';
+import { PestañaDeLaEnciclopedia, anotar, esCategoriaQueSeAnota } from '../../../entidades/enciclopedia/conocimiento';
+import { entradasDeLocaciones, LocacionesDeLaEntrada } from '../../../entidades/mapaDelMundo/conocimiento';
 import type Entidad from '../../../entidades/Entidad';
 import Mapa from '../../../mapa/Mapa';
 import { PosicionLocal } from '../../../mapa/Posicion';
@@ -9,43 +10,54 @@ import { nombreDeLaEntrada } from '../utils/entradaDeLaEnciclopedia';
 import { avisar } from './accionesDelJugador';
 
 /**
- * La enciclopedia (spec `specs/archivo/ayuda-en-el-juego.md`, sección 3): lo que el personaje conoce, por categoría, y los accesos
+ * La enciclopedia (spec `specs/archivo/25-ayuda-en-el-juego.md`, sección 3): lo que el personaje conoce, por categoría, y los accesos
  * a una entrada desde el modo mirar, el menú contextual, el inventario y el sidebar. Abrirla no consume el turno: es una
  * ventana, y con ella abierta el juego está en pausa. También con la partida terminada (solo muestra).
  */
 
 /** Una entrada de la enciclopedia. */
-export type ObjetivoDeLaEnciclopedia = { categoria: CategoriaDeLaEnciclopedia, id: string };
+export type ObjetivoDeLaEnciclopedia = { categoria: PestañaDeLaEnciclopedia, id: string };
 
 export const NO_SE_VE = 'You can\'t see it from here.';
 
 /** Los nombres de las pestañas (`Creatures (4)`, con cuántas conoce). */
-export const NOMBRES_DE_LAS_CATEGORIAS: Record<CategoriaDeLaEnciclopedia, string> = {
+export const NOMBRES_DE_LAS_CATEGORIAS: Record<PestañaDeLaEnciclopedia, string> = {
 	criaturas: 'Creatures',
 	items: 'Items',
 	efectos: 'Effects',
-	lugares: 'Places',
+	terrenos: 'Terrain',
+	locaciones: 'Places',
 };
 
 /**
  * Abre la enciclopedia; con un `objetivo`, en su pestaña y con su entrada resaltada. Lo que se examina se está viendo: si
- * el personaje todavía no lo conoce, lo anota antes de abrirla (ENCV-6), así que nunca se abre una entrada vacía.
+ * el personaje todavía no lo conoce, lo anota antes de abrirla (ENCV-6), así que nunca se abre una entrada vacía. Las
+ * locaciones no se anotan: salen de lo que sabe del mapa del mundo.
  */
 export function abrirEnciclopedia(objetivo?: ObjetivoDeLaEnciclopedia): void {
 	const { player, setVentana } = useStore.getState();
-	if (objetivo && player) anotar(player, objetivo.categoria, objetivo.id);
+	if (objetivo && player && esCategoriaQueSeAnota(objetivo.categoria)) anotar(player, objetivo.categoria, objetivo.id);
 	setVentana({ tipo: 'enciclopedia', ...(objetivo ? { objetivo: { ...objetivo } } : {}) });
 }
 
-/** Los ids que conoce de la categoría, ordenados por nombre (sin mayúsculas ni tildes). */
-export function entradasConocidas(jugador: Entidad | null, categoria: CategoriaDeLaEnciclopedia): string[] {
-	const ids = [...(jugador?.enciclopedia?.[categoria] ?? [])];
+/**
+ * Los ids que conoce de la pestaña, ordenados por nombre (sin mayúsculas ni tildes). Los de las locaciones salen de
+ * `locaciones` (`entradasDeLocaciones`, para calcularlo una sola vez) o, sin él, se calculan.
+ */
+export function entradasConocidas(
+	jugador: Entidad | null,
+	categoria: PestañaDeLaEnciclopedia,
+	locaciones?: ReadonlyMap<string, LocacionesDeLaEntrada>
+): string[] {
+	const ids = esCategoriaQueSeAnota(categoria)
+		? [...(jugador?.enciclopedia?.[categoria] ?? [])]
+		: [...(locaciones ?? entradasDeLocaciones(jugador)).keys()];
 	const nombres = new Map(ids.map((id) => [id, normalizar(nombreDeLaEntrada(categoria, id))]));
 	return ids.sort((a, b) => nombres.get(a).localeCompare(nombres.get(b)) || a.localeCompare(b));
 }
 
 /** La pestaña siguiente (Tab), y de la última a la primera. */
-export function categoriaSiguiente(categoria: CategoriaDeLaEnciclopedia, categorias: readonly CategoriaDeLaEnciclopedia[]): CategoriaDeLaEnciclopedia {
+export function categoriaSiguiente(categoria: PestañaDeLaEnciclopedia, categorias: readonly PestañaDeLaEnciclopedia[]): PestañaDeLaEnciclopedia {
 	return categorias[(categorias.indexOf(categoria) + 1) % categorias.length];
 }
 
@@ -67,8 +79,8 @@ export function cosasDelTile(tile: Tile, jugador: Entidad | null): CosaDelTile[]
 		items.add(item.id);
 		cosas.push({ categoria: 'items', id: item.id, nombre: `the ${ item.nombreComp.nombre }` });
 	});
-	if (tile.feature) cosas.push({ categoria: 'lugares', id: tile.feature.id, nombre: `the ${ tile.feature.nombreComp.nombre }` });
-	if (tile.terreno) cosas.push({ categoria: 'lugares', id: tile.terreno.id, nombre: tile.terreno.nombreComp.nombre });
+	if (tile.feature) cosas.push({ categoria: 'terrenos', id: tile.feature.id, nombre: `the ${ tile.feature.nombreComp.nombre }` });
+	if (tile.terreno) cosas.push({ categoria: 'terrenos', id: tile.terreno.id, nombre: tile.terreno.nombreComp.nombre });
 	return cosas;
 }
 
@@ -115,5 +127,5 @@ export function esOpcionParaBuscar(id: string): id is IdBuscar {
 /** La entrada de una opción `Look up …`. */
 export function objetivoDeLaOpcion(id: IdBuscar): ObjetivoDeLaEnciclopedia {
 	const [categoria, ...resto] = id.slice(PREFIJO_BUSCAR.length).split(':');
-	return { categoria: categoria as CategoriaDeLaEnciclopedia, id: resto.join(':') };
+	return { categoria: categoria as PestañaDeLaEnciclopedia, id: resto.join(':') };
 }

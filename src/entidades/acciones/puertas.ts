@@ -5,7 +5,7 @@ import Entidad from '../Entidad';
 import type Item from '../Item';
 
 /**
- * Las reglas de las puertas que la IA necesita para decidir por dónde pasar (spec `specs/archivo/cerraduras-y-barreras.md`, IAB-1).
+ * Las reglas de las puertas que la IA necesita para decidir por dónde pasar (spec `specs/archivo/20-cerraduras-y-barreras.md`, IAB-1).
  * Sin dependencias de `Acciones` (solo tipos y posiciones) para que la IA y el A* las usen sin crear ciclos de imports.
  */
 
@@ -29,7 +29,7 @@ export function itemQueLleva(actor: Entidad, id: string): Item | null {
 export type CerraduraDelTile = { parte: 'feature' | 'terreno'; definicion: Entidad; cerradura: DatosCerradura };
 
 /**
- * La cerradura del tile (CTC-1 de `specs/archivo/contenedores.md`): la de un cofre cerrado con llave o, si no hay, la de una
+ * La cerradura del tile (CTC-1 de `specs/archivo/24-contenedores.md`): la de un cofre cerrado con llave o, si no hay, la de una
  * puerta. `null` si no hay.
  */
 export function cerraduraDe(tile: Tile): CerraduraDelTile | null {
@@ -40,7 +40,7 @@ export function cerraduraDe(tile: Tile): CerraduraDelTile | null {
 
 /**
  * La llave que abre la cerradura del tile, si el actor la lleva (CER-1); si no, si no hay cerradura o si no tiene llave
- * (CTD-3 de `specs/archivo/contenedores.md`), `null`.
+ * (CTD-3 de `specs/archivo/24-contenedores.md`), `null`.
  */
 export function llaveDe(actor: Entidad, tile: Tile): Item | null {
 	const llave = cerraduraDe(tile)?.cerradura.llave;

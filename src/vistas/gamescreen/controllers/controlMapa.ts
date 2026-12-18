@@ -14,7 +14,7 @@ import { EventManager } from '../../../utils/event-manager/eventManager';
 import { PARTIDA_TERMINADA } from './accionesDelJugador';
 
 /**
- * El mapa del mundo (spec `specs/archivo/mapa-del-mundo.md`, punto 5): qué se dibuja en cada celda (un chunk), la leyenda, la descripción del chunk
+ * El mapa del mundo (spec `specs/archivo/33-mapa-del-mundo.md`, punto 5): qué se dibuja en cada celda (un chunk), la leyenda, la descripción del chunk
  * del cursor y viajar. Sin React: lo usa `VentanaMapa`. El juego está en pausa mientras la ventana está abierta, así que
  * lo que el jugador conoce se calcula una vez al abrirla (`conocimientoDelMapa`).
  */

@@ -7,7 +7,7 @@ import {
 import { obtenerLocal, PosicionLocal } from '../../../src/mapa/Posicion';
 import RNG from '../../../src/utils/RNG/RNG';
 
-/** El tiempo que hace y la temperatura del aire (spec `specs/archivo/clima-y-temperatura.md`, puntos 3 y 5). */
+/** El tiempo que hace y la temperatura del aire (spec `specs/archivo/31-clima-y-temperatura.md`, puntos 3 y 5). */
 
 const MINUTO = 60_000;
 const HORA = 60 * MINUTO;

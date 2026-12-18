@@ -12,7 +12,7 @@ import TorreFactory, { GRIMORIOS } from '../../../src/mapa/torre/TorreFactory';
 import { EventManager } from '../../../src/utils/event-manager/eventManager';
 import RNG from '../../../src/utils/RNG/RNG';
 
-/** El contenido de los hechizos que se aprenden (spec `specs/archivo/aprender-hechizos.md`, punto 5). */
+/** El contenido de los hechizos que se aprenden (spec `specs/archivo/35-aprender-hechizos.md`, punto 5). */
 
 const CENTRO: PosicionLocal = { cx: 40, cy: 40, cz: 0, tx: 12, ty: 12 };
 const SEMILLAS = ['h1', 'h2', 'h3'];
@@ -63,7 +63,7 @@ test('todo hechizo se puede aprender: lo enseña un grimorio, un pergamino, un m
 	});
 });
 
-// Con los de las barreras mágicas al final (BMC-3 de `specs/archivo/barreras-magicas.md`).
+// Con los de las barreras mágicas al final (BMC-3 de `specs/archivo/37-barreras-magicas.md`).
 test('los grimorios | enseñan lo de la spec y se leen sabiendo leer', () => {
 	expect(GRIMORIOS.map((id) => [id, Definiciones.obtener(id).lecturaComp.hechizos])).toEqual([
 		['tome_of_the_elements', ['light', 'kindle', 'fire_dart', 'frost_blast', 'inner_warmth']],
@@ -83,7 +83,7 @@ test('los maestros | el curandero enseña los de vida y el ermitaño algunos de 
 	const ermitano = EntidadFactory.crearEntidad('hermit' as never);
 	EventManager.reiniciar();
 
-	// Con los de las barreras mágicas al final (BMC-3 de `specs/archivo/barreras-magicas.md`).
+	// Con los de las barreras mágicas al final (BMC-3 de `specs/archivo/37-barreras-magicas.md`).
 	expect(curandero.maestro.hechizos).toEqual(['mend_wounds', 'cleanse', 'water_breathing']);
 	expect(curandero.maestro.skills).toContainEqual({ id: 'life', hasta: 2 });
 	expect(ermitano.maestro.hechizos).toEqual(['light', 'cats_eyes', 'daze', 'stoneskin', 'shape_earth', 'inner_warmth']);

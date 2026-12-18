@@ -17,7 +17,7 @@ export const esquemaUmbral = z.strictObject({
 export const SENTIDOS_DE_TEMPERATURA = ['frio', 'calor'] as const;
 
 /**
- * Una necesidad que crece con la sensación térmica (spec `specs/archivo/clima-y-temperatura.md`, CLID-5, TEMP-4): con `d` los grados más
+ * Una necesidad que crece con la sensación térmica (spec `specs/archivo/31-clima-y-temperatura.md`, CLID-5, TEMP-4): con `d` los grados más
  * allá de `limite` (por debajo en el frío, por encima en el calor), crece `d × porGrado` por minuto si `d` > 0; si no,
  * baja `recuperacion + (−d) × porGrado`.
  */
@@ -32,7 +32,7 @@ export const esquemaPorTemperatura = z.strictObject({
 });
 
 /**
- * Una necesidad de `necesidades.json` (spec `specs/archivo/necesidades.md`): una carencia que crece con el reloj (en minutos
+ * Una necesidad de `necesidades.json` (spec `specs/archivo/15-necesidades.md`): una carencia que crece con el reloj (en minutos
  * de juego), con umbrales que aplican efectos y un extremo que mata. No es una definición de entidad: no tiene `tipo`
  * ni hereda.
  */
@@ -50,7 +50,7 @@ export const esquemaNecesidad = z.strictObject({
 	/** Cuánto cambia por minuto de juego dormido: negativo baja (el cansancio). Sin `temperatura`, obligatorio. */
 	porMinutoDurmiendo: z.number().optional(),
 	/**
-	 * En lugar de un ritmo fijo, crece según la sensación térmica (spec `specs/archivo/clima-y-temperatura.md`, CLID-5): el frío o el
+	 * En lugar de un ritmo fijo, crece según la sensación térmica (spec `specs/archivo/31-clima-y-temperatura.md`, CLID-5): el frío o el
 	 * calor.
 	 */
 	temperatura: esquemaPorTemperatura.optional(),

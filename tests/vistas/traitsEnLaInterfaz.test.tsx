@@ -26,7 +26,15 @@ import { conTodoIluminado } from '../luzDePrueba';
 
 conTodoIluminado();
 
-/** Elegir los traits y verlos (spec `specs/archivo/traits.md`, punto 5). */
+/** Elegir los traits y verlos (spec `specs/archivo/27-traits.md`, punto 5). */
+
+/** Resalta la opción con las flechas (pasar el mouse no resalta, y un clic la elige). */
+function resaltarConFlechas(opcion: HTMLElement): void {
+	for (let i = 0; i < 50 && opcion.getAttribute('aria-selected') !== 'true'; i++) {
+		teclear('ArrowDown');
+	}
+	expect(opcion).toHaveAttribute('aria-selected', 'true');
+}
 
 function teclear(tecla: string): void {
 	act(() => {
@@ -66,7 +74,7 @@ describe('lo que cambia cada trait (TRI-2)', () => {
 
 });
 
-describe('elegir los traits al empezar (TRI-1; la pestaña Traits de la pantalla de creación, CRI-2 de specs/archivo/creacion-de-personaje.md)', () => {
+describe('elegir los traits al empezar (TRI-1; la pestaña Traits de la pantalla de creación, CRI-2 de specs/archivo/28-creacion-de-personaje.md)', () => {
 
 	beforeEach(() => {
 		usarAlmacen(almacenEnMemoria());
@@ -135,7 +143,7 @@ describe('elegir los traits al empezar (TRI-1; la pestaña Traits de la pantalla
 	test('al resaltar un trait | su descripción, lo que cambia y sus restricciones', async () => {
 		await renderizarMenu();
 
-		fireEvent.mouseEnter(opcion(/Hawk eye/));
+		resaltarConFlechas(opcion(/Hawk eye/));
 
 		expect(ventana()).toHaveTextContent(RegistroDeTraits.obtener('hawk_eye').descripcion);
 		expect(ventana()).toHaveTextContent('+4 Vision');
@@ -212,7 +220,7 @@ describe('los traits en la pantalla del personaje (TRI-3)', () => {
 		expect(opciones[1]).toHaveTextContent('Near-sighted');
 		expect(ventana).toHaveTextContent('Traits');
 
-		fireEvent.mouseEnter(opciones[1]);
+		fireEvent.click(opciones[1]);
 
 		expect(ventana).toHaveTextContent(RegistroDeTraits.obtener('near_sighted').descripcion);
 		expect(ventana).toHaveTextContent('-6 Vision');

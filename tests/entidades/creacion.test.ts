@@ -23,7 +23,7 @@ import { comenzarNuevaPartida } from '../../src/utils/partida/nuevaPartida';
 import RNG from '../../src/utils/RNG/RNG';
 import { describirStat, marcaDeCambio } from '../../src/vistas/gamescreen/utils/describirStat';
 
-/** La creación de personaje sin interfaz (spec `specs/archivo/creacion-de-personaje.md`, puntos 2, 3 y 4). */
+/** La creación de personaje sin interfaz (spec `specs/archivo/28-creacion-de-personaje.md`, puntos 2, 3 y 4). */
 
 beforeEach(() => {
 	RNG.setSemilla('creación');

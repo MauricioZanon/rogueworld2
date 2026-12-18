@@ -26,7 +26,7 @@ export type ReferenciasDeRecetas = {
 };
 
 /**
- * Valida las recetas (`esquemaReceta`, spec `specs/archivo/recetas-y-crafteo.md`, RCD-2): cada una con su esquema, que los ids no se
+ * Valida las recetas (`esquemaReceta`, spec `specs/archivo/21-recetas-y-crafteo.md`, RCD-2): cada una con su esquema, que los ids no se
  * repitan y sus referencias: el resultado es un item (apilable si sale más de uno) o una feature (de a una), los
  * componentes son items, `cerca` son features y la skill es una de crafteo. Una referencia a una definición que existe
  * pero no pasó su validación no se informa: ya tiene su error. No lanza errores: los devuelve para que
@@ -57,7 +57,7 @@ export function cargarRecetas(archivos: ArchivoDeDatos[], { definiciones, existe
 		};
 
 		const { id, cantidad = 1 } = receta.resultado;
-		// Un terreno se construye (COND-1 de `specs/archivo/construccion-y-muebles.md`), como una feature: de a uno.
+		// Un terreno se construye (COND-1 de `specs/archivo/23-construccion-y-muebles.md`), como una feature: de a uno.
 		const resultado = referida('resultado.id', id, [Tipo.ITEM, Tipo.FEATURE, Tipo.TERRENO], 'un item, una feature ni un terreno');
 		if (resultado?.tipo === Tipo.FEATURE && cantidad > 1) {
 			error('resultado.cantidad', `${ id } es una feature: sale de a una`);

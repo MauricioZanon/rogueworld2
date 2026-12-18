@@ -15,7 +15,7 @@ export const MAXIMO_EN_LA_BARRA = 9;
 export type HechizoDisponible = { hechizo: DatosHechizo, conocido: boolean, pergamino?: Item, cantidad: number };
 
 /**
- * Los hechizos que el actor puede intentar lanzar (PERG-2 de `specs/archivo/mana-y-hechizos.md` y CONH-6 de `specs/archivo/aprender-hechizos.md`):
+ * Los hechizos que el actor puede intentar lanzar (PERG-2 de `specs/archivo/34-mana-y-hechizos.md` y CONH-6 de `specs/archivo/35-aprender-hechizos.md`):
  * primero los que conoce, en el orden de `hechizosConocidos`, y después uno por cada hechizo de los pergaminos de su inventario
  * que no conoce, en el orden del inventario, con la primera pila. La barra de hechizos son los primeros `MAXIMO_EN_LA_BARRA`.
  */

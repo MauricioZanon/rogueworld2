@@ -25,7 +25,7 @@ import { conTodoIluminado } from '../luzDePrueba';
 
 conTodoIluminado();
 
-/** Conocer y aprender recetas, y leer (spec `specs/archivo/aprender-recetas.md`, puntos 2 y 3). En `z = 1`, todo pared salvo lo excavado. */
+/** Conocer y aprender recetas, y leer (spec `specs/archivo/22-aprender-recetas.md`, puntos 2 y 3). En `z = 1`, todo pared salvo lo excavado. */
 
 const SEGUNDO = 1000;
 const INICIALES = [
@@ -115,7 +115,7 @@ describe('practicar enseña (CON-3)', () => {
 
 		expect(conoceReceta(jugador, receta('arrows'))).toBe(true);
 		expect(conoceReceta(jugador, receta('short_bow'))).toBe(false);
-		// El escudo de madera y el carro (MOND-4 de `specs/archivo/monturas-y-carros.md`) también son de carpintería 1.
+		// El escudo de madera y el carro (MOND-4 de `specs/archivo/43-monturas-y-carros.md`) también son de carpintería 1.
 		expect(aprendidas).toHaveLength(1);
 		expect(aprendidas[0].actor).toBe(jugador);
 		expect(aprendidas[0].recetas.map(({ id }) => id)).toEqual(['arrows', 'wooden_cart', 'wooden_shield']);

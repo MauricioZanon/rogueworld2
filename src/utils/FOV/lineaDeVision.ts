@@ -55,7 +55,7 @@ export function linea(desde: PosicionGlobal, hasta: PosicionGlobal): Tile[] {
 }
 
 /**
- * Por dónde vuela un proyectil de `desde` a `hasta` (spec `specs/archivo/ataques-a-distancia.md`, DIS-1): los tiles de la línea
+ * Por dónde vuela un proyectil de `desde` a `hasta` (spec `specs/archivo/13-ataques-a-distancia.md`, DIS-1): los tiles de la línea
  * de Bresenham, sin el de `desde` y con el de `hasta`. Como `hayLineaDeVision`, prueba los dos sentidos: si en el de ida
  * un tile opaco la corta y en el de vuelta no, usa la de vuelta (en el orden de `desde` a `hasta`). Si las dos están
  * cortadas, la de ida (quien la usa ve que está cortada). `null` si están en distintos niveles o son la misma posición.

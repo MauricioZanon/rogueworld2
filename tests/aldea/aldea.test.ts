@@ -17,7 +17,7 @@ import { comenzarNuevaPartida } from '../../src/utils/partida/nuevaPartida';
 import RNG from '../../src/utils/RNG/RNG';
 import { IdEntidad } from '../../src/types/types';
 
-/** La aldea (spec `specs/archivo/aldeas-npc-y-comercio.md`, ALD-1 a ALD-3). */
+/** La aldea (spec `specs/archivo/32-aldeas-npc-y-comercio.md`, ALD-1 a ALD-3). */
 
 const CENTRO: PosicionLocal = { cx: 40, cy: 40, cz: 0, tx: 12, ty: 12 };
 const SEMILLAS = ['a1', 'a2', 'a3', 'a4', 'a5'];

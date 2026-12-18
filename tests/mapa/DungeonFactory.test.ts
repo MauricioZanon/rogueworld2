@@ -160,7 +160,7 @@ describe('DungeonFactory', () => {
 		expect(atajos).toBeGreaterThan(3);
 	});
 
-	describe('formas de las habitaciones (specs/archivo/variantes-de-locaciones.md, punto 1)', () => {
+	describe('formas de las habitaciones (specs/archivo/47-variantes-de-locaciones.md, punto 1)', () => {
 
 		const SEMILLAS = Array.from({ length: 30 }, (_, i) => `formas${ i }`);
 		const ENTRADA = { cx: 0, cy: 0, cz: 0, tx: 12, ty: 12 };

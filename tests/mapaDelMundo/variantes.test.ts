@@ -15,7 +15,7 @@ import RNG from '../../src/utils/RNG/RNG';
 import { CeldaDelMapa, celdasDelMapa, conocimientoDelMapa, describirChunk, leyendaDelMapa } from '../../src/vistas/gamescreen/controllers/controlMapa';
 import { describirActividad } from '../../src/vistas/gamescreen/utils/describirActividad';
 
-/** Qué variantes conoce el jugador y dónde se ve (spec `specs/archivo/variantes-de-locaciones.md`, punto 7). */
+/** Qué variantes conoce el jugador y dónde se ve (spec `specs/archivo/47-variantes-de-locaciones.md`, punto 7). */
 
 let jugador: Actor;
 

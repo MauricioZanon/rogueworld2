@@ -4,7 +4,7 @@ import '../../src/entidades/Definiciones';
 import { RegistroDeBiomas } from '../../src/mapa/biomas/RegistroDeBiomas';
 import { RegistroDeLocaciones } from '../../src/mapa/locaciones/RegistroDeLocaciones';
 
-/** Cómo se ve cada bioma y cada locación en el mapa del mundo (spec `specs/archivo/mapa-del-mundo.md`, punto 1). */
+/** Cómo se ve cada bioma y cada locación en el mapa del mundo (spec `specs/archivo/33-mapa-del-mundo.md`, punto 1). */
 
 /** Los datos del juego con un cambio en un archivo: `cambiar` recibe una copia de sus datos. */
 function cargarCambiando(ruta: string, cambiar: (datos: Record<string, unknown>[]) => void): void {
@@ -56,9 +56,9 @@ describe('el mapa de las locaciones (MAPD-2, MAPD-3)', () => {
 		expect(simbolos).toEqual({
 			abandoned_farm: 'F', hermitage: 'H', cave: 'C', old_dungeon: 'D', graveyard: 'G', abandoned_mine: 'M', bandit_camp: 'B',
 			ruined_tower: 'T', ancient_ruins: 'R', village: 'V', stone_circle: 'O',
-			// Las de las barreras mágicas (BML-3 y BML-4 de `specs/archivo/barreras-magicas.md`).
+			// Las de las barreras mágicas (BML-3 y BML-4 de `specs/archivo/37-barreras-magicas.md`).
 			sunken_ruins: 'S', cursed_mire: 'X',
-			// MAGL-1 de `specs/archivo/contenido-magico.md`.
+			// MAGL-1 de `specs/archivo/38-contenido-magico.md`.
 			arcane_vault: 'A',
 		});
 	});

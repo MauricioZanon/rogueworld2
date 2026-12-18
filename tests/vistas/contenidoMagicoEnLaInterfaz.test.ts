@@ -13,7 +13,7 @@ import { textosDelLanzamiento } from '../../src/vistas/gamescreen/utils/mensajes
 import { RegistroDeHechizos } from '../../src/entidades/magia/RegistroDeHechizos';
 import { actorEn, excavarArea } from '../entidades/AI-states/mapaDePrueba';
 
-/** La interfaz del contenido mágico (spec `specs/archivo/contenido-magico.md`, punto 5). */
+/** La interfaz del contenido mágico (spec `specs/archivo/38-contenido-magico.md`, punto 5). */
 
 beforeEach(() => {
 	EventManager.reiniciar();

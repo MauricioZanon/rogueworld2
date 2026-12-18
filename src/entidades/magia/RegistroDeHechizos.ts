@@ -1,7 +1,7 @@
 import { DatosHechizo } from '../../datos/esquemas/hechizos';
 
 /**
- * Los hechizos de `hechizos.json` (spec `specs/archivo/mana-y-hechizos.md`, HEZD-4), por id y en el orden de los datos, congelados. Los carga
+ * Los hechizos de `hechizos.json` (spec `specs/archivo/34-mana-y-hechizos.md`, HEZD-4), por id y en el orden de los datos, congelados. Los carga
  * `Definiciones.recargar`. No depende de nada más que de los tipos de los datos: así `Definiciones` lo importa sin ciclos
  * (lo que hace un actor con ellos está en `hechizos.ts`).
  */

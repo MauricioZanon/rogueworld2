@@ -20,7 +20,7 @@ const PRIMERA = 'Home';
 const TODAS = 'End';
 
 /**
- * Elegir cuántas unidades de una pila (PILI-2 de `specs/archivo/pilas-de-items.md`): un número entre 1 y `maximo`, con botones
+ * Elegir cuántas unidades de una pila (PILI-2 de `specs/archivo/05-pilas-de-items.md`): un número entre 1 y `maximo`, con botones
  * para restar, sumar y elegir todas, un campo para escribirlo y los botones para aceptar o cancelar. Con el teclado:
  * las flechas suman y restan uno, Inicio va a 1, Fin al máximo, los dígitos escriben el número (el primero reemplaza al
  * que había), Retroceso borra, Enter acepta y Escape cancela. Nunca pasa del máximo; vacío, no se puede aceptar.

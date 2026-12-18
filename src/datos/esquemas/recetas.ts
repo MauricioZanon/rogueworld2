@@ -5,7 +5,7 @@ import { z } from './zod';
 const textoNoVacio = z.string().regex(/\S/, { error: 'no puede estar vacío' });
 
 /**
- * Las categorías de la pantalla de crafteo, en el orden en que se muestran (spec `specs/archivo/recetas-y-crafteo.md`, RCD-1).
+ * Las categorías de la pantalla de crafteo, en el orden en que se muestran (spec `specs/archivo/21-recetas-y-crafteo.md`, RCD-1).
  * Sin dependencias: la vista las nombra (`NOMBRES_DE_CATEGORIAS` en `controllers/controlCrafteo.ts`).
  */
 export const CATEGORIAS_DE_RECETAS = [
@@ -27,7 +27,7 @@ export const esquemaHerramientaDeReceta = z.strictObject({
 });
 
 /**
- * Una receta de `recetas.json` (spec `specs/archivo/recetas-y-crafteo.md`, RCD-1): qué da, qué gasta, qué pide y cuánto tarda. No es
+ * Una receta de `recetas.json` (spec `specs/archivo/21-recetas-y-crafteo.md`, RCD-1): qué da, qué gasta, qué pide y cuánto tarda. No es
  * una definición de entidad: no tiene `tipo` ni hereda. Las referencias (items, features, la skill) las valida
  * `cargarRecetas`.
  */
@@ -40,7 +40,7 @@ export const esquemaReceta = z.strictObject({
 	}),
 	/**
 	 * Lo que da: un item (al inventario), o una feature o un terreno, que se construyen en un tile de al lado (spec
-	 * `specs/archivo/construccion-y-muebles.md`, COND-1).
+	 * `specs/archivo/23-construccion-y-muebles.md`, COND-1).
 	 */
 	resultado: esquemaCantidadDeReceta,
 	/**
@@ -61,7 +61,7 @@ export const esquemaReceta = z.strictObject({
 	/** El nivel mínimo de la skill para hacerla (0 por defecto). */
 	nivel: z.number().int().min(0).optional(),
 	/**
-	 * El nivel de su skill con el que se aprende practicando (spec `specs/archivo/aprender-recetas.md`, APD-2): al llegar a él, el
+	 * El nivel de su skill con el que se aprende practicando (spec `specs/archivo/22-aprender-recetas.md`, APD-2): al llegar a él, el
 	 * actor la conoce. Sin el campo, la práctica no la enseña.
 	 */
 	conPractica: z.number().int().min(1).optional(),

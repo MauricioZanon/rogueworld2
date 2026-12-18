@@ -12,7 +12,7 @@ import { motivoSinHerramienta, nivelDeCualidad } from '../herramientas';
 import { Obtenido, entregar } from '../recoleccion';
 
 /**
- * Desarmar (spec `specs/archivo/construccion-y-muebles.md`, punto 3): un terreno o una feature con `desarmar` (un muro, una puerta, un
+ * Desarmar (spec `specs/archivo/23-construccion-y-muebles.md`, punto 3): un terreno o una feature con `desarmar` (un muro, una puerta, un
  * mueble) se desarma en el propio tile o en uno al lado, con la herramienta que pide: queda en lo que dicen los datos y
  * devuelve parte de los materiales. El tiempo lo pasa la actividad `desarmar` (`actividades/desarmar.ts`).
  */

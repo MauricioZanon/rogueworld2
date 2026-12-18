@@ -8,7 +8,7 @@ import { EventManager } from '../../src/utils/event-manager/eventManager';
 import { Eventos } from '../../src/utils/eventos/Eventos';
 import RNG from '../../src/utils/RNG/RNG';
 
-/** La bóveda arcana (spec `specs/archivo/contenido-magico.md`, punto 4). */
+/** La bóveda arcana (spec `specs/archivo/38-contenido-magico.md`, punto 4). */
 
 const CENTRO: PosicionLocal = { cx: 60, cy: 60, cz: 0, tx: 12, ty: 12 };
 const SEMILLAS = ['v1', 'v2', 'v3', 'v4', 'v5'];

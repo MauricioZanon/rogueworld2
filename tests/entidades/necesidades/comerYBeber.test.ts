@@ -23,7 +23,7 @@ import { conTodoIluminado } from '../../luzDePrueba';
 
 conTodoIluminado();
 
-/** Comer y beber (spec `specs/archivo/necesidades.md`, punto 3). */
+/** Comer y beber (spec `specs/archivo/15-necesidades.md`, punto 3). */
 
 const MINUTO = 60_000;
 

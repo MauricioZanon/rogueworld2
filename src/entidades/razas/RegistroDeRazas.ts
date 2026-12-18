@@ -1,7 +1,7 @@
 import { DatosRaza } from '../../datos/esquemas/razas';
 
 /**
- * Las razas de `razas.json`, por id y en orden, congeladas (spec `specs/archivo/razas.md`, RAD-3). Las carga `Definiciones.recargar`.
+ * Las razas de `razas.json`, por id y en orden, congeladas (spec `specs/archivo/26-razas.md`, RAD-3). Las carga `Definiciones.recargar`.
  * No depende de nada más que de los tipos de los datos: así `Definiciones`, `Stats` y `Facciones` lo importan sin
  * ciclos (lo que la raza le hace a un actor está en `razas.ts`).
  */

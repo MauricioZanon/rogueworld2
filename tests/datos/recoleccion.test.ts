@@ -7,7 +7,7 @@ import { experienciaParaNivel } from '../../src/entidades/skills/niveles';
 import { Stats } from '../../src/entidades/stats/stats';
 import { EventManager } from '../../src/utils/event-manager/eventManager';
 
-/** Los datos de las herramientas y los recursos (spec `specs/archivo/herramientas-y-recoleccion.md`, punto 1). */
+/** Los datos de las herramientas y los recursos (spec `specs/archivo/17-herramientas-y-recoleccion.md`, punto 1). */
 
 const RENDER = { simbolo: 'x', colorSimbolo: '#ffffff' };
 

@@ -13,7 +13,7 @@ import { puedeVer } from '../utils/FOV/FOV';
 export const LO_DESPERTO_UN_RUIDO = 'a loud noise woke you up';
 
 /**
- * Un ruido fuerte en el tile (spec `specs/archivo/cerraduras-y-barreras.md`, ROM-4): forzar una cerradura con una pata de cabra, romper
+ * Un ruido fuerte en el tile (spec `specs/archivo/20-cerraduras-y-barreras.md`, ROM-4): forzar una cerradura con una pata de cabra, romper
  * una puerta. Los NPC activos (los de la cola) de ese nivel a `radio` tiles o menos que están en `idle` o `searching`
  * y no son quien lo hizo, ni sus aliados, ni animales, van a ver qué pasó: pasan a `combat` con `ultimaPosicionVista`
  * en el tile, sin actuar ahora (como con un aviso: si no encuentran a nadie, buscan ahí). Al jugador que duerme a esa
@@ -38,7 +38,7 @@ export function hacerRuido(tile: Tile, radio: number, actor?: Entidad): void {
 }
 
 /**
- * Un ruido leve del jugador en el tile (SIGR-1 de `specs/archivo/sigilo.md`): sus pasos sin andar sigiloso o un ataque. Los NPC activos de
+ * Un ruido leve del jugador en el tile (SIGR-1 de `specs/archivo/39-sigilo.md`): sus pasos sin andar sigiloso o un ataque. Los NPC activos de
  * ese nivel a `radio` tiles o menos que vigilan al jugador, no son presas y no lo ven suman sospecha (`oirAlJugador`: nunca lo
  * descubren por un ruido) y, si llegan al umbral, van a investigar el tile. No despierta a nadie. Emite `ruido` con `leve`.
  * Con otro actor, no hace nada: solo se esconde el jugador.

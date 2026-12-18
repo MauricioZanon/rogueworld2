@@ -26,7 +26,7 @@ import { Tiempo } from '../../../src/utils/tiempo/Tiempo';
 import { conTodoIluminado } from '../../luzDePrueba';
 import { actorEn, excavarArea, tile } from '../AI-states/mapaDePrueba';
 
-/** Lanzar hechizos (spec `specs/archivo/mana-y-hechizos.md`, punto 3) y la barra de hechizos (PERG-2). */
+/** Lanzar hechizos (spec `specs/archivo/34-mana-y-hechizos.md`, punto 3) y la barra de hechizos (PERG-2). */
 
 conTodoIluminado();
 

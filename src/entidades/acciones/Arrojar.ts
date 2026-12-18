@@ -11,11 +11,11 @@ import { IDS_SKILLS } from '../skills/RegistroDeSkills';
 import { golpear } from './golpear';
 
 /**
- * El actor arroja una unidad del item de su inventario al tile (spec `specs/archivo/ataques-a-distancia.md`, DIS-7). Si hay un
+ * El actor arroja una unidad del item de su inventario al tile (spec `specs/archivo/13-ataques-a-distancia.md`, DIS-7). Si hay un
  * actor, lo ataca (con la vista del ataque arrojado: la skill de arrojar y la fuerza; ver `golpear`); si no, la unidad
  * cae sin tirar dados. La unidad queda arriba de la pila del tile y se avisa con `arrojar`. Devuelve `false` (no consume
  * el turno ni gasta nada) si no puede (`motivoParaNoArrojar`). Cuesta un turno normal. A un desprevenido, ignora su esquiva
- * (SIGT-2 de `specs/archivo/sigilo.md`). `dados` reemplaza las tiradas
+ * (SIGT-2 de `specs/archivo/39-sigilo.md`). `dados` reemplaza las tiradas
  * del `RNG` en los tests.
  */
 export default (actor: Entidad, item: Item, tile: Tile, dados?: Dados): boolean => {

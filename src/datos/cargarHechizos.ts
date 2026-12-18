@@ -24,7 +24,7 @@ export type ReferenciasDeHechizos = {
 };
 
 /**
- * Valida los hechizos (`esquemaHechizo`, spec `specs/archivo/mana-y-hechizos.md`, HEZD-4): cada uno con su esquema, que los ids no se
+ * Valida los hechizos (`esquemaHechizo`, spec `specs/archivo/34-mana-y-hechizos.md`, HEZD-4): cada uno con su esquema, que los ids no se
  * repitan y sus referencias: la escuela es una skill de `hechizo`, los efectos existen y los terrenos de `transforma` son
  * terrenos. No lanza errores: los devuelve para que `cargarDefiniciones` los informe junto a los de las definiciones.
  */

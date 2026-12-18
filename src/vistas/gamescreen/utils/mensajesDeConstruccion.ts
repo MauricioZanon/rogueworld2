@@ -6,7 +6,7 @@ import { MensajeConsola } from './MensajeConsola';
 import { enumerar } from './mensajesDeRecoleccion';
 
 /**
- * Publica en la consola lo que desarma el jugador (`specs/archivo/construccion-y-muebles.md`): `You take apart the straw
+ * Publica en la consola lo que desarma el jugador (`specs/archivo/23-construccion-y-muebles.md`): `You take apart the straw
  * bed: a log.` y, si algo no le entró, dónde quedó. Lo construido ya lo avisa `mensajesDeCrafteo`. Devuelve la función
  * que deja de escuchar (pensada para el `useEffect` de la pantalla de juego).
  */

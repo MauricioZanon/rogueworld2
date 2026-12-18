@@ -36,7 +36,7 @@ import { conTodoIluminado } from '../luzDePrueba';
 conTodoIluminado();
 
 /**
- * Construir y desarmar en la interfaz (spec `specs/archivo/construccion-y-muebles.md`, punto 6). En `z = 1`, todo pared salvo lo
+ * Construir y desarmar en la interfaz (spec `specs/archivo/23-construccion-y-muebles.md`, punto 6). En `z = 1`, todo pared salvo lo
  * excavado: el jugador está en (4, 4) y solo (3, 4) y (5, 4) quedan libres a su lado.
  */
 

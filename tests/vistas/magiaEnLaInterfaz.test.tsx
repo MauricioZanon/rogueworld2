@@ -34,7 +34,7 @@ import { conTodoIluminado } from '../luzDePrueba';
 
 conTodoIluminado();
 
-/** La interfaz de la magia (spec `specs/archivo/mana-y-hechizos.md`, punto 5). */
+/** La interfaz de la magia (spec `specs/archivo/34-mana-y-hechizos.md`, punto 5). */
 
 function tile(x: number, y: number): Tile {
 	return Mapa.obtenerTile(obtenerLocal({ x, y, z: 1 }));

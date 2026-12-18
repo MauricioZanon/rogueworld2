@@ -73,7 +73,7 @@ export default abstract class RNG {
 	}
 
 	/**
-	 * Corre `accion` con una secuencia aparte, derivada de la semilla y de `clave` (spec `specs/archivo/locaciones-procedurales.md`, LOCG-1): lo
+	 * Corre `accion` con una secuencia aparte, derivada de la semilla y de `clave` (spec `specs/archivo/30-locaciones-procedurales.md`, LOCG-1): lo
 	 * que pide al `RNG` depende solo de eso, no de cuántos números se pidieron antes. Al terminar (aunque lance un error), la
 	 * secuencia principal sigue donde estaba. No cambia el ruido ni `getAleatorioDePosicion`. Las locaciones se construyen así.
 	 */
@@ -100,7 +100,7 @@ export default abstract class RNG {
 
 	/**
 	 * Un ruido 2D suave, entre 0 y 1, de frecuencia 1 (quien lo pide escala las coordenadas): el clima de los biomas (spec
-	 * `specs/archivo/biomas.md`, BIOC-1). Por omisión, de `OCTAVAS_DEL_RUIDO_SUAVE` octavas con persistencia 0,5; menos
+	 * `specs/archivo/29-biomas.md`, BIOC-1). Por omisión, de `OCTAVAS_DEL_RUIDO_SUAVE` octavas con persistencia 0,5; menos
 	 * octavas o menos persistencia dan un ruido con menos detalle chico. Cada `canal` tiene su propio generador, derivado de la
 	 * semilla, así que no consume números de la secuencia ni cambia `getNoise`.
 	 */

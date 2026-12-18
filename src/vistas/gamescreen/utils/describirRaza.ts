@@ -22,8 +22,8 @@ const ACTITUDES: Record<Actitud, (faccion: string) => string> = {
 };
 
 /**
- * Lo que cambia la raza (RAI-2 de `specs/archivo/razas.md`), una línea por cosa y en el orden de los datos: los stats
- * (`+2 Constitution`), sus traits innatos (`Innate: dark sight.`, TRI-2 de `specs/archivo/traits.md`), las skills con que empieza, el
+ * Lo que cambia la raza (RAI-2 de `specs/archivo/26-razas.md`), una línea por cosa y en el orden de los datos: los stats
+ * (`+2 Constitution`), sus traits innatos (`Innate: dark sight.`, TRI-2 de `specs/archivo/27-traits.md`), las skills con que empieza, el
  * ritmo de las necesidades y cómo la tratan las facciones. Lo usan la ventana de partida nueva y la pantalla del personaje.
  */
 export function describirRaza(raza: DatosRaza): string[] {

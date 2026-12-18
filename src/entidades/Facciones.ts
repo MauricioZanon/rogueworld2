@@ -112,7 +112,7 @@ function relacionDeLaRaza(actor: Entidad, faccion?: string): number | undefined 
 
 /**
  * Si los dos actores son hostiles entre sí: por su relación o porque uno provocó al otro (lo atacó sin ser su
- * enemigo y el atacado todavía lo recuerda, CAZ-3 de `specs/archivo/fauna-y-caza.md`). Un actor no es enemigo de sí mismo.
+ * enemigo y el atacado todavía lo recuerda, CAZ-3 de `specs/archivo/18-fauna-y-caza.md`). Un actor no es enemigo de sí mismo.
  */
 export function sonEnemigos(a: Entidad, b: Entidad): boolean {
 	if (a === b) return false;

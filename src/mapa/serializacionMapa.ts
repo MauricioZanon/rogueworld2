@@ -10,7 +10,7 @@ import Tile from './Tile';
 
 /**
  * Un tile guardado: su posición en el chunk y solo lo que difiere de lo que genera la semilla (EST-2 de
- * `specs/archivo/guardar-y-cargar.md`). `feature: null` es una feature generada que se quitó.
+ * `specs/archivo/08-guardar-y-cargar.md`). `feature: null` es una feature generada que se quitó.
  */
 export type TileSerializado = {
 	tx: number,

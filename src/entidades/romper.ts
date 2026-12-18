@@ -11,7 +11,7 @@ import { hacerRuido } from './ruido';
 import { Stats } from './stats/stats';
 
 /**
- * Romper un terreno a golpes (spec `specs/archivo/cerraduras-y-barreras.md`, punto 4): las puertas y la pared de madera. El jugador
+ * Romper un terreno a golpes (spec `specs/archivo/20-cerraduras-y-barreras.md`, punto 4): las puertas y la pared de madera. El jugador
  * lo hace con la actividad `romper` (`actividades/romper.ts`); los NPC que rompen puertas, de a un golpe por turno con
  * `Acciones.golpearPuerta`. Acá están las reglas y lo que pasa al romperse. Sin dependencias de `Acciones`.
  */

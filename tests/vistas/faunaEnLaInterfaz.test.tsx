@@ -27,7 +27,7 @@ import { yaLoDescubrio } from '../sigiloDePrueba';
 
 conTodoIluminado();
 
-/** La fauna y la caza en la interfaz (spec `specs/archivo/fauna-y-caza.md`, punto 6). En `z = 1`, todo pared salvo lo excavado. */
+/** La fauna y la caza en la interfaz (spec `specs/archivo/18-fauna-y-caza.md`, punto 6). En `z = 1`, todo pared salvo lo excavado. */
 
 function tile(x: number, y: number): Tile {
 	return Mapa.obtenerTile(obtenerLocal({ x, y, z: 1 }));

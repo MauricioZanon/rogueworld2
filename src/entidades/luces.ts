@@ -11,7 +11,7 @@ import type Item from './Item';
 import { Stats } from './stats/stats';
 
 /**
- * Las luces que se llevan (spec `specs/archivo/luz-y-fuego.md`, punto 3): la antorcha, el farol. Dan luz encendidas y equipadas,
+ * Las luces que se llevan (spec `specs/archivo/16-luz-y-fuego.md`, punto 3): la antorcha, el farol. Dan luz encendidas y equipadas,
  * en la mano secundaria (ver `equipo.ts`), y se gastan con el reloj de su portador. Un item encendido solo puede estar
  * equipado: al quitárselo, se apaga (`sacarEquipo`). Estas funciones cambian el estado sin costo; las acciones
  * (`Acciones.encender`, `apagar`, `recargar`) las usan.
@@ -27,7 +27,7 @@ export function luzEncendida(actor: Entidad): Item | undefined {
 
 /**
  * Hasta cuántos tiles ilumina el actor: lo más grande entre la luz encendida que lleva y la de sus efectos (la luz mágica, HEZ-7 de
- * `specs/archivo/mana-y-hechizos.md`); 0 si no da luz.
+ * `specs/archivo/34-mana-y-hechizos.md`); 0 si no da luz.
  */
 export function radioDeLuz(actor: Entidad): number {
 	return Math.max((luzEncendida(actor)?.luzComp as DatosLuzItem | undefined)?.radio ?? 0, radioDeLuzDeEfectos(actor));
@@ -112,7 +112,7 @@ export function encenderLuz(actor: Entidad, item: Item): { quitados: Item[]; rec
 export type AlternarLuz = { accion: 'apagar' | 'encender'; item: Item; motivo?: undefined } | { accion: 'ninguna'; motivo: string };
 
 /**
- * Qué hace el comando de la luz (LUZI-2 de `specs/archivo/luz-y-fuego.md`): apaga la luz encendida que tiene puesta; si no,
+ * Qué hace el comando de la luz (LUZI-2 de `specs/archivo/16-luz-y-fuego.md`): apaga la luz encendida que tiene puesta; si no,
  * enciende la que tiene puesta o, si no, la primera del inventario que pueda encender. Si no puede, el motivo de la
  * luz que tiene puesta o de la primera del inventario, o que no tiene ninguna.
  */

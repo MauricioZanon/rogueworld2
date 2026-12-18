@@ -20,7 +20,7 @@ import { EventManager } from '../../src/utils/event-manager/eventManager';
 import { Eventos } from '../../src/utils/eventos/Eventos';
 import RNG from '../../src/utils/RNG/RNG';
 
-/** Lo que construye cada fábrica (spec `specs/archivo/locaciones-procedurales.md`, puntos 4 y 5). */
+/** Lo que construye cada fábrica (spec `specs/archivo/30-locaciones-procedurales.md`, puntos 4 y 5). */
 
 /** Lejos del inicio y de las locaciones fijas. */
 const CENTRO: PosicionLocal = { cx: 40, cy: 40, cz: 0, tx: 12, ty: 12 };
@@ -132,7 +132,7 @@ describe('cada fábrica (LOCG-4, LOCN)', () => {
 		});
 	});
 
-	test('ermita | solo el ermitaño, que no es hostil (CNH-5 de specs/archivo/aprender-hechizos.md)', () => {
+	test('ermita | solo el ermitaño, que no es hostil (CNH-5 de specs/archivo/35-aprender-hechizos.md)', () => {
 		SEMILLAS.forEach((semilla) => {
 			mundo(semilla);
 			FABRICAS.ermita(contexto(5));
@@ -145,7 +145,7 @@ describe('cada fábrica (LOCG-4, LOCN)', () => {
 
 describe('la cueva, el dungeon y el cementerio con el nivel (LOCF-1)', () => {
 
-	// Los de la cueva salen de los datos (VARD-0 de `specs/archivo/variantes-de-locaciones.md`): ver `cambiosDeVariantes.test.ts`.
+	// Los de la cueva salen de los datos (VARD-0 de `specs/archivo/47-variantes-de-locaciones.md`): ver `cambiosDeVariantes.test.ts`.
 	test('una cueva | la fábrica no pone a nadie, con ningún nivel', () => {
 		[1, 3].forEach((nivel) => {
 			mundo('cueva');
@@ -323,7 +323,7 @@ describe('la torre en ruinas (LOCN-7)', () => {
 
 describe('las ruinas antiguas (LOCN-8)', () => {
 
-	// Los rastrillos están sellados (BML-1 y BMS-5 de `specs/archivo/barreras-magicas.md`): con los sellos rotos, la palanca los levanta.
+	// Los rastrillos están sellados (BML-1 y BMS-5 de `specs/archivo/37-barreras-magicas.md`): con los sellos rotos, la palanca los levanta.
 	test.each(SEMILLAS)('semilla %s | con los sellos rotos, la palanca levanta los rastrillos de la cámara, que tiene sarcófagos con botín', (semilla) => {
 		mundo(semilla);
 		const ruinas = new RuinasFactory(contexto(3));

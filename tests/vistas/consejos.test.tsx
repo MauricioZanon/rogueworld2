@@ -28,7 +28,7 @@ import { CONSEJOS, Consejos, comandosDelTexto, escucharConsejos } from '../../sr
 import { IDS_CONSEJOS } from '../../src/vistas/gamescreen/utils/idsDeConsejos';
 import { conTodoIluminado } from '../luzDePrueba';
 
-/** Los consejos de primera vez (spec `specs/archivo/ayuda-en-el-juego.md`, sección 4). */
+/** Los consejos de primera vez (spec `specs/archivo/25-ayuda-en-el-juego.md`, sección 4). */
 
 conTodoIluminado();
 

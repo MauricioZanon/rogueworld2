@@ -29,7 +29,7 @@ type Opciones = {
 };
 
 /**
- * Lo que se sabe de un hechizo (HEZI-3 de `specs/archivo/mana-y-hechizos.md`, APHI-2 de `specs/archivo/aprender-hechizos.md`): qué hace, la escuela
+ * Lo que se sabe de un hechizo (HEZI-3 de `specs/archivo/34-mana-y-hechizos.md`, APHI-2 de `specs/archivo/35-aprender-hechizos.md`): qué hace, la escuela
  * (con el nivel del lanzador), a qué apunta, el daño y la curación con la potencia del lanzador, el costo, la chance del lanzador, lo
  * que pasa si falla, el nivel que pide para aprenderlo y, de un pergamino, que se deshace. Sin lanzador, sin la chance ni la potencia.
  */

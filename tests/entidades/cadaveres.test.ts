@@ -23,7 +23,7 @@ import { actorEn, excavarArea, tile } from './AI-states/mapaDePrueba';
 
 conTodoIluminado();
 
-/** Los cadáveres y carnear (spec `specs/archivo/fauna-y-caza.md`, punto 2). En `z = 1`, todo pared salvo lo excavado. */
+/** Los cadáveres y carnear (spec `specs/archivo/18-fauna-y-caza.md`, punto 2). En `z = 1`, todo pared salvo lo excavado. */
 
 function darle(id: IdEntidad, cantidad = 1): Item {
 	return agregarAlInventario(jugador, EntidadFactory.crearItem(id, cantidad));

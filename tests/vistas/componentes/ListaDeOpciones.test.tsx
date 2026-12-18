@@ -83,11 +83,14 @@ describe('ListaDeOpciones (VENT-1)', () => {
 		expect(resaltada()).toMatch(/Pan/);
 	});
 
-	test('la resaltada sigue al mouse', () => {
+	test('pasar el mouse | no la resalta; un clic sí', () => {
 		renderizar();
 
 		fireEvent.mouseEnter(screen.getByRole('option', { name: /Hueso/ }));
+		fireEvent.mouseOver(screen.getByRole('option', { name: /Hueso/ }));
+		expect(resaltada()).toMatch(/Pan/);
 
+		fireEvent.click(screen.getByRole('option', { name: /Hueso/ }));
 		expect(resaltada()).toMatch(/Hueso/);
 	});
 
@@ -172,7 +175,7 @@ describe('el detalle al lado de la lista', () => {
 		expect(container.querySelector('.lista-detalle')).not.toBeNull();
 		expect(container.querySelector('.lista-detalle')).toHaveTextContent('');
 
-		fireEvent.mouseEnter(screen.getByRole('option', { name: 'Esquiva' }));
+		fireEvent.click(screen.getByRole('option', { name: 'Esquiva' }));
 
 		expect(container.querySelector('.lista-detalle')).toHaveTextContent('Te aparta de los golpes.Esquiva 10: DEX 10');
 	});

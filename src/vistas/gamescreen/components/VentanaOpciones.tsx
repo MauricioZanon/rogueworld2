@@ -163,7 +163,7 @@ const REPETIR_CONSEJOS: Tecla = 'r';
 type PropsConsejos = { activos: boolean; alCambiar: () => void; vistos: number; alOlvidar: () => void };
 
 /**
- * La sección Consejos (CONS-4 de `specs/archivo/ayuda-en-el-juego.md`): si se muestran los consejos de primera vez (`Show tips`) y
+ * La sección Consejos (CONS-4 de `specs/archivo/25-ayuda-en-el-juego.md`): si se muestran los consejos de primera vez (`Show tips`) y
  * volver a mostrarlos todos (`Show all tips again`), con un botón cada uno.
  */
 function SeccionConsejos({ activos, alCambiar, vistos, alOlvidar }: PropsConsejos): React.JSX.Element {

@@ -8,7 +8,7 @@ import { recetaDelTrasfondo } from '../trasfondos/trasfondos';
 import { RegistroDeRecetas } from './RegistroDeRecetas';
 
 /**
- * Qué recetas conoce un actor y cómo aprende otras (spec `specs/archivo/aprender-recetas.md`, punto 2). Conoce las iniciales de su
+ * Qué recetas conoce un actor y cómo aprende otras (spec `specs/archivo/22-aprender-recetas.md`, punto 2). Conoce las iniciales de su
  * definición (`recetasIniciales`), las de su trasfondo, las que aprendió (`recetasAprendidas`, el único estado) y las que enseña la práctica
  * de una skill que ya alcanzó (`conPractica`). No depende de `Skills` (que lo llama al subir de nivel): lee el nivel con
  * `niveles.ts`.
@@ -18,7 +18,7 @@ function nivelDe(actor: Entidad, skill: string): number {
 	return nivelDeExperiencia(actor.skills?.[skill] ?? 0);
 }
 
-/** Si la conoce por sus datos, por su trasfondo (CRP-4 de `specs/archivo/creacion-de-personaje.md`) o porque la aprendió, sin contar la práctica. */
+/** Si la conoce por sus datos, por su trasfondo (CRP-4 de `specs/archivo/28-creacion-de-personaje.md`) o porque la aprendió, sin contar la práctica. */
 function conoceSinPractica(actor: Entidad, id: string): boolean {
 	return !!actor.recetasIniciales?.includes(id) || recetaDelTrasfondo(actor, id) || !!actor.recetasAprendidas?.includes(id);
 }
@@ -36,7 +36,7 @@ export function recetasConocidas(actor: Entidad): DatosReceta[] {
 
 /**
  * Le enseña las recetas que no conocía (CON-2): las agrega a `recetasAprendidas`, en ese orden, y emite `aprenderRecetas`
- * (con el `libro`, si las aprendió leyendo, o el `maestro`, si se las enseñó uno: MAE-2 de `specs/archivo/aldeas-npc-y-comercio.md`) si aprendió alguna. Devuelve las nuevas. Lanza `Receta desconocida` con un id
+ * (con el `libro`, si las aprendió leyendo, o el `maestro`, si se las enseñó uno: MAE-2 de `specs/archivo/32-aldeas-npc-y-comercio.md`) si aprendió alguna. Devuelve las nuevas. Lanza `Receta desconocida` con un id
  * que no existe.
  */
 export function aprenderRecetas(actor: Entidad, ids: readonly string[], libro?: Item, maestro?: Entidad): DatosReceta[] {

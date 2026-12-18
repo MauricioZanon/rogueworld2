@@ -4,7 +4,7 @@ import { contenidoNatural } from '../../src/mapa/builder/ChunkFactory';
 import { obtenerLocal } from '../../src/mapa/Posicion';
 import RNG from '../../src/utils/RNG/RNG';
 
-/** El terreno y los recursos de cada bioma (spec `specs/archivo/biomas.md`, punto 3). */
+/** El terreno y los recursos de cada bioma (spec `specs/archivo/29-biomas.md`, punto 3). */
 
 type Conteo = { tiles: number; terrenos: Map<string, number>; features: Map<string, number> };
 

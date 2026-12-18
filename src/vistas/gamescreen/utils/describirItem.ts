@@ -26,10 +26,10 @@ const MS_POR_MINUTO = 60 * MS_POR_SEGUNDO;
 const MS_POR_DIA = 24 * 60 * MS_POR_MINUTO;
 
 /**
- * Lo que es el item y lo que hace, en lenguaje simple y una frase por línea (spec `specs/archivo/usar-items.md`, USOI-4): lo que
+ * Lo que es el item y lo que hace, en lenguaje simple y una frase por línea (spec `specs/archivo/11-usar-items.md`, USOI-4): lo que
  * hace al usarse (`Cura 20 de vida.`, `Quita: envenenado.`, `Te deja saciado 2 min: ...`), si es un arma o se lleva
  * puesto, los modificadores que da, la habilidad con que se usa y el peso. El inventario lo muestra al resaltar el item: es su "examinar".
- * Si se lee, qué enseña, marcando lo que el `lector` (por defecto, el jugador) ya sabe (API-3 de `specs/archivo/aprender-recetas.md`).
+ * Si se lee, qué enseña, marcando lo que el `lector` (por defecto, el jugador) ya sabe (API-3 de `specs/archivo/22-aprender-recetas.md`).
  * Es lo de su definición (`describirDefinicionDeItem`) más lo propio de la instancia: la cantidad, la carga de una luz, la
  * frescura y lo que vale.
  */
@@ -39,7 +39,7 @@ export function describirItem(item: Item, lector: Entidad | null = useStore.getS
 
 /**
  * Lo que dice la definición del item, sin nada que dependa del estado de una instancia (ENCV-1 de
- * `specs/archivo/ayuda-en-el-juego.md`, para la enciclopedia): lo que hace, si es arma o armadura, los modificadores, la skill, el
+ * `specs/archivo/25-ayuda-en-el-juego.md`, para la enciclopedia): lo que hace, si es arma o armadura, los modificadores, la skill, el
  * peso de una unidad y qué enseña si se lee.
  */
 export function describirDefinicionDeItem(definicion: Entidad, lector: Entidad | null = useStore.getState().player): string[] {
@@ -56,7 +56,7 @@ function lineasDelItem(item: Entidad, lector: Entidad | null, instancia?: Item):
 		lineas.push(...describirLectura(item, lector));
 	}
 	if (item.pergaminoComp) {
-		// HEZI-5 de `specs/archivo/mana-y-hechizos.md`.
+		// HEZI-5 de `specs/archivo/34-mana-y-hechizos.md`.
 		const hechizo = RegistroDeHechizos.obtener(item.pergaminoComp.hechizo);
 		lineas.push(`Spell scroll: ${ hechizo.nombre } (${ nombreDeLaEscuela(hechizo) }).`);
 		const conocido = !!lector && conoceHechizo(lector, hechizo.id);
@@ -78,13 +78,13 @@ function lineasDelItem(item: Entidad, lector: Entidad | null, instancia?: Item):
 		if (item.armaduraComp.armadura) {
 			lineas.push(`Armor +${ item.armaduraComp.armadura }.`);
 		}
-		// CLII-3 de `specs/archivo/clima-y-temperatura.md`.
+		// CLII-3 de `specs/archivo/31-clima-y-temperatura.md`.
 		if (item.armaduraComp.abrigo) {
 			const abrigo = item.armaduraComp.abrigo;
 			lineas.push(`Warmth ${ abrigo > 0 ? '+' : '' }${ abrigo }.`);
 		}
 		lineas.push(...(item.armaduraComp.modificadores ?? []).map(describirModificador));
-		// SIGC-1 de `specs/archivo/sigilo.md`: una armadura que baja el sigilo.
+		// SIGC-1 de `specs/archivo/39-sigilo.md`: una armadura que baja el sigilo.
 		if (item.armaduraComp.modificadores?.some(({ stat, valor }) => stat === 'sigilo' && valor < 0)) {
 			lineas.push('Noisy: easier to notice.');
 		}
@@ -113,7 +113,7 @@ function lineasDelItem(item: Entidad, lector: Entidad | null, instancia?: Item):
 	const frescura = describirFrescura(instancia);
 	if (frescura) lineas.push(frescura);
 	lineas.push(describirPeso(instancia));
-	// Lo que vale (ALDI-6 de `specs/archivo/aldeas-npc-y-comercio.md`): por unidad; lo podrido no vale nada.
+	// Lo que vale (ALDI-6 de `specs/archivo/32-aldeas-npc-y-comercio.md`): por unidad; lo podrido no vale nada.
 	const valor = valorDe(instancia);
 	if (valor > 0 && !esMoneda(instancia)) lineas.push(`Value: ${ valor } ${ valor === 1 ? 'coin' : 'coins' }${ instancia.cantidad > 1 ? ' each' : '' }.`);
 	return lineas;
@@ -139,7 +139,7 @@ function describirLectura(item: Entidad, lector: Entidad | null): string[] {
 }
 
 /**
- * Un hechizo que enseña un grimorio (APHI-3 de `specs/archivo/aprender-hechizos.md`), marcando si el lector lo conoce o le falta el nivel para
+ * Un hechizo que enseña un grimorio (APHI-3 de `specs/archivo/35-aprender-hechizos.md`), marcando si el lector lo conoce o le falta el nivel para
  * aprenderlo: `light (known)`, `frost blast (needs elements 1)`.
  */
 export function textoDelHechizoQueEnsena(id: string, lector: Entidad | null): string {
@@ -162,7 +162,7 @@ function textoDelEstudio(item: Entidad, hechizo: DatosHechizo, lector: Entidad |
 }
 
 /**
- * Para qué sirve como herramienta (RECI-5 de `specs/archivo/herramientas-y-recoleccion.md`), con el verbo y el nivel de cada
+ * Para qué sirve como herramienta (RECI-5 de `specs/archivo/17-herramientas-y-recoleccion.md`), con el verbo y el nivel de cada
  * cualidad, de mayor a menor nivel: `Tool: chop 2, cut 1.`.
  */
 function describirCualidades(datos: DatosCualidades): string {
@@ -172,7 +172,7 @@ function describirCualidades(datos: DatosCualidades): string {
 }
 
 /**
- * Lo que ilumina y cuánto dura (LUZI-5 de `specs/archivo/luz-y-fuego.md`): `Light: radius 5, lasts 1 h.`, el combustible que
+ * Lo que ilumina y cuánto dura (LUZI-5 de `specs/archivo/16-luz-y-fuego.md`): `Light: radius 5, lasts 1 h.`, el combustible que
  * le queda a la `instancia` si se usó, con qué se recarga y si prende fuego.
  */
 function describirLuz(luz: DatosLuzItem, instancia?: Item): string[] {
@@ -199,7 +199,7 @@ function nombresDeMunicion(ids: readonly string[]): string {
 	}).join(' or ');
 }
 
-/** Lo que concede mientras está puesto (MAGU-2 de `specs/archivo/contenido-magico.md`): `While worn: water breathing.`. */
+/** Lo que concede mientras está puesto (MAGU-2 de `specs/archivo/38-contenido-magico.md`): `While worn: water breathing.`. */
 function describirConcede(ids: readonly string[] | undefined): string[] {
 	return ids?.length ? [`While worn: ${ ids.map((id) => Efectos.obtener(id).nombre).join(', ') }.`] : [];
 }
@@ -209,7 +209,7 @@ function describirUso(uso: DatosUso): string[] {
 	if (uso.curacion) {
 		lineas.push(`Heals ${ uso.curacion } health.`);
 	}
-	// MAGU-2 de `specs/archivo/contenido-magico.md`.
+	// MAGU-2 de `specs/archivo/38-contenido-magico.md`.
 	if (uso.mana) {
 		lineas.push(`Restores ${ uso.mana } mana.`);
 	}
@@ -221,7 +221,7 @@ function describirUso(uso: DatosUso): string[] {
 		const tiempo = tiempoRestante(duracion === undefined ? undefined : duracion * MS_POR_SEGUNDO);
 		lineas.push(`Effect: ${ nombre }${ tiempo ? ` (${ tiempo })` : '' }: ${ descripcion }`);
 	});
-	// Lo que alivia y cuánto tarda (NECI-4 de `specs/archivo/necesidades.md`): `Satisfies about 5 h of hunger.`, `Takes 1 min to eat.`
+	// Lo que alivia y cuánto tarda (NECI-4 de `specs/archivo/15-necesidades.md`): `Satisfies about 5 h of hunger.`, `Takes 1 min to eat.`
 	Object.entries(uso.alivia ?? {}).forEach(([id, minutos]) => {
 		lineas.push(`Satisfies about ${ tiempoRestante(minutos * MS_POR_MINUTO) } of ${ Necesidades.obtener(id).nombre }.`);
 	});
@@ -232,7 +232,7 @@ function describirUso(uso: DatosUso): string[] {
 }
 
 /**
- * Cuánto le falta para pudrirse (HERI-5 de `specs/archivo/heridas-y-enfermedades.md`): `It will go bad in about 3 days.`, `It's rotten:
+ * Cuánto le falta para pudrirse (HERI-5 de `specs/archivo/19-heridas-y-enfermedades.md`): `It will go bad in about 3 days.`, `It's rotten:
  * eating it will make you sick.`; nada si no es perecedero.
  */
 function describirFrescura(item: Item): string | undefined {

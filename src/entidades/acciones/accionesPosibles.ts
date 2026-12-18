@@ -40,8 +40,8 @@ import { esPeligroso, puedePisar, terrenoDañino } from '../transitabilidad';
 
 /**
  * Lo que el jugador puede intentar sobre un tile. `mirar` es un modo de la vista, `arrojar` necesita que el jugador
- * elija qué (el inventario), `abrirContenedor` abre la pantalla para pasar items (spec `specs/archivo/contenedores.md`, CTN-7)
- * y `hablar`, la conversación (ALDI-1 de `specs/archivo/aldeas-npc-y-comercio.md`): la lógica no los ejecuta.
+ * elija qué (el inventario), `abrirContenedor` abre la pantalla para pasar items (spec `specs/archivo/24-contenedores.md`, CTN-7)
+ * y `hablar`, la conversación (ALDI-1 de `specs/archivo/32-aldeas-npc-y-comercio.md`): la lógica no los ejecuta.
  */
 export type IdAccion =
 	| 'caminar' | 'atacar' | 'disparar' | 'arrojar' | 'abrir' | 'cerrar' | 'recoger' | 'subir' | 'bajar' | 'esperar' | 'descansar' | 'beber'
@@ -60,7 +60,7 @@ export const ACCIONES_SIN_TURNO: readonly IdAccion[] = [
 /**
  * Una acción sobre un tile, con el texto para mostrarla. Si tiene `motivo`, no se puede hacer ahora, y el motivo
  * dice por qué, en una frase para el jugador. Si tiene `aviso`, se puede pero tiene consecuencias que el jugador tiene que
- * confirmar (atacar a un neutral, REP-5 de `specs/archivo/aldeas-npc-y-comercio.md`): nunca es la acción por defecto.
+ * confirmar (atacar a un neutral, REP-5 de `specs/archivo/32-aldeas-npc-y-comercio.md`): nunca es la acción por defecto.
  */
 export type AccionPosible = { id: IdAccion; texto: string; motivo?: string; aviso?: string };
 
@@ -108,13 +108,13 @@ const NO_HAY: Record<IdAccion, AccionPosible> = {
  * solo lo que el actor sabe del tile: de uno que no ve, solo caminar (si lo recuerda) y mirar, para no revelar lo que
  * hay ahí. La usan el clic, el menú contextual, los botones y las teclas, así que nunca se contradicen.
  * - En el tile del actor: recoger, subir, bajar, esperar, descansar, andar sigiloso, en el agua, beber y, si tiene un recurso, recolectarlo
- *   (spec `specs/archivo/herramientas-y-recoleccion.md`, REC-8).
- * - En uno adyacente: atacar, abrir, cerrar, caminar, en el agua, beber (spec `specs/archivo/necesidades.md`, COM-4) y,
- *   si puede arder, prenderle fuego (spec `specs/archivo/luz-y-fuego.md`, FUE-3); si tiene un recurso, recolectarlo (antes de
+ *   (spec `specs/archivo/17-herramientas-y-recoleccion.md`, REC-8).
+ * - En uno adyacente: atacar, abrir, cerrar, caminar, en el agua, beber (spec `specs/archivo/15-necesidades.md`, COM-4) y,
+ *   si puede arder, prenderle fuego (spec `specs/archivo/16-luz-y-fuego.md`, FUE-3); si tiene un recurso, recolectarlo (antes de
  *   prenderle fuego).
  * - En uno más lejano: caminar; lo que pide estar al lado o encima (recoger, beber, recolectar) aparece bloqueado.
  * - En uno con otro actor, a cualquier distancia, después de atacar: disparar (si tiene un arma a distancia en la mano)
- *   y arrojar (spec `specs/archivo/ataques-a-distancia.md`, APU-1). Con un arco y un enemigo lejano, disparar es la acción por
+ *   y arrojar (spec `specs/archivo/13-ataques-a-distancia.md`, APU-1). Con un arco y un enemigo lejano, disparar es la acción por
  *   defecto.
  * - En cualquiera: mirar (al final).
  */
@@ -220,7 +220,7 @@ export function ejecutarAccion(actor: Entidad, tile: Tile, id: IdAccion): boolea
 function enElPropioTile(actor: Entidad, tile: Tile): AccionPosible[] {
 	const acciones: AccionPosible[] = [];
 	const item = tile.itemVisible;
-	// Lo de adentro de un cofre no se recoge sin verlo: se abre (CTN-7 de `specs/archivo/contenedores.md`).
+	// Lo de adentro de un cofre no se recoge sin verlo: se abre (CTN-7 de `specs/archivo/24-contenedores.md`).
 	if (contenedorDe(tile)) {
 		acciones.push(abrirContenedor(actor, tile));
 		acciones.push(...barreras(actor, tile));
@@ -237,7 +237,7 @@ function enElPropioTile(actor: Entidad, tile: Tile): AccionPosible[] {
 	// Después de esperar: el clic sobre uno mismo sigue siendo esperar un turno.
 	acciones.push({ id: 'descansar', texto: NO_HAY.descansar.texto, motivo: Actividades.motivoParaEmpezar(actor, 'descansar') });
 	acciones.push(sigilo(actor));
-	// Montado, desmontar; con un carro, soltarlo (MONI-1 de `specs/archivo/monturas-y-carros.md`).
+	// Montado, desmontar; con un carro, soltarlo (MONI-1 de `specs/archivo/43-monturas-y-carros.md`).
 	if (actor.montando) acciones.push({ ...NO_HAY.desmontar, motivo: motivoParaDesmontar(actor) });
 	const delCarro = tileDelCarro(actor);
 	if (delCarro) acciones.push(soltarCarro(carroDe(delCarro)));
@@ -256,11 +256,11 @@ function enOtroTile(actor: Entidad, tile: Tile, distancia: number): AccionPosibl
 	const acciones: AccionPosible[] = [];
 	if (tile.actor) {
 		const nombre = tile.actor.nombreComp?.nombre ?? tile.actor.id;
-		// La montura propia se monta con el clic (MONI-1 de `specs/archivo/monturas-y-carros.md`).
+		// La montura propia se monta con el clic (MONI-1 de `specs/archivo/43-monturas-y-carros.md`).
 		if (esMontura(tile.actor) && esSuya(tile.actor, actor)) {
 			acciones.push({ id: 'montar', texto: `Ride the ${ nombre }`, motivo: motivoParaMontar(actor, tile.actor) });
 		}
-		// Hablar va antes que atacar: es el clic sobre un aldeano (ALDI-1 de `specs/archivo/aldeas-npc-y-comercio.md`).
+		// Hablar va antes que atacar: es el clic sobre un aldeano (ALDI-1 de `specs/archivo/32-aldeas-npc-y-comercio.md`).
 		if (hablaCon(actor, tile.actor)) {
 			const motivo = motivoParaNoHablar(actor, tile.actor);
 			acciones.push({ id: 'hablar', texto: `Talk to the ${ nombre }`, ...(motivo ? { motivo } : {}) });
@@ -268,7 +268,7 @@ function enOtroTile(actor: Entidad, tile: Tile, distancia: number): AccionPosibl
 		const motivo = adyacente ? motivoParaNoAtacar(actor, tile.actor) : LEJOS;
 		const aviso = avisoDeAtacar(actor, tile.actor);
 		const conAviso = (accion: AccionPosible): AccionPosible => (aviso && !accion.motivo ? { ...accion, aviso } : accion);
-		// Con un desprevenido, el golpe es a traición, y el texto lo dice (SIGI-5 de `specs/archivo/sigilo.md`).
+		// Con un desprevenido, el golpe es a traición, y el texto lo dice (SIGI-5 de `specs/archivo/39-sigilo.md`).
 		const atacarlo = estaDesprevenido(tile.actor, actor) ? 'Sneak attack' : 'Attack';
 		acciones.push(conAviso({ id: 'atacar', texto: `${ atacarlo } the ${ nombre }`, motivo }));
 		if (armaADistancia(actor)) {
@@ -282,7 +282,7 @@ function enOtroTile(actor: Entidad, tile: Tile, distancia: number): AccionPosibl
 	if (tile.terreno?.cerrar) {
 		acciones.push({ ...NO_HAY.cerrar, motivo: adyacente ? motivoParaNoCerrar(actor, tile) : LEJOS });
 	}
-	// Un cofre al lado se abre con el clic, antes de caminar hasta él (CTN-7 de `specs/archivo/contenedores.md`).
+	// Un cofre al lado se abre con el clic, antes de caminar hasta él (CTN-7 de `specs/archivo/24-contenedores.md`).
 	if (contenedorDe(tile)) acciones.push(abrirContenedor(actor, tile));
 	acciones.push(...accionesDelCarro(actor, tile));
 	acciones.push(...barreras(actor, tile));
@@ -311,14 +311,14 @@ function enOtroTile(actor: Entidad, tile: Tile, distancia: number): AccionPosibl
 	return acciones;
 }
 
-/** Empezar o dejar de andar sigiloso (SIGI-1 de `specs/archivo/sigilo.md`): un modo, no consume el turno. */
+/** Empezar o dejar de andar sigiloso (SIGI-1 de `specs/archivo/39-sigilo.md`): un modo, no consume el turno. */
 function sigilo(actor: Entidad): AccionPosible {
 	if (andaSigiloso(actor)) return { id: 'sigilo', texto: 'Stop sneaking' };
 	return { id: 'sigilo', texto: NO_HAY.sigilo.texto, motivo: motivoParaNoAndarSigiloso(actor) };
 }
 
 /**
- * Enganchar el carro del tile o, si es el que arrastra, soltarlo (MONI-1 de `specs/archivo/monturas-y-carros.md`): `Hitch the wooden cart`, con el
+ * Enganchar el carro del tile o, si es el que arrastra, soltarlo (MONI-1 de `specs/archivo/43-monturas-y-carros.md`): `Hitch the wooden cart`, con el
  * motivo si no se puede. Nunca son la acción por defecto: el clic abre el carro.
  */
 function accionesDelCarro(actor: Entidad, tile: Tile): AccionPosible[] {
@@ -347,7 +347,7 @@ function recolectar(actor: Entidad, tile: Tile): AccionPosible[] {
 }
 
 /**
- * Desarmar lo del tile, si se desarma (DES-4 de `specs/archivo/construccion-y-muebles.md`: `Take apart the straw bed`), con el motivo
+ * Desarmar lo del tile, si se desarma (DES-4 de `specs/archivo/23-construccion-y-muebles.md`: `Take apart the straw bed`), con el motivo
  * si no se puede (lejos, sin la herramienta). Empezarlo la pone en curso: sigue en los próximos turnos.
  */
 function desarmar(actor: Entidad, tile: Tile): AccionPosible[] {
@@ -361,7 +361,7 @@ function desarmar(actor: Entidad, tile: Tile): AccionPosible[] {
 }
 
 /**
- * Meditar en el santuario del tile, si tiene uno (SAN-4 de `specs/archivo/aprender-hechizos.md`: `Meditate at the shrine of flame`), con el
+ * Meditar en el santuario del tile, si tiene uno (SAN-4 de `specs/archivo/35-aprender-hechizos.md`: `Meditate at the shrine of flame`), con el
  * motivo si no se puede (lejos, nada que aprender). Empezarlo la pone en curso: sigue en los próximos turnos.
  */
 function meditar(actor: Entidad, tile: Tile): AccionPosible[] {
@@ -373,7 +373,7 @@ function meditar(actor: Entidad, tile: Tile): AccionPosible[] {
 }
 
 /**
- * Abrir el contenedor del tile (CTN-7 de `specs/archivo/contenedores.md`): `Open the wooden chest`, con el motivo si no lo alcanza
+ * Abrir el contenedor del tile (CTN-7 de `specs/archivo/24-contenedores.md`): `Open the wooden chest`, con el motivo si no lo alcanza
  * (lejos, alguien encima, cerrado con llave).
  */
 function abrirContenedor(actor: Entidad, tile: Tile): AccionPosible {
@@ -384,8 +384,8 @@ function abrirContenedor(actor: Entidad, tile: Tile): AccionPosible {
 }
 
 /**
- * Las de una puerta con llave, una que se cierra con llave o una trabada (CER-6, TRA-3 de `specs/archivo/cerraduras-y-barreras.md`), y
- * las de un cofre cerrado con llave (CTC-2 de `specs/archivo/contenedores.md`), con sus motivos, que dicen qué falta: abrirle la
+ * Las de una puerta con llave, una que se cierra con llave o una trabada (CER-6, TRA-3 de `specs/archivo/20-cerraduras-y-barreras.md`), y
+ * las de un cofre cerrado con llave (CTC-2 de `specs/archivo/24-contenedores.md`), con sus motivos, que dicen qué falta: abrirle la
  * cerradura con la llave (o, sin ella, con qué más se abre), forzarla con una ganzúa o una pata de cabra, cerrarla con
  * llave, destrabarla. Abrir con la llave y destrabar pueden ser la acción por defecto: van antes de caminar.
  */
@@ -430,7 +430,7 @@ function romper(actor: Entidad, tile: Tile): AccionPosible[] {
 }
 
 /**
- * Lanzar sobre el tile un hechizo que transforma su terreno (BMI-2 de `specs/archivo/barreras-magicas.md`): con el primero que el actor tiene
+ * Lanzar sobre el tile un hechizo que transforma su terreno (BMI-2 de `specs/archivo/37-barreras-magicas.md`): con el primero que el actor tiene
  * disponible (`hechizoParaElTile`), `Cast break seal (55%)`, o con el motivo si no puede (lejos, sin maná). Sin ninguno, nada.
  */
 function lanzarSobre(actor: Entidad, tile: Tile): AccionPosible[] {
@@ -493,10 +493,10 @@ function motivoParaNoCaminar(actor: Entidad, tile: Tile): string | undefined {
 /**
  * Un camino hasta el tile solo por tiles que el actor recuerda (la memoria incluye los visibles): no revela el terreno
  * que no vio. Pasa por las puertas que el actor abre, les abre la cerradura con la llave o destraba de su lado (IAB-4 de
- * `specs/archivo/cerraduras-y-barreras.md`; nunca las rompe). Rodea el fuego que ve, salvo en el destino (FUE-4 de
- * `specs/archivo/luz-y-fuego.md`: si eligió entrar, entra), y el terreno que lo daña, también el que recuerda sin verlo (AGU-5 de
- * `specs/archivo/variantes-de-locaciones.md`: el agua profunda de quien no nada). No genera chunks: lo recordado ya existe. `maxNodos`: hasta cuántos tiles revisa (el
- * viaje del mapa del mundo, MAPV-2 de `specs/archivo/mapa-del-mundo.md`, revisa muchos más). `evitar`: tiles que no pisa, salvo el destino (los
+ * `specs/archivo/20-cerraduras-y-barreras.md`; nunca las rompe). Rodea el fuego que ve, salvo en el destino (FUE-4 de
+ * `specs/archivo/16-luz-y-fuego.md`: si eligió entrar, entra), y el terreno que lo daña, también el que recuerda sin verlo (AGU-5 de
+ * `specs/archivo/47-variantes-de-locaciones.md`: el agua profunda de quien no nada). No genera chunks: lo recordado ya existe. `maxNodos`: hasta cuántos tiles revisa (el
+ * viaje del mapa del mundo, MAPV-2 de `specs/archivo/33-mapa-del-mundo.md`, revisa muchos más). `evitar`: tiles que no pisa, salvo el destino (los
  * ocupados, para rodearlos). `null` si no hay.
  */
 export function caminoConocido(actor: Entidad, tile: Tile, maxNodos?: number, evitar?: (paso: Tile) => boolean): Tile[] | null {
@@ -504,7 +504,7 @@ export function caminoConocido(actor: Entidad, tile: Tile, maxNodos?: number, ev
 	if (!memoria) return null;
 	const visibles = actor.visionComp.tilesVisibles;
 	const camino = aStar(obtenerGlobal(actor.posicion), obtenerGlobal(tile.posicion), {
-		// Montado o con un carro, no pasa adonde no puede llevarlos (MONM-5, CAR-3 de `specs/archivo/monturas-y-carros.md`), tampoco al final.
+		// Montado o con un carro, no pasa adonde no puede llevarlos (MONM-5, CAR-3 de `specs/archivo/43-monturas-y-carros.md`), tampoco al final.
 		puedePasar: (paso) => memoria.has(paso) && !motivoParaNoLlevar(actor, paso) && (
 			paso === tile || !((visibles?.has(paso) && esPeligroso(actor, paso)) || terrenoDañino(actor, paso) || evitar?.(paso))
 		),

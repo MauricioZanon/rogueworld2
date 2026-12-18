@@ -10,7 +10,7 @@ import { describirParaElJugador } from '../utils/describirTile';
 import { MensajeConsola } from '../utils/MensajeConsola';
 
 /**
- * El modo construir (spec `specs/archivo/construccion-y-muebles.md`, CONI-2 a CONI-4): elegida en la pantalla de crafteo una receta que
+ * El modo construir (spec `specs/archivo/23-construccion-y-muebles.md`, CONI-2 a CONI-4): elegida en la pantalla de crafteo una receta que
  * se construye (un muro, un mueble, la fogata), el jugador elige el tile de al lado donde va, viendo sobre el mapa cómo
  * queda. Como el modo apuntar: todo lo que muestran el mapa y el sidebar está en `construccion` del store, y confirmar
  * empieza la actividad `craftear` con ese `origen`.

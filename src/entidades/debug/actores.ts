@@ -35,7 +35,7 @@ export function definicionesDeActores(): Entidad[] {
 
 /**
  * Crea el actor en ese tile o en el libre más cercano para él (DBGA-1). Con IA, entra a la cola (`crearEntidad`) y, si
- * quedó fuera de la zona activa, se duerme como cualquier otro. Una montura (el caballo, la mula: spec `specs/archivo/monturas-y-carros.md`) es del
+ * quedó fuera de la zona activa, se duerme como cualquier otro. Una montura (el caballo, la mula: spec `specs/archivo/43-monturas-y-carros.md`) es del
  * jugador, si hay uno: se puede montar sin comprarla. Devuelve el actor, o `null` si no hay un tile libre cerca.
  */
 export function crearActor(id: string, destino: PosicionLocal): Actor | null {

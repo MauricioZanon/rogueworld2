@@ -1,5 +1,5 @@
 import create from 'zustand';
-import type { CategoriaDeLaEnciclopedia } from '../entidades/enciclopedia/conocimiento';
+import type { PestañaDeLaEnciclopedia } from '../entidades/enciclopedia/conocimiento';
 import Entidad from '../entidades/Entidad';
 import { MensajeConsola } from '../vistas/gamescreen/utils/MensajeConsola';
 import { PosicionLocal } from '../mapa/Posicion';
@@ -32,7 +32,7 @@ export type NecesidadMostrada = { id: string; nombre: string; estado: string; ni
 export type Mirada = { posicion: PosicionLocal; descripcion: string[] };
 
 /**
- * El modo apuntar (spec `specs/archivo/ataques-a-distancia.md`, APU-3): disparar con el arma de la mano o arrojar el item en esa
+ * El modo apuntar (spec `specs/archivo/13-ataques-a-distancia.md`, APU-3): disparar con el arma de la mano o arrojar el item en esa
  * posición del inventario (`indiceItem`), con el cursor en `posicion`. Lo arma `controllers/apuntar.ts` con todo lo que
  * muestran el mapa y el sidebar: la trayectoria hasta el cursor, el título (`Shooting: short bow (9 arrows)`), lo que el
  * jugador sabe del tile (`describirTile`), la chance de acertar (`62% to hit`) o, si no se puede, por qué, y el alcance.
@@ -40,7 +40,7 @@ export type Mirada = { posicion: PosicionLocal; descripcion: string[] };
 export type Apuntado = {
 	tipo: 'disparar' | 'arrojar' | 'hechizo';
 	indiceItem?: number;
-	/** Lanzando (HEZI-4 de `specs/archivo/mana-y-hechizos.md`): el id del hechizo. */
+	/** Lanzando (HEZI-4 de `specs/archivo/34-mana-y-hechizos.md`): el id del hechizo. */
 	hechizo?: string;
 	posicion: PosicionLocal;
 	trayectoria: PosicionLocal[];
@@ -54,7 +54,7 @@ export type Apuntado = {
 };
 
 /**
- * El modo construir (spec `specs/archivo/construccion-y-muebles.md`, CONI-2): dónde poner lo que da la receta (un muro, un mueble), con el
+ * El modo construir (spec `specs/archivo/23-construccion-y-muebles.md`, CONI-2): dónde poner lo que da la receta (un muro, un mueble), con el
  * cursor en `posicion`. Lo arma `controllers/construir.ts` con todo lo que muestran el mapa y el sidebar: los lugares
  * posibles, el título (`Building: wooden wall`), el símbolo y el color de lo que se construye (la vista previa), lo que el
  * jugador sabe del tile y, si ahí no se puede, por qué.
@@ -97,23 +97,23 @@ export type CursorDebug = {
  */
 export type ItemMostrado = {
 	indice: number; letra?: string; nombre: string; simbolo: string; color: string; cantidad: number; pesoUnitario: number;
-	/** El id de su definición: su entrada de la enciclopedia (ENCV-5 de `specs/archivo/ayuda-en-el-juego.md`). */
+	/** El id de su definición: su entrada de la enciclopedia (ENCV-5 de `specs/archivo/25-ayuda-en-el-juego.md`). */
 	idDefinicion: string;
 	descripcion: string[]; comparacion?: string[]; uso?: { verbo: VerboDeUso; motivo?: string };
-	/** Por qué no se lo puede poner, si es equipable (MOC-2 de `specs/archivo/contenedores.md`). */
+	/** Por qué no se lo puede poner, si es equipable (MOC-2 de `specs/archivo/24-contenedores.md`). */
 	motivoParaEquipar?: string;
 	/** Si se puede arrojar (en el modo `arrojar`, también al objetivo) y, si no, por qué (`motivoParaNoArrojar`). */
 	arrojar?: { motivo?: string };
 	/**
-	 * Una luz (LUZI-5 de `specs/archivo/luz-y-fuego.md`): por qué no se puede encender, si no se puede, y, si se recarga, por
+	 * Una luz (LUZI-5 de `specs/archivo/16-luz-y-fuego.md`): por qué no se puede encender, si no se puede, y, si se recarga, por
 	 * qué no se puede recargar.
 	 */
 	luz?: { motivo?: string; recarga?: { motivo?: string } };
-	/** Se lee (API-2 de `specs/archivo/aprender-recetas.md`): por qué no se puede leer ahora, si no se puede. */
+	/** Se lee (API-2 de `specs/archivo/22-aprender-recetas.md`): por qué no se puede leer ahora, si no se puede. */
 	lectura?: { motivo?: string };
-	/** Un pergamino de un hechizo (HEZI-5 de `specs/archivo/mana-y-hechizos.md`): por qué no se puede lanzar ahora, si no se puede. */
+	/** Un pergamino de un hechizo (HEZI-5 de `specs/archivo/34-mana-y-hechizos.md`): por qué no se puede lanzar ahora, si no se puede. */
 	pergamino?: { motivo?: string };
-	/** Un pergamino que se estudia para aprender su hechizo (APHI-3 de `specs/archivo/aprender-hechizos.md`): por qué no se puede ahora, si no se puede. */
+	/** Un pergamino que se estudia para aprender su hechizo (APHI-3 de `specs/archivo/35-aprender-hechizos.md`): por qué no se puede ahora, si no se puede. */
 	estudio?: { motivo?: string };
 };
 
@@ -135,7 +135,7 @@ export type VistaInventario = {
 };
 
 /**
- * Un item en una columna de la pantalla de los contenedores (CTI-2 de `specs/archivo/contenedores.md`): su posición en su lista
+ * Un item en una columna de la pantalla de los contenedores (CTI-2 de `specs/archivo/24-contenedores.md`): su posición en su lista
  * (el inventario o los items del lugar), cómo se ve, cuántas unidades se pueden pasar al otro lado (`maximo`: las que
  * entran) y, si no se puede pasar ninguna, por qué. `descripcion` se ve al resaltarlo.
  */
@@ -166,7 +166,7 @@ export type VistaContenedores = {
 };
 
 /**
- * Un item en una columna de la pantalla de comercio (ALDI-3 de `specs/archivo/aldeas-npc-y-comercio.md`): su posición en su lista (las
+ * Un item en una columna de la pantalla de comercio (ALDI-3 de `specs/archivo/32-aldeas-npc-y-comercio.md`): su posición en su lista (las
  * mercancías del jugador o las del mercader), cómo se ve, lo que cuesta una unidad (al comprar, `precioDeVenta`; al vender,
  * `precioDeCompra`), cuántas se pueden comprar o vender ahora (`maximo`) y, si ninguna, por qué.
  */
@@ -194,7 +194,7 @@ export type PuntoEnElMapa = { x: number; y: number; ancho: number; alto: number 
 
 /**
  * El menú del clic derecho (MOUSE-2): las acciones sobre el tile en esa posición, junto al cursor. Sin `punto`, centrado:
- * lo abre el comando interactuar, con el teclado (BARI-2 de `specs/archivo/cerraduras-y-barreras.md`).
+ * lo abre el comando interactuar, con el teclado (BARI-2 de `specs/archivo/20-cerraduras-y-barreras.md`).
  */
 export type MenuContextual = { posicion: PosicionLocal; punto?: PuntoEnElMapa };
 
@@ -207,15 +207,15 @@ export type MenuContextual = { posicion: PosicionLocal; punto?: PuntoEnElMapa };
 export type VentanaAbierta =
 	| ({ tipo: 'inventario' } & VistaInventario)
 	| { tipo: 'abandonar' }
-	/** La confirmación de entrar a un tile que quema (LUZI-4 de `specs/archivo/luz-y-fuego.md`): con un paso o caminando. */
+	/** La confirmación de entrar a un tile que quema (LUZI-4 de `specs/archivo/16-luz-y-fuego.md`): con un paso o caminando. */
 	| { tipo: 'entrarAlFuego'; accion: 'mover' | 'caminar'; posicion: PosicionLocal }
-	/** La confirmación de comer o beber algo podrido (HERI-6 de `specs/archivo/heridas-y-enfermedades.md`): el item en esa posición del inventario. */
+	/** La confirmación de comer o beber algo podrido (HERI-6 de `specs/archivo/19-heridas-y-enfermedades.md`): el item en esa posición del inventario. */
 	| { tipo: 'comerPodrido'; indice: number }
 	| ({ tipo: 'menuContextual' } & MenuContextual)
 	| { tipo: 'recogerParte'; posicion: PosicionLocal }
-	/** La pantalla para pasar items entre el inventario y un contenedor o el suelo (CTI-2 de `specs/archivo/contenedores.md`). */
+	/** La pantalla para pasar items entre el inventario y un contenedor o el suelo (CTI-2 de `specs/archivo/24-contenedores.md`). */
 	| ({ tipo: 'contenedores' } & VistaContenedores)
-	/** La conversación con el NPC en esa posición (ALDI-2 de `specs/archivo/aldeas-npc-y-comercio.md`), con lo último que dijo (el rumor). */
+	/** La conversación con el NPC en esa posición (ALDI-2 de `specs/archivo/32-aldeas-npc-y-comercio.md`), con lo último que dijo (el rumor). */
 	| { tipo: 'conversacion'; posicion: PosicionLocal; respuesta?: string }
 	/** El comercio con el NPC en esa posición (ALDI-3). */
 	| ({ tipo: 'comercio' } & VistaComercio)
@@ -226,20 +226,20 @@ export type VentanaAbierta =
 	 * inventario.
 	 */
 	| { tipo: 'atacarNeutral'; accion: 'atacar' | 'disparar' | 'arrojar' | 'lanzar'; posicion: PosicionLocal; pregunta: string; indice?: number; hechizo?: string }
-	/** Los hechizos que el jugador puede lanzar (HEZI-3 de `specs/archivo/mana-y-hechizos.md`): lee al jugador al dibujarse. */
+	/** Los hechizos que el jugador puede lanzar (HEZI-3 de `specs/archivo/34-mana-y-hechizos.md`): lee al jugador al dibujarse. */
 	| { tipo: 'hechizos' }
 	| { tipo: 'descansar' }
 	| { tipo: 'equipo' }
 	| { tipo: 'personaje' }
-	/** El mapa del mundo (MAPI-1 de `specs/archivo/mapa-del-mundo.md`): lee al jugador al abrirse. */
+	/** El mapa del mundo (MAPI-1 de `specs/archivo/33-mapa-del-mundo.md`): lee al jugador al abrirse. */
 	| { tipo: 'mapa' }
-	/** La pantalla de crafteo (CRI-1 de `specs/archivo/recetas-y-crafteo.md`): lee al jugador al dibujarse. */
+	/** La pantalla de crafteo (CRI-1 de `specs/archivo/21-recetas-y-crafteo.md`): lee al jugador al dibujarse. */
 	| { tipo: 'crafteo'; categoria?: CategoriaDeReceta }
 	/**
-	 * La enciclopedia (ENCV-2 de `specs/archivo/ayuda-en-el-juego.md`): lee al jugador al dibujarse; con `objetivo`, empieza en su pestaña
+	 * La enciclopedia (ENCV-2 de `specs/archivo/25-ayuda-en-el-juego.md`): lee al jugador al dibujarse; con `objetivo`, empieza en su pestaña
 	 * con esa entrada resaltada.
 	 */
-	| { tipo: 'enciclopedia'; objetivo?: { categoria: CategoriaDeLaEnciclopedia; id: string } }
+	| { tipo: 'enciclopedia'; objetivo?: { categoria: PestañaDeLaEnciclopedia; id: string } }
 	| { tipo: 'acciones' }
 	| { tipo: 'ayuda' }
 	| { tipo: 'opciones' }
@@ -257,37 +257,37 @@ export type CombateMostrado = { ataque: string; armadura: string; explicacionArm
 
 /**
  * Lo que el jugador sabe del tile bajo el mouse (`describirTile`) y dónde mostrarlo (MOUSE-3). Si el clic dispararía
- * (DII-1 de `specs/archivo/ataques-a-distancia.md`), la trayectoria del disparo, que el mapa dibuja.
+ * (DII-1 de `specs/archivo/13-ataques-a-distancia.md`), la trayectoria del disparo, que el mapa dibuja.
  */
 export type Tooltip = { punto: PuntoEnElMapa; descripcion: string[]; trayectoria?: PosicionLocal[] };
 
-/** El maná del jugador como lo muestra el sidebar (`Mana 14 / 20`), con su explicación para el `title` (HEZI-1 de `specs/archivo/mana-y-hechizos.md`). */
+/** El maná del jugador como lo muestra el sidebar (`Mana 14 / 20`), con su explicación para el `title` (HEZI-1 de `specs/archivo/34-mana-y-hechizos.md`). */
 export type ManaMostrado = { actual: number; max: number; explicacion: string };
 
 /**
- * Un botón de la barra de hechizos (HEZI-2 de `specs/archivo/mana-y-hechizos.md`): el hechizo, su nombre, cuántos pergaminos lleva, el costo
+ * Un botón de la barra de hechizos (HEZI-2 de `specs/archivo/34-mana-y-hechizos.md`): el hechizo, su nombre, cuántos pergaminos lleva, el costo
  * y, si no se puede lanzar ahora, por qué; si se puede, `titulo` dice qué hace y la chance.
  */
 /**
- * Un botón de la barra de hechizos (HEZI-2 de `specs/archivo/mana-y-hechizos.md`): `conocido`, se lanza de memoria y no muestra los
- * pergaminos (APHI-1 de `specs/archivo/aprender-hechizos.md`).
+ * Un botón de la barra de hechizos (HEZI-2 de `specs/archivo/34-mana-y-hechizos.md`): `conocido`, se lanza de memoria y no muestra los
+ * pergaminos (APHI-1 de `specs/archivo/35-aprender-hechizos.md`).
  */
 export type HechizoEnLaBarra = { id: string; nombre: string; conocido: boolean; cantidad: number; costo: number; motivo?: string; titulo: string };
 
 /** Con qué ve el jugador, como lo muestra el sidebar (`Light: torch (52 min)`), y su `title` (LUZI-6). */
 export type LuzMostrada = { texto: string; titulo: string };
-/** El sigilo del jugador, como lo muestra el sidebar (`Stealth: Sneaking, in shadow`), y su `title` (SIGI-2 de `specs/archivo/sigilo.md`). */
+/** El sigilo del jugador, como lo muestra el sidebar (`Stealth: Sneaking, in shadow`), y su `title` (SIGI-2 de `specs/archivo/39-sigilo.md`). */
 export type SigiloMostrado = { texto: string; titulo: string };
 /** Un nombre con su descripción para el `title`, para el sidebar. */
 export type NombreConDescripcion = { nombre: string; descripcion: string };
 /**
- * Dónde está el jugador: el bioma de la zona o `Underground` (BIOI-1 de `specs/archivo/biomas.md`) y, si está en una, la locación
- * (LOCI-2 de `specs/archivo/locaciones-procedurales.md`).
+ * Dónde está el jugador: el bioma de la zona o `Underground` (BIOI-1 de `specs/archivo/29-biomas.md`) y, si está en una, la locación
+ * (LOCI-2 de `specs/archivo/30-locaciones-procedurales.md`).
  */
 export type ZonaMostrada = NombreConDescripcion & { lugar?: NombreConDescripcion };
 /**
  * La fecha, el tiempo y el abrigo del jugador como los muestra el sidebar (`climaParaElSidebar`, CLII-1 de
- * `specs/archivo/clima-y-temperatura.md`): `Spring, day 15`, `Weather: Rain, 8 °C` y `Warmth: Cold (feels 2 °C)`, con sus `title`.
+ * `specs/archivo/31-clima-y-temperatura.md`): `Spring, day 15`, `Weather: Rain, 8 °C` y `Warmth: Cold (feels 2 °C)`, con sus `title`.
  * El abrigo, con el nivel del umbral (el color) y si es grave, solo si el jugador siente la temperatura.
  */
 export type ClimaMostrado = {
@@ -360,7 +360,7 @@ type State = {
 	partidaTerminada: boolean;
 	setPartidaTerminada: (terminada: boolean) => void;
 
-	/** El nombre del jugador (CRI-4 de `specs/archivo/creacion-de-personaje.md`), o `null` si no tiene: lo copia `sincronizarSidebar`. */
+	/** El nombre del jugador (CRI-4 de `specs/archivo/28-creacion-de-personaje.md`), o `null` si no tiene: lo copia `sincronizarSidebar`. */
 	nombreJugador: string | null;
 	setNombreJugador: (nombre: string | null) => void;
 	/** Dónde está el jugador, copiado por el game loop (`sincronizarSidebar`). */

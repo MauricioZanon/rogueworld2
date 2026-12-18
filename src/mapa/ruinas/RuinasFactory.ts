@@ -22,17 +22,17 @@ const SARCOFAGOS = [[-1, -1], [1, -1], [-1, 1], [1, 1]];
 const NO_MUERTOS: IdEntidad[] = ['skeleton', 'zombie'];
 
 /**
- * Unas ruinas antiguas (spec `specs/archivo/locaciones-procedurales.md`, LOCN-8): una grilla de 3 × 3 cuartos de ladrillo, con aberturas entre
+ * Unas ruinas antiguas (spec `specs/archivo/30-locaciones-procedurales.md`, LOCN-8): una grilla de 3 × 3 cuartos de ladrillo, con aberturas entre
  * los vecinos y hacia afuera, paredes derrumbadas, huesos y piedras. El cuarto del medio es la cámara: sus cuatro aberturas
  * son rastrillos, que levanta una palanca en otro cuarto, y adentro hay sarcófagos con botín. Entre las ruinas, `2 + nivel`
- * no muertos. En el centro de la cámara, un santuario de una escuela al azar (spec `specs/archivo/aprender-hechizos.md`, CNH-4). Los rastrillos
- * están sellados (spec `specs/archivo/barreras-magicas.md`, BML-1): hace falta romper los sellos y después la palanca.
+ * no muertos. En el centro de la cámara, un santuario de una escuela al azar (spec `specs/archivo/35-aprender-hechizos.md`, CNH-4). Los rastrillos
+ * están sellados (spec `specs/archivo/37-barreras-magicas.md`, BML-1): hace falta romper los sellos y después la palanca.
  */
 export default class RuinasFactory {
 
 	public readonly rastrillos: Tile[] = [];
 	public palanca: Tile | null = null;
-	/** El santuario de la cámara (spec `specs/archivo/aprender-hechizos.md`, CNH-4), en lugar del altar. */
+	/** El santuario de la cámara (spec `specs/archivo/35-aprender-hechizos.md`, CNH-4), en lugar del altar. */
 	public santuario: Tile | null = null;
 	public readonly sarcofagos: Tile[] = [];
 	public readonly noMuertos: Actor[] = [];

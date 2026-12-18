@@ -7,7 +7,7 @@ import { itemsEquipados, ranuraDe, sacarEquipo } from '../equipo';
 
 /**
  * Saca a la entidad del mapa y de la cola de turnos, y deja en su tile su cadáver, si tiene uno (CAD-1 de
- * `specs/archivo/fauna-y-caza.md`), y encima los items que llevaba, también los puestos: el botín se ve antes que el cuerpo.
+ * `specs/archivo/18-fauna-y-caza.md`), y encima los items que llevaba, también los puestos: el botín se ve antes que el cuerpo.
  */
 export default (entidad: Entidad): void => {
 	const tile = Mapa.obtenerTile(entidad.posicion);

@@ -79,11 +79,11 @@ let marcasDeTrayectoria: PIXI.Graphics;
 let trayectoriaDibujada = '';
 const COLOR_TRAYECTORIA = 0xffd700;
 const ALFA_TRAYECTORIA = 0.8;
-/** Lo que alcanzaría un hechizo apuntado (HEZI-4 de `specs/archivo/mana-y-hechizos.md`): un recuadro translúcido en cada tile, con los puntos. */
+/** Lo que alcanzaría un hechizo apuntado (HEZI-4 de `specs/archivo/34-mana-y-hechizos.md`): un recuadro translúcido en cada tile, con los puntos. */
 const COLOR_AREA = 0xff8c00;
 const ALFA_AREA = 0.3;
 /**
- * El modo construir (CONI-4 de `specs/archivo/construccion-y-muebles.md`): un recuadro tenue en cada lugar posible y, en la celda del
+ * El modo construir (CONI-4 de `specs/archivo/23-construccion-y-muebles.md`): un recuadro tenue en cada lugar posible y, en la celda del
  * cursor, el símbolo de lo que se construye, translúcido; y con qué están dibujados.
  */
 let marcasDeLugares: PIXI.Graphics;
@@ -93,7 +93,7 @@ const COLOR_LUGAR = 0x7cfc00;
 const ALFA_LUGAR = 0.45;
 const ALFA_VISTA_PREVIA = 0.6;
 /**
- * Las marcas de los NPC que están notando al jugador (SIGI-3 de `specs/archivo/sigilo.md`): un texto chico centrado en la esquina de arriba
+ * Las marcas de los NPC que están notando al jugador (SIGI-3 de `specs/archivo/39-sigilo.md`): un texto chico centrado en la esquina de arriba
  * a la derecha de cada celda (así no tapa el símbolo del NPC), y con qué están dibujadas.
  */
 let capaDeSospecha: PIXI.Container;
@@ -153,7 +153,7 @@ export default function GameScreenVC(): React.JSX.Element {
 	useEffect(() => escucharMagia(), []);
 	useEffect(() => escucharSigilo(), []);
 	useEffect(() => escucharMonturas(), []);
-	// Los consejos de primera vez (CONS-6 de `specs/archivo/ayuda-en-el-juego.md`).
+	// Los consejos de primera vez (CONS-6 de `specs/archivo/25-ayuda-en-el-juego.md`).
 	useEffect(() => escucharConsejos(), []);
 	// Cerrar la ventana guarda la partida en curso (PART-4).
 	useEffect(() => Partida.guardarAlCerrar(), []);
@@ -351,7 +351,7 @@ export default function GameScreenVC(): React.JSX.Element {
 			señalada = celdaDelEvento(lienzo, evento);
 			// El tooltip se ve hasta que empieza otro turno del jugador sin mover el mouse (TOOL-1 de `specs/archivo/mejoras-de-interfaz.md`).
 			registrarMovimientoDelPuntero();
-			// Apuntando, el cursor sigue al puntero (punto 3 de `specs/archivo/ataques-a-distancia.md`), solo al cambiar de celda.
+			// Apuntando, el cursor sigue al puntero (punto 3 de `specs/archivo/13-ataques-a-distancia.md`), solo al cambiar de celda.
 			if (señalada && (señalada.i !== anterior?.i || señalada.j !== anterior?.j)) {
 				const tile = tileDeLaCelda(señalada);
 				if (tile) PlayerViewController.resolverPunteroSobre(tile);
@@ -521,7 +521,7 @@ export default function GameScreenVC(): React.JSX.Element {
 		// Se lee del store en cada frame: el game loop vive más que el primer render (por ejemplo, en una segunda partida).
 		const player = useStore.getState().player;
 		const { tilesVisibles } = player.visionComp;
-		// Dormido no se ve nada (DOR-5 de `specs/archivo/necesidades.md`): al dormirse y al despertar cambia toda la pantalla.
+		// Dormido no se ve nada (DOR-5 de `specs/archivo/15-necesidades.md`): al dormirse y al despertar cambia toda la pantalla.
 		const durmiendo = duerme(player);
 		// "Ver todo", del menú de debug (DBGM-4 de `specs/archivo/menu-de-debug.md`): todo visible, con la luz que tenga o a pleno día.
 		const { verTodo } = useStore.getState();
@@ -531,7 +531,7 @@ export default function GameScreenVC(): React.JSX.Element {
 		for (const { i, j, tile } of celdas) {
 			const vista = queSeVe(tile, player.visionComp, durmiendo, verTodo);
 			if (vista.tipo === 'visible') {
-				// Cada tile con su luz (LUZI-1 de `specs/archivo/luz-y-fuego.md`): la del sol, la de una antorcha o la penumbra.
+				// Cada tile con su luz (LUZI-1 de `specs/archivo/16-luz-y-fuego.md`): la del sol, la de una antorcha o la penumbra.
 				const brillo = brilloDe(tile, player.visionComp);
 				actualizarFondo(tile, i, j, brillo);
 				actualizarSimbolo(tile, i, j, brillo);

@@ -1,7 +1,7 @@
 import { DatosPersonaje } from '../../datos/esquemas/personajes';
 
 /**
- * Los personajes armados de `personajes.json`, por id y en orden, congelados (spec `specs/archivo/creacion-de-personaje.md`, CRD-5). Los
+ * Los personajes armados de `personajes.json`, por id y en orden, congelados (spec `specs/archivo/28-creacion-de-personaje.md`, CRD-5). Los
  * carga `Definiciones.recargar`. Sin dependencias más que los tipos de los datos (la elección que arma cada uno está en
  * `creacion.ts`).
  */

@@ -5,7 +5,7 @@ import { RegistroDeRazas } from '../razas/RegistroDeRazas';
 import { RegistroDeTrasfondos } from './RegistroDeTrasfondos';
 
 /**
- * Lo que el trasfondo le da a un actor (spec `specs/archivo/creacion-de-personaje.md`, punto 2). El único estado es el id
+ * Lo que el trasfondo le da a un actor (spec `specs/archivo/28-creacion-de-personaje.md`, punto 2). El único estado es el id
  * (`actor.trasfondo`): los items y las skills se dan al crearlo (`EntidadFactory.crearEntidad`) y las recetas se leen de los
  * datos en cada uso (`conoceReceta`).
  */

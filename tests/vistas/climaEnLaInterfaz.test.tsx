@@ -20,7 +20,7 @@ import { vistaDelPersonaje } from '../../src/vistas/gamescreen/utils/describirPe
 import { escucharElTiempo, textoDelCambioDelTiempo } from '../../src/vistas/gamescreen/utils/mensajesDelTiempo';
 import { sincronizarSidebar } from '../../src/vistas/gamescreen/utils/sincronizarSidebar';
 
-/** El clima y la temperatura en la interfaz (spec `specs/archivo/clima-y-temperatura.md`, punto 7). */
+/** El clima y la temperatura en la interfaz (spec `specs/archivo/31-clima-y-temperatura.md`, punto 7). */
 
 function tile(x: number, y: number, z = 0): Tile {
 	return Mapa.obtenerTile(obtenerLocal({ x, y, z }));

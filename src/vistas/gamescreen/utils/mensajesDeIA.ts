@@ -7,7 +7,7 @@ import { resalteDeActor } from './coloresDeConsola';
 import { MensajeConsola } from './MensajeConsola';
 
 /**
- * Publica en la consola lo que hacen los monstruos y el jugador tiene que saber (IAI-2 de `specs/archivo/ia-ampliada.md`): que uno
+ * Publica en la consola lo que hacen los monstruos y el jugador tiene que saber (IAI-2 de `specs/archivo/14-ia-ampliada.md`): que uno
  * huye (`The goblin flees!`) y que uno grita para avisar a sus aliados (`The goblin shouts for help!`), si el jugador lo
  * ve. Un grito que no ve, lo oye si está a la distancia del aviso (`You hear a shout.`).
  * Devuelve la función que deja de escuchar (pensada para el `useEffect` de la pantalla de juego).

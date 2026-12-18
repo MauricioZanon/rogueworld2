@@ -6,7 +6,7 @@ import { z } from './zod';
 const textoNoVacio = z.string().regex(/\S/, { error: 'no puede estar vacío' });
 
 /**
- * Un trasfondo de `trasfondos.json` (spec `specs/archivo/creacion-de-personaje.md`, CRD-1): lo que hacía el personaje antes de empezar.
+ * Un trasfondo de `trasfondos.json` (spec `specs/archivo/28-creacion-de-personaje.md`, CRD-1): lo que hacía el personaje antes de empezar.
  * No es una definición de entidad: no tiene `tipo` ni hereda. Los items y las skills se dan al crear al personaje; las
  * recetas se deducen del trasfondo en cada lectura (ver `entidades/trasfondos/trasfondos.ts`): solo el id es estado del actor.
  */
@@ -25,7 +25,7 @@ export const esquemaTrasfondo = z.strictObject({
 	skills: z.record(esquemaId, z.number().int().min(1).max(NIVEL_MAXIMO_DE_SKILL)).optional(),
 	/** Las recetas que conoce por su trasfondo, por id (no se guardan: se deducen). */
 	recetas: z.array(esquemaId).optional(),
-	/** Los hechizos que conoce por su trasfondo, por id (spec `specs/archivo/aprender-hechizos.md`, CONH-1; no se guardan: se deducen). */
+	/** Los hechizos que conoce por su trasfondo, por id (spec `specs/archivo/35-aprender-hechizos.md`, CONH-1; no se guardan: se deducen). */
 	hechizos: z.array(esquemaId)
 		.refine((ids) => new Set(ids).size === ids.length, { error: 'un hechizo repetido' })
 		.optional(),

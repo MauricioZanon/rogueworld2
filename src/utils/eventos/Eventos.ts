@@ -21,14 +21,14 @@ export type EventosDeJuego = {
 	 * Un actor atacó a otro (ver `combate.ts`): si acertó, el daño que hizo (0 si la armadura lo absorbió entero), si
 	 * fue crítico y cuánto absorbió la armadura, y si lo mató (después se emite `muerte`). `tipo` dice si fue un golpe,
 	 * un disparo o un item arrojado; en los dos últimos, `proyectil` es la unidad disparada o arrojada. `efectos` son los
-	 * ids de los que le aplica el golpe (las heridas, HERC-3 de `specs/archivo/heridas-y-enfermedades.md`), que avisan después con
+	 * ids de los que le aplica el golpe (las heridas, HERC-3 de `specs/archivo/19-heridas-y-enfermedades.md`), que avisan después con
 	 * `efectoAplicado`.
 	 */
 	ataque: {
 		atacante: Entidad; objetivo: Entidad; tile: Tile;
 		acerto: boolean; critico: boolean; daño: number; absorbido: number; mata: boolean;
 		tipo: TipoDeAtaque; proyectil?: Item; efectos: string[];
-		/** Fue un golpe a traición: el defensor estaba desprevenido (SIGT-3 de `specs/archivo/sigilo.md`). */
+		/** Fue un golpe a traición: el defensor estaba desprevenido (SIGT-3 de `specs/archivo/39-sigilo.md`). */
 		aTraicion?: true;
 	};
 	/**
@@ -42,7 +42,7 @@ export type EventosDeJuego = {
 	 */
 	muerte: { atacante?: Entidad; objetivo: Entidad; tile: Tile; causa?: string };
 	/**
-	 * Un actor lanzó un hechizo (HEZ-8 de `specs/archivo/mana-y-hechizos.md`): si salió bien y, si falló con contragolpe, el daño y los efectos
+	 * Un actor lanzó un hechizo (HEZ-8 de `specs/archivo/34-mana-y-hechizos.md`): si salió bien y, si falló con contragolpe, el daño y los efectos
 	 * que se llevó; `pergamino` es la pila que leyó (si salió bien, ya con una unidad menos) y `tile`, a dónde apuntó. Después, por
 	 * cada actor alcanzado, `hechizoAlcanzo`.
 	 */
@@ -57,7 +57,7 @@ export type EventosDeJuego = {
 	efectoTerminado: { actor: Entidad; efecto: DatosEfecto };
 	/**
 	 * Un efecto del actor venció sin que se lo quitaran y se convirtió en `siguiente` (su `alVencer`, HERC-4 de
-	 * `specs/archivo/heridas-y-enfermedades.md`: la herida se infectó). No se emiten `efectoTerminado` ni `efectoAplicado`.
+	 * `specs/archivo/19-heridas-y-enfermedades.md`: la herida se infectó). No se emiten `efectoTerminado` ni `efectoAplicado`.
 	 */
 	efectoEvoluciono: { actor: Entidad; efecto: DatosEfecto; siguiente: DatosEfecto };
 	/**
@@ -77,11 +77,11 @@ export type EventosDeJuego = {
 	 * Un actor comió, bebió o usó (`verbo`) una unidad de un item de su inventario: `item` es la unidad gastada, y
 	 * `curado`, la vida que recuperó de verdad (sin pasar de la máxima). Los efectos que aplica o quita avisan después.
 	 * Si lo usó en otro actor (el chamán), `objetivo` es ese actor, y la vida y los efectos son suyos. `podrido`, si estaba
-	 * podrido (POD-6 de `specs/archivo/heridas-y-enfermedades.md`: intoxica).
+	 * podrido (POD-6 de `specs/archivo/19-heridas-y-enfermedades.md`: intoxica).
 	 */
 	usar: { actor: Entidad; item: Item; verbo: VerboDeUso; curado: number; objetivo?: Entidad; podrido?: true };
 	/**
-	 * Un actor encendió una luz (spec `specs/archivo/luz-y-fuego.md`, ANT-2): si no la tenía puesta, se la puso y `quitados` es lo que
+	 * Un actor encendió una luz (spec `specs/archivo/16-luz-y-fuego.md`, ANT-2): si no la tenía puesta, se la puso y `quitados` es lo que
 	 * se quitó para eso; `recargada`, si estaba vacía y la llenó.
 	 */
 	encender: { actor: Entidad; item: Item; quitados: Item[]; recargada: boolean };
@@ -94,49 +94,49 @@ export type EventosDeJuego = {
 	/** A una luz encendida del actor se le terminó el combustible: se apagó y, si `consumida` (la antorcha), desapareció. */
 	luzAgotada: { actor: Entidad; item: Item; consumida: boolean };
 	/**
-	 * Cambió el tiempo que hace donde está el jugador (TIEE-5 de `specs/archivo/clima-y-temperatura.md`): `anterior` y `actual` son ids de
+	 * Cambió el tiempo que hace donde está el jugador (TIEE-5 de `specs/archivo/31-clima-y-temperatura.md`): `anterior` y `actual` son ids de
 	 * `TIPOS_DE_TIEMPO`. No se emite al entrar o salir del subsuelo ni la primera vez después de empezar o cargar.
 	 */
 	cambioDelTiempo: { actor: Entidad; anterior: IdTiempo; actual: IdTiempo };
-	/** Empezó a arder el tile (`Fuego.prender`, spec `specs/archivo/luz-y-fuego.md`). */
+	/** Empezó a arder el tile (`Fuego.prender`, spec `specs/archivo/16-luz-y-fuego.md`). */
 	fuegoPrendido: { tile: Tile };
 	/** Se apagó el fuego del tile: se terminó y el terreno quedó quemado. */
 	fuegoApagado: { tile: Tile };
 	/** Un actor le prendió fuego a un tile (`Acciones.incendiar`). */
 	incendiar: { actor: Entidad; tile: Tile };
 	/**
-	 * Un actor terminó de recolectar el recurso del tile (spec `specs/archivo/herramientas-y-recoleccion.md`, REC-4): `obtenidos` es lo
+	 * Un actor terminó de recolectar el recurso del tile (spec `specs/archivo/17-herramientas-y-recoleccion.md`, REC-4): `obtenidos` es lo
 	 * que fue a su inventario y `enElSuelo`, lo que no le entró (cada pila con la cantidad que recibió).
 	 */
 	recolectar: { actor: Entidad; tile: Tile; recoleccion: DatosRecoleccion; obtenidos: Item[]; enElSuelo: Item[] };
 	/**
-	 * Un actor terminó una receta (spec `specs/archivo/recetas-y-crafteo.md`, CRA-7): `obtenidos` es lo que fue a su inventario y
+	 * Un actor terminó una receta (spec `specs/archivo/21-recetas-y-crafteo.md`, CRA-7): `obtenidos` es lo que fue a su inventario y
 	 * `enElSuelo`, lo que no le entró; si la receta se construye (una feature o un terreno), `tile` es donde quedó.
 	 */
 	craftear: { actor: Entidad; receta: DatosReceta; obtenidos: Item[]; enElSuelo: Item[]; tile?: Tile };
 	/**
-	 * Un actor desarmó lo del tile (spec `specs/archivo/construccion-y-muebles.md`, DES-3): `definicion` es lo que tenía (el muro, la
+	 * Un actor desarmó lo del tile (spec `specs/archivo/23-construccion-y-muebles.md`, DES-3): `definicion` es lo que tenía (el muro, la
 	 * cama), `obtenidos` lo que fue a su inventario y `enElSuelo`, lo que no le entró.
 	 */
 	desarmar: { actor: Entidad; tile: Tile; definicion: Entidad; obtenidos: Item[]; enElSuelo: Item[] };
 	/**
-	 * Un actor aprendió recetas (spec `specs/archivo/aprender-recetas.md`, CON-2, CON-3): leyendo el `libro`, o con la práctica de la
+	 * Un actor aprendió recetas (spec `specs/archivo/22-aprender-recetas.md`, CON-2, CON-3): leyendo el `libro`, o con la práctica de la
 	 * `skill` (después de `skillSubio`). `recetas` son solo las nuevas, en el orden de los datos o del libro.
 	 */
 	aprenderRecetas: { actor: Entidad; recetas: DatosReceta[]; libro?: Item; skill?: DatosSkill; maestro?: Entidad };
 	/**
-	 * Un actor aprendió hechizos (spec `specs/archivo/aprender-hechizos.md`, CONH-4): `hechizos` son solo los nuevos, en orden, y el origen, el
+	 * Un actor aprendió hechizos (spec `specs/archivo/35-aprender-hechizos.md`, CONH-4): `hechizos` son solo los nuevos, en orden, y el origen, el
 	 * `libro` (un grimorio o un pergamino que estudió), el `maestro` o el `santuario` (el id de la feature).
 	 */
 	aprenderHechizos: { actor: Entidad; hechizos: DatosHechizo[]; libro?: Item; maestro?: Entidad; santuario?: string };
 	/**
-	 * Un actor le compró (`compra`) o le vendió (`venta`) a un mercader (spec `specs/archivo/aldeas-npc-y-comercio.md`, COMR-4): `item` es la
+	 * Un actor le compró (`compra`) o le vendió (`venta`) a un mercader (spec `specs/archivo/32-aldeas-npc-y-comercio.md`, COMR-4): `item` es la
 	 * pila en que quedó lo que pasó, `cantidad` cuántas unidades pasaron y `precio`, las monedas que se pagaron.
 	 */
 	comercio: { actor: Entidad; mercader: Entidad; item: Item; cantidad: number; precio: number; tipo: 'compra' | 'venta' };
 	/** Un alumno le pagó a un maestro una lección de la skill, hasta `nivel` (MAE-3): empieza la actividad `leccion`. */
 	leccion: { alumno: Entidad; maestro: Entidad; skill: DatosSkill; nivel: number; precio: number };
-	/** Un actor abrió la cerradura de la puerta del tile con su llave (spec `specs/archivo/cerraduras-y-barreras.md`, CER-2). */
+	/** Un actor abrió la cerradura de la puerta del tile con su llave (spec `specs/archivo/20-cerraduras-y-barreras.md`, CER-2). */
 	abrirConLlave: { actor: Entidad; tile: Tile; llave: Item; parte: 'terreno' | 'feature' };
 	/** Un actor cerró con llave la puerta del tile (CER-3). */
 	cerrarConLlave: { actor: Entidad; tile: Tile; llave: Item };
@@ -159,12 +159,12 @@ export type EventosDeJuego = {
 	accionar: { actor: Entidad; tile: Tile; accion: string; cambiados: Tile[] };
 	/**
 	 * Hubo un ruido en el tile (ROM-4), hecho por `actor` si hay uno: `oyentes` son los NPC que fueron a ver. Con `leve` (los pasos y
-	 * las peleas del jugador, SIGR-1 de `specs/archivo/sigilo.md`), son los que sumaron sospecha.
+	 * las peleas del jugador, SIGR-1 de `specs/archivo/39-sigilo.md`), son los que sumaron sospecha.
 	 */
 	ruido: { tile: Tile; radio: number; actor?: Entidad; oyentes: Entidad[]; leve?: true };
-	/** El actor empezó o dejó de andar sigiloso (SIGA-1 de `specs/archivo/sigilo.md`). */
+	/** El actor empezó o dejó de andar sigiloso (SIGA-1 de `specs/archivo/39-sigilo.md`). */
 	sigilo: { actor: Entidad; sigiloso: boolean };
-	/** El actor montó (`monta`) o desmontó la montura (MONM-2, MONM-3 de `specs/archivo/monturas-y-carros.md`). */
+	/** El actor montó (`monta`) o desmontó la montura (MONM-2, MONM-3 de `specs/archivo/43-monturas-y-carros.md`). */
 	montura: { actor: Entidad; montura: Entidad; monta: boolean };
 	/** El actor le compró la montura al mercader por `precio` monedas (MONC-2). */
 	monturaComprada: { actor: Entidad; mercader: Entidad; montura: Entidad; precio: number };
@@ -174,7 +174,7 @@ export type EventosDeJuego = {
 	descubierto: { npc: Entidad; jugador: Entidad };
 	/** La sospecha del NPC pasó el umbral: sospecha y va a investigar la pista (SIGN-3). */
 	sospecha: { npc: Entidad; pista: PosicionLocal };
-	/** Un actor con poca vida empezó a huir (pasó al estado `flee`, spec `specs/archivo/ia-ampliada.md`). */
+	/** Un actor con poca vida empezó a huir (pasó al estado `flee`, spec `specs/archivo/14-ia-ampliada.md`). */
 	huida: { actor: Entidad };
 	/** Un actor que entró en combate gritó para avisar a sus aliados de `enemigo`; `avisados` son los que pasaron a `combat`. */
 	aviso: { actor: Entidad; enemigo: Entidad; avisados: Entidad[] };

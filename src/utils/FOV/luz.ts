@@ -9,7 +9,7 @@ import { Tiempo } from '../tiempo/Tiempo';
 import { hayLineaDeVisionGlobal } from './lineaDeVision';
 
 /**
- * La luz (spec `specs/archivo/luz-y-fuego.md`, punto 2). Un tile está iluminado o no: lo ilumina la luz natural (en la superficie,
+ * La luz (spec `specs/archivo/16-luz-y-fuego.md`, punto 2). Un tile está iluminado o no: lo ilumina la luz natural (en la superficie,
  * de día) o una fuente de luz que lo alcanza (una feature como la fogata, o un actor con una luz encendida). Lo que no
  * está iluminado no se ve, salvo de cerca (`visionEnLaOscuridad`, ver `FOV.ts`). El brillo de cada tile solo sirve
  * para dibujarlo.

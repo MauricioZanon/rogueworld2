@@ -4,7 +4,7 @@ import Tile from '../../mapa/Tile';
 /** El rango viene de los datos; el resto es estado de la partida, que no está hasta que se calcula el FOV. */
 export type VisionComp = DatosVision & {
 	/**
-	 * Lo que ve: los tiles del campo visual que están iluminados o a su `visionEnLaOscuridad` (spec `specs/archivo/luz-y-fuego.md`,
+	 * Lo que ve: los tiles del campo visual que están iluminados o a su `visionEnLaOscuridad` (spec `specs/archivo/16-luz-y-fuego.md`,
 	 * LUZ-3). Se reemplaza por un `Set` nuevo cada vez que se recalcula el FOV.
 	 */
 	tilesVisibles?: Set<Tile>,

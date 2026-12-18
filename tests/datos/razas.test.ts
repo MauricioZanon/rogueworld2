@@ -3,7 +3,7 @@ import { ARCHIVOS_DE_DATOS } from '../../src/datos/index';
 import Definiciones from '../../src/entidades/Definiciones';
 import { RegistroDeRazas } from '../../src/entidades/razas/RegistroDeRazas';
 
-/** Los datos de las razas (spec `specs/archivo/razas.md`, puntos 1 y 4). */
+/** Los datos de las razas (spec `specs/archivo/26-razas.md`, puntos 1 y 4). */
 
 const ENANO = {
 	id: 'dwarf',

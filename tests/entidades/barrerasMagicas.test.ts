@@ -25,7 +25,7 @@ import { actorEn, excavarArea, tile } from './AI-states/mapaDePrueba';
 
 conTodoIluminado();
 
-/** Las barreras mágicas (spec `specs/archivo/barreras-magicas.md`, puntos 1 a 4). En `z = 1`, todo pared salvo lo excavado. */
+/** Las barreras mágicas (spec `specs/archivo/37-barreras-magicas.md`, puntos 1 a 4). En `z = 1`, todo pared salvo lo excavado. */
 
 const SALE_BIEN = { lanzar: 0 };
 
@@ -123,7 +123,7 @@ describe('sellos y roca viva (BMS-1 a BMS-5)', () => {
 
 		expect(comoAtravesar(zombi, puerta)).toBeNull();
 		expect(puedePisar(zombi, puerta.terreno)).toBe(false);
-		// La cava el pico rúnico (MAGI-4 de `specs/archivo/contenido-magico.md`), no el pico.
+		// La cava el pico rúnico (MAGI-4 de `specs/archivo/38-contenido-magico.md`), no el pico.
 		const minero = actorEn('player', 1, 0);
 		agregarAlInventario(minero, EntidadFactory.crearItem('pickaxe'));
 		expect(motivoParaNoRecolectar(minero, roca)).toMatch(/dig/);

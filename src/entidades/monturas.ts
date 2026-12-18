@@ -8,7 +8,7 @@ import { Stats } from './stats/stats';
 import { esPeligroso, puedePisar } from './transitabilidad';
 
 /**
- * Las monturas y los carros (spec `specs/archivo/monturas-y-carros.md`): quién monta qué, adónde no se puede ir montado o arrastrando un
+ * Las monturas y los carros (spec `specs/archivo/43-monturas-y-carros.md`): quién monta qué, adónde no se puede ir montado o arrastrando un
  * carro y por qué, y cuánto cuesta moverse así. Solo consultas, sin dependencias de `Acciones` ni del `EventManager` (las usan
  * `Avanzar`, los caminos, `accionesPosibles` y el sigilo): lo que cambia el mundo está en `acciones/Montar.ts`.
  */

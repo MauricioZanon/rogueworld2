@@ -19,7 +19,7 @@ const MAX_INTENTOS_HABITACION = 1000;
 const MAX_INTENTOS_ENTRADA = 1000;
 /** Cada habitación, salvo la de entrada, tiene esta probabilidad de tener un item, elegido de ITEMS_DEL_DUNGEON. */
 const CHANCE_ITEM_POR_HABITACION = 0.4;
-/** Los pergaminos del dungeon (PERG-4 de `specs/archivo/mana-y-hechizos.md`), en el orden en que se reparten (ver `colocarPergaminos`). */
+/** Los pergaminos del dungeon (PERG-4 de `specs/archivo/34-mana-y-hechizos.md`), en el orden en que se reparten (ver `colocarPergaminos`). */
 const PERGAMINOS_DEL_DUNGEON: IdEntidad[] = [
 	'scroll_of_mend_wounds' as IdEntidad, 'scroll_of_light' as IdEntidad, 'scroll_of_shape_earth' as IdEntidad, 'scroll_of_daze' as IdEntidad, 'scroll_of_kindle' as IdEntidad,
 ];
@@ -53,13 +53,13 @@ const ITEMS_DEL_DUNGEON: { id: IdEntidad; cantidad?: [number, number] }[] = [
 	{ id: 'shovel' },
 	{ id: 'lockpick', cantidad: [1, 3] },
 ];
-/** Lo que hay en el cofre cerrado con llave de la habitación más alejada (CTX-4 de `specs/archivo/contenedores.md`). */
+/** Lo que hay en el cofre cerrado con llave de la habitación más alejada (CTX-4 de `specs/archivo/24-contenedores.md`). */
 const CONTENIDO_DEL_COFRE_CERRADO: { id: IdEntidad; cantidad?: number }[] = [
 	{ id: 'leather_backpack' },
 	{ id: 'healing_potion' },
 	{ id: 'coin', cantidad: 20 },
 ];
-/** Cuántas puertas trabadas pone como atajos, como máximo (BARI-5 de `specs/archivo/cerraduras-y-barreras.md`). */
+/** Cuántas puertas trabadas pone como atajos, como máximo (BARI-5 de `specs/archivo/20-cerraduras-y-barreras.md`). */
 const MAX_ATAJOS_TRABADOS = 2;
 /** Un atajo une habitaciones a esta distancia o más por el árbol de puertas: entre dos vecinas no ahorra nada. */
 const DISTANCIA_MINIMA_DEL_ATAJO = 2;
@@ -73,7 +73,7 @@ const TRABADA_HACIA: [Direccion, IdEntidad][] = [
 
 /**
  * Un dungeon de habitaciones conectadas por puertas, bajo la escalera de `posicionEntrada`. La forma de cada una sale de
- * `habitaciones.json` (spec `specs/archivo/variantes-de-locaciones.md`, FOR-1).
+ * `habitaciones.json` (spec `specs/archivo/47-variantes-de-locaciones.md`, FOR-1).
  */
 export default class DungeonFactory {
 	public habitaciones: HabitacionDungeon[] = [];
@@ -83,9 +83,9 @@ export default class DungeonFactory {
 	public tilesConItems: Tile[] = [];
 	/** Los tiles donde puso un brasero. */
 	public braseros: Tile[] = [];
-	/** Los tiles donde puso un cofre con un item adentro (CTX-4 de `specs/archivo/contenedores.md`). */
+	/** Los tiles donde puso un cofre con un item adentro (CTX-4 de `specs/archivo/24-contenedores.md`). */
 	public cofres: Tile[] = [];
-	/** Los tiles con un pergamino (PERG-4 de `specs/archivo/mana-y-hechizos.md`). */
+	/** Los tiles con un pergamino (PERG-4 de `specs/archivo/34-mana-y-hechizos.md`). */
 	public pergaminos: Tile[] = [];
 	/** El tile del cofre cerrado con llave de la habitación más alejada (CTX-4), si cupo. */
 	public cofreCerrado: Tile | null = null;
@@ -93,7 +93,7 @@ export default class DungeonFactory {
 	public manual: Tile | null = null;
 	/** Las puertas trabadas que son atajos entre habitaciones lejanas por el camino. */
 	public trabadas: Tile[] = [];
-	/** Los esqueletos que guardan las habitaciones (spec `specs/archivo/locaciones-procedurales.md`, LOCF-1): ninguno, salvo que se pidan. */
+	/** Los esqueletos que guardan las habitaciones (spec `specs/archivo/30-locaciones-procedurales.md`, LOCF-1): ninguno, salvo que se pidan. */
 	public esqueletos: Entidad[] = [];
 	private subida: Tile;
 	/** De qué habitación sale la puerta de cada una (por índice; la de entrada no tiene: -1). */
@@ -122,7 +122,7 @@ export default class DungeonFactory {
 		this.colocarEsqueletos(this.preferencias.esqueletos ?? 0);
 	}
 
-	/** El dungeon, para los cambios de su variante (VARE-1 de `specs/archivo/variantes-de-locaciones.md`). Su fondo es el tile del manual. */
+	/** El dungeon, para los cambios de su variante (VARE-1 de `specs/archivo/47-variantes-de-locaciones.md`). Su fondo es el tile del manual. */
 	public estructura(): Estructura {
 		return armarEstructura({
 			subida: this.subida,
@@ -133,7 +133,7 @@ export default class DungeonFactory {
 	}
 
 	/**
-	 * Los esqueletos (LOCF-1 de `specs/archivo/locaciones-procedurales.md`): cada uno en un piso libre al azar de una habitación que no es la
+	 * Los esqueletos (LOCF-1 de `specs/archivo/30-locaciones-procedurales.md`): cada uno en un piso libre al azar de una habitación que no es la
 	 * de entrada, repartidos por su orden. Al final, para no cambiar lo de antes cuando no hay ninguno.
 	 */
 	private colocarEsqueletos(cantidad: number): void {
@@ -149,7 +149,7 @@ export default class DungeonFactory {
 	}
 
 	/**
-	 * El manual del flechero (APC-4 de `specs/archivo/aprender-recetas.md`) en la habitación más alejada de la entrada por el árbol de
+	 * El manual del flechero (APC-4 de `specs/archivo/22-aprender-recetas.md`) en la habitación más alejada de la entrada por el árbol de
 	 * puertas (a igual distancia, la última), en el piso sin feature más cercano a su centro: sin azar. Después de los
 	 * atajos, que cambian paredes y pisos.
 	 */
@@ -174,7 +174,7 @@ export default class DungeonFactory {
 	}
 
 	/**
-	 * Un pergamino en el suelo de una de cada tres habitaciones (la tercera, la sexta...; PERG-4 de `specs/archivo/mana-y-hechizos.md`), de
+	 * Un pergamino en el suelo de una de cada tres habitaciones (la tercera, la sexta...; PERG-4 de `specs/archivo/34-mana-y-hechizos.md`), de
 	 * `PERGAMINOS_DEL_DUNGEON` por su orden, en el piso libre sin feature ni items más cercano a su centro: sin azar. Después del
 	 * manual, para no taparle el lugar.
 	 */
@@ -196,7 +196,7 @@ export default class DungeonFactory {
 	}
 
 	/**
-	 * Al lado del manual, el cofre cerrado con llave (CTX-4 de `specs/archivo/contenedores.md`), sin llave: se fuerza con una ganzúa
+	 * Al lado del manual, el cofre cerrado con llave (CTX-4 de `specs/archivo/24-contenedores.md`), sin llave: se fuerza con una ganzúa
 	 * o con la pata de cabra de la cueva. Adentro, la mochila de cuero, una poción de curación y monedas.
 	 */
 	private colocarCofreCerrado(tile: Tile): void {
@@ -207,7 +207,7 @@ export default class DungeonFactory {
 
 	/**
 	 * Hasta MAX_ATAJOS_TRABADOS puertas trabadas en paredes que separan dos habitaciones lejanas por el camino (BARI-5 de
-	 * `specs/archivo/cerraduras-y-barreras.md`): un atajo que se abre solo desde la más alejada de la entrada, donde está la tranca.
+	 * `specs/archivo/20-cerraduras-y-barreras.md`): un atajo que se abre solo desde la más alejada de la entrada, donde está la tranca.
 	 * Una pared simple pasa a ser la puerta; en una doble, la puerta va del lado de la tranca y el otro tile pasa a ser
 	 * piso. Prefiere las que unen habitaciones más lejanas y, a igual distancia, las simples; dos atajos no unen el mismo
 	 * par ni quedan juntos. Sin azar.
@@ -301,7 +301,7 @@ export default class DungeonFactory {
 	}
 
 	/**
-	 * Un brasero en el centro de una de cada dos habitaciones (la de entrada, a oscuras; LUZI-8 de `specs/archivo/luz-y-fuego.md`),
+	 * Un brasero en el centro de una de cada dos habitaciones (la de entrada, a oscuras; LUZI-8 de `specs/archivo/16-luz-y-fuego.md`),
 	 * si no tiene feature: sin azar. Antes de los items, que no van en un tile con feature.
 	 */
 	private colocarBraseros(): void {
@@ -324,7 +324,7 @@ export default class DungeonFactory {
 			const { id, cantidad } = RNG.getElementoRandom(ITEMS_DEL_DUNGEON);
 			tile.agregarItem(EntidadFactory.crearItem(id, cantidad ? RNG.getRandomEntre(...cantidad) : 1));
 			this.tilesConItems.push(tile);
-			// Uno de cada dos, en un cofre (CTX-4 de `specs/archivo/contenedores.md`): por su orden, sin azar.
+			// Uno de cada dos, en un cofre (CTX-4 de `specs/archivo/24-contenedores.md`): por su orden, sin azar.
 			if (this.tilesConItems.length % 2 === 0) {
 				tile.feature = EntidadFactory.obtenerDefinicion('wooden_chest');
 				this.cofres.push(tile);

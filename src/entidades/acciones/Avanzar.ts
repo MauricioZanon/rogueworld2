@@ -11,12 +11,12 @@ import { arrastrarCarro } from './Montar';
 
 /**
  * Mueve al actor al tile de destino. Devuelve `false` (no consume el turno) si el destino es intransitable para él u ocupado
- * (TRA-6 de `specs/archivo/transitabilidad-por-actor.md`), o si es peligroso para él (quema o tiene un peligro dañino) y no es el jugador
- * (FUE-2 de `specs/archivo/luz-y-fuego.md` y PELT-4: el jugador entra, y lo sufre). Al entrar, sufre el peligro del terreno (PELT-3).
+ * (TRA-6 de `specs/archivo/36-transitabilidad-por-actor.md`), o si es peligroso para él (quema o tiene un peligro dañino) y no es el jugador
+ * (FUE-2 de `specs/archivo/16-luz-y-fuego.md` y PELT-4: el jugador entra, y lo sufre). Al entrar, sufre el peligro del terreno (PELT-3).
  * El turno cuesta más si el terreno de destino tiene `costoMovimiento` (ver `AIComp.multiplicadorDeCosto`) y si en la
- * superficie hay tormenta o ventisca (el `movimiento` del tiempo, TIEE-3 de `specs/archivo/clima-y-temperatura.md`), y andando sigiloso
- * (`COSTO_SIGILOSO`, SIGA-2 de `specs/archivo/sigilo.md`). Los pasos del jugador que no anda sigiloso hacen un ruido leve (SIGR-2).
- * Montado o con un carro (spec `specs/archivo/monturas-y-carros.md`): no entra adonde no puede llevarlos (`motivoParaNoLlevar`, MONM-5 y CAR-3),
+ * superficie hay tormenta o ventisca (el `movimiento` del tiempo, TIEE-3 de `specs/archivo/31-clima-y-temperatura.md`), y andando sigiloso
+ * (`COSTO_SIGILOSO`, SIGA-2 de `specs/archivo/39-sigilo.md`). Los pasos del jugador que no anda sigiloso hacen un ruido leve (SIGR-2).
+ * Montado o con un carro (spec `specs/archivo/43-monturas-y-carros.md`): no entra adonde no puede llevarlos (`motivoParaNoLlevar`, MONM-5 y CAR-3),
  * el costo se multiplica por `multiplicadorDeMovimiento` (MONM-4, CAR-4), los pasos suenan más (`RUIDO_DE_CASCOS`) y el carro pasa al
  * tile de donde salió.
  */

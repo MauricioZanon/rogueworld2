@@ -14,7 +14,7 @@ import SideBarVC from '../../src/vistas/gamescreen/components/SideBarVC';
 import { zonaParaElSidebar } from '../../src/vistas/gamescreen/utils/describirZona';
 import { sincronizarSidebar } from '../../src/vistas/gamescreen/utils/sincronizarSidebar';
 
-/** Las locaciones en la interfaz (spec `specs/archivo/locaciones-procedurales.md`, punto 6; las variantes, punto 7 de `specs/archivo/variantes-de-locaciones.md`). */
+/** Las locaciones en la interfaz (spec `specs/archivo/30-locaciones-procedurales.md`, punto 6; las variantes, punto 7 de `specs/archivo/47-variantes-de-locaciones.md`). */
 
 /** Al lado del centro de la cueva del inicio (su entrada está en el tile libre más cercano), en la superficie o abajo. */
 const JUNTO_A_LA_CUEVA: PosicionLocal = { cx: 0, cy: -4, cz: 0, tx: 1, ty: 1 };

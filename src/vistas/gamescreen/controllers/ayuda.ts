@@ -42,7 +42,7 @@ export function seccionesDeLaAyuda(): SeccionDeAyuda[] {
 			{ nombre: 'Encyclopedia', teclas: [mostrarTecla('Tab')], texto: 'changes the category; type to search. While looking, its key looks up what is under the cursor.' },
 		],
 	};
-	// Los consejos que ya vio el jugador, para releerlos (CONS-5 de `specs/archivo/ayuda-en-el-juego.md`); sin ninguno, no hay sección.
+	// Los consejos que ya vio el jugador, para releerlos (CONS-5 de `specs/archivo/25-ayuda-en-el-juego.md`); sin ninguno, no hay sección.
 	const vistos = consejosVistosParaLaAyuda();
 	const consejos: SeccionDeAyuda[] = vistos.length > 0
 		? [{ titulo: 'Tips', lineas: vistos.map((texto) => ({ nombre: '', teclas: [], texto: texto.replace(/^Tip: /, '') })) }]

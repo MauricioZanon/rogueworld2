@@ -26,7 +26,7 @@ export const Stats = {
 	explicar,
 
 	/**
-	 * La base de un atributo en la definición, sin lo elegido al crear al personaje (CRP-2 de `specs/archivo/creacion-de-personaje.md`): la
+	 * La base de un atributo en la definición, sin lo elegido al crear al personaje (CRP-2 de `specs/archivo/28-creacion-de-personaje.md`): la
 	 * creación de personaje elige alrededor de ella.
 	 */
 	baseDeLaDefinicion(entidad: Entidad, atributo: Atributo): number {
@@ -54,7 +54,7 @@ function explicar(entidad: Entidad, stat: Stat): ExplicacionDeStat {
 	const partes: ParteDeStat[] = [{ tipo: 'base', valor: base, descripcion }];
 	const delStat = (modificadores: Modificador[]): Modificador[] => modificadores.filter((modificador) => modificador.stat === stat);
 	// Los de la raza y los de los traits van primero y son lo natural del personaje: cuentan en `base` (RAZ-2 de
-	// `specs/archivo/razas.md`, TRA-2 de `specs/archivo/traits.md`).
+	// `specs/archivo/26-razas.md`, TRA-2 de `specs/archivo/27-traits.md`).
 	const deLaRaza = delStat([...modificadoresDeRaza(entidad), ...modificadoresDeTraits(entidad)]);
 	// Los de las skills no se guardan: salen del nivel y del equipo en cada lectura (ver `skills/bonificaciones.ts`).
 	const otros = delStat([...(entidad.modificadores ?? []), ...modificadoresDeSkills(entidad)]);
@@ -85,7 +85,7 @@ function aplicar(base: number, modificadores: Modificador[]): number {
 
 function baseDe(entidad: Entidad, stat: Stat): { valor: number, descripcion: string, minimo: number } {
 	if (esAtributo(stat)) {
-		// La base es la de la definición más la elegida al crear al personaje (CRP-2 de `specs/archivo/creacion-de-personaje.md`).
+		// La base es la de la definición más la elegida al crear al personaje (CRP-2 de `specs/archivo/28-creacion-de-personaje.md`).
 		const valor = (entidad.statsComp?.base?.[stat] ?? 0) + (entidad.atributos?.[stat] ?? 0);
 		return { valor, descripcion: `base ${ valor }`, minimo: 0 };
 	}

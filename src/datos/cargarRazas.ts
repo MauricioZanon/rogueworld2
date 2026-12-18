@@ -24,8 +24,8 @@ export type ReferenciasDeRazas = {
 };
 
 /**
- * Valida las razas (`esquemaRaza`, spec `specs/archivo/razas.md`, RAD-2): cada una con su esquema, que los ids no se repitan y
- * que las skills, las necesidades y las facciones que nombra existan. Sus traits innatos (TRD-3 de `specs/archivo/traits.md`) tienen
+ * Valida las razas (`esquemaRaza`, spec `specs/archivo/26-razas.md`, RAD-2): cada una con su esquema, que los ids no se repitan y
+ * que las skills, las necesidades y las facciones que nombra existan. Sus traits innatos (TRD-3 de `specs/archivo/27-traits.md`) tienen
  * que existir, la raza los tiene que poder tener y no se pueden excluir entre sí. No lanza errores: los devuelve para que
  * `cargarDefiniciones` los informe junto a los de las definiciones.
  */

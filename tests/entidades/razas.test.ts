@@ -21,7 +21,7 @@ import { actorEn, excavarArea, tile } from './AI-states/mapaDePrueba';
 
 conTodoIluminado();
 
-/** La raza de un actor, sus necesidades y cómo lo tratan las facciones (spec `specs/archivo/razas.md`, puntos 2 y 3). */
+/** La raza de un actor, sus necesidades y cómo lo tratan las facciones (spec `specs/archivo/26-razas.md`, puntos 2 y 3). */
 
 const MINUTO = 60_000;
 const HORA = 60 * MINUTO;
@@ -169,7 +169,7 @@ describe('las necesidades de la raza (RAN-1)', () => {
 
 		expect(Necesidades.carencia(semielfo, 'fatigue')).toBeUndefined();
 		expect(Actividades.motivoParaEmpezar(semielfo, 'dormir')).toBe('You don\'t need to sleep.');
-		// El frío y el calor se muestran aparte (CLII-1 de `specs/archivo/clima-y-temperatura.md`).
+		// El frío y el calor se muestran aparte (CLII-1 de `specs/archivo/31-clima-y-temperatura.md`).
 		expect(necesidadesParaElSidebar(semielfo).map(({ id }) => id)).toEqual(['hunger', 'thirst']);
 	});
 

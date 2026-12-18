@@ -1,17 +1,20 @@
 import { CUALIDADES } from '../../../entidades/cualidades';
 import Definiciones from '../../../entidades/Definiciones';
-import type { CategoriaDeLaEnciclopedia } from '../../../entidades/enciclopedia/conocimiento';
+import type { CategoriaDeLaEnciclopedia, PestañaDeLaEnciclopedia } from '../../../entidades/enciclopedia/conocimiento';
 import type Entidad from '../../../entidades/Entidad';
 import { Efectos } from '../../../entidades/efectos/Efectos';
 import { comoSeTrata } from '../../../entidades/efectos/tratamientos';
 import { sonEnemigosPorFaccion } from '../../../entidades/Facciones';
 import { DatosPeligro } from '../../../datos/esquemas/componentes';
+import { entradasDeLocaciones, LocacionesDeLaEntrada } from '../../../entidades/mapaDelMundo/conocimiento';
 import { cumpleCondicion, puedePisar } from '../../../entidades/transitabilidad';
+import { RegistroDeBiomas } from '../../../mapa/biomas/RegistroDeBiomas';
+import { RegistroDeLocaciones } from '../../../mapa/locaciones/RegistroDeLocaciones';
 import { describirDefinicionDeItem, describirModificador, textoDelHechizoQueEnsena } from './describirItem';
 import { COLORES_CONSOLA } from './MensajeConsola';
 
 /**
- * Una entrada de la enciclopedia (ENCV-1 de `specs/archivo/ayuda-en-el-juego.md`): se arma con la definición, nunca con una instancia
+ * Una entrada de la enciclopedia (ENCV-1 de `specs/archivo/25-ayuda-en-el-juego.md`): se arma con la definición, nunca con una instancia
  * (lo que depende del estado lo muestra el inventario). Las líneas son la `descripcion` de los datos, si tiene, y después lo
  * que se deduce de ellos para el `lector`.
  */
@@ -28,11 +31,21 @@ const SIMBOLO_DE_EFECTO = '*';
 const DESCRIPCION_DE_LA_CATEGORIA: Record<Exclude<CategoriaDeLaEnciclopedia, 'efectos'>, (definicion: Entidad, lector: Entidad | null) => string[]> = {
 	criaturas: (definicion, lector) => describirCriatura(definicion, lector),
 	items: (definicion, lector) => describirDefinicionDeItem(definicion, lector),
-	lugares: (definicion, lector) => describirLugar(definicion, lector),
+	terrenos: (definicion, lector) => describirLugar(definicion, lector),
 };
 
-export function entradaDeLaEnciclopedia(categoria: CategoriaDeLaEnciclopedia, id: string, lector: Entidad | null): EntradaDeLaEnciclopedia {
+/**
+ * La entrada de esa pestaña. Las de las locaciones dicen cuántas conoce el lector: `locaciones` es lo que sabe de ellas
+ * (`entradasDeLocaciones`), para no recalcularlo en cada entrada; sin él, se calcula.
+ */
+export function entradaDeLaEnciclopedia(
+	categoria: PestañaDeLaEnciclopedia,
+	id: string,
+	lector: Entidad | null,
+	locaciones?: ReadonlyMap<string, LocacionesDeLaEntrada>
+): EntradaDeLaEnciclopedia {
 	if (categoria === 'efectos') return entradaDeEfecto(id);
+	if (categoria === 'locaciones') return entradaDeLocacion(id, (locaciones ?? entradasDeLocaciones(lector)).get(id));
 	const definicion = Definiciones.obtener(id);
 	const deducido = DESCRIPCION_DE_LA_CATEGORIA[categoria](definicion, lector);
 	return {
@@ -44,8 +57,10 @@ export function entradaDeLaEnciclopedia(categoria: CategoriaDeLaEnciclopedia, id
 }
 
 /** El nombre de la entrada, para ordenarlas y filtrarlas sin armar las líneas. */
-export function nombreDeLaEntrada(categoria: CategoriaDeLaEnciclopedia, id: string): string {
-	return categoria === 'efectos' ? Efectos.obtener(id).nombre : Definiciones.obtener(id).nombreComp.nombre;
+export function nombreDeLaEntrada(categoria: PestañaDeLaEnciclopedia, id: string): string {
+	if (categoria === 'efectos') return Efectos.obtener(id).nombre;
+	if (categoria === 'locaciones') return RegistroDeLocaciones.nombreDe(id);
+	return Definiciones.obtener(id).nombreComp.nombre;
 }
 
 /** Su actitud con el lector, si huye y lo que se puede hacer con ella. */
@@ -76,6 +91,26 @@ function entradaDeEfecto(id: string): EntradaDeLaEnciclopedia {
 }
 
 /**
+ * Un tipo de locación o una variante (`id`), con la letra y el color del mapa del mundo (una variante, los de su tipo): su
+ * descripción, de qué tipo es si es una variante, en qué biomas aparece y cuántas conoce el lector.
+ */
+function entradaDeLocacion(id: string, conocidas: LocacionesDeLaEntrada | undefined): EntradaDeLaEnciclopedia {
+	const tipo = RegistroDeLocaciones.tipoDe(id);
+	const variante = RegistroDeLocaciones.variante(id);
+	const lineas = [(variante ?? tipo).descripcion];
+	if (variante) lineas.push(`A kind of ${ tipo.nombre }.`);
+	if (tipo.biomas) lineas.push(`Found in: ${ tipo.biomas.map((bioma) => RegistroDeBiomas.obtener(bioma).nombre).join(', ') }.`);
+	const { visitadas = 0, rumores = 0 } = conocidas ?? {};
+	if (visitadas) lineas.push(`You've been to ${ cuantas(visitadas) }.`);
+	if (rumores) lineas.push(`You've heard of ${ cuantas(rumores) }${ visitadas ? ' more' : '' }.`);
+	return { nombre: variante?.nombre ?? tipo.nombre, simbolo: tipo.mapa.simbolo, color: tipo.mapa.color, lineas };
+}
+
+function cuantas(cantidad: number): string {
+	return cantidad === 1 ? 'one' : String(cantidad);
+}
+
+/**
  * Un terreno o una feature: si se pisa (y, si no, por qué: el `motivo` de su `paso`), lo que le pasa al lector si entra, qué
  * se recolecta, si arde, si guarda cosas y qué enseña.
  */
@@ -86,7 +121,7 @@ function describirLugar(lugar: Entidad, lector: Entidad | null): string[] {
 		lineas.push(lugar.paso?.motivo ?? 'You can\'t walk through it.');
 	} else {
 		if ((lugar.costoMovimiento ?? 1) > 1) lineas.push('Slow to cross.');
-		// Los peligros que le tocan al lector (PELT-2 de `specs/archivo/transitabilidad-por-actor.md`): `You'll get soaked.`
+		// Los peligros que le tocan al lector (PELT-2 de `specs/archivo/36-transitabilidad-por-actor.md`): `You'll get soaked.`
 		lineas.push(...peligrosDe(lugar).filter(({ salvo }) => !lector || !salvo?.some((condicion) => cumpleCondicion(lector, condicion)))
 			.map(({ aviso }) => aviso));
 	}

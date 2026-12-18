@@ -1,7 +1,7 @@
 import { DatosTrait } from '../../datos/esquemas/traits';
 
 /**
- * Los traits de `traits.json`, por id y en orden, congelados (spec `specs/archivo/traits.md`, TRD-4). Los carga `Definiciones.recargar`.
+ * Los traits de `traits.json`, por id y en orden, congelados (spec `specs/archivo/27-traits.md`, TRD-4). Los carga `Definiciones.recargar`.
  * No depende de nada más que de los tipos de los datos: así `Definiciones`, `Actor` y `Stats` lo importan sin ciclos (lo
  * que los traits le hacen a un actor está en `traits.ts`).
  */

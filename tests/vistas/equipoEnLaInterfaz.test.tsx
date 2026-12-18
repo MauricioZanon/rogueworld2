@@ -29,7 +29,7 @@ import { yaLoDescubrio } from '../sigiloDePrueba';
 
 conTodoIluminado();
 
-/** La interfaz del equipo (spec `specs/archivo/equipo.md`, punto 4). */
+/** La interfaz del equipo (spec `specs/archivo/10-equipo.md`, punto 4). */
 
 /** En `z = 1` todo es pared salvo lo que se excava. */
 function tile(x: number, y: number): Tile {
@@ -53,6 +53,14 @@ function renderizar(): void {
 			<Route path="/game screen" component={ CapaDeVentanas } />
 		</MemoryRouter>
 	);
+}
+
+/** Resalta la opción con las flechas (pasar el mouse no resalta, y un clic la elige). */
+function resaltarConFlechas(opcion: HTMLElement): void {
+	for (let i = 0; i < 50 && opcion.getAttribute('aria-selected') !== 'true'; i++) {
+		fireEvent.keyDown(window, { key: 'ArrowDown' });
+	}
+	expect(opcion).toHaveAttribute('aria-selected', 'true');
 }
 
 function teclear(tecla: string): void {
@@ -200,7 +208,7 @@ describe('la ventana de equipo (EQI-1, EQI-2)', () => {
 		teclear('e');
 
 		fireEvent.click(ranura(/Main hand/));
-		fireEvent.mouseEnter(screen.getByRole('option', { name: /axe/ }));
+		resaltarConFlechas(screen.getByRole('option', { name: /axe/ }));
 		expect(ventanaEquipo()).toHaveTextContent('Damage 3–8 (now 3–7)');
 		expect(ventanaEquipo()).toHaveTextContent('Accuracy 9 (now 10)');
 		fireEvent.click(screen.getByRole('option', { name: /axe/ }));
@@ -231,7 +239,7 @@ describe('la comparación con lo equipado (EQI-4)', () => {
 		teclear('e');
 		fireEvent.click(ranura(/Torso/));
 
-		fireEvent.mouseEnter(screen.getByRole('option', { name: /chain mail/ }));
+		resaltarConFlechas(screen.getByRole('option', { name: /chain mail/ }));
 
 		expect(ventanaEquipo()).toHaveTextContent('Armor 2 (now 0)');
 		expect(ventanaEquipo()).toHaveTextContent('Dodge 9 (now 10)');
@@ -257,7 +265,7 @@ describe('equipar desde el inventario (EQI-3)', () => {
 		teclear('i');
 
 		fireEvent.click(screen.getByRole('option', { name: /leather armor/ }));
-		fireEvent.mouseEnter(screen.getByRole('option', { name: /Equip/ }));
+		resaltarConFlechas(screen.getByRole('option', { name: /Equip/ }));
 		expect(screen.getByRole('dialog', { name: 'Inventory' })).toHaveTextContent('Armor 1 (now 0)');
 		fireEvent.click(screen.getByRole('option', { name: /Equip/ }));
 

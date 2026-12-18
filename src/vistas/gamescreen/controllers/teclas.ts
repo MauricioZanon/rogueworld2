@@ -76,7 +76,7 @@ export const TECLAS_POR_DEFECTO: MapaDeTeclas = {
 	equipo: ['e'],
 	personaje: ['C'],
 	mapa: ['M'],
-	// La enciclopedia (ENCV-3 de `specs/archivo/ayuda-en-el-juego.md`); en el modo mirar, examina lo que está bajo el cursor (ENCV-4).
+	// La enciclopedia (ENCV-3 de `specs/archivo/25-ayuda-en-el-juego.md`); en el modo mirar, examina lo que está bajo el cursor (ENCV-4).
 	enciclopedia: ['K'],
 	soltar: ['d'],
 	mirar: ['x'],
@@ -84,7 +84,7 @@ export const TECLAS_POR_DEFECTO: MapaDeTeclas = {
 	subir: ['<', ','],
 	bajar: ['>', '.'],
 	sigilo: ['S'],
-	// Los hechizos de la barra de hechizos (HEZI-2 de `specs/archivo/mana-y-hechizos.md`), por su lugar: con `key`, no con `code` (el numpad es para moverse).
+	// Los hechizos de la barra de hechizos (HEZI-2 de `specs/archivo/34-mana-y-hechizos.md`), por su lugar: con `key`, no con `code` (el numpad es para moverse).
 	hechizo_1: ['1'],
 	hechizo_2: ['2'],
 	hechizo_3: ['3'],

@@ -12,7 +12,7 @@ import { actorEn, distancia, dondeEsta, excavarArea, turno } from './mapaDePrueb
 
 conTodoIluminado();
 
-/** La IA de los animales (spec `specs/archivo/fauna-y-caza.md`, punto 4). Una sala de 21 × 11 en `z = 1`. */
+/** La IA de los animales (spec `specs/archivo/18-fauna-y-caza.md`, punto 4). Una sala de 21 × 11 en `z = 1`. */
 
 function escuchar<T extends keyof EventosDeJuego>(evento: T): EventosDeJuego[T][] {
 	const recibidos: EventosDeJuego[T][] = [];

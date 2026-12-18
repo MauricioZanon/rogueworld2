@@ -1,6 +1,6 @@
 # Barreras mágicas
 
-**Barreras mágicas** (spec `specs/archivo/barreras-magicas.md`): la magia es una forma más de pasar barreras.
+**Barreras mágicas** (spec `specs/archivo/37-barreras-magicas.md`): la magia es una forma más de pasar barreras.
 
 **Solo con magia**: `sealed_door`, `sealed_portcullis` (las ruinas antiguas) y `living_rock` (`pisoEquivalente: stone_floor`), intransitables con `paso` sin `con` (`A magic seal holds the door shut.`); los transforma el `transforma` de `break_seal` (mente 1: en `closed_door` / `portcullis`; la palanca solo alterna `portcullis`) y `shape_stone` (tierra 2: en `stone_floor`, también la `stone_wall`).
 

@@ -136,7 +136,7 @@ describe('jugador quieto y goblins moviéndose', () => {
 		return Mapa.obtenerAreaCuadrada(esquina, alto, ancho);
 	}
 
-	/** Saca a los animales de la superficie (spec `specs/archivo/fauna-y-caza.md`): deambulan y se redibujarían. */
+	/** Saca a los animales de la superficie (spec `specs/archivo/18-fauna-y-caza.md`): deambulan y se redibujarían. */
 	function sinFauna(): void {
 		EventManager.usarPoblador(null);
 		EventManager.obtenerActores().filter((actor) => actor.flags.has('ANIMAL')).forEach((animal) => {

@@ -7,7 +7,7 @@ import { aprenderHechizos } from '../magia/conocimiento';
 import { leccionDe } from '../maestros';
 
 /**
- * Aprender de un maestro (spec `specs/archivo/aldeas-npc-y-comercio.md`, MAE-2 y MAE-3). Si no se puede (`leccionesDe` da el motivo), devuelven
+ * Aprender de un maestro (spec `specs/archivo/32-aldeas-npc-y-comercio.md`, MAE-2 y MAE-3). Si no se puede (`leccionesDe` da el motivo), devuelven
  * `false` sin hacer nada.
  */
 
@@ -21,7 +21,7 @@ export function aprenderReceta(alumno: Entidad, maestro: Entidad, receta: string
 }
 
 /**
- * Paga el hechizo y lo aprende en el acto (MAEH-3 de `specs/archivo/aprender-hechizos.md`: `aprenderHechizos` con el maestro, que avisa).
+ * Paga el hechizo y lo aprende en el acto (MAEH-3 de `specs/archivo/35-aprender-hechizos.md`: `aprenderHechizos` con el maestro, que avisa).
  * Consume el turno.
  */
 export function aprenderHechizo(alumno: Entidad, maestro: Entidad, hechizo: string): boolean {

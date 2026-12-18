@@ -1,5 +1,5 @@
 /**
- * La geometría de las habitaciones del dungeon (spec `specs/archivo/variantes-de-locaciones.md`, FOR-2): del dibujo de
+ * La geometría de las habitaciones del dungeon (spec `specs/archivo/47-variantes-de-locaciones.md`, FOR-2): del dibujo de
  * `habitaciones.json` a los pisos, los macizos y las paredes. Sin dependencias (tampoco de `Direcciones`, que depende del
  * mapa), para que la validación de los datos la use sin ciclos.
  */

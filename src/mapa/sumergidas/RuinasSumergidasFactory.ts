@@ -16,7 +16,7 @@ const ANCHO_DE_LA_CAMARA = 5;
 const ALTO_DE_LA_CAMARA = 2;
 
 /**
- * Unas ruinas sumergidas (spec `specs/archivo/barreras-magicas.md`, BML-3), en un lago. En la superficie, una isla de ladrillo con columnas rotas y la
+ * Unas ruinas sumergidas (spec `specs/archivo/37-barreras-magicas.md`, BML-3), en un lago. En la superficie, una isla de ladrillo con columnas rotas y la
  * escalera, rodeada de agua profunda (se llega nadando o respirando bajo el agua). Abajo, un cuarto de ladrillo y, hacia el este, un
  * pasaje inundado de `16 + 2 × nivel` tiles entre paredes de ladrillo, con una bolsa de aire en el medio, que lleva a una cámara cerrada
  * por una puerta sellada: un cofre con botín de un nivel más y `nivel` zombis, los ahogados. Bajo tierra, el ladrillo solo reemplaza a

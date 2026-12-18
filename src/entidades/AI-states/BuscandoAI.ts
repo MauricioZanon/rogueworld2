@@ -19,7 +19,7 @@ const DIRECCIONES = [NOROESTE, NORTE, NORESTE, OESTE, ESTE, SUDOESTE, SUR, SUDES
  * Busca al enemigo que perdió de vista (`searching`): durante `TURNOS_DE_BUSQUEDA` turnos camina al azar sin alejarse
  * más de `RADIO_DE_BUSQUEDA` tiles del lugar donde lo perdió (`aiComp.busqueda`, que deja `MeleeCombatAI`), y después
  * vuelve a `idle`. Si ve a un enemigo, pasa a `combat` y actúa con él en el mismo turno. Si tiene una pista nueva del jugador (lo
- * vio sin descubrirlo u oyó algo, SIGR-3 de `specs/archivo/sigilo.md`), recentra la búsqueda en ella.
+ * vio sin descubrirlo u oyó algo, SIGR-3 de `specs/archivo/39-sigilo.md`), recentra la búsqueda en ella.
  */
 export default class BuscandoAI implements AIState {
 

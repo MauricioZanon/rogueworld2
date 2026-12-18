@@ -16,7 +16,7 @@ import { conTodoIluminado } from '../luzDePrueba';
 
 conTodoIluminado();
 
-/** Reputación: atacar a un neutral (spec `specs/archivo/aldeas-npc-y-comercio.md`, punto 2). */
+/** Reputación: atacar a un neutral (spec `specs/archivo/32-aldeas-npc-y-comercio.md`, punto 2). */
 
 const FALLA = dadosFijos({ acierto: 0.99 });
 

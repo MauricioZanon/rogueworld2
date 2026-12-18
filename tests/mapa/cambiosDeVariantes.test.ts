@@ -21,7 +21,7 @@ import { Eventos } from '../../src/utils/eventos/Eventos';
 import { calcularFOV } from '../../src/utils/FOV/FOV';
 import RNG from '../../src/utils/RNG/RNG';
 
-/** Los cambios de una variante y lo que tiene cada una (spec `specs/archivo/variantes-de-locaciones.md`, puntos 5 y 6). */
+/** Los cambios de una variante y lo que tiene cada una (spec `specs/archivo/47-variantes-de-locaciones.md`, puntos 5 y 6). */
 
 const CENTRO: PosicionLocal = { cx: 40, cy: 40, cz: 0, tx: 12, ty: 12 };
 const SEMILLAS = Array.from({ length: 30 }, (_, i) => `v${ i }`);

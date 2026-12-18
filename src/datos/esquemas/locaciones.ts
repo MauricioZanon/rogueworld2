@@ -13,7 +13,7 @@ const esquemaDistancia = z.strictObject({
 	max: chunks.optional(),
 }).refine(({ min, max }) => min === undefined || max === undefined || min <= max, { error: 'el mínimo no puede ser mayor que el máximo', path: ['min'] });
 
-/** Cómo se ve una locación en el mapa del mundo (spec `specs/archivo/mapa-del-mundo.md`, MAPD-2): una letra (no depende del color) y su color. */
+/** Cómo se ve una locación en el mapa del mundo (spec `specs/archivo/33-mapa-del-mundo.md`, MAPD-2): una letra (no depende del color) y su color. */
 const esquemaMapaDeLaLocacion = z.strictObject({
 	simbolo: z.string().regex(/^[A-Za-z]$/, { error: 'tiene que ser una sola letra' }),
 	color: esquemaColor,
@@ -23,7 +23,7 @@ const esquemaMapaDeLaLocacion = z.strictObject({
 const esquemaItemEsparcido = z.strictObject({ id: esquemaId, cantidad: z.number().int().min(1).optional() });
 
 /**
- * Un cambio de una variante (spec `specs/archivo/variantes-de-locaciones.md`, VARD-1): lo aplica `mapa/locaciones/aplicarContenido.ts` sobre la
+ * Un cambio de una variante (spec `specs/archivo/47-variantes-de-locaciones.md`, VARD-1): lo aplica `mapa/locaciones/aplicarContenido.ts` sobre la
  * locación ya construida.
  */
 const esquemaCambio = z.discriminatedUnion('tipo', [
@@ -85,7 +85,7 @@ export const esquemaVariante = z.strictObject({
 });
 
 /**
- * Un tipo de locación de `locaciones.json` (spec `specs/archivo/locaciones-procedurales.md`, LOCD-1). No es una definición de entidad: no
+ * Un tipo de locación de `locaciones.json` (spec `specs/archivo/30-locaciones-procedurales.md`, LOCD-1). No es una definición de entidad: no
  * tiene `tipo` ni hereda.
  */
 export const esquemaLocacion = z.strictObject({
@@ -103,7 +103,7 @@ export const esquemaLocacion = z.strictObject({
 	/** Los biomas de la zona de su centro en que aparece. Sin `biomas`, en cualquiera. */
 	biomas: z.array(esquemaId).min(1, { error: 'tiene que haber al menos un bioma (sin biomas: en cualquiera)' }).optional(),
 	distancia: esquemaDistancia.optional(),
-	/** Cómo se ve en el mapa del mundo (spec `specs/archivo/mapa-del-mundo.md`, MAPD-2). */
+	/** Cómo se ve en el mapa del mundo (spec `specs/archivo/33-mapa-del-mundo.md`, MAPD-2). */
 	mapa: esquemaMapaDeLaLocacion,
 	/** Lo que tiene la locación normal, sin variante (VARD-0b): una variante lo reemplaza, no lo suma. */
 	...camposDeContenido,

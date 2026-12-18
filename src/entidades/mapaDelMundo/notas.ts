@@ -2,7 +2,7 @@ import type { ChunkPos } from '../../mapa/Posicion';
 import type Entidad from '../Entidad';
 
 /**
- * Las notas del jugador en el mapa del mundo (spec `specs/archivo/mapa-del-mundo.md`, MAPN-1): a lo sumo una por chunk, con un texto corto.
+ * Las notas del jugador en el mapa del mundo (spec `specs/archivo/33-mapa-del-mundo.md`, MAPN-1): a lo sumo una por chunk, con un texto corto.
  * Son estado del actor (`actor.notas`, se guardan). Escribirlas no consume el turno.
  */
 

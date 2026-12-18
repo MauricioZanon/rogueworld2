@@ -17,7 +17,7 @@ function resolverTecla(tecla: Tecla): boolean {
 }
 
 /**
- * La pantalla del personaje (spec `specs/archivo/skills-y-practica.md`, SKI-2): los stats y las habilidades, en una lista que
+ * La pantalla del personaje (spec `specs/archivo/12-skills-y-practica.md`, SKI-2): los stats y las habilidades, en una lista que
  * se recorre con el mouse o las flechas. La línea resaltada muestra qué hace y de dónde sale (examinar es resaltar), en
  * una columna al lado de la lista: la ventana tiene un tamaño fijo y la lista se desplaza sola.
  * Solo muestra: elegir una línea no hace nada. Lee al jugador al dibujarse; con la ventana abierta, el juego está en

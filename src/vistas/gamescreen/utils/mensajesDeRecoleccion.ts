@@ -6,7 +6,7 @@ import { Eventos } from '../../../utils/eventos/Eventos';
 import { MensajeConsola } from './MensajeConsola';
 
 /**
- * Publica en la consola lo que recolecta el jugador (RECI-4 de `specs/archivo/herramientas-y-recoleccion.md`): `You chop down the tree:
+ * Publica en la consola lo que recolecta el jugador (RECI-4 de `specs/archivo/17-herramientas-y-recoleccion.md`): `You chop down the tree:
  * 3 logs and 2 branches.` y, si algo no le entró, dónde quedó. Lo de los demás actores, no. Devuelve la función que deja
  * de escuchar (pensada para el `useEffect` de la pantalla de juego).
  */

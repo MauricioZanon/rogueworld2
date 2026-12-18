@@ -6,7 +6,7 @@ import { FormaDeAtravesar, comoAtravesar } from './puertas';
 
 /**
  * Cuánto le cuesta al actor pasar por las puertas que no se atraviesan sin más, para el A* (spec
- * `specs/archivo/cerraduras-y-barreras.md`, IAB-2): los turnos extra de cada forma (abrir, 1; abrir con la llave o destrabar y después
+ * `specs/archivo/20-cerraduras-y-barreras.md`, IAB-2): los turnos extra de cada forma (abrir, 1; abrir con la llave o destrabar y después
  * abrir, 2; romper, lo que tarda en promedio). Así un zombi prefiere una vuelta corta a romper una puerta.
  */
 

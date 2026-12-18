@@ -8,7 +8,7 @@ import Acciones from './Acciones';
 /** Baja un nivel desde un feature con `BAJADA`. No consume el turno si el otro extremo está bloqueado u ocupado. */
 export default (actor: Entidad): boolean => {
 	const origen: Tile = Mapa.obtenerTile(actor.posicion);
-	// Montado o con un carro, no (MONM-6, CAR-3 de `specs/archivo/monturas-y-carros.md`).
+	// Montado o con un carro, no (MONM-6, CAR-3 de `specs/archivo/43-monturas-y-carros.md`).
 	if (!origen.feature?.flags.has('BAJADA') || motivoParaNoUsarEscaleras(actor)) {
 		return false;
 	}

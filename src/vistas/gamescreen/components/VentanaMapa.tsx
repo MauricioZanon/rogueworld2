@@ -28,7 +28,7 @@ const FLECHAS: readonly { texto: string, titulo: string, dx: number, dy: number 
 ];
 
 /**
- * El mapa del mundo (spec `specs/archivo/mapa-del-mundo.md`, MAPI-2 a MAPI-5): una grilla de chunks del nivel del jugador, con un cursor que se mueve
+ * El mapa del mundo (spec `specs/archivo/33-mapa-del-mundo.md`, MAPI-2 a MAPI-5): una grilla de chunks del nivel del jugador, con un cursor que se mueve
  * con las teclas de movimiento o con el mouse; al lado, la descripción del chunk del cursor y lo que se puede hacer (viajar,
  * escribir o borrar su nota, mover la vista), con sus teclas. Mientras se escribe una nota, el teclado escribe. Lo que el
  * jugador conoce se calcula al abrirla: con la ventana abierta, el juego está en pausa.

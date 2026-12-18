@@ -84,7 +84,7 @@ export function locacionesCercanas(actor: Entidad): LocacionCercana[] {
 	return cercanas.sort((a, b) => a.distancia - b.distancia);
 }
 
-/** El nombre de la locación con su variante, la conozca el jugador o no (VARI-3 de `specs/archivo/variantes-de-locaciones.md`). */
+/** El nombre de la locación con su variante, la conozca el jugador o no (VARI-3 de `specs/archivo/47-variantes-de-locaciones.md`). */
 export function nombreReal({ tipo, variante }: Locacion): string {
 	return (variante ?? tipo).nombre;
 }

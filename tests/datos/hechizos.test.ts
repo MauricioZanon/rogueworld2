@@ -3,7 +3,7 @@ import { RegistroDeHechizos } from '../../src/entidades/magia/RegistroDeHechizos
 import { RegistroDeSkills } from '../../src/entidades/skills/RegistroDeSkills';
 import Definiciones from '../../src/entidades/Definiciones';
 
-/** Los datos de las escuelas, los hechizos y los pergaminos (spec `specs/archivo/mana-y-hechizos.md`, puntos 2 y 4). */
+/** Los datos de las escuelas, los hechizos y los pergaminos (spec `specs/archivo/34-mana-y-hechizos.md`, puntos 2 y 4). */
 
 const ESCUELAS = [
 	{ id: 'elements', nombre: 'elements', descripcion: 'Fuego.', aplica: 'hechizo', porNivel: [{ stat: 'lanzarHechizos', valor: 10 }] },
@@ -157,14 +157,14 @@ describe('los datos del juego', () => {
 		RegistroDeHechizos.todos().forEach((datos) => expect(escuelas).toContain(datos.escuela));
 	});
 
-	test('los hechizos del contenido (PERG-3, CNH-1, BMC-2; el velo de sombras, SIGC-5 de `specs/archivo/sigilo.md`) | los dieciocho con su pergamino y los cinco de los santuarios sin pergamino', () => {
+	test('los hechizos del contenido (PERG-3, CNH-1, BMC-2; el velo de sombras, SIGC-5 de `specs/archivo/39-sigilo.md`) | los dieciocho con su pergamino y los cinco de los santuarios sin pergamino', () => {
 		const ids = RegistroDeHechizos.todos().map(({ id }) => id);
 		const deLosSantuarios = ['fireball', 'renewal', 'mind_blast', 'earthquake', 'blight'];
 
 		expect(ids).toEqual([
 			'light', 'kindle', 'fire_dart', 'frost_blast', 'mend_wounds', 'cleanse', 'cats_eyes', 'daze', 'stoneskin',
 			'shape_earth', 'tremor', 'enfeeble', 'shadow_veil', 'withering_touch',
-			// Los de las barreras mágicas (BMS-3, BMA-5 y BMC-1 de `specs/archivo/barreras-magicas.md`).
+			// Los de las barreras mágicas (BMS-3, BMA-5 y BMC-1 de `specs/archivo/37-barreras-magicas.md`).
 			'inner_warmth', 'water_breathing', 'break_seal', 'shape_stone',
 			...deLosSantuarios,
 		]);

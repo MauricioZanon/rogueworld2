@@ -11,7 +11,7 @@ import { EventManager } from '../../../src/utils/event-manager/eventManager';
 import { Eventos, EventosDeJuego } from '../../../src/utils/eventos/Eventos';
 import RNG from '../../../src/utils/RNG/RNG';
 
-/** Las necesidades en el actor (spec `specs/archivo/necesidades.md`, punto 2). */
+/** Las necesidades en el actor (spec `specs/archivo/15-necesidades.md`, punto 2). */
 
 const MINUTO = 60_000;
 const HORA = 60 * MINUTO;

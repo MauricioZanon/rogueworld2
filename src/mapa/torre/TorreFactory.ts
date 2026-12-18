@@ -6,7 +6,7 @@ import { ContextoDeFabrica } from '../locaciones/contexto';
 import { Plano } from '../locaciones/plano';
 import Tile from '../Tile';
 
-/** Los grimorios (spec `specs/archivo/aprender-hechizos.md`, CNH-3): el de la cámara sale al azar. */
+/** Los grimorios (spec `specs/archivo/35-aprender-hechizos.md`, CNH-3): el de la cámara sale al azar. */
 export const GRIMORIOS: IdEntidad[] = ['tome_of_the_elements', 'book_of_the_mind', 'book_of_stone', 'black_grimoire'];
 
 /** El muro de la torre: los tiles a esta distancia euclídea del centro, del interior (excluido) al exterior (excluido). */
@@ -26,9 +26,9 @@ const TUNEL: [number, number][] = [
 ];
 
 /**
- * Una torre en ruinas (spec `specs/archivo/locaciones-procedurales.md`, LOCN-7). En la superficie, un muro circular de piedra con huecos y piedras
+ * Una torre en ruinas (spec `specs/archivo/30-locaciones-procedurales.md`, LOCN-7). En la superficie, un muro circular de piedra con huecos y piedras
  * sueltas, la entrada al sur y la escalera en el centro. Abajo, un sótano con `nivel` esqueletos y, al este, la cámara con un
- * cofre y un grimorio (spec `specs/archivo/aprender-hechizos.md`, CNH-4): su puerta está trabada del lado de la cámara, así que se entra
+ * cofre y un grimorio (spec `specs/archivo/35-aprender-hechizos.md`, CNH-4): su puerta está trabada del lado de la cámara, así que se entra
  * rompiéndola o por un túnel tapado por un derrumbe.
  * Bajo tierra, las paredes solo reemplazan a lo intransitable.
  */

@@ -4,7 +4,7 @@ import { efectosConcedidos } from './concedidos';
 import { RegistroDeEfectos } from './RegistroDeEfectos';
 
 /**
- * La luz de los efectos (HEZ-7 de `specs/archivo/mana-y-hechizos.md`): quien tiene un efecto con `luz` ilumina como si llevara una luz
+ * La luz de los efectos (HEZ-7 de `specs/archivo/34-mana-y-hechizos.md`): quien tiene un efecto con `luz` ilumina como si llevara una luz
  * encendida. Sin dependencias de `Efectos` ni de `luces.ts`, para que los dos lo importen sin ciclos.
  */
 

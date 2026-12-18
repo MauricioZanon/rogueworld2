@@ -5,7 +5,7 @@ import { botin } from '../../../src/mapa/locaciones/botin';
 import { EventManager } from '../../../src/utils/event-manager/eventManager';
 import RNG from '../../../src/utils/RNG/RNG';
 
-/** Dónde están los pergaminos (spec `specs/archivo/mana-y-hechizos.md`, PERG-4). */
+/** Dónde están los pergaminos (spec `specs/archivo/34-mana-y-hechizos.md`, PERG-4). */
 
 beforeEach(() => {
 	RNG.setSemilla('pergaminos');

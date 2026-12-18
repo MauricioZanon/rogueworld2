@@ -6,7 +6,7 @@ import { Skills } from '../skills/Skills';
 import type { Actividad, DefinicionDeActividad, OpcionesDeActividad } from './Actividades';
 
 /**
- * Una lección (spec `specs/archivo/aldeas-npc-y-comercio.md`, MAE-3): practicar lo que mostró un maestro, ya pagado. `recurso` es el id de la
+ * Una lección (spec `specs/archivo/32-aldeas-npc-y-comercio.md`, MAE-3): practicar lo que mostró un maestro, ya pagado. `recurso` es el id de la
  * skill y `nivel`, al que la lleva. Dura `duracionDeLeccion` y, al terminar, la skill sube a ese nivel (`Skills.subirHasta`,
  * que avisa con `skillSubio`). El maestro no tiene que quedarse al lado: se pausa y se retoma como cualquier actividad, sin
  * volver a pagar. No importa `Actividades` (sería un ciclo): solo sus tipos.

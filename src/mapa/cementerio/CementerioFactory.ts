@@ -17,7 +17,7 @@ const CERCA = { x0: -10, x1: 10, y0: -6, y1: 9 };
 const MARGEN_DESPEJADO = 2;
 /**
  * El mausoleo es un cuadrado de piedra de 5 × 5 con la escalera en el centro y una puerta cerrada con llave al sur (spec
- * `specs/archivo/cerraduras-y-barreras.md`, BARI-5): la llave está sobre una tumba.
+ * `specs/archivo/20-cerraduras-y-barreras.md`, BARI-5): la llave está sobre una tumba.
  */
 const RADIO_MAUSOLEO = 2;
 /** Las tumbas van en filas, a los costados del mausoleo y del sendero. */
@@ -44,7 +44,7 @@ const ESQUELETOS_EN_EL_OSARIO = 3;
 /** El rastrillo de cada pasillo que llega al osario, a esta distancia de su centro: el primer tile fuera de la sala. */
 const DISTANCIA_DEL_RASTRILLO = RADIO_SALA + 1;
 const CANTIDAD_HUESOS = 10;
-/** Lo que guardan los sarcófagos que guardan algo (CTX-6 de `specs/archivo/contenedores.md`), por su orden: se alternan. */
+/** Lo que guardan los sarcófagos que guardan algo (CTX-6 de `specs/archivo/24-contenedores.md`), por su orden: se alternan. */
 const CONTENIDO_DE_LOS_SARCOFAGOS: { id: IdEntidad; cantidad: number }[] = [
 	{ id: 'coin', cantidad: 5 },
 	{ id: 'bone', cantidad: 1 },
@@ -57,7 +57,7 @@ type Celda = { i: number, j: number };
  * piedra con nichos (algunos con un esqueleto que espera), zombis que deambulan y, en la sala más alejada de la
  * entrada, un osario con un altar y una espada corta sobre él. La puerta del mausoleo se abre con una llave que está
  * sobre una tumba, y los pasillos que llegan al osario tienen un rastrillo que levanta una palanca, en la celda sin salida
- * más alejada de la entrada (spec `specs/archivo/cerraduras-y-barreras.md`, BARI-5).
+ * más alejada de la entrada (spec `specs/archivo/20-cerraduras-y-barreras.md`, BARI-5).
  *
  * Pisa el terreno de la superficie, pero no el de abajo: en la cripta solo cambia paredes, así que si otra
  * estructura llegó hasta ahí, sus pisos y sus actores siguen en su lugar (y quedan comunicadas).
@@ -93,7 +93,7 @@ export default class CementerioFactory {
 		this.crearCripta();
 	}
 
-	/** La cripta, para los cambios de su variante (VARE-1 de `specs/archivo/variantes-de-locaciones.md`). Su fondo es el osario, si tiene. */
+	/** La cripta, para los cambios de su variante (VARE-1 de `specs/archivo/47-variantes-de-locaciones.md`). Su fondo es el osario, si tiene. */
 	public estructura(): Estructura {
 		return armarEstructura({ subida: this.cripta(0, 0), pisos: this.pisosCripta, fondo: this.osario });
 	}
@@ -363,7 +363,7 @@ export default class CementerioFactory {
 		if (!this.osario) return;
 		this.osario.feature = this.definicion('altar');
 		this.osario.agregarItem(EntidadFactory.crearItem('short_sword'));
-		// Y el herbario, que enseña la cataplasma de milenrama (APC-4 de `specs/archivo/aprender-recetas.md`).
+		// Y el herbario, que enseña la cataplasma de milenrama (APC-4 de `specs/archivo/22-aprender-recetas.md`).
 		this.osario.agregarItem(EntidadFactory.crearItem('herbal'));
 		const { x, y } = obtenerGlobal(this.osario.posicion);
 		const alrededor = Array.from(this.pisosCripta).filter((tile) => {
@@ -378,7 +378,7 @@ export default class CementerioFactory {
 			if (RNG.getRandom() < this.preferencias.chanceEsqueletoEnNicho) {
 				this.colocarActores('skeleton', [nicho], 1);
 			}
-			// Uno de cada tres sarcófagos guarda algo (CTX-6 de `specs/archivo/contenedores.md`): por su orden, sin azar.
+			// Uno de cada tres sarcófagos guarda algo (CTX-6 de `specs/archivo/24-contenedores.md`): por su orden, sin azar.
 			if (i % 3 === 0) {
 				const { id, cantidad } = CONTENIDO_DE_LOS_SARCOFAGOS[(i / 3) % CONTENIDO_DE_LOS_SARCOFAGOS.length];
 				nicho.agregarItem(EntidadFactory.crearItem(id, cantidad));

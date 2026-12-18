@@ -19,7 +19,7 @@ import { conTodoIluminado } from '../luzDePrueba';
 
 conTodoIluminado();
 
-/** El comercio (spec `specs/archivo/aldeas-npc-y-comercio.md`, punto 4). */
+/** El comercio (spec `specs/archivo/32-aldeas-npc-y-comercio.md`, punto 4). */
 
 let jugador: Actor;
 let mercader: Actor;

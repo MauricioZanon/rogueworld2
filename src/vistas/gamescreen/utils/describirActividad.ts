@@ -62,7 +62,7 @@ function detalleDelProgreso(progreso: Progreso): string {
 		case 'tiempo': return `${ duracionLegible(progreso.transcurrido) } of ${ duracionLegible(progreso.total) }`;
 		// Hacia arriba, como la vida del sidebar.
 		case 'vida': return `Health ${ Math.ceil(progreso.actual) } / ${ progreso.maxima }`;
-		// Viajar (MAPV-5 de `specs/archivo/mapa-del-mundo.md`).
+		// Viajar (MAPV-5 de `specs/archivo/33-mapa-del-mundo.md`).
 		case 'camino': return `${ progreso.restante } ${ progreso.restante === 1 ? 'step' : 'steps' } left`;
 	}
 }

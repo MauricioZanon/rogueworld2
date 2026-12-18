@@ -15,7 +15,7 @@ import { yaLoDescubrio } from '../../sigiloDePrueba';
 
 conTodoIluminado();
 
-/** Pelear de lejos y curar a los aliados (spec `specs/archivo/ia-ampliada.md`, punto 3). */
+/** Pelear de lejos y curar a los aliados (spec `specs/archivo/14-ia-ampliada.md`, punto 3). */
 
 function cantidadDe(actor: Actor, id: string): number {
 	return actor.inventarioComp.items.find((item) => item.idDefinicion === id)?.cantidad ?? 0;
@@ -193,7 +193,7 @@ describe('el arquero (ADI-2)', () => {
 
 describe('el chamán (ADI-3)', () => {
 
-	// Desde el punto 38 es un mago (MAGN-5 de `specs/archivo/contenido-magico.md`): cura como el curandero y, sin maná, pelea como él.
+	// Desde el punto 38 es un mago (MAGN-5 de `specs/archivo/38-contenido-magico.md`): cura como el curandero y, sin maná, pelea como él.
 	test('usa mago como estado de combate', () => {
 		expect(actorEn('goblin_shaman', 7, 3).aiComp.estados.combat).toBeInstanceOf(MagoAI);
 	});

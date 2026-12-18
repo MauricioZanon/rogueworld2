@@ -21,7 +21,7 @@ import { actorEn, excavarArea, tile } from './AI-states/mapaDePrueba';
 
 conTodoIluminado();
 
-/** La comida que se pudre (spec `specs/archivo/heridas-y-enfermedades.md`, punto 3). */
+/** La comida que se pudre (spec `specs/archivo/19-heridas-y-enfermedades.md`, punto 3). */
 
 const SEGUNDO = 1000;
 const HORA = 3600 * SEGUNDO;

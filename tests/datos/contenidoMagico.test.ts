@@ -6,7 +6,7 @@ import { RegistroDeBiomas } from '../../src/mapa/biomas/RegistroDeBiomas';
 import { botin, OBJETOS_MAGICOS, objetoMagico } from '../../src/mapa/locaciones/botin';
 import RNG from '../../src/utils/RNG/RNG';
 
-/** Los datos del contenido mágico (spec `specs/archivo/contenido-magico.md`). */
+/** Los datos del contenido mágico (spec `specs/archivo/38-contenido-magico.md`). */
 
 const LUZ = { id: 'magic_light', nombre: 'magic light', descripcion: 'Luz.', duracion: 600, luz: { radio: 4 } };
 const VENENO = { id: 'poisoned', nombre: 'poisoned', descripcion: 'Veneno.', perjudicial: true, duracion: 20, periodico: { cada: 2, daño: 1 } };

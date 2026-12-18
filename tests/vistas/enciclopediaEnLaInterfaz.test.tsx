@@ -7,6 +7,9 @@ import { Efectos } from '../../src/entidades/efectos/Efectos';
 import { anotar, conoce } from '../../src/entidades/enciclopedia/conocimiento';
 import EntidadFactory from '../../src/entidades/EntidadFactory';
 import { agregarAlInventario } from '../../src/entidades/inventario';
+import { LOCACIONES_DEL_INICIO, usarVariantes } from '../../src/mapa/locaciones/locaciones';
+import { RegistroDeLocaciones } from '../../src/mapa/locaciones/RegistroDeLocaciones';
+import { regionDe } from '../../src/mapa/locaciones/regiones';
 import Mapa from '../../src/mapa/Mapa';
 import { obtenerLocal } from '../../src/mapa/Posicion';
 import Tile from '../../src/mapa/Tile';
@@ -30,7 +33,7 @@ import { entradaDeLaEnciclopedia } from '../../src/vistas/gamescreen/utils/entra
 import { describirItem } from '../../src/vistas/gamescreen/utils/describirItem';
 import { conTodoIluminado } from '../luzDePrueba';
 
-/** La enciclopedia y examinar (spec `specs/archivo/ayuda-en-el-juego.md`, sección 3). */
+/** La enciclopedia y examinar (spec `specs/archivo/25-ayuda-en-el-juego.md`, sección 3). */
 
 conTodoIluminado();
 
@@ -147,27 +150,27 @@ describe('las entradas (ENCV-1)', () => {
 	});
 
 	test('la del agua profunda | dice You can\'t swim. a quien no nada', () => {
-		expect(entradaDeLaEnciclopedia('lugares', 'deep_water', jugador).lineas.join(' ')).toContain('You can\'t swim');
+		expect(entradaDeLaEnciclopedia('terrenos', 'deep_water', jugador).lineas.join(' ')).toContain('You can\'t swim');
 	});
 
 	test('una pared | no se pisa', () => {
-		expect(entradaDeLaEnciclopedia('lugares', 'stone_wall', jugador).lineas).toContain('You can\'t walk through it.');
+		expect(entradaDeLaEnciclopedia('terrenos', 'stone_wall', jugador).lineas).toContain('You can\'t walk through it.');
 	});
 
 	test('el barro | se cruza despacio', () => {
-		expect(entradaDeLaEnciclopedia('lugares', 'mud', jugador).lineas).toContain('Slow to cross.');
+		expect(entradaDeLaEnciclopedia('terrenos', 'mud', jugador).lineas).toContain('Slow to cross.');
 	});
 
 	test('la de un arbusto de bayas | qué se recolecta', () => {
-		expect(entradaDeLaEnciclopedia('lugares', 'berry_bush', jugador).lineas.join(' ')).toMatch(/Gather .*: berr/);
+		expect(entradaDeLaEnciclopedia('terrenos', 'berry_bush', jugador).lineas.join(' ')).toMatch(/Gather .*: berr/);
 	});
 
 	test('la de un árbol | con qué herramienta', () => {
-		expect(entradaDeLaEnciclopedia('lugares', 'tree', jugador).lineas.join(' ')).toMatch(/Gather with a chopping tool: logs/);
+		expect(entradaDeLaEnciclopedia('terrenos', 'tree', jugador).lineas.join(' ')).toMatch(/Gather with a chopping tool: logs/);
 	});
 
 	test('la de un santuario | qué enseña', () => {
-		expect(entradaDeLaEnciclopedia('lugares', 'shrine_of_flame', jugador).lineas.join(' ')).toMatch(/Meditate next to it to learn: fireball/i);
+		expect(entradaDeLaEnciclopedia('terrenos', 'shrine_of_flame', jugador).lineas.join(' ')).toMatch(/Meditate next to it to learn: fireball/i);
 	});
 
 	test('armar una entrada | no crea instancias ni consume el RNG', () => {
@@ -261,6 +264,77 @@ describe('la ventana (ENCV-2, ENCV-3)', () => {
 
 });
 
+describe('la pestaña Places: las locaciones que conoce', () => {
+
+	const CUEVA = LOCACIONES_DEL_INICIO.find(({ tipo }) => tipo === 'cave').centro;
+
+	beforeEach(() => {
+		usarVariantes({ cave: 'flooded_cave' });
+		anotar(jugador, 'terrenos', 'dirt_floor');
+	});
+
+	afterEach(() => {
+		usarVariantes(null);
+	});
+
+	function abrirEnPlaces(): void {
+		renderizar();
+		teclear('K');
+		fireEvent.click(pestaña(/^Places/));
+	}
+
+	test('sin locaciones conocidas | Places dice que no conoce ninguna; los terrenos y las features van en Terrain', () => {
+		abrirEnPlaces();
+
+		expect(pestaña(/^Places \(0\)/)).toHaveAttribute('aria-selected', 'true');
+		expect(ventana()).toHaveTextContent('You don\'t know of any yet.');
+		expect(opciones()).toEqual([]);
+
+		fireEvent.click(pestaña(/^Terrain \(1\)/));
+		expect(opciones()).toEqual([expect.stringContaining('dirt floor')]);
+	});
+
+	test('una cueva de oídas | está en Places con su letra del mapa, su descripción, dónde aparece y que oyó de una', () => {
+		jugador.rumores = [regionDe(CUEVA)];
+
+		abrirEnPlaces();
+
+		const cueva = RegistroDeLocaciones.obtener('cave');
+		expect(pestaña(/^Places \(1\)/)).toBeInTheDocument();
+		expect(opciones()).toEqual([`${ cueva.mapa.simbolo } cave`]);
+		expect(ventana()).toHaveTextContent(cueva.descripcion);
+		expect(ventana()).toHaveTextContent(/Found in: hills, mountains/);
+		expect(ventana()).toHaveTextContent('You\'ve heard of one.');
+		// Sin saber cuál es su variante, es una cueva más.
+		expect(ventana()).not.toHaveTextContent(/flooded/);
+	});
+
+	test('si sabe cuál es su variante | la entrada es la de la variante, y dice de qué tipo es', () => {
+		jugador.rumores = [regionDe(CUEVA)];
+		jugador.variantesConocidas = [regionDe(CUEVA)];
+
+		abrirEnPlaces();
+
+		expect(opciones()).toEqual([expect.stringContaining('flooded cave')]);
+		expect(ventana()).toHaveTextContent(RegistroDeLocaciones.variante('flooded_cave').descripcion);
+		expect(ventana()).toHaveTextContent('A kind of cave.');
+	});
+
+	test('una cueva en la que estuvo | dice que estuvo en una', () => {
+		const { lineas } = entradaDeLaEnciclopedia('locaciones', 'cave', jugador, new Map([['cave', { visitadas: 2, rumores: 1 }]]));
+
+		expect(lineas).toContain('You\'ve been to 2.');
+		expect(lineas).toContain('You\'ve heard of one more.');
+	});
+
+	test('recordar algo cerca del centro de la cueva | la cuenta como visitada', () => {
+		jugador.visionComp.memoria = new Map([[Mapa.obtenerTile(CUEVA), '.']]);
+
+		expect(entradaDeLaEnciclopedia('locaciones', 'cave', jugador).lineas).toContain('You\'ve been to one.');
+	});
+
+});
+
 describe('examinar (ENCV-4, ENCV-6)', () => {
 
 	test('en el modo mirar sobre un goblin, K | abre la enciclopedia en Creatures con el goblin resaltado', () => {
@@ -290,7 +364,7 @@ describe('examinar (ENCV-4, ENCV-6)', () => {
 
 		act(() => mirar(tile(4, 1).posicion));
 		teclear('K');
-		expect(pestaña(/^Places/)).toHaveAttribute('aria-selected', 'true');
+		expect(pestaña(/^Terrain/)).toHaveAttribute('aria-selected', 'true');
 		expect(resaltada()).toContain('campfire');
 		teclear('Escape');
 
@@ -340,7 +414,7 @@ describe('los accesos (ENCV-5)', () => {
 
 		fireEvent.click(within(screen.getByRole('dialog')).getByRole('option', { name: 'Look up grass floor' }));
 
-		expect(pestaña(/^Places/)).toHaveAttribute('aria-selected', 'true');
+		expect(pestaña(/^Terrain/)).toHaveAttribute('aria-selected', 'true');
 		expect(resaltada()).toContain('grass floor');
 	});
 
@@ -377,9 +451,9 @@ describe('los accesos (ENCV-5)', () => {
 	});
 
 	test('buscar algo que no conoce | lo anota antes de abrirla', () => {
-		act(() => abrirEnciclopedia({ categoria: 'lugares', id: 'old_tree' }));
+		act(() => abrirEnciclopedia({ categoria: 'terrenos', id: 'old_tree' }));
 
-		expect(conoce(jugador, 'lugares', 'old_tree')).toBe(true);
+		expect(conoce(jugador, 'terrenos', 'old_tree')).toBe(true);
 	});
 
 });

@@ -12,7 +12,7 @@ import { presentacionDe } from './variantes';
 export { MAX_NODOS_DE_VIAJE } from './caminoDelViaje';
 
 /**
- * Viajar con el mapa del mundo (spec `specs/archivo/mapa-del-mundo.md`, punto 4): a qué lugar del chunk elegido, por qué
+ * Viajar con el mapa del mundo (spec `specs/archivo/33-mapa-del-mundo.md`, punto 4): a qué lugar del chunk elegido, por qué
  * no se puede y el camino (ver `caminoDelViaje.ts`). Se puede viajar a todo chunk que el mapa muestra: los explorados y
  * los descubiertos. La actividad que lo sigue es `viajar`.
  */

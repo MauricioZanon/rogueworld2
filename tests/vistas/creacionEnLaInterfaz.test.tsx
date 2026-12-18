@@ -21,7 +21,7 @@ import { conTodoIluminado } from '../luzDePrueba';
 
 conTodoIluminado();
 
-/** La pantalla de creación y el personaje en el juego (spec `specs/archivo/creacion-de-personaje.md`, punto 5). */
+/** La pantalla de creación y el personaje en el juego (spec `specs/archivo/28-creacion-de-personaje.md`, punto 5). */
 
 function teclear(tecla: string): void {
 	act(() => {

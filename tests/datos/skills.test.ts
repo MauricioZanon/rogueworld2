@@ -4,7 +4,7 @@ import Entidad from '../../src/entidades/Entidad';
 import Definiciones from '../../src/entidades/Definiciones';
 import { IDS_SKILLS, RegistroDeSkills } from '../../src/entidades/skills/RegistroDeSkills';
 
-/** Los datos de las skills (spec `specs/archivo/skills-y-practica.md`, punto 1). */
+/** Los datos de las skills (spec `specs/archivo/12-skills-y-practica.md`, punto 1). */
 
 const SKILLS = [
 	{ id: 'short_blades', nombre: 'armas cortas', descripcion: 'Dagas.', aplica: 'ataque', porNivel: [{ stat: 'punteria', valor: 1 }] },

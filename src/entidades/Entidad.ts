@@ -23,7 +23,7 @@ export default class Entidad {
 	public tipo: Tipo;
 	public posicion: PosicionLocal;
 	public flags: Set<Flag>;
-	/** Qué es, para el jugador (la enciclopedia; spec `specs/archivo/ayuda-en-el-juego.md`, AYD-1). Dato de la definición, opcional. */
+	/** Qué es, para el jugador (la enciclopedia; spec `specs/archivo/25-ayuda-en-el-juego.md`, AYD-1). Dato de la definición, opcional. */
 	public descripcion?: string;
 	/**
 	 * Id del terreno en el que se convierte esta entidad al excavarla (por ejemplo, una pared en su piso).
@@ -36,14 +36,14 @@ export default class Entidad {
 	public cerrar?: string;
 	/** Un terreno: cuánto más tarda el próximo turno de quien entra en él (sin el campo, 1). */
 	public costoMovimiento?: number;
-	/** Un terreno intransitable: quién pasa igual (spec `specs/archivo/transitabilidad-por-actor.md`; ver `entidades/transitabilidad.ts`). */
+	/** Un terreno intransitable: quién pasa igual (spec `specs/archivo/36-transitabilidad-por-actor.md`; ver `entidades/transitabilidad.ts`). */
 	public paso?: DatosPaso;
 	/** Un terreno: el efecto que le aplica a quien entra o termina su turno ahí (ver `entidades/peligros.ts`). */
 	public peligro?: DatosPeligro | DatosPeligro[];
 	/** Un terreno: arde (ver `entidades/fuego/Fuego.ts`). */
 	public inflamable?: DatosInflamable;
 	/**
-	 * Un terreno o un contenedor: cerrado con llave (specs `specs/archivo/cerraduras-y-barreras.md` y `specs/archivo/contenedores.md`; ver
+	 * Un terreno o un contenedor: cerrado con llave (specs `specs/archivo/20-cerraduras-y-barreras.md` y `specs/archivo/24-contenedores.md`; ver
 	 * `acciones/Cerraduras.ts`).
 	 */
 	public cerradura?: DatosCerradura;
@@ -55,7 +55,7 @@ export default class Entidad {
 	public romper?: DatosRomper;
 	/** Una feature: un mecanismo que cambia los terrenos de alrededor (ver `acciones/Accionar.ts`). */
 	public mecanismo?: DatosMecanismo;
-	/** Un terreno o una feature: se desarma (spec `specs/archivo/construccion-y-muebles.md`; ver `construccion/desarmar.ts`). */
+	/** Un terreno o una feature: se desarma (spec `specs/archivo/23-construccion-y-muebles.md`; ver `construccion/desarmar.ts`). */
 	public desarmar?: DatosDesarmar;
 	/** Una feature: una cama, en la que dormir descansa más (ver `Necesidades.eficaciaDelDescanso`). */
 	public cama?: DatosCama;
@@ -67,11 +67,11 @@ export default class Entidad {
 	public santuario?: DatosSantuario;
 	/**
 	 * Un terreno, una feature o un item (un cadáver): un recurso que se recolecta (ver `recoleccion.ts`, specs
-	 * `specs/archivo/herramientas-y-recoleccion.md` y `specs/archivo/fauna-y-caza.md`).
+	 * `specs/archivo/17-herramientas-y-recoleccion.md` y `specs/archivo/18-fauna-y-caza.md`).
 	 */
 	public recoleccion?: DatosRecoleccion;
 	/**
-	 * Un item o una feature: da luz (spec `specs/archivo/luz-y-fuego.md`). Una feature, siempre; un item (`DatosLuzItem`),
+	 * Un item o una feature: da luz (spec `specs/archivo/16-luz-y-fuego.md`). Una feature, siempre; un item (`DatosLuzItem`),
 	 * encendido y equipado (ver `luces.ts`).
 	 */
 	public luzComp?: DatosLuzItem | DatosLuzFeature;
@@ -97,7 +97,7 @@ export default class Entidad {
 	public cualidades?: DatosCualidades;
 	/** Un item: se lee y enseña recetas (un libro, un patrón; ver `lectura.ts`). */
 	public lecturaComp?: DatosLectura;
-	/** Un item: lleva escrito un hechizo, que lanza quien lo lee (ver `magia/pergaminos.ts`, spec `specs/archivo/mana-y-hechizos.md`). */
+	/** Un item: lleva escrito un hechizo, que lanza quien lo lee (ver `magia/pergaminos.ts`, spec `specs/archivo/34-mana-y-hechizos.md`). */
 	public pergaminoComp?: DatosPergamino;
 	/** Un item: lo que vale una unidad, en monedas (ver `comercio.ts`). Sin el campo, no se comercia. */
 	public valor?: number;
@@ -112,22 +112,22 @@ export default class Entidad {
 	 * `reputacion.ts`, spec `specs/archivo/reputacion-bidireccional.md`).
 	 */
 	public reputacion?: Record<string, number>;
-	/** Un actor: las regiones de las locaciones de las que oyó hablar. Estado de la instancia (MAPC-3 de `specs/archivo/mapa-del-mundo.md`). */
+	/** Un actor: las regiones de las locaciones de las que oyó hablar. Estado de la instancia (MAPC-3 de `specs/archivo/33-mapa-del-mundo.md`). */
 	public rumores?: RegionPos[];
 	/** Un actor: las regiones de las locaciones de las que sabe la variante. Estado de la instancia (ver `mapaDelMundo/variantes.ts`). */
 	public variantesConocidas?: RegionPos[];
-	/** Un actor: sus notas en el mapa del mundo. Estado de la instancia (MAPN-1 de `specs/archivo/mapa-del-mundo.md`). */
+	/** Un actor: sus notas en el mapa del mundo. Estado de la instancia (MAPN-1 de `specs/archivo/33-mapa-del-mundo.md`). */
 	public notas?: NotaDelMapa[];
 	/** Un actor: los chunks de la superficie que descubrió en el mapa del mundo, por clave. Estado de la instancia (ver `mapaDelMundo/descubiertos.ts`). */
 	public chunksDescubiertos?: Set<string>;
 	/**
 	 * El jugador: lo que vio, por categoría, para la enciclopedia (ver `enciclopedia/conocimiento.ts`, spec
-	 * `specs/archivo/ayuda-en-el-juego.md`, ENCC-1). Estado de la instancia; un NPC no lo tiene.
+	 * `specs/archivo/25-ayuda-en-el-juego.md`, ENCC-1). Estado de la instancia; un NPC no lo tiene.
 	 */
 	public enciclopedia?: Enciclopedia;
-	/** Un actor: si anda sigiloso (spec `specs/archivo/sigilo.md`, SIGA-1; ver `sigilo.ts`). Estado de la instancia: se guarda si es `true`. */
+	/** Un actor: si anda sigiloso (spec `specs/archivo/39-sigilo.md`, SIGA-1; ver `sigilo.ts`). Estado de la instancia: se guarda si es `true`. */
 	public sigiloso?: true;
-	/** Un actor: se monta (el caballo, la mula: spec `specs/archivo/monturas-y-carros.md`, MOND-2; ver `monturas.ts`). Dato de la definición. */
+	/** Un actor: se monta (el caballo, la mula: spec `specs/archivo/43-monturas-y-carros.md`, MOND-2; ver `monturas.ts`). Dato de la definición. */
 	public montura?: DatosMontura;
 	/** Una feature: es un carro, que se engancha y se arrastra (MOND-4). Dato de la definición. */
 	public carro?: true;
@@ -147,16 +147,16 @@ export default class Entidad {
 	public skills?: Record<string, number>;
 	/**
 	 * Un actor: el id de su raza (`razas.json`), o ninguna. Estado de la instancia: lo que da se lee de los datos (ver
-	 * `razas/razas.ts`, spec `specs/archivo/razas.md`).
+	 * `razas/razas.ts`, spec `specs/archivo/26-razas.md`).
 	 */
 	public raza?: string;
 	/**
 	 * Un actor: los ids de los traits que eligió (`traits.json`), en el orden de los datos. Estado de la instancia: los innatos
-	 * salen de su raza y lo que dan se lee de los datos (ver `traits/traits.ts`, spec `specs/archivo/traits.md`).
+	 * salen de su raza y lo que dan se lee de los datos (ver `traits/traits.ts`, spec `specs/archivo/27-traits.md`).
 	 */
 	public traits?: readonly string[];
 	/**
-	 * Un actor: la diferencia elegida con la base de cada atributo, al crear al personaje (`specs/archivo/creacion-de-personaje.md`).
+	 * Un actor: la diferencia elegida con la base de cada atributo, al crear al personaje (`specs/archivo/28-creacion-de-personaje.md`).
 	 * Estado de la instancia: `Stats` la suma a la base.
 	 */
 	public atributos?: Readonly<Partial<Record<Atributo, number>>>;
@@ -180,12 +180,12 @@ export default class Entidad {
 	public hechizosIniciales?: readonly string[];
 	/**
 	 * Un actor: las recetas que aprendió (leyendo), en orden. Estado de la instancia (ver `crafteo/conocimiento.ts`, spec
-	 * `specs/archivo/aprender-recetas.md`): las iniciales y las de la práctica se deducen.
+	 * `specs/archivo/22-aprender-recetas.md`): las iniciales y las de la práctica se deducen.
 	 */
 	public recetasAprendidas?: string[];
 	/**
 	 * Un actor: los hechizos que aprendió, en orden. Estado de la instancia (ver `magia/conocimiento.ts`, spec
-	 * `specs/archivo/aprender-hechizos.md`, CONH-2): los del trasfondo se deducen.
+	 * `specs/archivo/35-aprender-hechizos.md`, CONH-2): los del trasfondo se deducen.
 	 */
 	public hechizosAprendidos?: string[];
 	/**
@@ -195,16 +195,16 @@ export default class Entidad {
 	public arrojando?: true;
 	/**
 	 * Solo en la vista de lectura de una receta (`vistaDelCrafteo` en `crafteo/crafteo.ts`): la skill de la receta, que es la
-	 * única de crafteo que aplica (spec `specs/archivo/recetas-y-crafteo.md`, RCD-3). No es estado ni se guarda.
+	 * única de crafteo que aplica (spec `specs/archivo/21-recetas-y-crafteo.md`, RCD-3). No es estado ni se guarda.
 	 */
 	public crafteando?: string;
 	/**
 	 * Solo en la vista de lectura de un lanzamiento (`vistaDelLanzamiento` en `magia/hechizos.ts`): la escuela del hechizo, que es la
-	 * única que aplica (spec `specs/archivo/mana-y-hechizos.md`, HEZD-1). No es estado ni se guarda.
+	 * única que aplica (spec `specs/archivo/34-mana-y-hechizos.md`, HEZD-1). No es estado ni se guarda.
 	 */
 	public lanzando?: string;
 	/**
-	 * Un actor: el maná actual (spec `specs/archivo/mana-y-hechizos.md`, MAN-2), con decimales. Sin el campo, lleno. Estado de la instancia: se
+	 * Un actor: el maná actual (spec `specs/archivo/34-mana-y-hechizos.md`, MAN-2), con decimales. Sin el campo, lleno. Estado de la instancia: se
 	 * lee con `Mana.actual`, que lo recorta al máximo.
 	 */
 	public mana?: number;

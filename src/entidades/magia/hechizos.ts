@@ -18,7 +18,7 @@ import { Mana } from './mana';
 import { RegistroDeHechizos } from './RegistroDeHechizos';
 
 /**
- * Los hechizos (spec `specs/archivo/mana-y-hechizos.md`, punto 3): la chance de lanzarlos, por qué no se puede y qué alcanza cada uno. La
+ * Los hechizos (spec `specs/archivo/34-mana-y-hechizos.md`, punto 3): la chance de lanzarlos, por qué no se puede y qué alcanza cada uno. La
  * acción (`acciones/Lanzar.ts`) y la interfaz lo usan; sin dependencias de `Acciones`.
  */
 
@@ -26,12 +26,12 @@ export const CHANCE_MINIMA_DE_LANZAR = 5;
 export const CHANCE_MAXIMA_DE_LANZAR = 95;
 export const NO_CONOCE_EL_HECHIZO = 'You don\'t know that spell.';
 export const ELEGIR_UN_OBJETIVO = 'Choose a target.';
-/** Cuánto sube el daño y la curación de un hechizo cada nivel de su escuela (spec `specs/archivo/aprender-hechizos.md`, CONH-7). */
+/** Cuánto sube el daño y la curación de un hechizo cada nivel de su escuela (spec `specs/archivo/35-aprender-hechizos.md`, CONH-7). */
 export const POTENCIA_POR_NIVEL = 0.1;
 
 /**
  * De dónde sale el hechizo que se lanza: su id y el pergamino que se lee. Sin pergamino, se lanza de memoria: el actor tiene
- * que conocerlo (spec `specs/archivo/aprender-hechizos.md`, CONH-5).
+ * que conocerlo (spec `specs/archivo/35-aprender-hechizos.md`, CONH-5).
  */
 export type ComoLanzar = { hechizo: string, pergamino?: Item };
 
@@ -52,7 +52,7 @@ export function chanceDeLanzar(actor: Entidad, hechizo: DatosHechizo): number {
 }
 
 /**
- * Lo que multiplica el daño y la curación del hechizo cuando lo lanza el actor (CONH-7 de `specs/archivo/aprender-hechizos.md`):
+ * Lo que multiplica el daño y la curación del hechizo cuando lo lanza el actor (CONH-7 de `specs/archivo/35-aprender-hechizos.md`):
  * `1 + POTENCIA_POR_NIVEL × nivel` de su escuela.
  */
 export function potenciaDe(actor: Entidad, hechizo: DatosHechizo): number {
@@ -69,7 +69,7 @@ export type Alcanzados = { tiles: Tile[], actores: Entidad[] };
 
 /**
  * Por qué el actor no puede lanzar el hechizo (HEZ-2), en una frase para el jugador, o `undefined` si puede: de memoria, tiene
- * que conocerlo (CONH-5 de `specs/archivo/aprender-hechizos.md`); de un pergamino, llevarlo, saber leer y tener luz. En los dos casos,
+ * que conocerlo (CONH-5 de `specs/archivo/35-aprender-hechizos.md`); de un pergamino, llevarlo, saber leer y tener luz. En los dos casos,
  * el maná que cuesta. Con un tile, además, que sirva de objetivo (HEZ-3).
  */
 export function motivoParaLanzar(actor: Entidad, como: ComoLanzar, tile?: Tile): string | undefined {

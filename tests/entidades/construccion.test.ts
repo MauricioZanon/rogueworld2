@@ -29,7 +29,7 @@ import { conociendoTodasLasRecetas } from '../recetasDePrueba';
 conTodoIluminado();
 
 /**
- * Construir, desarmar y dormir en una cama (spec `specs/archivo/construccion-y-muebles.md`, puntos 2 a 4). En `z = 1`, todo pared
+ * Construir, desarmar y dormir en una cama (spec `specs/archivo/23-construccion-y-muebles.md`, puntos 2 a 4). En `z = 1`, todo pared
  * salvo lo que se pone; el jugador en (10, 10).
  */
 

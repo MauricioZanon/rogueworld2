@@ -5,7 +5,7 @@ import { RANURAS, Ranura } from './ranuras';
 import { Modificador, Stats } from './stats/stats';
 
 /**
- * El equipo (spec `specs/archivo/equipo.md`): lo que un actor con inventario lleva puesto, por ranura. Un arma (`armaComp`) va
+ * El equipo (spec `specs/archivo/10-equipo.md`): lo que un actor con inventario lleva puesto, por ranura. Un arma (`armaComp`) va
  * en la mano principal, y una a dos manos ocupa también la secundaria; una armadura (`armaduraComp`), en su ranura.
  * Lo equipado sale de `inventarioComp.items` y pasa a `inventarioComp.equipo`, y da sus modificadores (la `armadura`
  * de una armadura es un `+N` a `armadura`) con la fuente `equipo:<idInstancia>`. Estas funciones cambian el estado sin
@@ -37,7 +37,7 @@ type Equipable = Pick<Entidad, 'armaComp' | 'armaduraComp' | 'luzComp'>;
 
 /**
  * La ranura en que va el item, o `null` si no se equipa. Un arma a dos manos va en la mano principal, y una luz (la
- * antorcha), en la secundaria (LUZD-1 de `specs/archivo/luz-y-fuego.md`).
+ * antorcha), en la secundaria (LUZD-1 de `specs/archivo/16-luz-y-fuego.md`).
  */
 export function ranuraDe(item: Equipable): Ranura | null {
 	if (item.armaComp) return 'manoPrincipal';
@@ -136,14 +136,14 @@ export function ponerEquipo(actor: Entidad, item: Item): Item[] {
 	quitados.forEach((otro) => sacarEquipo(actor, ranuraDe(otro)));
 	inventario.equipo = { ...inventario.equipo, [ranura]: item };
 	modificadoresDe(item).forEach((modificador) => Stats.agregarModificador(actor, modificador));
-	// Lo que concede puede dar luz (MAGI-2 de `specs/archivo/contenido-magico.md`).
+	// Lo que concede puede dar luz (MAGI-2 de `specs/archivo/38-contenido-magico.md`).
 	actualizarPortador(actor);
 	return quitados;
 }
 
 /**
  * Le quita al actor el item de esa ranura, con sus modificadores, y lo pone al final del inventario. Una luz encendida se
- * apaga: solo da luz puesta (ANT-3 de `specs/archivo/luz-y-fuego.md`). Devuelve el item o `null`.
+ * apaga: solo da luz puesta (ANT-3 de `specs/archivo/16-luz-y-fuego.md`). Devuelve el item o `null`.
  */
 export function sacarEquipo(actor: Entidad, ranura: Ranura): Item | null {
 	const item = itemEn(actor, ranura);
@@ -161,7 +161,7 @@ export function sacarEquipo(actor: Entidad, ranura: Ranura): Item | null {
 const MARGEN_DE_PESO = 1e-9;
 
 /**
- * Por qué no se puede quitar lo de la ranura (MOC-2 de `specs/archivo/contenedores.md`), o `undefined`: sin una mochila, el
+ * Por qué no se puede quitar lo de la ranura (MOC-2 de `specs/archivo/24-contenedores.md`), o `undefined`: sin una mochila, el
  * actor cargaría más de lo que puede (`You'd be carrying too much without the leather backpack: 41/30 kg.`).
  */
 export function motivoParaNoQuitar(actor: Entidad, ranura: Ranura): string | undefined {

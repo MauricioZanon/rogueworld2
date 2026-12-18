@@ -5,7 +5,7 @@ import { z } from './zod';
 const textoNoVacio = z.string().regex(/\S/, { error: 'no puede estar vacío' });
 
 /**
- * Un trait de `traits.json` (spec `specs/archivo/traits.md`, TRD-1). No es una definición de entidad: no tiene `tipo` ni hereda. Lo
+ * Un trait de `traits.json` (spec `specs/archivo/27-traits.md`, TRD-1). No es una definición de entidad: no tiene `tipo` ni hereda. Lo
  * que da se calcula en cada lectura (ver `entidades/traits/traits.ts`): solo los ids elegidos son estado del actor.
  */
 export const esquemaTrait = z.strictObject({

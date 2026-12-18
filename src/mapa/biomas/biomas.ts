@@ -6,7 +6,7 @@ import { Clima, climaEn, PASO_DE_LA_REJILLA } from './clima';
 import { RegistroDeBiomas } from './RegistroDeBiomas';
 
 /**
- * El bioma de cada lugar de la superficie (spec `specs/archivo/biomas.md`, BIOC-3 y BIOC-4): el primero de `biomas.json` que acepta su
+ * El bioma de cada lugar de la superficie (spec `specs/archivo/29-biomas.md`, BIOC-3 y BIOC-4): el primero de `biomas.json` que acepta su
  * clima. El de la zona es el del clima del lugar; el del tile, que elige el terreno, mueve un poco el clima de cada tile,
  * así que el borde entre dos biomas es irregular (con manchas de uno en el otro) y, pegado a él, los tiles se mezclan. Un
  * bioma con `cercaDe` (la costa) además tiene que estar cerca de un lugar de otro (un lago): el clima de la costa sin un

@@ -19,9 +19,9 @@ import { describirTrasfondo } from './describirTrasfondo';
 import { trasfondoDe } from '../../../entidades/trasfondos/trasfondos';
 
 /**
- * Los grupos de la pantalla del personaje, en orden (SKI-2; la raza, RAI-3 de `specs/archivo/razas.md`; los traits, TRI-3 de
- * `specs/archivo/traits.md`; el trasfondo, CRI-4 de `specs/archivo/creacion-de-personaje.md`; la reputación, ALDI-6 de
- * `specs/archivo/aldeas-npc-y-comercio.md`).
+ * Los grupos de la pantalla del personaje, en orden (SKI-2; la raza, RAI-3 de `specs/archivo/26-razas.md`; los traits, TRI-3 de
+ * `specs/archivo/27-traits.md`; el trasfondo, CRI-4 de `specs/archivo/28-creacion-de-personaje.md`; la reputación, ALDI-6 de
+ * `specs/archivo/32-aldeas-npc-y-comercio.md`).
  */
 export const GRUPOS_DEL_PERSONAJE = ['Race', 'Background', 'Traits', 'Reputation', 'Attributes', 'Combat', 'Stealth', 'Other', 'Skills', 'Spells'] as const;
 export type GrupoDelPersonaje = typeof GRUPOS_DEL_PERSONAJE[number];
@@ -78,8 +78,8 @@ export type LineaDelPersonaje = {
 };
 
 /**
- * Lo que muestra la pantalla del personaje (SKI-2): la raza, si tiene, con lo que cambia (RAI-3 de `specs/archivo/razas.md`), sus traits,
- * con los innatos marcados (TRI-3 de `specs/archivo/traits.md`), los stats
+ * Lo que muestra la pantalla del personaje (SKI-2): la raza, si tiene, con lo que cambia (RAI-3 de `specs/archivo/26-razas.md`), sus traits,
+ * con los innatos marcados (TRI-3 de `specs/archivo/27-traits.md`), los stats
  * por grupo, con su valor y su explicación, y las skills de los datos con su nivel y su práctica. Solo lee al actor.
  */
 export function vistaDelPersonaje(actor: Entidad): LineaDelPersonaje[] {
@@ -103,7 +103,7 @@ export function vistaDelPersonaje(actor: Entidad): LineaDelPersonaje[] {
 		...STATS_DE_SIGILO.map((stat) => lineaDeStat(actor, stat, 'Stealth')),
 		...OTROS_STATS.map((stat) => lineaDeStat(actor, stat, 'Other')),
 		...RegistroDeSkills.todas().map((skill) => lineaDeSkill(actor, skill)),
-		// Los hechizos que conoce (APHI-6 de `specs/archivo/aprender-hechizos.md`), con lo que se sabe de cada uno.
+		// Los hechizos que conoce (APHI-6 de `specs/archivo/35-aprender-hechizos.md`), con lo que se sabe de cada uno.
 		...hechizosConocidos(actor).map((hechizo): LineaDelPersonaje => ({
 			id: `hechizo:${ hechizo.id }`,
 			grupo: 'Spells',
@@ -168,7 +168,7 @@ function lineaDeSkill(actor: Entidad, skill: DatosSkill): LineaDelPersonaje {
 }
 
 /**
- * Las recetas que enseña la práctica de la skill (API-5 de `specs/archivo/aprender-recetas.md`), con su nivel y marcando las que el
+ * Las recetas que enseña la práctica de la skill (API-5 de `specs/archivo/22-aprender-recetas.md`), con su nivel y marcando las que el
  * actor ya conoce: `Practice teaches: arrows (level 1, known), short bow (level 2).`. Sin ninguna, `undefined`.
  */
 function textoDeLoQueEnsena(actor: Entidad, skill: DatosSkill): string | undefined {

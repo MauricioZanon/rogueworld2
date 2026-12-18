@@ -8,7 +8,7 @@ import { RegistroDeBiomas } from '../biomas/RegistroDeBiomas';
 import { obtenerGlobal, PosicionLocal } from '../Posicion';
 
 /**
- * El tiempo que hace y la temperatura del aire en cada lugar (spec `specs/archivo/clima-y-temperatura.md`, puntos 3 y 5). El cielo
+ * El tiempo que hace y la temperatura del aire en cada lugar (spec `specs/archivo/31-clima-y-temperatura.md`, puntos 3 y 5). El cielo
  * es uno solo para toda la superficie y sale de la semilla y del reloj; la temperatura sale además del bioma de la zona, y
  * con ella si lo que cae es lluvia o nieve. Bajo tierra no hay tiempo y la temperatura es fija. Nada de esto consume el
  * `RNG` ni se guarda.

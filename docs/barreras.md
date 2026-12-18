@@ -2,7 +2,7 @@
 
 **Puertas** (como en CDDA, son terrenos): la cerrada (`closed_door`, intransitable y opaca) tiene `abrir` con el id de la abierta, y la abierta, `cerrar` con el de la cerrada. `Acciones.abrir` / `Acciones.cerrar` cambian el terreno del tile; solo pueden los actores con `ABRE_PUERTAS` (jugador y goblins, por `humanoid`; los no muertos no), y no se cierra una puerta con un actor encima. Como cambian la opacidad de un tile, llaman a `refrescarVisionDelJugador(tile, jugador?)` (`FOV.ts`), que recalcula el FOV del jugador si ve ese tile (quien llama desde el turno del jugador, como el final de una actividad en `reprogramar`, lo pasa: ahí no está en la cola y `EventManager.obtenerJugador` no lo encuentra). `puedeAbrir` está en `acciones/puertas.ts`, sin dependencias, para que la IA lo importe sin ciclos con `Acciones` (un ciclo deja `Acciones.abrir` en `undefined`).
 
-**Barreras** (spec `specs/archivo/cerraduras-y-barreras.md`): también son terrenos que se transforman, sin estado nuevo en los tiles (se guardan como cualquier tile modificado).
+**Barreras** (spec `specs/archivo/20-cerraduras-y-barreras.md`): también son terrenos que se transforman, sin estado nuevo en los tiles (se guardan como cualquier tile modificado).
 
 **Llaves**: un terreno con `cerradura` (`llave`: el id de un item, opcional: sin ella solo se fuerza; `dificultad`; `queda`: la puerta cerrada sin llave; `rota`: la que queda al forzarla con una palanca) se abre con `Acciones.abrirConLlave` si el actor lleva la llave (`llaveDe`, en el inventario o puesta) y queda en `queda`, que se abre como siempre; una puerta con `cerrarConLlave` vuelve a cerrarse con llave (`Acciones.cerrarConLlave`).
 

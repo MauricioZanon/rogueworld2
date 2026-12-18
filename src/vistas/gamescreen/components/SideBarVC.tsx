@@ -101,7 +101,7 @@ export default function SideBarVC(): React.JSX.Element {
 				{ efectos.length > 0 && (
 					<div className="linea-del-sidebar efectos-jugador">
 						{ efectos.map((efecto) => (
-							// Un clic abre su entrada en la enciclopedia (ENCV-5 de `specs/archivo/ayuda-en-el-juego.md`).
+							// Un clic abre su entrada en la enciclopedia (ENCV-5 de `specs/archivo/25-ayuda-en-el-juego.md`).
 							<span
 								key={ efecto.id }
 								role="button"
@@ -158,7 +158,7 @@ export default function SideBarVC(): React.JSX.Element {
 }
 
 /**
- * El modo apuntar (DII-2 de `specs/archivo/ataques-a-distancia.md`, HEZI-4 de `specs/archivo/mana-y-hechizos.md`): qué se dispara, se arroja o se lanza, lo que hay en el tile del
+ * El modo apuntar (DII-2 de `specs/archivo/13-ataques-a-distancia.md`, HEZI-4 de `specs/archivo/34-mana-y-hechizos.md`): qué se dispara, se arroja o se lanza, lo que hay en el tile del
  * cursor, la chance de acertar o por qué no se puede, el alcance y las teclas del modo.
  */
 function PanelDeApuntado({ apuntado }: { apuntado: Apuntado }): React.JSX.Element {
@@ -180,7 +180,7 @@ function PanelDeApuntado({ apuntado }: { apuntado: Apuntado }): React.JSX.Elemen
 }
 
 /**
- * El modo construir (CONI-3 de `specs/archivo/construccion-y-muebles.md`): qué se construye, lo que hay en el tile del
+ * El modo construir (CONI-3 de `specs/archivo/23-construccion-y-muebles.md`): qué se construye, lo que hay en el tile del
  * cursor, por qué no se puede construir ahí y las teclas del modo.
  */
 function PanelDeConstruccion({ construccion }: { construccion: Construccion }): React.JSX.Element {

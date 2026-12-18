@@ -9,10 +9,10 @@ import { NombreConDescripcion, ZonaMostrada } from '../../../store/store';
 export const ZONA_BAJO_TIERRA: Readonly<ZonaMostrada> = Object.freeze({ nombre: 'Underground', descripcion: 'Caves and tunnels below the surface.' });
 
 /**
- * Dónde está el jugador, para el sidebar (spec `specs/archivo/biomas.md`, BIOI-1): en la superficie, el bioma de la zona (sin la mezcla
+ * Dónde está el jugador, para el sidebar (spec `specs/archivo/29-biomas.md`, BIOI-1): en la superficie, el bioma de la zona (sin la mezcla
  * del borde: no parpadea al caminar por él), con mayúscula inicial y su descripción; bajo tierra, `Underground`. Si está en una locación
- * (`specs/archivo/locaciones-procedurales.md`, LOCI-2, en cualquier nivel), también su nombre y su descripción, en `lugar`:
- * los de su variante, si el actor la conoce (VARI-1d de `specs/archivo/variantes-de-locaciones.md`).
+ * (`specs/archivo/30-locaciones-procedurales.md`, LOCI-2, en cualquier nivel), también su nombre y su descripción, en `lugar`:
+ * los de su variante, si el actor la conoce (VARI-1d de `specs/archivo/47-variantes-de-locaciones.md`).
  */
 export function zonaParaElSidebar(posicion: PosicionLocal | undefined, actor?: Entidad): ZonaMostrada | null {
 	if (!posicion) return null;

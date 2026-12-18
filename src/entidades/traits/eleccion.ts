@@ -5,8 +5,8 @@ import { seExcluyen } from './reglas';
 import { traitsInnatos } from './traits';
 
 /**
- * Elegir los traits al crear el personaje (spec `specs/archivo/traits.md`, punto 3): los puntos, las exclusiones y las razas. Los
- * puntos son los de la creación (`creacion/puntos.ts`), que comparten con los atributos (CRC-3 de `specs/archivo/creacion-de-personaje.md`). Lo usan la
+ * Elegir los traits al crear el personaje (spec `specs/archivo/27-traits.md`, punto 3): los puntos, las exclusiones y las razas. Los
+ * puntos son los de la creación (`creacion/puntos.ts`), que comparten con los atributos (CRC-3 de `specs/archivo/28-creacion-de-personaje.md`). Lo usan la
  * ventana de partida nueva (para habilitar cada opción con su motivo) y `comenzarNuevaPartida` (para no empezar con una
  * elección inválida). Un actor puede tener cualquier combinación: estas son reglas de la creación, no de los actores.
  */

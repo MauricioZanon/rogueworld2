@@ -11,7 +11,7 @@ import { UMBRAL_DE_SOSPECHA, loDescubrio, olvidarAlJugador } from '../sigilo';
 /**
  * El enemigo más cercano que la entidad ve (ver `puedeVer` y `sonEnemigos`), o `null`. Busca entre los actores de la
  * cola de turnos, que son todos los que tienen IA: recorrerlos es mucho más barato que recorrer los tiles del rango.
- * A igual distancia, el que actúa antes. Al jugador, solo si lo descubrió (`loDescubrio`, SIGN-4 de `specs/archivo/sigilo.md`).
+ * A igual distancia, el que actúa antes. Al jugador, solo si lo descubrió (`loDescubrio`, SIGN-4 de `specs/archivo/39-sigilo.md`).
  */
 export function enemigoALaVista(entidad: Entidad): Entidad | null {
 	let masCercano: Entidad | null = null;
@@ -28,7 +28,7 @@ export function enemigoALaVista(entidad: Entidad): Entidad | null {
 }
 
 /**
- * Todos los enemigos que la entidad ve, del más cercano al más lejano (HUI-1 de `specs/archivo/ia-ampliada.md`); a igual distancia,
+ * Todos los enemigos que la entidad ve, del más cercano al más lejano (HUI-1 de `specs/archivo/14-ia-ampliada.md`); a igual distancia,
  * en el orden de la cola. Al jugador, solo si lo descubrió (SIGN-4).
  */
 export function enemigosALaVista(entidad: Entidad): Entidad[] {
@@ -40,7 +40,7 @@ export function enemigosALaVista(entidad: Entidad): Entidad[] {
 }
 
 /**
- * Lo que la entidad ve y la hace huir (FAI-1 de `specs/archivo/fauna-y-caza.md`): sus enemigos y, si es asustadiza
+ * Lo que la entidad ve y la hace huir (FAI-1 de `specs/archivo/18-fauna-y-caza.md`): sus enemigos y, si es asustadiza
  * (`aiComp.distanciaDeHuida`), los actores que no son sus aliados a esa distancia o menos. Del más cercano al más
  * lejano; a igual distancia, en el orden de la cola. Al jugador, solo si lo descubrió (SIGN-4).
  */
@@ -61,8 +61,8 @@ export function amenazasALaVista(entidad: Entidad): Entidad[] {
  * Pasa la entidad al estado `nuevo` y actúa con él en este mismo turno: un goblin que ve a un enemigo ya da el primer
  * paso hacia él. Si el estado nuevo es el mismo objeto que el actual (por ejemplo, un estado inexistente que usa el
  * de `idle`, ver `AIComp`), espera en lugar de volver a llamarlo. Volver a `idle` olvida a los agresores (CAZ-4 de
- * `specs/archivo/fauna-y-caza.md`) y al jugador: la sospecha vuelve a 0 y borra la pista; pasar de `combat` a `searching` la deja en
- * `UMBRAL_DE_SOSPECHA`: alerta, pero sin descubrirlo en el acto (SIGN-5 de `specs/archivo/sigilo.md`).
+ * `specs/archivo/18-fauna-y-caza.md`) y al jugador: la sospecha vuelve a 0 y borra la pista; pasar de `combat` a `searching` la deja en
+ * `UMBRAL_DE_SOSPECHA`: alerta, pero sin descubrirlo en el acto (SIGN-5 de `specs/archivo/39-sigilo.md`).
  */
 export function cambiarEstado(entidad: Entidad, nuevo: Estado): boolean {
 	const ia = entidad.aiComp;
@@ -82,7 +82,7 @@ export function cambiarEstado(entidad: Entidad, nuevo: Estado): boolean {
 
 /**
  * La entidad vio a un enemigo estando tranquila (`idle` o `searching`): avisa a sus aliados (AVI-2 de
- * `specs/archivo/ia-ampliada.md`) y pasa a `combat`, actuando con él en este turno.
+ * `specs/archivo/14-ia-ampliada.md`) y pasa a `combat`, actuando con él en este turno.
  */
 export function entrarEnCombate(entidad: Entidad, enemigo: Entidad): boolean {
 	avisar(entidad, enemigo);

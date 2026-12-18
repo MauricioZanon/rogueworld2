@@ -7,7 +7,7 @@ import { estaIluminado, hayLuzNatural } from '../../../utils/FOV/luz';
 import { tiempoRestante } from './describirEfecto';
 
 /**
- * Con qué ve el jugador (LUZI-6 de `specs/archivo/luz-y-fuego.md`): la luz que lleva encendida (`Light: torch (52 min)`), la
+ * Con qué ve el jugador (LUZI-6 de `specs/archivo/16-luz-y-fuego.md`): la luz que lleva encendida (`Light: torch (52 min)`), la
  * del día (`Light: daylight`), la de otra fuente que lo alcanza (`Light: lit`) o ninguna (`Light: dark`).
  */
 export function luzParaElSidebar(jugador: Entidad): LuzMostrada {

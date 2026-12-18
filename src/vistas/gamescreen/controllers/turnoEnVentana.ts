@@ -5,8 +5,8 @@ import { EventManager } from '../../../utils/event-manager/eventManager';
 import { MensajeConsola } from '../utils/MensajeConsola';
 
 /**
- * Un turno del jugador hecho desde una ventana que queda abierta (CTI-4 de `specs/archivo/contenedores.md`, ALDI-3 de
- * `specs/archivo/aldeas-npc-y-comercio.md`): la acción en el turno del jugador y, si lo consumió, los demás actúan hasta su turno
+ * Un turno del jugador hecho desde una ventana que queda abierta (CTI-4 de `specs/archivo/24-contenedores.md`, ALDI-3 de
+ * `specs/archivo/32-aldeas-npc-y-comercio.md`): la acción en el turno del jugador y, si lo consumió, los demás actúan hasta su turno
  * siguiente. Después, si murió, cierra la ventana; si apareció un enemigo o perdió vida, la cierra y lo dice, como el camino
  * del clic; si no, la vuelve a armar. Devuelve si la acción se hizo.
  */

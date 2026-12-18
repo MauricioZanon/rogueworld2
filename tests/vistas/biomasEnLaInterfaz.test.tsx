@@ -12,7 +12,7 @@ import SideBarVC from '../../src/vistas/gamescreen/components/SideBarVC';
 import { ZONA_BAJO_TIERRA, zonaParaElSidebar } from '../../src/vistas/gamescreen/utils/describirZona';
 import { sincronizarSidebar } from '../../src/vistas/gamescreen/utils/sincronizarSidebar';
 
-/** El bioma en la interfaz (spec `specs/archivo/biomas.md`, punto 6). */
+/** El bioma en la interfaz (spec `specs/archivo/29-biomas.md`, punto 6). */
 
 function jugador(): Actor {
 	return useStore.getState().player as Actor;

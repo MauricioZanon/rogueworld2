@@ -4,7 +4,7 @@ import '../../src/entidades/Definiciones';
 import { FABRICAS_CON_VARIANTES } from '../../src/mapa/locaciones/nombresDeFabricas';
 import { RegistroDeLocaciones } from '../../src/mapa/locaciones/RegistroDeLocaciones';
 
-/** Los datos de las variantes de las locaciones (spec `specs/archivo/variantes-de-locaciones.md`, punto 3). */
+/** Los datos de las variantes de las locaciones (spec `specs/archivo/47-variantes-de-locaciones.md`, punto 3). */
 
 const INUNDADA = {
 	id: 'flooded_cave',

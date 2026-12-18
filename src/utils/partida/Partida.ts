@@ -8,7 +8,7 @@ import { ModoDePartida, obtenerModo } from './modo';
 import { cargarPartida, comenzarNuevaPartida } from './nuevaPartida';
 
 /**
- * Cuándo se guarda y se carga la partida (parte 3 de `specs/archivo/guardar-y-cargar.md`): al empezarla, al volver al menú, al
+ * Cuándo se guarda y se carga la partida (parte 3 de `specs/archivo/08-guardar-y-cargar.md`): al empezarla, al volver al menú, al
  * cerrar la ventana y con el autoguardado; y qué pasa al morir según el modo. El texto lo guarda el almacén
  * (`almacen.ts`); qué se guarda, `guardado.ts`.
  */

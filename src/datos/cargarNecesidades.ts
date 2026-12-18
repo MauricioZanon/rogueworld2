@@ -14,7 +14,7 @@ export type NecesidadesCargadas = {
 };
 
 /**
- * Valida las necesidades (`esquemaNecesidad`, spec `specs/archivo/necesidades.md`): cada una con su esquema, que los ids no se
+ * Valida las necesidades (`esquemaNecesidad`, spec `specs/archivo/15-necesidades.md`): cada una con su esquema, que los ids no se
  * repitan y que el efecto de cada umbral exista y sea permanente (lo quita la necesidad, no el reloj). No lanza errores:
  * los devuelve para que `cargarDefiniciones` los informe junto a los de las definiciones.
  */

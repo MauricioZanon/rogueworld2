@@ -4,7 +4,7 @@ import { Eventos } from '../../../utils/eventos/Eventos';
 import { MensajeConsola } from './MensajeConsola';
 
 /**
- * Publica en la consola lo que hace el jugador con sus luces y con el fuego (LUZI-7 de `specs/archivo/luz-y-fuego.md`):
+ * Publica en la consola lo que hace el jugador con sus luces y con el fuego (LUZI-7 de `specs/archivo/16-luz-y-fuego.md`):
  * encenderlas (`You light the torch.`), apagarlas, recargarlas, cuando a una le queda poco y cuando se agota (`Your
  * torch burns out.`), y prenderle fuego a algo. Lo de los demás actores no se avisa. Devuelve la función que deja de
  * escuchar (para el `useEffect` de la pantalla de juego).

@@ -7,7 +7,7 @@ import { aprenderLaVariante } from './mapaDelMundo/variantes';
 import RNG from '../utils/RNG/RNG';
 
 /**
- * Los rumores (spec `specs/archivo/aldeas-npc-y-comercio.md`, ALDI-2): lo que un NPC sabe de los alrededores, la opción `Any news?` de la
+ * Los rumores (spec `specs/archivo/32-aldeas-npc-y-comercio.md`, ALDI-2): lo que un NPC sabe de los alrededores, la opción `Any news?` de la
  * conversación. Sale de las locaciones (`locacionDeLaRegion`, que no usa el `RNG`), así que no se guarda nada.
  */
 
@@ -16,7 +16,7 @@ const REGIONES_DE_RUMORES = 3;
 /** Menos de estos tiles es `not far`; menos de `UN_BUEN_TRECHO`, `a fair walk`; más, `far`. */
 export const CERCA = 150;
 export const UN_BUEN_TRECHO = 400;
-/** La chance de que un NPC sepa de qué variante es una locación (VARI-1c de `specs/archivo/variantes-de-locaciones.md`). */
+/** La chance de que un NPC sepa de qué variante es una locación (VARI-1c de `specs/archivo/47-variantes-de-locaciones.md`). */
 export const CHANCE_DE_SABER_LA_VARIANTE = 0.5;
 /** El canal de `RNG.getAleatorioDePosicion` de lo que sabe cada NPC: independiente de los del mapa. */
 const CANAL_DE_RUMORES = 10;
@@ -86,7 +86,7 @@ export function rumorPara(actor: Entidad): string {
 	return `They say there's ${ articulo } ${ nombre } to the ${ nombreDeDireccion(desde, hacia) }, ${ cuanto }.`;
 }
 
-/** Lo que el oyente se lleva de un rumor (MAPC-3 de `specs/archivo/mapa-del-mundo.md`). */
+/** Lo que el oyente se lleva de un rumor (MAPC-3 de `specs/archivo/33-mapa-del-mundo.md`). */
 export type RumorEscuchado = {
 	texto: string,
 	/** La locación de la que habla, si habla de una. */
@@ -97,7 +97,7 @@ export type RumorEscuchado = {
 
 /**
  * El oyente le pregunta al NPC si hay novedades (`Any news?`): lo que cuenta (`rumorPara`) y, si habla de una locación, la
- * anota entre los rumores del oyente (MAPC-3 de `specs/archivo/mapa-del-mundo.md`). Si nombra su variante, el oyente la aprende.
+ * anota entre los rumores del oyente (MAPC-3 de `specs/archivo/33-mapa-del-mundo.md`). Si nombra su variante, el oyente la aprende.
  */
 export function escucharRumor(oyente: Entidad, npc: Entidad): RumorEscuchado {
 	const texto = rumorPara(npc);

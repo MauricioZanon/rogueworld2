@@ -3,7 +3,7 @@ import type Item from '../Item';
 import { RANURAS } from '../ranuras';
 
 /**
- * Los efectos que concede lo que el actor lleva puesto (MAGI-2 de `specs/archivo/contenido-magico.md`): el anillo de las profundidades, la
+ * Los efectos que concede lo que el actor lleva puesto (MAGI-2 de `specs/archivo/38-contenido-magico.md`): el anillo de las profundidades, la
  * espada llameante. Se deducen del equipo: no vencen, no se guardan y no se quitan. Sin dependencias, para que `Efectos` y la luz
  * de los efectos lo importen sin ciclos.
  */

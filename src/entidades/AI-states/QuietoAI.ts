@@ -6,7 +6,7 @@ import { enemigoALaVista, entrarEnCombate } from './percepcion';
 
 /**
  * Espera en su lugar (`quieto`), como un esqueleto en su nicho. Si ve a un enemigo, pasa a su estado de combate y
- * actúa con él en el mismo turno. Si sospecha del jugador, va a investigar (`investigar`, SIGR-3 de `specs/archivo/sigilo.md`).
+ * actúa con él en el mismo turno. Si sospecha del jugador, va a investigar (`investigar`, SIGR-3 de `specs/archivo/39-sigilo.md`).
  */
 export default class QuietoAI implements AIState {
 

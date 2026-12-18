@@ -22,7 +22,7 @@ import { actorEn, excavarArea, tile } from './AI-states/mapaDePrueba';
 
 conTodoIluminado();
 
-/** Cazar: atacar animales y provocarlos (spec `specs/archivo/fauna-y-caza.md`, punto 3). */
+/** Cazar: atacar animales y provocarlos (spec `specs/archivo/18-fauna-y-caza.md`, punto 3). */
 
 const FALLA = dadosFijos({ acierto: 0.99 });
 const ACIERTA = dadosFijos({ tirada: 1 });
@@ -65,7 +65,7 @@ describe('atacar a un animal (CAZ-1)', () => {
 		expect(motivoParaNoAtacar(jugador, ciervo)).toBeUndefined();
 	});
 
-	test('un aldeano neutral | también, pero es una ofensa (REP-3 de `specs/archivo/aldeas-npc-y-comercio.md`)', () => {
+	test('un aldeano neutral | también, pero es una ofensa (REP-3 de `specs/archivo/32-aldeas-npc-y-comercio.md`)', () => {
 		const aldeano = aldeanoEn(6, 5);
 
 		expect(motivoParaNoAtacar(jugador, aldeano)).toBeUndefined();

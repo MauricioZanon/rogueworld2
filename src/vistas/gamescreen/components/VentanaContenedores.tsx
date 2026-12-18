@@ -23,7 +23,7 @@ const TECLA_LUGAR: Tecla = 'Tab';
 type Props = { vista: VistaContenedores };
 
 /**
- * La pantalla de dos columnas de los contenedores (CTI-2, CTI-3 de `specs/archivo/contenedores.md`): a la izquierda el
+ * La pantalla de dos columnas de los contenedores (CTI-2, CTI-3 de `specs/archivo/24-contenedores.md`): a la izquierda el
  * inventario y a la derecha el lugar elegido (el suelo o un contenedor), con una pestaña por lugar (un clic o Tab). Las
  * flechas arriba y abajo mueven el resaltado en la columna activa, izquierda y derecha cambian de columna (también el
  * mouse). Enter o un clic pasan el item resaltado al otro lado; de una pila, preguntan cuántas con el selector. La
@@ -104,10 +104,7 @@ export default function VentanaContenedores({ vista }: Props): React.JSX.Element
 	function columnaDeItems(de: Columna, titulo: string, encabezado: string, titleDelEncabezado?: string, vacia?: string): React.JSX.Element {
 		const items = listas[de];
 		return (
-			<div
-				className={ 'contenedores-columna' + (columna === de ? ' activa' : '') }
-				onMouseEnter={ () => setColumna(de) }
-			>
+			<div className={ 'contenedores-columna' + (columna === de ? ' activa' : '') }>
 				<div className="contenedores-titulo">{ titulo }</div>
 				<div className="contenedores-peso" title={ titleDelEncabezado }>{ encabezado }</div>
 				{ items.length === 0
@@ -122,7 +119,6 @@ export default function VentanaContenedores({ vista }: Props): React.JSX.Element
 									aria-disabled={ item.motivo ? true : undefined }
 									title={ item.motivo }
 									className={ 'opcion' + (columna === de && i === indice(de) ? ' resaltada' : '') + (item.motivo ? ' deshabilitada' : '') }
-									onMouseEnter={ () => resaltar(de, i) }
 									onClick={ () => {
 										resaltar(de, i);
 										elegir(de, item);

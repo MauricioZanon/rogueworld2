@@ -7,7 +7,7 @@ import { Stats } from '../../src/entidades/stats/stats';
 import { IdEntidad } from '../../src/types/types';
 import { EventManager } from '../../src/utils/event-manager/eventManager';
 
-/** Los datos del clima y la temperatura (spec `specs/archivo/clima-y-temperatura.md`, punto 2). */
+/** Los datos del clima y la temperatura (spec `specs/archivo/31-clima-y-temperatura.md`, punto 2). */
 
 /** Todos los datos del juego, con un cambio en los de un archivo. */
 function cargarCon(ruta: string, cambiar: (datos: Record<string, unknown>[]) => void): ReturnType<typeof cargarDefiniciones> {

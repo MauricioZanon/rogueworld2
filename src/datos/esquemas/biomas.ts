@@ -13,7 +13,7 @@ const esquemaRango = z.strictObject({
 	max: esquemaFraccion.optional(),
 }).refine(({ min, max }) => min === undefined || max === undefined || min < max, { error: 'el mínimo tiene que ser menor que el máximo', path: ['min'] });
 
-/** Los campos del clima (spec `specs/archivo/biomas.md`, BIOC-2). */
+/** Los campos del clima (spec `specs/archivo/29-biomas.md`, BIOC-2). */
 export const CAMPOS_DEL_CLIMA = ['altitud', 'temperatura', 'humedad'] as const;
 export type CampoDelClima = typeof CAMPOS_DEL_CLIMA[number];
 
@@ -87,18 +87,18 @@ const esquemaEspecie = z.strictObject({
 	cantidad: esquemaCantidadRecolectada,
 });
 
-/** Cómo se ve un bioma en el mapa del mundo (spec `specs/archivo/mapa-del-mundo.md`, MAPD-1): un solo carácter y su color. */
+/** Cómo se ve un bioma en el mapa del mundo (spec `specs/archivo/33-mapa-del-mundo.md`, MAPD-1): un solo carácter y su color. */
 const esquemaMapaDelBioma = z.strictObject({
 	simbolo: z.string().refine((simbolo) => [...simbolo].length === 1, { error: 'tiene que ser un solo carácter' }),
 	color: esquemaColor,
 });
 
-/** Las estaciones del año, en orden (spec `specs/archivo/clima-y-temperatura.md`, CAL-1). */
+/** Las estaciones del año, en orden (spec `specs/archivo/31-clima-y-temperatura.md`, CAL-1). */
 export const ESTACIONES = ['primavera', 'verano', 'otono', 'invierno'] as const;
 export type Estacion = typeof ESTACIONES[number];
 
 /**
- * El tiempo de un bioma (spec `specs/archivo/clima-y-temperatura.md`, CLID-1): la temperatura del aire en cada estación (en °C, la de su
+ * El tiempo de un bioma (spec `specs/archivo/31-clima-y-temperatura.md`, CLID-1): la temperatura del aire en cada estación (en °C, la de su
  * mitad, a la hora media del día). La lluvia y la niebla no son del bioma: el cielo es uno solo (`meteorologia.ts`).
  */
 const esquemaTiempoDelBioma = z.strictObject({
@@ -111,7 +111,7 @@ const esquemaTiempoDelBioma = z.strictObject({
 });
 
 /**
- * Un bioma de `biomas.json` (spec `specs/archivo/biomas.md`, BIOD-1). No es una definición de entidad: no tiene `tipo` ni hereda. El
+ * Un bioma de `biomas.json` (spec `specs/archivo/29-biomas.md`, BIOD-1). No es una definición de entidad: no tiene `tipo` ni hereda. El
  * orden del archivo es la prioridad: el bioma de un clima es el primero que lo acepta, y el último acepta todo.
  */
 export const esquemaBioma = z.strictObject({
@@ -133,9 +133,9 @@ export const esquemaBioma = z.strictObject({
 		chance: z.number().gt(0).max(1),
 		especies: z.array(esquemaEspecie).min(1),
 	}).optional(),
-	/** Su temperatura por estación (spec `specs/archivo/clima-y-temperatura.md`, CLID-1). */
+	/** Su temperatura por estación (spec `specs/archivo/31-clima-y-temperatura.md`, CLID-1). */
 	tiempo: esquemaTiempoDelBioma,
-	/** Cómo se ve en el mapa del mundo (spec `specs/archivo/mapa-del-mundo.md`, MAPD-1). */
+	/** Cómo se ve en el mapa del mundo (spec `specs/archivo/33-mapa-del-mundo.md`, MAPD-1). */
 	mapa: esquemaMapaDelBioma,
 });
 

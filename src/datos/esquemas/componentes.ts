@@ -64,7 +64,7 @@ export const esquemaTiradaDeDaño = z.strictObject({
 }).refine((daño) => daño.min <= daño.max, { error: 'el mínimo no puede ser mayor que el máximo', path: ['min'] });
 
 /**
- * Lo que puede hacerle un golpe al que lo recibe, además del daño (spec `specs/archivo/heridas-y-enfermedades.md`, HERD-2): cada
+ * Lo que puede hacerle un golpe al que lo recibe, además del daño (spec `specs/archivo/19-heridas-y-enfermedades.md`, HERD-2): cada
  * entrada se tira una vez cuando el golpe acierta, hace daño y no mata, y aplica sus efectos (ids de `efectos.json`,
  * validados al cargar) con esa chance; un crítico las aplica todas sin tirar (ver `resolverAtaque`).
  */
@@ -104,7 +104,7 @@ export const esquemaModificador = z.strictObject({
 });
 
 /**
- * Lo que dispara un arma a distancia (spec `specs/archivo/ataques-a-distancia.md`): la tirada de daño (sin la bonificación de
+ * Lo que dispara un arma a distancia (spec `specs/archivo/13-ataques-a-distancia.md`): la tirada de daño (sin la bonificación de
  * fuerza), hasta cuántos tiles llega y los ids de su munición (items apilables, validados al cargar). Cada disparo gasta
  * una unidad de la primera pila que lleva de esos ids (ver `entidades/distancia.ts`).
  */
@@ -131,7 +131,7 @@ export const esquemaArma = z.strictObject({
 	/** Lo que hace un golpe con ella además del daño (la daga sangra). */
 	alGolpear: esquemaAlGolpear.optional(),
 	/**
-	 * Los efectos que el actor tiene mientras la lleva puesta (ids de `efectos.json`, MAGI-2 de `specs/archivo/contenido-magico.md`): no
+	 * Los efectos que el actor tiene mientras la lleva puesta (ids de `efectos.json`, MAGI-2 de `specs/archivo/38-contenido-magico.md`): no
 	 * vencen ni se guardan. Se validan al cargar: no perjudiciales, sin modificadores ni daño o curación periódicos.
 	 */
 	concede: z.array(z.string()).min(1).refine((ids) => new Set(ids).size === ids.length, { error: 'un efecto repetido' }).optional(),
@@ -153,7 +153,7 @@ export const esquemaArmadura = z.strictObject({
 	/** Lo que suma a la `armadura` de quien la lleva puesta. Sin el campo, 0. */
 	armadura: z.number().int().nonnegative().optional(),
 	/**
-	 * Lo que suma al `abrigo` de quien la lleva puesta, en °C (spec `specs/archivo/clima-y-temperatura.md`, CLID-3): la ropa de abrigo.
+	 * Lo que suma al `abrigo` de quien la lleva puesta, en °C (spec `specs/archivo/31-clima-y-temperatura.md`, CLID-3): la ropa de abrigo.
 	 * Sin el campo, 0.
 	 */
 	abrigo: z.number().optional(),
@@ -165,7 +165,7 @@ export const esquemaArmadura = z.strictObject({
 	 */
 	skill: z.string().optional(),
 	/**
-	 * Los efectos que el actor tiene mientras la lleva puesta (ids de `efectos.json`, MAGI-2 de `specs/archivo/contenido-magico.md`): no
+	 * Los efectos que el actor tiene mientras la lleva puesta (ids de `efectos.json`, MAGI-2 de `specs/archivo/38-contenido-magico.md`): no
 	 * vencen ni se guardan. Se validan al cargar: no perjudiciales, sin modificadores ni daño o curación periódicos.
 	 */
 	concede: z.array(z.string()).min(1).refine((ids) => new Set(ids).size === ids.length, { error: 'un efecto repetido' }).optional(),
@@ -185,7 +185,7 @@ export const esquemaUso = z.strictObject({
 	}),
 	/** Vida que devuelve en el momento, sin pasar de la máxima. */
 	curacion: z.number().positive().optional(),
-	/** Maná que devuelve en el momento, sin pasar del máximo (MAGA-2 de `specs/archivo/contenido-magico.md`): la poción de maná. */
+	/** Maná que devuelve en el momento, sin pasar del máximo (MAGA-2 de `specs/archivo/38-contenido-magico.md`): la poción de maná. */
 	mana: z.number().positive().optional(),
 	/** Los efectos que aplica (ids de `efectos.json`). */
 	efectos: z.array(z.string()).optional(),
@@ -208,7 +208,7 @@ export const esquemaUso = z.strictObject({
 });
 
 /**
- * Un item que se lee y enseña recetas o hechizos (spec `specs/archivo/aprender-recetas.md`, APD-3, y `specs/archivo/aprender-hechizos.md`,
+ * Un item que se lee y enseña recetas o hechizos (spec `specs/archivo/22-aprender-recetas.md`, APD-3, y `specs/archivo/35-aprender-hechizos.md`,
  * LEH-1): un libro, un patrón o un grimorio. Leerlo es la actividad `leer` (ver `entidades/lectura.ts`) y no lo gasta. Los ids
  * se validan al cargar.
  */
@@ -230,7 +230,7 @@ export const esquemaLectura = z.strictObject({
 });
 
 /**
- * Un santuario (spec `specs/archivo/aprender-hechizos.md`, SAN-1): los hechizos que enseña a quien medita en él (ids de `hechizos.json`,
+ * Un santuario (spec `specs/archivo/35-aprender-hechizos.md`, SAN-1): los hechizos que enseña a quien medita en él (ids de `hechizos.json`,
  * validados al cargar).
  */
 export const esquemaSantuario = z.strictObject({
@@ -238,7 +238,7 @@ export const esquemaSantuario = z.strictObject({
 		.refine((ids) => new Set(ids).size === ids.length, { error: 'un hechizo repetido' }),
 });
 
-/** Un pergamino (spec `specs/archivo/mana-y-hechizos.md`, PERG-1): el id del hechizo que lleva escrito (validado al cargar). */
+/** Un pergamino (spec `specs/archivo/34-mana-y-hechizos.md`, PERG-1): el id del hechizo que lleva escrito (validado al cargar). */
 export const esquemaPergamino = z.strictObject({
 	hechizo: z.string(),
 });
@@ -246,14 +246,14 @@ export const esquemaPergamino = z.strictObject({
 export const esquemaVision = z.strictObject({
 	rango: z.number().int().positive(),
 	/**
-	 * A cuántos tiles ve sin luz (spec `specs/archivo/luz-y-fuego.md`, LUZD-5): lo que está a esa distancia o menos se ve aunque
+	 * A cuántos tiles ve sin luz (spec `specs/archivo/16-luz-y-fuego.md`, LUZD-5): lo que está a esa distancia o menos se ve aunque
 	 * esté a oscuras. Sin el campo, 1 (lo de al lado). Se lee con el stat `visionEnLaOscuridad`.
 	 */
 	enLaOscuridad: z.number().int().nonnegative().optional(),
 });
 
 /**
- * Una luz que se lleva (spec `specs/archivo/luz-y-fuego.md`, LUZD-1): la antorcha, el farol. Va en la mano secundaria y da luz
+ * Una luz que se lleva (spec `specs/archivo/16-luz-y-fuego.md`, LUZD-1): la antorcha, el farol. Va en la mano secundaria y da luz
  * mientras está encendida y equipada, hasta que se le termina el combustible (ver `entidades/luces.ts`).
  */
 export const esquemaLuzItem = z.strictObject({
@@ -272,7 +272,7 @@ export const esquemaLuzFeature = z.strictObject({
 	radio: z.number().int().min(1).max(RADIO_MAXIMO_DE_LUZ),
 });
 
-/** Hasta cuántos tiles llega como mucho el calor de una feature (spec `specs/archivo/clima-y-temperatura.md`, CLID-2). */
+/** Hasta cuántos tiles llega como mucho el calor de una feature (spec `specs/archivo/31-clima-y-temperatura.md`, CLID-2). */
 export const RADIO_MAXIMO_DE_CALOR = 4;
 
 /**
@@ -284,7 +284,7 @@ export const esquemaCalor = z.strictObject({
 	radio: z.number().int().min(1).max(RADIO_MAXIMO_DE_CALOR),
 });
 
-/** Un terreno que arde (spec `specs/archivo/luz-y-fuego.md`, LUZD-3; ver `entidades/fuego/Fuego.ts`). */
+/** Un terreno que arde (spec `specs/archivo/16-luz-y-fuego.md`, LUZD-3; ver `entidades/fuego/Fuego.ts`). */
 export const esquemaInflamable = z.strictObject({
 	/** Segundos de juego que arde. */
 	duracion: z.number().positive(),
@@ -299,7 +299,7 @@ const esquemaCualidad = z.enum(IDS_CUALIDADES, {
 });
 
 /**
- * Las cualidades de herramienta de un item (spec `specs/archivo/herramientas-y-recoleccion.md`, RECD-1): cada una con su nivel (el
+ * Las cualidades de herramienta de un item (spec `specs/archivo/17-herramientas-y-recoleccion.md`, RECD-1): cada una con su nivel (el
  * hacha: `{ "TALAR": 2, "CORTAR": 1 }`). Sirve llevándolo, en el inventario o puesto (ver `entidades/herramientas.ts`).
  */
 export const esquemaCualidades = z.partialRecord(esquemaCualidad, z.number().int().min(1));
@@ -320,7 +320,7 @@ export const esquemaItemRecolectado = z.strictObject({
 });
 
 /**
- * Lo que se saca de un terreno o una feature (spec `specs/archivo/herramientas-y-recoleccion.md`, RECD-2; ver
+ * Lo que se saca de un terreno o una feature (spec `specs/archivo/17-herramientas-y-recoleccion.md`, RECD-2; ver
  * `entidades/recoleccion.ts`): con qué, cuánto tarda, qué da y en qué se convierte.
  */
 export const esquemaRecoleccion = z.strictObject({
@@ -345,7 +345,7 @@ export const esquemaRecoleccion = z.strictObject({
 });
 
 /**
- * Lo que devuelve desarmar un terreno o una feature (spec `specs/archivo/construccion-y-muebles.md`, COND-2; ver
+ * Lo que devuelve desarmar un terreno o una feature (spec `specs/archivo/23-construccion-y-muebles.md`, COND-2; ver
  * `entidades/construccion/desarmar.ts`): con qué, cuánto tarda, qué da y en qué queda. Como `recoleccion`, sin los
  * textos: la acción es siempre `Take apart the ...`.
  */
@@ -369,7 +369,7 @@ export const esquemaCama = z.strictObject({
 });
 
 /**
- * Un contenedor (spec `specs/archivo/contenedores.md`, CTD-1; ver `entidades/contenedores.ts`): los items de su tile están
+ * Un contenedor (spec `specs/archivo/24-contenedores.md`, CTD-1; ver `entidades/contenedores.ts`): los items de su tile están
  * adentro. `capacidad`: cuánto se puede guardar a propósito, en kg.
  */
 export const esquemaContenedor = z.strictObject({
@@ -377,8 +377,8 @@ export const esquemaContenedor = z.strictObject({
 });
 
 /**
- * Una puerta cerrada con llave (spec `specs/archivo/cerraduras-y-barreras.md`, BARD-1; ver `entidades/acciones/Cerraduras.ts`) o un
- * cofre cerrado con llave (spec `specs/archivo/contenedores.md`, CTD-2): qué llave la abre, cuánto cuesta forzarla y en qué queda.
+ * Una puerta cerrada con llave (spec `specs/archivo/20-cerraduras-y-barreras.md`, BARD-1; ver `entidades/acciones/Cerraduras.ts`) o un
+ * cofre cerrado con llave (spec `specs/archivo/24-contenedores.md`, CTD-2): qué llave la abre, cuánto cuesta forzarla y en qué queda.
  */
 export const esquemaCerradura = z.strictObject({
 	/**
@@ -440,35 +440,35 @@ export const esquemaIA = z.strictObject({
 	combat: z.string(),
 	searching: z.string(),
 	/**
-	 * Con la vida en esta fracción de la máxima o menos, en combate, pasa al estado `flee` (spec `specs/archivo/ia-ampliada.md`).
+	 * Con la vida en esta fracción de la máxima o menos, en combate, pasa al estado `flee` (spec `specs/archivo/14-ia-ampliada.md`).
 	 * Sin el campo, nunca huye por la vida.
 	 */
 	huyeConVida: z.number().gt(0).lt(1).optional(),
 	/** A cuántos tiles avisa a sus aliados al entrar en combate (un grito). Sin el campo, no avisa. */
 	radioDeAviso: z.number().int().min(1).optional(),
 	/**
-	 * Asustadizo (spec `specs/archivo/fauna-y-caza.md`, FAUD-4): huye de quien ve a esta distancia o menos y no es su aliado,
+	 * Asustadizo (spec `specs/archivo/18-fauna-y-caza.md`, FAUD-4): huye de quien ve a esta distancia o menos y no es su aliado,
 	 * aunque no sea su enemigo. Sin el campo, solo huye de sus enemigos (y con poca vida).
 	 */
 	distanciaDeHuida: z.number().int().min(1).optional(),
 });
 
 /**
- * Un mercader (spec `specs/archivo/aldeas-npc-y-comercio.md`, ALDD-2): `venta` multiplica el valor de lo que vende (≥ 1) y `compra` es
+ * Un mercader (spec `specs/archivo/32-aldeas-npc-y-comercio.md`, ALDD-2): `venta` multiplica el valor de lo que vende (≥ 1) y `compra` es
  * la fracción del valor que paga por lo que compra (de 0 a 1). Vende lo de su inventario y paga con sus monedas.
  */
 export const esquemaComercio = z.strictObject({
 	venta: z.number().min(1),
 	compra: z.number().gt(0).max(1),
 	/**
-	 * Las monturas que vende (spec `specs/archivo/monturas-y-carros.md`, MOND-3): ids de actores con `montura`, a su `valor` por `venta`. Sin el campo,
+	 * Las monturas que vende (spec `specs/archivo/43-monturas-y-carros.md`, MOND-3): ids de actores con `montura`, a su `valor` por `venta`. Sin el campo,
 	 * ninguna.
 	 */
 	monturas: z.array(z.string()).min(1).optional(),
 });
 
 /**
- * Una montura (spec `specs/archivo/monturas-y-carros.md`, MOND-2; ver `entidades/monturas.ts`): `velocidad` multiplica el costo de moverse de
+ * Una montura (spec `specs/archivo/43-monturas-y-carros.md`, MOND-2; ver `entidades/monturas.ts`): `velocidad` multiplica el costo de moverse de
  * quien la monta, `carga` es lo que le suma a su peso máximo (kg) y `valor`, lo que cuesta comprarla (monedas, antes de la `venta`).
  */
 export const esquemaMontura = z.strictObject({
@@ -491,7 +491,7 @@ export const esquemaMaestro = z.strictObject({
 	skills: z.array(esquemaSkillQueEnseña).min(1)
 		.refine((skills) => new Set(skills.map(({ id }) => id)).size === skills.length, { error: 'una skill repetida' })
 		.optional(),
-	/** Los hechizos que enseña (spec `specs/archivo/aprender-hechizos.md`, MAEH-1), validados al cargar. */
+	/** Los hechizos que enseña (spec `specs/archivo/35-aprender-hechizos.md`, MAEH-1), validados al cargar. */
 	hechizos: z.array(z.string()).min(1)
 		.refine((ids) => new Set(ids).size === ids.length, { error: 'un hechizo repetido' })
 		.optional(),
@@ -502,14 +502,14 @@ export const esquemaMaestro = z.strictObject({
 export const esquemaMovimiento = z.strictObject({
 	tipoMovimiento: z.enum(['walk']),
 	/**
-	 * Solo pisa terrenos con alguno de estos flags (spec `specs/archivo/transitabilidad-por-actor.md`, TRA-3): el pez, `AGUA`. Sin el
+	 * Solo pisa terrenos con alguno de estos flags (spec `specs/archivo/36-transitabilidad-por-actor.md`, TRA-3): el pez, `AGUA`. Sin el
 	 * campo, cualquiera que pueda pisar.
 	 */
 	soloPor: z.array(z.enum(FLAGS)).min(1).optional(),
 });
 
 /**
- * Una condición que cumple un actor (TRA-1 de `specs/archivo/transitabilidad-por-actor.md`): tener un flag (de su definición, su raza o
+ * Una condición que cumple un actor (TRA-1 de `specs/archivo/36-transitabilidad-por-actor.md`): tener un flag (de su definición, su raza o
  * sus traits) o un efecto activo (el id se valida al cargar).
  */
 export const esquemaCondicion = z.union([
@@ -519,7 +519,7 @@ export const esquemaCondicion = z.union([
 
 /**
  * Un terreno intransitable que deja pasar a quien cumple alguna condición (TRA-2), con el motivo para el que no puede. Sin `con`, no
- * pasa nadie: una barrera que solo abre la magia, y el motivo dice qué es (BMS-1 de `specs/archivo/barreras-magicas.md`).
+ * pasa nadie: una barrera que solo abre la magia, y el motivo dice qué es (BMS-1 de `specs/archivo/37-barreras-magicas.md`).
  */
 export const esquemaPaso = z.strictObject({
 	con: z.array(esquemaCondicion).min(1).optional(),
@@ -535,7 +535,7 @@ export const esquemaPeligro = z.strictObject({
 	aviso: z.string().min(1),
 });
 
-/** Los peligros de un terreno: uno o una lista (el agua profunda moja a todos y ahoga a quien no nada; AGU-3 de `specs/archivo/variantes-de-locaciones.md`). */
+/** Los peligros de un terreno: uno o una lista (el agua profunda moja a todos y ahoga a quien no nada; AGU-3 de `specs/archivo/47-variantes-de-locaciones.md`). */
 export const esquemaPeligros = z.union([esquemaPeligro, z.array(esquemaPeligro).min(1)]);
 
 /** Una pila del inventario inicial: el id del item y cuántas unidades. */

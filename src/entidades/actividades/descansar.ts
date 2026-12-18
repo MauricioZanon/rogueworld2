@@ -9,7 +9,7 @@ const MINUTO = 60_000;
 export const DURACIONES_DE_DESCANSO: readonly number[] = [5 * MINUTO, 30 * MINUTO, 60 * MINUTO];
 
 /**
- * Por qué no puede descansar ni dormir por sus efectos (HERC-5 de `specs/archivo/heridas-y-enfermedades.md`): con uno que le quita
+ * Por qué no puede descansar ni dormir por sus efectos (HERC-5 de `specs/archivo/19-heridas-y-enfermedades.md`): con uno que le quita
  * vida periódicamente (`You can't rest while you're bleeding.`), porque el primer pulso lo interrumpiría. Lee los datos
  * del registro y no de `Efectos`, que importa `Morir` (un ciclo con el `EventManager`, que importa las actividades).
  */

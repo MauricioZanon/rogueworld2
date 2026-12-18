@@ -62,7 +62,7 @@ function calcularTooltip(señalado: Señalado, jugador: Entidad | null): Tooltip
 	return { punto: { ...punto }, descripcion: [...descripcion, disparo.linea], trayectoria: disparo.trayectoria };
 }
 
-/** Lo que el tooltip de un desprevenido explica (SIGI-4 de `specs/archivo/sigilo.md`). */
+/** Lo que el tooltip de un desprevenido explica (SIGI-4 de `specs/archivo/39-sigilo.md`). */
 const GOLPE_A_TRAICION = 'Unaware of you: a sneak attack ignores their dodging and, in melee, hits twice as hard.';
 
 /** Si el actor está desprevenido y atacarlo no es una ofensa (a un aldeano dormido no se lo propone). */
@@ -71,7 +71,7 @@ function sePuedeTraicionar(actor: Entidad | null | undefined, jugador: Entidad):
 }
 
 /**
- * Si un clic en el tile dispararía (punto 4 de `specs/archivo/ataques-a-distancia.md`): la línea que lo anticipa, con la
+ * Si un clic en el tile dispararía (punto 4 de `specs/archivo/13-ataques-a-distancia.md`): la línea que lo anticipa, con la
  * chance, y la trayectoria que dibuja el mapa. Si no, `null`.
  */
 function disparoDelClic(tile: Tile, jugador: Entidad): { linea: string; trayectoria: PosicionLocal[] } | null {

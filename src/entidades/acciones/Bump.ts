@@ -10,7 +10,7 @@ import Acciones from './Acciones';
 /**
  * La acción de moverse hacia una dirección: ataca si hay un enemigo en el destino (o, si es el jugador, un animal: ver
  * `atacaAlMoverse`; un aliado o un neutral lo bloquea: no consume el turno). Contra una puerta hace lo que dice
- * `comoAtravesar` (spec `specs/archivo/cerraduras-y-barreras.md`, IAB-3): la abre, le abre la cerradura con la llave, la destraba o,
+ * `comoAtravesar` (spec `specs/archivo/20-cerraduras-y-barreras.md`, IAB-3): la abre, le abre la cerradura con la llave, la destraba o,
  * si no es el jugador y rompe puertas, la golpea. Si no, avanza. Devuelve si consumió el turno.
  */
 export default (actor: Entidad, direccion: Direccion): boolean => {

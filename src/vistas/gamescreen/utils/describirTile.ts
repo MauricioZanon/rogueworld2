@@ -46,7 +46,7 @@ export function describirTile(tile: Tile, vision: VisionComp, jugador?: Entidad)
 		if (jugador && tile.actor !== jugador && tile.actor.statsComp?.salud && jugador.statsComp?.salud) {
 			lineas.push(TEXTOS_DE_PELIGROSIDAD[peligrosidad(tile.actor, jugador)]);
 		}
-		// Un animal tranquilo no ataca (FAUI-1 de `specs/archivo/fauna-y-caza.md`): el jugador decide si lo caza.
+		// Un animal tranquilo no ataca (FAUI-1 de `specs/archivo/18-fauna-y-caza.md`): el jugador decide si lo caza.
 		if (jugador && tile.actor !== jugador && !sonEnemigos(tile.actor, jugador)) {
 			lineas.push('Not hostile');
 		}
@@ -54,22 +54,22 @@ export function describirTile(tile: Tile, vision: VisionComp, jugador?: Entidad)
 	lineas.push(...describirItems(tile.itemsVisibles));
 	if (tile.feature) {
 		lineas.push(nombre(tile.feature));
-		// Un cofre cerrado con llave lo dice; lo de adentro no se ve (CTI-6 de `specs/archivo/contenedores.md`).
+		// Un cofre cerrado con llave lo dice; lo de adentro no se ve (CTI-6 de `specs/archivo/24-contenedores.md`).
 		if (tile.feature.contenedor && tile.feature.cerradura) lineas.push('It\'s locked.');
-		// Lo que enseña un santuario (APHI-5 de `specs/archivo/aprender-hechizos.md`): `It teaches fireball (needs elements 2).`
+		// Lo que enseña un santuario (APHI-5 de `specs/archivo/35-aprender-hechizos.md`): `It teaches fireball (needs elements 2).`
 		if (tile.feature.santuario) {
 			lineas.push(`It teaches ${ tile.feature.santuario.hechizos.map((id) => textoDelHechizoQueEnsena(id, jugador ?? null)).join(', ') }.`);
 		}
 	}
 	if (tile.terreno) {
 		lineas.push(nombre(tile.terreno));
-		// Si el jugador no lo puede pisar y qué le haría (TRAU-2 de `specs/archivo/transitabilidad-por-actor.md`): `You can't swim.`, `You'll get soaked.`
+		// Si el jugador no lo puede pisar y qué le haría (TRAU-2 de `specs/archivo/36-transitabilidad-por-actor.md`): `You can't swim.`, `You'll get soaked.`
 		if (jugador && tile.terreno.paso && !puedePisar(jugador, tile.terreno)) lineas.push(tile.terreno.paso.motivo);
-		// Y qué hechizo lo abriría, lo dejaría pasar o lo protegería (BMI-1 de `specs/archivo/barreras-magicas.md`): sabe qué buscar.
+		// Y qué hechizo lo abriría, lo dejaría pasar o lo protegería (BMI-1 de `specs/archivo/37-barreras-magicas.md`): sabe qué buscar.
 		if (jugador) lineas.push(...pistasParaPasar(jugador, tile.terreno));
 		if (jugador) lineas.push(...peligrosPara(jugador, tile).map(({ aviso }) => aviso), ...pistasParaElPeligro(jugador, tile));
 	}
-	// De qué lado está la tranca de una puerta trabada (BARI-4 de `specs/archivo/cerraduras-y-barreras.md`).
+	// De qué lado está la tranca de una puerta trabada (BARI-4 de `specs/archivo/20-cerraduras-y-barreras.md`).
 	if (tile.terreno?.tranca && jugador?.posicion) {
 		lineas.push(delLadoDeLaTranca(jugador.posicion, tile) ? 'The bar is on this side.' : 'It\'s barred from the other side.');
 	}
@@ -110,10 +110,10 @@ function describirItems(items: readonly Item[]): string[] {
 }
 
 /**
- * El nombre con su salud, si huye (IAI-3 de `specs/archivo/ia-ampliada.md`) y si duerme: `Goblin (badly wounded, fleeing)`. Un NPC con
- * nombre propio, con su oficio (ALDI-6 de `specs/archivo/aldeas-npc-y-comercio.md`): `Aldric, the merchant (asleep)`. Del que vigila
- * al jugador y no lo descubrió, cuánto sospecha (SIGI-4 de `specs/archivo/sigilo.md`): `Goblin (unaware)`. La montura del jugador,
- * `Horse (yours)` (MONI-5 de `specs/archivo/monturas-y-carros.md`).
+ * El nombre con su salud, si huye (IAI-3 de `specs/archivo/14-ia-ampliada.md`) y si duerme: `Goblin (badly wounded, fleeing)`. Un NPC con
+ * nombre propio, con su oficio (ALDI-6 de `specs/archivo/32-aldeas-npc-y-comercio.md`): `Aldric, the merchant (asleep)`. Del que vigila
+ * al jugador y no lo descubrió, cuánto sospecha (SIGI-4 de `specs/archivo/39-sigilo.md`): `Goblin (unaware)`. La montura del jugador,
+ * `Horse (yours)` (MONI-5 de `specs/archivo/43-monturas-y-carros.md`).
  */
 function describirActor(actor: Entidad, jugador?: Entidad): string {
 	const sospecha = jugador ? nivelDeSospecha(actor, jugador) : null;

@@ -7,7 +7,7 @@ export const LADO_MAXIMO = 11;
 const lado = z.number().int().min(1).max(LADO_MAXIMO);
 
 /**
- * Una forma de habitación del dungeon de `habitaciones.json` (spec `specs/archivo/variantes-de-locaciones.md`, FOR-1): su dibujo o un rango
+ * Una forma de habitación del dungeon de `habitaciones.json` (spec `specs/archivo/47-variantes-de-locaciones.md`, FOR-1): su dibujo o un rango
  * de tamaños. No tiene nombre visible. Lo que no se puede decir acá (que los pisos estén conectados) lo valida
  * `cargarHabitaciones`.
  */

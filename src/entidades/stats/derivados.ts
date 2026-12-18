@@ -14,7 +14,7 @@ export const APRENDIZAJE_POR_INT = 5;
 export const VELOCIDAD_BASE = 100;
 /** El ritmo de recolección, en %, sin práctica: el tiempo de los datos (con la herramienta del nivel pedido). */
 export const RITMO_DE_RECOLECCION_BASE = 100;
-/** El ritmo de crafteo, en %, sin práctica: el tiempo de la receta (spec `specs/archivo/recetas-y-crafteo.md`, RCD-4). */
+/** El ritmo de crafteo, en %, sin práctica: el tiempo de la receta (spec `specs/archivo/21-recetas-y-crafteo.md`, RCD-4). */
 export const RITMO_DE_CRAFTEO_BASE = 100;
 /** La habilidad para forzar cerraduras con `DEX` 10, en %. Cada punto de `DEX` suma (o resta) `FORZAR_CERRADURAS_POR_DEX` %. */
 export const FORZAR_CERRADURAS_BASE = 50;
@@ -68,7 +68,7 @@ export const DERIVADOS: Record<StatDerivado, Derivado> = {
 		},
 		minimo: 0,
 	},
-	// A cuántos tiles ve sin luz (spec `specs/archivo/luz-y-fuego.md`, LUZD-5): sin el dato, lo de al lado.
+	// A cuántos tiles ve sin luz (spec `specs/archivo/16-luz-y-fuego.md`, LUZD-5): sin el dato, lo de al lado.
 	visionEnLaOscuridad: {
 		base: (entidad) => {
 			const tiles = entidad.visionComp?.enLaOscuridad ?? VISION_EN_LA_OSCURIDAD_POR_DEFECTO;
@@ -122,7 +122,7 @@ export const DERIVADOS: Record<StatDerivado, Derivado> = {
 		minimo: 10,
 	},
 	// La chance de forzar una cerradura con una ganzúa, antes de su dificultad (ver `acciones/Cerraduras.ts`), en %: la skill
-	// `lockpicking` lo sube (spec `specs/archivo/cerraduras-y-barreras.md`, BARD-6).
+	// `lockpicking` lo sube (spec `specs/archivo/20-cerraduras-y-barreras.md`, BARD-6).
 	forzarCerraduras: {
 		base: (_entidad, atributo) => {
 			const dex = atributo('DEX');
@@ -134,13 +134,13 @@ export const DERIVADOS: Record<StatDerivado, Derivado> = {
 		minimo: 0,
 	},
 	// Divide el tiempo de craftear (ver `entidades/crafteo/crafteo.ts`), en %: cada skill de crafteo lo sube solo para sus
-	// recetas (spec `specs/archivo/recetas-y-crafteo.md`, RCD-4).
+	// recetas (spec `specs/archivo/21-recetas-y-crafteo.md`, RCD-4).
 	ritmoDeCrafteo: {
 		base: () => ({ valor: RITMO_DE_CRAFTEO_BASE, descripcion: `base ${ RITMO_DE_CRAFTEO_BASE }` }),
 		minimo: 10,
 	},
 	// La chance, en %, de despertarse en cada paso de dormir con un enemigo cerca (ver `actividades/dormir.ts`): los traits
-	// del sueño la cambian (spec `specs/archivo/traits.md`, TRA-5).
+	// del sueño la cambian (spec `specs/archivo/27-traits.md`, TRA-5).
 	alerta: {
 		base: (_entidad, atributo) => {
 			const wis = atributo('WIS');
@@ -149,12 +149,12 @@ export const DERIVADOS: Record<StatDerivado, Derivado> = {
 		minimo: 0,
 	},
 	// Cuántos °C suma a la sensación térmica (ver `entidades/temperatura/temperatura.ts`): la ropa lo sube y estar mojado lo
-	// baja (spec `specs/archivo/clima-y-temperatura.md`, CLID-4).
+	// baja (spec `specs/archivo/31-clima-y-temperatura.md`, CLID-4).
 	abrigo: {
 		base: () => ({ valor: ABRIGO_BASE, descripcion: `base ${ ABRIGO_BASE }` }),
 		minimo: ABRIGO_MINIMO,
 	},
-	// El maná (spec `specs/archivo/mana-y-hechizos.md`, MAN-1): el máximo, cuánto recupera por minuto de juego y la chance de lanzar un
+	// El maná (spec `specs/archivo/34-mana-y-hechizos.md`, MAN-1): el máximo, cuánto recupera por minuto de juego y la chance de lanzar un
 	// hechizo antes de su dificultad, en %, que la escuela del hechizo sube (ver `entidades/magia/`).
 	manaMaximo: {
 		base: (_entidad, atributo) => {
@@ -181,7 +181,7 @@ export const DERIVADOS: Record<StatDerivado, Derivado> = {
 		},
 		minimo: 0,
 	},
-	// El sigilo (spec `specs/archivo/sigilo.md`, SIGD-1): cuánto le cuesta a un NPC notar al jugador, y cuánto nota un NPC (ver
+	// El sigilo (spec `specs/archivo/39-sigilo.md`, SIGD-1): cuánto le cuesta a un NPC notar al jugador, y cuánto nota un NPC (ver
 	// `entidades/sigilo.ts`).
 	sigilo: {
 		base: (_entidad, atributo) => {

@@ -5,7 +5,7 @@ import { itemEn, ponerEquipo, ranuraDe } from '../../src/entidades/equipo';
 import { Stats } from '../../src/entidades/stats/stats';
 import { EventManager } from '../../src/utils/event-manager/eventManager';
 
-/** Los datos de la luz y del fuego (spec `specs/archivo/luz-y-fuego.md`, punto 1). */
+/** Los datos de la luz y del fuego (spec `specs/archivo/16-luz-y-fuego.md`, punto 1). */
 
 const RENDER = { simbolo: 'x', colorSimbolo: '#ffffff' };
 

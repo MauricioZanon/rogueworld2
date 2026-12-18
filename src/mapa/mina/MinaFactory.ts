@@ -20,11 +20,11 @@ const DETRAS_DEL_DERRUMBE: ItemDelPlano[] = [{ id: 'lantern' }, { id: 'flask_of_
 const DISTANCIA_DE_LOS_ZOMBIS = 6;
 
 /**
- * Una mina abandonada (spec `specs/archivo/locaciones-procedurales.md`, LOCN-6). En la superficie, un cobertizo de madera con la escalera; abajo,
+ * Una mina abandonada (spec `specs/archivo/30-locaciones-procedurales.md`, LOCN-6). En la superficie, un cobertizo de madera con la escalera; abajo,
  * una galería de este a oeste (de `10 + 2 × nivel` tiles hacia cada lado) con ramales al norte y al sur que terminan en
  * cámaras de 3 × 3, vetas de hierro en las paredes, un pico tirado, el ramal más alejado tapado por un derrumbe (con un farol,
  * aceite y mineral en su cámara) y `1 + nivel` zombis lejos de la escalera. Al final de la galería, una cámara en roca viva
- * (spec `specs/archivo/barreras-magicas.md`, BML-2). Bajo tierra solo excava lo intransitable.
+ * (spec `specs/archivo/37-barreras-magicas.md`, BML-2). Bajo tierra solo excava lo intransitable.
  */
 export default class MinaFactory {
 
@@ -36,7 +36,7 @@ export default class MinaFactory {
 	public readonly pisos = new Set<Tile>();
 	public readonly vetas: Tile[] = [];
 	public readonly zombis: Actor[] = [];
-	/** El centro de la cámara profunda, con su botín, y la roca viva que la rodea (BML-2 de `specs/archivo/barreras-magicas.md`). */
+	/** El centro de la cámara profunda, con su botín, y la roca viva que la rodea (BML-2 de `specs/archivo/37-barreras-magicas.md`). */
 	public camaraProfunda: Tile | null = null;
 	public readonly rocaViva: Tile[] = [];
 	private readonly plano: Plano;
@@ -60,7 +60,7 @@ export default class MinaFactory {
 		this.plano.items(this.oesteDeLaCamara() + 2, 0, [...botin(this.nivel + 1, 2), { id: 'chunk_of_iron_ore', cantidad: 4 }], 1);
 	}
 
-	/** La mina, para los cambios de su variante (VARE-1 de `specs/archivo/variantes-de-locaciones.md`): sin la cámara de roca viva. */
+	/** La mina, para los cambios de su variante (VARE-1 de `specs/archivo/47-variantes-de-locaciones.md`): sin la cámara de roca viva. */
 	public estructura(): Estructura {
 		return armarEstructura({ subida: this.subida, pisos: this.pisos });
 	}
@@ -71,7 +71,7 @@ export default class MinaFactory {
 	}
 
 	/**
-	 * La cámara profunda (spec `specs/archivo/barreras-magicas.md`, BML-2): al final de la galería, al este, una cámara de 3 × 3 rodeada de
+	 * La cámara profunda (spec `specs/archivo/37-barreras-magicas.md`, BML-2): al final de la galería, al este, una cámara de 3 × 3 rodeada de
 	 * roca viva, que solo abre moldear piedra; su botín (de un nivel más, y mineral) lo pone `construir` al final. No es parte de
 	 * los pisos de la mina (no hay zombis ni vetas ahí).
 	 */

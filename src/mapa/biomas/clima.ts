@@ -3,7 +3,7 @@ import RNG from '../../utils/RNG/RNG';
 import { TAMAÑO_CHUNK } from '../Chunk';
 
 /**
- * El clima de cada lugar de la superficie (spec `specs/archivo/biomas.md`, BIOC-2): tres campos de ruido suave a gran escala, cada uno
+ * El clima de cada lugar de la superficie (spec `specs/archivo/29-biomas.md`, BIOC-2): tres campos de ruido suave a gran escala, cada uno
  * llevado a percentiles (de 0 a 1, repartidos de forma pareja), así que un umbral de los datos se lee como una fracción
  * del mundo. Depende solo de la semilla y de la posición: no consume el `RNG`.
  */

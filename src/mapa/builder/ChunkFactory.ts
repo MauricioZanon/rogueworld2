@@ -40,7 +40,7 @@ export function crearChunk ({ cx, cy, cz }: ChunkPos): Chunk {
 /**
  * El terreno, la feature y los items que genera la semilla en esa posición, sin crear el tile: depende solo de la semilla y de la
  * posición, y no consume números aleatorios. El guardado lo usa para saber qué cambió en un chunk (EST-3). En la
- * superficie, los da el bioma del tile (spec `specs/archivo/biomas.md`, BIOT-1); el subsuelo no tiene biomas todavía.
+ * superficie, los da el bioma del tile (spec `specs/archivo/29-biomas.md`, BIOT-1); el subsuelo no tiene biomas todavía.
  */
 export function contenidoNatural (posicion: PosicionLocal): ContenidoNatural {
 	const { x, y, z } = obtenerGlobal(posicion);
@@ -109,7 +109,7 @@ function delBioma (bioma: DatosBioma, x: number, y: number, azar: number): Recur
 }
 
 /**
- * Los recursos del subsuelo (RECG-2 de `specs/archivo/herramientas-y-recoleccion.md`), según su terreno y un número de 0 a 1
+ * Los recursos del subsuelo (RECG-2 de `specs/archivo/17-herramientas-y-recoleccion.md`), según su terreno y un número de 0 a 1
  * propio del tile (`azar`): son vetas de hierro el 5 % de la pared de piedra (que es poca) y el 0,5 % de la de tierra. Los
  * de la superficie son de cada bioma (`biomas.json`).
  */

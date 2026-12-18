@@ -4,9 +4,10 @@ import Mapa from '../../mapa/Mapa';
 import { ChunkPos, obtenerGlobal, obtenerLocal } from '../../mapa/Posicion';
 import type Entidad from '../Entidad';
 import { claveDeChunk } from './descubiertos';
+import { presentacionDe } from './variantes';
 
 /**
- * Lo que el jugador conoce del mundo (spec `specs/archivo/mapa-del-mundo.md`, punto 2): los chunks que exploró y las locaciones que visitó salen de
+ * Lo que el jugador conoce del mundo (spec `specs/archivo/33-mapa-del-mundo.md`, punto 2): los chunks que exploró y las locaciones que visitó salen de
  * la memoria del FOV (`visionComp.memoria`, que ya se guarda); las de oídas, de sus rumores (`actor.rumores`). Nada de esto
  * consume el `RNG` ni genera chunks.
  */
@@ -100,4 +101,24 @@ export function locacionesConocidas(actor: Entidad): LocacionConocida[] {
 /** Si el actor conoce la locación, visitada o de oídas. */
 export function conoceLaLocacion(actor: Entidad, locacion: Locacion): boolean {
 	return oyoHablarDe(actor, locacion.region) || fueVisitada(actor, locacion);
+}
+
+/** Cuántas locaciones de una entrada de la enciclopedia conoce el actor: en cuántas estuvo y de cuántas más oyó hablar. */
+export type LocacionesDeLaEntrada = { visitadas: number, rumores: number };
+
+/**
+ * Las entradas de la pestaña Places de la enciclopedia: las locaciones que conoce (`locacionesConocidas`), por el id con que
+ * se le muestran (`presentacionDe`: el de la variante, si sabe cuál es; si no, el de su tipo), con cuántas de cada una.
+ */
+export function entradasDeLocaciones(actor: Entidad | null): Map<string, LocacionesDeLaEntrada> {
+	const entradas = new Map<string, LocacionesDeLaEntrada>();
+	if (!actor) return entradas;
+	locacionesConocidas(actor).forEach(({ locacion, estado }) => {
+		const { id } = presentacionDe(locacion, actor);
+		const entrada = entradas.get(id) ?? { visitadas: 0, rumores: 0 };
+		if (estado === 'visitada') entrada.visitadas++;
+		else entrada.rumores++;
+		entradas.set(id, entrada);
+	});
+	return entradas;
 }

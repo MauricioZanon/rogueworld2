@@ -89,7 +89,7 @@ describe('atacar (ACC-4, ACC-6)', () => {
 		expect(goblin.statsComp.salud.actual).toBeLessThan(Stats.valor(goblin, 'saludMaxima'));
 	});
 
-	test('un neutral adyacente | atacar con aviso (REP-5 de `specs/archivo/aldeas-npc-y-comercio.md`), y no hay acción por defecto', () => {
+	test('un neutral adyacente | atacar con aviso (REP-5 de `specs/archivo/32-aldeas-npc-y-comercio.md`), y no hay acción por defecto', () => {
 		aldeanoEn(3, 3);
 
 		const acciones = accionesEn(3, 3);

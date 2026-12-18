@@ -1,7 +1,7 @@
 import { DIAS_POR_ESTACION, fechaDelJuego, momentoDelDia, textoDeLaFecha } from '../../../src/utils/tiempo/calendario';
 import { Tiempo } from '../../../src/utils/tiempo/Tiempo';
 
-/** El calendario y las estaciones (spec `specs/archivo/clima-y-temperatura.md`, punto 1). */
+/** El calendario y las estaciones (spec `specs/archivo/31-clima-y-temperatura.md`, punto 1). */
 
 const HORA = 3_600_000;
 const DIA = 24 * HORA;

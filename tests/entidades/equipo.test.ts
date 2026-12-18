@@ -16,7 +16,7 @@ import { Eventos, EventosDeJuego } from '../../src/utils/eventos/Eventos';
 import RNG from '../../src/utils/RNG/RNG';
 import { dadosFijos } from '../dadosFijos';
 
-/** El equipo (spec `specs/archivo/equipo.md`, puntos 1 a 3). */
+/** El equipo (spec `specs/archivo/10-equipo.md`, puntos 1 a 3). */
 
 /** En `z = 1` todo es pared salvo lo que se excava. */
 function tile(x: number, y: number): Tile {
@@ -53,7 +53,7 @@ beforeEach(() => {
 
 describe('las ranuras de cada item (EQD-3)', () => {
 
-	// El cuello y el anillo, desde el punto 38 (MAGI-1 de `specs/archivo/contenido-magico.md`).
+	// El cuello y el anillo, desde el punto 38 (MAGI-1 de `specs/archivo/38-contenido-magico.md`).
 	test('nueve ranuras', () => {
 		expect(RANURAS).toEqual(['manoPrincipal', 'manoSecundaria', 'cabeza', 'torso', 'piernas', 'pies', 'espalda', 'cuello', 'anillo']);
 	});

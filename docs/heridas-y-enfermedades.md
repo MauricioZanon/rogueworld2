@@ -1,6 +1,6 @@
 # Heridas y enfermedades
 
-**Heridas y enfermedades** (spec `specs/archivo/heridas-y-enfermedades.md`): todo es un efecto.
+**Heridas y enfermedades** (spec `specs/archivo/19-heridas-y-enfermedades.md`): todo es un efecto.
 
 **Golpes que hieren**: `alGolpear` (`[{ chance, efectos }]`, chance en %; ids validados al cargar) en `armaComp`, `armaComp.disparo`, `arrojadizoComp` y `combateComp` (el ataque natural); `Ataque` lo lleva (`ataqueDe`, `ataqueADistancia`, `ataqueArrojando`). `resolverAtaque` devuelve `efectos`: si el golpe hace daño y no mata, una tirada de `dados.herida` por entrada (después de la del crítico; un crítico las aplica sin tirar; sin `alGolpear`, sin acertar o sin daño no consume números). `Dados.herida` es opcional: `dadosFijos()` sin `herida` nunca hiere. `golpear` los aplica si sobrevive y los manda en `ataque.efectos`. Las armas con filo, el arco y los colmillos aplican `bleeding` (1 de vida cada 20 s, 3 min; la `bandage` lo quita) y `wounded`; el zombi, `feverish`.
 

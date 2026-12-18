@@ -7,7 +7,7 @@ import { capturarPartida, PartidaGuardada, restaurarPartida } from '../../src/ut
 import { comenzarNuevaPartida } from '../../src/utils/partida/nuevaPartida';
 import RNG from '../../src/utils/RNG/RNG';
 
-/** Qué variante tiene cada locación (spec `specs/archivo/variantes-de-locaciones.md`, punto 4). */
+/** Qué variante tiene cada locación (spec `specs/archivo/47-variantes-de-locaciones.md`, punto 4). */
 
 const CUEVA_DEL_INICIO: RegionPos = { rx: 0, ry: -1 };
 const DUNGEON_DEL_INICIO: RegionPos = { rx: 0, ry: 1 };

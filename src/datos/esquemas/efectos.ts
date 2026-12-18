@@ -35,12 +35,12 @@ export const esquemaEfecto = z.strictObject({
 	modificadores: z.array(esquemaModificador).optional(),
 	periodico: esquemaPeriodico.optional(),
 	/**
-	 * El efecto en que se convierte al vencer sin que nadie lo quite (spec `specs/archivo/heridas-y-enfermedades.md`, HERD-1): la
+	 * El efecto en que se convierte al vencer sin que nadie lo quite (spec `specs/archivo/19-heridas-y-enfermedades.md`, HERD-1): la
 	 * herida sin limpiar se infecta. Pide `duracion`; el id se valida al cargar.
 	 */
 	alVencer: z.string().optional(),
 	/**
-	 * Quien lo tiene ilumina como si llevara una luz encendida, con ese radio (spec `specs/archivo/mana-y-hechizos.md`, HEZD-5): la luz
+	 * Quien lo tiene ilumina como si llevara una luz encendida, con ese radio (spec `specs/archivo/34-mana-y-hechizos.md`, HEZD-5): la luz
 	 * mágica, sin ocupar una mano.
 	 */
 	luz: z.strictObject({ radio: z.number().int().min(1).max(RADIO_MAXIMO_DE_LUZ) }).optional(),

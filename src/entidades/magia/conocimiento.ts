@@ -8,7 +8,7 @@ import { trasfondoDe } from '../trasfondos/trasfondos';
 import { RegistroDeHechizos } from './RegistroDeHechizos';
 
 /**
- * Qué hechizos conoce un actor y cómo aprende otros (spec `specs/archivo/aprender-hechizos.md`, punto 1). Conoce los de su trasfondo (se
+ * Qué hechizos conoce un actor y cómo aprende otros (spec `specs/archivo/35-aprender-hechizos.md`, punto 1). Conoce los de su trasfondo (se
  * deducen de los datos) y los que aprendió (`hechizosAprendidos`, el único estado). Aprender uno difícil pide el `nivel` de su
  * escuela. No depende de `Skills`: lee el nivel con `niveles.ts`.
  */
@@ -24,7 +24,7 @@ function nivelDe(actor: Entidad, skill: string): number {
 
 /**
  * Si el actor conoce el hechizo (CONH-2): es de su trasfondo, de su definición (`hechizosIniciales`, MAGN-1 de
- * `specs/archivo/contenido-magico.md`) o lo aprendió.
+ * `specs/archivo/38-contenido-magico.md`) o lo aprendió.
  */
 export function conoceHechizo(actor: Entidad, id: string): boolean {
 	return !!trasfondoDe(actor)?.hechizos?.includes(id) || !!actor.hechizosIniciales?.includes(id) || !!actor.hechizosAprendidos?.includes(id);

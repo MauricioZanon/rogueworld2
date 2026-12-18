@@ -30,7 +30,7 @@ export function fuenteDelEfecto(id: string): string {
 }
 
 /**
- * Los efectos temporales (spec `specs/archivo/efectos-temporales.md`): los datos de `efectos.json` y lo que les pasa a los
+ * Los efectos temporales (spec `specs/archivo/04-efectos-temporales.md`): los datos de `efectos.json` y lo que les pasa a los
  * actores que los tienen. Un efecto aplica sus modificadores mientras dura, puede dañar o curar cada cierto tiempo y
  * vence según el reloj: el `EventManager` llama a `avanzar` con el costo de cada acción del actor.
  */
@@ -46,7 +46,7 @@ export const Efectos = {
 		return entidad.efectos ?? [];
 	},
 
-	/** Si tiene el efecto: activo o concedido por algo que tiene puesto (MAGI-2 de `specs/archivo/contenido-magico.md`). */
+	/** Si tiene el efecto: activo o concedido por algo que tiene puesto (MAGI-2 de `specs/archivo/38-contenido-magico.md`). */
 	tiene(entidad: Entidad, id: string): boolean {
 		return Efectos.activos(entidad).some((activo) => activo.id === id) || efectosConcedidos(entidad).includes(id);
 	},
@@ -71,7 +71,7 @@ export const Efectos = {
 	/**
 	 * Hace pasar `milisegundos` de juego para los efectos del actor, en el orden en que se aplicaron: cada periódico
 	 * actúa una vez por cada intervalo que se completa mientras está activo, y el que vence termina o, con `alVencer`, se
-	 * convierte en el siguiente (HERC-4 de `specs/archivo/heridas-y-enfermedades.md`), al que le cuenta el tiempo que sobró. Si el
+	 * convierte en el siguiente (HERC-4 de `specs/archivo/19-heridas-y-enfermedades.md`), al que le cuenta el tiempo que sobró. Si el
 	 * daño de un efecto mata al actor, lo saca del mapa y de la cola (`Morir`), emite `muerte` con la causa y los demás
 	 * no siguen.
 	 */
@@ -90,7 +90,7 @@ export const Efectos = {
  */
 function aplicarSinAvisar(entidad: Entidad, id: string): { activo: EfectoActivo, renovado: boolean } {
 	const efecto = Efectos.obtener(id);
-	// El jugador lo anota en la enciclopedia aunque dure menos que un turno (ENCC-3 de `specs/archivo/ayuda-en-el-juego.md`).
+	// El jugador lo anota en la enciclopedia aunque dure menos que un turno (ENCC-3 de `specs/archivo/25-ayuda-en-el-juego.md`).
 	anotar(entidad, 'efectos', id);
 	const duracion = efecto.duracion === undefined ? undefined : efecto.duracion * MS_POR_SEGUNDO;
 	const existente = Efectos.activos(entidad).find((activo) => activo.id === id);
@@ -112,7 +112,7 @@ function aplicarSinAvisar(entidad: Entidad, id: string): { activo: EfectoActivo,
 	(efecto.modificadores ?? []).forEach((modificador) => {
 		Stats.agregarModificador(entidad, { fuente: fuenteDelEfecto(id), nombre: efecto.nombre, ...modificador });
 	});
-	// Un efecto con luz lo hace una fuente de luz (HEZ-7 de `specs/archivo/mana-y-hechizos.md`).
+	// Un efecto con luz lo hace una fuente de luz (HEZ-7 de `specs/archivo/34-mana-y-hechizos.md`).
 	if (efecto.luz) actualizarPortador(entidad);
 	return { activo, renovado: false };
 }

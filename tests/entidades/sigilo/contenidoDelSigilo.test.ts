@@ -19,7 +19,7 @@ import { actorEn, excavarArea } from '../AI-states/mapaDePrueba';
 // Para leer un pergamino hace falta luz.
 conTodoIluminado();
 
-/** El contenido del sigilo (spec `specs/archivo/sigilo.md`, punto 6). */
+/** El contenido del sigilo (spec `specs/archivo/39-sigilo.md`, punto 6). */
 
 beforeEach(() => {
 	RNG.setSemilla('contenido del sigilo');

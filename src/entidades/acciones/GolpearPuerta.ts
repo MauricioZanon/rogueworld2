@@ -9,7 +9,7 @@ import { completarRomper, duracionDeRomper } from '../romper';
 const MS_POR_GOLPE = 1000;
 
 /**
- * Un golpe de un NPC contra el terreno del tile (spec `specs/archivo/cerraduras-y-barreras.md`, ROM-3): lo rompe con una chance
+ * Un golpe de un NPC contra el terreno del tile (spec `specs/archivo/20-cerraduras-y-barreras.md`, ROM-3): lo rompe con una chance
  * (`RNG`) que da en promedio el mismo tiempo que la actividad del jugador (`duracionDeRomper`), sin guardar cuánto lleva.
  * Si lo rompe, `completarRomper`; si no, emite `romper` con `rompio: false`. Cuesta un turno; devuelve `false` (no lo
  * consume) si el terreno no se rompe o no está al lado.

@@ -7,7 +7,7 @@ import { completarRecoleccion, duracionDeRecoleccion, motivoParaNoRecolectar, mo
 import type { Actividad, DefinicionDeActividad, OpcionesDeActividad } from './Actividades';
 
 /**
- * Recolectar (spec `specs/archivo/herramientas-y-recoleccion.md`, REC-4): talar, cavar, juntar. Dura lo que dice `duracionDeRecoleccion`
+ * Recolectar (spec `specs/archivo/17-herramientas-y-recoleccion.md`, REC-4): talar, cavar, juntar. Dura lo que dice `duracionDeRecoleccion`
  * al empezar y, al terminar, transforma el recurso y da lo que sale (`completarRecoleccion`, que avisa con el evento
  * `recolectar`). El recurso es una parte de un tile (`origen` y `parte`) con una definición (`recurso`): si cambia, o si
  * el actor deja de tener la herramienta, se pausa sola. No importa `Actividades` (sería un ciclo): solo sus tipos.

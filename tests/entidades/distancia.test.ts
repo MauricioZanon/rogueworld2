@@ -25,7 +25,7 @@ import { comenzarNuevaPartida } from '../../src/utils/partida/nuevaPartida';
 import RNG from '../../src/utils/RNG/RNG';
 import { dadosFijos } from '../dadosFijos';
 
-/** Disparar y arrojar (spec `specs/archivo/ataques-a-distancia.md`, punto 2). */
+/** Disparar y arrojar (spec `specs/archivo/13-ataques-a-distancia.md`, punto 2). */
 
 const Z = 1;
 
@@ -209,7 +209,7 @@ describe('disparar (DIS-4, DIS-6, DIS-8)', () => {
 		expect(flechas.cantidad).toBe(cantidadAntes);
 	});
 
-	test('a un neutral | se puede: es una ofensa (REP-3 de `specs/archivo/aldeas-npc-y-comercio.md`)', () => {
+	test('a un neutral | se puede: es una ofensa (REP-3 de `specs/archivo/32-aldeas-npc-y-comercio.md`)', () => {
 		const aldeano = new Entidad('villager', Tipo.ACTOR);
 		aldeano.faccion = 'villagers';
 		aldeano.nombreComp = { nombre: 'villager' };

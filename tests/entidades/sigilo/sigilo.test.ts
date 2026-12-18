@@ -28,7 +28,7 @@ import { dadosFijos } from '../../dadosFijos';
 import { actorEn, distancia, excavarArea, levantarPared, local, tile, turno } from '../AI-states/mapaDePrueba';
 
 /**
- * El sigilo (spec `specs/archivo/sigilo.md`, puntos 2 a 5). Bajo tierra (`z = 1`): todo es pared salvo lo que se excava y, salvo con
+ * El sigilo (spec `specs/archivo/39-sigilo.md`, puntos 2 a 5). Bajo tierra (`z = 1`): todo es pared salvo lo que se excava y, salvo con
  * `conLuz`, está oscuro.
  */
 

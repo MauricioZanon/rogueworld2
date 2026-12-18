@@ -4,7 +4,7 @@ import type Entidad from './Entidad';
 import { sonEnemigos } from './Facciones';
 
 /**
- * Hablar con un NPC (spec `specs/archivo/aldeas-npc-y-comercio.md`, ALDI-1 y ALDI-2): con quién se puede, cómo se lo nombra y qué dice
+ * Hablar con un NPC (spec `specs/archivo/32-aldeas-npc-y-comercio.md`, ALDI-1 y ALDI-2): con quién se puede, cómo se lo nombra y qué dice
  * al saludar. Sin dependencias de `Acciones` ni de la vista.
  */
 

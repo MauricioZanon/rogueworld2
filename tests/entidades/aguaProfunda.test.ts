@@ -21,7 +21,7 @@ import { actorEn, excavarArea, tile } from './AI-states/mapaDePrueba';
 
 conTodoIluminado();
 
-/** Cruzar el agua profunda conteniendo la respiración (spec `specs/archivo/variantes-de-locaciones.md`, punto 2). En `z = 1`. */
+/** Cruzar el agua profunda conteniendo la respiración (spec `specs/archivo/47-variantes-de-locaciones.md`, punto 2). En `z = 1`. */
 
 /** Agua de `x = 2` a `x = 8` en todas las filas de 0 a `hasta`, con piso a los dos lados. */
 function lago(id: string, hasta = 2): void {

@@ -1,6 +1,6 @@
 # Luz y fuego
 
-**Luz y fuego** (spec `specs/archivo/luz-y-fuego.md`): un tile está iluminado o no.
+**Luz y fuego** (spec `specs/archivo/16-luz-y-fuego.md`): un tile está iluminado o no.
 
 **Luz** (`utils/FOV/luz.ts`): la natural de cada nivel (`luzNatural(z)`: la de `Tiempo` en la superficie, 0 bajo tierra; los tests la fijan con `usarLuzNatural`), por la parte que deja pasar el tiempo que hace en cada tile (`luzNaturalEn(posicion)`, con la `luz` de `TIPOS_DE_TIEMPO`: ver Clima y temperatura; la fijada por los tests no cambia), alcanza si llega a `UMBRAL_DE_LUZ` (0,2; sin luna, la noche es oscura; `hayLuzNatural(posicion)`); si no, lo iluminan las fuentes que lo alcanzan (distancia euclídea hasta `radio + 0.5` con línea de visión, `iluminar`): las features con `luzComp` (la fogata, el brasero, el fuego; las registra por chunk `mapa/fuentesDeLuz.ts` desde el setter de `feature`) y los actores que llevan una luz encendida (portadores). `estaIluminado(tile)` cachea lo de las fuentes por la versión de `FuentesDeLuz` (que cambia al moverse un portador, al cambiar una feature con luz o la opacidad de un terreno).
 

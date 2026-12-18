@@ -2,7 +2,7 @@ import { Stats } from '../stats/stats';
 import { EleccionDePersonaje } from './creacion';
 import { vistaPreviaDelPersonaje } from './vistaPrevia';
 
-/** Con menos vida que esto, avisa (CRC-6 de `specs/archivo/creacion-de-personaje.md`). */
+/** Con menos vida que esto, avisa (CRC-6 de `specs/archivo/28-creacion-de-personaje.md`). */
 export const VIDA_PARA_AVISAR = 40;
 /** Con esto o menos de peso máximo, en kg. */
 export const PESO_PARA_AVISAR = 25;

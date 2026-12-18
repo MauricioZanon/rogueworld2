@@ -1,7 +1,7 @@
 import { ATRIBUTOS, Atributo } from '../stats/tipos';
 
 /**
- * Los puntos de la creación de personaje (spec `specs/archivo/creacion-de-personaje.md`, CRC-1): un solo fondo para los traits y los
+ * Los puntos de la creación de personaje (spec `specs/archivo/28-creacion-de-personaje.md`, CRC-1): un solo fondo para los traits y los
  * atributos. Sin dependencias: lo importan las reglas de los traits (`traits/eleccion.ts`) y las de la creación.
  */
 

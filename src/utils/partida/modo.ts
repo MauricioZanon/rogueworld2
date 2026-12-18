@@ -1,5 +1,5 @@
 /**
- * El modo de la partida, elegido al empezarla y guardado con ella (spec `specs/archivo/guardar-y-cargar.md`): en el normal,
+ * El modo de la partida, elegido al empezarla y guardado con ella (spec `specs/archivo/08-guardar-y-cargar.md`): en el normal,
  * morir borra la partida guardada (permadeath); en el explorador, se puede volver a cargar el último guardado.
  */
 export const MODOS_DE_PARTIDA = ['normal', 'explorador'] as const;

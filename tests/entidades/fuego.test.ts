@@ -22,7 +22,7 @@ import { actorEn, conVida, excavarArea, tile, turno } from './AI-states/mapaDePr
 
 conTodoIluminado();
 
-/** El fuego que se propaga (spec `specs/archivo/luz-y-fuego.md`, punto 4). */
+/** El fuego que se propaga (spec `specs/archivo/16-luz-y-fuego.md`, punto 4). */
 
 const siempre = (): boolean => true;
 

@@ -20,7 +20,7 @@ import { conTodoIluminado } from '../luzDePrueba';
 conTodoIluminado();
 
 /**
- * Viajar (spec `specs/archivo/mapa-del-mundo.md`, punto 4). En `z = 1` (todo pared salvo lo que se excava), un pasillo recordado en
+ * Viajar (spec `specs/archivo/33-mapa-del-mundo.md`, punto 4). En `z = 1` (todo pared salvo lo que se excava), un pasillo recordado en
  * `y = 0` de `x = 0` a `x = FIN` (más de cinco chunks); el jugador empieza en (2, 0). El chunk 5,0 tiene el centro en (137, 12).
  */
 

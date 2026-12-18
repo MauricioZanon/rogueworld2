@@ -10,9 +10,9 @@ import type { DefinicionDeActividad, Progreso } from './Actividades';
 import { motivoPorLosEfectos } from './descansar';
 
 /**
- * Dormir (spec `specs/archivo/necesidades.md`, punto 4): una actividad larga que baja el cansancio (`porMinutoDurmiendo`, ver
+ * Dormir (spec `specs/archivo/15-necesidades.md`, punto 4): una actividad larga que baja el cansancio (`porMinutoDurmiendo`, ver
  * `Necesidades.avanzar`) hasta 0. Dormido no se ve: un enemigo a la vista no la interrumpe (`sinVista`), pero un
- * enemigo cerca lo puede despertar (una chance por paso igual a su `alerta` en %, TRA-5 de `specs/archivo/traits.md`), y lo despiertan el daño y los gritos
+ * enemigo cerca lo puede despertar (una chance por paso igual a su `alerta` en %, TRA-5 de `specs/archivo/27-traits.md`), y lo despiertan el daño y los gritos
  * (`aviso.ts`).
  */
 
@@ -53,7 +53,7 @@ export const DORMIR: DefinicionDeActividad = {
 		const cansancio = Necesidades.carencia(actor, 'fatigue');
 		if (cansancio === undefined) return 'You don\'t need to sleep.';
 		if (cansancio < CANSANCIO_PARA_DORMIR) return 'You aren\'t tired enough to sleep.';
-		// Montado no se duerme (MONM-6 de `specs/archivo/monturas-y-carros.md`).
+		// Montado no se duerme (MONM-6 de `specs/archivo/43-monturas-y-carros.md`).
 		if (actor.montando) return 'Dismount first.';
 		return motivoPorLosEfectos(actor);
 	},

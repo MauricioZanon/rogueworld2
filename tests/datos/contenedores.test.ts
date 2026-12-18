@@ -4,7 +4,7 @@ import { conoceReceta } from '../../src/entidades/crafteo/conocimiento';
 import { RegistroDeRecetas } from '../../src/entidades/crafteo/RegistroDeRecetas';
 import EntidadFactory from '../../src/entidades/EntidadFactory';
 
-/** Los datos de los contenedores, las cerraduras de los cofres y las mochilas (spec `specs/archivo/contenedores.md`, puntos 1 y 5). */
+/** Los datos de los contenedores, las cerraduras de los cofres y las mochilas (spec `specs/archivo/24-contenedores.md`, puntos 1 y 5). */
 
 const ITEM = { id: 'llave', tipo: 'ITEM', nombreComp: { nombre: 'key' }, renderComp: { simbolo: '-', colorSimbolo: '#fff' }, peso: 0.1 };
 const PISO = {

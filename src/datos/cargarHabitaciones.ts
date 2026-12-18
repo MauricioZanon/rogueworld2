@@ -15,7 +15,7 @@ export type HabitacionesCargadas = {
 };
 
 /**
- * Valida las formas de las habitaciones del dungeon (`esquemaHabitacion`, spec `specs/archivo/variantes-de-locaciones.md`, FOR-1b): cada una
+ * Valida las formas de las habitaciones del dungeon (`esquemaHabitacion`, spec `specs/archivo/47-variantes-de-locaciones.md`, FOR-1b): cada una
  * con su esquema, que los ids no se repitan y que las plantas sirvan de habitación (`problemasDeLaPlanta`). No lanza errores:
  * los devuelve para que `cargarDefiniciones` los informe junto a los de las definiciones.
  */

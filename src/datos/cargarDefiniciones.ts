@@ -290,8 +290,8 @@ export function cargarDefiniciones(archivos: ArchivoDeDatos[]): DefinicionesCarg
 
 /**
  * Los hechizos que nombran las definiciones tienen que ser de `hechizos.json` (de los que pasaron su validación): el de cada
- * pergamino (PERG-1 de `specs/archivo/mana-y-hechizos.md`), los de un grimorio, los de un maestro y los de un santuario (LEH-1,
- * MAEH-1 y SAN-1 de `specs/archivo/aprender-hechizos.md`).
+ * pergamino (PERG-1 de `specs/archivo/34-mana-y-hechizos.md`), los de un grimorio, los de un maestro y los de un santuario (LEH-1,
+ * MAEH-1 y SAN-1 de `specs/archivo/35-aprender-hechizos.md`).
  */
 function hechizosInexistentes(validos: DefinicionUbicada[], hechizos: Set<string>): string[] {
 	const errores: string[] = [];
@@ -315,7 +315,7 @@ function hechizosInexistentes(validos: DefinicionUbicada[], hechizos: Set<string
 	return errores;
 }
 
-/** Los hechizos de cada trasfondo (CONH-1 de `specs/archivo/aprender-hechizos.md`) tienen que ser de `hechizos.json`. */
+/** Los hechizos de cada trasfondo (CONH-1 de `specs/archivo/35-aprender-hechizos.md`) tienen que ser de `hechizos.json`. */
 function hechizosDeTrasfondosInexistentes(archivos: ArchivoDeDatos[], trasfondos: DatosTrasfondo[], hechizos: Set<string>): string[] {
 	return trasfondos.flatMap(({ id, hechizos: ids }) => (ids ?? []).flatMap((hechizo, i) => (hechizos.has(hechizo)
 		? []
@@ -324,7 +324,7 @@ function hechizosDeTrasfondosInexistentes(archivos: ArchivoDeDatos[], trasfondos
 
 /**
  * Las `recetasIniciales` de cada actor y las `lecturaComp.recetas` de cada item tienen que ser de `recetas.json` (APD-4 de
- * `specs/archivo/aprender-recetas.md`): de las que pasaron su validación.
+ * `specs/archivo/22-aprender-recetas.md`): de las que pasaron su validación.
  */
 function recetasInexistentes(validos: DefinicionUbicada[], recetas: Set<string>): string[] {
 	const errores: string[] = [];
@@ -365,7 +365,7 @@ function necesidadesInexistentes(validos: DefinicionUbicada[], necesidades: Set<
 function skillsDeEquipoInvalidas(validos: DefinicionUbicada[], skills: Map<string, DatosSkill>): string[] {
 	const errores: string[] = [];
 	validos.forEach(({ definicion, ruta }) => {
-		// Las skills que enseña un maestro (ALDD-2 de `specs/archivo/aldeas-npc-y-comercio.md`): de cualquier tipo, pero existentes.
+		// Las skills que enseña un maestro (ALDD-2 de `specs/archivo/32-aldeas-npc-y-comercio.md`): de cualquier tipo, pero existentes.
 		if (definicion.tipo === Tipo.ACTOR) {
 			(definicion.maestro?.skills ?? []).forEach(({ id }, i) => {
 				if (!skills.has(id)) errores.push(`${ ruta }: ${ definicion.id }: maestro.skills.${ i }.id: no existe la skill: ${ id }`);
@@ -411,7 +411,7 @@ function efectosDeUsoInexistentes(validos: DefinicionUbicada[], efectos: Set<str
 }
 
 /**
- * Los efectos de cada `alGolpear` (HERD-2 de `specs/archivo/heridas-y-enfermedades.md`: el del arma, su disparo, el arrojado y el
+ * Los efectos de cada `alGolpear` (HERD-2 de `specs/archivo/19-heridas-y-enfermedades.md`: el del arma, su disparo, el arrojado y el
  * ataque natural) tienen que ser de `efectos.json`.
  */
 function efectosAlGolpearInexistentes(validos: DefinicionUbicada[], efectos: Set<string>): string[] {
@@ -439,7 +439,7 @@ function efectosAlGolpearInexistentes(validos: DefinicionUbicada[], efectos: Set
 }
 
 /**
- * Los efectos del `paso` y del `peligro` de un terreno (TRA-1 y PELT-1 de `specs/archivo/transitabilidad-por-actor.md`): las condiciones
+ * Los efectos del `paso` y del `peligro` de un terreno (TRA-1 y PELT-1 de `specs/archivo/36-transitabilidad-por-actor.md`): las condiciones
  * de efecto y el efecto del peligro tienen que ser de `efectos.json`.
  */
 function efectosDelTerrenoInexistentes(validos: DefinicionUbicada[], efectos: Set<string>): string[] {
@@ -466,7 +466,7 @@ function efectosDelTerrenoInexistentes(validos: DefinicionUbicada[], efectos: Se
 }
 
 /**
- * Los efectos que concede un item puesto (`concede` de `armaComp` y `armaduraComp`, MAGI-2 de `specs/archivo/contenido-magico.md`) tienen
+ * Los efectos que concede un item puesto (`concede` de `armaComp` y `armaduraComp`, MAGI-2 de `specs/archivo/38-contenido-magico.md`) tienen
  * que ser de `efectos.json`, no perjudiciales y sin `modificadores` ni `periodico`: lo que cambia stats va en los `modificadores`
  * del item, y así no se acumula con el mismo efecto de un hechizo.
  */
@@ -577,12 +577,12 @@ function referenciasInvalidas(ubicados: DatoUbicado[], validos: DefinicionUbicad
 				}
 			});
 			errores.push(...equipoInicialInvalido(definicion, ruta, (id) => validarReferencia(definicion, ruta, 'inventarioComp.equipoInicial', id, Tipo.ITEM)));
-			// El cadáver (FAUD-2 de `specs/archivo/fauna-y-caza.md`): un item que no se apila, como cada cuerpo.
+			// El cadáver (FAUD-2 de `specs/archivo/18-fauna-y-caza.md`): un item que no se apila, como cada cuerpo.
 			const cadaver = validarReferencia(definicion, ruta, 'cadaver', definicion.cadaver, Tipo.ITEM);
 			if (cadaver?.tipo === Tipo.ITEM && cadaver.apilable) {
 				errores.push(`${ ruta }: ${ definicion.id }: cadaver: ${ cadaver.id } es apilable: cada cadáver es un item`);
 			}
-			// Las monturas que vende (MOND-3 de `specs/archivo/monturas-y-carros.md`): actores que se montan.
+			// Las monturas que vende (MOND-3 de `specs/archivo/43-monturas-y-carros.md`): actores que se montan.
 			(definicion.comercio?.monturas ?? []).forEach((id, i) => {
 				const montura = validarReferencia(definicion, ruta, `comercio.monturas.${ i }`, id, Tipo.ACTOR);
 				if (montura?.tipo === Tipo.ACTOR && !montura.montura) {
@@ -604,7 +604,7 @@ function referenciasInvalidas(ubicados: DatoUbicado[], validos: DefinicionUbicad
 			errores.push(...recoleccionInvalida(definicion, ruta, validarReferencia));
 		}
 		if (definicion.tipo === Tipo.FEATURE && definicion.mecanismo) {
-			// BARD-4 de `specs/archivo/cerraduras-y-barreras.md`.
+			// BARD-4 de `specs/archivo/20-cerraduras-y-barreras.md`.
 			definicion.mecanismo.alterna.forEach(({ de, a }, i) => {
 				validarReferencia(definicion, ruta, `mecanismo.alterna.${ i }.de`, de, Tipo.TERRENO);
 				validarReferencia(definicion, ruta, `mecanismo.alterna.${ i }.a`, a, Tipo.TERRENO);
@@ -630,7 +630,7 @@ function referenciasInvalidas(ubicados: DatoUbicado[], validos: DefinicionUbicad
 type ValidarReferencia = (definicion: Definicion, ruta: string, campo: string, referido: unknown, tipoEsperado: Tipo) => Definicion | null;
 
 /**
- * La cerradura de un cofre (CTD-2 de `specs/archivo/contenedores.md`): la llave, si tiene, es un item, y `queda` y `rota` son
+ * La cerradura de un cofre (CTD-2 de `specs/archivo/24-contenedores.md`): la llave, si tiene, es un item, y `queda` y `rota` son
  * contenedores sin cerradura (el cofre que queda abierto).
  */
 function cerraduraDeContenedorInvalida(feature: DefinicionFeature, ruta: string, validarReferencia: ValidarReferencia): string[] {
@@ -647,7 +647,7 @@ function cerraduraDeContenedorInvalida(feature: DefinicionFeature, ruta: string,
 }
 
 /**
- * Las barreras de un terreno (BARD-4 de `specs/archivo/cerraduras-y-barreras.md`): la llave es un item; la cerradura queda en una puerta
+ * Las barreras de un terreno (BARD-4 de `specs/archivo/20-cerraduras-y-barreras.md`): la llave es un item; la cerradura queda en una puerta
  * que se abre (con `abrir`) y, rota, en un terreno; `cerrarConLlave` lleva a un terreno con cerradura; la tranca y
  * `romper` quedan en terrenos.
  */
@@ -672,14 +672,14 @@ function barrerasInvalidas(terreno: DefinicionTerreno, ruta: string, validarRefe
 }
 
 /**
- * El recurso de un terreno, una feature o un item (RECD-3 de `specs/archivo/herramientas-y-recoleccion.md`, FAUD-3 de
- * `specs/archivo/fauna-y-caza.md`): lo que da son items (apilables si pueden salir más de uno) y `queda` es del mismo tipo que el
+ * El recurso de un terreno, una feature o un item (RECD-3 de `specs/archivo/17-herramientas-y-recoleccion.md`, FAUD-3 de
+ * `specs/archivo/18-fauna-y-caza.md`): lo que da son items (apilables si pueden salir más de uno) y `queda` es del mismo tipo que el
  * recurso. Un terreno sin `queda` queda en su `pisoEquivalente`, así que tiene que tenerlo; un item no tiene `queda`
  * (lo prohíbe el esquema: desaparece).
  */
 function recoleccionInvalida(definicion: DefinicionTerreno | DefinicionFeature | DefinicionItem, ruta: string, validarReferencia: ValidarReferencia): string[] {
 	const errores = transformacionInvalida(definicion, 'recoleccion', definicion.recoleccion, ruta, validarReferencia);
-	// Lo que se desarma (COND-2 de `specs/archivo/construccion-y-muebles.md`) sigue las mismas reglas.
+	// Lo que se desarma (COND-2 de `specs/archivo/23-construccion-y-muebles.md`) sigue las mismas reglas.
 	if (definicion.tipo !== Tipo.ITEM) {
 		errores.push(...transformacionInvalida(definicion, 'desarmar', definicion.desarmar, ruta, validarReferencia));
 	}

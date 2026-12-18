@@ -11,7 +11,7 @@ export const esquemaAtributosElegidos = z.partialRecord(
 );
 
 /**
- * Un personaje armado de `personajes.json` (spec `specs/archivo/creacion-de-personaje.md`, CRD-3): una elección completa, lista para jugar.
+ * Un personaje armado de `personajes.json` (spec `specs/archivo/28-creacion-de-personaje.md`, CRD-3): una elección completa, lista para jugar.
  * Que sea una elección válida (los puntos, las exclusiones) lo verifica un test.
  */
 export const esquemaPersonaje = z.strictObject({

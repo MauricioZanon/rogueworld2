@@ -9,7 +9,7 @@ import type Entidad from '../Entidad';
 import EntidadFactory from '../EntidadFactory';
 
 /**
- * Acciona el mecanismo de la feature del tile (spec `specs/archivo/cerraduras-y-barreras.md`, MEC-1), en el propio tile o al lado: cada
+ * Acciona el mecanismo de la feature del tile (spec `specs/archivo/20-cerraduras-y-barreras.md`, MEC-1), en el propio tile o al lado: cada
  * tile del nivel a `radio` o menos (Chebyshev) con un terreno de `alterna[].de` pasa a su `a`, salvo si hay un actor o
  * items en él; la feature queda en `queda`. No guarda a qué tiles está unido: lo dice la distancia. Cuesta un turno.
  * Devuelve `false` (no consume el turno) si no puede.

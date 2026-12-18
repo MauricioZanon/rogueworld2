@@ -13,8 +13,8 @@ import { curarse, debeHuir } from './reflejos';
 const DIRECCIONES = [NOROESTE, NORTE, NORESTE, OESTE, ESTE, SUDOESTE, SUR, SUDESTE];
 
 /**
- * Huye de lo que ve y lo amenaza (`huir`, HUI-3 de `specs/archivo/ia-ampliada.md`): sus enemigos y, si es asustadizo, quien no
- * es su aliado y está cerca (`amenazasALaVista`, FAI-3 de `specs/archivo/fauna-y-caza.md`). Es el estado `flee` de todos los
+ * Huye de lo que ve y lo amenaza (`huir`, HUI-3 de `specs/archivo/14-ia-ampliada.md`): sus enemigos y, si es asustadizo, quien no
+ * es su aliado y está cerca (`amenazasALaVista`, FAI-3 de `specs/archivo/18-fauna-y-caza.md`). Es el estado `flee` de todos los
  * actores (al que pasan con poca vida, ver `reaccionar`, o un animal asustado) y el de combate de las presas. En su turno:
  * - se cura si lo necesita y tiene con qué;
  * - si ve amenazas, da un paso al tile libre que más lo aleja de la más cercana (sin azar: a igual distancia, el primero

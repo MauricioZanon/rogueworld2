@@ -10,7 +10,7 @@ const DISTANCIA_DE_LA_SUBIDA = 2;
 
 /**
  * Pone la feature en `cantidad` tiles al azar de los `accesibles`, libres y sin nada: pisos secos o, con `en: agua`, agua poco profunda
- * (VARE-8 de `specs/archivo/variantes-de-locaciones.md`). Una que quema no tapa el paso. Con `items`, cada una los tiene adentro.
+ * (VARE-8 de `specs/archivo/47-variantes-de-locaciones.md`). Una que quema no tapa el paso. Con `items`, cada una los tiene adentro.
  */
 export function esparcir(
 	estructura: Estructura, { feature: id, cantidad, en = 'piso', items = [] }: Omit<Extract<DatosCambio, { tipo: 'esparcir' }>, 'tipo'>, accesibles: ReadonlySet<Tile>

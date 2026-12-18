@@ -27,7 +27,7 @@ import { conociendoTodasLasRecetas } from '../recetasDePrueba';
 
 conTodoIluminado();
 
-/** Craftear (spec `specs/archivo/recetas-y-crafteo.md`, punto 2). En `z = 1`, todo pared salvo lo excavado. */
+/** Craftear (spec `specs/archivo/21-recetas-y-crafteo.md`, punto 2). En `z = 1`, todo pared salvo lo excavado. */
 
 const SEGUNDO = 1000;
 

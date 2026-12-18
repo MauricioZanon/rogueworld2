@@ -1,6 +1,6 @@
 import { cargarDefiniciones } from '../../src/datos/cargarDefiniciones';
 
-/** Los datos de la transitabilidad por actor (spec `specs/archivo/transitabilidad-por-actor.md`, TRA-1 a TRA-3 y PELT-1). */
+/** Los datos de la transitabilidad por actor (spec `specs/archivo/36-transitabilidad-por-actor.md`, TRA-1 a TRA-3 y PELT-1). */
 
 const MOJADO = { id: 'wet', nombre: 'wet', descripcion: 'Mojado.', perjudicial: true, duracion: 1800 };
 

@@ -35,7 +35,7 @@ const ACCIONES_AQUI: Partial<Record<IdComando, IdAccion>> = {
 	bajar: 'bajar',
 };
 
-/** Cómo se llama el comando en el menú: el suyo, salvo el de sigilo mientras se anda sigiloso (SIGI-1 de `specs/archivo/sigilo.md`). */
+/** Cómo se llama el comando en el menú: el suyo, salvo el de sigilo mientras se anda sigiloso (SIGI-1 de `specs/archivo/39-sigilo.md`). */
 export function nombreEnElMenu(id: IdComando): string {
 	const { player } = useStore.getState();
 	return id === 'sigilo' && player && andaSigiloso(player) ? 'Stop sneaking' : COMANDOS[id].nombre;
@@ -58,7 +58,7 @@ export function motivosDelMenuDeAcciones(): MotivosDelMenuDeAcciones {
 	if (!player?.posicion) return motivos;
 	const tile = Mapa.obtenerTile(player.posicion);
 	for (const id of COMANDOS_DEL_MENU) {
-		// En un cofre, recoger lo abre (CTI-1 de `specs/archivo/contenedores.md`).
+		// En un cofre, recoger lo abre (CTI-1 de `specs/archivo/24-contenedores.md`).
 		const accion = id === 'recoger' && contenedorDe(tile) ? 'abrirContenedor' : ACCIONES_AQUI[id];
 		const motivo = accion ? buscarAccion(player, tile, accion).motivo : undefined;
 		if (motivo) motivos[id] = motivo;

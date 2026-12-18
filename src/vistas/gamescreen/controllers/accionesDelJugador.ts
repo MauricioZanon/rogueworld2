@@ -52,7 +52,7 @@ export function intentar(tile: Tile, id: IdAccion, { confirmado = false }: { con
 		avisar(motivo);
 		return;
 	}
-	// Atacar a un neutral pide confirmación (ALDI-5 de `specs/archivo/aldeas-npc-y-comercio.md`).
+	// Atacar a un neutral pide confirmación (ALDI-5 de `specs/archivo/32-aldeas-npc-y-comercio.md`).
 	if (aviso && !confirmado && (id === 'atacar' || id === 'disparar')) {
 		pedirConfirmacionDeAtaque(id, tile.posicion, aviso);
 		return;
@@ -62,7 +62,7 @@ export function intentar(tile: Tile, id: IdAccion, { confirmado = false }: { con
 		abrirConversacion(tile.posicion);
 		return;
 	}
-	// Abrir un cofre abre la pantalla para pasar items (CTN-7 de `specs/archivo/contenedores.md`): no es un turno.
+	// Abrir un cofre abre la pantalla para pasar items (CTN-7 de `specs/archivo/24-contenedores.md`): no es un turno.
 	if (id === 'abrirContenedor') {
 		abrirContenedores(tile.posicion);
 		return;
@@ -91,7 +91,7 @@ export function descansar(duracion?: number): void {
 }
 
 /**
- * Se duerme (NECI-3 de `specs/archivo/necesidades.md`): una actividad, hasta descansar. No consume el turno. Si no se puede
+ * Se duerme (NECI-3 de `specs/archivo/15-necesidades.md`): una actividad, hasta descansar. No consume el turno. Si no se puede
  * (poco cansancio, un enemigo a la vista), dice por qué en la consola.
  */
 export function dormir(): void {
@@ -130,7 +130,7 @@ export function aguaCerca(jugador: Entidad): Tile | null {
 }
 
 /**
- * Empieza o deja de andar sigiloso (SIGI-1 de `specs/archivo/sigilo.md`). No es una acción: no consume el turno ni pasa por
+ * Empieza o deja de andar sigiloso (SIGI-1 de `specs/archivo/39-sigilo.md`). No es una acción: no consume el turno ni pasa por
  * `accionDelJugador`, así que no corta el camino ni la actividad en curso. Con la partida terminada no hace nada.
  */
 export function alternarSigilo(): void {
@@ -176,7 +176,7 @@ export function hacerAccionPorDefecto(tile: Tile): void {
 	const acciones = accionesPosibles(player, tile);
 	const accion = accionPorDefecto(acciones);
 	// Un cofre de al lado que no se abre (cerrado con llave) lo dice, en vez de caminar hasta él (CTI-1 de
-	// `specs/archivo/contenedores.md`).
+	// `specs/archivo/24-contenedores.md`).
 	const abrir = acciones.find(({ id }) => id === 'abrirContenedor');
 	if (accion?.id === 'caminar' && abrir?.motivo && distanciaEntre(player.posicion, tile.posicion) === 1) {
 		avisar(abrir.motivo);
@@ -193,7 +193,7 @@ export function hacerAccionPorDefecto(tile: Tile): void {
 
 /**
  * Caminar hasta el tile, con el clic o desde el menú contextual: hasta un fuego que se ve (o un peligro dañino) pide confirmación
- * (LUZI-4 de `specs/archivo/luz-y-fuego.md` y TRAU-3 de `specs/archivo/transitabilidad-por-actor.md`).
+ * (LUZI-4 de `specs/archivo/16-luz-y-fuego.md` y TRAU-3 de `specs/archivo/36-transitabilidad-por-actor.md`).
  */
 export function caminarHasta(tile: Tile): void {
 	const { player, setVentana } = useStore.getState();
@@ -207,7 +207,7 @@ export function caminarHasta(tile: Tile): void {
 
 /**
  * El comando recoger (`g`): recoge la pila de arriba del tile del jugador o, si está en un cofre, lo abre (CTI-1 de
- * `specs/archivo/contenedores.md`).
+ * `specs/archivo/24-contenedores.md`).
  */
 export function recogerAqui(): void {
 	const tile = tileDelJugador();
@@ -227,18 +227,18 @@ export function moverse(direccion: Direccion): void {
 	if (!EventManager.esTurnoDelJugador()) return;
 	const { player } = useStore.getState();
 	const destino = Mapa.obtenerTile(player.posicion, direccion);
-	// Un paso al fuego o a un peligro dañino pide confirmación (LUZI-4 de `specs/archivo/luz-y-fuego.md`, TRAU-3 de
-	// `specs/archivo/transitabilidad-por-actor.md`): `bump` entraría y lo dañaría. No dentro del mismo peligro (BMI-3).
+	// Un paso al fuego o a un peligro dañino pide confirmación (LUZI-4 de `specs/archivo/16-luz-y-fuego.md`, TRAU-3 de
+	// `specs/archivo/36-transitabilidad-por-actor.md`): `bump` entraría y lo dañaría. No dentro del mismo peligro (BMI-3).
 	if (pideConfirmarEntrada(player, destino) && destino.estaLibre(player)) {
 		useStore.getState().setVentana({ tipo: 'entrarAlFuego', accion: 'mover', posicion: { ...destino.posicion } });
 		return;
 	}
-	// Moverse contra la montura propia la monta (MONM-7 de `specs/archivo/monturas-y-carros.md`).
+	// Moverse contra la montura propia la monta (MONM-7 de `specs/archivo/43-monturas-y-carros.md`).
 	if (destino.actor && esMontura(destino.actor) && esSuya(destino.actor, player) && player.visionComp?.tilesVisibles?.has(destino)) {
 		intentar(destino, 'montar');
 		return;
 	}
-	// Moverse contra alguien con quien se habla abre la conversación (ALDI-1 de `specs/archivo/aldeas-npc-y-comercio.md`).
+	// Moverse contra alguien con quien se habla abre la conversación (ALDI-1 de `specs/archivo/32-aldeas-npc-y-comercio.md`).
 	if (destino.actor && player.visionComp?.tilesVisibles?.has(destino) && !buscarAccion(player, destino, 'hablar').motivo) {
 		abrirConversacion(destino.posicion);
 		return;
@@ -250,22 +250,22 @@ export function moverse(direccion: Direccion): void {
 
 /**
  * Por qué moverse contra el tile no hizo nada, si vale la pena decirlo: un actor al que no se ataca, una puerta con
- * llave sin la llave o una trabada del otro lado (BARI-1 de `specs/archivo/cerraduras-y-barreras.md`). Contra una pared, nada.
+ * llave sin la llave o una trabada del otro lado (BARI-1 de `specs/archivo/20-cerraduras-y-barreras.md`). Contra una pared, nada.
  */
 function motivoParaNoPasar(jugador: Entidad, destino: Tile): string | undefined {
 	if (destino.actor) {
-		// Con quien no se puede hablar ahora (duerme), el porqué (ALDI-1 de `specs/archivo/aldeas-npc-y-comercio.md`).
+		// Con quien no se puede hablar ahora (duerme), el porqué (ALDI-1 de `specs/archivo/32-aldeas-npc-y-comercio.md`).
 		const hablar = accionesPosibles(jugador, destino).find(({ id }) => id === 'hablar');
 		if (hablar?.motivo) return hablar.motivo;
 		// A un neutral no se lo ataca al moverse (REP-3): está en el medio.
 		const atacar = buscarAccion(jugador, destino, 'atacar');
 		return atacar.motivo ?? (atacar.aviso ? `The ${ destino.actor.nombreComp?.nombre ?? destino.actor.id } is in the way.` : undefined);
 	}
-	// Montado o con un carro, adonde no puede llevarlos (MONI-2 de `specs/archivo/monturas-y-carros.md`).
+	// Montado o con un carro, adonde no puede llevarlos (MONI-2 de `specs/archivo/43-monturas-y-carros.md`).
 	const llevar = motivoParaNoLlevar(jugador, destino);
 	if (llevar) return llevar;
 	if (destino.terreno?.cerradura) return buscarAccion(jugador, destino, 'abrirConLlave').motivo;
-	// El agua profunda sin nadar (TRAU-1 de `specs/archivo/transitabilidad-por-actor.md`).
+	// El agua profunda sin nadar (TRAU-1 de `specs/archivo/36-transitabilidad-por-actor.md`).
 	if (destino.terreno?.paso && !puedePisar(jugador, destino.terreno)) return destino.terreno.paso.motivo;
 	if (destino.terreno?.tranca) return buscarAccion(jugador, destino, 'destrabar').motivo;
 	return undefined;
@@ -341,8 +341,8 @@ function seVePeligroso(jugador: Entidad, tile: Tile): boolean {
 }
 
 /**
- * Si entrar al tile pide confirmación: es peligroso para el jugador (TRAU-3 de `specs/archivo/transitabilidad-por-actor.md`), salvo que
- * ya esté en un tile con el mismo peligro (BMI-3 de `specs/archivo/barreras-magicas.md`: cruzar un pasaje inundado no pregunta en cada paso).
+ * Si entrar al tile pide confirmación: es peligroso para el jugador (TRAU-3 de `specs/archivo/36-transitabilidad-por-actor.md`), salvo que
+ * ya esté en un tile con el mismo peligro (BMI-3 de `specs/archivo/37-barreras-magicas.md`: cruzar un pasaje inundado no pregunta en cada paso).
  * El fuego pregunta siempre.
  */
 function pideConfirmarEntrada(jugador: Entidad, tile: Tile): boolean {
@@ -356,7 +356,7 @@ function pideConfirmarEntrada(jugador: Entidad, tile: Tile): boolean {
 export const PREGUNTA_ENTRAR_AL_FUEGO = 'Walk into the fire?';
 
 /**
- * La pregunta de la confirmación de entrar al tile (TRAU-3 de `specs/archivo/transitabilidad-por-actor.md`): la del fuego o, con un
+ * La pregunta de la confirmación de entrar al tile (TRAU-3 de `specs/archivo/36-transitabilidad-por-actor.md`): la del fuego o, con un
  * peligro dañino, su aviso (`The fumes are toxic. Step in anyway?`).
  */
 export function preguntaParaEntrar(posicion: PosicionLocal): string {
@@ -366,7 +366,7 @@ export function preguntaParaEntrar(posicion: PosicionLocal): string {
 }
 
 /**
- * Enciende o apaga la luz del jugador (LUZI-2 de `specs/archivo/luz-y-fuego.md`, ver `luzParaAlternar`) o, si no puede, dice
+ * Enciende o apaga la luz del jugador (LUZI-2 de `specs/archivo/16-luz-y-fuego.md`, ver `luzParaAlternar`) o, si no puede, dice
  * por qué en la consola.
  */
 export function alternarLuz(): void {
@@ -381,7 +381,7 @@ export function alternarLuz(): void {
 }
 
 /**
- * Prende fuego al único tile de al lado que puede arder (LUZI-3 de `specs/archivo/luz-y-fuego.md`). Si hay varios, pide la
+ * Prende fuego al único tile de al lado que puede arder (LUZI-3 de `specs/archivo/16-luz-y-fuego.md`). Si hay varios, pide la
  * dirección (con `accionPendiente`); si no hay ninguno o no tiene con qué, lo dice en la consola.
  */
 export function prenderFuego(): void {
@@ -407,7 +407,7 @@ export function tilesParaIncendiar(jugador: Entidad): { tiles: Tile[]; motivo?: 
 
 /**
  * Recolecta el único recurso que puede del tile del jugador o de los de al lado (RECI-1 de
- * `specs/archivo/herramientas-y-recoleccion.md`). Si hay varios, pide la dirección (con `accionPendiente`; la tecla de esperar elige el
+ * `specs/archivo/17-herramientas-y-recoleccion.md`). Si hay varios, pide la dirección (con `accionPendiente`; la tecla de esperar elige el
  * propio tile); si no hay ninguno, dice por qué en la consola. Empezar no consume el turno: es una actividad.
  */
 export function recolectarCerca(): void {
@@ -437,7 +437,7 @@ export function tilesParaRecolectar(jugador: Entidad): { tiles: Tile[]; motivo?:
 }
 
 /**
- * Desarma lo único que puede desarmar en el tile del jugador o en los de al lado (CONI-5 de `specs/archivo/construccion-y-muebles.md`). Si
+ * Desarma lo único que puede desarmar en el tile del jugador o en los de al lado (CONI-5 de `specs/archivo/23-construccion-y-muebles.md`). Si
  * hay varios, pide la dirección (con `accionPendiente`; la tecla de esperar elige el propio tile); si no hay ninguno,
  * dice por qué en la consola. Empezar no consume el turno: es una actividad.
  */
@@ -468,9 +468,9 @@ export function tilesParaDesarmar(jugador: Entidad): { tiles: Tile[]; motivo?: s
 }
 
 /**
- * Empieza a craftear la receta (CRI-3 de `specs/archivo/recetas-y-crafteo.md`): una actividad, que no consume el turno. Si se
+ * Empieza a craftear la receta (CRI-3 de `specs/archivo/21-recetas-y-crafteo.md`): una actividad, que no consume el turno. Si se
  * construye (un muro, un mueble, la fogata) y no se eligió dónde, entra en el modo construir (CONI-2 de
- * `specs/archivo/construccion-y-muebles.md`), que pide el lugar con una vista previa. Si no se puede, dice por qué en la consola.
+ * `specs/archivo/23-construccion-y-muebles.md`), que pide el lugar con una vista previa. Si no se puede, dice por qué en la consola.
  */
 export function craftear(idReceta: string, origen?: PosicionLocal): void {
 	if (!EventManager.esTurnoDelJugador()) return;

@@ -2,22 +2,36 @@ import type Entidad from '../Entidad';
 import type Item from '../Item';
 
 /**
- * Lo que conoce el personaje (spec `specs/archivo/ayuda-en-el-juego.md`, sección 2): los ids de lo que vio, por categoría, para la
+ * Lo que conoce el personaje (spec `specs/archivo/25-ayuda-en-el-juego.md`, sección 2): los ids de lo que vio, por categoría, para la
  * enciclopedia. Se anota por definición (ver un goblin anota `goblin`), solo lo que se ve, nunca lo recordado. Solo el
  * jugador tiene enciclopedia: un NPC no anota nada. No usa el `RNG` ni cambia el mundo. Sin imports de valores: lo usa
  * el FOV, y así no arma ciclos.
  */
 
-/** Las categorías de la enciclopedia, en el orden de sus pestañas. */
-export const CATEGORIAS_DE_LA_ENCICLOPEDIA = ['criaturas', 'items', 'efectos', 'lugares'] as const;
+/**
+ * Las categorías que se anotan, en el orden de sus pestañas: `terrenos` son los terrenos y las features. Las locaciones
+ * también tienen pestaña, pero no se anotan: salen de lo que el personaje sabe del mapa del mundo (ver
+ * `entradasDeLocaciones` en `mapaDelMundo/conocimiento.ts`).
+ */
+export const CATEGORIAS_DE_LA_ENCICLOPEDIA = ['criaturas', 'items', 'efectos', 'terrenos'] as const;
 
 export type CategoriaDeLaEnciclopedia = typeof CATEGORIAS_DE_LA_ENCICLOPEDIA[number];
+
+/** Las pestañas de la enciclopedia, en orden: las categorías que se anotan y, al final, las locaciones (`Places`). */
+export const PESTAÑAS_DE_LA_ENCICLOPEDIA = [...CATEGORIAS_DE_LA_ENCICLOPEDIA, 'locaciones'] as const;
+
+export type PestañaDeLaEnciclopedia = typeof PESTAÑAS_DE_LA_ENCICLOPEDIA[number];
+
+/** Si la pestaña es de una categoría que se anota (todas menos las locaciones). */
+export function esCategoriaQueSeAnota(pestaña: PestañaDeLaEnciclopedia): pestaña is CategoriaDeLaEnciclopedia {
+	return pestaña !== 'locaciones';
+}
 
 /** Los ids que conoce, por categoría, en el orden en que los anotó. Estado de la instancia (`actor.enciclopedia`). */
 export type Enciclopedia = Record<CategoriaDeLaEnciclopedia, Set<string>>;
 
 export function enciclopediaVacia(): Enciclopedia {
-	return { criaturas: new Set(), items: new Set(), efectos: new Set(), lugares: new Set() };
+	return { criaturas: new Set(), items: new Set(), efectos: new Set(), terrenos: new Set() };
 }
 
 /** Si el personaje conoce la entrada. */
@@ -47,8 +61,8 @@ export function anotarLoVisible(actor: Entidad): void {
 	actor.visionComp?.tilesVisibles?.forEach((tile) => {
 		if (tile.actor && tile.actor !== actor) anotar(actor, 'criaturas', tile.actor.id);
 		anotarItems(actor, tile.itemsVisibles);
-		if (tile.feature) anotar(actor, 'lugares', tile.feature.id);
-		if (tile.terreno) anotar(actor, 'lugares', tile.terreno.id);
+		if (tile.feature) anotar(actor, 'terrenos', tile.feature.id);
+		if (tile.terreno) anotar(actor, 'terrenos', tile.terreno.id);
 	});
 	const inventario = actor.inventarioComp;
 	if (inventario) {

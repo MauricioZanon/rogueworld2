@@ -34,7 +34,7 @@ import Usar from './Usar';
 /**
  * Las acciones que puede hacer una entidad en su turno devuelven `true` si consumieron el turno.
  * Ninguna reprograma a la entidad: de eso se encarga el `EventManager`. Las de las barreras (spec
- * `specs/archivo/cerraduras-y-barreras.md`) se llaman a través de una función: sus módulos importan el `EventManager` (el ruido), que
+ * `specs/archivo/20-cerraduras-y-barreras.md`) se llaman a través de una función: sus módulos importan el `EventManager` (el ruido), que
  * llega a la IA y de vuelta a este archivo, y en ese ciclo la referencia directa podría quedar `undefined`.
  */
 export default {

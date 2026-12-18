@@ -68,7 +68,7 @@ describe('Spawn actor (DBGA-1)', () => {
 		expect(Mapa.obtenerTile(jugador.posicion).actor).toBe(jugador);
 	});
 
-	test('un caballo | es del jugador: se puede montar sin comprarlo (spec `specs/archivo/monturas-y-carros.md`)', () => {
+	test('un caballo | es del jugador: se puede montar sin comprarlo (spec `specs/archivo/43-monturas-y-carros.md`)', () => {
 		const caballo = crearActor('horse', piso(2).posicion);
 		expect(caballo.dueño).toBe(jugador.idInstancia);
 		expect(crearActor('goblin', piso(2).posicion).dueño).toBeUndefined();

@@ -5,7 +5,7 @@ import { AIStateFactory } from '../AI-states/AIStateFactory';
 
 /**
  * Los estados de una IA: los tres de los datos y `flee`, al que pasa un actor con poca vida (siempre un `huir`, spec
- * `specs/archivo/ia-ampliada.md`).
+ * `specs/archivo/14-ia-ampliada.md`).
  */
 export type Estado = 'idle' | 'combat' | 'searching' | 'flee';
 
@@ -40,18 +40,18 @@ export default class AIComp {
 	/** Datos: a cuántos tiles huye de quien no es su aliado (ver `amenazasALaVista`). */
 	public readonly distanciaDeHuida?: number;
 	/**
-	 * Los `idInstancia` de quienes lo atacaron sin ser sus enemigos (spec `specs/archivo/fauna-y-caza.md`, CAZ-3): mientras los
+	 * Los `idInstancia` de quienes lo atacaron sin ser sus enemigos (spec `specs/archivo/18-fauna-y-caza.md`, CAZ-3): mientras los
 	 * recuerde, son enemigos (`sonEnemigos`). Los olvida al volver a `idle`. Estado: se guarda.
 	 */
 	public agresores?: number[];
 	/**
-	 * Cuánto notó al jugador, de 0 a `SOSPECHA_MAXIMA` (100: lo descubrió; spec `specs/archivo/sigilo.md`, SIGN-1; ver `sigilo.ts`). Estado: se
+	 * Cuánto notó al jugador, de 0 a `SOSPECHA_MAXIMA` (100: lo descubrió; spec `specs/archivo/39-sigilo.md`, SIGN-1; ver `sigilo.ts`). Estado: se
 	 * guarda si no es 0.
 	 */
 	public sospecha = 0;
 	/** Dónde vio u oyó al jugador por última vez mientras lo notaba: adonde va a investigar (SIGR-3). Estado: se guarda. */
 	public pista?: PosicionLocal;
-	/** Un aldeano: dónde duerme, su cama (spec `specs/archivo/aldeas-npc-y-comercio.md`, RUT-1). Estado: se guarda. */
+	/** Un aldeano: dónde duerme, su cama (spec `specs/archivo/32-aldeas-npc-y-comercio.md`, RUT-1). Estado: se guarda. */
 	public hogar?: PosicionLocal;
 	/** Un aldeano: dónde pasa el día (RUT-1). Estado: se guarda. */
 	public trabajo?: PosicionLocal;

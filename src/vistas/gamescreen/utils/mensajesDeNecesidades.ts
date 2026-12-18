@@ -3,7 +3,7 @@ import { Eventos } from '../../../utils/eventos/Eventos';
 import { MensajeConsola } from './MensajeConsola';
 
 /**
- * Publica en la consola cuándo una necesidad del jugador cruza un umbral (NECI-2 de `specs/archivo/necesidades.md`): al
+ * Publica en la consola cuándo una necesidad del jugador cruza un umbral (NECI-2 de `specs/archivo/15-necesidades.md`): al
  * empeorar, el `aviso` del umbral (`You are getting hungry. Eat something soon.`); al volver a la normalidad, el
  * `alivio` (`You are no longer hungry.`). Bajar a un umbral menor no se avisa: lo dice el sidebar. Las de los demás
  * actores, no. Devuelve la función que deja de escuchar (para el `useEffect` de la pantalla de juego).

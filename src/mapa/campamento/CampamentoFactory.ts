@@ -20,7 +20,7 @@ const COFRE = { dx: 0, dy: -5 };
 const PUESTOS = [[-1, -2], [2, -1], [1, 2], [-2, 1], [0, 5], [-4, 0], [4, 0], [-2, -4], [2, 4]];
 
 /**
- * El campamento de bandidos (spec `specs/archivo/locaciones-procedurales.md`, LOCN-5): una empalizada cuadrada con un portón al sur, una fogata
+ * El campamento de bandidos (spec `specs/archivo/30-locaciones-procedurales.md`, LOCN-5): una empalizada cuadrada con un portón al sur, una fogata
  * en el medio, camas alrededor, barriles con comida y flechas, y el cofre de los bandidos, cerrado con una llave que lleva el
  * primero de ellos. Son `2 + nivel`, quietos en su puesto; uno de cada tres es arquero.
  */

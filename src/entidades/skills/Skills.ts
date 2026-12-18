@@ -29,7 +29,7 @@ function redondear(valor: number): number {
 }
 
 /**
- * Las skills de un actor (spec `specs/archivo/skills-y-practica.md`): suben al usarlas. El estado es solo la experiencia de
+ * Las skills de un actor (spec `specs/archivo/12-skills-y-practica.md`): suben al usarlas. El estado es solo la experiencia de
  * cada una (`actor.skills`); el nivel se deduce de ella (`niveles.ts`) y lo que dan, de su nivel y del equipo
  * (`bonificaciones.ts`, que `Stats` suma en cada lectura).
  */
@@ -75,7 +75,7 @@ export const Skills = {
 	},
 
 	/**
-	 * Sube la skill hasta ese nivel (una lección, MAE-3 de `specs/archivo/aldeas-npc-y-comercio.md`): si su experiencia es menor que la
+	 * Sube la skill hasta ese nivel (una lección, MAE-3 de `specs/archivo/32-aldeas-npc-y-comercio.md`): si su experiencia es menor que la
 	 * del nivel, pasa a ser esa, y avisa como `practicar` (`skillSubio` y lo que enseña la práctica). Devuelve el nivel nuevo, o
 	 * `null` si ya estaba ahí. No depende del `aprendizaje`: lo que tarda la lección, sí.
 	 */

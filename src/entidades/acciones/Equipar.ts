@@ -4,9 +4,9 @@ import { costoDeEquipar, motivoParaNoEquipar, ponerEquipo, ranuraDe } from '../e
 import Item from '../Item';
 
 /**
- * Le pone al actor un item de su inventario (spec `specs/archivo/equipo.md`, EQA-1): lo que ocupaba sus ranuras vuelve al
+ * Le pone al actor un item de su inventario (spec `specs/archivo/10-equipo.md`, EQA-1): lo que ocupaba sus ranuras vuelve al
  * inventario en la misma acción. Devuelve `false` (no consume el turno) si no lleva el item, si no se equipa o si
- * quitaría una mochila sin la que cargaría de más (`motivoParaNoEquipar`, MOC-2 de `specs/archivo/contenedores.md`). El
+ * quitaría una mochila sin la que cargaría de más (`motivoParaNoEquipar`, MOC-2 de `specs/archivo/24-contenedores.md`). El
  * turno cuesta el de la ranura del item más el de las de lo que se quitó (`COSTO_DE_RANURA`). Avisa por `Eventos`
  * (`equipar`).
  */

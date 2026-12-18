@@ -11,11 +11,11 @@ import Tile from '../../src/mapa/Tile';
 import { EventManager } from '../../src/utils/event-manager/eventManager';
 import RNG from '../../src/utils/RNG/RNG';
 
-/** Los recursos del mundo (spec `specs/archivo/herramientas-y-recoleccion.md`, punto 3). */
+/** Los recursos del mundo (spec `specs/archivo/17-herramientas-y-recoleccion.md`, punto 3). */
 
 /**
  * Cuántos tiles de cada terreno y de cada feature genera la semilla en un cuadrado de `lado` tiles en ese nivel desde
- * (`x0`, `y0`). En la superficie, solo los de la pradera (`specs/archivo/biomas.md`): es la superficie de antes de los biomas.
+ * (`x0`, `y0`). En la superficie, solo los de la pradera (`specs/archivo/29-biomas.md`): es la superficie de antes de los biomas.
  */
 function contar(z: number, lado: number, x0 = 0, y0 = 0): { terrenos: Map<string, number>; features: Map<string, number>; items: Map<string, number>; pastoOriginal: number } {
 	const terrenos = new Map<string, number>();
@@ -101,7 +101,7 @@ describe('los recursos al generar (RECG-2)', () => {
 		entre((terrenos.get('tree') ?? 0) / pastoOriginal, 0.02, 0.04);
 		entre((features.get('berry_bush') ?? 0) / pastoOriginal, 0.006, 0.014);
 		entre((items.get('branch') ?? 0) / pastoOriginal, 0.006, 0.014);
-		// La milenrama (HERI-7 de `specs/archivo/heridas-y-enfermedades.md`).
+		// La milenrama (HERI-7 de `specs/archivo/19-heridas-y-enfermedades.md`).
 		entre((features.get('yarrow_plant') ?? 0) / pastoOriginal, 0.006, 0.014);
 		entre((features.get('loose_stones') ?? 0) / tierra, 0.015, 0.045);
 		expect(features.get('berry_bush')).toBeGreaterThan(0);

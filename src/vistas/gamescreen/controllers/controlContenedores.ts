@@ -20,7 +20,7 @@ import { NOMBRES_DE_DIRECCIONES } from '../utils/nombresDeDirecciones';
 import { turnoEnVentana } from './turnoEnVentana';
 
 /**
- * La pantalla de dos columnas de los contenedores (spec `specs/archivo/contenedores.md`, punto 6): el inventario del jugador y
+ * La pantalla de dos columnas de los contenedores (spec `specs/archivo/24-contenedores.md`, punto 6): el inventario del jugador y
  * un lugar cercano (el suelo o un contenedor, el del jugador o uno de al lado), para pasar items de un lado al otro.
  * Cada pasada es un turno (`Acciones.recoger` / `Acciones.soltar` con el tile): la pantalla queda abierta y, después de
  * cada una, los demás actúan hasta el turno siguiente del jugador (CTI-4). Si mientras tanto aparece un enemigo o el
@@ -51,7 +51,7 @@ export function abrirContenedores(posicion?: PosicionLocal): void {
 
 /**
  * Arma la pantalla en el lugar `elegido` y anota en la enciclopedia los items que muestra (ENCC-4 de
- * `specs/archivo/ayuda-en-el-juego.md`): el jugador los está viendo.
+ * `specs/archivo/25-ayuda-en-el-juego.md`): el jugador los está viendo.
  */
 function mostrar(jugador: Entidad, elegido: number): void {
 	const vista = vistaDeContenedores(jugador, elegido);

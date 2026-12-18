@@ -9,7 +9,7 @@ import { resalte, resalteDeActor, resalteDeDaño } from './coloresDeConsola';
 import { COLORES_CONSOLA, MensajeConsola, Resalte } from './MensajeConsola';
 
 /**
- * Publica en la consola la magia de la que el jugador se entera (HEZI-6 de `specs/archivo/mana-y-hechizos.md`): lo que lanza (`You read the
+ * Publica en la consola la magia de la que el jugador se entera (HEZI-6 de `specs/archivo/34-mana-y-hechizos.md`): lo que lanza (`You read the
  * scroll of fire dart. The spell works.`), si falla o le sale el tiro por la culata (`The spell fails.`, `The spell backfires: 3
  * damage.`), lo que alcanza cada hechizo (`The fire dart hits the goblin: 6 damage.`, `You heal 8 health.`) y lo que ve lanzar a otros.
  * Un golpe que mata no tiene mensaje propio: alcanza con el de la muerte (`mensajesDeCombate`). Los efectos del jugador los avisa

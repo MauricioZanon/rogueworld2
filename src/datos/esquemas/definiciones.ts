@@ -26,7 +26,7 @@ const camposComunes = {
 	flags: esquemaFlags.optional(),
 	/**
 	 * Qué es, en una o dos frases para el jugador (no sus números: los deduce la entrada de la enciclopedia; spec
-	 * `specs/archivo/ayuda-en-el-juego.md`, AYD-1). Se hereda con `copiaDe`. Sin el campo, la entrada usa solo lo deducido.
+	 * `specs/archivo/25-ayuda-en-el-juego.md`, AYD-1). Se hereda con `copiaDe`. Sin el campo, la entrada usa solo lo deducido.
 	 */
 	descripcion: z.string().regex(/\S/, { error: 'no puede estar vacío' }).optional(),
 };
@@ -49,7 +49,7 @@ export const esquemaTerreno = z.strictObject({
 	inflamable: esquemaInflamable.optional(),
 	/** Un recurso: se tala, se corta, se mina (ver `entidades/recoleccion.ts`). Sin `queda`, queda en su `pisoEquivalente`. */
 	recoleccion: esquemaRecoleccion.optional(),
-	/** Cerrada con llave (spec `specs/archivo/cerraduras-y-barreras.md`, BARD-1): se abre con su llave o se fuerza. */
+	/** Cerrada con llave (spec `specs/archivo/20-cerraduras-y-barreras.md`, BARD-1): se abre con su llave o se fuerza. */
 	cerradura: esquemaCerradura.optional(),
 	/** Una puerta cerrada que se cierra con llave: el id del terreno con `cerradura` en que se convierte. */
 	cerrarConLlave: z.string().optional(),
@@ -57,9 +57,9 @@ export const esquemaTerreno = z.strictObject({
 	tranca: esquemaTranca.optional(),
 	/** Se rompe a golpes (la madera). */
 	romper: esquemaRomper.optional(),
-	/** Se desarma (spec `specs/archivo/construccion-y-muebles.md`, COND-2). Sin `queda`, queda en su `pisoEquivalente`. */
+	/** Se desarma (spec `specs/archivo/23-construccion-y-muebles.md`, COND-2). Sin `queda`, queda en su `pisoEquivalente`. */
 	desarmar: esquemaDesarmar.optional(),
-	/** Intransitable salvo para quien cumple alguna condición (spec `specs/archivo/transitabilidad-por-actor.md`, TRA-2): el agua profunda. */
+	/** Intransitable salvo para quien cumple alguna condición (spec `specs/archivo/36-transitabilidad-por-actor.md`, TRA-2): el agua profunda. */
 	paso: esquemaPaso.optional(),
 	/** Le aplica un efecto a quien entra o termina su turno ahí (PELT-1): el agua moja. */
 	peligro: esquemaPeligros.optional(),
@@ -86,21 +86,21 @@ export const esquemaFeature = z.strictObject({
 	luzComp: esquemaLuzFeature.optional(),
 	/** Un recurso: se junta (ver `entidades/recoleccion.ts`). Sin `queda`, la feature desaparece al recolectarla. */
 	recoleccion: esquemaRecoleccion.optional(),
-	/** Un mecanismo (la palanca, spec `specs/archivo/cerraduras-y-barreras.md`, BARD-3): al accionarlo cambia los terrenos de alrededor. */
+	/** Un mecanismo (la palanca, spec `specs/archivo/20-cerraduras-y-barreras.md`, BARD-3): al accionarlo cambia los terrenos de alrededor. */
 	mecanismo: esquemaMecanismo.optional(),
-	/** Se desarma (spec `specs/archivo/construccion-y-muebles.md`, COND-2). Sin `queda`, desaparece. */
+	/** Se desarma (spec `specs/archivo/23-construccion-y-muebles.md`, COND-2). Sin `queda`, desaparece. */
 	desarmar: esquemaDesarmar.optional(),
 	/** Una cama (COND-3): durmiendo encima, el cansancio baja más rápido. */
 	cama: esquemaCama.optional(),
-	/** Da calor (spec `specs/archivo/clima-y-temperatura.md`, CLID-2): sube la sensación térmica de quien está cerca. */
+	/** Da calor (spec `specs/archivo/31-clima-y-temperatura.md`, CLID-2): sube la sensación térmica de quien está cerca. */
 	calor: esquemaCalor.optional(),
-	/** Un contenedor (spec `specs/archivo/contenedores.md`, CTD-1): los items de su tile están adentro. */
+	/** Un contenedor (spec `specs/archivo/24-contenedores.md`, CTD-1): los items de su tile están adentro. */
 	contenedor: esquemaContenedor.optional(),
 	/** Un contenedor cerrado con llave (CTD-2): no se abre hasta abrirle la cerradura o forzarla. */
 	cerradura: esquemaCerradura.optional(),
-	/** Un santuario (spec `specs/archivo/aprender-hechizos.md`, SAN-1): enseña sus hechizos a quien medita junto a él. */
+	/** Un santuario (spec `specs/archivo/35-aprender-hechizos.md`, SAN-1): enseña sus hechizos a quien medita junto a él. */
 	santuario: esquemaSantuario.optional(),
-	/** Un carro (spec `specs/archivo/monturas-y-carros.md`, MOND-4; ver `entidades/monturas.ts`): se engancha y sigue a quien lo arrastra. Pide `contenedor`. */
+	/** Un carro (spec `specs/archivo/43-monturas-y-carros.md`, MOND-4; ver `entidades/monturas.ts`): se engancha y sigue a quien lo arrastra. Pide `contenedor`. */
 	carro: z.literal(true).optional(),
 }).superRefine((feature, contexto) => {
 	if (feature.cerradura && !feature.contenedor) {
@@ -129,26 +129,26 @@ export const esquemaActor = z.strictObject({
 	/** El item que deja al morir, debajo de lo que llevaba (un item que no se apila). Sin el campo, ninguno. */
 	cadaver: esquemaId.optional(),
 	/**
-	 * Las recetas que conoce desde que se crea (ids de `recetas.json`, spec `specs/archivo/aprender-recetas.md`, APD-1): el jugador,
+	 * Las recetas que conoce desde que se crea (ids de `recetas.json`, spec `specs/archivo/22-aprender-recetas.md`, APD-1): el jugador,
 	 * las básicas. Sin el campo, ninguna.
 	 */
 	recetasIniciales: z.array(esquemaId)
 		.refine((ids) => new Set(ids).size === ids.length, { error: 'una receta repetida' })
 		.optional(),
 	/**
-	 * Los hechizos que conoce desde que se crea (ids de `hechizos.json`, MAGN-1 de `specs/archivo/contenido-magico.md`), en el orden en que la
+	 * Los hechizos que conoce desde que se crea (ids de `hechizos.json`, MAGN-1 de `specs/archivo/38-contenido-magico.md`), en el orden en que la
 	 * IA los prefiere: el chamán, el nigromante. Sin el campo, ninguno.
 	 */
 	hechizosIniciales: z.array(esquemaId)
 		.refine((ids) => new Set(ids).size === ids.length, { error: 'un hechizo repetido' })
 		.optional(),
-	/** Compra y vende (spec `specs/archivo/aldeas-npc-y-comercio.md`, ALDD-2): un mercader. Pide `inventarioComp`. */
+	/** Compra y vende (spec `specs/archivo/32-aldeas-npc-y-comercio.md`, ALDD-2): un mercader. Pide `inventarioComp`. */
 	comercio: esquemaComercio.optional(),
 	/** Enseña recetas y skills por monedas (ALDD-2): un maestro. Pide `inventarioComp`. */
 	maestro: esquemaMaestro.optional(),
 	/** Habla (ALDD-2): lo que dice al saludar, una frase por vez. Sin el campo, no se puede hablar con él. */
 	saludos: z.array(z.string().min(1)).min(1).optional(),
-	/** Se monta (spec `specs/archivo/monturas-y-carros.md`, MOND-2): el caballo, la mula. */
+	/** Se monta (spec `specs/archivo/43-monturas-y-carros.md`, MOND-2): el caballo, la mula. */
 	montura: esquemaMontura.optional(),
 }).superRefine((actor, contexto) => {
 	if ((actor.comercio || actor.maestro) && !actor.inventarioComp) {
@@ -186,15 +186,15 @@ export const esquemaItem = z.strictObject({
 	/** Un recurso: se carnea (un cadáver, ver `entidades/recoleccion.ts`). Desaparece al recolectarlo: no tiene `queda`. */
 	recoleccion: esquemaRecoleccion.optional(),
 	/**
-	 * Segundos de juego hasta que se pudre (spec `specs/archivo/heridas-y-enfermedades.md`, HERD-3): cada instancia guarda cuándo
+	 * Segundos de juego hasta que se pudre (spec `specs/archivo/19-heridas-y-enfermedades.md`, HERD-3): cada instancia guarda cuándo
 	 * (`vence`, ver `Item`). Comer algo podrido intoxica. Sin el campo, no se pudre.
 	 */
 	perecedero: z.number().positive().optional(),
-	/** Se lee y enseña recetas: un libro o un patrón (spec `specs/archivo/aprender-recetas.md`, APD-3; ver `entidades/lectura.ts`). */
+	/** Se lee y enseña recetas: un libro o un patrón (spec `specs/archivo/22-aprender-recetas.md`, APD-3; ver `entidades/lectura.ts`). */
 	lecturaComp: esquemaLectura.optional(),
-	/** Lleva escrito un hechizo, que lanza quien lo lee (spec `specs/archivo/mana-y-hechizos.md`, PERG-1; ver `entidades/magia/pergaminos.ts`). */
+	/** Lleva escrito un hechizo, que lanza quien lo lee (spec `specs/archivo/34-mana-y-hechizos.md`, PERG-1; ver `entidades/magia/pergaminos.ts`). */
 	pergaminoComp: esquemaPergamino.optional(),
-	/** Lo que vale una unidad, en monedas (spec `specs/archivo/aldeas-npc-y-comercio.md`, ALDD-1). Sin el campo, no se comercia. */
+	/** Lo que vale una unidad, en monedas (spec `specs/archivo/32-aldeas-npc-y-comercio.md`, ALDD-1). Sin el campo, no se comercia. */
 	valor: z.number().int().nonnegative().optional(),
 }).superRefine((item, contexto) => {
 	if (item.lecturaComp && item.usoComp) {

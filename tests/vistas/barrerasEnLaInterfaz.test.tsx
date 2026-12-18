@@ -32,7 +32,7 @@ import { conTodoIluminado } from '../luzDePrueba';
 conTodoIluminado();
 
 /**
- * Las cerraduras y las barreras en la interfaz (spec `specs/archivo/cerraduras-y-barreras.md`, punto 7). En `z = 1`, un piso de 0 a 20
+ * Las cerraduras y las barreras en la interfaz (spec `specs/archivo/20-cerraduras-y-barreras.md`, punto 7). En `z = 1`, un piso de 0 a 20
  * con una pared en `y = 9` y una puerta en (10, 9); el jugador está al sur, en (10, 10).
  */
 

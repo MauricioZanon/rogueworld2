@@ -7,7 +7,7 @@ import { hechizosDisponibles } from './pergaminos';
 import { RegistroDeHechizos } from './RegistroDeHechizos';
 
 /**
- * Las barreras mágicas (spec `specs/archivo/barreras-magicas.md`): qué hechizos abren un terreno, dejan pasar por él o protegen de su peligro,
+ * Las barreras mágicas (spec `specs/archivo/37-barreras-magicas.md`): qué hechizos abren un terreno, dejan pasar por él o protegen de su peligro,
  * para que el jugador sepa qué le falta (BMI-1), y con qué hechizo de los que tiene puede abrir el de un tile (BMI-2). Sin
  * dependencias de `Acciones`.
  */

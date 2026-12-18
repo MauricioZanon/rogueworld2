@@ -4,7 +4,7 @@ import Definiciones from '../../src/entidades/Definiciones';
 import { RegistroDeRazas } from '../../src/entidades/razas/RegistroDeRazas';
 import { RegistroDeTraits } from '../../src/entidades/traits/RegistroDeTraits';
 
-/** Los datos de los traits y los traits innatos de las razas (spec `specs/archivo/traits.md`, puntos 1 y 4). */
+/** Los datos de los traits y los traits innatos de las razas (spec `specs/archivo/27-traits.md`, puntos 1 y 4). */
 
 const MIOPE = {
 	id: 'near_sighted',

@@ -25,7 +25,7 @@ export type ReferenciasDeTrasfondos = {
 };
 
 /**
- * Valida los trasfondos (`esquemaTrasfondo`, spec `specs/archivo/creacion-de-personaje.md`, CRD-2): cada uno con su esquema, que los ids
+ * Valida los trasfondos (`esquemaTrasfondo`, spec `specs/archivo/28-creacion-de-personaje.md`, CRD-2): cada uno con su esquema, que los ids
  * no se repitan, que los items sean items (apilables si la cantidad es mayor que 1), que el equipo sea equipable y no
  * comparta ranura y que las skills y las recetas existan. No lanza errores: los devuelve para que `cargarDefiniciones` los
  * informe junto a los de las definiciones.

@@ -36,7 +36,7 @@ export function motivoParaNoLanzar(actor: Entidad, como: ComoLanzar, tile?: Tile
 }
 
 /**
- * Lanza un hechizo (HEZ-5 de `specs/archivo/mana-y-hechizos.md`), de memoria o de un pergamino. Con un motivo (`motivoParaNoLanzar`), no hace nada y devuelve `false`. Si
+ * Lanza un hechizo (HEZ-5 de `specs/archivo/34-mana-y-hechizos.md`), de memoria o de un pergamino. Con un motivo (`motivoParaNoLanzar`), no hace nada y devuelve `false`. Si
  * no, el turno cuesta el `tiempo` del hechizo, practica su escuela y tira: si sale bien, gasta el maná y, si lo leyó, una unidad del pergamino,
  * y hace lo suyo en lo que alcanza; si falla, gasta la mitad del maná y, con otra tirada, se lleva el contragolpe. Avisa con
  * `lanzamiento`, `hechizoAlcanzo` y, si alguien muere, `muerte`.
@@ -67,7 +67,7 @@ function salirBien(actor: Entidad, hechizo: DatosHechizo, { pergamino }: ComoLan
 
 /**
  * Lo que le hace el hechizo a un actor alcanzado: le quita efectos, lo daña (sin armadura), lo cura y le aplica efectos. El daño
- * y la curación, con la potencia del que lo lanza (CONH-7 de `specs/archivo/aprender-hechizos.md`). Lastimar a otro es atacarlo (HEZ-6).
+ * y la curación, con la potencia del que lo lanza (CONH-7 de `specs/archivo/35-aprender-hechizos.md`). Lastimar a otro es atacarlo (HEZ-6).
  */
 function alcanzar(lanzador: Entidad, objetivo: Entidad, hechizo: DatosHechizo): void {
 	const salud = objetivo.statsComp?.salud;

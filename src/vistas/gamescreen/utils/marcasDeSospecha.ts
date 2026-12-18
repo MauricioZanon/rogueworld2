@@ -18,7 +18,7 @@ const SIMBOLOS: Record<NivelDeSospecha, MarcaDeSospecha['simbolo'] | null> = {
 
 /**
  * Las marcas que el mapa dibuja en la esquina de la celda de cada NPC que el jugador ve, que lo vigila y que todavía no lo
- * descubrió (SIGI-3 de `specs/archivo/sigilo.md`): `?` si lo está notando, `!` si sospecha o investiga. Dormido, ninguna.
+ * descubrió (SIGI-3 de `specs/archivo/39-sigilo.md`): `?` si lo está notando, `!` si sospecha o investiga. Dormido, ninguna.
  */
 export function marcasDeSospecha(jugador: Entidad, verTodo = false): MarcaDeSospecha[] {
 	if (!jugador?.posicion || !jugador.visionComp || duerme(jugador)) return [];

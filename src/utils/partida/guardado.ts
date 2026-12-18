@@ -19,7 +19,7 @@ import { MODOS_DE_PARTIDA, ModoDePartida, obtenerModo, usarModo } from './modo';
 import { reiniciarEstadoDePartida } from './reiniciarPartida';
 
 /**
- * Capturar y restaurar la partida en memoria (parte 1 de `specs/archivo/guardar-y-cargar.md`). Dónde se guarda el texto es
+ * Capturar y restaurar la partida en memoria (parte 1 de `specs/archivo/08-guardar-y-cargar.md`). Dónde se guarda el texto es
  * cosa de `almacen.ts`; cuándo, de `Partida.ts`.
  */
 
@@ -44,11 +44,11 @@ export type PartidaGuardada = {
 	chunks: ChunkSerializado[],
 	/** Los fuegos que arden (sus features están en `chunks`) y el tiempo desde su último pulso, si hay alguno. */
 	fuego?: FuegosGuardados,
-	/** Los chunks de la superficie que ya tienen su fauna, si hay alguno (FAUM-4 de `specs/archivo/fauna-y-caza.md`). */
+	/** Los chunks de la superficie que ya tienen su fauna, si hay alguno (FAUM-4 de `specs/archivo/18-fauna-y-caza.md`). */
 	fauna?: ChunkPos[],
 	/**
-	 * Las regiones cuya locación ya se construyó, si hay alguna (LOCG-5 de `specs/archivo/locaciones-procedurales.md`), y con qué variante (VAR-4
-	 * de `specs/archivo/variantes-de-locaciones.md`): sin el campo, se construyó antes de que hubiera variantes.
+	 * Las regiones cuya locación ya se construyó, si hay alguna (LOCG-5 de `specs/archivo/30-locaciones-procedurales.md`), y con qué variante (VAR-4
+	 * de `specs/archivo/47-variantes-de-locaciones.md`): sin el campo, se construyó antes de que hubiera variantes.
 	 */
 	locaciones?: RegionesConstruidas.RegionConstruida[],
 };

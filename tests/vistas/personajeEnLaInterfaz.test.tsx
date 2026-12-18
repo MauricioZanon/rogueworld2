@@ -24,7 +24,7 @@ import { conTodoIluminado } from '../luzDePrueba';
 
 conTodoIluminado();
 
-/** La pantalla del personaje y los avisos de las skills (spec `specs/archivo/skills-y-practica.md`, punto 4). */
+/** La pantalla del personaje y los avisos de las skills (spec `specs/archivo/12-skills-y-practica.md`, punto 4). */
 
 function tile(x: number, y: number): Tile {
 	return Mapa.obtenerTile(obtenerLocal({ x, y, z: 1 }));
@@ -109,7 +109,7 @@ describe('la ventana del personaje (SKI-1, SKI-2)', () => {
 		renderizar();
 		teclear('C');
 
-		fireEvent.mouseEnter(linea(/Short blades 1 · 50 %/));
+		fireEvent.click(linea(/Short blades 1 · 50 %/));
 
 		expect(ventanaPersonaje()).toHaveTextContent('Practice: 40 of 60 for level 2.');
 		expect(ventanaPersonaje()).toHaveTextContent('Per level: +1 to Accuracy, +1 to Critical, when fighting with it.');
@@ -123,7 +123,7 @@ describe('la ventana del personaje (SKI-1, SKI-2)', () => {
 		renderizar();
 		teclear('C');
 
-		fireEvent.mouseEnter(linea(/Dodge 2/));
+		fireEvent.click(linea(/Dodge 2/));
 
 		expect(ventanaPersonaje()).toHaveTextContent('At level 2: +2 to Dodge.');
 		expect(ventanaPersonaje()).not.toHaveTextContent('You aren\'t using it now.');
@@ -134,7 +134,7 @@ describe('la ventana del personaje (SKI-1, SKI-2)', () => {
 		renderizar();
 		teclear('C');
 
-		fireEvent.mouseEnter(linea(/Dodge 10 · max/));
+		fireEvent.click(linea(/Dodge 10 · max/));
 
 		expect(ventanaPersonaje()).toHaveTextContent('Max level.');
 	});
@@ -143,7 +143,7 @@ describe('la ventana del personaje (SKI-1, SKI-2)', () => {
 		renderizar();
 		teclear('C');
 
-		fireEvent.mouseEnter(linea(/Strength 10/));
+		fireEvent.click(linea(/Strength 10/));
 
 		expect(ventanaPersonaje()).toHaveTextContent('Strength 10: base 10');
 		expect(ventanaPersonaje()).toHaveTextContent(/damage/);

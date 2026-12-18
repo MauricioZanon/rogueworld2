@@ -14,7 +14,7 @@ import { Tecla, comandoDeTecla, teclasDe } from './teclas';
 /** Un item que se puede poner en una ranura, con su lugar en el inventario y qué cambiaría (EQI-4). */
 export type CandidatoMostrado = {
 	indice: number; nombre: string; simbolo: string; color: string; comparacion: string[];
-	/** Por qué no se lo puede poner (MOC-2 de `specs/archivo/contenedores.md`: quitaría una mochila cargando de más). */
+	/** Por qué no se lo puede poner (MOC-2 de `specs/archivo/24-contenedores.md`: quitaría una mochila cargando de más). */
 	motivo?: string;
 };
 
@@ -29,7 +29,7 @@ export type RanuraMostrada = {
 	motivo?: string;
 	/** Los items del inventario que van en ella. */
 	candidatos: CandidatoMostrado[];
-	/** Por qué no se puede quitar lo que tiene (MOC-2 de `specs/archivo/contenedores.md`: una mochila, cargando de más). */
+	/** Por qué no se puede quitar lo que tiene (MOC-2 de `specs/archivo/24-contenedores.md`: una mochila, cargando de más). */
 	motivoParaQuitar?: string;
 };
 

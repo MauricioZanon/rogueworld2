@@ -4,7 +4,7 @@ import { Stats } from '../stats/stats';
 const MS_POR_MINUTO = 60_000;
 
 /**
- * El maná (spec `specs/archivo/mana-y-hechizos.md`, punto 1): el máximo y la recuperación son stats derivados (`manaMaximo`,
+ * El maná (spec `specs/archivo/34-mana-y-hechizos.md`, punto 1): el máximo y la recuperación son stats derivados (`manaMaximo`,
  * `regeneracionDeMana`); el actual es estado del actor (`mana`), que sin el campo está lleno y se lee recortado al máximo:
  * si el máximo baja, el actual baja con él sin guardar nada.
  */

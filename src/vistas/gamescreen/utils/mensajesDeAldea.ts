@@ -6,7 +6,7 @@ import { Eventos } from '../../../utils/eventos/Eventos';
 import { MensajeConsola } from './MensajeConsola';
 
 /**
- * Publica en la consola lo que el jugador hace en una aldea (ALDI-6 de `specs/archivo/aldeas-npc-y-comercio.md`): las compras y las ventas
+ * Publica en la consola lo que el jugador hace en una aldea (ALDI-6 de `specs/archivo/32-aldeas-npc-y-comercio.md`): las compras y las ventas
  * (`You buy a short sword for 60 coins.`), las lecciones (`You pay the guard 15 coins for a lesson in short blades.`) y la
  * reputación cuando cambia la actitud de una facción (`The villagers are now hostile to you.`, `The goblins are now your allies.`). Lo de los demás actores, no. Devuelve la función que deja de
  * escuchar (para el `useEffect` de la pantalla de juego).

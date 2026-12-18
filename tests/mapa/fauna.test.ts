@@ -19,7 +19,7 @@ import { comenzarNuevaPartida } from '../../src/utils/partida/nuevaPartida';
 import RNG from '../../src/utils/RNG/RNG';
 import { Tiempo } from '../../src/utils/tiempo/Tiempo';
 
-/** La fauna en el mundo (spec `specs/archivo/fauna-y-caza.md`, punto 5). */
+/** La fauna en el mundo (spec `specs/archivo/18-fauna-y-caza.md`, punto 5). */
 
 /** Los chunks de la zona activa: un cuadrado de lado 2 × radio + 1. */
 const CHUNKS_ACTIVOS = ((2 * EventManager.RADIO_DE_SIMULACION) + 1) ** 2;
@@ -120,7 +120,7 @@ describe('el grupo de un chunk (FAUM-1)', () => {
 			}
 		}
 
-		// El lago solo tiene peces (TRAC-4 de `specs/archivo/transitabilidad-por-actor.md`).
+		// El lago solo tiene peces (TRAC-4 de `specs/archivo/36-transitabilidad-por-actor.md`).
 		expect(RegistroDeBiomas.todos().find(({ id }) => id === 'lake')?.fauna?.especies.map(({ id }) => id)).toEqual(['fish']);
 		const conFauna = RegistroDeBiomas.todos().filter((bioma) => bioma.fauna && (porBioma.get(bioma.id)?.chunks ?? 0) >= 200);
 		expect(conFauna.length).toBeGreaterThan(3);

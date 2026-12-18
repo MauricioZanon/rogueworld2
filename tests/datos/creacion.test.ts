@@ -4,7 +4,7 @@ import Definiciones from '../../src/entidades/Definiciones';
 import { RegistroDePersonajes } from '../../src/entidades/creacion/RegistroDePersonajes';
 import { RegistroDeTrasfondos } from '../../src/entidades/trasfondos/RegistroDeTrasfondos';
 
-/** Los datos de la creación de personaje: trasfondos, personajes armados y nombres de las razas (spec `specs/archivo/creacion-de-personaje.md`, punto 1). */
+/** Los datos de la creación de personaje: trasfondos, personajes armados y nombres de las razas (spec `specs/archivo/28-creacion-de-personaje.md`, punto 1). */
 
 const CAZADOR = {
 	id: 'hunter',

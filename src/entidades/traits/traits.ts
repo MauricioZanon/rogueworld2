@@ -6,7 +6,7 @@ import type { Modificador } from '../stats/tipos';
 import { RegistroDeTraits } from './RegistroDeTraits';
 
 /**
- * Lo que los traits le hacen a un actor (spec `specs/archivo/traits.md`). El único estado son los ids elegidos (`actor.traits`): los
+ * Lo que los traits le hacen a un actor (spec `specs/archivo/27-traits.md`). El único estado son los ids elegidos (`actor.traits`): los
  * innatos salen de su raza y lo demás se lee de los datos en cada uso, como la raza. Sin dependencias de `Stats`, que lo
  * importa.
  */

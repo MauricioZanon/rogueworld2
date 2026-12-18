@@ -4,7 +4,7 @@ import '../../src/entidades/Definiciones';
 import { dibujoDeRectangulo, gruposDePisos, LADOS, plantaDe } from '../../src/mapa/dungeon/planta';
 import { RegistroDeHabitaciones } from '../../src/mapa/dungeon/RegistroDeHabitaciones';
 
-/** Las formas de las habitaciones del dungeon (spec `specs/archivo/variantes-de-locaciones.md`, punto 1). */
+/** Las formas de las habitaciones del dungeon (spec `specs/archivo/47-variantes-de-locaciones.md`, punto 1). */
 
 const CUADRADA = { id: 'square', peso: 1, planta: ['...', '...', '...'] };
 const ORIENTACIONES = [0, 1, 2, 3, 4, 5, 6, 7];

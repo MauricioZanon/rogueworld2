@@ -1,7 +1,7 @@
 import { DatosLocacion, DatosVariante } from '../../datos/esquemas/locaciones';
 
 /**
- * Los tipos de locación de `locaciones.json`, por id y en orden, congelados (spec `specs/archivo/locaciones-procedurales.md`, LOCD-3). Los
+ * Los tipos de locación de `locaciones.json`, por id y en orden, congelados (spec `specs/archivo/30-locaciones-procedurales.md`, LOCD-3). Los
  * carga `Definiciones.recargar`. No depende de nada más que de los tipos de los datos, para que `Definiciones` lo importe
  * sin ciclos (qué locación tiene cada región está en `locaciones.ts`).
  */
@@ -30,11 +30,19 @@ export class RegistroDeLocaciones {
 		return RegistroDeLocaciones.locaciones.has(id) || !!RegistroDeLocaciones.variante(id);
 	}
 
-	private static variante(id: string): DatosVariante | undefined {
+	/** La variante con ese id, o `undefined` si no es el id de una variante (un tipo, o nada). */
+	public static variante(id: string): DatosVariante | undefined {
 		return RegistroDeLocaciones.todos().flatMap(({ variantes }) => variantes ?? []).find((variante) => variante.id === id);
 	}
 
-	/** El nombre visible de un tipo o de una variante (VARD-3 de `specs/archivo/variantes-de-locaciones.md`). Lanza el mismo error si no existe. */
+	/** El tipo de un id: él mismo, si es un tipo, o el de la variante. Lanza el error de `obtener` si no existe. */
+	public static tipoDe(id: string): DatosLocacion {
+		if (RegistroDeLocaciones.locaciones.has(id)) return RegistroDeLocaciones.obtener(id);
+		const tipo = RegistroDeLocaciones.todos().find(({ variantes }) => variantes?.some((variante) => variante.id === id));
+		return tipo ?? RegistroDeLocaciones.obtener(id);
+	}
+
+	/** El nombre visible de un tipo o de una variante (VARD-3 de `specs/archivo/47-variantes-de-locaciones.md`). Lanza el mismo error si no existe. */
 	public static nombreDe(id: string): string {
 		return (RegistroDeLocaciones.variante(id) ?? RegistroDeLocaciones.obtener(id)).nombre;
 	}

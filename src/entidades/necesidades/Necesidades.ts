@@ -18,7 +18,7 @@ export const EFICACIA_AL_AIRE_LIBRE = 0.75;
 const MS_POR_MINUTO = 60_000;
 
 /**
- * Las necesidades (spec `specs/archivo/necesidades.md`): hambre, sed y cansancio. El estado es cuánto le falta al actor de
+ * Las necesidades (spec `specs/archivo/15-necesidades.md`): hambre, sed y cansancio. El estado es cuánto le falta al actor de
  * cada una (`actor.carencias`, en minutos de juego), que crece con el reloj (el `EventManager` llama a `avanzar` con el
  * costo de cada acción) y baja al comer, beber o dormir. Cada umbral aplica su efecto (permanente: lo quita la
  * necesidad al cambiar de umbral) y, en el extremo, el actor muere. El umbral en que está se deduce del efecto que
@@ -38,7 +38,7 @@ export namespace Necesidades {
 	}
 
 	/**
-	 * Lo que multiplican su raza (RAN-1 de `specs/archivo/razas.md`) y sus traits (TRA-3 de `specs/archivo/traits.md`) el ritmo al que crece
+	 * Lo que multiplican su raza (RAN-1 de `specs/archivo/26-razas.md`) y sus traits (TRA-3 de `specs/archivo/27-traits.md`) el ritmo al que crece
 	 * la necesidad: 1 si ninguno dice nada; 0 si no la tiene.
 	 */
 	export function ritmo(actor: Entidad, id: string): number {
@@ -53,7 +53,7 @@ export namespace Necesidades {
 	}
 
 	/**
-	 * El factor de lo que baja durmiendo donde está el actor (CAMA-1 de `specs/archivo/construccion-y-muebles.md`): el `cama.descanso`
+	 * El factor de lo que baja durmiendo donde está el actor (CAMA-1 de `specs/archivo/23-construccion-y-muebles.md`): el `cama.descanso`
 	 * de la feature de su tile, si es una cama; si no, `EFICACIA_AL_AIRE_LIBRE` en la superficie o 1 bajo tierra.
 	 */
 	export function eficaciaDelDescanso(actor: Entidad): number {
@@ -89,7 +89,7 @@ export namespace Necesidades {
 	/**
 	 * Cuánto cambia ahora la carencia por minuto de juego (despierto o, con `durmiendo`, dormido): lo que crece, por el
 	 * `ritmo` de la raza y los traits; lo que baja durmiendo, por `eficaciaDelDescanso`. Una necesidad de temperatura
-	 * (TEMP-4 de `specs/archivo/clima-y-temperatura.md`) cambia según la sensación térmica: con `d` los grados más allá de su límite,
+	 * (TEMP-4 de `specs/archivo/31-clima-y-temperatura.md`) cambia según la sensación térmica: con `d` los grados más allá de su límite,
 	 * crece `d × porGrado` si `d` > 0 y, si no, baja `recuperacion + (−d) × porGrado`.
 	 */
 	export function cambioPorMinuto(actor: Entidad, id: string, durmiendo = duerme(actor)): number {

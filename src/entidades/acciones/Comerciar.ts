@@ -5,7 +5,7 @@ import { agregarAlInventario, quitarDelInventario } from '../inventario';
 import type Item from '../Item';
 
 /**
- * Comprar y vender (spec `specs/archivo/aldeas-npc-y-comercio.md`, COMR-4): pasan esa cantidad del item (por defecto, toda la pila) de un
+ * Comprar y vender (spec `specs/archivo/32-aldeas-npc-y-comercio.md`, COMR-4): pasan esa cantidad del item (por defecto, toda la pila) de un
  * inventario al otro y las monedas al revés; las pilas iguales se juntan. Emiten `comercio` y consumen el turno. Si no se
  * puede (`motivoParaNoComprar`, `motivoParaNoVender`), devuelven `false` sin hacer nada.
  */

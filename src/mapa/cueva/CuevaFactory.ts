@@ -13,7 +13,7 @@ import { armarEstructura, Estructura } from '../locaciones/estructura';
 
 /**
  * Una cueva excavada bajo su entrada, con las escaleras y un derrumbe que tapa un pasillo. Quién vive ahí y lo que tienen sale de los
- * datos (`cave` y sus variantes en `locaciones.json`; spec `specs/archivo/variantes-de-locaciones.md`, VARD-0).
+ * datos (`cave` y sus variantes en `locaciones.json`; spec `specs/archivo/47-variantes-de-locaciones.md`, VARD-0).
  */
 export default class CuevaFactory {
 	/** El derrumbe que tapa un pasillo sin salida, o `null` si no encontró dónde ponerlo. */
@@ -30,13 +30,13 @@ export default class CuevaFactory {
 		this.taparUnPasillo(this.subida, this.tilesExcavados);
 	}
 
-	/** La cueva, para los cambios de su variante (VARE-1 de `specs/archivo/variantes-de-locaciones.md`). Su fondo es el piso más alejado. */
+	/** La cueva, para los cambios de su variante (VARE-1 de `specs/archivo/47-variantes-de-locaciones.md`). Su fondo es el piso más alejado. */
 	public estructura (): Estructura {
 		return armarEstructura({ subida: this.subida, pisos: this.tilesExcavados });
 	}
 
 	/**
-	 * Un derrumbe que tapa un pasillo sin salida (BARI-5 de `specs/archivo/cerraduras-y-barreras.md`), con la pata de cabra en el
+	 * Un derrumbe que tapa un pasillo sin salida (BARI-5 de `specs/archivo/20-cerraduras-y-barreras.md`), con la pata de cabra en el
 	 * fondo: el último tile sin salida (con un solo vecino transitable) que se excavó, cuyo vecino, al taparse, no deja
 	 * aislado nada más. Ninguno de los dos tiene un actor ni una feature. Si no hay ninguno así, excava un pasillo corto en
 	 * la pared (`excavarUnPasilloTapado`). Va al final; sin azar.
@@ -80,7 +80,7 @@ export default class CuevaFactory {
 	private tapar (paso: Tile, fondo: Tile): void {
 		paso.terreno = EntidadFactory.obtenerDefinicion('rubble');
 		fondo.agregarItem(EntidadFactory.crearItem('crowbar'));
-		// Con un patrón que enseña la armadura de cuero (APC-4 de `specs/archivo/aprender-recetas.md`).
+		// Con un patrón que enseña la armadura de cuero (APC-4 de `specs/archivo/22-aprender-recetas.md`).
 		fondo.agregarItem(EntidadFactory.crearItem('leather_armor_pattern'));
 		this.derrumbe = paso;
 		this.pataDeCabra = fondo;

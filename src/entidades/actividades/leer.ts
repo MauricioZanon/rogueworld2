@@ -9,7 +9,7 @@ import { itemDelInventario } from './consumir';
 import type { Actividad, DefinicionDeActividad, OpcionesDeActividad } from './Actividades';
 
 /**
- * Leer un item del inventario (spec `specs/archivo/aprender-recetas.md`, LEE-3, y `specs/archivo/aprender-hechizos.md`, LEH-5): `item` es su
+ * Leer un item del inventario (spec `specs/archivo/22-aprender-recetas.md`, LEE-3, y `specs/archivo/35-aprender-hechizos.md`, LEH-5): `item` es su
  * `idInstancia` y `recurso`, el id de su definición (para nombrar la actividad). Dura lo que dice `duracionDeLectura` al empezar
  * y, al terminar, enseña las recetas y los hechizos del item (`aprenderRecetas` y `aprenderHechizos`, que avisan con sus
  * eventos); un pergamino (estudiarlo) se gasta. Si en el medio se hace de noche o lo suelta, se pausa

@@ -9,7 +9,7 @@ import { fechaDelJuego, textoDeLaFecha } from '../../../utils/tiempo/calendario'
 import { cuantoFalta } from './describirNecesidades';
 
 /**
- * La fecha, el tiempo y el abrigo del jugador como los muestra el sidebar (CLII-1 de `specs/archivo/clima-y-temperatura.md`). Las
+ * La fecha, el tiempo y el abrigo del jugador como los muestra el sidebar (CLII-1 de `specs/archivo/31-clima-y-temperatura.md`). Las
  * temperaturas van redondeadas a enteros: el sidebar se actualiza solo cuando cambia el texto.
  */
 export function climaParaElSidebar(actor: Entidad): ClimaMostrado | null {

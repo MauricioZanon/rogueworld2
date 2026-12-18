@@ -13,10 +13,10 @@ export const CHANCE_DE_DAR_UN_PASO = 1 / 3;
 const DIRECCIONES = [NOROESTE, NORTE, NORESTE, OESTE, ESTE, SUDOESTE, SUR, SUDESTE];
 
 /**
- * Deambula despacio (`deambular`, FAI-2 de `specs/archivo/fauna-y-caza.md`): el estado tranquilo de los animales. Si ve a un
+ * Deambula despacio (`deambular`, FAI-2 de `specs/archivo/18-fauna-y-caza.md`): el estado tranquilo de los animales. Si ve a un
  * enemigo, entra en combate (avisa y pasa a su estado de combate); si no, si ve algo que lo asusta (`amenazasALaVista`:
  * quien no es su aliado, a su `distanciaDeHuida` o menos), huye; si no, da un paso al azar uno de cada tres turnos. Con sospecha
- * del jugador (`specs/archivo/sigilo.md`), una presa se queda atenta, quieta; un depredador va a investigar.
+ * del jugador (`specs/archivo/39-sigilo.md`), una presa se queda atenta, quieta; un depredador va a investigar.
  */
 export default class DeambularAI implements AIState {
 

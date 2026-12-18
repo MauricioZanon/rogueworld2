@@ -7,7 +7,7 @@ import { NO_HAY_SANTUARIO, duracionDeMeditar, motivoParaMeditar, santuarioDe } f
 import type { Actividad, DefinicionDeActividad, OpcionesDeActividad } from './Actividades';
 
 /**
- * Meditar en un santuario (spec `specs/archivo/aprender-hechizos.md`, SAN-3): `origen` es el tile del santuario y `recurso`, el id de la
+ * Meditar en un santuario (spec `specs/archivo/35-aprender-hechizos.md`, SAN-3): `origen` es el tile del santuario y `recurso`, el id de la
  * feature. Dura lo que dice `duracionDeMeditar` y, al terminar, enseña sus hechizos (`aprenderHechizos` con el santuario, que avisa
  * con su evento). Si el santuario ya no está, o el actor se aleja, se pausa sola. No importa `Actividades` (sería un ciclo): solo
  * sus tipos.

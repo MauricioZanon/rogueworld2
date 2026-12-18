@@ -25,7 +25,7 @@ export type Comando = {
 	ejecutar: () => void;
 };
 
-/** El hechizo en ese lugar de la barra de hechizos (HEZI-2 de `specs/archivo/mana-y-hechizos.md`), del 1 al 9. */
+/** El hechizo en ese lugar de la barra de hechizos (HEZI-2 de `specs/archivo/34-mana-y-hechizos.md`), del 1 al 9. */
 function hechizoDeLaBarra(numero: number): Comando {
 	const id = `hechizo_${ numero }` as IdComando;
 	return { id, nombre: `Spell ${ numero }`, grupo: 'Actions', ejecutar: () => lanzarDeLaBarra(numero) };
@@ -67,7 +67,7 @@ export const COMANDOS: Readonly<Record<IdComando, Comando>> = {
 	cerrar: { id: 'cerrar', nombre: 'Close a door', grupo: 'Actions', ejecutar: cerrarPuerta },
 	subir: { id: 'subir', nombre: 'Go up', grupo: 'Actions', ejecutar: () => intentarAqui('subir') },
 	bajar: { id: 'bajar', nombre: 'Go down', grupo: 'Actions', ejecutar: () => intentarAqui('bajar') },
-	// El modo sigiloso (SIGI-1 de `specs/archivo/sigilo.md`): andando sigiloso, el menú de acciones lo llama `Stop sneaking` (`nombreEnElMenu`).
+	// El modo sigiloso (SIGI-1 de `specs/archivo/39-sigilo.md`): andando sigiloso, el menú de acciones lo llama `Stop sneaking` (`nombreEnElMenu`).
 	sigilo: { id: 'sigilo', nombre: 'Sneak', grupo: 'Actions', ejecutar: alternarSigilo },
 	hechizo_1: hechizoDeLaBarra(1),
 	hechizo_2: hechizoDeLaBarra(2),
@@ -81,9 +81,9 @@ export const COMANDOS: Readonly<Record<IdComando, Comando>> = {
 	inventario: { id: 'inventario', nombre: 'Inventory', grupo: 'Interface', ejecutar: () => abrirInventario('ver') },
 	equipo: { id: 'equipo', nombre: 'Equipment', grupo: 'Interface', ejecutar: abrirEquipo },
 	personaje: { id: 'personaje', nombre: 'Character', grupo: 'Interface', ejecutar: () => abrirVentana({ tipo: 'personaje' }) },
-	// El mapa del mundo (MAPI-1 de `specs/archivo/mapa-del-mundo.md`): se abre también con la partida terminada (solo mira).
+	// El mapa del mundo (MAPI-1 de `specs/archivo/33-mapa-del-mundo.md`): se abre también con la partida terminada (solo mira).
 	mapa: { id: 'mapa', nombre: 'Map', grupo: 'Interface', ejecutar: () => abrirVentana({ tipo: 'mapa' }) },
-	// La enciclopedia (ENCV-3 de `specs/archivo/ayuda-en-el-juego.md`): también con la partida terminada (solo muestra).
+	// La enciclopedia (ENCV-3 de `specs/archivo/25-ayuda-en-el-juego.md`): también con la partida terminada (solo muestra).
 	enciclopedia: { id: 'enciclopedia', nombre: 'Encyclopedia', grupo: 'Interface', ejecutar: () => abrirEnciclopedia() },
 	mirar: { id: 'mirar', nombre: 'Look', grupo: 'Interface', ejecutar: mirarDesdeElJugador },
 	acciones: { id: 'acciones', nombre: 'Actions', grupo: 'Interface', ejecutar: () => abrirVentana({ tipo: 'acciones' }) },

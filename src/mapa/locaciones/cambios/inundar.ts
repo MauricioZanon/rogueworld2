@@ -8,7 +8,7 @@ import { alcanzablesDesde, DISTANCIA_LIBRE, distanciaALaSubida, Estructura, paso
 export const MAXIMO_SIN_AIRE = 3;
 
 /**
- * Inunda hasta esa `parte` de los pisos (VARE-7 de `specs/archivo/variantes-de-locaciones.md`): crece desde un paso al azar (sin ninguno, desde el
+ * Inunda hasta esa `parte` de los pisos (VARE-7 de `specs/archivo/47-variantes-de-locaciones.md`): crece desde un paso al azar (sin ninguno, desde el
  * fondo) por los pisos vecinos. El borde queda en agua poco profunda y lo de adentro en agua profunda, con lugares con aire donde haga
  * falta. Si corta más de lo que permite VARB-1, deja un vado.
  */

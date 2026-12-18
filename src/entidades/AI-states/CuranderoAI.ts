@@ -13,7 +13,7 @@ import { siguientePaso } from './MeleeCombatAI';
 import { reaccionar } from './reflejos';
 
 /**
- * Cura a sus aliados (`curandero`, ADI-3 de `specs/archivo/ia-ampliada.md`): el chamán. Antes que nada, se cura o huye
+ * Cura a sus aliados (`curandero`, ADI-3 de `specs/archivo/14-ia-ampliada.md`): el chamán. Antes que nada, se cura o huye
  * (`reaccionar`). Después, si ve a un aliado que necesita cura y lleva algo que le sirve, va hasta el más cercano y lo
  * usa en él. Si no hay a quién curar (o no puede llegar), pelea como `aDistancia`.
  */

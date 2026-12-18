@@ -24,7 +24,7 @@ export type Poblador = (chunks: ChunkPos[], centro: ChunkPos) => void;
  * entró primero). Es el único lugar que reprograma entidades y que avanza el reloj del juego.
  *
  * Solo están en la cola los actores cercanos al jugador (simulación por cercanía, spec
- * `specs/archivo/simulacion-por-cercania.md`): los que están en otro nivel o a más de `RADIO_DE_SIMULACION` chunks quedan
+ * `specs/archivo/07-simulacion-por-cercania.md`): los que están en otro nivel o a más de `RADIO_DE_SIMULACION` chunks quedan
  * dormidos, guardados por chunk, y al despertar se ponen al día con el tiempo que pasó.
  */
 export namespace EventManager {
@@ -63,7 +63,7 @@ export namespace EventManager {
 	let revisionPendiente = false;
 	/**
 	 * Lo que se hace con los chunks de la zona activa cada vez que se actualiza (construir las locaciones cercanas, LOCG-3
-	 * de `specs/archivo/locaciones-procedurales.md`, y poblar los nuevos de fauna, FAUM-3 de `specs/archivo/fauna-y-caza.md`); también
+	 * de `specs/archivo/30-locaciones-procedurales.md`, y poblar los nuevos de fauna, FAUM-3 de `specs/archivo/18-fauna-y-caza.md`); también
 	 * recibe el chunk del jugador. Lo pone quien arma la partida (`crearMundoInicial`, `restaurarPartida`): así el
 	 * `EventManager` no depende de las fábricas del mundo, y los tests que arman la cola a mano no tienen fauna ni locaciones.
 	 */
@@ -275,7 +275,7 @@ export namespace EventManager {
 	}
 
 	/**
-	 * Arma la cola de una partida guardada (EST-5 de `specs/archivo/guardar-y-cargar.md`) con los actores ya ubicados en el mapa,
+	 * Arma la cola de una partida guardada (EST-5 de `specs/archivo/08-guardar-y-cargar.md`) con los actores ya ubicados en el mapa,
 	 * en el orden de `obtenerActores` al guardar: los cercanos al jugador, a la cola, y los demás, a los dormidos de su
 	 * chunk, los dos en ese orden. No cambia ningún `proximoTurno` ni pone al día a nadie: un dormido se pone al día al
 	 * despertar, como si no se hubiera guardado.
@@ -295,7 +295,7 @@ export namespace EventManager {
 	}
 
 	function actuarIA(entidad: Entidad): void {
-		// Antes de decidir, nota (o va olvidando) al jugador (SIGN-3 de `specs/archivo/sigilo.md`): puede descubrirlo en este turno.
+		// Antes de decidir, nota (o va olvidando) al jugador (SIGN-3 de `specs/archivo/39-sigilo.md`): puede descubrirlo en este turno.
 		actualizarSospecha(entidad);
 		const { estadoActual, estados } = entidad.aiComp;
 		entidad.aiComp.multiplicadorDeCosto = 1;
@@ -313,7 +313,7 @@ export namespace EventManager {
 			const transcurrido = proximoTurno - turnoActual;
 			Tiempo.avanzar(transcurrido);
 			turnoActual = proximoTurno;
-			// Los fuegos de los chunks activos arden con el reloj del mundo (FUE-1 de `specs/archivo/luz-y-fuego.md`).
+			// Los fuegos de los chunks activos arden con el reloj del mundo (FUE-1 de `specs/archivo/16-luz-y-fuego.md`).
 			Fuego.avanzar(transcurrido, tileActivo);
 			// La luz natural pudo cambiar, o un fuego se prendió o se apagó (LUZ-5).
 			refrescarVisionSiCambioLaLuz();
@@ -340,21 +340,21 @@ export namespace EventManager {
 		regenerar(entidad, costo);
 		// Termina el turno en el fuego o en una fogata: se quema (o se le renueva la quemadura) antes de sus efectos.
 		Fuego.quemarSiHaceFalta(entidad);
-		// Y en el agua, se moja (PELT-3 de `specs/archivo/transitabilidad-por-actor.md`).
+		// Y en el agua, se moja (PELT-3 de `specs/archivo/36-transitabilidad-por-actor.md`).
 		sufrirPeligro(entidad);
 		Efectos.avanzar(entidad, costo);
 		Necesidades.avanzar(entidad, costo);
 		// Un efecto (el veneno) o una necesidad (la sed) lo pueden haber matado: `Morir` lo desactivó.
 		if (!ia.estaActivo) return;
-		// La lluvia moja y el fuego seca; el jugador se entera si cambió el tiempo (TIEE-4 y TIEE-5 de `specs/archivo/clima-y-temperatura.md`).
+		// La lluvia moja y el fuego seca; el jugador se entera si cambió el tiempo (TIEE-4 y TIEE-5 de `specs/archivo/31-clima-y-temperatura.md`).
 		avanzarTemperatura(entidad, costo);
-		// La antorcha se gasta con el reloj de quien la lleva (ANT-5 de `specs/archivo/luz-y-fuego.md`); al agotarse, cambia la luz.
+		// La antorcha se gasta con el reloj de quien la lleva (ANT-5 de `specs/archivo/16-luz-y-fuego.md`); al agotarse, cambia la luz.
 		avanzarLuces(entidad, costo);
 		refrescarVisionSiCambioLaLuz();
 		// Después de la regeneración: descansar hasta curarse termina con la vida que se recuperó en este paso.
 		Actividades.avanzar(entidad, costo);
 		if (esJugador(entidad)) {
-			// Andar sigiloso cerca de quien lo está notando practica el sigilo (SIGN-6 de `specs/archivo/sigilo.md`).
+			// Andar sigiloso cerca de quien lo está notando practica el sigilo (SIGN-6 de `specs/archivo/39-sigilo.md`).
 			practicarSigilo(entidad);
 			turnoDelJugadorTerminado = true;
 			insertarOrdenado(entidad);
@@ -425,7 +425,7 @@ export namespace EventManager {
 	/**
 	 * Lo que depende del reloj, por el tiempo que estuvo dormido (desde su `proximoTurno`, hasta donde ya se le cobró):
 	 * regenera y avanzan sus efectos, sus necesidades y sus luces, en el mismo orden que al reprogramar. No consume
-	 * números aleatorios (DIA-3). Del jugador no se acuerda: empieza sin sospecha ni pista (SIGN-7 de `specs/archivo/sigilo.md`).
+	 * números aleatorios (DIA-3). Del jugador no se acuerda: empieza sin sospecha ni pista (SIGN-7 de `specs/archivo/39-sigilo.md`).
 	 */
 	function ponerAlDia(entidad: Entidad): void {
 		olvidarAlJugador(entidad);

@@ -4,14 +4,14 @@ import { ContextoDeFabrica } from '../locaciones/contexto';
 import { Plano } from '../locaciones/plano';
 import Tile from '../Tile';
 
-/** Los santuarios, uno por escuela (spec `specs/archivo/aprender-hechizos.md`, CNH-2): el de un círculo o unas ruinas sale al azar. */
+/** Los santuarios, uno por escuela (spec `specs/archivo/35-aprender-hechizos.md`, CNH-2): el de un círculo o unas ruinas sale al azar. */
 export const SANTUARIOS: IdEntidad[] = ['shrine_of_flame', 'shrine_of_life', 'shrine_of_thought', 'shrine_of_stone', 'shrine_of_shadow'];
 
 /** Las ocho piedras del anillo, a 4 tiles del centro. */
 const PIEDRAS = [[0, -4], [3, -3], [4, 0], [3, 3], [0, 4], [-3, 3], [-4, 0], [-3, -3]];
 
 /**
- * Un círculo de piedras (spec `specs/archivo/aprender-hechizos.md`, CNH-4): un claro con ocho piedras en pie en un anillo alrededor de un
+ * Un círculo de piedras (spec `specs/archivo/35-aprender-hechizos.md`, CNH-4): un claro con ocho piedras en pie en un anillo alrededor de un
  * santuario de una escuela al azar, sobre un piso de piedra. Sin enemigos.
  */
 export default class CirculoFactory {

@@ -3,7 +3,7 @@ import Tile from '../../../mapa/Tile';
 
 /**
  * Con qué opacidad se dibuja lo recordado (en gris): fija, sea de día o de noche. Menos que un tile que se ve a la
- * luz, un poco más que uno que se ve a oscuras de cerca (LUZI-1 de `specs/archivo/luz-y-fuego.md`).
+ * luz, un poco más que uno que se ve a oscuras de cerca (LUZI-1 de `specs/archivo/16-luz-y-fuego.md`).
  */
 export const ALFA_RECORDADO = 0.7;
 

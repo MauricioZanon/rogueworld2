@@ -31,7 +31,7 @@ import { actorEn, excavarArea, tile } from './AI-states/mapaDePrueba';
 conTodoIluminado();
 
 /**
- * Las monturas y los carros (spec `specs/archivo/monturas-y-carros.md`, puntos 2 a 4). En `z = 1`: todo pared salvo lo que se excava. El
+ * Las monturas y los carros (spec `specs/archivo/43-monturas-y-carros.md`, puntos 2 a 4). En `z = 1`: todo pared salvo lo que se excava. El
  * jugador empieza en (5, 5), en un área excavada de (0, 0) a (20, 10).
  */
 

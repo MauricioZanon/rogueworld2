@@ -11,7 +11,7 @@ import { esPeligroso, puedePisar, terrenoDañino } from '../transitabilidad';
 import { estaDescubierto } from './descubiertos';
 
 /**
- * El camino de un viaje del mapa del mundo (spec `specs/archivo/mapa-del-mundo.md`, MAPV-2 a MAPV-4), el tile al que se
+ * El camino de un viaje del mapa del mundo (spec `specs/archivo/33-mapa-del-mundo.md`, MAPV-2 a MAPV-4), el tile al que se
  * llega y por qué no se puede ir. Aparte de `viaje.ts` porque la actividad `viajar` lo usa y no puede importar las
  * locaciones (un ciclo con el `EventManager`).
  *
@@ -38,8 +38,8 @@ export function tileRecordado(actor: Entidad, posicion: PosicionLocal): Tile | n
 }
 
 /**
- * Si el actor puede viajar por el tile: lo pisa, su terreno no lo daña (AGU-5 de `specs/archivo/variantes-de-locaciones.md`: no cruza
- * un lago sin nadar) y puede llevar ahí su montura y su carro (MONM-5, CAR-3 de `specs/archivo/monturas-y-carros.md`).
+ * Si el actor puede viajar por el tile: lo pisa, su terreno no lo daña (AGU-5 de `specs/archivo/47-variantes-de-locaciones.md`: no cruza
+ * un lago sin nadar) y puede llevar ahí su montura y su carro (MONM-5, CAR-3 de `specs/archivo/43-monturas-y-carros.md`).
  */
 export function seViajaPor(actor: Entidad, tile: Tile): boolean {
 	return puedePisar(actor, tile.terreno) && !terrenoDañino(actor, tile) && !motivoParaNoLlevar(actor, tile);

@@ -23,8 +23,8 @@ export type ReferenciasDeLocaciones = {
 };
 
 /**
- * Valida los tipos de locación (`esquemaLocacion`, spec `specs/archivo/locaciones-procedurales.md`, LOCD-2): cada uno con su esquema, que los
- * ids no se repitan y que sus biomas existan. Y sus variantes (spec `specs/archivo/variantes-de-locaciones.md`, VARD-2): que la fábrica las
+ * Valida los tipos de locación (`esquemaLocacion`, spec `specs/archivo/30-locaciones-procedurales.md`, LOCD-2): cada uno con su esquema, que los
+ * ids no se repitan y que sus biomas existan. Y sus variantes (spec `specs/archivo/47-variantes-de-locaciones.md`, VARD-2): que la fábrica las
  * admita, que sus ids no se repitan (ni con los tipos) y que lo que nombran exista y sirva. No lanza errores: los devuelve para
  * que `cargarDefiniciones` los informe junto a los de las definiciones.
  */

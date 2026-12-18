@@ -34,7 +34,7 @@ import { conTodoIluminado } from '../luzDePrueba';
 
 conTodoIluminado();
 
-/** Aprender recetas en la interfaz (spec `specs/archivo/aprender-recetas.md`, punto 5). En `z = 1`, todo pared salvo lo excavado. */
+/** Aprender recetas en la interfaz (spec `specs/archivo/22-aprender-recetas.md`, punto 5). En `z = 1`, todo pared salvo lo excavado. */
 
 function tile(x: number, y: number): Tile {
 	return Mapa.obtenerTile(obtenerLocal({ x, y, z: 1 }));

@@ -11,7 +11,7 @@ import { Stats } from '../../src/entidades/stats/stats';
 import { Tipo } from '../../src/entidades/Tipos';
 import { EventManager } from '../../src/utils/event-manager/eventManager';
 
-/** Los datos de las recetas, las skills de crafteo y el ritmo (spec `specs/archivo/recetas-y-crafteo.md`, punto 1). */
+/** Los datos de las recetas, las skills de crafteo y el ritmo (spec `specs/archivo/21-recetas-y-crafteo.md`, punto 1). */
 
 const RECETA = {
 	id: 'cosa_hecha',
@@ -39,17 +39,17 @@ describe('las recetas de los datos (RCD-1, RCD-2)', () => {
 
 		expect(ids).toEqual([
 			'stone_knife', 'stone_axe', 'torch', 'campfire', 'piece_of_roasted_meat', 'bandage', 'yarrow_poultice', 'short_bow', 'arrows', 'leather_armor',
-			// La ropa de abrigo (CLIN-5 de `specs/archivo/clima-y-temperatura.md`).
+			// La ropa de abrigo (CLIN-5 de `specs/archivo/31-clima-y-temperatura.md`).
 			'leather_cap', 'leather_boots', 'leather_trousers', 'hide_coat',
-			// Las mochilas (CTX-3 de `specs/archivo/contenedores.md`).
+			// Las mochilas (CTX-3 de `specs/archivo/24-contenedores.md`).
 			'fiber_sack', 'leather_backpack',
-			// Construcción y herrería (spec `specs/archivo/construccion-y-muebles.md`, punto 5).
+			// Construcción y herrería (spec `specs/archivo/23-construccion-y-muebles.md`, punto 5).
 			'stone_hammer', 'palisade', 'wooden_wall', 'closed_door', 'straw_bed', 'wooden_chest',
-			// El carro (MOND-4 de `specs/archivo/monturas-y-carros.md`).
+			// El carro (MOND-4 de `specs/archivo/43-monturas-y-carros.md`).
 			'wooden_cart',
 			'workbench', 'furnace', 'iron_ingot', 'anvil', 'nails', 'hammer',
 			'axe', 'pickaxe', 'short_sword', 'wooden_shield',
-			// La alquimia (MAGA-4 y MAGA-5 de `specs/archivo/contenido-magico.md`).
+			// La alquimia (MAGA-4 y MAGA-5 de `specs/archivo/38-contenido-magico.md`).
 			'alchemy_bench', 'healing_potion', 'antidote', 'bitter_tonic', 'mana_potion', 'warming_draught', 'water_breathing_potion',
 		]);
 		expect(Object.isFrozen(RegistroDeRecetas.obtener('torch').componentes[1])).toBe(true);

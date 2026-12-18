@@ -10,7 +10,7 @@ import { EventManager } from '../../src/utils/event-manager/eventManager';
 import RNG from '../../src/utils/RNG/RNG';
 
 /**
- * El balance de los monstruos (spec `specs/archivo/combate-con-stats.md`, punto 4): peleas simuladas con
+ * El balance de los monstruos (spec `specs/archivo/09-combate-con-stats.md`, punto 4): peleas simuladas con
  * `resolverAtaque`, sin mapa ni turnos (el jugador y los monstruos tienen la misma velocidad: se alternan, y el jugador
  * empieza).
  */
@@ -96,7 +96,7 @@ describe('pelear contra varios (BAL-3)', () => {
 
 });
 
-describe('los animales (FAI de specs/archivo/fauna-y-caza.md)', () => {
+describe('los animales (FAI de specs/archivo/18-fauna-y-caza.md)', () => {
 
 	test.each(['wolf', 'boar'] as const)('%s | el jugador gana el duelo al menos el 90 %%', (id) => {
 		const { victorias, vidaPerdida } = simular(() => [EntidadFactory.crearEntidad(id)]);
@@ -124,7 +124,7 @@ describe('los animales (FAI de specs/archivo/fauna-y-caza.md)', () => {
 
 });
 
-describe('los animales de cueva (specs/archivo/variantes-de-locaciones.md, punto 6)', () => {
+describe('los animales de cueva (specs/archivo/47-variantes-de-locaciones.md, punto 6)', () => {
 
 	test.each(['giant_bat', 'giant_rat', 'giant_spider'] as const)('%s | el jugador gana el duelo al menos el 90 %%, pero pierde algo de vida', (id) => {
 		const { victorias, vidaPerdida } = simular(() => [EntidadFactory.crearEntidad(id)]);
@@ -152,7 +152,7 @@ describe('los animales de cueva (specs/archivo/variantes-de-locaciones.md, punto
 
 });
 
-describe('los bandidos (LOCN-5 de specs/archivo/locaciones-procedurales.md)', () => {
+describe('los bandidos (LOCN-5 de specs/archivo/30-locaciones-procedurales.md)', () => {
 
 	test('el bandido | el jugador gana el duelo al menos el 90 %, pierde vida y le cuesta más que un goblin', () => {
 		const bandido = simular(() => [EntidadFactory.crearEntidad('bandit')]);
@@ -171,7 +171,7 @@ describe('los bandidos (LOCN-5 de specs/archivo/locaciones-procedurales.md)', ()
 
 });
 
-describe('las razas (RAC-1 de specs/archivo/razas.md)', () => {
+describe('las razas (RAC-1 de specs/archivo/26-razas.md)', () => {
 
 	const RAZAS = ['human', 'dwarf', 'elf', 'half_elf'];
 
@@ -189,7 +189,7 @@ describe('las razas (RAC-1 de specs/archivo/razas.md)', () => {
 
 });
 
-describe('los traits (TRC-1 de specs/archivo/traits.md)', () => {
+describe('los traits (TRC-1 de specs/archivo/27-traits.md)', () => {
 
 	test.each(MONSTRUOS)('un humano frágil y torpe contra %s | gana al menos el 80 %%', (id) => {
 		const { victorias } = simular(() => [EntidadFactory.crearEntidad(id)], { raza: 'human', traits: ['frail', 'clumsy'] });
@@ -199,7 +199,7 @@ describe('los traits (TRC-1 de specs/archivo/traits.md)', () => {
 
 });
 
-describe('los personajes armados (CRT-2 de specs/archivo/creacion-de-personaje.md)', () => {
+describe('los personajes armados (CRT-2 de specs/archivo/28-creacion-de-personaje.md)', () => {
 
 	test.each(MONSTRUOS)('el soldado recomendado contra %s | gana al menos el 95 %%', (id) => {
 		const { victorias } = simular(() => [EntidadFactory.crearEntidad(id)], eleccionDelPersonaje('soldier', () => 0));

@@ -7,7 +7,7 @@ import { RegistroDeSkills } from '../../src/entidades/skills/RegistroDeSkills';
 import { Tipo } from '../../src/entidades/Tipos';
 import { EventManager } from '../../src/utils/event-manager/eventManager';
 
-/** Los datos y el contenido de la construcción (spec `specs/archivo/construccion-y-muebles.md`, puntos 1 y 5). */
+/** Los datos y el contenido de la construcción (spec `specs/archivo/23-construccion-y-muebles.md`, puntos 1 y 5). */
 
 const RENDER = { simbolo: 'x', colorSimbolo: '#ffffff' };
 

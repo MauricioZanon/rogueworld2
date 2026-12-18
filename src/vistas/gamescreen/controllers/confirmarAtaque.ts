@@ -6,9 +6,9 @@ import { PosicionLocal } from '../../../mapa/Posicion';
 import { useStore } from '../../../store/store';
 
 /**
- * La confirmación de atacar a un neutral (ALDI-5 de `specs/archivo/aldeas-npc-y-comercio.md`), sin dependencias de los otros controladores:
+ * La confirmación de atacar a un neutral (ALDI-5 de `specs/archivo/32-aldeas-npc-y-comercio.md`), sin dependencias de los otros controladores:
  * la piden atacar y disparar (`intentar`), el modo apuntar, arrojar desde el inventario y lanzar un hechizo dañino (HEZI-4 de
- * `specs/archivo/mana-y-hechizos.md`). Al aceptar, `atacarConfirmado` (`accionesDelJugador.ts`).
+ * `specs/archivo/34-mana-y-hechizos.md`). Al aceptar, `atacarConfirmado` (`accionesDelJugador.ts`).
  */
 
 export type AtaqueAConfirmar = 'atacar' | 'disparar' | 'arrojar' | 'lanzar';

@@ -65,6 +65,11 @@
     cursor: pointer;
 }
 
+.opcion:hover:not(.resaltada):not(.deshabilitada) {
+    /* Solo una pista de qué opción elige el clic: pasar el mouse no la resalta. */
+    background-color: #1f2619;
+}
+
 .opcion.resaltada {
     background-color: #2a3a20;
     outline: 1px solid #b9d98c;

@@ -8,7 +8,7 @@ import { enemigoALaVista, entrarEnCombate } from './percepcion';
 
 /**
  * Camina al azar (`randomWalk`). Si ve a un enemigo, pasa a su estado de combate y actúa con él en el mismo turno. Si sospecha
- * del jugador, va a investigar (`investigar`, SIGR-3 de `specs/archivo/sigilo.md`).
+ * del jugador, va a investigar (`investigar`, SIGR-3 de `specs/archivo/39-sigilo.md`).
  */
 export default class RandomWalkAI implements AIState {
 

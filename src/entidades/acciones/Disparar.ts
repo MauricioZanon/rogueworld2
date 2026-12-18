@@ -10,10 +10,10 @@ import { golpear } from './golpear';
 
 /**
  * El actor le dispara al actor del tile con el arma a distancia que tiene en la mano principal (spec
- * `specs/archivo/ataques-a-distancia.md`, DIS-6): gasta una unidad de su munición, tira el ataque con la distancia (el daño del
+ * `specs/archivo/13-ataques-a-distancia.md`, DIS-6): gasta una unidad de su munición, tira el ataque con la distancia (el daño del
  * disparo, sin la fuerza), lo aplica (ver `golpear`: practica la skill del arma) y deja la unidad arriba de la pila del
  * tile del objetivo, acierte o no. Devuelve `false` (no consume el turno ni gasta nada) si no puede
- * (`motivoParaNoDisparar`). Cuesta un turno normal. A un desprevenido, ignora su esquiva (SIGT-2 de `specs/archivo/sigilo.md`). `dados` reemplaza las tiradas del `RNG` en los tests.
+ * (`motivoParaNoDisparar`). Cuesta un turno normal. A un desprevenido, ignora su esquiva (SIGT-2 de `specs/archivo/39-sigilo.md`). `dados` reemplaza las tiradas del `RNG` en los tests.
  */
 export default (actor: Entidad, tile: Tile, dados?: Dados): boolean => {
 	if (motivoParaNoDisparar(actor, tile)) return false;

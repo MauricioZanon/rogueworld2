@@ -2,7 +2,7 @@ import { cargarDefiniciones } from '../../src/datos/cargarDefiniciones';
 import { ARCHIVOS_DE_DATOS } from '../../src/datos/index';
 import { IDS_EFECTOS } from '../../src/entidades/efectos/RegistroDeEfectos';
 
-/** Los datos de las heridas y las enfermedades (spec `specs/archivo/heridas-y-enfermedades.md`, punto 1). */
+/** Los datos de las heridas y las enfermedades (spec `specs/archivo/19-heridas-y-enfermedades.md`, punto 1). */
 
 const SANGRADO = { id: 'bleeding', nombre: 'bleeding', descripcion: 'Sangras.', perjudicial: true, duracion: 180, periodico: { cada: 20, daño: 1 } };
 const INFECCION = { id: 'infected', nombre: 'infected', descripcion: 'Infectado.', perjudicial: true };

@@ -17,7 +17,7 @@ import { conTodoIluminado } from '../luzDePrueba';
 
 conTodoIluminado();
 
-/** Lo que la consola cuenta de la IA (spec `specs/archivo/ia-ampliada.md`, punto 5). */
+/** Lo que la consola cuenta de la IA (spec `specs/archivo/14-ia-ampliada.md`, punto 5). */
 
 function texto(): string[] {
 	return useStore.getState().mensajesConsola.map((mensaje) => mensaje.getMensaje().map((parte) => parte.texto).join(''));

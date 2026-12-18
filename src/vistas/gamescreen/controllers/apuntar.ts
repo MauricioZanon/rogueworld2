@@ -23,10 +23,10 @@ import { avisoAlAtacarEn, pedirConfirmacionDeAtaque, pedirConfirmacionDeHechizo 
 import { IdComando } from './teclas';
 
 /**
- * El modo apuntar (spec `specs/archivo/ataques-a-distancia.md`, APU-3 a APU-5): disparar con el arma de la mano (tecla f) o
+ * El modo apuntar (spec `specs/archivo/13-ataques-a-distancia.md`, APU-3 a APU-5): disparar con el arma de la mano (tecla f) o
  * arrojar un item (tecla t, después de elegirlo en el inventario). El cursor se mueve con las teclas de movimiento o
  * el mouse, Tab pasa al siguiente enemigo visible, y confirmar dispara o arroja al tile del cursor. También apunta los
- * hechizos (HEZI-4 de `specs/archivo/mana-y-hechizos.md`). Todo lo que muestran el mapa y el sidebar está en `apuntado` del store.
+ * hechizos (HEZI-4 de `specs/archivo/34-mana-y-hechizos.md`). Todo lo que muestran el mapa y el sidebar está en `apuntado` del store.
  */
 
 /** Qué se está apuntando: disparar, arrojar el item en esa posición del inventario o lanzar el hechizo. */
@@ -139,7 +139,7 @@ export function confirmarApuntado(): void {
 		confirmarHechizo(player, apuntado.hechizo, tile);
 		return;
 	}
-	// A un neutral, antes se confirma (ALDI-5 de `specs/archivo/aldeas-npc-y-comercio.md`).
+	// A un neutral, antes se confirma (ALDI-5 de `specs/archivo/32-aldeas-npc-y-comercio.md`).
 	const aviso = avisoAlAtacarEn(player, tile.posicion);
 	if (aviso) {
 		pedirConfirmacionDeAtaque(apuntado.tipo, tile.posicion, aviso, apuntado.tipo === 'arrojar' ? apuntado.indiceItem : undefined);
@@ -153,7 +153,7 @@ export function confirmarApuntado(): void {
 
 /**
  * Lanza el hechizo al tile, en el turno del jugador. Uno dañino que alcanzaría a un neutral pide confirmación antes (como
- * atacarlo: ALDI-5 de `specs/archivo/aldeas-npc-y-comercio.md`).
+ * atacarlo: ALDI-5 de `specs/archivo/32-aldeas-npc-y-comercio.md`).
  */
 function confirmarHechizo(jugador: Entidad, idHechizo: string, tile: Tile): void {
 	const hechizo = RegistroDeHechizos.obtener(idHechizo);

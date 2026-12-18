@@ -7,14 +7,14 @@ import { restaurarPartida } from './guardado';
 import { ModoDePartida, obtenerModo, usarModo } from './modo';
 import { reiniciarEstadoDePartida } from './reiniciarPartida';
 
-/** La raza del jugador de una partida nueva si no se eligió otra (RAC-2 de `specs/archivo/razas.md`): un hot reload, los tests. */
+/** La raza del jugador de una partida nueva si no se eligió otra (RAC-2 de `specs/archivo/26-razas.md`): un hot reload, los tests. */
 export const RAZA_POR_DEFECTO = 'human';
 
 /**
  * Descarta todo el estado de la partida anterior (singletons y consola) y arma una nueva en ese modo:
  * un jugador nuevo con lo elegido al crearlo (la raza, por defecto `RAZA_POR_DEFECTO`, el trasfondo, los atributos, los traits y
  * el nombre), el mundo inicial y su FOV. No la guarda (ver `Partida.empezarNueva`). Con una elección inválida (CRC-5 de
- * `specs/archivo/creacion-de-personaje.md`), lanza `Personaje inválido: <motivo>` sin tocar la partida en curso.
+ * `specs/archivo/28-creacion-de-personaje.md`), lanza `Personaje inválido: <motivo>` sin tocar la partida en curso.
  */
 export function comenzarNuevaPartida(modo: ModoDePartida = 'normal', personaje: EleccionDePersonaje = {}): void {
 	const eleccion = { ...personaje, raza: personaje.raza ?? RAZA_POR_DEFECTO, nombre: personaje.nombre?.trim() };
@@ -31,7 +31,7 @@ export function comenzarNuevaPartida(modo: ModoDePartida = 'normal', personaje: 
 	useStore.getState().usarComoPlayer(jugador);
 	// Ubica al jugador y calcula su FOV.
 	crearMundoInicial(jugador);
-	// La bienvenida de los consejos de primera vez (CONS-2 de `specs/archivo/ayuda-en-el-juego.md`): sale en el primer turno.
+	// La bienvenida de los consejos de primera vez (CONS-2 de `specs/archivo/25-ayuda-en-el-juego.md`): sale en el primer turno.
 	Consejos.empezarPartidaNueva();
 }
 

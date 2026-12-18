@@ -13,7 +13,7 @@ const FLAGS: Partial<Record<Flag, { tiene: string, sinEl: string }>> = {
 };
 
 /**
- * Lo que cambia el trait (TRI-2 de `specs/archivo/traits.md`), una línea por cosa y en el orden de los datos, como `describirRaza`: los
+ * Lo que cambia el trait (TRI-2 de `specs/archivo/27-traits.md`), una línea por cosa y en el orden de los datos, como `describirRaza`: los
  * stats (`+4 Vision`), el ritmo de las necesidades y los flags (`Can't read: only learns from drawings.`). Lo usan la ventana de
  * partida nueva y la pantalla del personaje.
  */

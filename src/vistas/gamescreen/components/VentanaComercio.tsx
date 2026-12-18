@@ -20,7 +20,7 @@ function monedas(cantidad: number): string {
 }
 
 /**
- * La pantalla de comercio (ALDI-3 de `specs/archivo/aldeas-npc-y-comercio.md`): a la izquierda lo que lleva el jugador, que vende, y a la
+ * La pantalla de comercio (ALDI-3 de `specs/archivo/32-aldeas-npc-y-comercio.md`): a la izquierda lo que lleva el jugador, que vende, y a la
  * derecha lo que vende el mercader, cada columna con las monedas de su dueño y cada item con su precio por unidad
  * (`60 c`), deshabilitado con el motivo si no se puede. Las flechas mueven el resaltado y cambian de columna (también el
  * mouse); Enter o un clic compran o venden, y de una pila el selector pregunta cuántas y dice el precio. Cada operación
@@ -80,7 +80,7 @@ export default function VentanaComercio({ vista }: Props): React.JSX.Element {
 	function columnaDeItems(de: Columna, titulo: string, encabezado: string, vacia: string): React.JSX.Element {
 		const items = listas[de];
 		return (
-			<div className={ 'contenedores-columna' + (columna === de ? ' activa' : '') } onMouseEnter={ () => setColumna(de) }>
+			<div className={ 'contenedores-columna' + (columna === de ? ' activa' : '') }>
 				<div className="contenedores-titulo">{ titulo }</div>
 				<div className="contenedores-peso">{ encabezado }</div>
 				{ items.length === 0
@@ -95,7 +95,6 @@ export default function VentanaComercio({ vista }: Props): React.JSX.Element {
 									aria-disabled={ item.motivo ? true : undefined }
 									title={ item.motivo }
 									className={ 'opcion' + (columna === de && i === indice(de) ? ' resaltada' : '') + (item.motivo ? ' deshabilitada' : '') }
-									onMouseEnter={ () => resaltar(de, i) }
 									onClick={ () => {
 										resaltar(de, i);
 										elegir(de, item);

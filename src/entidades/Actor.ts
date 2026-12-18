@@ -20,11 +20,11 @@ import { Tipo } from './Tipos';
 import { flagsConTraits, ordenarTraits, traitsDe } from './traits/traits';
 import { RegistroDeTrasfondos } from './trasfondos/RegistroDeTrasfondos';
 
-/** Lo que se puede elegir al crear un actor (la creación de personaje: `specs/archivo/creacion-de-personaje.md`). */
+/** Lo que se puede elegir al crear un actor (la creación de personaje: `specs/archivo/28-creacion-de-personaje.md`). */
 export type OpcionesDeActor = {
-	/** El id de su raza (`razas.json`, spec `specs/archivo/razas.md`). Sin ella, no tiene. */
+	/** El id de su raza (`razas.json`, spec `specs/archivo/26-razas.md`). Sin ella, no tiene. */
 	raza?: string,
-	/** Los ids de los traits que eligió (`traits.json`, spec `specs/archivo/traits.md`). Sin ellos, solo los innatos de su raza. */
+	/** Los ids de los traits que eligió (`traits.json`, spec `specs/archivo/27-traits.md`). Sin ellos, solo los innatos de su raza. */
 	traits?: readonly string[],
 	/** La diferencia elegida con la base de cada atributo (`{ STR: 2 }`, CRP-1). Sin ella, la base de la definición. */
 	atributos?: Readonly<Partial<Record<Atributo, number>>>,
@@ -110,21 +110,21 @@ export default class Actor implements Entidad {
 	 * `specs/archivo/reputacion-bidireccional.md`): con `UMBRAL_HOSTIL` o menos, la facción es hostil con él; con `UMBRAL_ALIADO` o más, aliada.
 	 */
 	public reputacion: Record<string, number> = {};
-	/** Las regiones de las locaciones de las que oyó hablar, en orden (ver `mapaDelMundo/conocimiento.ts`, MAPC-3 de `specs/archivo/mapa-del-mundo.md`). */
+	/** Las regiones de las locaciones de las que oyó hablar, en orden (ver `mapaDelMundo/conocimiento.ts`, MAPC-3 de `specs/archivo/33-mapa-del-mundo.md`). */
 	public rumores: RegionPos[] = [];
-	/** Las regiones de las locaciones de las que sabe la variante, en orden (ver `mapaDelMundo/variantes.ts`, VARI-1 de `specs/archivo/variantes-de-locaciones.md`). */
+	/** Las regiones de las locaciones de las que sabe la variante, en orden (ver `mapaDelMundo/variantes.ts`, VARI-1 de `specs/archivo/47-variantes-de-locaciones.md`). */
 	public variantesConocidas: RegionPos[] = [];
 	/** Sus notas en el mapa del mundo, a lo sumo una por chunk (ver `mapaDelMundo/notas.ts`, MAPN-1). */
 	public notas: NotaDelMapa[] = [];
 	/** Los chunks de la superficie que descubrió en el mapa del mundo, por clave (ver `mapaDelMundo/descubiertos.ts`). */
 	public chunksDescubiertos = new Set<string>();
-	/** El jugador: lo que vio, para la enciclopedia (ver `enciclopedia/conocimiento.ts`, ENCC-1 de `specs/archivo/ayuda-en-el-juego.md`). Un NPC no la tiene. */
+	/** El jugador: lo que vio, para la enciclopedia (ver `enciclopedia/conocimiento.ts`, ENCC-1 de `specs/archivo/25-ayuda-en-el-juego.md`). Un NPC no la tiene. */
 	public enciclopedia?: Enciclopedia;
-	/** El maná actual, si no está lleno (ver `magia/mana.ts`, MAN-2 de `specs/archivo/mana-y-hechizos.md`). */
+	/** El maná actual, si no está lleno (ver `magia/mana.ts`, MAN-2 de `specs/archivo/34-mana-y-hechizos.md`). */
 	public mana?: number;
-	/** Si anda sigiloso (ver `sigilo.ts`, SIGA-1 de `specs/archivo/sigilo.md`). */
+	/** Si anda sigiloso (ver `sigilo.ts`, SIGA-1 de `specs/archivo/39-sigilo.md`). */
 	public sigiloso?: true;
-	/** La montura que está montando, fuera del mapa mientras tanto (ver `monturas.ts`, MONM-1 de `specs/archivo/monturas-y-carros.md`). */
+	/** La montura que está montando, fuera del mapa mientras tanto (ver `monturas.ts`, MONM-1 de `specs/archivo/43-monturas-y-carros.md`). */
 	public montando?: Entidad;
 	/** El `idInstancia` de su dueño, si es una montura con dueño (MONM-1). */
 	public dueño?: number;
@@ -219,7 +219,7 @@ export default class Actor implements Entidad {
 	}
 
 	/**
-	 * Los de su definición con los que agregan y quitan sus traits (TRA-4 de `specs/archivo/traits.md`): inmutables, como los de la
+	 * Los de su definición con los que agregan y quitan sus traits (TRA-4 de `specs/archivo/27-traits.md`): inmutables, como los de la
 	 * definición. Sin traits que cambien flags, el mismo conjunto de la definición.
 	 */
 	public get flags(): Set<Flag> {

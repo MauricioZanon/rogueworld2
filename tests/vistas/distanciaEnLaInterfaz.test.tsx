@@ -31,7 +31,7 @@ import { conTodoIluminado } from '../luzDePrueba';
 
 conTodoIluminado();
 
-/** Los ataques a distancia en la interfaz (spec `specs/archivo/ataques-a-distancia.md`, punto 4). */
+/** Los ataques a distancia en la interfaz (spec `specs/archivo/13-ataques-a-distancia.md`, punto 4). */
 
 function tile(x: number, y: number): Tile {
 	return Mapa.obtenerTile(obtenerLocal({ x, y, z: 1 }));

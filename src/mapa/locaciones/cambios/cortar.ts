@@ -9,7 +9,7 @@ const ANCHO_MAXIMO = 5;
 
 /**
  * Tapa hasta `cortes` pasos con ese terreno, al azar y de a uno: tapar uno cambia los que quedan (VARE-6 de
- * `specs/archivo/variantes-de-locaciones.md`). Dos no cortan la misma parte, y siempre queda la parte libre (VARB-1). Si no hay ningún paso, tapa la
+ * `specs/archivo/47-variantes-de-locaciones.md`). Dos no cortan la misma parte, y siempre queda la parte libre (VARB-1). Si no hay ningún paso, tapa la
  * garganta más angosta que encuentra; si tampoco hay, no corta.
  */
 export function cortar(estructura: Estructura, { terreno, cortes }: { terreno: string, cortes: number }): void {

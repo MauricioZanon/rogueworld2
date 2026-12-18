@@ -11,7 +11,7 @@ import { IdConsejo } from './idsDeConsejos';
 import { MensajeConsola } from './MensajeConsola';
 
 /**
- * Los consejos de primera vez (spec `specs/archivo/ayuda-en-el-juego.md`, sección 4): la primera vez que pasa algo, un mensaje corto
+ * Los consejos de primera vez (spec `specs/archivo/25-ayuda-en-el-juego.md`, sección 4): la primera vez que pasa algo, un mensaje corto
  * en la consola dice qué hacer y con qué tecla. Son del jugador, no del personaje: los vistos se guardan en las opciones,
  * así que una partida nueva no los repite. No pausan el juego ni cambian la partida: no usan el `RNG` ni tocan el mundo.
  */

@@ -12,7 +12,7 @@ const DISTANCIA_DE_LOS_ZOMBIS = 10;
 const HUESOS = { dx: -7, dy: 0 };
 
 /**
- * Un pantano maldito (spec `specs/archivo/barreras-magicas.md`, BML-4). Todo en un círculo de radio 8 pasa a ser barro maldito, que enferma
+ * Un pantano maldito (spec `specs/archivo/37-barreras-magicas.md`, BML-4). Todo en un círculo de radio 8 pasa a ser barro maldito, que enferma
  * a quien lo pisa (la fiebre del pantano, que se vuelve podredumbre). En el centro, un sarcófago hundido con botín de un nivel más;
  * cerca del borde, los huesos de un explorador con un tónico amargo y vendas. Alrededor, fuera del barro, `nivel` zombis.
  */

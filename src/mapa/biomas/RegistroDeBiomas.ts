@@ -1,7 +1,7 @@
 import { DatosBioma } from '../../datos/esquemas/biomas';
 
 /**
- * Los biomas de `biomas.json`, por id y en orden (la prioridad), congelados (spec `specs/archivo/biomas.md`, BIOD-3). Los carga
+ * Los biomas de `biomas.json`, por id y en orden (la prioridad), congelados (spec `specs/archivo/29-biomas.md`, BIOD-3). Los carga
  * `Definiciones.recargar`. No depende de nada más que de los tipos de los datos, para que `Definiciones` lo importe sin
  * ciclos (qué bioma tiene cada lugar está en `biomas.ts`).
  */

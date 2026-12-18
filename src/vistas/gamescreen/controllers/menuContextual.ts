@@ -23,8 +23,8 @@ import { IdComando, teclaVisible, teclasDe } from './teclas';
 
 /**
  * Lo que se puede elegir en el menú: una acción de la lógica o `recogerParte`, que no es una acción: abre el selector
- * de cantidad para recoger parte de una pila (PILI-4 de `specs/archivo/pilas-de-items.md`); o buscar algo del tile en la
- * enciclopedia (`buscar:<categoria>:<id>`, ENCV-5 de `specs/archivo/ayuda-en-el-juego.md`).
+ * de cantidad para recoger parte de una pila (PILI-4 de `specs/archivo/05-pilas-de-items.md`); o buscar algo del tile en la
+ * enciclopedia (`buscar:<categoria>:<id>`, ENCV-5 de `specs/archivo/25-ayuda-en-el-juego.md`).
  */
 export type IdOpcionDelMenu = IdAccion | 'recogerParte' | 'elegirQueRecoger' | IdBuscar;
 
@@ -57,18 +57,18 @@ export function abrirMenuContextual(tile: Tile, punto?: PuntoEnElMapa): void {
 
 /**
  * Las acciones por las que un tile cuenta para el comando interactuar: lo que se hace con puertas, mecanismos, santuarios (APHI-5
- * de `specs/archivo/aprender-hechizos.md`) y barreras que abre un hechizo (BMI-2 de `specs/archivo/barreras-magicas.md`).
+ * de `specs/archivo/35-aprender-hechizos.md`) y barreras que abre un hechizo (BMI-2 de `specs/archivo/37-barreras-magicas.md`).
  */
 const ACCIONES_DE_INTERACCION: ReadonlySet<IdAccion> = new Set<IdAccion>([
 	'abrir', 'cerrar', 'abrirConLlave', 'cerrarConLlave', 'destrabar', 'forzarCerradura', 'forzarConPalanca', 'romper', 'accionar', 'meditar',
 	'lanzarSobre',
-	// Montar, desmontar y el carro (MONI-1 de `specs/archivo/monturas-y-carros.md`).
+	// Montar, desmontar y el carro (MONI-1 de `specs/archivo/43-monturas-y-carros.md`).
 	'montar', 'desmontar', 'engancharCarro', 'soltarCarro',
 ]);
 
 /**
  * Los tiles que el jugador ve, el suyo y los de al lado, con algo para hacer con el comando interactuar (BARI-2 de
- * `specs/archivo/cerraduras-y-barreras.md`): abrir, cerrar, abrir o cerrar con llave, destrabar, forzar, romper, accionar. Cuentan
+ * `specs/archivo/20-cerraduras-y-barreras.md`): abrir, cerrar, abrir o cerrar con llave, destrabar, forzar, romper, accionar. Cuentan
  * también los que solo tienen acciones bloqueadas: el menú dice por qué.
  */
 export function tilesParaInteractuar(jugador: Entidad): Tile[] {
@@ -108,7 +108,7 @@ export function tituloDelMenu(posicion: PosicionLocal): string {
  * Las opciones del menú, en el orden de `accionesPosibles`. Con la partida terminada, todas deshabilitadas (MOUSE-4).
  * El id de cada opción es el de su acción. Si se puede recoger una pila de la que le entra más de una unidad, después
  * de recoger va `recogerParte`. Al final, sin tecla propia y también con la partida terminada, `Look up …` por cada cosa
- * del tile, si lo ve (ENCV-5 de `specs/archivo/ayuda-en-el-juego.md`).
+ * del tile, si lo ve (ENCV-5 de `specs/archivo/25-ayuda-en-el-juego.md`).
  */
 export function opcionesDelMenu(posicion: PosicionLocal): Opcion[] {
 	const tile = Mapa.obtenerTile(posicion);
@@ -126,7 +126,7 @@ function opcionesDeAcciones(tile: Tile): Opcion[] {
 			texto: accion.texto,
 			teclas: comando ? teclasDe(comando) : undefined,
 			motivo: terminada ? PARTIDA_TERMINADA : accion.motivo,
-			// Lo que pasa si se hace (atacar a un neutral, ALDI-5 de `specs/archivo/aldeas-npc-y-comercio.md`): pide confirmación.
+			// Lo que pasa si se hace (atacar a un neutral, ALDI-5 de `specs/archivo/32-aldeas-npc-y-comercio.md`): pide confirmación.
 			...(accion.aviso && !terminada ? { detalle: [accion.aviso] } : {}),
 		};
 		if (accion.id !== 'recoger' || accion.motivo) return [opcion];
@@ -134,7 +134,7 @@ function opcionesDeAcciones(tile: Tile): Opcion[] {
 		if (pilaParaRecogerParte(posicion)) {
 			opciones.push({ id: 'recogerParte', texto: 'Pick up some…', motivo: terminada ? PARTIDA_TERMINADA : undefined });
 		}
-		// Con varios items, elegir cuál en la pantalla de los contenedores (CTI-1 de `specs/archivo/contenedores.md`).
+		// Con varios items, elegir cuál en la pantalla de los contenedores (CTI-1 de `specs/archivo/24-contenedores.md`).
 		if (tile.itemsVisibles.length > 1) {
 			opciones.push({ id: 'elegirQueRecoger', texto: 'Choose what to pick up…', teclas: teclasDe('transferir'), motivo: terminada ? PARTIDA_TERMINADA : undefined });
 		}
@@ -157,7 +157,7 @@ export function elegirDelMenu(posicion: PosicionLocal, id: IdOpcionDelMenu): voi
 		if (!EventManager.partidaTerminada()) mirar(posicion);
 		return;
 	}
-	// Un modo, no una acción: no corta el camino ni la actividad (SIGI-1 de `specs/archivo/sigilo.md`).
+	// Un modo, no una acción: no corta el camino ni la actividad (SIGI-1 de `specs/archivo/39-sigilo.md`).
 	if (id === 'sigilo') {
 		alternarSigilo();
 		return;

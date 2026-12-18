@@ -15,7 +15,7 @@ type Props = {
 };
 
 /**
- * La pestaña de los atributos de la pantalla de creación (CRI-2 de `specs/archivo/creacion-de-personaje.md`): una fila por atributo con su
+ * La pestaña de los atributos de la pantalla de creación (CRI-2 de `specs/archivo/28-creacion-de-personaje.md`): una fila por atributo con su
  * valor elegido (sin la raza), lo que cuesta, lo que hace y botones `−` y `+`, deshabilitados con el motivo. Con el teclado,
  * arriba y abajo eligen la fila e izquierda y derecha (o `-` y `+`) lo bajan y lo suben; si no se puede, el motivo se ve
  * debajo.
@@ -73,7 +73,7 @@ export default function RepartoDeAtributos({ eleccion, alCambiar }: Props): Reac
 						role="option"
 						aria-selected={ i === resaltada }
 						className={ 'opcion atributo' + (i === resaltada ? ' resaltada' : '') }
-						onMouseEnter={ () => resaltar(i) }
+						onClick={ () => resaltar(i) }
 					>
 						<button
 							className="atributo-boton"

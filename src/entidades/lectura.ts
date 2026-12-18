@@ -11,7 +11,7 @@ import { RegistroDeHechizos } from './magia/RegistroDeHechizos';
 import { Stats } from './stats/stats';
 
 /**
- * Leer (spec `specs/archivo/aprender-recetas.md`, punto 3, y `specs/archivo/aprender-hechizos.md`, punto 2): un item con `lecturaComp` (un libro,
+ * Leer (spec `specs/archivo/22-aprender-recetas.md`, punto 3, y `specs/archivo/35-aprender-hechizos.md`, punto 2): un item con `lecturaComp` (un libro,
  * un patrón, un grimorio) enseña sus recetas y sus hechizos, y un pergamino se estudia para aprender su hechizo (y se deshace). Es
  * la actividad `leer` (`actividades/leer.ts`), que pide luz y, si no es `soloDibujos`, saber leer (el flag `LEE`).
  */

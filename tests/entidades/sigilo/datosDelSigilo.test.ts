@@ -9,7 +9,7 @@ import { EventManager } from '../../../src/utils/event-manager/eventManager';
 import RNG from '../../../src/utils/RNG/RNG';
 import { vistaDelPersonaje } from '../../../src/vistas/gamescreen/utils/describirPersonaje';
 
-/** Los datos del sigilo (spec `specs/archivo/sigilo.md`, punto 1): los stats `sigilo` y `percepcion` y la skill. */
+/** Los datos del sigilo (spec `specs/archivo/39-sigilo.md`, punto 1): los stats `sigilo` y `percepcion` y la skill. */
 
 let jugador: Actor;
 

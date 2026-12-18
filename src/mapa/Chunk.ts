@@ -26,7 +26,7 @@ export default class Chunk {
 
 	/**
 	 * Si a un tile le cambió el terreno, la feature o los items desde que se generó (EST-3 de
-	 * `specs/archivo/guardar-y-cargar.md`). Solo dice que puede tener diferencias con lo que genera la semilla: el guardado las
+	 * `specs/archivo/08-guardar-y-cargar.md`). Solo dice que puede tener diferencias con lo que genera la semilla: el guardado las
 	 * compara (un cambio deshecho no deja ninguna). Mover actores no lo marca.
 	 */
 	public get modificado (): boolean {

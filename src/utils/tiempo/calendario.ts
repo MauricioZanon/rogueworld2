@@ -2,7 +2,7 @@ import { ESTACIONES, Estacion } from '../../datos/esquemas/biomas';
 import { Tiempo } from './Tiempo';
 
 /**
- * El calendario del juego (spec `specs/archivo/clima-y-temperatura.md`, punto 1): cuatro estaciones de `DIAS_POR_ESTACION` días, empezando
+ * El calendario del juego (spec `specs/archivo/31-clima-y-temperatura.md`, punto 1): cuatro estaciones de `DIAS_POR_ESTACION` días, empezando
  * por la primavera. La partida empieza a mediodía del día `DIA_INICIAL + 1` de la primavera del año 1. Todo se deduce del
  * reloj (`Tiempo.obtenerTranscurrido`): no hay nada que guardar.
  */

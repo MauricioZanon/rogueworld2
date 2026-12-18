@@ -1,7 +1,7 @@
 import Actor from '../../src/entidades/Actor';
 import { Efectos } from '../../src/entidades/efectos/Efectos';
 import {
-	CATEGORIAS_DE_LA_ENCICLOPEDIA, anotar, anotarLoVisible, conoce,
+	CATEGORIAS_DE_LA_ENCICLOPEDIA, PESTAÑAS_DE_LA_ENCICLOPEDIA, anotar, anotarLoVisible, conoce, esCategoriaQueSeAnota
 } from '../../src/entidades/enciclopedia/conocimiento';
 import EntidadFactory from '../../src/entidades/EntidadFactory';
 import { deserializar, serializar } from '../../src/entidades/serializacion';
@@ -15,7 +15,7 @@ import { useStore } from '../../src/store/store';
 import { conTodoIluminado } from '../luzDePrueba';
 import { actorEn, excavarArea, levantarPared, tile } from './AI-states/mapaDePrueba';
 
-/** Lo que conoce el personaje (spec `specs/archivo/ayuda-en-el-juego.md`, sección 2). */
+/** Lo que conoce el personaje (spec `specs/archivo/25-ayuda-en-el-juego.md`, sección 2). */
 
 conTodoIluminado();
 
@@ -32,7 +32,13 @@ beforeEach(() => {
 describe('anotar y conoce (ENCC-1)', () => {
 
 	test('las categorías | en el orden de las pestañas', () => {
-		expect(CATEGORIAS_DE_LA_ENCICLOPEDIA).toEqual(['criaturas', 'items', 'efectos', 'lugares']);
+		expect(CATEGORIAS_DE_LA_ENCICLOPEDIA).toEqual(['criaturas', 'items', 'efectos', 'terrenos']);
+	});
+
+	test('las pestañas | las categorías y, al final, las locaciones, que no se anotan', () => {
+		expect(PESTAÑAS_DE_LA_ENCICLOPEDIA).toEqual(['criaturas', 'items', 'efectos', 'terrenos', 'locaciones']);
+		expect(esCategoriaQueSeAnota('terrenos')).toBe(true);
+		expect(esCategoriaQueSeAnota('locaciones')).toBe(false);
 	});
 
 	test('anotar | lo conoce; anotarlo otra vez no cambia nada', () => {
@@ -79,9 +85,9 @@ describe('lo que ve el jugador (ENCC-2)', () => {
 		calcularFOV(jugador);
 
 		expect(conoce(jugador, 'items', 'branch')).toBe(true);
-		expect(conoce(jugador, 'lugares', 'campfire')).toBe(true);
-		expect(conoce(jugador, 'lugares', 'dirt_floor')).toBe(true);
-		expect(conoce(jugador, 'lugares', 'dirt_wall')).toBe(true);
+		expect(conoce(jugador, 'terrenos', 'campfire')).toBe(true);
+		expect(conoce(jugador, 'terrenos', 'dirt_floor')).toBe(true);
+		expect(conoce(jugador, 'terrenos', 'dirt_wall')).toBe(true);
 	});
 
 	test('lo de adentro de un cofre | no se ve', () => {
@@ -90,7 +96,7 @@ describe('lo que ve el jugador (ENCC-2)', () => {
 
 		calcularFOV(jugador);
 
-		expect(conoce(jugador, 'lugares', 'wooden_chest')).toBe(true);
+		expect(conoce(jugador, 'terrenos', 'wooden_chest')).toBe(true);
 		expect(conoce(jugador, 'items', 'branch')).toBe(false);
 	});
 
@@ -219,6 +225,15 @@ describe('guardar y cargar (ENCC-5)', () => {
 		expect(cargado.enciclopedia.items.size).toBe(0);
 		expect(avisos).toHaveBeenCalledWith(expect.stringContaining('dragon_que_no_existe'));
 		expect(avisos).toHaveBeenCalledWith(expect.stringContaining('efecto_viejo'));
+	});
+
+	test('una partida guardada con los terrenos en lugares (su nombre de antes) | los carga en terrenos', () => {
+		const datos = { ...serializar(jugador), enciclopedia: { lugares: ['dirt_floor', 'campfire'] } };
+
+		const cargado = deserializar(datos);
+
+		expect([...cargado.enciclopedia.terrenos]).toEqual(['dirt_floor', 'campfire']);
+		expect(serializar(cargado).enciclopedia).toEqual({ terrenos: ['dirt_floor', 'campfire'] });
 	});
 
 	test('una partida guardada sin enciclopedia | carga con la enciclopedia vacía', () => {

@@ -15,7 +15,7 @@ const ANCHO_DE_LA_CAMARA = 7;
 const ALTO_DE_LA_CAMARA = 2;
 
 /**
- * Una bóveda arcana (MAGL-1 y MAGL-2 de `specs/archivo/contenido-magico.md`): la locación que combina las barreras. En la superficie, un
+ * Una bóveda arcana (MAGL-1 y MAGL-2 de `specs/archivo/38-contenido-magico.md`): la locación que combina las barreras. En la superficie, un
  * edificio de ladrillo de 5 × 5 cerrado por una puerta sellada al sur, con la escalera en el medio. Abajo, a oscuras, un vestíbulo
  * con la subida y, hacia el este, un pasillo cerrado por dos tiles de roca viva, un pasaje inundado de 6 tiles y la cámara: el
  * nigromante, `nivel − 2` esqueletos (al menos uno) y un cofre con botín de un nivel más y un objeto mágico. Todo entre paredes de

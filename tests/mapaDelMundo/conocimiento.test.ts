@@ -12,7 +12,7 @@ import { obtenerGlobal, obtenerLocal } from '../../src/mapa/Posicion';
 import { EventManager } from '../../src/utils/event-manager/eventManager';
 import RNG from '../../src/utils/RNG/RNG';
 
-/** Lo que el jugador conoce del mundo y sus notas (spec `specs/archivo/mapa-del-mundo.md`, puntos 2 y 3). */
+/** Lo que el jugador conoce del mundo y sus notas (spec `specs/archivo/33-mapa-del-mundo.md`, puntos 2 y 3). */
 
 let jugador: Actor;
 

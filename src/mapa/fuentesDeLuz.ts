@@ -9,7 +9,7 @@ import type Tile from './Tile';
 export const RADIO_MAXIMO_DE_LUZ = 10;
 
 /**
- * Dónde hay luz en el mundo (spec `specs/archivo/luz-y-fuego.md`, LUZ-2), para no recorrer los tiles buscándola: los tiles con una
+ * Dónde hay luz en el mundo (spec `specs/archivo/16-luz-y-fuego.md`, LUZ-2), para no recorrer los tiles buscándola: los tiles con una
  * feature que da luz (la fogata, el fuego), por chunk, y los actores que llevan una luz encendida. Los tiles se
  * registran solos (el setter de `Tile.feature`); los portadores, con `actualizarPortador` (ver `entidades/luces.ts`).
  *

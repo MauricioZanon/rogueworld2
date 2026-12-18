@@ -24,7 +24,7 @@ import { conTodoIluminado } from '../luzDePrueba';
 
 conTodoIluminado();
 
-/** Las barreras mágicas en la interfaz (spec `specs/archivo/barreras-magicas.md`, punto 6). En `z = 1`. */
+/** Las barreras mágicas en la interfaz (spec `specs/archivo/37-barreras-magicas.md`, punto 6). En `z = 1`. */
 
 function tile(x: number, y: number): Tile {
 	return Mapa.obtenerTile(obtenerLocal({ x, y, z: 1 }));

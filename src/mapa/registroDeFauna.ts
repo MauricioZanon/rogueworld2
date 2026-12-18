@@ -1,7 +1,7 @@
 import { ChunkPos, toString } from './Posicion';
 
 /**
- * Los chunks de la superficie que ya tienen su fauna (spec `specs/archivo/fauna-y-caza.md`, FAUM-2), en el orden en que se
+ * Los chunks de la superficie que ya tienen su fauna (spec `specs/archivo/18-fauna-y-caza.md`, FAUM-2), en el orden en que se
  * poblaron: no se vuelven a poblar, ni al cargar la partida. Solo guarda el estado: la lógica está en
  * `mapa/fauna/Fauna.ts`. Sin dependencias, para que `Mapa.reiniciar` lo vacíe sin ciclos.
  */

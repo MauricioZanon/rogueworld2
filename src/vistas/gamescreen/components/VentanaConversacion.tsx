@@ -9,7 +9,7 @@ import {
 type Props = { posicion: PosicionLocal; respuesta?: string };
 
 /**
- * La conversación con un NPC (ALDI-2 de `specs/archivo/aldeas-npc-y-comercio.md`): su nombre, lo que dice (el saludo o la respuesta a lo
+ * La conversación con un NPC (ALDI-2 de `specs/archivo/32-aldeas-npc-y-comercio.md`): su nombre, lo que dice (el saludo o la respuesta a lo
  * último que se le preguntó) y las opciones: comerciar, aprender, preguntar por novedades y despedirse.
  */
 export default function VentanaConversacion({ posicion, respuesta }: Props): React.JSX.Element {

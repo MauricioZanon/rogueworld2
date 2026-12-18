@@ -14,7 +14,7 @@ import { EventManager } from '../../src/utils/event-manager/eventManager';
 import { Eventos } from '../../src/utils/eventos/Eventos';
 import RNG from '../../src/utils/RNG/RNG';
 
-/** Las locaciones detrás de las barreras (spec `specs/archivo/barreras-magicas.md`, punto 5). */
+/** Las locaciones detrás de las barreras (spec `specs/archivo/37-barreras-magicas.md`, punto 5). */
 
 const CENTRO: PosicionLocal = { cx: 40, cy: 40, cz: 0, tx: 12, ty: 12 };
 const SEMILLAS = ['b1', 'b2', 'b3', 'b4', 'b5'];

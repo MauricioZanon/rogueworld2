@@ -12,7 +12,7 @@ import { Skills } from './skills/Skills';
 import { Stats } from './stats/stats';
 
 /**
- * Los maestros (spec `specs/archivo/aldeas-npc-y-comercio.md`, punto 5): qué enseña cada uno, cuánto cobra y por qué no se puede aprender algo.
+ * Los maestros (spec `specs/archivo/32-aldeas-npc-y-comercio.md`, punto 5): qué enseña cada uno, cuánto cobra y por qué no se puede aprender algo.
  * Una receta se aprende en el acto; una skill, con una lección (la actividad `leccion`), un nivel por vez. Sin dependencias de
  * `Acciones`: la usan las acciones (`acciones/Ensenar.ts`) y la vista.
  */
@@ -32,7 +32,7 @@ export function precioDeReceta(receta: DatosReceta): number {
 }
 
 /**
- * Lo que cobra un maestro por un hechizo (MAEH-2 de `specs/archivo/aprender-hechizos.md`): 20 + 2 por su dificultad + 15 por el nivel de la
+ * Lo que cobra un maestro por un hechizo (MAEH-2 de `specs/archivo/35-aprender-hechizos.md`): 20 + 2 por su dificultad + 15 por el nivel de la
  * escuela que pide.
  */
 export function precioDeHechizo(hechizo: DatosHechizo): number {

@@ -21,14 +21,14 @@ export default class Item {
 	public readonly idInstancia: number;
 	private _cantidad: number;
 	/**
-	 * Un item de luz (`luzComp`, spec `specs/archivo/luz-y-fuego.md`, ANT-1): si está encendido y cuánto combustible le queda, en ms
+	 * Un item de luz (`luzComp`, spec `specs/archivo/16-luz-y-fuego.md`, ANT-1): si está encendido y cuánto combustible le queda, en ms
 	 * de juego (empieza lleno). Estado de la instancia: los cambian `luces.ts` y las acciones de encender, apagar y
 	 * recargar. Sin `luzComp`, `false` y 0.
 	 */
 	public encendida = false;
 	public restante = 0;
 	/**
-	 * Un item perecedero (spec `specs/archivo/heridas-y-enfermedades.md`, POD-1): cuándo se pudre, en ms del reloj de la partida
+	 * Un item perecedero (spec `specs/archivo/19-heridas-y-enfermedades.md`, POD-1): cuándo se pudre, en ms del reloj de la partida
 	 * (`Tiempo.obtenerTranscurrido`). Estado de la instancia, que se guarda. Sin `perecedero`, `undefined`.
 	 */
 	public vence: number | undefined;
@@ -164,8 +164,8 @@ export default class Item {
 
 	/**
 	 * El nombre visible para esa cantidad: el nombre para 1 y `<cantidad> <plural>` para más (`5 arrows`). Una luz dice
-	 * su estado (LUZI-5 de `specs/archivo/luz-y-fuego.md`): `torch (lit, 52 min)`, `lantern (empty)`, `torch (52 min)`; uno
-	 * podrido, que lo está (HERI-5 de `specs/archivo/heridas-y-enfermedades.md`): `bread (rotten)`.
+	 * su estado (LUZI-5 de `specs/archivo/16-luz-y-fuego.md`): `torch (lit, 52 min)`, `lantern (empty)`, `torch (52 min)`; uno
+	 * podrido, que lo está (HERI-5 de `specs/archivo/19-heridas-y-enfermedades.md`): `bread (rotten)`.
 	 */
 	public nombreConCantidad(cantidad = this._cantidad): string {
 		const { nombre, plural } = this.nombreComp;
@@ -187,7 +187,7 @@ export default class Item {
 
 	/**
 	 * Si `otro` se puede juntar con este: otra instancia, apilable, de la misma definición y, si es perecedera, las dos
-	 * podridas o las dos no (POD-2 de `specs/archivo/heridas-y-enfermedades.md`).
+	 * podridas o las dos no (POD-2 de `specs/archivo/19-heridas-y-enfermedades.md`).
 	 */
 	public apilaCon(otro: Item): boolean {
 		return otro !== this && this.apilable && otro.idDefinicion === this.idDefinicion && otro.podrido === this.podrido;

@@ -23,6 +23,14 @@ import { Stats } from '../../src/entidades/stats/stats';
 import { conTodoIluminado } from '../luzDePrueba';
 import { yaLoDescubrio } from '../sigiloDePrueba';
 
+/** Resalta la opción con las flechas (pasar el mouse no resalta, y un clic la elige). */
+function resaltarConFlechas(opcion: HTMLElement): void {
+	for (let i = 0; i < 50 && opcion.getAttribute('aria-selected') !== 'true'; i++) {
+		fireEvent.keyDown(window, { key: 'ArrowDown' });
+	}
+	expect(opcion).toHaveAttribute('aria-selected', 'true');
+}
+
 conTodoIluminado();
 
 /** En `z = 1` todo es pared salvo lo que se excava. */
@@ -222,7 +230,7 @@ describe('clic derecho: el menú contextual (MOUSE-2)', () => {
 
 		const atacar = within(menu()).getByRole('option', { name: /Attack/ });
 		expect(atacar).not.toHaveAttribute('aria-disabled');
-		fireEvent.mouseEnter(atacar);
+		resaltarConFlechas(atacar);
 		expect(menu()).toHaveTextContent('The villagers will turn hostile.');
 		expect(within(menu()).getByRole('option', { name: /^Look \(/ })).not.toHaveAttribute('aria-disabled');
 	});
@@ -348,7 +356,7 @@ describe('clic derecho: el menú contextual (MOUSE-2)', () => {
 		abrirMenu(1, 1);
 
 		const opciones = within(menu()).getAllByRole('option');
-		// Buscar en la enciclopedia solo muestra (ENCV-5 de `specs/archivo/ayuda-en-el-juego.md`): se puede también con la partida terminada.
+		// Buscar en la enciclopedia solo muestra (ENCV-5 de `specs/archivo/25-ayuda-en-el-juego.md`): se puede también con la partida terminada.
 		const buscar = opciones.filter((opcion) => opcion.textContent.startsWith('Look up'));
 		const acciones = opciones.filter((opcion) => !buscar.includes(opcion));
 		expect(acciones.length).toBeGreaterThan(0);

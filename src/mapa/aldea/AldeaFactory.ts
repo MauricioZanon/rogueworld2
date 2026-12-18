@@ -56,7 +56,7 @@ const MONEDAS_POR_NIVEL: Partial<Record<IdEntidad, number>> = { merchant: 40, bl
 const RAZAS: [string, number][] = [['human', 0.7], ['dwarf', 0.1], ['elf', 0.1], ['half_elf', 0.1]];
 
 /**
- * Una aldea (spec `specs/archivo/aldeas-npc-y-comercio.md`, ALD-2 y ALD-3): una plaza de tierra con un pozo y un brasero, tres casas al norte (la
+ * Una aldea (spec `specs/archivo/32-aldeas-npc-y-comercio.md`, ALD-2 y ALD-3): una plaza de tierra con un pozo y un brasero, tres casas al norte (la
  * tienda, la herrería y la casa del curandero) y tres al sur (el cuartel y dos casas), todas de madera con su puerta hacia la
  * plaza. Siete aldeanos (el mercader, el herrero, el curandero, dos guardias y dos aldeanos), cada uno con su cama (su hogar)
  * y su trabajo, su raza y un nombre de su raza. Con el nivel, el mercader lleva más mercadería y los que comercian, más monedas.

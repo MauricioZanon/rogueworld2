@@ -17,8 +17,8 @@ import { zonaParaElSidebar } from './describirZona';
 import { Consejos } from './consejos';
 
 /**
- * El bioma de la zona del jugador (BIOI-1 de `specs/archivo/biomas.md`) y la locación en la que está (LOCI-2 de
- * `specs/archivo/locaciones-procedurales.md`); solo escribe si cambió. Se calcula en cada frame: son tres valores de ruido y, con la caché de
+ * El bioma de la zona del jugador (BIOI-1 de `specs/archivo/29-biomas.md`) y la locación en la que está (LOCI-2 de
+ * `specs/archivo/30-locaciones-procedurales.md`); solo escribe si cambió. Se calcula en cada frame: son tres valores de ruido y, con la caché de
  * las regiones, nueve búsquedas en un mapa; depende también de la semilla (otra partida en la misma posición).
  */
 function sincronizarZona(): void {
@@ -68,7 +68,7 @@ export function sincronizarSidebar(): void {
 	if (momento !== estado.momentoDelDia) {
 		estado.setMomentoDelDia(momento);
 	}
-	// Al empezar cada turno del jugador, un consejo de primera vez, si hay (CONS-3 de `specs/archivo/ayuda-en-el-juego.md`).
+	// Al empezar cada turno del jugador, un consejo de primera vez, si hay (CONS-3 de `specs/archivo/25-ayuda-en-el-juego.md`).
 	Consejos.revisar(player);
 	if (EventManager.partidaTerminada() !== estado.partidaTerminada) {
 		estado.setPartidaTerminada(EventManager.partidaTerminada());
@@ -81,7 +81,7 @@ export function sincronizarSidebar(): void {
 }
 
 /**
- * El maná del jugador (HEZI-1 de `specs/archivo/mana-y-hechizos.md`), hacia abajo (se recupera con decimales), con el máximo y la recuperación
+ * El maná del jugador (HEZI-1 de `specs/archivo/34-mana-y-hechizos.md`), hacia abajo (se recupera con decimales), con el máximo y la recuperación
  * en la explicación.
  */
 function sincronizarMana(): void {
@@ -106,7 +106,7 @@ function sincronizarHechizos(): void {
 	}
 }
 
-/** Con qué ve el jugador (LUZI-6 de `specs/archivo/luz-y-fuego.md`): cambia con su luz, la hora y las fuentes cercanas. */
+/** Con qué ve el jugador (LUZI-6 de `specs/archivo/16-luz-y-fuego.md`): cambia con su luz, la hora y las fuentes cercanas. */
 function sincronizarLuz(): void {
 	const { player, luzJugador, setLuzJugador } = useStore.getState();
 	if (!player?.posicion) return;
@@ -116,7 +116,7 @@ function sincronizarLuz(): void {
 	}
 }
 
-/** El modo sigiloso y si está a la vista (SIGI-2 de `specs/archivo/sigilo.md`): cambian con el comando, la luz y el stat. */
+/** El modo sigiloso y si está a la vista (SIGI-2 de `specs/archivo/39-sigilo.md`): cambian con el comando, la luz y el stat. */
 function sincronizarSigilo(): void {
 	const { player, sigiloJugador, setSigiloJugador } = useStore.getState();
 	if (!player?.posicion || !player.statsComp) return;
@@ -126,7 +126,7 @@ function sincronizarSigilo(): void {
 	}
 }
 
-/** Lo que monta y el carro que arrastra (MONI-4 de `specs/archivo/monturas-y-carros.md`): cambian al montar, al enganchar y al llenar el carro. */
+/** Lo que monta y el carro que arrastra (MONI-4 de `specs/archivo/43-monturas-y-carros.md`): cambian al montar, al enganchar y al llenar el carro. */
 function sincronizarMontura(): void {
 	const { player, monturaJugador, setMonturaJugador } = useStore.getState();
 	if (!player?.posicion) return;
@@ -137,7 +137,7 @@ function sincronizarMontura(): void {
 }
 
 /**
- * La fecha, el tiempo y el abrigo del jugador (CLII-1 de `specs/archivo/clima-y-temperatura.md`): cambian con el reloj, el lugar, la ropa y
+ * La fecha, el tiempo y el abrigo del jugador (CLII-1 de `specs/archivo/31-clima-y-temperatura.md`): cambian con el reloj, el lugar, la ropa y
  * el fuego, pero el texto (con las temperaturas enteras) solo cada tanto.
  */
 function sincronizarClima(): void {

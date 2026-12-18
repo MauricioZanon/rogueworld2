@@ -5,7 +5,7 @@ import { RegistroDeEfectos } from './efectos/RegistroDeEfectos';
 import type Entidad from './Entidad';
 
 /**
- * La transitabilidad por actor (spec `specs/archivo/transitabilidad-por-actor.md`): qué terrenos pisa cada actor y qué terrenos son
+ * La transitabilidad por actor (spec `specs/archivo/36-transitabilidad-por-actor.md`): qué terrenos pisa cada actor y qué terrenos son
  * peligrosos para él. `INTRANSITABLE` sigue siendo lo que no se pisa en general (lo que mira la generación del mundo); un
  * terreno con `paso` deja pasar a quien cumple alguna de sus condiciones, y un actor con `movimientoComp.soloPor` (el pez)
  * solo pisa los terrenos con alguno de esos flags. Sin dependencias de `Acciones` ni de `Efectos` (las usan `Tile` y la IA):
@@ -14,7 +14,7 @@ import type Entidad from './Entidad';
 
 /**
  * Si el actor cumple la condición (TRA-1): tiene el flag (con los de su raza y sus traits) o el efecto, activo o concedido por lo que
- * tiene puesto (MAGI-2 de `specs/archivo/contenido-magico.md`).
+ * tiene puesto (MAGI-2 de `specs/archivo/38-contenido-magico.md`).
  */
 export function cumpleCondicion(actor: Entidad, condicion: DatosCondicion): boolean {
 	if ('flag' in condicion) return actor.flags.has(condicion.flag);
@@ -30,13 +30,13 @@ export function puedePisar(actor: Entidad, terreno: Entidad | null | undefined):
 	const soloPor = actor.movimientoComp?.soloPor;
 	if (soloPor && !soloPor.some((flag) => terreno.flags.has(flag))) return false;
 	if (!terreno.flags.has('INTRANSITABLE')) return true;
-	// Un `paso` sin condiciones (un sello, la roca viva) no deja pasar a nadie (BMS-1 de `specs/archivo/barreras-magicas.md`).
+	// Un `paso` sin condiciones (un sello, la roca viva) no deja pasar a nadie (BMS-1 de `specs/archivo/37-barreras-magicas.md`).
 	return !!terreno.paso?.con?.some((condicion) => cumpleCondicion(actor, condicion));
 }
 
 /**
  * Los peligros del terreno del tile para el actor (PELT-2): los suyos, sin los que el actor cumple alguna condición de `salvo`.
- * Primero los dañinos, que son los que se confirman (AGU-3 de `specs/archivo/variantes-de-locaciones.md`).
+ * Primero los dañinos, que son los que se confirman (AGU-3 de `specs/archivo/47-variantes-de-locaciones.md`).
  */
 export function peligrosPara(actor: Entidad, tile: Tile): DatosPeligro[] {
 	const peligros = [tile.terreno?.peligro ?? []].flat()
@@ -51,7 +51,7 @@ export function peligroPara(actor: Entidad, tile: Tile): DatosPeligro | undefine
 
 /**
  * Si el peligro daña: su efecto, o alguno en el que evoluciona (`alVencer`), tiene daño periódico (como la quemadura, o la fiebre
- * del pantano, que se vuelve podredumbre: BMP-3 de `specs/archivo/barreras-magicas.md`). Mojarse, no.
+ * del pantano, que se vuelve podredumbre: BMP-3 de `specs/archivo/37-barreras-magicas.md`). Mojarse, no.
  */
 export function esDañino(peligro: DatosPeligro): boolean {
 	const vistos = new Set<string>();
@@ -63,7 +63,7 @@ export function esDañino(peligro: DatosPeligro): boolean {
 }
 
 /**
- * Si el terreno del tile daña al actor (AGU-5 de `specs/archivo/variantes-de-locaciones.md`): a diferencia del fuego, no se apaga ni se mueve, así que los
+ * Si el terreno del tile daña al actor (AGU-5 de `specs/archivo/47-variantes-de-locaciones.md`): a diferencia del fuego, no se apaga ni se mueve, así que los
  * caminos lo evitan también donde el actor lo recuerda y no lo está viendo.
  */
 export function terrenoDañino(actor: Entidad, tile: Tile): boolean {

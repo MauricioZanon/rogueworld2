@@ -23,7 +23,7 @@ const NOMBRE_DEL_TIPO: Record<Tipo.TERRENO | Tipo.FEATURE | Tipo.ACTOR | Tipo.IT
 };
 
 /**
- * Valida los biomas (`esquemaBioma`, spec `specs/archivo/biomas.md`, BIOD-2): cada uno con su esquema, que los ids no se repitan, que haya
+ * Valida los biomas (`esquemaBioma`, spec `specs/archivo/29-biomas.md`, BIOD-2): cada uno con su esquema, que los ids no se repitan, que haya
  * al menos uno (si hay archivos de biomas), que solo el último acepte todo (sin `clima`), que las capas y los recursos nombren terrenos, features e items
  * existentes (los recursos, de terrenos de las capas; los items, apilables si pueden ser más de uno y no perecederos), que las especies sean actores y que `cercaDe` nombre un bioma anterior
  * sin `cercaDe` (y que no lo tenga el último, que acepta todo). No lanza errores: los devuelve para

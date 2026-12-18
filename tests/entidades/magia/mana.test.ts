@@ -7,7 +7,7 @@ import { Stats } from '../../../src/entidades/stats/stats';
 import Mapa from '../../../src/mapa/Mapa';
 import { EventManager } from '../../../src/utils/event-manager/eventManager';
 
-/** El maná (spec `specs/archivo/mana-y-hechizos.md`, punto 1). */
+/** El maná (spec `specs/archivo/34-mana-y-hechizos.md`, punto 1). */
 
 const MINUTO = 60_000;
 

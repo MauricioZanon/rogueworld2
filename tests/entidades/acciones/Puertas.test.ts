@@ -101,7 +101,7 @@ describe('abrir y cerrar (PUERTA-4, PUERTA-5)', () => {
 		expect(x(goblin)).toBe(6);
 	});
 
-	test('un zombi hace bump contra la puerta cerrada | no la abre: la golpea (spec `specs/archivo/cerraduras-y-barreras.md`, IAB-3)', () => {
+	test('un zombi hace bump contra la puerta cerrada | no la abre: la golpea (spec `specs/archivo/20-cerraduras-y-barreras.md`, IAB-3)', () => {
 		const zombi = crearEn('zombie', 6, 3);
 		// Un golpe que no la rompe: la chance es de un golpe en decenas.
 		jest.spyOn(RNG, 'getRandom').mockReturnValueOnce(0.99);

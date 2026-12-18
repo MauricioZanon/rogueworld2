@@ -16,7 +16,7 @@ import { Eventos, EventosDeJuego } from '../../src/utils/eventos/Eventos';
 import RNG from '../../src/utils/RNG/RNG';
 import { dadosFijos } from '../dadosFijos';
 
-/** Las heridas en combate (spec `specs/archivo/heridas-y-enfermedades.md`, punto 2). */
+/** Las heridas en combate (spec `specs/archivo/19-heridas-y-enfermedades.md`, punto 2). */
 
 const SEGUNDO = 1000;
 const MINUTO = 60 * SEGUNDO;

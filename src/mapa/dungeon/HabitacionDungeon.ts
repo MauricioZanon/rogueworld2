@@ -7,7 +7,7 @@ import { Planta, Punto } from './planta';
 /** Los tiles de una planta en el mapa. */
 export type TilesDeHabitacion = { pisos: Tile[], macizos: Tile[], paredes: Tile[] };
 
-/** Una habitación del dungeon (spec `specs/archivo/variantes-de-locaciones.md`, FOR-7): al crearla, pone sus pisos y paredes en el mapa. */
+/** Una habitación del dungeon (spec `specs/archivo/47-variantes-de-locaciones.md`, FOR-7): al crearla, pone sus pisos y paredes en el mapa. */
 export default class HabitacionDungeon {
 	/** Los pisos, sin las paredes ni los macizos. */
 	public readonly pisos: ReadonlySet<Tile>;

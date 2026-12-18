@@ -10,7 +10,7 @@ import { MensajeConsola } from './MensajeConsola';
  */
 export function escucharActividades(): () => void {
 	const dejarDeEscucharTerminada = Eventos.suscribir('actividadTerminada', ({ actor, actividad }) => {
-		// Comer y beber ya avisan con el mensaje de `usar` (NECI-5 de `specs/archivo/necesidades.md`).
+		// Comer y beber ya avisan con el mensaje de `usar` (NECI-5 de `specs/archivo/15-necesidades.md`).
 		if (!actividad.silenciosaAlTerminar) avisarAlJugador(actor, `You finish ${ actividad.gerundio.toLowerCase() }.`);
 	});
 	const dejarDeEscucharInterrumpida = Eventos.suscribir('actividadInterrumpida', ({ actor, actividad, motivo, porElJugador }) => {

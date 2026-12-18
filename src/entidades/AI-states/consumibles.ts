@@ -5,7 +5,7 @@ import type Item from '../Item';
 import { Stats } from '../stats/stats';
 
 /**
- * Qué items usa la IA para curarse o curar a un aliado (HUI-5 de `specs/archivo/ia-ampliada.md`). Sin dependencias de `Acciones`:
+ * Qué items usa la IA para curarse o curar a un aliado (HUI-5 de `specs/archivo/14-ia-ampliada.md`). Sin dependencias de `Acciones`:
  * decide, no actúa.
  */
 

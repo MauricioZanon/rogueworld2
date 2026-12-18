@@ -17,9 +17,9 @@ import { Skills } from './skills/Skills';
 import { Stats } from './stats/stats';
 
 /**
- * Recolectar (spec `specs/archivo/herramientas-y-recoleccion.md`, punto 2): sacar de un terreno o una feature lo que da (talar un árbol,
+ * Recolectar (spec `specs/archivo/17-herramientas-y-recoleccion.md`, punto 2): sacar de un terreno o una feature lo que da (talar un árbol,
  * juntar bayas, minar una pared), con la herramienta que pide; también de un item del tile (carnear un cadáver, spec
- * `specs/archivo/fauna-y-caza.md`, punto 2). El tiempo lo pasa la actividad `recolectar` (`actividades/recolectar.ts`); acá están
+ * `specs/archivo/18-fauna-y-caza.md`, punto 2). El tiempo lo pasa la actividad `recolectar` (`actividades/recolectar.ts`); acá están
  * las reglas y lo que pasa al terminar.
  */
 
@@ -41,7 +41,7 @@ const NADA = 'There\'s nothing to gather there.';
  * de esa definición que lo sea. `null` si no hay.
  */
 function itemRecolectable(tile: Tile, id?: string): Item | null {
-	// No se carnea adentro de un cofre (CTN-8 de `specs/archivo/contenedores.md`).
+	// No se carnea adentro de un cofre (CTN-8 de `specs/archivo/24-contenedores.md`).
 	const items = tile.itemsVisibles;
 	for (let i = items.length - 1; i >= 0; i--) {
 		const item = items[i];
@@ -124,7 +124,7 @@ export function puntosDePractica(recoleccion: DatosRecoleccion): number {
 export function completarRecoleccion(actor: Entidad, tile: Tile, parte: ParteDelTile, recurso?: string): Obtenido {
 	const definicion = definicionEn(tile, parte, recurso);
 	const { recoleccion } = definicion;
-	// Lo que sale de un cadáver se pudre cuando se pudría él (POD-5 de `specs/archivo/heridas-y-enfermedades.md`).
+	// Lo que sale de un cadáver se pudre cuando se pudría él (POD-5 de `specs/archivo/19-heridas-y-enfermedades.md`).
 	const vence = parte === 'item' ? itemRecolectable(tile, definicion.id)?.vence : undefined;
 	transformar(tile, parte, definicion);
 	// Si lo ve: una pared minada deja ver lo de atrás, y la memoria tiene que recordar el tile como quedó.
@@ -165,7 +165,7 @@ function dar(actor: Entidad, da: DatosItemRecolectado[], vence?: number): Obteni
 }
 
 /**
- * Le da al actor los items nuevos (REC-6; también lo crafteado, CRA-7 de `specs/archivo/recetas-y-crafteo.md`): a su inventario lo
+ * Le da al actor los items nuevos (REC-6; también lo crafteado, CRA-7 de `specs/archivo/21-recetas-y-crafteo.md`): a su inventario lo
  * que entra por peso, el resto a su tile, arriba de lo que hubiera. Devuelve cada parte con lo que recibió.
  */
 export function entregar(actor: Entidad, items: Item[]): Obtenido {

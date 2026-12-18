@@ -28,7 +28,7 @@ import { Tiempo } from '../../../src/utils/tiempo/Tiempo';
 import { conTodoIluminado } from '../../luzDePrueba';
 import { actorEn, excavarArea, tile } from '../AI-states/mapaDePrueba';
 
-/** Conocer y aprender hechizos (spec `specs/archivo/aprender-hechizos.md`, puntos 1 a 4). En `z = 1`, todo pared salvo lo excavado. */
+/** Conocer y aprender hechizos (spec `specs/archivo/35-aprender-hechizos.md`, puntos 1 a 4). En `z = 1`, todo pared salvo lo excavado. */
 
 conTodoIluminado();
 
@@ -238,7 +238,7 @@ describe('guardar y cargar (CONH-8)', () => {
 
 describe('leer grimorios y estudiar pergaminos (punto 2)', () => {
 
-	// Calor interior, desde las barreras mágicas (BMC-3 de `specs/archivo/barreras-magicas.md`).
+	// Calor interior, desde las barreras mágicas (BMC-3 de `specs/archivo/37-barreras-magicas.md`).
 	test('el grimorio de los elementos | enseña luz, chispa, dardo de fuego y calor interior, no la ráfaga; queda; con elementos 1, la enseña', () => {
 		const grimorio = darle('tome_of_the_elements');
 		const eventos = escuchar('aprenderHechizos');

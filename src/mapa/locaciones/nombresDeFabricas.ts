@@ -1,5 +1,5 @@
 /**
- * Los nombres de las fábricas de locaciones (spec `specs/archivo/locaciones-procedurales.md`, LOCD-1): el campo `fabrica` de
+ * Los nombres de las fábricas de locaciones (spec `specs/archivo/30-locaciones-procedurales.md`, LOCD-1): el campo `fabrica` de
  * `locaciones.json` tiene que ser uno de ellos. Sin dependencias, para que el esquema de los datos lo importe sin ciclos;
  * qué construye cada una está en `fabricas.ts` (un test verifica que coincidan).
  */
@@ -8,7 +8,7 @@ export const FABRICAS_DE_LOCACIONES = ['cueva', 'dungeon', 'cementerio', 'granja
 export type NombreDeFabrica = typeof FABRICAS_DE_LOCACIONES[number];
 
 /**
- * Las que admiten `variantes`, `cambios` y `habitantes` (spec `specs/archivo/variantes-de-locaciones.md`, VARD-2): las subterráneas, que devuelven
+ * Las que admiten `variantes`, `cambios` y `habitantes` (spec `specs/archivo/47-variantes-de-locaciones.md`, VARD-2): las subterráneas, que devuelven
  * su `Estructura`.
  */
 export const FABRICAS_CON_VARIANTES: readonly NombreDeFabrica[] = ['cueva', 'dungeon', 'cementerio', 'mina'];

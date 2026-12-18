@@ -26,7 +26,7 @@ beforeEach(() => {
 	EventManager.reiniciar();
 	Eventos.reiniciar();
 	jugador = EntidadFactory.crearEntidad('player');
-	// Ya descubrió al jugador: sus golpes no son a traición (spec `specs/archivo/sigilo.md`).
+	// Ya descubrió al jugador: sus golpes no son a traición (spec `specs/archivo/39-sigilo.md`).
 	goblin = yaLoDescubrio(EntidadFactory.crearEntidad('goblin'));
 });
 

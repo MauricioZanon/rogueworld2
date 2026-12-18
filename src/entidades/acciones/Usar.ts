@@ -10,12 +10,12 @@ import { Necesidades } from '../necesidades/Necesidades';
 import { Stats } from '../stats/stats';
 
 /**
- * Por qué el actor no puede usar ahora el item en el objetivo (spec `specs/archivo/usar-items.md`, USOA-1; con otro objetivo,
- * HUI-7 de `specs/archivo/ia-ampliada.md`), en una frase para el jugador, o `undefined` si puede: el item tiene que tener `usoComp` y
+ * Por qué el actor no puede usar ahora el item en el objetivo (spec `specs/archivo/11-usar-items.md`, USOA-1; con otro objetivo,
+ * HUI-7 de `specs/archivo/14-ia-ampliada.md`), en una frase para el jugador, o `undefined` si puede: el item tiene que tener `usoComp` y
  * estar en su inventario, el objetivo (por defecto, él mismo) tiene que estar adyacente, y el item le tiene que hacer
  * algo. Uno que aplica un efecto que no es perjudicial siempre le hace algo (renueva la duración); uno que solo cura, quita
  * efectos, alivia necesidades o aplica efectos perjudiciales (un remedio que frena una enfermedad, como el tónico amargo: BMP-6
- * de `specs/archivo/barreras-magicas.md`), no si el objetivo tiene la vida llena, no tiene ninguno de esos efectos y no tiene esas
+ * de `specs/archivo/37-barreras-magicas.md`), no si el objetivo tiene la vida llena, no tiene ninguno de esos efectos y no tiene esas
  * necesidades (o las tiene en 0) (`It wouldn't do anything: you're already at full health.`, `... you aren't thirsty.`; COM-1).
  */
 export function motivoParaNoUsar(actor: Entidad, item: Item, objetivo: Entidad = actor): string | undefined {
@@ -78,7 +78,7 @@ export function consumir(actor: Entidad, item: Item, objetivo: Entidad = actor):
 		curado = Math.min(uso.curacion, vidaQueFalta(objetivo));
 		objetivo.statsComp.salud.actual += curado;
 	}
-	// El maná (MAGA-2 de `specs/archivo/contenido-magico.md`): sin pasar del máximo.
+	// El maná (MAGA-2 de `specs/archivo/38-contenido-magico.md`): sin pasar del máximo.
 	if (uso.mana) Mana.sumar(objetivo, uso.mana);
 	Eventos.emitir('usar', {
 		actor, item: unidad, verbo: uso.verbo, curado, ...(objetivo !== actor ? { objetivo } : {}), ...(podrido ? { podrido: true as const } : {}),
@@ -86,7 +86,7 @@ export function consumir(actor: Entidad, item: Item, objetivo: Entidad = actor):
 	Object.entries(uso.alivia ?? {}).forEach(([id, minutos]) => Necesidades.aliviar(objetivo, id, minutos));
 	(uso.quitaEfectos ?? []).forEach((id) => Efectos.quitar(objetivo, id));
 	(uso.efectos ?? []).forEach((id) => Efectos.aplicar(objetivo, id));
-	// Lo podrido hace lo de siempre y además intoxica (POD-4 de `specs/archivo/heridas-y-enfermedades.md`).
+	// Lo podrido hace lo de siempre y además intoxica (POD-4 de `specs/archivo/19-heridas-y-enfermedades.md`).
 	if (podrido) Efectos.aplicar(objetivo, IDS_EFECTOS.intoxicacion);
 }
 

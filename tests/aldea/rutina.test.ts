@@ -16,7 +16,7 @@ import { conTodoIluminado } from '../luzDePrueba';
 
 conTodoIluminado();
 
-/** La rutina de los aldeanos (spec `specs/archivo/aldeas-npc-y-comercio.md`, punto 3). */
+/** La rutina de los aldeanos (spec `specs/archivo/32-aldeas-npc-y-comercio.md`, punto 3). */
 
 const HORA = 3_600_000;
 /** La partida empieza a mediodía: con esto, son las 22. */
@@ -135,7 +135,7 @@ describe('Dormido (RUT-3)', () => {
 		const goblin = actorEn('goblin', 9, 2);
 		EventManager.quitar(goblin);
 
-		// El ruido de una puerta rota (ROM-4 de `specs/archivo/cerraduras-y-barreras.md`).
+		// El ruido de una puerta rota (ROM-4 de `specs/archivo/20-cerraduras-y-barreras.md`).
 		hacerRuido(tile(6, 2), 8, goblin);
 
 		expect(aldeano.aiComp.estadoActual).toBe('combat');

@@ -1,6 +1,6 @@
 # Biomas
 
-**Biomas** (spec `specs/archivo/biomas.md`, `mapa/biomas/`): la superficie se genera por bioma; el subsuelo, como antes (paredes de tierra y de piedra, `RECURSOS_DEL_SUBSUELO`).
+**Biomas** (spec `specs/archivo/29-biomas.md`, `mapa/biomas/`): la superficie se genera por bioma; el subsuelo, como antes (paredes de tierra y de piedra, `RECURSOS_DEL_SUBSUELO`).
 
 **Datos**: `src/datos/biomas.json` (`id`, `nombre`, `descripcion`, `clima` opcional —`{ altitud?, temperatura?, humedad? }`, cada uno `{ min?, max? }` en percentiles—, `cercaDe` opcional —`{ bioma, distancia }`: además del clima, solo a `distancia` tiles (hasta `DISTANCIA_MAXIMA_CERCA`, 50) o menos de la zona de un bioma anterior sin `cercaDe`; no lo lleva el último—, `terreno` —`escala` opcional y `capas` `[{ hasta?, id }]`: el terreno de los tiles cuyo ruido de detalle, en percentiles, es menor que `hasta`; el último sin `hasta`—, `recursos` opcional —por terreno de las capas, `[{ chance, terreno | feature | item }]` (`item`: `{ id, cantidad }`, en el suelo; ni perecedero ni, si puede haber más de uno, no apilable)— y `fauna` opcional —`{ chance, especies: [{ id, peso, cantidad }] }`—), validados por `datos/cargarBiomas.ts` dentro de `cargarDefiniciones` (después de las definiciones: terrenos, features y actores; el último bioma, y solo él, sin `clima`); `Definiciones.recargar` los carga en `RegistroDeBiomas` (sin dependencias; `version`). El orden del archivo es la prioridad.
 

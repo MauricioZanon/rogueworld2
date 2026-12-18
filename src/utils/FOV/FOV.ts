@@ -40,7 +40,7 @@ export function actualizarVision(actor: Entidad): void {
 }
 
 /**
- * Hasta cuántos tiles ve el actor (TIEE-1 de `specs/archivo/clima-y-temperatura.md`): su `rangoVision` o, si es menor, el `alcance`
+ * Hasta cuántos tiles ve el actor (TIEE-1 de `specs/archivo/31-clima-y-temperatura.md`): su `rangoVision` o, si es menor, el `alcance`
  * del tiempo que hace en su tile (la niebla, la lluvia). Sin posición, su `rangoVision`.
  */
 export function alcanceDeLaVista(actor: Entidad): number {
@@ -63,7 +63,7 @@ export function refrescarVisionDelJugador(tile: Tile, jugador = EventManager.obt
 }
 
 /**
- * Recalcula el FOV del jugador si cambió la luz desde la última vez (LUZ-5 de `specs/archivo/luz-y-fuego.md`): una fogata o un
+ * Recalcula el FOV del jugador si cambió la luz desde la última vez (LUZ-5 de `specs/archivo/16-luz-y-fuego.md`): una fogata o un
  * fuego que aparece o se apaga, una luz que se enciende, se apaga o se mueve con quien la lleva, una puerta, o la luz
  * natural (estando en la superficie), por la hora o por el tiempo que hace. Lo llama el `EventManager` después de cada
  * acción y de cada avance del reloj.
@@ -115,7 +115,7 @@ function dentroDelCirculo(a: PosicionLocal, b: PosicionLocal, radio: number): bo
  *   la luz);
  * - si no, hay línea de visión entre los dos (si el objetivo tiene su FOV calculado, el jugador, el tile del
  *   observador está en su campo visual: la geometría es simétrica) y el tile del objetivo está iluminado o a la
- *   `visionEnLaOscuridad` del observador (LUZ-4 de `specs/archivo/luz-y-fuego.md`). Un goblin a oscuras ve al jugador que lleva
+ *   `visionEnLaOscuridad` del observador (LUZ-4 de `specs/archivo/16-luz-y-fuego.md`). Un goblin a oscuras ve al jugador que lleva
  *   una antorcha sin que el jugador lo vea a él.
  */
 export function puedeVer(observador: Entidad, objetivo: Entidad): boolean {
@@ -141,9 +141,9 @@ export function puedeVer(observador: Entidad, objetivo: Entidad): boolean {
 }
 
 /**
- * Si el actor ve el tile (ADI-1 de `specs/archivo/ia-ampliada.md`). Con su FOV calculado (el jugador), si el tile está en él; si no
+ * Si el actor ve el tile (ADI-1 de `specs/archivo/14-ia-ampliada.md`). Con su FOV calculado (el jugador), si el tile está en él; si no
  * (un NPC), con un actor en el tile, si lo ve (`puedeVer`); sin actor, si está dentro de su rango de visión, hay
- * línea de visión y el tile está iluminado o cerca (LUZ-4 de `specs/archivo/luz-y-fuego.md`).
+ * línea de visión y el tile está iluminado o cerca (LUZ-4 de `specs/archivo/16-luz-y-fuego.md`).
  */
 export function veElTile(actor: Entidad, tile: Tile): boolean {
 	const visibles = actor.visionComp?.tilesVisibles;
@@ -162,7 +162,7 @@ function distinguible(observador: Entidad, tile: Tile, distancia: number): boole
 }
 
 /**
- * Calcula lo que ve la entidad desde su posición (LUZ-3 de `specs/archivo/luz-y-fuego.md`): el campo visual (`campoVisual`, los
+ * Calcula lo que ve la entidad desde su posición (LUZ-3 de `specs/archivo/16-luz-y-fuego.md`): el campo visual (`campoVisual`, los
  * tiles a su rango que no tapan las paredes), de él lo que ve (`tilesVisibles`: lo iluminado y lo que está a su
  * `visionEnLaOscuridad`) con el brillo con que se ve cada uno (`brillo`), y lo recuerda.
  */
@@ -238,7 +238,7 @@ function luzDeLaCaraVisible(tile: Tile, artificial: Map<Tile, number>, campoVisu
 function recordar(vc: VisionComp): void {
 	vc.memoria ??= new Map();
 	vc.tilesVisibles.forEach((tile) => {
-		// Lo de adentro de un cofre no se ve: se recuerda el cofre (CTN-1 de `specs/archivo/contenedores.md`).
+		// Lo de adentro de un cofre no se ve: se recuerda el cofre (CTN-1 de `specs/archivo/24-contenedores.md`).
 		const simbolo = (tile.itemVisible ?? tile.feature ?? tile.terreno)?.renderComp.simbolo;
 		if (simbolo) vc.memoria.set(tile, simbolo);
 	});

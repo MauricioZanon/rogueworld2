@@ -34,7 +34,7 @@ import { olvidarMovimientoDelPuntero, registrarMovimientoDelPuntero, sincronizar
 import { dadosFijos } from '../dadosFijos';
 import { actorEn, excavarArea, local, tile } from '../entidades/AI-states/mapaDePrueba';
 
-/** El sigilo en la interfaz (spec `specs/archivo/sigilo.md`, punto 7). En `z = 1`, todo pared salvo lo excavado, con luz de día. */
+/** El sigilo en la interfaz (spec `specs/archivo/39-sigilo.md`, punto 7). En `z = 1`, todo pared salvo lo excavado, con luz de día. */
 
 let jugador: Actor;
 let dejarDeEscuchar: (() => void)[];

@@ -49,7 +49,7 @@ const SIN_ITEMS: Record<Modo, string | undefined> = {
  * pueden usar (`usar`) o comer y beber (`comer`).
  */
 function seMuestraEn(modo: Modo, item: Item): boolean {
-	// Lo que se lee también se elige con usar (API-2 de `specs/archivo/aprender-recetas.md`), y los pergaminos (HEZI-5 de `specs/archivo/mana-y-hechizos.md`).
+	// Lo que se lee también se elige con usar (API-2 de `specs/archivo/22-aprender-recetas.md`), y los pergaminos (HEZI-5 de `specs/archivo/34-mana-y-hechizos.md`).
 	if (modo === 'usar') return !!item.usoComp || !!item.lecturaComp || !!item.pergaminoComp;
 	if (modo === 'comer') return item.usoComp?.verbo === 'comer' || item.usoComp?.verbo === 'beber';
 	return true;
@@ -120,9 +120,9 @@ export function soltarItem(indice: number, cantidad?: number): void {
 
 /**
  * El jugador come, bebe o usa el item en esa posición del inventario (USOI-2, USOI-3). Si consumió el turno, cierra la
- * ventana para que el juego siga. Un item que se come despacio (`usoComp.tiempo`, NECI-4 de `specs/archivo/necesidades.md`)
+ * ventana para que el juego siga. Un item que se come despacio (`usoComp.tiempo`, NECI-4 de `specs/archivo/15-necesidades.md`)
  * empieza la actividad de comerlo o beberlo, sin consumir el turno, y cierra la ventana; si no se puede, la consola
- * dice por qué. Comer o beber algo podrido pide confirmación (HERI-6 de `specs/archivo/heridas-y-enfermedades.md`): abre la ventana
+ * dice por qué. Comer o beber algo podrido pide confirmación (HERI-6 de `specs/archivo/19-heridas-y-enfermedades.md`): abre la ventana
  * `comerPodrido`, que vuelve a llamar con `confirmado`.
  */
 export function usarItem(indice: number, { confirmado = false }: { confirmado?: boolean } = {}): void {
@@ -159,8 +159,8 @@ function opcionesDeLectura(item: Item): OpcionesDeActividad {
 }
 
 /**
- * El jugador empieza a leer el item en esa posición del inventario (API-2 de `specs/archivo/aprender-recetas.md`) o a estudiarlo, si es un
- * pergamino (APHI-3 de `specs/archivo/aprender-hechizos.md`): cierra la ventana y empieza la actividad `leer`, sin consumir el turno. Si no
+ * El jugador empieza a leer el item en esa posición del inventario (API-2 de `specs/archivo/22-aprender-recetas.md`) o a estudiarlo, si es un
+ * pergamino (APHI-3 de `specs/archivo/35-aprender-hechizos.md`): cierra la ventana y empieza la actividad `leer`, sin consumir el turno. Si no
  * se puede, la consola dice por qué.
  */
 export function leerItem(indice: number): void {
@@ -211,7 +211,7 @@ export function arrojarItem(indice: number, objetivo?: PosicionLocal): void {
 		agregarMensajeALaConsola(MensajeConsola.aviso(motivo));
 		return;
 	}
-	// A un neutral, antes se confirma (ALDI-5 de `specs/archivo/aldeas-npc-y-comercio.md`).
+	// A un neutral, antes se confirma (ALDI-5 de `specs/archivo/32-aldeas-npc-y-comercio.md`).
 	const aviso = avisoAlAtacarEn(player, objetivo);
 	if (aviso) {
 		pedirConfirmacionDeAtaque('arrojar', objetivo, aviso, indice);
@@ -224,7 +224,7 @@ export function arrojarItem(indice: number, objetivo?: PosicionLocal): void {
 }
 
 /**
- * Enciende la luz en esa posición del inventario (LUZI-5 de `specs/archivo/luz-y-fuego.md`): se la pone en la mano. Si
+ * Enciende la luz en esa posición del inventario (LUZI-5 de `specs/archivo/16-luz-y-fuego.md`): se la pone en la mano. Si
  * consumió el turno, cierra la ventana; si no se puede, la consola dice por qué.
  */
 export function encenderItem(indice: number): void {
@@ -286,7 +286,7 @@ function vistaDelInventario(jugador: Entidad, modo: Modo, objetivo?: PosicionLoc
 			...(item.usoComp ? { uso: { verbo: item.usoComp.verbo, motivo: motivoParaUsarAhora(jugador, item) } } : {}),
 			arrojar: { motivo: motivoParaNoArrojar(jugador, item, tileObjetivo) },
 			...(item.luzComp ? { luz: luzParaMostrar(jugador, item) } : {}),
-			// Si conoce el hechizo, `Cast` lo lanza de memoria (CONH-5 de `specs/archivo/aprender-hechizos.md`); estudiarlo lo enseña (APHI-3).
+			// Si conoce el hechizo, `Cast` lo lanza de memoria (CONH-5 de `specs/archivo/35-aprender-hechizos.md`); estudiarlo lo enseña (APHI-3).
 			...(item.pergaminoComp ? {
 				pergamino: { motivo: motivoParaLanzar(jugador, comoLanzar(jugador, item.pergaminoComp.hechizo)) },
 				estudio: { motivo: Actividades.motivoParaEmpezar(jugador, 'leer', opcionesDeLectura(item)) },

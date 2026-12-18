@@ -6,7 +6,7 @@ import { DEFINICION_DEL_PERSONAJE, EleccionDePersonaje } from './creacion';
 const ID_DE_LA_VISTA_PREVIA = 0;
 
 /**
- * Cómo queda el personaje (CRC-6 de `specs/archivo/creacion-de-personaje.md`): un actor con la raza, los traits, los atributos, el
+ * Cómo queda el personaje (CRC-6 de `specs/archivo/28-creacion-de-personaje.md`): un actor con la raza, los traits, los atributos, el
  * trasfondo y las skills iniciales, sin items. No está en la cola de turnos ni gasta ids de instancia: solo sirve para leer
  * sus stats con `Stats`, así que el resumen nunca se contradice con el juego. Lanza un error con una raza, un trasfondo, un
  * trait o un atributo que no existen.

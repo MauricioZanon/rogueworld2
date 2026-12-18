@@ -24,7 +24,7 @@ import { reiniciarEstadoDePartida } from '../../src/utils/partida/reiniciarParti
 import RNG from '../../src/utils/RNG/RNG';
 import { Tiempo } from '../../src/utils/tiempo/Tiempo';
 
-/** Lo que cambia el tiempo y la temperatura que siente el jugador (spec `specs/archivo/clima-y-temperatura.md`, puntos 4 y 5). */
+/** Lo que cambia el tiempo y la temperatura que siente el jugador (spec `specs/archivo/31-clima-y-temperatura.md`, puntos 4 y 5). */
 
 const MINUTO = 60_000;
 const HORA = 60 * MINUTO;

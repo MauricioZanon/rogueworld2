@@ -1,7 +1,7 @@
 import { DatosTrasfondo } from '../../datos/esquemas/trasfondos';
 
 /**
- * Los trasfondos de `trasfondos.json`, por id y en orden, congelados (spec `specs/archivo/creacion-de-personaje.md`, CRD-5). Los carga
+ * Los trasfondos de `trasfondos.json`, por id y en orden, congelados (spec `specs/archivo/28-creacion-de-personaje.md`, CRD-5). Los carga
  * `Definiciones.recargar`. No depende de nada más que de los tipos de los datos: así `Definiciones`, `Actor` y el
  * conocimiento de las recetas lo importan sin ciclos (lo que el trasfondo le da a un actor está en `trasfondos.ts`).
  */

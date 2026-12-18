@@ -13,7 +13,7 @@ import { EventManager } from '../../src/utils/event-manager/eventManager';
 import { Eventos, EventosDeJuego } from '../../src/utils/eventos/Eventos';
 import RNG from '../../src/utils/RNG/RNG';
 
-/** La acción de usar un item (spec `specs/archivo/usar-items.md`, punto 2). */
+/** La acción de usar un item (spec `specs/archivo/11-usar-items.md`, punto 2). */
 
 /** En `z = 1` todo es pared salvo lo que se excava. */
 function tile(x: number, y: number): Tile {

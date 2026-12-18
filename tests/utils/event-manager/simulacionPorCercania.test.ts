@@ -255,7 +255,7 @@ describe('el mundo inicial (SIM-1, SIM-4)', () => {
 		crearMundoInicial(nuevo);
 
 		// Los ids y no los actores: si falla, jest no intenta mostrar actores con el mapa adentro.
-		// El ermitaño de una ermita cercana (spec `specs/archivo/aprender-hechizos.md`, CNH-5) es de los aldeanos.
+		// El ermitaño de una ermita cercana (spec `specs/archivo/35-aprender-hechizos.md`, CNH-5) es de los aldeanos.
 		const deLaCola = EventManager.obtenerCola().filter((actor) => !actor.flags.has('ANIMAL') && actor.faccion !== 'villagers').map((actor) => actor.id);
 		expect(deLaCola).toEqual(['player']);
 		expect(EventManager.obtenerActores().length).toBeGreaterThan(20);

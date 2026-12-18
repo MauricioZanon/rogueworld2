@@ -5,7 +5,7 @@ export type FuegoActivo = { restante: number };
 
 /**
  * Los fuegos que arden, en el orden en que se prendieron, y el tiempo acumulado desde el último pulso (spec
- * `specs/archivo/luz-y-fuego.md`, FUE-1). Solo guarda el estado: la lógica está en `entidades/fuego/Fuego.ts`. No tiene
+ * `specs/archivo/16-luz-y-fuego.md`, FUE-1). Solo guarda el estado: la lógica está en `entidades/fuego/Fuego.ts`. No tiene
  * dependencias, para que `Mapa.reiniciar` lo vacíe sin ciclos (los fuegos son de los tiles que se descartan).
  */
 export namespace RegistroDeFuegos {

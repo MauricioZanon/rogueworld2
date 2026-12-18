@@ -4,7 +4,7 @@ import type { Modificador } from '../stats/tipos';
 import { RegistroDeRazas } from './RegistroDeRazas';
 
 /**
- * Lo que la raza le hace a un actor (spec `specs/archivo/razas.md`). El único estado es el id (`actor.raza`): lo demás se lee de
+ * Lo que la raza le hace a un actor (spec `specs/archivo/26-razas.md`). El único estado es el id (`actor.raza`): lo demás se lee de
  * los datos en cada uso, como las skills, así que rebalancear `razas.json` llega a las partidas guardadas. Sin
  * dependencias de `Stats`, que lo importa.
  */

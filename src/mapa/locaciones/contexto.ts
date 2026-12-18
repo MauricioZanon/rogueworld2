@@ -2,13 +2,13 @@ import { PosicionLocal } from '../Posicion';
 import type { Estructura } from './estructura';
 
 /**
- * Lo que recibe la fábrica de una locación (spec `specs/archivo/locaciones-procedurales.md`, LOCG-2): su centro (una copia: la puede
+ * Lo que recibe la fábrica de una locación (spec `specs/archivo/30-locaciones-procedurales.md`, LOCG-2): su centro (una copia: la puede
  * modificar) y su nivel, de 1 a `NIVEL_MAXIMO_DE_LOCACION`, con el que escala lo que pone.
  */
 export type ContextoDeFabrica = {
 	centro: PosicionLocal,
 	nivel: number,
-	/** Multiplica los enemigos que pone la fábrica (VARE-4 de `specs/archivo/variantes-de-locaciones.md`): por defecto, 1. */
+	/** Multiplica los enemigos que pone la fábrica (VARE-4 de `specs/archivo/47-variantes-de-locaciones.md`): por defecto, 1. */
 	factor?: number,
 };
 

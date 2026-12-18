@@ -10,7 +10,7 @@ type Dato = {
 	nombre?: string,
 	nombreComp?: { nombre: string, plural?: string },
 	resultado?: { id: string },
-	/** Las de una locación (VARD-4 de `specs/archivo/variantes-de-locaciones.md`). */
+	/** Las de una locación (VARD-4 de `specs/archivo/47-variantes-de-locaciones.md`). */
 	variantes?: Dato[],
 };
 

@@ -3,7 +3,7 @@ import Definiciones from '../../src/entidades/Definiciones';
 import Entidad from '../../src/entidades/Entidad';
 import { IDS_SKILLS, RegistroDeSkills } from '../../src/entidades/skills/RegistroDeSkills';
 
-/** Los datos de las armas a distancia, la munición y los arrojadizos (spec `specs/archivo/ataques-a-distancia.md`, punto 1). */
+/** Los datos de las armas a distancia, la munición y los arrojadizos (spec `specs/archivo/13-ataques-a-distancia.md`, punto 1). */
 
 const SKILLS = [
 	{ id: 'bows', nombre: 'bows', descripcion: 'Bows.', aplica: 'ataque', porNivel: [{ stat: 'punteria', valor: 1 }] },

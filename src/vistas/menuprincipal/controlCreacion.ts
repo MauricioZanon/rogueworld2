@@ -20,7 +20,7 @@ import { describirTrait, restriccionesDelTrait } from '../gamescreen/utils/descr
 import { describirTrasfondo } from '../gamescreen/utils/describirTrasfondo';
 
 /**
- * Lo que muestran la ventana para elegir un personaje y la pantalla de creación (spec `specs/archivo/creacion-de-personaje.md`, punto 5),
+ * Lo que muestran la ventana para elegir un personaje y la pantalla de creación (spec `specs/archivo/28-creacion-de-personaje.md`, punto 5),
  * sin React: las opciones de cada pestaña con sus motivos, las filas de los atributos y el resumen del personaje. Las reglas
  * son de `entidades/creacion/`: acá solo se arman los textos.
  */
@@ -111,7 +111,7 @@ function textoDelCosto(costo: number): string {
 }
 
 /**
- * Los traits (TRI-1 de `specs/archivo/traits.md`, sin `Start the game`): uno por trait en el orden de los datos, agrupados, con una
+ * Los traits (TRI-1 de `specs/archivo/27-traits.md`, sin `Start the game`): uno por trait en el orden de los datos, agrupados, con una
  * letra, si está elegido (`[x]`), su costo y, al lado, la descripción, lo que cambia y sus restricciones. Los que no se pueden
  * agregar o quitar ahora (los atributos cuentan en los puntos), con el motivo.
  */

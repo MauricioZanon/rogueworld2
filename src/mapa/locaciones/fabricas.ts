@@ -24,7 +24,7 @@ const ZOMBIS_DEL_CEMENTERIO = 6;
 const CHANCE_DE_ESQUELETO_EN_NICHO = 0.3;
 
 /**
- * Las fábricas de locaciones, por el nombre que usa `locaciones.json` (spec `specs/archivo/locaciones-procedurales.md`, LOCG-2, LOCF-1 y
+ * Las fábricas de locaciones, por el nombre que usa `locaciones.json` (spec `specs/archivo/30-locaciones-procedurales.md`, LOCG-2, LOCF-1 y
  * LOCN). Cada una construye con el `RNG` en curso: `construirRegion` la llama dentro de la secuencia de su región.
  */
 export const FABRICAS: Record<NombreDeFabrica, Fabrica> = {

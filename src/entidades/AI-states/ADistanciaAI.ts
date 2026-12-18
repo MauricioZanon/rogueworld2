@@ -14,7 +14,7 @@ import { reaccionar } from './reflejos';
 const DIRECCIONES = [NOROESTE, NORTE, NORESTE, OESTE, ESTE, SUDOESTE, SUR, SUDESTE];
 
 /**
- * Pelea de lejos (`aDistancia`, ADI-2 de `specs/archivo/ia-ampliada.md`): el arquero. Antes que nada, se cura o huye
+ * Pelea de lejos (`aDistancia`, ADI-2 de `specs/archivo/14-ia-ampliada.md`): el arquero. Antes que nada, se cura o huye
  * (`reaccionar`); después, `pelearADistancia`.
  */
 export default class ADistanciaAI implements AIState {

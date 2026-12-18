@@ -7,7 +7,7 @@ import { TAMAÑO_CHUNK } from '../../src/mapa/Chunk';
 import { obtenerLocal } from '../../src/mapa/Posicion';
 import RNG from '../../src/utils/RNG/RNG';
 
-/** El clima y el bioma de cada lugar (spec `specs/archivo/biomas.md`, punto 2). */
+/** El clima y el bioma de cada lugar (spec `specs/archivo/29-biomas.md`, punto 2). */
 
 const local = (x: number, y: number) => obtenerLocal({ x, y, z: 0 });
 

@@ -13,7 +13,7 @@ export type EfectosCargados = {
 
 /**
  * Valida los efectos (`esquemaEfecto`): cada uno con su esquema, que los ids no se repitan y que el `alVencer` de cada
- * uno sea un efecto (HERD-1 de `specs/archivo/heridas-y-enfermedades.md`). No lanza errores: los
+ * uno sea un efecto (HERD-1 de `specs/archivo/19-heridas-y-enfermedades.md`). No lanza errores: los
  * devuelve para que `cargarDefiniciones` los informe junto a los de las definiciones.
  */
 export function cargarEfectos(archivos: ArchivoDeDatos[]): EfectosCargados {

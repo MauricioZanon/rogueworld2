@@ -17,7 +17,7 @@ import { Eventos, EventosDeJuego } from '../../src/utils/eventos/Eventos';
 import RNG from '../../src/utils/RNG/RNG';
 import { dadosFijos } from '../dadosFijos';
 
-/** Las skills y la práctica (spec `specs/archivo/skills-y-practica.md`, puntos 2 y 3). */
+/** Las skills y la práctica (spec `specs/archivo/12-skills-y-practica.md`, puntos 2 y 3). */
 
 function tile(x: number, y: number): Tile {
 	return Mapa.obtenerTile(obtenerLocal({ x, y, z: 1 }));

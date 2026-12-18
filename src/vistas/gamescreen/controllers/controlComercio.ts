@@ -15,7 +15,7 @@ import { MensajeConsola } from '../utils/MensajeConsola';
 import { turnoEnVentana } from './turnoEnVentana';
 
 /**
- * La pantalla de comercio (ALDI-3 de `specs/archivo/aldeas-npc-y-comercio.md`): dos columnas, lo que lleva el jugador (sin las monedas) y lo
+ * La pantalla de comercio (ALDI-3 de `specs/archivo/32-aldeas-npc-y-comercio.md`): dos columnas, lo que lleva el jugador (sin las monedas) y lo
  * que vende el mercader, cada item con su precio por unidad y cuántas se pueden comprar o vender ahora. Cada operación es
  * un turno (`Acciones.comprar` / `Acciones.vender`) con la pantalla abierta (`turnoEnVentana`): un enemigo a la vista o el
  * daño la cierran.
@@ -35,7 +35,7 @@ export function abrirComercio(posicion: PosicionLocal): void {
 }
 
 /**
- * Arma la pantalla y anota en la enciclopedia lo que vende el mercader (ENCC-4 de `specs/archivo/ayuda-en-el-juego.md`): el jugador
+ * Arma la pantalla y anota en la enciclopedia lo que vende el mercader (ENCC-4 de `specs/archivo/25-ayuda-en-el-juego.md`): el jugador
  * lo está viendo.
  */
 function mostrar(jugador: Entidad, mercader: Entidad): void {

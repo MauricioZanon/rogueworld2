@@ -3,7 +3,7 @@ import { horaDelDia } from '../../utils/tiempo/calendario';
 import type Entidad from '../Entidad';
 
 /**
- * La rutina de los aldeanos (spec `specs/archivo/aldeas-npc-y-comercio.md`, RUT-1 y RUT-3): cuándo es de día y si un NPC duerme. Sin
+ * La rutina de los aldeanos (spec `specs/archivo/32-aldeas-npc-y-comercio.md`, RUT-1 y RUT-3): cuándo es de día y si un NPC duerme. Sin
  * dependencias de `Acciones`, para que el comercio, los golpes y la vista lo importen sin ciclos (el estado está en `RutinaAI`).
  */
 

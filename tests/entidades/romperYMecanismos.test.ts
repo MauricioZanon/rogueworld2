@@ -21,7 +21,7 @@ import { actorEn, excavarArea, tile } from './AI-states/mapaDePrueba';
 conTodoIluminado();
 
 /**
- * Romper, hacer ruido, palancas, derrumbes y zarzales (spec `specs/archivo/cerraduras-y-barreras.md`, puntos 4 y 5). En `z = 1`,
+ * Romper, hacer ruido, palancas, derrumbes y zarzales (spec `specs/archivo/20-cerraduras-y-barreras.md`, puntos 4 y 5). En `z = 1`,
  * un piso de 0 a 40 × 0 a 20 con el jugador en (10, 10) y una puerta común al norte, en (10, 9).
  */
 

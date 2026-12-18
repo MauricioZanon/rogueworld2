@@ -25,7 +25,7 @@ function unoDe<T>(lista: readonly T[], azar: Azar): T {
 }
 
 /**
- * Un personaje aleatorio (CRC-7 de `specs/archivo/creacion-de-personaje.md`): una raza y un trasfondo al azar, un nombre de la raza y,
+ * Un personaje aleatorio (CRC-7 de `specs/archivo/28-creacion-de-personaje.md`): una raza y un trasfondo al azar, un nombre de la raza y,
  * al azar, hasta dos defectos y dos atributos bajados, y después atributos subidos y ventajas mientras haya puntos. Siempre
  * es una elección válida y sin avisos de dificultad: si sale con avisos, lo vuelve a tirar (y, si nunca sale, uno sin
  * defectos ni atributos bajados). Con la misma secuencia de `azar`, el mismo personaje.

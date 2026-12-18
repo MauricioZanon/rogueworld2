@@ -14,7 +14,7 @@ const FILAS_DEL_HUERTO = [-4, -2, 0];
 const CHANCE_DE_ARBUSTO = 0.8;
 
 /**
- * Una granja abandonada (spec `specs/archivo/locaciones-procedurales.md`, LOCN-3), sin enemigos: al oeste del centro, una casa de madera con
+ * Una granja abandonada (spec `specs/archivo/30-locaciones-procedurales.md`, LOCN-3), sin enemigos: al oeste del centro, una casa de madera con
  * puerta, una cama, un barril con comida y un cofre con una herramienta; al este, un huerto cercado con filas de arbustos de
  * bayas; y un pozo frente a la casa.
  */

@@ -25,7 +25,7 @@ import { conTodoIluminado } from '../luzDePrueba';
 
 conTodoIluminado();
 
-/** Recolectar (spec `specs/archivo/herramientas-y-recoleccion.md`, punto 2). En `z = 1`, todo pared salvo lo excavado. */
+/** Recolectar (spec `specs/archivo/17-herramientas-y-recoleccion.md`, punto 2). En `z = 1`, todo pared salvo lo excavado. */
 
 const SEGUNDO = 1000;
 

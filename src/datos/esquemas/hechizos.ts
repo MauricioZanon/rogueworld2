@@ -6,7 +6,7 @@ import { z } from './zod';
 const textoNoVacio = z.string().regex(/\S/, { error: 'no puede estar vacío' });
 
 /**
- * A qué apunta un hechizo (spec `specs/archivo/mana-y-hechizos.md`, HEZD-2; lo que alcanza cada uno, en `entidades/magia/hechizos.ts`):
+ * A qué apunta un hechizo (spec `specs/archivo/34-mana-y-hechizos.md`, HEZD-2; lo que alcanza cada uno, en `entidades/magia/hechizos.ts`):
  * - `propio`: el que lo lanza y su tile.
  * - `actor`: un actor que ve, a su alcance.
  * - `tile`: un tile que ve, a su alcance, y quien esté en él.
@@ -42,7 +42,7 @@ export const esquemaContragolpe = z.strictObject({
 }).refine((contragolpe) => Object.keys(contragolpe).length > 0, { error: 'tiene que hacer algo: daño o efectos' });
 
 /**
- * Un hechizo de `hechizos.json` (spec `specs/archivo/mana-y-hechizos.md`, HEZD-2). No es una definición de entidad: no tiene `tipo` ni
+ * Un hechizo de `hechizos.json` (spec `specs/archivo/34-mana-y-hechizos.md`, HEZD-2). No es una definición de entidad: no tiene `tipo` ni
  * hereda. La escuela, los efectos y los terrenos los valida `cargarHechizos`.
  */
 export const esquemaHechizo = z.strictObject({
@@ -58,7 +58,7 @@ export const esquemaHechizo = z.strictObject({
 	/** Se resta de `lanzarHechizos`, en %. */
 	dificultad: z.number().int().min(0).max(100),
 	/**
-	 * El nivel de su escuela que hace falta para aprenderlo (spec `specs/archivo/aprender-hechizos.md`, CONH-1), de un grimorio, un
+	 * El nivel de su escuela que hace falta para aprenderlo (spec `specs/archivo/35-aprender-hechizos.md`, CONH-1), de un grimorio, un
 	 * pergamino, un maestro o un santuario. Sin el campo, ninguno. Para lanzarlo desde un pergamino no hace falta.
 	 */
 	nivel: z.number().int().min(1).max(NIVEL_MAXIMO_DE_SKILL).optional(),

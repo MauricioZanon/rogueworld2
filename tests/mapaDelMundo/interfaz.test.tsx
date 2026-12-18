@@ -31,7 +31,7 @@ import { conTodoIluminado } from '../luzDePrueba';
 conTodoIluminado();
 
 /**
- * La interfaz del mapa del mundo (spec `specs/archivo/mapa-del-mundo.md`, punto 5). En `z = 1`, un pasillo recordado en `y = 0` de `x = 0`
+ * La interfaz del mapa del mundo (spec `specs/archivo/33-mapa-del-mundo.md`, punto 5). En `z = 1`, un pasillo recordado en `y = 0` de `x = 0`
  * a `x = 145` (los chunks 0,0 a 5,0); el jugador en (2, 0).
  */
 

@@ -16,12 +16,12 @@ const VERBOS_EN_TERCERA_PERSONA: Record<VerboDeUso, string> = { comer: 'eats', b
 /**
  * Publica en la consola los items que recoge y suelta el jugador, con la cantidad que movió, lo que se pone y se quita
  * (EQI-5) y lo que come, bebe o usa, con la vida que recupera, redondeada (USOI-5). De los demás actores, solo lo que usan
- * y si el jugador los ve (IAI-1 de `specs/archivo/ia-ampliada.md`): `The goblin drinks a healing potion.`, `The goblin shaman uses a
+ * y si el jugador los ve (IAI-1 de `specs/archivo/14-ia-ampliada.md`): `The goblin drinks a healing potion.`, `The goblin shaman uses a
  * healing herb on the goblin.`
  * Devuelve la función que deja de escuchar (pensada para el `useEffect` de la pantalla de juego).
  */
 export function escucharItems(): () => void {
-	// Con un contenedor, lo nombran (CTI-5 de `specs/archivo/contenedores.md`): `You take from the wooden chest: bread.`
+	// Con un contenedor, lo nombran (CTI-5 de `specs/archivo/24-contenedores.md`): `You take from the wooden chest: bread.`
 	const dejarDeEscucharRecoger = Eventos.suscribir('recoger', ({ actor, item, cantidad, tile }) => {
 		const contenedor = contenedorDe(tile);
 		const verbo = contenedor ? `You take from the ${ contenedor.nombreComp.nombre }` : 'You pick up';

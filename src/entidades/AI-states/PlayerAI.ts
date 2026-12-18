@@ -43,14 +43,14 @@ export default class PlayerAI implements AIState {
 		const forma = comoAtravesar(entidad, siguiente);
 		if (forma && forma !== 'romper') {
 			// Abrir la puerta, su cerradura o su tranca consume el turno (`bump` lo hace); el paso queda para después (IAB-4 de
-			// `specs/archivo/cerraduras-y-barreras.md`).
+			// `specs/archivo/20-cerraduras-y-barreras.md`).
 			const direccion = Direcciones.obtenerDireccionDesde(entidad.posicion, siguiente.posicion);
 			return Acciones.bump(entidad, direccion) || this.descartarCamino(entidad);
 		}
 		if (!puedePisar(entidad, siguiente.terreno)) {
 			return this.descartarCamino(entidad);
 		}
-		// El fuego se propagó al camino: no lo cruza sin que el jugador lo decida (FUE-4 de `specs/archivo/luz-y-fuego.md`).
+		// El fuego se propagó al camino: no lo cruza sin que el jugador lo decida (FUE-4 de `specs/archivo/16-luz-y-fuego.md`).
 		if (esPeligroso(entidad, siguiente) && path.length > 1) {
 			Eventos.emitir('caminoInterrumpido', { actor: entidad, fuego: true });
 			return this.descartarCamino(entidad);

@@ -7,7 +7,7 @@ import type { DatosReceta } from '../../../datos/esquemas/recetas';
 import type Item from '../../../entidades/Item';
 
 /**
- * Publica en la consola lo que craftea el jugador (CRI-4 de `specs/archivo/recetas-y-crafteo.md`): `You make a stone axe.`, `You build a
+ * Publica en la consola lo que craftea el jugador (CRI-4 de `specs/archivo/21-recetas-y-crafteo.md`): `You make a stone axe.`, `You build a
  * campfire.` y, si algo no le entró, dónde quedó. Lo de los demás actores, no. Devuelve la función que deja de escuchar
  * (pensada para el `useEffect` de la pantalla de juego).
  */

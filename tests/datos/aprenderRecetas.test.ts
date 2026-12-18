@@ -5,7 +5,7 @@ import Definiciones from '../../src/entidades/Definiciones';
 import { Tipo } from '../../src/entidades/Tipos';
 import { EventManager } from '../../src/utils/event-manager/eventManager';
 
-/** Los datos de aprender recetas (spec `specs/archivo/aprender-recetas.md`, puntos 1 y 4). */
+/** Los datos de aprender recetas (spec `specs/archivo/22-aprender-recetas.md`, puntos 1 y 4). */
 
 const RECETA = {
 	id: 'cosa_hecha',
@@ -89,11 +89,11 @@ describe('el contenido (APC-1 a APC-3)', () => {
 	test('el jugador | conoce las recetas básicas', () => {
 		expect(Definiciones.obtener('player').recetasIniciales).toEqual([
 			'stone_knife', 'stone_axe', 'torch', 'campfire', 'piece_of_roasted_meat', 'bandage',
-			// Las de construcción y las básicas de herrería (CONC-6, CONC-7 de `specs/archivo/construccion-y-muebles.md`).
+			// Las de construcción y las básicas de herrería (CONC-6, CONC-7 de `specs/archivo/23-construccion-y-muebles.md`).
 			'stone_hammer', 'palisade', 'wooden_wall', 'closed_door', 'straw_bed', 'workbench', 'furnace', 'iron_ingot', 'anvil', 'nails',
-			// El cofre y la bolsa de fibra (CTX-3 de `specs/archivo/contenedores.md`).
+			// El cofre y la bolsa de fibra (CTX-3 de `specs/archivo/24-contenedores.md`).
 			'wooden_chest', 'fiber_sack',
-			// La ropa de abrigo básica (CLIN-5 de `specs/archivo/clima-y-temperatura.md`).
+			// La ropa de abrigo básica (CLIN-5 de `specs/archivo/31-clima-y-temperatura.md`).
 			'leather_cap', 'leather_boots',
 		]);
 	});

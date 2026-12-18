@@ -181,7 +181,7 @@ describe('en la cola de turnos (ACT-4 a ACT-6)', () => {
 	});
 
 	test('envenenado, en la cola de turnos | la interrumpe el daño del veneno', () => {
-		// Envenenado no se puede empezar a descansar (HERC-5 de `specs/archivo/heridas-y-enfermedades.md`): lo envenenan descansando.
+		// Envenenado no se puede empezar a descansar (HERC-5 de `specs/archivo/19-heridas-y-enfermedades.md`): lo envenenan descansando.
 		Actividades.empezar(jugador, 'descansar', { duracion: 5 * MINUTO });
 		Efectos.aplicar(jugador, 'poisoned');
 

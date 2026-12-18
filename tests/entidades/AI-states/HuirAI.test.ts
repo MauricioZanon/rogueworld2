@@ -24,7 +24,7 @@ import { conTodoIluminado } from '../../luzDePrueba';
 
 conTodoIluminado();
 
-/** Huir y curarse (spec `specs/archivo/ia-ampliada.md`, punto 2). */
+/** Huir y curarse (spec `specs/archivo/14-ia-ampliada.md`, punto 2). */
 
 function darle(actor: Actor, id: string, cantidad = 1): Item {
 	return agregarAlInventario(actor, EntidadFactory.crearItem(id as IdEntidad, cantidad));

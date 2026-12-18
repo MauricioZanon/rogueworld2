@@ -4,7 +4,7 @@ import type { RegionPos } from '../../mapa/locaciones/regiones';
 import type Entidad from '../Entidad';
 
 /**
- * Qué variantes conoce un actor (spec `specs/archivo/variantes-de-locaciones.md`, VARI-1): las de las locaciones en las que entró y las que le
+ * Qué variantes conoce un actor (spec `specs/archivo/47-variantes-de-locaciones.md`, VARI-1): las de las locaciones en las que entró y las que le
  * contaron, en `actor.variantesConocidas`. Hasta entonces, una cueva inundada es una `cave` más.
  */
 

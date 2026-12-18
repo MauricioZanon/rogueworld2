@@ -14,7 +14,7 @@ import Tile from '../../src/mapa/Tile';
 import { EventManager } from '../../src/utils/event-manager/eventManager';
 import RNG from '../../src/utils/RNG/RNG';
 
-/** Dónde aparecen los contenedores (spec `specs/archivo/contenedores.md`, punto 5: CTX-4 a CTX-7). */
+/** Dónde aparecen los contenedores (spec `specs/archivo/24-contenedores.md`, punto 5: CTX-4 a CTX-7). */
 
 const ENTRADA = { cx: 0, cy: 0, cz: 0, tx: 12, ty: 12 };
 const SEMILLAS = Array.from({ length: 10 }, (_, i) => `contenedores${ i }`);

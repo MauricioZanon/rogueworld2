@@ -6,7 +6,7 @@ import { estaIluminado } from '../../../utils/FOV/luz';
 import { describirStat } from './describirStat';
 
 /**
- * El sigilo del jugador para el sidebar (SIGI-2 de `specs/archivo/sigilo.md`): si anda sigiloso y si su tile está iluminado, que es de lo
+ * El sigilo del jugador para el sidebar (SIGI-2 de `specs/archivo/39-sigilo.md`): si anda sigiloso y si su tile está iluminado, que es de lo
  * que depende cuánto lo notan (`Stealth: Sneaking, in shadow`, `Stealth: Walking, lit`), con el stat explicado en el `title`.
  */
 export function sigiloParaElSidebar(jugador: Entidad): SigiloMostrado {

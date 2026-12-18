@@ -8,7 +8,7 @@ import { PosicionLocal } from '../Posicion';
 import { calcularFOV } from '../../utils/FOV/FOV';
 import { EventManager } from '../../utils/event-manager/eventManager';
 
-/** Las de antes, para las pruebas: construyen con el `RNG` en curso (LOCF-2 de `specs/archivo/locaciones-procedurales.md`). */
+/** Las de antes, para las pruebas: construyen con el `RNG` en curso (LOCF-2 de `specs/archivo/30-locaciones-procedurales.md`). */
 export { crearCementerio, crearCueva, crearDungeon } from '../locaciones/fabricas';
 
 /** Donde empieza el jugador: el centro del chunk 0,0 de la superficie. */
@@ -24,9 +24,9 @@ const ZONA_INICIAL = { tx0: 5, ty0: 8, tx1: 24, ty1: 15 };
  * en la misma columna, para comparar los dos. El pasto y la ceniza no tienen pared, la reja (que no tiene piso) va detrás
  * del barro, la puerta cerrada detrás de la abierta, el agua profunda detrás de la poco profunda, el árbol detrás
  * del pasto y la veta de hierro detrás de un piso de piedra (es una pared de piedra con mineral). Las puertas con llave y
- * trabadas, el derrumbe y el rastrillo cerrado (`specs/archivo/cerraduras-y-barreras.md`) van detrás de lo que se abre, se rompe
- * o se despeja de ellos; las trabadas, detrás de un piso. La empalizada (`specs/archivo/construccion-y-muebles.md`), detrás de la arena.
- * Los terrenos de los biomas (`specs/archivo/biomas.md`, BION-3): el pino detrás de la nieve y el árbol viejo detrás de la hojarasca.
+ * trabadas, el derrumbe y el rastrillo cerrado (`specs/archivo/20-cerraduras-y-barreras.md`) van detrás de lo que se abre, se rompe
+ * o se despeja de ellos; las trabadas, detrás de un piso. La empalizada (`specs/archivo/23-construccion-y-muebles.md`), detrás de la arena.
+ * Los terrenos de los biomas (`specs/archivo/29-biomas.md`, BION-3): el pino detrás de la nieve y el árbol viejo detrás de la hojarasca.
  */
 const MUESTRARIO: [IdEntidad, IdEntidad | null][] = [
 	['sand' as IdEntidad, 'palisade' as IdEntidad],
@@ -53,7 +53,7 @@ const MUESTRARIO: [IdEntidad, IdEntidad | null][] = [
 const MUESTRARIO_TX = 5;
 const MUESTRARIO_TY = 9;
 /**
- * La segunda fila del muestrario, al sur del jugador (la primera no tiene más lugar): las barreras mágicas (`specs/archivo/barreras-magicas.md`,
+ * La segunda fila del muestrario, al sur del jugador (la primera no tiene más lugar): las barreras mágicas (`specs/archivo/37-barreras-magicas.md`,
  * BML-5), cada una detrás de lo que queda al abrirla o de lo que se le parece, en la fila `MUESTRARIO_SUR_TY` y su pared en la
  * de abajo. El barro maldito no tiene pared.
  */
@@ -70,25 +70,25 @@ const PIEDRAS_INICIALES = { tx: 14, ty: 12, cantidad: 5 };
 /** Unas ramas en la fila de los recursos: como las que hay en el bosque, son un item. */
 const RAMAS_INICIALES = { tx: 15, ty: 13, cantidad: 2 };
 /**
- * Para probar la recolección (RECG-4 de `specs/archivo/herramientas-y-recoleccion.md`): un hacha y un pico en el suelo, al oeste del
+ * Para probar la recolección (RECG-4 de `specs/archivo/17-herramientas-y-recoleccion.md`): un hacha y un pico en el suelo, al oeste del
  * jugador, y un recurso suelto de cada tipo en la fila de abajo (las features no bloquean el paso).
  */
 const HERRAMIENTAS_INICIALES: { tx: number; ty: number; id: IdEntidad }[] = [
 	{ tx: 10, ty: 12, id: 'axe' },
 	{ tx: 10, ty: 13, id: 'pickaxe' },
 ];
-/** Un pergamino de luz y uno de dardo de fuego en el suelo, al lado del jugador (PERG-4 de `specs/archivo/mana-y-hechizos.md`). */
+/** Un pergamino de luz y uno de dardo de fuego en el suelo, al lado del jugador (PERG-4 de `specs/archivo/34-mana-y-hechizos.md`). */
 export const PERGAMINOS_INICIALES: { tx: number; ty: number; id: IdEntidad }[] = [
 	{ tx: 11, ty: 11, id: 'scroll_of_light' as IdEntidad },
 	{ tx: 13, ty: 11, id: 'scroll_of_fire_dart' as IdEntidad },
 ];
-/** Un cofre con fibra adentro, al noreste del jugador, para probar los contenedores (CTX-7 de `specs/archivo/contenedores.md`). */
+/** Un cofre con fibra adentro, al noreste del jugador, para probar los contenedores (CTX-7 de `specs/archivo/24-contenedores.md`). */
 export const COFRE_INICIAL = { tx: 15, ty: 11, contenido: { id: 'plant_fiber' as IdEntidad, cantidad: 8 } };
 const RECURSOS_INICIALES: { tx: number; ty: number; id: IdEntidad }[] = [
 	{ tx: 14, ty: 13, id: 'berry_bush' },
 	{ tx: 16, ty: 13, id: 'loose_stones' },
 	{ tx: 17, ty: 13, id: 'yarrow_plant' },
-	// Las hierbas de la alquimia (MAGA-3 de `specs/archivo/contenido-magico.md`).
+	// Las hierbas de la alquimia (MAGA-3 de `specs/archivo/38-contenido-magico.md`).
 	{ tx: 18, ty: 13, id: 'glowcap_cluster' },
 	{ tx: 19, ty: 13, id: 'bitterroot_plant' },
 	{ tx: 20, ty: 13, id: 'waterweed' },
@@ -96,7 +96,7 @@ const RECURSOS_INICIALES: { tx: number; ty: number; id: IdEntidad }[] = [
 ];
 
 /**
- * Arma el mundo inicial: las locaciones del inicio (spec `specs/archivo/locaciones-procedurales.md`, LOCG-3: la cueva con los goblins, 4
+ * Arma el mundo inicial: las locaciones del inicio (spec `specs/archivo/30-locaciones-procedurales.md`, LOCG-3: la cueva con los goblins, 4
  * chunks al norte; el dungeon, 4 chunks al sur del jugador, y el cementerio con su cripta, 4 chunks al oeste) y la zona
  * inicial con un tile de cada terreno. Si se recibe un jugador, lo ubica en el centro del chunk 0,0, construye las locaciones
  * cercanas y puebla la fauna, calcula su FOV y duerme a los actores lejanos (`EventManager.actualizarCercania`). No lee el

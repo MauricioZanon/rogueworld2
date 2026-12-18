@@ -3,7 +3,7 @@ import { useStore } from '../../../store/store';
 import { Eventos } from '../../../utils/eventos/Eventos';
 import { MensajeConsola } from './MensajeConsola';
 
-/** Lo que dice la consola cuando empieza cada tiempo (CLII-2 de `specs/archivo/clima-y-temperatura.md`). */
+/** Lo que dice la consola cuando empieza cada tiempo (CLII-2 de `specs/archivo/31-clima-y-temperatura.md`). */
 const AL_EMPEZAR: Record<IdTiempo, string> = {
 	despejado: 'The sky clears.',
 	nublado: 'Clouds gather.',

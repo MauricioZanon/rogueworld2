@@ -4,7 +4,7 @@ import EntidadFactory from '../../src/entidades/EntidadFactory';
 import { Facciones } from '../../src/entidades/Facciones';
 import { EventManager } from '../../src/utils/event-manager/eventManager';
 
-/** Los datos de los animales y los cadáveres (spec `specs/archivo/fauna-y-caza.md`, punto 1). */
+/** Los datos de los animales y los cadáveres (spec `specs/archivo/18-fauna-y-caza.md`, punto 1). */
 
 const RENDER = { simbolo: 'x', colorSimbolo: '#ffffff' };
 const RECURSO = { accion: 'Butcher the thing', gerundio: 'Butchering the thing', tiempo: 10, da: [] as unknown[] };
@@ -18,7 +18,7 @@ function actor(campos: Record<string, unknown>): Record<string, unknown> {
 }
 
 const ANIMALES = ['rabbit', 'deer', 'boar', 'wolf', 'bear'] as const;
-/** Los que no están en ningún bioma, sino en las cuevas (punto 6 de `specs/archivo/variantes-de-locaciones.md`). */
+/** Los que no están en ningún bioma, sino en las cuevas (punto 6 de `specs/archivo/47-variantes-de-locaciones.md`). */
 const ANIMALES_DE_CUEVA = ['giant_bat', 'giant_rat', 'giant_spider'] as const;
 
 beforeEach(() => {

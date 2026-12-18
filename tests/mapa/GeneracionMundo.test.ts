@@ -15,7 +15,7 @@ import { Direcciones } from '../../src/mapa/Direcciones';
 import { usarVariantes } from '../../src/mapa/locaciones/locaciones';
 import { Flag } from '../../src/types/types';
 
-// El mundo de antes de las variantes (spec `specs/archivo/variantes-de-locaciones.md`, VAR-6): la cueva, de goblins, y las demás, normales.
+// El mundo de antes de las variantes (spec `specs/archivo/47-variantes-de-locaciones.md`, VAR-6): la cueva, de goblins, y las demás, normales.
 beforeEach(() => usarVariantes({ cave: 'goblin_cave' }));
 afterAll(() => usarVariantes(null));
 
@@ -191,7 +191,7 @@ describe('goblins de la cueva (B1)', () => {
 		expect(new Set(tiles).size).toBe(20);
 	});
 
-	// IAD-4 de `specs/archivo/ia-ampliada.md`: uno de cada cinco es arquero y uno de cada diez, chamán.
+	// IAD-4 de `specs/archivo/14-ia-ampliada.md`: uno de cada cinco es arquero y uno de cada diez, chamán.
 	test('la cueva | 14 goblins, 4 arqueros y 2 chamanes', () => {
 		RNG.setSemilla('s0');
 		Mapa.reiniciar();
@@ -230,7 +230,7 @@ describe('mundo inicial', () => {
 	}
 
 	/**
-	 * Si el jugador puede pasar por el terreno con lo que hay en el mundo (spec `specs/archivo/cerraduras-y-barreras.md`): las puertas
+	 * Si el jugador puede pasar por el terreno con lo que hay en el mundo (spec `specs/archivo/20-cerraduras-y-barreras.md`): las puertas
 	 * se abren (con la llave, destrabándolas), la palanca levanta los rastrillos y el derrumbe se despeja con la pata de cabra.
 	 */
 	function sePuedePasar(terreno: Entidad): boolean {
@@ -293,7 +293,7 @@ describe('mundo inicial', () => {
 		}
 	});
 
-	// Spec `specs/archivo/variantes-de-locaciones.md`: con el sorteo, cualquiera de las del inicio puede ser una variante.
+	// Spec `specs/archivo/47-variantes-de-locaciones.md`: con el sorteo, cualquiera de las del inicio puede ser una variante.
 	test.each(Array.from({ length: 30 }, (_, i) => `sorteo${ i }`))('semilla %s, con el sorteo de variantes | el jugador empieza donde siempre y las tres entradas llevan a su subida', (semilla) => {
 		usarVariantes(null);
 		crearMundo(semilla);
@@ -367,7 +367,7 @@ describe('mundo inicial', () => {
 		expect(tiles.some((tile) => tile.posicion.cz === 1 && tile.items.some((item) => item.id === 'crowbar'))).toBe(true);
 	});
 
-	test.each(SEMILLAS)('semilla %s | los libros: el manual en el dungeon, el herbario sobre el altar y el patrón junto a la pata de cabra (APC-4 de specs/archivo/aprender-recetas.md)', (semilla) => {
+	test.each(SEMILLAS)('semilla %s | los libros: el manual en el dungeon, el herbario sobre el altar y el patrón junto a la pata de cabra (APC-4 de specs/archivo/22-aprender-recetas.md)', (semilla) => {
 		crearMundo(semilla);
 		const tiles = Mapa.obtenerChunksGenerados().flatMap((chunk) => chunk.obtenerTiles());
 		const con = (id: string): Tile[] => tiles.filter((tile) => tile.items.some((item) => item.id === id));

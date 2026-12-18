@@ -18,7 +18,7 @@ export const COLORES_DE_ATAQUE = {
 
 /**
  * Publica en la consola los ataques y las muertes de los que el jugador se entera (spec
- * `specs/archivo/combate-con-stats.md`, punto 2): los de un combate y las muertes que causa un efecto (el veneno). Un
+ * `specs/archivo/09-combate-con-stats.md`, punto 2): los de un combate y las muertes que causa un efecto (el veneno). Un
  * golpe que mata no tiene mensaje propio: alcanza con el de la muerte.
  * Devuelve la función que deja de escuchar (pensada para el `useEffect` de la pantalla de juego).
  */
@@ -43,8 +43,8 @@ type DatosDelTexto = Pick<EventosDeJuego['ataque'], 'atacante' | 'objetivo' | 'a
 
 /**
  * `You hit the goblin: 3 damage.`, `The goblin misses you.`, `Critical! The goblin hits the zombie: 8 damage.`... A
- * distancia (DII-3 de `specs/archivo/ataques-a-distancia.md`): `You shoot the goblin: 4 damage.`, `You shoot at the goblin and
- * miss.`, `The goblin throws a stone at you: 2 damage.`... El golpe a traición (SIGI-6 de `specs/archivo/sigilo.md`), que siempre es crítico, lo dice
+ * distancia (DII-3 de `specs/archivo/13-ataques-a-distancia.md`): `You shoot the goblin: 4 damage.`, `You shoot at the goblin and
+ * miss.`, `The goblin throws a stone at you: 2 damage.`... El golpe a traición (SIGI-6 de `specs/archivo/39-sigilo.md`), que siempre es crítico, lo dice
  * en lugar de `Critical!`: `You sneak attack the goblin: 8 damage.`
  */
 export function textoDeAtaque(datos: DatosDelTexto, jugador: Entidad | null): string {
@@ -109,7 +109,7 @@ function crearMensajeDeAtaque(ataque: EventosDeJuego['ataque']): MensajeConsola 
 }
 
 /**
- * Lo que le hizo el golpe a otro actor además del daño (HERI-4 de `specs/archivo/heridas-y-enfermedades.md`): `The goblin is bleeding
+ * Lo que le hizo el golpe a otro actor además del daño (HERI-4 de `specs/archivo/19-heridas-y-enfermedades.md`): `The goblin is bleeding
  * and wounded.` Los del jugador los avisa `mensajesDeEfectos`, con su tratamiento.
  */
 export function textoDeHeridas({ objetivo, efectos }: Pick<EventosDeJuego['ataque'], 'objetivo' | 'efectos'>, jugador: Entidad | null): string | undefined {

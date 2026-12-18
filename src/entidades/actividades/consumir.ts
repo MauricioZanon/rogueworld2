@@ -8,7 +8,7 @@ import { Necesidades } from '../necesidades/Necesidades';
 import type { Actividad, DefinicionDeActividad, OpcionesDeActividad, Progreso } from './Actividades';
 
 /**
- * Comer y beber (spec `specs/archivo/necesidades.md`, punto 3): dos actividades cortas. Con un item (`item`, su
+ * Comer y beber (spec `specs/archivo/15-necesidades.md`, punto 3): dos actividades cortas. Con un item (`item`, su
  * `idInstancia`), duran su `usoComp.tiempo` y lo gastan al terminar (`consumir`, con el evento `usar`). Beber también
  * se puede del agua (`origen`, un tile con `AGUA` en el que está el actor o al lado): baja la sed hasta 0. No importa
  * `Actividades` (sería un ciclo): solo sus tipos.

@@ -12,7 +12,7 @@ import {
 import { RegistroDePersonajes } from './RegistroDePersonajes';
 
 /**
- * La creación de personaje (spec `specs/archivo/creacion-de-personaje.md`, punto 3): qué se puede elegir y por qué no. Son reglas de la
+ * La creación de personaje (spec `specs/archivo/28-creacion-de-personaje.md`, punto 3): qué se puede elegir y por qué no. Son reglas de la
  * creación, no de los actores: un actor puede tener cualquier combinación. Lo usan la pantalla de creación (para habilitar
  * cada opción con su motivo) y `comenzarNuevaPartida` (para no empezar con una elección inválida).
  */

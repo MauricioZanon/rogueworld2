@@ -1,7 +1,7 @@
 import { ChunkPos } from '../Posicion';
 
 /**
- * Las regiones de la superficie (spec `specs/archivo/locaciones-procedurales.md`, LOCR-1): cuadrados de `TAMAÑO_REGION` × `TAMAÑO_REGION`
+ * Las regiones de la superficie (spec `specs/archivo/30-locaciones-procedurales.md`, LOCR-1): cuadrados de `TAMAÑO_REGION` × `TAMAÑO_REGION`
  * chunks, cada uno con una locación como máximo. Están corridas para que el chunk 0,0 quede en el medio de la región 0,0:
  * la región `rx` tiene los chunks de `cx` entre `4·rx − 2` y `4·rx + 1`.
  */

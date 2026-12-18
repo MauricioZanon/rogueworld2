@@ -9,7 +9,7 @@ import type Entidad from '../Entidad';
 import { Stats } from '../stats/stats';
 
 /**
- * Lo que siente un actor de la temperatura (spec `specs/archivo/clima-y-temperatura.md`, puntos 4 y 5): la sensación térmica (el aire de su
+ * Lo que siente un actor de la temperatura (spec `specs/archivo/31-clima-y-temperatura.md`, puntos 4 y 5): la sensación térmica (el aire de su
  * tile, su abrigo y el calor de un fuego cercano), que hace crecer las necesidades de frío y de calor (ver `Necesidades`),
  * y mojarse con la lluvia.
  */

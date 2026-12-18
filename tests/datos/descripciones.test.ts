@@ -1,7 +1,7 @@
 import Definiciones from '../../src/entidades/Definiciones';
 import { Tipo } from '../../src/entidades/Tipos';
 
-// Spec `specs/archivo/ayuda-en-el-juego.md`, sección 5 (AYDC-1 a AYDC-3): las descripciones de los datos, para la enciclopedia.
+// Spec `specs/archivo/25-ayuda-en-el-juego.md`, sección 5 (AYDC-1 a AYDC-3): las descripciones de los datos, para la enciclopedia.
 
 const MAXIMO_DE_LETRAS = 160;
 

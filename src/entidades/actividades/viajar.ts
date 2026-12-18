@@ -12,7 +12,7 @@ import { caminoDelViaje, destinoCercaDe, motivoParaIrA, seViajaPor, tileRecordad
 import type { Actividad, DefinicionDeActividad, Progreso } from './Actividades';
 
 /**
- * Viajar a un lugar del mapa del mundo (spec `specs/archivo/mapa-del-mundo.md`, MAPV-4 a MAPV-6): sigue el camino del viaje hasta el destino
+ * Viajar a un lugar del mapa del mundo (spec `specs/archivo/33-mapa-del-mundo.md`, MAPV-4 a MAPV-6): sigue el camino del viaje hasta el destino
  * (`origen`), un paso por turno, con los pasos por frame de las actividades. El camino (`camino`, posiciones) no se guarda:
  * se recalcula si falta (al retomar, al cargar), si el actor ya no está al lado de su próximo paso o si ve que algo lo
  * corta (el camino supone transitable lo que no vio, ver `caminoDelViaje.ts`). Si ve que no puede pisar el destino, lo

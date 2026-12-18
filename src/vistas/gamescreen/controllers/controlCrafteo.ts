@@ -17,7 +17,7 @@ import { duracionLegible } from '../utils/describirActividad';
 import { describirItem } from '../utils/describirItem';
 
 /**
- * La pantalla de crafteo (spec `specs/archivo/recetas-y-crafteo.md`, punto 4): qué recetas mostrar, en qué orden, con qué motivo y con
+ * La pantalla de crafteo (spec `specs/archivo/21-recetas-y-crafteo.md`, punto 4): qué recetas mostrar, en qué orden, con qué motivo y con
  * qué detalle. Sin React: lo usa `VentanaCrafteo`.
  */
 
@@ -41,7 +41,7 @@ export const TODAS = 'All';
 export const GRUPO_SE_PUEDE = 'Can make';
 export const GRUPO_FALTA = 'Missing something';
 
-/** Cómo se aprenden otras recetas: debajo de la lista (API-1 de `specs/archivo/aprender-recetas.md`). */
+/** Cómo se aprenden otras recetas: debajo de la lista (API-1 de `specs/archivo/22-aprender-recetas.md`). */
 export const PISTA_PARA_APRENDER = 'Learn new recipes by reading books and by practicing crafting skills.';
 
 /** Qué recetas se muestran: las de una categoría (`null`: todas) cuyo nombre contiene la búsqueda. */
@@ -60,7 +60,7 @@ export function abrirCrafteo(): void {
 }
 
 /**
- * Comando `construir` (CONI-1 de `specs/archivo/construccion-y-muebles.md`): la pantalla de crafteo en la pestaña `Building`. Con la
+ * Comando `construir` (CONI-1 de `specs/archivo/23-construccion-y-muebles.md`): la pantalla de crafteo en la pestaña `Building`. Con la
  * partida terminada, no.
  */
 export function abrirConstruccion(): void {
@@ -69,7 +69,7 @@ export function abrirConstruccion(): void {
 }
 
 /**
- * Las pestañas: todas (`null`) y las categorías que tienen recetas que el actor conoce (API-1 de `specs/archivo/aprender-recetas.md`),
+ * Las pestañas: todas (`null`) y las categorías que tienen recetas que el actor conoce (API-1 de `specs/archivo/22-aprender-recetas.md`),
  * en el orden de `CATEGORIAS_DE_RECETAS`.
  */
 export function categoriasDeLaPantalla(actor: Entidad): (CategoriaDeReceta | null)[] {
@@ -94,7 +94,7 @@ function conMayuscula(texto: string): string {
 }
 
 /**
- * Las recetas que muestra la pantalla (CRI-2): las que conoce el actor (API-1 de `specs/archivo/aprender-recetas.md`) que pasan el
+ * Las recetas que muestra la pantalla (CRI-2): las que conoce el actor (API-1 de `specs/archivo/22-aprender-recetas.md`) que pasan el
  * filtro, primero las que puede hacer con lo que tiene cerca y después las demás, con el motivo; cada grupo en el orden
  * de los datos.
  */
@@ -150,7 +150,7 @@ function lineaDelComponente({ alternativas, elegida, hay }: ComponenteDelPlan): 
 
 /**
  * Qué es lo que da la receta: la descripción del item (`describirItem`, con una instancia de lectura que no usa el
- * contador de instancias) o, si se construye (CONI-7 de `specs/archivo/construccion-y-muebles.md`), dónde va, si bloquea el paso o la
+ * contador de instancias) o, si se construye (CONI-7 de `specs/archivo/23-construccion-y-muebles.md`), dónde va, si bloquea el paso o la
  * vista, si da luz, si es una cama, qué recetas la piden cerca y si se puede desarmar.
  */
 function describirResultado(receta: DatosReceta): string[] {

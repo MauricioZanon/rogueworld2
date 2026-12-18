@@ -27,7 +27,7 @@ export const COLORES_CONSOLA = {
 	/** La muerte del jugador. */
 	muerte: '#ff1744',
 	debug: '#d68cff',
-	/** Un consejo de primera vez (CONS-3 de `specs/archivo/ayuda-en-el-juego.md`): empieza con `Tip:`, así que no solo el color lo distingue. */
+	/** Un consejo de primera vez (CONS-3 de `specs/archivo/25-ayuda-en-el-juego.md`): empieza con `Tip:`, así que no solo el color lo distingue. */
 	consejo: '#4dd0e1',
 } as const;
 

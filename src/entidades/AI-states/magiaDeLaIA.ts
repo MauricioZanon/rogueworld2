@@ -9,7 +9,7 @@ import { hechizosConocidos } from '../magia/conocimiento';
 import { alcanzados, esDañino } from '../magia/hechizos';
 
 /**
- * Qué hechizos lanza la IA (spec `specs/archivo/contenido-magico.md`, punto 1): decide, no actúa. Solo de memoria (los que conoce:
+ * Qué hechizos lanza la IA (spec `specs/archivo/38-contenido-magico.md`, punto 1): decide, no actúa. Solo de memoria (los que conoce:
  * `hechizosIniciales`), en el orden de sus datos.
  */
 

@@ -3,7 +3,7 @@ import { conArticulo } from '../herramientas';
 import { Tipo } from '../Tipos';
 
 /**
- * Con qué se trata cada efecto (spec `specs/archivo/heridas-y-enfermedades.md`, HERI-1): los items de los datos que lo quitan
+ * Con qué se trata cada efecto (spec `specs/archivo/19-heridas-y-enfermedades.md`, HERI-1): los items de los datos que lo quitan
  * (`usoComp.quitaEfectos`). Sale de los datos, así que lo que dice la interfaz nunca se contradice con ellos.
  */
 

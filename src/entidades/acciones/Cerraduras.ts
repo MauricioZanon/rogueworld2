@@ -17,7 +17,7 @@ import { Stats } from '../stats/stats';
 import { CerraduraDelTile, cerraduraDe, itemQueLleva, llaveDe } from './puertas';
 
 /**
- * Las cerraduras (spec `specs/archivo/cerraduras-y-barreras.md`, punto 2): abrirlas y cerrarlas con su llave, y forzarlas con una ganzúa
+ * Las cerraduras (spec `specs/archivo/20-cerraduras-y-barreras.md`, punto 2): abrirlas y cerrarlas con su llave, y forzarlas con una ganzúa
  * (queda intacta) o con una pata de cabra (se rompe, y hace ruido). Forzar es la actividad `forzar`
  * (`actividades/forzar.ts`), que reintenta sola; acá está cada intento.
  */
@@ -51,7 +51,7 @@ const LEJOS = 'It\'s too far away.';
 
 /**
  * Abre la cerradura del tile con la llave que lleva el actor (CER-2): la de una puerta queda en `cerradura.queda`, una
- * puerta cerrada común; la de un cofre, en un cofre que se abre (CTC-1 de `specs/archivo/contenedores.md`). Cuesta un turno.
+ * puerta cerrada común; la de un cofre, en un cofre que se abre (CTC-1 de `specs/archivo/24-contenedores.md`). Cuesta un turno.
  * Devuelve `false` (no consume el turno) si no puede.
  */
 export function abrirConLlave(actor: Entidad, tile: Tile): boolean {
@@ -75,7 +75,7 @@ export function queTieneLaCerradura(tile: Tile): string | null {
 /**
  * Por qué no puede abrir la cerradura (CER-2), o `undefined`: al lado (un cofre, también en el propio tile), con
  * `ABRE_PUERTAS` y con la llave. Sin la llave, dice con qué más se abre (`It's locked. You need its key, or something to
- * force it open, like a lockpick or a crowbar.`); si no tiene llave (CTD-3 de `specs/archivo/contenedores.md`), que solo se fuerza.
+ * force it open, like a lockpick or a crowbar.`); si no tiene llave (CTD-3 de `specs/archivo/24-contenedores.md`), que solo se fuerza.
  */
 export function motivoParaNoAbrirConLlave(actor: Entidad, tile: Tile): string | undefined {
 	const cerradura = cerraduraDe(tile);

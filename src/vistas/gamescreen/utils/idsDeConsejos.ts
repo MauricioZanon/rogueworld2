@@ -1,5 +1,5 @@
 /**
- * Los ids de los consejos de primera vez (spec `specs/archivo/ayuda-en-el-juego.md`, CONS-2), en el orden del registro (`consejos.ts`).
+ * Los ids de los consejos de primera vez (spec `specs/archivo/25-ayuda-en-el-juego.md`, CONS-2), en el orden del registro (`consejos.ts`).
  * Aparte del registro y sin imports: las opciones (`utils/opciones/Opciones.ts`) validan con ellos los consejos ya vistos, y
  * el registro usa las opciones.
  */

@@ -20,7 +20,7 @@ import { ROMPER } from './romper';
 import { VIAJAR } from './viajar';
 
 /**
- * Acciones de varios turnos (spec `specs/archivo/acciones-de-varios-turnos.md`): el actor queda ocupado y da un paso por turno
+ * Acciones de varios turnos (spec `specs/archivo/06-acciones-de-varios-turnos.md`): el actor queda ocupado y da un paso por turno
  * (cada uno cuesta lo de una acción) mientras el `EventManager` hace actuar al resto del mundo. Se interrumpen como el
  * camino del clic (`vigilancia.ts`) y, detenidas, quedan pausadas con su progreso hasta que se retoman.
  */
@@ -50,17 +50,17 @@ export type Actividad = {
 	parte?: ParteDelTile;
 	/**
 	 * Recolectar: el id de la definición del recurso (`tree`); romper: el del terreno. Si el tile ya no lo tiene, no sigue.
-	 * Leer: el del item, para nombrarla. Una lección: el de la skill (spec `specs/archivo/aldeas-npc-y-comercio.md`, MAE-3). Meditar: el
-	 * del santuario (spec `specs/archivo/aprender-hechizos.md`, SAN-3).
+	 * Leer: el del item, para nombrarla. Una lección: el de la skill (spec `specs/archivo/32-aldeas-npc-y-comercio.md`, MAE-3). Meditar: el
+	 * del santuario (spec `specs/archivo/35-aprender-hechizos.md`, SAN-3).
 	 */
 	recurso?: string;
 	/** Una lección: el nivel al que lleva la skill (ya está pagada). */
 	nivel?: number;
-	/** Forzar: con qué (spec `specs/archivo/cerraduras-y-barreras.md`, CER-4). */
+	/** Forzar: con qué (spec `specs/archivo/20-cerraduras-y-barreras.md`, CER-4). */
 	metodo?: MetodoDeForzar;
-	/** Craftear: el id de la receta (spec `specs/archivo/recetas-y-crafteo.md`, CRA-6). */
+	/** Craftear: el id de la receta (spec `specs/archivo/21-recetas-y-crafteo.md`, CRA-6). */
 	receta?: string;
-	/** Viajar: cuántos pasos tenía el camino al empezar (spec `specs/archivo/mapa-del-mundo.md`, MAPV-5). */
+	/** Viajar: cuántos pasos tenía el camino al empezar (spec `specs/archivo/33-mapa-del-mundo.md`, MAPV-5). */
 	total?: number;
 	/** Viajar: el camino que sigue. No se guarda: se recalcula al retomar o al cargar (MAPV-4). */
 	camino?: PosicionLocal[];

@@ -24,7 +24,7 @@ import { describirItem } from '../../src/vistas/gamescreen/utils/describirItem';
 import { escucharItems } from '../../src/vistas/gamescreen/utils/mensajesDeItems';
 import { sincronizarSidebar } from '../../src/vistas/gamescreen/utils/sincronizarSidebar';
 
-/** Usar items en la interfaz (spec `specs/archivo/usar-items.md`, punto 3). */
+/** Usar items en la interfaz (spec `specs/archivo/11-usar-items.md`, punto 3). */
 
 /** En `z = 1` todo es pared salvo lo que se excava. */
 function tile(x: number, y: number): Tile {
@@ -48,6 +48,14 @@ function renderizar(): void {
 			<Route path="/game screen" component={ CapaDeVentanas } />
 		</MemoryRouter>
 	);
+}
+
+/** Resalta la opción con las flechas (pasar el mouse no resalta, y un clic la elige). */
+function resaltarConFlechas(opcion: HTMLElement): void {
+	for (let i = 0; i < 50 && opcion.getAttribute('aria-selected') !== 'true'; i++) {
+		teclear('ArrowDown');
+	}
+	expect(opcion).toHaveAttribute('aria-selected', 'true');
 }
 
 function teclear(tecla: string): void {
@@ -105,7 +113,7 @@ describe('el comando usar (USOI-1, USOI-2)', () => {
 		expect(lista.queryByRole('option', { name: /rusty dagger/ })).not.toBeInTheDocument();
 	});
 
-	test('elegir el pan | empieza a comerlo (se come despacio: NECI-4 de specs/archivo/necesidades.md) y cierra la ventana', () => {
+	test('elegir el pan | empieza a comerlo (se come despacio: NECI-4 de specs/archivo/15-necesidades.md) y cierra la ventana', () => {
 		renderizar();
 		const turno = jugador.aiComp.proximoTurno;
 		teclear('a');
@@ -222,7 +230,7 @@ describe('la descripción de los items (USOI-4)', () => {
 		renderizar();
 		teclear('i');
 
-		fireEvent.mouseEnter(opcionDelItem(/healing potion/));
+		resaltarConFlechas(opcionDelItem(/healing potion/));
 
 		expect(ventana('Inventory')).toHaveTextContent('Heals 20 health.');
 		expect(ventana('Inventory')).toHaveTextContent(/Weighs [\d.]+ kg\./);

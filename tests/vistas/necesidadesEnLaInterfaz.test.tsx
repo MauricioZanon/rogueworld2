@@ -26,7 +26,7 @@ import { escucharItems } from '../../src/vistas/gamescreen/utils/mensajesDeItems
 import { escucharNecesidades } from '../../src/vistas/gamescreen/utils/mensajesDeNecesidades';
 import { sincronizarSidebar } from '../../src/vistas/gamescreen/utils/sincronizarSidebar';
 
-/** Las necesidades en la interfaz (spec `specs/archivo/necesidades.md`, punto 5). */
+/** Las necesidades en la interfaz (spec `specs/archivo/15-necesidades.md`, punto 5). */
 
 const MINUTO = 60_000;
 

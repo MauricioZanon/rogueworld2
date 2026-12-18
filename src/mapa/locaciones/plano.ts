@@ -9,7 +9,7 @@ import Tile from '../Tile';
 export type ItemDelPlano = { id: IdEntidad, cantidad?: number };
 
 /**
- * Un ayudante para las fábricas de locaciones (spec `specs/archivo/locaciones-procedurales.md`, LOCN-2): todo es relativo al centro de la
+ * Un ayudante para las fábricas de locaciones (spec `specs/archivo/30-locaciones-procedurales.md`, LOCN-2): todo es relativo al centro de la
  * locación (`dx`, `dy` y, para el subsuelo, `dz`). Respeta LOCG-4: no pone un terreno intransitable donde hay un actor.
  */
 export class Plano {
@@ -71,7 +71,7 @@ export class Plano {
 	/**
 	 * Crea un actor en el tile libre que no quema más cercano a ese (a `radio` tiles o menos) que cumple `aceptar`, o `null` si
 	 * no hay ninguno. Lo crea recién cuando tiene tile: `crearEntidad` lo agrega a la cola. `opciones` son las de `crearEntidad` (la
-	 * raza y el nombre de un aldeano, ALD-4 de `specs/archivo/aldeas-npc-y-comercio.md`).
+	 * raza y el nombre de un aldeano, ALD-4 de `specs/archivo/32-aldeas-npc-y-comercio.md`).
 	 */
 	public actor(
 		dx: number, dy: number, id: IdEntidad, dz = 0, radio = 6, aceptar: (tile: Tile) => boolean = () => true, opciones: OpcionesDeActor = {}

@@ -4,7 +4,7 @@ Hoy la relación entre un actor y una facción sale de dos mecanismos separados.
 
 Esta especificación reemplaza los dos mecanismos por **un solo número por par**, de −100 a 100. Los datos dan el valor inicial y la reputación del actor lo reemplaza. La actitud se deduce siempre del número, en los dos sentidos: baja y sube. Quedan aparte las facciones **implacables** (no muertos, depredadores), cuya relación es fija.
 
-Formato y flujo como en `specs/archivo/mejoras-tecnicas.md`: requisitos con identificador, criterios de aceptación que se convierten en tests antes de implementar, diseño y fuera de alcance. Cambia lo descrito en `docs/facciones.md`, `docs/aldeas.md` (Reputación) y `docs/razas.md` (`relaciones`), y la spec archivada `specs/archivo/aldeas-npc-y-comercio.md` (REP-1, REP-2) queda reemplazada en ese punto.
+Formato y flujo como en `specs/archivo/mejoras-tecnicas.md`: requisitos con identificador, criterios de aceptación que se convierten en tests antes de implementar, diseño y fuera de alcance. Cambia lo descrito en `docs/facciones.md`, `docs/aldeas.md` (Reputación) y `docs/razas.md` (`relaciones`), y la spec archivada `specs/archivo/32-aldeas-npc-y-comercio.md` (REP-1, REP-2) queda reemplazada en ese punto.
 
 | # | Especificación | Estado | Depende de |
 |---|---|---|---|

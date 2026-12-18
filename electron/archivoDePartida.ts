@@ -2,7 +2,7 @@ import * as fs from 'fs';
 import * as path from 'path';
 
 /**
- * La partida guardada en el disco, para el proceso principal (ALM-1 de `specs/archivo/guardar-y-cargar.md`): un archivo JSON en
+ * La partida guardada en el disco, para el proceso principal (ALM-1 de `specs/archivo/08-guardar-y-cargar.md`): un archivo JSON en
  * la carpeta de datos del usuario. El renderer no tiene Node: le llega por IPC (ver `preload.ts`).
  */
 

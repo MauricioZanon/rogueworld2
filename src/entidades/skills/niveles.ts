@@ -1,5 +1,5 @@
 /**
- * La curva de las skills (spec `specs/archivo/skills-y-practica.md`): el nivel se deduce de la experiencia, así que nunca se
+ * La curva de las skills (spec `specs/archivo/12-skills-y-practica.md`): el nivel se deduce de la experiencia, así que nunca se
  * contradicen. Sin dependencias: la usan `Stats` (por las bonificaciones) y `Skills`.
  */
 

@@ -15,7 +15,7 @@ import { conTodoIluminado } from '../../luzDePrueba';
 
 conTodoIluminado();
 
-/** Avisar a los aliados (spec `specs/archivo/ia-ampliada.md`, punto 4). */
+/** Avisar a los aliados (spec `specs/archivo/14-ia-ampliada.md`, punto 4). */
 
 function escuchar<T extends keyof EventosDeJuego>(evento: T): EventosDeJuego[T][] {
 	const recibidos: EventosDeJuego[T][] = [];

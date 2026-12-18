@@ -13,7 +13,7 @@ import { Skills } from './skills/Skills';
 import { Stats } from './stats/stats';
 
 /**
- * El sigilo (spec `specs/archivo/sigilo.md`): el modo sigiloso del jugador y la sospecha de cada NPC hacia él. Solo se esconde el
+ * El sigilo (spec `specs/archivo/39-sigilo.md`): el modo sigiloso del jugador y la sospecha de cada NPC hacia él. Solo se esconde el
  * jugador: entre NPC se ven y se descubren en el acto. Nada usa el `RNG`. Sin dependencias de `Acciones`: lo usan la IA, las
  * acciones y el `EventManager`.
  */
@@ -60,7 +60,7 @@ export function andaSigiloso(actor: Entidad): boolean {
 
 /**
  * Por qué el actor no puede andar sigiloso, en una frase para el jugador, o `undefined` si puede (SIGA-3): montado o con un carro
- * (MONM-6, CAR-4 de `specs/archivo/monturas-y-carros.md`), no.
+ * (MONM-6, CAR-4 de `specs/archivo/43-monturas-y-carros.md`), no.
  */
 export function motivoParaNoAndarSigiloso(actor: Entidad): string | undefined {
 	return motivoParaNoAndarSigilosoAsi(actor);

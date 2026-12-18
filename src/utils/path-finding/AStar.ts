@@ -23,12 +23,12 @@ export type OpcionesAStar = {
 	abrePuertas?: boolean,
 	/**
 	 * El costo extra de pasar por un tile intransitable viniendo de `desde` (abrir una puerta, destrabarla, romperla), o
-	 * `null` si no se puede (spec `specs/archivo/cerraduras-y-barreras.md`, IAB-2). Con `abrePuertas`, se consulta después de él.
+	 * `null` si no se puede (spec `specs/archivo/20-cerraduras-y-barreras.md`, IAB-2). Con `abrePuertas`, se consulta después de él.
 	 */
 	atravesar?: (tile: Tile, desde: PosicionGlobal) => number | null,
 	/**
 	 * No revisa los tiles de los chunks que todavía no se generaron (no los genera): para los caminos por lo que el
-	 * jugador recuerda, que siempre está en chunks generados (MAPV-2 de `specs/archivo/mapa-del-mundo.md`).
+	 * jugador recuerda, que siempre está en chunks generados (MAPV-2 de `specs/archivo/33-mapa-del-mundo.md`).
 	 */
 	soloChunksGenerados?: boolean,
 	/**
@@ -37,7 +37,7 @@ export type OpcionesAStar = {
 	 */
 	supuesto?: (posicion: PosicionGlobal) => boolean,
 	/**
-	 * Para quién es el camino (TRA-7 de `specs/archivo/transitabilidad-por-actor.md`): pisa lo que `puedePisar` (un nadador, el agua
+	 * Para quién es el camino (TRA-7 de `specs/archivo/36-transitabilidad-por-actor.md`): pisa lo que `puedePisar` (un nadador, el agua
 	 * profunda; un pez, solo el agua). Sin él, lo que no es `INTRANSITABLE`.
 	 */
 	actor?: Entidad,

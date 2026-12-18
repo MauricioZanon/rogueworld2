@@ -1,6 +1,6 @@
 # Locaciones
 
-**Locaciones** (spec `specs/archivo/locaciones-procedurales.md`, `mapa/locaciones/`): **datos**: `src/datos/locaciones.json` (`id`, `nombre`, `descripcion`, `fabrica` —una de `FABRICAS_DE_LOCACIONES`, `nombresDeFabricas.ts`, sin dependencias—, `peso`, `radio` —hasta cuántos tiles de su centro se la nombra— y, opcionales, `biomas`, `distancia` `{ min?, max? }` en chunks y, si la fábrica admite variantes, `cambios`, `habitantes` y `variantes`: ver Variantes), validados por `datos/cargarLocaciones.ts` (después de los biomas y con las definiciones, para las referencias) y cargados en `RegistroDeLocaciones` (`version`).
+**Locaciones** (spec `specs/archivo/30-locaciones-procedurales.md`, `mapa/locaciones/`): **datos**: `src/datos/locaciones.json` (`id`, `nombre`, `descripcion`, `fabrica` —una de `FABRICAS_DE_LOCACIONES`, `nombresDeFabricas.ts`, sin dependencias—, `peso`, `radio` —hasta cuántos tiles de su centro se la nombra— y, opcionales, `biomas`, `distancia` `{ min?, max? }` en chunks y, si la fábrica admite variantes, `cambios`, `habitantes` y `variantes`: ver Variantes), validados por `datos/cargarLocaciones.ts` (después de los biomas y con las definiciones, para las referencias) y cargados en `RegistroDeLocaciones` (`version`).
 
 **Regiones** (`regiones.ts`): de 4 × 4 chunks (`TAMAÑO_REGION`), corridas para que el chunk 0,0 quede en el medio de la región 0,0 (`regionDe`, `primerChunkDe`, `claveDeRegion`).
 
@@ -12,7 +12,7 @@
 
 ## Variantes
 
-Spec `specs/archivo/variantes-de-locaciones.md`. Una locación subterránea (la cueva, el dungeon, el cementerio y la mina: `FABRICAS_CON_VARIANTES`, en `nombresDeFabricas.ts`) puede ser una **variante** de su tipo: otro terreno y otros habitantes, con las mismas recompensas.
+Spec `specs/archivo/47-variantes-de-locaciones.md`. Una locación subterránea (la cueva, el dungeon, el cementerio y la mina: `FABRICAS_CON_VARIANTES`, en `nombresDeFabricas.ts`) puede ser una **variante** de su tipo: otro terreno y otros habitantes, con las mismas recompensas.
 
 **Datos**: `variantes` de un tipo en `locaciones.json`, cada una con `id` (único entre tipos y variantes), `nombre`, `descripcion`, `peso`, `cambios` y `habitantes` (`{ factor?, extra? }`: `factor` multiplica los enemigos que pone la fábrica, hacia arriba, con `conFactor`; `extra` agrega actores: `id`, `cantidad`, `porNivel`, `donde: 'fondo'`). El tipo también puede tener `cambios` y `habitantes`: son los de la locación **normal** (la `cave`: hongos, murciélagos, ratas y arañas), y una variante los reemplaza. Los errores nombran el archivo, el tipo, la variante y el campo.
 

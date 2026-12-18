@@ -31,7 +31,7 @@ import { conTodoIluminado } from '../luzDePrueba';
 
 conTodoIluminado();
 
-/** Las heridas, las enfermedades y la comida podrida en la interfaz (spec `specs/archivo/heridas-y-enfermedades.md`, punto 4). */
+/** Las heridas, las enfermedades y la comida podrida en la interfaz (spec `specs/archivo/19-heridas-y-enfermedades.md`, punto 4). */
 
 const MINUTO = 60_000;
 
@@ -92,7 +92,7 @@ afterEach(() => dejarDeEscuchar.forEach((dejar) => dejar()));
 describe('con qué se trata cada estado (HERI-1, HERI-2)', () => {
 
 	test('los tratamientos | salen de los items que quitan el efecto', () => {
-		// La cataplasma de milenrama, que se craftea (spec `specs/archivo/recetas-y-crafteo.md`), también.
+		// La cataplasma de milenrama, que se craftea (spec `specs/archivo/21-recetas-y-crafteo.md`), también.
 		expect(tratamientosDe('bleeding')).toEqual(['bandage', 'yarrow poultice']);
 		expect(comoSeTrata('bleeding')).toBe('Treat it with a bandage or a yarrow poultice.');
 		expect(comoSeTrata('sick')).toBe('Treat it with an antidote.');

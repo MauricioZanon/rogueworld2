@@ -8,7 +8,7 @@ import { COLORES_CONSOLA, MensajeConsola } from './MensajeConsola';
 /**
  * Publica en la consola cuándo empieza y cuándo termina un efecto del jugador (`You are affected by: poisoned.`), con cómo
  * se trata si es perjudicial, y cuándo uno empeora solo (`You are now infected. Treat it with a sprig of yarrow.`, HERI-3 de
- * `specs/archivo/heridas-y-enfermedades.md`). Los de los demás actores no se avisan. Devuelve la función que deja de escuchar (para el `useEffect` de la pantalla de juego).
+ * `specs/archivo/19-heridas-y-enfermedades.md`). Los de los demás actores no se avisan. Devuelve la función que deja de escuchar (para el `useEffect` de la pantalla de juego).
  */
 export function escucharEfectos(): () => void {
 	// Los de las necesidades los avisa `mensajesDeNecesidades`, con sus propias frases.

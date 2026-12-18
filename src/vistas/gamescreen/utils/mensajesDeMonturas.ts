@@ -4,7 +4,7 @@ import { Eventos } from '../../../utils/eventos/Eventos';
 import { MensajeConsola } from './MensajeConsola';
 
 /**
- * Publica en la consola lo que hace el jugador con su montura y su carro (MONI-5 de `specs/archivo/monturas-y-carros.md`): `You mount the
+ * Publica en la consola lo que hace el jugador con su montura y su carro (MONI-5 de `specs/archivo/43-monturas-y-carros.md`): `You mount the
  * horse.`, `You dismount.`, `You buy a horse for 225 coins.`, `You hitch the wooden cart.`, `You unhitch the wooden cart.`.
  * Devuelve la función que deja de escuchar (pensada para el `useEffect` de la pantalla de juego).
  */

@@ -2,7 +2,7 @@ import { IdEntidad } from '../../types/types';
 import RNG from '../../utils/RNG/RNG';
 import { ItemDelPlano } from './plano';
 
-/** Los items mágicos (MAGI-5 de `specs/archivo/contenido-magico.md`), por el nivel desde el que aparecen en el botín. */
+/** Los items mágicos (MAGI-5 de `specs/archivo/38-contenido-magico.md`), por el nivel desde el que aparecen en el botín. */
 export const OBJETOS_MAGICOS: { desde: number, id: IdEntidad }[] = [
 	{ desde: 3, id: 'ring_of_protection' },
 	{ desde: 3, id: 'ring_of_strength' },
@@ -18,7 +18,7 @@ export const OBJETOS_MAGICOS: { desde: number, id: IdEntidad }[] = [
 ];
 
 /**
- * Lo que guardan los cofres y los sarcófagos de las locaciones nuevas (spec `specs/archivo/locaciones-procedurales.md`, LOCN-5 a LOCN-8),
+ * Lo que guardan los cofres y los sarcófagos de las locaciones nuevas (spec `specs/archivo/30-locaciones-procedurales.md`, LOCN-5 a LOCN-8),
  * por el nivel desde el que aparece: con más nivel, mejores cosas (y también las de antes).
  */
 const BOTIN: { desde: number, id: IdEntidad, cantidad?: [number, number] }[] = [
@@ -27,7 +27,7 @@ const BOTIN: { desde: number, id: IdEntidad, cantidad?: [number, number] }[] = [
 	{ desde: 1, id: 'healing_herb', cantidad: [1, 3] },
 	{ desde: 1, id: 'torch' },
 	{ desde: 1, id: 'arrow', cantidad: [8, 15] },
-	// Los pergaminos (PERG-4 de `specs/archivo/mana-y-hechizos.md`): los fáciles desde el nivel 1, los demás después.
+	// Los pergaminos (PERG-4 de `specs/archivo/34-mana-y-hechizos.md`): los fáciles desde el nivel 1, los demás después.
 	{ desde: 1, id: 'scroll_of_light' as IdEntidad },
 	{ desde: 1, id: 'scroll_of_mend_wounds' as IdEntidad },
 	{ desde: 1, id: 'scroll_of_withering_touch' as IdEntidad },
@@ -51,26 +51,26 @@ const BOTIN: { desde: number, id: IdEntidad, cantidad?: [number, number] }[] = [
 	{ desde: 3, id: 'chain_mail' },
 	{ desde: 3, id: 'short_bow' },
 	{ desde: 3, id: 'leather_backpack' },
-	// Los grimorios (CNH-4 de `specs/archivo/aprender-hechizos.md`), desde el nivel 3.
+	// Los grimorios (CNH-4 de `specs/archivo/35-aprender-hechizos.md`), desde el nivel 3.
 	{ desde: 3, id: 'tome_of_the_elements' },
 	{ desde: 3, id: 'book_of_the_mind' },
 	{ desde: 3, id: 'book_of_stone' },
 	{ desde: 3, id: 'black_grimoire' },
-	// Lo que abre las barreras mágicas (BMC-4 de `specs/archivo/barreras-magicas.md`), al final: el botín de antes no cambia.
+	// Lo que abre las barreras mágicas (BMC-4 de `specs/archivo/37-barreras-magicas.md`), al final: el botín de antes no cambia.
 	{ desde: 2, id: 'scroll_of_break_seal' },
 	{ desde: 2, id: 'water_breathing_potion' },
 	{ desde: 2, id: 'bitter_tonic' },
 	{ desde: 3, id: 'scroll_of_water_breathing' },
 	{ desde: 3, id: 'scroll_of_inner_warmth' },
 	{ desde: 4, id: 'scroll_of_shape_stone' },
-	// La alquimia (MAGA-6 de `specs/archivo/contenido-magico.md`) y los items mágicos (MAGI-5), al final: el botín de antes no cambia.
+	// La alquimia (MAGA-6 de `specs/archivo/38-contenido-magico.md`) y los items mágicos (MAGI-5), al final: el botín de antes no cambia.
 	{ desde: 2, id: 'alchemists_notes' },
 	{ desde: 2, id: 'mana_potion' },
 	...OBJETOS_MAGICOS,
 ];
 
 /**
- * Un objeto mágico al azar (con el `RNG`) de los que corresponden al nivel (MAGL-2 de `specs/archivo/contenido-magico.md`): lo que guarda la
+ * Un objeto mágico al azar (con el `RNG`) de los que corresponden al nivel (MAGL-2 de `specs/archivo/38-contenido-magico.md`): lo que guarda la
  * bóveda arcana. Antes del nivel 3, uno del 3.
  */
 export function objetoMagico(nivel: number): ItemDelPlano {

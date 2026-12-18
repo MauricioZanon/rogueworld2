@@ -25,7 +25,15 @@ import { conTodoIluminado } from '../luzDePrueba';
 
 conTodoIluminado();
 
-/** Elegir la raza y verla (spec `specs/archivo/razas.md`, punto 5). */
+/** Elegir la raza y verla (spec `specs/archivo/26-razas.md`, punto 5). */
+
+/** Resalta la opción con las flechas (pasar el mouse no resalta, y un clic la elige). */
+function resaltarConFlechas(opcion: HTMLElement): void {
+	for (let i = 0; i < 50 && opcion.getAttribute('aria-selected') !== 'true'; i++) {
+		teclear('ArrowDown');
+	}
+	expect(opcion).toHaveAttribute('aria-selected', 'true');
+}
 
 function teclear(tecla: string): void {
 	act(() => {
@@ -83,7 +91,7 @@ describe('lo que cambia cada raza (RAI-2)', () => {
 
 });
 
-describe('elegir la raza al empezar (RAI-1; la pestaña Race de la pantalla de creación, CRI-2 de specs/archivo/creacion-de-personaje.md)', () => {
+describe('elegir la raza al empezar (RAI-1; la pestaña Race de la pantalla de creación, CRI-2 de specs/archivo/28-creacion-de-personaje.md)', () => {
 
 	beforeEach(() => {
 		usarAlmacen(almacenEnMemoria());
@@ -120,14 +128,14 @@ describe('elegir la raza al empezar (RAI-1; la pestaña Race de la pantalla de c
 
 		const opciones = within(razas()).getAllByRole('option');
 		expect(opciones.map((opcion) => opcion.textContent)).toEqual(['a) [x] Human', 'b) [ ] Dwarf', 'c) [ ] Elf', 'd) [ ] Half-elf']);
-		fireEvent.mouseEnter(opciones[1]);
+		resaltarConFlechas(opciones[1]);
 		expect(ventana()).toHaveTextContent(RegistroDeRazas.obtener('dwarf').descripcion);
 	});
 
 	test('al resaltar el elfo | muestra lo que cambia', async () => {
 		await renderizarMenu();
 
-		fireEvent.mouseEnter(within(razas()).getByRole('option', { name: /Elf/ }));
+		resaltarConFlechas(within(razas()).getByRole('option', { name: /Elf/ }));
 
 		expect(ventana()).toHaveTextContent('+4 Vision');
 		expect(ventana()).toHaveTextContent('Starts with bows 1.');
@@ -205,7 +213,7 @@ describe('la raza en la pantalla del personaje (RAI-3)', () => {
 		expect(opciones[0]).toHaveTextContent('Half-elf');
 		expect(ventana).toHaveTextContent('Race');
 
-		fireEvent.mouseEnter(opciones[0]);
+		fireEvent.click(opciones[0]);
 
 		expect(ventana).toHaveTextContent(RegistroDeRazas.obtener('half_elf').descripcion);
 		expect(ventana).toHaveTextContent('Never needs to sleep.');

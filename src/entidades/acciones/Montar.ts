@@ -16,7 +16,7 @@ import { Stats } from '../stats/stats';
 import type { IdEntidad } from '../../types/types';
 
 /**
- * Montar, desmontar, comprar una montura y arrastrar un carro (spec `specs/archivo/monturas-y-carros.md`). Las consultas (por qué no se
+ * Montar, desmontar, comprar una montura y arrastrar un carro (spec `specs/archivo/43-monturas-y-carros.md`). Las consultas (por qué no se
  * puede, adónde no se puede ir) están en `monturas.ts`. Cada acción es un turno; si no se puede, devuelve `false` sin hacer nada.
  */
 

@@ -22,9 +22,9 @@ function escribe(tecla: Tecla): boolean {
 }
 
 /**
- * La pantalla de crafteo (spec `specs/archivo/recetas-y-crafteo.md`, CRI-2, CRI-3): pestañas de categorías (un clic o Tab), una búsqueda
+ * La pantalla de crafteo (spec `specs/archivo/21-recetas-y-crafteo.md`, CRI-2, CRI-3): pestañas de categorías (un clic o Tab), una búsqueda
  * que se escribe con el teclado (Backspace borra) y la lista de recetas, primero las que se pueden hacer; al resaltar
- * una, su detalle al lado. Solo las recetas que conoce, y debajo cómo se aprenden otras (API-1 de `specs/archivo/aprender-recetas.md`).
+ * una, su detalle al lado. Solo las recetas que conoce, y debajo cómo se aprenden otras (API-1 de `specs/archivo/22-aprender-recetas.md`).
  * Elegir una (un clic o Enter) cierra la pantalla y empieza a hacerla (o, si se construye, entra en el modo construir:
  * `controllers/construir.ts`). Las opciones no tienen
  * letras: todas las teclas que escriben van a la búsqueda. Lee al jugador al dibujarse; con la ventana abierta, el
@@ -33,7 +33,7 @@ function escribe(tecla: Tecla): boolean {
 export default function VentanaCrafteo(): React.JSX.Element {
 
 	const jugador = useStore((state) => state.player);
-	// La pestaña con que se abre (el comando Build: CONI-1 de `specs/archivo/construccion-y-muebles.md`), si tiene recetas que conoce.
+	// La pestaña con que se abre (el comando Build: CONI-1 de `specs/archivo/23-construccion-y-muebles.md`), si tiene recetas que conoce.
 	const ventana = useStore((state) => state.ventana);
 	const pedida = ventana?.tipo === 'crafteo' ? ventana.categoria ?? null : null;
 	const [categoria, setCategoria] = useState<CategoriaDeReceta | null>(

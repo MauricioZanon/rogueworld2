@@ -9,7 +9,7 @@ import type Entidad from '../Entidad';
 import type { Actividad, DefinicionDeActividad, OpcionesDeActividad } from './Actividades';
 
 /**
- * Desarmar (spec `specs/archivo/construccion-y-muebles.md`, DES-3): un muro, una puerta, un mueble. Dura lo que dice
+ * Desarmar (spec `specs/archivo/23-construccion-y-muebles.md`, DES-3): un muro, una puerta, un mueble. Dura lo que dice
  * `duracionDeDesarmar` al empezar y, al terminar, transforma el tile y devuelve los materiales (`completarDesarmar`, que
  * avisa con el evento `desarmar`). Lo que se desarma es una parte de un tile (`origen` y `parte`) con una definición
  * (`recurso`): si cambia, o si el actor deja de tener la herramienta, se pausa sola. No importa `Actividades` (sería un

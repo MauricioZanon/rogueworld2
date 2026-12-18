@@ -21,7 +21,7 @@ export type ReferenciasDePersonajes = {
 };
 
 /**
- * Valida los personajes armados (`esquemaPersonaje`, spec `specs/archivo/creacion-de-personaje.md`, CRD-3): cada uno con su esquema, que
+ * Valida los personajes armados (`esquemaPersonaje`, spec `specs/archivo/28-creacion-de-personaje.md`, CRD-3): cada uno con su esquema, que
  * los ids no se repitan, que la raza, el trasfondo y los traits existan y que haya a lo sumo un recomendado. Que cada uno
  * sea una elección válida (los puntos, las exclusiones) lo verifica un test. No lanza errores: los devuelve.
  */

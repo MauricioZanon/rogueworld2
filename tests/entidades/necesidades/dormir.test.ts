@@ -17,7 +17,7 @@ import RNG from '../../../src/utils/RNG/RNG';
 import { Tiempo } from '../../../src/utils/tiempo/Tiempo';
 import { queSeVe } from '../../../src/vistas/gamescreen/utils/queSeVe';
 
-/** Dormir (spec `specs/archivo/necesidades.md`, punto 4). */
+/** Dormir (spec `specs/archivo/15-necesidades.md`, punto 4). */
 
 const MINUTO = 60_000;
 const HORA = 60 * MINUTO;

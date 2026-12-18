@@ -25,7 +25,7 @@ type Props = {
 };
 
 /**
- * La pantalla de creación (CRI-2 de `specs/archivo/creacion-de-personaje.md`): pestañas (`Race`, `Background`, `Attributes`, `Traits`,
+ * La pantalla de creación (CRI-2 de `specs/archivo/28-creacion-de-personaje.md`): pestañas (`Race`, `Background`, `Attributes`, `Traits`,
  * `Name`; Tab pasa a la siguiente, un clic elige una) con el contenido de la pestaña y, al lado, siempre visible, el resumen del
  * personaje con los puntos y los avisos. Abajo, `Random character` y `Start the game` (deshabilitado con el motivo). En la
  * pestaña del nombre, lo que se escribe va al nombre (Backspace borra) y las opciones no tienen letras. Escape vuelve.

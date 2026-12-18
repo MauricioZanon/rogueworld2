@@ -28,7 +28,7 @@ import { conTodoIluminado } from '../luzDePrueba';
 conTodoIluminado();
 
 /**
- * Llaves, cerraduras y trancas (spec `specs/archivo/cerraduras-y-barreras.md`, puntos 2 y 3). En `z = 1`, un piso de tierra de 0 a 20
+ * Llaves, cerraduras y trancas (spec `specs/archivo/20-cerraduras-y-barreras.md`, puntos 2 y 3). En `z = 1`, un piso de tierra de 0 a 20
  * con una puerta en (10, 9): el jugador está al sur, en (10, 10).
  */
 

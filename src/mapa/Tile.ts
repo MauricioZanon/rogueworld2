@@ -76,7 +76,7 @@ export default class Tile {
 			this._actor = actor;
 			// Copia: el actor puede modificar su posición sin cambiar la del tile.
 			this._actor.posicion = { ...this.posicion };
-			// Quien lleva una luz encendida la mueve con él (LUZ-5 de `specs/archivo/luz-y-fuego.md`).
+			// Quien lleva una luz encendida la mueve con él (LUZ-5 de `specs/archivo/16-luz-y-fuego.md`).
 			if (FuentesDeLuz.esPortador(actor)) FuentesDeLuz.marcarCambio();
 		} else {
 			console.log(actor);
@@ -104,7 +104,7 @@ export default class Tile {
 		this.colorFondo = render?.colorFondo
 			? mezclarColores(render.colorFondo, render.colorSimbolo, this.variacionFondo)
 			: '#000';
-		// Una puerta que se abre deja pasar la luz (LUZ-5 de `specs/archivo/luz-y-fuego.md`).
+		// Una puerta que se abre deja pasar la luz (LUZ-5 de `specs/archivo/16-luz-y-fuego.md`).
 		if (eraOpaco !== !!this._terreno?.flags.has('OPACO')) FuentesDeLuz.marcarCambio();
 		this._chunk?.marcarModificado();
 		this.actualizarGraficos();
@@ -124,7 +124,7 @@ export default class Tile {
 			console.log(feature);
 			throw new Error('Se intentó colocar una entidad no feature en el slot de feature ' + feature.nombreComp.nombre);
 		}
-		// Una fogata, un fuego: se registran como fuentes de luz (LUZ-2 de `specs/archivo/luz-y-fuego.md`).
+		// Una fogata, un fuego: se registran como fuentes de luz (LUZ-2 de `specs/archivo/16-luz-y-fuego.md`).
 		FuentesDeLuz.alCambiarFeature(this, anterior, this._feature);
 		this._chunk?.marcarModificado();
 		this.actualizarGraficos();
@@ -141,7 +141,7 @@ export default class Tile {
 	}
 
 	/**
-	 * Los items que se ven (CTN-1 de `specs/archivo/contenedores.md`): los del tile o, si su feature es un contenedor (un cofre),
+	 * Los items que se ven (CTN-1 de `specs/archivo/24-contenedores.md`): los del tile o, si su feature es un contenedor (un cofre),
 	 * ninguno: están adentro.
 	 */
 	public get itemsVisibles(): readonly Item[] {
@@ -197,14 +197,14 @@ export default class Tile {
 
 	/**
 	 * Un actor puede entrar: no hay otro actor y el terreno es transitable. Con `actor`, transitable para él (`puedePisar`, TRA-5
-	 * de `specs/archivo/transitabilidad-por-actor.md`: un nadador, el agua profunda); sin él, sin `INTRANSITABLE`.
+	 * de `specs/archivo/36-transitabilidad-por-actor.md`: un nadador, el agua profunda); sin él, sin `INTRANSITABLE`.
 	 */
 	public estaLibre(actor?: Entidad): boolean {
 		if (this._actor) return false;
 		return actor ? puedePisar(actor, this._terreno) : !this._terreno?.flags.has('INTRANSITABLE');
 	}
 
-	/** Quema a quien está en él: tiene una feature con `QUEMA` (el fuego, la fogata; spec `specs/archivo/luz-y-fuego.md`). */
+	/** Quema a quien está en él: tiene una feature con `QUEMA` (el fuego, la fogata; spec `specs/archivo/16-luz-y-fuego.md`). */
 	public quema(): boolean {
 		return !!this._feature?.flags.has('QUEMA');
 	}

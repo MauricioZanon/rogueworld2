@@ -1,7 +1,7 @@
 import type { DatosTrait } from '../../datos/esquemas/traits';
 
 /**
- * Las reglas de los datos de los traits (spec `specs/archivo/traits.md`), sin dependencias: las usan la carga de los datos
+ * Las reglas de los datos de los traits (spec `specs/archivo/27-traits.md`), sin dependencias: las usan la carga de los datos
  * (`datos/cargarTraits.ts`, `datos/cargarRazas.ts`), la elección (`eleccion.ts`) y la interfaz.
  */
 

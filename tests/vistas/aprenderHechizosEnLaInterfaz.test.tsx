@@ -40,7 +40,7 @@ import { conTodoIluminado } from '../luzDePrueba';
 
 conTodoIluminado();
 
-/** La interfaz de los hechizos que se aprenden (spec `specs/archivo/aprender-hechizos.md`, punto 6). */
+/** La interfaz de los hechizos que se aprenden (spec `specs/archivo/35-aprender-hechizos.md`, punto 6). */
 
 function tile(x: number, y: number): Tile {
 	return Mapa.obtenerTile(obtenerLocal({ x, y, z: 1 }));
@@ -214,7 +214,7 @@ describe('las lecciones (APHI-4)', () => {
 
 		const hechizos = opcionesDeLecciones(curandero.posicion).filter(({ grupo }) => grupo === 'Spells');
 
-		// Respirar bajo el agua, desde las barreras mágicas (BMC-3 de `specs/archivo/barreras-magicas.md`).
+		// Respirar bajo el agua, desde las barreras mágicas (BMC-3 de `specs/archivo/37-barreras-magicas.md`).
 		expect(hechizos.map(({ texto }) => texto)).toEqual(['Spell: mend wounds (40 c)', 'Spell: cleanse (60 c)', 'Spell: water breathing (50 c)']);
 		expect(hechizos[0].motivo).toBeUndefined();
 

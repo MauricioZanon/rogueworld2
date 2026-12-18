@@ -5,7 +5,7 @@ import { FABRICAS } from '../../src/mapa/locaciones/fabricas';
 import { FABRICAS_DE_LOCACIONES } from '../../src/mapa/locaciones/nombresDeFabricas';
 import { RegistroDeLocaciones } from '../../src/mapa/locaciones/RegistroDeLocaciones';
 
-/** Los datos de las locaciones (spec `specs/archivo/locaciones-procedurales.md`, punto 1). */
+/** Los datos de las locaciones (spec `specs/archivo/30-locaciones-procedurales.md`, punto 1). */
 
 const GRANJA = {
 	id: 'abandoned_farm',
@@ -75,9 +75,9 @@ describe('RegistroDeLocaciones (LOCD-3)', () => {
 		const ids = RegistroDeLocaciones.todos().map(({ id }) => id);
 
 		expect(ids).toEqual(['abandoned_farm', 'hermitage', 'cave', 'old_dungeon', 'graveyard', 'abandoned_mine', 'bandit_camp', 'ruined_tower', 'ancient_ruins', 'village', 'stone_circle',
-			// Las de las barreras mágicas (BML-3 y BML-4 de `specs/archivo/barreras-magicas.md`).
+			// Las de las barreras mágicas (BML-3 y BML-4 de `specs/archivo/37-barreras-magicas.md`).
 			'sunken_ruins', 'cursed_mire',
-			// La bóveda arcana (MAGL-1 de `specs/archivo/contenido-magico.md`).
+			// La bóveda arcana (MAGL-1 de `specs/archivo/38-contenido-magico.md`).
 			'arcane_vault',
 		]);
 		expect(RegistroDeLocaciones.obtener('abandoned_farm').nombre).toBe('abandoned farm');

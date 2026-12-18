@@ -26,7 +26,7 @@ export const MAX_NODOS_PERSECUCION = 500;
  * - Si no ve a ninguno, va hasta la última posición donde vio uno. Si llega (o no hay camino) y no ve a nadie, pasa
  *   a `searching`, que lo busca alrededor de ese lugar (`aiComp.busqueda`).
  * - Si otro actor le bloquea el paso, lo ataca si es un enemigo; si no (un aliado o un neutral), espera.
- * Antes que nada se cura si lo necesita o huye si le queda poca vida (`reaccionar`, spec `specs/archivo/ia-ampliada.md`).
+ * Antes que nada se cura si lo necesita o huye si le queda poca vida (`reaccionar`, spec `specs/archivo/14-ia-ampliada.md`).
  */
 export default class MeleeCombatAI implements AIState {
 
@@ -69,9 +69,9 @@ export function perseguir(entidad: Entidad): boolean {
 
 /**
  * El tile adyacente por el que sigue el camino más corto hacia `destino`, o `null` si no lo hay. El camino puede pasar por
- * las puertas que la entidad atraviesa (`comoAtravesar`, spec `specs/archivo/cerraduras-y-barreras.md`, IAB-4): `bump` las abre, les abre
+ * las puertas que la entidad atraviesa (`comoAtravesar`, spec `specs/archivo/20-cerraduras-y-barreras.md`, IAB-4): `bump` las abre, les abre
  * la cerradura con la llave, las destraba o las golpea hasta romperlas. No pasa por tiles que queman, salvo el
- * destino (FUE-2 de `specs/archivo/luz-y-fuego.md`: ahí está el enemigo, al que ataca sin entrar).
+ * destino (FUE-2 de `specs/archivo/16-luz-y-fuego.md`: ahí está el enemigo, al que ataca sin entrar).
  */
 export function siguientePaso(entidad: Entidad, destino: PosicionLocal): Tile | null {
 	const origen = entidad.posicion;

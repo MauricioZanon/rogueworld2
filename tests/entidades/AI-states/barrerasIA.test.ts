@@ -16,7 +16,7 @@ import { actorEn, dondeEsta, excavarArea, levantarPared, local, tile, turno } fr
 conTodoIluminado();
 
 /**
- * La IA y el camino del clic a través de las puertas (spec `specs/archivo/cerraduras-y-barreras.md`, punto 6). Dos salas en `z = 1`,
+ * La IA y el camino del clic a través de las puertas (spec `specs/archivo/20-cerraduras-y-barreras.md`, punto 6). Dos salas en `z = 1`,
  * de 0 a 10 × 0 a 6, separadas por una pared en `x = 5` con una puerta en (5, 2).
  */
 

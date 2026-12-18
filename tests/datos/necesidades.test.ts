@@ -2,7 +2,7 @@ import { cargarDefiniciones } from '../../src/datos/cargarDefiniciones';
 import { ARCHIVOS_DE_DATOS } from '../../src/datos/index';
 import { IDS_NECESIDADES } from '../../src/entidades/necesidades/RegistroDeNecesidades';
 
-/** Los datos de las necesidades (spec `specs/archivo/necesidades.md`, punto 1). */
+/** Los datos de las necesidades (spec `specs/archivo/15-necesidades.md`, punto 1). */
 
 const EFECTOS = [
 	{ id: 'hungry', nombre: 'hungry', descripcion: 'Tienes hambre.' },
@@ -63,7 +63,7 @@ describe('necesidades.json (NECD-1, NECD-5)', () => {
 	test('los datos del juego | tienen hambre, sed, cansancio, frío y calor, con tres umbrales cada una', () => {
 		const { necesidades } = cargarDefiniciones(ARCHIVOS_DE_DATOS);
 
-		// El frío y el calor: CLIN-3 de `specs/archivo/clima-y-temperatura.md`.
+		// El frío y el calor: CLIN-3 de `specs/archivo/31-clima-y-temperatura.md`.
 		expect(necesidades.map(({ id }) => id)).toEqual(['hunger', 'thirst', 'fatigue', 'cold', 'heat']);
 		necesidades.forEach(({ umbrales }) => expect(umbrales).toHaveLength(3));
 	});

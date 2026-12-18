@@ -1,7 +1,7 @@
 import { cargarDefiniciones } from '../../src/datos/cargarDefiniciones';
 import Entidad from '../../src/entidades/Entidad';
 
-// Spec `specs/archivo/ayuda-en-el-juego.md`, sección 1 (AYD-1 y AYD-2): la descripción opcional de las definiciones.
+// Spec `specs/archivo/25-ayuda-en-el-juego.md`, sección 1 (AYD-1 y AYD-2): la descripción opcional de las definiciones.
 
 const GOBLIN = {
 	id: 'goblin',

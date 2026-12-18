@@ -28,7 +28,7 @@ import { actorEn, excavarArea, tile, turno } from './AI-states/mapaDePrueba';
 
 conTodoIluminado();
 
-/** La transitabilidad por actor (spec `specs/archivo/transitabilidad-por-actor.md`). En `z = 1`, todo pared salvo lo excavado. */
+/** La transitabilidad por actor (spec `specs/archivo/36-transitabilidad-por-actor.md`). En `z = 1`, todo pared salvo lo excavado. */
 
 function poner(x: number, y: number, id: string): Tile {
 	const elTile = tile(x, y);

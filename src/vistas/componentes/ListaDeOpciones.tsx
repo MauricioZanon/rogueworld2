@@ -17,7 +17,7 @@ export type Opcion = {
 	grupo?: string;
 	/**
 	 * Más información sobre la opción (qué cambia si se equipa un item): se ve debajo de la lista mientras está
-	 * resaltada, con el mouse o con las flechas. Una línea puede llevar formato (el símbolo de una entrada de la
+	 * resaltada, con un clic o con las flechas. Una línea puede llevar formato (el símbolo de una entrada de la
 	 * enciclopedia, en su color).
 	 */
 	detalle?: readonly React.ReactNode[];
@@ -43,7 +43,7 @@ const ABAJO: Tecla[] = ['ArrowDown', 'Numpad2'];
 
 /**
  * Una lista para elegir (VENT-1): con un clic, con la letra o la tecla de una opción, o con las flechas (y el 8 y el 2
- * del numpad) y Enter. La opción resaltada sigue al mouse y a las flechas. Una opción con `motivo` está deshabilitada:
+ * del numpad) y Enter. La opción resaltada sigue a las flechas y a los clics, no al mouse que pasa por encima. Una opción con `motivo` está deshabilitada:
  * el motivo se ve a su lado, en gris, y elegirla no la elige, solo lo repite debajo de la lista. El `detalle` de la
  * opción resaltada se ve debajo de la lista.
  */
@@ -71,7 +71,7 @@ export default function ListaDeOpciones({ etiqueta, opciones, alElegir, inicial 
 		if (!opcion.motivo) alElegir(opcion);
 	}
 
-	/** Con las flechas, la resaltada se lleva a la vista si la lista se desplaza (con el mouse ya se ve). */
+	/** Con las flechas, la resaltada se lleva a la vista si la lista se desplaza (con un clic ya se ve). */
 	function mover(paso: number): void {
 		if (opciones.length === 0) return;
 		const i = (indiceActual.current + paso + opciones.length) % opciones.length;
@@ -114,7 +114,6 @@ export default function ListaDeOpciones({ etiqueta, opciones, alElegir, inicial 
 							aria-disabled={ opcion.motivo ? true : undefined }
 							title={ opcion.motivo }
 							className={ 'opcion' + (i === indice ? ' resaltada' : '') + (opcion.motivo ? ' deshabilitada' : '') }
-							onMouseEnter={ () => resaltar(i) }
 							onClick={ () => elegir(i) }
 						>
 							{ opcion.letra && <span className="opcion-letra">{ opcion.letra }) </span> }

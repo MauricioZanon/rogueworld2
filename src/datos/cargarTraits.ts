@@ -19,7 +19,7 @@ export function rutaDelId(archivos: ArchivoDeDatos[], id: string, tipo: string):
 }
 
 /**
- * Valida los traits (`esquemaTrait`, spec `specs/archivo/traits.md`, TRD-3): cada uno con su esquema, que los ids no se repitan y que
+ * Valida los traits (`esquemaTrait`, spec `specs/archivo/27-traits.md`, TRD-3): cada uno con su esquema, que los ids no se repitan y que
  * las necesidades y los traits de `excluye` existan (y no sea el propio). Las razas que nombran las valida
  * `razasInvalidasDeLosTraits`, después de cargar las razas (que a su vez nombran traits). No lanza errores: los devuelve
  * para que `cargarDefiniciones` los informe junto a los de las definiciones.

@@ -32,7 +32,7 @@ import { actorEn, conVida, excavarArea, tile, turno } from './AI-states/mapaDePr
 
 conTodoIluminado();
 
-/** El contenido mágico (spec `specs/archivo/contenido-magico.md`, puntos 1 a 3). En `z = 1`, todo pared salvo lo excavado. */
+/** El contenido mágico (spec `specs/archivo/38-contenido-magico.md`, puntos 1 a 3). En `z = 1`, todo pared salvo lo excavado. */
 
 function darItem(actor: Actor, id: string, cantidad = 1): Item {
 	return agregarAlInventario(actor, EntidadFactory.crearItem(id as IdEntidad, cantidad));

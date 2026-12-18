@@ -7,7 +7,7 @@ import { Skills } from '../../src/entidades/skills/Skills';
 import { Stats } from '../../src/entidades/stats/stats';
 import { experienciaParaNivel } from '../../src/entidades/skills/niveles';
 
-/** Los datos de las cerraduras y las barreras (spec `specs/archivo/cerraduras-y-barreras.md`, punto 1). */
+/** Los datos de las cerraduras y las barreras (spec `specs/archivo/20-cerraduras-y-barreras.md`, punto 1). */
 
 function terreno(id: string, extra: Record<string, unknown> = {}): Record<string, unknown> {
 	return {

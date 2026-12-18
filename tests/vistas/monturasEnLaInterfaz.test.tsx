@@ -31,7 +31,7 @@ import { actorEn, excavarArea, tile } from '../entidades/AI-states/mapaDePrueba'
 
 conTodoIluminado();
 
-/** Las monturas y los carros en la interfaz (spec `specs/archivo/monturas-y-carros.md`, punto 5). En `z = 1`, todo pared salvo lo excavado. */
+/** Las monturas y los carros en la interfaz (spec `specs/archivo/43-monturas-y-carros.md`, punto 5). En `z = 1`, todo pared salvo lo excavado. */
 
 let jugador: Actor;
 let dejarDeEscuchar: () => void;

@@ -8,7 +8,7 @@ import { IdComando, teclaVisible } from '../controllers/teclas';
 const HAY_UNA_VENTANA = 'A window is open.';
 
 /**
- * Debajo de la barra de acciones, un botón por hechizo que el jugador puede intentar lanzar (HEZI-2 de `specs/archivo/mana-y-hechizos.md`),
+ * Debajo de la barra de acciones, un botón por hechizo que el jugador puede intentar lanzar (HEZI-2 de `specs/archivo/34-mana-y-hechizos.md`),
  * con su tecla (`1` a `9`), su nombre, cuántos pergaminos lleva y el costo. Uno que no se puede lanzar ahora está deshabilitado y su
  * `title` dice por qué; si se puede, qué hace y la chance. Un clic hace lo mismo que la tecla. Sin hechizos, no está. Los botones los
  * copia el game loop (`sincronizarSidebar`).

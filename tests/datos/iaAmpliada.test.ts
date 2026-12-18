@@ -5,7 +5,7 @@ import HuirAI from '../../src/entidades/AI-states/HuirAI';
 import { itemEn } from '../../src/entidades/equipo';
 import { EventManager } from '../../src/utils/event-manager/eventManager';
 
-/** Los datos de la IA ampliada (spec `specs/archivo/ia-ampliada.md`, punto 1). */
+/** Los datos de la IA ampliada (spec `specs/archivo/14-ia-ampliada.md`, punto 1). */
 
 function actor(aiComp: Record<string, unknown>): Record<string, unknown> {
 	return {
@@ -81,7 +81,7 @@ describe('el contenido (IAD-2, IAD-3)', () => {
 		expect(itemEn(chaman, 'manoPrincipal').idDefinicion).toBe('sling');
 		expect(chaman.inventarioComp.items.find((item) => item.idDefinicion === 'stone').cantidad).toBe(10);
 		expect(chaman.inventarioComp.items.find((item) => item.idDefinicion === 'healing_herb').cantidad).toBe(3);
-		// Desde el punto 38, un mago (MAGN-5 de `specs/archivo/contenido-magico.md`): cura como el curandero.
+		// Desde el punto 38, un mago (MAGN-5 de `specs/archivo/38-contenido-magico.md`): cura como el curandero.
 		expect((Definiciones.obtener('goblin_shaman') as unknown as { aiComp: Record<string, unknown> }).aiComp.combat).toBe('mago');
 	});
 

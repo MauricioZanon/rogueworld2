@@ -4,14 +4,14 @@ import { esSuya, nombreDe } from '../monturas';
 
 /**
  * Por qué el actor no puede atacar a otro (él mismo o un aliado), en una frase para el jugador, o `undefined` si puede.
- * Un neutral se puede atacar (REP-3 de `specs/archivo/aldeas-npc-y-comercio.md`): un animal se provoca (CAZ-1 de
- * `specs/archivo/fauna-y-caza.md`, ver `golpear`) y cualquier otro es una ofensa a su facción (`ofensaDeAtacar`). Sin
+ * Un neutral se puede atacar (REP-3 de `specs/archivo/32-aldeas-npc-y-comercio.md`): un animal se provoca (CAZ-1 de
+ * `specs/archivo/18-fauna-y-caza.md`, ver `golpear`) y cualquier otro es una ofensa a su facción (`ofensaDeAtacar`). Sin
  * dependencias de `Acciones`: la usan `accionesPosibles` y los ataques a distancia (`entidades/distancia.ts`), que `Acciones`
  * importa.
  */
 export function motivoParaNoAtacar(actor: Entidad, otro: Entidad): string | undefined {
 	if (otro === actor) return 'You can\'t attack yourself.';
-	// La montura propia (MONM-7 de `specs/archivo/monturas-y-carros.md`).
+	// La montura propia (MONM-7 de `specs/archivo/43-monturas-y-carros.md`).
 	if (esSuya(otro, actor)) return `That's your ${ nombreDe(otro) }.`;
 	if (sonEnemigos(actor, otro)) return undefined;
 	if (Facciones.entre(actor, otro) === 'aliado') return 'It\'s your ally.';

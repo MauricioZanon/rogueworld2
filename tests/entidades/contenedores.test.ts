@@ -32,7 +32,7 @@ import { describirTile } from '../../src/vistas/gamescreen/utils/describirTile';
 conTodoIluminado();
 
 /**
- * Los contenedores, los cofres cerrados con llave y las mochilas (spec `specs/archivo/contenedores.md`, puntos 2, 3 y 4). En
+ * Los contenedores, los cofres cerrados con llave y las mochilas (spec `specs/archivo/24-contenedores.md`, puntos 2, 3 y 4). En
  * `z = 1`, un piso de tierra de 0 a 20: el jugador está en (10, 10) y el cofre, al norte, en (10, 9).
  */
 

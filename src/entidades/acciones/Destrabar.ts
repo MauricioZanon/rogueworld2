@@ -8,7 +8,7 @@ import EntidadFactory from '../EntidadFactory';
 import { delLadoDeLaTranca } from './puertas';
 
 /**
- * Destraba la puerta trabada del tile desde el lado de la tranca (spec `specs/archivo/cerraduras-y-barreras.md`, TRA-2): queda en
+ * Destraba la puerta trabada del tile desde el lado de la tranca (spec `specs/archivo/20-cerraduras-y-barreras.md`, TRA-2): queda en
  * `tranca.queda`, una puerta cerrada común. Cuesta un turno. Devuelve `false` (no consume el turno) si no puede.
  */
 export default (actor: Entidad, tile: Tile): boolean => {

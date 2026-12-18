@@ -4,7 +4,7 @@ import { obtenerGlobal } from '../Posicion';
 import Tile from '../Tile';
 
 /**
- * Lo que deja una fábrica que admite variantes (spec `specs/archivo/variantes-de-locaciones.md`, VARE-1), para que los cambios trabajen igual
+ * Lo que deja una fábrica que admite variantes (spec `specs/archivo/47-variantes-de-locaciones.md`, VARE-1), para que los cambios trabajen igual
  * sobre una cueva, un dungeon, una mina o una cripta. Todo es del subsuelo.
  */
 export type Estructura = Readonly<{

@@ -20,7 +20,7 @@ import { conTodoIluminado } from '../luzDePrueba';
 
 conTodoIluminado();
 
-/** Los maestros (spec `specs/archivo/aldeas-npc-y-comercio.md`, punto 5). */
+/** Los maestros (spec `specs/archivo/32-aldeas-npc-y-comercio.md`, punto 5). */
 
 let jugador: Actor;
 let herrero: Actor;

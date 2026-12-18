@@ -12,9 +12,9 @@ import { ChunkPos, PosicionLocal } from '../Posicion';
 import { RegistroDeFauna } from '../registroDeFauna';
 
 /**
- * La fauna de la superficie (spec `specs/archivo/fauna-y-caza.md`, punto 5): cada chunk de la superficie tiene, o no, un grupo de
+ * La fauna de la superficie (spec `specs/archivo/18-fauna-y-caza.md`, punto 5): cada chunk de la superficie tiene, o no, un grupo de
  * animales, que aparece la primera vez que el chunk entra en la zona activa (`poblar`, que llama el `EventManager`). Qué
- * grupo es depende del bioma del chunk (spec `specs/archivo/biomas.md`, BIOF-1) y sale de un número por chunk
+ * grupo es depende del bioma del chunk (spec `specs/archivo/29-biomas.md`, BIOF-1) y sale de un número por chunk
  * (`getAleatorioDePosicion` con su canal), así que no consume el `RNG` ni depende de cuándo se pobló; dónde queda cada
  * animal depende de qué tiles estén libres en ese momento.
  */
@@ -88,7 +88,7 @@ export function poblar(chunks: readonly ChunkPos[]): void {
 		if (!grupo) continue;
 		const especie = Definiciones.obtener(grupo.id);
 		for (let i = 0; i < grupo.cantidad; i++) {
-			// Libre para su especie y sin peligro para ella (TRAI-4 de `specs/archivo/transitabilidad-por-actor.md`): un pez, en el agua.
+			// Libre para su especie y sin peligro para ella (TRAI-4 de `specs/archivo/36-transitabilidad-por-actor.md`): un pez, en el agua.
 			const tile = Mapa.buscarTileLibreCercano(grupo.centro, TAMAÑO_CHUNK, (candidato) => !esPeligroso(especie, candidato), especie);
 			if (!tile) break;
 			tile.actor = EntidadFactory.crearEntidad(grupo.id);

@@ -2,7 +2,7 @@ import { cargarDefiniciones } from '../../src/datos/cargarDefiniciones';
 import Entidad from '../../src/entidades/Entidad';
 
 /**
- * Los datos del equipo (spec `specs/archivo/equipo.md`, punto 1): `armaComp` y `armaduraComp` en los items y
+ * Los datos del equipo (spec `specs/archivo/10-equipo.md`, punto 1): `armaComp` y `armaduraComp` en los items y
  * `inventarioComp.equipoInicial` en los actores.
  */
 

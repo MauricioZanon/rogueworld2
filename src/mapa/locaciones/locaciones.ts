@@ -14,7 +14,7 @@ import { claveDeRegion, primerChunkDe, regionDe, RegionPos } from './regiones';
 import { RegistroDeLocaciones } from './RegistroDeLocaciones';
 
 /**
- * Las locaciones del mundo (spec `specs/archivo/locaciones-procedurales.md`): qué locación tiene cada región (sale de la semilla, sin consumir el
+ * Las locaciones del mundo (spec `specs/archivo/30-locaciones-procedurales.md`): qué locación tiene cada región (sale de la semilla, sin consumir el
  * `RNG`) y cuándo se construye (al acercarse el jugador, con una secuencia de azar propia de la región).
  */
 
@@ -22,7 +22,7 @@ import { RegistroDeLocaciones } from './RegistroDeLocaciones';
 export const CANAL_DE_LOCACIONES = 3;
 /** La chance de que una región (que no es la del inicio ni una de las fijas) tenga una locación. */
 export const CHANCE_DE_LOCACION = 0.7;
-/** La chance de que una locación cuyo tipo tiene variantes sea una de ellas (VAR-1 de `specs/archivo/variantes-de-locaciones.md`). */
+/** La chance de que una locación cuyo tipo tiene variantes sea una de ellas (VAR-1 de `specs/archivo/47-variantes-de-locaciones.md`). */
 export const CHANCE_DE_VARIANTE = 0.25;
 /** Cada cuántos chunks del inicio sube un nivel. */
 export const CHUNKS_POR_NIVEL = 6;
@@ -41,7 +41,7 @@ const TILE_MAXIMO_DEL_CENTRO = 18;
 
 /**
  * Las del inicio: siempre en el mismo lugar (las de antes de este punto y la aldea al este, ALD-1 de
- * `specs/archivo/aldeas-npc-y-comercio.md`), con nivel 1.
+ * `specs/archivo/32-aldeas-npc-y-comercio.md`), con nivel 1.
  */
 export const LOCACIONES_DEL_INICIO: readonly { tipo: string, centro: PosicionLocal }[] = [
 	{ tipo: 'cave', centro: { cx: 0, cy: -4, cz: 0, tx: 0, ty: 0 } },
@@ -60,7 +60,7 @@ const VARIANTES_DE_ANTES: Readonly<Record<string, string>> = { cave: 'goblin_cav
 export type Locacion = Readonly<{
 	region: RegionPos,
 	tipo: DatosLocacion,
-	/** La variante de su tipo que le tocó, o `null` si es normal (VAR-1 de `specs/archivo/variantes-de-locaciones.md`). */
+	/** La variante de su tipo que le tocó, o `null` si es normal (VAR-1 de `specs/archivo/47-variantes-de-locaciones.md`). */
 	variante: DatosVariante | null,
 	centro: PosicionLocal,
 	distancia: number,
@@ -88,7 +88,7 @@ let claveDeCache = '';
 let variantesFijas: Readonly<Record<string, string>> | null = null;
 
 /**
- * Solo para los tests (VAR-6 de `specs/archivo/variantes-de-locaciones.md`): todas las locaciones de cada tipo tienen esa variante (las de los que
+ * Solo para los tests (VAR-6 de `specs/archivo/47-variantes-de-locaciones.md`): todas las locaciones de cada tipo tienen esa variante (las de los que
  * no nombra, ninguna), hasta `usarVariantes(null)`. `{ cave: 'goblin_cave' }` es el mundo de antes de las variantes.
  */
 export function usarVariantes(variantes: Record<string, string> | null): void {
@@ -100,7 +100,7 @@ export function usarVariantes(variantes: Record<string, string> | null): void {
 /**
  * La locación de la región (LOCR-2), o `null`: la del inicio no tiene; las fijas, la suya; las demás, con la chance
  * `CHANCE_DE_LOCACION`, un tipo por su peso entre los que aceptan el bioma de la zona de su centro y su distancia. No consume
- * el `RNG` y da siempre lo mismo. Su variante sale de la semilla (VAR-1 de `specs/archivo/variantes-de-locaciones.md`) o, si la región ya se construyó,
+ * el `RNG` y da siempre lo mismo. Su variante sale de la semilla (VAR-1 de `specs/archivo/47-variantes-de-locaciones.md`) o, si la región ya se construyó,
  * es la que se construyó (VAR-3).
  */
 export function locacionDeLaRegion(region: RegionPos): Locacion | null {
@@ -203,7 +203,7 @@ function porPeso<T extends { peso: number }>(opciones: readonly T[], valor: numb
 /**
  * Construye la locación de la región, si no se construyó ya (LOCG-2): la marca antes (también si no tiene) y llama a la
  * fábrica de su tipo con una copia del centro y su nivel, dentro de la secuencia de azar de la región; después, aplica lo de su
- * variante o, si es normal, lo de su tipo (VARE-3 de `specs/archivo/variantes-de-locaciones.md`). Con `variante` (un id, o `null` para la normal),
+ * variante o, si es normal, lo de su tipo (VARE-3 de `specs/archivo/47-variantes-de-locaciones.md`). Con `variante` (un id, o `null` para la normal),
  * construye esa en lugar de la sorteada: si no es de su tipo, lanza un error y no marca la región (VAR-5).
  */
 export function construirRegion(region: RegionPos, variante?: string | null): void {
@@ -251,7 +251,7 @@ export function construirCerca(centro: ChunkPos): void {
 /**
  * El poblador de la partida (LOCG-3, que usa el `EventManager`): primero construye las locaciones cercanas al jugador y después
  * puebla la fauna de los chunks de la zona activa (así ningún animal queda adentro de una pared nueva). Corre al cambiar el jugador de
- * chunk o de nivel: también anota la variante de la locación a la que entró (VARI-1b de `specs/archivo/variantes-de-locaciones.md`).
+ * chunk o de nivel: también anota la variante de la locación a la que entró (VARI-1b de `specs/archivo/47-variantes-de-locaciones.md`).
  */
 export function poblarMundo(chunks: ChunkPos[], centro: ChunkPos): void {
 	construirCerca(centro);

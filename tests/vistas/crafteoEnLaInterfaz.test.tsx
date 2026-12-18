@@ -33,7 +33,7 @@ import { conociendoTodasLasRecetas } from '../recetasDePrueba';
 
 conTodoIluminado();
 
-/** El crafteo en la interfaz (spec `specs/archivo/recetas-y-crafteo.md`, punto 4). En `z = 1`, todo pared salvo lo excavado. */
+/** El crafteo en la interfaz (spec `specs/archivo/21-recetas-y-crafteo.md`, punto 4). En `z = 1`, todo pared salvo lo excavado. */
 
 function tile(x: number, y: number): Tile {
 	return Mapa.obtenerTile(obtenerLocal({ x, y, z: 1 }));

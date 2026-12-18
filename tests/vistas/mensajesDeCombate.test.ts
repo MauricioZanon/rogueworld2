@@ -106,7 +106,7 @@ describe('mensajes de ataque (MSJ-1, MSJ-2, MSJ-3)', () => {
 	}
 
 	/** Un piso en `z = 1`, con el actor `id` (si no, vacío). */
-	/** Con un actor que ya descubrió al jugador: los golpes del jugador no son a traición (ver `specs/archivo/sigilo.md`). */
+	/** Con un actor que ya descubrió al jugador: los golpes del jugador no son a traición (ver `specs/archivo/39-sigilo.md`). */
 	function con(tx: number, ty: number, id?: 'goblin' | 'skeleton' | 'zombie' | 'villager'): Tile {
 		const tile = Mapa.obtenerTile({ cx: 0, cy: 0, cz: 1, tx, ty });
 		tile.terreno = EntidadFactory.obtenerDefinicion('dirt_floor');

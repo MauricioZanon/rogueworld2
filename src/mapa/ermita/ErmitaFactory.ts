@@ -17,9 +17,9 @@ const HUERTA = [[-4, -4], [0, -4], [4, -4], [-4, 0], [4, 0], [-4, 4], [4, 4], [-
 const CHANCE_DE_MILENRAMA = 0.6;
 
 /**
- * Una ermita (spec `specs/archivo/locaciones-procedurales.md`, LOCN-4), sin enemigos: una choza de piedra de 3 × 3 por dentro, con la puerta al
+ * Una ermita (spec `specs/archivo/30-locaciones-procedurales.md`, LOCN-4), sin enemigos: una choza de piedra de 3 × 3 por dentro, con la puerta al
  * sur, una cama, un brasero encendido, un altar con una poción y un cofre con vendas y hierbas; alrededor, milenrama. Adentro vive
- * el ermitaño, que enseña hechizos (spec `specs/archivo/aprender-hechizos.md`, CNH-5).
+ * el ermitaño, que enseña hechizos (spec `specs/archivo/35-aprender-hechizos.md`, CNH-5).
  */
 export default class ErmitaFactory {
 
@@ -28,7 +28,7 @@ export default class ErmitaFactory {
 	public altar: Tile | null = null;
 	public cofre: Tile | null = null;
 	public readonly milenrama: Tile[] = [];
-	/** El que vive en la ermita: un maestro de hechizos (spec `specs/archivo/aprender-hechizos.md`, CNH-5). */
+	/** El que vive en la ermita: un maestro de hechizos (spec `specs/archivo/35-aprender-hechizos.md`, CNH-5). */
 	public ermitano: Actor | null = null;
 	private readonly plano: Plano;
 

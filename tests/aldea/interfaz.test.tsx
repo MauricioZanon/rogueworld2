@@ -34,7 +34,7 @@ import { conTodoIluminado } from '../luzDePrueba';
 conTodoIluminado();
 
 /**
- * La interfaz de las aldeas (spec `specs/archivo/aldeas-npc-y-comercio.md`, punto 7). En `z = 1`, una sala de piso de tierra de (6, 8) a
+ * La interfaz de las aldeas (spec `specs/archivo/32-aldeas-npc-y-comercio.md`, punto 7). En `z = 1`, una sala de piso de tierra de (6, 8) a
  * (14, 12), rodeada de paredes con una puerta cerrada en (10, 7): el jugador está en (10, 10), el mercader al este, en
  * (11, 10), y el herrero al oeste, en (9, 10).
  */

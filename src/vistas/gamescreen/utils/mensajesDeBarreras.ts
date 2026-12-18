@@ -8,7 +8,7 @@ import { Eventos } from '../../../utils/eventos/Eventos';
 import { MensajeConsola } from './MensajeConsola';
 
 /**
- * Publica en la consola lo que pasa con las puertas y los mecanismos (BARI-3 de `specs/archivo/cerraduras-y-barreras.md`): lo que
+ * Publica en la consola lo que pasa con las puertas y los mecanismos (BARI-3 de `specs/archivo/20-cerraduras-y-barreras.md`): lo que
  * hace el jugador (`You unlock the door with the mausoleum key.`, `You pick the lock.`, `You pull the lever.`...), lo
  * que rompen los demás actores que ve (`The zombie breaks down the door!`) y los ruidos que no ve pero oye (`You hear a
  * loud crash.`). Devuelve la función que deja de escuchar (pensada para el `useEffect` de la pantalla de juego).
@@ -50,7 +50,7 @@ export function escucharBarreras(): () => void {
 
 /**
  * El mensaje de un intento del jugador de forzar una cerradura, con una ganzúa o con una pata de cabra, de una puerta o
- * de un cofre (`cosa`: CTI-5 de `specs/archivo/contenedores.md`).
+ * de un cofre (`cosa`: CTI-5 de `specs/archivo/24-contenedores.md`).
  */
 export function mensajeDeForzar(conGanzua: boolean, exito: boolean, rompioLaGanzua: boolean, cosa = 'door'): string {
 	if (!conGanzua) return exito ? `You pry the ${ cosa } open, breaking the lock.` : `You fail to pry the ${ cosa } open.`;

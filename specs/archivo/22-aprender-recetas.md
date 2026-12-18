@@ -1,6 +1,6 @@
 # Especificación: aprender recetas
 
-Punto 22 de la hoja de ruta (`hoja-de-ruta.md`). Hasta ahora el jugador conocía todas las recetas (`archivo/recetas-y-crafteo.md`). Con esto, el personaje **conoce un conjunto de recetas** y aprende otras de dos formas: **leyendo** libros y patrones (una actividad larga, con luz; los libros piden saber leer) y **practicando** una skill de crafteo (al llegar a un nivel, se le ocurre una receta nueva). Aprender de un maestro espera a las aldeas (32), y el mismo mecanismo sirve después para los hechizos (35).
+Punto 22 de la hoja de ruta (`hoja-de-ruta.md`). Hasta ahora el jugador conocía todas las recetas (`archivo/21-recetas-y-crafteo.md`). Con esto, el personaje **conoce un conjunto de recetas** y aprende otras de dos formas: **leyendo** libros y patrones (una actividad larga, con luz; los libros piden saber leer) y **practicando** una skill de crafteo (al llegar a un nivel, se le ocurre una receta nueva). Aprender de un maestro espera a las aldeas (32), y el mismo mecanismo sirve después para los hechizos (35).
 
 Formato y flujo como en `archivo/mejoras-tecnicas.md`: requisitos con identificador, criterios de aceptación que se convierten en tests antes de implementar, diseño propuesto y fuera de alcance.
 

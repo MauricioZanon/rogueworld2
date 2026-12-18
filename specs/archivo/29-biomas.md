@@ -107,7 +107,7 @@ Archivos: `src/mapa/fauna/Fauna.ts`.
 
 ### Requisitos
 
-- **BIOF-1**: `grupoDelChunk(chunk)` usa la `fauna` del bioma del chunk: su chance de grupo y sus especies por peso; un bioma sin `fauna` no tiene. Las especies hostiles al jugador (por su facción, `Facciones.relacion(faccion, 'jugador')`) siguen sin aparecer a menos de `DISTANCIA_DE_DEPREDADORES` chunks del inicio. Lo demás (FAUM-1 y FAUM-2 de `archivo/fauna-y-caza.md`) no cambia.
+- **BIOF-1**: `grupoDelChunk(chunk)` usa la `fauna` del bioma del chunk: su chance de grupo y sus especies por peso; un bioma sin `fauna` no tiene. Las especies hostiles al jugador (por su facción, `Facciones.relacion(faccion, 'jugador')`) siguen sin aparecer a menos de `DISTANCIA_DE_DEPREDADORES` chunks del inicio. Lo demás (FAUM-1 y FAUM-2 de `archivo/18-fauna-y-caza.md`) no cambia.
 
 ### Criterios de aceptación
 

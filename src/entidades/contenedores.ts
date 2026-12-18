@@ -6,7 +6,7 @@ import type Entidad from './Entidad';
 import type Item from './Item';
 
 /**
- * Los contenedores (spec `specs/archivo/contenedores.md`, punto 2): una feature con `contenedor` (un cofre, un barril, un
+ * Los contenedores (spec `specs/archivo/24-contenedores.md`, punto 2): una feature con `contenedor` (un cofre, un barril, un
  * sarcófago) tiene adentro los items de su tile. No agregan estado: los items del tile ya se guardan con el chunk. Lo de
  * adentro no se ve (`Tile.itemsVisibles`) y, si el contenedor está cerrado con llave, tampoco se toca (`itemsAccesibles`).
  * La capacidad limita solo lo que se guarda a propósito (`motivoParaNoGuardar`): lo que cae adentro (lo que deja quien

@@ -1,7 +1,7 @@
 import { DatosReceta } from '../../datos/esquemas/recetas';
 
 /**
- * Las recetas de `recetas.json` (spec `specs/archivo/recetas-y-crafteo.md`, RCD-2), por id y en el orden de los datos, congeladas. Las
+ * Las recetas de `recetas.json` (spec `specs/archivo/21-recetas-y-crafteo.md`, RCD-2), por id y en el orden de los datos, congeladas. Las
  * carga `Definiciones.recargar`. No depende de nada más que de los tipos de los datos: así `Definiciones` lo importa
  * sin ciclos (lo que hace un actor con ellas está en `crafteo.ts`).
  */

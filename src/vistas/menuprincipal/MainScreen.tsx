@@ -34,9 +34,9 @@ function eleccionDeLaOpcion(id: string): EleccionDePersonaje {
 }
 
 /**
- * El menú principal (PART-1 de `specs/archivo/guardar-y-cargar.md`): Continuar (si hay una partida guardada), Nueva partida
+ * El menú principal (PART-1 de `specs/archivo/08-guardar-y-cargar.md`): Continuar (si hay una partida guardada), Nueva partida
  * (si ya hay una guardada, confirma el reemplazo; después pregunta el modo, un personaje armado, uno aleatorio o uno propio, y abre la
- * pantalla de creación: spec `specs/archivo/creacion-de-personaje.md`, CRI-1) y Salir. Se usa con el mouse o con las
+ * pantalla de creación: spec `specs/archivo/28-creacion-de-personaje.md`, CRI-1) y Salir. Se usa con el mouse o con las
  * letras, las flechas y Enter, como las ventanas del juego.
  */
 export default function MainScreen(): React.JSX.Element {

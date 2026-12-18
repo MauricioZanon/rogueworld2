@@ -6,7 +6,7 @@ import type Item from './Item';
 import { Tipo } from './Tipos';
 
 /**
- * Las herramientas (spec `specs/archivo/herramientas-y-recoleccion.md`, REC-1): un item sirve para lo que dicen sus `cualidades`, con
+ * Las herramientas (spec `specs/archivo/17-herramientas-y-recoleccion.md`, REC-1): un item sirve para lo que dicen sus `cualidades`, con
  * su nivel, si el actor lo lleva (en el inventario o puesto). No hace falta empuñarlo.
  */
 

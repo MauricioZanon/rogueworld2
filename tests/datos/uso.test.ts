@@ -1,7 +1,7 @@
 import { cargarDefiniciones } from '../../src/datos/cargarDefiniciones';
 import Entidad from '../../src/entidades/Entidad';
 
-/** Los datos de uso de los items (spec `specs/archivo/usar-items.md`, punto 1): `usoComp`. */
+/** Los datos de uso de los items (spec `specs/archivo/11-usar-items.md`, punto 1): `usoComp`. */
 
 const EFECTOS = [
 	{ id: 'poisoned', nombre: 'poisoned', descripcion: 'Pierdes vida.', perjudicial: true, duracion: 20, periodico: { cada: 2, daño: 1 } },

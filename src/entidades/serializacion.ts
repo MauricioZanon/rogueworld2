@@ -45,7 +45,7 @@ export type ActorSerializado = {
 		/** Un aldeano: dónde duerme y dónde trabaja (sin el campo, no tiene). */
 		hogar?: PosicionLocal,
 		trabajo?: PosicionLocal,
-		/** Cuánto notó al jugador (sin el campo, 0: spec `specs/archivo/sigilo.md`, SIGN-1). */
+		/** Cuánto notó al jugador (sin el campo, 0: spec `specs/archivo/39-sigilo.md`, SIGN-1). */
 		sospecha?: number,
 		/** Dónde vio u oyó al jugador por última vez, adonde va a investigar (sin el campo, ninguna: SIGR-3). */
 		pista?: PosicionLocal,
@@ -71,7 +71,7 @@ export type ActorSerializado = {
 	carencias?: Record<string, number>,
 	/** Las recetas que aprendió, en orden (sin el campo, ninguna). Las iniciales y las de la práctica se deducen. */
 	recetasAprendidas?: string[],
-	/** Los hechizos que aprendió, en orden (sin el campo, ninguno: spec `specs/archivo/aprender-hechizos.md`, CONH-8). */
+	/** Los hechizos que aprendió, en orden (sin el campo, ninguno: spec `specs/archivo/35-aprender-hechizos.md`, CONH-8). */
 	hechizosAprendidos?: string[],
 	/** El id de su raza (sin el campo, no tiene). Lo que da se lee de los datos. */
 	raza?: string,
@@ -83,11 +83,11 @@ export type ActorSerializado = {
 	trasfondo?: string,
 	/** Su nombre propio (sin el campo, no tiene). */
 	nombre?: string,
-	/** Su reputación con cada facción, sin ceros (sin el campo, ninguna: spec `specs/archivo/aldeas-npc-y-comercio.md`, REP-1). */
+	/** Su reputación con cada facción, sin ceros (sin el campo, ninguna: spec `specs/archivo/32-aldeas-npc-y-comercio.md`, REP-1). */
 	reputacion?: Record<string, number>,
-	/** Las regiones de las locaciones de las que oyó hablar, en orden (sin el campo, ninguna: MAPC-3 de `specs/archivo/mapa-del-mundo.md`). */
+	/** Las regiones de las locaciones de las que oyó hablar, en orden (sin el campo, ninguna: MAPC-3 de `specs/archivo/33-mapa-del-mundo.md`). */
 	rumores?: RegionPos[],
-	/** Las regiones de las locaciones de las que sabe la variante, en orden (sin el campo, ninguna: VARI-1 de `specs/archivo/variantes-de-locaciones.md`). */
+	/** Las regiones de las locaciones de las que sabe la variante, en orden (sin el campo, ninguna: VARI-1 de `specs/archivo/47-variantes-de-locaciones.md`). */
 	variantesConocidas?: RegionPos[],
 	/** Sus notas en el mapa del mundo (sin el campo, ninguna: MAPN-1). */
 	notas?: NotaDelMapa[],
@@ -95,14 +95,17 @@ export type ActorSerializado = {
 	chunksDescubiertos?: string[],
 	/**
 	 * Lo que conoce para la enciclopedia, por categoría, en el orden en que lo anotó (sin el campo, nada; solo las categorías con
-	 * algo: ENCC-5 de `specs/archivo/ayuda-en-el-juego.md`).
+	 * algo: ENCC-5 de `specs/archivo/25-ayuda-en-el-juego.md`).
 	 */
-	enciclopedia?: Partial<Record<CategoriaDeLaEnciclopedia, string[]>>,
-	/** El maná actual (sin el campo, lleno: MAN-4 de `specs/archivo/mana-y-hechizos.md`). */
+	enciclopedia?: Partial<Record<CategoriaDeLaEnciclopedia, string[]>> & {
+		/** El nombre que tenía `terrenos` antes de que las locaciones tuvieran su pestaña: se lee como `terrenos`. */
+		lugares?: string[],
+	},
+	/** El maná actual (sin el campo, lleno: MAN-4 de `specs/archivo/34-mana-y-hechizos.md`). */
 	mana?: number,
-	/** Si anda sigiloso (sin el campo, no: SIGA-1 de `specs/archivo/sigilo.md`). */
+	/** Si anda sigiloso (sin el campo, no: SIGA-1 de `specs/archivo/39-sigilo.md`). */
 	sigiloso?: true,
-	/** La montura que está montando, con su estado (sin el campo, ninguna: MONM-8 de `specs/archivo/monturas-y-carros.md`). */
+	/** La montura que está montando, con su estado (sin el campo, ninguna: MONM-8 de `specs/archivo/43-monturas-y-carros.md`). */
 	montando?: ActorSerializado,
 	/** El `idInstancia` de su dueño, si es una montura con dueño (sin el campo, no tiene: MONM-8). */
 	dueño?: number,
@@ -114,8 +117,8 @@ export type ActividadSerializada = Omit<Actividad, 'vigilancia' | 'niveles' | 'c
 
 /**
  * Un item guardado: el id de su definición, su id de instancia y, si es una pila de más de uno, su cantidad. Una luz
- * (ANT-1 de `specs/archivo/luz-y-fuego.md`), además, si está encendida y, si no está llena, el combustible que le queda (en ms).
- * Uno perecedero, cuándo se pudre (POD-3 de `specs/archivo/heridas-y-enfermedades.md`).
+ * (ANT-1 de `specs/archivo/16-luz-y-fuego.md`), además, si está encendida y, si no está llena, el combustible que le queda (en ms).
+ * Uno perecedero, cuándo se pudre (POD-3 de `specs/archivo/19-heridas-y-enfermedades.md`).
  */
 export type ItemSerializado = {
 	definicion: string,
@@ -401,7 +404,7 @@ export function deserializar(datos: ActorSerializado): Actor {
 	if (datos.equipo && actor.inventarioComp) {
 		actor.inventarioComp.equipo = deserializarEquipo(datos.equipo, datos.idInstancia);
 	}
-	// Si lleva una luz encendida, ilumina (LUZ-2 de `specs/archivo/luz-y-fuego.md`).
+	// Si lleva una luz encendida, ilumina (LUZ-2 de `specs/archivo/16-luz-y-fuego.md`).
 	registrarPortador(actor);
 	return actor;
 }
@@ -421,7 +424,8 @@ function serializarEnciclopedia(actor: Actor): ActorSerializado['enciclopedia'] 
 function deserializarEnciclopedia(datos: NonNullable<ActorSerializado['enciclopedia']>, idActor: number): ReturnType<typeof enciclopediaVacia> {
 	const enciclopedia = enciclopediaVacia();
 	CATEGORIAS_DE_LA_ENCICLOPEDIA.forEach((categoria) => {
-		(datos[categoria] ?? []).forEach((id) => {
+		const ids = categoria === 'terrenos' ? [...(datos.terrenos ?? []), ...(datos.lugares ?? [])] : datos[categoria] ?? [];
+		ids.forEach((id) => {
 			if (existeEnLaEnciclopedia(categoria, id)) {
 				enciclopedia[categoria].add(id);
 			} else {

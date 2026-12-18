@@ -7,7 +7,7 @@ import { aprenderDe, opcionesDeLecciones, textoDeMonedas, tituloDelNPC, volverAL
 type Props = { posicion: PosicionLocal };
 
 /**
- * Lo que enseña un maestro (ALDI-4 de `specs/archivo/aldeas-npc-y-comercio.md`): las recetas y las skills, con el precio y la duración de la
+ * Lo que enseña un maestro (ALDI-4 de `specs/archivo/32-aldeas-npc-y-comercio.md`): las recetas y las skills, con el precio y la duración de la
  * lección, deshabilitadas con el motivo, y las monedas del jugador. Cerrarla vuelve a la conversación.
  */
 export default function VentanaLecciones({ posicion }: Props): React.JSX.Element {

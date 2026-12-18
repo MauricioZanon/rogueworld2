@@ -24,15 +24,15 @@ export function tiempoRestante(milisegundos: number | undefined): string | null 
 
 /**
  * Los efectos del actor como los muestra el sidebar, en el orden en que se aplicaron. Los de las necesidades no: el
- * sidebar las muestra aparte (NECI-1 de `specs/archivo/necesidades.md`). La descripción (el `title`) dice además con qué se
- * trata y, si empeora solo, en qué y cuándo (HERI-2 de `specs/archivo/heridas-y-enfermedades.md`).
+ * sidebar las muestra aparte (NECI-1 de `specs/archivo/15-necesidades.md`). La descripción (el `title`) dice además con qué se
+ * trata y, si empeora solo, en qué y cuándo (HERI-2 de `specs/archivo/19-heridas-y-enfermedades.md`).
  */
 export function efectosParaElSidebar(entidad: Entidad): EfectoMostrado[] {
 	const activos = Efectos.activos(entidad).filter(({ id }) => !Necesidades.esEfectoDeNecesidad(id)).map((activo) => {
 		const { id, nombre, perjudicial } = Efectos.obtener(activo.id);
 		return { id, nombre, descripcion: descripcionCompleta(activo), perjudicial: !!perjudicial, restante: tiempoRestante(activo.restante) };
 	});
-	// Los que concede lo que tiene puesto y no tiene de otra forma (MAGU-3 de `specs/archivo/contenido-magico.md`): `water breathing (worn)`.
+	// Los que concede lo que tiene puesto y no tiene de otra forma (MAGU-3 de `specs/archivo/38-contenido-magico.md`): `water breathing (worn)`.
 	const concedidos = efectosConcedidos(entidad).filter((id) => !activos.some((activo) => activo.id === id)).map((id) => {
 		const { nombre, descripcion } = Efectos.obtener(id);
 		const item = itemQueConcede(entidad, id);

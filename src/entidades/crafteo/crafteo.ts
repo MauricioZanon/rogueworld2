@@ -23,7 +23,7 @@ import { Stats } from '../stats/stats';
 import { Tipo } from '../Tipos';
 
 /**
- * Craftear (spec `specs/archivo/recetas-y-crafteo.md`, punto 2): qué se puede hacer con lo que hay cerca (el inventario y el suelo del
+ * Craftear (spec `specs/archivo/21-recetas-y-crafteo.md`, punto 2): qué se puede hacer con lo que hay cerca (el inventario y el suelo del
  * tile del actor y de los de al lado), cuánto tarda y lo que pasa al terminar. El tiempo lo pasa la actividad `craftear`
  * (`actividades/craftear.ts`).
  */
@@ -43,10 +43,10 @@ export type ComponenteDelPlan = {
 const MS_POR_SEGUNDO = 1000;
 const SEGUNDOS_POR_PUNTO_DE_PRACTICA = 60;
 const NO_PUEDE = 'You can\'t craft.';
-/** Una receta que el actor no conoce (CON-4 de `specs/archivo/aprender-recetas.md`) o que no existe. */
+/** Una receta que el actor no conoce (CON-4 de `specs/archivo/22-aprender-recetas.md`) o que no existe. */
 export const NO_LA_CONOCE = 'You don\'t know how to make that.';
 export const SIN_LUGAR = 'There\'s no room next to you to build it.';
-/** Los motivos de `motivoParaConstruirEn` que no nombran lo que hay en el tile (CONS-2 de `specs/archivo/construccion-y-muebles.md`). */
+/** Los motivos de `motivoParaConstruirEn` que no nombran lo que hay en el tile (CONS-2 de `specs/archivo/23-construccion-y-muebles.md`). */
 export const DONDE_ESTAS = 'You can\'t build where you stand.';
 export const LEJOS = 'It\'s too far away.';
 export const CON_ITEMS = 'Move the items out of the way first.';
@@ -66,7 +66,7 @@ function tilesCercanos(actor: Entidad): Tile[] {
 /**
  * Los items que puede usar el actor como componentes (CRA-1): los de su inventario y, de arriba hacia abajo, los del
  * suelo de su tile y de los de al lado (también adentro de un cofre que no está cerrado con llave: CTN-8 de
- * `specs/archivo/contenedores.md`), sin los podridos. Lo que tiene puesto no.
+ * `specs/archivo/24-contenedores.md`), sin los podridos. Lo que tiene puesto no.
  */
 export function itemsCercanos(actor: Entidad): ItemCercano[] {
 	const cercanos: ItemCercano[] = (actor.inventarioComp?.items ?? []).map((item) => ({ item, tile: null }));
@@ -173,7 +173,7 @@ export function faltantes(actor: Entidad, receta: DatosReceta): string[] {
 }
 
 /**
- * Si la receta se construye (CONS-1 de `specs/archivo/construccion-y-muebles.md`): su resultado es una feature (la fogata, un mueble) o
+ * Si la receta se construye (CONS-1 de `specs/archivo/23-construccion-y-muebles.md`): su resultado es una feature (la fogata, un mueble) o
  * un terreno (un muro, una puerta), que va en un tile de al lado.
  */
 export function seConstruye(receta: DatosReceta): boolean {
@@ -212,7 +212,7 @@ function nombreDe(entidad: Entidad | null | undefined): string {
 /**
  * Por qué el actor no puede hacer la receta ahora (CRA-3, CONS-3), o `undefined` si puede: `Missing: ` y lo que falta
  * (`Missing: woodworking 1; 2 branches.`) y, si se construye, que haya lugar (en `origen`, si se eligió: el motivo
- * de ese tile). Antes que nada, que la conozca (CON-4 de `specs/archivo/aprender-recetas.md`).
+ * de ese tile). Antes que nada, que la conozca (CON-4 de `specs/archivo/22-aprender-recetas.md`).
  */
 export function motivoParaNoCraftear(actor: Entidad, receta: DatosReceta, origen?: PosicionLocal): string | undefined {
 	if (!actor.inventarioComp || !actor.posicion) return NO_PUEDE;
@@ -248,7 +248,7 @@ export function nombreDeLaReceta(receta: DatosReceta): string {
 
 /**
  * `arrows`, `short bow`: lo que da la receta sin la cantidad, en plural si da más de uno; con `articulo`, `a short bow`
- * (para decir qué se aprende: spec `specs/archivo/aprender-recetas.md`, API-3, API-4).
+ * (para decir qué se aprende: spec `specs/archivo/22-aprender-recetas.md`, API-3, API-4).
  */
 export function loQueHaceLaReceta(receta: DatosReceta, { articulo = false } = {}): string {
 	const { id, cantidad = 1 } = receta.resultado;
@@ -272,7 +272,7 @@ export function gerundioDeLaReceta(receta: DatosReceta): string {
 /**
  * Termina la receta (CRA-7): gasta los componentes del plan (primero los del inventario, después los del suelo, en el
  * orden de `itemsCercanos`), da el resultado (un item, al inventario lo que entra y el resto al suelo del actor; una
- * feature o un terreno, en el tile de `origen`: CONS-4 de `specs/archivo/construccion-y-muebles.md`), emite `craftear` y practica la
+ * feature o un terreno, en el tile de `origen`: CONS-4 de `specs/archivo/23-construccion-y-muebles.md`), emite `craftear` y practica la
  * skill. No mira los motivos: eso lo hace la actividad.
  */
 export function completarCrafteo(actor: Entidad, receta: DatosReceta, origen?: PosicionLocal): Obtenido {

@@ -9,7 +9,7 @@ import { inundar } from './cambios/inundar';
 import { alcanzablesDesde, DISTANCIA_LIBRE, distanciaALaSubida, Estructura, porCercania } from './estructura';
 
 /**
- * Aplica a una locación ya construida lo de su variante o, sin ella, lo de su tipo (VARE-3 de `specs/archivo/variantes-de-locaciones.md`): los
+ * Aplica a una locación ya construida lo de su variante o, sin ella, lo de su tipo (VARE-3 de `specs/archivo/47-variantes-de-locaciones.md`): los
  * cambios, en orden, y los habitantes extra. Con el `RNG` en curso: la secuencia de su región.
  */
 export function aplicarContenido(estructura: Estructura, { cambios = [], habitantes }: DatosContenido, nivel: number): void {

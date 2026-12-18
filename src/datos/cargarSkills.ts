@@ -13,7 +13,7 @@ export type SkillsCargadas = {
 };
 
 /**
- * Valida las skills (`esquemaSkill`, spec `specs/archivo/skills-y-practica.md`): cada una con su esquema y que los ids no se
+ * Valida las skills (`esquemaSkill`, spec `specs/archivo/12-skills-y-practica.md`): cada una con su esquema y que los ids no se
  * repitan. No lanza errores: los devuelve para que `cargarDefiniciones` los informe junto a los de las definiciones.
  */
 export function cargarSkills(archivos: ArchivoDeDatos[]): SkillsCargadas {

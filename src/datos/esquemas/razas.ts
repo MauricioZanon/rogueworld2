@@ -4,7 +4,7 @@ import { esquemaId } from './definiciones';
 import { esquemaRelacion } from './facciones';
 import { z } from './zod';
 
-/** Lo más largo que puede ser el nombre de un personaje (CRC-4 de `specs/archivo/creacion-de-personaje.md`). */
+/** Lo más largo que puede ser el nombre de un personaje (CRC-4 de `specs/archivo/28-creacion-de-personaje.md`). */
 export const MAXIMO_DE_LETRAS_DEL_NOMBRE = 20;
 
 const textoNoVacio = z.string().regex(/\S/, { error: 'no puede estar vacío' });
@@ -17,7 +17,7 @@ export const esquemaModificadorDeRaza = esquemaModificador.superRefine((modifica
 });
 
 /**
- * Una raza de `razas.json` (spec `specs/archivo/razas.md`, RAD-1). No es una definición de entidad: no tiene `tipo` ni hereda.
+ * Una raza de `razas.json` (spec `specs/archivo/26-razas.md`, RAD-1). No es una definición de entidad: no tiene `tipo` ni hereda.
  * Lo que da se calcula en cada lectura (ver `entidades/razas/razas.ts`): solo el id de la raza es estado del actor.
  */
 export const esquemaRaza = z.strictObject({
@@ -35,9 +35,9 @@ export const esquemaRaza = z.strictObject({
 	necesidades: z.record(esquemaId, z.number().nonnegative()).optional(),
 	/** La relación de cada facción, por id, con los de esta raza (de −100 a 100): reemplaza a la que tendría con su facción. */
 	relaciones: z.record(esquemaId, esquemaRelacion).optional(),
-	/** Sus traits innatos, por id (`traits.json`, spec `specs/archivo/traits.md`, TRD-2): los tiene todo actor de la raza, sin elegirlos. */
+	/** Sus traits innatos, por id (`traits.json`, spec `specs/archivo/27-traits.md`, TRD-2): los tiene todo actor de la raza, sin elegirlos. */
 	traits: z.array(esquemaId).optional(),
-	/** Nombres de ejemplo para el personaje (spec `specs/archivo/creacion-de-personaje.md`, CRD-4): el propuesto y el aleatorio salen de acá. */
+	/** Nombres de ejemplo para el personaje (spec `specs/archivo/28-creacion-de-personaje.md`, CRD-4): el propuesto y el aleatorio salen de acá. */
 	nombres: z.array(z.string().regex(/\S/, { error: 'no puede estar vacío' }).max(MAXIMO_DE_LETRAS_DEL_NOMBRE)).optional(),
 });
 

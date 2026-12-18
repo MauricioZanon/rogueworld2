@@ -10,7 +10,7 @@ import { Eventos } from '../../../utils/eventos/Eventos';
 import { MensajeConsola } from './MensajeConsola';
 
 /**
- * Publica en la consola las recetas que aprende el jugador (API-4 de `specs/archivo/aprender-recetas.md`): leyendo, `You learn to make
+ * Publica en la consola las recetas que aprende el jugador (API-4 de `specs/archivo/22-aprender-recetas.md`): leyendo, `You learn to make
  * arrows and a short bow.`; con la práctica (después del aviso de la skill), `With practice, you figure out how to make
  * arrows.`. Lo de los demás actores, no. Devuelve la función que deja de escuchar (para el `useEffect` de la pantalla
  * de juego).
@@ -33,7 +33,7 @@ export function escucharAprendizaje(): () => void {
 }
 
 /**
- * Lo que dice la consola al aprender hechizos (APHI-7 de `specs/archivo/aprender-hechizos.md`): `You learn the spell light.`, `You learn the spells
+ * Lo que dice la consola al aprender hechizos (APHI-7 de `specs/archivo/35-aprender-hechizos.md`): `You learn the spell light.`, `You learn the spells
  * light, kindle and fire dart.`; de un pergamino, además `The scroll crumbles to dust.`; de un maestro, `The healer teaches you the
  * spell mend wounds.`; de un santuario, `At the shrine of flame, you come to understand the spell fireball.`
  */
@@ -47,7 +47,7 @@ export function mensajeDeHechizosAprendidos(hechizos: readonly DatosHechizo[], {
 
 /**
  * `You learn to make arrows and a short bow.`; con la práctica, `With practice, you figure out how to make arrows.`, y de un maestro
- * (ALDI-6 de `specs/archivo/aldeas-npc-y-comercio.md`), `The blacksmith teaches you to make nails.`
+ * (ALDI-6 de `specs/archivo/32-aldeas-npc-y-comercio.md`), `The blacksmith teaches you to make nails.`
  */
 export function mensajeDeAprendizaje(recetas: readonly DatosReceta[], conPractica: boolean, maestro?: Entidad): string {
 	const lista = enumerarRecetas(recetas);

@@ -23,13 +23,13 @@ import { comenzarNuevaPartida } from '../../src/utils/partida/nuevaPartida';
 import RNG from '../../src/utils/RNG/RNG';
 import { Tiempo } from '../../src/utils/tiempo/Tiempo';
 
-/** Las regiones, sus locaciones y cuándo se construyen (spec `specs/archivo/locaciones-procedurales.md`, puntos 2 y 3). */
+/** Las regiones, sus locaciones y cuándo se construyen (spec `specs/archivo/30-locaciones-procedurales.md`, puntos 2 y 3). */
 
 const FIJAS: [RegionPos, string, PosicionLocal][] = [
 	[{ rx: 0, ry: -1 }, 'cave', { cx: 0, cy: -4, cz: 0, tx: 0, ty: 0 }],
 	[{ rx: 0, ry: 1 }, 'old_dungeon', { cx: 0, cy: 4, cz: 0, tx: 12, ty: 12 }],
 	[{ rx: -1, ry: 0 }, 'graveyard', { cx: -4, cy: 0, cz: 0, tx: 12, ty: 12 }],
-	// La aldea del inicio (ALD-1 de `specs/archivo/aldeas-npc-y-comercio.md`).
+	// La aldea del inicio (ALD-1 de `specs/archivo/32-aldeas-npc-y-comercio.md`).
 	[{ rx: 1, ry: 0 }, 'village', { cx: 4, cy: 0, cz: 0, tx: 12, ty: 12 }],
 ];
 

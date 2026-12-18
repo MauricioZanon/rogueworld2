@@ -9,7 +9,7 @@ import { enemigoALaVista } from './percepcion';
 import { reaccionar } from './reflejos';
 
 /**
- * Pelea con hechizos (`mago`, MAGN-4 de `specs/archivo/contenido-magico.md`): el chamán goblin y el nigromante. Antes que nada, se cura
+ * Pelea con hechizos (`mago`, MAGN-4 de `specs/archivo/38-contenido-magico.md`): el chamán goblin y el nigromante. Antes que nada, se cura
  * (con un item o un hechizo) o huye (`reaccionar`); después cura con items al aliado herido, como el `curandero`; después le
  * lanza al enemigo más cercano el primer hechizo que le sirve (`hechizoContra`) y, si no, pelea como `aDistancia`.
  */

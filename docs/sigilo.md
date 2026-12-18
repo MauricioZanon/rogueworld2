@@ -1,6 +1,6 @@
 # Sigilo
 
-**Sigilo** (spec `specs/archivo/sigilo.md`, `entidades/sigilo.ts`, sin dependencias de `Acciones`): un NPC tranquilo que ve al jugador no lo descubre en el acto: se le va llenando la **sospecha** (0 a `SOSPECHA_MAXIMA`, 100) y, al llegar al máximo, lo descubre. Solo se esconde el jugador: entre NPC se ven y se descubren como siempre. Nada de esto usa el `RNG`.
+**Sigilo** (spec `specs/archivo/39-sigilo.md`, `entidades/sigilo.ts`, sin dependencias de `Acciones`): un NPC tranquilo que ve al jugador no lo descubre en el acto: se le va llenando la **sospecha** (0 a `SOSPECHA_MAXIMA`, 100) y, al llegar al máximo, lo descubre. Solo se esconde el jugador: entre NPC se ven y se descubren como siempre. Nada de esto usa el `RNG`.
 
 **Stats**: `sigilo` = `CUN` (cuánto cuesta notar al jugador) y `percepcion` = `WIS` (cuánto nota un NPC), derivados comunes (no menores que 0). La skill `stealth` (`stealth`, `aplica: 'siempre'`) da +2 de `sigilo` por nivel.
 

@@ -31,7 +31,7 @@ export default class EntidadFactory {
 	 * la cola de turnos si tiene IA y le da los items iniciales de su inventario y su equipo inicial, puesto. Los terrenos y las features no se
 	 * instancian, y los items se crean con `crearItem`. Con una raza (que no existe: `Raza desconocida: <id>`), empieza con
 	 * la vida máxima y las skills de esa raza (RAZ-1, RAZ-3). Con traits (uno que no existe: `Trait desconocido: <id>`), con lo que dan
-	 * (TRA-1). Con atributos, un trasfondo y un nombre (CRP-1, CRP-3 de `specs/archivo/creacion-de-personaje.md`), con los atributos elegidos, las
+	 * (TRA-1). Con atributos, un trasfondo y un nombre (CRP-1, CRP-3 de `specs/archivo/28-creacion-de-personaje.md`), con los atributos elegidos, las
 	 * skills de la raza más las del trasfondo y, después de los items de su definición, los del trasfondo y su equipo puesto.
 	 * Que la elección sea válida (los puntos, las exclusiones) lo revisa quien la arma (`creacion/creacion.ts`).
 	 */

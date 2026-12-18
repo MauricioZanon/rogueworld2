@@ -8,7 +8,7 @@ import { siguientePaso } from './MeleeCombatAI';
 import { cambiarEstado } from './percepcion';
 
 /**
- * Un NPC tranquilo que sospecha va a ver qué fue (SIGR-3 de `specs/archivo/sigilo.md`): si está en `idle`, tiene una pista y su sospecha
+ * Un NPC tranquilo que sospecha va a ver qué fue (SIGR-3 de `specs/archivo/39-sigilo.md`): si está en `idle`, tiene una pista y su sospecha
  * es `UMBRAL_DE_SOSPECHA` o más, da un paso hacia la pista por el camino más corto (abriendo las puertas como siempre) y devuelve
  * si consumió el turno. Al llegar (o si no hay camino) borra la pista y pasa a `searching`, buscando alrededor de ese lugar. Si
  * no tiene nada que investigar, devuelve `null` y el estado da su paso normal. Lo usan `randomWalk`, `quieto`, `rutina` y,

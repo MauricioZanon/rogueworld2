@@ -22,7 +22,7 @@ import { actorEn, excavarArea, tile } from './AI-states/mapaDePrueba';
 
 conTodoIluminado();
 
-/** Los traits de un actor y cómo se eligen (spec `specs/archivo/traits.md`, puntos 2 y 3). */
+/** Los traits de un actor y cómo se eligen (spec `specs/archivo/27-traits.md`, puntos 2 y 3). */
 
 const MINUTO = 60_000;
 const HORA = 60 * MINUTO;
@@ -219,7 +219,7 @@ describe('guardar y cargar los traits (TRA-6)', () => {
 
 describe('elegir: puntos y restricciones (TRE)', () => {
 
-	test('los puntos (los de la creación, CRC-1 de specs/archivo/creacion-de-personaje.md) | 6 sin traits; con ojo de halcón y frágil, 7', () => {
+	test('los puntos (los de la creación, CRC-1 de specs/archivo/28-creacion-de-personaje.md) | 6 sin traits; con ojo de halcón y frágil, 7', () => {
 		expect(PUNTOS_DE_CREACION).toBe(6);
 		expect(MAXIMO_DE_PUNTOS_POR_DEFECTOS).toBe(4);
 		expect(puntosRestantes({ raza: 'human', traits: [] })).toBe(6);

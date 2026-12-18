@@ -25,7 +25,7 @@ import { conTodoIluminado } from '../luzDePrueba';
 
 conTodoIluminado();
 
-/** La transitabilidad por actor en la interfaz (spec `specs/archivo/transitabilidad-por-actor.md`, punto 5). En `z = 1`. */
+/** La transitabilidad por actor en la interfaz (spec `specs/archivo/36-transitabilidad-por-actor.md`, punto 5). En `z = 1`. */
 
 function tile(x: number, y: number): Tile {
 	return Mapa.obtenerTile(obtenerLocal({ x, y, z: 1 }));
@@ -83,7 +83,7 @@ beforeEach(() => {
 	reiniciarTeclado();
 });
 
-describe('entrar al agua profunda sin nadar (AGU-5 de specs/archivo/variantes-de-locaciones.md)', () => {
+describe('entrar al agua profunda sin nadar (AGU-5 de specs/archivo/47-variantes-de-locaciones.md)', () => {
 
 	const PREGUNTA = 'You can\'t swim: you\'ll have to hold your breath. Step in anyway?';
 
@@ -145,7 +145,7 @@ describe('entrar al agua profunda sin nadar (AGU-5 de specs/archivo/variantes-de
 describe('mirar (TRAU-2)', () => {
 
 	test('el agua profunda | el nombre y los avisos; un nadador solo se moja', () => {
-		// Con el hechizo que protege (BMI-1 de `specs/archivo/barreras-magicas.md`).
+		// Con el hechizo que protege (BMI-1 de `specs/archivo/37-barreras-magicas.md`).
 		expect(describirTile(tile(5, 4), jugador.visionComp, jugador)).toEqual([
 			'Deep water', 'You can\'t swim: you\'ll have to hold your breath.', 'You\'ll get soaked.', 'The spell water breathing would protect you.',
 		]);

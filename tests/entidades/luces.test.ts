@@ -17,7 +17,7 @@ import { calcularFOV, puedeVer } from '../../src/utils/FOV/FOV';
 import { Tiempo } from '../../src/utils/tiempo/Tiempo';
 import { actorEn, excavarArea, tile } from './AI-states/mapaDePrueba';
 
-/** Las antorchas y los faroles (spec `specs/archivo/luz-y-fuego.md`, punto 3). Bajo tierra, a oscuras. */
+/** Las antorchas y los faroles (spec `specs/archivo/16-luz-y-fuego.md`, punto 3). Bajo tierra, a oscuras. */
 
 const HORA = 60 * 60 * 1000;
 

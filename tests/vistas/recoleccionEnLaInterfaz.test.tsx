@@ -31,7 +31,7 @@ import { conTodoIluminado } from '../luzDePrueba';
 
 conTodoIluminado();
 
-/** La recolección en la interfaz (spec `specs/archivo/herramientas-y-recoleccion.md`, punto 4). En `z = 1`, todo pared salvo lo excavado. */
+/** La recolección en la interfaz (spec `specs/archivo/17-herramientas-y-recoleccion.md`, punto 4). En `z = 1`, todo pared salvo lo excavado. */
 
 function tile(x: number, y: number): Tile {
 	return Mapa.obtenerTile(obtenerLocal({ x, y, z: 1 }));

@@ -9,7 +9,7 @@ import Item from '../Item';
 /**
  * Pasa esa cantidad del item (por defecto, toda la pila) del inventario del actor al tile, arriba de la pila (se junta
  * con una pila igual si la hay). El tile es el del actor o uno de al lado, y puede ser un contenedor, si entra (CTN-5 de
- * `specs/archivo/contenedores.md`). Devuelve `false` (no consume el turno) si no lo lleva, si la cantidad no es válida o si no
+ * `specs/archivo/24-contenedores.md`). Devuelve `false` (no consume el turno) si no lo lleva, si la cantidad no es válida o si no
  * se puede dejar ahí (`motivoParaNoGuardar`). Avisa por `Eventos` (`soltar`, con la pila del tile en que quedó, la
  * cantidad y el tile).
  */

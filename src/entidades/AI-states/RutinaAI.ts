@@ -15,10 +15,10 @@ import { RADIO_DE_TRABAJO, duermeElNPC, esDeDia } from './rutina';
 const DIRECCIONES = [NOROESTE, NORTE, NORESTE, OESTE, ESTE, SUDOESTE, SUR, SUDESTE];
 
 /**
- * La rutina de un aldeano (`rutina`, RUT-2 de `specs/archivo/aldeas-npc-y-comercio.md`), su estado tranquilo: de día va a su trabajo
+ * La rutina de un aldeano (`rutina`, RUT-2 de `specs/archivo/32-aldeas-npc-y-comercio.md`), su estado tranquilo: de día va a su trabajo
  * (`aiComp.trabajo`) y anda cerca; de noche va a su hogar (`aiComp.hogar`, su cama) y duerme ahí. Despierto, si ve a un
  * enemigo entra en combate (avisa y pasa a su estado de combate: pelear o huir) y, si sospecha del jugador, va a investigar
- * (`investigar`, SIGR-3 de `specs/archivo/sigilo.md`). Dormido no mira (`duermeElNPC`).
+ * (`investigar`, SIGR-3 de `specs/archivo/39-sigilo.md`). Dormido no mira (`duermeElNPC`).
  */
 export default class RutinaAI implements AIState {
 

@@ -6,7 +6,7 @@ import { completarRomper, duracionDeRomper, motivoParaNoRomper } from '../romper
 import type { Actividad, DefinicionDeActividad, OpcionesDeActividad } from './Actividades';
 
 /**
- * Romper a golpes el terreno de un tile de al lado (spec `specs/archivo/cerraduras-y-barreras.md`, ROM-2): dura `duracionDeRomper` y al
+ * Romper a golpes el terreno de un tile de al lado (spec `specs/archivo/20-cerraduras-y-barreras.md`, ROM-2): dura `duracionDeRomper` y al
  * terminar lo rompe (`completarRomper`, que avisa con `romper` y hace ruido). `recurso` es el id del terreno al empezar:
  * si cambia (alguien la abrió, se quemó), se pausa sola. No importa `Actividades` (sería un ciclo): solo sus tipos.
  */

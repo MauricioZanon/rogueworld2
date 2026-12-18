@@ -7,7 +7,7 @@ import type Entidad from '../Entidad';
 import type { Actividad, DefinicionDeActividad, NombresDeActividad, OpcionesDeActividad } from './Actividades';
 
 /**
- * Forzar una cerradura (spec `specs/archivo/cerraduras-y-barreras.md`, CER-4) con una ganzúa o con una pata de cabra (`metodo`). Cada
+ * Forzar una cerradura (spec `specs/archivo/20-cerraduras-y-barreras.md`, CER-4) con una ganzúa o con una pata de cabra (`metodo`). Cada
  * intento dura `TIEMPO_CON_GANZUA` o `TIEMPO_CON_PALANCA`; al cumplirse, `intentarForzar` tira la chance: si lo logra, la
  * actividad termina; si no, vuelve a empezar el intento. Se pausa sola si deja de poder (sin ganzúas, la puerta ya no
  * está cerrada con llave). No importa `Actividades` (sería un ciclo): solo sus tipos.
@@ -22,7 +22,7 @@ const DURACIONES: Record<MetodoDeForzar, number> = { ganzua: TIEMPO_CON_GANZUA, 
 
 /**
  * Los nombres de la actividad: con la pata de cabra, los de lo que se abre (`Prying the wooden chest open`: CTC-3 de
- * `specs/archivo/contenedores.md`); si ya no tiene cerradura, los de una puerta.
+ * `specs/archivo/24-contenedores.md`); si ya no tiene cerradura, los de una puerta.
  */
 function nombresDe({ metodo, origen }: Actividad): NombresDeActividad | undefined {
 	if (!metodo) return undefined;

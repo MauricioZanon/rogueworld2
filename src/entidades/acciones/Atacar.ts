@@ -10,7 +10,7 @@ import { golpear } from './golpear';
  * el turno. Avisa por `Eventos` del ataque y, si lo mata, de la muerte (ver `golpear`): la lógica no sabe quién muestra
  * los mensajes (ver `vistas/gamescreen/utils/mensajesDeCombate.ts`). `dados` reemplaza las tiradas del `RNG` en los
  * tests. El atacante practica la skill de su ataque; el defensor, si sobrevive, la esquiva y la de su escudo. A un
- * desprevenido, es un golpe a traición (SIGT-2 de `specs/archivo/sigilo.md`): no esquiva y es crítico.
+ * desprevenido, es un golpe a traición (SIGT-2 de `specs/archivo/39-sigilo.md`): no esquiva y es crítico.
  */
 export default (actor: Entidad, tileObjetivo: Tile, dados?: Dados): boolean => {
 	const aTraicion = estaDesprevenido(tileObjetivo.actor, actor);

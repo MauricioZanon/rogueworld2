@@ -6,7 +6,7 @@ import type Item from './Item';
 import { Stats } from './stats/stats';
 
 /**
- * Las fórmulas del combate cuerpo a cuerpo (spec `specs/archivo/combate-con-stats.md`). Todo sale de stats
+ * Las fórmulas del combate cuerpo a cuerpo (spec `specs/archivo/09-combate-con-stats.md`). Todo sale de stats
  * (`punteria`, `esquiva`, `armadura`, `critico`, `STR`), así que el equipo, los efectos y los traits los cambian con
  * modificadores. `Acciones.atacar` usa `resolverAtaque`; la interfaz y la peligrosidad, las funciones puras.
  */
@@ -22,7 +22,7 @@ export const CHANCE_MINIMA_DE_ACERTAR = 0.05;
 export const CHANCE_MAXIMA_DE_ACERTAR = 0.95;
 /**
  * Lo que pierde la chance de acertar por cada tile de distancia después del primero (spec
- * `specs/archivo/ataques-a-distancia.md`): a 8 tiles, 21 %. Un golpe cuerpo a cuerpo está siempre a 1.
+ * `specs/archivo/13-ataques-a-distancia.md`): a 8 tiles, 21 %. Un golpe cuerpo a cuerpo está siempre a 1.
  */
 export const PENALIZACION_POR_DISTANCIA = 0.03;
 /** El tope de la chance de crítico. */
@@ -40,7 +40,7 @@ export type Dados = {
 	critico: () => number,
 	/**
 	 * De 0 a 1 (sin incluirlo), una por entrada de `alGolpear`: hiere si es menor que su chance (HERC-2 de
-	 * `specs/archivo/heridas-y-enfermedades.md`). Sin el campo (unos dados de un test), nunca hiere.
+	 * `specs/archivo/19-heridas-y-enfermedades.md`). Sin el campo (unos dados de un test), nunca hiere.
 	 */
 	herida?: () => number,
 };
@@ -82,7 +82,7 @@ export type TipoDeAtaque = 'cuerpoACuerpo' | 'disparo' | 'arrojar';
 /**
  * Con qué ataca: la tirada de daño (antes de la fuerza), el arma (la que tiene en la mano, en un golpe o un disparo, o
  * el item arrojado), cómo ataca, si el daño suma la bonificación de fuerza (un disparo no: la fuerza es del arco) y lo que
- * hace el golpe además del daño (`alGolpear`, HERC-1 de `specs/archivo/heridas-y-enfermedades.md`: la daga sangra).
+ * hace el golpe además del daño (`alGolpear`, HERC-1 de `specs/archivo/19-heridas-y-enfermedades.md`: la daga sangra).
  */
 export type Ataque = { daño: RangoDeDaño, arma?: Item, tipo: TipoDeAtaque, conFuerza: boolean, alGolpear?: DatosAlGolpear };
 
@@ -90,7 +90,7 @@ export type Ataque = { daño: RangoDeDaño, arma?: Item, tipo: TipoDeAtaque, con
 export const DAÑO_ARROJADO_POR_DEFECTO = Object.freeze({ min: 1, max: 2 });
 
 /**
- * El ataque cuerpo a cuerpo del actor (spec `specs/archivo/equipo.md`, EQC-1): el del arma que tiene en la mano principal
+ * El ataque cuerpo a cuerpo del actor (spec `specs/archivo/10-equipo.md`, EQC-1): el del arma que tiene en la mano principal
  * o, sin arma, el natural.
  */
 export function ataqueDe(atacante: Entidad): Ataque {
@@ -127,7 +127,7 @@ export function bonificacionDeFuerza(atacante: Entidad): number {
 
 /**
  * De 0 a 1, a esa distancia (en tiles; un golpe, a 1). Contra un defensor desprevenido (un golpe a traición, SIGT-2 de
- * `specs/archivo/sigilo.md`), su esquiva cuenta 0.
+ * `specs/archivo/39-sigilo.md`), su esquiva cuenta 0.
  */
 export function chanceDeAcertar(atacante: Entidad, defensor: Entidad, distancia = 1, desprevenido = false): number {
 	const esquiva = desprevenido ? 0 : Stats.valor(defensor, 'esquiva');
@@ -174,7 +174,7 @@ export type OpcionesDeAtaque = { ataque?: Ataque, distancia?: number, despreveni
  * Tira un ataque del atacante al defensor, sin cambiar nada. Consume del `RNG` (si no se pasan `dados`), en orden,
  * la tirada de acierto y, si acierta, la del daño, la del crítico y, si hace daño sin matar y no es crítico, una por
  * cada entrada de `alGolpear` del ataque (las heridas). Contra un desprevenido (`opciones.desprevenido`, SIGT-2 de
- * `specs/archivo/sigilo.md`), su esquiva cuenta 0 y, cuerpo a cuerpo, el golpe es crítico sin tirar (no consume esa tirada). Para un ataque arrojado, el atacante tiene que ser
+ * `specs/archivo/39-sigilo.md`), su esquiva cuenta 0 y, cuerpo a cuerpo, el golpe es crítico sin tirar (no consume esa tirada). Para un ataque arrojado, el atacante tiene que ser
  * la vista del ataque (`vistaDelAtaque` en `distancia.ts`), que tiene la bonificación de la skill de arrojar.
  */
 export function resolverAtaque(atacante: Entidad, defensor: Entidad, dados: Dados = DADOS_DEL_RNG, opciones: OpcionesDeAtaque = {}): ResultadoDeAtaque {

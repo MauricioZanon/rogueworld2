@@ -20,18 +20,18 @@ import { ofensaDeAtacar } from './motivoParaNoAtacar';
 
 /**
  * Cómo fue el ataque: el tipo, la skill que practica el atacante, a distancia, el proyectil y si fue a traición (el defensor
- * estaba desprevenido, SIGT-1 de `specs/archivo/sigilo.md`).
+ * estaba desprevenido, SIGT-1 de `specs/archivo/39-sigilo.md`).
  */
 export type DatosDelGolpe = { tipo: TipoDeAtaque, skill: string, proyectil?: Item, aTraicion?: boolean };
 
 /**
  * Aplica al actor del tile un ataque ya resuelto (`resolverAtaque`), sea un golpe, un disparo o un item arrojado: le
  * resta el daño, avisa con `ataque` y, si lo mató, lo saca del juego y avisa con `muerte`. Los dos practican (SKC-1 de
- * `specs/archivo/skills-y-practica.md`): el atacante, `skill` (acierte o no); el defensor, si sobrevive, la esquiva y la
+ * `specs/archivo/12-skills-y-practica.md`): el atacante, `skill` (acierte o no); el defensor, si sobrevive, la esquiva y la
  * skill de cada armadura puesta que tenga una. Un actor con IA que sobrevive a un ataque a distancia sabe de dónde vino
- * (DIS-9 de `specs/archivo/ataques-a-distancia.md`). Si sobrevive, recibe los efectos del golpe (las heridas, HERC-3 de
- * `specs/archivo/heridas-y-enfermedades.md`). Practicar no tira dados. `Morir` se importa directo y no por `Acciones`, que
- * importa a quienes usan esta función. Cada ataque del jugador hace un ruido leve (SIGR-2 de `specs/archivo/sigilo.md`). Un golpe a traición
+ * (DIS-9 de `specs/archivo/13-ataques-a-distancia.md`). Si sobrevive, recibe los efectos del golpe (las heridas, HERC-3 de
+ * `specs/archivo/19-heridas-y-enfermedades.md`). Practicar no tira dados. `Morir` se importa directo y no por `Acciones`, que
+ * importa a quienes usan esta función. Cada ataque del jugador hace un ruido leve (SIGR-2 de `specs/archivo/39-sigilo.md`). Un golpe a traición
  * (SIGT-3 y SIGT-4) se avisa con `aTraicion`, hace practicar `stealth` y, si sobrevive, el defensor descubre al atacante y lo va a
  * buscar (avisando a los suyos).
  */
@@ -56,7 +56,7 @@ export function golpear(atacante: Entidad, tile: Tile, resultado: ResultadoDeAta
 		Eventos.emitir('muerte', { atacante, objetivo, tile });
 		return;
 	}
-	// Las heridas del golpe (HERC-3 de `specs/archivo/heridas-y-enfermedades.md`), que avisan con `efectoAplicado`.
+	// Las heridas del golpe (HERC-3 de `specs/archivo/19-heridas-y-enfermedades.md`), que avisan con `efectoAplicado`.
 	efectos.forEach((id) => Efectos.aplicar(objetivo, id));
 	practicarDefensa(objetivo);
 	if (aTraicion) descubrir(objetivo, atacante);
@@ -66,8 +66,8 @@ export function golpear(atacante: Entidad, tile: Tile, resultado: ResultadoDeAta
 }
 
 /**
- * Lo que pasa antes de lastimar a alguien, con un golpe o con un hechizo (HEZ-6 de `specs/archivo/mana-y-hechizos.md`): atacar a un neutral
- * ofende a su facción (REP-4 de `specs/archivo/aldeas-npc-y-comercio.md`) y lo provoca.
+ * Lo que pasa antes de lastimar a alguien, con un golpe o con un hechizo (HEZ-6 de `specs/archivo/34-mana-y-hechizos.md`): atacar a un neutral
+ * ofende a su facción (REP-4 de `specs/archivo/32-aldeas-npc-y-comercio.md`) y lo provoca.
  */
 export function ofenderYProvocar(atacante: Entidad, objetivo: Entidad): void {
 	const ofendida = ofensaDeAtacar(atacante, objetivo);
@@ -76,7 +76,7 @@ export function ofenderYProvocar(atacante: Entidad, objetivo: Entidad): void {
 }
 
 /**
- * Quien ataca a alguien que no es su enemigo (un animal) lo provoca (CAZ-3 de `specs/archivo/fauna-y-caza.md`): el atacado lo
+ * Quien ataca a alguien que no es su enemigo (un animal) lo provoca (CAZ-3 de `specs/archivo/18-fauna-y-caza.md`): el atacado lo
  * recuerda en `aiComp.agresores` y, desde ahí, son enemigos. El jugador no recuerda: decide solo.
  */
 function provocar(atacado: Entidad, atacante: Entidad): void {
@@ -97,7 +97,7 @@ function practicarDefensa(defensor: Entidad): void {
 
 /**
  * Un NPC atacado de lejos va a buscar al atacante aunque no lo vea (DIS-9): recuerda dónde está y pasa a `combat`, sin
- * actuar ahora (actúa en su turno). Si no estaba en combate, avisa a sus aliados (AVI-2 de `specs/archivo/ia-ampliada.md`); si
+ * actuar ahora (actúa en su turno). Si no estaba en combate, avisa a sus aliados (AVI-2 de `specs/archivo/14-ia-ampliada.md`); si
  * estaba huyendo, sigue huyendo (HUI-8). El jugador decide solo.
  */
 export function buscarAlAtacante(defensor: Entidad, atacante: Entidad): void {

@@ -1,5 +1,5 @@
 /**
- * Dónde se guarda el texto de la partida (ALM-3 de `specs/archivo/guardar-y-cargar.md`): en Electron, un archivo que escribe el
+ * Dónde se guarda el texto de la partida (ALM-3 de `specs/archivo/08-guardar-y-cargar.md`): en Electron, un archivo que escribe el
  * proceso principal (la API que expone `electron/preload.ts` en `window.rogueworld`); sin Electron (el juego en un
  * navegador), `localStorage`. Los tests pueden usar uno en memoria (`usarAlmacen`).
  */

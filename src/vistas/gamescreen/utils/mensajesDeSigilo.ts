@@ -6,7 +6,7 @@ import { resalteDeActor } from './coloresDeConsola';
 import { MensajeConsola } from './MensajeConsola';
 
 /**
- * Publica en la consola lo que pasa con el sigilo del jugador (SIGI-6 de `specs/archivo/sigilo.md`): que empieza o deja de andar sigiloso
+ * Publica en la consola lo que pasa con el sigilo del jugador (SIGI-6 de `specs/archivo/39-sigilo.md`): que empieza o deja de andar sigiloso
  * y, de los NPC que ve, que uno sospecha (`The goblin looks around suspiciously.`) o que lo descubre (`The goblin notices
  * you!`). El golpe a traición lo cuenta `mensajesDeCombate`.
  * Devuelve la función que deja de escuchar (pensada para el `useEffect` de la pantalla de juego).

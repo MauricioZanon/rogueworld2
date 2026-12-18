@@ -1,5 +1,5 @@
 /**
- * Las ranuras del equipo (spec `specs/archivo/equipo.md`), sin dependencias para que los esquemas de los datos las importen.
+ * Las ranuras del equipo (spec `specs/archivo/10-equipo.md`), sin dependencias para que los esquemas de los datos las importen.
  * Un arma va siempre en la mano principal; una armadura, en cualquiera de las otras.
  */
 

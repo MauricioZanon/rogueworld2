@@ -32,7 +32,7 @@ import { conTodoIluminado } from '../luzDePrueba';
 
 conTodoIluminado();
 
-/** La luz y el fuego en la interfaz (spec `specs/archivo/luz-y-fuego.md`, punto 5). En `z = 1`, todo pared salvo lo excavado. */
+/** La luz y el fuego en la interfaz (spec `specs/archivo/16-luz-y-fuego.md`, punto 5). En `z = 1`, todo pared salvo lo excavado. */
 
 function tile(x: number, y: number): Tile {
 	return Mapa.obtenerTile(obtenerLocal({ x, y, z: 1 }));

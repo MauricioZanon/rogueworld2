@@ -1,7 +1,7 @@
 import Tile from '../../src/mapa/Tile';
 import { ALFA_RECORDADO, alfaHexa, brilloDe } from '../../src/vistas/gamescreen/utils/brillo';
 
-/** Cómo se dibuja la luz de cada tile (LUZI-1 de `specs/archivo/luz-y-fuego.md`). */
+/** Cómo se dibuja la luz de cada tile (LUZI-1 de `specs/archivo/16-luz-y-fuego.md`). */
 
 describe('brillo', () => {
 

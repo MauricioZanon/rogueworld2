@@ -6,7 +6,7 @@ import { DatosHechizo } from '../../datos/esquemas/hechizos';
 import { hechizosQuePuedeAprender, motivoParaNoAprenderNinguno } from './conocimiento';
 
 /**
- * Los santuarios (spec `specs/archivo/aprender-hechizos.md`, punto 4): una feature con `santuario` enseña sus hechizos a quien medita junto a
+ * Los santuarios (spec `specs/archivo/35-aprender-hechizos.md`, punto 4): una feature con `santuario` enseña sus hechizos a quien medita junto a
  * ella (la actividad `meditar`). No pide leer ni luz, y no se gasta. Sin dependencias de `Acciones`.
  */
 

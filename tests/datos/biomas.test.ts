@@ -3,9 +3,9 @@ import { ARCHIVOS_DE_DATOS } from '../../src/datos/index';
 import Definiciones from '../../src/entidades/Definiciones';
 import { RegistroDeBiomas } from '../../src/mapa/biomas/RegistroDeBiomas';
 
-/** Los datos de los biomas (spec `specs/archivo/biomas.md`, punto 1). */
+/** Los datos de los biomas (spec `specs/archivo/29-biomas.md`, punto 1). */
 
-/** El tiempo de un bioma (CLID-1 de `specs/archivo/clima-y-temperatura.md`). */
+/** El tiempo de un bioma (CLID-1 de `specs/archivo/31-clima-y-temperatura.md`). */
 const TIEMPO = { temperatura: { primavera: 11, verano: 20, otono: 10, invierno: -3 } };
 
 const BOSQUE = {
@@ -74,7 +74,7 @@ describe('biomas.json (BIOD-1, BIOD-2)', () => {
 		['una cantidad con min mayor que max', { fauna: { chance: 0.4, especies: [{ id: 'deer', peso: 1, cantidad: { min: 3, max: 2 } }] } }, /fauna\.especies\.0\.cantidad/],
 		['una chance de fauna mayor que 1', { fauna: { chance: 1.5, especies: [{ id: 'deer', peso: 1, cantidad: 1 }] } }, /fauna\.chance/],
 		['una descripción vacía', { descripcion: ' ' }, /descripcion/],
-		// CLID-1 de `specs/archivo/clima-y-temperatura.md`.
+		// CLID-1 de `specs/archivo/31-clima-y-temperatura.md`.
 		['sin tiempo', { tiempo: undefined }, /tiempo/],
 		['sin la temperatura de una estación', { tiempo: { ...TIEMPO, temperatura: { primavera: 1, verano: 2, otono: 3 } } }, /tiempo\.temperatura\.invierno/],
 		['una estación desconocida', { tiempo: { ...TIEMPO, temperatura: { ...TIEMPO.temperatura, monzon: 30 } } }, /tiempo\.temperatura/],

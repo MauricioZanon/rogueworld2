@@ -8,7 +8,7 @@ import { BRILLO_EN_LA_OSCURIDAD, estaIluminado, luzNatural } from '../../../src/
 import { Tiempo } from '../../../src/utils/tiempo/Tiempo';
 import { actorEn, excavarArea, tile } from '../../entidades/AI-states/mapaDePrueba';
 
-/** La luz y la visión (spec `specs/archivo/luz-y-fuego.md`, punto 2). Bajo tierra (`z = 1`), donde no hay luz natural. */
+/** La luz y la visión (spec `specs/archivo/16-luz-y-fuego.md`, punto 2). Bajo tierra (`z = 1`), donde no hay luz natural. */
 
 const FOGATA = () => EntidadFactory.obtenerDefinicion('campfire');
 

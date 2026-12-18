@@ -1,7 +1,7 @@
 import { DatosHabitacion } from '../../datos/esquemas/habitaciones';
 
 /**
- * Las formas de las habitaciones del dungeon de `habitaciones.json`, en orden (spec `specs/archivo/variantes-de-locaciones.md`, FOR-1). Las
+ * Las formas de las habitaciones del dungeon de `habitaciones.json`, en orden (spec `specs/archivo/47-variantes-de-locaciones.md`, FOR-1). Las
  * carga `Definiciones.recargar`. No depende de nada más que de los tipos de los datos, para que `Definiciones` lo importe sin
  * ciclos.
  */

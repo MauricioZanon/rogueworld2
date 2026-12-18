@@ -9,7 +9,7 @@ import { botin } from '../../src/mapa/locaciones/botin';
 import { IdEntidad } from '../../src/types/types';
 import RNG from '../../src/utils/RNG/RNG';
 
-/** Los datos de las barreras mágicas (spec `specs/archivo/barreras-magicas.md`, puntos 1 a 4). */
+/** Los datos de las barreras mágicas (spec `specs/archivo/37-barreras-magicas.md`, puntos 1 a 4). */
 
 const NUEVOS = ['water_breathing', 'inner_warmth', 'break_seal', 'shape_stone'];
 
@@ -34,7 +34,7 @@ describe('barreras que solo abre la magia (BMS-1 a BMS-4)', () => {
 	test.each([
 		['sealed_door', 'sealed door', 'A magic seal holds the door shut.', true],
 		['sealed_portcullis', 'sealed portcullis', 'A magic seal holds the portcullis down.', false],
-		// Desde el punto 38, el pico rúnico la cava (MAGI-4 de `specs/archivo/contenido-magico.md`).
+		// Desde el punto 38, el pico rúnico la cava (MAGI-4 de `specs/archivo/38-contenido-magico.md`).
 		['living_rock', 'living rock', 'This rock is too hard for any ordinary tool.', true],
 	])('%s | intransitable, con su motivo, sin forma de pasar que no sea la magia', (id, nombre, motivo, opaco) => {
 		const terreno = Definiciones.obtener(id);

@@ -100,7 +100,7 @@ export default class PlayerViewController {
 
 	/**
 	 * El modo mirar: las teclas de movimiento mueven el cursor en vez de al jugador, y la de mirar o Escape salen. La de la
-	 * enciclopedia examina lo que está bajo el cursor (ENCV-4 de `specs/archivo/ayuda-en-el-juego.md`).
+	 * enciclopedia examina lo que está bajo el cursor (ENCV-4 de `specs/archivo/25-ayuda-en-el-juego.md`).
 	 * Mirar no consume el turno, y mientras se mira el jugador no actúa (el resto de las teclas no hace nada).
 	 */
 	private static resolverKeyDownMirando(tecla: string): void {
@@ -119,7 +119,7 @@ export default class PlayerViewController {
 	public static readonly TECLA_SIGUIENTE_OBJETIVO = 'Tab';
 
 	/**
-	 * El modo apuntar (APU-4 de `specs/archivo/ataques-a-distancia.md`): las teclas de movimiento mueven el cursor, Tab pasa al
+	 * El modo apuntar (APU-4 de `specs/archivo/13-ataques-a-distancia.md`): las teclas de movimiento mueven el cursor, Tab pasa al
 	 * siguiente enemigo visible, Enter o una tecla del comando (disparar o arrojar) confirman y Escape sale. El resto no
 	 * hace nada.
 	 */
@@ -140,7 +140,7 @@ export default class PlayerViewController {
 	}
 
 	/**
-	 * El modo construir (CONI-3 de `specs/archivo/construccion-y-muebles.md`): una tecla de movimiento lleva el cursor a ese lado del
+	 * El modo construir (CONI-3 de `specs/archivo/23-construccion-y-muebles.md`): una tecla de movimiento lleva el cursor a ese lado del
 	 * jugador (y, si ya estaba ahí, confirma), Tab pasa al lugar siguiente, Enter o la tecla del comando construir confirman
 	 * y Escape sale. El resto no hace nada.
 	 */

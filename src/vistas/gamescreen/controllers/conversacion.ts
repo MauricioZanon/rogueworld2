@@ -19,11 +19,11 @@ import { abrirComercio } from './controlComercio';
 import { turnoEnVentana } from './turnoEnVentana';
 
 /**
- * La conversación con un NPC (ALDI-2 de `specs/archivo/aldeas-npc-y-comercio.md`) y lo que enseña (ALDI-4): ventanas que leen al NPC del
+ * La conversación con un NPC (ALDI-2 de `specs/archivo/32-aldeas-npc-y-comercio.md`) y lo que enseña (ALDI-4): ventanas que leen al NPC del
  * tile y al jugador al dibujarse (el juego está en pausa mientras están abiertas).
  */
 
-/** `montura:<id>`: comprar esa montura (MONI-3 de `specs/archivo/monturas-y-carros.md`). */
+/** `montura:<id>`: comprar esa montura (MONI-3 de `specs/archivo/43-monturas-y-carros.md`). */
 export type IdOpcionDeConversacion = 'comerciar' | 'aprender' | 'noticias' | 'adios' | `montura:${ string }`;
 
 /** Las letras de las opciones para comprar monturas, en orden: no repiten las de las demás opciones. */
@@ -68,7 +68,7 @@ export function loQueDice(posicion: PosicionLocal, respuesta?: string): string {
 
 /**
  * Las opciones de la conversación (ALDI-2): `Trade` (si comercia), `Learn` (si enseña), una por cada montura que vende (`Buy a horse
- * (225 c)`, MONI-3 de `specs/archivo/monturas-y-carros.md`), `Any news?` y `Goodbye`, con el motivo si no se puede.
+ * (225 c)`, MONI-3 de `specs/archivo/43-monturas-y-carros.md`), `Any news?` y `Goodbye`, con el motivo si no se puede.
  */
 export function opcionesDeConversacion(posicion: PosicionLocal): Opcion[] {
 	const { player } = useStore.getState();
@@ -103,7 +103,7 @@ export function elegirEnConversacion(posicion: PosicionLocal, id: IdOpcionDeConv
 	} else if (id === 'aprender') {
 		setVentana({ tipo: 'lecciones', posicion: { ...posicion } });
 	} else {
-		// El rumor queda anotado en el mapa del jugador (MAPI-6 de `specs/archivo/mapa-del-mundo.md`).
+		// El rumor queda anotado en el mapa del jugador (MAPI-6 de `specs/archivo/33-mapa-del-mundo.md`).
 		const { texto, locacion, nueva } = escucharRumor(useStore.getState().player, npc);
 		setVentana({ tipo: 'conversacion', posicion: { ...posicion }, respuesta: texto });
 		if (nueva) avisar(`You mark the ${ presentacionDe(locacion, useStore.getState().player).nombre } on your map.`);
@@ -111,7 +111,7 @@ export function elegirEnConversacion(posicion: PosicionLocal, id: IdOpcionDeConv
 }
 
 /**
- * Le compra la montura al NPC en esa posición (MONI-3 de `specs/archivo/monturas-y-carros.md`): un turno con la ventana abierta. Si no se puede,
+ * Le compra la montura al NPC en esa posición (MONI-3 de `specs/archivo/43-monturas-y-carros.md`): un turno con la ventana abierta. Si no se puede,
  * la consola dice por qué.
  */
 function comprarMontura(posicion: PosicionLocal, id: string): void {
@@ -173,7 +173,7 @@ function detalleDeLeccion(leccion: Leccion): string[] {
 }
 
 /**
- * Las opciones de la ventana de lecciones (ALDI-4, APHI-4 de `specs/archivo/aprender-hechizos.md`): las recetas (`Recipe: nails (20 c)`), las
+ * Las opciones de la ventana de lecciones (ALDI-4, APHI-4 de `specs/archivo/35-aprender-hechizos.md`): las recetas (`Recipe: nails (20 c)`), las
  * skills (`smithing 2 (30 c, 1 h)`) y los hechizos (`Spell: mend wounds (40 c)`) que enseña el NPC en esa posición, con el motivo
  * si no se puede, en el orden de `leccionesDe`.
  */

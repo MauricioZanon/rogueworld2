@@ -204,6 +204,8 @@ async function abrir({ semilla, ancho, alto, visible }) {
 	const pagina = await app.firstWindow();
 	await app.evaluate(({ BrowserWindow }, medidas) => {
 		const ventana = BrowserWindow.getAllWindows()[0];
+		// El juego abre maximizado: maximizada, la ventana no cambia de tamaño.
+		ventana.unmaximize();
 		if (!medidas.visible) ventana.setPosition(-10000, -10000);
 		ventana.setContentSize(medidas.ancho, medidas.alto);
 	}, { ancho, alto, visible });

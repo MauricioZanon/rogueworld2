@@ -37,7 +37,7 @@ Problemas:
    - `"salud": { "actual": 10 }` es estado de una entidad concreta;
    - cuatro terrenos tienen `"statsComp": {}` vacío;
    - `EntidadFactory` le asigna una `posicion` a cada prototipo.
-4. **Cada tile clona su terreno completo**: 625 clones profundos por chunk (≈2 ms) y la mayor parte de la memoria del mapa. Es el punto 3 de Rendimiento en `revision-bugs-y-mejoras.md`, que quedó pendiente porque necesita separar definición e instancia.
+4. **Cada tile clona su terreno completo**: 625 clones profundos por chunk (≈2 ms) y la mayor parte de la memoria del mapa. Es el punto 3 de Rendimiento en `01-revision-bugs-y-mejoras.md`, que quedó pendiente porque necesita separar definición e instancia.
 5. **No hay herencia**: una variante (un goblin arquero, una pared musgosa) obliga a copiar la definición entera.
 6. **Los tipos y la validación están separados.**
    - `normalizarEntidades` valida a mano;
@@ -374,7 +374,7 @@ Ver el problema 4 de la situación actual. Clonar el terreno de cada tile cuesta
 - Excavar una `pared_tierra` deja el tile con la definición `piso_tierra` y un color de fondo dentro del rango de variación.
 - Intentar modificar `tile.terreno.flags` o `tile.terreno.renderComp.simbolo` lanza `TypeError`.
 - Los snapshots del FOV de la superficie no cambian: dependen del terreno, no de los colores ni del RNG.
-- *(manual)* Medir el tiempo de generar un chunk antes y después, y anotarlo en la tabla de Rendimiento de `revision-bugs-y-mejoras.md`.
+- *(manual)* Medir el tiempo de generar un chunk antes y después, y anotarlo en la tabla de Rendimiento de `01-revision-bugs-y-mejoras.md`.
 
 ### Diseño propuesto
 
@@ -396,7 +396,7 @@ Ver el problema 4 de la situación actual. Clonar el terreno de cada tile cuesta
 4. Cambiar `Tile` y los creadores de terreno (`ChunkFactory`, `Excavador`, `CuevaFactory`, `DungeonFactory`, `HabitacionDungeon`, `WorldBuilder`).
 5. Regenerar los snapshots que corresponda, según lo indicado arriba.
 6. Medir.
-7. Marcar el punto 3 de Rendimiento en `revision-bugs-y-mejoras.md`.
+7. Marcar el punto 3 de Rendimiento en `01-revision-bugs-y-mejoras.md`.
 8. `CLAUDE.md`.
 
 ### Fuera de alcance

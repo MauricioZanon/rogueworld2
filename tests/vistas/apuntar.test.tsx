@@ -27,7 +27,7 @@ import { conTodoIluminado } from '../luzDePrueba';
 
 conTodoIluminado();
 
-/** Las acciones a distancia y el modo apuntar (spec `specs/archivo/ataques-a-distancia.md`, punto 3). */
+/** Las acciones a distancia y el modo apuntar (spec `specs/archivo/13-ataques-a-distancia.md`, punto 3). */
 
 function tile(x: number, y: number): Tile {
 	return Mapa.obtenerTile(obtenerLocal({ x, y, z: 1 }));

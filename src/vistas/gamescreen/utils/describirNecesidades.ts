@@ -7,11 +7,11 @@ import { tiempoRestante } from './describirEfecto';
 const MS_POR_MINUTO = 60_000;
 
 /**
- * Las necesidades del actor como las muestra el sidebar (NECI-1 de `specs/archivo/necesidades.md`): el estado en texto (el
+ * Las necesidades del actor como las muestra el sidebar (NECI-1 de `specs/archivo/15-necesidades.md`): el estado en texto (el
  * nombre del efecto del umbral o, sin umbral, el `normal`), el nivel (para el color) y, para el `title`, qué le pasa y
  * cuánto falta para el umbral siguiente o, en el último, para morir. El tiempo va en horas o minutos redondeados hacia
  * arriba: cambia pocas veces y el sidebar no se re-renderiza en cada paso. Las de temperatura (el frío y el calor) no: el
- * sidebar las muestra juntas, en la línea del abrigo (CLII-1 de `specs/archivo/clima-y-temperatura.md`, `describirClima.ts`).
+ * sidebar las muestra juntas, en la línea del abrigo (CLII-1 de `specs/archivo/31-clima-y-temperatura.md`, `describirClima.ts`).
  */
 export function necesidadesParaElSidebar(actor: Entidad): NecesidadMostrada[] {
 	return Necesidades.de(actor).filter(({ temperatura }) => !temperatura).map((necesidad) => {

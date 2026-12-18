@@ -29,7 +29,7 @@ import { conTodoIluminado } from '../luzDePrueba';
 conTodoIluminado();
 
 /**
- * La pantalla de dos columnas de los contenedores (spec `specs/archivo/contenedores.md`, punto 6). En `z = 1`, una sala de
+ * La pantalla de dos columnas de los contenedores (spec `specs/archivo/24-contenedores.md`, punto 6). En `z = 1`, una sala de
  * piso de tierra de (6, 8) a (14, 12), rodeada de paredes con una puerta cerrada en (10, 7): el jugador está en
  * (10, 10) y el cofre, al norte, en (10, 9).
  */
