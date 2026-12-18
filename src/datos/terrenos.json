@@ -358,7 +358,8 @@
 		},
 		"flags": [
 			"INTRANSITABLE",
-			"OPACO"
+			"OPACO",
+			"ESTRECHO"
 		],
 		"inflamable": {
 			"duracion": 45,
@@ -399,6 +400,9 @@
 			"colorSimbolo": "#d39b55",
 			"colorFondo": "#3f2914ff"
 		},
+		"flags": [
+			"ESTRECHO"
+		],
 		"cerrar": "closed_door",
 		"inflamable": {
 			"duracion": 45,
@@ -505,7 +509,8 @@
 			"colorFondo": "#3f2914ff"
 		},
 		"flags": [
-			"PISO"
+			"PISO",
+			"ESTRECHO"
 		],
 		"inflamable": {
 			"duracion": 30,
@@ -602,7 +607,8 @@
 			"colorFondo": "#2b2d31ff"
 		},
 		"flags": [
-			"INTRANSITABLE"
+			"INTRANSITABLE",
+			"ESTRECHO"
 		]
 	},
 	{
@@ -617,7 +623,8 @@
 			"colorFondo": "#383836ff"
 		},
 		"flags": [
-			"PISO"
+			"PISO",
+			"ESTRECHO"
 		]
 	},
 	{
@@ -647,7 +654,8 @@
 		},
 		"flags": [
 			"INTRANSITABLE",
-			"OPACO"
+			"OPACO",
+			"ESTRECHO"
 		],
 		"paso": {
 			"motivo": "A magic seal holds the door shut."

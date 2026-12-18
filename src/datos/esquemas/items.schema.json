@@ -67,7 +67,8 @@
 								"ANIMAL",
 								"ROMPE_PUERTAS",
 								"LEE",
-								"NADA"
+								"NADA",
+								"ESTRECHO"
 							]
 						}
 					},
@@ -733,7 +734,8 @@
 								"ANIMAL",
 								"ROMPE_PUERTAS",
 								"LEE",
-								"NADA"
+								"NADA",
+								"ESTRECHO"
 							]
 						}
 					},
@@ -1353,7 +1355,8 @@
 								"ANIMAL",
 								"ROMPE_PUERTAS",
 								"LEE",
-								"NADA"
+								"NADA",
+								"ESTRECHO"
 							]
 						}
 					},

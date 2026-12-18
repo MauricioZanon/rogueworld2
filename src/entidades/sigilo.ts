@@ -7,6 +7,7 @@ import { estaIluminado } from '../utils/FOV/luz';
 import { duermeElNPC } from './AI-states/rutina';
 import type Entidad from './Entidad';
 import { sonEnemigos } from './Facciones';
+import { motivoParaNoAndarSigilosoAsi } from './monturas';
 import { IDS_SKILLS } from './skills/RegistroDeSkills';
 import { Skills } from './skills/Skills';
 import { Stats } from './stats/stats';
@@ -58,10 +59,12 @@ export function andaSigiloso(actor: Entidad): boolean {
 }
 
 /**
- * Por qué el actor no puede andar sigiloso, en una frase para el jugador, o `undefined` si puede (SIGA-3). Hoy se puede
- * siempre: existe para la interfaz y para las monturas.
+ * Por qué el actor no puede andar sigiloso, en una frase para el jugador, o `undefined` si puede (SIGA-3): montado o con un carro
+ * (MONM-6, CAR-4 de `specs/archivo/monturas-y-carros.md`), no.
  */
-export const motivoParaNoAndarSigiloso: (actor: Entidad) => string | undefined = () => undefined;
+export function motivoParaNoAndarSigiloso(actor: Entidad): string | undefined {
+	return motivoParaNoAndarSigilosoAsi(actor);
+}
 
 /** Cambia el modo sigiloso del actor y avisa con `sigilo` (SIGA-1). No es una acción: no consume el turno. */
 export function cambiarSigilo(actor: Entidad, sigiloso: boolean): void {

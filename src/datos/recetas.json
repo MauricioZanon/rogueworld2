@@ -591,6 +591,35 @@
 		"tiempo": 2400
 	},
 	{
+		"id": "wooden_cart",
+		"categoria": "muebles",
+		"resultado": {
+			"id": "wooden_cart"
+		},
+		"componentes": [
+			[
+				{
+					"id": "log",
+					"cantidad": 6
+				}
+			],
+			[
+				{
+					"id": "nail",
+					"cantidad": 20
+				}
+			]
+		],
+		"herramientas": [
+			{
+				"cualidad": "MARTILLAR"
+			}
+		],
+		"skill": "woodworking",
+		"tiempo": 3600,
+		"conPractica": 1
+	},
+	{
 		"id": "workbench",
 		"categoria": "muebles",
 		"resultado": {

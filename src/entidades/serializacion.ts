@@ -96,6 +96,12 @@ export type ActorSerializado = {
 	mana?: number,
 	/** Si anda sigiloso (sin el campo, no: SIGA-1 de `specs/archivo/sigilo.md`). */
 	sigiloso?: true,
+	/** La montura que está montando, con su estado (sin el campo, ninguna: MONM-8 de `specs/archivo/monturas-y-carros.md`). */
+	montando?: ActorSerializado,
+	/** El `idInstancia` de su dueño, si es una montura con dueño (sin el campo, no tiene: MONM-8). */
+	dueño?: number,
+	/** Dónde está el carro que arrastra (sin el campo, ninguno: CAR-5). La feature y lo de adentro se guardan con el chunk. */
+	arrastrando?: PosicionLocal,
 };
 
 export type ActividadSerializada = Omit<Actividad, 'vigilancia' | 'niveles' | 'camino'>;
@@ -225,6 +231,15 @@ export function serializar(actor: Actor): ActorSerializado {
 	}
 	if (actor.sigiloso) {
 		datos.sigiloso = true;
+	}
+	if (actor.montando) {
+		datos.montando = serializar(actor.montando as Actor);
+	}
+	if (actor.dueño !== undefined) {
+		datos.dueño = actor.dueño;
+	}
+	if (actor.arrastrando) {
+		datos.arrastrando = { ...actor.arrastrando };
 	}
 	return datos;
 }
@@ -357,6 +372,15 @@ export function deserializar(datos: ActorSerializado): Actor {
 	}
 	if (datos.sigiloso) {
 		actor.sigiloso = true;
+	}
+	if (datos.montando) {
+		actor.montando = deserializar(datos.montando);
+	}
+	if (datos.dueño !== undefined) {
+		actor.dueño = datos.dueño;
+	}
+	if (datos.arrastrando) {
+		actor.arrastrando = { ...datos.arrastrando };
 	}
 	if (datos.inventario && actor.inventarioComp) {
 		actor.inventarioComp.items.push(...datos.inventario.map((item) => deserializarItem(item, `del actor ${ datos.idInstancia }`)));

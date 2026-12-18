@@ -32,6 +32,10 @@ import { hablaCon, motivoParaNoHablar } from '../conversacion';
 import { Facciones } from '../Facciones';
 import { motivoParaNoAtacar, ofensaDeAtacar } from './motivoParaNoAtacar';
 import { cerraduraDe, comoAtravesar, puedeAbrir } from './puertas';
+import {
+	carroDe, esMontura, esSuya, motivoParaDesmontar, motivoParaEngancharCarro, motivoParaMontar, motivoParaNoLlevar, motivoParaNoUsarEscaleras, nombreDe,
+	tileDelCarro
+} from '../monturas';
 import { esPeligroso, puedePisar, terrenoDañino } from '../transitabilidad';
 
 /**
@@ -42,7 +46,8 @@ import { esPeligroso, puedePisar, terrenoDañino } from '../transitabilidad';
 export type IdAccion =
 	| 'caminar' | 'atacar' | 'disparar' | 'arrojar' | 'abrir' | 'cerrar' | 'recoger' | 'subir' | 'bajar' | 'esperar' | 'descansar' | 'beber'
 	| 'incendiar' | 'recolectar' | 'abrirConLlave' | 'cerrarConLlave' | 'destrabar' | 'forzarCerradura' | 'forzarConPalanca' | 'romper'
-	| 'accionar' | 'desarmar' | 'meditar' | 'lanzarSobre' | 'abrirContenedor' | 'hablar' | 'sigilo' | 'mirar';
+	| 'accionar' | 'desarmar' | 'meditar' | 'lanzarSobre' | 'abrirContenedor' | 'hablar' | 'sigilo' | 'montar' | 'desmontar' | 'engancharCarro'
+	| 'soltarCarro' | 'mirar';
 
 /**
  * Las acciones que no consumen el turno al ejecutarse: preparan algo que el jugador hace en sus próximos turnos (el
@@ -91,6 +96,10 @@ const NO_HAY: Record<IdAccion, AccionPosible> = {
 	abrirContenedor: { id: 'abrirContenedor', texto: 'Open', motivo: 'There\'s nothing to open there.' },
 	hablar: { id: 'hablar', texto: 'Talk', motivo: 'There\'s nobody to talk to there.' },
 	sigilo: { id: 'sigilo', texto: 'Sneak', motivo: 'You can only do that where you stand.' },
+	montar: { id: 'montar', texto: 'Ride', motivo: 'There\'s nothing to ride there.' },
+	desmontar: { id: 'desmontar', texto: 'Dismount', motivo: 'You aren\'t riding anything.' },
+	engancharCarro: { id: 'engancharCarro', texto: 'Hitch the cart', motivo: 'There\'s no cart there.' },
+	soltarCarro: { id: 'soltarCarro', texto: 'Unhitch the cart', motivo: 'You aren\'t pulling a cart.' },
 	mirar: { id: 'mirar', texto: 'Look' },
 };
 
@@ -129,7 +138,7 @@ export function accionesPosibles(actor: Entidad, tile: Tile): AccionPosible[] {
  */
 const NUNCA_POR_DEFECTO: readonly IdAccion[] = [
 	'mirar', 'arrojar', 'incendiar', 'recolectar', 'cerrarConLlave', 'forzarCerradura', 'forzarConPalanca', 'romper', 'desarmar', 'meditar',
-	'lanzarSobre', 'sigilo',
+	'lanzarSobre', 'sigilo', 'engancharCarro', 'soltarCarro',
 ];
 
 /** La primera acción disponible que no sea de `NUNCA_POR_DEFECTO` ni tenga un aviso, o `null`. */
@@ -200,6 +209,10 @@ export function ejecutarAccion(actor: Entidad, tile: Tile, id: IdAccion): boolea
 		case 'sigilo':
 			cambiarSigilo(actor, !andaSigiloso(actor));
 			return true;
+		case 'montar': return Acciones.montar(actor, tile);
+		case 'desmontar': return Acciones.desmontar(actor);
+		case 'engancharCarro': return Acciones.engancharCarro(actor, tile);
+		case 'soltarCarro': return Acciones.soltarCarro(actor);
 		case 'mirar': return false;
 	}
 }
@@ -224,6 +237,10 @@ function enElPropioTile(actor: Entidad, tile: Tile): AccionPosible[] {
 	// Después de esperar: el clic sobre uno mismo sigue siendo esperar un turno.
 	acciones.push({ id: 'descansar', texto: NO_HAY.descansar.texto, motivo: Actividades.motivoParaEmpezar(actor, 'descansar') });
 	acciones.push(sigilo(actor));
+	// Montado, desmontar; con un carro, soltarlo (MONI-1 de `specs/archivo/monturas-y-carros.md`).
+	if (actor.montando) acciones.push({ ...NO_HAY.desmontar, motivo: motivoParaDesmontar(actor) });
+	const delCarro = tileDelCarro(actor);
+	if (delCarro) acciones.push(soltarCarro(carroDe(delCarro)));
 	if (tile.terreno?.flags.has('AGUA')) {
 		acciones.push(beber(actor, tile));
 	}
@@ -239,6 +256,10 @@ function enOtroTile(actor: Entidad, tile: Tile, distancia: number): AccionPosibl
 	const acciones: AccionPosible[] = [];
 	if (tile.actor) {
 		const nombre = tile.actor.nombreComp?.nombre ?? tile.actor.id;
+		// La montura propia se monta con el clic (MONI-1 de `specs/archivo/monturas-y-carros.md`).
+		if (esMontura(tile.actor) && esSuya(tile.actor, actor)) {
+			acciones.push({ id: 'montar', texto: `Ride the ${ nombre }`, motivo: motivoParaMontar(actor, tile.actor) });
+		}
 		// Hablar va antes que atacar: es el clic sobre un aldeano (ALDI-1 de `specs/archivo/aldeas-npc-y-comercio.md`).
 		if (hablaCon(actor, tile.actor)) {
 			const motivo = motivoParaNoHablar(actor, tile.actor);
@@ -263,6 +284,7 @@ function enOtroTile(actor: Entidad, tile: Tile, distancia: number): AccionPosibl
 	}
 	// Un cofre al lado se abre con el clic, antes de caminar hasta él (CTN-7 de `specs/archivo/contenedores.md`).
 	if (contenedorDe(tile)) acciones.push(abrirContenedor(actor, tile));
+	acciones.push(...accionesDelCarro(actor, tile));
 	acciones.push(...barreras(actor, tile));
 	acciones.push(...lanzarSobre(actor, tile));
 	if (adyacente) acciones.push(...accionar(actor, tile));
@@ -293,6 +315,21 @@ function enOtroTile(actor: Entidad, tile: Tile, distancia: number): AccionPosibl
 function sigilo(actor: Entidad): AccionPosible {
 	if (andaSigiloso(actor)) return { id: 'sigilo', texto: 'Stop sneaking' };
 	return { id: 'sigilo', texto: NO_HAY.sigilo.texto, motivo: motivoParaNoAndarSigiloso(actor) };
+}
+
+/**
+ * Enganchar el carro del tile o, si es el que arrastra, soltarlo (MONI-1 de `specs/archivo/monturas-y-carros.md`): `Hitch the wooden cart`, con el
+ * motivo si no se puede. Nunca son la acción por defecto: el clic abre el carro.
+ */
+function accionesDelCarro(actor: Entidad, tile: Tile): AccionPosible[] {
+	const elCarro = carroDe(tile);
+	if (!elCarro) return [];
+	if (tileDelCarro(actor) === tile) return [soltarCarro(elCarro)];
+	return [{ id: 'engancharCarro', texto: `Hitch the ${ nombreDe(elCarro) }`, motivo: motivoParaEngancharCarro(actor, tile) }];
+}
+
+function soltarCarro(elCarro: Entidad): AccionPosible {
+	return { id: 'soltarCarro', texto: `Unhitch the ${ nombreDe(elCarro) }` };
 }
 
 /**
@@ -447,6 +484,8 @@ function caminar(actor: Entidad, tile: Tile): AccionPosible {
 
 function motivoParaNoCaminar(actor: Entidad, tile: Tile): string | undefined {
 	if (!actor.visionComp?.memoria?.has(tile)) return 'You don\'t know what\'s there.';
+	const llevar = motivoParaNoLlevar(actor, tile);
+	if (llevar) return llevar;
 	if (!puedePisar(actor, tile.terreno) && !atraviesaSinRomper(actor, tile)) return tile.terreno?.paso?.motivo ?? 'You can\'t get through.';
 	return caminoConocido(actor, tile) ? undefined : 'You don\'t know a way there.';
 }
@@ -465,7 +504,8 @@ export function caminoConocido(actor: Entidad, tile: Tile, maxNodos?: number, ev
 	if (!memoria) return null;
 	const visibles = actor.visionComp.tilesVisibles;
 	const camino = aStar(obtenerGlobal(actor.posicion), obtenerGlobal(tile.posicion), {
-		puedePasar: (paso) => memoria.has(paso) && (
+		// Montado o con un carro, no pasa adonde no puede llevarlos (MONM-5, CAR-3 de `specs/archivo/monturas-y-carros.md`), tampoco al final.
+		puedePasar: (paso) => memoria.has(paso) && !motivoParaNoLlevar(actor, paso) && (
 			paso === tile || !((visibles?.has(paso) && esPeligroso(actor, paso)) || terrenoDañino(actor, paso) || evitar?.(paso))
 		),
 		atravesar: atravesarPara(actor, { rompe: false }),
@@ -508,6 +548,8 @@ function recoger(actor: Entidad, item: Item): AccionPosible {
 
 /** `cambioDeNivel`: -1 para subir, 1 para bajar (como `Ascender` y `Descender`). */
 function motivoParaNoUsarEscalera(actor: Entidad, tile: Tile, cambioDeNivel: number): string | undefined {
+	const motivo = motivoParaNoUsarEscaleras(actor);
+	if (motivo) return motivo;
 	const otroLado = Mapa.obtenerTile({ ...tile.posicion, cz: tile.posicion.cz + cambioDeNivel });
 	return otroLado.estaLibre(actor) ? undefined : 'The other side is blocked.';
 }

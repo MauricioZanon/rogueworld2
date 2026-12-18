@@ -2,12 +2,14 @@ import Mapa from '../../mapa/Mapa';
 import Tile from '../../mapa/Tile';
 import { actualizarVision } from '../../utils/FOV/FOV';
 import Entidad from '../Entidad';
+import { motivoParaNoUsarEscaleras } from '../monturas';
 import Acciones from './Acciones';
 
 /** Baja un nivel desde un feature con `BAJADA`. No consume el turno si el otro extremo está bloqueado u ocupado. */
 export default (actor: Entidad): boolean => {
 	const origen: Tile = Mapa.obtenerTile(actor.posicion);
-	if (!origen.feature?.flags.has('BAJADA')) {
+	// Montado o con un carro, no (MONM-6, CAR-3 de `specs/archivo/monturas-y-carros.md`).
+	if (!origen.feature?.flags.has('BAJADA') || motivoParaNoUsarEscaleras(actor)) {
 		return false;
 	}
 	const destino: Tile = Mapa.obtenerTile({ ...origen.posicion, cz: origen.posicion.cz + 1 });

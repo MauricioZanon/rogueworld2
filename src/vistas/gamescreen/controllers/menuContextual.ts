@@ -60,6 +60,8 @@ export function abrirMenuContextual(tile: Tile, punto?: PuntoEnElMapa): void {
 const ACCIONES_DE_INTERACCION: ReadonlySet<IdAccion> = new Set<IdAccion>([
 	'abrir', 'cerrar', 'abrirConLlave', 'cerrarConLlave', 'destrabar', 'forzarCerradura', 'forzarConPalanca', 'romper', 'accionar', 'meditar',
 	'lanzarSobre',
+	// Montar, desmontar y el carro (MONI-1 de `specs/archivo/monturas-y-carros.md`).
+	'montar', 'desmontar', 'engancharCarro', 'soltarCarro',
 ]);
 
 /**

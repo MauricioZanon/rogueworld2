@@ -31,6 +31,7 @@ export default function SideBarVC(): React.JSX.Element {
 	const momento: string = useStore((state) => state.momentoDelDia);
 	const luz: LuzMostrada | null = useStore((state) => state.luzJugador);
 	const sigilo: SigiloMostrado | null = useStore((state) => state.sigiloJugador);
+	const montura: string | null = useStore((state) => state.monturaJugador);
 	const partidaTerminada: boolean = useStore((state) => state.partidaTerminada);
 	const mirada: Mirada | null = useStore((state) => state.mirada);
 	const apuntado: Apuntado | null = useStore((state) => state.apuntado);
@@ -116,6 +117,7 @@ export default function SideBarVC(): React.JSX.Element {
 					</div>
 				) }
 				{ sigilo && <div className="linea-del-sidebar sigilo-jugador"><span title={ sigilo.titulo }>{ sigilo.texto }</span></div> }
+				{ montura && <div className="linea-del-sidebar montura-jugador"><span>{ montura }</span></div> }
 				{ itemsAqui.length > 0 && <div className="items-aqui">Here: { itemsAqui.join(', ') }</div> }
 			</div>
 			{ mirada && (

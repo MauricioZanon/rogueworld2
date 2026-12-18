@@ -115,10 +115,10 @@ describe('practicar enseña (CON-3)', () => {
 
 		expect(conoceReceta(jugador, receta('arrows'))).toBe(true);
 		expect(conoceReceta(jugador, receta('short_bow'))).toBe(false);
-		// El escudo de madera también es de carpintería 1.
+		// El escudo de madera y el carro (MOND-4 de `specs/archivo/monturas-y-carros.md`) también son de carpintería 1.
 		expect(aprendidas).toHaveLength(1);
 		expect(aprendidas[0].actor).toBe(jugador);
-		expect(aprendidas[0].recetas.map(({ id }) => id)).toEqual(['arrows', 'wooden_shield']);
+		expect(aprendidas[0].recetas.map(({ id }) => id)).toEqual(['arrows', 'wooden_cart', 'wooden_shield']);
 		expect(aprendidas[0].skill?.id).toBe('woodworking');
 		expect(orden).toEqual(['skillSubio', 'aprenderRecetas']);
 		// Se deduce del nivel: no queda entre las aprendidas.
@@ -128,11 +128,11 @@ describe('practicar enseña (CON-3)', () => {
 	test('subir dos niveles de una vez | enseña las de los dos', () => {
 		Skills.practicar(jugador, 'woodworking', experienciaParaNivel(2));
 
-		expect(aprendidas[0].recetas.map(({ id }) => id)).toEqual(['short_bow', 'arrows', 'wooden_shield']);
+		expect(aprendidas[0].recetas.map(({ id }) => id)).toEqual(['short_bow', 'arrows', 'wooden_cart', 'wooden_shield']);
 	});
 
 	test('una receta que ya conocía leyendo | no se vuelve a avisar al subir', () => {
-		aprenderRecetas(jugador, ['arrows', 'wooden_shield']);
+		aprenderRecetas(jugador, ['arrows', 'wooden_cart', 'wooden_shield']);
 		aprendidas.length = 0;
 
 		Skills.practicar(jugador, 'woodworking', experienciaParaNivel(1));

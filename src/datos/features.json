@@ -657,6 +657,34 @@
 		}
 	},
 	{
+		"id": "wooden_cart",
+		"tipo": "FEATURE",
+		"nombreComp": {
+			"nombre": "wooden cart"
+		},
+		"renderComp": {
+			"simbolo": "Ŧ",
+			"colorSimbolo": "#b5895a"
+		},
+		"contenedor": {
+			"capacidad": 200
+		},
+		"carro": true,
+		"desarmar": {
+			"herramienta": {
+				"cualidad": "MARTILLAR",
+				"nivel": 1
+			},
+			"tiempo": 240,
+			"da": [
+				{
+					"id": "log",
+					"cantidad": 3
+				}
+			]
+		}
+	},
+	{
 		"id": "shrine_of_flame",
 		"copiaDe": "shrine",
 		"nombreComp": {

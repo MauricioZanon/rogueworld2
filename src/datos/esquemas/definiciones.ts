@@ -1,7 +1,7 @@
 import { Tipo } from '../../entidades/Tipos';
 import { FLAGS } from '../../types/types';
 import {
-	esquemaArma, esquemaArmadura, esquemaArrojadizo, esquemaCalor, esquemaCama, esquemaCerradura, esquemaCombate, esquemaComercio, esquemaContenedor, esquemaCualidades, esquemaDesarmar, esquemaIA, esquemaInflamable, esquemaInventario, esquemaLuzFeature,
+	esquemaArma, esquemaArmadura, esquemaArrojadizo, esquemaCalor, esquemaCama, esquemaCerradura, esquemaCombate, esquemaComercio, esquemaContenedor, esquemaCualidades, esquemaDesarmar, esquemaIA, esquemaInflamable, esquemaInventario, esquemaLuzFeature, esquemaMontura,
 	esquemaLectura, esquemaLuzItem, esquemaMaestro, esquemaPergamino, esquemaMecanismo, esquemaMovimiento, esquemaNombre, esquemaPaso, esquemaPeligros, esquemaRecoleccion, esquemaRender, esquemaRomper, esquemaSantuario, esquemaStats, esquemaTranca, esquemaUso,
 	esquemaVision
 } from './componentes';
@@ -95,9 +95,14 @@ export const esquemaFeature = z.strictObject({
 	cerradura: esquemaCerradura.optional(),
 	/** Un santuario (spec `specs/archivo/aprender-hechizos.md`, SAN-1): enseña sus hechizos a quien medita junto a él. */
 	santuario: esquemaSantuario.optional(),
+	/** Un carro (spec `specs/archivo/monturas-y-carros.md`, MOND-4; ver `entidades/monturas.ts`): se engancha y sigue a quien lo arrastra. Pide `contenedor`. */
+	carro: z.literal(true).optional(),
 }).superRefine((feature, contexto) => {
 	if (feature.cerradura && !feature.contenedor) {
 		contexto.addIssue({ code: 'custom', path: ['cerradura'], message: 'solo un contenedor (un cofre) puede tener cerradura' });
+	}
+	if (feature.carro && !feature.contenedor) {
+		contexto.addIssue({ code: 'custom', path: ['carro'], message: 'un carro tiene que ser un contenedor: lleva los items de su tile' });
 	}
 });
 
@@ -138,6 +143,8 @@ export const esquemaActor = z.strictObject({
 	maestro: esquemaMaestro.optional(),
 	/** Habla (ALDD-2): lo que dice al saludar, una frase por vez. Sin el campo, no se puede hablar con él. */
 	saludos: z.array(z.string().min(1)).min(1).optional(),
+	/** Se monta (spec `specs/archivo/monturas-y-carros.md`, MOND-2): el caballo, la mula. */
+	montura: esquemaMontura.optional(),
 }).superRefine((actor, contexto) => {
 	if ((actor.comercio || actor.maestro) && !actor.inventarioComp) {
 		contexto.addIssue({ code: 'custom', path: [actor.comercio ? 'comercio' : 'maestro'], message: 'falta inventarioComp: cobra y paga con las monedas que lleva' });

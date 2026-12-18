@@ -10,6 +10,7 @@ import { efectosParaElSidebar } from './describirEfecto';
 import { necesidadesParaElSidebar, sonLasMismasNecesidades } from './describirNecesidades';
 import { describirStat, statsParaElSidebar } from './describirStat';
 import { luzParaElSidebar } from './describirLuz';
+import { monturaParaElSidebar } from './describirMontura';
 import { sigiloParaElSidebar } from './describirSigilo';
 import { describirParaElJugador } from './describirTile';
 import { zonaParaElSidebar } from './describirZona';
@@ -60,6 +61,7 @@ export function sincronizarSidebar(): void {
 	sincronizarNecesidades();
 	sincronizarLuz();
 	sincronizarSigilo();
+	sincronizarMontura();
 	sincronizarClima();
 	const momento = momentoDelDia();
 	if (momento !== estado.momentoDelDia) {
@@ -118,6 +120,16 @@ function sincronizarSigilo(): void {
 	const sigilo = sigiloParaElSidebar(player);
 	if (sigilo.texto !== sigiloJugador?.texto || sigilo.titulo !== sigiloJugador?.titulo) {
 		setSigiloJugador(sigilo);
+	}
+}
+
+/** Lo que monta y el carro que arrastra (MONI-4 de `specs/archivo/monturas-y-carros.md`): cambian al montar, al enganchar y al llenar el carro. */
+function sincronizarMontura(): void {
+	const { player, monturaJugador, setMonturaJugador } = useStore.getState();
+	if (!player?.posicion) return;
+	const montura = monturaParaElSidebar(player);
+	if (montura !== monturaJugador) {
+		setMonturaJugador(montura);
 	}
 }
 

@@ -1,4 +1,5 @@
 import Acciones from '../../../entidades/acciones/Acciones';
+import { motivoParaComprarMontura, precioDeMontura } from '../../../entidades/acciones/Montar';
 import { motivoParaNoComerciar, monedasDe } from '../../../entidades/comercio';
 import { motivoParaNoHablar, nombreConOficio, saludoDe } from '../../../entidades/conversacion';
 import type Entidad from '../../../entidades/Entidad';
@@ -22,7 +23,11 @@ import { turnoEnVentana } from './turnoEnVentana';
  * tile y al jugador al dibujarse (el juego está en pausa mientras están abiertas).
  */
 
-export type IdOpcionDeConversacion = 'comerciar' | 'aprender' | 'noticias' | 'adios';
+/** `montura:<id>`: comprar esa montura (MONI-3 de `specs/archivo/monturas-y-carros.md`). */
+export type IdOpcionDeConversacion = 'comerciar' | 'aprender' | 'noticias' | 'adios' | `montura:${ string }`;
+
+/** Las letras de las opciones para comprar monturas, en orden: no repiten las de las demás opciones. */
+const LETRAS_DE_MONTURAS = 'bcdefhijk';
 
 /** El NPC del tile en esa posición, si hay uno. */
 export function npcEn(posicion: PosicionLocal): Entidad | null {
@@ -62,8 +67,8 @@ export function loQueDice(posicion: PosicionLocal, respuesta?: string): string {
 }
 
 /**
- * Las opciones de la conversación (ALDI-2): `Trade` (si comercia), `Learn` (si enseña), `Any news?` y `Goodbye`, con el
- * motivo si no se puede.
+ * Las opciones de la conversación (ALDI-2): `Trade` (si comercia), `Learn` (si enseña), una por cada montura que vende (`Buy a horse
+ * (225 c)`, MONI-3 de `specs/archivo/monturas-y-carros.md`), `Any news?` y `Goodbye`, con el motivo si no se puede.
  */
 export function opcionesDeConversacion(posicion: PosicionLocal): Opcion[] {
 	const { player } = useStore.getState();
@@ -71,6 +76,13 @@ export function opcionesDeConversacion(posicion: PosicionLocal): Opcion[] {
 	const opciones: Opcion[] = [];
 	if (npc?.comercio) opciones.push({ id: 'comerciar', letra: 't', texto: 'Trade', motivo: motivoParaNoComerciar(player, npc) });
 	if (npc?.maestro) opciones.push({ id: 'aprender', letra: 'l', texto: 'Learn', motivo: motivoParaNoAprender(player, npc) });
+	(npc?.comercio?.monturas ?? []).forEach((id, i) => {
+		const nombre = Definiciones.obtener(id).nombreComp?.nombre ?? id;
+		opciones.push({
+			id: `montura:${ id }`, letra: LETRAS_DE_MONTURAS[i], texto: `Buy a ${ nombre } (${ precioDeMontura(npc, id) } c)`,
+			motivo: motivoParaComprarMontura(player, npc, id),
+		});
+	});
 	opciones.push({ id: 'noticias', letra: 'n', texto: 'Any news?' });
 	opciones.push({ id: 'adios', letra: 'g', texto: 'Goodbye' });
 	return opciones;
@@ -84,7 +96,9 @@ export function elegirEnConversacion(posicion: PosicionLocal, id: IdOpcionDeConv
 		cerrarConversacion();
 		return;
 	}
-	if (id === 'comerciar') {
+	if (id.startsWith('montura:')) {
+		comprarMontura(posicion, id.slice('montura:'.length));
+	} else if (id === 'comerciar') {
 		abrirComercio(posicion);
 	} else if (id === 'aprender') {
 		setVentana({ tipo: 'lecciones', posicion: { ...posicion } });
@@ -94,6 +108,24 @@ export function elegirEnConversacion(posicion: PosicionLocal, id: IdOpcionDeConv
 		setVentana({ tipo: 'conversacion', posicion: { ...posicion }, respuesta: texto });
 		if (nueva) avisar(`You mark the ${ presentacionDe(locacion, useStore.getState().player).nombre } on your map.`);
 	}
+}
+
+/**
+ * Le compra la montura al NPC en esa posición (MONI-3 de `specs/archivo/monturas-y-carros.md`): un turno con la ventana abierta. Si no se puede,
+ * la consola dice por qué.
+ */
+function comprarMontura(posicion: PosicionLocal, id: string): void {
+	const npc = npcEn(posicion);
+	if (!npc || !EventManager.esTurnoDelJugador()) return;
+	const motivo = motivoParaComprarMontura(useStore.getState().player, npc, id);
+	if (motivo) {
+		avisar(motivo);
+		return;
+	}
+	turnoEnVentana((jugador) => Acciones.comprarMontura(jugador, npc, id), {
+		cerrar: cerrarConversacion,
+		refrescar: () => useStore.getState().setVentana({ tipo: 'conversacion', posicion: { ...posicion } }),
+	});
 }
 
 /** Vuelve de las lecciones o del comercio a la conversación con el NPC en esa posición. */

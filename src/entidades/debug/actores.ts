@@ -35,10 +35,13 @@ export function definicionesDeActores(): Entidad[] {
 
 /**
  * Crea el actor en ese tile o en el libre más cercano para él (DBGA-1). Con IA, entra a la cola (`crearEntidad`) y, si
- * quedó fuera de la zona activa, se duerme como cualquier otro. Devuelve el actor, o `null` si no hay un tile libre cerca.
+ * quedó fuera de la zona activa, se duerme como cualquier otro. Una montura (el caballo, la mula: spec `specs/archivo/monturas-y-carros.md`) es del
+ * jugador, si hay uno: se puede montar sin comprarla. Devuelve el actor, o `null` si no hay un tile libre cerca.
  */
 export function crearActor(id: string, destino: PosicionLocal): Actor | null {
 	const actor = EntidadFactory.crearEntidad(id as IdEntidad);
+	const jugador = EventManager.obtenerJugador() as Actor | null;
+	if (actor.montura && jugador) actor.dueño = jugador.idInstancia;
 	const tile = Mapa.buscarTileLibreCercano(destino, TAMAÑO_CHUNK, () => true, actor);
 	if (!tile) {
 		if (actor.aiComp) EventManager.quitar(actor);

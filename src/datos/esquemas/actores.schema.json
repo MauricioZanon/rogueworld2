@@ -67,7 +67,8 @@
 								"ANIMAL",
 								"ROMPE_PUERTAS",
 								"LEE",
-								"NADA"
+								"NADA",
+								"ESTRECHO"
 							]
 						}
 					},
@@ -292,7 +293,8 @@
 										"ANIMAL",
 										"ROMPE_PUERTAS",
 										"LEE",
-										"NADA"
+										"NADA",
+										"ESTRECHO"
 									]
 								}
 							}
@@ -381,6 +383,13 @@
 								"type": "number",
 								"exclusiveMinimum": 0,
 								"maximum": 1
+							},
+							"monturas": {
+								"minItems": 1,
+								"type": "array",
+								"items": {
+									"type": "string"
+								}
 							}
 						},
 						"required": [
@@ -438,6 +447,31 @@
 							"type": "string",
 							"minLength": 1
 						}
+					},
+					"montura": {
+						"type": "object",
+						"properties": {
+							"velocidad": {
+								"type": "number",
+								"exclusiveMinimum": 0,
+								"maximum": 1
+							},
+							"carga": {
+								"type": "number",
+								"minimum": 0
+							},
+							"valor": {
+								"type": "integer",
+								"minimum": 1,
+								"maximum": 9007199254740991
+							}
+						},
+						"required": [
+							"velocidad",
+							"carga",
+							"valor"
+						],
+						"additionalProperties": false
 					}
 				},
 				"required": [
@@ -505,7 +539,8 @@
 								"ANIMAL",
 								"ROMPE_PUERTAS",
 								"LEE",
-								"NADA"
+								"NADA",
+								"ESTRECHO"
 							]
 						}
 					},
@@ -704,7 +739,8 @@
 										"ANIMAL",
 										"ROMPE_PUERTAS",
 										"LEE",
-										"NADA"
+										"NADA",
+										"ESTRECHO"
 									]
 								}
 							}
@@ -790,6 +826,13 @@
 								"type": "number",
 								"exclusiveMinimum": 0,
 								"maximum": 1
+							},
+							"monturas": {
+								"minItems": 1,
+								"type": "array",
+								"items": {
+									"type": "string"
+								}
 							}
 						},
 						"additionalProperties": false
@@ -843,6 +886,26 @@
 							"type": "string",
 							"minLength": 1
 						}
+					},
+					"montura": {
+						"type": "object",
+						"properties": {
+							"velocidad": {
+								"type": "number",
+								"exclusiveMinimum": 0,
+								"maximum": 1
+							},
+							"carga": {
+								"type": "number",
+								"minimum": 0
+							},
+							"valor": {
+								"type": "integer",
+								"minimum": 1,
+								"maximum": 9007199254740991
+							}
+						},
+						"additionalProperties": false
 					},
 					"copiaDe": {
 						"type": "string",
@@ -915,7 +978,8 @@
 								"ANIMAL",
 								"ROMPE_PUERTAS",
 								"LEE",
-								"NADA"
+								"NADA",
+								"ESTRECHO"
 							]
 						}
 					},
@@ -1114,7 +1178,8 @@
 										"ANIMAL",
 										"ROMPE_PUERTAS",
 										"LEE",
-										"NADA"
+										"NADA",
+										"ESTRECHO"
 									]
 								}
 							}
@@ -1200,6 +1265,13 @@
 								"type": "number",
 								"exclusiveMinimum": 0,
 								"maximum": 1
+							},
+							"monturas": {
+								"minItems": 1,
+								"type": "array",
+								"items": {
+									"type": "string"
+								}
 							}
 						},
 						"additionalProperties": false
@@ -1253,6 +1325,26 @@
 							"type": "string",
 							"minLength": 1
 						}
+					},
+					"montura": {
+						"type": "object",
+						"properties": {
+							"velocidad": {
+								"type": "number",
+								"exclusiveMinimum": 0,
+								"maximum": 1
+							},
+							"carga": {
+								"type": "number",
+								"minimum": 0
+							},
+							"valor": {
+								"type": "integer",
+								"minimum": 1,
+								"maximum": 9007199254740991
+							}
+						},
+						"additionalProperties": false
 					},
 					"copiaDe": {
 						"type": "string",

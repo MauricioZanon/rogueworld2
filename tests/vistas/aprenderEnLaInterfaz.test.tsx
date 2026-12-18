@@ -222,7 +222,7 @@ describe('la consola (API-4)', () => {
 		Skills.practicar(jugador, 'woodworking', experienciaParaNivel(1));
 
 		expect(mensajes().slice(0, 2)).toEqual([
-			'With practice, you figure out how to make arrows and a wooden shield.',
+			'With practice, you figure out how to make arrows, a wooden cart and a wooden shield.',
 			'Your woodworking skill rises to 1.',
 		]);
 	});
@@ -243,7 +243,7 @@ describe('la pantalla del personaje (API-5)', () => {
 
 		const carpinteria = vistaDelPersonaje(jugador).find((linea) => linea.id === 'skill:woodworking');
 
-		expect(carpinteria.detalle).toContain('Practice teaches: arrows (level 1, known), wooden shield (level 1), short bow (level 2).');
+		expect(carpinteria.detalle).toContain('Practice teaches: arrows (level 1, known), wooden cart (level 1), wooden shield (level 1), short bow (level 2).');
 		const cocina = vistaDelPersonaje(jugador).find((linea) => linea.id === 'skill:cooking');
 		expect(cocina.detalle.join(' ')).not.toContain('Practice teaches');
 	});

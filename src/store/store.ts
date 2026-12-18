@@ -344,6 +344,10 @@ type State = {
 	sigiloJugador: SigiloMostrado | null;
 	setSigiloJugador: (sigilo: SigiloMostrado | null) => void;
 
+	/** Lo que monta y el carro que arrastra el jugador (`monturaParaElSidebar`: `Riding: horse`), o `null`. Lo copia el game loop cuando cambia. */
+	monturaJugador: string | null;
+	setMonturaJugador: (montura: string | null) => void;
+
 	/** Copia de `EventManager.partidaTerminada()`: murió el jugador. */
 	partidaTerminada: boolean;
 	setPartidaTerminada: (terminada: boolean) => void;
@@ -442,6 +446,9 @@ export const useStore = create<State>((set) => ({
 
 	sigiloJugador: null,
 	setSigiloJugador: (sigiloJugador: SigiloMostrado | null) => set(() => ({ sigiloJugador })),
+
+	monturaJugador: null,
+	setMonturaJugador: (monturaJugador: string | null) => set(() => ({ monturaJugador })),
 
 	partidaTerminada: false,
 	setPartidaTerminada: (terminada: boolean) => set(() => ({ partidaTerminada: terminada })),

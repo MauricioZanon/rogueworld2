@@ -6,6 +6,7 @@ import { aStar } from '../../utils/path-finding/AStar';
 import { Tiempo } from '../../utils/tiempo/Tiempo';
 import { atravesarPara } from '../acciones/atravesar';
 import type Entidad from '../Entidad';
+import { motivoParaNoLlevar } from '../monturas';
 import { esPeligroso, puedePisar, terrenoDañino } from '../transitabilidad';
 import { estaDescubierto } from './descubiertos';
 
@@ -36,9 +37,12 @@ export function tileRecordado(actor: Entidad, posicion: PosicionLocal): Tile | n
 	return memoria.has(tile) ? tile : null;
 }
 
-/** Si el actor puede viajar por el tile: lo pisa y su terreno no lo daña (AGU-5 de `specs/archivo/variantes-de-locaciones.md`: no cruza un lago sin nadar). */
+/**
+ * Si el actor puede viajar por el tile: lo pisa, su terreno no lo daña (AGU-5 de `specs/archivo/variantes-de-locaciones.md`: no cruza
+ * un lago sin nadar) y puede llevar ahí su montura y su carro (MONM-5, CAR-3 de `specs/archivo/monturas-y-carros.md`).
+ */
 export function seViajaPor(actor: Entidad, tile: Tile): boolean {
-	return puedePisar(actor, tile.terreno) && !terrenoDañino(actor, tile);
+	return puedePisar(actor, tile.terreno) && !terrenoDañino(actor, tile) && !motivoParaNoLlevar(actor, tile);
 }
 
 /** Si el actor no recuerda la posición pero está en un chunk descubierto: el viaje la supone transitable. */
@@ -87,7 +91,7 @@ function buscarCamino(actor: Entidad, destino: PosicionLocal, evitar?: (tile: Ti
 		return x === hasta.x && y === hasta.y;
 	};
 	const camino = aStar(obtenerGlobal(actor.posicion), hasta, {
-		puedePasar: (paso) => memoria.has(paso) && (
+		puedePasar: (paso) => memoria.has(paso) && !motivoParaNoLlevar(actor, paso) && (
 			esDestino(paso) || !((visibles?.has(paso) && esPeligroso(actor, paso)) || terrenoDañino(actor, paso) || evitar?.(paso))
 		),
 		supuesto: (posicion: PosicionGlobal) => esSupuesta(actor, obtenerLocal(posicion)),

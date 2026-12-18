@@ -44,7 +44,10 @@ describe('las recetas de los datos (RCD-1, RCD-2)', () => {
 			// Las mochilas (CTX-3 de `specs/archivo/contenedores.md`).
 			'fiber_sack', 'leather_backpack',
 			// Construcción y herrería (spec `specs/archivo/construccion-y-muebles.md`, punto 5).
-			'stone_hammer', 'palisade', 'wooden_wall', 'closed_door', 'straw_bed', 'wooden_chest', 'workbench', 'furnace', 'iron_ingot', 'anvil', 'nails', 'hammer',
+			'stone_hammer', 'palisade', 'wooden_wall', 'closed_door', 'straw_bed', 'wooden_chest',
+			// El carro (MOND-4 de `specs/archivo/monturas-y-carros.md`).
+			'wooden_cart',
+			'workbench', 'furnace', 'iron_ingot', 'anvil', 'nails', 'hammer',
 			'axe', 'pickaxe', 'short_sword', 'wooden_shield',
 			// La alquimia (MAGA-4 y MAGA-5 de `specs/archivo/contenido-magico.md`).
 			'alchemy_bench', 'healing_potion', 'antidote', 'bitter_tonic', 'mana_potion', 'warming_draught', 'water_breathing_potion',

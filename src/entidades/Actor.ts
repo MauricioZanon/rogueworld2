@@ -1,4 +1,4 @@
-import { DatosCombate, DatosComercio, DatosIA, DatosMaestro, DatosRender } from '../datos/esquemas/componentes';
+import { DatosCombate, DatosComercio, DatosIA, DatosMaestro, DatosMontura, DatosRender } from '../datos/esquemas/componentes';
 import { PosicionLocal } from '../mapa/Posicion';
 import { Flag } from '../types/types';
 import AIComp from './componentes/AIComp';
@@ -121,6 +121,12 @@ export default class Actor implements Entidad {
 	public mana?: number;
 	/** Si anda sigiloso (ver `sigilo.ts`, SIGA-1 de `specs/archivo/sigilo.md`). */
 	public sigiloso?: true;
+	/** La montura que está montando, fuera del mapa mientras tanto (ver `monturas.ts`, MONM-1 de `specs/archivo/monturas-y-carros.md`). */
+	public montando?: Entidad;
+	/** El `idInstancia` de su dueño, si es una montura con dueño (MONM-1). */
+	public dueño?: number;
+	/** Dónde está el carro que arrastra (CAR-1). */
+	public arrastrando?: PosicionLocal;
 	/** El color de fondo de esta instancia, si la definición tiene uno. */
 	public readonly colorFondoPropio?: string;
 	private readonly renderPropio?: DatosRender;
@@ -289,6 +295,11 @@ export default class Actor implements Entidad {
 	/** Lo que dice al saludar; sin saludos, no habla. */
 	public get saludos(): readonly string[] | undefined {
 		return this.definicion.saludos;
+	}
+
+	/** Si se monta: cuánto acelera, cuánto carga y cuánto vale (ver `monturas.ts`). */
+	public get montura(): DatosMontura | undefined {
+		return this.definicion.montura;
 	}
 
 	/** El item que deja al morir, si deja uno. */

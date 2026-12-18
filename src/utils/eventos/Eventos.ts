@@ -164,6 +164,12 @@ export type EventosDeJuego = {
 	ruido: { tile: Tile; radio: number; actor?: Entidad; oyentes: Entidad[]; leve?: true };
 	/** El actor empezó o dejó de andar sigiloso (SIGA-1 de `specs/archivo/sigilo.md`). */
 	sigilo: { actor: Entidad; sigiloso: boolean };
+	/** El actor montó (`monta`) o desmontó la montura (MONM-2, MONM-3 de `specs/archivo/monturas-y-carros.md`). */
+	montura: { actor: Entidad; montura: Entidad; monta: boolean };
+	/** El actor le compró la montura al mercader por `precio` monedas (MONC-2). */
+	monturaComprada: { actor: Entidad; mercader: Entidad; montura: Entidad; precio: number };
+	/** El actor enganchó (`enganchado`) o soltó el carro (CAR-2). */
+	carro: { actor: Entidad; carro: Entidad; enganchado: boolean };
 	/** La sospecha del NPC llegó al máximo: descubrió al jugador (SIGN-3). */
 	descubierto: { npc: Entidad; jugador: Entidad };
 	/** La sospecha del NPC pasó el umbral: sospecha y va a investigar la pista (SIGN-3). */

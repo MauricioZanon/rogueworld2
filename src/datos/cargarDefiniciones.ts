@@ -582,6 +582,13 @@ function referenciasInvalidas(ubicados: DatoUbicado[], validos: DefinicionUbicad
 			if (cadaver?.tipo === Tipo.ITEM && cadaver.apilable) {
 				errores.push(`${ ruta }: ${ definicion.id }: cadaver: ${ cadaver.id } es apilable: cada cadáver es un item`);
 			}
+			// Las monturas que vende (MOND-3 de `specs/archivo/monturas-y-carros.md`): actores que se montan.
+			(definicion.comercio?.monturas ?? []).forEach((id, i) => {
+				const montura = validarReferencia(definicion, ruta, `comercio.monturas.${ i }`, id, Tipo.ACTOR);
+				if (montura?.tipo === Tipo.ACTOR && !montura.montura) {
+					errores.push(`${ ruta }: ${ definicion.id }: comercio.monturas.${ i }: ${ id } no es una montura (le falta montura)`);
+				}
+			});
 		}
 		if (definicion.tipo === Tipo.ITEM) {
 			validarReferencia(definicion, ruta, 'luzComp.recarga', definicion.luzComp?.recarga, Tipo.ITEM);

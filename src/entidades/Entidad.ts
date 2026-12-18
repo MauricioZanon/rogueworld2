@@ -1,7 +1,7 @@
 import { Tipo } from './Tipos';
 import {
 	DatosArma, DatosArmadura, DatosArrojadizo, DatosCalor, DatosCama, DatosCerradura, DatosCombate, DatosComercio, DatosContenedor, DatosDesarmar, DatosCualidades, DatosInflamable, DatosLuzFeature, DatosLuzItem, DatosMecanismo,
-	DatosLectura, DatosMaestro, DatosPergamino, DatosNombre, DatosPaso, DatosPeligro, DatosRecoleccion, DatosRender, DatosRomper, DatosSantuario, DatosTranca, DatosUso
+	DatosLectura, DatosMaestro, DatosMontura, DatosPergamino, DatosNombre, DatosPaso, DatosPeligro, DatosRecoleccion, DatosRender, DatosRomper, DatosSantuario, DatosTranca, DatosUso
 } from '../datos/esquemas/componentes';
 import { StatsComp } from './componentes/StatsComp';
 import { PosicionLocal } from '../mapa/Posicion';
@@ -119,6 +119,16 @@ export default class Entidad {
 	public chunksDescubiertos?: Set<string>;
 	/** Un actor: si anda sigiloso (spec `specs/archivo/sigilo.md`, SIGA-1; ver `sigilo.ts`). Estado de la instancia: se guarda si es `true`. */
 	public sigiloso?: true;
+	/** Un actor: se monta (el caballo, la mula: spec `specs/archivo/monturas-y-carros.md`, MOND-2; ver `monturas.ts`). Dato de la definición. */
+	public montura?: DatosMontura;
+	/** Una feature: es un carro, que se engancha y se arrastra (MOND-4). Dato de la definición. */
+	public carro?: true;
+	/** Un actor: la montura que está montando, fuera del mapa mientras tanto (MONM-1). Estado de la instancia. */
+	public montando?: Entidad;
+	/** Un actor: el `idInstancia` de su dueño, si es una montura con dueño (MONM-1). Estado de la instancia. */
+	public dueño?: number;
+	/** Un actor: dónde está el carro que arrastra (CAR-1). Estado de la instancia. */
+	public arrastrando?: PosicionLocal;
 	/** Un actor: los modificadores de sus stats, estado de la instancia (se leen con `Stats`). */
 	public modificadores?: Modificador[];
 	/** Un actor: los efectos que tiene, estado de la instancia (se manejan con `Efectos`). */

@@ -67,7 +67,8 @@
 								"ANIMAL",
 								"ROMPE_PUERTAS",
 								"LEE",
-								"NADA"
+								"NADA",
+								"ESTRECHO"
 							]
 						}
 					},
@@ -401,6 +402,10 @@
 							"hechizos"
 						],
 						"additionalProperties": false
+					},
+					"carro": {
+						"type": "boolean",
+						"const": true
 					}
 				},
 				"required": [
@@ -468,7 +473,8 @@
 								"ANIMAL",
 								"ROMPE_PUERTAS",
 								"LEE",
-								"NADA"
+								"NADA",
+								"ESTRECHO"
 							]
 						}
 					},
@@ -758,6 +764,10 @@
 							}
 						},
 						"additionalProperties": false
+					},
+					"carro": {
+						"type": "boolean",
+						"const": true
 					},
 					"copiaDe": {
 						"type": "string",
@@ -830,7 +840,8 @@
 								"ANIMAL",
 								"ROMPE_PUERTAS",
 								"LEE",
-								"NADA"
+								"NADA",
+								"ESTRECHO"
 							]
 						}
 					},
@@ -1120,6 +1131,10 @@
 							}
 						},
 						"additionalProperties": false
+					},
+					"carro": {
+						"type": "boolean",
+						"const": true
 					},
 					"copiaDe": {
 						"type": "string",

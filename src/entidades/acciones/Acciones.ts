@@ -25,6 +25,7 @@ import GolpearPuerta from './GolpearPuerta';
 import Incendiar from './Incendiar';
 import Lanzar, { TiradasDeHechizo } from './Lanzar';
 import Morir from './Morir';
+import { comprarMontura, desmontar, engancharCarro, montar, soltarCarro } from './Montar';
 import Recargar from './Recargar';
 import Recoger from './Recoger';
 import Soltar from './Soltar';
@@ -50,21 +51,26 @@ export default {
 	bump: Bump,
 	cerrar: Cerrar,
 	comprar: (actor: Entidad, mercader: Entidad, item: Item, cantidad?: number): boolean => comprar(actor, mercader, item, cantidad),
+	comprarMontura: (actor: Entidad, mercader: Entidad, id: string): boolean => comprarMontura(actor, mercader, id),
 	cerrarConLlave: (actor: Entidad, tile: Tile): boolean => cerrarConLlave(actor, tile),
 	descender: Descender,
+	desmontar: (actor: Entidad): boolean => desmontar(actor),
 	destrabar: (actor: Entidad, tile: Tile): boolean => Destrabar(actor, tile),
 	desequipar: Desequipar,
 	disparar: Disparar,
 	encender: Encender,
+	engancharCarro: (actor: Entidad, tile: Tile): boolean => engancharCarro(actor, tile),
 	equipar: Equipar,
 	esperar: Esperar,
 	golpearPuerta: (actor: Entidad, tile: Tile): boolean => GolpearPuerta(actor, tile),
 	incendiar: Incendiar,
 	lanzar: (actor: Entidad, como: ComoLanzar, tile?: Tile, tiradas?: TiradasDeHechizo): boolean => Lanzar(actor, como, tile, tiradas),
+	montar: (actor: Entidad, tile: Tile): boolean => montar(actor, tile),
 	morir: Morir,
 	recargar: Recargar,
 	recoger: Recoger,
 	soltar: Soltar,
+	soltarCarro: (actor: Entidad): boolean => soltarCarro(actor),
 	tomarLeccion: (alumno: Entidad, maestro: Entidad, skill: string): boolean => tomarLeccion(alumno, maestro, skill),
 	usar: Usar,
 	vender: (actor: Entidad, mercader: Entidad, item: Item, cantidad?: number): boolean => vender(actor, mercader, item, cantidad),

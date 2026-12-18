@@ -386,7 +386,11 @@
 		},
 		"comercio": {
 			"venta": 1.5,
-			"compra": 0.4
+			"compra": 0.4,
+			"monturas": [
+				"horse",
+				"mule"
+			]
 		},
 		"inventarioComp": {
 			"inicial": [
@@ -968,6 +972,77 @@
 			"distanciaDeHuida": 6
 		},
 		"cadaver": "deer_corpse"
+	},
+	{
+		"id": "horse",
+		"copiaDe": "animal",
+		"nombreComp": {
+			"nombre": "horse"
+		},
+		"renderComp": {
+			"simbolo": "h",
+			"colorSimbolo": "#a0703c"
+		},
+		"statsComp": {
+			"base": {
+				"STR": 16,
+				"DEX": 10,
+				"INT": 3,
+				"CUN": 5,
+				"WIS": 10,
+				"CON": 10
+			},
+			"salud": {
+				"regeneracion": 0.5
+			}
+		},
+		"visionComp": {
+			"rango": 12,
+			"enLaOscuridad": 4
+		},
+		"combateComp": {
+			"dañoDesarmado": {
+				"min": 1,
+				"max": 4
+			}
+		},
+		"aiComp": {
+			"idle": "quieto"
+		},
+		"montura": {
+			"velocidad": 0.5,
+			"carga": 20,
+			"valor": 150
+		}
+	},
+	{
+		"id": "mule",
+		"copiaDe": "horse",
+		"nombreComp": {
+			"nombre": "mule"
+		},
+		"renderComp": {
+			"simbolo": "h",
+			"colorSimbolo": "#8a7a6a"
+		},
+		"statsComp": {
+			"base": {
+				"STR": 14,
+				"DEX": 8,
+				"INT": 3,
+				"CUN": 6,
+				"WIS": 10,
+				"CON": 9
+			},
+			"salud": {
+				"regeneracion": 0.5
+			}
+		},
+		"montura": {
+			"velocidad": 0.75,
+			"carga": 50,
+			"valor": 80
+		}
 	},
 	{
 		"id": "boar",

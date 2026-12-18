@@ -53,6 +53,8 @@ export const DORMIR: DefinicionDeActividad = {
 		const cansancio = Necesidades.carencia(actor, 'fatigue');
 		if (cansancio === undefined) return 'You don\'t need to sleep.';
 		if (cansancio < CANSANCIO_PARA_DORMIR) return 'You aren\'t tired enough to sleep.';
+		// Montado no se duerme (MONM-6 de `specs/archivo/monturas-y-carros.md`).
+		if (actor.montando) return 'Dismount first.';
 		return motivoPorLosEfectos(actor);
 	},
 	terminada: (actor) => (Necesidades.carencia(actor, 'fatigue') ?? 0) <= 0,

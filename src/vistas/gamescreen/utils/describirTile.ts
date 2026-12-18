@@ -8,6 +8,7 @@ import Entidad from '../../../entidades/Entidad';
 import { sonEnemigos } from '../../../entidades/Facciones';
 import Item from '../../../entidades/Item';
 import { pistasParaElPeligro, pistasParaPasar } from '../../../entidades/magia/barreras';
+import { esSuya } from '../../../entidades/monturas';
 import { NivelDeSospecha, nivelDeSospecha } from '../../../entidades/sigilo';
 import { peligrosPara, puedePisar } from '../../../entidades/transitabilidad';
 import { Stats } from '../../../entidades/stats/stats';
@@ -111,7 +112,8 @@ function describirItems(items: readonly Item[]): string[] {
 /**
  * El nombre con su salud, si huye (IAI-3 de `specs/archivo/ia-ampliada.md`) y si duerme: `Goblin (badly wounded, fleeing)`. Un NPC con
  * nombre propio, con su oficio (ALDI-6 de `specs/archivo/aldeas-npc-y-comercio.md`): `Aldric, the merchant (asleep)`. Del que vigila
- * al jugador y no lo descubrió, cuánto sospecha (SIGI-4 de `specs/archivo/sigilo.md`): `Goblin (unaware)`.
+ * al jugador y no lo descubrió, cuánto sospecha (SIGI-4 de `specs/archivo/sigilo.md`): `Goblin (unaware)`. La montura del jugador,
+ * `Horse (yours)` (MONI-5 de `specs/archivo/monturas-y-carros.md`).
  */
 function describirActor(actor: Entidad, jugador?: Entidad): string {
 	const sospecha = jugador ? nivelDeSospecha(actor, jugador) : null;
@@ -120,6 +122,7 @@ function describirActor(actor: Entidad, jugador?: Entidad): string {
 		actor.aiComp?.estadoActual === 'flee' ? 'fleeing' : null,
 		duermeElNPC(actor) ? 'asleep' : null,
 		sospecha ? TEXTOS_DE_SOSPECHA[sospecha] : null,
+		jugador && esSuya(actor, jugador) ? 'yours' : null,
 	].filter((estado) => estado);
 	const titulo = actor.nombrePropio ? nombreConOficio(actor) : nombre(actor);
 	return estados.length ? `${ titulo } (${ estados.join(', ') })` : titulo;

@@ -14,6 +14,7 @@ import { desarmableDe } from '../../../entidades/construccion/desarmar';
 import { RegistroDeRecetas } from '../../../entidades/crafteo/RegistroDeRecetas';
 import Entidad from '../../../entidades/Entidad';
 import { andaSigiloso, cambiarSigilo, motivoParaNoAndarSigiloso } from '../../../entidades/sigilo';
+import { esMontura, esSuya, motivoParaNoLlevar } from '../../../entidades/monturas';
 import { esPeligroso, peligroPara, puedePisar, terrenoDañino } from '../../../entidades/transitabilidad';
 import { Direccion, Direcciones } from '../../../mapa/Direcciones';
 import Mapa from '../../../mapa/Mapa';
@@ -232,6 +233,11 @@ export function moverse(direccion: Direccion): void {
 		useStore.getState().setVentana({ tipo: 'entrarAlFuego', accion: 'mover', posicion: { ...destino.posicion } });
 		return;
 	}
+	// Moverse contra la montura propia la monta (MONM-7 de `specs/archivo/monturas-y-carros.md`).
+	if (destino.actor && esMontura(destino.actor) && esSuya(destino.actor, player) && player.visionComp?.tilesVisibles?.has(destino)) {
+		intentar(destino, 'montar');
+		return;
+	}
 	// Moverse contra alguien con quien se habla abre la conversación (ALDI-1 de `specs/archivo/aldeas-npc-y-comercio.md`).
 	if (destino.actor && player.visionComp?.tilesVisibles?.has(destino) && !buscarAccion(player, destino, 'hablar').motivo) {
 		abrirConversacion(destino.posicion);
@@ -255,6 +261,9 @@ function motivoParaNoPasar(jugador: Entidad, destino: Tile): string | undefined 
 		const atacar = buscarAccion(jugador, destino, 'atacar');
 		return atacar.motivo ?? (atacar.aviso ? `The ${ destino.actor.nombreComp?.nombre ?? destino.actor.id } is in the way.` : undefined);
 	}
+	// Montado o con un carro, adonde no puede llevarlos (MONI-2 de `specs/archivo/monturas-y-carros.md`).
+	const llevar = motivoParaNoLlevar(jugador, destino);
+	if (llevar) return llevar;
 	if (destino.terreno?.cerradura) return buscarAccion(jugador, destino, 'abrirConLlave').motivo;
 	// El agua profunda sin nadar (TRAU-1 de `specs/archivo/transitabilidad-por-actor.md`).
 	if (destino.terreno?.paso && !puedePisar(jugador, destino.terreno)) return destino.terreno.paso.motivo;

@@ -460,6 +460,21 @@ export const esquemaIA = z.strictObject({
 export const esquemaComercio = z.strictObject({
 	venta: z.number().min(1),
 	compra: z.number().gt(0).max(1),
+	/**
+	 * Las monturas que vende (spec `specs/archivo/monturas-y-carros.md`, MOND-3): ids de actores con `montura`, a su `valor` por `venta`. Sin el campo,
+	 * ninguna.
+	 */
+	monturas: z.array(z.string()).min(1).optional(),
+});
+
+/**
+ * Una montura (spec `specs/archivo/monturas-y-carros.md`, MOND-2; ver `entidades/monturas.ts`): `velocidad` multiplica el costo de moverse de
+ * quien la monta, `carga` es lo que le suma a su peso máximo (kg) y `valor`, lo que cuesta comprarla (monedas, antes de la `venta`).
+ */
+export const esquemaMontura = z.strictObject({
+	velocidad: z.number().gt(0).max(1),
+	carga: z.number().nonnegative(),
+	valor: z.number().int().min(1),
 });
 
 /** Una skill que enseña un maestro y hasta qué nivel (ALDD-2). */
@@ -580,6 +595,7 @@ export type DatosRomper = z.infer<typeof esquemaRomper>;
 export type DatosMecanismo = z.infer<typeof esquemaMecanismo>;
 export type DatosIA = z.infer<typeof esquemaIA>;
 export type DatosComercio = z.infer<typeof esquemaComercio>;
+export type DatosMontura = z.infer<typeof esquemaMontura>;
 export type DatosMaestro = z.infer<typeof esquemaMaestro>;
 export type DatosMovimiento = z.infer<typeof esquemaMovimiento>;
 export type DatosCondicion = z.infer<typeof esquemaCondicion>;
