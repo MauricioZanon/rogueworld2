@@ -2,11 +2,12 @@ import { z } from '../../datos/esquemas/zod';
 import {
 	IDS_COMANDOS, IdComando, MapaDeTeclas, TECLAS_POR_DEFECTO, Tecla, esComandoFijo, esTeclaFija, mapaDeTeclasEnUso, usarTeclas
 } from '../../vistas/gamescreen/controllers/teclas';
+import { IdConsejo, esIdDeConsejo } from '../../vistas/gamescreen/utils/idsDeConsejos';
 
 /**
  * Las opciones del jugador (AYUDA-4 y TAM-4 de `specs/archivo/interfaz-accesible.md`, RIT-4 de
- * `specs/archivo/acciones-de-varios-turnos.md`): sus teclas, el tamaño del texto, la velocidad de las actividades y si
- * el mapa muestra los efectos del tiempo. Se guardan en `localStorage`, separadas de la partida, y se cargan al iniciar el juego (`App.tsx`). Solo se guardan las
+ * `specs/archivo/acciones-de-varios-turnos.md`, CONS-4 de `specs/archivo/ayuda-en-el-juego.md`): sus teclas, el tamaño del texto, la
+ * velocidad de las actividades, si el mapa muestra los efectos del tiempo, si se muestran los consejos y cuáles ya vio. Se guardan en `localStorage`, separadas de la partida, y se cargan al iniciar el juego (`App.tsx`). Solo se guardan las
  * diferencias con los valores por defecto: así un comando nuevo o una tecla por defecto nueva llegan solos en la
  * próxima versión.
  */
@@ -24,6 +25,7 @@ const esquemaOpciones = z.object({
 	version: z.literal(VERSION),
 	teclas: z.record(z.string(), z.unknown()).optional(),
 	pantalla: z.unknown().optional(),
+	consejos: z.unknown().optional(),
 });
 
 /** Los tamaños del texto de la interfaz que se pueden elegir (TAM-1), en porcentaje del de por defecto. */
@@ -52,6 +54,16 @@ type PantallaGuardada = { tamañoTexto?: TamañoDelTexto; velocidadActividades?:
 
 /** Si el mapa muestra la lluvia, la nieve, la niebla y los relámpagos (ver `efectosDelTiempo.ts`); por defecto, sí. */
 const EFECTOS_DEL_TIEMPO_POR_DEFECTO = true;
+
+const esquemaConsejos = z.object({
+	activos: z.unknown().optional(),
+	vistos: z.unknown().optional(),
+});
+
+/** Los consejos de primera vez (CONS-4): si se muestran (por defecto, sí) y los que ya se vieron, en el orden en que se vieron. */
+const CONSEJOS_POR_DEFECTO = true;
+let consejosActivos = CONSEJOS_POR_DEFECTO;
+let consejosVistos: IdConsejo[] = [];
 
 /** El tamaño del texto en uso. */
 let tamañoDelTexto: TamañoDelTexto = TAMAÑO_DEL_TEXTO_POR_DEFECTO;
@@ -121,6 +133,50 @@ function pantallaParaGuardar(): PantallaGuardada {
 	if (velocidadDeActividades !== VELOCIDAD_POR_DEFECTO) pantalla.velocidadActividades = velocidadDeActividades;
 	if (efectosDelTiempo !== EFECTOS_DEL_TIEMPO_POR_DEFECTO) pantalla.efectosDelTiempo = efectosDelTiempo;
 	return pantalla;
+}
+
+/**
+ * Los consejos de lo guardado: si se muestran y los que ya se vieron. Cada parte, y cada id visto, se valida por separado: lo
+ * inválido se ignora con un aviso y no descarta lo demás.
+ */
+function consejosDesdeGuardado(consejos: unknown): { activos: boolean; vistos: IdConsejo[] } {
+	const resultado = { activos: CONSEJOS_POR_DEFECTO, vistos: [] as IdConsejo[] };
+	if (consejos === undefined) return resultado;
+	const datos = esquemaConsejos.safeParse(consejos);
+	if (!datos.success) {
+		avisar('los consejos no tienen el formato esperado: se muestran todos.');
+		return resultado;
+	}
+	const { activos, vistos } = datos.data;
+	if (activos !== undefined) {
+		if (typeof activos === 'boolean') {
+			resultado.activos = activos;
+		} else {
+			avisar(`si se muestran los consejos, ${ JSON.stringify(activos) }, no es true ni false: se muestran.`);
+		}
+	}
+	if (vistos !== undefined) {
+		if (!Array.isArray(vistos)) {
+			avisar('los consejos vistos no son una lista: se olvidan.');
+		} else {
+			vistos.forEach((id) => {
+				if (!esIdDeConsejo(id)) {
+					avisar(`el consejo ${ JSON.stringify(id) } no existe: se ignora.`);
+				} else if (!resultado.vistos.includes(id)) {
+					resultado.vistos.push(id);
+				}
+			});
+		}
+	}
+	return resultado;
+}
+
+/** Los consejos para guardar: solo lo que difiere de lo de por defecto. */
+function consejosParaGuardar(): { activos?: boolean; vistos?: IdConsejo[] } {
+	const consejos: { activos?: boolean; vistos?: IdConsejo[] } = {};
+	if (consejosActivos !== CONSEJOS_POR_DEFECTO) consejos.activos = consejosActivos;
+	if (consejosVistos.length > 0) consejos.vistos = [...consejosVistos];
+	return consejos;
 }
 
 const esquemaTeclas = z.array(z.string().min(1));
@@ -194,7 +250,7 @@ export function diferenciasConElDefecto(mapa: MapaDeTeclas): TeclasGuardadas {
 	return diferencias;
 }
 
-type Guardado = { teclas: Record<string, unknown>; pantalla: unknown };
+type Guardado = { teclas: Record<string, unknown>; pantalla: unknown; consejos: unknown };
 
 /** Lo guardado, ya validado en su forma general, o `null` si no hay nada o no sirve. */
 function leer(): Guardado | null {
@@ -219,14 +275,20 @@ function leer(): Guardado | null {
 		avisar(`no tienen el formato de la versión ${ VERSION }: se usan los valores por defecto. ${ z.prettifyError(opciones.error) }`);
 		return null;
 	}
-	return { teclas: opciones.data.teclas ?? {}, pantalla: opciones.data.pantalla };
+	return { teclas: opciones.data.teclas ?? {}, pantalla: opciones.data.pantalla, consejos: opciones.data.consejos };
 }
 
 /** Guarda todas las opciones en uso (solo sus diferencias con las de por defecto). */
 function escribir(): void {
 	const teclas: TeclasGuardadas = diferenciasConElDefecto(mapaDeTeclasEnUso());
 	const pantalla = pantallaParaGuardar();
-	const opciones = Object.keys(pantalla).length ? { version: VERSION, teclas, pantalla } : { version: VERSION, teclas };
+	const consejos = consejosParaGuardar();
+	const opciones = {
+		version: VERSION,
+		teclas,
+		...(Object.keys(pantalla).length ? { pantalla } : {}),
+		...(Object.keys(consejos).length ? { consejos } : {}),
+	};
 	try {
 		localStorage.setItem(CLAVE_OPCIONES, JSON.stringify(opciones));
 	} catch (error) {
@@ -244,6 +306,9 @@ export const Opciones = {
 		usarTamañoDelTexto(pantalla.tamañoTexto);
 		velocidadDeActividades = pantalla.velocidad;
 		efectosDelTiempo = pantalla.efectosDelTiempo;
+		const consejos = consejosDesdeGuardado(guardado?.consejos);
+		consejosActivos = consejos.activos;
+		consejosVistos = consejos.vistos;
 	},
 
 	/** Empieza a usar este mapa de teclas y lo guarda. El mapa tiene que ser válido (ver `reasignarTeclas.ts`). */
@@ -288,6 +353,40 @@ export const Opciones = {
 	/** Muestra u oculta los efectos del tiempo, y lo guarda. */
 	cambiarEfectosDelTiempo(activos: boolean): void {
 		efectosDelTiempo = activos;
+		escribir();
+	},
+
+	/** Si se muestran los consejos de primera vez (CONS-4 de `specs/archivo/ayuda-en-el-juego.md`, `Show tips`). */
+	consejos(): boolean {
+		return consejosActivos;
+	},
+
+	/** Muestra u oculta los consejos, y lo guarda. Los que no se vieron vuelven a poder salir al prenderlos. */
+	cambiarConsejos(activos: boolean): void {
+		consejosActivos = activos;
+		escribir();
+	},
+
+	/** Los consejos que ya vio el jugador, en cualquier partida, en el orden en que los vio. */
+	consejosVistos(): readonly IdConsejo[] {
+		return consejosVistos;
+	},
+
+	/** Si ya vio el consejo. */
+	vioElConsejo(id: IdConsejo): boolean {
+		return consejosVistos.includes(id);
+	},
+
+	/** Marca el consejo como visto, y lo guarda. */
+	marcarConsejoVisto(id: IdConsejo): void {
+		if (consejosVistos.includes(id)) return;
+		consejosVistos = [...consejosVistos, id];
+		escribir();
+	},
+
+	/** Olvida los consejos vistos (`Show all tips again`): todos pueden volver a salir. Lo guarda. */
+	olvidarConsejos(): void {
+		consejosVistos = [];
 		escribir();
 	},
 

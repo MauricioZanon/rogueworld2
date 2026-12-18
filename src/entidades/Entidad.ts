@@ -15,6 +15,7 @@ import type { EfectoActivo } from './efectos/Efectos';
 import type { Actividad } from './actividades/Actividades';
 import type { RegionPos } from '../mapa/locaciones/regiones';
 import type { NotaDelMapa } from './mapaDelMundo/notas';
+import type { Enciclopedia } from './enciclopedia/conocimiento';
 
 export default class Entidad {
 	/** Id de la definición (`dirt_wall`): identifica a la entidad. El nombre visible (`nombreComp`) solo se muestra. */
@@ -22,6 +23,8 @@ export default class Entidad {
 	public tipo: Tipo;
 	public posicion: PosicionLocal;
 	public flags: Set<Flag>;
+	/** Qué es, para el jugador (la enciclopedia; spec `specs/archivo/ayuda-en-el-juego.md`, AYD-1). Dato de la definición, opcional. */
+	public descripcion?: string;
 	/**
 	 * Id del terreno en el que se convierte esta entidad al excavarla (por ejemplo, una pared en su piso).
 	 * Se valida al cargar los datos; puede no estar en `IdEntidad`.
@@ -117,6 +120,11 @@ export default class Entidad {
 	public notas?: NotaDelMapa[];
 	/** Un actor: los chunks de la superficie que descubrió en el mapa del mundo, por clave. Estado de la instancia (ver `mapaDelMundo/descubiertos.ts`). */
 	public chunksDescubiertos?: Set<string>;
+	/**
+	 * El jugador: lo que vio, por categoría, para la enciclopedia (ver `enciclopedia/conocimiento.ts`, spec
+	 * `specs/archivo/ayuda-en-el-juego.md`, ENCC-1). Estado de la instancia; un NPC no lo tiene.
+	 */
+	public enciclopedia?: Enciclopedia;
 	/** Un actor: si anda sigiloso (spec `specs/archivo/sigilo.md`, SIGA-1; ver `sigilo.ts`). Estado de la instancia: se guarda si es `true`. */
 	public sigiloso?: true;
 	/** Un actor: se monta (el caballo, la mula: spec `specs/archivo/monturas-y-carros.md`, MOND-2; ver `monturas.ts`). Dato de la definición. */

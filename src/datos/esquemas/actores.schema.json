@@ -72,6 +72,10 @@
 							]
 						}
 					},
+					"descripcion": {
+						"type": "string",
+						"pattern": "\\S"
+					},
 					"tipo": {
 						"type": "string",
 						"const": "ACTOR"
@@ -544,6 +548,10 @@
 							]
 						}
 					},
+					"descripcion": {
+						"type": "string",
+						"pattern": "\\S"
+					},
 					"tipo": {
 						"type": "string",
 						"const": "ACTOR"
@@ -982,6 +990,10 @@
 								"ESTRECHO"
 							]
 						}
+					},
+					"descripcion": {
+						"type": "string",
+						"pattern": "\\S"
 					},
 					"tipo": {
 						"type": "string",

@@ -22,6 +22,11 @@ export class RegistroDeEfectos {
 		return efecto;
 	}
 
+	/** Si hay un efecto con ese id. */
+	public static existe(id: string): boolean {
+		return RegistroDeEfectos.efectos.has(id);
+	}
+
 	/** Todos los efectos, en el orden de los datos (el menú de debug los lista). */
 	public static todos(): DatosEfecto[] {
 		return [...RegistroDeEfectos.efectos.values()];

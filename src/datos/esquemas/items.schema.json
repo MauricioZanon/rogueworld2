@@ -72,6 +72,10 @@
 							]
 						}
 					},
+					"descripcion": {
+						"type": "string",
+						"pattern": "\\S"
+					},
 					"tipo": {
 						"type": "string",
 						"const": "ITEM"
@@ -739,6 +743,10 @@
 							]
 						}
 					},
+					"descripcion": {
+						"type": "string",
+						"pattern": "\\S"
+					},
 					"tipo": {
 						"type": "string",
 						"const": "ITEM"
@@ -1359,6 +1367,10 @@
 								"ESTRECHO"
 							]
 						}
+					},
+					"descripcion": {
+						"type": "string",
+						"pattern": "\\S"
 					},
 					"tipo": {
 						"type": "string",

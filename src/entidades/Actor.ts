@@ -12,6 +12,7 @@ import type { EfectoActivo } from './efectos/Efectos';
 import type { Actividad } from './actividades/Actividades';
 import type { RegionPos } from '../mapa/locaciones/regiones';
 import type { NotaDelMapa } from './mapaDelMundo/notas';
+import type { Enciclopedia } from './enciclopedia/conocimiento';
 import Entidad from './Entidad';
 import { RegistroDeRazas } from './razas/RegistroDeRazas';
 import { Atributo, Modificador, Stats, esAtributo } from './stats/stats';
@@ -117,6 +118,8 @@ export default class Actor implements Entidad {
 	public notas: NotaDelMapa[] = [];
 	/** Los chunks de la superficie que descubrió en el mapa del mundo, por clave (ver `mapaDelMundo/descubiertos.ts`). */
 	public chunksDescubiertos = new Set<string>();
+	/** El jugador: lo que vio, para la enciclopedia (ver `enciclopedia/conocimiento.ts`, ENCC-1 de `specs/archivo/ayuda-en-el-juego.md`). Un NPC no la tiene. */
+	public enciclopedia?: Enciclopedia;
 	/** El maná actual, si no está lleno (ver `magia/mana.ts`, MAN-2 de `specs/archivo/mana-y-hechizos.md`). */
 	public mana?: number;
 	/** Si anda sigiloso (ver `sigilo.ts`, SIGA-1 de `specs/archivo/sigilo.md`). */

@@ -224,7 +224,7 @@ describe('clic derecho: el menú contextual (MOUSE-2)', () => {
 		expect(atacar).not.toHaveAttribute('aria-disabled');
 		fireEvent.mouseEnter(atacar);
 		expect(menu()).toHaveTextContent('The villagers will turn hostile.');
-		expect(within(menu()).getByRole('option', { name: /Look/ })).not.toHaveAttribute('aria-disabled');
+		expect(within(menu()).getByRole('option', { name: /^Look \(/ })).not.toHaveAttribute('aria-disabled');
 	});
 
 	test('atacar a un neutral desde el menú | pide confirmación; con No, no pasa nada (ALDI-5)', () => {
@@ -272,7 +272,7 @@ describe('clic derecho: el menú contextual (MOUSE-2)', () => {
 		renderizar();
 		abrirMenu(4, 3);
 
-		fireEvent.click(within(menu()).getByRole('option', { name: /Look/ }));
+		fireEvent.click(within(menu()).getByRole('option', { name: /^Look \(/ }));
 
 		expect(useStore.getState().mirada.posicion).toEqual(tile(4, 3).posicion);
 		expect(useStore.getState().ventana).toBeNull();
@@ -341,15 +341,19 @@ describe('clic derecho: el menú contextual (MOUSE-2)', () => {
 		expect(useStore.getState().ventana).toBeNull();
 	});
 
-	test('con la partida terminada | se abre, con todas las acciones deshabilitadas por "The game is over." (MOUSE-4)', () => {
+	test('con la partida terminada | se abre, con todas las acciones deshabilitadas por "The game is over." (MOUSE-4); buscar en la enciclopedia, no', () => {
 		EventManager.terminarPartida();
 		renderizar();
 
 		abrirMenu(1, 1);
 
 		const opciones = within(menu()).getAllByRole('option');
-		expect(opciones.length).toBeGreaterThan(0);
-		opciones.forEach((opcion) => {
+		// Buscar en la enciclopedia solo muestra (ENCV-5 de `specs/archivo/ayuda-en-el-juego.md`): se puede también con la partida terminada.
+		const buscar = opciones.filter((opcion) => opcion.textContent.startsWith('Look up'));
+		const acciones = opciones.filter((opcion) => !buscar.includes(opcion));
+		expect(acciones.length).toBeGreaterThan(0);
+		buscar.forEach((opcion) => expect(opcion).not.toHaveAttribute('aria-disabled'));
+		acciones.forEach((opcion) => {
 			expect(opcion).toHaveAttribute('aria-disabled', 'true');
 			expect(opcion).toHaveTextContent('The game is over.');
 		});

@@ -1,4 +1,5 @@
 import create from 'zustand';
+import type { CategoriaDeLaEnciclopedia } from '../entidades/enciclopedia/conocimiento';
 import Entidad from '../entidades/Entidad';
 import { MensajeConsola } from '../vistas/gamescreen/utils/MensajeConsola';
 import { PosicionLocal } from '../mapa/Posicion';
@@ -96,6 +97,8 @@ export type CursorDebug = {
  */
 export type ItemMostrado = {
 	indice: number; letra?: string; nombre: string; simbolo: string; color: string; cantidad: number; pesoUnitario: number;
+	/** El id de su definición: su entrada de la enciclopedia (ENCV-5 de `specs/archivo/ayuda-en-el-juego.md`). */
+	idDefinicion: string;
 	descripcion: string[]; comparacion?: string[]; uso?: { verbo: VerboDeUso; motivo?: string };
 	/** Por qué no se lo puede poner, si es equipable (MOC-2 de `specs/archivo/contenedores.md`). */
 	motivoParaEquipar?: string;
@@ -232,6 +235,11 @@ export type VentanaAbierta =
 	| { tipo: 'mapa' }
 	/** La pantalla de crafteo (CRI-1 de `specs/archivo/recetas-y-crafteo.md`): lee al jugador al dibujarse. */
 	| { tipo: 'crafteo'; categoria?: CategoriaDeReceta }
+	/**
+	 * La enciclopedia (ENCV-2 de `specs/archivo/ayuda-en-el-juego.md`): lee al jugador al dibujarse; con `objetivo`, empieza en su pestaña
+	 * con esa entrada resaltada.
+	 */
+	| { tipo: 'enciclopedia'; objetivo?: { categoria: CategoriaDeLaEnciclopedia; id: string } }
 	| { tipo: 'acciones' }
 	| { tipo: 'ayuda' }
 	| { tipo: 'opciones' }

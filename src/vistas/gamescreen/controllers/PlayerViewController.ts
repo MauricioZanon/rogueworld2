@@ -8,6 +8,7 @@ import { Actividades } from '../../../entidades/actividades/Actividades';
 import { detenerActividad, hacerAccionPorDefecto, intentar, mirar } from './accionesDelJugador';
 import { apuntarA, cancelarApuntado, comandosDelApuntado, confirmarApuntado, moverCursor, siguienteObjetivo } from './apuntar';
 import { COMANDOS } from './comandos';
+import { examinar } from './controlEnciclopedia';
 import { cancelarCursorDebug, confirmarCursorDebug, moverCursorDebug, ponerCursorDebug } from './controlDebug';
 import {
 	cancelarConstruccion, confirmarConstruccion, moverCursorDeConstruccion, ponerCursorDeConstruccion, siguienteLugar
@@ -98,13 +99,16 @@ export default class PlayerViewController {
 	}
 
 	/**
-	 * El modo mirar: las teclas de movimiento mueven el cursor en vez de al jugador, y la de mirar o Escape salen.
+	 * El modo mirar: las teclas de movimiento mueven el cursor en vez de al jugador, y la de mirar o Escape salen. La de la
+	 * enciclopedia examina lo que está bajo el cursor (ENCV-4 de `specs/archivo/ayuda-en-el-juego.md`).
 	 * Mirar no consume el turno, y mientras se mira el jugador no actúa (el resto de las teclas no hace nada).
 	 */
 	private static resolverKeyDownMirando(tecla: string): void {
 		const direccion = direccionDeTecla(tecla);
 		if (direccion) {
 			mirar(aplicarDireccion(useStore.getState().mirada.posicion, direccion));
+		} else if (comandoDeTecla(tecla) === 'enciclopedia') {
+			examinar(useStore.getState().mirada.posicion);
 		} else if (tecla === TECLA_SALIR || comandoDeTecla(tecla) === 'mirar') {
 			useStore.getState().setMirada(null);
 		}

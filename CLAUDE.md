@@ -92,6 +92,7 @@ Cada sistema del juego tiene un archivo en `docs/` con lo que hace y cómo está
 - Mapa del mundo (`docs/mapa-del-mundo.md`): lo explorado, rumores, notas y viajar.
 - Monturas y carros (`docs/monturas-y-carros.md`): montar, desmontar, comprar una montura, arrastrar un carro y los pasos estrechos.
 - Jugar desde la consola (`docs/jugar-desde-la-consola.md`): abrir el juego, mandarle teclas y clics y sacar capturas, sin jugar a mano.
+- Ayuda en el juego (`docs/ayuda-en-el-juego.md`): las descripciones de los datos, lo que conoce el personaje, la enciclopedia, examinar y los consejos de primera vez.
 - Menú de debug (`docs/menu-de-debug.md`): solo en desarrollo, `F9`; cambiar al jugador, los items, el mundo, el reloj y los actores sin jugar hasta ahí.
 
 ## Especificaciones

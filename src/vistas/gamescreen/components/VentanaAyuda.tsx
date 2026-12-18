@@ -9,7 +9,9 @@ function cerrar(): void {
 	useStore.getState().setVentana(null);
 }
 
+/** Una línea con su nombre y sus teclas; sin nombre (un consejo), solo el texto. */
 function Linea({ linea }: { linea: LineaDeAyuda }): React.JSX.Element {
+	if (!linea.nombre) return <li className="ayuda-texto">{ linea.texto }</li>;
 	return (
 		<li>
 			<span className="ayuda-nombre">{ linea.nombre }:</span>
@@ -43,7 +45,7 @@ export default function VentanaAyuda(): React.JSX.Element {
 					<section key={ seccion.titulo } className="ayuda-seccion">
 						<h3>{ seccion.titulo }</h3>
 						<ul>
-							{ seccion.lineas.map((linea) => <Linea key={ linea.nombre } linea={ linea } />) }
+							{ seccion.lineas.map((linea, i) => <Linea key={ `${ i }-${ linea.nombre }` } linea={ linea } />) }
 						</ul>
 					</section>
 				)) }

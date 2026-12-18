@@ -173,6 +173,44 @@
     flex: none;
 }
 
+/*
+ * La enciclopedia (ENCV-2 de `specs/archivo/ayuda-en-el-juego.md`): las pestañas, la búsqueda y la lista con la entrada resaltada al
+ * lado. Del mismo tamaño siempre, como el crafteo.
+ */
+.ventana.ventana-enciclopedia {
+    display: flex;
+    flex-direction: column;
+    width: 46rem;
+    max-width: 90%;
+    height: 80%;
+    overflow: hidden;
+}
+
+.ventana-enciclopedia > :not(.lista-filtrable) {
+    flex: none;
+}
+
+.ventana-enciclopedia > .lista-filtrable {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+}
+
+.ventana-enciclopedia .lista-filtrable > .lista-de-opciones {
+    flex: 1;
+    min-height: 0;
+}
+
+.enciclopedia-simbolo {
+    font-family: 'Courier New', monospace;
+    font-weight: bold;
+}
+
+.enciclopedia-titulo {
+    color: #e3b341;
+}
+
 .crafteo-categorias {
     display: flex;
     flex-wrap: wrap;

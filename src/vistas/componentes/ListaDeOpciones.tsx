@@ -17,9 +17,10 @@ export type Opcion = {
 	grupo?: string;
 	/**
 	 * Más información sobre la opción (qué cambia si se equipa un item): se ve debajo de la lista mientras está
-	 * resaltada, con el mouse o con las flechas.
+	 * resaltada, con el mouse o con las flechas. Una línea puede llevar formato (el símbolo de una entrada de la
+	 * enciclopedia, en su color).
 	 */
-	detalle?: readonly string[];
+	detalle?: readonly React.ReactNode[];
 };
 
 type Props = {
@@ -126,7 +127,7 @@ export default function ListaDeOpciones({ etiqueta, opciones, alElegir, inicial 
 			</ul>
 			{ (detalleAlLado || opciones[indice]?.detalle?.length > 0) && (
 				<div className="lista-detalle" aria-live="polite">
-					{ (opciones[indice]?.detalle ?? []).map((linea) => <div key={ linea }>{ linea }</div>) }
+					{ (opciones[indice]?.detalle ?? []).map((linea, i) => <div key={ i }>{ linea }</div>) }
 				</div>
 			) }
 			{ motivo && <div role="status" className="lista-motivo">{ motivo }</div> }

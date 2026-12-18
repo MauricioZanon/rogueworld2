@@ -156,6 +156,38 @@ function SeccionPantalla({ tamaño, alCambiarTamaño, velocidad, alCambiarVeloci
 	);
 }
 
+/** Las teclas de la sección Consejos, como las de la sección Pantalla. */
+const MOSTRAR_CONSEJOS: Tecla = 't';
+const REPETIR_CONSEJOS: Tecla = 'r';
+
+type PropsConsejos = { activos: boolean; alCambiar: () => void; vistos: number; alOlvidar: () => void };
+
+/**
+ * La sección Consejos (CONS-4 de `specs/archivo/ayuda-en-el-juego.md`): si se muestran los consejos de primera vez (`Show tips`) y
+ * volver a mostrarlos todos (`Show all tips again`), con un botón cada uno.
+ */
+function SeccionConsejos({ activos, alCambiar, vistos, alOlvidar }: PropsConsejos): React.JSX.Element {
+	return (
+		<section className="opciones-seccion">
+			<h3>Tips</h3>
+			<FilaDeOpcion
+				texto={ `Show tips: ${ activos ? 'on' : 'off' }` }
+				alCambiar={ alCambiar }
+				botones={ [
+					{ sentido: activos ? -1 : 1, nombre: activos ? 'Turn tips off' : 'Turn tips on', tecla: MOSTRAR_CONSEJOS, motivo: '', deshabilitado: false },
+				] }
+			/>
+			<FilaDeOpcion
+				texto={ `Tips already seen: ${ vistos }` }
+				alCambiar={ alOlvidar }
+				botones={ [
+					{ sentido: 1, nombre: 'Show all tips again', tecla: REPETIR_CONSEJOS, motivo: 'You haven\'t seen any tips yet.', deshabilitado: vistos === 0 },
+				] }
+			/>
+		</section>
+	);
+}
+
 /** Mientras se pide una tecla, se queda con todas: la que se pulse es la respuesta (Escape cancela). */
 function PedirTecla({ id, motivo, alPulsar }: { id: IdComando; motivo?: string; alPulsar: (tecla: Tecla) => void }): React.JSX.Element {
 	useTeclado((evento) => {
@@ -171,8 +203,8 @@ function PedirTecla({ id, motivo, alPulsar }: { id: IdComando; motivo?: string; 
 }
 
 /**
- * Las opciones (AYUDA-2, TAM-1, RIT-4): la sección Pantalla, con el tamaño del texto, la velocidad de las acciones
- * largas y los efectos del tiempo, y la sección Teclas. Se elige un comando y, en sus teclas, se agrega una (el juego
+ * Las opciones (AYUDA-2, TAM-1, RIT-4, CONS-4): la sección Pantalla, con el tamaño del texto, la velocidad de las acciones
+ * largas y los efectos del tiempo, la sección Consejos y la sección Teclas. Se elige un comando y, en sus teclas, se agrega una (el juego
  * pide que se pulse) o se quita una. Si la tecla es de otro comando, pide confirmación para moverla; restaurar las de
  * por defecto, también. Cada cambio se usa enseguida y se guarda. Escape vuelve al paso anterior; en la lista de
  * comandos, cierra la ventana, como la tecla de las opciones.
@@ -210,6 +242,21 @@ export default function VentanaOpciones(): React.JSX.Element {
 	function cambiarEfectos(): void {
 		Opciones.cambiarEfectosDelTiempo(!Opciones.efectosDelTiempo());
 		setEfectos(Opciones.efectosDelTiempo());
+	}
+
+	const [consejos, setConsejos] = useState(Opciones.consejos());
+	const [vistos, setVistos] = useState(Opciones.consejosVistos().length);
+
+	/** Prende o apaga los consejos de primera vez. Se guarda. */
+	function cambiarConsejos(): void {
+		Opciones.cambiarConsejos(!Opciones.consejos());
+		setConsejos(Opciones.consejos());
+	}
+
+	/** Olvida los consejos vistos: todos vuelven a poder salir. Se guarda. */
+	function olvidarConsejos(): void {
+		Opciones.olvidarConsejos();
+		setVistos(Opciones.consejosVistos().length);
 	}
 
 	const comandos = opcionesDeComandos();
@@ -290,6 +337,14 @@ export default function VentanaOpciones(): React.JSX.Element {
 					cambiarEfectos();
 					return true;
 				}
+				if (tecla === MOSTRAR_CONSEJOS) {
+					cambiarConsejos();
+					return true;
+				}
+				if (tecla === REPETIR_CONSEJOS) {
+					olvidarConsejos();
+					return true;
+				}
 				return false;
 			} }
 		>
@@ -301,6 +356,7 @@ export default function VentanaOpciones(): React.JSX.Element {
 				efectos={ efectos }
 				alCambiarEfectos={ cambiarEfectos }
 			/>
+			<SeccionConsejos activos={ consejos } alCambiar={ cambiarConsejos } vistos={ vistos } alOlvidar={ olvidarConsejos } />
 			<section className="opciones-seccion">
 				<h3>Keys</h3>
 				{ seccionDeTeclas() }

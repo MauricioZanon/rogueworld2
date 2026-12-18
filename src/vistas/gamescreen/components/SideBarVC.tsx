@@ -8,6 +8,7 @@ import {
 import { textoDelEfecto } from '../utils/describirEfecto';
 import { textoDeNecesidad } from '../utils/describirNecesidades';
 import { marcaDeCambio } from '../utils/describirStat';
+import { abrirEnciclopedia } from '../controllers/controlEnciclopedia';
 import { TECLA_SALIR, mostrarTecla, teclaVisible } from '../controllers/teclas';
 import { MensajeConsola } from '../utils/MensajeConsola';
 import { ModoDePartida } from '../../../utils/partida/modo';
@@ -100,7 +101,14 @@ export default function SideBarVC(): React.JSX.Element {
 				{ efectos.length > 0 && (
 					<div className="linea-del-sidebar efectos-jugador">
 						{ efectos.map((efecto) => (
-							<span key={ efecto.id } className={ efecto.perjudicial ? 'efecto efecto-perjudicial' : 'efecto efecto-beneficioso' } title={ efecto.descripcion }>
+							// Un clic abre su entrada en la enciclopedia (ENCV-5 de `specs/archivo/ayuda-en-el-juego.md`).
+							<span
+								key={ efecto.id }
+								role="button"
+								className={ efecto.perjudicial ? 'efecto efecto-perjudicial' : 'efecto efecto-beneficioso' }
+								title={ efecto.descripcion }
+								onClick={ () => abrirEnciclopedia({ categoria: 'efectos', id: efecto.id }) }
+							>
 								{ textoDelEfecto(efecto) }
 							</span>
 						)) }
@@ -124,7 +132,7 @@ export default function SideBarVC(): React.JSX.Element {
 				<div className="mirada">
 					<div className="mirada-titulo">Looking</div>
 					{ mirada.descripcion.map((linea, i) => <div key={ i }>{ linea }</div>) }
-					<div className="mirada-ayuda">directions: move · { teclaVisible('mirar') } / { ESC }: exit</div>
+					<div className="mirada-ayuda">directions: move · { teclaVisible('enciclopedia') }: look it up · { teclaVisible('mirar') } / { ESC }: exit</div>
 				</div>
 			) }
 			{ apuntado && <PanelDeApuntado apuntado={ apuntado } /> }

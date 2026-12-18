@@ -24,6 +24,11 @@ const camposComunes = {
 	renderComp: esquemaRender,
 	/** Sin flags equivale a `[]`. */
 	flags: esquemaFlags.optional(),
+	/**
+	 * Qué es, en una o dos frases para el jugador (no sus números: los deduce la entrada de la enciclopedia; spec
+	 * `specs/archivo/ayuda-en-el-juego.md`, AYD-1). Se hereda con `copiaDe`. Sin el campo, la entrada usa solo lo deducido.
+	 */
+	descripcion: z.string().regex(/\S/, { error: 'no puede estar vacío' }).optional(),
 };
 
 export const esquemaTerreno = z.strictObject({

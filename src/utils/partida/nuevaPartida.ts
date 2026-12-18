@@ -2,6 +2,7 @@ import EntidadFactory from '../../entidades/EntidadFactory';
 import { DEFINICION_DEL_PERSONAJE, EleccionDePersonaje, motivoContraLaCreacion } from '../../entidades/creacion/creacion';
 import { crearMundoInicial } from '../../mapa/builder/WorldBuilder';
 import { useStore } from '../../store/store';
+import { Consejos } from '../../vistas/gamescreen/utils/consejos';
 import { restaurarPartida } from './guardado';
 import { ModoDePartida, obtenerModo, usarModo } from './modo';
 import { reiniciarEstadoDePartida } from './reiniciarPartida';
@@ -30,6 +31,8 @@ export function comenzarNuevaPartida(modo: ModoDePartida = 'normal', personaje: 
 	useStore.getState().usarComoPlayer(jugador);
 	// Ubica al jugador y calcula su FOV.
 	crearMundoInicial(jugador);
+	// La bienvenida de los consejos de primera vez (CONS-2 de `specs/archivo/ayuda-en-el-juego.md`): sale en el primer turno.
+	Consejos.empezarPartidaNueva();
 }
 
 /**
@@ -46,6 +49,7 @@ export function cargarPartida(datos: unknown): void {
 		throw error;
 	}
 	reiniciarVista(obtenerModo());
+	Consejos.reiniciar();
 	useStore.getState().usarComoPlayer(jugador);
 }
 

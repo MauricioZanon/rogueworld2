@@ -3,6 +3,7 @@
 		"id": "floor",
 		"abstracto": true,
 		"tipo": "TERRENO",
+		"descripcion": "Solid ground you can walk on.",
 		"renderComp": {
 			"simbolo": "."
 		},
@@ -14,6 +15,7 @@
 		"id": "wall",
 		"abstracto": true,
 		"tipo": "TERRENO",
+		"descripcion": "A solid wall that blocks your way and your sight.",
 		"renderComp": {
 			"simbolo": "#"
 		},
@@ -28,6 +30,7 @@
 		"nombreComp": {
 			"nombre": "grass floor"
 		},
+		"descripcion": "Open ground covered in grass.",
 		"renderComp": {
 			"simbolo": "\"",
 			"colorSimbolo": "#55863a",
@@ -64,6 +67,7 @@
 		"nombreComp": {
 			"nombre": "dirt floor"
 		},
+		"descripcion": "Bare, packed earth.",
 		"renderComp": {
 			"colorSimbolo": "#7b6248",
 			"colorFondo": "#45362aff"
@@ -75,6 +79,7 @@
 		"nombreComp": {
 			"nombre": "tree"
 		},
+		"descripcion": "A tall tree. Chop it down for logs.",
 		"renderComp": {
 			"simbolo": "♣",
 			"colorSimbolo": "#3f8f3a",
@@ -116,6 +121,7 @@
 		"nombreComp": {
 			"nombre": "dirt wall"
 		},
+		"descripcion": "A wall of packed earth. You can dig through it.",
 		"renderComp": {
 			"colorSimbolo": "#a8835c",
 			"colorFondo": "#7a5b3eff"
@@ -138,6 +144,7 @@
 		"nombreComp": {
 			"nombre": "stone floor"
 		},
+		"descripcion": "Smooth stone underfoot.",
 		"renderComp": {
 			"colorSimbolo": "#6f6e69",
 			"colorFondo": "#383836ff"
@@ -149,6 +156,7 @@
 		"nombreComp": {
 			"nombre": "stone wall"
 		},
+		"descripcion": "Hard rock. Only a pick will get you through it.",
 		"renderComp": {
 			"colorSimbolo": "#a3a4a6",
 			"colorFondo": "#717274ff"
@@ -179,6 +187,7 @@
 		"nombreComp": {
 			"nombre": "iron vein"
 		},
+		"descripcion": "Rock streaked with iron ore. Mine it to get ore for smelting.",
 		"renderComp": {
 			"colorSimbolo": "#c27a5a",
 			"colorFondo": "#6e5f5aff"
@@ -216,6 +225,7 @@
 		"nombreComp": {
 			"nombre": "wooden floor"
 		},
+		"descripcion": "Planks laid over the ground.",
 		"renderComp": {
 			"colorSimbolo": "#9a6d3d",
 			"colorFondo": "#553a1fff"
@@ -232,6 +242,7 @@
 		"nombreComp": {
 			"nombre": "wooden wall"
 		},
+		"descripcion": "A wall of wooden planks.",
 		"renderComp": {
 			"colorSimbolo": "#bf8a50",
 			"colorFondo": "#8a5b2dff"
@@ -267,6 +278,7 @@
 		"nombreComp": {
 			"nombre": "palisade"
 		},
+		"descripcion": "A wall of sharpened stakes around a settlement.",
 		"renderComp": {
 			"colorSimbolo": "#a8743e",
 			"colorFondo": "#4a3320ff"
@@ -301,6 +313,7 @@
 		"nombreComp": {
 			"nombre": "ash floor"
 		},
+		"descripcion": "Ground covered in ash, where something burned.",
 		"renderComp": {
 			"colorSimbolo": "#77716b",
 			"colorFondo": "#2b2927ff"
@@ -312,6 +325,7 @@
 		"nombreComp": {
 			"nombre": "brick floor"
 		},
+		"descripcion": "A floor of fitted bricks.",
 		"renderComp": {
 			"simbolo": "·",
 			"colorSimbolo": "#ddddf4",
@@ -324,6 +338,7 @@
 		"nombreComp": {
 			"nombre": "brick wall"
 		},
+		"descripcion": "A wall of fired bricks and mortar.",
 		"renderComp": {
 			"colorSimbolo": "#b4b7df",
 			"colorFondo": "#868798ff"
@@ -336,6 +351,7 @@
 		"nombreComp": {
 			"nombre": "iron fence"
 		},
+		"descripcion": "Iron bars. You can see through them, but not get past.",
 		"renderComp": {
 			"colorSimbolo": "#7a7f88",
 			"colorFondo": "#2b2d31ff"
@@ -351,6 +367,7 @@
 		"nombreComp": {
 			"nombre": "closed door"
 		},
+		"descripcion": "A closed door. Walk into it to open it.",
 		"renderComp": {
 			"simbolo": "+",
 			"colorSimbolo": "#d39b55",
@@ -395,6 +412,7 @@
 		"nombreComp": {
 			"nombre": "open door"
 		},
+		"descripcion": "An open door. Close it to keep things out.",
 		"renderComp": {
 			"simbolo": "'",
 			"colorSimbolo": "#d39b55",
@@ -429,6 +447,7 @@
 		"nombreComp": {
 			"nombre": "locked door"
 		},
+		"descripcion": "A heavy door, locked. You need its key, or a way to force it.",
 		"renderComp": {
 			"colorSimbolo": "#e0c070",
 			"colorFondo": "#4a3a2aff"
@@ -467,6 +486,7 @@
 		"nombreComp": {
 			"nombre": "barred door"
 		},
+		"descripcion": "A door barred from the other side. You can only unbar it from there.",
 		"renderComp": {
 			"colorSimbolo": "#b8875a",
 			"colorFondo": "#3d2712ff"
@@ -503,6 +523,7 @@
 		"nombreComp": {
 			"nombre": "broken door"
 		},
+		"descripcion": "What is left of a door. Nothing stops you now.",
 		"renderComp": {
 			"simbolo": "/",
 			"colorSimbolo": "#a87a48",
@@ -524,6 +545,7 @@
 		"nombreComp": {
 			"nombre": "rubble"
 		},
+		"descripcion": "A heap of fallen stone that blocks the way.",
 		"renderComp": {
 			"simbolo": ":",
 			"colorSimbolo": "#a59a8c",
@@ -559,6 +581,7 @@
 		"nombreComp": {
 			"nombre": "brambles"
 		},
+		"descripcion": "A thick tangle of thorny brambles.",
 		"renderComp": {
 			"simbolo": "♠",
 			"colorSimbolo": "#6b8f3a",
@@ -601,6 +624,7 @@
 		"nombreComp": {
 			"nombre": "portcullis"
 		},
+		"descripcion": "A heavy iron gate. A lever somewhere raises it.",
 		"renderComp": {
 			"simbolo": "#",
 			"colorSimbolo": "#8a9099",
@@ -617,6 +641,7 @@
 		"nombreComp": {
 			"nombre": "raised portcullis"
 		},
+		"descripcion": "A raised iron gate. You can walk under it.",
 		"renderComp": {
 			"simbolo": "'",
 			"colorSimbolo": "#8a9099",
@@ -633,6 +658,7 @@
 		"nombreComp": {
 			"nombre": "sealed portcullis"
 		},
+		"descripcion": "An iron gate held down by a magic seal.",
 		"renderComp": {
 			"colorSimbolo": "#b48ce0",
 			"colorFondo": "#2e2440ff"
@@ -647,6 +673,7 @@
 		"nombreComp": {
 			"nombre": "sealed door"
 		},
+		"descripcion": "A door held shut by a magic seal. Only magic can break it.",
 		"renderComp": {
 			"simbolo": "+",
 			"colorSimbolo": "#c39cf0",
@@ -667,6 +694,7 @@
 		"nombreComp": {
 			"nombre": "living rock"
 		},
+		"descripcion": "Rock that seems alive. No ordinary tool can break it, but magic might.",
 		"renderComp": {
 			"colorSimbolo": "#7d7f8c",
 			"colorFondo": "#3c3d47ff"
@@ -700,6 +728,7 @@
 		"nombreComp": {
 			"nombre": "shallow water"
 		},
+		"descripcion": "Water up to your knees. You can drink from it.",
 		"renderComp": {
 			"simbolo": "~",
 			"colorSimbolo": "#7cc0e8",
@@ -720,6 +749,7 @@
 		"nombreComp": {
 			"nombre": "deep water"
 		},
+		"descripcion": "Water too deep to stand in. Without swimming you will have to hold your breath.",
 		"renderComp": {
 			"simbolo": "~",
 			"colorSimbolo": "#4f86c9",
@@ -769,6 +799,7 @@
 		"nombreComp": {
 			"nombre": "flooded passage"
 		},
+		"descripcion": "A tunnel full of water. You have to hold your breath to get through.",
 		"renderComp": {
 			"simbolo": "≈",
 			"colorSimbolo": "#3c6fb0",
@@ -809,6 +840,7 @@
 		"nombreComp": {
 			"nombre": "sand"
 		},
+		"descripcion": "Loose, dry sand.",
 		"renderComp": {
 			"colorSimbolo": "#e0cf96",
 			"colorFondo": "#8f7f4fff"
@@ -820,6 +852,7 @@
 		"nombreComp": {
 			"nombre": "mud"
 		},
+		"descripcion": "Thick mud that sucks at your feet.",
 		"renderComp": {
 			"simbolo": "≈",
 			"colorSimbolo": "#806a46",
@@ -833,6 +866,7 @@
 		"nombreComp": {
 			"nombre": "cursed mire"
 		},
+		"descripcion": "Dark mud that reeks of old magic.",
 		"renderComp": {
 			"colorSimbolo": "#8f9a4a",
 			"colorFondo": "#2c2a1aff"
@@ -856,6 +890,7 @@
 		"nombreComp": {
 			"nombre": "snow"
 		},
+		"descripcion": "Ground covered in snow.",
 		"renderComp": {
 			"colorSimbolo": "#f2f6f8",
 			"colorFondo": "#aab6bfff"
@@ -867,6 +902,7 @@
 		"nombreComp": {
 			"nombre": "forest floor"
 		},
+		"descripcion": "Leaves and moss under the trees.",
 		"renderComp": {
 			"simbolo": ",",
 			"colorSimbolo": "#8a6f36",
@@ -884,6 +920,7 @@
 		"nombreComp": {
 			"nombre": "pine tree"
 		},
+		"descripcion": "A tall evergreen. Chop it down for logs.",
 		"renderComp": {
 			"simbolo": "♠",
 			"colorSimbolo": "#2f6b4a",
@@ -901,6 +938,7 @@
 		"nombreComp": {
 			"nombre": "old tree"
 		},
+		"descripcion": "An ancient, thick tree that blocks your sight.",
 		"renderComp": {
 			"colorSimbolo": "#2a6326",
 			"colorFondo": "#1d3519ff"

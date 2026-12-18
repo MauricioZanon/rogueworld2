@@ -11,6 +11,7 @@ import VentanaCrafteo from './VentanaCrafteo';
 import VentanaAyuda from './VentanaAyuda';
 import VentanaDebug from './VentanaDebug';
 import VentanaDescansar from './VentanaDescansar';
+import VentanaEnciclopedia from './VentanaEnciclopedia';
 import VentanaEquipo from './VentanaEquipo';
 import VentanaHechizos from './VentanaHechizos';
 import VentanaInventario from './VentanaInventario';
@@ -71,6 +72,9 @@ export default function CapaDeVentanas(): React.JSX.Element | null {
 			return <VentanaMapa />;
 		case 'crafteo':
 			return <VentanaCrafteo />;
+		case 'enciclopedia':
+			// Con el objetivo en la key: buscar otra cosa con la enciclopedia abierta arma la ventana de nuevo.
+			return <VentanaEnciclopedia key={ JSON.stringify(ventana.objetivo ?? null) } />;
 		case 'acciones':
 			return <VentanaAcciones />;
 		case 'ayuda':

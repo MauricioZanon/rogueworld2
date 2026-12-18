@@ -170,6 +170,7 @@
 		"nombreComp": {
 			"nombre": "goblin"
 		},
+		"descripcion": "A small, cunning humanoid. Goblins live in caves and raid anyone who wanders too close.",
 		"renderComp": {
 			"simbolo": "g",
 			"colorSimbolo": "#963955"
@@ -217,6 +218,7 @@
 		"nombreComp": {
 			"nombre": "goblin archer"
 		},
+		"descripcion": "A goblin with a bow. It prefers to shoot at you from a distance.",
 		"renderComp": {
 			"simbolo": "g",
 			"colorSimbolo": "#c27a3c"
@@ -243,6 +245,7 @@
 		"nombreComp": {
 			"nombre": "goblin shaman"
 		},
+		"descripcion": "A goblin who knows a little fire magic and heals its kin.",
 		"renderComp": {
 			"simbolo": "g",
 			"colorSimbolo": "#5f9ea0"
@@ -287,6 +290,7 @@
 		"nombreComp": {
 			"nombre": "bandit"
 		},
+		"descripcion": "An outlaw who robs travelers in the wilds.",
 		"renderComp": {
 			"simbolo": "h",
 			"colorSimbolo": "#c08a4a"
@@ -333,6 +337,7 @@
 		"nombreComp": {
 			"nombre": "bandit archer"
 		},
+		"descripcion": "A bandit with a bow, who shoots from behind the others.",
 		"renderComp": {
 			"simbolo": "h",
 			"colorSimbolo": "#8fa35a"
@@ -363,6 +368,7 @@
 		"nombreComp": {
 			"nombre": "villager"
 		},
+		"descripcion": "A farmer or laborer of the village. Friendly, as long as you are.",
 		"renderComp": {
 			"simbolo": "@",
 			"colorSimbolo": "#b8a07a"
@@ -380,6 +386,7 @@
 		"nombreComp": {
 			"nombre": "merchant"
 		},
+		"descripcion": "A trader who buys and sells goods, and horses and mules too.",
 		"renderComp": {
 			"simbolo": "@",
 			"colorSimbolo": "#e6c35c"
@@ -441,6 +448,7 @@
 		"nombreComp": {
 			"nombre": "blacksmith"
 		},
+		"descripcion": "Works iron at the forge. Sells tools and weapons, and can teach you to make them.",
 		"renderComp": {
 			"simbolo": "@",
 			"colorSimbolo": "#a8a8b8"
@@ -504,6 +512,7 @@
 		"nombreComp": {
 			"nombre": "healer"
 		},
+		"descripcion": "Knows herbs and remedies. Sells medicine and teaches healing and alchemy.",
 		"renderComp": {
 			"simbolo": "@",
 			"colorSimbolo": "#7fbf7f"
@@ -574,6 +583,7 @@
 		"nombreComp": {
 			"nombre": "hermit"
 		},
+		"descripcion": "A recluse who studies the old magic and may teach some of it to you.",
 		"renderComp": {
 			"simbolo": "@",
 			"colorSimbolo": "#c0a0e0"
@@ -649,6 +659,7 @@
 		"nombreComp": {
 			"nombre": "guard"
 		},
+		"descripcion": "Keeps the village safe, and can teach you to fight.",
 		"renderComp": {
 			"simbolo": "@",
 			"colorSimbolo": "#6f8fcf"
@@ -713,6 +724,7 @@
 		"nombreComp": {
 			"nombre": "skeleton"
 		},
+		"descripcion": "Old bones held together by dark magic. It never rests and breaks down doors.",
 		"renderComp": {
 			"simbolo": "s",
 			"colorSimbolo": "#e8e4d4"
@@ -752,6 +764,7 @@
 		"nombreComp": {
 			"nombre": "zombie"
 		},
+		"descripcion": "A rotting corpse that shambles after the living. Its bite can make you sick.",
 		"renderComp": {
 			"simbolo": "z",
 			"colorSimbolo": "#7f9c5a"
@@ -801,6 +814,7 @@
 		"nombreComp": {
 			"nombre": "necromancer"
 		},
+		"descripcion": "A sorcerer who commands the dead and curses the living.",
 		"renderComp": {
 			"simbolo": "N",
 			"colorSimbolo": "#b070e0"
@@ -851,6 +865,7 @@
 		"nombreComp": {
 			"nombre": "rabbit"
 		},
+		"descripcion": "A small, quick animal, good for meat and hide if you can catch it.",
 		"renderComp": {
 			"simbolo": "r",
 			"colorSimbolo": "#c8b89a"
@@ -889,6 +904,7 @@
 		"nombreComp": {
 			"nombre": "fish"
 		},
+		"descripcion": "It lives in the water. A good meal, if you can catch it.",
 		"flags": [
 			"ANIMAL",
 			"NADA"
@@ -937,6 +953,7 @@
 		"nombreComp": {
 			"nombre": "deer"
 		},
+		"descripcion": "A wary grazing animal, hunted for its meat and hide.",
 		"flags": [
 			"ANIMAL",
 			"NADA"
@@ -979,6 +996,7 @@
 		"nombreComp": {
 			"nombre": "horse"
 		},
+		"descripcion": "A strong, fast animal that can carry you and some of your load.",
 		"renderComp": {
 			"simbolo": "h",
 			"colorSimbolo": "#a0703c"
@@ -1021,6 +1039,7 @@
 		"nombreComp": {
 			"nombre": "mule"
 		},
+		"descripcion": "A sturdy pack animal: slower than a horse, but it carries more.",
 		"renderComp": {
 			"simbolo": "h",
 			"colorSimbolo": "#8a7a6a"
@@ -1050,6 +1069,7 @@
 		"nombreComp": {
 			"nombre": "boar"
 		},
+		"descripcion": "A wild pig with sharp tusks. It fights back hard when attacked.",
 		"flags": [
 			"ANIMAL",
 			"NADA"
@@ -1102,6 +1122,7 @@
 		"nombreComp": {
 			"nombre": "wolf"
 		},
+		"descripcion": "A hungry predator that attacks travelers on sight.",
 		"flags": [
 			"ANIMAL",
 			"NADA"
@@ -1156,6 +1177,7 @@
 		"nombreComp": {
 			"nombre": "bear"
 		},
+		"descripcion": "A huge predator, very dangerous up close. Its claws leave deep wounds.",
 		"flags": [
 			"ANIMAL",
 			"NADA"
@@ -1209,6 +1231,7 @@
 		"nombreComp": {
 			"nombre": "giant bat"
 		},
+		"descripcion": "A bat as big as a dog. It lives in caves and its bite draws blood.",
 		"flags": [
 			"ANIMAL",
 			"NADA"
@@ -1260,6 +1283,7 @@
 		"nombreComp": {
 			"nombre": "giant rat"
 		},
+		"descripcion": "A rat the size of a cat that lurks in dark places.",
 		"renderComp": {
 			"simbolo": "R",
 			"colorSimbolo": "#a08070"
@@ -1308,6 +1332,7 @@
 		"nombreComp": {
 			"nombre": "giant spider"
 		},
+		"descripcion": "A spider as big as a wolf. Its bite can poison you.",
 		"renderComp": {
 			"simbolo": "x",
 			"colorSimbolo": "#7fb04f"

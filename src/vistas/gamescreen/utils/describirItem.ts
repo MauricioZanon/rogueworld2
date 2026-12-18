@@ -1,4 +1,4 @@
-import { DatosLuzItem, DatosModificador, DatosUso } from '../../../datos/esquemas/componentes';
+import { DatosCualidades, DatosLuzItem, DatosModificador, DatosUso } from '../../../datos/esquemas/componentes';
 import { DatosHechizo } from '../../../datos/esquemas/hechizos';
 import { esMoneda, valorDe } from '../../../entidades/comercio';
 import { conoceReceta } from '../../../entidades/crafteo/conocimiento';
@@ -30,8 +30,24 @@ const MS_POR_DIA = 24 * 60 * MS_POR_MINUTO;
  * hace al usarse (`Cura 20 de vida.`, `Quita: envenenado.`, `Te deja saciado 2 min: ...`), si es un arma o se lleva
  * puesto, los modificadores que da, la habilidad con que se usa y el peso. El inventario lo muestra al resaltar el item: es su "examinar".
  * Si se lee, qué enseña, marcando lo que el `lector` (por defecto, el jugador) ya sabe (API-3 de `specs/archivo/aprender-recetas.md`).
+ * Es lo de su definición (`describirDefinicionDeItem`) más lo propio de la instancia: la cantidad, la carga de una luz, la
+ * frescura y lo que vale.
  */
 export function describirItem(item: Item, lector: Entidad | null = useStore.getState().player): string[] {
+	return lineasDelItem(item.definicion, lector, item);
+}
+
+/**
+ * Lo que dice la definición del item, sin nada que dependa del estado de una instancia (ENCV-1 de
+ * `specs/archivo/ayuda-en-el-juego.md`, para la enciclopedia): lo que hace, si es arma o armadura, los modificadores, la skill, el
+ * peso de una unidad y qué enseña si se lee.
+ */
+export function describirDefinicionDeItem(definicion: Entidad, lector: Entidad | null = useStore.getState().player): string[] {
+	return lineasDelItem(definicion, lector);
+}
+
+/** Las líneas de la definición del item y, si se da la `instancia`, las de su estado. */
+function lineasDelItem(item: Entidad, lector: Entidad | null, instancia?: Item): string[] {
 	const lineas: string[] = [];
 	if (item.usoComp) {
 		lineas.push(...describirUso(item.usoComp));
@@ -75,7 +91,7 @@ export function describirItem(item: Item, lector: Entidad | null = useStore.getS
 		lineas.push(...describirConcede(item.armaduraComp.concede));
 	}
 	if (item.luzComp) {
-		lineas.push(...describirLuz(item));
+		lineas.push(...describirLuz(item.luzComp as DatosLuzItem, instancia));
 	}
 	if (item.flags.has('ENCENDEDOR')) {
 		lineas.push('Lights torches, lanterns and fires.');
@@ -88,14 +104,18 @@ export function describirItem(item: Item, lector: Entidad | null = useStore.getS
 		lineas.push(`Skill: ${ RegistroDeSkills.obtener(skill).nombre }.`);
 	}
 	if (item.cualidades) {
-		lineas.push(describirCualidades(item));
+		lineas.push(describirCualidades(item.cualidades));
 	}
-	const frescura = describirFrescura(item);
+	if (!instancia) {
+		lineas.push(`Weighs ${ redondear(item.peso ?? 0) } kg.`);
+		return lineas;
+	}
+	const frescura = describirFrescura(instancia);
 	if (frescura) lineas.push(frescura);
-	lineas.push(describirPeso(item));
+	lineas.push(describirPeso(instancia));
 	// Lo que vale (ALDI-6 de `specs/archivo/aldeas-npc-y-comercio.md`): por unidad; lo podrido no vale nada.
-	const valor = valorDe(item);
-	if (valor > 0 && !esMoneda(item)) lineas.push(`Value: ${ valor } ${ valor === 1 ? 'coin' : 'coins' }${ item.cantidad > 1 ? ' each' : '' }.`);
+	const valor = valorDe(instancia);
+	if (valor > 0 && !esMoneda(instancia)) lineas.push(`Value: ${ valor } ${ valor === 1 ? 'coin' : 'coins' }${ instancia.cantidad > 1 ? ' each' : '' }.`);
 	return lineas;
 }
 
@@ -103,7 +123,7 @@ export function describirItem(item: Item, lector: Entidad | null = useStore.getS
  * Qué enseña al leerlo (API-3), marcando lo que el lector ya sabe (`Teaches: arrows (known), short bow.`), si pide saber
  * leer y cuánto tarda (con el `aprendizaje` del lector).
  */
-function describirLectura(item: Item, lector: Entidad | null): string[] {
+function describirLectura(item: Entidad, lector: Entidad | null): string[] {
 	const { recetas, hechizos, soloDibujos, tiempo } = item.lecturaComp;
 	const ensena = (recetas ?? []).map((id) => {
 		const receta = RegistroDeRecetas.obtener(id);
@@ -133,7 +153,7 @@ export function textoDelHechizoQueEnsena(id: string, lector: Entidad | null): st
  * Lo que da estudiar el pergamino (APHI-3): `Study it to learn the spell for good: it takes 25 min and the scroll crumbles.`, o que ya
  * lo conoce, o el nivel que le falta.
  */
-function textoDelEstudio(item: Item, hechizo: DatosHechizo, lector: Entidad | null, conocido: boolean): string {
+function textoDelEstudio(item: Entidad, hechizo: DatosHechizo, lector: Entidad | null, conocido: boolean): string {
 	if (conocido) return 'You know this spell: casting it from memory keeps the scroll.';
 	const falta = lector ? motivoPorElNivel(lector, hechizo) : undefined;
 	if (falta) return `Studying it could teach you the spell, but ${ falta.charAt(0).toLowerCase() }${ falta.slice(1) }`;
@@ -145,23 +165,22 @@ function textoDelEstudio(item: Item, hechizo: DatosHechizo, lector: Entidad | nu
  * Para qué sirve como herramienta (RECI-5 de `specs/archivo/herramientas-y-recoleccion.md`), con el verbo y el nivel de cada
  * cualidad, de mayor a menor nivel: `Tool: chop 2, cut 1.`.
  */
-function describirCualidades(item: Item): string {
-	const cualidades = Object.entries(item.cualidades) as [Cualidad, number][];
+function describirCualidades(datos: DatosCualidades): string {
+	const cualidades = Object.entries(datos) as [Cualidad, number][];
 	const ordenadas = cualidades.sort(([, a], [, b]) => b - a);
 	return `Tool: ${ ordenadas.map(([cualidad, nivel]) => `${ CUALIDADES[cualidad].verbo } ${ nivel }`).join(', ') }.`;
 }
 
 /**
  * Lo que ilumina y cuánto dura (LUZI-5 de `specs/archivo/luz-y-fuego.md`): `Light: radius 5, lasts 1 h.`, el combustible que
- * le queda si se usó, con qué se recarga y si prende fuego.
+ * le queda a la `instancia` si se usó, con qué se recarga y si prende fuego.
  */
-function describirLuz(item: Item): string[] {
-	const luz = item.luzComp as DatosLuzItem;
+function describirLuz(luz: DatosLuzItem, instancia?: Item): string[] {
 	const lineas = [`Light: radius ${ luz.radio }, lasts ${ tiempoRestante(luz.duracion * MS_POR_SEGUNDO) }.`];
-	if (item.restante <= 0) {
+	if (instancia && instancia.restante <= 0) {
 		lineas.push('It has no fuel left.');
-	} else if (item.restante < item.combustibleMaximo) {
-		lineas.push(`Fuel left: ${ tiempoRestante(item.restante) }.`);
+	} else if (instancia && instancia.restante < instancia.combustibleMaximo) {
+		lineas.push(`Fuel left: ${ tiempoRestante(instancia.restante) }.`);
 	}
 	if (luz.recarga) {
 		lineas.push(`Refill with ${ nombresDeMunicion([luz.recarga]) }.`);
@@ -225,7 +244,7 @@ function describirFrescura(item: Item): string | undefined {
 }
 
 /** `Esquiva -1.`, `Fuerza +2.`, `Velocidad ×1.5.` */
-function describirModificador({ stat, tipo, valor }: DatosModificador): string {
+export function describirModificador({ stat, tipo, valor }: DatosModificador): string {
 	const texto = tipo === 'multiplicador' ? `×${ valor }` : `${ valor > 0 ? '+' : '' }${ valor }`;
 	return `${ NOMBRES_DE_STATS[stat] } ${ texto }.`;
 }

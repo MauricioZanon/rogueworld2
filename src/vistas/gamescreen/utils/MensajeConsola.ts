@@ -27,6 +27,8 @@ export const COLORES_CONSOLA = {
 	/** La muerte del jugador. */
 	muerte: '#ff1744',
 	debug: '#d68cff',
+	/** Un consejo de primera vez (CONS-3 de `specs/archivo/ayuda-en-el-juego.md`): empieza con `Tip:`, así que no solo el color lo distingue. */
+	consejo: '#4dd0e1',
 } as const;
 
 /** Una parte de un texto que va con sus propios estilos (`resaltado`). */
@@ -60,6 +62,13 @@ export class MensajeConsola {
 	public static aviso (texto: string): MensajeConsola {
 		const mensaje = new MensajeConsola();
 		mensaje.agregar({ texto, estilos: { color: COLORES_CONSOLA.aviso } });
+		return mensaje;
+	}
+
+	/** Un consejo de primera vez (`Tip: …`, ya con las teclas en uso), en su propio color. */
+	public static consejo (texto: string): MensajeConsola {
+		const mensaje = new MensajeConsola();
+		mensaje.agregar({ texto, estilos: { color: COLORES_CONSOLA.consejo } });
 		return mensaje;
 	}
 

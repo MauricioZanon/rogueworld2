@@ -1,5 +1,6 @@
 import { GRUPOS_DE_COMANDOS, comandosDelGrupo } from './comandos';
 import { TECLA_SALIR, mostrarTecla, teclasDe } from './teclas';
+import { consejosVistosParaLaAyuda } from '../utils/consejos';
 
 /** Una línea de la ayuda: un nombre con sus teclas (como se muestran) y, si hace falta, qué hace. */
 export type LineaDeAyuda = { nombre: string; teclas: string[]; texto?: string };
@@ -38,7 +39,13 @@ export function seccionesDeLaAyuda(): SeccionDeAyuda[] {
 			},
 			{ nombre: 'In a list', teclas: ['↑', '↓', 'Enter'], texto: 'or the option\'s letter, or a click.' },
 			{ nombre: 'Crafting', teclas: [mostrarTecla('Tab')], texto: 'changes the category; type to search (Backspace deletes).' },
+			{ nombre: 'Encyclopedia', teclas: [mostrarTecla('Tab')], texto: 'changes the category; type to search. While looking, its key looks up what is under the cursor.' },
 		],
 	};
-	return [...comandos, ventanas, { titulo: 'Mouse', lineas: MOUSE }];
+	// Los consejos que ya vio el jugador, para releerlos (CONS-5 de `specs/archivo/ayuda-en-el-juego.md`); sin ninguno, no hay sección.
+	const vistos = consejosVistosParaLaAyuda();
+	const consejos: SeccionDeAyuda[] = vistos.length > 0
+		? [{ titulo: 'Tips', lineas: vistos.map((texto) => ({ nombre: '', teclas: [], texto: texto.replace(/^Tip: /, '') })) }]
+		: [];
+	return [...comandos, ventanas, { titulo: 'Mouse', lineas: MOUSE }, ...consejos];
 }

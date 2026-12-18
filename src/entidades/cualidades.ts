@@ -1,17 +1,17 @@
 /**
  * Las cualidades de herramienta de los items (spec `specs/archivo/herramientas-y-recoleccion.md`, RECD-1): un recurso pide una
- * cualidad con un nivel mínimo, no un item concreto (ver `entidades/herramientas.ts`). Sin dependencias: lo importan
- * los esquemas de los datos.
+ * cualidad con un nivel mínimo, no un item concreto (ver `entidades/herramientas.ts`). El `verbo` va en los motivos y la
+ * herramienta, en la enciclopedia (`Gather with a cutting tool: …`). Sin dependencias: lo importan los esquemas de los datos.
  */
 export const CUALIDADES = {
-	CORTAR: { verbo: 'cut' },
-	TALAR: { verbo: 'chop' },
-	CAVAR: { verbo: 'dig' },
+	CORTAR: { verbo: 'cut', herramienta: 'a cutting tool' },
+	TALAR: { verbo: 'chop', herramienta: 'a chopping tool' },
+	CAVAR: { verbo: 'dig', herramienta: 'a digging tool' },
 	// Forzar cerraduras (spec `specs/archivo/cerraduras-y-barreras.md`, BARD-5).
-	GANZUA: { verbo: 'pick the lock' },
-	HACER_PALANCA: { verbo: 'pry' },
+	GANZUA: { verbo: 'pick the lock', herramienta: 'a lockpick' },
+	HACER_PALANCA: { verbo: 'pry', herramienta: 'a prying tool' },
 	// Construir y forjar (spec `specs/archivo/construccion-y-muebles.md`, COND-4).
-	MARTILLAR: { verbo: 'hammer' },
+	MARTILLAR: { verbo: 'hammer', herramienta: 'a hammer' },
 } as const;
 
 export type Cualidad = keyof typeof CUALIDADES;

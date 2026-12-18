@@ -4,6 +4,7 @@ import { VistaInventario } from '../../../store/store';
 import ListaDeOpciones, { Opcion } from '../../componentes/ListaDeOpciones';
 import SelectorDeCantidad from '../../componentes/SelectorDeCantidad';
 import Ventana from '../../componentes/Ventana';
+import { abrirEnciclopedia } from '../controllers/controlEnciclopedia';
 import { equiparItem } from '../controllers/controlEquipo';
 import {
 	arrojarItem, cerrarInventario, encenderItem, leerItem, recargarItem, resolverTeclaDelInventario, soltarItem, usarItem
@@ -93,6 +94,8 @@ export default function VentanaInventario({ vista }: Props): React.JSX.Element {
 			: []),
 		{ id: 'arrojar', texto: 'Throw', teclas: teclasDe('arrojar'), motivo: itemElegido?.arrojar?.motivo },
 		{ id: 'soltar', texto: 'Drop', teclas: teclasDe('soltar') },
+		// Su entrada de la enciclopedia (ENCV-5 de `specs/archivo/ayuda-en-el-juego.md`).
+		{ id: 'buscar', texto: 'Look up', teclas: teclasDe('enciclopedia') },
 	];
 
 	function elegirAccion(opcion: Opcion): void {
@@ -110,6 +113,8 @@ export default function VentanaInventario({ vista }: Props): React.JSX.Element {
 			equiparItem(elegido);
 		} else if (opcion.id === 'arrojar') {
 			arrojarItem(elegido);
+		} else if (opcion.id === 'buscar') {
+			abrirEnciclopedia({ categoria: 'items', id: itemElegido.idDefinicion });
 		} else {
 			soltar(elegido);
 		}

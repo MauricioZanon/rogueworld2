@@ -40,6 +40,7 @@ import { escucharDesarmados } from './utils/mensajesDeConstruccion';
 import { escucharMagia } from './utils/mensajesDeMagia';
 import { escucharSigilo } from './utils/mensajesDeSigilo';
 import { escucharMonturas } from './utils/mensajesDeMonturas';
+import { escucharConsejos } from './utils/consejos';
 import { marcasDeSospecha } from './utils/marcasDeSospecha';
 import { CELDAS_DEL_MAPA, Grilla, ajustarGrilla, celdaEnLaGrilla, posicionEnCanvas } from './utils/celdas';
 import { olvidarMovimientoDelPuntero, registrarMovimientoDelPuntero, sincronizarTooltip } from './utils/tooltip';
@@ -152,6 +153,8 @@ export default function GameScreenVC(): React.JSX.Element {
 	useEffect(() => escucharMagia(), []);
 	useEffect(() => escucharSigilo(), []);
 	useEffect(() => escucharMonturas(), []);
+	// Los consejos de primera vez (CONS-6 de `specs/archivo/ayuda-en-el-juego.md`).
+	useEffect(() => escucharConsejos(), []);
 	// Cerrar la ventana guarda la partida en curso (PART-4).
 	useEffect(() => Partida.guardarAlCerrar(), []);
 

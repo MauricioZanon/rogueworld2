@@ -2,6 +2,7 @@ import Acciones from '../../../entidades/acciones/Acciones';
 import {
 	cantidadQueEntra, contenedorDe, itemsAccesibles, lugaresCercanos, motivoParaNoAlcanzar, motivoParaNoGuardar, pesoGuardado
 } from '../../../entidades/contenedores';
+import { anotarItems } from '../../../entidades/enciclopedia/conocimiento';
 import Entidad from '../../../entidades/Entidad';
 import { cantidadQuePuedeCargar, pesoCargado } from '../../../entidades/inventario';
 import type Item from '../../../entidades/Item';
@@ -41,11 +42,22 @@ function mayuscula(texto: string): string {
  */
 export function abrirContenedores(posicion?: PosicionLocal): void {
 	if (EventManager.partidaTerminada()) return;
-	const { player, setVentana } = useStore.getState();
+	const { player } = useStore.getState();
 	if (!player?.posicion) return;
 	const lugares = lugaresCercanos(player);
 	const elegido = posicion ? Math.max(0, lugares.indexOf(Mapa.obtenerTile(posicion))) : 0;
-	setVentana({ tipo: 'contenedores', ...vistaDeContenedores(player, elegido) });
+	mostrar(player, elegido);
+}
+
+/**
+ * Arma la pantalla en el lugar `elegido` y anota en la enciclopedia los items que muestra (ENCC-4 de
+ * `specs/archivo/ayuda-en-el-juego.md`): el jugador los está viendo.
+ */
+function mostrar(jugador: Entidad, elegido: number): void {
+	const vista = vistaDeContenedores(jugador, elegido);
+	const lugar = vista.lugares[vista.elegido];
+	if (lugar && !lugar.motivo) anotarItems(jugador, itemsAccesibles(Mapa.obtenerTile(lugar.posicion)));
+	useStore.getState().setVentana({ tipo: 'contenedores', ...vista });
 }
 
 export function cerrarContenedores(): void {
@@ -60,8 +72,7 @@ function vistaAbierta(): VistaContenedores | null {
 
 /** Vuelve a armar la pantalla abierta (después de una pasada o al cambiar de lugar), en el lugar `elegido`. */
 function refrescar(elegido = vistaAbierta()?.elegido ?? 0): void {
-	const { player, setVentana } = useStore.getState();
-	setVentana({ tipo: 'contenedores', ...vistaDeContenedores(player, elegido) });
+	mostrar(useStore.getState().player, elegido);
 }
 
 /** Elige el lugar en esa posición de la lista de pestañas. */

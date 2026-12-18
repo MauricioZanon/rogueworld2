@@ -20,6 +20,7 @@ import { Atributo, Modificador } from './stats/stats';
 import { Tipo } from './Tipos';
 import type { RegionPos } from '../mapa/locaciones/regiones';
 import type { NotaDelMapa } from './mapaDelMundo/notas';
+import { CATEGORIAS_DE_LA_ENCICLOPEDIA, CategoriaDeLaEnciclopedia, enciclopediaVacia } from './enciclopedia/conocimiento';
 
 /**
  * Un actor guardado: el id de su definición, su id de instancia y su estado. Nada de la definición (render, stats
@@ -92,6 +93,11 @@ export type ActorSerializado = {
 	notas?: NotaDelMapa[],
 	/** Los chunks de la superficie que descubrió en el mapa del mundo, por clave (sin el campo, ninguno). */
 	chunksDescubiertos?: string[],
+	/**
+	 * Lo que conoce para la enciclopedia, por categoría, en el orden en que lo anotó (sin el campo, nada; solo las categorías con
+	 * algo: ENCC-5 de `specs/archivo/ayuda-en-el-juego.md`).
+	 */
+	enciclopedia?: Partial<Record<CategoriaDeLaEnciclopedia, string[]>>,
 	/** El maná actual (sin el campo, lleno: MAN-4 de `specs/archivo/mana-y-hechizos.md`). */
 	mana?: number,
 	/** Si anda sigiloso (sin el campo, no: SIGA-1 de `specs/archivo/sigilo.md`). */
@@ -225,6 +231,10 @@ export function serializar(actor: Actor): ActorSerializado {
 	}
 	if (actor.chunksDescubiertos.size > 0) {
 		datos.chunksDescubiertos = [...actor.chunksDescubiertos];
+	}
+	const enciclopedia = serializarEnciclopedia(actor);
+	if (enciclopedia) {
+		datos.enciclopedia = enciclopedia;
 	}
 	if (actor.mana !== undefined && Mana.actual(actor) < Mana.maximo(actor)) {
 		datos.mana = Mana.actual(actor);
@@ -367,6 +377,9 @@ export function deserializar(datos: ActorSerializado): Actor {
 	if (datos.chunksDescubiertos) {
 		actor.chunksDescubiertos = new Set(datos.chunksDescubiertos);
 	}
+	if (datos.enciclopedia) {
+		actor.enciclopedia = deserializarEnciclopedia(datos.enciclopedia, datos.idInstancia);
+	}
 	if (datos.mana !== undefined) {
 		actor.mana = datos.mana;
 	}
@@ -391,6 +404,41 @@ export function deserializar(datos: ActorSerializado): Actor {
 	// Si lleva una luz encendida, ilumina (LUZ-2 de `specs/archivo/luz-y-fuego.md`).
 	registrarPortador(actor);
 	return actor;
+}
+
+/** La enciclopedia, solo con las categorías que tienen algo; sin ninguna, `undefined`. */
+function serializarEnciclopedia(actor: Actor): ActorSerializado['enciclopedia'] {
+	if (!actor.enciclopedia) return undefined;
+	const conAlgo = CATEGORIAS_DE_LA_ENCICLOPEDIA.filter((categoria) => actor.enciclopedia[categoria].size > 0);
+	if (conAlgo.length === 0) return undefined;
+	return Object.fromEntries(conAlgo.map((categoria) => [categoria, [...actor.enciclopedia[categoria]]]));
+}
+
+/**
+ * Reconstruye la enciclopedia. Un id que ya no existe en los datos (pueden cambiar entre versiones) se ignora con un aviso,
+ * y la carga sigue (ENCC-5).
+ */
+function deserializarEnciclopedia(datos: NonNullable<ActorSerializado['enciclopedia']>, idActor: number): ReturnType<typeof enciclopediaVacia> {
+	const enciclopedia = enciclopediaVacia();
+	CATEGORIAS_DE_LA_ENCICLOPEDIA.forEach((categoria) => {
+		(datos[categoria] ?? []).forEach((id) => {
+			if (existeEnLaEnciclopedia(categoria, id)) {
+				enciclopedia[categoria].add(id);
+			} else {
+				console.warn(`La enciclopedia del actor ${ idActor } tiene ${ id } en ${ categoria }, que ya no existe: se ignora`);
+			}
+		});
+	});
+	return enciclopedia;
+}
+
+function existeEnLaEnciclopedia(categoria: CategoriaDeLaEnciclopedia, id: string): boolean {
+	if (categoria === 'efectos') return RegistroDeEfectos.existe(id);
+	if (!Definiciones.existe(id)) return false;
+	const tipo = Definiciones.obtener(id).tipo;
+	if (categoria === 'criaturas') return tipo === Tipo.ACTOR;
+	if (categoria === 'items') return tipo === Tipo.ITEM;
+	return tipo === Tipo.TERRENO || tipo === Tipo.FEATURE;
 }
 
 /**

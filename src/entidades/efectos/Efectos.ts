@@ -6,6 +6,7 @@ import Morir from '../acciones/Morir';
 import { salvarAlInvulnerable } from '../debug/interruptores';
 import type Entidad from '../Entidad';
 import { Stats } from '../stats/stats';
+import { anotar } from '../enciclopedia/conocimiento';
 import { efectosConcedidos } from './concedidos';
 import { actualizarPortador } from './luzDeEfectos';
 import { RegistroDeEfectos } from './RegistroDeEfectos';
@@ -89,6 +90,8 @@ export const Efectos = {
  */
 function aplicarSinAvisar(entidad: Entidad, id: string): { activo: EfectoActivo, renovado: boolean } {
 	const efecto = Efectos.obtener(id);
+	// El jugador lo anota en la enciclopedia aunque dure menos que un turno (ENCC-3 de `specs/archivo/ayuda-en-el-juego.md`).
+	anotar(entidad, 'efectos', id);
 	const duracion = efecto.duracion === undefined ? undefined : efecto.duracion * MS_POR_SEGUNDO;
 	const existente = Efectos.activos(entidad).find((activo) => activo.id === id);
 	if (existente) {

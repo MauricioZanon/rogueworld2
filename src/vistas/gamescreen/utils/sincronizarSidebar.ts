@@ -14,6 +14,7 @@ import { monturaParaElSidebar } from './describirMontura';
 import { sigiloParaElSidebar } from './describirSigilo';
 import { describirParaElJugador } from './describirTile';
 import { zonaParaElSidebar } from './describirZona';
+import { Consejos } from './consejos';
 
 /**
  * El bioma de la zona del jugador (BIOI-1 de `specs/archivo/biomas.md`) y la locación en la que está (LOCI-2 de
@@ -67,6 +68,8 @@ export function sincronizarSidebar(): void {
 	if (momento !== estado.momentoDelDia) {
 		estado.setMomentoDelDia(momento);
 	}
+	// Al empezar cada turno del jugador, un consejo de primera vez, si hay (CONS-3 de `specs/archivo/ayuda-en-el-juego.md`).
+	Consejos.revisar(player);
 	if (EventManager.partidaTerminada() !== estado.partidaTerminada) {
 		estado.setPartidaTerminada(EventManager.partidaTerminada());
 	}

@@ -12,6 +12,7 @@ import { Opcion } from '../../componentes/ListaDeOpciones';
 import { describirParaElJugador } from '../utils/describirTile';
 import { PARTIDA_TERMINADA, alternarSigilo, avisar, caminarHasta, intentar, mirar } from './accionesDelJugador';
 import { abrirContenedores } from './controlContenedores';
+import { IdBuscar, abrirEnciclopedia, esOpcionParaBuscar, objetivoDeLaOpcion, opcionesParaBuscar } from './controlEnciclopedia';
 import { abrirInventario } from './controlInventario';
 import { IdComando, teclaVisible, teclasDe } from './teclas';
 
@@ -22,9 +23,10 @@ import { IdComando, teclaVisible, teclasDe } from './teclas';
 
 /**
  * Lo que se puede elegir en el menú: una acción de la lógica o `recogerParte`, que no es una acción: abre el selector
- * de cantidad para recoger parte de una pila (PILI-4 de `specs/archivo/pilas-de-items.md`).
+ * de cantidad para recoger parte de una pila (PILI-4 de `specs/archivo/pilas-de-items.md`); o buscar algo del tile en la
+ * enciclopedia (`buscar:<categoria>:<id>`, ENCV-5 de `specs/archivo/ayuda-en-el-juego.md`).
  */
-export type IdOpcionDelMenu = IdAccion | 'recogerParte' | 'elegirQueRecoger';
+export type IdOpcionDelMenu = IdAccion | 'recogerParte' | 'elegirQueRecoger' | IdBuscar;
 
 /**
  * El comando que hace lo mismo que cada acción, para mostrar su tecla en el menú. Atacar, abrir y caminar no tienen:
@@ -105,12 +107,18 @@ export function tituloDelMenu(posicion: PosicionLocal): string {
 /**
  * Las opciones del menú, en el orden de `accionesPosibles`. Con la partida terminada, todas deshabilitadas (MOUSE-4).
  * El id de cada opción es el de su acción. Si se puede recoger una pila de la que le entra más de una unidad, después
- * de recoger va `recogerParte`.
+ * de recoger va `recogerParte`. Al final, sin tecla propia y también con la partida terminada, `Look up …` por cada cosa
+ * del tile, si lo ve (ENCV-5 de `specs/archivo/ayuda-en-el-juego.md`).
  */
 export function opcionesDelMenu(posicion: PosicionLocal): Opcion[] {
+	const tile = Mapa.obtenerTile(posicion);
+	return [...opcionesDeAcciones(tile), ...opcionesParaBuscar(tile)];
+}
+
+function opcionesDeAcciones(tile: Tile): Opcion[] {
 	const { player } = useStore.getState();
 	const terminada = EventManager.partidaTerminada();
-	const tile = Mapa.obtenerTile(posicion);
+	const posicion = tile.posicion;
 	return accionesPosibles(player, tile).flatMap((accion) => {
 		const comando = COMANDO_DE_ACCION[accion.id];
 		const opcion: Opcion = {
@@ -141,6 +149,10 @@ export function opcionesDelMenu(posicion: PosicionLocal): Opcion[] {
  */
 export function elegirDelMenu(posicion: PosicionLocal, id: IdOpcionDelMenu): void {
 	cerrarMenuContextual();
+	if (esOpcionParaBuscar(id)) {
+		abrirEnciclopedia(objetivoDeLaOpcion(id));
+		return;
+	}
 	if (id === 'mirar') {
 		if (!EventManager.partidaTerminada()) mirar(posicion);
 		return;

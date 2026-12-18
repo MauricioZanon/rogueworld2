@@ -10,6 +10,8 @@ type Props = {
 	opciones: OpcionFiltrable[];
 	alElegir: (opcion: OpcionFiltrable) => void;
 	detalleAlLado?: boolean;
+	/** La opción resaltada al montarse, sin filtro (con uno, la primera de las que quedan). */
+	inicial?: number;
 };
 
 /** Sin mayúsculas ni tildes: `Espadá` y `ESPADA` son `espada`. */
@@ -32,7 +34,7 @@ export function filtrarOpciones<T extends OpcionFiltrable>(opciones: T[], buscad
  * mientras se escribe, y Retroceso borra. Las flechas y Enter siguen moviendo y eligiendo, así que las opciones no tienen
  * letras. Para las listas largas del menú de debug (items, actores, efectos).
  */
-export default function ListaFiltrable({ etiqueta, opciones, alElegir, detalleAlLado }: Props): React.JSX.Element {
+export default function ListaFiltrable({ etiqueta, opciones, alElegir, detalleAlLado, inicial = 0 }: Props): React.JSX.Element {
 
 	const [buscado, setBuscado] = useState('');
 	const filtradas = filtrarOpciones(opciones, buscado);
@@ -57,7 +59,7 @@ export default function ListaFiltrable({ etiqueta, opciones, alElegir, detalleAl
 				<span className="crafteo-ayuda">{ buscado ? ' (Backspace deletes)' : ' type to filter' }</span>
 			</div>
 			{ filtradas.length > 0
-				? <ListaDeOpciones key={ buscado } etiqueta={ etiqueta } opciones={ filtradas } alElegir={ alElegir } detalleAlLado={ detalleAlLado } />
+				? <ListaDeOpciones key={ buscado } etiqueta={ etiqueta } opciones={ filtradas } alElegir={ alElegir } detalleAlLado={ detalleAlLado } inicial={ buscado ? 0 : inicial } />
 				: <div className="lista-motivo">Nothing matches.</div> }
 		</div>
 	);

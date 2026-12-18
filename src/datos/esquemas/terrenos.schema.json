@@ -72,6 +72,10 @@
 							]
 						}
 					},
+					"descripcion": {
+						"type": "string",
+						"pattern": "\\S"
+					},
 					"tipo": {
 						"type": "string",
 						"const": "TERRENO"
@@ -637,6 +641,10 @@
 							]
 						}
 					},
+					"descripcion": {
+						"type": "string",
+						"pattern": "\\S"
+					},
 					"tipo": {
 						"type": "string",
 						"const": "TERRENO"
@@ -1169,6 +1177,10 @@
 								"ESTRECHO"
 							]
 						}
+					},
+					"descripcion": {
+						"type": "string",
+						"pattern": "\\S"
 					},
 					"tipo": {
 						"type": "string",

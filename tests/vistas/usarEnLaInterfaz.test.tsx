@@ -173,7 +173,7 @@ describe('la acción de uso en el inventario (USOI-3, USOI-5)', () => {
 
 		fireEvent.click(opcionDelItem(/healing potion/));
 		const acciones = within(screen.getByRole('listbox', { name: 'Actions' })).getAllByRole('option');
-		expect(acciones.map((accion) => accion.textContent)).toEqual([expect.stringMatching(/^Drink.*E/), expect.stringMatching(/^Throw.*t/), expect.stringMatching(/^Drop/)]);
+		expect(acciones.map((accion) => accion.textContent)).toEqual([expect.stringMatching(/^Drink.*E/), expect.stringMatching(/^Throw.*t/), expect.stringMatching(/^Drop/), expect.stringMatching(/^Look up/)]);
 		fireEvent.click(acciones[0]);
 
 		expect(jugador.statsComp.salud.actual).toBe(50);

@@ -76,7 +76,7 @@ export function tiempoDeEstudio(hechizo: DatosHechizo): number {
 }
 
 /** Cuánto tarda el actor en leer el item, en ms (LEE-2, LEH-4): su `tiempo` (o el de estudio del pergamino) dividido por el `aprendizaje`. */
-export function duracionDeLectura(actor: Entidad, item: Item): number {
+export function duracionDeLectura(actor: Entidad, item: Pick<Entidad, 'lecturaComp' | 'pergaminoComp'>): number {
 	const segundos = item.lecturaComp?.tiempo ?? tiempoDeEstudio(RegistroDeHechizos.obtener(item.pergaminoComp.hechizo));
 	return Math.round(segundos * MS_POR_SEGUNDO * 100 / Stats.valor(actor, 'aprendizaje'));
 }

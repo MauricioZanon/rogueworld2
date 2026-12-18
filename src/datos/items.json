@@ -6,6 +6,7 @@
 		"nombreComp": {
 			"nombre": "corpse"
 		},
+		"descripcion": "A dead body.",
 		"renderComp": {
 			"simbolo": "%",
 			"colorSimbolo": "#a05050"
@@ -492,6 +493,7 @@
 			"nombre": "bone",
 			"plural": "bones"
 		},
+		"descripcion": "A bone. Good for arrowheads.",
 		"renderComp": {
 			"simbolo": "-",
 			"colorSimbolo": "#e3dcc2"
@@ -676,6 +678,7 @@
 			"nombre": "arrow",
 			"plural": "arrows"
 		},
+		"descripcion": "Ammunition for a bow.",
 		"renderComp": {
 			"simbolo": "|",
 			"colorSimbolo": "#c8b48a"
@@ -691,6 +694,7 @@
 			"nombre": "coin",
 			"plural": "coins"
 		},
+		"descripcion": "Money. Merchants and teachers take it.",
 		"renderComp": {
 			"simbolo": "$",
 			"colorSimbolo": "#f2c94c"
@@ -706,6 +710,7 @@
 			"nombre": "stone",
 			"plural": "stones"
 		},
+		"descripcion": "A fist-sized stone. Throw it, or use it to make tools.",
 		"renderComp": {
 			"simbolo": "*",
 			"colorSimbolo": "#9a9a9a"
@@ -809,6 +814,7 @@
 			"nombre": "flask of lamp oil",
 			"plural": "flasks of lamp oil"
 		},
+		"descripcion": "Oil to refill a lantern.",
 		"renderComp": {
 			"simbolo": "!",
 			"colorSimbolo": "#d9c25a"
@@ -823,6 +829,7 @@
 		"nombreComp": {
 			"nombre": "tinderbox"
 		},
+		"descripcion": "Flint and steel for lighting fires.",
 		"renderComp": {
 			"simbolo": "(",
 			"colorSimbolo": "#9c9c9c"
@@ -887,6 +894,7 @@
 		"nombreComp": {
 			"nombre": "mausoleum key"
 		},
+		"descripcion": "An old key that opens a mausoleum.",
 		"renderComp": {
 			"simbolo": "-",
 			"colorSimbolo": "#e0c070"
@@ -899,6 +907,7 @@
 		"nombreComp": {
 			"nombre": "iron key"
 		},
+		"descripcion": "An iron key. It opens a lock somewhere.",
 		"renderComp": {
 			"simbolo": "-",
 			"colorSimbolo": "#b5bcc4"
@@ -953,6 +962,7 @@
 			"nombre": "log",
 			"plural": "logs"
 		},
+		"descripcion": "A heavy log, for building and burning.",
 		"renderComp": {
 			"simbolo": "=",
 			"colorSimbolo": "#8b5a2b"
@@ -968,6 +978,7 @@
 			"nombre": "branch",
 			"plural": "branches"
 		},
+		"descripcion": "A sturdy branch, for tools, torches and fires.",
 		"renderComp": {
 			"simbolo": "λ",
 			"colorSimbolo": "#a0703c"
@@ -982,6 +993,7 @@
 			"nombre": "plant fiber",
 			"plural": "plant fibers"
 		},
+		"descripcion": "Tough strands of plant fiber, for rope, bandages and sacks.",
 		"renderComp": {
 			"simbolo": "~",
 			"colorSimbolo": "#9cc46a"
@@ -996,6 +1008,7 @@
 			"nombre": "chunk of iron ore",
 			"plural": "chunks of iron ore"
 		},
+		"descripcion": "Rock with iron in it. Smelt it in a furnace to get iron.",
 		"renderComp": {
 			"simbolo": "*",
 			"colorSimbolo": "#b0715a"
@@ -1338,6 +1351,7 @@
 			"nombre": "hide",
 			"plural": "hides"
 		},
+		"descripcion": "An animal skin, for leather armor, bags and bedding.",
 		"renderComp": {
 			"simbolo": "~",
 			"colorSimbolo": "#a0703c"
@@ -1478,6 +1492,7 @@
 			"nombre": "fletcher's handbook",
 			"plural": "fletcher's handbooks"
 		},
+		"descripcion": "A handbook on making bows and arrows.",
 		"renderComp": {
 			"simbolo": "?",
 			"colorSimbolo": "#a0703c"
@@ -1499,6 +1514,7 @@
 			"nombre": "herbal",
 			"plural": "herbals"
 		},
+		"descripcion": "A book about healing herbs and remedies.",
 		"renderComp": {
 			"simbolo": "?",
 			"colorSimbolo": "#6fa05a"
@@ -1519,6 +1535,7 @@
 			"nombre": "leather armor pattern",
 			"plural": "leather armor patterns"
 		},
+		"descripcion": "Drawings that show how to make leather armor.",
 		"renderComp": {
 			"simbolo": "?",
 			"colorSimbolo": "#c8b48c"
@@ -1540,6 +1557,7 @@
 			"nombre": "tome of the elements",
 			"plural": "tomes of the elements"
 		},
+		"descripcion": "A spellbook about fire, frost and the forces of nature.",
 		"renderComp": {
 			"simbolo": "?",
 			"colorSimbolo": "#e0703c"
@@ -1564,6 +1582,7 @@
 			"nombre": "book of the mind",
 			"plural": "books of the mind"
 		},
+		"descripcion": "A spellbook about magic of the mind.",
 		"renderComp": {
 			"simbolo": "?",
 			"colorSimbolo": "#8fa0e0"
@@ -1586,6 +1605,7 @@
 			"nombre": "book of stone",
 			"plural": "books of stone"
 		},
+		"descripcion": "A spellbook about shaping earth and stone.",
 		"renderComp": {
 			"simbolo": "?",
 			"colorSimbolo": "#b09870"
@@ -1609,6 +1629,7 @@
 			"nombre": "black grimoire",
 			"plural": "black grimoires"
 		},
+		"descripcion": "A book of dark spells, bound in black leather.",
 		"renderComp": {
 			"simbolo": "?",
 			"colorSimbolo": "#704a90"
@@ -1679,6 +1700,7 @@
 			"nombre": "iron ingot",
 			"plural": "iron ingots"
 		},
+		"descripcion": "A bar of iron, ready to forge at an anvil.",
 		"renderComp": {
 			"simbolo": "=",
 			"colorSimbolo": "#c0c4cc"
@@ -1694,6 +1716,7 @@
 			"nombre": "nail",
 			"plural": "nails"
 		},
+		"descripcion": "Iron nails for building.",
 		"renderComp": {
 			"simbolo": ",",
 			"colorSimbolo": "#a9adb3"
@@ -1938,6 +1961,7 @@
 		"nombreComp": {
 			"nombre": "ring of the depths"
 		},
+		"descripcion": "A ring of blue stone, cold as deep water.",
 		"renderComp": {
 			"simbolo": "=",
 			"colorSimbolo": "#4fa8d8"
@@ -1997,6 +2021,7 @@
 		"nombreComp": {
 			"nombre": "arcane amulet"
 		},
+		"descripcion": "An amulet humming with magic.",
 		"renderComp": {
 			"simbolo": "\"",
 			"colorSimbolo": "#a070ff"
@@ -2025,6 +2050,7 @@
 		"nombreComp": {
 			"nombre": "owl amulet"
 		},
+		"descripcion": "An amulet shaped like an owl.",
 		"renderComp": {
 			"simbolo": "\"",
 			"colorSimbolo": "#d8c890"
@@ -2048,6 +2074,7 @@
 		"nombreComp": {
 			"nombre": "amulet of warmth"
 		},
+		"descripcion": "An amulet that is always warm to the touch.",
 		"renderComp": {
 			"simbolo": "\"",
 			"colorSimbolo": "#ff9040"
@@ -2254,6 +2281,7 @@
 			"nombre": "glowcap",
 			"plural": "glowcaps"
 		},
+		"descripcion": "A glowing mushroom, used in potions.",
 		"renderComp": {
 			"simbolo": "%",
 			"colorSimbolo": "#7fe0d0"
@@ -2270,6 +2298,7 @@
 			"nombre": "bitterroot",
 			"plural": "bitterroots"
 		},
+		"descripcion": "A bitter root, used in remedies.",
 		"renderComp": {
 			"simbolo": "%",
 			"colorSimbolo": "#a07850"
@@ -2286,6 +2315,7 @@
 			"nombre": "strand of waterweed",
 			"plural": "strands of waterweed"
 		},
+		"descripcion": "A strand of weed from the water, used in potions.",
 		"renderComp": {
 			"simbolo": "%",
 			"colorSimbolo": "#4f9f6f"
@@ -2302,6 +2332,7 @@
 			"nombre": "frostbloom",
 			"plural": "frostblooms"
 		},
+		"descripcion": "A pale flower from cold places, used in potions.",
 		"renderComp": {
 			"simbolo": "%",
 			"colorSimbolo": "#cfefff"
@@ -2354,6 +2385,7 @@
 			"nombre": "alchemist's notes",
 			"plural": "sets of alchemist's notes"
 		},
+		"descripcion": "Notes on brewing potions.",
 		"renderComp": {
 			"simbolo": "?",
 			"colorSimbolo": "#c0e080"

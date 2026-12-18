@@ -11,6 +11,7 @@ import { abrirInventario } from './controlInventario';
 import { abrirHechizos, lanzarDeLaBarra } from './lanzar';
 import { interactuarCerca } from './menuContextual';
 import { abrirDebug } from './controlDebug';
+import { abrirEnciclopedia } from './controlEnciclopedia';
 import { DIRECCION_DE_COMANDO, IDS_COMANDOS, IdComando, comandoDisponible } from './teclas';
 
 export type GrupoDeComandos = 'Movement' | 'Actions' | 'Interface' | 'Debug';
@@ -82,6 +83,8 @@ export const COMANDOS: Readonly<Record<IdComando, Comando>> = {
 	personaje: { id: 'personaje', nombre: 'Character', grupo: 'Interface', ejecutar: () => abrirVentana({ tipo: 'personaje' }) },
 	// El mapa del mundo (MAPI-1 de `specs/archivo/mapa-del-mundo.md`): se abre también con la partida terminada (solo mira).
 	mapa: { id: 'mapa', nombre: 'Map', grupo: 'Interface', ejecutar: () => abrirVentana({ tipo: 'mapa' }) },
+	// La enciclopedia (ENCV-3 de `specs/archivo/ayuda-en-el-juego.md`): también con la partida terminada (solo muestra).
+	enciclopedia: { id: 'enciclopedia', nombre: 'Encyclopedia', grupo: 'Interface', ejecutar: () => abrirEnciclopedia() },
 	mirar: { id: 'mirar', nombre: 'Look', grupo: 'Interface', ejecutar: mirarDesdeElJugador },
 	acciones: { id: 'acciones', nombre: 'Actions', grupo: 'Interface', ejecutar: () => abrirVentana({ tipo: 'acciones' }) },
 	ayuda: { id: 'ayuda', nombre: 'Help', grupo: 'Interface', ejecutar: () => abrirVentana({ tipo: 'ayuda' }) },

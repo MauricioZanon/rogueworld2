@@ -3,6 +3,7 @@ import {
 	esMoneda, mercanciasDe, monedasDe, motivoParaNoComerciar, motivoParaNoComprar, motivoParaNoVender, nombreDe, precioDeCompra, precioDeVenta
 } from '../../../entidades/comercio';
 import { nombreConOficio } from '../../../entidades/conversacion';
+import { anotarItems } from '../../../entidades/enciclopedia/conocimiento';
 import type Entidad from '../../../entidades/Entidad';
 import type Item from '../../../entidades/Item';
 import Mapa from '../../../mapa/Mapa';
@@ -23,14 +24,23 @@ import { turnoEnVentana } from './turnoEnVentana';
 /** Abre el comercio con el NPC en esa posición o, si no se puede, la consola dice por qué. */
 export function abrirComercio(posicion: PosicionLocal): void {
 	if (EventManager.partidaTerminada()) return;
-	const { player, setVentana } = useStore.getState();
+	const { player } = useStore.getState();
 	const mercader = Mapa.obtenerTile(posicion).actor;
 	const motivo = mercader ? motivoParaNoComerciar(player, mercader) : 'There\'s nobody there.';
 	if (motivo) {
 		useStore.getState().agregarMensajeALaConsola(MensajeConsola.aviso(motivo));
 		return;
 	}
-	setVentana({ tipo: 'comercio', ...vistaDeComercio(player, mercader) });
+	mostrar(player, mercader);
+}
+
+/**
+ * Arma la pantalla y anota en la enciclopedia lo que vende el mercader (ENCC-4 de `specs/archivo/ayuda-en-el-juego.md`): el jugador
+ * lo está viendo.
+ */
+function mostrar(jugador: Entidad, mercader: Entidad): void {
+	anotarItems(jugador, mercanciasDe(mercader));
+	useStore.getState().setVentana({ tipo: 'comercio', ...vistaDeComercio(jugador, mercader) });
 }
 
 export function cerrarComercio(): void {
@@ -49,13 +59,13 @@ function mercaderAbierto(): Entidad | null {
 }
 
 function refrescar(): void {
-	const { player, setVentana } = useStore.getState();
+	const { player } = useStore.getState();
 	const mercader = mercaderAbierto();
 	if (!mercader) {
 		cerrarComercio();
 		return;
 	}
-	setVentana({ tipo: 'comercio', ...vistaDeComercio(player, mercader) });
+	mostrar(player, mercader);
 }
 
 /** Lo que muestra la pantalla: las dos columnas con sus monedas. */

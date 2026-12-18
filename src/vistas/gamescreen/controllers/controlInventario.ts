@@ -275,6 +275,7 @@ function vistaDelInventario(jugador: Entidad, modo: Modo, objetivo?: PosicionLoc
 		items: items.flatMap((item, i) => (seMuestraEn(modo, item) ? [{
 			indice: i,
 			letra: letras[i],
+			idDefinicion: item.idDefinicion,
 			nombre: item.nombreConCantidad(),
 			simbolo: item.renderComp.simbolo,
 			color: item.renderComp.colorSimbolo,

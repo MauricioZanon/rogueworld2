@@ -1,4 +1,5 @@
 import Entidad from '../../entidades/Entidad';
+import { anotarLoVisible } from '../../entidades/enciclopedia/conocimiento';
 import { descubrirAlrededor } from '../../entidades/mapaDelMundo/descubiertos';
 import { Stats } from '../../entidades/stats/stats';
 import { VisionComp } from '../../entidades/componentes/VisionComp';
@@ -182,8 +183,11 @@ export function calcularFOV(entity: Entidad): void {
 	vc.campoVisual = campo;
 	verConLaLuz(entity, vc, origen, rango);
 	recordar(vc);
-	// El jugador descubre el mapa del mundo a su alrededor, aunque no lo vea.
-	if (entity.flags.has('JUGADOR')) descubrirAlrededor(entity);
+	// El jugador descubre el mapa del mundo a su alrededor, aunque no lo vea, y anota en la enciclopedia lo que ve.
+	if (entity.flags.has('JUGADOR')) {
+		descubrirAlrededor(entity);
+		anotarLoVisible(entity);
+	}
 }
 
 /** De lo que hay en el campo visual, lo que se ve con la luz que hay, y su brillo. */

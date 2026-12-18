@@ -219,7 +219,7 @@
 /* EFECTOS DEL JUGADOR: los perjudiciales llevan además la marca "!" en el texto */
 
 .efecto {
-    cursor: help;
+    cursor: pointer;
 }
 
 /* NECESIDADES DEL JUGADOR (hambre, sed, cansancio): el estado también va en el texto, y los graves llevan "!" */
