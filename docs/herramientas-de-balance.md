@@ -1,0 +1,65 @@
+# Herramientas de balance
+
+Spec `specs/archivo/48-herramientas-de-balance.md`. Miden qué tan difícil es pelear: una **arena** con turnos de verdad, dos **bots** que juegan por el jugador, **perfiles** del jugador por nivel del mundo, **escenarios** en locaciones, un **reporte** y unas **curvas objetivo** que defiende el CI. Todo vive en `tests/balance/`: no es parte del juego, no se ve ni se guarda.
+
+## La arena (`tests/balance/arena.ts`)
+
+- `crearArena(opciones)` reinicia la partida (`reiniciarEstadoDePartida`: el `Mapa`, el `EventManager`, el reloj y los ids) y levanta una sala de `ancho × alto` (15 × 15) de piso con paredes bajo tierra (el tile 0, 0 de la sala está en la posición global 2, 2, 1), con la luz natural fija (`luz`, por defecto 1: se ve todo). El jugador va en el medio del lado oeste y los enemigos en el este (o donde se diga, `{ id, x, y }`), todos en la cola, el jugador primero. `jugador` es un nivel (su perfil), un perfil o una función que lo crea. `salidas` abre tiles de la pared, cada uno con un pasillo recto de `LARGO_DEL_PASILLO_DE_SALIDA` tiles hacia afuera. Con `alerta` (por defecto) los enemigos ya descubrieron al jugador: es una pelea, no una prueba del sigilo. La arena devuelve `tile(x, y)`, `posicion(x, y)` y `terreno(x, y, id)` en coordenadas de la sala, para armar paredes y puertas en un test.
+- `pelear(pelea)` hace `EventManager.avanzar()` hasta el turno del jugador y ahí lo hace actuar con su bot (`accionDelJugador`; si el bot no consume el turno, espera), hasta que muere el jugador, quedan fuera de la pelea todos los enemigos (muertos o fuera de la zona: `dentro`), el jugador sale de la zona (escapa) o pasan los turnos del límite (`MAX_TURNOS_DE_ARENA`, 2000) o `TURNOS_SIN_NADA_QUE_HACER` (50) turnos en que el bot no tiene a quién atacar ni adónde ir (empate). Devuelve un `ResultadoDePelea`: `gano`, `murio`, `empate`, `escapo`, `vidaPerdida` (la que falta al terminar, en fracción de la máxima), `turnos`, `tiempo` (ms de juego), `consumibles` (cuántas veces usó cada item), `golpesRecibidos` y `partesDañadas` (vacío hasta las partes del cuerpo, 50). Los golpes y lo usado los cuenta escuchando el bus de eventos; no hay store.
+- `simular(armar, veces, semilla)` fija la semilla `semilla:n` (`semillaDePelea`) antes de armar la pelea `n`, así que cualquier pelea se reproduce suelta, y devuelve las fracciones de victorias, muertes, empates y escapes, el promedio y la mediana de la vida perdida, los turnos, el tiempo y los golpes, y los consumibles por pelea.
+- Una `Pelea` es lo que `pelear` necesita (`jugador`, `enemigos`, `bot`, `dentro`, `maxTurnos`): la arena y los escenarios la arman.
+- Cien peleas de nivel 1 contra un goblin tardan ≈ 1 s.
+
+## Los perfiles (`tests/balance/perfiles.json`, `perfiles.ts`)
+
+Un perfil por nivel del mundo (1 a 8): con qué llega a ese nivel un jugador que juega bien. Es la expectativa contra la que se balancea el contenido (no lo que da un trasfondo) y se revisa con él (64). Campos: `nivel`, `descripcion` (`Level 3: ...`, para el reporte), `personaje` (el de `personajes.json` del que parte), `raza`, `traits` y `atributos` (reemplazan a los del personaje), `skills` (el nivel de cada una), `equipo` (un id por ranura: lo que reemplaza deja de llevarlo) e `inventario` (lo que lleva además de lo de siempre). `cargarPerfiles` los valida con zod y las referencias, y un error nombra el nivel y el campo (`Perfil de nivel 3, equipo.torso: no existe el item iron_mail`). `jugadorDePerfil(nivel)` crea al jugador con `crearEntidad` y le aplica el perfil.
+
+Hoy: el 1 es el soldado sin cambios; del 2 al 4, la espada larga, la cota de malla, el escudo y skills de combate de 2 a 4, con hierbas y una poción; del 5 al 6, lo mismo con el anillo de protección (no hay acero), skills 5 y 6 y pociones; del 7 al 8, la espada de fuego y el anillo de fuerza (no hay metales mágicos), skills 7 y 8. Lo que falta lo trae el 60 y se ajusta en el 64.
+
+## Los bots (`tests/balance/BotAI.ts`)
+
+`BotAI` es un estado de IA (`AIState`) que la arena le pone al jugador en todos sus estados (`ponerBot`), con una política. Ve lo que ve el jugador (`enemigosALaVista` y los rivales de la pelea que `puedeVer`: un conejo no es enemigo, pero en la arena es el rival) y solo actúa con `Acciones`. De la vida de los rivales sabe lo que dice `describirTile` (`estadoDeSalud`: `wounded`, `badly wounded`) y `peligrosidad`.
+
+- **Temerario**: ataca al rival más cercano que ve (si tiene un arma a distancia con munición y no está al lado, dispara) o da un paso hacia él por el A\* (`siguientePaso` de `MeleeCombatAI`). Nunca usa consumibles ni huye. Cuando exista correr (49), no dejará de correr.
+- **Prudente**:
+  - con la vida en la mitad o menos o con un efecto perjudicial, usa lo que la IA elegiría (`necesitaCura` e `itemParaCurar` de `consumibles.ts`);
+  - si la peligrosidad del grupo que ve (`peligrosidadDeGrupo`) es `parejo`, `masFuerte` o `mortal` (`PELIGROS_DE_LOS_QUE_SE_ALEJA`) y nadie está a su lado, da el paso hacia el tile que ve más lejos de ellos (con uno al lado no puede romper el contacto: pelea). Si se alejó con la vida entera, no vuelve a buscarlos (`evitados`);
+  - pelea desde un paso estrecho (una puerta, un tile `ESTRECHO` o un tile con dos vecinos caminables) a `DISTANCIA_AL_PASO_ESTRECHO` (5) tiles o menos: de esos tiles y los de al lado elige el de menor **frente** (`frente`: cuántos rivales le pueden pegar a la vez, contando los vecinos a los que llegan sin pasar por otro vecino; detrás de una puerta, 1) y espera ahí;
+  - ataca primero al más herido de los que tiene al lado;
+  - si no ve a nadie, descansa hasta curarse (la regeneración es lenta: puede tardar miles de turnos).
+- Sin rivales a la vista, los dos van adonde vieron uno y, si no, a explorar: el tile recordado más cercano al lado de uno que nunca vieron (`fronteraMasCercana`). Si no tienen nada de eso, esperan y lo cuentan (`turnosSinNadaQueHacer`).
+
+## Los escenarios (`tests/balance/escenarios.ts`)
+
+`escenario(id, nivel, opciones)` arma una pelea en una locación construida por su fábrica (`FABRICAS`) con ese nivel, en un mundo de prueba (sin otras locaciones ni fauna, con el tiempo despejado), y pone al jugador en la entrada, con su perfil y una antorcha encendida bajo tierra o de noche. Los enemigos son los actores que son enemigos del jugador; los lejanos quedan dormidos, como en el juego. Se gana al matar o hacer huir a todos: salir del radio de la locación en la superficie o, bajo tierra, de los pisos de su estructura (subir la escalera); el jugador no escapa. El límite es `MAX_TURNOS_DE_ESCENARIO` (20 000).
+
+- `campamento`: el campamento de bandidos (`2 + nivel`, uno de cada tres arquero); el jugador, al sur del portón.
+- `cueva`: la cueva de goblins (`goblin_cave`), con su contenido; el jugador, al lado de la escalera de subida.
+- `cripta`: el cementerio y su cripta; el jugador, al lado de la escalera. Los esqueletos del osario están detrás de los rastrillos de la palanca: los bots no los abren, así que termina en empate.
+- `manada`: un claro de pasto de radio 15 a las 22 h, con 3 lobos más uno por nivel a 9 tiles al norte.
+
+## El reporte (`npm run balance`)
+
+`node herramientas/balance.js [--nivel N] [--enemigo id] [--peleas N] [--semilla s]` corre `tests/balance/reporte.ts` con Jest (la configuración de `jest.balance.config.js`, con otro `testMatch`; las opciones van por variables de entorno `BALANCE_*`) y escribe `.balance/reporte.md` (ignorado por git). Por cada nivel: el perfil, una tabla con cada enemigo del nivel contra el perfil con los dos bots (victorias, muertes, empates, escapes, mediana de la vida perdida y de los turnos, consumibles por pelea), otra con los grupos de 2 y 3 del enemigo típico, la tabla de las curvas (lo que pide, lo que dio y `✓` o `⚠`) y la de los escenarios (una pelea por cada 100 de las demás, al menos una). Las filas que son una curva y quedan afuera llevan `⚠`. Con 1000 peleas y todos los niveles tarda varios minutos; `--nivel 1 --peleas 50`, ≈ 30 s.
+
+Hasta los encuentros (57), los enemigos de cada nivel son una lista fija (`ENEMIGOS_POR_NIVEL` en `curvas.ts`): el primero es el típico.
+
+## Las curvas (`tests/balance/curvas.ts`, `curvas.test.ts`)
+
+Constantes con nombre (`UN_ENEMIGO_TIPICO`, `DOS_A_LA_VEZ`, `TRES_A_LA_VEZ`, `DOS_NIVELES_MAS` —en una sala con salida: escapar también vale— y `EL_JEFE`), cada una con lo que se pide a cada bot:
+
+| Pelea | Temerario | Prudente |
+|---|---|---|
+| 1 enemigo típico de nivel `N` | gana ≥ 85 %, pierde 30 a 60 % de la vida (mediana) | gana ≥ 95 % |
+| 2 a la vez | gana 40 a 70 % | gana ≥ 80 % |
+| 3 a la vez | gana ≤ 15 % | gana ≥ 50 % |
+| 1 enemigo de nivel `N + 2` | gana ≤ 20 % | gana o escapa ≥ 70 % |
+| el jefe de nivel `N` (61) | gana ≤ 10 % | gana ≥ 40 % |
+
+`curvas.test.ts` corre cada una con `PELEAS_DE_LAS_CURVAS` (100) peleas y `TOLERANCIA_DE_LAS_CURVAS` (10 puntos). Las que el contenido no puede pelear todavía (no hay enemigo típico del nivel, del nivel `N + 2` o jefe) son `test.todo` con lo que falta, y las que el contenido de hoy no cumple están en `CURVAS_PENDIENTES` (también `test.todo`, con lo que dan): el 64 las ajusta y vacía la lista. Van en el proyecto `balance` de Jest (`jest.balance.config.js`, `npm run test:balance`, ≈ 1 min), que corre en el CI pero no con `npm test` (`jest.config.js` lo ignora). Un test cambia los datos (el doble de daño del oso, con `spyOn` sobre `EntidadRepository.obtenerDefiniciones` y `Definiciones.recargar`) y comprueba que la curva del temerario contra dos osos de nivel 3 falla.
+
+**Diciembre 2026**: se cumplen todas las del nivel 3 (el oso) y las del prudente en los niveles 1 y 2. En los niveles 1 y 2 el temerario gana todo (el soldado pierde un 2 % de la vida contra un goblin y le gana a tres); en el 4, los nigromantes son demasiado. El soldado mata de un crítico al goblin, al esqueleto y al bandido.
+
+## `tests/entidades/balance.test.ts`
+
+Los tests de balance de antes (los monstruos, los animales, las razas, los traits y los personajes armados) pelean en la arena con el temerario, 100 veces: los duelos con el perfil de nivel 1 y lo demás con el jugador base (sin arma ni trasfondo) y sus opciones. Con turnos de verdad, contra tres goblins el jugador base gana el 92 % (con el bucle simplificado del 09, el 62 %): los goblins huyen con poca vida y llegan de a uno.

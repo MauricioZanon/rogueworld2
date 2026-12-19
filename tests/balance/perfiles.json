@@ -1,0 +1,114 @@
+[
+	{
+		"nivel": 1,
+		"descripcion": "Level 1: the recommended soldier, just created: short sword, leather armor and three bandages.",
+		"personaje": "soldier"
+	},
+	{
+		"nivel": 2,
+		"descripcion": "Level 2: a long sword and chain mail, a few days of fighting goblins and bandits.",
+		"personaje": "soldier",
+		"skills": { "long_blades": 2, "dodge": 2 },
+		"equipo": { "manoPrincipal": "long_sword", "torso": "chain_mail", "cabeza": "leather_cap" },
+		"inventario": [{ "id": "healing_herb", "cantidad": 2 }]
+	},
+	{
+		"nivel": 3,
+		"descripcion": "Level 3: iron weapon, chain mail and a shield, a few days of hunting and smithing.",
+		"personaje": "soldier",
+		"skills": { "long_blades": 3, "dodge": 3, "shields": 3 },
+		"equipo": {
+			"manoPrincipal": "long_sword",
+			"manoSecundaria": "wooden_shield",
+			"torso": "chain_mail",
+			"cabeza": "leather_cap",
+			"piernas": "leather_trousers",
+			"pies": "leather_boots"
+		},
+		"inventario": [{ "id": "healing_herb", "cantidad": 3 }]
+	},
+	{
+		"nivel": 4,
+		"descripcion": "Level 4: the full iron kit, seasoned in combat, with a healing potion for emergencies.",
+		"personaje": "soldier",
+		"atributos": { "STR": 3, "CON": 2 },
+		"skills": { "long_blades": 4, "dodge": 4, "shields": 4 },
+		"equipo": {
+			"manoPrincipal": "long_sword",
+			"manoSecundaria": "wooden_shield",
+			"torso": "chain_mail",
+			"cabeza": "leather_cap",
+			"piernas": "leather_trousers",
+			"pies": "leather_boots"
+		},
+		"inventario": [{ "id": "healing_herb", "cantidad": 3 }, "healing_potion"]
+	},
+	{
+		"nivel": 5,
+		"descripcion": "Level 5: steel and potions (until there is steel, iron and a ring of protection).",
+		"personaje": "soldier",
+		"atributos": { "STR": 3, "CON": 3 },
+		"skills": { "long_blades": 5, "dodge": 5, "shields": 5 },
+		"equipo": {
+			"manoPrincipal": "long_sword",
+			"manoSecundaria": "wooden_shield",
+			"torso": "chain_mail",
+			"cabeza": "leather_cap",
+			"piernas": "leather_trousers",
+			"pies": "leather_boots",
+			"anillo": "ring_of_protection"
+		},
+		"inventario": [{ "id": "healing_herb", "cantidad": 3 }, "healing_potion", "healing_potion", "antidote"]
+	},
+	{
+		"nivel": 6,
+		"descripcion": "Level 6: steel, potions and the skills of a veteran (until there is steel, iron and a ring of protection).",
+		"personaje": "soldier",
+		"atributos": { "STR": 4, "CON": 3 },
+		"skills": { "long_blades": 6, "dodge": 6, "shields": 6 },
+		"equipo": {
+			"manoPrincipal": "long_sword",
+			"manoSecundaria": "wooden_shield",
+			"torso": "chain_mail",
+			"cabeza": "leather_cap",
+			"piernas": "leather_trousers",
+			"pies": "leather_boots",
+			"anillo": "ring_of_protection"
+		},
+		"inventario": [{ "id": "healing_herb", "cantidad": 3 }, "healing_potion", "healing_potion", "healing_potion", "antidote"]
+	},
+	{
+		"nivel": 7,
+		"descripcion": "Level 7: magic metals (until there are, the flame sword and a ring of strength).",
+		"personaje": "soldier",
+		"atributos": { "STR": 4, "CON": 4 },
+		"skills": { "long_blades": 7, "dodge": 7, "shields": 7 },
+		"equipo": {
+			"manoPrincipal": "flame_sword",
+			"manoSecundaria": "wooden_shield",
+			"torso": "chain_mail",
+			"cabeza": "leather_cap",
+			"piernas": "leather_trousers",
+			"pies": "leather_boots",
+			"anillo": "ring_of_strength"
+		},
+		"inventario": [{ "id": "healing_herb", "cantidad": 3 }, "healing_potion", "healing_potion", "healing_potion", "antidote"]
+	},
+	{
+		"nivel": 8,
+		"descripcion": "Level 8: magic metals and a master's skills (until there are, the flame sword and a ring of strength).",
+		"personaje": "soldier",
+		"atributos": { "STR": 5, "CON": 5 },
+		"skills": { "long_blades": 8, "dodge": 8, "shields": 8 },
+		"equipo": {
+			"manoPrincipal": "flame_sword",
+			"manoSecundaria": "wooden_shield",
+			"torso": "chain_mail",
+			"cabeza": "leather_cap",
+			"piernas": "leather_trousers",
+			"pies": "leather_boots",
+			"anillo": "ring_of_strength"
+		},
+		"inventario": [{ "id": "healing_herb", "cantidad": 3 }, "healing_potion", "healing_potion", "healing_potion", "healing_potion", "antidote"]
+	}
+]

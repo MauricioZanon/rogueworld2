@@ -128,8 +128,11 @@ function describirActor(actor: Entidad, jugador?: Entidad): string {
 	return estados.length ? `${ titulo } (${ estados.join(', ') })` : titulo;
 }
 
-/** Sin estado si está ileso; `herido` mientras le quede más de la mitad de la salud y `malherido` después. */
-function estadoDeSalud(actor: Entidad): string | null {
+/**
+ * Sin estado si está ileso; `herido` mientras le quede más de la mitad de la salud y `malherido` después. Es todo lo que el
+ * jugador sabe de la vida de otro actor (también los bots de los tests de balance).
+ */
+export function estadoDeSalud(actor: Entidad): string | null {
 	const salud = actor.statsComp?.salud;
 	if (!salud) return null;
 	const maxima = Stats.valor(actor, 'saludMaxima');

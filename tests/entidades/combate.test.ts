@@ -3,7 +3,7 @@ import Acciones from '../../src/entidades/acciones/Acciones';
 import Actor from '../../src/entidades/Actor';
 import { dadosFijos as dados } from '../dadosFijos';
 import {
-	Dados, chanceDeAcertar, chanceDeCritico, dañoEsperado, peligrosidad, rangoDeDaño, resolverAtaque
+	Dados, PELIGROSIDADES, chanceDeAcertar, chanceDeCritico, dañoEsperado, peligrosidad, peligrosidadDeGrupo, rangoDeDaño, resolverAtaque
 } from '../../src/entidades/combate';
 import EntidadFactory from '../../src/entidades/EntidadFactory';
 import { Stats } from '../../src/entidades/stats/stats';
@@ -198,6 +198,34 @@ describe('peligrosidad (PEL-1)', () => {
 		peligrosidad(goblin, jugador);
 
 		expect(RNG.obtenerEstado()).toEqual(antes);
+	});
+
+});
+
+describe('la peligrosidad de un grupo (HBB-3 de specs/archivo/48-herramientas-de-balance.md)', () => {
+
+	const orden = (peligro: string): number => PELIGROSIDADES.indexOf(peligro as typeof PELIGROSIDADES[number]);
+
+	test('un grupo de uno | es la peligrosidad de ese actor', () => {
+		expect(peligrosidadDeGrupo([goblin], jugador)).toBe(peligrosidad(goblin, jugador));
+	});
+
+	test('más goblins a la vez | nunca son menos peligrosos, y con muchos el grupo es más peligroso que uno', () => {
+		const goblins = [goblin, ...Array.from({ length: 5 }, () => EntidadFactory.crearEntidad('goblin'))];
+		const peligros = [1, 2, 3, 6].map((cuantos) => orden(peligrosidadDeGrupo(goblins.slice(0, cuantos), jugador)));
+
+		peligros.slice(1).forEach((peligro, indice) => expect(peligro).toBeGreaterThanOrEqual(peligros[indice]));
+		expect(peligros[3]).toBeGreaterThan(peligros[0]);
+	});
+
+	test('nadie le puede hacer daño | inofensivo; uno al que no le puede hacer daño | mortal', () => {
+		const otro = EntidadFactory.crearEntidad('goblin');
+		Stats.agregarModificador(jugador, mod('armadura', 50));
+		expect(peligrosidadDeGrupo([goblin, otro], jugador)).toBe('inofensivo');
+
+		Stats.quitarModificadores(jugador, 'test');
+		Stats.agregarModificador(otro, mod('armadura', 50));
+		expect(peligrosidadDeGrupo([goblin, otro], jugador)).toBe('mortal');
 	});
 
 });

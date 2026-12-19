@@ -253,6 +253,30 @@ export function peligrosidad(actor: Entidad, jugador: Entidad): Peligrosidad {
 	if (delActor === Infinity) return 'inofensivo';
 	const delJugador = turnosParaMatar(jugador, actor);
 	if (delJugador === Infinity) return 'mortal';
-	const razon = delJugador / delActor;
+	return peligrosidadDeLaRazon(delJugador / delActor);
+}
+
+function peligrosidadDeLaRazon(razon: number): Peligrosidad {
 	return TOPES_DE_PELIGROSIDAD.find(([tope]) => razon < tope)?.[1] ?? 'mortal';
+}
+
+/**
+ * Qué tan peligrosos son varios actores a la vez para el jugador (HBB-3 de `specs/archivo/48-herramientas-de-balance.md`), con
+ * valores esperados: el jugador los mata de a uno, en ese orden, mientras le pegan todos los que siguen vivos. La razón es la vida
+ * que perdería por la que tiene; con un solo actor, la misma que `peligrosidad`.
+ */
+export function peligrosidadDeGrupo(actores: readonly Entidad[], jugador: Entidad): Peligrosidad {
+	if (actores.length === 1) return peligrosidad(actores[0], jugador);
+	const dañosDelGrupo = actores.map((actor) => dañoEsperado(actor, jugador));
+	if (dañosDelGrupo.every((daño) => daño <= 0)) return 'inofensivo';
+	const vida = Math.max(0, jugador.statsComp?.salud?.actual ?? 0);
+	if (vida <= 0) return 'mortal';
+	let dañoRecibido = 0;
+	for (let i = 0; i < actores.length; i++) {
+		const turnos = turnosParaMatar(jugador, actores[i]);
+		if (turnos === Infinity) return 'mortal';
+		const dañoDeLosVivos = dañosDelGrupo.slice(i).reduce((total, daño) => total + daño, 0);
+		dañoRecibido += turnos * dañoDeLosVivos;
+	}
+	return peligrosidadDeLaRazon(dañoRecibido / vida);
 }

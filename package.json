@@ -10,6 +10,8 @@
 		"electron:serve": "wait-on http-get://localhost:4000/ && npm run dev:electron",
 		"start:electron": "electron .",
 		"test": "jest",
+		"test:balance": "jest --config jest.balance.config.js",
+		"balance": "node herramientas/balance.js",
 		"esquemas": "cross-env ESCRIBIR_ESQUEMAS=1 jest tests/datos/esquemasJson.test.ts",
 		"typecheck": "tsc --noEmit",
 		"jugar": "node herramientas/jugar.js",

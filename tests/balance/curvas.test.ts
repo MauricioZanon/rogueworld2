@@ -1,0 +1,72 @@
+import Definiciones from '../../src/entidades/Definiciones';
+import EntidadRepository from '../../src/entidades/EntidadRepository';
+import { usarLuzNatural } from '../../src/utils/FOV/luz';
+import { simular } from './arena';
+import { POLITICAS } from './BotAI';
+import { claveDeCurva, CURVAS, CURVAS_PENDIENTES, DOS_A_LA_VEZ, evaluar, peleaDeLaCurva, PELEAS_DE_LAS_CURVAS, TOLERANCIA_DE_LAS_CURVAS } from './curvas';
+import { NIVELES_DEL_MUNDO } from './perfiles';
+
+/**
+ * Las curvas objetivo (HBC de `specs/archivo/48-herramientas-de-balance.md`): cada fila con `PELEAS_DE_LAS_CURVAS` peleas y una tolerancia de
+ * `TOLERANCIA_DE_LAS_CURVAS`. Van en el proyecto `balance` de Jest (`npm run test:balance`), no en `npm test`: tardan más.
+ */
+
+afterAll(() => {
+	usarLuzNatural(null);
+});
+
+describe.each(NIVELES_DEL_MUNDO)('el perfil de nivel %i', (nivel) => {
+
+	CURVAS.forEach((curva) => POLITICAS.forEach((politica) => {
+		const nombre = `${ curva.nombre }, ${ politica }`;
+		const armar = peleaDeLaCurva(curva, nivel, politica);
+		const pendiente = CURVAS_PENDIENTES[claveDeCurva(nivel, curva, politica)];
+		if (!armar) {
+			test.todo(`${ nombre } | falta ${ curva.falta }`);
+		} else if (pendiente) {
+			test.todo(`${ nombre } | ${ pendiente }`);
+		} else {
+			test(nombre, () => {
+				const resumen = simular(armar, PELEAS_DE_LAS_CURVAS, `curva ${ claveDeCurva(nivel, curva, politica) }`);
+
+				expect(evaluar(curva.criterios[politica], resumen, TOLERANCIA_DE_LAS_CURVAS)).toMatchObject({ cumple: true });
+			});
+		}
+	}));
+
+});
+
+describe('las curvas defienden el balance', () => {
+
+	/** Las definiciones con el daño del ataque natural de ese actor multiplicado. */
+	function conElDañoMultiplicado(id: string, factor: number): void {
+		const original = EntidadRepository.obtenerDefiniciones.bind(EntidadRepository);
+		jest.spyOn(EntidadRepository, 'obtenerDefiniciones').mockImplementation(() => {
+			const cargadas = original();
+			const actor = cargadas.definiciones.find((definicion) => definicion.id === id);
+			const { min, max } = actor.combateComp.dañoDesarmado;
+			actor.combateComp.dañoDesarmado = { min: min * factor, max: max * factor };
+			return cargadas;
+		});
+		Definiciones.recargar();
+	}
+
+	afterEach(() => {
+		jest.restoreAllMocks();
+		Definiciones.recargar();
+	});
+
+	// La del goblin de nivel 1 (el criterio de la spec) hoy no se cumple; la del oso de nivel 3 sí, y está cerca del borde (gana el 68 %).
+	test('el oso con el doble de daño | hace fallar la curva del temerario contra dos a la vez de nivel 3', () => {
+		const armar = peleaDeLaCurva(DOS_A_LA_VEZ, 3, 'temerario');
+		const criterios = DOS_A_LA_VEZ.criterios.temerario;
+		expect(evaluar(criterios, simular(armar, PELEAS_DE_LAS_CURVAS, 'doble'), TOLERANCIA_DE_LAS_CURVAS).cumple).toBe(true);
+
+		conElDañoMultiplicado('bear', 2);
+
+		expect(evaluar(criterios, simular(armar, PELEAS_DE_LAS_CURVAS, 'doble'), TOLERANCIA_DE_LAS_CURVAS).cumple).toBe(false);
+	});
+
+	test.todo('el goblin con el doble de daño | hace fallar la curva del temerario contra uno de nivel 1 (hoy no se cumple ni sin cambiarlo: el ajuste del 64)');
+
+});

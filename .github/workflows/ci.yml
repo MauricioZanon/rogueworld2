@@ -17,5 +17,7 @@ jobs:
       - run: npm ci
       - run: npm run typecheck
       - run: npm test
+      # Las curvas de balance (specs/archivo/48-herramientas-de-balance.md, HBC-3): su propio proyecto de Jest, más lento.
+      - run: npm run test:balance
       # Solo revisa (sin --fix) y falla con cualquier aviso.
       - run: npx eslint --max-warnings 0 src/
