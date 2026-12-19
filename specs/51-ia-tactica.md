@@ -18,10 +18,10 @@ Formato y flujo como en `archivo/mejoras-tecnicas.md`: requisitos con identifica
 | 3 | Rastrear | Pendiente | — |
 | 4 | Emboscadores | Pendiente | — |
 | 5 | Nocturnos | Pendiente | — |
-| 6 | Retirada del arquero y aguante de la IA | Pendiente | — |
+| 6 | Retirada del arquero y stamina de la IA | Pendiente | — |
 | 7 | Interfaz | Pendiente | 1 a 6 |
 
-Depende del aguante y la velocidad (49) y de las partes del cuerpo (50). Se mide con la arena (48): un grupo de tres tiene que ser más peligroso que hoy.
+Depende de la stamina y la velocidad (49) y de las partes del cuerpo (50). Se mide con la arena (48): un grupo de tres tiene que ser más peligroso que hoy.
 
 ### Decisiones de diseño (diciembre 2026)
 
@@ -46,7 +46,7 @@ Depende del aguante y la velocidad (49) y de las partes del cuerpo (50). Se mide
   Es el sigilo de los NPC, que `archivo/39-sigilo.md` dejó afuera.
 - **Los nocturnos** (`aiComp.horario: 'noche'`, o `'dia'` para lo contrario): fuera de su horario, en su estado `idle` van a un tile oscuro y protegido (bajo techo, en una cueva, en el bosque profundo; el más cercano a 15 tiles con luz menor al umbral) y se quedan quietos ahí. Si los atacan, pelean. Lo usan los murciélagos, las bestias nocturnas (61) y la amenaza (58).
 - **La retirada del arquero**: `ADistanciaAI` ya se aleja si tiene un enemigo al lado. Ahora elige un tile a distancia de tiro **detrás de sus aliados** si los hay (que un aliado quede entre él y el enemigo), y si el enemigo es más rápido que él, no se aleja: pelea con su arma cuerpo a cuerpo.
-- **La IA se cansa**: los NPC gastan aguante como el jugador (49). Un actor en combate agitado (`winded`) que no está al lado de su enemigo **retrocede un paso y recupera** si un aliado está al lado del enemigo (se turnan); sin aliados, sigue. Los no muertos no tienen aguante (`aiComp.incansable: true`): eso los hace peligrosos de otra forma.
+- **La IA se cansa**: los NPC gastan stamina como el jugador (49). Un actor en combate agitado (`winded`) que no está al lado de su enemigo **retrocede un paso y recupera** si un aliado está al lado del enemigo (se turnan); sin aliados, sigue. Los no muertos no tienen stamina (`aiComp.incansable: true`): eso los hace peligrosos de otra forma.
 - **El azar**: rodear, las manadas, el rastro, los nocturnos y la retirada no usan azar; la emboscada usa el `RNG` para la tirada de percepción.
 - **Guardar y cargar conserva** si un emboscador sigue oculto (`aiComp.oculto`) y el estado de la manada (lo deduce cada uno de lo que ve: no se guarda). El rastro no se guarda: al cargar, los que buscan tienen solo la última posición. Los campos son opcionales: no cambia `VERSION_DEL_GUARDADO`.
 
@@ -56,7 +56,7 @@ Depende del aguante y la velocidad (49) y de las partes del cuerpo (50). Se mide
 2. **Las manadas**: usan rodear.
 3. **Rastrear**: lo que hace difícil escaparse.
 4. **Los emboscadores** y 5. **los nocturnos**: comportamientos de algunos datos, que usan las criaturas (61) y la amenaza (58).
-6. **El arquero y el aguante**: ajustes de lo que hay.
+6. **El arquero y la stamina**: ajustes de lo que hay.
 7. **La interfaz**.
 
 ---
@@ -151,7 +151,7 @@ Archivos: `src/entidades/AI-states/horario.ts` (nuevo), `src/entidades/AI-states
 
 ---
 
-## 6. Retirada del arquero y aguante de la IA
+## 6. Retirada del arquero y stamina de la IA
 
 Archivos: `src/entidades/AI-states/ADistanciaAI.ts`, `src/entidades/AI-states/MeleeCombatAI.ts`, `src/entidades/AI-states/tactica.ts`, `src/datos/esquemas/componentes.ts`, `src/datos/actores.json`.
 
@@ -159,7 +159,7 @@ Archivos: `src/entidades/AI-states/ADistanciaAI.ts`, `src/entidades/AI-states/Me
 
 - **IAT-1**: `ADistanciaAI` con un enemigo al lado: si el enemigo es más rápido (`velocidad` mayor), pelea cuerpo a cuerpo; si no, va al tile libre a distancia de tiro que tenga un aliado entre él y el enemigo (`detrasDeAliados`) o, si no hay, el de hoy.
 - **IAT-2**: Un actor en combate con `winded` o `spent`, que no está al lado de su enemigo y tiene un aliado que sí lo está, retrocede un paso (alejándose) en lugar de acercarse, hasta salir de `winded`.
-- **IAT-3**: `aiComp.incansable` (los no muertos): no gastan aguante.
+- **IAT-3**: `aiComp.incansable` (los no muertos): no gastan stamina.
 
 ### Criterios de aceptación
 

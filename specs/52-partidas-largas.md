@@ -40,7 +40,7 @@ Formato y flujo como en `archivo/mejoras-tecnicas.md`: requisitos con identifica
 - **El guardado se comprime** en el proceso principal: `partida.json.gz` con `zlib` (gzip), a un temporal y después renombrado, como hoy. Leer acepta el archivo viejo sin comprimir, y lo reemplaza al guardar. El renderer sigue mandando texto: el tamaño del IPC no cambia, pero el disco sí.
 - **Los pasos grandes**:
   - Una actividad larga (dormir, descansar, craftear, leer, esperar, meditar, una lección) sin **ningún actor activo hostil** al jugador a la vista ni a `RADIO_DE_TRANQUILIDAD` (15) tiles avanza en bloques de `PASO_GRANDE` (60 s de juego) en lugar de un turno por vez.
-  - Un bloque avanza el reloj y pone al día al jugador con la misma función con la que se ponen al día los dormidos: necesidades, efectos, regeneración, aguante, partes, dolor, luces y temperatura.
+  - Un bloque avanza el reloj y pone al día al jugador con la misma función con la que se ponen al día los dormidos: necesidades, efectos, regeneración, stamina, partes, dolor, luces y temperatura.
   - Los actores activos no hostiles (los aldeanos, los animales que no lo ven) dan sus turnos normales, pero acotados a `TURNOS_POR_PASO_GRANDE` (10) cada uno: un animal que deambula no necesita 60 pasos para seguir siendo creíble.
   - Si en el bloque cambia algo que interrumpiría la actividad (un umbral, un hostil que aparece, el fuego), el bloque se corta ahí y la actividad se interrumpe como siempre.
   - El jugador no se da cuenta salvo porque es más rápido: la velocidad visible de las actividades (pasos por frame) se mantiene, pero cada paso vale más.
@@ -124,7 +124,7 @@ Archivos: `src/utils/event-manager/eventManager.ts`, `src/entidades/actividades/
 ### Requisitos
 
 - **PLT-1**: `puedeDarPasoGrande(jugador)`: el jugador hace una actividad marcada `larga` (dormir, descansar, craftear, leer, esperar, meditar, lección, recolectar más de 10 minutos) y no hay ningún actor activo que sea hostil a él y lo vea o esté a `RADIO_DE_TRANQUILIDAD` tiles.
-- **PLT-2**: Con eso, el turno del jugador avanza `PASO_GRANDE` de reloj de una vez (o lo que le falte a la actividad, si es menos): se pone al día al jugador (`ponerAlDia(actor, ms)`, la misma que despierta a los dormidos, ampliada con el aguante, las partes y el dolor) y la actividad avanza ese tiempo. Los demás actores activos dan hasta `TURNOS_POR_PASO_GRANDE` turnos.
+- **PLT-2**: Con eso, el turno del jugador avanza `PASO_GRANDE` de reloj de una vez (o lo que le falte a la actividad, si es menos): se pone al día al jugador (`ponerAlDia(actor, ms)`, la misma que despierta a los dormidos, ampliada con la stamina, las partes y el dolor) y la actividad avanza ese tiempo. Los demás actores activos dan hasta `TURNOS_POR_PASO_GRANDE` turnos.
 - **PLT-3**: Si la puesta al día cruza un umbral de necesidad, un efecto que vence o evoluciona, o un actor hostil aparece, el paso se corta en ese momento (por minuto) y la actividad se interrumpe con su motivo de siempre.
 - **PLT-4**: Un paso grande avanza también el fuego, el tiempo meteorológico y las luces que se gastan; el fuego en un chunk activo impide el paso grande (los pulsos de 1 s siguen).
 

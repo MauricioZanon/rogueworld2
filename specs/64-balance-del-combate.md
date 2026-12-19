@@ -1,6 +1,6 @@
 # Especificación: balance del combate y la progresión
 
-Punto 64 de la hoja de ruta (`hoja-de-ruta.md`). Con el aguante, las partes del cuerpo, la IA táctica (49 a 51), el equipo y las criaturas de todos los niveles (60, 61), los números de hoy dejan de tener sentido: se fijaron cuando el jugador ganaba el 95 % de los duelos. Esta spec **ajusta todo el combate** a las curvas de las herramientas de balance (48), para que el juego sea tan difícil como CDDA:
+Punto 64 de la hoja de ruta (`hoja-de-ruta.md`). Con la stamina, las partes del cuerpo, la IA táctica (49 a 51), el equipo y las criaturas de todos los niveles (60, 61), los números de hoy dejan de tener sentido: se fijaron cuando el jugador ganaba el 95 % de los duelos. Esta spec **ajusta todo el combate** a las curvas de las herramientas de balance (48), para que el juego sea tan difícil como CDDA:
 
 - **Jugar a lo loco** lleva a la muerte.
 - **Jugar con cuidado** alcanza para progresar.
@@ -26,7 +26,7 @@ Depende de todo lo anterior de las fases 8 y 10 (48 a 51, 57, 60 a 63): se hace 
 - **Lo que se ajusta son datos y constantes con nombre**:
   - Los atributos, la vida, el daño, la armadura, la velocidad y los rasgos de los actores.
   - El daño, la armadura, el estorbo, el peso y la durabilidad del equipo.
-  - Los gastos de aguante, los umbrales del dolor, la curación de las partes.
+  - Los gastos de stamina, los umbrales del dolor, la curación de las partes.
   - La experiencia por práctica.
 
   Ninguna fórmula nueva: si una curva no se puede alcanzar con datos, se cambia la constante y se documenta por qué.
@@ -93,8 +93,8 @@ Archivos: `src/datos/items.json`, `src/datos/recetas.json`.
 ### Requisitos
 
 - **BEQ-1**: Cada arma de un escalón hace, contra la armadura típica de ese nivel, entre el 25 y el 35 % más de daño esperado que la del escalón anterior de la misma skill (`dañoEsperado` contra un defensor de prueba de cada nivel). Un test lo comprueba para cada skill.
-- **BEQ-2**: Las skills de armas no quedan atrás unas de otras: en cada escalón, el daño esperado por turno (con el costo de aguante y la velocidad) de las mejores armas de cada skill está dentro de un 15 %. Las dos manos pegan más y no llevan escudo; la ballesta pega más y recarga.
-- **BEQ-3**: El estorbo tiene un costo que se nota: con la armadura de placas, el aguante de una pelea larga (20 ataques) se agota antes que sin ella, y la esquiva baja lo que la armadura compensa contra golpes débiles, pero no contra muchos golpes de un grupo. Un test con la arena: contra tres goblins de nivel 5, la brigandina y las placas dan resultados parecidos con el prudente (±10 %).
+- **BEQ-2**: Las skills de armas no quedan atrás unas de otras: en cada escalón, el daño esperado por turno (con el costo de stamina y la velocidad) de las mejores armas de cada skill está dentro de un 15 %. Las dos manos pegan más y no llevan escudo; la ballesta pega más y recarga.
+- **BEQ-3**: El estorbo tiene un costo que se nota: con la armadura de placas, la stamina de una pelea larga (20 ataques) se agota antes que sin ella, y la esquiva baja lo que la armadura compensa contra golpes débiles, pero no contra muchos golpes de un grupo. Un test con la arena: contra tres goblins de nivel 5, la brigandina y las placas dan resultados parecidos con el prudente (±10 %).
 - **BEQ-4**: Las durabilidades (54) se ajustan para que un arma de uso diario necesite reparación cada **una o dos semanas** de juego.
 
 ### Criterios de aceptación

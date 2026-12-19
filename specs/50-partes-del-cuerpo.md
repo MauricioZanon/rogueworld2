@@ -23,7 +23,7 @@ Formato y flujo como en `archivo/mejoras-tecnicas.md`: requisitos con identifica
 | 7 | Curación lenta | Pendiente | 4, 5 |
 | 8 | Interfaz | Pendiente | 1 a 7 |
 
-Depende de las herramientas de balance (48) y del aguante (49): la arena mide cuánto cambia una pelea.
+Depende de las herramientas de balance (48) y de la stamina (49): la arena mide cuánto cambia una pelea.
 
 ### Decisiones de diseño (diciembre 2026)
 
@@ -69,7 +69,7 @@ Depende de las herramientas de balance (48) y del aguante (49): la arena mide cu
   - **Una pierna**: herida, −10 de velocidad; malherida, −25 y no se corre; inutilizada, −50 y no se corre. Las dos piernas inutilizadas: el actor se arrastra (velocidad mínima).
   - **Un brazo**: herido, −1 `punteria`; malherido, −3; inutilizado, −5 y no usa armas a dos manos, ni escudo si es el izquierdo. El arma de la mano principal pasa a la otra mano sin cambiar las reglas.
   - **La cabeza**: herida, −2 `percepcion`; malherida, −4 y −2 `rangoVision`.
-  - **El torso**: herido, −10 % de `aguanteMaximo`; malherido, −25 %.
+  - **El torso**: herido, −10 % de `staminaMaxima`; malherido, −25 %.
   - **Las patas de un cuadrúpedo**: como las piernas.
 - **Fracturas**: un golpe contundente que deja una parte no vital malherida o peor, o un crítico contundente en cualquier parte no vital (un brazo, una pierna o una pata: la cabeza y el torso no se fracturan), la **fractura** (el efecto `fractured` en esa parte). Una parte fracturada:
   - Está inutilizada mientras dure.

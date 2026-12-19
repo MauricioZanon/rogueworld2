@@ -26,7 +26,7 @@ Formato y flujo como en `archivo/mejoras-tecnicas.md`: requisitos con identifica
 
 Depende de:
 
-- El aguante y la velocidad (49).
+- La stamina y la velocidad (49).
 - Los cuerpos y los tipos de daño (50).
 - La IA táctica (51): manadas, emboscadas, nocturnos y rastreo.
 - Los encuentros y el botín (57).

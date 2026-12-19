@@ -55,7 +55,7 @@ Depende de la renovación del mundo (53): los cultivos crecen con el mismo mecan
   - **El pan** (el `bread` de siempre, ahora con receta) es harina y agua junto al horno.
   - **El guiso** (`stew`): carne o pescado, un vegetal y agua, con la olla junto al fuego. Rinde 3 raciones que quitan más hambre que la carne asada y dan `well_fed`.
   - **La sopa de cebolla** y **las gachas** (`porridge`: harina y agua) para quien no caza.
-  - Las comidas compuestas se pudren más lento que la carne y dan `well_fed`. `well_fed` pasa a valer la pena: +10 % de recuperación de aguante y de curación de partes.
+  - Las comidas compuestas se pudren más lento que la carne y dan `well_fed`. `well_fed` pasa a valer la pena: +10 % de recuperación de stamina y de curación de partes.
 - **Conservación**:
   - **Ahumar** (el ahumadero, `smoking_rack`, un mueble; 4 h con leña): la carne y el pescado ahumados duran 30 días.
   - **Secar** (el secadero, `drying_rack`): las bayas secas duran 60 días, la carne seca 20.
@@ -149,7 +149,7 @@ Archivos: `src/datos/items.json`, `src/datos/recetas.json`, `src/datos/features.
   - Sopa de cebolla: 2 cebollas y agua.
   - Nabo asado.
   - Las de más nivel se aprenden con la práctica (`conPractica`).
-- **COCI-3**: `well_fed` suma +10 % a `recuperacionDeAguante` (49) y a la curación de las partes (50, como un multiplicador del efecto).
+- **COCI-3**: `well_fed` suma +10 % a `recuperacionDeStamina` (49) y a la curación de las partes (50, como un multiplicador del efecto).
 - **COCI-4**: Valores (`alivia.hunger`) para que una comida compuesta rinda más que sus ingredientes por separado. Por ejemplo, el guiso (3 raciones de 280) contra la carne asada (240) y el nabo (60).
 
 ### Criterios de aceptación
