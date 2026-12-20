@@ -77,6 +77,18 @@ export default class Entidad {
 	public luzComp?: DatosLuzItem | DatosLuzFeature;
 	/** Un actor: el id de su facción (ver `Facciones`). */
 	public faccion?: string;
+	/** Un actor: el id de su cuerpo (`cuerpos.json`, ver `cuerpo.ts`). Dato de la definición; sin él, no tiene partes. */
+	public cuerpo?: string;
+	/**
+	 * Un actor: el daño acumulado en cada parte de su cuerpo, por id, solo las dañadas (PCG-2 de `specs/archivo/50-partes-del-cuerpo.md`). Estado de
+	 * la instancia: se lee con `dañoEnParte` (`cuerpo.ts`).
+	 */
+	public partes?: Record<string, number>;
+	/**
+	 * Un actor: cuánto le duele, de 0 a 100 (DLR-1 de la misma spec). Estado de la instancia: se lee con `dolorDe` (`dolor.ts`), que le cuenta el
+	 * piso de sus efectos.
+	 */
+	public dolor?: number;
 	/** Un actor: el id del item que deja al morir (ver `acciones/Morir.ts`). Dato de la definición. */
 	public cadaver?: string;
 	/** Un item: su peso en kg (el de una unidad). */

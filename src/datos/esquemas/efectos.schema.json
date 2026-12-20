@@ -118,6 +118,24 @@
 					"radio"
 				],
 				"additionalProperties": false
+			},
+			"porParte": {
+				"type": "boolean",
+				"const": true
+			},
+			"inutiliza": {
+				"type": "boolean",
+				"const": true
+			},
+			"dolor": {
+				"type": "number",
+				"exclusiveMinimum": 0,
+				"maximum": 100
+			},
+			"calmante": {
+				"type": "number",
+				"exclusiveMinimum": 0,
+				"maximum": 100
 			}
 		},
 		"required": [

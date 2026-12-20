@@ -1,6 +1,6 @@
 # Especificación: partes del cuerpo, fracturas y dolor
 
-Punto 50 de la hoja de ruta (`hoja-de-ruta.md`). Hoy un golpe es un número que baja una sola vida, y la vida vuelve sola en unas horas. Una pelea perdida a medias no deja más marca que unas vendas. Con esto, como en CDDA:
+Punto 50 de la hoja de ruta (`../hoja-de-ruta.md`). Hoy un golpe es un número que baja una sola vida, y la vida vuelve sola en unas horas. Una pelea perdida a medias no deja más marca que unas vendas. Con esto, como en CDDA:
 
 - Cada golpe **pega en una parte del cuerpo** (la cabeza, el torso, un brazo, una pierna).
 - La **armadura protege las partes que cubre**.
@@ -10,28 +10,30 @@ Punto 50 de la hoja de ruta (`hoja-de-ruta.md`). Hoy un golpe es un número que 
 
 Una pelea imprudente deja al personaje inútil por días aunque sobreviva.
 
-Formato y flujo como en `archivo/mejoras-tecnicas.md`: requisitos con identificador, criterios de aceptación que se convierten en tests antes de implementar, diseño propuesto y fuera de alcance.
+Formato y flujo como en `mejoras-tecnicas.md`: requisitos con identificador, criterios de aceptación que se convierten en tests antes de implementar, diseño propuesto y fuera de alcance.
 
 | # | Especificación | Estado | Depende de |
 |---|---|---|---|
-| 1 | Datos: cuerpos, partes y tipos de daño | Pendiente | — |
-| 2 | Dónde pega un golpe | Pendiente | 1 |
-| 3 | Armadura por parte | Pendiente | 1, 2 |
-| 4 | Consecuencias de las partes dañadas | Pendiente | 2 |
-| 5 | Efectos de una parte y fracturas | Pendiente | 2, 4 |
-| 6 | Dolor | Pendiente | 2 |
-| 7 | Curación lenta | Pendiente | 4, 5 |
-| 8 | Interfaz | Pendiente | 1 a 7 |
+| 1 | Datos: cuerpos, partes y tipos de daño | Hecho | — |
+| 2 | Dónde pega un golpe | Hecho | 1 |
+| 3 | Armadura por parte | Hecho | 1, 2 |
+| 4 | Consecuencias de las partes dañadas | Hecho | 2 |
+| 5 | Efectos de una parte y fracturas | Hecho | 2, 4 |
+| 6 | Dolor | Hecho | 2 |
+| 7 | Curación lenta | Hecho | 4, 5 |
+| 8 | Interfaz | Hecho | 1 a 7 |
+
+Hecha en diciembre 2026: cómo quedó está en `docs/partes-del-cuerpo.md`, y lo que cambió de esta especificación al implementarla, en **Al implementarla**, al final.
 
 Depende de las herramientas de balance (48) y de la stamina (49): la arena mide cuánto cambia una pelea.
 
 ### Decisiones de diseño (diciembre 2026)
 
-- **Se muere de dos formas**:
-  - Al perder **toda la vida global**: `statsComp.salud` no cambia, y todo golpe la baja como hoy.
-  - Al perder **toda la vida de la cabeza o del torso**: las partes vitales, en todos los cuerpos con partes.
+- **Se muere** al perder **toda la vida de la cabeza o del torso**: las partes vitales, en todos los cuerpos con partes.
 
-  El daño queda anotado en la parte golpeada (`actor.partes`: el daño acumulado de cada parte, estado que se guarda). Así el código que mira la vida (huir, curarse, la peligrosidad, la regeneración) sigue igual, las partes suman consecuencias encima, y muchos golpes a la cabeza o al pecho matan antes de vaciar la vida global.
+  El daño queda anotado en la parte golpeada (`actor.partes`: el daño acumulado de cada parte, estado que se guarda). Así el código que mira la vida (huir, curarse, la regeneración) sigue igual y las partes suman consecuencias encima.
+
+  Los golpes bajan la vida global, pero no matan por ella: si no destruyen la cabeza o el torso, queda en 1 como mínimo. Lo que no pega en una parte (el veneno, el sangrado, la infección, el hambre, la sed, el frío, los hechizos) mata al llegar a 0. En un cuerpo sin partes, un golpe mata al llegar a 0.
 - **Los cuerpos son datos** (`cuerpos.json`, una lista como `skills.json`), y cada actor dice cuál tiene (`cuerpo`; por defecto, el de su plantilla). Tres cuerpos:
   - **`humanoid`**: la cabeza (`head`), el torso (`torso`), los brazos izquierdo y derecho (`left_arm`, `right_arm`) y las piernas izquierda y derecha (`left_leg`, `right_leg`).
   - **`quadruped`**: la cabeza, el torso, las patas delanteras (`forelegs`) y las traseras (`hind_legs`).
@@ -144,7 +146,7 @@ Archivos: `src/entidades/cuerpo.ts` (nuevo), `src/entidades/combate.ts`, `src/en
 
 - **PCG-1**: `partesDe(actor)` (las del cuerpo; vacío si es `simple`), `dañoEnParte(actor, parte)`, `estadoDeParte(actor, parte)` (`'sana'`, `'herida'`, `'malherida'`, `'inutilizada'`).
 - **PCG-2**: `resolverAtaque` tira la parte (`dados.parte`, por tamaño) cuando acierta y el defensor tiene partes, y la devuelve en el resultado (`parte`); `golpear` suma el daño a `actor.partes[parte]` (hasta la resistencia) además de la vida, y emite `ataque` con la parte.
-- **PCG-3**: Una parte vital inutilizada mata al actor (`Morir`, con la causa de la parte: `muerte` en los datos de la parte, `a crushed skull` en la cabeza y `a caved-in chest` en el torso), aunque le quede vida global. El jugador invulnerable del debug queda con la parte en 1 menos que su resistencia, como con la vida (`salvarAlInvulnerable`).
+- **PCG-3**: Una parte vital inutilizada mata al actor (`Morir`, con la causa de la parte: `muerte` en los datos de la parte, `a crushed skull` en la cabeza y `a caved-in chest` en el torso), aunque le quede vida global; un golpe que no la destruye le deja al menos 1 de vida. El jugador invulnerable del debug queda con la parte en 1 menos que su resistencia, como con la vida (`salvarAlInvulnerable`).
 - **PCG-4**: `dadosFijos()` acepta `parte` (por defecto, el torso), así que los tests de combate existentes siguen dando lo mismo.
 
 ### Criterios de aceptación
@@ -152,6 +154,7 @@ Archivos: `src/entidades/cuerpo.ts` (nuevo), `src/entidades/combate.ts`, `src/en
 - Con la parte fijada en la pierna izquierda, un golpe de 5 deja 5 de daño ahí y baja 5 la vida.
 - En 10 000 golpes, la cabeza recibe cerca del 8 %.
 - Un golpe en la cabeza que pasa su resistencia mata aunque quede vida.
+- Muchos golpes en una pierna no matan: la vida queda en 1. El sangrado, con la vida en 1, sí.
 - Golpes en el torso que suman el 80 % de la vida máxima matan aunque quede el 20 % de la vida global (`a caved-in chest`).
 - Un lobo (cuadrúpedo) muere igual por la cabeza o el torso.
 
@@ -278,3 +281,16 @@ Archivos: `src/vistas/gamescreen/utils/describirCuerpo.ts` (nuevo), `src/vistas/
 ### Fuera de alcance
 
 Apuntar a una parte; amputaciones y prótesis; órganos, ojos y manos por separado; cuerpos más allá de los tres (alas, colas, cuerpos de serpiente); que el dolor tenga adicción; cirugía; cicatrices permanentes; heridas por parte en la montura; que la armadura se rompa por parte (eso es el desgaste, 54).
+
+---
+
+## Al implementarla
+
+- **Cuándo mata un golpe** (PCG-3): se decidió al implementarla que lo que no pega en una parte siga matando por la vida. `peligrosidad` ya no mira solo la vida, sino cuánto daño falta para destruir la cabeza o el torso (`dañoParaMatar`).
+- **El dolor de la fractura** es 30 (PCE-3), no 6 como decían las decisiones.
+- **La vida del jugador** (CUR-3): con 0,05 por minuto, de 10 a 50 tarda 13 h 20 min despierto, no más de un día. Quedó el número del requisito; para más de un día haría falta cerca de 0,025. Lo ajusta el 64.
+- **`Acciones.usar`** recibe `{ parte }` como cuarto argumento: el tercero ya era el objetivo.
+- **Contenido de más**: los brazales de cuero y su receta (para que la ranura `brazos` tenga algo), el gorro y los pantalones de cuero protegen 1 cada uno, el abrigo de piel cubre también los brazos, y la curandera vende férulas y corteza de sauce.
+- **El verbo de los ataques naturales** (`combateComp.verbo`), para `The wolf bites your left leg`.
+- **Sin decidir en la especificación**: los hechizos no pegan en una parte ni duelen; los no muertos sienten dolor como cualquiera; un golpe que fractura una parte entablillada la vuelve a quebrar; un escudo que no se puede usar sigue estorbando.
+- **El balance**: las curvas activas se siguen cumpliendo, pero sin arma ni armadura las peleas son mucho más duras (contra un lobo, el jugador base pasó de ganar el 99 % a ganar el 60 %). Los números están en `docs/herramientas-de-balance.md`.

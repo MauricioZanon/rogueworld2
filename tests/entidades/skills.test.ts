@@ -1,3 +1,4 @@
+import { casiMuerto } from '../cuerpoDePrueba';
 import { yaLoDescubrio } from '../sigiloDePrueba';
 import Acciones from '../../src/entidades/acciones/Acciones';
 import Actor from '../../src/entidades/Actor';
@@ -324,7 +325,7 @@ describe('practicar en el combate (SKC-1)', () => {
 	});
 
 	test('un golpe que mata | el muerto no practica', () => {
-		goblin.statsComp.salud.actual = 1;
+		casiMuerto(goblin);
 
 		Acciones.atacar(jugador, tile(2, 1), dadosFijos({ tirada: 5 }));
 

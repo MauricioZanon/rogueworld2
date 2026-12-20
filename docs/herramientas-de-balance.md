@@ -56,10 +56,20 @@ Constantes con nombre (`UN_ENEMIGO_TIPICO`, `DOS_A_LA_VEZ`, `TRES_A_LA_VEZ`, `DO
 | 1 enemigo de nivel `N + 2` | gana ≤ 20 % | gana o escapa ≥ 70 % |
 | el jefe de nivel `N` (61) | gana ≤ 10 % | gana ≥ 40 % |
 
-`curvas.test.ts` corre cada una con `PELEAS_DE_LAS_CURVAS` (100) peleas y `TOLERANCIA_DE_LAS_CURVAS` (10 puntos). Las que el contenido no puede pelear todavía (no hay enemigo típico del nivel, del nivel `N + 2` o jefe) son `test.todo` con lo que falta, y las que el contenido de hoy no cumple están en `CURVAS_PENDIENTES` (también `test.todo`, con lo que dan): el 64 las ajusta y vacía la lista. Van en el proyecto `balance` de Jest (`jest.balance.config.js`, `npm run test:balance`, ≈ 1 min), que corre en el CI pero no con `npm test` (`jest.config.js` lo ignora). Un test cambia los datos (el doble de daño del oso, con `spyOn` sobre `EntidadRepository.obtenerDefiniciones` y `Definiciones.recargar`) y comprueba que, contra un oso de nivel 3, el temerario sale de lo que da hoy (gana entre 40 y 70 %: los límites de `DOS_A_LA_VEZ`).
+`curvas.test.ts` corre cada una con `PELEAS_DE_LAS_CURVAS` (100) peleas y `TOLERANCIA_DE_LAS_CURVAS` (10 puntos). Las que el contenido no puede pelear todavía (no hay enemigo típico del nivel, del nivel `N + 2` o jefe) son `test.todo` con lo que falta, y las que el contenido de hoy no cumple están en `CURVAS_PENDIENTES` (también `test.todo`, con lo que dan): el 64 las ajusta y vacía la lista. Van en el proyecto `balance` de Jest (`jest.balance.config.js`, `npm run test:balance`, ≈ 1 min), que corre en el CI pero no con `npm test` (`jest.config.js` lo ignora). Un test cambia los datos (el doble de daño del oso, con `spyOn` sobre `EntidadRepository.obtenerDefiniciones` y `Definiciones.recargar`) y comprueba que, contra un oso de nivel 3, el temerario sale de lo que da hoy (gana el 43 %; entre 40 y 70 %: los límites de `DOS_A_LA_VEZ`).
 
 **Diciembre 2026**, con la stamina y la velocidad por especie: se cumplen las del prudente en los niveles 1 y 2 y la del temerario de nivel 1 contra un oso (gana el 18 %; antes, el 81 %). En los niveles 1 y 2 el temerario gana todo lo demás (el soldado pierde un 1 % de la vida contra un goblin y le gana a tres). En el 3, el oso pasó a ser demasiado: contra uno, el temerario gana el 66 % y el prudente el 37 % (se aleja de algo que lo alcanza), y contra dos, casi nunca. En el 4, los nigromantes también son demasiado. El soldado mata de un crítico al goblin, al esqueleto y al bandido.
 
+**Diciembre 2026**, con las partes del cuerpo y el dolor (las curvas activas se siguen cumpliendo):
+
+| Nivel | Temerario | Prudente |
+|---|---|---|
+| 1 y 2 | gana todo: pierde el 3 % de la vida contra uno, y les gana a tres; contra el oso, el 10 % | gana todo |
+| 3 (oso) | uno, 43 %; dos, 0 % | uno, 45 %; dos, 0 % |
+| 4 (nigromante) | uno, 100 % perdiendo el 46 %; dos, 15 %; tres, 0 % | uno, 100 %; dos, 57 %; tres, 0 % |
+
+Quien más lo nota es el que pelea sin arma ni armadura, porque el dolor de cada golpe le hace errar los suyos: el jugador base le gana a un lobo el 60 % de las veces (antes, el 99 %), a un jabalí el 34 % (antes, el 84 %) y a tres goblins el 59 %. Los topes de `tests/entidades/balance.test.ts` bajaron con eso; los ajusta el 64.
+
 ## `tests/entidades/balance.test.ts`
 
-Los tests de balance de antes (los monstruos, los animales, las razas, los traits y los personajes armados) pelean en la arena con el temerario, 100 veces: los duelos con el perfil de nivel 1 y lo demás con el jugador base (sin arma ni trasfondo) y sus opciones. Con turnos de verdad, contra tres goblins el jugador base gana el 92 % (con el bucle simplificado del 09, el 62 %): los goblins huyen con poca vida y llegan de a uno.
+Los tests de balance de antes (los monstruos, los animales, las razas, los traits y los personajes armados) pelean en la arena con el temerario, 100 veces: los duelos con el perfil de nivel 1 y lo demás con el jugador base (sin arma ni trasfondo) y sus opciones. Con turnos de verdad, contra tres goblins el jugador base ganaba el 92 % (con el bucle simplificado del 09, el 62 %; con las partes del cuerpo, el 59 %): los goblins huyen con poca vida y llegan de a uno.

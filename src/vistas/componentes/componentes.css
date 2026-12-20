@@ -172,6 +172,13 @@
     height: 80%;
 }
 
+/* En qué parte del cuerpo usar un item: pocas opciones y el detalle de la resaltada, que no le cambia el tamaño. */
+.ventana.ventana-partes {
+    width: 34rem;
+    max-width: 90%;
+    height: 24rem;
+}
+
 /* LA PANTALLA DE CRAFTEO: las pestañas de las categorías y la búsqueda, arriba de la lista. */
 
 .ventana-crafteo > :not(.lista-de-opciones) {

@@ -1,6 +1,8 @@
+import { modificadoresDelDolor } from '../dolor';
 import type Entidad from '../Entidad';
 import { modificadoresDeEncumbrance, nivelPorCarga, pesoCargado } from '../encumbrance';
 import { STATS_POR_ESTORBO, modificadoresDelEstorbo } from '../estorbo';
+import { fuentesDelEscudoInutil, modificadoresDelCuerpo } from '../partes';
 import { modificadoresDeRaza } from '../razas/razas';
 import { modificadoresDeSkills } from '../skills/bonificaciones';
 import { modificadoresDeTraits } from '../traits/traits';
@@ -59,7 +61,8 @@ function explicar(entidad: Entidad, stat: Stat): ExplicacionDeStat {
 	// `specs/archivo/26-razas.md`, TRA-2 de `specs/archivo/27-traits.md`).
 	const deLaRaza = delStat([...modificadoresDeRaza(entidad), ...modificadoresDeTraits(entidad)]);
 	// Los de las skills no se guardan: salen del nivel y del equipo en cada lectura (ver `skills/bonificaciones.ts`).
-	const otros = [...delStat([...(entidad.modificadores ?? []), ...modificadoresDeSkills(entidad)]), ...modificadoresPorLoQueLleva(entidad, stat)];
+	const deLosDatos = delStat([...(entidad.modificadores ?? []), ...modificadoresDeSkills(entidad)]);
+	const otros = [...sinElEscudoInutil(entidad, stat, deLosDatos), ...modificadoresPorLoQueLleva(entidad, stat), ...modificadoresPorLoQueSufre(entidad, stat)];
 	[...deLaRaza, ...otros].forEach((modificador) => {
 		partes.push({ tipo: modificador.tipo, valor: modificador.valor, nombre: modificador.nombre, fuente: modificador.fuente });
 	});
@@ -79,6 +82,21 @@ function modificadoresPorLoQueLleva(entidad: Entidad, stat: Stat): Modificador[]
 	if (STATS_POR_ESTORBO[stat]) return modificadoresDelEstorbo(stat, explicar(entidad, 'estorbo').valor);
 	if (stat !== 'velocidad' || !entidad.inventarioComp || entidad.comercio) return [];
 	return modificadoresDeEncumbrance(nivelPorCarga(pesoCargado(entidad), explicar(entidad, 'pesoMaximo').valor));
+}
+
+/**
+ * Los de las partes dañadas del cuerpo (PCC-1 de `specs/archivo/50-partes-del-cuerpo.md`) y los del dolor (DLR-3), que tampoco se guardan. La vida
+ * máxima, de la que sale la resistencia de las partes, no depende de ninguno de los dos.
+ */
+function modificadoresPorLoQueSufre(entidad: Entidad, stat: Stat): Modificador[] {
+	return [...modificadoresDelCuerpo(entidad, stat, () => explicar(entidad, 'saludMaxima').valor), ...modificadoresDelDolor(entidad, stat)];
+}
+
+/** Sin la esquiva del escudo si el actor no lo puede levantar (PCC-2): la del escudo y la de su skill. */
+function sinElEscudoInutil(entidad: Entidad, stat: Stat, modificadores: Modificador[]): Modificador[] {
+	if (stat !== 'esquiva') return modificadores;
+	const fuentes = fuentesDelEscudoInutil(entidad, () => explicar(entidad, 'saludMaxima').valor);
+	return fuentes.length ? modificadores.filter(({ fuente }) => !fuentes.includes(fuente)) : modificadores;
 }
 
 /** `(base + sumas) × multiplicadores`, sin redondear. */

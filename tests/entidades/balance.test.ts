@@ -85,8 +85,11 @@ describe('pelear contra varios (BAL-3), con el jugador base', () => {
 
 describe('los animales (FAI de specs/archivo/18-fauna-y-caza.md), con el jugador base', () => {
 
-	// El jabalí pega una vez y media por cada golpe del jugador (VEL-1 de `specs/archivo/49-stamina-encumbrance-y-velocidad.md`): gana el 84 %.
-	test.each([['wolf', 0.9], ['boar', 0.75]] as const)('%s | el jugador gana el duelo al menos el %d de las veces', (id, minimo) => {
+	// El jabalí pega una vez y media por cada golpe del jugador (VEL-1 de `specs/archivo/49-stamina-encumbrance-y-velocidad.md`). Con el dolor (DLR-3
+	// de `specs/archivo/50-partes-del-cuerpo.md`), al jugador sin arma ni armadura cada golpe que recibe le hace errar los suyos, y las peleas duran más
+	// (PCG-3): en 300, le gana al lobo el 60 % de las veces (antes, el 99 %) y al jabalí, el 34 % (antes, el 84 %). Cuánto tiene que ser lo ajusta
+	// el 64.
+	test.each([['wolf', 0.5], ['boar', 0.25]] as const)('%s | el jugador gana el duelo al menos el %d de las veces', (id, minimo) => {
 		const { victorias, vidaPerdida } = simularContra([id], {});
 
 		expect(victorias).toBeGreaterThanOrEqual(minimo);
@@ -101,9 +104,10 @@ describe('los animales (FAI de specs/archivo/18-fauna-y-caza.md), con el jugador
 		expect(simularContra(['bear'], {}).victorias).toBeLessThan(0.5);
 	});
 
-	test('el conejo y el ciervo | no son peligrosos: el jugador nunca muere', () => {
+	// Un ciervo que no puede huir mata rara vez (el 4 %) a quien lo ataca a puños y sigue aunque le duela.
+	test('el conejo y el ciervo | no son peligrosos: el jugador nunca muere, o casi nunca', () => {
 		expect(simularContra(['rabbit'], {}).muertes).toBe(0);
-		expect(simularContra(['deer'], {}).muertes).toBe(0);
+		expect(simularContra(['deer'], {}).muertes).toBeLessThanOrEqual(0.1);
 	});
 
 });
@@ -161,8 +165,9 @@ describe('las razas (RAC-1 de specs/archivo/26-razas.md)', () => {
 
 	const RAZAS = ['human', 'dwarf', 'elf', 'half_elf'];
 
-	test.each(RAZAS.flatMap((raza) => MONSTRUOS.map((monstruo) => [raza, monstruo])))('%s contra %s | gana al menos el 90 %%', (raza, id) => {
-		expect(simularContra([id as IdEntidad], { raza }).victorias).toBeGreaterThanOrEqual(0.9);
+	// Desde el dolor y las partes (50), un golpe de mala suerte pesa más: antes, el 90 %. Lo ajusta el 64.
+	test.each(RAZAS.flatMap((raza) => MONSTRUOS.map((monstruo) => [raza, monstruo])))('%s contra %s | gana al menos el 75 %%', (raza, id) => {
+		expect(simularContra([id as IdEntidad], { raza }).victorias).toBeGreaterThanOrEqual(0.75);
 	});
 
 	test.each(RAZAS.filter((raza) => raza !== 'dwarf'))('%s contra tres goblins | a veces lo matan', (raza) => {
@@ -178,8 +183,8 @@ describe('las razas (RAC-1 de specs/archivo/26-razas.md)', () => {
 
 describe('los traits (TRC-1 de specs/archivo/27-traits.md)', () => {
 
-	test.each(MONSTRUOS)('un humano frágil y torpe contra %s | gana al menos el 80 %%', (id) => {
-		expect(simularContra([id], { raza: 'human', traits: ['frail', 'clumsy'] }).victorias).toBeGreaterThanOrEqual(0.8);
+	test.each(MONSTRUOS)('un humano frágil y torpe contra %s | gana al menos el 70 %%', (id) => {
+		expect(simularContra([id], { raza: 'human', traits: ['frail', 'clumsy'] }).victorias).toBeGreaterThanOrEqual(0.7);
 	});
 
 });

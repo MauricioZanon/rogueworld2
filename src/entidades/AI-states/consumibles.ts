@@ -16,7 +16,7 @@ export const UMBRAL_PARA_CURARSE = 0.5;
 /**
  * Cuánto le sirve el item al objetivo: la vida que le cura (la inmediata más la total de los efectos periódicos que
  * aplica y que el objetivo no tiene), sin pasar de la que le falta, más 1 por cada efecto perjudicial que tiene y el
- * item le quita. 0 si no se usa, si aplica algún efecto perjudicial o si se come despacio (`tiempo`: es una actividad,
+ * item le quita o le convierte (la férula). 0 si no se usa, si aplica algún efecto perjudicial o si se come despacio (`tiempo`: es una actividad,
  * y la IA no hace actividades; COM-6).
  */
 export function valorCurativo(item: Item, objetivo: Entidad): number {
@@ -31,7 +31,7 @@ export function valorCurativo(item: Item, objetivo: Entidad): number {
 		curacion += periodico.curacion * Math.floor(duracion / periodico.cada);
 	}
 	let valor = Math.min(curacion, vidaQueFalta(objetivo));
-	for (const id of uso.quitaEfectos ?? []) {
+	for (const id of [...(uso.quitaEfectos ?? []), ...(uso.convierte ? [uso.convierte.de] : [])]) {
 		if (Efectos.tiene(objetivo, id) && Efectos.obtener(id).perjudicial) valor += 1;
 	}
 	return valor;

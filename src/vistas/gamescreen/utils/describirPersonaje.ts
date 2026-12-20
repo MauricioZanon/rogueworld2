@@ -14,6 +14,7 @@ import { hechizosConocidos } from '../../../entidades/magia/conocimiento';
 import { describirHechizo, nombreDelHechizo } from './describirHechizo';
 import { CARGA_MAXIMA } from '../../../entidades/encumbrance';
 import { cargaParaElSidebar, nombreDelEncumbrance, penalidadPorLaCarga } from './describirCarga';
+import { lineasDelCuerpo } from './describirCuerpo';
 import { describirRaza } from './describirRaza';
 import { NOMBRES_DE_STATS, describirStat, marcaDeCambio } from './describirStat';
 import { describirTrait } from './describirTrait';
@@ -25,7 +26,7 @@ import { trasfondoDe } from '../../../entidades/trasfondos/trasfondos';
  * `specs/archivo/27-traits.md`; el trasfondo, CRI-4 de `specs/archivo/28-creacion-de-personaje.md`; la reputación, ALDI-6 de
  * `specs/archivo/32-aldeas-npc-y-comercio.md`).
  */
-export const GRUPOS_DEL_PERSONAJE = ['Race', 'Background', 'Traits', 'Reputation', 'Attributes', 'Combat', 'Stealth', 'Other', 'Skills', 'Spells'] as const;
+export const GRUPOS_DEL_PERSONAJE = ['Race', 'Background', 'Traits', 'Reputation', 'Body', 'Attributes', 'Combat', 'Stealth', 'Other', 'Skills', 'Spells'] as const;
 export type GrupoDelPersonaje = typeof GRUPOS_DEL_PERSONAJE[number];
 
 const STATS_DE_COMBATE: readonly Stat[] = ['punteria', 'esquiva', 'armadura', 'critico', 'staminaMaxima', 'recuperacionDeStamina', 'estorbo'];
@@ -47,7 +48,7 @@ export const DESCRIPCIONES_DE_STATS: Record<Stat, string> = {
 	visionEnLaOscuridad: 'How many tiles away you can see without light.',
 	punteria: 'Each point above the enemy\'s dodge adds 5 % to your chance to hit it.',
 	esquiva: 'Each point above the enemy\'s accuracy takes 5 % from its chance to hit you.',
-	armadura: 'How much it takes from each blow you receive.',
+	armadura: 'How much it takes from each blow you receive, wherever it lands. Each piece of armor adds to the parts it covers: see Body.',
 	critico: 'The chance, in %, that a blow deals double damage.',
 	aprendizaje: 'How much you learn when practicing a skill, in %.',
 	ritmoDeRecoleccion: 'How fast you chop, dig and gather, in %: the higher it is, the less time it takes.',
@@ -103,6 +104,8 @@ export function vistaDelPersonaje(actor: Entidad): LineaDelPersonaje[] {
 			detalle: [trait.descripcion, ...describirTrait(trait)],
 		})),
 		...lineasDeReputacion(actor),
+		// PCI-2 de `specs/archivo/50-partes-del-cuerpo.md`.
+		...lineasDelCuerpo(actor).map((linea): LineaDelPersonaje => ({ ...linea, grupo: 'Body' })),
 		...ATRIBUTOS.map((stat) => lineaDeStat(actor, stat, 'Attributes')),
 		...STATS_DE_COMBATE.map((stat) => lineaDeStat(actor, stat, 'Combat')),
 		...STATS_DE_SIGILO.map((stat) => lineaDeStat(actor, stat, 'Stealth')),

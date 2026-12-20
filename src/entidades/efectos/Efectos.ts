@@ -22,11 +22,21 @@ export type EfectoActivo = {
 	restante?: number,
 	/** Milisegundos desde el último pulso periódico (o desde que empezó). */
 	desdeElPulso: number,
+	/** La parte del cuerpo en que está, si es de una (PCE-1 de `specs/archivo/50-partes-del-cuerpo.md`). */
+	parte?: string,
 };
 
-/** La fuente de los modificadores de un efecto (ver `Stats.quitarModificadores`). */
-export function fuenteDelEfecto(id: string): string {
-	return `efecto:${ id }`;
+/** En qué parte del cuerpo. */
+export type EnQueParte = { parte?: string };
+
+/** La fuente de los modificadores de un efecto (ver `Stats.quitarModificadores`): una por parte, si es de una. */
+export function fuenteDelEfecto(id: string, parte?: string): string {
+	return parte === undefined ? `efecto:${ id }` : `efecto:${ id }:${ parte }`;
+}
+
+/** El campo `parte` de los eventos, solo si el efecto es de una. */
+function conParte(parte: string | undefined): EnQueParte {
+	return parte === undefined ? {} : { parte };
 }
 
 /**
@@ -46,25 +56,51 @@ export const Efectos = {
 		return entidad.efectos ?? [];
 	},
 
-	/** Si tiene el efecto: activo o concedido por algo que tiene puesto (MAGI-2 de `specs/archivo/38-contenido-magico.md`). */
-	tiene(entidad: Entidad, id: string): boolean {
+	/**
+	 * Si tiene el efecto: activo o concedido por algo que tiene puesto (MAGI-2 de `specs/archivo/38-contenido-magico.md`). Con `parte`, si lo
+	 * tiene en esa; sin ella, en cualquiera.
+	 */
+	tiene(entidad: Entidad, id: string, { parte }: EnQueParte = {}): boolean {
+		if (parte !== undefined) return Efectos.activos(entidad).some((activo) => activo.id === id && activo.parte === parte);
 		return Efectos.activos(entidad).some((activo) => activo.id === id) || efectosConcedidos(entidad).includes(id);
 	},
 
 	/**
 	 * Le aplica el efecto con su duración y sus modificadores. Si ya lo tiene, no se acumula: se queda con la mayor
 	 * duración restante (un permanente sigue permanente) y no duplica los modificadores. Emite `efectoAplicado` (con
-	 * `renovado` si ya lo tenía).
+	 * `renovado` si ya lo tenía). Con `parte`, si el efecto es de una (`porParte`), es uno distinto en cada parte; si no lo es, la
+	 * parte no cuenta.
 	 */
-	aplicar(entidad: Entidad, id: string): void {
-		const { renovado } = aplicarSinAvisar(entidad, id);
-		Eventos.emitir('efectoAplicado', { actor: entidad, efecto: Efectos.obtener(id), ...(renovado ? { renovado: true as const } : {}) });
+	aplicar(entidad: Entidad, id: string, { parte }: EnQueParte = {}): void {
+		const { activo, renovado } = aplicarSinAvisar(entidad, id, parte);
+		Eventos.emitir('efectoAplicado', { actor: entidad, efecto: Efectos.obtener(id), ...conParte(activo.parte), ...(renovado ? { renovado: true as const } : {}) });
 	},
 
-	/** Le quita el efecto con sus modificadores y emite `efectoTerminado`. Devuelve si lo tenía. */
-	quitar(entidad: Entidad, id: string): boolean {
-		if (!quitarSinAvisar(entidad, id)) return false;
-		Eventos.emitir('efectoTerminado', { actor: entidad, efecto: Efectos.obtener(id) });
+	/**
+	 * Le quita el efecto con sus modificadores y emite `efectoTerminado`. Con `parte`, solo el de esa; sin ella, el de todas (un
+	 * aviso por cada una). Devuelve si lo tenía.
+	 */
+	quitar(entidad: Entidad, id: string, { parte }: EnQueParte = {}): boolean {
+		const quitados = Efectos.activos(entidad).filter((activo) => activo.id === id && (parte === undefined || activo.parte === parte));
+		quitados.forEach((activo) => quitarActivo(entidad, activo));
+		return quitados.length > 0;
+	},
+
+	/** Le quita el que no dice en qué parte está, y avisa. Los de las partes quedan. Devuelve si lo tenía. */
+	quitarSinParte(entidad: Entidad, id: string): boolean {
+		const activo = Efectos.activos(entidad).find((uno) => uno.id === id && uno.parte === undefined);
+		if (activo) quitarActivo(entidad, activo);
+		return !!activo;
+	},
+
+	/**
+	 * Convierte el efecto `de` en `a` (PCE-4 de `specs/archivo/50-partes-del-cuerpo.md`: la férula), en esa parte si es de una. Emite
+	 * `efectoEvoluciono`. Devuelve si lo tenía.
+	 */
+	convertir(entidad: Entidad, de: string, a: string, { parte }: EnQueParte = {}): boolean {
+		const activo = Efectos.activos(entidad).find((uno) => uno.id === de && uno.parte === parte);
+		if (!activo) return false;
+		convertirActivo(entidad, activo, a);
 		return true;
 	},
 
@@ -88,12 +124,13 @@ export const Efectos = {
  * mayor duración restante (un permanente sigue permanente) y no duplica los modificadores. Devuelve el efecto activo y
  * si ya lo tenía.
  */
-function aplicarSinAvisar(entidad: Entidad, id: string): { activo: EfectoActivo, renovado: boolean } {
+function aplicarSinAvisar(entidad: Entidad, id: string, enParte?: string): { activo: EfectoActivo, renovado: boolean } {
 	const efecto = Efectos.obtener(id);
 	// El jugador lo anota en la enciclopedia aunque dure menos que un turno (ENCC-3 de `specs/archivo/25-ayuda-en-el-juego.md`).
 	anotar(entidad, 'efectos', id);
 	const duracion = efecto.duracion === undefined ? undefined : efecto.duracion * MS_POR_SEGUNDO;
-	const existente = Efectos.activos(entidad).find((activo) => activo.id === id);
+	const parte = efecto.porParte ? enParte : undefined;
+	const existente = Efectos.activos(entidad).find((activo) => activo.id === id && activo.parte === parte);
 	if (existente) {
 		if (existente.restante !== undefined) {
 			if (duracion === undefined) {
@@ -104,27 +141,38 @@ function aplicarSinAvisar(entidad: Entidad, id: string): { activo: EfectoActivo,
 		}
 		return { activo: existente, renovado: true };
 	}
-	const activo: EfectoActivo = { id, desdeElPulso: 0 };
+	const activo: EfectoActivo = { id, desdeElPulso: 0, ...conParte(parte) };
 	if (duracion !== undefined) {
 		activo.restante = duracion;
 	}
 	entidad.efectos = [...Efectos.activos(entidad), activo];
 	(efecto.modificadores ?? []).forEach((modificador) => {
-		Stats.agregarModificador(entidad, { fuente: fuenteDelEfecto(id), nombre: efecto.nombre, ...modificador });
+		Stats.agregarModificador(entidad, { fuente: fuenteDelEfecto(id, parte), nombre: efecto.nombre, ...modificador });
 	});
 	// Un efecto con luz lo hace una fuente de luz (HEZ-7 de `specs/archivo/34-mana-y-hechizos.md`).
 	if (efecto.luz) actualizarPortador(entidad);
 	return { activo, renovado: false };
 }
 
-/** Le quita el efecto con sus modificadores, sin avisar. Devuelve si lo tenía. */
-function quitarSinAvisar(entidad: Entidad, id: string): boolean {
-	const activos = Efectos.activos(entidad);
-	if (!activos.some((activo) => activo.id === id)) return false;
-	entidad.efectos = activos.filter((activo) => activo.id !== id);
-	Stats.quitarModificadores(entidad, fuenteDelEfecto(id));
+/** Le quita ese efecto activo con sus modificadores, sin avisar. */
+function quitarSinAvisar(entidad: Entidad, { id, parte }: EfectoActivo): void {
+	entidad.efectos = Efectos.activos(entidad).filter((activo) => activo.id !== id || activo.parte !== parte);
+	Stats.quitarModificadores(entidad, fuenteDelEfecto(id, parte));
 	if (Efectos.obtener(id).luz) actualizarPortador(entidad);
-	return true;
+}
+
+/** Le quita ese efecto activo y emite `efectoTerminado`. */
+function quitarActivo(entidad: Entidad, activo: EfectoActivo): void {
+	quitarSinAvisar(entidad, activo);
+	Eventos.emitir('efectoTerminado', { actor: entidad, efecto: Efectos.obtener(activo.id), ...conParte(activo.parte) });
+}
+
+/** Cambia ese efecto activo por otro en la misma parte y emite `efectoEvoluciono`. Devuelve el nuevo y si ya lo tenía. */
+function convertirActivo(entidad: Entidad, activo: EfectoActivo, siguiente: string): { activo: EfectoActivo, renovado: boolean } {
+	quitarSinAvisar(entidad, activo);
+	const nuevo = aplicarSinAvisar(entidad, siguiente, activo.parte);
+	Eventos.emitir('efectoEvoluciono', { actor: entidad, efecto: Efectos.obtener(activo.id), siguiente: Efectos.obtener(siguiente), ...conParte(activo.parte) });
+	return nuevo;
 }
 
 /** Hace pasar el tiempo para un efecto del actor (ver `Efectos.avanzar`). Devuelve si el actor murió. */
@@ -143,12 +191,10 @@ function avanzarUno(entidad: Entidad, activo: EfectoActivo, milisegundos: number
 	activo.restante -= tiempoActivo;
 	if (activo.restante > 0) return false;
 	if (!efecto.alVencer) {
-		Efectos.quitar(entidad, activo.id);
+		quitarActivo(entidad, activo);
 		return false;
 	}
-	quitarSinAvisar(entidad, activo.id);
-	const { activo: siguiente, renovado } = aplicarSinAvisar(entidad, efecto.alVencer);
-	Eventos.emitir('efectoEvoluciono', { actor: entidad, efecto, siguiente: Efectos.obtener(efecto.alVencer) });
+	const { activo: siguiente, renovado } = convertirActivo(entidad, activo, efecto.alVencer);
 	// El que ya tenía el siguiente lo avanza el ciclo de `Efectos.avanzar` (o ya lo avanzó): no se cuenta dos veces.
 	const sobrante = milisegundos - tiempoActivo;
 	return !renovado && sobrante > 0 && avanzarUno(entidad, siguiente, sobrante);

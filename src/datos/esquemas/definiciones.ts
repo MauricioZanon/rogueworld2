@@ -116,6 +116,11 @@ export const esquemaActor = z.strictObject({
 	tipo: z.literal(Tipo.ACTOR),
 	/** El id de su facción (`facciones.json`): decide a quién ataca. Sin facción, es neutral con quien no le sea hostil. */
 	faccion: esquemaId.optional(),
+	/**
+	 * El id de su cuerpo (`cuerpos.json`, spec `specs/archivo/50-partes-del-cuerpo.md`, PCD-2): en qué partes recibe los golpes. Sin el campo, no
+	 * tiene partes, como con `simple`.
+	 */
+	cuerpo: esquemaId.optional(),
 	statsComp: esquemaStats.optional(),
 	visionComp: esquemaVision.optional(),
 	/** Su ataque natural y su armadura natural; sin él, pelea con `DAÑO_DESARMADO_POR_DEFECTO` y sin armadura. */

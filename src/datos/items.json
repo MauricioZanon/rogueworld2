@@ -340,6 +340,11 @@
 		"armaduraComp": {
 			"ranura": "torso",
 			"armadura": 1,
+			"cubre": [
+				"torso",
+				"left_arm",
+				"right_arm"
+			],
 			"abrigo": 2,
 			"estorbo": 1
 		}
@@ -359,6 +364,11 @@
 		"armaduraComp": {
 			"ranura": "torso",
 			"armadura": 2,
+			"cubre": [
+				"torso",
+				"left_arm",
+				"right_arm"
+			],
 			"estorbo": 4
 		}
 	},
@@ -422,7 +432,26 @@
 		"valor": 8,
 		"armaduraComp": {
 			"ranura": "cabeza",
+			"armadura": 1,
 			"abrigo": 3
+		}
+	},
+	{
+		"id": "leather_bracers",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "leather bracers"
+		},
+		"descripcion": "Stiff leather guards for the forearms.",
+		"renderComp": {
+			"simbolo": "[",
+			"colorSimbolo": "#a0703f"
+		},
+		"peso": 0.4,
+		"valor": 8,
+		"armaduraComp": {
+			"ranura": "brazos",
+			"armadura": 1
 		}
 	},
 	{
@@ -456,6 +485,11 @@
 		"valor": 14,
 		"armaduraComp": {
 			"ranura": "piernas",
+			"armadura": 1,
+			"cubre": [
+				"left_leg",
+				"right_leg"
+			],
 			"abrigo": 4
 		}
 	},
@@ -474,6 +508,11 @@
 		"armaduraComp": {
 			"ranura": "torso",
 			"armadura": 1,
+			"cubre": [
+				"torso",
+				"left_arm",
+				"right_arm"
+			],
 			"abrigo": 10
 		}
 	},
@@ -634,7 +673,33 @@
 			"verbo": "usar",
 			"quitaEfectos": [
 				"bleeding"
+			],
+			"efectos": [
+				"tended"
 			]
+		}
+	},
+	{
+		"id": "splint",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "splint",
+			"plural": "splints"
+		},
+		"descripcion": "Two straight branches and a binding, to hold a broken limb still.",
+		"renderComp": {
+			"simbolo": "=",
+			"colorSimbolo": "#b08a5a"
+		},
+		"peso": 0.6,
+		"apilable": true,
+		"valor": 6,
+		"usoComp": {
+			"verbo": "usar",
+			"convierte": {
+				"de": "fractured",
+				"a": "splinted"
+			}
 		}
 	},
 	{
@@ -661,6 +726,47 @@
 				"feverish"
 			]
 		}
+	},
+	{
+		"id": "willow_bark",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "willow bark",
+			"plural": "strips of willow bark"
+		},
+		"descripcion": "Bitter bark. Chewing it dulls pain.",
+		"renderComp": {
+			"simbolo": "%",
+			"colorSimbolo": "#8a7a4a"
+		},
+		"peso": 0.02,
+		"apilable": true,
+		"valor": 2,
+		"perecedero": 2592000,
+		"usoComp": {
+			"verbo": "comer",
+			"efectos": [
+				"soothed"
+			],
+			"tiempo": 10
+		}
+	},
+	{
+		"id": "poppy",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "poppy",
+			"plural": "poppies"
+		},
+		"descripcion": "A red flower. Its sap, brewed into a tincture, kills pain.",
+		"renderComp": {
+			"simbolo": "%",
+			"colorSimbolo": "#d8402f"
+		},
+		"peso": 0.02,
+		"apilable": true,
+		"valor": 3,
+		"perecedero": 432000
 	},
 	{
 		"id": "arrow",
@@ -1471,7 +1577,8 @@
 				"infected"
 			],
 			"efectos": [
-				"regenerating"
+				"regenerating",
+				"tended"
 			]
 		},
 		"perecedero": 172800
@@ -1514,7 +1621,8 @@
 		"valor": 50,
 		"lecturaComp": {
 			"recetas": [
-				"yarrow_poultice"
+				"yarrow_poultice",
+				"willow_tea"
 			],
 			"tiempo": 1800
 		}
@@ -2003,7 +2111,13 @@
 		"valor": 90,
 		"armaduraComp": {
 			"ranura": "anillo",
-			"armadura": 1
+			"modificadores": [
+				{
+					"stat": "armadura",
+					"tipo": "suma",
+					"valor": 1
+				}
+			]
 		}
 	},
 	{
@@ -2388,12 +2502,109 @@
 				"alchemy_bench",
 				"healing_potion",
 				"antidote",
+				"poppy_tincture",
 				"bitter_tonic",
 				"mana_potion",
 				"warming_draught",
 				"water_breathing_potion"
 			],
 			"tiempo": 3600
+		}
+	},
+	{
+		"id": "willow_tea",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "willow tea"
+		},
+		"descripcion": "Willow bark steeped in hot water, for pain.",
+		"renderComp": {
+			"simbolo": "!",
+			"colorSimbolo": "#b8a050"
+		},
+		"peso": 0.5,
+		"valor": 8,
+		"usoComp": {
+			"verbo": "beber",
+			"alivia": {
+				"thirst": 240
+			},
+			"efectos": [
+				"eased"
+			],
+			"tiempo": 10
+		}
+	},
+	{
+		"id": "poppy_tincture",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "poppy tincture"
+		},
+		"descripcion": "A strong painkiller that makes you drowsy.",
+		"renderComp": {
+			"simbolo": "!",
+			"colorSimbolo": "#c05a70"
+		},
+		"peso": 0.3,
+		"valor": 35,
+		"usoComp": {
+			"verbo": "beber",
+			"efectos": [
+				"drowsy"
+			]
+		}
+	},
+	{
+		"id": "flask_of_beer",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "flask of beer",
+			"plural": "flasks of beer"
+		},
+		"descripcion": "Thin beer. It takes the edge off.",
+		"renderComp": {
+			"simbolo": "!",
+			"colorSimbolo": "#d8a840"
+		},
+		"peso": 0.5,
+		"apilable": true,
+		"valor": 4,
+		"usoComp": {
+			"verbo": "beber",
+			"alivia": {
+				"thirst": 180
+			},
+			"efectos": [
+				"tipsy"
+			],
+			"tiempo": 10
+		}
+	},
+	{
+		"id": "bottle_of_wine",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "bottle of wine",
+			"plural": "bottles of wine"
+		},
+		"descripcion": "Red wine. It takes the edge off.",
+		"renderComp": {
+			"simbolo": "!",
+			"colorSimbolo": "#8f2f4f"
+		},
+		"peso": 0.8,
+		"apilable": true,
+		"valor": 8,
+		"usoComp": {
+			"verbo": "beber",
+			"alivia": {
+				"thirst": 120
+			},
+			"efectos": [
+				"tipsy"
+			],
+			"tiempo": 10
 		}
 	}
 ]

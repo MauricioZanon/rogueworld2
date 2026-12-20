@@ -1,7 +1,7 @@
 import { distanciaEntre } from '../../mapa/Posicion';
 import Tile from '../../mapa/Tile';
 import { Eventos } from '../../utils/eventos/Eventos';
-import { Dados, ataqueArrojando, resolverAtaque } from '../combate';
+import { Dados, ataqueArrojando, resolverAtaque, tipoDeDañoDe } from '../combate';
 import { motivoParaNoArrojar, vistaDelAtaque } from '../distancia';
 import Entidad from '../Entidad';
 import { quitarDelInventario } from '../inventario';
@@ -26,7 +26,7 @@ export default (actor: Entidad, item: Item, tile: Tile, dados?: Dados): boolean 
 		const aTraicion = estaDesprevenido(objetivo, actor);
 		const opciones = { ataque: ataqueArrojando(unidad), distancia: distanciaEntre(actor.posicion, tile.posicion), desprevenido: aTraicion };
 		const resultado = resolverAtaque(vistaDelAtaque(actor, 'arrojar'), objetivo, dados, opciones);
-		golpear(actor, tile, resultado, { tipo: 'arrojar', skill: IDS_SKILLS.arrojar, proyectil: unidad, aTraicion });
+		golpear(actor, tile, resultado, { tipo: 'arrojar', skill: IDS_SKILLS.arrojar, proyectil: unidad, aTraicion, tipoDeDaño: tipoDeDañoDe(opciones.ataque) });
 	}
 	const pila = tile.agregarItem(unidad);
 	Eventos.emitir('arrojar', { actor, item: pila, tile, ...(objetivo ? { objetivo } : {}) });

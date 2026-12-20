@@ -2,6 +2,7 @@ import { congelarDefinicion } from './congelarDefinicion';
 import Entidad from './Entidad';
 import EntidadRepository from './EntidadRepository';
 import { Facciones } from './Facciones';
+import { RegistroDeCuerpos } from './RegistroDeCuerpos';
 import { RegistroDeRecetas } from './crafteo/RegistroDeRecetas';
 import { RegistroDeEfectos } from './efectos/RegistroDeEfectos';
 import { RegistroDeNecesidades } from './necesidades/RegistroDeNecesidades';
@@ -17,7 +18,7 @@ import { RegistroDeHechizos } from './magia/RegistroDeHechizos';
 
 /**
  * Registro de las definiciones de los datos, compartidas y congeladas, por id (y, al recargar, de las facciones, los
- * efectos, las skills, las necesidades, las recetas, las razas, los traits, los trasfondos, los personajes armados, los biomas, las locaciones, los hechizos y las formas de las habitaciones). Las carga al importarse: un error en
+ * efectos, las skills, las necesidades, las recetas, las razas, los traits, los trasfondos, los personajes armados, los biomas, las locaciones, los hechizos, las formas de las habitaciones y los cuerpos). Las carga al importarse: un error en
  * los datos aparece al arrancar. Las instancias de actores (`Actor`) buscan acá su definición cada vez que leen un
  * dato, así que `recargar` (por ejemplo, después de rebalancear los datos) llega también a los actores existentes.
  */
@@ -33,10 +34,10 @@ export default class Definiciones {
 	 * guardando las definiciones de terreno y feature que tenían hasta que se les asigne otra.
 	 */
 	public static recargar(): void {
-		const { definiciones, abstractas, facciones, efectos, skills, necesidades, recetas, razas, traits, trasfondos, personajes, biomas, locaciones, hechizos, habitaciones } = EntidadRepository.obtenerDefiniciones();
+		const { definiciones, abstractas, facciones, efectos, skills, necesidades, recetas, razas, traits, trasfondos, personajes, biomas, locaciones, hechizos, habitaciones, cuerpos } = EntidadRepository.obtenerDefiniciones();
 		Definiciones.definiciones = new Map(definiciones.map((definicion) => [definicion.id, congelarDefinicion(definicion)]));
 		Definiciones.abstractas = new Set(abstractas);
-		// Un repositorio de prueba puede no tener facciones, efectos, skills, necesidades, recetas, razas, traits, trasfondos, personajes armados, biomas, locaciones, hechizos ni formas de habitaciones.
+		// Un repositorio de prueba puede no tener facciones, efectos, skills, necesidades, recetas, razas, traits, trasfondos, personajes armados, biomas, locaciones, hechizos, formas de habitaciones ni cuerpos.
 		Facciones.cargar(facciones ?? []);
 		RegistroDeEfectos.cargar(efectos ?? []);
 		RegistroDeSkills.cargar(skills ?? []);
@@ -50,6 +51,7 @@ export default class Definiciones {
 		RegistroDeLocaciones.cargar(locaciones ?? []);
 		RegistroDeHechizos.cargar(hechizos ?? []);
 		RegistroDeHabitaciones.cargar(habitaciones ?? []);
+		RegistroDeCuerpos.cargar(cuerpos ?? []);
 		Definiciones.versionActual++;
 	}
 

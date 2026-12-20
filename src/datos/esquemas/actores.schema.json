@@ -84,6 +84,10 @@
 						"type": "string",
 						"pattern": "^[a-z][a-z0-9_]*$"
 					},
+					"cuerpo": {
+						"type": "string",
+						"pattern": "^[a-z][a-z0-9_]*$"
+					},
 					"statsComp": {
 						"type": "object",
 						"properties": {
@@ -182,6 +186,18 @@
 									"max"
 								],
 								"additionalProperties": false
+							},
+							"tipoDeDaño": {
+								"type": "string",
+								"enum": [
+									"corte",
+									"perforacion",
+									"contundente"
+								]
+							},
+							"verbo": {
+								"type": "string",
+								"minLength": 1
 							},
 							"armaduraNatural": {
 								"type": "integer",
@@ -565,6 +581,10 @@
 						"type": "string",
 						"pattern": "^[a-z][a-z0-9_]*$"
 					},
+					"cuerpo": {
+						"type": "string",
+						"pattern": "^[a-z][a-z0-9_]*$"
+					},
 					"statsComp": {
 						"type": "object",
 						"properties": {
@@ -645,6 +665,18 @@
 									}
 								},
 								"additionalProperties": false
+							},
+							"tipoDeDaño": {
+								"type": "string",
+								"enum": [
+									"corte",
+									"perforacion",
+									"contundente"
+								]
+							},
+							"verbo": {
+								"type": "string",
+								"minLength": 1
 							},
 							"armaduraNatural": {
 								"type": "integer",
@@ -1013,6 +1045,10 @@
 						"type": "string",
 						"pattern": "^[a-z][a-z0-9_]*$"
 					},
+					"cuerpo": {
+						"type": "string",
+						"pattern": "^[a-z][a-z0-9_]*$"
+					},
 					"statsComp": {
 						"type": "object",
 						"properties": {
@@ -1093,6 +1129,18 @@
 									}
 								},
 								"additionalProperties": false
+							},
+							"tipoDeDaño": {
+								"type": "string",
+								"enum": [
+									"corte",
+									"perforacion",
+									"contundente"
+								]
+							},
+							"verbo": {
+								"type": "string",
+								"minLength": 1
 							},
 							"armaduraNatural": {
 								"type": "integer",

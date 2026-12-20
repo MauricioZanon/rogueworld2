@@ -8,8 +8,7 @@ import { Modificador, Stats } from './stats/stats';
 /**
  * El equipo (spec `specs/archivo/10-equipo.md`): lo que un actor con inventario lleva puesto, por ranura. Un arma (`armaComp`) va
  * en la mano principal, y una a dos manos ocupa también la secundaria; una armadura (`armaduraComp`), en su ranura.
- * Lo equipado sale de `inventarioComp.items` y pasa a `inventarioComp.equipo`, y da sus modificadores (la `armadura`
- * de una armadura es un `+N` a `armadura`) con la fuente `equipo:<idInstancia>`. Estas funciones cambian el estado sin
+ * Lo equipado sale de `inventarioComp.items` y pasa a `inventarioComp.equipo`, y da sus modificadores con la fuente `equipo:<idInstancia>`. Estas funciones cambian el estado sin
  * costo ni eventos: las acciones (`Acciones.equipar`, `Acciones.desequipar`) las usan, y `crearEntidad`, para el
  * equipo inicial.
  */
@@ -26,6 +25,7 @@ export const COSTO_DE_RANURA: Readonly<Record<Ranura, number>> = Object.freeze({
 	manoSecundaria: 1,
 	cabeza: 2,
 	torso: 5,
+	brazos: 2,
 	piernas: 4,
 	pies: 3,
 	espalda: 2,
@@ -84,19 +84,18 @@ export function fuenteDelEquipo(item: Item): string {
 	return `equipo:${ item.idInstancia }`;
 }
 
-/** Los modificadores que da el item puesto: la armadura de una armadura y los `modificadores` de sus datos. */
+/**
+ * Los modificadores que da el item puesto: el abrigo y los `modificadores` de sus datos. La armadura no es un modificador: protege las
+ * partes que cubre (`armaduraEn` en `cuerpo.ts`, PCA-1 de `specs/archivo/50-partes-del-cuerpo.md`).
+ */
 export function modificadoresDe(item: Item): Modificador[] {
 	const fuente = fuenteDelEquipo(item);
 	const nombre = item.nombreComp.nombre;
 	const datos = item.armaComp ?? item.armaduraComp;
 	const modificadores: Modificador[] = (datos?.modificadores ?? []).map((modificador) => ({ ...modificador, fuente, nombre }));
-	const armadura = item.armaduraComp?.armadura ?? 0;
 	const abrigo = item.armaduraComp?.abrigo ?? 0;
 	if (abrigo !== 0) {
 		modificadores.unshift({ fuente, nombre, stat: 'abrigo', tipo: 'suma', valor: abrigo });
-	}
-	if (armadura > 0) {
-		modificadores.unshift({ fuente, nombre, stat: 'armadura', tipo: 'suma', valor: armadura });
 	}
 	return modificadores;
 }

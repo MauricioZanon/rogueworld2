@@ -1,0 +1,343 @@
+{
+	"$schema": "https://json-schema.org/draft/2020-12/schema",
+	"type": "array",
+	"items": {
+		"type": "object",
+		"properties": {
+			"id": {
+				"type": "string",
+				"pattern": "^[a-z][a-z0-9_]*$"
+			},
+			"nombre": {
+				"type": "string",
+				"pattern": "\\S"
+			},
+			"partes": {
+				"type": "array",
+				"items": {
+					"type": "object",
+					"properties": {
+						"id": {
+							"type": "string",
+							"pattern": "^[a-z][a-z0-9_]*$"
+						},
+						"nombre": {
+							"type": "string",
+							"pattern": "\\S"
+						},
+						"corto": {
+							"type": "string",
+							"pattern": "\\S"
+						},
+						"miembro": {
+							"type": "object",
+							"properties": {
+								"nombre": {
+									"type": "string",
+									"pattern": "\\S"
+								},
+								"plural": {
+									"type": "string",
+									"pattern": "\\S"
+								}
+							},
+							"required": [
+								"nombre",
+								"plural"
+							],
+							"additionalProperties": false
+						},
+						"enPlural": {
+							"type": "boolean",
+							"const": true
+						},
+						"tamaño": {
+							"type": "number",
+							"exclusiveMinimum": 0
+						},
+						"resistencia": {
+							"type": "number",
+							"exclusiveMinimum": 0,
+							"maximum": 1
+						},
+						"vital": {
+							"type": "boolean",
+							"const": true
+						},
+						"muerte": {
+							"type": "string",
+							"pattern": "\\S"
+						},
+						"ranuras": {
+							"type": "array",
+							"items": {
+								"type": "string",
+								"enum": [
+									"manoSecundaria",
+									"cabeza",
+									"torso",
+									"brazos",
+									"piernas",
+									"pies",
+									"espalda",
+									"cuello",
+									"anillo"
+								]
+							}
+						},
+						"consecuencias": {
+							"type": "object",
+							"properties": {
+								"herida": {
+									"type": "object",
+									"properties": {
+										"modificadores": {
+											"type": "array",
+											"items": {
+												"type": "object",
+												"properties": {
+													"stat": {
+														"type": "string",
+														"enum": [
+															"STR",
+															"DEX",
+															"INT",
+															"CUN",
+															"WIS",
+															"CON",
+															"saludMaxima",
+															"pesoMaximo",
+															"velocidad",
+															"rangoVision",
+															"visionEnLaOscuridad",
+															"punteria",
+															"esquiva",
+															"armadura",
+															"critico",
+															"aprendizaje",
+															"ritmoDeRecoleccion",
+															"forzarCerraduras",
+															"ritmoDeCrafteo",
+															"alerta",
+															"abrigo",
+															"manaMaximo",
+															"regeneracionDeMana",
+															"lanzarHechizos",
+															"sigilo",
+															"percepcion",
+															"staminaMaxima",
+															"recuperacionDeStamina",
+															"estorbo"
+														]
+													},
+													"tipo": {
+														"type": "string",
+														"enum": [
+															"suma",
+															"multiplicador"
+														]
+													},
+													"valor": {
+														"type": "number"
+													}
+												},
+												"required": [
+													"stat",
+													"tipo",
+													"valor"
+												],
+												"additionalProperties": false
+											}
+										},
+										"impide": {
+											"minItems": 1,
+											"type": "array",
+											"items": {
+												"type": "string",
+												"enum": [
+													"correr",
+													"dosManos",
+													"escudo",
+													"descansar"
+												]
+											}
+										}
+									},
+									"additionalProperties": false
+								},
+								"malherida": {
+									"type": "object",
+									"properties": {
+										"modificadores": {
+											"type": "array",
+											"items": {
+												"type": "object",
+												"properties": {
+													"stat": {
+														"type": "string",
+														"enum": [
+															"STR",
+															"DEX",
+															"INT",
+															"CUN",
+															"WIS",
+															"CON",
+															"saludMaxima",
+															"pesoMaximo",
+															"velocidad",
+															"rangoVision",
+															"visionEnLaOscuridad",
+															"punteria",
+															"esquiva",
+															"armadura",
+															"critico",
+															"aprendizaje",
+															"ritmoDeRecoleccion",
+															"forzarCerraduras",
+															"ritmoDeCrafteo",
+															"alerta",
+															"abrigo",
+															"manaMaximo",
+															"regeneracionDeMana",
+															"lanzarHechizos",
+															"sigilo",
+															"percepcion",
+															"staminaMaxima",
+															"recuperacionDeStamina",
+															"estorbo"
+														]
+													},
+													"tipo": {
+														"type": "string",
+														"enum": [
+															"suma",
+															"multiplicador"
+														]
+													},
+													"valor": {
+														"type": "number"
+													}
+												},
+												"required": [
+													"stat",
+													"tipo",
+													"valor"
+												],
+												"additionalProperties": false
+											}
+										},
+										"impide": {
+											"minItems": 1,
+											"type": "array",
+											"items": {
+												"type": "string",
+												"enum": [
+													"correr",
+													"dosManos",
+													"escudo",
+													"descansar"
+												]
+											}
+										}
+									},
+									"additionalProperties": false
+								},
+								"inutilizada": {
+									"type": "object",
+									"properties": {
+										"modificadores": {
+											"type": "array",
+											"items": {
+												"type": "object",
+												"properties": {
+													"stat": {
+														"type": "string",
+														"enum": [
+															"STR",
+															"DEX",
+															"INT",
+															"CUN",
+															"WIS",
+															"CON",
+															"saludMaxima",
+															"pesoMaximo",
+															"velocidad",
+															"rangoVision",
+															"visionEnLaOscuridad",
+															"punteria",
+															"esquiva",
+															"armadura",
+															"critico",
+															"aprendizaje",
+															"ritmoDeRecoleccion",
+															"forzarCerraduras",
+															"ritmoDeCrafteo",
+															"alerta",
+															"abrigo",
+															"manaMaximo",
+															"regeneracionDeMana",
+															"lanzarHechizos",
+															"sigilo",
+															"percepcion",
+															"staminaMaxima",
+															"recuperacionDeStamina",
+															"estorbo"
+														]
+													},
+													"tipo": {
+														"type": "string",
+														"enum": [
+															"suma",
+															"multiplicador"
+														]
+													},
+													"valor": {
+														"type": "number"
+													}
+												},
+												"required": [
+													"stat",
+													"tipo",
+													"valor"
+												],
+												"additionalProperties": false
+											}
+										},
+										"impide": {
+											"minItems": 1,
+											"type": "array",
+											"items": {
+												"type": "string",
+												"enum": [
+													"correr",
+													"dosManos",
+													"escudo",
+													"descansar"
+												]
+											}
+										}
+									},
+									"additionalProperties": false
+								}
+							},
+							"additionalProperties": false
+						}
+					},
+					"required": [
+						"id",
+						"nombre",
+						"tamaño",
+						"resistencia"
+					],
+					"additionalProperties": false
+				}
+			}
+		},
+		"required": [
+			"id",
+			"nombre",
+			"partes"
+		],
+		"additionalProperties": false
+	}
+}

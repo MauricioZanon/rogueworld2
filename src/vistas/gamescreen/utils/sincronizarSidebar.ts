@@ -8,6 +8,7 @@ import { Mana } from '../../../entidades/magia/mana';
 import { hechizosParaLaBarra, sonLosMismosHechizos } from '../controllers/lanzar';
 import { cargaParaElSidebar } from './describirCarga';
 import { climaParaElSidebar } from './describirClima';
+import { cuerpoParaElSidebar, esElMismoCuerpo } from './describirCuerpo';
 import { efectosParaElSidebar } from './describirEfecto';
 import { necesidadesParaElSidebar, sonLasMismasNecesidades } from './describirNecesidades';
 import { describirStat, statsParaElSidebar } from './describirStat';
@@ -62,6 +63,7 @@ export function sincronizarSidebar(): void {
 	sincronizarMana();
 	sincronizarStamina();
 	sincronizarStats();
+	sincronizarCuerpo();
 	sincronizarEfectos();
 	sincronizarNecesidades();
 	sincronizarLuz();
@@ -190,6 +192,16 @@ function sincronizarStats(): void {
 function sonLosMismosStats(a: StatMostrado[], b: StatMostrado[]): boolean {
 	return a.length === b.length && a.every((stat, i) => stat.stat === b[i].stat && stat.valor === b[i].valor
 		&& stat.base === b[i].base && stat.explicacion === b[i].explicacion);
+}
+
+/** Las partes del cuerpo que no están sanas y el dolor (PCI-1 de `specs/archivo/50-partes-del-cuerpo.md`). */
+function sincronizarCuerpo(): void {
+	const { player, cuerpoJugador, setCuerpoJugador } = useStore.getState();
+	if (!player?.statsComp) return;
+	const cuerpo = cuerpoParaElSidebar(player);
+	if (!esElMismoCuerpo(cuerpo, cuerpoJugador)) {
+		setCuerpoJugador(cuerpo);
+	}
 }
 
 /** Los efectos del jugador con el tiempo que les queda: cambian con cada acción. */

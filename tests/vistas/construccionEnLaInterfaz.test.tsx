@@ -285,7 +285,7 @@ describe('el sidebar y el detalle (CONI-4, CONI-7)', () => {
 		['el muro', 'wooden_wall', ['Built on a free tile next to you.', 'Blocks the way and the view.', 'It can be taken apart.']],
 		['la puerta', 'closed_door', ['A door: it opens and closes.']],
 		['la cama', 'straw_bed', ['Sleeping on it rests you 50% faster.', 'It can be taken apart.']],
-		['el horno', 'furnace', ['Gives light (radius 2).', 'Needed nearby to make: piece of roasted meat, iron ingot, anvil.']],
+		['el horno', 'furnace', ['Gives light (radius 2).', 'Needed nearby to make: piece of roasted meat, willow tea, iron ingot, anvil.']],
 	])('el detalle de %s', (_caso, receta, lineas) => {
 		const mostrada = recetasParaLaPantalla(jugador, { categoria: null, busqueda: '' }).find(({ id }) => id === receta);
 

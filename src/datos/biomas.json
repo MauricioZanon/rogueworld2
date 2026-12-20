@@ -215,6 +215,10 @@
 				{
 					"chance": 0.04,
 					"feature": "waterweed"
+				},
+				{
+					"chance": 0.01,
+					"terreno": "willow"
 				}
 			]
 		}
@@ -286,6 +290,10 @@
 				{
 					"chance": 0.01,
 					"feature": "berry_bush"
+				},
+				{
+					"chance": 0.015,
+					"terreno": "willow"
 				}
 			]
 		},
@@ -476,6 +484,10 @@
 				{
 					"chance": 0.02,
 					"feature": "bitterroot_plant"
+				},
+				{
+					"chance": 0.02,
+					"terreno": "willow"
 				}
 			]
 		},
@@ -805,6 +817,10 @@
 				{
 					"chance": 0.003,
 					"terreno": "brambles"
+				},
+				{
+					"chance": 0.004,
+					"feature": "poppy_plant"
 				}
 			],
 			"dirt_floor": [

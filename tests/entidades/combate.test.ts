@@ -1,3 +1,4 @@
+import { casiMuerto } from '../cuerpoDePrueba';
 import { yaLoDescubrio } from '../sigiloDePrueba';
 import Acciones from '../../src/entidades/acciones/Acciones';
 import Actor from '../../src/entidades/Actor';
@@ -63,7 +64,7 @@ describe('los stats de combate (COM-2)', () => {
 describe('resolverAtaque (COM-3)', () => {
 
 	test('acierto con tirada 3, STR 10 y armadura 0 | 3 de daño', () => {
-		expect(resolverAtaque(jugador, goblin, dados())).toEqual({ acerto: true, critico: false, tirada: 3, daño: 3, absorbido: 0, efectos: [] });
+		expect(resolverAtaque(jugador, goblin, dados())).toEqual({ acerto: true, critico: false, tirada: 3, daño: 3, absorbido: 0, efectos: [], parte: 'torso' });
 	});
 
 	test('STR 14 | suma 2', () => {
@@ -81,13 +82,13 @@ describe('resolverAtaque (COM-3)', () => {
 	test('un crítico | duplica antes de la armadura', () => {
 		Stats.agregarModificador(goblin, mod('armadura', 1));
 
-		expect(resolverAtaque(jugador, goblin, dados({ critico: 0 }))).toEqual({ acerto: true, critico: true, tirada: 3, daño: 5, absorbido: 1, efectos: [] });
+		expect(resolverAtaque(jugador, goblin, dados({ critico: 0 }))).toEqual({ acerto: true, critico: true, tirada: 3, daño: 5, absorbido: 1, efectos: [], parte: 'torso' });
 	});
 
 	test('armadura 4 contra un golpe de 3 | 0 de daño y 3 absorbidos', () => {
 		Stats.agregarModificador(goblin, mod('armadura', 4));
 
-		expect(resolverAtaque(jugador, goblin, dados())).toEqual({ acerto: true, critico: false, tirada: 3, daño: 0, absorbido: 3, efectos: [] });
+		expect(resolverAtaque(jugador, goblin, dados())).toEqual({ acerto: true, critico: false, tirada: 3, daño: 0, absorbido: 3, efectos: [], parte: 'torso' });
 	});
 
 	test('un fallo | sin daño ni crítico', () => {
@@ -164,14 +165,14 @@ describe('peligrosidad (PEL-1)', () => {
 		expect(peligrosidad(goblin, jugador)).toBe('masDebil');
 	});
 
-	test('con el jugador a 3 de vida | masFuerte o mortal', () => {
-		jugador.statsComp.salud.actual = 3;
+	test('con el jugador a punto de morir | masFuerte o mortal', () => {
+		casiMuerto(jugador);
 
 		expect(['masFuerte', 'mortal']).toContain(peligrosidad(goblin, jugador));
 	});
 
-	test('un goblin a 1 de vida | inofensivo', () => {
-		goblin.statsComp.salud.actual = 1;
+	test('un goblin a punto de morir | inofensivo', () => {
+		casiMuerto(goblin);
 
 		expect(peligrosidad(goblin, jugador)).toBe('inofensivo');
 	});
@@ -251,7 +252,7 @@ describe('Acciones.atacar (COM-4)', () => {
 
 		expect(goblin.statsComp.salud.actual).toBe(vida - 3);
 		expect(eventos).toEqual([{ tipo: 'ataque', datos: {
-			atacante: jugador, objetivo: goblin, tile, acerto: true, critico: false, daño: 3, absorbido: 0, mata: false, tipo: 'cuerpoACuerpo', efectos: [],
+			atacante: jugador, objetivo: goblin, tile, acerto: true, critico: false, daño: 3, absorbido: 0, mata: false, tipo: 'cuerpoACuerpo', efectos: [], parte: 'torso',
 		} }]);
 	});
 
@@ -265,18 +266,18 @@ describe('Acciones.atacar (COM-4)', () => {
 	});
 
 	test('un golpe que mata | emite ataque (con mata) y después muerte', () => {
-		goblin.statsComp.salud.actual = 2;
+		casiMuerto(goblin);
 
 		Acciones.atacar(jugador, tile, dados());
 
 		expect(eventos.map(({ tipo }) => tipo)).toEqual(['ataque', 'muerte']);
 		expect(eventos[0].datos).toEqual(expect.objectContaining({ mata: true }));
-		expect(eventos[1].datos).toEqual({ atacante: jugador, objetivo: goblin, tile });
+		expect(eventos[1].datos).toEqual({ atacante: jugador, objetivo: goblin, tile, causa: 'a caved-in chest' });
 	});
 
 	test('la lógica de juego no escribe en la consola (lo hace la vista, escuchando los eventos)', () => {
 		useStore.setState({ mensajesConsola: [] });
-		goblin.statsComp.salud.actual = 1;
+		casiMuerto(goblin);
 
 		Acciones.atacar(jugador, tile, dados());
 

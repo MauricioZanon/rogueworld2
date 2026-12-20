@@ -31,7 +31,13 @@ export type EventosDeJuego = {
 		tipo: TipoDeAtaque; proyectil?: Item; efectos: string[];
 		/** Fue un golpe a traición: el defensor estaba desprevenido (SIGT-3 de `specs/archivo/39-sigilo.md`). */
 		aTraicion?: true;
+		/** La parte del cuerpo del defensor en que pegó (PCG-2 de `specs/archivo/50-partes-del-cuerpo.md`), si acertó y tiene partes. */
+		parte?: string;
 	};
+	/** Un golpe le fracturó una parte al actor (PCE-3 de la misma spec). Después, `efectoAplicado` con `fractured`. */
+	fractura: { actor: Entidad; parte: string };
+	/** El dolor le hizo perder el turno al actor (DLR-3 de la misma spec). */
+	paralizado: { actor: Entidad };
 	/**
 	 * Un actor arrojó una unidad de un item de su inventario al tile (ver `acciones/Arrojar.ts`): `item` es la pila del
 	 * tile en que quedó y `objetivo`, el actor al que se la arrojó, si había uno (el ataque se avisa con `ataque`).
@@ -53,14 +59,14 @@ export type EventosDeJuego = {
 	/** Un hechizo que salió bien alcanzó a un actor: el daño, lo que lo curó, los efectos que le aplicó y si lo mató (después, `muerte`). */
 	hechizoAlcanzo: { lanzador: Entidad; objetivo: Entidad; hechizo: DatosHechizo; daño: number; curado: number; efectos: string[]; mata: boolean };
 	/** El actor recibió un efecto o, con `renovado`, se le renovó uno que ya tenía (ver `Efectos.aplicar`). */
-	efectoAplicado: { actor: Entidad; efecto: DatosEfecto; renovado?: true };
+	efectoAplicado: { actor: Entidad; efecto: DatosEfecto; renovado?: true; parte?: string };
 	/** Al actor se le terminó un efecto: venció o se lo quitaron. */
-	efectoTerminado: { actor: Entidad; efecto: DatosEfecto };
+	efectoTerminado: { actor: Entidad; efecto: DatosEfecto; parte?: string };
 	/**
 	 * Un efecto del actor venció sin que se lo quitaran y se convirtió en `siguiente` (su `alVencer`, HERC-4 de
-	 * `specs/archivo/19-heridas-y-enfermedades.md`: la herida se infectó). No se emiten `efectoTerminado` ni `efectoAplicado`.
+	 * `specs/archivo/19-heridas-y-enfermedades.md`: la herida se infectó), o un item lo convirtió (la férula, `usoComp.convierte`). No se emiten `efectoTerminado` ni `efectoAplicado`.
 	 */
-	efectoEvoluciono: { actor: Entidad; efecto: DatosEfecto; siguiente: DatosEfecto };
+	efectoEvoluciono: { actor: Entidad; efecto: DatosEfecto; siguiente: DatosEfecto; parte?: string };
 	/**
 	 * Una necesidad del actor cambió de umbral (ver `Necesidades`): `umbral` es el nuevo (`null`: volvió a la
 	 * normalidad), y `empeoro`, si subió. Los efectos de los umbrales avisan antes con sus propios eventos.
@@ -78,9 +84,9 @@ export type EventosDeJuego = {
 	 * Un actor comió, bebió o usó (`verbo`) una unidad de un item de su inventario: `item` es la unidad gastada, y
 	 * `curado`, la vida que recuperó de verdad (sin pasar de la máxima). Los efectos que aplica o quita avisan después.
 	 * Si lo usó en otro actor (el chamán), `objetivo` es ese actor, y la vida y los efectos son suyos. `podrido`, si estaba
-	 * podrido (POD-6 de `specs/archivo/19-heridas-y-enfermedades.md`: intoxica).
+	 * podrido (POD-6 de `specs/archivo/19-heridas-y-enfermedades.md`: intoxica). `parte`, la del cuerpo que trató (la venda), si trata una.
 	 */
-	usar: { actor: Entidad; item: Item; verbo: VerboDeUso; curado: number; objetivo?: Entidad; podrido?: true };
+	usar: { actor: Entidad; item: Item; verbo: VerboDeUso; curado: number; objetivo?: Entidad; podrido?: true; parte?: string };
 	/**
 	 * Un actor encendió una luz (spec `specs/archivo/16-luz-y-fuego.md`, ANT-2): si no la tenía puesta, se la puso y `quitados` es lo que
 	 * se quitó para eso; `recargada`, si estaba vacía y la llenó.

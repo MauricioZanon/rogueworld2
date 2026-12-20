@@ -12,6 +12,7 @@ import { ATRIBUTO_MAXIMO, ATRIBUTO_MINIMO, alternarTrait, atributoBase, curarDel
 import {
 	HORAS_MAXIMAS, adelantarHastaLaHora, adelantarHoras, cambiarDeNivel, dondeEsta, irALaLocacion, locacionesCercanas, nombreReal, revelarMapa, sePuedeElegirLaVariante, teletransportar
 } from '../../../entidades/debug/mundo';
+import { parteDe, partesDe } from '../../../entidades/cuerpo';
 import { Efectos } from '../../../entidades/efectos/Efectos';
 import { RegistroDeEfectos } from '../../../entidades/efectos/RegistroDeEfectos';
 import { Facciones, sonEnemigos } from '../../../entidades/Facciones';
@@ -406,27 +407,36 @@ export default function VentanaDebug({ actor }: { actor?: PosicionLocal }): Reac
 					<ListaDeHerramientas filtrable etiqueta="Effects" herramientas={ [
 						...activos.map((activo): Herramienta => {
 							const efecto = Efectos.obtener(activo.id);
+							const enLaParte = activo.parte ? ` on the ${ parteDe(objetivo, activo.parte)?.nombre ?? activo.parte }` : '';
 							const queda = activo.restante === undefined ? 'permanent' : `${ Math.ceil(activo.restante / 1000) } s left`;
 							return {
-								id: `quitar-${ activo.id }`,
+								id: `quitar-${ activo.id }${ activo.parte ? `-${ activo.parte }` : '' }`,
 								grupo: 'Active (choose to remove)',
-								texto: `${ efecto.nombre } (${ queda })`,
+								texto: `${ efecto.nombre }${ enLaParte } (${ queda })`,
 								busqueda: efecto.nombre,
 								hacer: () => {
-									Efectos.quitar(objetivo, activo.id);
-									hecho(`Removed ${ efecto.nombre }.`);
+									if (activo.parte) Efectos.quitar(objetivo, activo.id, { parte: activo.parte });
+									else Efectos.quitarSinParte(objetivo, activo.id);
+									hecho(`Removed ${ efecto.nombre }${ enLaParte }.`);
 								},
 							};
 						}),
-						...RegistroDeEfectos.todos().map((efecto): Herramienta => ({
-							id: `aplicar-${ efecto.id }`,
-							grupo: 'Apply',
-							texto: efecto.nombre,
-							hacer: () => {
-								Efectos.aplicar(objetivo, efecto.id);
-								hecho(`Applied ${ efecto.nombre }.`);
-							},
-						})),
+						// Uno de una parte (PCE-1 de `specs/archivo/50-partes-del-cuerpo.md`), en cada una; los que la inutilizan, solo en las que no son vitales.
+						...RegistroDeEfectos.todos().flatMap((efecto): Herramienta[] => {
+							const partes = efecto.porParte ? partesDe(objetivo).filter(({ vital }) => !vital || !efecto.inutiliza) : [];
+							return (partes.length > 0 ? partes : [undefined]).map((parte) => {
+								const nombre = `${ efecto.nombre }${ parte ? ` on the ${ parte.nombre }` : '' }`;
+								return {
+									id: `aplicar-${ efecto.id }${ parte ? `-${ parte.id }` : '' }`,
+									grupo: 'Apply',
+									texto: nombre,
+									hacer: () => {
+										Efectos.aplicar(objetivo, efecto.id, { parte: parte?.id });
+										hecho(`Applied ${ nombre }.`);
+									},
+								};
+							});
+						}),
 					] } />
 				);
 			}

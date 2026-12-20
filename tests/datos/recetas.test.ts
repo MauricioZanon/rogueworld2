@@ -38,9 +38,9 @@ describe('las recetas de los datos (RCD-1, RCD-2)', () => {
 		const ids = RegistroDeRecetas.todas().map(({ id }) => id);
 
 		expect(ids).toEqual([
-			'stone_knife', 'stone_axe', 'torch', 'campfire', 'piece_of_roasted_meat', 'bandage', 'yarrow_poultice', 'short_bow', 'arrows', 'leather_armor',
+			'stone_knife', 'stone_axe', 'torch', 'campfire', 'piece_of_roasted_meat', 'bandage', 'splint', 'yarrow_poultice', 'willow_tea', 'short_bow', 'arrows', 'leather_armor',
 			// La ropa de abrigo (CLIN-5 de `specs/archivo/31-clima-y-temperatura.md`).
-			'leather_cap', 'leather_boots', 'leather_trousers', 'hide_coat',
+			'leather_cap', 'leather_bracers', 'leather_boots', 'leather_trousers', 'hide_coat',
 			// Las mochilas (CTX-3 de `specs/archivo/24-contenedores.md`).
 			'fiber_sack', 'leather_backpack',
 			// Construcción y herrería (spec `specs/archivo/23-construccion-y-muebles.md`, punto 5).
@@ -50,7 +50,7 @@ describe('las recetas de los datos (RCD-1, RCD-2)', () => {
 			'workbench', 'furnace', 'iron_ingot', 'anvil', 'nails', 'hammer',
 			'axe', 'pickaxe', 'short_sword', 'wooden_shield',
 			// La alquimia (MAGA-4 y MAGA-5 de `specs/archivo/38-contenido-magico.md`).
-			'alchemy_bench', 'healing_potion', 'antidote', 'bitter_tonic', 'mana_potion', 'warming_draught', 'water_breathing_potion',
+			'alchemy_bench', 'healing_potion', 'antidote', 'poppy_tincture', 'bitter_tonic', 'mana_potion', 'warming_draught', 'water_breathing_potion',
 		]);
 		expect(Object.isFrozen(RegistroDeRecetas.obtener('torch').componentes[1])).toBe(true);
 		expect(RegistroDeRecetas.existe('campfire')).toBe(true);
@@ -190,11 +190,11 @@ describe('el contenido (CRC-2, CRC-3)', () => {
 		expect(asada.perecedero).toBeGreaterThan(cruda.perecedero);
 	});
 
-	test('la cataplasma | quita el sangrado, la herida y la infección, y aplica regeneración', () => {
+	test('la cataplasma | quita el sangrado, la herida y la infección, aplica regeneración y deja la parte tratada', () => {
 		const { usoComp } = Definiciones.obtener('yarrow_poultice');
 
 		expect(usoComp.quitaEfectos).toEqual(expect.arrayContaining(['bleeding', 'wounded', 'infected']));
-		expect(usoComp.efectos).toEqual(['regenerating']);
+		expect(usoComp.efectos).toEqual(['regenerating', 'tended']);
 	});
 
 	test('el arco y la armadura de cuero | piden nivel 1 de su skill', () => {

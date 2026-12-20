@@ -3,6 +3,7 @@
 		"id": "humanoid",
 		"abstracto": true,
 		"tipo": "ACTOR",
+		"cuerpo": "humanoid",
 		"flags": [
 			"ABRE_PUERTAS"
 		],
@@ -13,13 +14,15 @@
 			"dañoDesarmado": {
 				"min": 1,
 				"max": 4
-			}
+			},
+			"tipoDeDaño": "contundente"
 		}
 	},
 	{
 		"id": "undead",
 		"abstracto": true,
 		"copiaDe": "humanoid",
+		"cuerpo": "humanoid",
 		"faccion": "undead",
 		"flags": [
 			"ROMPE_PUERTAS"
@@ -34,6 +37,7 @@
 		"id": "animal",
 		"abstracto": true,
 		"tipo": "ACTOR",
+		"cuerpo": "quadruped",
 		"faccion": "animals",
 		"flags": [
 			"ANIMAL"
@@ -110,7 +114,7 @@
 				"CON": 10
 			},
 			"salud": {
-				"regeneracion": 0.1
+				"regeneracion": 0.05
 			}
 		},
 		"visionComp": {
@@ -142,6 +146,7 @@
 			"campfire",
 			"piece_of_roasted_meat",
 			"bandage",
+			"splint",
 			"stone_hammer",
 			"palisade",
 			"wooden_wall",
@@ -408,6 +413,14 @@
 					"id": "flask_of_water",
 					"cantidad": 4
 				},
+				{
+					"id": "flask_of_beer",
+					"cantidad": 4
+				},
+				{
+					"id": "bottle_of_wine",
+					"cantidad": 2
+				},
 				"torch",
 				"torch",
 				{
@@ -527,6 +540,7 @@
 				"alchemy_bench",
 				"healing_potion",
 				"antidote",
+				"poppy_tincture",
 				"bitter_tonic"
 			],
 			"skills": [
@@ -553,6 +567,14 @@
 				{
 					"id": "bandage",
 					"cantidad": 8
+				},
+				{
+					"id": "splint",
+					"cantidad": 2
+				},
+				{
+					"id": "willow_bark",
+					"cantidad": 6
 				},
 				{
 					"id": "healing_herb",
@@ -804,7 +826,8 @@
 						"feverish"
 					]
 				}
-			]
+			],
+			"verbo": "claws"
 		},
 		"aiComp": {
 			"idle": "randomWalk",
@@ -900,7 +923,9 @@
 			"dañoDesarmado": {
 				"min": 1,
 				"max": 1
-			}
+			},
+			"tipoDeDaño": "perforacion",
+			"verbo": "bites"
 		},
 		"aiComp": {
 			"distanciaDeHuida": 4
@@ -910,6 +935,7 @@
 	{
 		"id": "fish",
 		"copiaDe": "animal",
+		"cuerpo": "simple",
 		"nombreComp": {
 			"nombre": "fish"
 		},
@@ -943,7 +969,9 @@
 			"dañoDesarmado": {
 				"min": 1,
 				"max": 1
-			}
+			},
+			"tipoDeDaño": "perforacion",
+			"verbo": "bites"
 		},
 		"movimientoComp": {
 			"tipoMovimiento": "walk",
@@ -996,7 +1024,9 @@
 			"dañoDesarmado": {
 				"min": 1,
 				"max": 3
-			}
+			},
+			"tipoDeDaño": "perforacion",
+			"verbo": "gores"
 		},
 		"aiComp": {
 			"distanciaDeHuida": 6
@@ -1038,7 +1068,9 @@
 			"dañoDesarmado": {
 				"min": 1,
 				"max": 4
-			}
+			},
+			"tipoDeDaño": "contundente",
+			"verbo": "kicks"
 		},
 		"aiComp": {
 			"idle": "quieto"
@@ -1122,6 +1154,7 @@
 				"min": 2,
 				"max": 5
 			},
+			"tipoDeDaño": "perforacion",
 			"alGolpear": [
 				{
 					"chance": 20,
@@ -1130,7 +1163,8 @@
 						"wounded"
 					]
 				}
-			]
+			],
+			"verbo": "gores"
 		},
 		"aiComp": {
 			"combat": "meleeCombat"
@@ -1178,6 +1212,7 @@
 				"min": 2,
 				"max": 5
 			},
+			"tipoDeDaño": "perforacion",
 			"alGolpear": [
 				{
 					"chance": 25,
@@ -1186,7 +1221,8 @@
 						"wounded"
 					]
 				}
-			]
+			],
+			"verbo": "bites"
 		},
 		"aiComp": {
 			"combat": "meleeCombat",
@@ -1236,6 +1272,7 @@
 				"min": 3,
 				"max": 8
 			},
+			"tipoDeDaño": "corte",
 			"armaduraNatural": 1,
 			"alGolpear": [
 				{
@@ -1245,7 +1282,8 @@
 						"wounded"
 					]
 				}
-			]
+			],
+			"verbo": "claws"
 		},
 		"aiComp": {
 			"combat": "meleeCombat"
@@ -1255,6 +1293,7 @@
 	{
 		"id": "giant_bat",
 		"copiaDe": "animal",
+		"cuerpo": "simple",
 		"faccion": "predators",
 		"nombreComp": {
 			"nombre": "giant bat"
@@ -1290,6 +1329,7 @@
 				"min": 1,
 				"max": 2
 			},
+			"tipoDeDaño": "perforacion",
 			"alGolpear": [
 				{
 					"chance": 15,
@@ -1297,7 +1337,8 @@
 						"bleeding"
 					]
 				}
-			]
+			],
+			"verbo": "bites"
 		},
 		"aiComp": {
 			"combat": "meleeCombat"
@@ -1307,6 +1348,7 @@
 	{
 		"id": "giant_rat",
 		"copiaDe": "animal",
+		"cuerpo": "simple",
 		"faccion": "predators",
 		"nombreComp": {
 			"nombre": "giant rat"
@@ -1338,6 +1380,7 @@
 				"min": 1,
 				"max": 3
 			},
+			"tipoDeDaño": "perforacion",
 			"alGolpear": [
 				{
 					"chance": 15,
@@ -1345,7 +1388,8 @@
 						"wounded"
 					]
 				}
-			]
+			],
+			"verbo": "bites"
 		},
 		"aiComp": {
 			"radioDeAviso": 8,
@@ -1356,6 +1400,7 @@
 	{
 		"id": "giant_spider",
 		"copiaDe": "animal",
+		"cuerpo": "simple",
 		"faccion": "predators",
 		"nombreComp": {
 			"nombre": "giant spider"
@@ -1387,6 +1432,7 @@
 				"min": 2,
 				"max": 4
 			},
+			"tipoDeDaño": "perforacion",
 			"alGolpear": [
 				{
 					"chance": 30,
@@ -1394,7 +1440,8 @@
 						"poisoned"
 					]
 				}
-			]
+			],
+			"verbo": "bites"
 		},
 		"aiComp": {
 			"idle": "quieto",

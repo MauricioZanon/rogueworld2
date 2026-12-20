@@ -63,6 +63,8 @@ const MUESTRARIO_SUR: [IdEntidad, IdEntidad | null][] = [
 	['stone_floor', 'living_rock'],
 	['shallow_water', 'flooded_passage'],
 	['cursed_mire', null],
+	// El sauce y lo que queda al descortezarlo (DLR-4 de `specs/archivo/50-partes-del-cuerpo.md`).
+	['stripped_willow' as IdEntidad, 'willow' as IdEntidad],
 ];
 const MUESTRARIO_SUR_TY = 14;
 /** Un montón de piedras dos tiles al este del jugador: una pila para probar recoger y soltar cantidades. */
@@ -93,6 +95,7 @@ const RECURSOS_INICIALES: { tx: number; ty: number; id: IdEntidad }[] = [
 	{ tx: 19, ty: 13, id: 'bitterroot_plant' },
 	{ tx: 20, ty: 13, id: 'waterweed' },
 	{ tx: 21, ty: 13, id: 'frostbloom_plant' },
+	{ tx: 13, ty: 13, id: 'poppy_plant' as IdEntidad },
 ];
 
 /**

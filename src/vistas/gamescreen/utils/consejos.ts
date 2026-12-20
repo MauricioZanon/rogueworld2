@@ -1,3 +1,4 @@
+import { leDuele } from '../../../entidades/dolor';
 import type Entidad from '../../../entidades/Entidad';
 import { sonEnemigos } from '../../../entidades/Facciones';
 import { nivelDeEncumbrance } from '../../../entidades/inventario';
@@ -159,6 +160,17 @@ export const CONSEJOS: readonly Consejo[] = [
 		id: 'encumbrance',
 		texto: 'Tip: You\'re carrying more than you can handle: you\'re slower and tire faster.',
 		disparador: { condicion: (jugador) => nivelDeEncumbrance(jugador) !== 'normal' },
+	},
+	// Los dos, PCI-6 de `specs/archivo/50-partes-del-cuerpo.md`.
+	{
+		id: 'fractura',
+		texto: 'Tip: A broken limb won\'t heal on its own. Craft a splint from branches and fiber.',
+		disparador: alEvento('fractura', ({ actor }) => delJugador(actor)),
+	},
+	{
+		id: 'dolor',
+		texto: 'Tip: Pain weakens you and won\'t let you rest. It eases with time, and willow bark dulls it.',
+		disparador: { condicion: (jugador) => leDuele(jugador, 'fuerte') },
 	},
 ];
 

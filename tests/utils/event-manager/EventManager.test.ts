@@ -1,3 +1,5 @@
+import { casiMuerto } from '../../cuerpoDePrueba';
+import { dadosFijos } from '../../dadosFijos';
 import AIState from '../../../src/entidades/AI-states/AIState';
 import Acciones from '../../../src/entidades/acciones/Acciones';
 import Entidad from '../../../src/entidades/Entidad';
@@ -266,12 +268,12 @@ describe('la cola (TURNO-6, TURNO-9)', () => {
 		colocar(jugador, POSICION);
 		const posicionGoblin = aplicarDireccion(POSICION, NORTE);
 		colocar(goblin, posicionGoblin);
-		goblin.statsComp.salud.actual = 1;
+		casiMuerto(goblin);
 		armarCola(jugador, goblin);
 
 		EventManager.avanzar();
 		const tileGoblin = Mapa.obtenerTile(posicionGoblin);
-		expect(EventManager.accionDelJugador((j) => Acciones.atacar(j, tileGoblin))).toBe(true);
+		expect(EventManager.accionDelJugador((j) => Acciones.atacar(j, tileGoblin, dadosFijos()))).toBe(true);
 		EventManager.avanzar();
 
 		expect(EventManager.obtenerCola()).not.toContain(goblin);
@@ -282,13 +284,13 @@ describe('la cola (TURNO-6, TURNO-9)', () => {
 
 describe('muerte del jugador (B3)', () => {
 
-	/** Jugador con 1 de vida y un goblin al norte, listo para atacarlo. */
+	/** Jugador a punto de morir y un goblin al norte, listo para atacarlo. */
 	function prepararJugadorAPuntoDeMorir(): { jugador: Entidad; goblin: Entidad } {
 		const jugador = crearJugador(1000);
 		const goblin = EntidadFactory.crearEntidad('goblin');
 		colocar(jugador, POSICION);
 		colocar(goblin, aplicarDireccion(POSICION, NORTE));
-		jugador.statsComp.salud.actual = 1;
+		casiMuerto(jugador);
 		return { jugador, goblin };
 	}
 
@@ -296,7 +298,7 @@ describe('muerte del jugador (B3)', () => {
 		const { jugador, goblin } = prepararJugadorAPuntoDeMorir();
 		armarCola(jugador, goblin);
 
-		Acciones.atacar(goblin, Mapa.obtenerTile(POSICION));
+		Acciones.atacar(goblin, Mapa.obtenerTile(POSICION), dadosFijos({ tirada: 6 }));
 
 		expect(EventManager.partidaTerminada()).toBe(true);
 	});

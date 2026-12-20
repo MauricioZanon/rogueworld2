@@ -1,7 +1,8 @@
 import Acciones from '../../../entidades/acciones/Acciones';
+import { motivoParaNoPonerse } from '../../../entidades/cuerpo';
 import Entidad from '../../../entidades/Entidad';
 import {
-	RANURAS, Ranura, itemEn, itemsParaLaRanura, motivoParaNoEquipar, motivoParaNoQuitar, ocupanteDe
+	RANURAS, Ranura, itemEn, itemsParaLaRanura, motivoParaNoQuitar, ocupanteDe
 } from '../../../entidades/equipo';
 import Item from '../../../entidades/Item';
 import { CombateMostrado, useStore } from '../../../store/store';
@@ -72,7 +73,7 @@ export function comparacionParaMostrar(actor: Entidad, item: Item): string[] {
 	return lineas.length > 0 ? lineas : [SIN_CAMBIOS];
 }
 
-/** Lo que muestra la ventana de equipo del jugador: su ataque, su armadura y las siete ranuras. */
+/** Lo que muestra la ventana de equipo del jugador: su ataque, su armadura y las ranuras. */
 export function vistaDelEquipo(jugador: Entidad): VistaEquipo {
 	const letras = letrasDelEquipo();
 	const items = jugador.inventarioComp?.items ?? [];
@@ -85,7 +86,7 @@ export function vistaDelEquipo(jugador: Entidad): VistaEquipo {
 			simbolo: item.renderComp.simbolo,
 			color: item.renderComp.colorSimbolo,
 			comparacion: comparacionParaMostrar(jugador, item),
-			...(motivoParaNoEquipar(jugador, item) ? { motivo: motivoParaNoEquipar(jugador, item) } : {}),
+			...(motivoParaNoPonerse(jugador, item) ? { motivo: motivoParaNoPonerse(jugador, item) } : {}),
 		}));
 		const mostrada: RanuraMostrada = { ranura, letra: letras[i], nombre: NOMBRES_DE_RANURAS[ranura], candidatos };
 		if (puesto) {

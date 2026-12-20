@@ -126,6 +126,10 @@ export default class Actor implements Entidad {
 	public sigiloso?: true;
 	/** La stamina actual, si no está llena (ver `stamina.ts`, STM-1 de `specs/archivo/49-stamina-encumbrance-y-velocidad.md`). */
 	public stamina?: number;
+	/** El daño de cada parte de su cuerpo, solo las dañadas (ver `cuerpo.ts`, PCG-2 de `specs/archivo/50-partes-del-cuerpo.md`). */
+	public partes?: Record<string, number>;
+	/** Cuánto le duele, de 0 a 100, si le duele algo (ver `dolor.ts`, DLR-1 de la misma spec). */
+	public dolor?: number;
 	/** Si corre (ver `correr.ts`, CORR-1 de la misma spec). */
 	public corriendo?: true;
 	/** La montura que está montando, fuera del mapa mientras tanto (ver `monturas.ts`, MONM-1 de `specs/archivo/43-monturas-y-carros.md`). */
@@ -261,6 +265,11 @@ export default class Actor implements Entidad {
 
 	public get faccion(): string | undefined {
 		return this.definicion.faccion;
+	}
+
+	/** El id de su cuerpo (ver `cuerpo.ts`). */
+	public get cuerpo(): string | undefined {
+		return this.definicion.cuerpo;
 	}
 
 	public get pisoEquivalente(): string | undefined {

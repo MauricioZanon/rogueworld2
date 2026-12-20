@@ -1,4 +1,5 @@
 import { Actividades } from '../../entidades/actividades/Actividades';
+import { loParalizaElDolor } from '../../entidades/dolor';
 import { Efectos } from '../../entidades/efectos/Efectos';
 import { Fuego } from '../../entidades/fuego/Fuego';
 import { sufrirPeligro } from '../../entidades/peligros';
@@ -14,6 +15,7 @@ import { actualizarSospecha, olvidarAlJugador, practicarSigilo } from '../../ent
 import { VELOCIDAD_BASE } from '../../entidades/stats/derivados';
 import { Stats } from '../../entidades/stats/stats';
 import { refrescarVisionSiCambioLaLuz } from '../FOV/FOV';
+import { Eventos } from '../eventos/Eventos';
 import RNG from '../RNG/RNG';
 import { Tiempo } from '../tiempo/Tiempo';
 
@@ -176,6 +178,8 @@ export namespace EventManager {
 			entidad.aiComp.multiplicadorDeCosto = 1;
 			empezarTurnoDelJugador();
 			const { estadoActual, estados } = entidad.aiComp;
+			// Con un camino o una actividad en curso: esperando al jugador no pierde nada (lo mira `accionDelJugador`).
+			if ((enActividad || entidad.movimientoComp?.path?.length) && pierdeElTurnoPorElDolor(entidad)) continue;
 			const consumioTurno = enActividad ? Actividades.continuar(entidad) : estados[estadoActual].actuar(entidad);
 			// Interrumpido (o terminado sin dar el paso): el jugador decide qué hacer.
 			if (!consumioTurno) return;
@@ -197,6 +201,7 @@ export namespace EventManager {
 		}
 		Actividades.detener(jugador);
 		jugador.aiComp.multiplicadorDeCosto = 1;
+		if (pierdeElTurnoPorElDolor(jugador)) return true;
 		const consumioTurno = accion(jugador);
 		if (consumioTurno) {
 			reprogramar(jugador);
@@ -295,11 +300,23 @@ export namespace EventManager {
 		}
 	}
 
+	/**
+	 * Con un dolor insoportable, a veces pierde el turno sin hacer nada (DLR-3 de `specs/archivo/50-partes-del-cuerpo.md`): le cuesta lo que una acción
+	 * y avisa con `paralizado`. Devuelve si lo perdió.
+	 */
+	function pierdeElTurnoPorElDolor(entidad: Entidad): boolean {
+		if (!loParalizaElDolor(entidad)) return false;
+		Eventos.emitir('paralizado', { actor: entidad });
+		reprogramar(entidad);
+		return true;
+	}
+
 	function actuarIA(entidad: Entidad): void {
 		// Antes de decidir, nota (o va olvidando) al jugador (SIGN-3 de `specs/archivo/39-sigilo.md`): puede descubrirlo en este turno.
 		actualizarSospecha(entidad);
 		const { estadoActual, estados } = entidad.aiComp;
 		entidad.aiComp.multiplicadorDeCosto = 1;
+		if (pierdeElTurnoPorElDolor(entidad)) return;
 		for (let intento = 0; intento < MAX_INTENTOS; intento++) {
 			if (estados[estadoActual].actuar(entidad)) break;
 		}

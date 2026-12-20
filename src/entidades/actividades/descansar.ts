@@ -1,3 +1,5 @@
+import { impide } from '../cuerpo';
+import { DEMASIADO_DOLOR_PARA_DESCANSAR, leDuele } from '../dolor';
 import { RegistroDeEfectos } from '../efectos/RegistroDeEfectos';
 import Entidad from '../Entidad';
 import { Stats } from '../stats/stats';
@@ -34,6 +36,9 @@ export const DESCANSAR: DefinicionDeActividad = {
 	motivoParaNoHacer: (actor, { duracion }) => {
 		const porLosEfectos = motivoPorLosEfectos(actor);
 		if (porLosEfectos) return porLosEfectos;
+		// DLR-3 y PCD-1 de `specs/archivo/50-partes-del-cuerpo.md`.
+		if (leDuele(actor, 'fuerte')) return DEMASIADO_DOLOR_PARA_DESCANSAR;
+		if (impide(actor, 'descansar')) return 'You\'re too hurt to rest.';
 		if (duracion !== undefined) return undefined;
 		const salud = actor.statsComp?.salud;
 		if (!salud?.regeneracion) return 'Resting doesn\'t heal you.';

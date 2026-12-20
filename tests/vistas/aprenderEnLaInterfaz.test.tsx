@@ -112,7 +112,7 @@ describe('la pantalla de crafteo (API-1)', () => {
 		const ids = (): string[] => recetasParaLaPantalla(jugador, { categoria: null, busqueda: '' }).map(({ id }) => id);
 
 		expect(ids()).not.toContain('short_bow');
-		expect(ids()).toHaveLength(20);
+		expect(ids()).toHaveLength(21);
 		aprenderRecetas(jugador, ['short_bow']);
 		expect(ids()).toContain('short_bow');
 	});
@@ -182,7 +182,7 @@ describe('leer desde el inventario (API-2)', () => {
 
 	test('si no se puede | la consola dice por qué y no empieza', () => {
 		darle('herbal');
-		aprenderRecetas(jugador, ['yarrow_poultice']);
+		aprenderRecetas(jugador, ['yarrow_poultice', 'willow_tea']);
 		renderizar();
 		teclear('a');
 
@@ -244,8 +244,8 @@ describe('la pantalla del personaje (API-5)', () => {
 		const carpinteria = vistaDelPersonaje(jugador).find((linea) => linea.id === 'skill:woodworking');
 
 		expect(carpinteria.detalle).toContain('Practice teaches: arrows (level 1, known), wooden cart (level 1), wooden shield (level 1), short bow (level 2).');
-		const cocina = vistaDelPersonaje(jugador).find((linea) => linea.id === 'skill:cooking');
-		expect(cocina.detalle.join(' ')).not.toContain('Practice teaches');
+		const herbolaria = vistaDelPersonaje(jugador).find((linea) => linea.id === 'skill:herbalism');
+		expect(herbolaria.detalle.join(' ')).not.toContain('Practice teaches');
 	});
 
 });

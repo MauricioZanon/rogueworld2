@@ -196,20 +196,20 @@ export function claveDeCurva(nivel: number, curva: Curva, politica: Politica): s
  * las deja como `test.todo` y el reporte las marca. Las ajusta el balance del combate (64), que vacía esta lista.
  */
 export const CURVAS_PENDIENTES: Readonly<Record<string, string>> = {
-	'1 uno temerario': 'wins 100 % losing 1 % of its life: the goblin is no match for the soldier (64)',
+	'1 uno temerario': 'wins 100 % losing 3 % of its life: the goblin is no match for the soldier (64)',
 	'1 dos temerario': 'wins 100 % (64)',
 	'1 tres temerario': 'wins 100 % (64)',
-	'2 uno temerario': 'wins 100 % losing 2 % of its life against the bandit (64)',
+	'2 uno temerario': 'wins 100 % losing 3 % of its life against the bandit (64)',
 	'2 dos temerario': 'wins 100 % (64)',
 	'2 tres temerario': 'wins 100 % (64)',
 	'2 masFuerte temerario': 'wins 100 % against the necromancer (64)',
-	// El oso, desde que es más rápido que el jugador (49): el prudente pierde más porque se aleja de quien lo alcanza.
-	'3 uno temerario': 'wins 66 % losing 84 % of its life against the bear (64)',
-	'3 uno prudente': 'wins 37 %: it backs away from a bear it can\'t outrun (64)',
+	// El oso, desde que es más rápido que el jugador (49) y cada golpe duele (50): alejarse no sirve.
+	'3 uno temerario': 'wins 43 % losing all of its life against the bear (64)',
+	'3 uno prudente': 'wins 45 %: it backs away from a bear it can\'t outrun (64)',
 	'3 dos temerario': 'wins 0 % against two bears (64)',
-	'3 dos prudente': 'wins 3 % against two bears (64)',
+	'3 dos prudente': 'wins 0 % against two bears (64)',
 	'3 tres prudente': 'wins 0 % against three bears (64)',
-	'4 dos temerario': 'wins 7 % against two necromancers (64)',
-	'4 dos prudente': 'wins 41 % against two necromancers (64)',
+	'4 dos temerario': 'wins 15 % against two necromancers (64)',
+	'4 dos prudente': 'wins 57 % against two necromancers (64)',
 	'4 tres prudente': 'wins 0 % against three necromancers (64)',
 };

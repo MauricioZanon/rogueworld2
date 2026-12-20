@@ -4,6 +4,7 @@ import Tile from '../mapa/Tile';
 import { trayectoria, veElTile } from '../utils/FOV/FOV';
 import { motivoParaNoAtacar } from './acciones/motivoParaNoAtacar';
 import { Ataque, TipoDeAtaque, ataqueADistancia, ataqueArrojando, chanceDeAcertar } from './combate';
+import { noPuedeEmpuñar, textoDeNoPuedeEmpuñar } from './cuerpo';
 import Definiciones from './Definiciones';
 import Entidad from './Entidad';
 import { itemEn } from './equipo';
@@ -65,6 +66,7 @@ export function nombreDeLaMunicion(arma: Item): string {
 export function motivoParaNoDisparar(actor: Entidad, tile?: Tile): string | undefined {
 	const arma = armaADistancia(actor);
 	if (!arma) return 'You aren\'t holding a ranged weapon.';
+	if (noPuedeEmpuñar(actor, arma)) return textoDeNoPuedeEmpuñar(arma);
 	if (!municionPara(actor)) return `You have no ${ nombreDeLaMunicion(arma) }.`;
 	if (!tile) return undefined;
 	return motivoDelObjetivo(actor, tile, arma.armaComp.disparo.alcance, { propio: 'You can\'t shoot yourself.', necesitaActor: true });

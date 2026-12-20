@@ -1,6 +1,7 @@
 import create from 'zustand';
 import type { PestañaDeLaEnciclopedia } from '../entidades/enciclopedia/conocimiento';
 import Entidad from '../entidades/Entidad';
+import type { CuerpoMostrado } from '../vistas/gamescreen/utils/describirCuerpo';
 import { MensajeConsola } from '../vistas/gamescreen/utils/MensajeConsola';
 import { PosicionLocal } from '../mapa/Posicion';
 import { momentoDelDia } from '../utils/tiempo/calendario';
@@ -213,6 +214,8 @@ export type VentanaAbierta =
 	| { tipo: 'entrarAlFuego'; accion: 'mover' | 'caminar'; posicion: PosicionLocal }
 	/** La confirmación de comer o beber algo podrido (HERI-6 de `specs/archivo/19-heridas-y-enfermedades.md`): el item en esa posición del inventario. */
 	| { tipo: 'comerPodrido'; indice: number }
+	/** En qué parte del cuerpo usar el item en esa posición del inventario (PCI-5 de `specs/archivo/50-partes-del-cuerpo.md`). */
+	| { tipo: 'elegirParte'; indice: number }
 	| ({ tipo: 'menuContextual' } & MenuContextual)
 	| { tipo: 'recogerParte'; posicion: PosicionLocal }
 	/** La pantalla para pasar items entre el inventario y un contenedor o el suelo (CTI-2 de `specs/archivo/24-contenedores.md`). */
@@ -338,6 +341,9 @@ type State = {
 	setStatsJugador: (stats: StatMostrado[]) => void;
 
 	/** Los efectos del jugador (`efectosParaElSidebar`), copiados por el game loop cuando cambian. */
+	/** El cuerpo y el dolor del jugador (PCI-1 de `specs/archivo/50-partes-del-cuerpo.md`). Lo copia el game loop cuando cambia. */
+	cuerpoJugador: CuerpoMostrado | null;
+	setCuerpoJugador: (cuerpo: CuerpoMostrado | null) => void;
 	efectosJugador: EfectoMostrado[];
 	setEfectosJugador: (efectos: EfectoMostrado[]) => void;
 
@@ -454,6 +460,9 @@ export const useStore = create<State>((set) => ({
 
 	statsJugador: [],
 	setStatsJugador: (stats: StatMostrado[]) => set(() => ({ statsJugador: stats })),
+
+	cuerpoJugador: null,
+	setCuerpoJugador: (cuerpoJugador: CuerpoMostrado | null) => set(() => ({ cuerpoJugador })),
 
 	efectosJugador: [],
 	setEfectosJugador: (efectos: EfectoMostrado[]) => set(() => ({ efectosJugador: efectos })),

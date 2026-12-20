@@ -1,6 +1,7 @@
 import { distanciaEntre } from '../../mapa/Posicion';
 import { Eventos } from '../../utils/eventos/Eventos';
-import { Efectos } from '../efectos/Efectos';
+import { partesDe, partesQueTrata } from '../cuerpo';
+import { EnQueParte, Efectos } from '../efectos/Efectos';
 import { IDS_EFECTOS } from '../efectos/RegistroDeEfectos';
 import Entidad from '../Entidad';
 import { quitarDelInventario } from '../inventario';
@@ -16,17 +17,24 @@ import { Stats } from '../stats/stats';
  * algo. Uno que aplica un efecto que no es perjudicial siempre le hace algo (renueva la duración); uno que solo cura, quita
  * efectos, alivia necesidades o aplica efectos perjudiciales (un remedio que frena una enfermedad, como el tónico amargo: BMP-6
  * de `specs/archivo/37-barreras-magicas.md`), no si el objetivo tiene la vida llena, no tiene ninguno de esos efectos y no tiene esas
- * necesidades (o las tiene en 0) (`It wouldn't do anything: you're already at full health.`, `... you aren't thirsty.`; COM-1).
+ * necesidades (o las tiene en 0) (`It wouldn't do anything: you're already at full health.`, `... you aren't thirsty.`; COM-1). Un efecto
+ * de una parte (`tended`) le hace algo si hay una parte en la que sirva (`partesQueTrata`); con `parte`, tiene que ser esa.
  */
-export function motivoParaNoUsar(actor: Entidad, item: Item, objetivo: Entidad = actor): string | undefined {
+export function motivoParaNoUsar(actor: Entidad, item: Item, objetivo: Entidad = actor, { parte }: EnQueParte = {}): string | undefined {
 	const uso = item.usoComp;
 	if (!uso) return 'It can\'t be used.';
 	if (!actor.inventarioComp?.items.includes(item)) return 'You aren\'t carrying it.';
 	if (objetivo !== actor && !estaAlLado(actor, objetivo)) return 'It\'s too far away.';
-	const aplica = uso.efectos ?? [];
+	const tratables = partesQueTrata(item, objetivo);
+	if (parte !== undefined && !tratables.some(({ id }) => id === parte)) {
+		const nombre = partesDe(objetivo).find(({ id }) => id === parte)?.nombre ?? parte;
+		return `It wouldn't do anything for ${ objetivo === actor ? 'your' : 'the' } ${ nombre }.`;
+	}
+	if (tratables.length > 0) return undefined;
+	const aplica = (uso.efectos ?? []).filter((id) => !Efectos.obtener(id).porParte);
 	if (aplica.some((id) => !Efectos.obtener(id).perjudicial)) return undefined;
 	// Los efectos perjudiciales que aplica cuentan como los que quita: le hace algo si ya los tiene (los renueva).
-	const quita = [...(uso.quitaEfectos ?? []), ...aplica];
+	const quita = [...(uso.quitaEfectos ?? []), ...(uso.convierte ? [uso.convierte.de] : []), ...aplica];
 	const alivia = Object.keys(uso.alivia ?? {});
 	if ((uso.curacion && vidaQueFalta(objetivo) > 0) || quita.some((id) => Efectos.tiene(objetivo, id))) return undefined;
 	if (uso.mana && manaQueFalta(objetivo) > 0) return undefined;
@@ -55,12 +63,13 @@ export function motivoParaNoUsar(actor: Entidad, item: Item, objetivo: Entidad =
  * El actor come, bebe o usa una unidad del item de su inventario (USOA-2), en sí mismo o en un actor adyacente (HUI-7):
  * la gasta (el resto de la pila queda), cura al objetivo `curacion` sin pasar de su vida máxima, emite `usar`, y después
  * le quita los efectos de `quitaEfectos` que tenga y le aplica los de `efectos` (que avisan con sus propios eventos).
+ * Los que son de una parte, en una sola (PCE-2 de `specs/archivo/50-partes-del-cuerpo.md`): `parte` o, sin ella, la primera en la que sirve.
  * Devuelve `false` (no consume el turno) si no puede (`motivoParaNoUsar`). Cuesta un turno normal. Es instantánea
  * aunque el item tenga `tiempo`: comerlo despacio es la actividad `comer` o `beber`, que la usa al terminar.
  */
-export default (actor: Entidad, item: Item, objetivo: Entidad = actor): boolean => {
-	if (motivoParaNoUsar(actor, item, objetivo)) return false;
-	consumir(actor, item, objetivo);
+export default (actor: Entidad, item: Item, objetivo: Entidad = actor, enParte: EnQueParte = {}): boolean => {
+	if (motivoParaNoUsar(actor, item, objetivo, enParte)) return false;
+	consumir(actor, item, objetivo, enParte);
 	return true;
 };
 
@@ -69,8 +78,9 @@ export default (actor: Entidad, item: Item, objetivo: Entidad = actor): boolean 
  * emite `usar` y quita y aplica los efectos; si estaba podrido, intoxica (POD-4). La usan `usar` y las actividades de
  * comer y beber al terminar.
  */
-export function consumir(actor: Entidad, item: Item, objetivo: Entidad = actor): void {
+export function consumir(actor: Entidad, item: Item, objetivo: Entidad = actor, enParte: EnQueParte = {}): void {
 	const uso = item.usoComp;
+	const parte = enParte.parte ?? partesQueTrata(item, objetivo)[0]?.id;
 	const podrido = item.podrido;
 	const unidad = quitarDelInventario(actor, item, 1);
 	let curado = 0;
@@ -82,12 +92,28 @@ export function consumir(actor: Entidad, item: Item, objetivo: Entidad = actor):
 	if (uso.mana) Mana.sumar(objetivo, uso.mana);
 	Eventos.emitir('usar', {
 		actor, item: unidad, verbo: uso.verbo, curado, ...(objetivo !== actor ? { objetivo } : {}), ...(podrido ? { podrido: true as const } : {}),
+		...(parte ? { parte } : {}),
 	});
 	Object.entries(uso.alivia ?? {}).forEach(([id, minutos]) => Necesidades.aliviar(objetivo, id, minutos));
-	(uso.quitaEfectos ?? []).forEach((id) => Efectos.quitar(objetivo, id));
-	(uso.efectos ?? []).forEach((id) => Efectos.aplicar(objetivo, id));
+	(uso.quitaEfectos ?? []).forEach((id) => quitarDe(objetivo, id, parte));
+	if (uso.convierte) Efectos.convertir(objetivo, uso.convierte.de, uso.convierte.a, { parte });
+	// Uno de una parte, sin ninguna que tratar, no se aplica: una venda no sirve en un cuerpo sano.
+	(uso.efectos ?? []).filter((id) => parte !== undefined || !Efectos.obtener(id).porParte).forEach((id) => Efectos.aplicar(objetivo, id, { parte }));
 	// Lo podrido hace lo de siempre y además intoxica (POD-4 de `specs/archivo/19-heridas-y-enfermedades.md`).
 	if (podrido) Efectos.aplicar(objetivo, IDS_EFECTOS.intoxicacion);
+}
+
+/**
+ * Le quita el efecto. Si es de una parte, el de esa, y también uno que no dice en cuál (el de una partida de antes de las partes o el de un
+ * cuerpo que no las tiene).
+ */
+function quitarDe(objetivo: Entidad, id: string, parte: string | undefined): void {
+	if (!Efectos.obtener(id).porParte) {
+		Efectos.quitar(objetivo, id);
+		return;
+	}
+	if (parte !== undefined) Efectos.quitar(objetivo, id, { parte });
+	if (Efectos.activos(objetivo).some((activo) => activo.id === id && activo.parte === undefined)) Efectos.quitarSinParte(objetivo, id);
 }
 
 /** Cuánto maná le falta para el máximo (0 si está lleno). */

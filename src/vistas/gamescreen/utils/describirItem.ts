@@ -6,6 +6,7 @@ import { loQueHaceLaReceta } from '../../../entidades/crafteo/crafteo';
 import { RegistroDeRecetas } from '../../../entidades/crafteo/RegistroDeRecetas';
 import { CUALIDADES, Cualidad } from '../../../entidades/cualidades';
 import Definiciones from '../../../entidades/Definiciones';
+import { partesQueCubre } from '../../../entidades/cuerpo';
 import type Entidad from '../../../entidades/Entidad';
 import { GASTO_POR_ESTORBO, STATS_POR_ESTORBO } from '../../../entidades/estorbo';
 import { Efectos } from '../../../entidades/efectos/Efectos';
@@ -19,6 +20,7 @@ import type { Stat } from '../../../entidades/stats/stats';
 import { useStore } from '../../../store/store';
 import { duracionLegible } from './describirActividad';
 import { describirHechizo, nombreDeLaEscuela } from './describirHechizo';
+import { nombresDePartes } from './describirCuerpo';
 import { tiempoRestante } from './describirEfecto';
 import { RANURAS_EN_FRASE, textoDelRango } from './describirEquipo';
 import { NOMBRES_DE_STATS } from './describirStat';
@@ -79,6 +81,9 @@ function lineasDelItem(item: Entidad, lector: Entidad | null, instancia?: Item):
 		lineas.push(`Worn on ${ RANURAS_EN_FRASE[item.armaduraComp.ranura] }.`);
 		if (item.armaduraComp.armadura) {
 			lineas.push(`Armor +${ item.armaduraComp.armadura }.`);
+			// PCA-3 de `specs/archivo/50-partes-del-cuerpo.md`.
+			const cubre = nombresDePartes(partesQueCubre(item));
+			if (cubre) lineas.push(`Covers: ${ cubre }.`);
 		}
 		// CLII-3 de `specs/archivo/31-clima-y-temperatura.md`.
 		if (item.armaduraComp.abrigo) {
@@ -228,6 +233,12 @@ function describirUso(uso: DatosUso): string[] {
 	}
 	if (uso.quitaEfectos?.length) {
 		lineas.push(`Removes: ${ uso.quitaEfectos.map((id) => Efectos.obtener(id).nombre).join(', ') }.`);
+	}
+	// La férula (PCE-4 de `specs/archivo/50-partes-del-cuerpo.md`).
+	if (uso.convierte) {
+		const { nombre, descripcion, duracion } = Efectos.obtener(uso.convierte.a);
+		const tiempo = tiempoRestante(duracion === undefined ? undefined : duracion * MS_POR_SEGUNDO);
+		lineas.push(`Turns ${ Efectos.obtener(uso.convierte.de).nombre } into ${ nombre }${ tiempo ? ` (${ tiempo })` : '' }: ${ descripcion }`);
 	}
 	(uso.efectos ?? []).forEach((id) => {
 		const { nombre, descripcion, duracion } = Efectos.obtener(id);

@@ -1,3 +1,4 @@
+import { casiMuerto } from '../cuerpoDePrueba';
 import { yaLoDescubrio } from '../sigiloDePrueba';
 import Acciones from '../../src/entidades/acciones/Acciones';
 import { Actividades } from '../../src/entidades/actividades/Actividades';
@@ -93,7 +94,7 @@ describe('un golpe que hiere (HERC-1 a HERC-3)', () => {
 	});
 
 	test('un golpe que mata | no aplica efectos', () => {
-		goblin.statsComp.salud.actual = 1;
+		casiMuerto(goblin);
 		const ataques: EventosDeJuego['ataque'][] = [];
 		Eventos.suscribir('ataque', (datos) => ataques.push(datos));
 

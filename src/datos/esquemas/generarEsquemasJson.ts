@@ -1,4 +1,5 @@
 import { esquemaBioma } from './biomas';
+import { esquemaCuerpo } from './cuerpos';
 import { esquemaLocacion } from './locaciones';
 import { esquemaActor, esquemaFeature, esquemaItem, esquemaTerreno } from './definiciones';
 import { esquemaEfecto } from './efectos';
@@ -52,6 +53,8 @@ const ARCHIVOS = {
 	hechizos: z.array(esquemaHechizo),
 	// Ni las formas de las habitaciones del dungeon.
 	habitaciones: z.array(esquemaHabitacion),
+	// Ni los cuerpos.
+	cuerpos: z.array(esquemaCuerpo),
 };
 
 export function generarEsquemasJson(): Record<string, object> {

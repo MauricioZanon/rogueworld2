@@ -11,6 +11,7 @@ import VentanaCrafteo from './VentanaCrafteo';
 import VentanaAyuda from './VentanaAyuda';
 import VentanaDebug from './VentanaDebug';
 import VentanaDescansar from './VentanaDescansar';
+import VentanaElegirParte from './VentanaElegirParte';
 import VentanaEnciclopedia from './VentanaEnciclopedia';
 import VentanaEquipo from './VentanaEquipo';
 import VentanaHechizos from './VentanaHechizos';
@@ -104,6 +105,8 @@ export default function CapaDeVentanas(): React.JSX.Element | null {
 					} }
 				/>
 			);
+		case 'elegirParte':
+			return <VentanaElegirParte indice={ ventana.indice } />;
 		case 'abandonar':
 			return (
 				<DialogoDeConfirmacion

@@ -52,7 +52,7 @@ Se puede cargar más que el `pesoMaximo`, hasta `CARGA_MAXIMA` (2) veces. `nivel
 
 ## Correr (`entidades/correr.ts`)
 
-Un modo del jugador, como andar sigiloso: `actor.corriendo`, con `corre`, `cambiarCorrer` (emite `correr`; no es una acción ni consume el turno) y `motivoParaNoCorrer`. Cada paso (`Avanzar`) cuesta `COSTO_CORRIENDO` (0,5), gasta 3 de stamina y se oye a `RUIDO_AL_CORRER` (6) tiles, en lugar de los 2 de caminar.
+Un modo del jugador, como andar sigiloso: `actor.corriendo`, con `corre`, `cambiarCorrer` (emite `correr`; no es una acción ni consume el turno) y `motivoParaNoCorrer` (también con una pierna malherida: `Your leg is too hurt to run.`, ver Partes del cuerpo). Cada paso (`Avanzar`) cuesta `COSTO_CORRIENDO` (0,5), gasta 3 de stamina y se oye a `RUIDO_AL_CORRER` (6) tiles, en lugar de los 2 de caminar.
 
 - No se corre montado, con un carro, con más del 150 % de carga, a oscuras (salvo quien ve sin luz a 2 tiles o más) ni exhausto.
 - Prender correr apaga andar sigiloso, y al revés. Montar lo apaga.

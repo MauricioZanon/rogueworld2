@@ -5,6 +5,7 @@ import {
 	AccionPendiente, Apuntado, ClimaMostrado, Construccion, CursorDebug, EfectoMostrado, LuzMostrada, ManaMostrado, Mirada, NecesidadMostrada, SaludJugador, SigiloMostrado, StaminaMostrada, StatMostrado, TextoConTitulo, ZonaMostrada,
 	useStore
 } from '../../../store/store';
+import type { CuerpoMostrado } from '../utils/describirCuerpo';
 import { textoDelEfecto } from '../utils/describirEfecto';
 import { textoDeNecesidad } from '../utils/describirNecesidades';
 import { marcaDeCambio } from '../utils/describirStat';
@@ -30,6 +31,7 @@ export default function SideBarVC(): React.JSX.Element {
 	const stamina: StaminaMostrada | null = useStore((state) => state.staminaJugador);
 	const carga: TextoConTitulo | null = useStore((state) => state.cargaJugador);
 	const stats: StatMostrado[] = useStore((state) => state.statsJugador);
+	const cuerpo: CuerpoMostrado | null = useStore((state) => state.cuerpoJugador);
 	const efectos: EfectoMostrado[] = useStore((state) => state.efectosJugador);
 	const necesidades: NecesidadMostrada[] = useStore((state) => state.necesidadesJugador);
 	const momento: string = useStore((state) => state.momentoDelDia);
@@ -110,6 +112,7 @@ export default function SideBarVC(): React.JSX.Element {
 						)) }
 					</div>
 				) }
+				{ cuerpo && <CuerpoDelJugador cuerpo={ cuerpo } /> }
 				{ efectos.length > 0 && (
 					<div className="linea-del-sidebar efectos-jugador">
 						{ efectos.map((efecto) => (
@@ -209,6 +212,32 @@ function PanelDeConstruccion({ construccion }: { construccion: Construccion }): 
 			<div className="mirada-ayuda">
 				directions / click: choose · Tab: next place · Enter / { teclaVisible('construir') }: build · { ESC }: cancel
 			</div>
+		</div>
+	);
+}
+
+/**
+ * El cuerpo (PCI-1 de `specs/archivo/50-partes-del-cuerpo.md`): una línea por parte que no está sana (`L. arm: hurt, bleeding`) y el dolor, si
+ * molesta. Todo sano, `Body: unhurt`. Un clic en un efecto abre su entrada en la enciclopedia, como en la línea de los demás efectos.
+ */
+function CuerpoDelJugador({ cuerpo }: { cuerpo: CuerpoMostrado }): React.JSX.Element {
+	return (
+		<div className="cuerpo-jugador">
+			{ cuerpo.partes.length === 0 && <div>Body: unhurt</div> }
+			{ cuerpo.partes.map(({ id, nombre, estado, nivel, titulo, efectos }) => (
+				<div key={ id } className={ `parte-del-cuerpo necesidad-nivel-${ nivel }` } title={ titulo }>
+					{ `${ nombre }: ${ estado }` }
+					{ efectos.map((efecto, i) => (
+						<React.Fragment key={ efecto.id }>
+							{ estado || i > 0 ? ', ' : '' }
+							<span role="button" className="efecto" title={ efecto.descripcion } onClick={ () => abrirEnciclopedia({ categoria: 'efectos', id: efecto.id }) }>
+								{ efecto.texto }
+							</span>
+						</React.Fragment>
+					)) }
+				</div>
+			)) }
+			{ cuerpo.dolor && <div className={ `dolor-jugador necesidad-nivel-${ cuerpo.dolor.nivel }` } title={ cuerpo.dolor.titulo }>{ cuerpo.dolor.texto }</div> }
 		</div>
 	);
 }

@@ -74,10 +74,25 @@ export const esquemaAlGolpear = z.array(z.strictObject({
 	efectos: z.array(z.string()).min(1, { error: 'tiene que tener al menos un efecto' }),
 }));
 
+/**
+ * Cómo lastima un ataque (spec `specs/archivo/50-partes-del-cuerpo.md`, PCD-4): lo usan las fracturas (un golpe contundente). Ver
+ * `tipoDeDañoDe` en `entidades/combate.ts`.
+ */
+export const TIPOS_DE_DAÑO = ['corte', 'perforacion', 'contundente'] as const;
+export type TipoDeDaño = typeof TIPOS_DE_DAÑO[number];
+
+const esquemaTipoDeDaño = z.enum(TIPOS_DE_DAÑO, {
+	error: (problema) => `tipo de daño desconocido: ${ String(problema.input) } (se esperaba ${ TIPOS_DE_DAÑO.join(', ') })`,
+});
+
 /** El ataque natural del actor (sin armas) y su armadura natural (ver `entidades/combate.ts`). */
 export const esquemaCombate = z.strictObject({
 	/** La tirada de daño de su ataque natural, antes de la bonificación de fuerza. Un arma equipada la reemplaza. */
 	dañoDesarmado: esquemaTiradaDeDaño,
+	/** Cómo lastima: los puños golpean, los colmillos perforan. Sin el campo, contundente. */
+	tipoDeDaño: esquemaTipoDeDaño.optional(),
+	/** Cómo se dice su golpe, en tercera persona (`bites`, `gores`: PCI-3 de `specs/archivo/50-partes-del-cuerpo.md`). Sin él, `hits`. */
+	verbo: z.string().min(1).optional(),
 	/** Lo que la piel, el hueso o las escamas le restan a cada golpe. Sin él, 0. */
 	armaduraNatural: z.number().int().nonnegative().optional(),
 	/** Lo que hace su ataque natural además del daño (la mordida del lobo sangra). */
@@ -122,6 +137,8 @@ export const esquemaArma = z.strictObject({
 	daño: esquemaTiradaDeDaño,
 	/** La skill con que se usa (id de `skills.json`, de `aplica: ataque`): se practica al atacar y da su bonificación. */
 	skill: z.string({ error: 'falta la skill con que se usa (un id de skills.json)' }),
+	/** Cómo lastima. Sin el campo, sale de su skill (`TIPO_DE_DAÑO_POR_SKILL`). */
+	tipoDeDaño: esquemaTipoDeDaño.optional(),
 	/** Ocupa también la mano secundaria. Sin el campo, no. */
 	dosManos: z.boolean().optional(),
 	/** Los que da mientras está equipada (un hacha: `-1` a `punteria`). */
@@ -141,6 +158,8 @@ export const esquemaArma = z.strictObject({
 export const esquemaArrojadizo = z.strictObject({
 	/** La tirada de daño al arrojarlo, antes de la bonificación de fuerza. */
 	daño: esquemaTiradaDeDaño,
+	/** Cómo lastima. Sin el campo, como el arma que es o, si no es una, contundente. */
+	tipoDeDaño: esquemaTipoDeDaño.optional(),
 	/** Lo que hace al pegar además del daño (la lanza arrojada sangra). */
 	alGolpear: esquemaAlGolpear.optional(),
 });
@@ -150,8 +169,13 @@ export const esquemaArmadura = z.strictObject({
 	ranura: z.enum(RANURAS_DE_ARMADURA, {
 		error: (problema) => `ranura inválida: ${ String(problema.input) } (se esperaba ${ RANURAS_DE_ARMADURA.join(', ') }; las armas van en armaComp)`,
 	}),
-	/** Lo que suma a la `armadura` de quien la lleva puesta. Sin el campo, 0. */
+	/** Lo que le resta a cada golpe en las partes que cubre (PCA-1 de `specs/archivo/50-partes-del-cuerpo.md`). Sin el campo, 0. */
 	armadura: z.number().int().nonnegative().optional(),
+	/**
+	 * Las partes del cuerpo que protege (ids de partes del cuerpo `humanoid`, validados al cargar; PCD-5 de la misma spec). Sin el campo, las
+	 * de su ranura (`ranuras` de cada parte).
+	 */
+	cubre: z.array(z.string()).min(1).refine((ids) => new Set(ids).size === ids.length, { error: 'una parte repetida' }).optional(),
 	/**
 	 * Lo que suma al `abrigo` de quien la lleva puesta, en °C (spec `specs/archivo/31-clima-y-temperatura.md`, CLID-3): la ropa de abrigo.
 	 * Sin el campo, 0.
@@ -180,8 +204,8 @@ export const esquemaArmadura = z.strictObject({
 export const VERBOS_DE_USO = ['comer', 'beber', 'usar'] as const;
 
 /**
- * Un item que se come, se bebe o se usa, y se gasta (una unidad por uso). Hace al menos una de cuatro cosas: cura en
- * el momento, aplica efectos, los quita o alivia necesidades. Los ids de los efectos (`efectos.json`) y de las
+ * Un item que se come, se bebe o se usa, y se gasta (una unidad por uso). Hace al menos una de cinco cosas: cura en
+ * el momento, aplica efectos, los quita, los convierte en otros o alivia necesidades. Los ids de los efectos (`efectos.json`) y de las
  * necesidades (`necesidades.json`) se validan al cargar.
  */
 export const esquemaUso = z.strictObject({
@@ -194,8 +218,10 @@ export const esquemaUso = z.strictObject({
 	mana: z.number().positive().optional(),
 	/** Los efectos que aplica (ids de `efectos.json`). */
 	efectos: z.array(z.string()).optional(),
-	/** Los efectos que quita, si los tiene (el antídoto: `poisoned`). */
+	/** Los efectos que quita, si los tiene (el antídoto: `poisoned`). Los que son de una parte, los quita de una sola. */
 	quitaEfectos: z.array(z.string()).optional(),
+	/** El efecto que convierte en otro, si lo tiene (PCE-4 de `specs/archivo/50-partes-del-cuerpo.md`): la férula, `fractured` en `splinted`. */
+	convierte: z.strictObject({ de: z.string(), a: z.string() }).optional(),
 	/** Los minutos de carencia que baja de cada necesidad, por id (el pan: `{ "hunger": 300 }`). */
 	alivia: z.record(z.string(), z.number().positive()).optional(),
 	/**
@@ -204,9 +230,9 @@ export const esquemaUso = z.strictObject({
 	 */
 	tiempo: z.number().positive().optional(),
 }).refine((uso) => (
-	uso.curacion !== undefined || uso.mana !== undefined || !!uso.efectos?.length || !!uso.quitaEfectos?.length || Object.keys(uso.alivia ?? {}).length > 0
+	uso.curacion !== undefined || uso.mana !== undefined || !!uso.efectos?.length || !!uso.quitaEfectos?.length || Object.keys(uso.alivia ?? {}).length > 0 || uso.convierte !== undefined
 ), {
-	error: 'no hace nada: tiene que tener curacion, mana, efectos, quitaEfectos o alivia',
+	error: 'no hace nada: tiene que tener curacion, mana, efectos, quitaEfectos, convierte o alivia',
 }).refine((uso) => uso.tiempo === undefined || uso.verbo !== 'usar', {
 	error: 'solo se come o se bebe despacio: tiempo pide el verbo comer o beber',
 	path: ['tiempo'],

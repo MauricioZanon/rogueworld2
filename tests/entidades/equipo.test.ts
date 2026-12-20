@@ -1,6 +1,7 @@
 import Acciones from '../../src/entidades/acciones/Acciones';
 import Actor from '../../src/entidades/Actor';
 import { ataqueDe, peligrosidad, rangoDeDaño, resolverAtaque } from '../../src/entidades/combate';
+import { armaduraEn } from '../../src/entidades/cuerpo';
 import EntidadFactory from '../../src/entidades/EntidadFactory';
 import { COSTO_DE_RANURA, RANURAS, itemEn, ranuraDe, ranurasQueOcupa } from '../../src/entidades/equipo';
 import { pesoCargado } from '../../src/entidades/inventario';
@@ -53,9 +54,9 @@ beforeEach(() => {
 
 describe('las ranuras de cada item (EQD-3)', () => {
 
-	// El cuello y el anillo, desde el punto 38 (MAGI-1 de `specs/archivo/38-contenido-magico.md`).
-	test('nueve ranuras', () => {
-		expect(RANURAS).toEqual(['manoPrincipal', 'manoSecundaria', 'cabeza', 'torso', 'piernas', 'pies', 'espalda', 'cuello', 'anillo']);
+	// El cuello y el anillo, desde el punto 38 (MAGI-1 de `specs/archivo/38-contenido-magico.md`); los brazos, desde el 50 (PCD-3).
+	test('diez ranuras', () => {
+		expect(RANURAS).toEqual(['manoPrincipal', 'manoSecundaria', 'cabeza', 'torso', 'brazos', 'piernas', 'pies', 'espalda', 'cuello', 'anillo']);
 	});
 
 	test('un arma va en la mano principal; una a dos manos ocupa las dos; una armadura, su ranura; el pan, ninguna', () => {
@@ -139,15 +140,15 @@ describe('equipar (EQA-1, EQA-3)', () => {
 		expect(eventos).toEqual([{ actor: jugador, item: daga, ranura: 'manoPrincipal', quitados: [espada] }]);
 	});
 
-	test('la cota de malla | +2 a armadura con su nombre y -4 a esquiva por el estorbo; cuesta 5 turnos', () => {
+	test('la cota de malla | 2 de armadura en el torso y los brazos (no en el stat) y -4 a esquiva por el estorbo; cuesta 5 turnos', () => {
 		const cota = darle(jugador, 'chain_mail');
 		const esquiva = Stats.valor(jugador, 'esquiva');
 
 		Acciones.equipar(jugador, cota);
 
-		expect(Stats.valor(jugador, 'armadura')).toBe(2);
+		expect(['head', 'torso', 'left_arm', 'left_leg'].map((parte) => armaduraEn(jugador, parte))).toEqual([0, 2, 2, 0]);
+		expect(Stats.valor(jugador, 'armadura')).toBe(0);
 		expect(Stats.valor(jugador, 'esquiva')).toBe(esquiva - 4);
-		expect(Stats.explicar(jugador, 'armadura').partes).toContainEqual(expect.objectContaining({ tipo: 'suma', valor: 2, nombre: cota.nombreComp.nombre }));
 		expect(jugador.aiComp.multiplicadorDeCosto).toBe(5);
 	});
 
@@ -245,7 +246,7 @@ describe('al morir (EQA-4)', () => {
 describe('el arma en el combate (EQC-1, EQC-3)', () => {
 
 	test('ataqueDe | sin arma, el natural; con arma, la del arma', () => {
-		expect(ataqueDe(jugador)).toEqual({ daño: { min: 1, max: 4 }, tipo: 'cuerpoACuerpo', conFuerza: true });
+		expect(ataqueDe(jugador)).toEqual({ daño: { min: 1, max: 4 }, tipoDeDaño: 'contundente', tipo: 'cuerpoACuerpo', conFuerza: true });
 		const espada = darle(jugador, 'short_sword');
 		Acciones.equipar(jugador, espada);
 
@@ -319,7 +320,7 @@ describe('guardar y cargar conserva el equipo (EQD-6)', () => {
 
 		expect(itemEn(copia, 'manoPrincipal')).toMatchObject({ id: 'short_sword', idInstancia: espada.idInstancia });
 		expect(itemEn(copia, 'torso')).toMatchObject({ id: 'chain_mail', idInstancia: cota.idInstancia });
-		expect(Stats.valor(copia, 'armadura')).toBe(2);
+		expect(armaduraEn(copia, 'torso')).toBe(2);
 		expect(Stats.valor(copia, 'esquiva')).toBe(Stats.valor(jugador, 'esquiva'));
 		expect(ataqueDe(copia).daño).toEqual({ min: 3, max: 7 });
 		expect(pesoCargado(copia)).toBeCloseTo(pesoCargado(jugador));

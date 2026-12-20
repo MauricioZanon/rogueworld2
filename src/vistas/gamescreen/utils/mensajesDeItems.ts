@@ -1,5 +1,6 @@
 import { VerboDeUso } from '../../../datos/esquemas/componentes';
 import { contenedorDe } from '../../../entidades/contenedores';
+import { parteDe } from '../../../entidades/cuerpo';
 import Entidad from '../../../entidades/Entidad';
 import type Item from '../../../entidades/Item';
 import Mapa from '../../../mapa/Mapa';
@@ -40,16 +41,18 @@ export function escucharItems(): () => void {
 	const dejarDeEscucharDesequipar = Eventos.suscribir('desequipar', ({ actor, item }) => {
 		avisarSiEsElJugador(actor, `You remove: ${ item.nombreComp.nombre }.`, [resalteDeItem(item.nombreComp.nombre)]);
 	});
-	const dejarDeEscucharUsar = Eventos.suscribir('usar', ({ actor, item, verbo, curado, objetivo }) => {
+	const dejarDeEscucharUsar = Eventos.suscribir('usar', ({ actor, item, verbo, curado, objetivo, parte }) => {
 		const { player } = useStore.getState();
 		if (actor !== player) {
 			avisarSiLoVe(actor, textoDeUsoAjeno(actor, item, verbo, objetivo),
 				[resalteDeActor(actor, player), resalteDeActor(objetivo, player), resalteDeItem(item.nombreConCantidad(1))]);
 			return;
 		}
+		// `You use: bandage, on your left arm.` (PCI-3 de `specs/archivo/50-partes-del-cuerpo.md`).
+		const enLaParte = parte && !objetivo ? `, on your ${ parteDe(actor, parte)?.nombre ?? parte }` : '';
 		const vida = Math.round(curado);
 		const recupera = vida > 0 ? ` You recover ${ vida } health.` : '';
-		avisarSiEsElJugador(actor, `${ VERBOS_EN_SEGUNDA_PERSONA[verbo] }: ${ item.nombreConCantidad(1) }.${ recupera }`,
+		avisarSiEsElJugador(actor, `${ VERBOS_EN_SEGUNDA_PERSONA[verbo] }: ${ item.nombreConCantidad(1) }${ enLaParte }.${ recupera }`,
 			[resalteDeItem(item.nombreConCantidad(1)), resalte(`${ vida } health`, COLORES_CONSOLA.curacion)]);
 	});
 	// Lo que arroja a alguien lo cuenta el mensaje del ataque; a un tile vacío, este.

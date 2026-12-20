@@ -193,7 +193,7 @@ describe('la pantalla (CRI-2)', () => {
 		expect(fogata.detalle).toEqual(expect.arrayContaining([
 			'Built on a free tile next to you.',
 			'Gives light (radius 6).',
-			'Needed nearby to make: piece of roasted meat.',
+			'Needed nearby to make: piece of roasted meat, willow tea.',
 			'✗ something to light it with (like a tinderbox)',
 		]));
 	});

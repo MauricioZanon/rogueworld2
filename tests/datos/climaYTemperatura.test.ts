@@ -1,5 +1,6 @@
 import { cargarDefiniciones } from '../../src/datos/cargarDefiniciones';
 import { ARCHIVOS_DE_DATOS, ArchivoDeDatos } from '../../src/datos/index';
+import { armaduraEn } from '../../src/entidades/cuerpo';
 import EntidadFactory from '../../src/entidades/EntidadFactory';
 import { ponerEquipo, sacarEquipo } from '../../src/entidades/equipo';
 import { describirStat } from '../../src/vistas/gamescreen/utils/describirStat';
@@ -81,7 +82,7 @@ describe('el abrigo (CLID-3, CLID-4)', () => {
 		['leather_cap', 'leather_boots', 'leather_trousers', 'hide_coat'].forEach((id) => ponerEquipo(jugador, EntidadFactory.crearItem(id as IdEntidad)));
 
 		expect(Stats.valor(jugador, 'abrigo')).toBe(19);
-		expect(Stats.valor(jugador, 'armadura')).toBe(1);
+		expect(armaduraEn(jugador, 'torso')).toBe(1);
 	});
 
 });

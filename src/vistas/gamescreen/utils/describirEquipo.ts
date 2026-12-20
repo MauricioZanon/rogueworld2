@@ -5,6 +5,7 @@ import { Ranura, itemsEquipados, simularEquipo } from '../../../entidades/equipo
 import Item from '../../../entidades/Item';
 import { ATRIBUTOS, STATS_DERIVADOS, Stat, Stats } from '../../../entidades/stats/stats';
 import { CombateMostrado } from '../../../store/store';
+import { armaduraPorParte, cambiosDeArmadura } from './describirCuerpo';
 import { NOMBRES_DE_STATS, describirStat } from './describirStat';
 
 /** Cómo se llama cada ranura en la interfaz. */
@@ -13,6 +14,7 @@ export const NOMBRES_DE_RANURAS: Record<Ranura, string> = {
 	manoSecundaria: 'Off hand',
 	cabeza: 'Head',
 	torso: 'Torso',
+	brazos: 'Arms',
 	piernas: 'Legs',
 	pies: 'Feet',
 	espalda: 'Back',
@@ -26,6 +28,7 @@ export const RANURAS_EN_FRASE: Record<Ranura, string> = {
 	manoSecundaria: 'the off hand',
 	cabeza: 'the head',
 	torso: 'the torso',
+	brazos: 'the arms',
 	piernas: 'the legs',
 	pies: 'the feet',
 	espalda: 'the back',
@@ -33,9 +36,9 @@ export const RANURAS_EN_FRASE: Record<Ranura, string> = {
 	anillo: 'a finger',
 };
 
-/** Los stats que se comparan, en el orden en que se muestran: primero los de combate. */
+/** Los stats que se comparan, en el orden en que se muestran: primero los de combate. La armadura, aparte: es de cada parte. */
 const STATS_COMPARADOS: readonly Stat[] = [
-	'armadura', 'esquiva', 'punteria', 'critico',
+	'esquiva', 'punteria', 'critico',
 	...ATRIBUTOS,
 	...STATS_DERIVADOS.filter((stat) => !['armadura', 'esquiva', 'punteria', 'critico'].includes(stat)),
 ];
@@ -46,7 +49,8 @@ export function textoDelRango({ min, max }: RangoDeDaño): string {
 
 /**
  * Qué cambia si el actor se pone el item, respecto de lo que lleva (EQI-4): el daño (`Daño 3–7 (ahora 1–4)`) y cada
- * stat que cambia (`Armadura 2 (ahora 0)`), con los valores efectivos. Sin cambios, una lista vacía.
+ * stat que cambia (`Dodge 6 (now 10)`), con los valores efectivos, y la armadura en las partes en que cambia (`Armor: Torso 2 (now 0)`, PCA-3 de
+ * `specs/archivo/50-partes-del-cuerpo.md`). Sin cambios, una lista vacía.
  */
 export function compararConLoEquipado(actor: Entidad, item: Item): string[] {
 	const simulado = simularEquipo(actor, item);
@@ -55,6 +59,10 @@ export function compararConLoEquipado(actor: Entidad, item: Item): string[] {
 	const despues = textoDelRango(rangoDeDaño(simulado));
 	if (ahora !== despues) {
 		lineas.push(`Damage ${ despues } (now ${ ahora })`);
+	}
+	const armadura = cambiosDeArmadura(actor, simulado);
+	if (armadura) {
+		lineas.push(`Armor: ${ armadura }`);
 	}
 	STATS_COMPARADOS.forEach((stat) => {
 		const antes = Stats.valor(actor, stat);
@@ -76,8 +84,8 @@ export function textoDelAtaque(actor: Entidad): string {
 export function resumenDeCombate(jugador: Entidad): CombateMostrado {
 	return {
 		ataque: textoDelAtaque(jugador),
-		armadura: `Armor ${ Stats.valor(jugador, 'armadura') }`,
-		explicacionArmadura: describirStat(jugador, 'armadura'),
+		armadura: `Armor: ${ armaduraPorParte(jugador) }`,
+		explicacionArmadura: `What a blow loses where it lands: the armor on that part and what protects the whole body (${ describirStat(jugador, 'armadura') }).`,
 		...(armaADistancia(jugador) ? { distancia: textoDelDisparo(jugador) } : {}),
 	};
 }

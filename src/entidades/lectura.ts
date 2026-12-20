@@ -4,6 +4,7 @@ import Mapa from '../mapa/Mapa';
 import { estaIluminado } from '../utils/FOV/luz';
 import { conoceReceta } from './crafteo/conocimiento';
 import { RegistroDeRecetas } from './crafteo/RegistroDeRecetas';
+import { DEMASIADO_DOLOR_PARA_LEER, leDuele } from './dolor';
 import type Entidad from './Entidad';
 import type Item from './Item';
 import { hechizosQuePuedeAprender, motivoParaNoAprenderNinguno } from './magia/conocimiento';
@@ -56,7 +57,7 @@ export function hechizosPorAprender(actor: Entidad, item: Item): DatosHechizo[] 
 /**
  * Por qué el actor no puede leer el item ahora (LEH-3), o `undefined` si puede: que no enseñe nada, que no sepa leer (salvo un
  * patrón), que no tenga nada que aprender de él (ya lo sabe todo o le falta el nivel para lo que no sabe) o que su tile esté a
- * oscuras.
+ * oscuras o que le duela demasiado (DLR-3 de `specs/archivo/50-partes-del-cuerpo.md`).
  */
 export function motivoParaNoLeer(actor: Entidad, item: Item): string | undefined {
 	if (!seLee(item)) return NADA_QUE_APRENDER;
@@ -67,7 +68,7 @@ export function motivoParaNoLeer(actor: Entidad, item: Item): string | undefined
 		if (motivo) return motivo;
 	}
 	if (!actor.posicion || !estaIluminado(Mapa.obtenerTile(actor.posicion))) return DEMASIADO_OSCURO;
-	return undefined;
+	return leDuele(actor, 'muyFuerte') ? DEMASIADO_DOLOR_PARA_LEER : undefined;
 }
 
 /** Lo que lleva estudiar el pergamino, en segundos con `aprendizaje` 100 (LEH-4). */

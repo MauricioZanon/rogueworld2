@@ -5,7 +5,9 @@ import Tile from '../../mapa/Tile';
 import { aStar } from '../../utils/path-finding/AStar';
 import { Actividades } from '../actividades/Actividades';
 import { algoParaArrojar, armaADistancia, ataqueParaApuntar, chanceADistancia, motivoParaNoDisparar } from '../distancia';
+import { noPuedeEmpuñar, textoDeNoPuedeEmpuñar } from '../cuerpo';
 import Entidad from '../Entidad';
+import { itemEn } from '../equipo';
 import { cantidadQuePuedeCargar } from '../inventario';
 import type Item from '../Item';
 import { motivoParaNoRecolectar, recursoDe } from '../recoleccion';
@@ -250,6 +252,12 @@ function enElPropioTile(actor: Entidad, tile: Tile): AccionPosible[] {
 	return acciones;
 }
 
+/** Por qué no puede golpear con lo que empuña (PCC-2 de `specs/archivo/50-partes-del-cuerpo.md`), o `undefined`. */
+function motivoPorElArma(actor: Entidad): string | undefined {
+	const arma = itemEn(actor, 'manoPrincipal');
+	return noPuedeEmpuñar(actor, arma) ? textoDeNoPuedeEmpuñar(arma) : undefined;
+}
+
 function enOtroTile(actor: Entidad, tile: Tile, distancia: number): AccionPosible[] {
 	const adyacente = distancia === 1;
 	const acciones: AccionPosible[] = [];
@@ -264,7 +272,7 @@ function enOtroTile(actor: Entidad, tile: Tile, distancia: number): AccionPosibl
 			const motivo = motivoParaNoHablar(actor, tile.actor);
 			acciones.push({ id: 'hablar', texto: `Talk to the ${ nombre }`, ...(motivo ? { motivo } : {}) });
 		}
-		const motivo = adyacente ? motivoParaNoAtacar(actor, tile.actor) : LEJOS;
+		const motivo = adyacente ? motivoParaNoAtacar(actor, tile.actor) ?? motivoPorElArma(actor) : LEJOS;
 		const aviso = avisoDeAtacar(actor, tile.actor);
 		const conAviso = (accion: AccionPosible): AccionPosible => (aviso && !accion.motivo ? { ...accion, aviso } : accion);
 		// Con un desprevenido, el golpe es a traición, y el texto lo dice (SIGI-5 de `specs/archivo/39-sigilo.md`).

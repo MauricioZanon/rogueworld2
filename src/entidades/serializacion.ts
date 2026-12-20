@@ -9,7 +9,8 @@ import Definiciones from './Definiciones';
 import { RegistroDeEfectos } from './efectos/RegistroDeEfectos';
 import type { EfectoActivo } from './efectos/Efectos';
 import Item from './Item';
-import { RANURAS, Ranura, itemEn, ranuraDe } from './equipo';
+import { parteDe } from './cuerpo';
+import { RANURAS, Ranura, fuenteDelEquipo, itemEn, itemsEquipados, ranuraDe } from './equipo';
 import { registrarPortador } from './luces';
 import { Mana } from './magia/mana';
 import { staminaDe } from './stamina';
@@ -110,6 +111,10 @@ export type ActorSerializado = {
 	stamina?: number,
 	/** Si corre (sin el campo, no: CORR-1 de la misma spec). */
 	corriendo?: true,
+	/** El daño de cada parte del cuerpo, por id, solo las dañadas (sin el campo, ninguna: `specs/archivo/50-partes-del-cuerpo.md`). */
+	partes?: Record<string, number>,
+	/** Cuánto le duele (sin el campo, nada: DLR-5 de la misma spec). */
+	dolor?: number,
 	/** La montura que está montando, con su estado (sin el campo, ninguna: MONM-8 de `specs/archivo/43-monturas-y-carros.md`). */
 	montando?: ActorSerializado,
 	/** El `idInstancia` de su dueño, si es una montura con dueño (sin el campo, no tiene: MONM-8). */
@@ -255,6 +260,12 @@ export function serializar(actor: Actor): ActorSerializado {
 	}
 	if (actor.corriendo) {
 		datos.corriendo = true;
+	}
+	if (actor.partes) {
+		datos.partes = { ...actor.partes };
+	}
+	if (actor.dolor) {
+		datos.dolor = actor.dolor;
 	}
 	if (actor.montando) {
 		datos.montando = serializar(actor.montando as Actor);
@@ -406,6 +417,14 @@ export function deserializar(datos: ActorSerializado): Actor {
 	if (datos.corriendo) {
 		actor.corriendo = true;
 	}
+	if (datos.partes) {
+		// Una parte que su cuerpo ya no tiene (los datos cambiaron) se olvida.
+		const suyas = Object.entries(datos.partes).filter(([id]) => parteDe(actor, id));
+		if (suyas.length > 0) actor.partes = Object.fromEntries(suyas);
+	}
+	if (datos.dolor) {
+		actor.dolor = datos.dolor;
+	}
 	if (datos.montando) {
 		actor.montando = deserializar(datos.montando);
 	}
@@ -420,6 +439,7 @@ export function deserializar(datos: ActorSerializado): Actor {
 	}
 	if (datos.equipo && actor.inventarioComp) {
 		actor.inventarioComp.equipo = deserializarEquipo(datos.equipo, datos.idInstancia);
+		actor.modificadores = sinLaArmaduraDeAntes(actor);
 	}
 	// Si lleva una luz encendida, ilumina (LUZ-2 de `specs/archivo/16-luz-y-fuego.md`).
 	registrarPortador(actor);
@@ -476,6 +496,19 @@ function deserializarEquipo(equipo: Partial<Record<Ranura, ItemSerializado>>, id
 		resultado[ranura as Ranura] = item;
 	});
 	return resultado;
+}
+
+/**
+ * Una partida de antes de las partes del cuerpo guardó la armadura de cada pieza como un modificador del stat `armadura`; ahora protege las
+ * partes que cubre (`armaduraEn`): sin quitarlo, contaría dos veces.
+ */
+function sinLaArmaduraDeAntes(actor: Actor): Modificador[] {
+	const piezas = new Map(itemsEquipados(actor).filter((item) => item.armaduraComp?.armadura).map((item) => [fuenteDelEquipo(item), item]));
+	if (piezas.size === 0) return actor.modificadores;
+	return actor.modificadores.filter(({ fuente, stat }) => {
+		const daSuya = piezas.get(fuente)?.armaduraComp.modificadores?.some((modificador) => modificador.stat === 'armadura');
+		return stat !== 'armadura' || !piezas.has(fuente) || daSuya;
+	});
 }
 
 export function serializarItem(item: Item): ItemSerializado {

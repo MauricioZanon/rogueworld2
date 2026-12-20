@@ -142,7 +142,7 @@ describe('la consola (HERI-3, HERI-4)', () => {
 
 		Acciones.atacar(jugador, tile(2, 1), dadosFijos({ tirada: 2, herida: 0 }));
 
-		expect(mensajes()[0]).toMatch(/^You hit the goblin: \d+ damage\. The goblin is bleeding and wounded\.$/);
+		expect(mensajes()[0]).toMatch(/^You hit the goblin in the [a-z ]+: \d+ damage\. The goblin is bleeding and wounded\.$/);
 	});
 
 });

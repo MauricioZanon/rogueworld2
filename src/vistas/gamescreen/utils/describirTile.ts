@@ -3,6 +3,7 @@ import { duermeElNPC } from '../../../entidades/AI-states/rutina';
 import { nombreConOficio } from '../../../entidades/conversacion';
 import { duerme } from '../../../entidades/actividades/durmiendo';
 import { Peligrosidad, peligrosidad } from '../../../entidades/combate';
+import { impide } from '../../../entidades/cuerpo';
 import { VisionComp } from '../../../entidades/componentes/VisionComp';
 import Entidad from '../../../entidades/Entidad';
 import { sonEnemigos } from '../../../entidades/Facciones';
@@ -115,13 +116,16 @@ function describirItems(items: readonly Item[]): string[] {
  * nombre propio, con su oficio (ALDI-6 de `specs/archivo/32-aldeas-npc-y-comercio.md`): `Aldric, the merchant (asleep)`. Del que vigila
  * al jugador y no lo descubrió, cuánto sospecha (SIGI-4 de `specs/archivo/39-sigilo.md`): `Goblin (unaware)`. La montura del jugador,
  * `Horse (yours)` (MONI-5 de `specs/archivo/43-monturas-y-carros.md`). Si es más rápido o más lento que el jugador, `fast` o `slow` (VEL-2 de
- * `specs/archivo/49-stamina-encumbrance-y-velocidad.md`).
+ * `specs/archivo/49-stamina-encumbrance-y-velocidad.md`). Con una pierna malherida o peor, `limping`; con un brazo inutilizado, `one arm hanging`
+ * (PCI-4 de `specs/archivo/50-partes-del-cuerpo.md`).
  */
 function describirActor(actor: Entidad, jugador?: Entidad): string {
 	const sospecha = jugador ? nivelDeSospecha(actor, jugador) : null;
 	const estados = [
 		estadoDeSalud(actor),
 		actor.aiComp?.estadoActual === 'flee' ? 'fleeing' : null,
+		impide(actor, 'correr') ? 'limping' : null,
+		impide(actor, 'dosManos') ? 'one arm hanging' : null,
 		duermeElNPC(actor) ? 'asleep' : null,
 		sospecha ? TEXTOS_DE_SOSPECHA[sospecha] : null,
 		jugador && actor !== jugador && actor.statsComp ? velocidadComparada(actor, jugador) : null,

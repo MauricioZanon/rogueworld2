@@ -2,9 +2,10 @@ import Acciones from '../../../entidades/acciones/Acciones';
 import { motivoParaNoUsar } from '../../../entidades/acciones/Usar';
 import { Actividades, OpcionesDeActividad } from '../../../entidades/actividades/Actividades';
 import { actividadParaConsumir } from '../../../entidades/actividades/consumir';
+import { motivoParaNoPonerse, partesQueTrata } from '../../../entidades/cuerpo';
 import { algoParaArrojar, motivoParaNoArrojar } from '../../../entidades/distancia';
 import Entidad from '../../../entidades/Entidad';
-import { motivoParaNoEquipar, ranuraDe } from '../../../entidades/equipo';
+import { ranuraDe } from '../../../entidades/equipo';
 import { pesoCargado } from '../../../entidades/inventario';
 import type Item from '../../../entidades/Item';
 import { motivoParaNoEncender, motivoParaNoRecargar } from '../../../entidades/luces';
@@ -123,9 +124,10 @@ export function soltarItem(indice: number, cantidad?: number): void {
  * ventana para que el juego siga. Un item que se come despacio (`usoComp.tiempo`, NECI-4 de `specs/archivo/15-necesidades.md`)
  * empieza la actividad de comerlo o beberlo, sin consumir el turno, y cierra la ventana; si no se puede, la consola
  * dice por qué. Comer o beber algo podrido pide confirmación (HERI-6 de `specs/archivo/19-heridas-y-enfermedades.md`): abre la ventana
- * `comerPodrido`, que vuelve a llamar con `confirmado`.
+ * `comerPodrido`, que vuelve a llamar con `confirmado`. Si sirve en más de una parte del cuerpo (la venda, PCI-5 de
+ * `specs/archivo/50-partes-del-cuerpo.md`), pregunta en cuál: abre la ventana `elegirParte`, que vuelve a llamar con `parte`.
  */
-export function usarItem(indice: number, { confirmado = false }: { confirmado?: boolean } = {}): void {
+export function usarItem(indice: number, { confirmado = false, parte }: { confirmado?: boolean, parte?: string } = {}): void {
 	const { player, agregarMensajeALaConsola } = useStore.getState();
 	const item = player.inventarioComp?.items[indice];
 	if (!item) return;
@@ -148,7 +150,11 @@ export function usarItem(indice: number, { confirmado = false }: { confirmado?: 
 		cerrarInventario();
 		return;
 	}
-	if (EventManager.accionDelJugador((jugador) => Acciones.usar(jugador, item))) {
+	if (parte === undefined && partesQueTrata(item, player).length > 1) {
+		useStore.getState().setVentana({ tipo: 'elegirParte', indice });
+		return;
+	}
+	if (EventManager.accionDelJugador((jugador) => Acciones.usar(jugador, item, jugador, { parte }))) {
 		cerrarInventario();
 	}
 }
@@ -282,7 +288,7 @@ function vistaDelInventario(jugador: Entidad, modo: Modo, objetivo?: PosicionLoc
 			cantidad: item.cantidad,
 			pesoUnitario: item.pesoUnitario,
 			descripcion: describirItem(item),
-			...(ranuraDe(item) ? { comparacion: comparacionParaMostrar(jugador, item), motivoParaEquipar: motivoParaNoEquipar(jugador, item) } : {}),
+			...(ranuraDe(item) ? { comparacion: comparacionParaMostrar(jugador, item), motivoParaEquipar: motivoParaNoPonerse(jugador, item) } : {}),
 			...(item.usoComp ? { uso: { verbo: item.usoComp.verbo, motivo: motivoParaUsarAhora(jugador, item) } } : {}),
 			arrojar: { motivo: motivoParaNoArrojar(jugador, item, tileObjetivo) },
 			...(item.luzComp ? { luz: luzParaMostrar(jugador, item) } : {}),

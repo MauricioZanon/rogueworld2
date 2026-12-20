@@ -88,7 +88,7 @@ describe('el contenido (APC-1 a APC-3)', () => {
 
 	test('el jugador | conoce las recetas básicas', () => {
 		expect(Definiciones.obtener('player').recetasIniciales).toEqual([
-			'stone_knife', 'stone_axe', 'torch', 'campfire', 'piece_of_roasted_meat', 'bandage',
+			'stone_knife', 'stone_axe', 'torch', 'campfire', 'piece_of_roasted_meat', 'bandage', 'splint',
 			// Las de construcción y las básicas de herrería (CONC-6, CONC-7 de `specs/archivo/23-construccion-y-muebles.md`).
 			'stone_hammer', 'palisade', 'wooden_wall', 'closed_door', 'straw_bed', 'workbench', 'furnace', 'iron_ingot', 'anvil', 'nails',
 			// El cofre y la bolsa de fibra (CTX-3 de `specs/archivo/24-contenedores.md`).
@@ -107,7 +107,7 @@ describe('el contenido (APC-1 a APC-3)', () => {
 
 	test.each([
 		['fletchers_handbook', 'fletcher\'s handbook', ['arrows', 'short_bow'], 3600, undefined],
-		['herbal', 'herbal', ['yarrow_poultice'], 1800, undefined],
+		['herbal', 'herbal', ['yarrow_poultice', 'willow_tea'], 1800, undefined],
 		['leather_armor_pattern', 'leather armor pattern', ['leather_armor'], 1200, true],
 	])('%s | se llama %s y enseña sus recetas', (id, nombre, recetas, tiempo, soloDibujos) => {
 		const item = Definiciones.obtener(id);

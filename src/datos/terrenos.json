@@ -969,5 +969,54 @@
 			],
 			"queda": "forest_floor"
 		}
+	},
+	{
+		"id": "willow",
+		"copiaDe": "tree",
+		"nombreComp": {
+			"nombre": "willow"
+		},
+		"descripcion": "A drooping tree that grows by the water. Its bark dulls pain.",
+		"renderComp": {
+			"simbolo": "♣",
+			"colorSimbolo": "#8fae5a",
+			"colorFondo": "#2f4a33ff"
+		},
+		"recoleccion": {
+			"accion": "Strip bark from the willow",
+			"gerundio": "Stripping bark from the willow",
+			"herramienta": {
+				"cualidad": "CORTAR",
+				"nivel": 1
+			},
+			"tiempo": 60,
+			"da": [
+				{
+					"id": "willow_bark",
+					"cantidad": {
+						"min": 2,
+						"max": 4
+					}
+				}
+			],
+			"queda": "stripped_willow"
+		}
+	},
+	{
+		"id": "stripped_willow",
+		"copiaDe": "tree",
+		"nombreComp": {
+			"nombre": "stripped willow"
+		},
+		"descripcion": "A willow with its bark gone. Chop it down for logs.",
+		"renderComp": {
+			"colorSimbolo": "#b8a878",
+			"colorFondo": "#2f4a33ff"
+		},
+		"recoleccion": {
+			"accion": "Chop down the willow",
+			"gerundio": "Chopping down the willow",
+			"queda": "mud"
+		}
 	}
 ]

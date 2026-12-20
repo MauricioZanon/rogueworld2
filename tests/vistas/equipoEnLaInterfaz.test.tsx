@@ -109,21 +109,21 @@ afterEach(() => dejarDeEscuchar());
 
 describe('la ventana de equipo (EQI-1, EQI-2)', () => {
 
-	test('e | abre la ventana con las nueve ranuras, con letras, y la mano principal vacía', () => {
+	test('e | abre la ventana con las diez ranuras, con letras, y la mano principal vacía', () => {
 		renderizar();
 		const turno = jugador.aiComp.proximoTurno;
 
 		teclear('e');
 
 		const opciones = within(ventanaEquipo()).getAllByRole('option');
-		expect(opciones).toHaveLength(9);
+		expect(opciones).toHaveLength(10);
 		expect(ranura(/Main hand/)).toHaveTextContent('a)');
 		expect(ranura(/Main hand/)).toHaveTextContent(/empty/);
-		['Off hand', 'Head', 'Torso', 'Legs', 'Feet', 'Back', 'Neck', 'Ring'].forEach((nombre) => {
+		['Off hand', 'Head', 'Torso', 'Arms', 'Legs', 'Feet', 'Back', 'Neck', 'Ring'].forEach((nombre) => {
 			expect(ranura(new RegExp(nombre))).toBeInTheDocument();
 		});
 		expect(ventanaEquipo()).toHaveTextContent(/Attack 1–4/);
-		expect(ventanaEquipo()).toHaveTextContent(/Armor 0/);
+		expect(ventanaEquipo()).toHaveTextContent('Armor: Head 0, Torso 0, Arms 0, Legs 0');
 		expect(jugador.aiComp.proximoTurno).toBe(turno);
 	});
 
@@ -241,7 +241,7 @@ describe('la comparación con lo equipado (EQI-4)', () => {
 
 		resaltarConFlechas(screen.getByRole('option', { name: /chain mail/ }));
 
-		expect(ventanaEquipo()).toHaveTextContent('Armor 2 (now 0)');
+		expect(ventanaEquipo()).toHaveTextContent('Armor: Torso 2 (now 0), Arms 2 (now 0)');
 		expect(ventanaEquipo()).toHaveTextContent('Dodge 6 (now 10)');
 		// ESB-4 de `specs/archivo/49-stamina-encumbrance-y-velocidad.md`.
 		expect(ventanaEquipo()).toHaveTextContent('Bulk 4 (now 0)');
@@ -268,7 +268,7 @@ describe('equipar desde el inventario (EQI-3)', () => {
 
 		fireEvent.click(screen.getByRole('option', { name: /leather armor/ }));
 		resaltarConFlechas(screen.getByRole('option', { name: /Equip/ }));
-		expect(screen.getByRole('dialog', { name: 'Inventory' })).toHaveTextContent('Armor 1 (now 0)');
+		expect(screen.getByRole('dialog', { name: 'Inventory' })).toHaveTextContent('Armor: Torso 1 (now 0), Arms 1 (now 0)');
 		fireEvent.click(screen.getByRole('option', { name: /Equip/ }));
 
 		expect(itemEn(jugador, 'torso')).toBe(cota);
@@ -313,7 +313,7 @@ describe('el ataque y la armadura (EQI-6)', () => {
 		act(() => teclear('e'));
 
 		expect(within(ventanaEquipo()).getByText('Attack 3–7 (short sword)')).toBeInTheDocument();
-		expect(within(ventanaEquipo()).getByText('Armor 1')).toHaveAttribute('title', 'Armor 1: natural 0, +1 (leather armor)');
+		expect(within(ventanaEquipo()).getByText('Armor: Head 0, Torso 1, Arms 1, Legs 0')).toHaveAttribute('title', expect.stringContaining('(Armor 0: natural 0)'));
 	});
 
 	test('el sidebar | no muestra ni el ataque ni la armadura', () => {

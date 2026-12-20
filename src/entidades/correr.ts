@@ -2,6 +2,7 @@ import Mapa from '../mapa/Mapa';
 import { Eventos } from '../utils/eventos/Eventos';
 import { estaIluminado } from '../utils/FOV/luz';
 import { Actividades } from './actividades/Actividades';
+import { impide } from './cuerpo';
 import type Entidad from './Entidad';
 import { nivelDeEncumbrance } from './inventario';
 import { tileDelCarro } from './monturas';
@@ -26,7 +27,7 @@ export const VISION_PARA_CORRER_A_OSCURAS = 2;
 export const SIN_ALIENTO = 'you need to catch your breath';
 
 /** Por qué no se puede correr. */
-export type MotivoParaNoCorrer = 'montado' | 'carro' | 'carga' | 'oscuridad' | 'stamina';
+export type MotivoParaNoCorrer = 'montado' | 'carro' | 'carga' | 'oscuridad' | 'stamina' | 'pierna';
 
 export const TEXTOS_PARA_NO_CORRER: Readonly<Record<MotivoParaNoCorrer, string>> = Object.freeze({
 	montado: 'You can\'t run while riding.',
@@ -34,6 +35,7 @@ export const TEXTOS_PARA_NO_CORRER: Readonly<Record<MotivoParaNoCorrer, string>>
 	carga: 'You\'re carrying too much to run.',
 	oscuridad: 'It\'s too dark to run.',
 	stamina: 'You\'re out of breath.',
+	pierna: 'Your leg is too hurt to run.',
 });
 
 /** Si el actor tiene prendido el modo correr. */
@@ -43,6 +45,7 @@ export function corre(actor: Entidad): boolean {
 
 function queLeImpideCorrer(actor: Entidad): MotivoParaNoCorrer | undefined {
 	if (actor.montando) return 'montado';
+	if (impide(actor, 'correr')) return 'pierna';
 	if (tileDelCarro(actor)) return 'carro';
 	if (nivelDeEncumbrance(actor) === 'sobrecargado') return 'carga';
 	if (actor.posicion && Stats.valor(actor, 'visionEnLaOscuridad') < VISION_PARA_CORRER_A_OSCURAS && !estaIluminado(Mapa.obtenerTile(actor.posicion))) {

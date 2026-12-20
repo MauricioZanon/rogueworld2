@@ -1,8 +1,11 @@
-import type { DatosAlGolpear } from '../datos/esquemas/componentes';
+import type { DatosAlGolpear, TipoDeDaño } from '../datos/esquemas/componentes';
+import type { DatosParte } from '../datos/esquemas/cuerpos';
 import RNG from '../utils/RNG/RNG';
+import { armaduraEn, armadurasPorTamaño, dañoParaMatar, destruiria, noPuedeEmpuñar, partesDe } from './cuerpo';
 import type Entidad from './Entidad';
 import { itemEn } from './equipo';
 import type Item from './Item';
+import { PARTE_TORSO } from './RegistroDeCuerpos';
 import { Stats } from './stats/stats';
 
 /**
@@ -36,6 +39,11 @@ export type Dados = {
 	acierto: () => number,
 	/** Un entero entre `min` y `max`, los dos incluidos. */
 	daño: (min: number, max: number) => number,
+	/**
+	 * El id de la parte del defensor en que pega, de las de su cuerpo (PCG-2 de `specs/archivo/50-partes-del-cuerpo.md`). Sin el campo (unos dados de
+	 * un test), el torso.
+	 */
+	parte?: (partes: readonly DatosParte[]) => string,
 	/** De 0 a 1 (sin incluirlo): es crítico si es menor que la chance. */
 	critico: () => number,
 	/**
@@ -56,6 +64,8 @@ export type ResultadoDeAtaque = {
 	absorbido: number,
 	/** Los efectos que le aplica el golpe (las heridas de `alGolpear`), sin repetir; vacío si falló, no hizo daño o mata. */
 	efectos: string[],
+	/** La parte en que pegó, si acertó y el defensor tiene partes. */
+	parte?: string,
 };
 
 export type RangoDeDaño = { min: number, max: number };
@@ -63,9 +73,27 @@ export type RangoDeDaño = { min: number, max: number };
 const DADOS_DEL_RNG: Dados = {
 	acierto: () => RNG.getRandom(),
 	daño: (min, max) => RNG.getRandomEntre(min, max),
+	parte: (partes) => parteAlAzar(partes, RNG.getRandom()),
 	critico: () => RNG.getRandom(),
 	herida: () => RNG.getRandom(),
 };
+
+/** La parte que le toca a esa tirada (de 0 a 1), con su tamaño como peso. */
+function parteAlAzar(partes: readonly DatosParte[], tirada: number): string {
+	let resto = tirada * partes.reduce((total, { tamaño }) => total + tamaño, 0);
+	for (const { id, tamaño } of partes) {
+		if (resto < tamaño) return id;
+		resto -= tamaño;
+	}
+	return partes[partes.length - 1].id;
+}
+
+/** Dónde pega el golpe: la parte de los dados, o `undefined` si el defensor no tiene partes (no tira). */
+function dondePega(defensor: Entidad, dados: Dados): string | undefined {
+	const partes = partesDe(defensor);
+	if (partes.length === 0) return undefined;
+	return dados.parte ? dados.parte(partes) : PARTE_TORSO;
+}
 
 function entre(valor: number, minimo: number, maximo: number): number {
 	return Math.min(maximo, Math.max(minimo, valor));
@@ -84,20 +112,37 @@ export type TipoDeAtaque = 'cuerpoACuerpo' | 'disparo' | 'arrojar';
  * el item arrojado), cómo ataca, si el daño suma la bonificación de fuerza (un disparo no: la fuerza es del arco) y lo que
  * hace el golpe además del daño (`alGolpear`, HERC-1 de `specs/archivo/19-heridas-y-enfermedades.md`: la daga sangra).
  */
-export type Ataque = { daño: RangoDeDaño, arma?: Item, tipo: TipoDeAtaque, conFuerza: boolean, alGolpear?: DatosAlGolpear };
+export type Ataque = { daño: RangoDeDaño, arma?: Item, tipo: TipoDeAtaque, conFuerza: boolean, alGolpear?: DatosAlGolpear, tipoDeDaño?: TipoDeDaño };
+
+/** Cómo lastima un arma que no lo dice, por su skill (PCD-4 de `specs/archivo/50-partes-del-cuerpo.md`): las demás golpean. */
+export const TIPO_DE_DAÑO_POR_SKILL: Readonly<Record<string, TipoDeDaño>> = Object.freeze({
+	short_blades: 'corte', long_blades: 'corte', axes: 'corte', spears: 'perforacion', bows: 'perforacion', blunt_weapons: 'contundente', throwing: 'contundente',
+});
+
+/** Cómo lastima el ataque (PCD-4): lo que dicen los datos, lo de la skill del arma o, sin arma, contundente. Golpear con un arco no perfora. */
+export function tipoDeDañoDe({ tipoDeDaño, arma, tipo }: Ataque): TipoDeDaño {
+	if (tipoDeDaño) return tipoDeDaño;
+	const datos = arma?.armaComp;
+	if (!datos || (datos.disparo && tipo !== 'disparo')) return 'contundente';
+	return datos.tipoDeDaño ?? TIPO_DE_DAÑO_POR_SKILL[datos.skill] ?? 'contundente';
+}
 
 /** El daño de un item arrojado sin `arrojadizoComp` (un pan, una moneda). */
 export const DAÑO_ARROJADO_POR_DEFECTO = Object.freeze({ min: 1, max: 2 });
 
 /**
  * El ataque cuerpo a cuerpo del actor (spec `specs/archivo/10-equipo.md`, EQC-1): el del arma que tiene en la mano principal
- * o, sin arma, el natural.
+ * o, sin arma, el natural. Con un arma a dos manos que no puede empuñar por un brazo inutilizado, también el natural (PCC-4 de
+ * `specs/archivo/50-partes-del-cuerpo.md`).
  */
 export function ataqueDe(atacante: Entidad): Ataque {
 	const arma = itemEn(atacante, 'manoPrincipal');
-	return arma?.armaComp
+	return arma?.armaComp && !noPuedeEmpuñar(atacante, arma)
 		? { daño: arma.armaComp.daño, arma, tipo: 'cuerpoACuerpo', conFuerza: true, ...conAlGolpear(arma.armaComp.alGolpear) }
-		: { daño: dañoDesarmado(atacante), tipo: 'cuerpoACuerpo', conFuerza: true, ...conAlGolpear(atacante.combateComp?.alGolpear) };
+		: {
+			daño: dañoDesarmado(atacante), tipo: 'cuerpoACuerpo', conFuerza: true, ...conAlGolpear(atacante.combateComp?.alGolpear),
+			...(atacante.combateComp?.tipoDeDaño ? { tipoDeDaño: atacante.combateComp.tipoDeDaño } : {}),
+		};
 }
 
 /** El disparo del arma a distancia que tiene en la mano principal (sin la fuerza), o `null` si no tiene una. */
@@ -112,6 +157,7 @@ export function ataqueArrojando(item: Item): Ataque {
 	return {
 		daño: item.arrojadizoComp?.daño ?? DAÑO_ARROJADO_POR_DEFECTO, arma: item, tipo: 'arrojar', conFuerza: true,
 		...conAlGolpear(item.arrojadizoComp?.alGolpear),
+		...(item.arrojadizoComp?.tipoDeDaño ? { tipoDeDaño: item.arrojadizoComp.tipoDeDaño } : {}),
 	};
 }
 
@@ -172,7 +218,7 @@ export type OpcionesDeAtaque = { ataque?: Ataque, distancia?: number, despreveni
 
 /**
  * Tira un ataque del atacante al defensor, sin cambiar nada. Consume del `RNG` (si no se pasan `dados`), en orden,
- * la tirada de acierto y, si acierta, la del daño, la del crítico y, si hace daño sin matar y no es crítico, una por
+ * la tirada de acierto y, si acierta, la del daño, la de la parte en que pega (si el defensor tiene), la del crítico y, si hace daño sin matar y no es crítico, una por
  * cada entrada de `alGolpear` del ataque (las heridas). Contra un desprevenido (`opciones.desprevenido`, SIGT-2 de
  * `specs/archivo/39-sigilo.md`), su esquiva cuenta 0 y, cuerpo a cuerpo, el golpe es crítico sin tirar (no consume esa tirada). Para un ataque arrojado, el atacante tiene que ser
  * la vista del ataque (`vistaDelAtaque` en `distancia.ts`), que tiene la bonificación de la skill de arrojar.
@@ -185,12 +231,13 @@ export function resolverAtaque(atacante: Entidad, defensor: Entidad, dados: Dado
 	}
 	const { min, max } = ataque.daño;
 	const tirada = dados.daño(min, max);
+	const parte = dondePega(defensor, dados);
 	const critico = (desprevenido && ataque.tipo === 'cuerpoACuerpo') || dados.critico() < chanceDeCritico(atacante);
 	const golpe = dañoDelGolpe(tirada, bonificacionDelAtaque(atacante, ataque)) * (critico ? MULTIPLICADOR_DE_CRITICO : 1);
-	const { daño, absorbido } = aplicarArmadura(golpe, Stats.valor(defensor, 'armadura'));
-	const mata = daño >= (defensor.statsComp?.salud?.actual ?? Infinity);
+	const { daño, absorbido } = aplicarArmadura(golpe, armaduraEn(defensor, parte));
+	const mata = parte ? destruiria(defensor, parte, daño) : daño >= (defensor.statsComp?.salud?.actual ?? Infinity);
 	const efectos = daño > 0 && !mata ? tirarHeridas(ataque.alGolpear ?? [], critico, dados) : [];
-	return { acerto: true, critico, tirada, daño, absorbido, efectos };
+	return { acerto: true, critico, tirada, daño, absorbido, efectos, ...(parte ? { parte } : {}) };
 }
 
 /**
@@ -207,18 +254,21 @@ function tirarHeridas(alGolpear: DatosAlGolpear, critico: boolean, dados: Dados)
 	return [...efectos];
 }
 
-/** El daño promedio de un ataque (contando los fallos, los críticos y la armadura), sin azar. */
+/**
+ * El daño promedio de un ataque (contando los fallos, los críticos y la armadura de cada parte, con su tamaño como peso: PCA-2 de
+ * `specs/archivo/50-partes-del-cuerpo.md`), sin azar.
+ */
 export function dañoEsperado(atacante: Entidad, defensor: Entidad, opciones: OpcionesDeAtaque = {}): number {
 	const ataque = opciones.ataque ?? ataqueDe(atacante);
 	const { min, max } = ataque.daño;
 	const bonificacion = bonificacionDelAtaque(atacante, ataque);
-	const armadura = Stats.valor(defensor, 'armadura');
+	const armaduras = armadurasPorTamaño(defensor);
+	const queEntra = (golpe: number): number => armaduras.reduce((total, { armadura, peso }) => total + (peso * aplicarArmadura(golpe, armadura).daño), 0);
 	const chanceCritico = chanceDeCritico(atacante);
 	let total = 0;
 	for (let tirada = min; tirada <= max; tirada++) {
 		const golpe = dañoDelGolpe(tirada, bonificacion);
-		total += ((1 - chanceCritico) * aplicarArmadura(golpe, armadura).daño)
-			+ (chanceCritico * aplicarArmadura(golpe * MULTIPLICADOR_DE_CRITICO, armadura).daño);
+		total += ((1 - chanceCritico) * queEntra(golpe)) + (chanceCritico * queEntra(golpe * MULTIPLICADOR_DE_CRITICO));
 	}
 	return chanceDeAcertar(atacante, defensor, opciones.distancia) * total / (max - min + 1);
 }
@@ -238,10 +288,10 @@ const TOPES_DE_PELIGROSIDAD: [number, Peligrosidad][] = [
 	[4, 'masFuerte'],
 ];
 
-/** Cuántos turnos tarda, en promedio, el atacante en matar al defensor con la vida que tiene. */
+/** Cuántos turnos tarda, en promedio, el atacante en matar al defensor a golpes, como está ahora. */
 function turnosParaMatar(atacante: Entidad, defensor: Entidad): number {
 	const esperado = dañoEsperado(atacante, defensor);
-	return esperado > 0 ? Math.max(0, defensor.statsComp?.salud?.actual ?? 0) / esperado : Infinity;
+	return esperado > 0 ? dañoParaMatar(defensor) / esperado : Infinity;
 }
 
 /**
@@ -269,7 +319,7 @@ export function peligrosidadDeGrupo(actores: readonly Entidad[], jugador: Entida
 	if (actores.length === 1) return peligrosidad(actores[0], jugador);
 	const dañosDelGrupo = actores.map((actor) => dañoEsperado(actor, jugador));
 	if (dañosDelGrupo.every((daño) => daño <= 0)) return 'inofensivo';
-	const vida = Math.max(0, jugador.statsComp?.salud?.actual ?? 0);
+	const vida = dañoParaMatar(jugador);
 	if (vida <= 0) return 'mortal';
 	let dañoRecibido = 0;
 	for (let i = 0; i < actores.length; i++) {

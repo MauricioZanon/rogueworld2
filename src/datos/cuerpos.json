@@ -1,0 +1,432 @@
+[
+	{
+		"id": "humanoid",
+		"nombre": "humanoid",
+		"partes": [
+			{
+				"id": "head",
+				"nombre": "head",
+				"tamaño": 8,
+				"resistencia": 0.35,
+				"vital": true,
+				"muerte": "a crushed skull",
+				"ranuras": [
+					"cabeza"
+				],
+				"consecuencias": {
+					"herida": {
+						"modificadores": [
+							{
+								"stat": "percepcion",
+								"tipo": "suma",
+								"valor": -2
+							}
+						]
+					},
+					"malherida": {
+						"modificadores": [
+							{
+								"stat": "percepcion",
+								"tipo": "suma",
+								"valor": -4
+							},
+							{
+								"stat": "rangoVision",
+								"tipo": "suma",
+								"valor": -2
+							}
+						]
+					}
+				}
+			},
+			{
+				"id": "torso",
+				"nombre": "torso",
+				"tamaño": 36,
+				"resistencia": 0.8,
+				"vital": true,
+				"muerte": "a caved-in chest",
+				"ranuras": [
+					"torso",
+					"espalda"
+				],
+				"consecuencias": {
+					"herida": {
+						"modificadores": [
+							{
+								"stat": "staminaMaxima",
+								"tipo": "multiplicador",
+								"valor": 0.9
+							}
+						]
+					},
+					"malherida": {
+						"modificadores": [
+							{
+								"stat": "staminaMaxima",
+								"tipo": "multiplicador",
+								"valor": 0.75
+							}
+						]
+					}
+				}
+			},
+			{
+				"id": "left_arm",
+				"nombre": "left arm",
+				"corto": "L. arm",
+				"miembro": {
+					"nombre": "arm",
+					"plural": "arms"
+				},
+				"tamaño": 14,
+				"resistencia": 0.5,
+				"ranuras": [
+					"brazos"
+				],
+				"consecuencias": {
+					"herida": {
+						"modificadores": [
+							{
+								"stat": "punteria",
+								"tipo": "suma",
+								"valor": -1
+							}
+						]
+					},
+					"malherida": {
+						"modificadores": [
+							{
+								"stat": "punteria",
+								"tipo": "suma",
+								"valor": -3
+							}
+						]
+					},
+					"inutilizada": {
+						"modificadores": [
+							{
+								"stat": "punteria",
+								"tipo": "suma",
+								"valor": -5
+							}
+						],
+						"impide": [
+							"dosManos",
+							"escudo"
+						]
+					}
+				}
+			},
+			{
+				"id": "right_arm",
+				"nombre": "right arm",
+				"corto": "R. arm",
+				"miembro": {
+					"nombre": "arm",
+					"plural": "arms"
+				},
+				"tamaño": 14,
+				"resistencia": 0.5,
+				"ranuras": [
+					"brazos"
+				],
+				"consecuencias": {
+					"herida": {
+						"modificadores": [
+							{
+								"stat": "punteria",
+								"tipo": "suma",
+								"valor": -1
+							}
+						]
+					},
+					"malherida": {
+						"modificadores": [
+							{
+								"stat": "punteria",
+								"tipo": "suma",
+								"valor": -3
+							}
+						]
+					},
+					"inutilizada": {
+						"modificadores": [
+							{
+								"stat": "punteria",
+								"tipo": "suma",
+								"valor": -5
+							}
+						],
+						"impide": [
+							"dosManos"
+						]
+					}
+				}
+			},
+			{
+				"id": "left_leg",
+				"nombre": "left leg",
+				"corto": "L. leg",
+				"miembro": {
+					"nombre": "leg",
+					"plural": "legs"
+				},
+				"tamaño": 14,
+				"resistencia": 0.6,
+				"ranuras": [
+					"piernas",
+					"pies"
+				],
+				"consecuencias": {
+					"herida": {
+						"modificadores": [
+							{
+								"stat": "velocidad",
+								"tipo": "suma",
+								"valor": -10
+							}
+						]
+					},
+					"malherida": {
+						"modificadores": [
+							{
+								"stat": "velocidad",
+								"tipo": "suma",
+								"valor": -25
+							}
+						],
+						"impide": [
+							"correr"
+						]
+					},
+					"inutilizada": {
+						"modificadores": [
+							{
+								"stat": "velocidad",
+								"tipo": "suma",
+								"valor": -50
+							}
+						],
+						"impide": [
+							"correr"
+						]
+					}
+				}
+			},
+			{
+				"id": "right_leg",
+				"nombre": "right leg",
+				"corto": "R. leg",
+				"miembro": {
+					"nombre": "leg",
+					"plural": "legs"
+				},
+				"tamaño": 14,
+				"resistencia": 0.6,
+				"ranuras": [
+					"piernas",
+					"pies"
+				],
+				"consecuencias": {
+					"herida": {
+						"modificadores": [
+							{
+								"stat": "velocidad",
+								"tipo": "suma",
+								"valor": -10
+							}
+						]
+					},
+					"malherida": {
+						"modificadores": [
+							{
+								"stat": "velocidad",
+								"tipo": "suma",
+								"valor": -25
+							}
+						],
+						"impide": [
+							"correr"
+						]
+					},
+					"inutilizada": {
+						"modificadores": [
+							{
+								"stat": "velocidad",
+								"tipo": "suma",
+								"valor": -50
+							}
+						],
+						"impide": [
+							"correr"
+						]
+					}
+				}
+			}
+		]
+	},
+	{
+		"id": "quadruped",
+		"nombre": "quadruped",
+		"partes": [
+			{
+				"id": "head",
+				"nombre": "head",
+				"tamaño": 10,
+				"resistencia": 0.35,
+				"vital": true,
+				"muerte": "a crushed skull",
+				"ranuras": [
+					"cabeza"
+				],
+				"consecuencias": {
+					"herida": {
+						"modificadores": [
+							{
+								"stat": "percepcion",
+								"tipo": "suma",
+								"valor": -2
+							}
+						]
+					},
+					"malherida": {
+						"modificadores": [
+							{
+								"stat": "percepcion",
+								"tipo": "suma",
+								"valor": -4
+							},
+							{
+								"stat": "rangoVision",
+								"tipo": "suma",
+								"valor": -2
+							}
+						]
+					}
+				}
+			},
+			{
+				"id": "torso",
+				"nombre": "torso",
+				"tamaño": 46,
+				"resistencia": 0.8,
+				"vital": true,
+				"muerte": "a caved-in chest",
+				"ranuras": [
+					"torso",
+					"espalda"
+				],
+				"consecuencias": {
+					"herida": {
+						"modificadores": [
+							{
+								"stat": "staminaMaxima",
+								"tipo": "multiplicador",
+								"valor": 0.9
+							}
+						]
+					},
+					"malherida": {
+						"modificadores": [
+							{
+								"stat": "staminaMaxima",
+								"tipo": "multiplicador",
+								"valor": 0.75
+							}
+						]
+					}
+				}
+			},
+			{
+				"id": "forelegs",
+				"nombre": "forelegs",
+				"enPlural": true,
+				"tamaño": 22,
+				"resistencia": 0.6,
+				"consecuencias": {
+					"herida": {
+						"modificadores": [
+							{
+								"stat": "velocidad",
+								"tipo": "suma",
+								"valor": -10
+							}
+						]
+					},
+					"malherida": {
+						"modificadores": [
+							{
+								"stat": "velocidad",
+								"tipo": "suma",
+								"valor": -25
+							}
+						],
+						"impide": [
+							"correr"
+						]
+					},
+					"inutilizada": {
+						"modificadores": [
+							{
+								"stat": "velocidad",
+								"tipo": "suma",
+								"valor": -50
+							}
+						],
+						"impide": [
+							"correr"
+						]
+					}
+				}
+			},
+			{
+				"id": "hind_legs",
+				"nombre": "hind legs",
+				"enPlural": true,
+				"tamaño": 22,
+				"resistencia": 0.6,
+				"consecuencias": {
+					"herida": {
+						"modificadores": [
+							{
+								"stat": "velocidad",
+								"tipo": "suma",
+								"valor": -10
+							}
+						]
+					},
+					"malherida": {
+						"modificadores": [
+							{
+								"stat": "velocidad",
+								"tipo": "suma",
+								"valor": -25
+							}
+						],
+						"impide": [
+							"correr"
+						]
+					},
+					"inutilizada": {
+						"modificadores": [
+							{
+								"stat": "velocidad",
+								"tipo": "suma",
+								"valor": -50
+							}
+						],
+						"impide": [
+							"correr"
+						]
+					}
+				}
+			}
+		]
+	},
+	{
+		"id": "simple",
+		"nombre": "simple",
+		"partes": []
+	}
+]

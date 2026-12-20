@@ -70,6 +70,10 @@
 		{
 			"fileMatch": ["/src/datos/habitaciones.json", "/src/datos/habitaciones/*.json"],
 			"url": "./src/datos/esquemas/habitaciones.schema.json"
+		},
+		{
+			"fileMatch": ["/src/datos/cuerpos.json", "/src/datos/cuerpos/*.json"],
+			"url": "./src/datos/esquemas/cuerpos.schema.json"
 		}
 	]
 }

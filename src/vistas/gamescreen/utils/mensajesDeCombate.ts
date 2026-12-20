@@ -1,5 +1,10 @@
 import { Efectos } from '../../../entidades/efectos/Efectos';
+import { comoSeTrata } from '../../../entidades/efectos/tratamientos';
+import { IDS_EFECTOS } from '../../../entidades/efectos/RegistroDeEfectos';
 import Entidad from '../../../entidades/Entidad';
+import { itemEn } from '../../../entidades/equipo';
+import { parteDe } from '../../../entidades/cuerpo';
+import Mapa from '../../../mapa/Mapa';
 import Tile from '../../../mapa/Tile';
 import { useStore } from '../../../store/store';
 import { Eventos, EventosDeJuego } from '../../../utils/eventos/Eventos';
@@ -33,55 +38,96 @@ export function escucharCombate(): () => void {
 			useStore.getState().agregarMensajeALaConsola(crearMensajeDeMuerte(muerte));
 		}
 	});
+	// PCI-3 de `specs/archivo/50-partes-del-cuerpo.md`.
+	const dejarDeEscucharFracturas = Eventos.suscribir('fractura', ({ actor, parte }) => {
+		const { player, agregarMensajeALaConsola } = useStore.getState();
+		if (!actor.posicion || !elJugadorSeEntera(undefined, actor, Mapa.obtenerTile(actor.posicion))) return;
+		const texto = textoDeFractura(actor, parte, player);
+		agregarMensajeALaConsola(actor === player
+			? MensajeConsola.resaltado([texto, comoSeTrata(IDS_EFECTOS.fractura)].filter(Boolean).join(' '), [], { color: COLORES_CONSOLA.malo, fontWeight: 'bold' })
+			: MensajeConsola.resaltado(texto, [resalteDeActor(actor, player)], { color: COLORES_DE_ATAQUE.ajeno }));
+	});
+	const dejarDeEscucharParalizados = Eventos.suscribir('paralizado', ({ actor }) => {
+		const { player, agregarMensajeALaConsola } = useStore.getState();
+		if (actor === player) agregarMensajeALaConsola(MensajeConsola.resaltado(TEXTO_PARALIZADO, [], { color: COLORES_CONSOLA.malo }));
+	});
 	return () => {
+		dejarDeEscucharFracturas();
+		dejarDeEscucharParalizados();
 		dejarDeEscucharAtaques();
 		dejarDeEscucharMuertes();
 	};
 }
 
-type DatosDelTexto = Pick<EventosDeJuego['ataque'], 'atacante' | 'objetivo' | 'acerto' | 'critico' | 'daño' | 'tipo' | 'proyectil' | 'aTraicion'>;
+/** Lo que dice la consola cuando el dolor le hace perder el turno (DLR-3 de `specs/archivo/50-partes-del-cuerpo.md`). */
+export const TEXTO_PARALIZADO = 'The pain is too much. You can\'t move.';
+
+/** `Your right arm is broken!`, `The goblin's leg breaks.` (PCI-3). */
+export function textoDeFractura(actor: Entidad, id: string, jugador: Entidad | null): string {
+	const parte = parteDe(actor, id);
+	const nombre = parte?.nombre ?? id;
+	if (actor === jugador) return `Your ${ nombre } ${ parte?.enPlural ? 'are' : 'is' } broken!`;
+	return `The ${ actor.nombreComp.nombre }'s ${ parte?.miembro?.nombre ?? nombre } ${ parte?.enPlural ? 'break' : 'breaks' }.`;
+}
+
+/** El objetivo con la parte golpeada: `your left leg`, `the goblin in the head`; sin parte, `you` o `the goblin`. */
+function enObjetivo(objetivo: Entidad, idParte: string | undefined, jugador: Entidad | null): string {
+	const parte = parteDe(objetivo, idParte)?.nombre;
+	if (objetivo === jugador) return parte ? `your ${ parte }` : 'you';
+	return `the ${ objetivo.nombreComp.nombre }${ parte ? ` in the ${ parte }` : '' }`;
+}
+
+/** Cómo se dice el golpe de otro: el de los datos si ataca con lo natural (`bites`), o `hits`. */
+function verboDelGolpe(atacante: Entidad): string {
+	return (!itemEn(atacante, 'manoPrincipal') && atacante.combateComp?.verbo) || 'hits';
+}
+
+type DatosDelTexto = Pick<EventosDeJuego['ataque'], 'atacante' | 'objetivo' | 'acerto' | 'critico' | 'daño' | 'tipo' | 'proyectil' | 'aTraicion' | 'parte'>;
 
 /**
  * `You hit the goblin: 3 damage.`, `The goblin misses you.`, `Critical! The goblin hits the zombie: 8 damage.`... A
  * distancia (DII-3 de `specs/archivo/13-ataques-a-distancia.md`): `You shoot the goblin: 4 damage.`, `You shoot at the goblin and
  * miss.`, `The goblin throws a stone at you: 2 damage.`... El golpe a traición (SIGI-6 de `specs/archivo/39-sigilo.md`), que siempre es crítico, lo dice
- * en lugar de `Critical!`: `You sneak attack the goblin: 8 damage.`
+ * en lugar de `Critical!`: `You sneak attack the goblin: 8 damage.` Si se sabe en qué parte pegó, la dice (PCI-3 de
+ * `specs/archivo/50-partes-del-cuerpo.md`): `You hit the goblin in the head: 3 damage.`, `The wolf bites your left leg: 4 damage.`
  */
 export function textoDeAtaque(datos: DatosDelTexto, jugador: Entidad | null): string {
-	const { atacante, objetivo, acerto, critico, daño, tipo, aTraicion } = datos;
+	const { atacante, objetivo, acerto, critico, daño, tipo, aTraicion, parte } = datos;
 	if (tipo !== 'cuerpoACuerpo') {
 		return `${ critico ? 'Critical! ' : '' }${ fraseADistancia(datos, jugador) }.`;
 	}
 	const nombreAtacante = atacante.nombreComp.nombre;
 	const nombreObjetivo = objetivo.nombreComp.nombre;
+	const golpeado = enObjetivo(objetivo, parte, jugador);
 	let frase: string;
 	if (atacante === jugador) {
 		frase = !acerto ? `You miss the ${ nombreObjetivo }`
-			: `You ${ aTraicion ? 'sneak attack' : 'hit' } the ${ nombreObjetivo }${ daño > 0 ? `: ${ daño } damage` : ', but you do no damage' }`;
+			: `You ${ aTraicion ? 'sneak attack' : 'hit' } ${ golpeado }${ daño > 0 ? `: ${ daño } damage` : ', but you do no damage' }`;
 	} else if (objetivo === jugador) {
 		frase = !acerto ? `The ${ nombreAtacante } misses you`
-			: `The ${ nombreAtacante } hits you${ daño > 0 ? `: ${ daño } damage` : ', but does no damage' }`;
+			: `The ${ nombreAtacante } ${ verboDelGolpe(atacante) } ${ golpeado }${ daño > 0 ? `: ${ daño } damage` : ', but does no damage' }`;
 	} else {
 		frase = !acerto ? `The ${ nombreAtacante } misses the ${ nombreObjetivo }`
-			: `The ${ nombreAtacante } hits the ${ nombreObjetivo }${ daño > 0 ? `: ${ daño } damage` : ', but does no damage' }`;
+			: `The ${ nombreAtacante } ${ verboDelGolpe(atacante) } ${ golpeado }${ daño > 0 ? `: ${ daño } damage` : ', but does no damage' }`;
 	}
 	return `${ critico && !aTraicion ? 'Critical! ' : '' }${ frase }.`;
 }
 
 /** La frase de un disparo o de un item arrojado, sin el punto final. */
-function fraseADistancia({ atacante, objetivo, acerto, daño, tipo, proyectil }: DatosDelTexto, jugador: Entidad | null): string {
+function fraseADistancia({ atacante, objetivo, acerto, daño, tipo, proyectil, parte }: DatosDelTexto, jugador: Entidad | null): string {
 	const esElAtacante = atacante === jugador;
 	const sujeto = esElAtacante ? 'You' : `The ${ atacante.nombreComp.nombre }`;
-	const alObjetivo = objetivo === jugador ? 'you' : `the ${ objetivo.nombreComp.nombre }`;
+	const aQuien = enObjetivo(objetivo, undefined, jugador);
+	const golpeado = enObjetivo(objetivo, parte, jugador);
 	const verbo = tipo === 'disparo' ? 'shoot' : 'throw';
 	const conjugado = esElAtacante ? verbo : `${ verbo }s`;
 	const que = tipo === 'arrojar' ? `${ conArticulo(proyectil?.nombreComp.nombre ?? 'something') } ` : '';
 	if (!acerto) {
 		const falla = esElAtacante ? 'miss' : 'misses';
-		return `${ sujeto } ${ conjugado } ${ que }at ${ alObjetivo } and ${ falla }`;
+		return `${ sujeto } ${ conjugado } ${ que }at ${ aQuien } and ${ falla }`;
 	}
 	// Disparar le pega al objetivo (`shoots the goblin`); arrojar, lanza algo hacia él (`throws a stone at the goblin`).
-	const accion = tipo === 'disparo' ? `${ sujeto } ${ conjugado } ${ alObjetivo }` : `${ sujeto } ${ conjugado } ${ que }at ${ alObjetivo }`;
+	const accion = tipo === 'disparo' ? `${ sujeto } ${ conjugado } ${ golpeado }` : `${ sujeto } ${ conjugado } ${ que }at ${ golpeado }`;
 	if (daño > 0) return `${ accion }: ${ daño } damage`;
 	return `${ accion }, but ${ esElAtacante ? 'you do' : 'does' } no damage`;
 }

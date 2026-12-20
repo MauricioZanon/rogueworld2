@@ -49,8 +49,11 @@ function congelar<T>(valor: T): T {
 
 /**
  * Los efectos que el código usa por su id (un test verifica que existan): el de comer algo podrido (POD-4 de
- * `specs/archivo/19-heridas-y-enfermedades.md`).
+ * `specs/archivo/19-heridas-y-enfermedades.md`), el de una parte fracturada sin entablillar y el de una tratada (PCE-3 y CUR-2 de
+ * `specs/archivo/50-partes-del-cuerpo.md`).
  */
 export const IDS_EFECTOS = Object.freeze({
 	intoxicacion: 'sick',
+	fractura: 'fractured',
+	tratada: 'tended',
 } as const);

@@ -346,7 +346,7 @@ describe('la consola (SIGI-6)', () => {
 
 		Acciones.atacar(jugador, tile(5, 4), dadosFijos());
 
-		expect(mensajes()[0]).toMatch(/^You sneak attack the goblin: \d+ damage\./);
+		expect(mensajes()[0]).toMatch(/^You sneak attack the goblin in the [a-z ]+: \d+ damage\./);
 		expect(mensajes()).toContain('The goblin notices you!');
 	});
 

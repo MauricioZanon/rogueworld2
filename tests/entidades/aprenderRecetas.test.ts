@@ -29,7 +29,7 @@ conTodoIluminado();
 
 const SEGUNDO = 1000;
 const INICIALES = [
-	'stone_knife', 'stone_axe', 'torch', 'campfire', 'piece_of_roasted_meat', 'bandage', 'leather_cap', 'leather_boots', 'fiber_sack',
+	'stone_knife', 'stone_axe', 'torch', 'campfire', 'piece_of_roasted_meat', 'bandage', 'splint', 'leather_cap', 'leather_boots', 'fiber_sack',
 	'stone_hammer', 'palisade', 'wooden_wall', 'closed_door', 'straw_bed', 'wooden_chest', 'workbench', 'furnace', 'iron_ingot', 'anvil', 'nails',
 ];
 
@@ -224,7 +224,7 @@ describe('leer (LEE-1 a LEE-3)', () => {
 
 	test('si ya conoce todo lo que enseña | You already know everything in it.', () => {
 		const libro = darle('herbal');
-		aprenderRecetas(jugador, ['yarrow_poultice']);
+		aprenderRecetas(jugador, libro.lecturaComp.recetas);
 
 		expect(motivoParaNoLeer(jugador, libro)).toBe('You already know everything in it.');
 	});

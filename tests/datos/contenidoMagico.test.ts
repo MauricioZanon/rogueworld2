@@ -97,7 +97,7 @@ describe('lo que concede un item puesto (MAGI-2)', () => {
 
 describe('alquimia (MAGA-1 a MAGA-6)', () => {
 
-	const POCIONES = ['healing_potion', 'antidote', 'bitter_tonic', 'mana_potion', 'warming_draught', 'water_breathing_potion'];
+	const POCIONES = ['healing_potion', 'antidote', 'poppy_tincture', 'bitter_tonic', 'mana_potion', 'warming_draught', 'water_breathing_potion'];
 
 	test('una poción que solo recupera maná | carga', () => {
 		const { definiciones } = cargar([{

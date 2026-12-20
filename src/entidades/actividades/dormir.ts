@@ -1,6 +1,7 @@
 import Mapa from '../../mapa/Mapa';
 import { obtenerGlobal, obtenerLocal } from '../../mapa/Posicion';
 import RNG from '../../utils/RNG/RNG';
+import { DEMASIADO_DOLOR_PARA_DORMIR, leDuele } from '../dolor';
 import type Entidad from '../Entidad';
 import { sonEnemigos } from '../Facciones';
 import { Necesidades } from '../necesidades/Necesidades';
@@ -55,7 +56,8 @@ export const DORMIR: DefinicionDeActividad = {
 		if (cansancio < CANSANCIO_PARA_DORMIR) return 'You aren\'t tired enough to sleep.';
 		// Montado no se duerme (MONM-6 de `specs/archivo/43-monturas-y-carros.md`).
 		if (actor.montando) return 'Dismount first.';
-		return motivoPorLosEfectos(actor);
+		// DLR-3 de `specs/archivo/50-partes-del-cuerpo.md`.
+		return motivoPorLosEfectos(actor) ?? (leDuele(actor, 'muyFuerte') ? DEMASIADO_DOLOR_PARA_DORMIR : undefined);
 	},
 	terminada: (actor) => (Necesidades.carencia(actor, 'fatigue') ?? 0) <= 0,
 	progreso: (actor, actividad): Progreso => {

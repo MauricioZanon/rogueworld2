@@ -74,6 +74,7 @@ Cada sistema del juego tiene un archivo en `docs/` con lo que hace y cómo está
 - Actividades (`docs/actividades.md`): acciones de varios turnos, interrupciones y velocidad.
 - Facciones (`docs/facciones.md`): relaciones entre facciones y quién es enemigo de quién.
 - Efectos (`docs/efectos.md`): efectos temporales, periódicos y sus modificadores.
+- Partes del cuerpo (`docs/partes-del-cuerpo.md`): dónde pega un golpe, armadura por parte, consecuencias, fracturas, dolor y curación.
 - Necesidades (`docs/necesidades.md`): hambre, sed y cansancio, comer, beber y dormir.
 - Luz y fuego (`docs/luz-y-fuego.md`): iluminación, visión en la oscuridad, luces portátiles y fuego.
 - Recolección (`docs/recoleccion.md`): herramientas y sus cualidades, y los recursos del mapa.

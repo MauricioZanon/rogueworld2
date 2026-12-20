@@ -1,6 +1,7 @@
 import { existeEstado } from '../entidades/AI-states/estados';
 import Entidad from '../entidades/Entidad';
 import { Ranura } from '../entidades/ranuras';
+import { CUERPO_HUMANOIDE } from '../entidades/RegistroDeCuerpos';
 import { Tipo } from '../entidades/Tipos';
 import {
 	Definicion, DefinicionActor, DefinicionFeature, DefinicionItem, DefinicionTerreno, esquemaActor, esquemaDefinicion, esquemaFeature, esquemaItem, esquemaTerreno
@@ -8,6 +9,7 @@ import {
 import { esquemaAbstracta } from './esquemas/plantillas';
 import { z } from './esquemas/zod';
 import { cargarBiomas, TIPO_BIOMAS } from './cargarBiomas';
+import { cargarCuerpos, TIPO_CUERPOS } from './cargarCuerpos';
 import { cargarLocaciones, TIPO_LOCACIONES } from './cargarLocaciones';
 import { cargarEfectos, TIPO_EFECTOS } from './cargarEfectos';
 import { cargarHabitaciones, TIPO_HABITACIONES } from './cargarHabitaciones';
@@ -21,6 +23,7 @@ import { cargarPersonajes, TIPO_PERSONAJES } from './cargarPersonajes';
 import { cargarTraits, razasInvalidasDeLosTraits, rutaDelId, TIPO_TRAITS } from './cargarTraits';
 import { cargarTrasfondos, TIPO_TRASFONDOS } from './cargarTrasfondos';
 import { DatosBioma } from './esquemas/biomas';
+import { DatosCuerpo } from './esquemas/cuerpos';
 import { DatosLocacion } from './esquemas/locaciones';
 import { DatosAlGolpear, DatosCondicion } from './esquemas/componentes';
 import { DatosEfecto } from './esquemas/efectos';
@@ -91,6 +94,8 @@ export type DefinicionesCargadas = {
 	hechizos: DatosHechizo[],
 	/** Las formas de las habitaciones del dungeon, de `habitaciones.json` (ver `cargarHabitaciones`), en orden. */
 	habitaciones: DatosHabitacion[],
+	/** Los cuerpos de `cuerpos.json` (ver `cargarCuerpos`), en orden. */
+	cuerpos: DatosCuerpo[],
 };
 
 /**
@@ -120,7 +125,8 @@ export type DefinicionesCargadas = {
  *   razas, los trasfondos y los traits. Ni los biomas (`biomas.json`): los valida `cargarBiomas`, con las definiciones. Ni las
  *   locaciones (`locaciones.json`): las valida `cargarLocaciones`, con los biomas y las definiciones. Ni los hechizos (`hechizos.json`): los valida
  *   `cargarHechizos`, con las skills, los efectos y los terrenos, y el `pergaminoComp.hechizo` de cada item tiene que ser uno de ellos.
- *   Ni las formas de las habitaciones (`habitaciones.json`): las valida `cargarHabitaciones`.
+ *   Ni las formas de las habitaciones (`habitaciones.json`): las valida `cargarHabitaciones`. Ni los cuerpos (`cuerpos.json`): los
+ *   valida `cargarCuerpos`, el `cuerpo` de cada actor tiene que ser uno de ellos, y cada parte de `armaduraComp.cubre`, una del `humanoid`.
  * - Convierte `flags` en `Set`.
  * - Avisa una sola vez por cada estado de IA inexistente; esas entidades usan su estado `idle` en su lugar.
  */
@@ -158,14 +164,15 @@ export function cargarDefiniciones(archivos: ArchivoDeDatos[]): DefinicionesCarg
 	const esDeLocaciones = ({ ruta }: ArchivoDeDatos): boolean => tipoDeRuta(ruta) === TIPO_LOCACIONES;
 	const esDeHechizos = ({ ruta }: ArchivoDeDatos): boolean => tipoDeRuta(ruta) === TIPO_HECHIZOS;
 	const esDeHabitaciones = ({ ruta }: ArchivoDeDatos): boolean => tipoDeRuta(ruta) === TIPO_HABITACIONES;
+	const esDeCuerpos = ({ ruta }: ArchivoDeDatos): boolean => tipoDeRuta(ruta) === TIPO_CUERPOS;
 	const esDeDefiniciones = (archivo: ArchivoDeDatos): boolean => (
 		!esDeFacciones(archivo) && !esDeEfectos(archivo) && !esDeSkills(archivo) && !esDeNecesidades(archivo) && !esDeRecetas(archivo) && !esDeRazas(archivo) && !esDeTraits(archivo)
-		&& !esDeTrasfondos(archivo) && !esDePersonajes(archivo) && !esDeBiomas(archivo) && !esDeLocaciones(archivo) && !esDeHechizos(archivo) && !esDeHabitaciones(archivo)
+		&& !esDeTrasfondos(archivo) && !esDePersonajes(archivo) && !esDeBiomas(archivo) && !esDeLocaciones(archivo) && !esDeHechizos(archivo) && !esDeHabitaciones(archivo) && !esDeCuerpos(archivo)
 	);
 	archivos.filter(esDeDefiniciones).forEach(({ ruta, datos }) => {
 		const nombre = tipoDeRuta(ruta);
 		if (!(nombre in TIPOS_DE_DATOS)) {
-			const esperados = [...Object.keys(TIPOS_DE_DATOS), TIPO_FACCIONES, TIPO_EFECTOS, TIPO_SKILLS, TIPO_NECESIDADES, TIPO_RECETAS, TIPO_RAZAS, TIPO_TRAITS, TIPO_TRASFONDOS, TIPO_PERSONAJES, TIPO_BIOMAS, TIPO_LOCACIONES, TIPO_HECHIZOS, TIPO_HABITACIONES].map((tipo) => `${ tipo }.json`).join(', ');
+			const esperados = [...Object.keys(TIPOS_DE_DATOS), TIPO_FACCIONES, TIPO_EFECTOS, TIPO_SKILLS, TIPO_NECESIDADES, TIPO_RECETAS, TIPO_RAZAS, TIPO_TRAITS, TIPO_TRASFONDOS, TIPO_PERSONAJES, TIPO_BIOMAS, TIPO_LOCACIONES, TIPO_HECHIZOS, TIPO_HABITACIONES, TIPO_CUERPOS].map((tipo) => `${ tipo }.json`).join(', ');
 			errores.push(`${ ruta }: tipo de datos desconocido "${ nombre }" (se esperaba ${ esperados }, o un archivo en esa carpeta)`);
 			return;
 		}
@@ -216,6 +223,7 @@ export function cargarDefiniciones(archivos: ArchivoDeDatos[]): DefinicionesCarg
 	errores.push(...idsRepetidos(ubicados), ...referenciasInvalidas(ubicados, validos, new Set(abstractas)));
 	errores.push(...faccionesInexistentes(validos, new Set(facciones.map(({ id }) => id))));
 	errores.push(...efectosDeUsoInexistentes(validos, new Set(efectos.map(({ id }) => id))));
+	errores.push(...conversionesInvalidas(validos, new Map(efectos.map((efecto) => [efecto.id, efecto]))));
 	errores.push(...efectosAlGolpearInexistentes(validos, new Set(efectos.map(({ id }) => id))));
 	errores.push(...efectosDelTerrenoInexistentes(validos, new Set(efectos.map(({ id }) => id))));
 	errores.push(...efectosConcedidosInvalidos(validos, new Map(efectos.map((efecto) => [efecto.id, efecto]))));
@@ -261,6 +269,8 @@ export function cargarDefiniciones(archivos: ArchivoDeDatos[]): DefinicionesCarg
 	errores.push(...hechizosDeTrasfondosInexistentes(archivos.filter(esDeTrasfondos), trasfondos, idsDeHechizos));
 	const { habitaciones, errores: erroresDeHabitaciones } = cargarHabitaciones(archivos.filter(esDeHabitaciones));
 	errores.push(...erroresDeHabitaciones);
+	const { cuerpos, errores: erroresDeCuerpos } = cargarCuerpos(archivos.filter(esDeCuerpos));
+	errores.push(...erroresDeCuerpos, ...cuerposInvalidos(validos, cuerpos));
 
 	if (errores.length) {
 		throw new Error(`Datos de entidades inválidos (${ errores.length } errores):\n${ errores.map((error) => `- ${ error }`).join('\n') }`);
@@ -285,7 +295,28 @@ export function cargarDefiniciones(archivos: ArchivoDeDatos[]): DefinicionesCarg
 		locaciones,
 		hechizos,
 		habitaciones,
+		cuerpos,
 	};
+}
+
+/**
+ * El `cuerpo` de cada actor tiene que ser de `cuerpos.json`, y las partes que `cubre` una armadura, del cuerpo `humanoid` (PCD-2 y PCD-5 de
+ * `specs/archivo/50-partes-del-cuerpo.md`).
+ */
+function cuerposInvalidos(validos: DefinicionUbicada[], cuerpos: DatosCuerpo[]): string[] {
+	const ids = new Set(cuerpos.map(({ id }) => id));
+	const partes = new Set(cuerpos.find(({ id }) => id === CUERPO_HUMANOIDE)?.partes.map(({ id }) => id));
+	const errores: string[] = [];
+	validos.forEach(({ definicion, ruta }) => {
+		if (definicion.tipo === Tipo.ACTOR && definicion.cuerpo !== undefined && !ids.has(definicion.cuerpo)) {
+			errores.push(`${ ruta }: ${ definicion.id }: cuerpo: no existe el cuerpo: ${ definicion.cuerpo }`);
+		}
+		if (definicion.tipo !== Tipo.ITEM) return;
+		(definicion.armaduraComp?.cubre ?? []).forEach((id, i) => {
+			if (!partes.has(id)) errores.push(`${ ruta }: ${ definicion.id }: armaduraComp.cubre.${ i }: no existe la parte del cuerpo: ${ id }`);
+		});
+	});
+	return errores;
 }
 
 /**
@@ -406,6 +437,24 @@ function efectosDeUsoInexistentes(validos: DefinicionUbicada[], efectos: Set<str
 				}
 			});
 		});
+	});
+	return errores;
+}
+
+/**
+ * El `usoComp.convierte` de un item (PCE-4 de `specs/archivo/50-partes-del-cuerpo.md`): los dos efectos tienen que ser de `efectos.json`, y los dos
+ * de una parte o ninguno.
+ */
+function conversionesInvalidas(validos: DefinicionUbicada[], efectos: Map<string, DatosEfecto>): string[] {
+	const errores: string[] = [];
+	validos.forEach(({ definicion, ruta }) => {
+		if (definicion.tipo !== Tipo.ITEM || !definicion.usoComp?.convierte) return;
+		const { de, a } = definicion.usoComp.convierte;
+		const campo = `${ ruta }: ${ definicion.id }: usoComp.convierte`;
+		Object.entries({ de, a }).filter(([, id]) => !efectos.has(id)).forEach(([lado, id]) => errores.push(`${ campo }.${ lado }: no existe el efecto: ${ id }`));
+		if (efectos.has(de) && efectos.has(a) && !efectos.get(de).porParte !== !efectos.get(a).porParte) {
+			errores.push(`${ campo }: ${ de } y ${ a } tienen que ser los dos de una parte (porParte) o ninguno`);
+		}
 	});
 	return errores;
 }

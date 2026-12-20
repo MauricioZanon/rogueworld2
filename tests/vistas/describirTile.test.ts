@@ -1,3 +1,4 @@
+import { casiMuerto } from '../cuerpoDePrueba';
 import { VisionComp } from '../../src/entidades/componentes/VisionComp';
 import Entidad from '../../src/entidades/Entidad';
 import { Stats } from '../../src/entidades/stats/stats';
@@ -75,10 +76,10 @@ describe('describirTile (look)', () => {
 		expect(describirTile(tile, verTodo(tile), jugador)).toEqual(['Goblin', 'Carries: rusty dagger', 'Looks weaker than you', 'Dirt floor']);
 	});
 
-	test('un goblin con el jugador malherido | parece más fuerte', () => {
+	test('un goblin con el jugador a punto de morir | parece más fuerte', () => {
 		const tile = nuevoTile(1);
 		const jugador = EntidadFactory.crearEntidad('player');
-		jugador.statsComp.salud.actual = 3;
+		casiMuerto(jugador);
 		tile.actor = EntidadFactory.crearEntidad('goblin');
 
 		expect(describirTile(tile, verTodo(tile), jugador)[2]).toMatch(/^Looks (stronger than you|deadly)$/);

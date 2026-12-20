@@ -9,10 +9,11 @@ import { EfectoMostrado } from '../../../store/store';
 const SEGUNDO = 1000;
 const MINUTO = 60 * SEGUNDO;
 const HORA = 60 * MINUTO;
+const DIA = 24 * HORA;
 
 /**
  * El tiempo que le queda a un efecto, en la unidad más grande que tenga sentido y redondeado hacia arriba (`13 s`,
- * `2 min`, `1 h`): un efecto no muestra 0 mientras dura. Un permanente (sin tiempo) da `null`.
+ * `2 min`, `1 h` y, desde dos días, `6 days`): un efecto no muestra 0 mientras dura. Un permanente (sin tiempo) da `null`.
  */
 export function tiempoRestante(milisegundos: number | undefined): string | null {
 	if (milisegundos === undefined) return null;
@@ -20,16 +21,17 @@ export function tiempoRestante(milisegundos: number | undefined): string | null 
 	if (segundos < 60) return `${ segundos } s`;
 	const minutos = Math.ceil(milisegundos / MINUTO);
 	if (minutos < 60) return `${ minutos } min`;
-	return `${ Math.ceil(milisegundos / HORA) } h`;
+	if (milisegundos < 2 * DIA) return `${ Math.ceil(milisegundos / HORA) } h`;
+	return `${ Math.ceil(milisegundos / DIA) } days`;
 }
 
 /**
  * Los efectos del actor como los muestra el sidebar, en el orden en que se aplicaron. Los de las necesidades y la stamina no: el
- * sidebar las muestra aparte (NECI-1 de `specs/archivo/15-necesidades.md`, STMI-1 de `specs/archivo/49-stamina-encumbrance-y-velocidad.md`). La descripción (el `title`) dice además con qué se
+ * sidebar las muestra aparte, y los de una parte del cuerpo, con ella (PCI-1 de `specs/archivo/50-partes-del-cuerpo.md`; NECI-1 de `specs/archivo/15-necesidades.md`, STMI-1 de `specs/archivo/49-stamina-encumbrance-y-velocidad.md`). La descripción (el `title`) dice además con qué se
  * trata y, si empeora solo, en qué y cuándo (HERI-2 de `specs/archivo/19-heridas-y-enfermedades.md`).
  */
 export function efectosParaElSidebar(entidad: Entidad): EfectoMostrado[] {
-	const activos = Efectos.activos(entidad).filter(({ id }) => !Necesidades.esEfectoDeNecesidad(id) && !esEfectoDeStamina(id)).map((activo) => {
+	const activos = Efectos.activos(entidad).filter(({ id, parte }) => parte === undefined && !Necesidades.esEfectoDeNecesidad(id) && !esEfectoDeStamina(id)).map((activo) => {
 		const { id, nombre, perjudicial } = Efectos.obtener(activo.id);
 		return { id, nombre, descripcion: descripcionCompleta(activo), perjudicial: !!perjudicial, restante: tiempoRestante(activo.restante) };
 	});

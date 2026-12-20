@@ -44,6 +44,17 @@ export const esquemaEfecto = z.strictObject({
 	 * mágica, sin ocupar una mano.
 	 */
 	luz: z.strictObject({ radio: z.number().int().min(1).max(RADIO_MAXIMO_DE_LUZ) }).optional(),
+	/** Es de una parte del cuerpo (PCE-1 de `specs/archivo/50-partes-del-cuerpo.md`): un corte en el brazo y otro en la pierna son dos. */
+	porParte: z.literal(true).optional(),
+	/** Deja la parte inutilizada mientras dura (PCE-3 de la misma spec): una fractura, entablillada o no. Pide `porParte`. */
+	inutiliza: z.literal(true).optional(),
+	/** El piso de dolor: mientras lo tiene, el dolor no baja de ahí (DLR-2 de la misma spec). Los de varios efectos se suman. */
+	dolor: z.number().positive().max(100).optional(),
+	/** Cuánto dolor deja de sentir mientras dura (DLR-1 de la misma spec). Los de varios efectos se suman. */
+	calmante: z.number().positive().max(100).optional(),
+}).refine((efecto) => !efecto.inutiliza || !!efecto.porParte, {
+	error: 'inutiliza pide porParte: lo que se inutiliza es una parte',
+	path: ['inutiliza'],
 }).refine((efecto) => efecto.alVencer === undefined || efecto.duracion !== undefined, {
 	error: 'alVencer pide duracion: un efecto permanente no vence',
 	path: ['alVencer'],

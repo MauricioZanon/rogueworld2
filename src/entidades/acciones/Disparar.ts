@@ -1,6 +1,6 @@
 import { distanciaEntre } from '../../mapa/Posicion';
 import Tile from '../../mapa/Tile';
-import { Dados, ataqueADistancia, resolverAtaque } from '../combate';
+import { Dados, ataqueADistancia, resolverAtaque, tipoDeDañoDe } from '../combate';
 import { motivoParaNoDisparar, municionPara } from '../distancia';
 import Entidad from '../Entidad';
 import { quitarDelInventario } from '../inventario';
@@ -21,7 +21,7 @@ export default (actor: Entidad, tile: Tile, dados?: Dados): boolean => {
 	const aTraicion = estaDesprevenido(tile.actor, actor);
 	const opciones = { ataque: ataqueADistancia(actor), distancia: distanciaEntre(actor.posicion, tile.posicion), desprevenido: aTraicion };
 	const resultado = resolverAtaque(actor, tile.actor, dados, opciones);
-	golpear(actor, tile, resultado, { tipo: 'disparo', skill: skillDelAtaque(actor), proyectil, aTraicion });
+	golpear(actor, tile, resultado, { tipo: 'disparo', skill: skillDelAtaque(actor), proyectil, aTraicion, tipoDeDaño: tipoDeDañoDe(opciones.ataque) });
 	tile.agregarItem(proyectil);
 	return true;
 };
