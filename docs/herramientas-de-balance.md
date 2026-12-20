@@ -4,7 +4,7 @@ Spec `specs/archivo/48-herramientas-de-balance.md`. Miden qué tan difícil es p
 
 ## La arena (`tests/balance/arena.ts`)
 
-- `crearArena(opciones)` reinicia la partida (`reiniciarEstadoDePartida`: el `Mapa`, el `EventManager`, el reloj y los ids) y levanta una sala de `ancho × alto` (15 × 15) de piso con paredes bajo tierra (el tile 0, 0 de la sala está en la posición global 2, 2, 1), con la luz natural fija (`luz`, por defecto 1: se ve todo). El jugador va en el medio del lado oeste y los enemigos en el este (o donde se diga, `{ id, x, y }`), todos en la cola, el jugador primero. `jugador` es un nivel (su perfil), un perfil o una función que lo crea. `salidas` abre tiles de la pared, cada uno con un pasillo recto de `LARGO_DEL_PASILLO_DE_SALIDA` tiles hacia afuera. Con `alerta` (por defecto) los enemigos ya descubrieron al jugador: es una pelea, no una prueba del sigilo. La arena devuelve `tile(x, y)`, `posicion(x, y)` y `terreno(x, y, id)` en coordenadas de la sala, para armar paredes y puertas en un test.
+- `crearArena(opciones)` reinicia la partida (`reiniciarEstadoDePartida`: el `Mapa`, el `EventManager`, el reloj y los ids) y levanta una sala de `ancho × alto` (15 × 15) de piso con paredes bajo tierra (el tile 0, 0 de la sala está en la posición global 2, 2, 1), con la luz natural fija (`luz`, por defecto 1: se ve todo). El jugador va en el medio del lado oeste y los enemigos en el este (o donde se diga, `{ id, x, y }`), todos en la cola, el jugador primero. `jugador` es un nivel (su perfil), un perfil o una función que lo crea. `salidas` abre tiles de la pared, cada uno con un pasillo recto de `LARGO_DEL_PASILLO_DE_SALIDA` tiles hacia afuera. Con `alerta` (por defecto) los enemigos ya descubrieron al jugador (y un emboscador ya no está oculto): es una pelea, no una prueba del sigilo. La arena devuelve `tile(x, y)`, `posicion(x, y)` y `terreno(x, y, id)` en coordenadas de la sala, para armar paredes y puertas en un test.
 - `pelear(pelea)` hace `EventManager.avanzar()` hasta el turno del jugador y ahí lo hace actuar con su bot (`accionDelJugador`; si el bot no consume el turno, espera), hasta que muere el jugador, quedan fuera de la pelea todos los enemigos (muertos o fuera de la zona: `dentro`), el jugador sale de la zona (escapa) o pasan los turnos del límite (`MAX_TURNOS_DE_ARENA`, 2000) o `TURNOS_SIN_NADA_QUE_HACER` (50) turnos en que el bot no tiene a quién atacar ni adónde ir (empate). Devuelve un `ResultadoDePelea`: `gano`, `murio`, `empate`, `escapo`, `vidaPerdida` (la que falta al terminar, en fracción de la máxima), `turnos`, `tiempo` (ms de juego), `consumibles` (cuántas veces usó cada item), `golpesRecibidos` y `partesDañadas` (vacío hasta las partes del cuerpo, 50). Los golpes y lo usado los cuenta escuchando el bus de eventos; no hay store.
 - `simular(armar, veces, semilla)` fija la semilla `semilla:n` (`semillaDePelea`) antes de armar la pelea `n`, así que cualquier pelea se reproduce suelta, y devuelve las fracciones de victorias, muertes, empates y escapes, el promedio y la mediana de la vida perdida, los turnos, el tiempo y los golpes, y los consumibles por pelea.
 - Una `Pelea` es lo que `pelear` necesita (`jugador`, `enemigos`, `bot`, `dentro`, `maxTurnos`): la arena y los escenarios la arman.
@@ -69,6 +69,22 @@ Constantes con nombre (`UN_ENEMIGO_TIPICO`, `DOS_A_LA_VEZ`, `TRES_A_LA_VEZ`, `DO
 | 4 (nigromante) | uno, 100 % perdiendo el 46 %; dos, 15 %; tres, 0 % | uno, 100 %; dos, 57 %; tres, 0 % |
 
 Quien más lo nota es el que pelea sin arma ni armadura, porque el dolor de cada golpe le hace errar los suyos: el jugador base le gana a un lobo el 60 % de las veces (antes, el 99 %), a un jabalí el 34 % (antes, el 84 %) y a tres goblins el 59 %. Los topes de `tests/entidades/balance.test.ts` bajaron con eso; los ajusta el 64.
+
+**Diciembre 2026**, con la IA táctica (51): las curvas activas se siguen cumpliendo, y los grupos son más peligrosos que antes. Cuántas veces gana el jugador y qué fracción de la vida pierde en promedio (120 peleas de cada una):
+
+| Pelea | Temerario, antes | Temerario, ahora | Prudente, antes | Prudente, ahora |
+|---|---|---|---|---|
+| 3 goblins, nivel 1 | 100 %, 0,11 | 100 %, 0,12 | 100 %, 0,13 | 99 %, 0,17 |
+| 3 goblins, nivel 2 | 100 %, 0,09 | 100 %, 0,09 | 100 %, 0,06 | 100 %, 0,07 |
+| 3 bandidos, nivel 2 | 100 %, 0,21 | 100 %, 0,24 | 100 %, 0,17 | 98 %, 0,22 |
+| 3 esqueletos, nivel 2 | 100 %, 0,15 | 99 %, 0,28 | 100 %, 0,17 | 93 %, 0,45 |
+| 3 zombis, nivel 2 | 95 %, 0,52 | 79 %, 0,60 | 82 %, 0,63 | 42 %, 0,74 |
+| 3 lobos, nivel 1 | 23 %, 0,91 | 7 %, 0,96 | 13 %, 0,96 | 3 %, 0,99 |
+| 3 lobos, nivel 2 | 78 %, 0,64 | 55 %, 0,79 | 73 %, 0,65 | 30 %, 0,87 |
+| 4 lobos, nivel 2 | 27 %, 0,92 | 5 %, 0,98 | 13 %, 0,95 | 1 %, 1,00 |
+
+- Los goblins y los bandidos casi no cambian: mueren de uno o dos golpes, antes de rodear.
+- De a uno, lo que pesa es que los no muertos no se cansan. Con el perfil de nivel 1 no se nota, pero sin arma las peleas son largas: el semielfo base pasó de ganarle al esqueleto el 89 % de las veces al 32 %, y el humano frágil y torpe, del 95 % al 63 %.
 
 ## `tests/entidades/balance.test.ts`
 

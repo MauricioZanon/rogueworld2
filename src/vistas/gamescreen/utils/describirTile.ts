@@ -1,4 +1,6 @@
 import { delLadoDeLaTranca } from '../../../entidades/acciones/puertas';
+import { estaEscondido } from '../../../entidades/AI-states/horario';
+import { acecha } from '../../../entidades/AI-states/manada';
 import { duermeElNPC } from '../../../entidades/AI-states/rutina';
 import { nombreConOficio } from '../../../entidades/conversacion';
 import { duerme } from '../../../entidades/actividades/durmiendo';
@@ -11,6 +13,7 @@ import Item from '../../../entidades/Item';
 import { pistasParaElPeligro, pistasParaPasar } from '../../../entidades/magia/barreras';
 import { esSuya } from '../../../entidades/monturas';
 import { NivelDeSospecha, nivelDeSospecha } from '../../../entidades/sigilo';
+import { estaAgitado } from '../../../entidades/stamina';
 import { peligrosPara, puedePisar } from '../../../entidades/transitabilidad';
 import { Stats } from '../../../entidades/stats/stats';
 import Mapa from '../../../mapa/Mapa';
@@ -39,17 +42,19 @@ export function describirTile(tile: Tile, vision: VisionComp, jugador?: Entidad)
 		return ['You can\'t see it from here.', `You remember it like this: ${ vista.simbolo }`];
 	}
 	const lineas: string[] = [];
-	if (tile.actor) {
-		lineas.push(tile.actor === jugador ? 'You' : describirActor(tile.actor, jugador));
-		const lleva = tile.actor === jugador ? null : loQueLleva(tile.actor);
+	// Uno oculto no se ve (IAE-1 de `specs/archivo/51-ia-tactica.md`).
+	const actor = tile.actorVisible;
+	if (actor) {
+		lineas.push(actor === jugador ? 'You' : describirActor(actor, jugador));
+		const lleva = actor === jugador ? null : loQueLleva(actor);
 		if (lleva) {
 			lineas.push(lleva);
 		}
-		if (jugador && tile.actor !== jugador && tile.actor.statsComp?.salud && jugador.statsComp?.salud) {
-			lineas.push(TEXTOS_DE_PELIGROSIDAD[peligrosidad(tile.actor, jugador)]);
+		if (jugador && actor !== jugador && actor.statsComp?.salud && jugador.statsComp?.salud) {
+			lineas.push(TEXTOS_DE_PELIGROSIDAD[peligrosidad(actor, jugador)]);
 		}
 		// Un animal tranquilo no ataca (FAUI-1 de `specs/archivo/18-fauna-y-caza.md`): el jugador decide si lo caza.
-		if (jugador && tile.actor !== jugador && !sonEnemigos(tile.actor, jugador)) {
+		if (jugador && actor !== jugador && !sonEnemigos(actor, jugador)) {
 			lineas.push('Not hostile');
 		}
 	}
@@ -117,13 +122,18 @@ function describirItems(items: readonly Item[]): string[] {
  * al jugador y no lo descubrió, cuánto sospecha (SIGI-4 de `specs/archivo/39-sigilo.md`): `Goblin (unaware)`. La montura del jugador,
  * `Horse (yours)` (MONI-5 de `specs/archivo/43-monturas-y-carros.md`). Si es más rápido o más lento que el jugador, `fast` o `slow` (VEL-2 de
  * `specs/archivo/49-stamina-encumbrance-y-velocidad.md`). Con una pierna malherida o peor, `limping`; con un brazo inutilizado, `one arm hanging`
- * (PCI-4 de `specs/archivo/50-partes-del-cuerpo.md`).
+ * (PCI-4 de `specs/archivo/50-partes-del-cuerpo.md`). De su táctica (IAU-1 de `specs/archivo/51-ia-tactica.md`): `stalking`, si espera a su manada;
+ * `hiding`, si está escondido hasta su hora; `tracking you`, un rastreador que busca; `winded`, con poca stamina.
  */
 function describirActor(actor: Entidad, jugador?: Entidad): string {
 	const sospecha = jugador ? nivelDeSospecha(actor, jugador) : null;
 	const estados = [
 		estadoDeSalud(actor),
 		actor.aiComp?.estadoActual === 'flee' ? 'fleeing' : null,
+		acecha(actor) ? 'stalking' : null,
+		estaEscondido(actor) ? 'hiding' : null,
+		actor.aiComp?.rastrea && actor.aiComp.estadoActual === 'searching' ? 'tracking you' : null,
+		estaAgitado(actor) ? 'winded' : null,
 		impide(actor, 'correr') ? 'limping' : null,
 		impide(actor, 'dosManos') ? 'one arm hanging' : null,
 		duermeElNPC(actor) ? 'asleep' : null,

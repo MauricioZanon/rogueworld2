@@ -482,6 +482,19 @@ export const esquemaIA = z.strictObject({
 	 * aunque no sea su enemigo. Sin el campo, solo huye de sus enemigos (y con poca vida).
 	 */
 	distanciaDeHuida: z.number().int().min(1).optional(),
+	/**
+	 * Caza en manada (spec `specs/archivo/51-ia-tactica.md`, IAM-1): espera a los de su misma definición antes de atacar y se retira con ellos.
+	 * Los que la tienen conviene que tengan `radioDeAviso`, para que la manada entre en combate junta.
+	 */
+	manada: z.boolean().optional(),
+	/** Sigue el rastro del jugador que perdió de vista (IAS-3). */
+	rastrea: z.boolean().optional(),
+	/** Empieza oculto, y ataca a quien le pasa al lado (IAE-1). */
+	emboscada: z.boolean().optional(),
+	/** Cuándo anda por la superficie (IAN-1): el resto del tiempo busca un refugio oscuro o techado. Sin el campo, siempre. */
+	horario: z.enum(['noche', 'dia']).optional(),
+	/** No se cansa: no gasta stamina (IAT-2). */
+	incansable: z.boolean().optional(),
 });
 
 /**

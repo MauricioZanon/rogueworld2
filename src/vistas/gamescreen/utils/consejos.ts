@@ -1,3 +1,4 @@
+import { acecha } from '../../../entidades/AI-states/manada';
 import { leDuele } from '../../../entidades/dolor';
 import type Entidad from '../../../entidades/Entidad';
 import { sonEnemigos } from '../../../entidades/Facciones';
@@ -55,7 +56,7 @@ function alEmpeorar(necesidad: string): DisparadorDeEvento {
 function actoresALaVista(jugador: Entidad): Entidad[] {
 	const actores: Entidad[] = [];
 	jugador.visionComp?.tilesVisibles?.forEach((tile) => {
-		if (tile.actor && tile.actor !== jugador) actores.push(tile.actor);
+		if (tile.actorVisible && tile.actorVisible !== jugador) actores.push(tile.actorVisible);
 	});
 	return actores;
 }
@@ -171,6 +172,12 @@ export const CONSEJOS: readonly Consejo[] = [
 		id: 'dolor',
 		texto: 'Tip: Pain weakens you and won\'t let you rest. It eases with time, and willow bark dulls it.',
 		disparador: { condicion: (jugador) => leDuele(jugador, 'fuerte') },
+	},
+	// IAU-3 de `specs/archivo/51-ia-tactica.md`.
+	{
+		id: 'manada',
+		texto: 'Tip: Wolves wait for the pack. Find a narrow spot before they attack together.',
+		disparador: { condicion: (jugador) => actoresALaVista(jugador).some(acecha) },
 	},
 ];
 

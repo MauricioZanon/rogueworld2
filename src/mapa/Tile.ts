@@ -85,6 +85,11 @@ export default class Tile {
 		this.actualizarGraficos();
 	}
 
+	/** El actor, salvo que esté oculto (un emboscador, IAE-1 de `specs/archivo/51-ia-tactica.md`): es el que se dibuja y el que conoce el jugador. */
+	public get actorVisible(): Entidad | null {
+		return this._actor?.aiComp?.oculto ? null : this._actor;
+	}
+
 	public get terreno(): Entidad {
 		return this._terreno;
 	}
@@ -218,9 +223,9 @@ export default class Tile {
 		}
 	}
 
-	/** Lo que se ve del tile: el actor; si no hay, el item de arriba (no el de adentro de un cofre); si no, la feature; si no, el terreno. */
+	/** Lo que se ve del tile: el actor (no uno oculto); si no hay, el item de arriba (no el de adentro de un cofre); si no, la feature; si no, el terreno. */
 	private loQueSeVe(): Entidad | Item | null {
-		return this._actor ?? this.itemVisible ?? this._feature ?? this._terreno;
+		return this.actorVisible ?? this.itemVisible ?? this._feature ?? this._terreno;
 	}
 
 	private actualizarGraficos(): void {

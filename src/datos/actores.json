@@ -30,7 +30,8 @@
 		"aiComp": {
 			"idle": "quieto",
 			"combat": "meleeCombat",
-			"searching": "searching"
+			"searching": "searching",
+			"incansable": true
 		}
 	},
 	{
@@ -832,7 +833,8 @@
 		"aiComp": {
 			"idle": "randomWalk",
 			"combat": "meleeCombat",
-			"searching": "searching"
+			"searching": "searching",
+			"rastrea": true
 		},
 		"cadaver": "zombie_corpse"
 	},
@@ -1176,7 +1178,8 @@
 		"copiaDe": "animal",
 		"faccion": "predators",
 		"nombreComp": {
-			"nombre": "wolf"
+			"nombre": "wolf",
+			"plural": "wolves"
 		},
 		"descripcion": "A hungry predator that attacks travelers on sight.",
 		"flags": [
@@ -1227,7 +1230,9 @@
 		"aiComp": {
 			"combat": "meleeCombat",
 			"huyeConVida": 0.25,
-			"radioDeAviso": 10
+			"radioDeAviso": 10,
+			"manada": true,
+			"rastrea": true
 		},
 		"cadaver": "wolf_corpse"
 	},
@@ -1286,7 +1291,8 @@
 			"verbo": "claws"
 		},
 		"aiComp": {
-			"combat": "meleeCombat"
+			"combat": "meleeCombat",
+			"rastrea": true
 		},
 		"cadaver": "bear_corpse"
 	},
@@ -1341,7 +1347,8 @@
 			"verbo": "bites"
 		},
 		"aiComp": {
-			"combat": "meleeCombat"
+			"combat": "meleeCombat",
+			"horario": "noche"
 		},
 		"cadaver": "giant_bat_corpse"
 	},
@@ -1445,7 +1452,8 @@
 		},
 		"aiComp": {
 			"idle": "quieto",
-			"combat": "meleeCombat"
+			"combat": "meleeCombat",
+			"emboscada": true
 		},
 		"cadaver": "giant_spider_corpse"
 	}

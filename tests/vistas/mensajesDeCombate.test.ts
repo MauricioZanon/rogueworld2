@@ -12,7 +12,7 @@ import RNG from '../../src/utils/RNG/RNG';
 import { Stats } from '../../src/entidades/stats/stats';
 import { colorDeActor } from '../../src/vistas/gamescreen/utils/coloresDeConsola';
 import { COLORES_CONSOLA } from '../../src/vistas/gamescreen/utils/MensajeConsola';
-import { escucharCombate } from '../../src/vistas/gamescreen/utils/mensajesDeCombate';
+import { escucharCombate, textoDeAtaque } from '../../src/vistas/gamescreen/utils/mensajesDeCombate';
 import { dadosFijos } from '../dadosFijos';
 import { conTodoIluminado } from '../luzDePrueba';
 
@@ -265,6 +265,18 @@ describe('mensajes de ataque (MSJ-1, MSJ-2, MSJ-3)', () => {
 		const muerte = useStore.getState().mensajesConsola[0].getMensaje();
 		expect(muerte[0].estilos.color).toBe(COLORES_CONSOLA.muerte);
 		expect(colorDe('goblin')).toBe(COLORES_CONSOLA.enemigo);
+	});
+
+});
+
+describe('la emboscada (IAE-3 de `specs/archivo/51-ia-tactica.md`)', () => {
+
+	test('el golpe de un emboscador oculto | Ambush!, en lugar de Critical!', () => {
+		const atacante = EntidadFactory.crearEntidad('giant_spider');
+		const objetivo = EntidadFactory.crearEntidad('player');
+		const datos = { atacante, objetivo, acerto: true, critico: true, daño: 4, tipo: 'cuerpoACuerpo' as const, aTraicion: true as const };
+
+		expect(textoDeAtaque(datos, objetivo)).toMatch(/^Ambush! The giant spider \w+ you: 4 damage\.$/);
 	});
 
 });

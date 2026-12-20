@@ -38,7 +38,8 @@ export function buscarInterrupcion(entidad: Entidad, anterior: Observacion | und
 export function enemigosVisibles(entidad: Entidad): Set<Entidad> {
 	const enemigos = new Set<Entidad>();
 	entidad.visionComp?.tilesVisibles?.forEach((tile) => {
-		if (tile.actor && sonEnemigos(entidad, tile.actor)) enemigos.add(tile.actor);
+		const otro = tile.actorVisible;
+		if (otro && sonEnemigos(entidad, otro)) enemigos.add(otro);
 	});
 	return enemigos;
 }

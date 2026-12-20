@@ -423,6 +423,24 @@ describe('la ayuda (CONS-5)', () => {
 
 });
 
+describe('la manada (IAU-3 de `specs/archivo/51-ia-tactica.md`)', () => {
+
+	test('al ver un lobo que acecha | una sola vez; uno que no acecha, no', () => {
+		const textoDeLaManada = 'Tip: Wolves wait for the pack. Find a narrow spot before they attack together.';
+		const lobo = actorEn('wolf', 6, 3);
+		lobo.aiComp.estadoActual = 'combat';
+		calcularFOV(jugador);
+		for (let i = 0; i < 3; i++) empiezaElTurno();
+		expect(consejosEnLaConsola()).not.toContain(textoDeLaManada);
+
+		lobo.aiComp.enManada = { miembros: new Set([lobo]), acecha: true, ataca: false };
+		for (let i = 0; i < 3; i++) empiezaElTurno();
+
+		expect(consejosEnLaConsola().filter((texto) => texto === textoDeLaManada)).toHaveLength(1);
+	});
+
+});
+
 describe('la partida (CONS-2: bienvenida)', () => {
 
 	test('una partida nueva | da la bienvenida en el primer turno; cargarla, no', () => {

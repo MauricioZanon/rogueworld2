@@ -45,7 +45,7 @@ describe('datos de las entidades', () => {
 		expect([...paredTierra.flags].sort()).toEqual(['INTRANSITABLE', 'OPACO']);
 		expect(paredTierra.renderComp.simbolo).toBe('#');
 		expect(paredTierra.pisoEquivalente).toBe('dirt_floor');
-		expect([...pisoLadrillo.flags]).toEqual(['PISO']);
+		expect([...pisoLadrillo.flags]).toEqual(['PISO', 'TECHADO']);
 		expect(pisoLadrillo.renderComp.simbolo).toBe('·');
 		expect(EntidadFactory.crearEntidad('goblin').movimientoComp).toEqual({ tipoMovimiento: 'walk' });
 	});

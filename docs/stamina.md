@@ -10,7 +10,7 @@ Hoy: el conejo y el ciervo, 200; el caballo, 180; el lobo, 160; el jabalí y el 
 
 ## Stamina (`entidades/stamina.ts`)
 
-Una reserva como el maná: `staminaDe(actor)` es `actor.stamina` (estado, con decimales; sin el campo, llena) recortada a `staminaMaxima` = 3 × `CON` + 2 × `STR` (el jugador base, 50). Un actor sin atributos no tiene: no gasta nada ni se cansa.
+Una reserva como el maná: `staminaDe(actor)` es `actor.stamina` (estado, con decimales; sin el campo, llena) recortada a `staminaMaxima` = 3 × `CON` + 2 × `STR` (el jugador base, 50). Un actor sin atributos no tiene, y los no muertos son incansables (`aiComp.incansable`): no gastan nada ni se cansan.
 
 **Qué gasta** (`gastarStamina(actor, cantidad, { caminando? })`):
 
@@ -58,7 +58,7 @@ Un modo del jugador, como andar sigiloso: `actor.corriendo`, con `corre`, `cambi
 - Prender correr apaga andar sigiloso, y al revés. Montar lo apaga.
 - `correEstePaso` mira los motivos antes de cada paso: si ya no puede, apaga el modo y lo avisa (`correr` con `motivo`).
 - Al quedar exhausto (`descansarSiNoDaMas`) deja de correr, y también el camino del clic o el viaje que seguía.
-- Los NPC no tienen el modo: `HuirAI` da cada paso con `corriendoSiPuede`, mientras no esté agitado.
+- Los NPC no tienen el modo: `HuirAI` da cada paso con `corriendoSiPuede`, mientras no esté agitado. Los que pelean en grupo se turnan para recuperar el aliento (ver IA táctica).
 
 ## Guardado
 

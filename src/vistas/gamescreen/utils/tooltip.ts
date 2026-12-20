@@ -56,7 +56,7 @@ function calcularTooltip(señalado: Señalado, jugador: Entidad | null): Tooltip
 	const { tipo } = queSeVe(tile, jugador.visionComp);
 	if (tipo === 'desconocido') return null;
 	const descripcion = describirTile(tile, jugador.visionComp, jugador);
-	if (tipo === 'visible' && sePuedeTraicionar(tile.actor, jugador)) descripcion.push(GOLPE_A_TRAICION);
+	if (tipo === 'visible' && sePuedeTraicionar(tile.actorVisible, jugador)) descripcion.push(GOLPE_A_TRAICION);
 	const disparo = disparoDelClic(tile, jugador);
 	if (!disparo) return { punto: { ...punto }, descripcion };
 	return { punto: { ...punto }, descripcion: [...descripcion, disparo.linea], trayectoria: disparo.trayectoria };

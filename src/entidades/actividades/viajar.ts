@@ -45,7 +45,7 @@ function llego(actor: Entidad, actividad: Actividad): boolean {
 /** Un tile con un actor que el viajero ve: lo rodea. */
 function ocupadoALaVista(actor: Entidad): (tile: Tile) => boolean {
 	const visibles = actor.visionComp?.tilesVisibles;
-	return (tile) => !!tile.actor && tile.actor !== actor && !!visibles?.has(tile);
+	return (tile) => !!tile.actorVisible && tile.actorVisible !== actor && !!visibles?.has(tile);
 }
 
 /** Un paso hacia el tile de al lado (o abrir la puerta que lo cierra): si consumió el turno. */
@@ -100,9 +100,9 @@ function paso(actor: Entidad, actividad: Actividad): string | void {
 		}
 	}
 	let siguiente = Mapa.obtenerTile(camino[0]);
-	if (siguiente.actor && !mismaPosicion(camino[0], destino)) {
+	if (siguiente.actorVisible && !mismaPosicion(camino[0], destino)) {
 		camino = caminoDelViaje(actor, destino, ocupadoALaVista(actor));
-		if (!camino?.length || Mapa.obtenerTile(camino[0]).actor) {
+		if (!camino?.length || Mapa.obtenerTile(camino[0]).actorVisible) {
 			delete actividad.camino;
 			return CAMINO_BLOQUEADO;
 		}

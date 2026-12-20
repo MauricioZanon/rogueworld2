@@ -71,6 +71,7 @@ export function cambiarEstado(entidad: Entidad, nuevo: Estado): boolean {
 	ia.estadoActual = nuevo;
 	if (nuevo === 'idle') {
 		ia.agresores = undefined;
+		ia.enManada = undefined;
 		olvidarAlJugador(entidad);
 	} else if (nuevo === 'searching' && estadoAnterior === 'combat') {
 		ia.sospecha = UMBRAL_DE_SOSPECHA;

@@ -90,7 +90,7 @@ describe('searching (BuscandoAI)', () => {
 
 		turno(goblin);
 
-		expect(goblin.aiComp.busqueda).toEqual({ centro: local(20, 20), turnosRestantes: TURNOS_DE_BUSQUEDA - 1 });
+		expect(goblin.aiComp.busqueda).toEqual({ centro: local(20, 20), turnosRestantes: TURNOS_DE_BUSQUEDA - 1, llego: true });
 	});
 
 	test('encerrado | espera', () => {

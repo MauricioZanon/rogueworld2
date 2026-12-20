@@ -44,6 +44,8 @@ export type ActorSerializado = {
 		busqueda?: { centro: PosicionLocal, turnosRestantes: number },
 		/** Los `idInstancia` de quienes lo provocaron y todavía recuerda (sin el campo, ninguno). */
 		agresores?: number[],
+		/** Un emboscador que nadie descubrió (sin el campo, está a la vista: IAE-5 de `specs/archivo/51-ia-tactica.md`). */
+		oculto?: true,
 		/** Un aldeano: dónde duerme y dónde trabaja (sin el campo, no tiene). */
 		hogar?: PosicionLocal,
 		trabajo?: PosicionLocal,
@@ -167,13 +169,13 @@ export function serializar(actor: Actor): ActorSerializado {
 		datos.salud = actor.statsComp.salud.actual;
 	}
 	if (actor.aiComp) {
-		const { estadoActual, proximoTurno, estaActivo, ultimaPosicionVista, busqueda, agresores, hogar, trabajo, sospecha, pista } = actor.aiComp;
+		const { estadoActual, proximoTurno, estaActivo, ultimaPosicionVista, busqueda, agresores, hogar, trabajo, sospecha, pista, oculto } = actor.aiComp;
 		datos.ia = { estadoActual, proximoTurno, estaActivo };
 		if (ultimaPosicionVista) {
 			datos.ia.ultimaPosicionVista = { ...ultimaPosicionVista };
 		}
 		if (busqueda) {
-			datos.ia.busqueda = { centro: { ...busqueda.centro }, turnosRestantes: busqueda.turnosRestantes };
+			datos.ia.busqueda = { ...busqueda, centro: { ...busqueda.centro } };
 		}
 		if (agresores?.length) {
 			datos.ia.agresores = [...agresores];
@@ -189,6 +191,9 @@ export function serializar(actor: Actor): ActorSerializado {
 		}
 		if (pista) {
 			datos.ia.pista = { ...pista };
+		}
+		if (oculto) {
+			datos.ia.oculto = true;
 		}
 	}
 	if (actor.movimientoComp?.path) {
@@ -313,6 +318,8 @@ export function deserializar(datos: ActorSerializado): Actor {
 	}
 	if (datos.ia && actor.aiComp) {
 		Object.assign(actor.aiComp, datos.ia);
+		// Un emboscador nace oculto: sin el campo, ya lo habían descubierto.
+		actor.aiComp.oculto = !!datos.ia.oculto;
 		if (datos.ia.agresores) actor.aiComp.agresores = [...datos.ia.agresores];
 		if (datos.ia.hogar) actor.aiComp.hogar = { ...datos.ia.hogar };
 		if (datos.ia.trabajo) actor.aiComp.trabajo = { ...datos.ia.trabajo };

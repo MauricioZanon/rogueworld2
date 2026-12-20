@@ -35,9 +35,9 @@ const EFECTOS_DE_STAMINA = [EFECTO_AGITADO, EFECTO_EXHAUSTO] as const;
 
 const MS_POR_SEGUNDO = 1000;
 
-/** Si el actor tiene stamina: sin atributos, la máxima es 0. */
+/** Si el actor se cansa: sin atributos, la máxima es 0, y un incansable (un no muerto, IAT-2 de `specs/archivo/51-ia-tactica.md`) no gasta nada. */
 function tieneStamina(actor: Entidad): boolean {
-	return Stats.valor(actor, 'staminaMaxima') > 0;
+	return !actor.aiComp?.incansable && Stats.valor(actor, 'staminaMaxima') > 0;
 }
 
 /** La stamina que tiene, con decimales: la guardada, sin pasar de la máxima, o la máxima sin el campo. */

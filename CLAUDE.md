@@ -69,6 +69,7 @@ Cada sistema del juego tiene un archivo en `docs/` con lo que hace y cómo está
 - Ataques a distancia (`docs/ataques-a-distancia.md`): disparar, arrojar, munición y trayectoria.
 - Stamina (`docs/stamina.md`): la stamina, el estorbo de la armadura, el encumbrance, la velocidad por especie y correr.
 - Sigilo (`docs/sigilo.md`): andar sigiloso, la sospecha de los NPC, el ruido leve y el golpe a traición.
+- IA táctica (`docs/ia-tactica.md`): rodear, manadas, rastrear, emboscadas, nocturnos y turnarse para recuperar el aliento.
 - Barreras (`docs/barreras.md`): puertas, llaves, forzar, trancas, romper, ruido y mecanismos. No confundir con Barreras mágicas.
 - Simulación por cercanía (`docs/simulacion-por-cercania.md`): actores activos y dormidos por chunk.
 - Actividades (`docs/actividades.md`): acciones de varios turnos, interrupciones y velocidad.
@@ -102,6 +103,8 @@ Cada sistema del juego tiene un archivo en `docs/` con lo que hace y cómo está
 ## Especificaciones
 
 Las mejoras planificadas están en `specs/` y se implementan con spec driven development: tests de los criterios de aceptación primero, después la implementación, y por último actualizar el estado en la tabla de la especificación y la documentación: el archivo del sistema en `docs/` (o uno nuevo, agregado al índice de arriba) y, si cambia algo general, el `CLAUDE.md` de la carpeta. Respetar el orden y las dependencias indicados en la especificación. Cuando todos los puntos de una especificación están hechos, se mueve a `specs/archivo/`.
+
+`specs/hoja-de-ruta.md` es el índice de la hoja de ruta (lo general y el orden); el qué y el porqué de cada punto está en `specs/hoja-de-ruta/`, un archivo por punto. Leer solo el del punto en el que se trabaja; un punto nuevo suma su archivo y su fila en el índice.
 
 ## Estilo
 

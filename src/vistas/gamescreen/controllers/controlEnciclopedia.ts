@@ -70,8 +70,8 @@ export type CosaDelTile = ObjetivoDeLaEnciclopedia & { nombre: string };
  */
 export function cosasDelTile(tile: Tile, jugador: Entidad | null): CosaDelTile[] {
 	const cosas: CosaDelTile[] = [];
-	if (tile.actor && tile.actor !== jugador) {
-		cosas.push({ categoria: 'criaturas', id: tile.actor.id, nombre: `the ${ tile.actor.nombreComp.nombre }` });
+	if (tile.actorVisible && tile.actorVisible !== jugador) {
+		cosas.push({ categoria: 'criaturas', id: tile.actorVisible.id, nombre: `the ${ tile.actorVisible.nombreComp.nombre }` });
 	}
 	const items = new Set<string>();
 	[...tile.itemsVisibles].reverse().forEach((item) => {

@@ -1,5 +1,7 @@
 import Tile from '../../mapa/Tile';
 import { avisar } from '../AI-states/aviso';
+import { revelar } from '../AI-states/emboscada';
+import { defenderse } from '../AI-states/manada';
 import { duermeElNPC } from '../AI-states/rutina';
 import { Eventos } from '../../utils/eventos/Eventos';
 import type { TipoDeDaño } from '../../datos/esquemas/componentes';
@@ -96,12 +98,16 @@ function fracturar(objetivo: Entidad, parte: string, critico: boolean): void {
 
 /**
  * Lo que pasa antes de lastimar a alguien, con un golpe o con un hechizo (HEZ-6 de `specs/archivo/34-mana-y-hechizos.md`): atacar a un neutral
- * ofende a su facción (REP-4 de `specs/archivo/32-aldeas-npc-y-comercio.md`) y lo provoca.
+ * ofende a su facción (REP-4 de `specs/archivo/32-aldeas-npc-y-comercio.md`) y lo provoca. Al que acechaba con su manada, lo hace atacar
+ * (IAM-2 de `specs/archivo/51-ia-tactica.md`), y un emboscador oculto, ataque o lo ataquen, queda a la vista (IAE-3).
  */
 export function ofenderYProvocar(atacante: Entidad, objetivo: Entidad): void {
 	const ofendida = ofensaDeAtacar(atacante, objetivo);
 	if (ofendida) cambiarReputacion(atacante, ofendida, -PERDIDA_POR_ATAQUE);
 	provocar(objetivo, atacante);
+	defenderse(objetivo);
+	revelar(atacante, 'ataque');
+	revelar(objetivo, 'daño');
 }
 
 /**

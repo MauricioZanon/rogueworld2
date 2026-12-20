@@ -1,3 +1,4 @@
+import { Rastro } from '../../entidades/AI-states/rastro';
 import { ContadorDeInstancias } from '../../entidades/contadorDeInstancias';
 import { usarInvulnerabilidad } from '../../entidades/debug/interruptores';
 import { reiniciarTiempoDelJugador } from '../../entidades/temperatura/temperatura';
@@ -18,6 +19,8 @@ export function reiniciarEstadoDePartida(): void {
 	Mapa.reiniciar();
 	Tiempo.reiniciar();
 	ContadorDeInstancias.reiniciar();
+	// Por dónde pasó el jugador: no se guarda (IAS-1 de `specs/archivo/51-ia-tactica.md`).
+	Rastro.reiniciar();
 	// El último tiempo que vio el jugador: al empezar o cargar, el primero no se avisa.
 	reiniciarTiempoDelJugador();
 	// Los interruptores del menú de debug no son de la partida: no se guardan y se apagan (DBG-7 de `specs/archivo/menu-de-debug.md`).

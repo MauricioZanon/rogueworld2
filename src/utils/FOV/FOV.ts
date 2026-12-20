@@ -124,6 +124,10 @@ export function puedeVer(observador: Entidad, objetivo: Entidad): boolean {
 	if (!rango || !observador.posicion || !objetivo.posicion) {
 		return false;
 	}
+	// Un emboscador oculto, para el jugador, no está (IAE-1 de `specs/archivo/51-ia-tactica.md`).
+	if (objetivo.aiComp?.oculto && observador.flags.has('JUGADOR')) {
+		return false;
+	}
 	if (!dentroDelCirculo(observador.posicion, objetivo.posicion, rango)) {
 		return false;
 	}

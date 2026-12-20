@@ -1,25 +1,26 @@
 # Especificación: IA táctica
 
-Punto 51 de la hoja de ruta (`hoja-de-ruta.md`). Hoy los enemigos que pelean juntos hacen fila detrás del primero, cada uno decide solo y, cuando pierden de vista al jugador, buscan un rato al azar y se olvidan. Pelear en un pasillo contra un grupo es demasiado fácil, y escaparse también. Con esto los enemigos pelean como grupo y siguen el rastro, como en CDDA:
+Punto 51 de la hoja de ruta (`../hoja-de-ruta.md`). Hoy los enemigos que pelean juntos hacen fila detrás del primero, cada uno decide solo y, cuando pierden de vista al jugador, buscan un rato al azar y se olvidan. Pelear en un pasillo contra un grupo es demasiado fácil, y escaparse también. Con esto los enemigos pelean como grupo y siguen el rastro, como en CDDA:
 
 - **Rodean** al jugador.
 - Las **manadas** atacan y se retiran juntas.
 - **Rastrean** al jugador por donde lo vieron y por el ruido.
 - Algunos **emboscan**, otros son **nocturnos**.
-- El arquero **se retira para disparar**.
 - Todos **se cansan** (49) y lo tienen en cuenta.
 
-Formato y flujo como en `archivo/mejoras-tecnicas.md`: requisitos con identificador, criterios de aceptación que se convierten en tests antes de implementar, diseño propuesto y fuera de alcance.
+Formato y flujo como en `mejoras-tecnicas.md`: requisitos con identificador, criterios de aceptación que se convierten en tests antes de implementar, diseño propuesto y fuera de alcance.
 
 | # | Especificación | Estado | Depende de |
 |---|---|---|---|
-| 1 | Rodear | Pendiente | — |
-| 2 | Manadas | Pendiente | 1 |
-| 3 | Rastrear | Pendiente | — |
-| 4 | Emboscadores | Pendiente | — |
-| 5 | Nocturnos | Pendiente | — |
-| 6 | Retirada del arquero y stamina de la IA | Pendiente | — |
-| 7 | Interfaz | Pendiente | 1 a 6 |
+| 1 | Rodear | Hecho | — |
+| 2 | Manadas | Hecho | 1 |
+| 3 | Rastrear | Hecho | — |
+| 4 | Emboscadores | Hecho | — |
+| 5 | Nocturnos | Hecho | — |
+| 6 | Stamina de la IA | Hecho | — |
+| 7 | Interfaz | Hecho | 1 a 6 |
+
+Hecha en diciembre 2026: cómo quedó está en `docs/ia-tactica.md`, y lo que cambió de esta especificación al implementarla, en **Al implementarla**, al final.
 
 Depende de la stamina y la velocidad (49) y de las partes del cuerpo (50). Se mide con la arena (48): un grupo de tres tiene que ser más peligroso que hoy.
 
@@ -40,14 +41,13 @@ Depende de la stamina y la velocidad (49) y de las partes del cuerpo (50). Se mi
   - El agua corta el rastro.
 - **Los emboscadores** (`aiComp.emboscada: true`: la araña gigante, el bandido salteador, el acechador de las profundidades) empiezan **ocultos**:
   - No se dibujan ni salen en `enemigosALaVista` del jugador mientras estén quietos y el jugador no supere una tirada de `percepcion` contra su `sigilo`, cada turno a `DISTANCIA_DE_EMBOSCADA` (3) tiles o menos (del `RNG`).
-  - Atacan cuando el jugador queda al lado, y ese primer ataque es contra un desprevenido (las reglas del golpe a traición de `archivo/39-sigilo.md`, al revés).
+  - Atacan cuando el jugador queda al lado, y ese primer ataque es contra un desprevenido (las reglas del golpe a traición de `39-sigilo.md`, al revés).
   - Descubrirlo lo revela.
 
-  Es el sigilo de los NPC, que `archivo/39-sigilo.md` dejó afuera.
+  Es el sigilo de los NPC, que `39-sigilo.md` dejó afuera.
 - **Los nocturnos** (`aiComp.horario: 'noche'`, o `'dia'` para lo contrario): fuera de su horario, en su estado `idle` van a un tile oscuro y protegido (bajo techo, en una cueva, en el bosque profundo; el más cercano a 15 tiles con luz menor al umbral) y se quedan quietos ahí. Si los atacan, pelean. Lo usan los murciélagos, las bestias nocturnas (61) y la amenaza (58).
-- **La retirada del arquero**: `ADistanciaAI` ya se aleja si tiene un enemigo al lado. Ahora elige un tile a distancia de tiro **detrás de sus aliados** si los hay (que un aliado quede entre él y el enemigo), y si el enemigo es más rápido que él, no se aleja: pelea con su arma cuerpo a cuerpo.
 - **La IA se cansa**: los NPC gastan stamina como el jugador (49). Un actor en combate agitado (`winded`) que no está al lado de su enemigo **retrocede un paso y recupera** si un aliado está al lado del enemigo (se turnan); sin aliados, sigue. Los no muertos no tienen stamina (`aiComp.incansable: true`): eso los hace peligrosos de otra forma.
-- **El azar**: rodear, las manadas, el rastro, los nocturnos y la retirada no usan azar; la emboscada usa el `RNG` para la tirada de percepción.
+- **El azar**: rodear, las manadas, el rastro y los nocturnos no usan azar; la emboscada usa el `RNG` para la tirada de percepción.
 - **Guardar y cargar conserva** si un emboscador sigue oculto (`aiComp.oculto`) y el estado de la manada (lo deduce cada uno de lo que ve: no se guarda). El rastro no se guarda: al cargar, los que buscan tienen solo la última posición. Los campos son opcionales: no cambia `VERSION_DEL_GUARDADO`.
 
 ### Por qué este orden
@@ -56,7 +56,7 @@ Depende de la stamina y la velocidad (49) y de las partes del cuerpo (50). Se mi
 2. **Las manadas**: usan rodear.
 3. **Rastrear**: lo que hace difícil escaparse.
 4. **Los emboscadores** y 5. **los nocturnos**: comportamientos de algunos datos, que usan las criaturas (61) y la amenaza (58).
-6. **El arquero y la stamina**: ajustes de lo que hay.
+6. **La stamina de la IA**: un ajuste de lo que hay.
 7. **La interfaz**.
 
 ---
@@ -151,20 +151,17 @@ Archivos: `src/entidades/AI-states/horario.ts` (nuevo), `src/entidades/AI-states
 
 ---
 
-## 6. Retirada del arquero y stamina de la IA
+## 6. Stamina de la IA
 
-Archivos: `src/entidades/AI-states/ADistanciaAI.ts`, `src/entidades/AI-states/MeleeCombatAI.ts`, `src/entidades/AI-states/tactica.ts`, `src/datos/esquemas/componentes.ts`, `src/datos/actores.json`.
+Archivos: `src/entidades/AI-states/MeleeCombatAI.ts`, `src/entidades/AI-states/tactica.ts`, `src/datos/esquemas/componentes.ts`, `src/datos/actores.json`.
 
 ### Requisitos
 
-- **IAT-1**: `ADistanciaAI` con un enemigo al lado: si el enemigo es más rápido (`velocidad` mayor), pelea cuerpo a cuerpo; si no, va al tile libre a distancia de tiro que tenga un aliado entre él y el enemigo (`detrasDeAliados`) o, si no hay, el de hoy.
-- **IAT-2**: Un actor en combate con `winded` o `spent`, que no está al lado de su enemigo y tiene un aliado que sí lo está, retrocede un paso (alejándose) en lugar de acercarse, hasta salir de `winded`.
-- **IAT-3**: `aiComp.incansable` (los no muertos): no gastan stamina.
+- **IAT-1**: Un actor en combate con `winded` o `spent`, que no está al lado de su enemigo y tiene un aliado que sí lo está, retrocede un paso (alejándose) en lugar de acercarse, hasta salir de `winded`.
+- **IAT-2**: `aiComp.incansable` (los no muertos): no gastan stamina.
 
 ### Criterios de aceptación
 
-- Un arquero goblin con el jugador al lado y un goblin a su lado se pone detrás del goblin y dispara.
-- Un arquero contra un lobo al lado no huye: lo ataca con la daga.
 - Dos goblins agitados se turnan: el que no pega retrocede.
 - Un zombi no se agita.
 
@@ -188,3 +185,16 @@ Archivos: `src/vistas/gamescreen/utils/describirTile.ts`, `src/vistas/gamescreen
 ### Fuera de alcance
 
 Formaciones y órdenes entre NPC de distinta definición, flanquear a propósito para pegar por la espalda, que los NPC usen el terreno (subirse a algo, cerrar puertas para cortar el paso), que pongan trampas, rastreo por el olor con el viento, que la IA cambie de táctica según el arma del jugador y que los aldeanos peleen en grupo.
+
+## Al implementarla
+
+- **La manada a 10 tiles** (criterio de la sección 2): son 10 tiles del jugador y 8 o menos del lobo, que es hasta donde llega la manada (IAM-1). Un lobo que no ve a ninguno de los suyos ataca como antes.
+- **Acechar una sola vez**: cuando la manada ataca, o atacan a uno que acecha, no vuelve a acechar en esa pelea. Los malheridos que se retiraron se quedan escondidos hasta reponerse.
+- **El agitado retrocede hasta 3 tiles** (IAT-1), no un paso por turno sin límite, y espera ahí.
+- **La luz que revela a un emboscador** (IAE-3) es la que está en su mismo tile. Si bastara con la antorcha del jugador, bajo tierra no habría emboscadas.
+- **Un emboscador está oculto solo para el jugador**: los demás NPC lo ven. Chocárselo gasta el turno.
+- **`TECHADO`** (56) se agregó acá, en `wooden_floor` y `brick_floor`: sin él, de día no habría refugios en la superficie. Sin ninguno cerca, el nocturno se queda quieto.
+- **Lo que no se guarda**: el rastro, el estado de la manada y si un actor ya avisó que encontró el rastro.
+- **Textos de más**: `Ambush! The giant spider bites you: 8 damage.` y `You stumble into a giant spider!`.
+- **Solo las criaturas que existen**: el lobo terrible, el salteador, el necrófago y las demás que nombra la especificación las trae el 61.
+- **El balance**: un grupo de tres es más peligroso que antes (tres lobos contra el perfil de nivel 2: el temerario pasó de ganar el 78 % a ganar el 55 %). Que los no muertos no se cansen endureció los duelos sin arma, y bajaron tres topes de `tests/entidades/balance.test.ts` (el semielfo contra el esqueleto y el zombi, y el humano frágil y torpe contra el esqueleto): los ajusta el 64. Los números están en `docs/herramientas-de-balance.md`.

@@ -31,6 +31,7 @@ import { motivoParaNoDestrabar } from './Destrabar';
 import { motivoParaNoIncendiar } from './Incendiar';
 import { hablaCon, motivoParaNoHablar } from '../conversacion';
 import { Facciones } from '../Facciones';
+import { actorQueVe } from '../AI-states/emboscada';
 import { motivoParaNoAtacar, ofensaDeAtacar } from './motivoParaNoAtacar';
 import { cerraduraDe, comoAtravesar, puedeAbrir } from './puertas';
 import {
@@ -261,27 +262,29 @@ function motivoPorElArma(actor: Entidad): string | undefined {
 function enOtroTile(actor: Entidad, tile: Tile, distancia: number): AccionPosible[] {
 	const adyacente = distancia === 1;
 	const acciones: AccionPosible[] = [];
-	if (tile.actor) {
-		const nombre = tile.actor.nombreComp?.nombre ?? tile.actor.id;
+	// Un emboscador oculto no se ve: el tile parece vacío (IAE-1 de `specs/archivo/51-ia-tactica.md`).
+	const otro = actorQueVe(actor, tile);
+	if (otro) {
+		const nombre = otro.nombreComp?.nombre ?? otro.id;
 		// La montura propia se monta con el clic (MONI-1 de `specs/archivo/43-monturas-y-carros.md`).
-		if (esMontura(tile.actor) && esSuya(tile.actor, actor)) {
-			acciones.push({ id: 'montar', texto: `Ride the ${ nombre }`, motivo: motivoParaMontar(actor, tile.actor) });
+		if (esMontura(otro) && esSuya(otro, actor)) {
+			acciones.push({ id: 'montar', texto: `Ride the ${ nombre }`, motivo: motivoParaMontar(actor, otro) });
 		}
 		// Hablar va antes que atacar: es el clic sobre un aldeano (ALDI-1 de `specs/archivo/32-aldeas-npc-y-comercio.md`).
-		if (hablaCon(actor, tile.actor)) {
-			const motivo = motivoParaNoHablar(actor, tile.actor);
+		if (hablaCon(actor, otro)) {
+			const motivo = motivoParaNoHablar(actor, otro);
 			acciones.push({ id: 'hablar', texto: `Talk to the ${ nombre }`, ...(motivo ? { motivo } : {}) });
 		}
-		const motivo = adyacente ? motivoParaNoAtacar(actor, tile.actor) ?? motivoPorElArma(actor) : LEJOS;
-		const aviso = avisoDeAtacar(actor, tile.actor);
+		const motivo = adyacente ? motivoParaNoAtacar(actor, otro) ?? motivoPorElArma(actor) : LEJOS;
+		const aviso = avisoDeAtacar(actor, otro);
 		const conAviso = (accion: AccionPosible): AccionPosible => (aviso && !accion.motivo ? { ...accion, aviso } : accion);
 		// Con un desprevenido, el golpe es a traición, y el texto lo dice (SIGI-5 de `specs/archivo/39-sigilo.md`).
-		const atacarlo = estaDesprevenido(tile.actor, actor) ? 'Sneak attack' : 'Attack';
+		const atacarlo = estaDesprevenido(otro, actor) ? 'Sneak attack' : 'Attack';
 		acciones.push(conAviso({ id: 'atacar', texto: `${ atacarlo } the ${ nombre }`, motivo }));
 		if (armaADistancia(actor)) {
 			acciones.push(conAviso(disparar(actor, tile, nombre)));
 		}
-		acciones.push(conAviso({ id: 'arrojar', texto: `Throw something at the ${ nombre }…`, motivo: motivoParaArrojarle(actor, tile.actor) }));
+		acciones.push(conAviso({ id: 'arrojar', texto: `Throw something at the ${ nombre }…`, motivo: motivoParaArrojarle(actor, otro) }));
 	}
 	if (tile.terreno?.abrir) {
 		acciones.push({ ...NO_HAY.abrir, motivo: adyacente ? motivoParaNoAbrir(actor, tile) : LEJOS });
@@ -300,7 +303,7 @@ function enOtroTile(actor: Entidad, tile: Tile, distancia: number): AccionPosibl
 	const agua = tile.terreno?.flags.has('AGUA') ? [adyacente ? beber(actor, tile) : { ...NO_HAY.beber, motivo: LEJOS }] : [];
 	if (bebeAntes) acciones.push(...agua);
 	// Con alguien al lado no se camina hasta ahí: se lo ataca o se lo rodea. Lejos, el camino lleva hasta él.
-	if (!adyacente || !tile.actor) {
+	if (!adyacente || !otro) {
 		acciones.push(caminar(actor, tile));
 	}
 	if (!adyacente && tile.itemVisible) {

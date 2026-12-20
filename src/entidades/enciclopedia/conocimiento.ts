@@ -59,7 +59,7 @@ export function anotarItems(actor: Entidad, items: Iterable<Item>): void {
 export function anotarLoVisible(actor: Entidad): void {
 	if (!actor.flags.has('JUGADOR')) return;
 	actor.visionComp?.tilesVisibles?.forEach((tile) => {
-		if (tile.actor && tile.actor !== actor) anotar(actor, 'criaturas', tile.actor.id);
+		if (tile.actorVisible && tile.actorVisible !== actor) anotar(actor, 'criaturas', tile.actorVisible.id);
 		anotarItems(actor, tile.itemsVisibles);
 		if (tile.feature) anotar(actor, 'terrenos', tile.feature.id);
 		if (tile.terreno) anotar(actor, 'terrenos', tile.terreno.id);

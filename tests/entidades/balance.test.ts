@@ -165,9 +165,17 @@ describe('las razas (RAC-1 de specs/archivo/26-razas.md)', () => {
 
 	const RAZAS = ['human', 'dwarf', 'elf', 'half_elf'];
 
+	/**
+	 * Los no muertos no se cansan (IAT-2 de `specs/archivo/51-ia-tactica.md`): sin arma, las peleas son largas y el que se agita es el jugador. El
+	 * semielfo pasó de ganarle al esqueleto el 89 % de las veces al 32 %, y al zombi, del 82 % al 73 %. Con el perfil de nivel 1 no cambió
+	 * (BAL-2). Lo ajusta el 64.
+	 */
+	const MINIMOS: Readonly<Record<string, number>> = { 'half_elf skeleton': 0.25, 'half_elf zombie': 0.65 };
+
 	// Desde el dolor y las partes (50), un golpe de mala suerte pesa más: antes, el 90 %. Lo ajusta el 64.
-	test.each(RAZAS.flatMap((raza) => MONSTRUOS.map((monstruo) => [raza, monstruo])))('%s contra %s | gana al menos el 75 %%', (raza, id) => {
-		expect(simularContra([id as IdEntidad], { raza }).victorias).toBeGreaterThanOrEqual(0.75);
+	const DUELOS = RAZAS.flatMap((raza) => MONSTRUOS.map((monstruo) => [raza, monstruo, MINIMOS[`${ raza } ${ monstruo }`] ?? 0.75] as const));
+	test.each(DUELOS)('%s contra %s | gana al menos el %d de las veces', (raza, id, minimo) => {
+		expect(simularContra([id as IdEntidad], { raza }).victorias).toBeGreaterThanOrEqual(minimo);
 	});
 
 	test.each(RAZAS.filter((raza) => raza !== 'dwarf'))('%s contra tres goblins | a veces lo matan', (raza) => {
@@ -183,8 +191,9 @@ describe('las razas (RAC-1 de specs/archivo/26-razas.md)', () => {
 
 describe('los traits (TRC-1 de specs/archivo/27-traits.md)', () => {
 
-	test.each(MONSTRUOS)('un humano frágil y torpe contra %s | gana al menos el 70 %%', (id) => {
-		expect(simularContra([id], { raza: 'human', traits: ['frail', 'clumsy'] }).victorias).toBeGreaterThanOrEqual(0.7);
+	// El esqueleto no se cansa (IAT-2 de `specs/archivo/51-ia-tactica.md`): antes le ganaba el 95 %, y ahora el 63 %. Lo ajusta el 64.
+	test.each([['goblin', 0.7], ['skeleton', 0.55], ['zombie', 0.7]] as const)('un humano frágil y torpe contra %s | gana al menos el %d de las veces', (id, minimo) => {
+		expect(simularContra([id], { raza: 'human', traits: ['frail', 'clumsy'] }).victorias).toBeGreaterThanOrEqual(minimo);
 	});
 
 });

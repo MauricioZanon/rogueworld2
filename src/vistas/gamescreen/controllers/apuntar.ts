@@ -145,7 +145,7 @@ export function confirmarApuntado(): void {
 		pedirConfirmacionDeAtaque(apuntado.tipo, tile.posicion, aviso, apuntado.tipo === 'arrojar' ? apuntado.indiceItem : undefined);
 		return;
 	}
-	if (tile.actor) recordarObjetivo(tile.actor);
+	if (tile.actorVisible) recordarObjetivo(tile.actorVisible);
 	EventManager.accionDelJugador((jugador) => (apuntado.tipo === 'disparar'
 		? Acciones.disparar(jugador, tile)
 		: Acciones.arrojar(jugador, item, tile)));
@@ -170,7 +170,7 @@ function confirmarHechizo(jugador: Entidad, idHechizo: string, tile: Tile): void
 export function lanzarConfirmado(idHechizo: string, posicion: PosicionLocal): void {
 	if (!EventManager.esTurnoDelJugador()) return;
 	const tile = Mapa.obtenerTile(posicion);
-	if (tile.actor && esDañino(RegistroDeHechizos.obtener(idHechizo))) recordarObjetivo(tile.actor);
+	if (tile.actorVisible && esDañino(RegistroDeHechizos.obtener(idHechizo))) recordarObjetivo(tile.actorVisible);
 	EventManager.accionDelJugador((jugador) => Acciones.lanzar(jugador, comoLanzar(jugador, idHechizo), tile));
 }
 
@@ -189,7 +189,7 @@ export function objetivosVisibles(jugador: Entidad): Entidad[] {
 function posicionInicial(jugador: Entidad): PosicionLocal {
 	if (ultimoObjetivo?.posicion) {
 		const tile = Mapa.obtenerTile(ultimoObjetivo.posicion);
-		if (tile.actor === ultimoObjetivo && jugador.visionComp?.tilesVisibles?.has(tile)) return ultimoObjetivo.posicion;
+		if (tile.actorVisible === ultimoObjetivo && jugador.visionComp?.tilesVisibles?.has(tile)) return ultimoObjetivo.posicion;
 	}
 	return objetivosVisibles(jugador)[0]?.posicion ?? jugador.posicion;
 }
@@ -215,7 +215,7 @@ function apuntar(modo: Modo, posicion: PosicionLocal): void {
 	const item = itemDelModo(player, modo);
 	const motivo = motivoDelModo(player, modo, tile, item);
 	const ataque = ataqueParaApuntar(player, item);
-	const chance = !motivo && tile.actor && ataque ? `${ Math.round(chanceADistancia(player, tile, ataque) * 100) }% to hit` : undefined;
+	const chance = !motivo && tile.actorVisible && ataque ? `${ Math.round(chanceADistancia(player, tile, ataque) * 100) }% to hit` : undefined;
 	setApuntado({
 		...modo,
 		posicion: { ...posicion },

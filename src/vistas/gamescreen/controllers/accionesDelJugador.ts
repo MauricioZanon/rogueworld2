@@ -69,7 +69,7 @@ export function intentar(tile: Tile, id: IdAccion, { confirmado = false }: { con
 		return;
 	}
 	// El clic o el menú también eligen el objetivo del modo apuntar (APU-3).
-	if (id === 'disparar' && tile.actor) recordarObjetivo(tile.actor);
+	if (id === 'disparar' && tile.actorVisible) recordarObjetivo(tile.actorVisible);
 	EventManager.accionDelJugador((jugador) => ejecutarAccion(jugador, tile, id) && !ACCIONES_SIN_TURNO.includes(id));
 }
 
@@ -250,12 +250,12 @@ export function moverse(direccion: Direccion): void {
 		return;
 	}
 	// Moverse contra la montura propia la monta (MONM-7 de `specs/archivo/43-monturas-y-carros.md`).
-	if (destino.actor && esMontura(destino.actor) && esSuya(destino.actor, player) && player.visionComp?.tilesVisibles?.has(destino)) {
+	if (destino.actorVisible && esMontura(destino.actorVisible) && esSuya(destino.actorVisible, player) && player.visionComp?.tilesVisibles?.has(destino)) {
 		intentar(destino, 'montar');
 		return;
 	}
 	// Moverse contra alguien con quien se habla abre la conversación (ALDI-1 de `specs/archivo/32-aldeas-npc-y-comercio.md`).
-	if (destino.actor && player.visionComp?.tilesVisibles?.has(destino) && !buscarAccion(player, destino, 'hablar').motivo) {
+	if (destino.actorVisible && player.visionComp?.tilesVisibles?.has(destino) && !buscarAccion(player, destino, 'hablar').motivo) {
 		abrirConversacion(destino.posicion);
 		return;
 	}
@@ -269,13 +269,13 @@ export function moverse(direccion: Direccion): void {
  * llave sin la llave o una trabada del otro lado (BARI-1 de `specs/archivo/20-cerraduras-y-barreras.md`). Contra una pared, nada.
  */
 function motivoParaNoPasar(jugador: Entidad, destino: Tile): string | undefined {
-	if (destino.actor) {
+	if (destino.actorVisible) {
 		// Con quien no se puede hablar ahora (duerme), el porqué (ALDI-1 de `specs/archivo/32-aldeas-npc-y-comercio.md`).
 		const hablar = accionesPosibles(jugador, destino).find(({ id }) => id === 'hablar');
 		if (hablar?.motivo) return hablar.motivo;
 		// A un neutral no se lo ataca al moverse (REP-3): está en el medio.
 		const atacar = buscarAccion(jugador, destino, 'atacar');
-		return atacar.motivo ?? (atacar.aviso ? `The ${ destino.actor.nombreComp?.nombre ?? destino.actor.id } is in the way.` : undefined);
+		return atacar.motivo ?? (atacar.aviso ? `The ${ destino.actorVisible.nombreComp?.nombre ?? destino.actorVisible.id } is in the way.` : undefined);
 	}
 	// Montado o con un carro, adonde no puede llevarlos (MONI-2 de `specs/archivo/43-monturas-y-carros.md`).
 	const llevar = motivoParaNoLlevar(jugador, destino);
@@ -341,7 +341,7 @@ export function atacarConfirmado(accion: AtaqueAConfirmar, posicion: PosicionLoc
 	if (accion === 'arrojar') {
 		const item = useStore.getState().player.inventarioComp?.items[indice ?? -1];
 		if (!item || !EventManager.esTurnoDelJugador()) return;
-		if (tile.actor) recordarObjetivo(tile.actor);
+		if (tile.actorVisible) recordarObjetivo(tile.actorVisible);
 		EventManager.accionDelJugador((jugador) => Acciones.arrojar(jugador, item, tile));
 		return;
 	}

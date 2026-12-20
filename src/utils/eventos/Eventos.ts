@@ -5,6 +5,7 @@ import type { DatosHechizo } from '../../datos/esquemas/hechizos';
 import type { DatosNecesidad, DatosUmbral } from '../../datos/esquemas/necesidades';
 import type { DatosReceta } from '../../datos/esquemas/recetas';
 import type { DatosSkill } from '../../datos/esquemas/skills';
+import type { ComoSeRevela } from '../../entidades/AI-states/emboscada';
 import type { DefinicionDeActividad } from '../../entidades/actividades/Actividades';
 import type { TipoDeAtaque } from '../../entidades/combate';
 import type { MotivoParaNoCorrer } from '../../entidades/correr';
@@ -188,8 +189,17 @@ export type EventosDeJuego = {
 	sospecha: { npc: Entidad; pista: PosicionLocal };
 	/** Un actor con poca vida empezó a huir (pasó al estado `flee`, spec `specs/archivo/14-ia-ampliada.md`). */
 	huida: { actor: Entidad };
-	/** Un actor que entró en combate gritó para avisar a sus aliados de `enemigo`; `avisados` son los que pasaron a `combat`. */
-	aviso: { actor: Entidad; enemigo: Entidad; avisados: Entidad[] };
+	/**
+	 * Un actor que entró en combate gritó para avisar a sus aliados de `enemigo`; `avisados` son los que pasaron a `combat`. Con el motivo
+	 * `manada` (IAM-3 de `specs/archivo/51-ia-tactica.md`), su manada se retira: `avisados` son los demás, que pasaron a `flee`.
+	 */
+	aviso: { actor: Entidad; enemigo?: Entidad; avisados: Entidad[]; motivo?: 'manada' };
+	/** La manada del actor se juntó y ataca al enemigo (IAM-2): `manada` son los demás. */
+	manadaAtaca: { actor: Entidad; enemigo: Entidad; manada: Entidad[] };
+	/** El emboscador dejó de estar oculto (IAE-2 e IAE-3), y cómo. */
+	revelado: { actor: Entidad; como: ComoSeRevela };
+	/** Un rastreador encontró el rastro del jugador por primera vez (IAU-2). */
+	rastro: { actor: Entidad };
 	/** Una skill del actor subió de nivel al practicarla (ver `Skills.practicar`): `nivel` es el nuevo. */
 	skillSubio: { actor: Entidad; skill: DatosSkill; nivel: number };
 	/**

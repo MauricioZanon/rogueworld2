@@ -94,6 +94,8 @@ export function sospechaDe(npc: Entidad): number {
 export function vigilaAlJugador(npc: Entidad, jugador: Entidad): boolean {
 	const ia = npc.aiComp;
 	if (!ia || npc === jugador || esJugador(npc)) return false;
+	// Un emboscador oculto espera: no sospecha ni investiga (IAE-3 de `specs/archivo/51-ia-tactica.md`).
+	if (ia.oculto) return false;
 	if (ia.estadoActual !== 'idle' && ia.estadoActual !== 'searching') return false;
 	if (duermeElNPC(npc)) return false;
 	return sonEnemigos(npc, jugador) || !!ia.distanciaDeHuida;
@@ -205,10 +207,13 @@ export function olvidarAlJugador(npc: Entidad): void {
 
 /**
  * Si el defensor está desprevenido ante el ataque (SIGT-1): el atacante es el jugador y el defensor lo vigila sin haberlo
- * descubierto, o duerme. Un golpe a un desprevenido es un golpe a traición.
+ * descubierto, o duerme. También, si el atacante es un emboscador oculto (IAE-3 de `specs/archivo/51-ia-tactica.md`). Un golpe a un
+ * desprevenido es un golpe a traición.
  */
 export function estaDesprevenido(defensor: Entidad, atacante: Entidad): boolean {
-	if (!defensor?.aiComp || !esJugador(atacante)) return false;
+	if (!defensor?.aiComp) return false;
+	if (atacante.aiComp?.oculto) return true;
+	if (!esJugador(atacante)) return false;
 	if (duermeElNPC(defensor)) return true;
 	return vigilaAlJugador(defensor, atacante) && sospechaDe(defensor) < SOSPECHA_MAXIMA;
 }

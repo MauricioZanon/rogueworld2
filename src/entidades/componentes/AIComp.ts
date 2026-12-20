@@ -2,6 +2,7 @@ import { DatosIA } from '../../datos/esquemas/componentes';
 import { PosicionLocal } from '../../mapa/Posicion';
 import AIState from '../AI-states/AIState';
 import { AIStateFactory } from '../AI-states/AIStateFactory';
+import type Entidad from '../Entidad';
 
 /**
  * Los estados de una IA: los tres de los datos y `flee`, al que pasa un actor con poca vida (siempre un `huir`, spec
@@ -12,6 +13,18 @@ export type Estado = 'idle' | 'combat' | 'searching' | 'flee';
 export type Busqueda = {
 	centro: PosicionLocal;
 	turnosRestantes: number;
+	/** Ya fue hasta el centro: desde ahí busca al azar (IAS-2 de `specs/archivo/51-ia-tactica.md`). */
+	llego?: boolean;
+};
+
+/** Un combate en manada (spec `specs/archivo/51-ia-tactica.md`, punto 2). */
+export type EnManada = {
+	/** Los que pelearon en este combate, con él: la manada huye cuando cae la mitad. */
+	miembros: Set<Entidad>;
+	/** Espera a los suyos dando vueltas alrededor del enemigo. */
+	acecha: boolean;
+	/** Ya atacó (la manada se juntó, o lo atacaron): no vuelve a acechar en este combate. */
+	ataca: boolean;
 };
 
 export type ColeccionEstados = {
@@ -55,6 +68,25 @@ export default class AIComp {
 	public hogar?: PosicionLocal;
 	/** Un aldeano: dónde pasa el día (RUT-1). Estado: se guarda. */
 	public trabajo?: PosicionLocal;
+	// La táctica (spec `specs/archivo/51-ia-tactica.md`).
+	/** Datos: caza en manada (ver `manada.ts`). */
+	public readonly manada: boolean;
+	/** Datos: sigue el rastro del jugador (ver `rastro.ts`). */
+	public readonly rastrea: boolean;
+	/** Datos: empieza oculto y ataca a quien le pasa al lado (ver `emboscada.ts`). */
+	public readonly emboscada: boolean;
+	/** Datos: cuándo anda por la superficie (ver `horario.ts`). */
+	public readonly horario?: DatosIA['horario'];
+	/** Datos: no gasta stamina (ver `stamina.ts`). */
+	public readonly incansable: boolean;
+	/** Un emboscador que nadie descubrió (IAE-1): el jugador no lo ve. Estado: se guarda. */
+	public oculto: boolean;
+	/** Lo que hace con su manada en este combate (ver `manada.ts`). Lo deduce de lo que ve: no se guarda. */
+	public enManada?: EnManada;
+	/** Ya encontró el rastro del jugador alguna vez (IAU-2: se avisa una sola vez). No se guarda. */
+	public encontroElRastro = false;
+	/** Adónde va a esconderse fuera de su horario, o `null` si no hay dónde (ver `horario.ts`). No se guarda. */
+	public refugio?: PosicionLocal | null;
 	/** Datos: el nombre de su estado tranquilo (`rutina`, `randomWalk`...). */
 	public readonly idle: string;
 
@@ -68,6 +100,12 @@ export default class AIComp {
 		this.huyeConVida = infoEstados.huyeConVida;
 		this.radioDeAviso = infoEstados.radioDeAviso;
 		this.distanciaDeHuida = infoEstados.distanciaDeHuida;
+		this.manada = !!infoEstados.manada;
+		this.rastrea = !!infoEstados.rastrea;
+		this.emboscada = !!infoEstados.emboscada;
+		this.horario = infoEstados.horario;
+		this.incansable = !!infoEstados.incansable;
+		this.oculto = this.emboscada;
 	}
 
 }

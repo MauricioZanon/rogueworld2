@@ -3,6 +3,8 @@ import RNG from '../../utils/RNG/RNG';
 import Acciones from '../acciones/Acciones';
 import Entidad from '../Entidad';
 import AIState from './AIState';
+import { emboscar } from './emboscar';
+import { refugiarse } from './horario';
 import { investigar } from './investigar';
 import { UMBRAL_DE_SOSPECHA, esPresa } from '../sigilo';
 import { amenazasALaVista, cambiarEstado, enemigoALaVista, entrarEnCombate } from './percepcion';
@@ -17,10 +19,14 @@ const DIRECCIONES = [NOROESTE, NORTE, NORESTE, OESTE, ESTE, SUDOESTE, SUR, SUDES
  * enemigo, entra en combate (avisa y pasa a su estado de combate); si no, si ve algo que lo asusta (`amenazasALaVista`:
  * quien no es su aliado, a su `distanciaDeHuida` o menos), huye; si no, da un paso al azar uno de cada tres turnos. Con sospecha
  * del jugador (`specs/archivo/39-sigilo.md`), una presa se queda atenta, quieta; un depredador va a investigar.
+ * Un emboscador oculto espera a su presa (`emboscar`) y, fuera de su horario, se refugia (`refugiarse`):
+ * `specs/archivo/51-ia-tactica.md`, puntos 4 y 5.
  */
 export default class DeambularAI implements AIState {
 
 	public actuar(entidad: Entidad): boolean {
+		const emboscada = emboscar(entidad);
+		if (emboscada !== null) return emboscada;
 		const enemigo = enemigoALaVista(entidad);
 		if (enemigo) {
 			return entrarEnCombate(entidad, enemigo);
@@ -34,6 +40,8 @@ export default class DeambularAI implements AIState {
 			const investigo = investigar(entidad);
 			if (investigo !== null) return investigo;
 		}
+		const escondite = refugiarse(entidad);
+		if (escondite !== null) return escondite;
 		if (RNG.getRandom() < CHANCE_DE_DAR_UN_PASO) {
 			return Acciones.bump(entidad, RNG.getElementoRandom(DIRECCIONES)) || Acciones.esperar(entidad);
 		}

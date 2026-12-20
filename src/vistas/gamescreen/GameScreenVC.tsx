@@ -617,7 +617,7 @@ export default function GameScreenVC(): React.JSX.Element {
 		const simbolo = simbolos[x][y];
 		simbolo.text = tile.simbolo;
 		simbolo.style.fill = tile.colorSimbolo + alfaHexa(brillo);
-		simbolo.style.dropShadow = !!tile.actor;
+		simbolo.style.dropShadow = !!tile.actorVisible;
 	}
 	
 	/** Fondo negro, sin actores y en gris, siempre igual: lo que se recuerda no tiene luz. */

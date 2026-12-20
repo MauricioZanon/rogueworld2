@@ -223,7 +223,7 @@ export function arrojarItem(indice: number, objetivo?: PosicionLocal): void {
 		pedirConfirmacionDeAtaque('arrojar', objetivo, aviso, indice);
 		return;
 	}
-	if (tile.actor) recordarObjetivo(tile.actor);
+	if (tile.actorVisible) recordarObjetivo(tile.actorVisible);
 	if (EventManager.accionDelJugador((jugador) => Acciones.arrojar(jugador, item, tile))) {
 		cerrarInventario();
 	}
@@ -277,7 +277,7 @@ function vistaDelInventario(jugador: Entidad, modo: Modo, objetivo?: PosicionLoc
 	const tileObjetivo = objetivo ? Mapa.obtenerTile(objetivo) : undefined;
 	return {
 		modo,
-		...(objetivo ? { objetivo: { posicion: { ...objetivo }, nombre: tileObjetivo.actor?.nombreComp?.nombre } } : {}),
+		...(objetivo ? { objetivo: { posicion: { ...objetivo }, nombre: tileObjetivo.actorVisible?.nombreComp?.nombre } } : {}),
 		items: items.flatMap((item, i) => (seMuestraEn(modo, item) ? [{
 			indice: i,
 			letra: letras[i],

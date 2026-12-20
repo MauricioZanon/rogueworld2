@@ -37,7 +37,7 @@ export default class PlayerAI implements AIState {
 		}
 
 		const siguiente = path[0];
-		if (distancia(entidad.posicion, siguiente.posicion) !== 1 || siguiente.actor) {
+		if (distancia(entidad.posicion, siguiente.posicion) !== 1 || siguiente.actorVisible) {
 			return this.descartarCamino(entidad);
 		}
 		const forma = comoAtravesar(entidad, siguiente);

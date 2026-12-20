@@ -88,7 +88,8 @@ type DatosDelTexto = Pick<EventosDeJuego['ataque'], 'atacante' | 'objetivo' | 'a
  * `You hit the goblin: 3 damage.`, `The goblin misses you.`, `Critical! The goblin hits the zombie: 8 damage.`... A
  * distancia (DII-3 de `specs/archivo/13-ataques-a-distancia.md`): `You shoot the goblin: 4 damage.`, `You shoot at the goblin and
  * miss.`, `The goblin throws a stone at you: 2 damage.`... El golpe a traición (SIGI-6 de `specs/archivo/39-sigilo.md`), que siempre es crítico, lo dice
- * en lugar de `Critical!`: `You sneak attack the goblin: 8 damage.` Si se sabe en qué parte pegó, la dice (PCI-3 de
+ * en lugar de `Critical!`: `You sneak attack the goblin: 8 damage.` El de un emboscador (IAE-3 de `specs/archivo/51-ia-tactica.md`),
+ * `Ambush! The giant spider bites you: 8 damage.` Si se sabe en qué parte pegó, la dice (PCI-3 de
  * `specs/archivo/50-partes-del-cuerpo.md`): `You hit the goblin in the head: 3 damage.`, `The wolf bites your left leg: 4 damage.`
  */
 export function textoDeAtaque(datos: DatosDelTexto, jugador: Entidad | null): string {
@@ -110,6 +111,7 @@ export function textoDeAtaque(datos: DatosDelTexto, jugador: Entidad | null): st
 		frase = !acerto ? `The ${ nombreAtacante } misses the ${ nombreObjetivo }`
 			: `The ${ nombreAtacante } ${ verboDelGolpe(atacante) } ${ golpeado }${ daño > 0 ? `: ${ daño } damage` : ', but does no damage' }`;
 	}
+	if (aTraicion && atacante !== jugador) return `Ambush! ${ frase }.`;
 	return `${ critico && !aTraicion ? 'Critical! ' : '' }${ frase }.`;
 }
 

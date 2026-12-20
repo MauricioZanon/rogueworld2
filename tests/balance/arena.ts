@@ -98,10 +98,12 @@ export function crearJugador(jugador: OpcionesDeArena['jugador'] = 1): Actor {
 	return typeof jugador === 'function' ? jugador() : jugadorDePerfil(jugador);
 }
 
-/** Los enemigos ya descubrieron al jugador (`SOSPECHA_MAXIMA`): no hay golpes a traición. */
+/** Los enemigos ya descubrieron al jugador (`SOSPECHA_MAXIMA`): no hay golpes a traición. Ninguno está al acecho, oculto. */
 export function alertar(enemigos: readonly Entidad[]): void {
 	enemigos.forEach((enemigo) => {
-		if (enemigo.aiComp) enemigo.aiComp.sospecha = SOSPECHA_MAXIMA;
+		if (!enemigo.aiComp) return;
+		enemigo.aiComp.sospecha = SOSPECHA_MAXIMA;
+		enemigo.aiComp.oculto = false;
 	});
 }
 

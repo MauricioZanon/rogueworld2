@@ -2,5 +2,6 @@ node_modules
 dist
 packages
 specs/hoja-de-ruta.md
+specs/hoja-de-ruta/
 .jugar
 .balance

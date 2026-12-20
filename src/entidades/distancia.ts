@@ -2,6 +2,7 @@ import Mapa from '../mapa/Mapa';
 import { distanciaEntre } from '../mapa/Posicion';
 import Tile from '../mapa/Tile';
 import { trayectoria, veElTile } from '../utils/FOV/FOV';
+import { actorQueVe } from './AI-states/emboscada';
 import { motivoParaNoAtacar } from './acciones/motivoParaNoAtacar';
 import { Ataque, TipoDeAtaque, ataqueADistancia, ataqueArrojando, chanceDeAcertar } from './combate';
 import { noPuedeEmpuñar, textoDeNoPuedeEmpuñar } from './cuerpo';
@@ -102,15 +103,16 @@ export function algoParaArrojar(actor: Entidad): boolean {
 function motivoDelObjetivo(actor: Entidad, tile: Tile, alcance: number, { propio, necesitaActor }: { propio: string, necesitaActor: boolean }): string | undefined {
 	if (tile === Mapa.obtenerTile(actor.posicion)) return propio;
 	if (!veElTile(actor, tile)) return 'You can\'t see there.';
-	if (necesitaActor && !tile.actor) return 'There\'s nobody there.';
+	const otro = actorQueVe(actor, tile);
+	if (necesitaActor && !otro) return 'There\'s nobody there.';
 	if (distanciaEntre(actor.posicion, tile.posicion) > alcance) return `It's out of range (${ alcance } tiles).`;
-	const motivoDelActor = tile.actor ? motivoParaNoAtacar(actor, tile.actor) : undefined;
+	const motivoDelActor = otro ? motivoParaNoAtacar(actor, otro) : undefined;
 	if (motivoDelActor) return motivoDelActor;
 	const camino = trayectoria(actor.posicion, tile.posicion);
 	if (!camino) return 'You can\'t see there.';
 	const intermedios = camino.slice(0, -1);
 	if (intermedios.some((paso) => paso.terreno?.flags.has('OPACO'))) return 'Something is in the way.';
-	const enElCamino = intermedios.find((paso) => paso.actor)?.actor;
+	const enElCamino = intermedios.map((paso) => actorQueVe(actor, paso)).find((enElPaso) => enElPaso);
 	if (enElCamino) return `The ${ enElCamino.nombreComp?.nombre ?? enElCamino.id } is in the way.`;
 	return undefined;
 }

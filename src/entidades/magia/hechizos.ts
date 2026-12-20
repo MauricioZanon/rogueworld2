@@ -5,6 +5,7 @@ import Tile from '../../mapa/Tile';
 import { veElTile } from '../../utils/FOV/FOV';
 import { esOpaco, hayLineaDeVision, linea } from '../../utils/FOV/lineaDeVision';
 import { estaIluminado } from '../../utils/FOV/luz';
+import { actorQueVe } from '../AI-states/emboscada';
 import { motivoParaNoAtacar } from '../acciones/motivoParaNoAtacar';
 import { RegistroDeEfectos } from '../efectos/RegistroDeEfectos';
 import type Entidad from '../Entidad';
@@ -96,8 +97,9 @@ export function motivoDelObjetivo(actor: Entidad, hechizo: DatosHechizo, tile: T
 	const alcance = hechizo.alcance ?? 0;
 	if (distanciaEntre(actor.posicion, tile.posicion) > alcance) return `It's out of range (${ alcance } ${ alcance === 1 ? 'tile' : 'tiles' }).`;
 	if (hechizo.objetivo === 'actor') {
-		if (!tile.actor) return 'There\'s nobody there.';
-		return esDañino(hechizo) ? motivoParaNoAtacar(actor, tile.actor) : undefined;
+		const otro = actorQueVe(actor, tile);
+		if (!otro) return 'There\'s nobody there.';
+		return esDañino(hechizo) ? motivoParaNoAtacar(actor, otro) : undefined;
 	}
 	if (hechizo.objetivo === 'tile') return motivoDelTile(hechizo, tile);
 	return undefined;

@@ -70,7 +70,7 @@ Archivos: `src/datos/terrenos.json`, `src/datos/recetas.json`, `src/datos/esquem
 
 ### Requisitos
 
-- **TCH-1**: El flag `TECHADO`; `wooden_floor` y `brick_floor` lo tienen. Terrenos nuevos: `roofed_dirt_floor` (techado) y `plank_floor` (sin techo, receta de construcción: 2 troncos). `alTechar` (un terreno, opcional) en los pisos: la tierra y el pasto → `roofed_dirt_floor`, `plank_floor` → `wooden_floor`.
+- **TCH-1**: El flag `TECHADO`; `wooden_floor` y `brick_floor` lo tienen (ya está: lo agregó el 51, para los nocturnos). Terrenos nuevos: `roofed_dirt_floor` (techado) y `plank_floor` (sin techo, receta de construcción: 2 troncos). `alTechar` (un terreno, opcional) en los pisos: la tierra y el pasto → `roofed_dirt_floor`, `plank_floor` → `wooden_floor`.
 - **TCH-2**: `estaTechado(tile)`: el flag, o el subsuelo (`cz > 0`). `tieneApoyo(tile)`: un muro o un tile techado a 3 tiles o menos en línea recta en alguna dirección cardinal.
 - **TCH-3**: La receta `roof` (`Building`, 2 troncos y 4 ramas, `MARTILLAR`, 30 min) transforma el piso según `alTechar`; el motivo si no hay apoyo o el piso no se techa (`You can't roof the stone floor.`). Se desarma y devuelve la mitad.
 - **TCH-4**: `tiempoEn(posicion)` devuelve `null` (sin tiempo) en un tile techado; lo usan el mojarse, el fuego (no se apaga ni deja de prender), la vista (niebla y ventisca) y la temperatura.

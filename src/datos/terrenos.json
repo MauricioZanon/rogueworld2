@@ -230,6 +230,10 @@
 			"colorSimbolo": "#9a6d3d",
 			"colorFondo": "#553a1fff"
 		},
+		"flags": [
+			"PISO",
+			"TECHADO"
+		],
 		"inflamable": {
 			"duracion": 60,
 			"propagacion": 0.02,
@@ -330,7 +334,11 @@
 			"simbolo": "·",
 			"colorSimbolo": "#ddddf4",
 			"colorFondo": "#bcb9c6ff"
-		}
+		},
+		"flags": [
+			"PISO",
+			"TECHADO"
+		]
 	},
 	{
 		"id": "brick_wall",

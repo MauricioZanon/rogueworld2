@@ -39,7 +39,7 @@ function hayEnemigoCerca(actor: Entidad): boolean {
 	const centro = obtenerGlobal(actor.posicion);
 	for (let dx = -DISTANCIA_PARA_DESPERTAR; dx <= DISTANCIA_PARA_DESPERTAR; dx++) {
 		for (let dy = -DISTANCIA_PARA_DESPERTAR; dy <= DISTANCIA_PARA_DESPERTAR; dy++) {
-			const otro = Mapa.obtenerTile(obtenerLocal({ x: centro.x + dx, y: centro.y + dy, z: centro.z })).actor;
+			const otro = Mapa.obtenerTile(obtenerLocal({ x: centro.x + dx, y: centro.y + dy, z: centro.z })).actorVisible;
 			if (otro && otro !== actor && otro.aiComp?.estaActivo !== false && sonEnemigos(actor, otro)) return true;
 		}
 	}

@@ -109,7 +109,8 @@
 						"ROMPE_PUERTAS",
 						"LEE",
 						"NADA",
-						"ESTRECHO"
+						"ESTRECHO",
+						"TECHADO"
 					]
 				}
 			},
@@ -132,7 +133,8 @@
 						"ROMPE_PUERTAS",
 						"LEE",
 						"NADA",
-						"ESTRECHO"
+						"ESTRECHO",
+						"TECHADO"
 					]
 				}
 			},

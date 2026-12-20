@@ -164,7 +164,7 @@ function disparar(jugador: Entidad, rival: Entidad): boolean {
 function acercarse(jugador: Entidad, destino: PosicionLocal, rivales: readonly Entidad[]): boolean {
 	const paso = siguientePaso(jugador, destino);
 	if (!paso) return false;
-	if (paso.actor) return rivales.includes(paso.actor) ? atacar(jugador, paso.actor) : false;
+	if (paso.actorVisible) return rivales.includes(paso.actorVisible) ? atacar(jugador, paso.actorVisible) : false;
 	return mover(jugador, paso);
 }
 
@@ -264,7 +264,7 @@ export function puestoDeDefensa(jugador: Entidad, rivales: readonly Entidad[]): 
 			const tile = Mapa.obtenerTile(obtenerLocal({ x: x0 + dx, y: y0 + dy, z }));
 			if (!esPasoEstrecho(jugador, tile)) continue;
 			[tile, ...vecinos(tile)].forEach((candidato) => {
-				if (candidato === aqui || (caminable(jugador, candidato) && !candidato.actor)) candidatos.add(candidato);
+				if (candidato === aqui || (caminable(jugador, candidato) && !candidato.actorVisible)) candidatos.add(candidato);
 			});
 		}
 	}

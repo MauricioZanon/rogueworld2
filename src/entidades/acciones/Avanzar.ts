@@ -1,5 +1,7 @@
 import { tipoDeTiempoEn } from '../../mapa/meteorologia/meteorologia';
 import Tile from '../../mapa/Tile';
+import { EventManager } from '../../utils/event-manager/eventManager';
+import { Rastro } from '../AI-states/rastro';
 import Entidad from '../Entidad';
 import { COSTO_CORRIENDO, RUIDO_AL_CORRER, correEstePaso, descansarSiNoDaMas } from '../correr';
 import { Fuego } from '../fuego/Fuego';
@@ -21,7 +23,8 @@ import { arrastrarCarro } from './Montar';
  * Montado o con un carro (spec `specs/archivo/43-monturas-y-carros.md`): no entra adonde no puede llevarlos (`motivoParaNoLlevar`, MONM-5 y CAR-3),
  * el costo se multiplica por `multiplicadorDeMovimiento` (MONM-4, CAR-4), los pasos suenan más (`RUIDO_DE_CASCOS`) y el carro pasa al
  * tile de donde salió. Corriendo (spec `specs/archivo/49-stamina-encumbrance-y-velocidad.md`, CORR-2), el paso cuesta `COSTO_CORRIENDO`, se oye más lejos
- * (`RUIDO_AL_CORRER`) y, si lo deja sin stamina, deja de correr. Todo paso a pie gasta stamina (STM-2).
+ * (`RUIDO_AL_CORRER`) y, si lo deja sin stamina, deja de correr. Todo paso a pie gasta stamina (STM-2). Los del jugador dejan
+ * rastro (IAS-1 de `specs/archivo/51-ia-tactica.md`).
  */
 export default (actor: Entidad, tileOrigen: Tile, tileDestino: Tile): boolean => {
 	if (!tileDestino.estaLibre(actor)) {
@@ -54,6 +57,9 @@ export default (actor: Entidad, tileOrigen: Tile, tileDestino: Tile): boolean =>
 	if (actor.flags.has('JUGADOR') && !andaSigiloso(actor)) {
 		const pasos = corriendo ? RUIDO_AL_CORRER : RUIDO_DE_PASOS;
 		hacerRuidoLeve(tileDestino, haceRuidoDeCascos(actor, !!carro) ? RUIDO_DE_CASCOS : pasos, actor);
+	}
+	if (actor.flags.has('JUGADOR')) {
+		Rastro.dejarRastro(tileDestino.posicion, EventManager.obtenerTurnoActual());
 	}
 	cansarse(actor, tileDestino, corriendo);
 	if (tileDestino.quema()) {

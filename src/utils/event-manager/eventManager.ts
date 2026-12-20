@@ -1,4 +1,5 @@
 import { Actividades } from '../../entidades/actividades/Actividades';
+import { buscarEmboscadas } from '../../entidades/AI-states/emboscada';
 import { loParalizaElDolor } from '../../entidades/dolor';
 import { Efectos } from '../../entidades/efectos/Efectos';
 import { Fuego } from '../../entidades/fuego/Fuego';
@@ -376,6 +377,8 @@ export namespace EventManager {
 			practicarSigilo(entidad);
 			turnoDelJugadorTerminado = true;
 			insertarOrdenado(entidad);
+			// Puede descubrir a un emboscador antes de que lo ataque (IAE-2 de `specs/archivo/51-ia-tactica.md`).
+			buscarEmboscadas(entidad);
 			revisarSiHaceFalta();
 		} else if (estaCerca(entidad)) {
 			insertarOrdenado(entidad);

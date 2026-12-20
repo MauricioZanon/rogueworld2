@@ -2,6 +2,7 @@ import { Direccion } from '../../mapa/Direcciones';
 import Mapa from '../../mapa/Mapa';
 import Tile from '../../mapa/Tile';
 import { actualizarVision } from '../../utils/FOV/FOV';
+import { estaOculto, revelar } from '../AI-states/emboscada';
 import Entidad from '../Entidad';
 import { atacaAlMoverse } from './motivoParaNoAtacar';
 import { comoAtravesar } from './puertas';
@@ -16,6 +17,11 @@ import Acciones from './Acciones';
 export default (actor: Entidad, direccion: Direccion): boolean => {
 	const tileOrigen: Tile = Mapa.obtenerTile(actor.posicion);
 	const tileDestino: Tile = Mapa.obtenerTile(actor.posicion, direccion);
+	if (estaOculto(tileDestino.actor) && actor.flags.has('JUGADOR')) {
+		// Se choca con un emboscador que no veía: pierde el paso, y el otro, la sorpresa (IAE-3 de `specs/archivo/51-ia-tactica.md`).
+		revelar(tileDestino.actor, 'pisado');
+		return true;
+	}
 	if (tileDestino.actor) {
 		return atacaAlMoverse(actor, tileDestino.actor) && Acciones.atacar(actor, tileDestino);
 	}

@@ -61,6 +61,8 @@ function oye(otro: Entidad, tile: Tile, radio: number): boolean {
 /** Si el NPC va a ver qué fue el ruido: no el jugador, ni quien lo hizo, ni sus aliados, ni los animales. */
 function vaAVer(otro: Entidad, actor?: Entidad): boolean {
 	if (otro === actor || !otro.aiComp || otro.flags.has('JUGADOR') || otro.flags.has('ANIMAL')) return false;
+	// Un emboscador oculto no deja su lugar (IAE-3 de `specs/archivo/51-ia-tactica.md`).
+	if (otro.aiComp.oculto) return false;
 	if (otro.aiComp.estadoActual !== 'idle' && otro.aiComp.estadoActual !== 'searching') return false;
 	return !actor || Facciones.entre(actor, otro) !== 'aliado';
 }
