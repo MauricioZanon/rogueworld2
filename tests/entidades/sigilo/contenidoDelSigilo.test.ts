@@ -33,13 +33,13 @@ function percepcion(id: IdEntidad): number {
 
 describe('lo que cambia el sigilo (SIGC-1 a SIGC-3)', () => {
 
-	test('el elfo con pies ligeros y CUN 10 | sigilo 15; con la cota de malla, 11', () => {
+	test('el elfo con pies ligeros y CUN 10 | sigilo 15; con la cota de malla (estorbo 4), 7', () => {
 		const elfo = EntidadFactory.crearEntidad('player', { raza: 'elf', traits: ['light_footed'] }) as Actor;
 		expect(Stats.valor(elfo, 'sigilo')).toBe(15);
 
 		const cota = EntidadFactory.crearItem('chain_mail' as IdEntidad);
 		ponerEquipo(elfo, cota);
-		expect(Stats.valor(elfo, 'sigilo')).toBe(11);
+		expect(Stats.valor(elfo, 'sigilo')).toBe(7);
 	});
 
 	test('la cota de malla | la descripción dice que hace ruido', () => {

@@ -5,6 +5,7 @@ import { Eventos } from '../utils/eventos/Eventos';
 import { puedeVer } from '../utils/FOV/FOV';
 import { estaIluminado } from '../utils/FOV/luz';
 import { duermeElNPC } from './AI-states/rutina';
+import { cambiarCorrer } from './correr';
 import type Entidad from './Entidad';
 import { sonEnemigos } from './Facciones';
 import { motivoParaNoAndarSigilosoAsi } from './monturas';
@@ -66,10 +67,14 @@ export function motivoParaNoAndarSigiloso(actor: Entidad): string | undefined {
 	return motivoParaNoAndarSigilosoAsi(actor);
 }
 
-/** Cambia el modo sigiloso del actor y avisa con `sigilo` (SIGA-1). No es una acción: no consume el turno. */
+/**
+ * Cambia el modo sigiloso del actor y avisa con `sigilo` (SIGA-1). Prenderlo apaga correr (CORR-3 de
+ * `specs/archivo/49-stamina-encumbrance-y-velocidad.md`). No es una acción: no consume el turno.
+ */
 export function cambiarSigilo(actor: Entidad, sigiloso: boolean): void {
 	if (andaSigiloso(actor) === sigiloso) return;
 	if (sigiloso) {
+		cambiarCorrer(actor, false);
 		actor.sigiloso = true;
 	} else {
 		delete actor.sigiloso;

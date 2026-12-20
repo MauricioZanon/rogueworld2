@@ -5,6 +5,7 @@ import { Actividades } from '../../src/entidades/actividades/Actividades';
 import Actor from '../../src/entidades/Actor';
 import { monedasDe } from '../../src/entidades/comercio';
 import Entidad from '../../src/entidades/Entidad';
+import { CARGA_MAXIMA } from '../../src/entidades/encumbrance';
 import EntidadFactory from '../../src/entidades/EntidadFactory';
 import { agregarAlInventario } from '../../src/entidades/inventario';
 import { viajarA } from '../../src/entidades/mapaDelMundo/viaje';
@@ -142,11 +143,11 @@ describe('montar y desmontar (MONM-1 a MONM-3)', () => {
 	test('cargando más de lo que puede sin la mula | no se puede desmontar', () => {
 		montado('mule');
 		const sinMula = Stats.valor(jugador, 'pesoMaximo') - 50;
-		// Troncos de 5 kg hasta pasar en 30 kg lo que carga sin la mula.
-		const troncos = Math.ceil((sinMula + 30) / 5);
+		// Troncos de 5 kg hasta pasar lo que levanta sin la mula, con encumbrance.
+		const troncos = Math.ceil((CARGA_MAXIMA * sinMula) / 5) + 1;
 		for (let i = 0; i < troncos; i++) agregarAlInventario(jugador, EntidadFactory.crearItem('log' as IdEntidad));
 
-		expect(motivoParaDesmontar(jugador)).toMatch(/^Your mule carries part of your load: [\d.]+\/\d+ kg\.$/);
+		expect(motivoParaDesmontar(jugador)).toBe('Your mule carries part of your load: you couldn\'t carry it all.');
 		expect(Acciones.desmontar(jugador)).toBe(false);
 	});
 

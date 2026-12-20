@@ -2,6 +2,7 @@ import { soloConPan } from '../inventarioDePrueba';
 import Acciones from '../../src/entidades/acciones/Acciones';
 import Actor from '../../src/entidades/Actor';
 import Entidad from '../../src/entidades/Entidad';
+import { CARGA_MAXIMA } from '../../src/entidades/encumbrance';
 import EntidadFactory from '../../src/entidades/EntidadFactory';
 import { pesoCargado, puedeCargar } from '../../src/entidades/inventario';
 import Item from '../../src/entidades/Item';
@@ -203,7 +204,7 @@ describe('recoger y soltar (ITEM-5)', () => {
 		expect(Acciones.recoger(jugador, otro)).toBe(false);
 
 		expect(tile(2, 2).items).toEqual([otro]);
-		expect(pesoCargado(jugador)).toBeLessThanOrEqual(Stats.valor(jugador, 'pesoMaximo'));
+		expect(pesoCargado(jugador)).toBeLessThanOrEqual(CARGA_MAXIMA * Stats.valor(jugador, 'pesoMaximo'));
 	});
 
 	test('un actor sin inventario | no recoge nada', () => {

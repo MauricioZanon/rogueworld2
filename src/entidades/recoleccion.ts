@@ -166,13 +166,13 @@ function dar(actor: Entidad, da: DatosItemRecolectado[], vence?: number): Obteni
 
 /**
  * Le da al actor los items nuevos (REC-6; también lo crafteado, CRA-7 de `specs/archivo/21-recetas-y-crafteo.md`): a su inventario lo
- * que entra por peso, el resto a su tile, arriba de lo que hubiera. Devuelve cada parte con lo que recibió.
+ * que entra por peso sin encumbrance (nadie decidió cargar de más), el resto a su tile, arriba de lo que hubiera. Devuelve cada parte con lo que recibió.
  */
 export function entregar(actor: Entidad, items: Item[]): Obtenido {
 	const obtenido: Obtenido = { obtenidos: [], enElSuelo: [] };
 	items.forEach((item) => {
 		const total = item.cantidad;
-		const entran = cantidadQuePuedeCargar(actor, item);
+		const entran = cantidadQuePuedeCargar(actor, item, 1);
 		if (entran > 0) {
 			// Con todo, `separar` devuelve el mismo item; con menos, una parte nueva y el resto queda en `item`.
 			const parte = item.separar(entran);

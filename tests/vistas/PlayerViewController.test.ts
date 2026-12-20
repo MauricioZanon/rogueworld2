@@ -1,4 +1,5 @@
 import Entidad from '../../src/entidades/Entidad';
+import { CARGA_MAXIMA } from '../../src/entidades/encumbrance';
 import EntidadFactory from '../../src/entidades/EntidadFactory';
 import { Tipo } from '../../src/entidades/Tipos';
 import Mapa from '../../src/mapa/Mapa';
@@ -434,7 +435,7 @@ describe('items: recoger (g) (ITEM-9; el inventario y soltar, en ventanasDelJueg
 	});
 
 	test('g con un item demasiado pesado | lo avisa en la consola, no lo recoge y no consume el turno', () => {
-		while (pesoCargado(jugador) + 3 <= Stats.valor(jugador, 'pesoMaximo')) {
+		while (pesoCargado(jugador) + 3 <= CARGA_MAXIMA * Stats.valor(jugador, 'pesoMaximo')) {
 			jugador.inventarioComp.items.push(EntidadFactory.crearItem('wooden_shield'));
 		}
 		const escudo = EntidadFactory.crearItem('wooden_shield');

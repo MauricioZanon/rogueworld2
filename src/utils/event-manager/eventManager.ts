@@ -9,6 +9,7 @@ import { avanzarTemperatura } from '../../entidades/temperatura/temperatura';
 import { ChunkPos, toString } from '../../mapa/Posicion';
 import Tile from '../../mapa/Tile';
 import { regenerar } from '../../entidades/regeneracion';
+import { llenarStamina } from '../../entidades/stamina';
 import { actualizarSospecha, olvidarAlJugador, practicarSigilo } from '../../entidades/sigilo';
 import { VELOCIDAD_BASE } from '../../entidades/stats/derivados';
 import { Stats } from '../../entidades/stats/stats';
@@ -432,6 +433,8 @@ export namespace EventManager {
 		const transcurrido = turnoActual - entidad.aiComp.proximoTurno;
 		if (transcurrido <= 0) return;
 		regenerar(entidad, transcurrido);
+		// Descansó mientras dormía (STM-3 de `specs/archivo/49-stamina-encumbrance-y-velocidad.md`).
+		llenarStamina(entidad);
 		Efectos.avanzar(entidad, transcurrido);
 		if (entidad.aiComp.estaActivo) Necesidades.avanzar(entidad, transcurrido);
 		if (entidad.aiComp.estaActivo) avanzarLuces(entidad, transcurrido);

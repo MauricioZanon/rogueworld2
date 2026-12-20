@@ -7,6 +7,7 @@ import type { DatosReceta } from '../../datos/esquemas/recetas';
 import type { DatosSkill } from '../../datos/esquemas/skills';
 import type { DefinicionDeActividad } from '../../entidades/actividades/Actividades';
 import type { TipoDeAtaque } from '../../entidades/combate';
+import type { MotivoParaNoCorrer } from '../../entidades/correr';
 import Entidad from '../../entidades/Entidad';
 import type Item from '../../entidades/Item';
 import type { Ranura } from '../../entidades/ranuras';
@@ -164,6 +165,11 @@ export type EventosDeJuego = {
 	ruido: { tile: Tile; radio: number; actor?: Entidad; oyentes: Entidad[]; leve?: true };
 	/** El actor empezó o dejó de andar sigiloso (SIGA-1 de `specs/archivo/39-sigilo.md`). */
 	sigilo: { actor: Entidad; sigiloso: boolean };
+	/**
+	 * El actor empezó o dejó de correr (CORR-1 de `specs/archivo/49-stamina-encumbrance-y-velocidad.md`). Con `motivo`, dejó solo: ya no puede (sin
+	 * stamina, a oscuras, con demasiada carga).
+	 */
+	correr: { actor: Entidad; corre: boolean; motivo?: MotivoParaNoCorrer };
 	/** El actor montó (`monta`) o desmontó la montura (MONM-2, MONM-3 de `specs/archivo/43-monturas-y-carros.md`). */
 	montura: { actor: Entidad; montura: Entidad; monta: boolean };
 	/** El actor le compró la montura al mercader por `precio` monedas (MONC-2). */

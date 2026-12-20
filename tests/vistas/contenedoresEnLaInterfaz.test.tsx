@@ -2,6 +2,7 @@ import { fireEvent, render, screen, within } from '@testing-library/react';
 import React from 'react';
 import { MemoryRouter, Route } from 'react-router-dom';
 import Actor from '../../src/entidades/Actor';
+import { CARGA_MAXIMA } from '../../src/entidades/encumbrance';
 import EntidadFactory from '../../src/entidades/EntidadFactory';
 import { agregarAlInventario } from '../../src/entidades/inventario';
 import { Stats } from '../../src/entidades/stats/stats';
@@ -226,7 +227,7 @@ describe('pasar items (CTI-3, CTI-4, CTI-5)', () => {
 
 	test('g con la pantalla abierta | pasa todo lo que entra, deja el resto y lo dice una sola vez', () => {
 		// Más troncos de los que entran en el inventario.
-		cofre.agregarItem(crear('log', Math.ceil(Stats.valor(jugador, 'pesoMaximo') / 5)));
+		cofre.agregarItem(crear('log', Math.ceil((CARGA_MAXIMA * Stats.valor(jugador, 'pesoMaximo')) / 5)));
 		cofre.agregarItem(crear('bread'));
 		cofre.agregarItem(crear('stone', 20));
 		renderizar();
@@ -241,12 +242,12 @@ describe('pasar items (CTI-3, CTI-4, CTI-5)', () => {
 		expect(pantalla()).toBeInTheDocument();
 		const avisos = mensajes().filter((mensaje) => !mensaje.startsWith('You take from the wooden chest'));
 		expect(avisos).toHaveLength(1);
-		expect(avisos[0]).toMatch(/^The rest doesn't fit: [\d.]+\/\d+ kg\.$/);
+		expect(avisos[0]).toBe('You can\'t carry the rest.');
 	});
 
 	test('lo que no entra | está deshabilitado con el motivo', () => {
-		// Al jugador le falta 1 kg para el máximo y el cofre está lleno.
-		const maximo = Stats.valor(jugador, 'pesoMaximo');
+		// Al jugador le falta 1 kg para lo más que levanta y el cofre está lleno.
+		const maximo = CARGA_MAXIMA * Stats.valor(jugador, 'pesoMaximo');
 		agregarAlInventario(jugador, crear('stone', (maximo - 1) * 2));
 		cofre.agregarItem(crear('log', 12));
 		renderizar();
@@ -254,7 +255,7 @@ describe('pasar items (CTI-3, CTI-4, CTI-5)', () => {
 
 		const enElCofre = within(screen.getByRole('listbox', { name: 'Wooden chest (north)' })).getByRole('option');
 		expect(enElCofre).toHaveAttribute('aria-disabled', 'true');
-		expect(enElCofre).toHaveAttribute('title', `You can't carry more: ${ maximo - 1 }/${ maximo } kg.`);
+		expect(enElCofre).toHaveAttribute('title', 'You can\'t carry more.');
 		const enElInventario = within(screen.getByRole('listbox', { name: 'You' })).getByRole('option');
 		expect(enElInventario).toHaveAttribute('title', 'The wooden chest is full.');
 	});

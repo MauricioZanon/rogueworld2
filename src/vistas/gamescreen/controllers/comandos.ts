@@ -1,7 +1,7 @@
 import { VentanaAbierta, useStore } from '../../../store/store';
 import { EventManager } from '../../../utils/event-manager/eventManager';
 import {
-	alternarLuz, alternarSigilo, beberAgua, cerrarPuerta, desarmarCerca, dormir, intentarAqui, mirar, moverse, prenderFuego, recogerAqui, recolectarCerca, retomarActividad
+	alternarCorrer, alternarLuz, alternarSigilo, beberAgua, cerrarPuerta, desarmarCerca, dormir, intentarAqui, mirar, moverse, prenderFuego, recogerAqui, recolectarCerca, retomarActividad
 } from './accionesDelJugador';
 import { empezarADisparar } from './apuntar';
 import { abrirContenedores } from './controlContenedores';
@@ -69,6 +69,8 @@ export const COMANDOS: Readonly<Record<IdComando, Comando>> = {
 	bajar: { id: 'bajar', nombre: 'Go down', grupo: 'Actions', ejecutar: () => intentarAqui('bajar') },
 	// El modo sigiloso (SIGI-1 de `specs/archivo/39-sigilo.md`): andando sigiloso, el menú de acciones lo llama `Stop sneaking` (`nombreEnElMenu`).
 	sigilo: { id: 'sigilo', nombre: 'Sneak', grupo: 'Actions', ejecutar: alternarSigilo },
+	// El modo correr (STMI-2 de `specs/archivo/49-stamina-encumbrance-y-velocidad.md`), también en el sidebar (`BotonDeCorrer`).
+	correr: { id: 'correr', nombre: 'Run', grupo: 'Actions', ejecutar: alternarCorrer },
 	hechizo_1: hechizoDeLaBarra(1),
 	hechizo_2: hechizoDeLaBarra(2),
 	hechizo_3: hechizoDeLaBarra(3),

@@ -1,5 +1,7 @@
 import type Entidad from '../../../entidades/Entidad';
 import { sonEnemigos } from '../../../entidades/Facciones';
+import { nivelDeEncumbrance } from '../../../entidades/inventario';
+import { EFECTO_AGITADO } from '../../../entidades/stamina';
 import { Stats } from '../../../entidades/stats/stats';
 import { useStore } from '../../../store/store';
 import { EventManager } from '../../../utils/event-manager/eventManager';
@@ -146,6 +148,17 @@ export const CONSEJOS: readonly Consejo[] = [
 		id: 'pergamino',
 		texto: 'Tip: read a scroll to cast its spell, or study it to learn the spell for good ({usar}).',
 		disparador: alEvento('recoger', ({ actor, item }) => delJugador(actor) && !!item.pergaminoComp),
+	},
+	// Los dos, STMI-4 de `specs/archivo/49-stamina-encumbrance-y-velocidad.md`.
+	{
+		id: 'agitado',
+		texto: 'Tip: Fighting tires you. Step back and catch your breath before you\'re spent.',
+		disparador: alEvento('efectoAplicado', ({ actor, efecto }) => delJugador(actor) && efecto.id === EFECTO_AGITADO),
+	},
+	{
+		id: 'encumbrance',
+		texto: 'Tip: You\'re carrying more than you can handle: you\'re slower and tire faster.',
+		disparador: { condicion: (jugador) => nivelDeEncumbrance(jugador) !== 'normal' },
 	},
 ];
 

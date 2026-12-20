@@ -2,9 +2,8 @@ import { distanciaEntre } from '../mapa/Posicion';
 import { duermeElNPC } from './AI-states/rutina';
 import type Entidad from './Entidad';
 import { sonEnemigos } from './Facciones';
-import { agregarAlInventario, cantidadQuePuedeCargar, pesoCargado, quitarDelInventario } from './inventario';
+import { agregarAlInventario, cantidadQuePuedeCargar, quitarDelInventario } from './inventario';
 import type Item from './Item';
-import { Stats } from './stats/stats';
 
 /**
  * El comercio (spec `specs/archivo/32-aldeas-npc-y-comercio.md`, punto 4): lo que vale cada item, lo que cobra y paga un mercader y por qué
@@ -79,9 +78,7 @@ export function motivoParaNoComprar(actor: Entidad, mercader: Entidad, item: Ite
 	const precio = precioDeVenta(mercader, item, cantidad);
 	const monedas = monedasDe(actor);
 	if (precio > monedas) return `You need ${ precio } coins; you have ${ monedas }.`;
-	if (cantidadQuePuedeCargar(actor, item) < cantidad) {
-		return `You can't carry that much: ${ Math.round(pesoCargado(actor) * 10) / 10 }/${ Stats.valor(actor, 'pesoMaximo') } kg.`;
-	}
+	if (cantidadQuePuedeCargar(actor, item) < cantidad) return 'You can\'t carry that much.';
 	return undefined;
 }
 

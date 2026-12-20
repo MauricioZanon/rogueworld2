@@ -1,5 +1,6 @@
 import { comoSeTrata } from '../../../entidades/efectos/tratamientos';
 import { Necesidades } from '../../../entidades/necesidades/Necesidades';
+import { esEfectoDeStamina } from '../../../entidades/stamina';
 import { useStore } from '../../../store/store';
 import { Eventos } from '../../../utils/eventos/Eventos';
 import type { DatosEfecto } from '../../../datos/esquemas/efectos';
@@ -11,8 +12,9 @@ import { COLORES_CONSOLA, MensajeConsola } from './MensajeConsola';
  * `specs/archivo/19-heridas-y-enfermedades.md`). Los de los demás actores no se avisan. Devuelve la función que deja de escuchar (para el `useEffect` de la pantalla de juego).
  */
 export function escucharEfectos(): () => void {
-	// Los de las necesidades los avisa `mensajesDeNecesidades`, con sus propias frases.
-	const esElJugador = (actor: unknown, id: string): boolean => actor === useStore.getState().player && !Necesidades.esEfectoDeNecesidad(id);
+	// Los de las necesidades los avisa `mensajesDeNecesidades`, con sus propias frases; los de la stamina van y vienen en cada pelea: los
+	// muestra el sidebar.
+	const esElJugador = (actor: unknown, id: string): boolean => actor === useStore.getState().player && !Necesidades.esEfectoDeNecesidad(id) && !esEfectoDeStamina(id);
 	const desuscribir = [
 		// Renovar uno que ya tenía (seguir parado en el fuego) no se avisa de nuevo.
 		Eventos.suscribir('efectoAplicado', ({ actor, efecto, renovado }) => {

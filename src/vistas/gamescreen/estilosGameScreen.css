@@ -112,6 +112,24 @@
     color: #9ab8ff;
 }
 
+.stamina-jugador {
+    color: #b9d98c;
+}
+
+.estado-de-la-stamina {
+    color: #ff8a5c;
+    font-weight: bold;
+}
+
+.boton-de-correr {
+    padding: 0 6px;
+}
+
+.boton-de-correr[aria-pressed="true"] {
+    border-color: #b9d98c;
+    background-color: #2c3a1c;
+}
+
 .lugar-jugador,
 .momento-del-dia {
     color: #ccc;

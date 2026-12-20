@@ -17,6 +17,7 @@ import { PosicionLocal } from '../../../mapa/Posicion';
 import Tile from '../../../mapa/Tile';
 import { loQueLleva } from './describirEquipo';
 import { textoDelHechizoQueEnsena } from './describirItem';
+import { velocidadComparada } from './describirVelocidad';
 import { queSeVe } from './queSeVe';
 
 /**
@@ -113,7 +114,8 @@ function describirItems(items: readonly Item[]): string[] {
  * El nombre con su salud, si huye (IAI-3 de `specs/archivo/14-ia-ampliada.md`) y si duerme: `Goblin (badly wounded, fleeing)`. Un NPC con
  * nombre propio, con su oficio (ALDI-6 de `specs/archivo/32-aldeas-npc-y-comercio.md`): `Aldric, the merchant (asleep)`. Del que vigila
  * al jugador y no lo descubrió, cuánto sospecha (SIGI-4 de `specs/archivo/39-sigilo.md`): `Goblin (unaware)`. La montura del jugador,
- * `Horse (yours)` (MONI-5 de `specs/archivo/43-monturas-y-carros.md`).
+ * `Horse (yours)` (MONI-5 de `specs/archivo/43-monturas-y-carros.md`). Si es más rápido o más lento que el jugador, `fast` o `slow` (VEL-2 de
+ * `specs/archivo/49-stamina-encumbrance-y-velocidad.md`).
  */
 function describirActor(actor: Entidad, jugador?: Entidad): string {
 	const sospecha = jugador ? nivelDeSospecha(actor, jugador) : null;
@@ -122,6 +124,7 @@ function describirActor(actor: Entidad, jugador?: Entidad): string {
 		actor.aiComp?.estadoActual === 'flee' ? 'fleeing' : null,
 		duermeElNPC(actor) ? 'asleep' : null,
 		sospecha ? TEXTOS_DE_SOSPECHA[sospecha] : null,
+		jugador && actor !== jugador && actor.statsComp ? velocidadComparada(actor, jugador) : null,
 		jugador && esSuya(actor, jugador) ? 'yours' : null,
 	].filter((estado) => estado);
 	const titulo = actor.nombrePropio ? nombreConOficio(actor) : nombre(actor);

@@ -3,6 +3,7 @@ import { EfectoActivo, Efectos } from '../../../entidades/efectos/Efectos';
 import { comoSeTrata } from '../../../entidades/efectos/tratamientos';
 import Entidad from '../../../entidades/Entidad';
 import { Necesidades } from '../../../entidades/necesidades/Necesidades';
+import { esEfectoDeStamina } from '../../../entidades/stamina';
 import { EfectoMostrado } from '../../../store/store';
 
 const SEGUNDO = 1000;
@@ -23,12 +24,12 @@ export function tiempoRestante(milisegundos: number | undefined): string | null 
 }
 
 /**
- * Los efectos del actor como los muestra el sidebar, en el orden en que se aplicaron. Los de las necesidades no: el
- * sidebar las muestra aparte (NECI-1 de `specs/archivo/15-necesidades.md`). La descripción (el `title`) dice además con qué se
+ * Los efectos del actor como los muestra el sidebar, en el orden en que se aplicaron. Los de las necesidades y la stamina no: el
+ * sidebar las muestra aparte (NECI-1 de `specs/archivo/15-necesidades.md`, STMI-1 de `specs/archivo/49-stamina-encumbrance-y-velocidad.md`). La descripción (el `title`) dice además con qué se
  * trata y, si empeora solo, en qué y cuándo (HERI-2 de `specs/archivo/19-heridas-y-enfermedades.md`).
  */
 export function efectosParaElSidebar(entidad: Entidad): EfectoMostrado[] {
-	const activos = Efectos.activos(entidad).filter(({ id }) => !Necesidades.esEfectoDeNecesidad(id)).map((activo) => {
+	const activos = Efectos.activos(entidad).filter(({ id }) => !Necesidades.esEfectoDeNecesidad(id) && !esEfectoDeStamina(id)).map((activo) => {
 		const { id, nombre, perjudicial } = Efectos.obtener(activo.id);
 		return { id, nombre, descripcion: descripcionCompleta(activo), perjudicial: !!perjudicial, restante: tiempoRestante(activo.restante) };
 	});

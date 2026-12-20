@@ -6,7 +6,7 @@ import type { ResultadoDeAtaque, TipoDeAtaque } from '../combate';
 import { salvarAlInvulnerable } from '../debug/interruptores';
 import { Efectos } from '../efectos/Efectos';
 import Entidad from '../Entidad';
-import { itemsEquipados } from '../equipo';
+import { itemEn, itemsEquipados } from '../equipo';
 import { sonEnemigos } from '../Facciones';
 import type Item from '../Item';
 import { IDS_SKILLS } from '../skills/RegistroDeSkills';
@@ -14,6 +14,7 @@ import { Skills } from '../skills/Skills';
 import { cambiarReputacion, PERDIDA_POR_ATAQUE } from '../reputacion';
 import { hacerRuidoLeve } from '../ruido';
 import { PRACTICA_POR_TRAICION, RUIDO_DE_PELEA, descubrir } from '../sigilo';
+import { GASTO_POR_ATAQUE, GASTO_POR_DISPARO, GASTO_POR_ESQUIVA, gastarStamina } from '../stamina';
 import Mapa from '../../mapa/Mapa';
 import Morir from './Morir';
 import { ofensaDeAtacar } from './motivoParaNoAtacar';
@@ -33,7 +34,7 @@ export type DatosDelGolpe = { tipo: TipoDeAtaque, skill: string, proyectil?: Ite
  * `specs/archivo/19-heridas-y-enfermedades.md`). Practicar no tira dados. `Morir` se importa directo y no por `Acciones`, que
  * importa a quienes usan esta función. Cada ataque del jugador hace un ruido leve (SIGR-2 de `specs/archivo/39-sigilo.md`). Un golpe a traición
  * (SIGT-3 y SIGT-4) se avisa con `aTraicion`, hace practicar `stealth` y, si sobrevive, el defensor descubre al atacante y lo va a
- * buscar (avisando a los suyos).
+ * buscar (avisando a los suyos). Atacar y esquivar gastan stamina (STM-2 de `specs/archivo/49-stamina-encumbrance-y-velocidad.md`).
  */
 export function golpear(atacante: Entidad, tile: Tile, resultado: ResultadoDeAtaque, { tipo, skill, proyectil, aTraicion }: DatosDelGolpe): void {
 	const objetivo: Entidad = tile.actor;
@@ -41,6 +42,8 @@ export function golpear(atacante: Entidad, tile: Tile, resultado: ResultadoDeAta
 	const dormido = duermeElNPC(objetivo);
 	ofenderYProvocar(atacante, objetivo);
 	const { acerto, critico, daño, absorbido, efectos } = resultado;
+	gastarStamina(atacante, tipo === 'cuerpoACuerpo' ? GASTO_POR_ATAQUE + (itemEn(atacante, 'manoPrincipal')?.pesoUnitario ?? 0) : GASTO_POR_DISPARO);
+	if (!acerto) gastarStamina(objetivo, GASTO_POR_ESQUIVA);
 	objetivo.statsComp.salud.actual -= daño;
 	salvarAlInvulnerable(objetivo);
 	const mata = objetivo.statsComp.salud.actual <= 0;

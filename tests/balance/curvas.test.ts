@@ -3,7 +3,7 @@ import EntidadRepository from '../../src/entidades/EntidadRepository';
 import { usarLuzNatural } from '../../src/utils/FOV/luz';
 import { simular } from './arena';
 import { POLITICAS } from './BotAI';
-import { claveDeCurva, CURVAS, CURVAS_PENDIENTES, DOS_A_LA_VEZ, evaluar, peleaDeLaCurva, PELEAS_DE_LAS_CURVAS, TOLERANCIA_DE_LAS_CURVAS } from './curvas';
+import { claveDeCurva, CURVAS, CURVAS_PENDIENTES, DOS_A_LA_VEZ, evaluar, peleaDeLaCurva, PELEAS_DE_LAS_CURVAS, TOLERANCIA_DE_LAS_CURVAS, UN_ENEMIGO_TIPICO } from './curvas';
 import { NIVELES_DEL_MUNDO } from './perfiles';
 
 /**
@@ -56,9 +56,10 @@ describe('las curvas defienden el balance', () => {
 		Definiciones.recargar();
 	});
 
-	// La del goblin de nivel 1 (el criterio de la spec) hoy no se cumple; la del oso de nivel 3 sí, y está cerca del borde (gana el 68 %).
-	test('el oso con el doble de daño | hace fallar la curva del temerario contra dos a la vez de nivel 3', () => {
-		const armar = peleaDeLaCurva(DOS_A_LA_VEZ, 3, 'temerario');
+	// La del goblin de nivel 1 (el criterio de la spec) hoy no se cumple. Contra un oso, el temerario de nivel 3 gana el 66 %: lo que se
+	// espera contra dos enemigos del nivel, así que se lo mide con esos criterios.
+	test('el oso con el doble de daño | el temerario de nivel 3 sale de la curva de dos a la vez, en la que hoy entra contra uno', () => {
+		const armar = peleaDeLaCurva(UN_ENEMIGO_TIPICO, 3, 'temerario');
 		const criterios = DOS_A_LA_VEZ.criterios.temerario;
 		expect(evaluar(criterios, simular(armar, PELEAS_DE_LAS_CURVAS, 'doble'), TOLERANCIA_DE_LAS_CURVAS).cumple).toBe(true);
 

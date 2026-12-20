@@ -3,8 +3,10 @@ import Mapa from '../../../mapa/Mapa';
 import { ClimaMostrado, EfectoMostrado, StatMostrado, useStore } from '../../../store/store';
 import { EventManager } from '../../../utils/event-manager/eventManager';
 import { momentoDelDia } from '../../../utils/tiempo/calendario';
+import { corre } from '../../../entidades/correr';
 import { Mana } from '../../../entidades/magia/mana';
 import { hechizosParaLaBarra, sonLosMismosHechizos } from '../controllers/lanzar';
+import { cargaParaElSidebar } from './describirCarga';
 import { climaParaElSidebar } from './describirClima';
 import { efectosParaElSidebar } from './describirEfecto';
 import { necesidadesParaElSidebar, sonLasMismasNecesidades } from './describirNecesidades';
@@ -12,6 +14,7 @@ import { describirStat, statsParaElSidebar } from './describirStat';
 import { luzParaElSidebar } from './describirLuz';
 import { monturaParaElSidebar } from './describirMontura';
 import { sigiloParaElSidebar } from './describirSigilo';
+import { staminaParaElSidebar } from './describirStamina';
 import { describirParaElJugador } from './describirTile';
 import { zonaParaElSidebar } from './describirZona';
 import { Consejos } from './consejos';
@@ -57,6 +60,7 @@ export function sincronizarSidebar(): void {
 		}
 	}
 	sincronizarMana();
+	sincronizarStamina();
 	sincronizarStats();
 	sincronizarEfectos();
 	sincronizarNecesidades();
@@ -94,6 +98,24 @@ function sincronizarMana(): void {
 	};
 	if (mana.actual !== manaJugador?.actual || mana.max !== manaJugador?.max || mana.explicacion !== manaJugador?.explicacion) {
 		setManaJugador(mana);
+	}
+}
+
+/** La stamina, la carga y si corre (STMI-1 y STMI-2 de `specs/archivo/49-stamina-encumbrance-y-velocidad.md`). */
+function sincronizarStamina(): void {
+	const { player, staminaJugador, setStaminaJugador, cargaJugador, setCargaJugador, correJugador, setCorreJugador } = useStore.getState();
+	if (!player?.statsComp) return;
+	const stamina = staminaParaElSidebar(player);
+	if (stamina.actual !== staminaJugador?.actual || stamina.max !== staminaJugador?.max || stamina.explicacion !== staminaJugador?.explicacion
+		|| stamina.estado?.texto !== staminaJugador?.estado?.texto) {
+		setStaminaJugador(stamina);
+	}
+	const carga = cargaParaElSidebar(player);
+	if (carga.texto !== cargaJugador?.texto || carga.titulo !== cargaJugador?.titulo) {
+		setCargaJugador(carga);
+	}
+	if (corre(player) !== correJugador) {
+		setCorreJugador(corre(player));
 	}
 }
 

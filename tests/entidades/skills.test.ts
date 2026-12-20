@@ -238,8 +238,8 @@ describe('las bonificaciones en los stats (SKM-5)', () => {
 
 		ponerle(jugador, 'wooden_shield');
 
-		// +2 del escudo, +2 de esquiva y +2 de escudos.
-		expect(Stats.valor(jugador, 'esquiva')).toBe(dex + 6);
+		// +2 del escudo, +2 de esquiva, +2 de escudos y -1 de su estorbo.
+		expect(Stats.valor(jugador, 'esquiva')).toBe(dex + 5);
 	});
 
 	test('no se guardan como modificadores ni se pueden quitar', () => {

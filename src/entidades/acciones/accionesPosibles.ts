@@ -6,7 +6,7 @@ import { aStar } from '../../utils/path-finding/AStar';
 import { Actividades } from '../actividades/Actividades';
 import { algoParaArrojar, armaADistancia, ataqueParaApuntar, chanceADistancia, motivoParaNoDisparar } from '../distancia';
 import Entidad from '../Entidad';
-import { cantidadQuePuedeCargar, pesoCargado } from '../inventario';
+import { cantidadQuePuedeCargar } from '../inventario';
 import type Item from '../Item';
 import { motivoParaNoRecolectar, recursoDe } from '../recoleccion';
 import { contenedorDe, motivoParaNoAlcanzar } from '../contenedores';
@@ -16,7 +16,6 @@ import { chanceDeLanzar, motivoParaLanzar } from '../magia/hechizos';
 import { RegistroDeHechizos } from '../magia/RegistroDeHechizos';
 import { NO_HAY_SANTUARIO, motivoParaMeditar, nombreDelSantuario, santuarioDe } from '../magia/santuarios';
 import { andaSigiloso, cambiarSigilo, estaDesprevenido, motivoParaNoAndarSigiloso } from '../sigilo';
-import { Stats } from '../stats/stats';
 import Acciones from './Acciones';
 import { textoDeRomper } from '../actividades/romper';
 import { motivoParaNoRomper } from '../romper';
@@ -531,7 +530,7 @@ function motivoParaNoAbrir(actor: Entidad, tile: Tile): string | undefined {
 
 /**
  * Recoger el item de arriba del tile del actor: toda la pila si le entra; si no, la parte que le entra (el texto lo
- * dice, y `ejecutarAccion` recoge esa parte); si no le entra ninguna, bloqueada con el peso que lleva.
+ * dice, y `ejecutarAccion` recoge esa parte); si no le entra ninguna, bloqueada.
  */
 function recoger(actor: Entidad, item: Item): AccionPosible {
 	if (!actor.inventarioComp) {
@@ -539,7 +538,7 @@ function recoger(actor: Entidad, item: Item): AccionPosible {
 	}
 	const entran = cantidadQuePuedeCargar(actor, item);
 	if (entran === 0) {
-		const motivo = `You can't carry ${ item.nombreConCantidad(1) }: ${ redondear(pesoCargado(actor)) }/${ Stats.valor(actor, 'pesoMaximo') } kg.`;
+		const motivo = `You can't carry the ${ item.nombreConCantidad(1) }.`;
 		return { id: 'recoger', texto: `Pick up ${ item.nombreConCantidad() }`, motivo };
 	}
 	const texto = `Pick up ${ item.nombreConCantidad(entran) }${ entran < item.cantidad ? ' (you can\'t carry more)' : '' }`;
@@ -552,9 +551,4 @@ function motivoParaNoUsarEscalera(actor: Entidad, tile: Tile, cambioDeNivel: num
 	if (motivo) return motivo;
 	const otroLado = Mapa.obtenerTile({ ...tile.posicion, cz: tile.posicion.cz + cambioDeNivel });
 	return otroLado.estaLibre(actor) ? undefined : 'The other side is blocked.';
-}
-
-/** El peso con un decimal como máximo: las sumas de decimales dejan restos (0.30000000000000004). */
-function redondear(peso: number): number {
-	return Math.round(peso * 10) / 10;
 }

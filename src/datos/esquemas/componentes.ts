@@ -157,6 +157,11 @@ export const esquemaArmadura = z.strictObject({
 	 * Sin el campo, 0.
 	 */
 	abrigo: z.number().optional(),
+	/**
+	 * Cuánto estorba a quien la lleva puesta (ESB-1 de `specs/archivo/49-stamina-encumbrance-y-velocidad.md`, `Bulk` en la interfaz): por punto, −1 a
+	 * `esquiva`, −2 a `sigilo` y a `lanzarHechizos` y 5 % más de gasto de stamina. Sin el campo, 0.
+	 */
+	estorbo: z.number().int().min(0).max(10).optional(),
 	/** Los que da mientras está equipada (un escudo: `+2` a `esquiva`). */
 	modificadores: z.array(esquemaModificador).optional(),
 	/**
@@ -506,6 +511,11 @@ export const esquemaMovimiento = z.strictObject({
 	 * campo, cualquiera que pueda pisar.
 	 */
 	soloPor: z.array(z.enum(FLAGS)).min(1).optional(),
+	/**
+	 * La base de su stat `velocidad` (VEL-1 de `specs/archivo/49-stamina-encumbrance-y-velocidad.md`): una acción le cuesta 100 / velocidad de lo
+	 * normal. Sin el campo, 100.
+	 */
+	velocidad: z.number().int().min(10).max(300).optional(),
 });
 
 /**

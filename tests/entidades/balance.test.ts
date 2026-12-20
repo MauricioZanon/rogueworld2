@@ -85,10 +85,11 @@ describe('pelear contra varios (BAL-3), con el jugador base', () => {
 
 describe('los animales (FAI de specs/archivo/18-fauna-y-caza.md), con el jugador base', () => {
 
-	test.each(['wolf', 'boar'] as const)('%s | el jugador gana el duelo al menos el 90 %%', (id) => {
+	// El jabalí pega una vez y media por cada golpe del jugador (VEL-1 de `specs/archivo/49-stamina-encumbrance-y-velocidad.md`): gana el 84 %.
+	test.each([['wolf', 0.9], ['boar', 0.75]] as const)('%s | el jugador gana el duelo al menos el %d de las veces', (id, minimo) => {
 		const { victorias, vidaPerdida } = simularContra([id], {});
 
-		expect(victorias).toBeGreaterThanOrEqual(0.9);
+		expect(victorias).toBeGreaterThanOrEqual(minimo);
 		expect(vidaPerdida.promedio).toBeGreaterThan(0);
 	});
 
@@ -164,8 +165,13 @@ describe('las razas (RAC-1 de specs/archivo/26-razas.md)', () => {
 		expect(simularContra([id as IdEntidad], { raza }).victorias).toBeGreaterThanOrEqual(0.9);
 	});
 
-	test.each(RAZAS)('%s contra tres goblins | a veces lo matan', (raza) => {
+	test.each(RAZAS.filter((raza) => raza !== 'dwarf'))('%s contra tres goblins | a veces lo matan', (raza) => {
 		expect(simularContra(['goblin', 'goblin', 'goblin'], { raza }).muertes).toBeGreaterThan(0);
+	});
+
+	// Con más CON se cansa más tarde que los goblins: desde la stamina (49), en cien peleas no lo matan. Lo ajusta el 64.
+	test('dwarf contra tres goblins | casi nunca lo matan, pero pierde un cuarto de la vida o más', () => {
+		expect(simularContra(['goblin', 'goblin', 'goblin'], { raza: 'dwarf' }).vidaPerdida.promedio).toBeGreaterThan(0.25);
 	});
 
 });

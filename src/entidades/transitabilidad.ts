@@ -34,6 +34,11 @@ export function puedePisar(actor: Entidad, terreno: Entidad | null | undefined):
 	return !!terreno.paso?.con?.some((condicion) => cumpleCondicion(actor, condicion));
 }
 
+/** Si el terreno se cruza nadando (STM-2 de `specs/archivo/49-stamina-encumbrance-y-velocidad.md`): agua en la que quien nada puede entrar. */
+export function seNada(terreno: Entidad | null | undefined): boolean {
+	return !!terreno?.flags.has('AGUA') && !!terreno.paso?.con?.some((condicion) => 'flag' in condicion && condicion.flag === 'NADA');
+}
+
 /**
  * Los peligros del terreno del tile para el actor (PELT-2): los suyos, sin los que el actor cumple alguna condición de `salvo`.
  * Primero los dañinos, que son los que se confirman (AGU-3 de `specs/archivo/47-variantes-de-locaciones.md`).

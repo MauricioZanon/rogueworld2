@@ -3,7 +3,7 @@ import Mapa from '../mapa/Mapa';
 import { distanciaEntre } from '../mapa/Posicion';
 import type Tile from '../mapa/Tile';
 import type Entidad from './Entidad';
-import { pesoCargado } from './inventario';
+import { CARGA_MAXIMA, MARGEN_DE_PESO, pesoCargado } from './encumbrance';
 import { Stats } from './stats/stats';
 import { esPeligroso, puedePisar } from './transitabilidad';
 
@@ -81,17 +81,16 @@ export function lugarLibreAlLado(actor: Entidad, otro: Entidad): Tile | null {
 }
 
 /**
- * Por qué el actor no puede desmontar (MONM-3), o `undefined`: no monta, no hay lugar al lado o quedaría cargando de más (la
- * montura lleva parte de la carga).
+ * Por qué el actor no puede desmontar (MONM-3), o `undefined`: no monta, no hay lugar al lado o no podría con lo que
+ * carga, ni con encumbrance (la montura lleva parte de la carga).
  */
 export function motivoParaDesmontar(actor: Entidad): string | undefined {
 	const montura = actor.montando;
 	if (!montura) return 'You aren\'t riding anything.';
 	if (!lugarParaDesmontar(actor)) return 'There\'s no room to dismount.';
-	const cargado = pesoCargado(actor);
 	const sinMontura = Stats.valor(actor, 'pesoMaximo') - (montura.montura?.carga ?? 0);
-	if (cargado > sinMontura) {
-		return `Your ${ nombreDe(montura) } carries part of your load: ${ Math.round(cargado * 10) / 10 }/${ sinMontura } kg.`;
+	if (pesoCargado(actor) > (CARGA_MAXIMA * sinMontura) + MARGEN_DE_PESO) {
+		return `Your ${ nombreDe(montura) } carries part of your load: you couldn't carry it all.`;
 	}
 	return undefined;
 }

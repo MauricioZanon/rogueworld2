@@ -11,7 +11,7 @@ import Item from '../Item';
  * si la hay. El tile es el del actor o uno de al lado, y puede ser un contenedor (CTN-4 de `specs/archivo/24-contenedores.md`).
  * Devuelve `false` (no consume el turno) si el item no está en ese tile, si no lo alcanza (`motivoParaNoAlcanzar`: lejos,
  * otro actor encima, un cofre cerrado con llave), si la cantidad no es válida, si el actor no tiene inventario o si no
- * le queda lugar para ese peso. Avisa por `Eventos` (`recoger`, con la pila del inventario en que quedó, la cantidad y
+ * puede levantar ese peso (`puedeCargar`: el jugador, hasta con encumbrance). Avisa por `Eventos` (`recoger`, con la pila del inventario en que quedó, la cantidad y
  * el tile).
  */
 export default (actor: Entidad, item: Item, cantidad = item.cantidad, tile: Tile = Mapa.obtenerTile(actor.posicion)): boolean => {

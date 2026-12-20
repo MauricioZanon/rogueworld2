@@ -1,4 +1,6 @@
 import type Entidad from '../Entidad';
+import { modificadoresDeEncumbrance, nivelPorCarga, pesoCargado } from '../encumbrance';
+import { STATS_POR_ESTORBO, modificadoresDelEstorbo } from '../estorbo';
 import { modificadoresDeRaza } from '../razas/razas';
 import { modificadoresDeSkills } from '../skills/bonificaciones';
 import { modificadoresDeTraits } from '../traits/traits';
@@ -57,7 +59,7 @@ function explicar(entidad: Entidad, stat: Stat): ExplicacionDeStat {
 	// `specs/archivo/26-razas.md`, TRA-2 de `specs/archivo/27-traits.md`).
 	const deLaRaza = delStat([...modificadoresDeRaza(entidad), ...modificadoresDeTraits(entidad)]);
 	// Los de las skills no se guardan: salen del nivel y del equipo en cada lectura (ver `skills/bonificaciones.ts`).
-	const otros = delStat([...(entidad.modificadores ?? []), ...modificadoresDeSkills(entidad)]);
+	const otros = [...delStat([...(entidad.modificadores ?? []), ...modificadoresDeSkills(entidad)]), ...modificadoresPorLoQueLleva(entidad, stat)];
 	[...deLaRaza, ...otros].forEach((modificador) => {
 		partes.push({ tipo: modificador.tipo, valor: modificador.valor, nombre: modificador.nombre, fuente: modificador.fuente });
 	});
@@ -67,6 +69,16 @@ function explicar(entidad: Entidad, stat: Stat): ExplicacionDeStat {
 	}
 	const natural = Math.floor(aplicar(base, deLaRaza) + EPSILON);
 	return { stat, valor: Math.max(minimo, calculado), base: Math.max(minimo, natural), partes };
+}
+
+/**
+ * Los que salen de lo que lleva, que tampoco se guardan (spec `specs/archivo/49-stamina-encumbrance-y-velocidad.md`): el estorbo de la armadura
+ * (ESB-2) y el encumbrance, que solo cambia la `velocidad` (CRG-1). Lo que vende un mercader no lo lleva encima.
+ */
+function modificadoresPorLoQueLleva(entidad: Entidad, stat: Stat): Modificador[] {
+	if (STATS_POR_ESTORBO[stat]) return modificadoresDelEstorbo(stat, explicar(entidad, 'estorbo').valor);
+	if (stat !== 'velocidad' || !entidad.inventarioComp || entidad.comercio) return [];
+	return modificadoresDeEncumbrance(nivelPorCarga(pesoCargado(entidad), explicar(entidad, 'pesoMaximo').valor));
 }
 
 /** `(base + sumas) × multiplicadores`, sin redondear. */

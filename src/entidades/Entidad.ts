@@ -208,6 +208,15 @@ export default class Entidad {
 	 * lee con `Mana.actual`, que lo recorta al máximo.
 	 */
 	public mana?: number;
+	/**
+	 * Un actor: la stamina actual (spec `specs/archivo/49-stamina-encumbrance-y-velocidad.md`, STM-1), con decimales. Sin el campo, llena. Estado de la
+	 * instancia: se lee con `staminaDe` (`stamina.ts`), que la recorta a la máxima.
+	 */
+	public stamina?: number;
+	/** Un actor: si en este turno gastó stamina en otra cosa que caminar, así que no recupera (STM-3). No se guarda. */
+	public gastoStamina?: boolean;
+	/** Un actor: si corre (CORR-1; ver `correr.ts`). Estado de la instancia: se guarda si es `true`. */
+	public corriendo?: true;
 
 	// COMPONENTES: los datos de cada uno se tipan con los esquemas (`datos/esquemas/componentes.ts`), más el estado
 	// de partida de la instancia (`componentes/`).

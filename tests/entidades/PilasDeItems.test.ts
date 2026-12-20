@@ -2,6 +2,7 @@ import { soloConPan } from '../inventarioDePrueba';
 import { accionesPosibles, ejecutarAccion } from '../../src/entidades/acciones/accionesPosibles';
 import Acciones from '../../src/entidades/acciones/Acciones';
 import Actor from '../../src/entidades/Actor';
+import { CARGA_MAXIMA } from '../../src/entidades/encumbrance';
 import EntidadFactory from '../../src/entidades/EntidadFactory';
 import {
 	agregarAlInventario, cantidadQuePuedeCargar, pesoCargado, puedeCargar, quitarDelInventario
@@ -318,7 +319,7 @@ describe('recoger y soltar cantidades (PILA-1 a PILA-4)', () => {
 		llenarConEscudos(jugador);
 		const piedras = pila('stone', 100);
 		tile(2, 2).agregarItem(piedras);
-		const libre = Stats.valor(jugador, 'pesoMaximo') - pesoCargado(jugador);
+		const libre = (CARGA_MAXIMA * Stats.valor(jugador, 'pesoMaximo')) - pesoCargado(jugador);
 		const entran = Math.floor((libre / piedras.pesoUnitario) + 1e-9);
 
 		expect(entran).toBeGreaterThan(0);
@@ -416,7 +417,7 @@ describe('recoger pilas en accionesPosibles (PILA-5)', () => {
 		}
 		tile(2, 2).agregarItem(pila('stone', 5));
 
-		expect(recoger().motivo).toMatch(/^You can't carry stone: [\d.]+\/30 kg\.$/);
+		expect(recoger().motivo).toBe('You can\'t carry the stone.');
 	});
 
 });

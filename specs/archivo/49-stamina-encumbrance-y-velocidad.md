@@ -1,6 +1,6 @@
 # Especificación: stamina, encumbrance y velocidad
 
-Punto 49 de la hoja de ruta (`hoja-de-ruta.md`), que absorbe el 46 (Correr). Hoy una pelea no cansa, la armadura más pesada no tiene contra, la carga solo importa al llegar al máximo (no se puede pasar) y todos los actores tienen la misma velocidad: siempre se puede huir y siempre se puede pelear contra uno más. Con esto:
+Punto 49 de la hoja de ruta (`../hoja-de-ruta.md`), que absorbe el 46 (Correr). Hoy una pelea no cansa, la armadura más pesada no tiene contra, la carga solo importa al llegar al máximo (no se puede pasar) y todos los actores tienen la misma velocidad: siempre se puede huir y siempre se puede pelear contra uno más. Con esto:
 
 - La **stamina** se gasta al pelear, correr y nadar (y un poco al caminar), y sin stamina se pelea mal.
 - La armadura **estorba**.
@@ -8,16 +8,18 @@ Punto 49 de la hoja de ruta (`hoja-de-ruta.md`), que absorbe el 46 (Correr). Hoy
 - Cada especie tiene su **velocidad**: no se le escapa a un lobo, y a un zombi sí.
 - **Correr** es un modo que gasta stamina y hace ruido.
 
-Formato y flujo como en `archivo/mejoras-tecnicas.md`: requisitos con identificador, criterios de aceptación que se convierten en tests antes de implementar, diseño propuesto y fuera de alcance.
+Formato y flujo como en `mejoras-tecnicas.md`: requisitos con identificador, criterios de aceptación que se convierten en tests antes de implementar, diseño propuesto y fuera de alcance.
 
 | # | Especificación | Estado | Depende de |
 |---|---|---|---|
-| 1 | Velocidad por especie | Pendiente | — |
-| 2 | Stamina | Pendiente | — |
-| 3 | Estorbo | Pendiente | 2 |
-| 4 | Encumbrance | Pendiente | 2 |
-| 5 | Correr | Pendiente | 1, 2, 4 |
-| 6 | Interfaz | Pendiente | 1 a 5 |
+| 1 | Velocidad por especie | Hecho | — |
+| 2 | Stamina | Hecho | — |
+| 3 | Estorbo | Hecho | 2 |
+| 4 | Encumbrance | Hecho | 2 |
+| 5 | Correr | Hecho | 1, 2, 4 |
+| 6 | Interfaz | Hecho | 1 a 5 |
+
+Hecha en diciembre 2026: cómo quedó está en `docs/stamina.md`, y lo que cambió de esta especificación al implementarla, en **Al implementarla**, al final.
 
 Depende de las herramientas de balance (48): cada punto mide su efecto con la arena.
 
@@ -44,7 +46,7 @@ Depende de las herramientas de balance (48): cada punto mide su efecto con la ar
   - Hasta el 200 %, −50 de velocidad, +100 % de gasto y no se corre.
   - Más de eso no se puede levantar.
   - Se puede pasar del 100 % (hoy no) recogiendo, comprando o sacando de un contenedor, sin confirmación: el sidebar muestra el nivel.
-- **Correr** es un modo del jugador, como andar sigiloso (`archivo/39-sigilo.md`): se prende y se apaga y queda prendido.
+- **Correr** es un modo del jugador, como andar sigiloso (`39-sigilo.md`): se prende y se apaga y queda prendido.
   - Cada paso cuesta `COSTO_CORRIENDO` (0,5) del normal y gasta stamina.
   - Hace un ruido leve de `RUIDO_AL_CORRER` (6 tiles) y anula el sigilo.
   - No se puede correr:
@@ -199,3 +201,28 @@ Archivos: `src/vistas/gamescreen/utils/sincronizarSidebar.ts`, `src/vistas/games
 ### Fuera de alcance
 
 Saltar, trepar y escalar; el cansancio de las necesidades por correr (se queda en la stamina); que el estorbo dependa de la ranura (las piernas pesan en la velocidad); monturas que se cansan; tirar de un carro corriendo; que la IA administre su stamina (51).
+
+---
+
+## Al implementarla
+
+- **Velocidad** (VEL-1): la rata, la araña y el murciélago gigantes no están en la lista de las decisiones y quedaron en 100.
+- **Stamina**:
+  - La espada corta pesa 1,5 kg, no 1: un ataque gasta 3,5 (con el hacha, 4). Con el hacha, diez ataques seguidos dejan agitado al jugador; con la espada corta hace falta uno más.
+  - `gastoStaminaEn` (el turno) es `gastoStamina`, un booleano que `recuperarStamina` borra al terminar el turno.
+  - Arrojar gasta lo mismo que disparar. Lo que nada por naturaleza (el pez) no se cansa nadando.
+  - La IA no trata `winded` y `spent` como algo que curar: se van solos.
+- **Estorbo** (ESB-1): la cota de malla ya tenía −1 de esquiva y −4 de sigilo como modificadores propios. Los reemplaza el estorbo.
+- **Encumbrance**:
+  - La IA solo carga hasta el 100 % (CRG-3), pero los mercaderes llevan mercadería de más: están exentos, y no son más lentos por eso.
+  - Recolectar y craftear siguen dejando en el suelo lo que pasa del 100 %, para no encumbrar al jugador sin que lo pida.
+  - Quitarse la mochila y desmontar usan el límite del 200 %.
+- **Correr**: con un carro tampoco se puede (`You can't run with a cart.`), lo que estaba fuera de alcance como "tirar de un carro corriendo". Si una condición cambia en el camino (se apaga la luz), el modo se apaga solo y lo avisa. Al quedar exhausto también se corta el camino del clic, no solo el viaje.
+- **Interfaz**: ya no hay barra de acciones, así que el botón `Run` está en el sidebar, en la línea del sigilo. Los números llevan espacios (`Stamina 34 / 50`), como la vida y el maná, y la carga se ve siempre, no solo pasado el 100 %. `winded` y `spent` no se anuncian en la consola.
+- **El balance** (lo ajusta el 64; están en `CURVAS_PENDIENTES` de `tests/balance/curvas.ts`):
+  - El oso de nivel 3 pasó a ser demasiado: contra uno, el temerario gana el 66 % y el prudente el 37 %, porque se aleja de algo que lo alcanza. Las curvas del nivel 3, que se cumplían, quedan pendientes.
+  - En el nivel 1, la del temerario contra un oso se empieza a cumplir (gana el 18 %; antes, el 81 %).
+  - Contra un goblin, un bandido o tres goblins, el soldado sigue ganando todo: la stamina sola no castiga pelear contra muchos en los niveles bajos.
+  - En `tests/entidades/balance.test.ts`, el jugador base le gana al jabalí el 84 % de las peleas (el test pide 75 %, no 90 %), y el enano ya no muere contra tres goblins: el test pide que pierda en promedio más de un cuarto de la vida.
+  - El test del doble de daño del oso (48) pasó de dos osos a uno.
+  - El bot temerario no prende correr: siempre corriendo gana mucho menos (contra el oso, del 70 % al 10 %), porque llega a la pelea sin stamina.

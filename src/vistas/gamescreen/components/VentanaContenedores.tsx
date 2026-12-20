@@ -153,7 +153,7 @@ export default function VentanaContenedores({ vista }: Props): React.JSX.Element
 			</div>
 			<div className="contenedores-columnas">
 				{ columnaDeItems(
-					'inventario', 'You', `${ redondear(vista.inventario.peso) } / ${ vista.inventario.pesoMaximo } kg`,
+					'inventario', 'You', `${ redondear(vista.inventario.peso) } / ${ vista.inventario.pesoMaximo } kg${ vista.inventario.encumbrance ? ` (${ vista.inventario.encumbrance })` : '' }`,
 					vista.inventario.explicacionPeso, 'You aren\'t carrying anything.'
 				) }
 				{ columnaDeItems('lugar', lugar?.titulo ?? '', capacidad, undefined, lugar?.motivo ?? 'There\'s nothing here.') }

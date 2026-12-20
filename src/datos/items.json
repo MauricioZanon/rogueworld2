@@ -139,6 +139,7 @@
 		"valor": 15,
 		"armaduraComp": {
 			"ranura": "manoSecundaria",
+			"estorbo": 1,
 			"modificadores": [
 				{
 					"stat": "esquiva",
@@ -339,7 +340,8 @@
 		"armaduraComp": {
 			"ranura": "torso",
 			"armadura": 1,
-			"abrigo": 2
+			"abrigo": 2,
+			"estorbo": 1
 		}
 	},
 	{
@@ -357,18 +359,7 @@
 		"armaduraComp": {
 			"ranura": "torso",
 			"armadura": 2,
-			"modificadores": [
-				{
-					"stat": "esquiva",
-					"tipo": "suma",
-					"valor": -1
-				},
-				{
-					"stat": "sigilo",
-					"tipo": "suma",
-					"valor": -4
-				}
-			]
+			"estorbo": 4
 		}
 	},
 	{

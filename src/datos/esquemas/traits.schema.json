@@ -54,7 +54,10 @@
 								"regeneracionDeMana",
 								"lanzarHechizos",
 								"sigilo",
-								"percepcion"
+								"percepcion",
+								"staminaMaxima",
+								"recuperacionDeStamina",
+								"estorbo"
 							]
 						},
 						"tipo": {

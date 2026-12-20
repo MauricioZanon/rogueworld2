@@ -20,7 +20,8 @@ import { estadoDeSalud } from '../../src/vistas/gamescreen/utils/describirTile';
  * jugador en lugar del `PlayerAI`. Decide con lo que sabría el jugador (lo que ve, `describirTile` y `peligrosidad`) y solo actúa con
  * `Acciones`. Dos políticas, los dos extremos que el balance tiene que separar:
  * - `temerario`: ataca al enemigo más cercano que ve (si tiene un arma a distancia con munición y no está al lado, dispara) o avanza
- *   hacia él; nunca usa consumibles, nunca huye y nunca espera (si no ve a nadie, va a buscar). Cuando exista correr (49), no dejará de correr.
+ *   hacia él; nunca usa consumibles, nunca huye y nunca espera (si no ve a nadie, va a buscar). Si corre
+ *   (`cambiarCorrer`), no deja de correr, pero no lo prende: llegaría a todas las peleas sin aliento, y no se vería lo que aporta cada enemigo.
  * - `prudente`: se trata con lo que lleva por debajo del 50 % de la vida o con un efecto perjudicial; se aleja de un grupo parejo, más
  *   fuerte o mortal mientras ninguno esté a su lado (puede romper el contacto) y, si no ve a nadie, descansa; pelea desde un paso estrecho si hay uno a 5 tiles o menos, y ataca primero al más herido de los
  *   que tiene al lado.
@@ -111,7 +112,7 @@ export default class BotAI implements AIState {
 		}
 		this.recordar(rivales[0]);
 		const adyacentes = rivales.filter((rival) => distanciaEntre(jugador.posicion, rival.posicion) === 1);
-		// Con uno al lado no puede romper el contacto (son tan rápidos como él): pelea.
+		// Con uno al lado no rompe el contacto (casi todos lo alcanzan): pelea.
 		if (!adyacentes.length && PELIGROS_DE_LOS_QUE_SE_ALEJA.includes(peligrosidadDeGrupo(rivales, jugador))) {
 			const huida = pasoParaAlejarse(jugador, rivales);
 			if (jugador.statsComp.salud.actual >= Stats.valor(jugador, 'saludMaxima')) rivales.forEach((rival) => this.evitados.add(rival));

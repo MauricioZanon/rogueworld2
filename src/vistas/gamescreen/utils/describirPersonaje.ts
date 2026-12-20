@@ -12,6 +12,8 @@ import { ATRIBUTOS, Stat, Stats } from '../../../entidades/stats/stats';
 import { traitsDe, traitsInnatos } from '../../../entidades/traits/traits';
 import { hechizosConocidos } from '../../../entidades/magia/conocimiento';
 import { describirHechizo, nombreDelHechizo } from './describirHechizo';
+import { CARGA_MAXIMA } from '../../../entidades/encumbrance';
+import { cargaParaElSidebar, nombreDelEncumbrance, penalidadPorLaCarga } from './describirCarga';
 import { describirRaza } from './describirRaza';
 import { NOMBRES_DE_STATS, describirStat, marcaDeCambio } from './describirStat';
 import { describirTrait } from './describirTrait';
@@ -26,18 +28,18 @@ import { trasfondoDe } from '../../../entidades/trasfondos/trasfondos';
 export const GRUPOS_DEL_PERSONAJE = ['Race', 'Background', 'Traits', 'Reputation', 'Attributes', 'Combat', 'Stealth', 'Other', 'Skills', 'Spells'] as const;
 export type GrupoDelPersonaje = typeof GRUPOS_DEL_PERSONAJE[number];
 
-const STATS_DE_COMBATE: readonly Stat[] = ['punteria', 'esquiva', 'armadura', 'critico'];
+const STATS_DE_COMBATE: readonly Stat[] = ['punteria', 'esquiva', 'armadura', 'critico', 'staminaMaxima', 'recuperacionDeStamina', 'estorbo'];
 const STATS_DE_SIGILO: readonly Stat[] = ['sigilo', 'percepcion'];
 const OTROS_STATS: readonly Stat[] = ['saludMaxima', 'pesoMaximo', 'velocidad', 'rangoVision', 'visionEnLaOscuridad', 'aprendizaje', 'ritmoDeRecoleccion', 'forzarCerraduras', 'ritmoDeCrafteo', 'alerta', 'abrigo', 'manaMaximo', 'regeneracionDeMana', 'lanzarHechizos'];
 
 /** Qué hace cada stat, en una frase para el jugador. */
 export const DESCRIPCIONES_DE_STATS: Record<Stat, string> = {
-	STR: 'Adds to the damage of your blows and to how much you can carry.',
+	STR: 'Adds to the damage of your blows, to how much you can carry and to your stamina.',
 	DEX: 'Gives accuracy and dodge.',
 	INT: 'Makes you learn faster and cast spells better: gives learning, mana and spellcasting.',
 	CUN: 'Gives a higher chance of critical hits, and stealth: it helps you go unnoticed.',
 	WIS: 'Gives alertness (the chance of waking up when an enemy comes near), perception, mana and mana recovery.',
-	CON: 'Gives max health.',
+	CON: 'Gives max health, stamina and stamina recovery.',
 	saludMaxima: 'How much health you have when fully healed.',
 	pesoMaximo: 'How many kg you can carry, counting what you are wearing.',
 	velocidad: 'How fast you act: the higher it is, the less time each action takes.',
@@ -58,6 +60,9 @@ export const DESCRIPCIONES_DE_STATS: Record<Stat, string> = {
 	lanzarHechizos: 'Your chance, in %, of casting a spell, before its difficulty: each school of magic adds to it only for its own spells.',
 	sigilo: 'How hard it is for enemies to notice you.',
 	percepcion: 'How quickly you notice someone sneaking around.',
+	staminaMaxima: 'Fighting, running and swimming spend stamina. With less than a quarter you are winded, and with none, spent: you hit and dodge worse.',
+	recuperacionDeStamina: 'How much stamina you recover each second, unless you fought, ran or swam.',
+	estorbo: 'How much your armor gets in the way. Each point takes 1 dodge, 2 stealth and 2 spellcasting, and makes everything that tires you cost 5 % more stamina.',
 };
 
 /** Cuándo da su bonificación cada tipo de skill, al final de `Por nivel: ...`. */
@@ -101,6 +106,7 @@ export function vistaDelPersonaje(actor: Entidad): LineaDelPersonaje[] {
 		...ATRIBUTOS.map((stat) => lineaDeStat(actor, stat, 'Attributes')),
 		...STATS_DE_COMBATE.map((stat) => lineaDeStat(actor, stat, 'Combat')),
 		...STATS_DE_SIGILO.map((stat) => lineaDeStat(actor, stat, 'Stealth')),
+		lineaDeEncumbrance(actor),
 		...OTROS_STATS.map((stat) => lineaDeStat(actor, stat, 'Other')),
 		...RegistroDeSkills.todas().map((skill) => lineaDeSkill(actor, skill)),
 		// Los hechizos que conoce (APHI-6 de `specs/archivo/35-aprender-hechizos.md`), con lo que se sabe de cada uno.
@@ -143,6 +149,20 @@ function lineaDeStat(actor: Entidad, stat: Stat, grupo: GrupoDelPersonaje): Line
 		grupo,
 		texto: `${ NOMBRES_DE_STATS[stat] } ${ explicacion.valor }${ marca ? ` ${ marca }` : '' }`,
 		detalle: [DESCRIPCIONES_DE_STATS[stat], describirStat(actor, stat)],
+	};
+}
+
+/** Cuánto carga de más (STMI-3 de `specs/archivo/49-stamina-encumbrance-y-velocidad.md`): `Encumbrance: none`, `Encumbrance: overloaded`. */
+function lineaDeEncumbrance(actor: Entidad): LineaDelPersonaje {
+	const penalidad = penalidadPorLaCarga(actor);
+	return {
+		id: 'encumbrance',
+		grupo: 'Other',
+		texto: `Encumbrance: ${ nombreDelEncumbrance(actor) ?? 'none' }`,
+		detalle: [
+			`You can carry up to ${ CARGA_MAXIMA } times your max weight, but over it you are slower and tire faster.`,
+			`${ cargaParaElSidebar(actor).texto }${ penalidad ? `: ${ penalidad }` : '' }`,
+		],
 	};
 }
 

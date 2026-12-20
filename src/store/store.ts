@@ -132,6 +132,8 @@ export type VistaInventario = {
 	pesoMaximo: number;
 	/** De dónde sale el peso máximo, para el `title` del peso (`describirStat`). */
 	explicacionPeso: string;
+	/** El nombre del encumbrance (`encumbered`), si carga más que su peso máximo (STMI-1 de `specs/archivo/49-stamina-encumbrance-y-velocidad.md`). */
+	encumbrance?: string;
 };
 
 /**
@@ -162,7 +164,7 @@ export type LugarMostrado = {
 export type VistaContenedores = {
 	lugares: LugarMostrado[];
 	elegido: number;
-	inventario: { items: ItemParaPasar[]; peso: number; pesoMaximo: number; explicacionPeso: string };
+	inventario: { items: ItemParaPasar[]; peso: number; pesoMaximo: number; explicacionPeso: string; encumbrance?: string };
 };
 
 /**
@@ -263,6 +265,13 @@ export type Tooltip = { punto: PuntoEnElMapa; descripcion: string[]; trayectoria
 
 /** El maná del jugador como lo muestra el sidebar (`Mana 14 / 20`), con su explicación para el `title` (HEZI-1 de `specs/archivo/34-mana-y-hechizos.md`). */
 export type ManaMostrado = { actual: number; max: number; explicacion: string };
+/** Un texto del sidebar con lo que dice su `title`. */
+export type TextoConTitulo = { texto: string; titulo: string };
+/**
+ * La stamina del jugador como la muestra el sidebar (`Stamina 34 / 50`), con su explicación y, con poca, su estado (`Winded`, `Spent`):
+ * STMI-1 de `specs/archivo/49-stamina-encumbrance-y-velocidad.md`.
+ */
+export type StaminaMostrada = { actual: number; max: number; explicacion: string; estado?: TextoConTitulo };
 
 /**
  * Un botón de la barra de hechizos (HEZI-2 de `specs/archivo/34-mana-y-hechizos.md`): el hechizo, su nombre, cuántos pergaminos lleva, el costo
@@ -339,6 +348,15 @@ type State = {
 	/** El maná del jugador, o `null` (sin jugador). Lo copia el game loop cuando cambia. */
 	manaJugador: ManaMostrado | null;
 	setManaJugador: (mana: ManaMostrado | null) => void;
+	/** La stamina del jugador, o `null` sin jugador. La copia el game loop cuando cambia. */
+	staminaJugador: StaminaMostrada | null;
+	setStaminaJugador: (stamina: StaminaMostrada | null) => void;
+	/** Lo que carga el jugador, con su encumbrance (`cargaParaElSidebar`), o `null`. Lo copia el game loop cuando cambia. */
+	cargaJugador: TextoConTitulo | null;
+	setCargaJugador: (carga: TextoConTitulo | null) => void;
+	/** Si el jugador corre (el botón `Run`). Lo copia el game loop cuando cambia. */
+	correJugador: boolean;
+	setCorreJugador: (corre: boolean) => void;
 
 	/** Los hechizos de la barra de hechizos (`hechizosParaLaBarra`). Los copia el game loop cuando cambian. */
 	hechizosDeLaBarra: HechizoEnLaBarra[];
@@ -445,6 +463,12 @@ export const useStore = create<State>((set) => ({
 
 	manaJugador: null,
 	setManaJugador: (manaJugador: ManaMostrado | null) => set(() => ({ manaJugador })),
+	staminaJugador: null,
+	setStaminaJugador: (staminaJugador: StaminaMostrada | null) => set(() => ({ staminaJugador })),
+	cargaJugador: null,
+	setCargaJugador: (cargaJugador: TextoConTitulo | null) => set(() => ({ cargaJugador })),
+	correJugador: false,
+	setCorreJugador: (correJugador: boolean) => set(() => ({ correJugador })),
 
 	hechizosDeLaBarra: [],
 	setHechizosDeLaBarra: (hechizosDeLaBarra: HechizoEnLaBarra[]) => set(() => ({ hechizosDeLaBarra })),

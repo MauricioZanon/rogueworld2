@@ -149,7 +149,10 @@
 												"regeneracionDeMana",
 												"lanzarHechizos",
 												"sigilo",
-												"percepcion"
+												"percepcion",
+												"staminaMaxima",
+												"recuperacionDeStamina",
+												"estorbo"
 											]
 										},
 										"tipo": {
@@ -302,6 +305,11 @@
 							"abrigo": {
 								"type": "number"
 							},
+							"estorbo": {
+								"type": "integer",
+								"minimum": 0,
+								"maximum": 10
+							},
 							"modificadores": {
 								"type": "array",
 								"items": {
@@ -335,7 +343,10 @@
 												"regeneracionDeMana",
 												"lanzarHechizos",
 												"sigilo",
-												"percepcion"
+												"percepcion",
+												"staminaMaxima",
+												"recuperacionDeStamina",
+												"estorbo"
 											]
 										},
 										"tipo": {
@@ -816,7 +827,10 @@
 												"regeneracionDeMana",
 												"lanzarHechizos",
 												"sigilo",
-												"percepcion"
+												"percepcion",
+												"staminaMaxima",
+												"recuperacionDeStamina",
+												"estorbo"
 											]
 										},
 										"tipo": {
@@ -956,6 +970,11 @@
 							"abrigo": {
 								"type": "number"
 							},
+							"estorbo": {
+								"type": "integer",
+								"minimum": 0,
+								"maximum": 10
+							},
 							"modificadores": {
 								"type": "array",
 								"items": {
@@ -989,7 +1008,10 @@
 												"regeneracionDeMana",
 												"lanzarHechizos",
 												"sigilo",
-												"percepcion"
+												"percepcion",
+												"staminaMaxima",
+												"recuperacionDeStamina",
+												"estorbo"
 											]
 										},
 										"tipo": {
@@ -1441,7 +1463,10 @@
 												"regeneracionDeMana",
 												"lanzarHechizos",
 												"sigilo",
-												"percepcion"
+												"percepcion",
+												"staminaMaxima",
+												"recuperacionDeStamina",
+												"estorbo"
 											]
 										},
 										"tipo": {
@@ -1581,6 +1606,11 @@
 							"abrigo": {
 								"type": "number"
 							},
+							"estorbo": {
+								"type": "integer",
+								"minimum": 0,
+								"maximum": 10
+							},
 							"modificadores": {
 								"type": "array",
 								"items": {
@@ -1614,7 +1644,10 @@
 												"regeneracionDeMana",
 												"lanzarHechizos",
 												"sigilo",
-												"percepcion"
+												"percepcion",
+												"staminaMaxima",
+												"recuperacionDeStamina",
+												"estorbo"
 											]
 										},
 										"tipo": {

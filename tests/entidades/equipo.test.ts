@@ -139,14 +139,14 @@ describe('equipar (EQA-1, EQA-3)', () => {
 		expect(eventos).toEqual([{ actor: jugador, item: daga, ranura: 'manoPrincipal', quitados: [espada] }]);
 	});
 
-	test('la cota de malla | +2 a armadura y -1 a esquiva con su nombre; cuesta 5 turnos', () => {
+	test('la cota de malla | +2 a armadura con su nombre y -4 a esquiva por el estorbo; cuesta 5 turnos', () => {
 		const cota = darle(jugador, 'chain_mail');
 		const esquiva = Stats.valor(jugador, 'esquiva');
 
 		Acciones.equipar(jugador, cota);
 
 		expect(Stats.valor(jugador, 'armadura')).toBe(2);
-		expect(Stats.valor(jugador, 'esquiva')).toBe(esquiva - 1);
+		expect(Stats.valor(jugador, 'esquiva')).toBe(esquiva - 4);
 		expect(Stats.explicar(jugador, 'armadura').partes).toContainEqual(expect.objectContaining({ tipo: 'suma', valor: 2, nombre: cota.nombreComp.nombre }));
 		expect(jugador.aiComp.multiplicadorDeCosto).toBe(5);
 	});
@@ -156,7 +156,8 @@ describe('equipar (EQA-1, EQA-3)', () => {
 		const lanza = darle(jugador, 'spear');
 		const esquiva = Stats.valor(jugador, 'esquiva');
 		Acciones.equipar(jugador, escudo);
-		expect(Stats.valor(jugador, 'esquiva')).toBe(esquiva + 2);
+		// +2 del escudo, -1 de su estorbo.
+		expect(Stats.valor(jugador, 'esquiva')).toBe(esquiva + 1);
 
 		Acciones.equipar(jugador, lanza);
 

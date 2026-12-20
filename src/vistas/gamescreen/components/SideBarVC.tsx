@@ -2,7 +2,7 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import ConsolaVC from './ConsolaVC';
 import {
-	AccionPendiente, Apuntado, ClimaMostrado, Construccion, CursorDebug, EfectoMostrado, LuzMostrada, ManaMostrado, Mirada, NecesidadMostrada, SaludJugador, SigiloMostrado, StatMostrado, ZonaMostrada,
+	AccionPendiente, Apuntado, ClimaMostrado, Construccion, CursorDebug, EfectoMostrado, LuzMostrada, ManaMostrado, Mirada, NecesidadMostrada, SaludJugador, SigiloMostrado, StaminaMostrada, StatMostrado, TextoConTitulo, ZonaMostrada,
 	useStore
 } from '../../../store/store';
 import { textoDelEfecto } from '../utils/describirEfecto';
@@ -10,6 +10,7 @@ import { textoDeNecesidad } from '../utils/describirNecesidades';
 import { marcaDeCambio } from '../utils/describirStat';
 import { abrirEnciclopedia } from '../controllers/controlEnciclopedia';
 import { TECLA_SALIR, mostrarTecla, teclaVisible } from '../controllers/teclas';
+import BotonDeCorrer from './BotonDeCorrer';
 import { MensajeConsola } from '../utils/MensajeConsola';
 import { ModoDePartida } from '../../../utils/partida/modo';
 import { Partida } from '../../../utils/partida/Partida';
@@ -26,6 +27,8 @@ export default function SideBarVC(): React.JSX.Element {
 
 	const salud: SaludJugador = useStore((state) => state.saludJugador);
 	const mana: ManaMostrado | null = useStore((state) => state.manaJugador);
+	const stamina: StaminaMostrada | null = useStore((state) => state.staminaJugador);
+	const carga: TextoConTitulo | null = useStore((state) => state.cargaJugador);
 	const stats: StatMostrado[] = useStore((state) => state.statsJugador);
 	const efectos: EfectoMostrado[] = useStore((state) => state.efectosJugador);
 	const necesidades: NecesidadMostrada[] = useStore((state) => state.necesidadesJugador);
@@ -81,6 +84,15 @@ export default function SideBarVC(): React.JSX.Element {
 					<span title={ salud.explicacion }>Health { salud.actual } / { salud.max }</span>
 					{ mana && <span className="mana-jugador" title={ mana.explicacion }>Mana { mana.actual } / { mana.max }</span> }
 				</div>
+				{ stamina && (
+					<div className="linea-del-sidebar">
+						<span className="stamina-jugador" title={ stamina.explicacion }>
+							Stamina { stamina.actual } / { stamina.max }
+							{ stamina.estado && <> <span className="estado-de-la-stamina" title={ stamina.estado.titulo }>{ stamina.estado.texto }</span></> }
+						</span>
+						{ carga && <span className="carga-jugador" title={ carga.titulo }>{ carga.texto }</span> }
+					</div>
+				) }
 				{ stats.length > 0 && (
 					<div className="linea-del-sidebar stats-jugador">
 						{ stats.map((stat) => <Atributo key={ stat.stat } stat={ stat } />) }
@@ -124,7 +136,12 @@ export default function SideBarVC(): React.JSX.Element {
 						{ luz && <span className="luz-jugador" title={ luz.titulo }>{ luz.texto }</span> }
 					</div>
 				) }
-				{ sigilo && <div className="linea-del-sidebar sigilo-jugador"><span title={ sigilo.titulo }>{ sigilo.texto }</span></div> }
+				{ sigilo && (
+					<div className="linea-del-sidebar sigilo-jugador">
+						<span title={ sigilo.titulo }>{ sigilo.texto }</span>
+						<BotonDeCorrer />
+					</div>
+				) }
 				{ montura && <div className="linea-del-sidebar montura-jugador"><span>{ montura }</span></div> }
 				{ itemsAqui.length > 0 && <div className="items-aqui">Here: { itemsAqui.join(', ') }</div> }
 			</div>

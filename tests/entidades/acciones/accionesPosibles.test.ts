@@ -3,6 +3,7 @@ import {
 } from '../../../src/entidades/acciones/accionesPosibles';
 import Actor from '../../../src/entidades/Actor';
 import Entidad from '../../../src/entidades/Entidad';
+import { CARGA_MAXIMA } from '../../../src/entidades/encumbrance';
 import EntidadFactory from '../../../src/entidades/EntidadFactory';
 import { Stats } from '../../../src/entidades/stats/stats';
 import { Tipo } from '../../../src/entidades/Tipos';
@@ -191,27 +192,30 @@ describe('el tile del jugador (ACC-3)', () => {
 		expect(jugador.inventarioComp.items).toContain(daga);
 	});
 
-	test('un item que pesa demasiado | recoger bloqueada con el peso cargado y el máximo', () => {
+	test('un item que pesa demasiado | recoger bloqueada, sin decir el peso (CRG-2)', () => {
 		const espada = EntidadFactory.crearItem('short_sword');
-		while (jugador.inventarioComp.items.reduce((t, i) => t + i.peso, 0) + espada.peso <= Stats.valor(jugador, 'pesoMaximo')) {
+		while (jugador.inventarioComp.items.reduce((t, i) => t + i.peso, 0) + espada.peso <= CARGA_MAXIMA * Stats.valor(jugador, 'pesoMaximo')) {
 			jugador.inventarioComp.items.push(EntidadFactory.crearItem('short_sword'));
 		}
 		tile(2, 3).agregarItem(espada);
 
 		const recoger = accion(accionesEn(2, 3), 'recoger');
 
-		expect(recoger.motivo).toMatch(/^You can't carry short sword: [\d.]+\/30 kg\.$/);
+		expect(recoger.motivo).toBe('You can\'t carry the short sword.');
 	});
 
-	test('con -2 de STR | el motivo usa el peso máximo efectivo, 24 kg (DER-5)', () => {
+	test('con -2 de STR | usa el peso máximo efectivo, 24 kg (DER-5): puede hasta 48', () => {
 		Stats.agregarModificador(jugador, { fuente: 'prueba', nombre: 'prueba', stat: 'STR', tipo: 'suma', valor: -2 });
 		jugador.inventarioComp.items.length = 0;
-		for (let i = 0; i < 8; i++) {
+		for (let i = 0; i < 15; i++) {
 			jugador.inventarioComp.items.push(EntidadFactory.crearItem('wooden_shield'));
 		}
 		tile(2, 3).agregarItem(EntidadFactory.crearItem('wooden_shield'));
+		expect(accion(accionesEn(2, 3), 'recoger').motivo).toBeUndefined();
 
-		expect(accion(accionesEn(2, 3), 'recoger').motivo).toMatch(/: 24\/24 kg\.$/);
+		jugador.inventarioComp.items.push(EntidadFactory.crearItem('wooden_shield'));
+
+		expect(accion(accionesEn(2, 3), 'recoger').motivo).toBe('You can\'t carry the wooden shield.');
 	});
 
 	test('una escalera de bajada | bajar disponible y por defecto; no hay subir', () => {

@@ -124,6 +124,10 @@ export default class Actor implements Entidad {
 	public mana?: number;
 	/** Si anda sigiloso (ver `sigilo.ts`, SIGA-1 de `specs/archivo/39-sigilo.md`). */
 	public sigiloso?: true;
+	/** La stamina actual, si no está llena (ver `stamina.ts`, STM-1 de `specs/archivo/49-stamina-encumbrance-y-velocidad.md`). */
+	public stamina?: number;
+	/** Si corre (ver `correr.ts`, CORR-1 de la misma spec). */
+	public corriendo?: true;
 	/** La montura que está montando, fuera del mapa mientras tanto (ver `monturas.ts`, MONM-1 de `specs/archivo/43-monturas-y-carros.md`). */
 	public montando?: Entidad;
 	/** El `idInstancia` de su dueño, si es una montura con dueño (MONM-1). */

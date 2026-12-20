@@ -301,6 +301,11 @@
 										"ESTRECHO"
 									]
 								}
+							},
+							"velocidad": {
+								"type": "integer",
+								"minimum": 10,
+								"maximum": 300
 							}
 						},
 						"required": [
@@ -751,6 +756,11 @@
 										"ESTRECHO"
 									]
 								}
+							},
+							"velocidad": {
+								"type": "integer",
+								"minimum": 10,
+								"maximum": 300
 							}
 						},
 						"additionalProperties": false
@@ -1194,6 +1204,11 @@
 										"ESTRECHO"
 									]
 								}
+							},
+							"velocidad": {
+								"type": "integer",
+								"minimum": 10,
+								"maximum": 300
 							}
 						},
 						"additionalProperties": false

@@ -584,5 +584,46 @@
 				"valor": 10
 			}
 		]
+	},
+	{
+		"id": "winded",
+		"nombre": "winded",
+		"descripcion": "You are almost out of stamina: -3 accuracy, -3 dodge. Catch your breath: walk away or wait.",
+		"perjudicial": true,
+		"modificadores": [
+			{
+				"stat": "punteria",
+				"tipo": "suma",
+				"valor": -3
+			},
+			{
+				"stat": "esquiva",
+				"tipo": "suma",
+				"valor": -3
+			}
+		]
+	},
+	{
+		"id": "spent",
+		"nombre": "spent",
+		"descripcion": "You have no stamina left: -6 accuracy, -6 dodge, -33 speed. Stop and catch your breath.",
+		"perjudicial": true,
+		"modificadores": [
+			{
+				"stat": "punteria",
+				"tipo": "suma",
+				"valor": -6
+			},
+			{
+				"stat": "esquiva",
+				"tipo": "suma",
+				"valor": -6
+			},
+			{
+				"stat": "velocidad",
+				"tipo": "suma",
+				"valor": -33
+			}
+		]
 	}
 ]

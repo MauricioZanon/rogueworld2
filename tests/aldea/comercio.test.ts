@@ -190,7 +190,7 @@ describe('Lo que no se puede (COMR-2, COMR-3)', () => {
 		darAlJugador('coin', 500);
 		agregarAlInventario(mercader, EntidadFactory.crearItem('log', 20));
 
-		expect(motivoParaNoComprar(jugador, mercader, delMercader('log'))).toMatch(/^You can't carry that much: /);
+		expect(motivoParaNoComprar(jugador, mercader, delMercader('log'))).toBe('You can\'t carry that much.');
 	});
 
 });

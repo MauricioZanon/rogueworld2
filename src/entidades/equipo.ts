@@ -1,5 +1,6 @@
 import { actualizarPortador } from './efectos/luzDeEfectos';
 import type Entidad from './Entidad';
+import { CARGA_MAXIMA, MARGEN_DE_PESO, pesoCargado } from './encumbrance';
 import type Item from './Item';
 import { RANURAS, Ranura } from './ranuras';
 import { Modificador, Stats } from './stats/stats';
@@ -157,12 +158,9 @@ export function sacarEquipo(actor: Entidad, ranura: Ranura): Item | null {
 	return item;
 }
 
-/** Un margen para los errores de redondeo de sumar decimales. */
-const MARGEN_DE_PESO = 1e-9;
-
 /**
  * Por qué no se puede quitar lo de la ranura (MOC-2 de `specs/archivo/24-contenedores.md`), o `undefined`: sin una mochila, el
- * actor cargaría más de lo que puede (`You'd be carrying too much without the leather backpack: 41/30 kg.`).
+ * actor cargaría más de lo que puede levantar, con encumbrance y todo (`You'd be carrying too much without the leather backpack.`).
  */
 export function motivoParaNoQuitar(actor: Entidad, ranura: Ranura): string | undefined {
 	const item = itemEn(actor, ranura);
@@ -181,12 +179,11 @@ export function motivoParaNoEquipar(actor: Entidad, item: Item): string | undefi
 	return quitados.length ? motivoPorLaCarga(actor, simularEquipo(actor, item), quitados) : undefined;
 }
 
-/** Si el peso máximo baja y lo que carga el actor ya no entra, el motivo, que nombra lo que se quita. */
+/** Si el peso máximo baja y el actor ya no puede con lo que carga (`CARGA_MAXIMA`), el motivo, que nombra lo que se quita. */
 function motivoPorLaCarga(actor: Entidad, despues: Entidad, quitados: Item[]): string | undefined {
 	const antes = Stats.valor(actor, 'pesoMaximo');
 	const maximo = Stats.valor(despues, 'pesoMaximo');
-	const carga = [...(actor.inventarioComp?.items ?? []), ...itemsEquipados(actor)].reduce((total, otro) => total + otro.peso, 0);
-	if (maximo >= antes || carga <= maximo + MARGEN_DE_PESO) return undefined;
+	if (maximo >= antes || pesoCargado(actor) <= (CARGA_MAXIMA * maximo) + MARGEN_DE_PESO) return undefined;
 	const sin = quitados.map((quitado) => quitado.nombreComp.nombre).join(' and ');
-	return `You'd be carrying too much without the ${ sin }: ${ Math.round(carga * 10) / 10 }/${ maximo } kg.`;
+	return `You'd be carrying too much without the ${ sin }.`;
 }

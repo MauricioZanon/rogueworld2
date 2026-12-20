@@ -1,6 +1,7 @@
 import Acciones from '../../src/entidades/acciones/Acciones';
 import Entidad from '../../src/entidades/Entidad';
 import EntidadFactory from '../../src/entidades/EntidadFactory';
+import { regenerar } from '../../src/entidades/regeneracion';
 import { ESTE } from '../../src/mapa/Direcciones';
 import Mapa from '../../src/mapa/Mapa';
 import { obtenerLocal } from '../../src/mapa/Posicion';
@@ -59,6 +60,8 @@ describe('sin cambios', () => {
 		const desuscribir = useStore.subscribe(suscriptor);
 
 		Acciones.bump(jugador, ESTE);
+		// Lo que pasa el turno: recupera la stamina del paso (STM-3 de `specs/archivo/49-stamina-encumbrance-y-velocidad.md`).
+		regenerar(jugador, 1000);
 		sincronizarSidebar();
 
 		expect(suscriptor).not.toHaveBeenCalled();

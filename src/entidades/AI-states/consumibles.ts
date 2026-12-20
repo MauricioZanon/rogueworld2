@@ -2,6 +2,7 @@ import { vidaQueFalta } from '../acciones/Usar';
 import { Efectos } from '../efectos/Efectos';
 import Entidad from '../Entidad';
 import type Item from '../Item';
+import { esEfectoDeStamina } from '../stamina';
 import { Stats } from '../stats/stats';
 
 /**
@@ -50,9 +51,12 @@ export function itemParaCurar(usuario: Entidad, objetivo: Entidad): Item | null 
 	return mejor;
 }
 
-/** Si el actor necesita que lo curen: la vida en `UMBRAL_PARA_CURARSE` de la máxima o menos, o un efecto perjudicial. */
+/**
+ * Si el actor necesita que lo curen: la vida en `UMBRAL_PARA_CURARSE` de la máxima o menos, o un efecto perjudicial (salvo los de la
+ * stamina, que se van solos).
+ */
 export function necesitaCura(actor: Entidad): boolean {
 	const salud = actor.statsComp?.salud;
 	if (salud && salud.actual <= UMBRAL_PARA_CURARSE * Stats.valor(actor, 'saludMaxima')) return true;
-	return Efectos.activos(actor).some((efecto) => Efectos.obtener(efecto.id).perjudicial);
+	return Efectos.activos(actor).some(({ id }) => Efectos.obtener(id).perjudicial && !esEfectoDeStamina(id));
 }

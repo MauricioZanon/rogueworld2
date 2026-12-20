@@ -89,9 +89,9 @@ describe('peso máximo (DER-1, DER-5)', () => {
 		expect(Stats.valor(jugador, 'pesoMaximo')).toBe(36);
 	});
 
-	test('con -2 de STR (24 kg) | no puede cargar un item que lo haría pasar de 24 kg', () => {
+	test('con -2 de STR (24 kg) | no puede cargar un item que lo haría pasar del doble, 48 kg', () => {
 		jugador.inventarioComp.items.length = 0;
-		while (jugador.inventarioComp.items.length < 8) {
+		while (jugador.inventarioComp.items.length < 16) {
 			jugador.inventarioComp.items.push(EntidadFactory.crearItem('wooden_shield'));
 		}
 		const escudo = EntidadFactory.crearItem('wooden_shield');

@@ -7,6 +7,7 @@ import { RegistroDeRecetas } from '../../../entidades/crafteo/RegistroDeRecetas'
 import { CUALIDADES, Cualidad } from '../../../entidades/cualidades';
 import Definiciones from '../../../entidades/Definiciones';
 import type Entidad from '../../../entidades/Entidad';
+import { GASTO_POR_ESTORBO, STATS_POR_ESTORBO } from '../../../entidades/estorbo';
 import { Efectos } from '../../../entidades/efectos/Efectos';
 import Item from '../../../entidades/Item';
 import { duracionDeLectura, tiempoDeEstudio } from '../../../entidades/lectura';
@@ -14,6 +15,7 @@ import { conoceHechizo, motivoPorElNivel } from '../../../entidades/magia/conoci
 import { Necesidades } from '../../../entidades/necesidades/Necesidades';
 import { RegistroDeHechizos } from '../../../entidades/magia/RegistroDeHechizos';
 import { RegistroDeSkills } from '../../../entidades/skills/RegistroDeSkills';
+import type { Stat } from '../../../entidades/stats/stats';
 import { useStore } from '../../../store/store';
 import { duracionLegible } from './describirActividad';
 import { describirHechizo, nombreDeLaEscuela } from './describirHechizo';
@@ -83,9 +85,14 @@ function lineasDelItem(item: Entidad, lector: Entidad | null, instancia?: Item):
 			const abrigo = item.armaduraComp.abrigo;
 			lineas.push(`Warmth ${ abrigo > 0 ? '+' : '' }${ abrigo }.`);
 		}
+		// ESB-4 de `specs/archivo/49-stamina-encumbrance-y-velocidad.md`.
+		const { estorbo } = item.armaduraComp;
+		if (estorbo) {
+			lineas.push(`Bulk ${ estorbo }: ${ describirEstorbo(estorbo) }`);
+		}
 		lineas.push(...(item.armaduraComp.modificadores ?? []).map(describirModificador));
 		// SIGC-1 de `specs/archivo/39-sigilo.md`: una armadura que baja el sigilo.
-		if (item.armaduraComp.modificadores?.some(({ stat, valor }) => stat === 'sigilo' && valor < 0)) {
+		if (estorbo || item.armaduraComp.modificadores?.some(({ stat, valor }) => stat === 'sigilo' && valor < 0)) {
 			lineas.push('Noisy: easier to notice.');
 		}
 		lineas.push(...describirConcede(item.armaduraComp.concede));
@@ -159,6 +166,12 @@ function textoDelEstudio(item: Entidad, hechizo: DatosHechizo, lector: Entidad |
 	if (falta) return `Studying it could teach you the spell, but ${ falta.charAt(0).toLowerCase() }${ falta.slice(1) }`;
 	const duracion = lector?.statsComp ? duracionDeLectura(lector, item) : tiempoDeEstudio(hechizo) * MS_POR_SEGUNDO;
 	return `Study it to learn the spell for good: it takes ${ duracionLegible(duracion) } and the scroll crumbles.`;
+}
+
+/** Lo que le cuesta al que la lleva puesta: `-4 dodge, -8 stealth, -8 spellcasting, and everything that tires you costs 20 % more stamina.` */
+function describirEstorbo(estorbo: number): string {
+	const stats = (Object.entries(STATS_POR_ESTORBO) as [Stat, number][]).map(([stat, porPunto]) => `${ porPunto * estorbo } ${ NOMBRES_DE_STATS[stat].toLowerCase() }`);
+	return `${ stats.join(', ') }, and everything that tires you costs ${ Math.round(GASTO_POR_ESTORBO * estorbo * 100) } % more stamina.`;
 }
 
 /**

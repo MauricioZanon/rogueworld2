@@ -11,6 +11,7 @@ import { cumpleCondicion, puedePisar } from '../../../entidades/transitabilidad'
 import { RegistroDeBiomas } from '../../../mapa/biomas/RegistroDeBiomas';
 import { RegistroDeLocaciones } from '../../../mapa/locaciones/RegistroDeLocaciones';
 import { describirDefinicionDeItem, describirModificador, textoDelHechizoQueEnsena } from './describirItem';
+import { velocidadDeLaEspecie } from './describirVelocidad';
 import { COLORES_CONSOLA } from './MensajeConsola';
 
 /**
@@ -63,11 +64,14 @@ export function nombreDeLaEntrada(categoria: PestañaDeLaEnciclopedia, id: strin
 	return Definiciones.obtener(id).nombreComp.nombre;
 }
 
-/** Su actitud con el lector, si huye y lo que se puede hacer con ella. */
+/** Su actitud con el lector, si huye, qué tan rápida es y lo que se puede hacer con ella. */
 function describirCriatura(criatura: Entidad, lector: Entidad | null): string[] {
 	const lineas: string[] = [];
 	if (lector) lineas.push(sonEnemigosPorFaccion(criatura, lector) ? 'Hostile.' : 'Not hostile.');
 	if (criatura.aiComp?.distanciaDeHuida) lineas.push('Shy: runs away when you get close.');
+	// Cuánto se puede contar con escapársele (VEL-2 de `specs/archivo/49-stamina-encumbrance-y-velocidad.md`).
+	const velocidad = velocidadDeLaEspecie(criatura);
+	if (velocidad) lineas.push(velocidad);
 	if (criatura.saludos) lineas.push('You can talk to them.');
 	if (criatura.comercio) lineas.push('A merchant: trades items for coins.');
 	if (criatura.maestro) lineas.push('A teacher: teaches skills and recipes for coins.');

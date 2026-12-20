@@ -236,10 +236,10 @@ describe('la descripción de los items (USOI-4)', () => {
 		expect(ventana('Inventory')).toHaveTextContent(/Weighs [\d.]+ kg\./);
 	});
 
-	test('la cota de malla | dónde se lleva, la armadura y la esquiva', () => {
+	test('la cota de malla | dónde se lleva, la armadura y el estorbo', () => {
 		const descripcion = describirItem(EntidadFactory.crearItem('chain_mail' as IdEntidad));
 
-		expect(descripcion).toEqual(expect.arrayContaining(['Worn on the torso.', 'Armor +2.', 'Dodge -1.']));
+		expect(descripcion).toEqual(expect.arrayContaining(['Worn on the torso.', 'Armor +2.', 'Bulk 4: -4 dodge, -8 stealth, -8 spellcasting, and everything that tires you costs 20 % more stamina.']));
 	});
 
 	test('el pan | el efecto, con su duración y su descripción', () => {

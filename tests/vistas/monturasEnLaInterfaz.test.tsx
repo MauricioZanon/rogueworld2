@@ -138,7 +138,7 @@ describe('montar y desmontar (MONI-1, MONI-2, MONI-5)', () => {
 	test('el caballo propio | se describe como suyo', () => {
 		caballoEn(5, 4);
 		calcularFOV(jugador);
-		expect(describirTile(tile(5, 4), jugador.visionComp, jugador)[0]).toBe('Horse (yours)');
+		expect(describirTile(tile(5, 4), jugador.visionComp, jugador)[0]).toBe('Horse (fast, yours)');
 	});
 
 });

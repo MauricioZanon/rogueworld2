@@ -16,7 +16,7 @@ import { PosicionLocal } from '../../../mapa/Posicion';
 import { ItemMostrado, VistaInventario, useStore } from '../../../store/store';
 import { EventManager } from '../../../utils/event-manager/eventManager';
 import { describirItem } from '../utils/describirItem';
-import { describirStat } from '../utils/describirStat';
+import { explicacionDeLaCarga, nombreDelEncumbrance } from '../utils/describirCarga';
 import { MensajeConsola } from '../utils/MensajeConsola';
 import { empezarAArrojar, recordarObjetivo } from './apuntar';
 import { avisoAlAtacarEn, pedirConfirmacionDeAtaque } from './confirmarAtaque';
@@ -295,6 +295,7 @@ function vistaDelInventario(jugador: Entidad, modo: Modo, objetivo?: PosicionLoc
 		}] : [])),
 		peso: pesoCargado(jugador),
 		pesoMaximo: Stats.valor(jugador, 'pesoMaximo'),
-		explicacionPeso: describirStat(jugador, 'pesoMaximo'),
+		explicacionPeso: explicacionDeLaCarga(jugador),
+		encumbrance: nombreDelEncumbrance(jugador),
 	};
 }

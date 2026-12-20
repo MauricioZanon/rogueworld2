@@ -12,11 +12,12 @@ import Item from './Item';
 import { RANURAS, Ranura, itemEn, ranuraDe } from './equipo';
 import { registrarPortador } from './luces';
 import { Mana } from './magia/mana';
+import { staminaDe } from './stamina';
 import { RegistroDeHechizos } from './magia/RegistroDeHechizos';
 import { Necesidades } from './necesidades/Necesidades';
 import { RegistroDeNecesidades } from './necesidades/RegistroDeNecesidades';
 import { RegistroDeSkills } from './skills/RegistroDeSkills';
-import { Atributo, Modificador } from './stats/stats';
+import { Atributo, Modificador, Stats } from './stats/stats';
 import { Tipo } from './Tipos';
 import type { RegionPos } from '../mapa/locaciones/regiones';
 import type { NotaDelMapa } from './mapaDelMundo/notas';
@@ -105,6 +106,10 @@ export type ActorSerializado = {
 	mana?: number,
 	/** Si anda sigiloso (sin el campo, no: SIGA-1 de `specs/archivo/39-sigilo.md`). */
 	sigiloso?: true,
+	/** La stamina actual (sin el campo, llena: STM-5 de `specs/archivo/49-stamina-encumbrance-y-velocidad.md`). */
+	stamina?: number,
+	/** Si corre (sin el campo, no: CORR-1 de la misma spec). */
+	corriendo?: true,
 	/** La montura que está montando, con su estado (sin el campo, ninguna: MONM-8 de `specs/archivo/43-monturas-y-carros.md`). */
 	montando?: ActorSerializado,
 	/** El `idInstancia` de su dueño, si es una montura con dueño (sin el campo, no tiene: MONM-8). */
@@ -244,6 +249,12 @@ export function serializar(actor: Actor): ActorSerializado {
 	}
 	if (actor.sigiloso) {
 		datos.sigiloso = true;
+	}
+	if (actor.stamina !== undefined && staminaDe(actor) < Stats.valor(actor, 'staminaMaxima')) {
+		datos.stamina = staminaDe(actor);
+	}
+	if (actor.corriendo) {
+		datos.corriendo = true;
 	}
 	if (actor.montando) {
 		datos.montando = serializar(actor.montando as Actor);
@@ -388,6 +399,12 @@ export function deserializar(datos: ActorSerializado): Actor {
 	}
 	if (datos.sigiloso) {
 		actor.sigiloso = true;
+	}
+	if (datos.stamina !== undefined) {
+		actor.stamina = datos.stamina;
+	}
+	if (datos.corriendo) {
+		actor.corriendo = true;
 	}
 	if (datos.montando) {
 		actor.montando = deserializar(datos.montando);

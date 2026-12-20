@@ -1,27 +1,42 @@
 import Entidad from './Entidad';
+import { CARGA_MAXIMA, MARGEN_DE_PESO, NivelDeEncumbrance, nivelPorCarga, pesoCargado } from './encumbrance';
 import type Item from './Item';
 import { Stats } from './stats/stats';
 
-/** Un margen para los errores de redondeo de sumar decimales (0.1 + 0.2...). */
-const MARGEN = 1e-9;
+export { pesoCargado };
 
-/** La suma de los pesos de los items que lleva el actor, también los que tiene puestos, en kg (0 si no tiene inventario). */
-export function pesoCargado(actor: Entidad): number {
-	const equipados = Object.values(actor.inventarioComp?.equipo ?? {});
-	return [...(actor.inventarioComp?.items ?? []), ...equipados].reduce((total, item) => total + item.peso, 0);
+/**
+ * Cuántas veces su `pesoMaximo` levanta el actor (spec `specs/archivo/49-stamina-encumbrance-y-velocidad.md`): el jugador, hasta `CARGA_MAXIMA`
+ * (CRG-2), con las penalidades del encumbrance; la IA no carga de más (CRG-3).
+ */
+function cargaMaximaDe(actor: Entidad): number {
+	return actor.flags?.has('JUGADOR') ? CARGA_MAXIMA : 1;
 }
 
-/** Si el actor tiene inventario y le queda lugar para esa cantidad del item (por defecto, toda la pila). */
+/**
+ * El encumbrance del actor (CRG-1): cuánto pasa lo que lleva de su `pesoMaximo`. Siempre `normal` sin inventario o en un mercader: su
+ * mercancía no la lleva encima.
+ */
+export function nivelDeEncumbrance(actor: Entidad): NivelDeEncumbrance {
+	if (!actor.inventarioComp || actor.comercio) return 'normal';
+	return nivelPorCarga(pesoCargado(actor), Stats.valor(actor, 'pesoMaximo'));
+}
+
+/** Si el actor tiene inventario y puede levantar esa cantidad del item (por defecto, toda la pila), aunque quede con encumbrance. */
 export function puedeCargar(actor: Entidad, item: Item, cantidad = item.cantidad): boolean {
-	return !!actor.inventarioComp && pesoCargado(actor) + (item.pesoUnitario * cantidad) <= Stats.valor(actor, 'pesoMaximo') + MARGEN;
+	if (!actor.inventarioComp) return false;
+	return pesoCargado(actor) + (item.pesoUnitario * cantidad) <= (cargaMaximaDe(actor) * Stats.valor(actor, 'pesoMaximo')) + MARGEN_DE_PESO;
 }
 
-/** Cuántas unidades de la pila le entran al actor por peso: de 0 a `cantidad` (todas si no pesa; 0 sin inventario). */
-export function cantidadQuePuedeCargar(actor: Entidad, item: Item): number {
+/**
+ * Cuántas unidades de la pila puede levantar el actor: de 0 a `cantidad` (todas si no pesa; 0 sin inventario). Con `carga`, sin pasar de
+ * esa fracción de su `pesoMaximo` (1: sin encumbrance).
+ */
+export function cantidadQuePuedeCargar(actor: Entidad, item: Item, carga = cargaMaximaDe(actor)): number {
 	if (!actor.inventarioComp) return 0;
 	if (item.pesoUnitario === 0) return item.cantidad;
-	const libre = Stats.valor(actor, 'pesoMaximo') - pesoCargado(actor);
-	return Math.max(0, Math.min(item.cantidad, Math.floor((libre / item.pesoUnitario) + MARGEN)));
+	const libre = (carga * Stats.valor(actor, 'pesoMaximo')) - pesoCargado(actor);
+	return Math.max(0, Math.min(item.cantidad, Math.floor((libre / item.pesoUnitario) + MARGEN_DE_PESO)));
 }
 
 /**

@@ -1,12 +1,14 @@
 import { tipoDeTiempoEn } from '../../mapa/meteorologia/meteorologia';
 import Tile from '../../mapa/Tile';
 import Entidad from '../Entidad';
+import { COSTO_CORRIENDO, RUIDO_AL_CORRER, correEstePaso, descansarSiNoDaMas } from '../correr';
 import { Fuego } from '../fuego/Fuego';
 import { sufrirPeligro } from '../peligros';
 import { hacerRuidoLeve } from '../ruido';
 import { COSTO_SIGILOSO, RUIDO_DE_PASOS, andaSigiloso } from '../sigilo';
 import { RUIDO_DE_CASCOS, carroQueArrastra, haceRuidoDeCascos, motivoParaNoLlevar, multiplicadorDeMovimiento } from '../monturas';
-import { esPeligroso } from '../transitabilidad';
+import { GASTO_POR_PASO, GASTO_POR_PASO_CORRIENDO, GASTO_POR_PASO_NADANDO, gastarStamina } from '../stamina';
+import { esPeligroso, seNada } from '../transitabilidad';
 import { arrastrarCarro } from './Montar';
 
 /**
@@ -18,7 +20,8 @@ import { arrastrarCarro } from './Montar';
  * (`COSTO_SIGILOSO`, SIGA-2 de `specs/archivo/39-sigilo.md`). Los pasos del jugador que no anda sigiloso hacen un ruido leve (SIGR-2).
  * Montado o con un carro (spec `specs/archivo/43-monturas-y-carros.md`): no entra adonde no puede llevarlos (`motivoParaNoLlevar`, MONM-5 y CAR-3),
  * el costo se multiplica por `multiplicadorDeMovimiento` (MONM-4, CAR-4), los pasos suenan más (`RUIDO_DE_CASCOS`) y el carro pasa al
- * tile de donde salió.
+ * tile de donde salió. Corriendo (spec `specs/archivo/49-stamina-encumbrance-y-velocidad.md`, CORR-2), el paso cuesta `COSTO_CORRIENDO`, se oye más lejos
+ * (`RUIDO_AL_CORRER`) y, si lo deja sin stamina, deja de correr. Todo paso a pie gasta stamina (STM-2).
  */
 export default (actor: Entidad, tileOrigen: Tile, tileDestino: Tile): boolean => {
 	if (!tileDestino.estaLibre(actor)) {
@@ -31,6 +34,8 @@ export default (actor: Entidad, tileOrigen: Tile, tileDestino: Tile): boolean =>
 	if (motivoParaNoLlevar(actor, tileDestino)) {
 		return false;
 	}
+	// Antes de moverse: si ya no puede correr (está a oscuras, cargó de más), este paso lo da caminando.
+	const corriendo = correEstePaso(actor);
 	// Solo se vacía el origen si el actor está ahí: si no, se borraría del mapa a otro actor.
 	if (tileOrigen.actor === actor) {
 		tileOrigen.actor = null;
@@ -40,17 +45,36 @@ export default (actor: Entidad, tileOrigen: Tile, tileDestino: Tile): boolean =>
 		const tiempo = tipoDeTiempoEn(tileDestino.posicion);
 		const sigilo = andaSigiloso(actor) ? COSTO_SIGILOSO : 1;
 		const lleva = multiplicadorDeMovimiento(actor, !!carro);
-		actor.aiComp.multiplicadorDeCosto = (tileDestino.terreno?.costoMovimiento ?? 1) * (tiempo?.movimiento ?? 1) * sigilo * lleva;
+		const carrera = corriendo ? COSTO_CORRIENDO : 1;
+		actor.aiComp.multiplicadorDeCosto = (tileDestino.terreno?.costoMovimiento ?? 1) * (tiempo?.movimiento ?? 1) * sigilo * lleva * carrera;
 	}
 	if (carro) {
 		arrastrarCarro(actor, carro, tileOrigen);
 	}
 	if (actor.flags.has('JUGADOR') && !andaSigiloso(actor)) {
-		hacerRuidoLeve(tileDestino, haceRuidoDeCascos(actor, !!carro) ? RUIDO_DE_CASCOS : RUIDO_DE_PASOS, actor);
+		const pasos = corriendo ? RUIDO_AL_CORRER : RUIDO_DE_PASOS;
+		hacerRuidoLeve(tileDestino, haceRuidoDeCascos(actor, !!carro) ? RUIDO_DE_CASCOS : pasos, actor);
 	}
+	cansarse(actor, tileDestino, corriendo);
 	if (tileDestino.quema()) {
 		Fuego.quemar(actor);
 	}
 	sufrirPeligro(actor);
 	return true;
 };
+
+/**
+ * La stamina que gasta el paso (STM-2): la de correr, la de nadar (un pez no se cansa de nadar) o la de caminar, que no corta la
+ * recuperación. Montado, nada: camina la montura.
+ */
+function cansarse(actor: Entidad, tile: Tile, corriendo: boolean): void {
+	if (actor.montando) return;
+	if (corriendo) {
+		gastarStamina(actor, GASTO_POR_PASO_CORRIENDO);
+		descansarSiNoDaMas(actor);
+	} else if (seNada(tile.terreno) && !actor.movimientoComp?.soloPor) {
+		gastarStamina(actor, GASTO_POR_PASO_NADANDO);
+	} else {
+		gastarStamina(actor, GASTO_POR_PASO, { caminando: true });
+	}
+}

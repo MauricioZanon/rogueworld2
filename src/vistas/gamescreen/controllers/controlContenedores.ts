@@ -14,7 +14,7 @@ import Tile from '../../../mapa/Tile';
 import { ItemParaPasar, LugarMostrado, VistaContenedores, useStore } from '../../../store/store';
 import { EventManager } from '../../../utils/event-manager/eventManager';
 import { describirItem } from '../utils/describirItem';
-import { describirStat } from '../utils/describirStat';
+import { explicacionDeLaCarga, nombreDelEncumbrance } from '../utils/describirCarga';
 import { MensajeConsola } from '../utils/MensajeConsola';
 import { NOMBRES_DE_DIRECCIONES } from '../utils/nombresDeDirecciones';
 import { turnoEnVentana } from './turnoEnVentana';
@@ -105,7 +105,8 @@ export function vistaDeContenedores(jugador: Entidad, elegido = 0): VistaContene
 			items: items.map((item, i) => itemParaMostrar(item, i, ...paraGuardar(jugador, tile, item))),
 			peso: redondear(pesoCargado(jugador)),
 			pesoMaximo: Stats.valor(jugador, 'pesoMaximo'),
-			explicacionPeso: describirStat(jugador, 'pesoMaximo'),
+			explicacionPeso: explicacionDeLaCarga(jugador),
+			encumbrance: nombreDelEncumbrance(jugador),
 		},
 	};
 }
@@ -132,7 +133,7 @@ function lugarParaMostrar(jugador: Entidad, tile: Tile): LugarMostrado {
 function paraRecoger(jugador: Entidad, item: Item): [number, string?] {
 	const maximo = cantidadQuePuedeCargar(jugador, item);
 	if (maximo > 0) return [maximo];
-	return [0, `You can't carry more: ${ redondear(pesoCargado(jugador)) }/${ Stats.valor(jugador, 'pesoMaximo') } kg.`];
+	return [0, 'You can\'t carry more.'];
 }
 
 /** Cuántas unidades del item del inventario entran en el lugar y, si ninguna, por qué. */
@@ -209,8 +210,7 @@ export function tomarTodo(): void {
 		if (hacerPasada((jugador) => Acciones.recoger(jugador, item, cuantas, tile))) paso = true;
 	}
 	if (noEntro && vistaAbierta()) {
-		const quedo = paso ? 'The rest doesn\'t fit' : 'Nothing fits';
-		avisar(`${ quedo }: ${ redondear(pesoCargado(player)) }/${ Stats.valor(player, 'pesoMaximo') } kg.`);
+		avisar(paso ? 'You can\'t carry the rest.' : 'You can\'t carry more.');
 	}
 }
 

@@ -7,6 +7,7 @@ import { Efectos } from '../efectos/Efectos';
 import type Entidad from '../Entidad';
 import { Mana } from '../magia/mana';
 import { Necesidades } from '../necesidades/Necesidades';
+import { llenarStamina } from '../stamina';
 import { Atributo, Stats } from '../stats/stats';
 
 /**
@@ -20,13 +21,14 @@ export const ATRIBUTO_MINIMO = 1;
 export const ATRIBUTO_MAXIMO = 30;
 
 /**
- * Lo cura del todo (DBGJ-1): la vida y el maná al máximo, las carencias en 0 (con sus umbrales) y sin los efectos activos.
+ * Lo cura del todo (DBGJ-1): la vida, el maná y la stamina al máximo, las carencias en 0 (con sus umbrales) y sin los efectos activos.
  * Lo que concede el equipo no es un efecto activo: sigue.
  */
 export function curarDelTodo(actor: Entidad): void {
 	const salud = actor.statsComp?.salud;
 	if (salud) salud.actual = Stats.valor(actor, 'saludMaxima');
 	Mana.llenar(actor);
+	llenarStamina(actor);
 	Necesidades.de(actor).forEach(({ id }) => Necesidades.fijar(actor, id, 0));
 	[...Efectos.activos(actor)].forEach(({ id }) => Efectos.quitar(actor, id));
 }

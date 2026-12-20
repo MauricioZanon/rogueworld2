@@ -13,6 +13,7 @@ import { contenedorDe } from '../../../entidades/contenedores';
 import { desarmableDe } from '../../../entidades/construccion/desarmar';
 import { RegistroDeRecetas } from '../../../entidades/crafteo/RegistroDeRecetas';
 import Entidad from '../../../entidades/Entidad';
+import { cambiarCorrer, corre, motivoParaNoCorrer } from '../../../entidades/correr';
 import { andaSigiloso, cambiarSigilo, motivoParaNoAndarSigiloso } from '../../../entidades/sigilo';
 import { esMontura, esSuya, motivoParaNoLlevar } from '../../../entidades/monturas';
 import { esPeligroso, peligroPara, puedePisar, terrenoDañino } from '../../../entidades/transitabilidad';
@@ -143,6 +144,21 @@ export function alternarSigilo(): void {
 		return;
 	}
 	cambiarSigilo(player, !sigiloso);
+}
+
+/**
+ * Empieza o deja de correr (STMI-2 de `specs/archivo/49-stamina-encumbrance-y-velocidad.md`), como `alternarSigilo`: no consume el turno. Si no puede,
+ * la consola dice por qué.
+ */
+export function alternarCorrer(): void {
+	const { player } = useStore.getState();
+	if (!player || EventManager.partidaTerminada()) return;
+	const motivo = corre(player) ? undefined : motivoParaNoCorrer(player);
+	if (motivo) {
+		avisar(motivo);
+		return;
+	}
+	cambiarCorrer(player, !corre(player));
 }
 
 /** Detiene la actividad en curso del jugador (Escape): queda pausada. No consume el turno. */

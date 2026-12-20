@@ -3,6 +3,7 @@ import Mapa from '../../mapa/Mapa';
 import { distanciaEntre } from '../../mapa/Posicion';
 import Tile from '../../mapa/Tile';
 import Acciones from '../acciones/Acciones';
+import { corriendoSiPuede } from '../correr';
 import Entidad from '../Entidad';
 import { esPeligroso } from '../transitabilidad';
 import AIState from './AIState';
@@ -18,7 +19,8 @@ const DIRECCIONES = [NOROESTE, NORTE, NORESTE, OESTE, ESTE, SUDOESTE, SUR, SUDES
  * actores (al que pasan con poca vida, ver `reaccionar`, o un animal asustado) y el de combate de las presas. En su turno:
  * - se cura si lo necesita y tiene con qué;
  * - si ve amenazas, da un paso al tile libre que más lo aleja de la más cercana (sin azar: a igual distancia, el primero
- *   en el orden de las direcciones). Si ningún paso lo aleja, está acorralado: ataca al enemigo adyacente más cercano o,
+ *   en el orden de las direcciones), corriendo mientras no esté agitado (CORR-4 de
+ *   `specs/archivo/49-stamina-encumbrance-y-velocidad.md`). Si ningún paso lo aleja, está acorralado: ataca al enemigo adyacente más cercano o,
  *   si no hay (un ciervo no ataca a quien no lo atacó), espera;
  * - si no ve ninguna, en `flee` y con poca vida se queda quieto (se esconde y regenera); si no, vuelve a `idle`.
  */
@@ -39,7 +41,7 @@ export default class HuirAI implements AIState {
 
 		const paso = pasoDeHuida(entidad, amenazas);
 		if (paso) {
-			return Acciones.bump(entidad, Direcciones.obtenerDireccionDesde(entidad.posicion, paso.posicion));
+			return corriendoSiPuede(entidad, () => Acciones.bump(entidad, Direcciones.obtenerDireccionDesde(entidad.posicion, paso.posicion)));
 		}
 		const adyacente = amenazas.find((otro) => sonEnemigos(entidad, otro) && distanciaEntre(entidad.posicion, otro.posicion) === 1);
 		if (adyacente) {

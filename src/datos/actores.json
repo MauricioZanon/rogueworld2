@@ -729,6 +729,9 @@
 			"simbolo": "s",
 			"colorSimbolo": "#e8e4d4"
 		},
+		"movimientoComp": {
+			"velocidad": 90
+		},
 		"statsComp": {
 			"base": {
 				"STR": 8,
@@ -768,6 +771,9 @@
 		"renderComp": {
 			"simbolo": "z",
 			"colorSimbolo": "#7f9c5a"
+		},
+		"movimientoComp": {
+			"velocidad": 70
 		},
 		"statsComp": {
 			"base": {
@@ -870,6 +876,9 @@
 			"simbolo": "r",
 			"colorSimbolo": "#c8b89a"
 		},
+		"movimientoComp": {
+			"velocidad": 200
+		},
 		"statsComp": {
 			"base": {
 				"STR": 2,
@@ -938,6 +947,7 @@
 		},
 		"movimientoComp": {
 			"tipoMovimiento": "walk",
+			"velocidad": 150,
 			"soloPor": [
 				"AGUA"
 			]
@@ -961,6 +971,9 @@
 		"renderComp": {
 			"simbolo": "d",
 			"colorSimbolo": "#b07a46"
+		},
+		"movimientoComp": {
+			"velocidad": 200
 		},
 		"statsComp": {
 			"base": {
@@ -1000,6 +1013,9 @@
 		"renderComp": {
 			"simbolo": "h",
 			"colorSimbolo": "#a0703c"
+		},
+		"movimientoComp": {
+			"velocidad": 180
 		},
 		"statsComp": {
 			"base": {
@@ -1044,6 +1060,9 @@
 			"simbolo": "h",
 			"colorSimbolo": "#8a7a6a"
 		},
+		"movimientoComp": {
+			"velocidad": 130
+		},
 		"statsComp": {
 			"base": {
 				"STR": 14,
@@ -1077,6 +1096,9 @@
 		"renderComp": {
 			"simbolo": "b",
 			"colorSimbolo": "#7a5c48"
+		},
+		"movimientoComp": {
+			"velocidad": 150
 		},
 		"statsComp": {
 			"base": {
@@ -1130,6 +1152,9 @@
 		"renderComp": {
 			"simbolo": "w",
 			"colorSimbolo": "#9a9a9a"
+		},
+		"movimientoComp": {
+			"velocidad": 160
 		},
 		"statsComp": {
 			"base": {
@@ -1185,6 +1210,9 @@
 		"renderComp": {
 			"simbolo": "B",
 			"colorSimbolo": "#6b4a2f"
+		},
+		"movimientoComp": {
+			"velocidad": 140
 		},
 		"statsComp": {
 			"base": {

@@ -1,6 +1,6 @@
 # Fauna y caza
 
-**Fauna y caza** (spec `specs/archivo/18-fauna-y-caza.md`): los animales (plantilla `animal`: flag `ANIMAL`, facción `animals`, IA `deambular` / `huir`) son el conejo y el ciervo (presas asustadizas, `distanciaDeHuida` 4 y 6), el jabalí (`meleeCombat`: pelea si lo atacan) y, en `predators`, el lobo (`radioDeAviso`: la manada) y el oso.
+**Fauna y caza** (spec `specs/archivo/18-fauna-y-caza.md`): los animales (plantilla `animal`: flag `ANIMAL`, facción `animals`, IA `deambular` / `huir`) son el conejo y el ciervo (presas asustadizas, `distanciaDeHuida` 4 y 6), el jabalí (`meleeCombat`: pelea si lo atacan) y, en `predators`, el lobo (`radioDeAviso`: la manada) y el oso. Casi todos son más rápidos que el jugador (ver Stamina): a un lobo o a un oso no se le escapa a pie.
 
 **Animales de cueva** (`specs/archivo/47-variantes-de-locaciones.md`): el murciélago gigante (nada: cruza el agua; a veces deja sangrando), la rata gigante (avisa a las demás; a veces hiere) y la araña gigante (espera quieta y puede envenenar; lo cura el antídoto), los tres de `predators` y débiles. Ven en la oscuridad. No están en la `fauna` de ningún bioma: los pone la cueva normal (ver Variantes en Locaciones).
 

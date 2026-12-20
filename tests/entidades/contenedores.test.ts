@@ -10,9 +10,10 @@ import {
 } from '../../src/entidades/contenedores';
 import { motivoParaNoCraftear } from '../../src/entidades/crafteo/crafteo';
 import { RegistroDeRecetas } from '../../src/entidades/crafteo/RegistroDeRecetas';
+import { CARGA_MAXIMA } from '../../src/entidades/encumbrance';
 import EntidadFactory from '../../src/entidades/EntidadFactory';
 import { motivoParaNoQuitar } from '../../src/entidades/equipo';
-import { agregarAlInventario, pesoCargado } from '../../src/entidades/inventario';
+import { agregarAlInventario } from '../../src/entidades/inventario';
 import Item from '../../src/entidades/Item';
 import { Stats } from '../../src/entidades/stats/stats';
 import Mapa from '../../src/mapa/Mapa';
@@ -301,7 +302,7 @@ describe('mochilas (MOC-1, MOC-2)', () => {
 
 	test('con la mochila de cuero puesta | el peso máximo sube 15 kg y se recoge lo que antes no entraba', () => {
 		const antes = Stats.valor(jugador, 'pesoMaximo');
-		const troncos = tile(10, 11).agregarItem(crear('log', Math.floor(antes / 5) + 2));
+		const troncos = tile(10, 11).agregarItem(crear('log', Math.floor((CARGA_MAXIMA * antes) / 5) + 2));
 		expect(Acciones.recoger(jugador, troncos, troncos.cantidad, tile(10, 11))).toBe(false);
 
 		expect(enSuTurno((actor) => Acciones.equipar(actor, darle('leather_backpack')))).toBe(true);
@@ -313,10 +314,10 @@ describe('mochilas (MOC-1, MOC-2)', () => {
 	test('cargando más de lo que podría sin ella | no se la quita, y lo dice; soltando algo, sí', () => {
 		Acciones.equipar(jugador, darle('leather_backpack'));
 		const maximoSin = Stats.valor(jugador, 'pesoMaximo') - 15;
-		const troncos = darle('log', Math.floor(maximoSin / 5) + 1);
+		const troncos = darle('log', Math.floor((CARGA_MAXIMA * maximoSin) / 5) + 1);
 
 		const motivo = motivoParaNoQuitar(jugador, 'espalda');
-		expect(motivo).toBe(`You'd be carrying too much without the leather backpack: ${ Math.round(pesoCargado(jugador) * 10) / 10 }/${ maximoSin } kg.`);
+		expect(motivo).toBe('You\'d be carrying too much without the leather backpack.');
 		expect(enSuTurno((actor) => Acciones.desequipar(actor, 'espalda'))).toBe(false);
 		expect(jugador.inventarioComp.equipo.espalda?.id).toBe('leather_backpack');
 
@@ -327,7 +328,7 @@ describe('mochilas (MOC-1, MOC-2)', () => {
 
 	test('cambiarla por la bolsa, que da menos, cargando de más | no se puede', () => {
 		Acciones.equipar(jugador, darle('leather_backpack'));
-		darle('log', Math.floor((Stats.valor(jugador, 'pesoMaximo') - 15) / 5) + 1);
+		darle('log', Math.floor((CARGA_MAXIMA * (Stats.valor(jugador, 'pesoMaximo') - 10)) / 5) + 1);
 		const bolsa = darle('fiber_sack');
 
 		expect(enSuTurno((actor) => Acciones.equipar(actor, bolsa))).toBe(false);

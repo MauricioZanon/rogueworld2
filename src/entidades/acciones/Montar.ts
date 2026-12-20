@@ -11,6 +11,7 @@ import {
 	FUENTE_MONTURA, carroDe, carroQueArrastra, lugarLibreAlLado, lugarParaDesmontar, motivoParaDesmontar, motivoParaEngancharCarro, motivoParaMontar,
 	motivoParaSoltarCarro, nombreDe
 } from '../monturas';
+import { cambiarCorrer } from '../correr';
 import { cambiarSigilo } from '../sigilo';
 import { Stats } from '../stats/stats';
 import type { IdEntidad } from '../../types/types';
@@ -22,7 +23,7 @@ import type { IdEntidad } from '../../types/types';
 
 /**
  * Monta la montura del tile de al lado (MONM-2): la saca del mapa y de la cola de turnos, pasa el actor a su tile, la guarda en
- * `actor.montando`, le suma su `carga` al peso máximo y deja de andar sigiloso. Emite `montura`.
+ * `actor.montando`, le suma su `carga` al peso máximo y deja de andar sigiloso y de correr. Emite `montura`.
  */
 export function montar(actor: Entidad, tile: Tile): boolean {
 	const montura = tile.actor;
@@ -37,6 +38,7 @@ export function montar(actor: Entidad, tile: Tile): boolean {
 		fuente: FUENTE_MONTURA, nombre: nombreDe(montura), stat: 'pesoMaximo', tipo: 'suma', valor: montura.montura.carga,
 	});
 	cambiarSigilo(actor, false);
+	cambiarCorrer(actor, false);
 	actualizarVision(actor);
 	Eventos.emitir('montura', { actor, montura, monta: true });
 	return true;

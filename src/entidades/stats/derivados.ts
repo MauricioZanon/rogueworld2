@@ -1,4 +1,5 @@
 import type Entidad from '../Entidad';
+import { itemsQueEstorban } from '../estorbo';
 import { Atributo, StatDerivado } from './tipos';
 
 /** Cuánta vida máxima da cada punto de `CON`. */
@@ -10,7 +11,7 @@ export const CRITICO_BASE = 5;
 /** El aprendizaje, en %, con `INT` 10. Cada punto de `INT` suma (o resta) `APRENDIZAJE_POR_INT` %. */
 export const APRENDIZAJE_BASE = 100;
 export const APRENDIZAJE_POR_INT = 5;
-/** La velocidad de todos los actores: una acción cuesta ≈ 1 segundo por `VELOCIDAD_BASE / velocidad`. */
+/** La velocidad de un actor sin `movimientoComp.velocidad`: una acción cuesta ≈ 1 segundo por `VELOCIDAD_BASE / velocidad`. */
 export const VELOCIDAD_BASE = 100;
 /** El ritmo de recolección, en %, sin práctica: el tiempo de los datos (con la herramienta del nivel pedido). */
 export const RITMO_DE_RECOLECCION_BASE = 100;
@@ -31,6 +32,13 @@ export const REGENERACION_DE_MANA_POR_WIS = 0.2;
 /** La chance de lanzar un hechizo con `INT` 10, antes de su dificultad, en %. Cada punto de `INT` suma (o resta) `LANZAR_HECHIZOS_POR_INT` %. */
 export const LANZAR_HECHIZOS_BASE = 70;
 export const LANZAR_HECHIZOS_POR_INT = 5;
+
+/** Cuánta stamina máxima da cada punto de `CON` y de `STR` (50 con 10 y 10). */
+export const STAMINA_POR_CON = 3;
+export const STAMINA_POR_STR = 2;
+/** La stamina que se recupera por segundo con `CON` 0, y cada cuántos puntos de `CON` se suma 1. */
+export const RECUPERACION_DE_STAMINA_BASE = 1;
+export const CON_POR_PUNTO_DE_RECUPERACION = 5;
 
 type BaseDerivada ={ valor: number, descripcion: string };
 
@@ -58,7 +66,11 @@ export const DERIVADOS: Record<StatDerivado, Derivado> = {
 		minimo: 0,
 	},
 	velocidad: {
-		base: () => ({ valor: VELOCIDAD_BASE, descripcion: `base ${ VELOCIDAD_BASE }` }),
+		// La de su especie (spec `specs/archivo/49-stamina-encumbrance-y-velocidad.md`, VEL-1).
+		base: (entidad) => {
+			const velocidad = entidad.movimientoComp?.velocidad ?? VELOCIDAD_BASE;
+			return { valor: velocidad, descripcion: `base ${ velocidad }` };
+		},
 		minimo: 10,
 	},
 	rangoVision: {
@@ -194,6 +206,38 @@ export const DERIVADOS: Record<StatDerivado, Derivado> = {
 		base: (_entidad, atributo) => {
 			const wis = atributo('WIS');
 			return { valor: wis, descripcion: `WIS ${ wis }` };
+		},
+		minimo: 0,
+	},
+	// La stamina (spec `specs/archivo/49-stamina-encumbrance-y-velocidad.md`, STM-1; ver `entidades/stamina.ts`): la máxima y lo que se recupera
+	// por segundo de juego.
+	staminaMaxima: {
+		base: (_entidad, atributo) => {
+			const con = atributo('CON');
+			const str = atributo('STR');
+			return { valor: (STAMINA_POR_CON * con) + (STAMINA_POR_STR * str), descripcion: `${ STAMINA_POR_CON } × CON ${ con } + ${ STAMINA_POR_STR } × STR ${ str }` };
+		},
+		// 0, en quien no tiene atributos: no se cansa.
+		minimo: 0,
+	},
+	recuperacionDeStamina: {
+		base: (_entidad, atributo) => {
+			const con = atributo('CON');
+			return {
+				valor: RECUPERACION_DE_STAMINA_BASE + Math.floor(con / CON_POR_PUNTO_DE_RECUPERACION),
+				descripcion: `${ RECUPERACION_DE_STAMINA_BASE } + CON ${ con } / ${ CON_POR_PUNTO_DE_RECUPERACION }`,
+			};
+		},
+		minimo: 1,
+	},
+	// Lo que estorba la armadura puesta (ESB-2; ver `entidades/estorbo.ts`).
+	estorbo: {
+		base: (entidad) => {
+			const items = itemsQueEstorban(entidad);
+			return {
+				valor: items.reduce((total, item) => total + item.armaduraComp.estorbo, 0),
+				descripcion: items.map((item) => `${ item.nombreComp.nombre } ${ item.armaduraComp.estorbo }`).join(' + ') || 'base 0',
+			};
 		},
 		minimo: 0,
 	},

@@ -233,7 +233,7 @@ describe('la ventana de equipo (EQI-1, EQI-2)', () => {
 
 describe('la comparación con lo equipado (EQI-4)', () => {
 
-	test('al resaltar la cota de malla | se ve qué cambia: la armadura y la esquiva', () => {
+	test('al resaltar la cota de malla | se ve qué cambia: la armadura, la esquiva y el estorbo', () => {
 		darle('chain_mail');
 		renderizar();
 		teclear('e');
@@ -242,7 +242,9 @@ describe('la comparación con lo equipado (EQI-4)', () => {
 		resaltarConFlechas(screen.getByRole('option', { name: /chain mail/ }));
 
 		expect(ventanaEquipo()).toHaveTextContent('Armor 2 (now 0)');
-		expect(ventanaEquipo()).toHaveTextContent('Dodge 9 (now 10)');
+		expect(ventanaEquipo()).toHaveTextContent('Dodge 6 (now 10)');
+		// ESB-4 de `specs/archivo/49-stamina-encumbrance-y-velocidad.md`.
+		expect(ventanaEquipo()).toHaveTextContent('Bulk 4 (now 0)');
 		expect(ventanaEquipo()).not.toHaveTextContent(/Accuracy/);
 	});
 
