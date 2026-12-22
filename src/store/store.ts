@@ -234,6 +234,8 @@ export type VentanaAbierta =
 	/** Los hechizos que el jugador puede lanzar (HEZI-3 de `specs/archivo/34-mana-y-hechizos.md`): lee al jugador al dibujarse. */
 	| { tipo: 'hechizos' }
 	| { tipo: 'descansar' }
+	/** Cuánto esperar (PLW-2 de `specs/archivo/52-partidas-largas.md`). */
+	| { tipo: 'esperar' }
 	| { tipo: 'equipo' }
 	| { tipo: 'personaje' }
 	/** El mapa del mundo (MAPI-1 de `specs/archivo/33-mapa-del-mundo.md`): lee al jugador al abrirse. */

@@ -67,6 +67,8 @@ beforeEach(() => {
 	RNG.setSemilla('dormir');
 	Mapa.reiniciar();
 	EventManager.reiniciar();
+	// Estos tests miden las actividades de a un paso: los pasos grandes están en `pasosGrandes.test.ts`.
+	EventManager.usarPasosGrandes(false);
 	Eventos.reiniciar();
 	Tiempo.reiniciar();
 	interrumpidas = [];

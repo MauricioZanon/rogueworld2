@@ -74,4 +74,5 @@ export const DORMIR: DefinicionDeActividad = {
 	},
 	sinVista: true,
 	aceleracion: ACELERACION_AL_DORMIR,
+	larga: true,
 };

@@ -1,5 +1,6 @@
 import { DatosVision } from '../../datos/esquemas/componentes';
 import Tile from '../../mapa/Tile';
+import type { MemoriaDeTiles, ResumenDeMemoria } from '../vision/memoria';
 
 /** El rango viene de los datos; el resto es estado de la partida, que no está hasta que se calcula el FOV. */
 export type VisionComp = DatosVision & {
@@ -27,6 +28,13 @@ export type VisionComp = DatosVision & {
 	/**
 	 * Los tiles que se vieron alguna vez, con el símbolo que tenían la última vez que se vieron (el item de arriba, la
 	 * feature o el terreno; nunca actores). Si un tile cambia mientras no se ve, se sigue recordando como era. La crea `calcularFOV`.
+	 * Es por posición (`MemoriaDeTiles`): no depende de que el chunk esté cargado (spec `specs/archivo/52-partidas-largas.md`, PLE-1).
 	 */
-	memoria?: Map<Tile, string>,
+	memoria?: MemoriaDeTiles,
+
+	/**
+	 * Los chunks explorados de los que ya no recuerda cada tile (PLE-2): los que no vio en `DIAS_PARA_RESUMIR_MEMORIA` días,
+	 * y las locaciones que visitó en ellos. Sin el campo, ninguno.
+	 */
+	resumen?: ResumenDeMemoria,
 };

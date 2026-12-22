@@ -6,6 +6,7 @@ module.exports = {
 	roots: ['<rootDir>/tests'],
 	setupFilesAfterEnv: ['<rootDir>/tests/setupTests.ts'],
 	clearMocks: true,
-	// Las curvas de balance van en su propio proyecto (`jest.balance.config.js`, `npm run test:balance`): tardan más.
-	testPathIgnorePatterns: ['/node_modules/', '/tests/balance/curvas\\.test\\.ts$'],
+	// Las curvas de balance y los presupuestos de una partida larga van en su propio proyecto (`jest.balance.config.js`,
+	// `npm run test:balance`): tardan más.
+	testPathIgnorePatterns: ['/node_modules/', '/tests/balance/curvas\\.test\\.ts$', '/tests/rendimiento/'],
 };

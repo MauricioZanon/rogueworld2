@@ -95,6 +95,8 @@ beforeEach(() => {
 	Tiempo.reiniciar();
 	Eventos.reiniciar();
 	EventManager.reiniciar();
+	// Estos tests miden las actividades de a un paso: los pasos grandes están en `pasosGrandes.test.ts`.
+	EventManager.usarPasosGrandes(false);
 	for (let x = 0; x <= 20; x++) {
 		for (let y = 0; y <= 20; y++) {
 			poner(x, y, 'dirt_floor');

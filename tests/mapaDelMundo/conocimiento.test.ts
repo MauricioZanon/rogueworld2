@@ -11,6 +11,7 @@ import Mapa from '../../src/mapa/Mapa';
 import { obtenerGlobal, obtenerLocal } from '../../src/mapa/Posicion';
 import { EventManager } from '../../src/utils/event-manager/eventManager';
 import RNG from '../../src/utils/RNG/RNG';
+import { MemoriaDeTiles } from '../../src/entidades/vision/memoria';
 
 /** Lo que el jugador conoce del mundo y sus notas (spec `specs/archivo/33-mapa-del-mundo.md`, puntos 2 y 3). */
 
@@ -35,7 +36,7 @@ beforeEach(() => {
 	Mapa.reiniciar();
 	EventManager.reiniciar();
 	jugador = EntidadFactory.crearEntidad('player');
-	jugador.visionComp.memoria = new Map();
+	jugador.visionComp.memoria = new MemoriaDeTiles();
 });
 
 describe('los chunks explorados (MAPC-1)', () => {

@@ -3,11 +3,13 @@ import Actor from '../../entidades/Actor';
 import { ContadorDeInstancias } from '../../entidades/contadorDeInstancias';
 import { Fuego, FuegosGuardados } from '../../entidades/fuego/Fuego';
 import { RANURAS } from '../../entidades/ranuras';
+import Definiciones from '../../entidades/Definiciones';
 import { ActorSerializado, deserializar, serializar } from '../../entidades/serializacion';
+import { MemoriaDeTiles } from '../../entidades/vision/memoria';
 import { TAMAÑO_CHUNK } from '../../mapa/Chunk';
 import { descubrirLaVariante, poblarMundo } from '../../mapa/locaciones/locaciones';
 import Mapa from '../../mapa/Mapa';
-import { ChunkPos } from '../../mapa/Posicion';
+import { ChunkPos, PosicionLocal } from '../../mapa/Posicion';
 import { RegistroDeFauna } from '../../mapa/registroDeFauna';
 import { RegionesConstruidas } from '../../mapa/regionesConstruidas';
 import { ChunkSerializado, restaurarChunks, serializarChunks } from '../../mapa/serializacionMapa';
@@ -17,14 +19,24 @@ import RNG, { EstadoDelRNG } from '../RNG/RNG';
 import { Tiempo } from '../tiempo/Tiempo';
 import { MODOS_DE_PARTIDA, ModoDePartida, obtenerModo, usarModo } from './modo';
 import { reiniciarEstadoDePartida } from './reiniciarPartida';
+import { resumirMemoria } from '../../entidades/mapaDelMundo/conocimiento';
 
 /**
  * Capturar y restaurar la partida en memoria (parte 1 de `specs/archivo/08-guardar-y-cargar.md`). Dónde se guarda el texto es
  * cosa de `almacen.ts`; cuándo, de `Partida.ts`.
  */
 
-/** Cambia si lo guardado deja de ser compatible: lo guardado con otra versión no se carga (EST-7). */
-export const VERSION_DEL_GUARDADO = 5;
+/**
+ * Cambia si lo guardado deja de ser compatible: lo guardado con otra versión no se carga (EST-7), salvo las que se
+ * convierten (`migrarDe5`).
+ */
+export const VERSION_DEL_GUARDADO = 6;
+
+/**
+ * Lo más que puede pesar el guardado comprimido (`partida.json.gz`) de una partida larga, con 2 000 chunks explorados (PLP-2 de
+ * `specs/archivo/52-partidas-largas.md`): lo verifica `tests/rendimiento/partidaLarga.test.ts`.
+ */
+export const TAMAÑO_MAXIMO_DEL_GUARDADO = 5 * 1024 * 1024;
 
 /** La partida como datos planos (EST-1). */
 export type PartidaGuardada = {
@@ -40,7 +52,7 @@ export type PartidaGuardada = {
 	siguienteId: number,
 	/** `EventManager.obtenerActores()`: los activos en el orden de la cola y después los dormidos, por chunk. */
 	actores: ActorSerializado[],
-	/** Las diferencias de los chunks modificados con lo que genera la semilla. */
+	/** Las diferencias de los chunks modificados con lo que genera la semilla: los descargados y los cargados (PLD-5). */
 	chunks: ChunkSerializado[],
 	/** Los fuegos que arden (sus features están en `chunks`) y el tiempo desde su último pulso, si hay alguno. */
 	fuego?: FuegosGuardados,
@@ -119,12 +131,43 @@ export function capturarPartida(): PartidaGuardada {
 }
 
 /**
- * Valida los datos (EST-7) sin cambiar nada: devuelve la partida, o lanza un error que dice qué falla. Sirve para
- * saber si se puede cargar sin cargarla (el menú).
+ * Convierte una partida de la versión 5 (antes de `specs/archivo/52-partidas-largas.md`) a la 6: la memoria del FOV de cada actor pasa
+ * de una lista de tiles a una por chunk, vista en el momento en que se guardó. Lo demás no cambió. No modifica los datos
+ * recibidos. Lo que no tiene la forma de la versión 5 lo deja como está: lo rechaza la validación.
+ */
+export function migrarDe5(datos: Record<string, unknown>): Record<string, unknown> {
+	const { actores, transcurrido } = datos;
+	if (!Array.isArray(actores)) return { ...datos, version: VERSION_DEL_GUARDADO };
+	const momento = typeof transcurrido === 'number' ? transcurrido : 0;
+	return {
+		...datos,
+		version: VERSION_DEL_GUARDADO,
+		actores: actores.map((actor: Record<string, unknown>) => {
+			if (!Array.isArray(actor?.memoria)) return actor;
+			const memoria = new MemoriaDeTiles();
+			for (const recordado of actor.memoria as unknown[]) {
+				if (!Array.isArray(recordado) || typeof recordado[1] !== 'string' || !esPosicion(recordado[0])) continue;
+				memoria.set(recordado[0], recordado[1], momento);
+			}
+			return { ...actor, memoria: memoria.serializar() };
+		}),
+	};
+}
+
+function esPosicion(valor: unknown): valor is PosicionLocal {
+	return esquemaPosicion.safeParse(valor).success;
+}
+
+/**
+ * Valida los datos (EST-7) sin cambiar nada: devuelve la partida, o lanza un error que dice qué falla. Una partida de una
+ * versión que se convierte (`migrarDe5`) la devuelve convertida. Sirve para saber si se puede cargar sin cargarla (el menú).
  */
 export function validarPartida(datos: unknown): PartidaGuardada {
 	if (typeof datos !== 'object' || datos === null || Array.isArray(datos)) {
 		throw new Error('The saved game data is not in the expected format');
+	}
+	if ((datos as { version?: unknown }).version === 5) {
+		datos = migrarDe5(datos as Record<string, unknown>);
 	}
 	const { version } = datos as { version?: unknown };
 	if (version !== VERSION_DEL_GUARDADO) {
@@ -156,18 +199,21 @@ export function restaurarPartida(datos: unknown): Actor {
 		partida.fauna?.forEach((chunk) => RegistroDeFauna.marcar(chunk));
 		// Lo mismo con las locaciones: lo que construyeron está en los chunks.
 		partida.locaciones?.forEach((region) => RegionesConstruidas.marcar(region, region.variante));
-		const actores = partida.actores.map(ubicarActor);
+		const cerca = chunkDelJugador(partida.actores);
+		const actores = partida.actores.map((datosActor) => ubicarActor(datosActor, cerca));
 		const jugador = actores.find((actor) => actor.flags.has('JUGADOR'));
 		if (!jugador) {
 			throw new Error('The saved game has no player');
 		}
 		EventManager.restaurar(actores, partida.turnoActual);
 		EventManager.usarPoblador(poblarMundo);
+		EventManager.usarAlCambiarDeZona(resumirMemoria);
 		Tiempo.fijarTranscurrido(partida.transcurrido);
 		// `deserializar` reservó los ids que reconstruyó; el guardado puede tener uno mayor.
 		ContadorDeInstancias.fijarSiguiente(Math.max(partida.siguienteId, ContadorDeInstancias.obtenerSiguiente()));
 		usarModo(partida.modo);
-		calcularFOV(jugador);
+		// Sin recordar: la memoria está guardada, y recordar ahora cambiaría cuándo se vio cada chunk.
+		calcularFOV(jugador, { recordar: false });
 		// El poblador no corre al cargar: un guardado de antes de las variantes, con el jugador ya adentro de la cueva.
 		descubrirLaVariante(jugador);
 		// Al final: nada de lo anterior puede mover la secuencia.
@@ -179,13 +225,32 @@ export function restaurarPartida(datos: unknown): Actor {
 	}
 }
 
-/** Reconstruye al actor y lo pone en su tile (que le asigna la posición). */
-function ubicarActor(datos: ActorSerializado): Actor {
+/** El chunk del jugador guardado, o `null` si no hay. */
+function chunkDelJugador(actores: ActorSerializado[]): ChunkPos | null {
+	const jugador = actores.find((datos) => Definiciones.existe(datos.definicion) && Definiciones.obtener(datos.definicion).flags.has('JUGADOR'));
+	return jugador?.posicion ? { cx: jugador.posicion.cx, cy: jugador.posicion.cy, cz: jugador.posicion.cz } : null;
+}
+
+/**
+ * Reconstruye al actor y lo pone en su tile (que le asigna la posición). Los que están a `Mapa.RADIO_DE_CARGA` chunks del
+ * jugador o menos, en su nivel (los activos y los que pueden despertar), cargan su chunk; los demás quedan anotados para
+ * cuando se genere (PLD-5 de `specs/archivo/52-partidas-largas.md`): cargar no genera los chunks de todos los dormidos.
+ */
+function ubicarActor(datos: ActorSerializado, cerca: ChunkPos | null): Actor {
 	const actor = deserializar(datos);
-	const tile = Mapa.obtenerTile(datos.posicion);
-	if (tile.actor) {
-		throw new Error(`No se puede reconstruir el actor ${ datos.idInstancia }: su tile ya tiene al actor ${ (tile.actor as Actor).idInstancia }`);
+	const { posicion } = datos;
+	const enRadio = !cerca || (posicion.cz === cerca.cz
+		&& Math.max(Math.abs(posicion.cx - cerca.cx), Math.abs(posicion.cy - cerca.cy)) <= Mapa.RADIO_DE_CARGA);
+	try {
+		if (enRadio) {
+			const tile = Mapa.obtenerTile(posicion);
+			if (tile.actor) throw new Error(`su tile ya tiene al actor ${ (tile.actor as Actor).idInstancia }`);
+			tile.actor = actor;
+		} else {
+			Mapa.ubicarSinCargar(actor, posicion);
+		}
+	} catch (error) {
+		throw new Error(`No se puede reconstruir el actor ${ datos.idInstancia }: ${ (error as Error).message }`);
 	}
-	tile.actor = actor;
 	return actor;
 }

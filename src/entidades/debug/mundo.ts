@@ -16,6 +16,7 @@ import { IdEntidad } from '../../types/types';
 import type Entidad from '../Entidad';
 import EntidadFactory from '../EntidadFactory';
 import { terrenoDañino } from '../transitabilidad';
+import { MemoriaDeTiles } from '../vision/memoria';
 
 /**
  * El mundo y el reloj desde el menú de debug (punto 4 de `specs/archivo/menu-de-debug.md`): mover al jugador a cualquier lado,
@@ -110,7 +111,7 @@ export function irALaLocacion(actor: Entidad, locacion: Locacion, variante?: str
 export function revelarMapa(actor: Entidad): void {
 	const vision = actor.visionComp;
 	if (!vision || !actor.posicion) return;
-	vision.memoria ??= new Map();
+	vision.memoria ??= new MemoriaDeTiles();
 	const { cx, cy, cz } = actor.posicion;
 	for (let dx = -RADIO_DE_REVELAR; dx <= RADIO_DE_REVELAR; dx++) {
 		for (let dy = -RADIO_DE_REVELAR; dy <= RADIO_DE_REVELAR; dy++) {

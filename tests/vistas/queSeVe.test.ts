@@ -1,6 +1,7 @@
 import { VisionComp } from '../../src/entidades/componentes/VisionComp';
 import Tile from '../../src/mapa/Tile';
 import { queSeVe } from '../../src/vistas/gamescreen/utils/queSeVe';
+import { MemoriaDeTiles } from '../../src/entidades/vision/memoria';
 
 function nuevoTile(tx: number): Tile {
 	return new Tile({ cx: 0, cy: 0, cz: 0, tx, ty: 0 });
@@ -13,7 +14,7 @@ describe('queSeVe', () => {
 	const desconocido = nuevoTile(3);
 	const vision: VisionComp = { rango: 9 };
 	vision.tilesVisibles = new Set([visible]);
-	vision.memoria = new Map([[visible, '.'], [recordado, '#']]);
+	vision.memoria = new MemoriaDeTiles([[visible, '.'], [recordado, '#']]);
 
 	test('tile visible | se dibuja como es', () => {
 		expect(queSeVe(visible, vision)).toEqual({ tipo: 'visible' });

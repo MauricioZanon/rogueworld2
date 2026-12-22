@@ -59,6 +59,8 @@ beforeEach(() => {
 	RNG.setSemilla('actividades');
 	Mapa.reiniciar();
 	EventManager.reiniciar();
+	// Estos tests miden los pasos de a uno (de a un segundo): los pasos grandes están en `pasosGrandes.test.ts`.
+	EventManager.usarPasosGrandes(false);
 	Eventos.reiniciar();
 	Tiempo.reiniciar();
 	terminadas = [];

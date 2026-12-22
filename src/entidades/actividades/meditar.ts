@@ -24,6 +24,7 @@ function motivo(actor: Entidad, { origen, recurso }: OpcionesDeActividad): strin
 
 export const MEDITAR: DefinicionDeActividad = {
 	id: 'meditar',
+	larga: true,
 	verbo: 'meditate',
 	gerundio: 'Meditating',
 	nombresDe: ({ recurso }) => {

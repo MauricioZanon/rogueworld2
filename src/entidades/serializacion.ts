@@ -1,5 +1,7 @@
 import Mapa from '../mapa/Mapa';
-import { PosicionLocal } from '../mapa/Posicion';
+import { PosicionLocal, toString } from '../mapa/Posicion';
+import { claveDeRegion, type RegionPos } from '../mapa/locaciones/regiones';
+import { ChunkRecordado, ChunkResumido, MemoriaDeTiles } from './vision/memoria';
 import { Actividad, Actividades } from './actividades/Actividades';
 import Actor from './Actor';
 import AIComp from './componentes/AIComp';
@@ -20,7 +22,6 @@ import { RegistroDeNecesidades } from './necesidades/RegistroDeNecesidades';
 import { RegistroDeSkills } from './skills/RegistroDeSkills';
 import { Atributo, Modificador, Stats } from './stats/stats';
 import { Tipo } from './Tipos';
-import type { RegionPos } from '../mapa/locaciones/regiones';
 import type { NotaDelMapa } from './mapaDelMundo/notas';
 import { CATEGORIAS_DE_LA_ENCICLOPEDIA, CategoriaDeLaEnciclopedia, enciclopediaVacia } from './enciclopedia/conocimiento';
 
@@ -56,8 +57,10 @@ export type ActorSerializado = {
 	},
 	/** Las posiciones de los tiles del camino que está siguiendo. */
 	camino?: PosicionLocal[],
-	/** La memoria del FOV: la posición de cada tile recordado y su símbolo. */
-	memoria?: [PosicionLocal, string][],
+	/** La memoria del FOV, por chunk: cuándo lo vio y el símbolo de cada tile (PLE-4 de `specs/archivo/52-partidas-largas.md`). */
+	memoria?: ChunkRecordado[],
+	/** Los chunks de la memoria resumida y las locaciones visitadas en ellos (sin el campo, ninguno: PLE-4). */
+	resumen?: { chunks: ChunkResumido[], visitadas: { rx: number, ry: number }[] },
 	colorFondo?: string,
 	/** Los items del inventario, en orden. */
 	inventario?: ItemSerializado[],
@@ -200,7 +203,14 @@ export function serializar(actor: Actor): ActorSerializado {
 		datos.camino = actor.movimientoComp.path.map((tile) => ({ ...tile.posicion }));
 	}
 	if (actor.visionComp?.memoria) {
-		datos.memoria = [...actor.visionComp.memoria].map(([tile, simbolo]) => [{ ...tile.posicion }, simbolo]);
+		datos.memoria = actor.visionComp.memoria.serializar();
+	}
+	const resumen = actor.visionComp?.resumen;
+	if (resumen && (resumen.chunks.size || resumen.visitadas.size)) {
+		datos.resumen = {
+			chunks: [...resumen.chunks.values()].map((chunk) => ({ ...chunk })),
+			visitadas: [...resumen.visitadas.values()].map((region) => ({ ...region })),
+		};
 	}
 	if (actor.colorFondoPropio) {
 		datos.colorFondo = actor.colorFondoPropio;
@@ -286,8 +296,8 @@ export function serializar(actor: Actor): ActorSerializado {
 
 /**
  * Reconstruye un actor guardado con `serializar`, con los datos actuales de su definición. No lo ubica en el mapa ni
- * lo agrega a la cola de turnos: de eso se encarga quien carga la partida. Los tiles del camino y de la memoria se
- * buscan en el `Mapa` (se generan si hace falta). Lanza un error si la definición del actor o de uno de sus items ya
+ * lo agrega a la cola de turnos: de eso se encarga quien carga la partida. Los tiles del camino se buscan en el `Mapa`
+ * (se generan si hace falta); la memoria es por posición. Lanza un error si la definición del actor o de uno de sus items ya
  * no existe. Reserva los ids de instancia del actor y de sus items.
  */
 export function deserializar(datos: ActorSerializado): Actor {
@@ -329,7 +339,14 @@ export function deserializar(datos: ActorSerializado): Actor {
 		actor.movimientoComp.path = datos.camino.map((posicion) => Mapa.obtenerTile(posicion));
 	}
 	if (datos.memoria && actor.visionComp) {
-		actor.visionComp.memoria = new Map(datos.memoria.map(([posicion, simbolo]) => [Mapa.obtenerTile(posicion), simbolo]));
+		// Por posición: cargar no genera los chunks que recuerda (PLE-1 de `specs/archivo/52-partidas-largas.md`).
+		actor.visionComp.memoria = MemoriaDeTiles.deserializar(datos.memoria);
+	}
+	if (datos.resumen && actor.visionComp) {
+		actor.visionComp.resumen = {
+			chunks: new Map(datos.resumen.chunks.map((chunk) => [toString(chunk), { ...chunk }])),
+			visitadas: new Map(datos.resumen.visitadas.map((region) => [claveDeRegion(region), { ...region }])),
+		};
 	}
 	if (datos.modificadores) {
 		actor.modificadores = datos.modificadores.map((modificador) => ({ ...modificador }));

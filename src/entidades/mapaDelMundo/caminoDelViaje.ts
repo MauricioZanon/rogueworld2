@@ -7,7 +7,7 @@ import { Tiempo } from '../../utils/tiempo/Tiempo';
 import { atravesarPara } from '../acciones/atravesar';
 import type Entidad from '../Entidad';
 import { motivoParaNoLlevar } from '../monturas';
-import { esPeligroso, puedePisar, terrenoDañino } from '../transitabilidad';
+import { dañaElTerreno, esPeligroso, puedePisar, terrenoDañino } from '../transitabilidad';
 import { estaDescubierto } from './descubiertos';
 
 /**
@@ -17,7 +17,8 @@ import { estaDescubierto } from './descubiertos';
  *
  * El camino pasa por lo que el actor recuerda y, en los chunks descubiertos de la superficie (`descubiertos.ts`), por
  * lo que no vio, que supone transitable: no revela el terreno que no vio, y la actividad lo vuelve a calcular cuando ve
- * que algo lo corta. Trabaja con posiciones: no genera chunks.
+ * que algo lo corta. Trabaja con posiciones: no genera chunks. Lo que recuerda de un chunk descargado lo mira por su terreno
+ * (`Mapa.terrenoSinCargar`, PLD-4 de `specs/archivo/52-partidas-largas.md`): lo supone transitable si lo puede pisar sin dañarse.
  */
 
 /** Hasta cuántos tiles revisa el camino de un viaje: los recordados alcanzan para varios chunks con rodeos. */
@@ -29,12 +30,25 @@ export const OTRO_NIVEL = 'That\'s on another level.';
 export const SIN_LUGAR = 'You haven\'t seen anywhere to stand there.';
 export const SIN_CAMINO = 'You don\'t know a way there.';
 
-/** El tile de la posición, si el actor lo recuerda (sin generar su chunk); si no, `null`. */
+/** Si el actor recuerda la posición, esté o no cargado su chunk. */
+export function recuerda(actor: Entidad, posicion: PosicionLocal): boolean {
+	return !!actor.visionComp?.memoria?.has(posicion);
+}
+
+/** El tile de la posición, si el actor lo recuerda y su chunk está cargado (sin generarlo); si no, `null`. */
 export function tileRecordado(actor: Entidad, posicion: PosicionLocal): Tile | null {
-	const memoria = actor.visionComp?.memoria;
-	if (!memoria?.size || !Mapa.existeChunk(posicion)) return null;
-	const tile = Mapa.obtenerTile(posicion);
-	return memoria.has(tile) ? tile : null;
+	if (!recuerda(actor, posicion) || !Mapa.existeChunk(posicion)) return null;
+	return Mapa.obtenerTile(posicion);
+}
+
+/**
+ * Si el actor puede viajar por la posición que recuerda: por su tile (`seViajaPor`) si el chunk está cargado y, si no, por
+ * su terreno (PLD-4): lo pisa y no lo daña.
+ */
+export function seViajaPorLaPosicion(actor: Entidad, posicion: PosicionLocal): boolean {
+	if (Mapa.existeChunk(posicion)) return seViajaPor(actor, Mapa.obtenerTile(posicion));
+	const terreno = Mapa.terrenoSinCargar(posicion);
+	return puedePisar(actor, terreno) && !dañaElTerreno(actor, terreno);
 }
 
 /**
@@ -45,9 +59,13 @@ export function seViajaPor(actor: Entidad, tile: Tile): boolean {
 	return puedePisar(actor, tile.terreno) && !terrenoDañino(actor, tile) && !motivoParaNoLlevar(actor, tile);
 }
 
-/** Si el actor no recuerda la posición pero está en un chunk descubierto: el viaje la supone transitable. */
+/**
+ * Lo que el viaje supone transitable sin leer su tile: lo que el actor no recuerda en un chunk descubierto y lo que recuerda
+ * en un chunk descargado, si se viaja por su terreno (PLD-4).
+ */
 function esSupuesta(actor: Entidad, posicion: PosicionLocal): boolean {
-	return estaDescubierto(actor, posicion) && !tileRecordado(actor, posicion);
+	if (!recuerda(actor, posicion)) return estaDescubierto(actor, posicion);
+	return !Mapa.existeChunk(posicion) && seViajaPorLaPosicion(actor, posicion);
 }
 
 /**
@@ -63,8 +81,7 @@ export function destinoCercaDe(actor: Entidad, objetivo: PosicionLocal): Posicio
 	for (let tx = 0; tx < TAMAÑO_CHUNK; tx++) {
 		for (let ty = 0; ty < TAMAÑO_CHUNK; ty++) {
 			const posicion: PosicionLocal = { cx, cy, cz, tx, ty };
-			const recordado = tileRecordado(actor, posicion);
-			if (recordado ? !seViajaPor(actor, recordado) : !descubierto) continue;
+			if (recuerda(actor, posicion) ? !seViajaPorLaPosicion(actor, posicion) : !descubierto) continue;
 			const { x, y } = obtenerGlobal(posicion);
 			const distancia = ((x - centro.x) ** 2) + ((y - centro.y) ** 2);
 			if (distancia < distanciaMejor) {
@@ -134,12 +151,12 @@ export function caminoDelViaje(actor: Entidad, destino: PosicionLocal, evitar?: 
  */
 export function motivoParaIrA(actor: Entidad, destino: PosicionLocal): string | undefined {
 	if (!actor.posicion) return SIN_CAMINO;
-	const recordado = tileRecordado(actor, destino);
+	const recordado = recuerda(actor, destino);
 	if (!recordado && !estaDescubierto(actor, destino)) return NO_ESTUVO;
 	if (destino.cz !== actor.posicion.cz) return OTRO_NIVEL;
 	const desde = obtenerGlobal(actor.posicion);
 	const hasta = obtenerGlobal(destino);
 	if (desde.x === hasta.x && desde.y === hasta.y) return YA_ESTA;
-	if (recordado && !seViajaPor(actor, recordado)) return SIN_LUGAR;
+	if (recordado && !seViajaPorLaPosicion(actor, destino)) return SIN_LUGAR;
 	return caminoDelViaje(actor, destino) ? undefined : SIN_CAMINO;
 }

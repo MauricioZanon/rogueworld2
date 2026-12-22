@@ -25,6 +25,9 @@ export const NOMBRES_DE_ESTACIONES: Record<Estacion, string> = {
 
 const MS_POR_HORA = 3_600_000;
 const MS_POR_DIA = 24 * MS_POR_HORA;
+/** A qué hora empieza el amanecer (`Dawn`) y el atardecer (`Dusk`): los tramos de la luz natural de `Tiempo`. */
+export const HORA_DEL_AMANECER = 5;
+export const HORA_DEL_ANOCHECER = 18;
 /** La partida empieza a mediodía: las horas que ya pasaron del primer día. */
 const HORA_INICIAL = 12;
 
@@ -64,6 +67,15 @@ export function horaDelDia(transcurrido = Tiempo.obtenerTranscurrido()): number 
 	return (dias - Math.floor(dias)) * 24;
 }
 
+/**
+ * Los milisegundos de juego que faltan para la próxima vez que sean las `hora` en punto (PLW-1 de
+ * `specs/archivo/52-partidas-largas.md`): si ya son, un día entero.
+ */
+export function msHastaLaHora(hora: number, transcurrido = Tiempo.obtenerTranscurrido()): number {
+	const faltan = Math.round((((hora - horaDelDia(transcurrido)) % 24) + 24) % 24 * MS_POR_HORA);
+	return faltan > 0 ? faltan : MS_POR_DIA;
+}
+
 /** Las horas de juego desde el principio, con decimales: para mover los frentes del tiempo. */
 export function horasTranscurridas(transcurrido = Tiempo.obtenerTranscurrido()): number {
 	return transcurrido / MS_POR_HORA;
@@ -81,10 +93,10 @@ export function textoDeLaFecha({ año, estacion, dia }: FechaDelJuego): string {
  * luz natural (`Tiempo`, de 5 a 8 y de 18 a 21).
  */
 export function momentoDelDia(hora = horaDelDia()): string {
-	if (hora < 5) return 'Night';
+	if (hora < HORA_DEL_AMANECER) return 'Night';
 	if (hora < 8) return 'Dawn';
 	if (hora < 12) return 'Morning';
-	if (hora < 18) return 'Afternoon';
+	if (hora < HORA_DEL_ANOCHECER) return 'Afternoon';
 	if (hora < 21) return 'Dusk';
 	return 'Night';
 }

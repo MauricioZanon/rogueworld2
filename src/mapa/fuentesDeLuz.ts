@@ -52,6 +52,14 @@ export namespace FuentesDeLuz {
 		return features.get(toString(chunk)) ?? [];
 	}
 
+	/**
+	 * Olvida los tiles con luz del chunk: lo llama `Mapa` al descargarlo (el chunk que se vuelva a generar los registra de
+	 * nuevo). No cuenta como un cambio de la luz: un chunk descargado está lejos del jugador, más que `RADIO_MAXIMO_DE_LUZ`.
+	 */
+	export function olvidarChunk(chunk: ChunkPos): void {
+		features.delete(toString(chunk));
+	}
+
 	/** Registra (o quita) al actor como portador de una luz encendida. Si cambió algo, la luz cambió. */
 	export function actualizarPortador(actor: Entidad, llevaLuz: boolean): void {
 		if (llevaLuz === portadores.has(actor)) return;

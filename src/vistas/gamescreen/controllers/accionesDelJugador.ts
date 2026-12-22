@@ -32,6 +32,7 @@ import { AtaqueAConfirmar, pedirConfirmacionDeAtaque } from './confirmarAtaque';
 import { abrirConversacion } from './conversacion';
 import { queSeVe } from '../utils/queSeVe';
 import { teclaVisible } from './teclas';
+import type { ObjetivoDeEspera } from '../../../entidades/actividades/esperar';
 
 /**
  * Lo que pide el jugador, sea con una tecla, un botón o un menú. Las acciones pasan por
@@ -89,6 +90,43 @@ export function descansar(duracion?: number): void {
 		Actividades.empezar(jugador, 'descansar', opciones);
 		return false;
 	});
+}
+
+/** Lo que dice la consola al empezar a esperar (PLW-3 de `specs/archivo/52-partidas-largas.md`). */
+export function textoDeLaEspera(objetivo: ObjetivoDeEspera, duracion?: number): string {
+	switch (objetivo) {
+		case 'amanecer': return 'You wait until dawn.';
+		case 'anochecer': return 'You wait until dusk.';
+		case 'algo': return 'You wait until something happens.';
+		default: return `You wait for ${ textoDeHoras(duracion ?? 0) }.`;
+	}
+}
+
+/** `1 hour`, `3 hours`, `30 minutes`. */
+export function textoDeHoras(milisegundos: number): string {
+	const minutos = Math.round(milisegundos / 60_000);
+	if (minutos < 60) return `${ minutos } ${ minutos === 1 ? 'minute' : 'minutes' }`;
+	const horas = Math.round(minutos / 60);
+	return `${ horas } ${ horas === 1 ? 'hour' : 'hours' }`;
+}
+
+/**
+ * Empieza a esperar (PLW-1, PLW-3): hasta ese objetivo o, con `horas`, ese rato (`duracion`, en milisegundos de juego). No
+ * consume el turno: los pasos los da el `EventManager`. Dice en la consola hasta cuándo espera o, si no se puede, por qué.
+ */
+export function esperarUnRato(objetivo: ObjetivoDeEspera, duracion?: number): void {
+	if (!EventManager.esTurnoDelJugador()) return;
+	const opciones = { objetivo, ...(duracion === undefined ? {} : { duracion }) };
+	const motivo = Actividades.motivoParaEmpezar(useStore.getState().player, 'esperar', opciones);
+	if (motivo) {
+		avisar(motivo);
+		return;
+	}
+	EventManager.accionDelJugador((jugador) => {
+		Actividades.empezar(jugador, 'esperar', opciones);
+		return false;
+	});
+	avisar(textoDeLaEspera(objetivo, duracion));
 }
 
 /**

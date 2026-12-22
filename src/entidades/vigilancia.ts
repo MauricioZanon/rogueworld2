@@ -34,6 +34,29 @@ export function buscarInterrupcion(entidad: Entidad, anterior: Observacion | und
 	return actual.salud < anterior.salud ? {} : null;
 }
 
+/**
+ * A cuántos tiles (Chebyshev, en su nivel) un actor activo hostil impide los pasos grandes (PLT-1 de
+ * `specs/archivo/52-partidas-largas.md`): con uno más cerca, el tiempo vuelve a pasar de a un turno.
+ */
+export const RADIO_DE_TRANQUILIDAD = 15;
+
+/**
+ * Si entre los actores activos hay uno hostil al jugador (`sonEnemigos`) que está a `RADIO_DE_TRANQUILIDAD` tiles o menos,
+ * que el jugador ve o que lo ve a él (`loVe`, el `puedeVer` del FOV: este archivo no lo importa, por los ciclos). Los
+ * neutrales (los aldeanos, los animales que nadie provocó) no cuentan.
+ */
+export function hayHostilCerca(jugador: Entidad, activos: Iterable<Entidad>, loVe: (observador: Entidad, objetivo: Entidad) => boolean): boolean {
+	/** Los actores de los tiles que ve el jugador: se arma la primera vez que hace falta. */
+	let vistos: Set<Entidad> | null = null;
+	for (const otro of activos) {
+		if (otro === jugador || !otro.posicion || otro.aiComp?.estaActivo === false || !sonEnemigos(jugador, otro)) continue;
+		if (distanciaEntre(jugador.posicion, otro.posicion) <= RADIO_DE_TRANQUILIDAD) return true;
+		vistos ??= new Set([...(jugador.visionComp?.tilesVisibles ?? [])].map((tile) => tile.actor).filter((actor) => !!actor));
+		if (vistos.has(otro) || loVe(otro, jugador)) return true;
+	}
+	return false;
+}
+
 /** Los enemigos (`sonEnemigos`) que ve la entidad: los neutrales y los aliados no interrumpen. */
 export function enemigosVisibles(entidad: Entidad): Set<Entidad> {
 	const enemigos = new Set<Entidad>();

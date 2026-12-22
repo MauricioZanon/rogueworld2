@@ -1,6 +1,8 @@
-import { crearChunk } from './builder/ChunkFactory';
+import { contenidoNatural, crearChunk } from './builder/ChunkFactory';
 import Chunk, { TAMAÑO_CHUNK } from './Chunk';
+import { ChunksDescargados } from './chunksDescargados';
 import { FuentesDeLuz } from './fuentesDeLuz';
+import { restaurarChunk, serializarChunk, terrenoGuardado } from './serializacionMapa';
 import { RegistroDeFuegos } from './registroDeFuegos';
 import { RegistroDeFauna } from './registroDeFauna';
 import { RegionesConstruidas } from './regionesConstruidas';
@@ -8,35 +10,151 @@ import { Direccion, NORTE, OESTE, ESTE, SUR, NOROESTE, NORESTE, SUDESTE, SUDOEST
 import { toString, aplicarDireccion, ChunkPos, modificarTx, modificarTy, obtenerGlobal, obtenerLocal, PosicionLocal } from './Posicion';
 import Tile from './Tile';
 import type Entidad from '../entidades/Entidad';
+import { puedePisar } from '../entidades/transitabilidad';
 
 export default class Mapa {
-	private static readonly mapas = new Map<string, Chunk>();
+	/**
+	 * A cuántos chunks del chunk del jugador (Chebyshev, en su nivel) se mantienen cargados (PLD-2 de
+	 * `specs/archivo/52-partidas-largas.md`). Más que el radio de simulación del `EventManager` (2): un actor activo nunca está en
+	 * un chunk descargado.
+	 */
+	public static readonly RADIO_DE_CARGA = 4;
+	/** Cuántos chunks descarga, como mucho, cada llamada a `descargarLejanos`: para no trabar un frame. */
+	public static readonly CHUNKS_POR_DESCARGA = 4;
 
+	private static readonly mapas = new Map<string, Chunk>();
+	/**
+	 * Los actores que estaban en los tiles de un chunk al descargarlo (los dormidos, que no se mueven), por su clave: vuelven a
+	 * sus tiles cuando el chunk se vuelve a generar. No se guardan acá: el guardado los tiene por el `EventManager`.
+	 */
+	private static readonly actoresFuera = new Map<string, Entidad[]>();
+
+	/**
+	 * El chunk de la posición. Si no está cargado, lo genera desde la semilla y le aplica la diferencia que tenía al
+	 * descargarse (PLD-3), que deja de estar en `ChunksDescargados`, y vuelve a poner en sus tiles a los actores que
+	 * tenía.
+	 */
 	public static obtenerChunk (posicion: ChunkPos): Chunk {
-		let chunk: Chunk = this.mapas.get(toString(posicion));
+		const clave = toString(posicion);
+		let chunk: Chunk = this.mapas.get(clave);
 		if (!chunk) {
 			chunk = crearChunk(posicion);
-			this.mapas.set(toString(posicion), chunk);
+			this.mapas.set(clave, chunk);
+			const diferencia = ChunksDescargados.tomar(posicion);
+			if (diferencia) restaurarChunk(chunk, diferencia);
+			const actores = this.actoresFuera.get(clave);
+			if (actores) {
+				this.actoresFuera.delete(clave);
+				actores.forEach((actor) => {
+					chunk.obtenerTile(actor.posicion).actor = actor;
+				});
+			}
 		}
 		return chunk;
 	}
 
-	/** Si el chunk de la posición ya se generó (sin generarlo). */
+	/** Si el chunk de la posición está cargado (sin generarlo). Uno descargado no lo está. */
 	public static existeChunk (posicion: ChunkPos): boolean {
 		return this.mapas.has(toString(posicion));
 	}
 
 	/**
-	 * Todos los chunks generados hasta ahora, en el orden en que se crearon.
-	 * Hoy solo lo usan los tests (para comparar mundos generados con la misma semilla).
+	 * Todos los chunks cargados, en el orden en que se crearon. Los usan el guardado (los modificados) y los tests.
 	 */
 	public static obtenerChunksGenerados (): Chunk[] {
 		return Array.from(this.mapas.values());
 	}
 
+	/** Cuántos chunks del nivel están cargados (los presupuestos de PLP-2). */
+	public static cantidadDeChunksCargados (cz?: number): number {
+		if (cz === undefined) return this.mapas.size;
+		let cantidad = 0;
+		this.mapas.forEach((chunk) => {
+			if (chunk.posicion.cz === cz) cantidad++;
+		});
+		return cantidad;
+	}
+
+	/**
+	 * Pone al actor en el tile de su posición si el chunk está cargado; si no, lo deja anotado para cuando se genere, sin
+	 * generarlo: así cargar una partida no genera los chunks de todos los dormidos. Lanza un error si el tile (o el lugar
+	 * anotado) ya tiene otro actor.
+	 */
+	public static ubicarSinCargar (actor: Entidad, posicion: PosicionLocal): void {
+		if (this.existeChunk(posicion)) {
+			this.obtenerTile(posicion).actor = actor;
+			return;
+		}
+		const clave = toString(posicion);
+		const lista = this.actoresFuera.get(clave) ?? [];
+		const ocupante = lista.find((otro) => otro.posicion.tx === posicion.tx && otro.posicion.ty === posicion.ty);
+		if (ocupante) {
+			throw new Error(`El tile ${ JSON.stringify(posicion) } está ocupado por ${ ocupante.nombreComp?.nombre }: no se puede colocar a ${ actor.nombreComp?.nombre }`);
+		}
+		actor.posicion = { ...posicion };
+		lista.push(actor);
+		this.actoresFuera.set(clave, lista);
+	}
+
+	/**
+	 * Descarga los chunks lejanos (PLD-2): los de otro nivel y los que están a más de `RADIO_DE_CARGA` chunks de `centro`, los
+	 * más lejanos primero y como mucho `CHUNKS_POR_DESCARGA`. Un chunk modificado deja su diferencia en `ChunksDescargados`;
+	 * uno sin modificar solo se borra. Los actores de sus tiles quedan anotados para volver al generarlo. No descarga uno
+	 * donde arde un fuego que se propaga (su estado es de los tiles). Devuelve cuántos descargó.
+	 */
+	public static descargarLejanos (centro: ChunkPos): number {
+		const conFuego = new Set<string>();
+		RegistroDeFuegos.obtener().forEach((_fuego, tile) => conFuego.add(toString(tile.posicion)));
+		const distancia = ({ cx, cy, cz }: ChunkPos): number => (
+			cz !== centro.cz ? Infinity : Math.max(Math.abs(cx - centro.cx), Math.abs(cy - centro.cy))
+		);
+		const lejanos: { clave: string, chunk: Chunk, distancia: number }[] = [];
+		this.mapas.forEach((chunk, clave) => {
+			const lejos = distancia(chunk.posicion);
+			if (lejos > this.RADIO_DE_CARGA && !conFuego.has(clave)) lejanos.push({ clave, chunk, distancia: lejos });
+		});
+		// A igual distancia, los que se cargaron antes: el orden no depende de nada más.
+		lejanos.sort((a, b) => b.distancia - a.distancia);
+		const descargados = lejanos.slice(0, this.CHUNKS_POR_DESCARGA);
+		descargados.forEach(({ clave, chunk }) => this.descargar(clave, chunk));
+		return descargados.length;
+	}
+
+	private static descargar (clave: string, chunk: Chunk): void {
+		if (chunk.modificado) {
+			const diferencia = serializarChunk(chunk);
+			if (diferencia.tiles.length) ChunksDescargados.guardar(diferencia);
+		}
+		const actores = chunk.obtenerTiles().map((tile) => tile.actor).filter((actor): actor is Entidad => !!actor);
+		if (actores.length) this.actoresFuera.set(clave, actores);
+		FuentesDeLuz.olvidarChunk(chunk.posicion);
+		this.mapas.delete(clave);
+	}
+
+	/**
+	 * El terreno de la posición sin cargar su chunk (PLD-4): el del tile si está cargado; si no, el que genera la semilla o el
+	 * de la diferencia guardada. No crea tiles ni consume números aleatorios.
+	 */
+	public static terrenoSinCargar (posicion: PosicionLocal): Entidad {
+		const chunk = this.mapas.get(toString(posicion));
+		if (chunk) return chunk.obtenerTile(posicion).terreno;
+		return terrenoGuardado(ChunksDescargados.tileEn(posicion, posicion.tx, posicion.ty)) ?? contenidoNatural(posicion).terreno;
+	}
+
+	/**
+	 * Si se puede pisar la posición sin cargar su chunk (PLD-4): para el actor (`puedePisar`) o, sin él, si su terreno no es
+	 * `INTRANSITABLE`. Mira solo el terreno, como el A*.
+	 */
+	public static esTransitableSinCargar (posicion: PosicionLocal, actor?: Entidad): boolean {
+		const terreno = this.terrenoSinCargar(posicion);
+		return actor ? puedePisar(actor, terreno) : !terreno.flags.has('INTRANSITABLE');
+	}
+
 	/** Descarta todo el mundo generado: los chunks se vuelven a crear al pedirlos. */
 	public static reiniciar (): void {
 		this.mapas.clear();
+		this.actoresFuera.clear();
+		ChunksDescargados.reiniciar();
 		// Las fuentes de luz, los fuegos, la fauna y las locaciones son de los tiles que se descartan.
 		FuentesDeLuz.reiniciar();
 		RegistroDeFuegos.reiniciar();

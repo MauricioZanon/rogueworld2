@@ -13,7 +13,7 @@ RogueWorld 2: roguelike por turnos con gráficos ASCII. Electron + React 19 + Ty
 - Compilar sin levantar nada (útil para verificar cambios): `npx webpack --config webpack/react.webpack.js --mode development` y lo mismo con `webpack/electron.webpack.js`.
 - `npm run lint`: ESLint con `--fix` sobre `src/` (modifica archivos). Para solo revisar: `npx eslint src/`. La configuración es `eslint.config.js` (configuración plana de ESLint 9, con typescript-eslint 8).
 - `npm test`: todos los tests de `tests/` (salvo las curvas de balance). Un archivo: `npx jest tests/mapa/Posicion.test.ts`; un test por nombre: `npx jest -t "nombre del test"`.
-- `npm run test:balance`: las curvas de balance (`tests/balance/curvas.test.ts`, el proyecto `balance` de Jest, `jest.balance.config.js`), ≈ 1 min. `npm run balance -- [--nivel N] [--enemigo id] [--peleas N] [--semilla s]`: el reporte de balance, en `.balance/reporte.md`. Ver `docs/herramientas-de-balance.md`.
+- `npm run test:balance`: las curvas de balance (`tests/balance/curvas.test.ts`) y los presupuestos de una partida larga (`tests/rendimiento/`), el proyecto `balance` de Jest (`jest.balance.config.js`), ≈ 1 min. `npm run balance -- [--nivel N] [--enemigo id] [--peleas N] [--semilla s]`: el reporte de balance, en `.balance/reporte.md`. Ver `docs/herramientas-de-balance.md`.
 - `npm run typecheck`: `tsc --noEmit` sobre `src/`, `electron/` y `tests/`.
 - `node herramientas/jugar.js [opciones] [pasos...]` (o `npm run jugar -- ...`): abre el juego sin el dev server, hace una lista de pasos (teclas, clics, `foto`, `texto`) y lo cierra; las capturas quedan en `.jugar/fotos/`. Para ver un cambio de la interfaz o del mapa funcionando: `node herramientas/jugar.js --nueva F9 foto`. Ver `docs/jugar-desde-la-consola.md`.
 - `npm run empaquetar`: compila en modo producción y arma la app, sin instalador, en `packages/` (en Windows, `packages/win-unpacked/`) con electron-builder. Sirve para comprobar que el empaquetado sigue funcionando después de actualizar dependencias.
@@ -98,6 +98,7 @@ Cada sistema del juego tiene un archivo en `docs/` con lo que hace y cómo está
 - Jugar desde la consola (`docs/jugar-desde-la-consola.md`): abrir el juego, mandarle teclas y clics y sacar capturas, sin jugar a mano.
 - Ayuda en el juego (`docs/ayuda-en-el-juego.md`): las descripciones de los datos, lo que conoce el personaje, la enciclopedia, examinar y los consejos de primera vez.
 - Herramientas de balance (`docs/herramientas-de-balance.md`): la arena, los bots, los perfiles por nivel, los escenarios, el reporte y las curvas objetivo, en `tests/balance/`.
+- Partidas largas (`docs/partidas-largas.md`): descargar los chunks lejanos, la memoria resumida, el guardado comprimido, los pasos grandes, esperar y los presupuestos.
 - Menú de debug (`docs/menu-de-debug.md`): solo en desarrollo, `F9`; cambiar al jugador, los items, el mundo, el reloj y los actores sin jugar hasta ahí.
 
 ## Especificaciones

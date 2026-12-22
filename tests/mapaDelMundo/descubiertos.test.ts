@@ -10,6 +10,7 @@ import { EventManager } from '../../src/utils/event-manager/eventManager';
 import { calcularFOV } from '../../src/utils/FOV/FOV';
 import RNG from '../../src/utils/RNG/RNG';
 import { celdaDelMapa, conocimientoDelMapa, describirChunk } from '../../src/vistas/gamescreen/controllers/controlMapa';
+import { MemoriaDeTiles } from '../../src/entidades/vision/memoria';
 
 /**
  * El mapa del mundo se descubre alrededor del jugador: los chunks de la superficie a `RADIO_DESCUBIERTO` (5) o menos del
@@ -31,7 +32,7 @@ beforeEach(() => {
 	Mapa.reiniciar();
 	EventManager.reiniciar();
 	jugador = EntidadFactory.crearEntidad('player');
-	jugador.visionComp.memoria = new Map();
+	jugador.visionComp.memoria = new MemoriaDeTiles();
 });
 
 describe('descubrirAlrededor', () => {

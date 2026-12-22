@@ -47,6 +47,8 @@ beforeEach(() => {
 	RNG.setSemilla('ritmo');
 	Mapa.reiniciar();
 	EventManager.reiniciar();
+	// Estos tests miden las actividades de a un paso: los pasos grandes están en `pasosGrandes.test.ts`.
+	EventManager.usarPasosGrandes(false);
 	Eventos.reiniciar();
 	for (let x = 0; x <= 8; x++) {
 		for (let y = 0; y <= 4; y++) {

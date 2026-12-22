@@ -1,3 +1,4 @@
+import { actualizarVision } from '../../src/utils/FOV/FOV';
 import Acciones from '../../src/entidades/acciones/Acciones';
 import EntidadFactory from '../../src/entidades/EntidadFactory';
 import { crearMundoInicial } from '../../src/mapa/builder/WorldBuilder';
@@ -143,6 +144,10 @@ describe('jugador quieto y goblins moviéndose', () => {
 			EventManager.quitar(animal);
 			Mapa.obtenerTile(animal.posicion).actor = null;
 		});
+		// Sacar a un animal dormido vuelve a generar su chunk, si estaba descargado (spec 52), y con él su luz: el FOV se
+		// recalcularía en el primer turno.
+		const jugador = EventManager.obtenerJugador();
+		if (jugador) actualizarVision(jugador);
 	}
 
 	test('100 turnos en la superficie sin fauna, con los goblins en la cueva | ningún redibujado después del primero', () => {

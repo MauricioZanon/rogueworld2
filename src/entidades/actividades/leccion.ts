@@ -24,6 +24,7 @@ function motivo(actor: Entidad, { recurso, nivel }: OpcionesDeActividad): string
 
 export const LECCION: DefinicionDeActividad = {
 	id: 'leccion',
+	larga: true,
 	verbo: 'practice',
 	gerundio: 'Practicing',
 	nombresDe: ({ recurso }) => {

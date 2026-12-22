@@ -8,20 +8,25 @@ import { avanzarLuces } from '../../entidades/luces';
 import Entidad from '../../entidades/Entidad';
 import { Necesidades } from '../../entidades/necesidades/Necesidades';
 import { avanzarTemperatura } from '../../entidades/temperatura/temperatura';
+import Mapa from '../../mapa/Mapa';
 import { ChunkPos, toString } from '../../mapa/Posicion';
 import Tile from '../../mapa/Tile';
+import { ponerAlDia } from '../../entidades/puestaAlDia';
 import { regenerar } from '../../entidades/regeneracion';
-import { llenarStamina } from '../../entidades/stamina';
 import { actualizarSospecha, olvidarAlJugador, practicarSigilo } from '../../entidades/sigilo';
+import { hayHostilCerca } from '../../entidades/vigilancia';
+import { RegistroDeFuegos } from '../../mapa/registroDeFuegos';
 import { VELOCIDAD_BASE } from '../../entidades/stats/derivados';
 import { Stats } from '../../entidades/stats/stats';
-import { refrescarVisionSiCambioLaLuz } from '../FOV/FOV';
+import { puedeVer, refrescarVisionSiCambioLaLuz } from '../FOV/FOV';
 import { Eventos } from '../eventos/Eventos';
 import RNG from '../RNG/RNG';
 import { Tiempo } from '../tiempo/Tiempo';
 
 /** Lo que se hace al actualizar la zona activa: recibe sus chunks y el del jugador (ver `usarPoblador`). */
 export type Poblador = (chunks: ChunkPos[], centro: ChunkPos) => void;
+/** Lo que se hace con el jugador al actualizar la zona activa (ver `usarAlCambiarDeZona`). */
+export type AlCambiarDeZona = (jugador: Entidad) => void;
 
 /**
  * Cola de turnos. Las entidades actúan en orden creciente de `aiComp.proximoTurno` (a igual turno, la que
@@ -47,6 +52,13 @@ export namespace EventManager {
 	 * 2, un actor dormido está a más de 50 tiles: fuera de la pantalla y de la visión del jugador.
 	 */
 	export const RADIO_DE_SIMULACION = 2;
+	/**
+	 * Cuánto avanza el reloj un paso grande del jugador (PLT-2 de `specs/archivo/52-partidas-largas.md`), en milisegundos de juego: una
+	 * actividad larga sin hostiles cerca da pasos de un minuto en lugar de uno por turno.
+	 */
+	export const PASO_GRANDE = 60_000;
+	/** Cuántos turnos da, como mucho, cada uno de los demás actores activos durante un paso grande (PLT-2). */
+	export const TURNOS_POR_PASO_GRANDE = 10;
 
 	/**
 	 * Cuánto avanza una llamada con el jugador en una actividad (RIT-1): hasta `pasosDeActividad` pasos, y ninguno más
@@ -73,15 +85,51 @@ export namespace EventManager {
 	 */
 	let poblador: Poblador | null = null;
 	/**
+	 * Lo que se hace con el jugador cada vez que se actualiza la zona activa, después de descargar los chunks lejanos:
+	 * resumir su memoria (`resumirMemoria`, PLE-2 de `specs/archivo/52-partidas-largas.md`). Lo pone quien arma la partida, como el
+	 * poblador: el `EventManager` no importa lo que sabe de las locaciones (sería un ciclo).
+	 */
+	let alCambiarDeZona: AlCambiarDeZona | null = null;
+	/**
 	 * Los turnos del jugador que empezaron (NTUR-1 de `specs/archivo/mejoras-de-interfaz.md`) y si el último ya terminó: el
 	 * jugador consumió el turno y ahora actúan los demás. Solo para la vista: no se guarda.
 	 */
 	let turnosDelJugador = 0;
 	let turnoDelJugadorTerminado = true;
+	/** Si se dan pasos grandes (PLT-1): se apagan solo para comparar con los pasos de a uno (los tests). */
+	let conPasosGrandes = true;
+	/**
+	 * El paso grande en curso: hasta qué turno (el del jugador al darlo) y cuántos turnos dio cada uno de los demás. Termina
+	 * cuando le vuelve a tocar al jugador.
+	 */
+	let pasoGrande: { hasta: number, turnos: Map<Entidad, number> } | null = null;
+
+	/** Prende o apaga los pasos grandes (PLT-1). `reiniciar` los vuelve a prender. */
+	export function usarPasosGrandes(usar: boolean): void {
+		conPasosGrandes = usar;
+	}
+
+	/**
+	 * Si el jugador puede dar un paso grande ahora (PLT-1, PLT-4): está en una actividad larga (`Actividades.esLarga`), no
+	 * hay ningún actor activo hostil que lo vea, que él vea o que esté a `RADIO_DE_TRANQUILIDAD` tiles, y no arde ningún fuego
+	 * en la zona activa (sus pulsos son de a un segundo).
+	 */
+	export function puedeDarPasoGrande(jugador: Entidad): boolean {
+		if (!conPasosGrandes || !jugador.posicion || !Actividades.esLarga(jugador)) return false;
+		for (const tile of RegistroDeFuegos.obtener().keys()) {
+			if (tileActivo(tile)) return false;
+		}
+		return !hayHostilCerca(jugador, cola, puedeVer);
+	}
 
 	/** Empieza a usar ese poblador (o ninguno, con `null`). `reiniciar` lo quita. */
 	export function usarPoblador(nuevo: Poblador | null): void {
 		poblador = nuevo;
+	}
+
+	/** Empieza a usar eso al cambiar de zona (o nada, con `null`). `reiniciar` lo quita. */
+	export function usarAlCambiarDeZona(nuevo: AlCambiarDeZona | null): void {
+		alCambiarDeZona = nuevo;
 	}
 
 	/** Agrega una entidad a la cola. Si ya está (o está dormida), no hace nada. */
@@ -140,11 +188,16 @@ export namespace EventManager {
 		despertarChunks(chunks.map(toString));
 		// Los que crea entran a la cola: los que quedaron en un chunk de afuera (los de una locación que se construyó lejos,
 		// en la superficie con el jugador bajo tierra) se duermen ya, como al empezar el próximo `avanzar`.
-		if (!poblador) return;
-		poblador(chunks, centro);
-		for (const entidad of [...cola]) {
-			if (!estaCerca(entidad)) dormir(entidad);
+		if (poblador) {
+			poblador(chunks, centro);
+			for (const entidad of [...cola]) {
+				if (!estaCerca(entidad)) dormir(entidad);
+			}
 		}
+		// Después de dormir a los de afuera: un chunk descargado solo tiene dormidos (PLD-2 de `specs/archivo/52-partidas-largas.md`).
+		Mapa.descargarLejanos(centro);
+		// Lo que el jugador no ve hace mucho se resume (PLE-2).
+		alCambiarDeZona?.(jugador);
 	}
 
 	/**
@@ -167,10 +220,12 @@ export namespace EventManager {
 			if (!entidad) return;
 			avanzarRelojHasta(entidad);
 			if (!esJugador(entidad)) {
+				if (saltarSiYaActuo(entidad)) continue;
 				actuarIA(entidad);
 				accionesDeLosDemas++;
 				continue;
 			}
+			pasoGrande = null;
 			const enActividad = Actividades.enCurso(entidad);
 			if (pasosDelJugador >= pasosPermitidos(entidad, enActividad, pasosDeActividad)) return;
 			if (pasosDelJugador > 0 && performance.now() - inicio >= presupuestoMs) return;
@@ -184,8 +239,45 @@ export namespace EventManager {
 			const consumioTurno = enActividad ? Actividades.continuar(entidad) : estados[estadoActual].actuar(entidad);
 			// Interrumpido (o terminado sin dar el paso): el jugador decide qué hacer.
 			if (!consumioTurno) return;
-			reprogramar(entidad);
+			if (enActividad && puedeDarPasoGrande(entidad)) {
+				darPasoGrande(entidad);
+			} else {
+				reprogramar(entidad);
+			}
 		}
+	}
+
+	/**
+	 * El paso grande del jugador (PLT-2): el reloj avanza `PASO_GRANDE` (o lo que le falta a la actividad, si es menos) de una
+	 * vez, sin el azar del costo de una acción, y el jugador se pone al día con lo que pasa al reprogramarlo (la regeneración,
+	 * los efectos, las necesidades, la temperatura, las luces y la actividad). Si algo cruza un umbral o vence, el próximo
+	 * paso la interrumpe con su motivo de siempre: el paso grande se corta por minuto (PLT-3). Los demás dan hasta
+	 * `TURNOS_POR_PASO_GRANDE` turnos (`saltarSiYaActuo`).
+	 */
+	function darPasoGrande(jugador: Entidad): void {
+		const costo = Math.max(1, Math.min(PASO_GRANDE, Actividades.restante(jugador) ?? PASO_GRANDE));
+		reprogramar(jugador, costo);
+		pasoGrande = { hasta: jugador.aiComp.proximoTurno, turnos: new Map() };
+	}
+
+	/**
+	 * En un paso grande, un actor que ya dio sus `TURNOS_POR_PASO_GRANDE` turnos no da más (PLT-2): se pone al día hasta el
+	 * final del paso (`ponerAlDia`) y vuelve a la cola detrás del jugador. Devuelve si lo saltó.
+	 */
+	function saltarSiYaActuo(entidad: Entidad): boolean {
+		if (!pasoGrande || entidad.aiComp.proximoTurno >= pasoGrande.hasta) return false;
+		const turnos = pasoGrande.turnos.get(entidad) ?? 0;
+		if (turnos < TURNOS_POR_PASO_GRANDE) {
+			pasoGrande.turnos.set(entidad, turnos + 1);
+			return false;
+		}
+		ponerAlDia(entidad, pasoGrande.hasta - entidad.aiComp.proximoTurno);
+		quitar(entidad);
+		// Un efecto (el veneno) lo pudo matar: `Morir` ya lo sacó de la cola.
+		if (!entidad.aiComp.estaActivo) return true;
+		entidad.aiComp.proximoTurno = pasoGrande.hasta;
+		insertarOrdenado(entidad);
+		return true;
 	}
 
 	/**
@@ -277,6 +369,9 @@ export namespace EventManager {
 		centro = null;
 		revisionPendiente = false;
 		poblador = null;
+		alCambiarDeZona = null;
+		conPasosGrandes = true;
+		pasoGrande = null;
 		turnosDelJugador = 0;
 		turnoDelJugadorTerminado = true;
 	}
@@ -345,7 +440,7 @@ export namespace EventManager {
 	 * acción regenera salud y pasa el tiempo de sus efectos y sus necesidades, que lo pueden matar (el veneno, la sed):
 	 * entonces no vuelve a la cola.
 	 */
-	function reprogramar(entidad: Entidad): void {
+	function reprogramar(entidad: Entidad, costoFijo?: number): void {
 		// La acción pudo cambiar la luz: una antorcha que se enciende, quien la lleva que se mueve (LUZ-5).
 		refrescarVisionSiCambioLaLuz();
 		quitar(entidad);
@@ -353,8 +448,8 @@ export namespace EventManager {
 		const multiplicador = ia.multiplicadorDeCosto ?? 1;
 		ia.multiplicadorDeCosto = 1;
 		if (!ia.estaActivo) return;
-		const porVelocidad = VELOCIDAD_BASE / Stats.valor(entidad, 'velocidad');
-		const costo = Math.round(RNG.getRandomEntre(900, 1100) * multiplicador * porVelocidad);
+		// Un paso grande cuesta lo que dice, sin azar: no consume números (PLT-2).
+		const costo = costoFijo ?? Math.round(RNG.getRandomEntre(900, 1100) * multiplicador * VELOCIDAD_BASE / Stats.valor(entidad, 'velocidad'));
 		ia.proximoTurno += costo;
 		regenerar(entidad, costo);
 		// Termina el turno en el fuego o en una fogata: se quema (o se le renueva la quemadura) antes de sus efectos.
@@ -428,36 +523,31 @@ export namespace EventManager {
 			if (!lista) continue;
 			dormidos.delete(clave);
 			for (const entidad of lista) {
-				ponerAlDia(entidad);
+				// Del jugador no se acuerda: empieza sin sospecha ni pista (SIGN-7 de `specs/archivo/39-sigilo.md`).
+				olvidarAlJugador(entidad);
+				ponerAlDia(entidad, turnoActual - entidad.aiComp.proximoTurno, { descansado: true });
 				// Un efecto (el veneno) lo puede haber matado al ponerse al día: `Morir` lo desactivó (DIA-2).
 				if (!entidad.aiComp.estaActivo) continue;
 				// Como uno nuevo: sus turnos no pueden quedar en el pasado.
 				entidad.aiComp.proximoTurno = Math.max(entidad.aiComp.proximoTurno, turnoActual);
+				refrescarCamino(entidad);
 				insertarOrdenado(entidad);
 			}
 		}
 	}
 
+	/**
+	 * Mientras dormía, el chunk de un tile de su camino se pudo descargar y volver a generar (PLD-3 de
+	 * `specs/archivo/52-partidas-largas.md`): sigue el mismo camino por los tiles que hay ahora.
+	 */
+	function refrescarCamino(entidad: Entidad): void {
+		const movimiento = entidad.movimientoComp;
+		if (movimiento?.path?.length) movimiento.path = movimiento.path.map((tile) => Mapa.obtenerTile(tile.posicion));
+	}
+
 	/** Los fuegos que avanzan: los de la zona activa (FUE-1). */
 	function tileActivo(tile: Tile): boolean {
 		return enZonaActiva(tile.posicion);
-	}
-
-	/**
-	 * Lo que depende del reloj, por el tiempo que estuvo dormido (desde su `proximoTurno`, hasta donde ya se le cobró):
-	 * regenera y avanzan sus efectos, sus necesidades y sus luces, en el mismo orden que al reprogramar. No consume
-	 * números aleatorios (DIA-3). Del jugador no se acuerda: empieza sin sospecha ni pista (SIGN-7 de `specs/archivo/39-sigilo.md`).
-	 */
-	function ponerAlDia(entidad: Entidad): void {
-		olvidarAlJugador(entidad);
-		const transcurrido = turnoActual - entidad.aiComp.proximoTurno;
-		if (transcurrido <= 0) return;
-		regenerar(entidad, transcurrido);
-		// Descansó mientras dormía (STM-3 de `specs/archivo/49-stamina-encumbrance-y-velocidad.md`).
-		llenarStamina(entidad);
-		Efectos.avanzar(entidad, transcurrido);
-		if (entidad.aiComp.estaActivo) Necesidades.avanzar(entidad, transcurrido);
-		if (entidad.aiComp.estaActivo) avanzarLuces(entidad, transcurrido);
 	}
 
 	function chunkDe({ cx, cy, cz }: ChunkPos): ChunkPos {

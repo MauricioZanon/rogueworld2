@@ -11,6 +11,7 @@ import VentanaCrafteo from './VentanaCrafteo';
 import VentanaAyuda from './VentanaAyuda';
 import VentanaDebug from './VentanaDebug';
 import VentanaDescansar from './VentanaDescansar';
+import VentanaEsperar from './VentanaEsperar';
 import VentanaElegirParte from './VentanaElegirParte';
 import VentanaEnciclopedia from './VentanaEnciclopedia';
 import VentanaEquipo from './VentanaEquipo';
@@ -65,6 +66,8 @@ export default function CapaDeVentanas(): React.JSX.Element | null {
 			return <VentanaHechizos />;
 		case 'descansar':
 			return <VentanaDescansar />;
+		case 'esperar':
+			return <VentanaEsperar />;
 		case 'equipo':
 			return <VentanaEquipo />;
 		case 'personaje':

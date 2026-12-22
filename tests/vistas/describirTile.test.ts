@@ -6,6 +6,7 @@ import EntidadFactory from '../../src/entidades/EntidadFactory';
 import Tile from '../../src/mapa/Tile';
 import { describirTile } from '../../src/vistas/gamescreen/utils/describirTile';
 import { yaLoDescubrio } from '../sigiloDePrueba';
+import { MemoriaDeTiles } from '../../src/entidades/vision/memoria';
 
 function nuevoTile(tx: number): Tile {
 	const tile = new Tile({ cx: 0, cy: 0, cz: 1, tx, ty: 0 });
@@ -14,7 +15,7 @@ function nuevoTile(tx: number): Tile {
 }
 
 function verTodo(...tiles: Tile[]): VisionComp {
-	return { rango: 9, tilesVisibles: new Set(tiles), memoria: new Map(tiles.map((tile) => [tile, tile.simbolo])) };
+	return { rango: 9, tilesVisibles: new Set(tiles), memoria: new MemoriaDeTiles(tiles.map((tile) => [tile, tile.simbolo])) };
 }
 
 describe('describirTile (look)', () => {

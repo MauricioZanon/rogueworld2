@@ -26,8 +26,13 @@ function motivo(actor: Entidad, { origen, parte, recurso }: OpcionesDeActividad)
 	return motivoParaSeguir(actor, tile, parte, recurso);
 }
 
+/** Desde cuántos minutos recolectar es una actividad larga (se avanza en pasos grandes). */
+export const MINUTOS_PARA_SER_LARGA = 10;
+
 export const RECOLECTAR: DefinicionDeActividad = {
 	id: 'recolectar',
+	// PLT-1 de `specs/archivo/52-partidas-largas.md`: talar un árbol sí, juntar una piedra no.
+	larga: (actividad) => (actividad.duracion ?? 0) > MINUTOS_PARA_SER_LARGA * 60_000,
 	verbo: 'gather',
 	gerundio: 'Gathering',
 	nombresDe: (actividad) => {

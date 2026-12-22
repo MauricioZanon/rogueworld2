@@ -87,7 +87,7 @@ describe('el menú de acciones (PANT-3)', () => {
 
 		expect(screen.getAllByRole('option')).toHaveLength(COMANDOS_DEL_MENU.length);
 		expect(opcion('Pick up')).toHaveTextContent('(g)');
-		expect(opcion('Wait')).toHaveTextContent('(Num 5)');
+		expect(opcion('Wait a turn')).toHaveTextContent('(Num 5)');
 	});
 
 	test('las que se pueden usar van primero; las otras, deshabilitadas con el motivo (PANT-4, PANT-5)', () => {
@@ -98,7 +98,7 @@ describe('el menú de acciones (PANT-3)', () => {
 		expect(deshabilitadas).toEqual([...deshabilitadas].sort((a, b) => Number(a) - Number(b)));
 		expect(opcion('Pick up')).toHaveAttribute('aria-disabled', 'true');
 		expect(opcion('Pick up')).toHaveTextContent('There\'s nothing to pick up here.');
-		expect(opcion('Wait')).not.toHaveAttribute('aria-disabled');
+		expect(opcion('Wait a turn')).not.toHaveAttribute('aria-disabled');
 	});
 
 	test('con un item | un clic en "Pick up" cierra el menú y lo recoge', () => {
@@ -122,12 +122,12 @@ describe('el menú de acciones (PANT-3)', () => {
 		expect(useStore.getState().ventana?.tipo).toBe('inventario');
 	});
 
-	test('con la partida terminada | "Wait" está deshabilitado y "Help" no', () => {
+	test('con la partida terminada | "Wait a turn" está deshabilitado y "Help" no', () => {
 		renderizar();
 		EventManager.terminarPartida();
 		abrirElMenu();
 
-		expect(opcion('Wait')).toHaveTextContent('The game is over.');
+		expect(opcion('Wait a turn')).toHaveTextContent('The game is over.');
 		expect(opcion('Help')).not.toHaveAttribute('aria-disabled');
 	});
 

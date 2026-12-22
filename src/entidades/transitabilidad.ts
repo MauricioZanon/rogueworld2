@@ -44,7 +44,12 @@ export function seNada(terreno: Entidad | null | undefined): boolean {
  * Primero los dañinos, que son los que se confirman (AGU-3 de `specs/archivo/47-variantes-de-locaciones.md`).
  */
 export function peligrosPara(actor: Entidad, tile: Tile): DatosPeligro[] {
-	const peligros = [tile.terreno?.peligro ?? []].flat()
+	return peligrosDelTerreno(actor, tile.terreno);
+}
+
+/** Los peligros del terreno para el actor (`peligrosPara`), sin el tile: para las consultas sin cargar el chunk. */
+export function peligrosDelTerreno(actor: Entidad, terreno: Entidad | null | undefined): DatosPeligro[] {
+	const peligros = [terreno?.peligro ?? []].flat()
 		.filter(({ salvo }) => !salvo?.some((condicion) => cumpleCondicion(actor, condicion)));
 	return peligros.length > 1 ? [...peligros.filter(esDañino), ...peligros.filter((peligro) => !esDañino(peligro))] : peligros;
 }
@@ -72,7 +77,12 @@ export function esDañino(peligro: DatosPeligro): boolean {
  * caminos lo evitan también donde el actor lo recuerda y no lo está viendo.
  */
 export function terrenoDañino(actor: Entidad, tile: Tile): boolean {
-	const peligro = peligroPara(actor, tile);
+	return dañaElTerreno(actor, tile.terreno);
+}
+
+/** Si el terreno daña al actor (`terrenoDañino`, sin el tile). */
+export function dañaElTerreno(actor: Entidad, terreno: Entidad | null | undefined): boolean {
+	const [peligro] = peligrosDelTerreno(actor, terreno);
 	return !!peligro && esDañino(peligro);
 }
 

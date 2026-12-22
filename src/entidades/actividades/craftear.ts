@@ -26,6 +26,7 @@ function motivo(actor: Entidad, { receta, origen }: OpcionesDeActividad): string
 
 export const CRAFTEAR: DefinicionDeActividad = {
 	id: 'craftear',
+	larga: true,
 	verbo: 'craft',
 	gerundio: 'Crafting',
 	nombresDe: (actividad) => {

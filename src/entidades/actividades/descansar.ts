@@ -15,9 +15,9 @@ export const DURACIONES_DE_DESCANSO: readonly number[] = [5 * MINUTO, 30 * MINUT
  * vida periódicamente (`You can't rest while you're bleeding.`), porque el primer pulso lo interrumpiría. Lee los datos
  * del registro y no de `Efectos`, que importa `Morir` (un ciclo con el `EventManager`, que importa las actividades).
  */
-export function motivoPorLosEfectos(actor: Entidad): string | undefined {
+export function motivoPorLosEfectos(actor: Entidad, verbo = 'rest'): string | undefined {
 	const efecto = (actor.efectos ?? []).map(({ id }) => RegistroDeEfectos.obtener(id)).find((datos) => datos.periodico?.daño);
-	return efecto ? `You can't rest while you're ${ efecto.nombre }.` : undefined;
+	return efecto ? `You can't ${ verbo } while you're ${ efecto.nombre }.` : undefined;
 }
 
 function saludMaxima(actor: Entidad): number {
@@ -31,6 +31,7 @@ function saludMaxima(actor: Entidad): number {
  */
 export const DESCANSAR: DefinicionDeActividad = {
 	id: 'descansar',
+	larga: true,
 	verbo: 'rest',
 	gerundio: 'Resting',
 	motivoParaNoHacer: (actor, { duracion }) => {

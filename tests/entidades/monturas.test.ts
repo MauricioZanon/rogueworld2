@@ -28,6 +28,7 @@ import { Tiempo } from '../../src/utils/tiempo/Tiempo';
 import { soloConPan } from '../inventarioDePrueba';
 import { conTodoIluminado } from '../luzDePrueba';
 import { actorEn, excavarArea, tile } from './AI-states/mapaDePrueba';
+import { MemoriaDeTiles } from '../../src/entidades/vision/memoria';
 
 conTodoIluminado();
 
@@ -233,7 +234,7 @@ describe('moverse montado (MONM-4 a MONM-6)', () => {
 	test('viajar montado al mismo lugar | lleva la mitad del tiempo de juego que a pie', () => {
 		/** Lo que tarda en viajar por un pasillo de 60 tiles en y = 0. */
 		const tiempoDelViaje = (): number => {
-			jugador.visionComp.memoria = new Map();
+			jugador.visionComp.memoria = new MemoriaDeTiles();
 			for (let px = 0; px <= 70; px++) {
 				poner(px, 0, 'dirt_floor');
 				jugador.visionComp.memoria.set(tile(px, 0), '.');

@@ -25,6 +25,7 @@ function motivo(actor: Entidad, { item }: OpcionesDeActividad): string | undefin
 
 export const LEER: DefinicionDeActividad = {
 	id: 'leer',
+	larga: true,
 	verbo: 'read',
 	gerundio: 'Reading',
 	nombresDe: ({ recurso }) => {

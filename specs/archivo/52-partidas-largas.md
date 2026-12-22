@@ -18,12 +18,12 @@ Formato y flujo como en `archivo/mejoras-tecnicas.md`: requisitos con identifica
 
 | # | Especificación | Estado | Depende de |
 |---|---|---|---|
-| 1 | Descargar los chunks lejanos | Pendiente | — |
-| 2 | Lo explorado sin el chunk | Pendiente | 1 |
-| 3 | Guardado comprimido | Pendiente | — |
-| 4 | Pasos grandes | Pendiente | — |
-| 5 | Esperar | Pendiente | 4 |
-| 6 | Presupuestos | Pendiente | 1 a 5 |
+| 1 | Descargar los chunks lejanos | Hecho | — |
+| 2 | Lo explorado sin el chunk | Hecho | 1 |
+| 3 | Guardado comprimido | Hecho | — |
+| 4 | Pasos grandes | Hecho | — |
+| 5 | Esperar | Hecho | 4 |
+| 6 | Presupuestos | Hecho | 1 a 5 |
 
 ### Decisiones de diseño (diciembre 2026)
 
@@ -51,6 +51,17 @@ Formato y flujo como en `archivo/mejoras-tecnicas.md`: requisitos con identifica
   - El tiempo de dormir 8 horas (por debajo de 1 s de cálculo).
 - **Nada usa el `RNG`** salvo lo que ya lo usaba: un paso grande de una actividad tranquila consume los números que hubiese consumido el jugador (casi ninguno), así que cargar una partida guardada en medio sigue siendo exacto.
 - **Guardar y cargar conserva** los chunks descargados (su diferencia), la memoria resumida y la actividad `esperar`. **Cambia `VERSION_DEL_GUARDADO`**: el formato de los chunks guardados y de la memoria cambian, y las partidas viejas se convierten al cargar (`migrarDe5`).
+
+### Notas de la implementación (diciembre 2026)
+
+- Un chunk con un fuego ardiendo no se descarga: el fuego sigue en él hasta apagarse.
+- Un actor de un chunk que se descarga queda anotado en el `Mapa` y vuelve a su tile al generarse el chunk; al despertar, el `EventManager` vuelve a resolver los tiles de su camino.
+- El viaje supone transitable una posición recordada de un chunk descargado si su terreno lo es (`Mapa.terrenoSinCargar`).
+- Un paso grande dura exactamente un minuto, así que el corte "por minuto" de PLT-3 es el final del paso.
+- El aviso al interrumpirse la espera usa el formato de siempre: `You stop waiting: you see a wolf.` (no `a wolf comes into view`).
+- Cargar una partida calcula el FOV sin recordar: si no, cambiaría cuándo se vio cada chunk y cargar y seguir no daría lo mismo.
+- Los tests que miden las actividades de a un paso apagan los pasos grandes (`EventManager.usarPasosGrandes(false)`).
+- El mundo de prueba de los presupuestos es un pasillo bajo tierra sin poblador (los pasillos de cada tramo se abren antes de viajar, sin cargar los chunks) con 2 000 chunks de la superficie explorados al empezar. Medido: 6 chunks cargados como mucho, 11 KB de guardado comprimido, 55 ms para dormir 8 horas, unos 15 s en total.
 
 ### Por qué este orden
 

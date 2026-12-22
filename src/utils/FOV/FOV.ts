@@ -3,9 +3,10 @@ import { anotarLoVisible } from '../../entidades/enciclopedia/conocimiento';
 import { descubrirAlrededor } from '../../entidades/mapaDelMundo/descubiertos';
 import { Stats } from '../../entidades/stats/stats';
 import { VisionComp } from '../../entidades/componentes/VisionComp';
+import { MemoriaDeTiles } from '../../entidades/vision/memoria';
 import { FuentesDeLuz } from '../../mapa/fuentesDeLuz';
 import Mapa from '../../mapa/Mapa';
-import { PosicionLocal, distanciaEntre, obtenerGlobal, obtenerLocal } from '../../mapa/Posicion';
+import { PosicionLocal, distanciaEntre, obtenerGlobal, obtenerLocal, toString } from '../../mapa/Posicion';
 import Tile from '../../mapa/Tile';
 import { tipoDeTiempoEn } from '../../mapa/meteorologia/meteorologia';
 import { EventManager } from '../event-manager/eventManager';
@@ -168,9 +169,11 @@ function distinguible(observador: Entidad, tile: Tile, distancia: number): boole
 /**
  * Calcula lo que ve la entidad desde su posición (LUZ-3 de `specs/archivo/16-luz-y-fuego.md`): el campo visual (`campoVisual`, los
  * tiles a su rango que no tapan las paredes), de él lo que ve (`tilesVisibles`: lo iluminado y lo que está a su
- * `visionEnLaOscuridad`) con el brillo con que se ve cada uno (`brillo`), y lo recuerda.
+ * `visionEnLaOscuridad`) con el brillo con que se ve cada uno (`brillo`), y lo recuerda. Con `recordar: false` no toca la memoria:
+ * cargar una partida no cambia cuándo se vio cada chunk, que ya está guardado (si no, cargar y seguir no daría lo mismo que no
+ * haber guardado: `specs/archivo/52-partidas-largas.md`, PLP-2).
  */
-export function calcularFOV(entity: Entidad): void {
+export function calcularFOV(entity: Entidad, { recordar: conMemoria = true }: { recordar?: boolean } = {}): void {
 	const vc: VisionComp = entity.visionComp;
 	const origen: Tile = Mapa.obtenerTile(entity.posicion);
 	// Sets nuevos en cada cálculo: quien dibuja detecta el cambio comparando la referencia.
@@ -186,7 +189,7 @@ export function calcularFOV(entity: Entidad): void {
 	});
 	vc.campoVisual = campo;
 	verConLaLuz(entity, vc, origen, rango);
-	recordar(vc);
+	if (conMemoria) recordar(vc);
 	// El jugador descubre el mapa del mundo a su alrededor, aunque no lo vea, y anota en la enciclopedia lo que ve.
 	if (entity.flags.has('JUGADOR')) {
 		descubrirAlrededor(entity);
@@ -240,12 +243,17 @@ function luzDeLaCaraVisible(tile: Tile, artificial: Map<Tile, number>, campoVisu
 
 /** Guarda en la memoria cómo se ve ahora cada tile visible (ver `VisionComp.memoria`). */
 function recordar(vc: VisionComp): void {
-	vc.memoria ??= new Map();
+	vc.memoria ??= new MemoriaDeTiles();
+	const ahora = Tiempo.obtenerTranscurrido();
 	vc.tilesVisibles.forEach((tile) => {
 		// Lo de adentro de un cofre no se ve: se recuerda el cofre (CTN-1 de `specs/archivo/24-contenedores.md`).
 		const simbolo = (tile.itemVisible ?? tile.feature ?? tile.terreno)?.renderComp.simbolo;
-		if (simbolo) vc.memoria.set(tile, simbolo);
+		if (simbolo) vc.memoria.set(tile, simbolo, ahora);
 	});
+	// Lo que vuelve a ver de un chunk resumido lo vuelve a recordar tile a tile (PLE-2 de `specs/archivo/52-partidas-largas.md`).
+	if (vc.resumen?.chunks.size) {
+		vc.tilesVisibles.forEach(({ posicion }) => vc.resumen.chunks.delete(toString(posicion)));
+	}
 }
 
 function esOpaco(tile: Tile): boolean {

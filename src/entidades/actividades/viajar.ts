@@ -7,7 +7,7 @@ import Acciones from '../acciones/Acciones';
 import { comoAtravesar } from '../acciones/puertas';
 import type Entidad from '../Entidad';
 import { esPeligroso } from '../transitabilidad';
-import { caminoDelViaje, destinoCercaDe, motivoParaIrA, seViajaPor, tileRecordado } from '../mapaDelMundo/caminoDelViaje';
+import { caminoDelViaje, destinoCercaDe, motivoParaIrA, recuerda, seViajaPor, seViajaPorLaPosicion } from '../mapaDelMundo/caminoDelViaje';
 // Solo tipos: `Actividades` importa este archivo para armar sus definiciones.
 import type { Actividad, DefinicionDeActividad, Progreso } from './Actividades';
 
@@ -80,8 +80,8 @@ function sirveElCamino(actor: Entidad, camino: PosicionLocal[] | undefined): boo
 
 /** Si el actor ya sabe que no puede pisar el destino (y no está al lado), lo cambia por el lugar más cercano del chunk. */
 function reubicarDestino(actor: Entidad, actividad: Actividad): void {
-	const recordado = tileRecordado(actor, actividad.origen);
-	if (!recordado || seViajaPor(actor, recordado) || distanciaEntre(actor.posicion, actividad.origen) <= 1) return;
+	if (!recuerda(actor, actividad.origen) || seViajaPorLaPosicion(actor, actividad.origen)) return;
+	if (distanciaEntre(actor.posicion, actividad.origen) <= 1) return;
 	const nuevo = destinoCercaDe(actor, actividad.origen);
 	if (!nuevo) return;
 	actividad.origen = nuevo;

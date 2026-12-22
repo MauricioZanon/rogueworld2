@@ -171,7 +171,7 @@ describe('las opciones: teclas (AYUDA-2, AYUDA-3)', () => {
 		const opciones = ventana('Options');
 		expect(within(opciones).getByRole('heading', { name: 'Keys' })).toBeInTheDocument();
 		expect(opcion(/^Pick up/)).toHaveTextContent('g');
-		expect(opcion(/^Wait/)).toHaveTextContent('Num 5 s');
+		expect(opcion(/^Wait a turn/)).toHaveTextContent('Num 5 s');
 	});
 
 	test.each(['o', 'Escape'])('%s con las opciones abiertas | las cierra', (tecla) => {
@@ -269,12 +269,12 @@ describe('las opciones: teclas (AYUDA-2, AYUDA-3)', () => {
 		teclear('Escape');
 
 		expect(ventana('Options')).toBeInTheDocument();
-		expect(opcion(/^Wait/)).toBeInTheDocument();
+		expect(opcion(/^Wait a turn/)).toBeInTheDocument();
 	});
 
 	test('asignar g a esperar | pide confirmación; con Sí, g espera y recoger queda sin g', () => {
 		renderizar();
-		agregarTecla(/^Wait/, 'g');
+		agregarTecla(/^Wait a turn/, 'g');
 
 		expect(screen.getByRole('alertdialog')).toHaveTextContent(/Pick up/);
 		fireEvent.click(screen.getByRole('button', { name: /Yes/ }));
@@ -290,7 +290,7 @@ describe('las opciones: teclas (AYUDA-2, AYUDA-3)', () => {
 
 	test('asignar g a esperar y No | no cambia nada y las opciones siguen abiertas', () => {
 		renderizar();
-		agregarTecla(/^Wait/, 'g');
+		agregarTecla(/^Wait a turn/, 'g');
 
 		teclear('Escape');
 
@@ -301,7 +301,7 @@ describe('las opciones: teclas (AYUDA-2, AYUDA-3)', () => {
 
 	test('con la confirmación abierta | las demás teclas no llegan a la lista', () => {
 		renderizar();
-		agregarTecla(/^Wait/, 'g');
+		agregarTecla(/^Wait a turn/, 'g');
 
 		teclear('ArrowDown');
 		teclear('w');
@@ -312,7 +312,7 @@ describe('las opciones: teclas (AYUDA-2, AYUDA-3)', () => {
 
 	test('"Restaurar las teclas por defecto" | pide confirmación y vuelve al mapa por defecto', () => {
 		renderizar();
-		agregarTecla(/^Wait/, 'w');
+		agregarTecla(/^Wait a turn/, 'w');
 		teclear('Escape');
 
 		fireEvent.click(opcion(/Restore/));
@@ -320,7 +320,7 @@ describe('las opciones: teclas (AYUDA-2, AYUDA-3)', () => {
 		fireEvent.click(screen.getByRole('button', { name: /Yes/ }));
 
 		expect(teclasDe('esperar')).toEqual(['Numpad5', 's']);
-		expect(opcion(/^Wait/)).not.toHaveTextContent(/\bp\b/);
+		expect(opcion(/^Wait a turn/)).not.toHaveTextContent(/\bp\b/);
 	});
 
 	test('el menú de acciones | muestra la tecla nueva', () => {

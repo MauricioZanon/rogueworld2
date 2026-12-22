@@ -15,6 +15,7 @@ import RNG from '../../src/utils/RNG/RNG';
 import { Tiempo } from '../../src/utils/tiempo/Tiempo';
 import { motivoParaViajarDesdeElMapa } from '../../src/vistas/gamescreen/controllers/controlMapa';
 import { conTodoIluminado } from '../luzDePrueba';
+import { MemoriaDeTiles } from '../../src/entidades/vision/memoria';
 
 conTodoIluminado();
 
@@ -72,7 +73,7 @@ beforeEach(() => {
 	Eventos.reiniciar();
 	Tiempo.reiniciar();
 	jugador = EntidadFactory.crearEntidad('player');
-	jugador.visionComp.memoria = new Map();
+	jugador.visionComp.memoria = new MemoriaDeTiles();
 });
 
 /** Aplana los chunks del camino, ubica al jugador y calcula lo que ve (y lo que descubre). */

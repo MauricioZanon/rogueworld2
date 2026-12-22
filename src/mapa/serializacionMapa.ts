@@ -4,6 +4,7 @@ import { ItemSerializado, deserializarItem, serializarItem } from '../entidades/
 import { Tipo } from '../entidades/Tipos';
 import { ItemNatural, contenidoNatural } from './builder/ChunkFactory';
 import Chunk from './Chunk';
+import { ChunksDescargados } from './chunksDescargados';
 import Mapa from './Mapa';
 import { ChunkPos, toString } from './Posicion';
 import Tile from './Tile';
@@ -28,18 +29,22 @@ const FEATURES_RETIRADAS: readonly string[] = ['fallen_branches'];
 export type ChunkSerializado = ChunkPos & { tiles: TileSerializado[] };
 
 /**
- * Las diferencias de los chunks modificados con lo que genera la semilla (EST-2, EST-3). Un chunk sin diferencias (un
- * cambio deshecho) no se guarda. Ordenados por nivel y posición: no dependen del orden en que se generaron.
+ * Las diferencias de los chunks modificados con lo que genera la semilla (EST-2, EST-3): las de los descargados
+ * (`ChunksDescargados`, PLD-5 de `specs/archivo/52-partidas-largas.md`) y las de los cargados que se modificaron. Un chunk sin
+ * diferencias (un cambio deshecho) no se guarda. Ordenados por nivel y posición: no dependen del orden en que se generaron
+ * ni de cuáles están cargados.
  */
 export function serializarChunks(): ChunkSerializado[] {
-	return Mapa.obtenerChunksGenerados()
+	const cargados = Mapa.obtenerChunksGenerados()
 		.filter((chunk) => chunk.modificado)
-		.map(serializarChunk)
+		.map(serializarChunk);
+	return [...ChunksDescargados.todos(), ...cargados]
 		.filter((chunk) => chunk.tiles.length > 0)
 		.sort((a, b) => (a.cz - b.cz) || (a.cx - b.cx) || (a.cy - b.cy));
 }
 
-function serializarChunk(chunk: Chunk): ChunkSerializado {
+/** Las diferencias del chunk con lo que genera la semilla (puede no tener ninguna). */
+export function serializarChunk(chunk: Chunk): ChunkSerializado {
 	const { cx, cy, cz } = chunk.posicion;
 	const tiles = chunk.obtenerTiles().map(serializarTile).filter((tile): tile is TileSerializado => tile !== null);
 	return { cx, cy, cz, tiles };
@@ -73,16 +78,40 @@ function tieneLosItemsNaturales(tile: Tile, natural: ItemNatural | null): boolea
 }
 
 /**
- * Aplica las diferencias guardadas sobre los chunks que genera la semilla (EST-4): genera cada chunk y les cambia el
- * terreno, la feature y los items a sus tiles. Lanza un error que nombra el tile si una definición ya no existe o no es
- * del tipo que corresponde.
+ * Deja las diferencias guardadas en `ChunksDescargados` (EST-4, PLD-5): cada chunk se genera y se le aplican al pedirlo
+ * (`Mapa.obtenerChunk`), así que cargar no genera los chunks lejanos. Antes revisa que todas sus definiciones existan y
+ * sean del tipo que corresponde: si no, lanza un error que nombra el tile.
  */
 export function restaurarChunks(chunks: ChunkSerializado[]): void {
 	for (const datosChunk of chunks) {
-		const chunk = Mapa.obtenerChunk(datosChunk);
 		for (const datosTile of datosChunk.tiles) {
-			restaurarTile(chunk.obtenerTile(datosTile), datosTile, `${ toString(datosChunk) } ${ datosTile.tx },${ datosTile.ty }`);
+			validarTile(datosTile, `${ toString(datosChunk) } ${ datosTile.tx },${ datosTile.ty }`);
 		}
+	}
+	for (const { cx, cy, cz, tiles } of chunks) {
+		ChunksDescargados.guardar({ cx, cy, cz, tiles });
+	}
+}
+
+/** Aplica las diferencias guardadas al chunk recién generado: les cambia el terreno, la feature y los items a sus tiles. */
+export function restaurarChunk(chunk: Chunk, datos: ChunkSerializado): void {
+	for (const datosTile of datos.tiles) {
+		restaurarTile(chunk.obtenerTile(datosTile), datosTile, `${ toString(datos) } ${ datosTile.tx },${ datosTile.ty }`);
+	}
+}
+
+/** La definición del terreno guardado en el tile, si difiere del que genera la semilla (sin crear el tile). */
+export function terrenoGuardado(datos: TileSerializado | undefined): Entidad | undefined {
+	return datos?.terreno === undefined ? undefined : definicionDeTipo(datos.terreno, Tipo.TERRENO);
+}
+
+function validarTile(datos: TileSerializado, nombre: string): void {
+	try {
+		if (datos.terreno !== undefined) definicionDeTipo(datos.terreno, Tipo.TERRENO);
+		if (datos.feature != null && !FEATURES_RETIRADAS.includes(datos.feature)) definicionDeTipo(datos.feature, Tipo.FEATURE);
+		datos.items?.forEach((item) => Definiciones.obtener(item.definicion));
+	} catch (error) {
+		throw new Error(`No se puede reconstruir el tile ${ nombre }: ${ (error as Error).message }`);
 	}
 }
 

@@ -32,6 +32,7 @@ import { seccionesDeLaAyuda } from '../../src/vistas/gamescreen/controllers/ayud
 import { entradaDeLaEnciclopedia } from '../../src/vistas/gamescreen/utils/entradaDeLaEnciclopedia';
 import { describirItem } from '../../src/vistas/gamescreen/utils/describirItem';
 import { conTodoIluminado } from '../luzDePrueba';
+import { MemoriaDeTiles } from '../../src/entidades/vision/memoria';
 
 /** La enciclopedia y examinar (spec `specs/archivo/25-ayuda-en-el-juego.md`, sección 3). */
 
@@ -328,7 +329,7 @@ describe('la pestaña Places: las locaciones que conoce', () => {
 	});
 
 	test('recordar algo cerca del centro de la cueva | la cuenta como visitada', () => {
-		jugador.visionComp.memoria = new Map([[Mapa.obtenerTile(CUEVA), '.']]);
+		jugador.visionComp.memoria = new MemoriaDeTiles([[Mapa.obtenerTile(CUEVA), '.']]);
 
 		expect(entradaDeLaEnciclopedia('locaciones', 'cave', jugador).lineas).toContain('You\'ve been to one.');
 	});

@@ -11,6 +11,7 @@ import { CRAFTEAR } from './craftear';
 import { DESARMAR } from './desarmar';
 import { DESCANSAR } from './descansar';
 import { DORMIR } from './dormir';
+import { ESPERAR, ObjetivoDeEspera } from './esperar';
 import { FORZAR } from './forzar';
 import { LECCION } from './leccion';
 import { LEER } from './leer';
@@ -26,7 +27,7 @@ import { VIAJAR } from './viajar';
  */
 
 export type IdActividad = 'descansar' | 'comer' | 'beber' | 'dormir' | 'recolectar' | 'forzar' | 'romper' | 'craftear' | 'leer' | 'desarmar' | 'leccion'
-	| 'viajar' | 'meditar';
+	| 'viajar' | 'meditar' | 'esperar';
 
 /**
  * Una actividad en curso o pausada: estado del actor (`actor.actividad`). Los tiempos son milisegundos de juego.
@@ -62,6 +63,10 @@ export type Actividad = {
 	receta?: string;
 	/** Viajar: cuántos pasos tenía el camino al empezar (spec `specs/archivo/33-mapa-del-mundo.md`, MAPV-5). */
 	total?: number;
+	/** Esperar: hasta cuándo (spec `specs/archivo/52-partidas-largas.md`, PLW-1). */
+	objetivo?: ObjetivoDeEspera;
+	/** Esperar hasta el amanecer o el anochecer: el momento del reloj (`Tiempo.obtenerTranscurrido`) en que termina. */
+	hasta?: number;
 	/** Viajar: el camino que sigue. No se guarda: se recalcula al retomar o al cargar (MAPV-4). */
 	camino?: PosicionLocal[];
 	/** Lo que veía el actor en su paso anterior. No se guarda: se vuelve a tomar en el primer paso. */
@@ -73,7 +78,7 @@ export type Actividad = {
 /** Cómo empezar una actividad: cuánto dura (descansar un rato) y con qué (el item que come, el agua que bebe). */
 export type OpcionesDeActividad = {
 	duracion?: number; item?: number; origen?: PosicionLocal; parte?: ParteDelTile; recurso?: string; metodo?: MetodoDeForzar;
-	receta?: string; nivel?: number;
+	receta?: string; nivel?: number; objetivo?: ObjetivoDeEspera;
 };
 
 /** Cuánto lleva una actividad: la fracción (de 0 a 1) y de qué. */
@@ -108,12 +113,25 @@ export type DefinicionDeActividad = {
 	paso?: (actor: Entidad, actividad: Actividad) => string | void;
 	/** Lo que hace con el tiempo de cada paso (el costo, después de las necesidades), antes de ver si terminó. */
 	pasaElTiempo?: (actor: Entidad, actividad: Actividad, milisegundos: number) => void;
+	/** Lo que hace al empezar, con la actividad ya armada (esperar hasta el amanecer: cuándo es). */
+	alEmpezar?: (actor: Entidad, actividad: Actividad) => void;
+	/**
+	 * Una actividad sin duración: cuánto le falta, si se sabe (esperar hasta el amanecer). El paso grande no se pasa de eso
+	 * (PLT-2 de `specs/archivo/52-partidas-largas.md`).
+	 */
+	restante?: (actor: Entidad, actividad: Actividad) => number | undefined;
 	/** Lo que hace al terminar (comer: gastar el item), antes de avisar. */
 	alTerminar?: (actor: Entidad, actividad: Actividad) => void;
 	/** Cuánto dura, si la duración no la elige quien la empieza (comer: el `tiempo` del item). */
 	duracionDe?: (actor: Entidad, opciones: OpcionesDeActividad) => number | undefined;
 	/** Un enemigo a la vista no la interrumpe (dormir: no se ve). El daño sí. */
 	sinVista?: true;
+	/**
+	 * Una actividad larga (PLT-1 de `specs/archivo/52-partidas-largas.md`): sin hostiles cerca, el `EventManager` la avanza en pasos
+	 * grandes (`PASO_GRANDE`) en lugar de uno por turno. Con una función, depende de la actividad (recolectar: si dura más de
+	 * 10 minutos).
+	 */
+	larga?: true | ((actividad: Actividad) => boolean);
 	/** La consola no avisa que terminó (comer: ya avisa el mensaje de `usar`). */
 	silenciosaAlTerminar?: true;
 	/** Cuántas veces más pasos por llamada a `EventManager.avanzar` que las demás (dormir es largo). Sin el campo, 1. */
@@ -139,6 +157,7 @@ const DEFINICIONES: Readonly<Record<IdActividad, DefinicionDeActividad>> = {
 	leccion: LECCION,
 	viajar: VIAJAR,
 	meditar: MEDITAR,
+	esperar: ESPERAR,
 };
 
 const ENEMIGOS_A_LA_VISTA = 'There are enemies in sight.';
@@ -158,6 +177,24 @@ export namespace Actividades {
 	export function nombres(actividad: Actividad): NombresDeActividad {
 		const definicion = obtener(actividad.id);
 		return definicion.nombresDe?.(actividad) ?? { verbo: definicion.verbo, gerundio: definicion.gerundio };
+	}
+
+	/** Si la actividad en curso del actor es larga (`DefinicionDeActividad.larga`): la que se puede avanzar en pasos grandes. */
+	export function esLarga(actor: Entidad): boolean {
+		if (!enCurso(actor)) return false;
+		const { larga } = obtener(actor.actividad.id);
+		return typeof larga === 'function' ? larga(actor.actividad) : !!larga;
+	}
+
+	/**
+	 * Cuánto le falta a la actividad en curso: lo que le queda de su duración o lo que dice su definición (esperar hasta el
+	 * amanecer); si no se sabe (dormir, descansar hasta curarse), `undefined`.
+	 */
+	export function restante(actor: Entidad): number | undefined {
+		const actividad = actor.actividad;
+		if (!actividad) return undefined;
+		if (actividad.duracion === undefined) return obtener(actividad.id).restante?.(actor, actividad);
+		return Math.max(0, actividad.duracion - actividad.transcurrido);
 	}
 
 	/** Si el actor tiene una actividad que no está pausada. */
@@ -188,6 +225,8 @@ export namespace Actividades {
 		if (opciones.metodo !== undefined) actor.actividad.metodo = opciones.metodo;
 		if (opciones.receta !== undefined) actor.actividad.receta = opciones.receta;
 		if (opciones.nivel !== undefined) actor.actividad.nivel = opciones.nivel;
+		if (opciones.objetivo !== undefined) actor.actividad.objetivo = opciones.objetivo;
+		obtener(id).alEmpezar?.(actor, actor.actividad);
 		if (actor.movimientoComp) {
 			actor.movimientoComp.path = [];
 			actor.movimientoComp.vigilancia = undefined;
@@ -266,8 +305,8 @@ export namespace Actividades {
 	export function motivoParaRetomar(actor: Entidad): string | undefined {
 		const { actividad } = actor;
 		if (!actividad || actividad.pausa === undefined) return NADA_QUE_RETOMAR;
-		const { duracion, item, origen, parte, recurso, metodo, receta, nivel } = actividad;
-		return motivoParaEmpezar(actor, actividad.id, { duracion, item, origen, parte, recurso, metodo, receta, nivel });
+		const { duracion, item, origen, parte, recurso, metodo, receta, nivel, objetivo } = actividad;
+		return motivoParaEmpezar(actor, actividad.id, { duracion, item, origen, parte, recurso, metodo, receta, nivel, objetivo });
 	}
 
 	/** Vuelve a poner en curso la actividad pausada, con el progreso que tenía. Devuelve si la retomó. */

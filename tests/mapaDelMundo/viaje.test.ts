@@ -16,6 +16,7 @@ import RNG from '../../src/utils/RNG/RNG';
 import { Tiempo } from '../../src/utils/tiempo/Tiempo';
 import { describirActividad } from '../../src/vistas/gamescreen/utils/describirActividad';
 import { conTodoIluminado } from '../luzDePrueba';
+import { MemoriaDeTiles } from '../../src/entidades/vision/memoria';
 
 conTodoIluminado();
 
@@ -73,7 +74,7 @@ beforeEach(() => {
 	Eventos.suscribir('actividadTerminada', (datos) => terminadas.push(datos));
 	Eventos.suscribir('actividadInterrumpida', (datos) => interrumpidas.push(datos));
 	jugador = EntidadFactory.crearEntidad('player');
-	jugador.visionComp.memoria = new Map();
+	jugador.visionComp.memoria = new MemoriaDeTiles();
 	for (let x = 0; x <= FIN; x++) poner(x, 0, 'dirt_floor');
 	tile(2, 0).actor = jugador;
 	calcularFOV(jugador);

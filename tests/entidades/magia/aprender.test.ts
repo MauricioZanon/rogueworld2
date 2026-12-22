@@ -84,6 +84,8 @@ beforeEach(() => {
 	RNG.setSemilla('aprender hechizos');
 	Mapa.reiniciar();
 	EventManager.reiniciar();
+	// Estos tests miden las actividades de a un paso: los pasos grandes están en `pasosGrandes.test.ts`.
+	EventManager.usarPasosGrandes(false);
 	Eventos.reiniciar();
 	Tiempo.reiniciar();
 	excavarArea(0, 0, 14, 10);

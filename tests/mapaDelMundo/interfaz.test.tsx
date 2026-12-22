@@ -27,6 +27,7 @@ import { seccionesDeLaAyuda } from '../../src/vistas/gamescreen/controllers/ayud
 import PlayerViewController from '../../src/vistas/gamescreen/controllers/PlayerViewController';
 import { teclasDe } from '../../src/vistas/gamescreen/controllers/teclas';
 import { conTodoIluminado } from '../luzDePrueba';
+import { MemoriaDeTiles } from '../../src/entidades/vision/memoria';
 
 conTodoIluminado();
 
@@ -89,7 +90,7 @@ beforeEach(() => {
 	EventManager.reiniciar();
 	Tiempo.reiniciar();
 	jugador = EntidadFactory.crearEntidad('player');
-	jugador.visionComp.memoria = new Map();
+	jugador.visionComp.memoria = new MemoriaDeTiles();
 	for (let x = 0; x <= 145; x++) poner(x, 0, 'dirt_floor');
 	tile(2, 0).actor = jugador;
 	useStore.getState().usarComoPlayer(jugador);

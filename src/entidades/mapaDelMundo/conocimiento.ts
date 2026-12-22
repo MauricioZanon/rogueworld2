@@ -1,16 +1,21 @@
 import { Locacion, locacionDeLaRegion } from '../../mapa/locaciones/locaciones';
 import { claveDeRegion, regionDe, RegionPos } from '../../mapa/locaciones/regiones';
 import Mapa from '../../mapa/Mapa';
-import { ChunkPos, obtenerGlobal, obtenerLocal } from '../../mapa/Posicion';
+import { ChunkPos, obtenerGlobal, obtenerLocal, toString } from '../../mapa/Posicion';
+import { Tiempo } from '../../utils/tiempo/Tiempo';
 import type Entidad from '../Entidad';
+import { DIAS_PARA_RESUMIR_MEMORIA, resumenVacio } from '../vision/memoria';
 import { claveDeChunk } from './descubiertos';
 import { presentacionDe } from './variantes';
 
 /**
  * Lo que el jugador conoce del mundo (spec `specs/archivo/33-mapa-del-mundo.md`, punto 2): los chunks que exploró y las locaciones que visitó salen de
- * la memoria del FOV (`visionComp.memoria`, que ya se guarda); las de oídas, de sus rumores (`actor.rumores`). Nada de esto
- * consume el `RNG` ni genera chunks.
+ * la memoria del FOV (`visionComp.memoria`, que ya se guarda) y de su resumen (`visionComp.resumen`, spec
+ * `specs/archivo/52-partidas-largas.md`, punto 2); las de oídas, de sus rumores (`actor.rumores`). Nada de esto consume el `RNG` ni
+ * genera chunks, ni depende de que estén cargados.
  */
+
+const MS_POR_DIA = 24 * 60 * 60 * 1000;
 
 /** A cuántos tiles del centro de una locación (Chebyshev, en la superficie) tiene que haber visto algo para conocerla. */
 export const RADIO_PARA_DESCUBRIR = 6;
@@ -20,40 +25,89 @@ export type LocacionConocida = { locacion: Locacion, estado: EstadoDeLocacion };
 
 export { claveDeChunk };
 
-/** Los chunks de ese nivel de los que el actor recuerda algún tile, por clave (`claveDeChunk`), con cuántos (MAPC-1). */
+/**
+ * Los chunks de ese nivel de los que el actor recuerda algún tile o que tiene resumidos, por clave (`claveDeChunk`), con
+ * cuántos tiles (MAPC-1).
+ */
 export function chunksExplorados(actor: Entidad, cz: number): Map<string, number> {
 	const explorados = new Map<string, number>();
-	actor.visionComp?.memoria?.forEach((_simbolo, tile) => {
-		const { posicion } = tile;
-		if (posicion.cz !== cz) return;
-		const clave = claveDeChunk(posicion);
-		explorados.set(clave, (explorados.get(clave) ?? 0) + 1);
+	actor.visionComp?.resumen?.chunks.forEach((chunk) => {
+		if (chunk.cz === cz) explorados.set(claveDeChunk(chunk), chunk.tiles);
+	});
+	actor.visionComp?.memoria?.chunksRecordados().forEach(({ posicion, cantidad }) => {
+		if (posicion.cz === cz) explorados.set(claveDeChunk(posicion), cantidad);
 	});
 	return explorados;
 }
 
-/** Si el actor recuerda algún tile del chunk (MAPC-1). No lo genera. */
+/** Si el actor recuerda algún tile del chunk, o lo tiene resumido (MAPC-1, PLE-1). Solo mira su memoria: no mira el mapa. */
 export function estaExplorado(actor: Entidad, chunk: ChunkPos): boolean {
-	const memoria = actor.visionComp?.memoria;
-	if (!memoria?.size || !Mapa.existeChunk(chunk)) return false;
-	return Mapa.obtenerChunk(chunk).obtenerTiles().some((tile) => memoria.has(tile));
+	const vision = actor.visionComp;
+	return !!vision?.memoria?.recuerdaElChunk(chunk) || !!vision?.resumen?.chunks.has(toString(chunk));
 }
 
 /**
- * Si el actor recuerda algún tile de la superficie a `RADIO_PARA_DESCUBRIR` tiles o menos del centro de la locación (MAPC-2).
- * No genera chunks: los de un chunk que no existe no se recuerdan.
+ * Si el actor recuerda algún tile de la superficie a `RADIO_PARA_DESCUBRIR` tiles o menos del centro de la locación (MAPC-2),
+ * o la visitó en un chunk que ya resumió (PLE-3). No genera chunks.
  */
 export function fueVisitada(actor: Entidad, locacion: Locacion): boolean {
-	const memoria = actor.visionComp?.memoria;
+	const vision = actor.visionComp;
+	if (vision?.resumen?.visitadas.has(claveDeRegion(locacion.region))) return true;
+	const memoria = vision?.memoria;
 	if (!memoria?.size) return false;
 	const centro = obtenerGlobal(locacion.centro);
 	for (let dx = -RADIO_PARA_DESCUBRIR; dx <= RADIO_PARA_DESCUBRIR; dx++) {
 		for (let dy = -RADIO_PARA_DESCUBRIR; dy <= RADIO_PARA_DESCUBRIR; dy++) {
-			const posicion = obtenerLocal({ x: centro.x + dx, y: centro.y + dy, z: 0 });
-			if (Mapa.existeChunk(posicion) && memoria.has(Mapa.obtenerTile(posicion))) return true;
+			if (memoria.has(obtenerLocal({ x: centro.x + dx, y: centro.y + dy, z: 0 }))) return true;
 		}
 	}
 	return false;
+}
+
+/**
+ * Resume la memoria del actor (PLE-2, PLE-3): de cada chunk del que no vio nada en `DIAS_PARA_RESUMIR_MEMORIA` días y que no
+ * está a `Mapa.RADIO_DE_CARGA` chunks o menos de él (lo que puede tener en pantalla), olvida cada tile y guarda solo que lo
+ * exploró y cuántos tiles recordaba. Antes, anota las locaciones que visitó cerca: siguen visitadas. Devuelve cuántos
+ * chunks resumió. No genera chunks.
+ */
+export function resumirMemoria(actor: Entidad, ahora = Tiempo.obtenerTranscurrido()): number {
+	const vision = actor.visionComp;
+	const memoria = vision?.memoria;
+	if (!memoria?.size) return 0;
+	const limite = ahora - (DIAS_PARA_RESUMIR_MEMORIA * MS_POR_DIA);
+	const viejos = memoria.chunksRecordados().filter(({ posicion, visto }) => visto <= limite && !estaCerca(actor, posicion));
+	if (!viejos.length) return 0;
+	vision.resumen ??= resumenVacio();
+	for (const { posicion, cantidad } of viejos) {
+		if (posicion.cz === 0) anotarVisitadasCerca(actor, posicion);
+		const clave = toString(posicion);
+		const anterior = vision.resumen.chunks.get(clave)?.tiles ?? 0;
+		vision.resumen.chunks.set(clave, { ...posicion, tiles: Math.max(anterior, cantidad) });
+		memoria.olvidarChunk(posicion);
+	}
+	return viejos.length;
+}
+
+function estaCerca(actor: Entidad, chunk: ChunkPos): boolean {
+	const posicion = actor.posicion;
+	if (!posicion || posicion.cz !== chunk.cz) return false;
+	return Math.max(Math.abs(posicion.cx - chunk.cx), Math.abs(posicion.cy - chunk.cy)) <= Mapa.RADIO_DE_CARGA;
+}
+
+/** Las locaciones de las regiones del chunk y de sus vecinos que el actor visitó, al resumen: un chunk resumido no las borra. */
+function anotarVisitadasCerca(actor: Entidad, chunk: ChunkPos): void {
+	const visitadas = actor.visionComp.resumen.visitadas;
+	const revisadas = new Set<string>();
+	for (let dx = -1; dx <= 1; dx++) {
+		for (let dy = -1; dy <= 1; dy++) {
+			const region = regionDe({ cx: chunk.cx + dx, cy: chunk.cy + dy });
+			const clave = claveDeRegion(region);
+			if (revisadas.has(clave) || visitadas.has(clave)) continue;
+			revisadas.add(clave);
+			const locacion = locacionDeLaRegion(region);
+			if (locacion && fueVisitada(actor, locacion)) visitadas.set(clave, { rx: region.rx, ry: region.ry });
+		}
+	}
 }
 
 /** Si el actor oyó hablar de la locación de esa región. */
@@ -76,11 +130,12 @@ export function locacionesConocidas(actor: Entidad): LocacionConocida[] {
 	const conocidas: LocacionConocida[] = [];
 	const vistas = new Set<string>();
 	const regiones = new Map<string, RegionPos>();
-	actor.visionComp?.memoria?.forEach((_simbolo, { posicion }) => {
+	actor.visionComp?.memoria?.chunksRecordados().forEach(({ posicion }) => {
 		if (posicion.cz !== 0) return;
 		const region = regionDe(posicion);
 		regiones.set(claveDeRegion(region), region);
 	});
+	actor.visionComp?.resumen?.visitadas.forEach((region, clave) => regiones.set(clave, region));
 	regiones.forEach((region, clave) => {
 		const locacion = locacionDeLaRegion(region);
 		if (locacion && fueVisitada(actor, locacion)) {

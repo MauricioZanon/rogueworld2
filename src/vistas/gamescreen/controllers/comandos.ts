@@ -44,7 +44,9 @@ export const COMANDOS: Readonly<Record<IdComando, Comando>> = {
 	mover_sudoeste: { id: 'mover_sudoeste', nombre: 'Southwest', grupo: 'Movement', ejecutar: moverseCon('mover_sudoeste') },
 	mover_oeste: { id: 'mover_oeste', nombre: 'West', grupo: 'Movement', ejecutar: moverseCon('mover_oeste') },
 	mover_noroeste: { id: 'mover_noroeste', nombre: 'Northwest', grupo: 'Movement', ejecutar: moverseCon('mover_noroeste') },
-	esperar: { id: 'esperar', nombre: 'Wait', grupo: 'Actions', ejecutar: () => intentarAqui('esperar') },
+	esperar: { id: 'esperar', nombre: 'Wait a turn', grupo: 'Actions', ejecutar: () => intentarAqui('esperar') },
+	// Esperar un rato o hasta el amanecer (PLW-2 de `specs/archivo/52-partidas-largas.md`).
+	esperarUnRato: { id: 'esperarUnRato', nombre: 'Wait', grupo: 'Actions', ejecutar: abrirEsperar },
 	descansar: { id: 'descansar', nombre: 'Rest', grupo: 'Actions', ejecutar: abrirDescansar },
 	dormir: { id: 'dormir', nombre: 'Sleep', grupo: 'Actions', ejecutar: dormir },
 	retomar: { id: 'retomar', nombre: 'Resume', grupo: 'Actions', ejecutar: retomarActividad },
@@ -113,6 +115,12 @@ function mirarDesdeElJugador(): void {
 function abrirDescansar(): void {
 	if (EventManager.partidaTerminada()) return;
 	abrirVentana({ tipo: 'descansar' });
+}
+
+/** La ventana para elegir cuánto esperar (PLW-2). Con la partida terminada, no. */
+function abrirEsperar(): void {
+	if (EventManager.partidaTerminada()) return;
+	abrirVentana({ tipo: 'esperar' });
 }
 
 /** La ayuda, las opciones y el personaje se abren también con la partida terminada (PANT-4): solo muestran. */

@@ -8,7 +8,7 @@ import { esDesarrollo } from '../../../utils/desarrollo';
 export const IDS_COMANDOS = [
 	'mover_norte', 'mover_noreste', 'mover_este', 'mover_sudeste',
 	'mover_sur', 'mover_sudoeste', 'mover_oeste', 'mover_noroeste',
-	'esperar', 'descansar', 'dormir', 'retomar', 'recoger', 'transferir', 'disparar', 'arrojar', 'lanzar', 'usar', 'comer', 'beber', 'luz', 'incendiar', 'recolectar', 'craftear', 'construir', 'desarmar', 'interactuar', 'inventario', 'equipo', 'personaje', 'mapa', 'enciclopedia', 'soltar', 'mirar', 'cerrar', 'subir', 'bajar', 'sigilo', 'correr',
+	'esperar', 'esperarUnRato', 'descansar', 'dormir', 'retomar', 'recoger', 'transferir', 'disparar', 'arrojar', 'lanzar', 'usar', 'comer', 'beber', 'luz', 'incendiar', 'recolectar', 'craftear', 'construir', 'desarmar', 'interactuar', 'inventario', 'equipo', 'personaje', 'mapa', 'enciclopedia', 'soltar', 'mirar', 'cerrar', 'subir', 'bajar', 'sigilo', 'correr',
 	'hechizo_1', 'hechizo_2', 'hechizo_3', 'hechizo_4', 'hechizo_5', 'hechizo_6', 'hechizo_7', 'hechizo_8', 'hechizo_9',
 	'acciones', 'ayuda', 'opciones',
 	// Solo en desarrollo (ver `comandoDisponible`).
@@ -54,6 +54,8 @@ export const TECLAS_POR_DEFECTO: MapaDeTeclas = {
 	mover_oeste: ['Numpad4', 'ArrowLeft', 'h'],
 	mover_noroeste: ['Numpad7', 'y'],
 	esperar: ['Numpad5', 's'],
+	// Esperar un rato, hasta el amanecer... (PLW-2 de `specs/archivo/52-partidas-largas.md`).
+	esperarUnRato: ['W'],
 	descansar: ['z'],
 	dormir: ['Z'],
 	retomar: ['r'],

@@ -103,6 +103,8 @@ beforeEach(() => {
 		}
 	}
 	EventManager.reiniciar();
+	// Estos tests miden las actividades de a un paso: los pasos grandes están en `pasosGrandes.test.ts`.
+	EventManager.usarPasosGrandes(false);
 	jugador = EntidadFactory.crearEntidad('player');
 	jugador.inventarioComp.items.length = 0;
 	conociendoTodasLasRecetas(jugador);

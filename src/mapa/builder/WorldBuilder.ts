@@ -7,6 +7,7 @@ import Mapa from '../Mapa';
 import { PosicionLocal } from '../Posicion';
 import { calcularFOV } from '../../utils/FOV/FOV';
 import { EventManager } from '../../utils/event-manager/eventManager';
+import { resumirMemoria } from '../../entidades/mapaDelMundo/conocimiento';
 
 /** Las de antes, para las pruebas: construyen con el `RNG` en curso (LOCF-2 de `specs/archivo/30-locaciones-procedurales.md`). */
 export { crearCementerio, crearCueva, crearDungeon } from '../locaciones/fabricas';
@@ -119,6 +120,7 @@ export function crearMundoInicial(jugador?: Entidad): void {
 		// Las locaciones se construyen al acercarse el jugador (LOCG-3) y la fauna aparece en los chunks de la superficie a
 		// medida que entran en la zona activa (FAUM-3).
 		EventManager.usarPoblador(poblarMundo);
+		EventManager.usarAlCambiarDeZona(resumirMemoria);
 		// Los actores lejanos del jugador (los del nivel 1) se duermen hasta que se acerque; los chunks cercanos se pueblan.
 		EventManager.actualizarCercania();
 		// Después de poblar: los chunks que genera cambian la luz, y el FOV se volvería a calcular en el primer turno.
