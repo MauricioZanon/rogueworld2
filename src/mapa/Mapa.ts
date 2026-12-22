@@ -5,6 +5,9 @@ import { FuentesDeLuz } from './fuentesDeLuz';
 import { restaurarChunk, serializarChunk, terrenoGuardado } from './serializacionMapa';
 import { RegistroDeFuegos } from './registroDeFuegos';
 import { RegistroDeFauna } from './registroDeFauna';
+import { RegistroDeRebrotes } from './registroDeRebrotes';
+import { rebrotarChunk } from './rebrotes';
+import { claveDelInvierno, terrenoEfectivoEn } from './invierno';
 import { RegionesConstruidas } from './regionesConstruidas';
 import { Direccion, NORTE, OESTE, ESTE, SUR, NOROESTE, NORESTE, SUDESTE, SUDOESTE } from './Direcciones';
 import { toString, aplicarDireccion, ChunkPos, modificarTx, modificarTy, obtenerGlobal, obtenerLocal, PosicionLocal } from './Posicion';
@@ -28,6 +31,8 @@ export default class Mapa {
 	 * sus tiles cuando el chunk se vuelve a generar. No se guardan acá: el guardado los tiene por el `EventManager`.
 	 */
 	private static readonly actoresFuera = new Map<string, Entidad[]>();
+	/** La clave del invierno con que se redibujaron los chunks cargados por última vez (ver `refrescarInvierno`). */
+	private static claveDelInvierno: string | null = null;
 
 	/**
 	 * El chunk de la posición. Si no está cargado, lo genera desde la semilla y le aplica la diferencia que tenía al
@@ -41,7 +46,11 @@ export default class Mapa {
 			chunk = crearChunk(posicion);
 			this.mapas.set(clave, chunk);
 			const diferencia = ChunksDescargados.tomar(posicion);
-			if (diferencia) restaurarChunk(chunk, diferencia);
+			if (diferencia) {
+				restaurarChunk(chunk, diferencia);
+				// Lo que creció mientras no estaba cargado (RNR-4 de `specs/archivo/53-renovacion-del-mundo.md`).
+				rebrotarChunk(chunk);
+			}
 			const actores = this.actoresFuera.get(clave);
 			if (actores) {
 				this.actoresFuera.delete(clave);
@@ -128,6 +137,7 @@ export default class Mapa {
 		const actores = chunk.obtenerTiles().map((tile) => tile.actor).filter((actor): actor is Entidad => !!actor);
 		if (actores.length) this.actoresFuera.set(clave, actores);
 		FuentesDeLuz.olvidarChunk(chunk.posicion);
+		RegistroDeRebrotes.olvidarChunk(chunk.posicion);
 		this.mapas.delete(clave);
 	}
 
@@ -141,24 +151,44 @@ export default class Mapa {
 		return terrenoGuardado(ChunksDescargados.tileEn(posicion, posicion.tx, posicion.ty)) ?? contenidoNatural(posicion).terreno;
 	}
 
+	/** El terreno efectivo de la posición sin cargar su chunk (RNI-2 de `specs/archivo/53-renovacion-del-mundo.md`): el lago helado. */
+	public static terrenoEfectivoSinCargar (posicion: PosicionLocal): Entidad {
+		const chunk = this.mapas.get(toString(posicion));
+		if (chunk) return chunk.obtenerTile(posicion).terrenoEfectivo;
+		return terrenoEfectivoEn(this.terrenoSinCargar(posicion), posicion);
+	}
+
 	/**
-	 * Si se puede pisar la posición sin cargar su chunk (PLD-4): para el actor (`puedePisar`) o, sin él, si su terreno no es
+	 * Si se puede pisar la posición sin cargar su chunk (PLD-4): para el actor (`puedePisar`) o, sin él, si su terreno efectivo no es
 	 * `INTRANSITABLE`. Mira solo el terreno, como el A*.
 	 */
 	public static esTransitableSinCargar (posicion: PosicionLocal, actor?: Entidad): boolean {
-		const terreno = this.terrenoSinCargar(posicion);
+		const terreno = this.terrenoEfectivoSinCargar(posicion);
 		return actor ? puedePisar(actor, terreno) : !terreno.flags.has('INTRANSITABLE');
+	}
+
+	/**
+	 * Redibuja los tiles cargados cuyo terreno efectivo cambió (nevó, se heló o se derritió: RNI-3 de
+	 * `specs/archivo/53-renovacion-del-mundo.md`), si cambió el día desde la última vez. Lo llama el `EventManager` cada hora de juego.
+	 */
+	public static refrescarInvierno (): void {
+		const clave = claveDelInvierno();
+		if (clave === this.claveDelInvierno) return;
+		this.claveDelInvierno = clave;
+		this.mapas.forEach((chunk) => chunk.obtenerTiles().forEach((tile) => tile.refrescarInvierno()));
 	}
 
 	/** Descarta todo el mundo generado: los chunks se vuelven a crear al pedirlos. */
 	public static reiniciar (): void {
 		this.mapas.clear();
 		this.actoresFuera.clear();
+		this.claveDelInvierno = null;
 		ChunksDescargados.reiniciar();
 		// Las fuentes de luz, los fuegos, la fauna y las locaciones son de los tiles que se descartan.
 		FuentesDeLuz.reiniciar();
 		RegistroDeFuegos.reiniciar();
 		RegistroDeFauna.reiniciar();
+		RegistroDeRebrotes.reiniciar();
 		RegionesConstruidas.reiniciar();
 	}
 

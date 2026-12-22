@@ -1,6 +1,6 @@
 import { DatosBioma, ESTACIONES } from '../../datos/esquemas/biomas';
 import RNG from '../../utils/RNG/RNG';
-import { DIAS_POR_ESTACION, horaDelDia, horasTranscurridas, momentoDelAño } from '../../utils/tiempo/calendario';
+import { diaDeJuego, DIAS_POR_ESTACION, horaDelDia, horasTranscurridas, momentoDelAño, MS_POR_DIA_DE_JUEGO } from '../../utils/tiempo/calendario';
 import { Tiempo } from '../../utils/tiempo/Tiempo';
 import { biomaDelClima } from '../biomas/biomas';
 import { climaEn, percentil } from '../biomas/clima';
@@ -191,11 +191,48 @@ export function temperaturaDelAire(posicion: PosicionLocal, transcurrido = Tiemp
 	return temperaturaSinElTiempo(posicion, transcurrido) - (tipo?.enfria ?? 0);
 }
 
+/** La caché de las medias del día por celda, del día, la semilla y la versión de los biomas con que se calculó. */
+const cacheDeMedias: { clave: string | null, medias: Map<string, number> } = { clave: null, medias: new Map() };
+
+/**
+ * La temperatura media del día en el tile (RNI-2 de `specs/archivo/53-renovacion-del-mundo.md`): la del bioma de su celda (de `CELDA`
+ * tiles, como la nieve que cae) a mediodía, sin la variación del día ni el tiempo que hace, así que cambia una vez por día. Bajo
+ * tierra, `TEMPERATURA_BAJO_TIERRA`. Sin el `RNG`.
+ */
+export function temperaturaMediaDelDia(posicion: PosicionLocal, transcurrido = Tiempo.obtenerTranscurrido()): number {
+	if (posicion.cz > 0) return TEMPERATURA_BAJO_TIERRA;
+	const dia = diaDeJuego(transcurrido);
+	const clave = `${ String(RNG.obtenerSemilla()) }|${ dia }|${ RegistroDeBiomas.version }`;
+	if (cacheDeMedias.clave !== clave) {
+		cacheDeMedias.clave = clave;
+		cacheDeMedias.medias.clear();
+	}
+	const global = obtenerGlobal(posicion);
+	const cx = Math.floor(global.x / CELDA);
+	const cy = Math.floor(global.y / CELDA);
+	const claveDeCelda = `${ cx },${ cy }`;
+	let media = cacheDeMedias.medias.get(claveDeCelda);
+	if (media === undefined) {
+		const x = (cx * CELDA) + Math.floor(CELDA / 2);
+		const y = (cy * CELDA) + Math.floor(CELDA / 2);
+		// El mediodía del día: `diaDeJuego` cambia a medianoche, doce horas antes.
+		media = temperaturaDelAño(biomaDelClima(climaEn(x, y), { x, y }), dia * MS_POR_DIA_DE_JUEGO);
+		cacheDeMedias.medias.set(claveDeCelda, media);
+	}
+	return media;
+}
+
 /**
  * La temperatura del bioma en ese momento: la de cada estación vale en su mitad (el día 15, a mediodía), y en el medio se
  * interpola linealmente (también del invierno a la primavera); más la variación del día.
  */
 export function temperaturaDelBioma(bioma: DatosBioma, transcurrido: number): number {
+	const delDia = AMPLITUD_DIARIA * Math.cos((2 * Math.PI * (horaDelDia(transcurrido) - HORA_MAS_CALIDA)) / 24);
+	return temperaturaDelAño(bioma, transcurrido) + delDia;
+}
+
+/** La temperatura del bioma en ese momento del año, sin la variación del día (ver `temperaturaDelBioma`). */
+function temperaturaDelAño(bioma: DatosBioma, transcurrido: number): number {
 	const tramo = (momentoDelAño(transcurrido) - (DIAS_POR_ESTACION / 2)) / DIAS_POR_ESTACION;
 	const desde = Math.floor(tramo);
 	const fraccion = tramo - desde;
@@ -203,7 +240,5 @@ export function temperaturaDelBioma(bioma: DatosBioma, transcurrido: number): nu
 	const temperaturas = bioma.tiempo.temperatura;
 	const anterior = temperaturas[ESTACIONES[((desde % estaciones) + estaciones) % estaciones]];
 	const siguiente = temperaturas[ESTACIONES[(((desde + 1) % estaciones) + estaciones) % estaciones]];
-	const delAño = (anterior * (1 - fraccion)) + (siguiente * fraccion);
-	const delDia = AMPLITUD_DIARIA * Math.cos((2 * Math.PI * (horaDelDia(transcurrido) - HORA_MAS_CALIDA)) / 24);
-	return delAño + delDia;
+	return (anterior * (1 - fraccion)) + (siguiente * fraccion);
 }

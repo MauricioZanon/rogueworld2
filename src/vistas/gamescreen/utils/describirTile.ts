@@ -4,6 +4,7 @@ import { acecha } from '../../../entidades/AI-states/manada';
 import { duermeElNPC } from '../../../entidades/AI-states/rutina';
 import { nombreConOficio } from '../../../entidades/conversacion';
 import { duerme } from '../../../entidades/actividades/durmiendo';
+import Definiciones from '../../../entidades/Definiciones';
 import { Peligrosidad, peligrosidad } from '../../../entidades/combate';
 import { impide } from '../../../entidades/cuerpo';
 import { VisionComp } from '../../../entidades/componentes/VisionComp';
@@ -18,7 +19,9 @@ import { peligrosPara, puedePisar } from '../../../entidades/transitabilidad';
 import { Stats } from '../../../entidades/stats/stats';
 import Mapa from '../../../mapa/Mapa';
 import { PosicionLocal } from '../../../mapa/Posicion';
+import { estacionEnQueVuelveACrecer, msHastaRebrotar } from '../../../mapa/rebrotes';
 import Tile from '../../../mapa/Tile';
+import { MS_POR_DIA_DE_JUEGO, NOMBRES_DE_ESTACIONES } from '../../../utils/tiempo/calendario';
 import { loQueLleva } from './describirEquipo';
 import { textoDelHechizoQueEnsena } from './describirItem';
 import { velocidadComparada } from './describirVelocidad';
@@ -67,13 +70,17 @@ export function describirTile(tile: Tile, vision: VisionComp, jugador?: Entidad)
 		if (tile.feature.santuario) {
 			lineas.push(`It teaches ${ tile.feature.santuario.hechizos.map((id) => textoDelHechizoQueEnsena(id, jugador ?? null)).join(', ') }.`);
 		}
+		lineas.push(...cuandoVuelveADar(tile));
 	}
-	if (tile.terreno) {
-		lineas.push(nombre(tile.terreno));
+	// El terreno efectivo: el pasto nevado se describe como nieve (RNI-3 de `specs/archivo/53-renovacion-del-mundo.md`).
+	const terreno = tile.terrenoEfectivo;
+	if (terreno) {
+		lineas.push(nombre(terreno));
 		// Si el jugador no lo puede pisar y qué le haría (TRAU-2 de `specs/archivo/36-transitabilidad-por-actor.md`): `You can't swim.`, `You'll get soaked.`
-		if (jugador && tile.terreno.paso && !puedePisar(jugador, tile.terreno)) lineas.push(tile.terreno.paso.motivo);
+		// También si está parado en él: el hielo se derritió debajo de él.
+		if (jugador && terreno.paso && !puedePisar(jugador, terreno)) lineas.push(terreno.paso.motivo);
 		// Y qué hechizo lo abriría, lo dejaría pasar o lo protegería (BMI-1 de `specs/archivo/37-barreras-magicas.md`): sabe qué buscar.
-		if (jugador) lineas.push(...pistasParaPasar(jugador, tile.terreno));
+		if (jugador) lineas.push(...pistasParaPasar(jugador, terreno));
 		if (jugador) lineas.push(...peligrosPara(jugador, tile).map(({ aviso }) => aviso), ...pistasParaElPeligro(jugador, tile));
 	}
 	// De qué lado está la tranca de una puerta trabada (BARI-4 de `specs/archivo/20-cerraduras-y-barreras.md`).
@@ -81,6 +88,23 @@ export function describirTile(tile: Tile, vision: VisionComp, jugador?: Entidad)
 		lineas.push(delLadoDeLaTranca(jugador.posicion, tile) ? 'The bar is on this side.' : 'It\'s barred from the other side.');
 	}
 	return lineas;
+}
+
+/**
+ * Cuándo vuelve a dar una planta cosechada (RNU-1 de `specs/archivo/53-renovacion-del-mundo.md`): `It should bear berries again in about
+ * 6 days.` o, fuera de sus estaciones, `It won't bear berries until spring.`. Sin una feature que rebrota, nada.
+ */
+function cuandoVuelveADar(tile: Tile): string[] {
+	const rebrota = tile.feature?.rebrota;
+	const ms = msHastaRebrotar(tile);
+	if (!rebrota || ms === null) return [];
+	const da = Definiciones.obtener(rebrota.a).recoleccion?.da[0];
+	const nombreDeLoQueDa = da ? Definiciones.obtener(da.id).nombreComp : undefined;
+	const que = nombreDeLoQueDa?.plural ?? nombreDeLoQueDa?.nombre ?? 'fruit';
+	const estacion = estacionEnQueVuelveACrecer(tile);
+	if (estacion) return [`It won't bear ${ que } until ${ NOMBRES_DE_ESTACIONES[estacion] }.`];
+	const dias = Math.max(1, Math.round(ms / MS_POR_DIA_DE_JUEGO));
+	return [`It should bear ${ que } again in about ${ dias } ${ dias === 1 ? 'day' : 'days' }.`];
 }
 
 /** `describirTile` con lo que ve y recuerda el jugador, para el tile en esa posición. */

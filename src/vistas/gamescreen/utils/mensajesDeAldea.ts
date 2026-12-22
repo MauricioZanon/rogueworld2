@@ -7,7 +7,7 @@ import { MensajeConsola } from './MensajeConsola';
 
 /**
  * Publica en la consola lo que el jugador hace en una aldea (ALDI-6 de `specs/archivo/32-aldeas-npc-y-comercio.md`): las compras y las ventas
- * (`You buy a short sword for 60 coins.`), las lecciones (`You pay the guard 15 coins for a lesson in short blades.`) y la
+ * (`You buy a short sword for 60 coins.`), las lecciones (`You pay the guard 15 coins for a lesson in short blades.`), la mercadería nueva de un mercader (`Aldric has new stock.`) y la
  * reputación cuando cambia la actitud de una facción (`The villagers are now hostile to you.`, `The goblins are now your allies.`). Lo de los demás actores, no. Devuelve la función que deja de
  * escuchar (para el `useEffect` de la pantalla de juego).
  */
@@ -16,6 +16,10 @@ export function escucharAldea(): () => void {
 		Eventos.suscribir('comercio', ({ actor, item, cantidad, precio, tipo }) => {
 			const que = cantidad === 1 ? conArticulo(item.nombreConCantidad(1)) : item.nombreConCantidad(cantidad);
 			avisarAlJugador(actor, `You ${ tipo === 'compra' ? 'buy' : 'sell' } ${ que } for ${ monedas(precio) }.`);
+		}),
+		// RNU-2 de `specs/archivo/53-renovacion-del-mundo.md`.
+		Eventos.suscribir('reponer', ({ mercader }) => {
+			useStore.getState().agregarMensajeALaConsola(MensajeConsola.aviso(`${ mercader.nombrePropio ?? `The ${ nombre(mercader) }` } has new stock.`));
 		}),
 		Eventos.suscribir('leccion', ({ alumno, maestro, skill, precio }) => {
 			avisarAlJugador(alumno, `You pay the ${ nombre(maestro) } ${ monedas(precio) } for a lesson in ${ skill.nombre }.`);

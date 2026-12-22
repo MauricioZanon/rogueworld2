@@ -69,7 +69,7 @@ export namespace Rastro {
 			const tile = Mapa.obtenerTile(actor.posicion, direccion);
 			const cuando = rastroEn(tile.posicion);
 			if (cuando === undefined || cuando <= masNueva || esPeligroso(actor, tile)) continue;
-			if (!puedePisar(actor, tile.terreno) && atravesar(tile, obtenerGlobal(actor.posicion)) === null) continue;
+			if (!puedePisar(actor, tile.terrenoEfectivo) && atravesar(tile, obtenerGlobal(actor.posicion)) === null) continue;
 			masNueva = cuando;
 			siguiente = tile;
 		}

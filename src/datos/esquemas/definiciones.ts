@@ -2,7 +2,7 @@ import { Tipo } from '../../entidades/Tipos';
 import { FLAGS } from '../../types/types';
 import {
 	esquemaArma, esquemaArmadura, esquemaArrojadizo, esquemaCalor, esquemaCama, esquemaCerradura, esquemaCombate, esquemaComercio, esquemaContenedor, esquemaCualidades, esquemaDesarmar, esquemaIA, esquemaInflamable, esquemaInventario, esquemaLuzFeature, esquemaMontura,
-	esquemaLectura, esquemaLuzItem, esquemaMaestro, esquemaPergamino, esquemaMecanismo, esquemaMovimiento, esquemaNombre, esquemaPaso, esquemaPeligros, esquemaRecoleccion, esquemaRender, esquemaRomper, esquemaSantuario, esquemaStats, esquemaTranca, esquemaUso,
+	esquemaLectura, esquemaLuzItem, esquemaMaestro, esquemaPergamino, esquemaMecanismo, esquemaMovimiento, esquemaNombre, esquemaPaso, esquemaPeligros, esquemaRebrota, esquemaRecoleccion, esquemaRender, esquemaRomper, esquemaSantuario, esquemaStats, esquemaTranca, esquemaUso,
 	esquemaVision
 } from './componentes';
 import { z } from './zod';
@@ -63,6 +63,13 @@ export const esquemaTerreno = z.strictObject({
 	paso: esquemaPaso.optional(),
 	/** Le aplica un efecto a quien entra o termina su turno ahí (PELT-1): el agua moja. */
 	peligro: esquemaPeligros.optional(),
+	/**
+	 * El terreno con que se ve y se comporta con la media del día bajo `UMBRAL_DE_NIEVE`, en la superficie (spec
+	 * `specs/archivo/53-renovacion-del-mundo.md`, RNI-1): el pasto, la nieve. Ver `mapa/invierno.ts`.
+	 */
+	enInvierno: esquemaId.optional(),
+	/** El terreno con que se ve y se comporta con la media del día bajo `UMBRAL_DE_HIELO` (RNI-1): el agua, el hielo. */
+	alHelarse: esquemaId.optional(),
 }).superRefine((terreno, contexto) => {
 	if (terreno.paso && !terreno.flags?.includes('INTRANSITABLE')) {
 		contexto.addIssue({ code: 'custom', path: ['paso'], message: 'solo un terreno INTRANSITABLE puede tener paso' });
@@ -102,6 +109,8 @@ export const esquemaFeature = z.strictObject({
 	santuario: esquemaSantuario.optional(),
 	/** Un carro (spec `specs/archivo/43-monturas-y-carros.md`, MOND-4; ver `entidades/monturas.ts`): se engancha y sigue a quien lo arrastra. Pide `contenedor`. */
 	carro: z.literal(true).optional(),
+	/** Vuelve a crecer (spec `specs/archivo/53-renovacion-del-mundo.md`, RNR-1): un arbusto cosechado, en qué feature, en cuántos días y en qué estaciones. */
+	rebrota: esquemaRebrota.optional(),
 }).superRefine((feature, contexto) => {
 	if (feature.cerradura && !feature.contenedor) {
 		contexto.addIssue({ code: 'custom', path: ['cerradura'], message: 'solo un contenedor (un cofre) puede tener cerradura' });

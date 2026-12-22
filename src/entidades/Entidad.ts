@@ -1,7 +1,7 @@
 import { Tipo } from './Tipos';
 import {
 	DatosArma, DatosArmadura, DatosArrojadizo, DatosCalor, DatosCama, DatosCerradura, DatosCombate, DatosComercio, DatosContenedor, DatosDesarmar, DatosCualidades, DatosInflamable, DatosLuzFeature, DatosLuzItem, DatosMecanismo,
-	DatosLectura, DatosMaestro, DatosMontura, DatosPergamino, DatosNombre, DatosPaso, DatosPeligro, DatosRecoleccion, DatosRender, DatosRomper, DatosSantuario, DatosTranca, DatosUso
+	DatosLectura, DatosMaestro, DatosMontura, DatosPergamino, DatosNombre, DatosPaso, DatosPeligro, DatosRebrota, DatosRecoleccion, DatosRender, DatosRomper, DatosSantuario, DatosTranca, DatosUso
 } from '../datos/esquemas/componentes';
 import { StatsComp } from './componentes/StatsComp';
 import { PosicionLocal } from '../mapa/Posicion';
@@ -40,6 +40,11 @@ export default class Entidad {
 	public paso?: DatosPaso;
 	/** Un terreno: el efecto que le aplica a quien entra o termina su turno ahí (ver `entidades/peligros.ts`). */
 	public peligro?: DatosPeligro | DatosPeligro[];
+	/** Un terreno: en qué terreno se convierte en invierno, y helado (ver `mapa/invierno.ts`, spec `specs/archivo/53-renovacion-del-mundo.md`). */
+	public enInvierno?: string;
+	public alHelarse?: string;
+	/** Una feature: vuelve a crecer (ver `mapa/rebrotes.ts`, spec `specs/archivo/53-renovacion-del-mundo.md`). */
+	public rebrota?: DatosRebrota;
 	/** Un terreno: arde (ver `entidades/fuego/Fuego.ts`). */
 	public inflamable?: DatosInflamable;
 	/**
@@ -149,6 +154,12 @@ export default class Entidad {
 	public dueño?: number;
 	/** Un actor: dónde está el carro que arrastra (CAR-1). Estado de la instancia. */
 	public arrastrando?: PosicionLocal;
+	/** Un animal de la fauna: la clave del chunk que lo pobló, su zona de cría (RNF-1 de `specs/archivo/53-renovacion-del-mundo.md`). */
+	public origen?: string;
+	/** Un mercader: cuándo repuso su mercadería por última vez, en ms de juego (RNM-1 de la misma spec). */
+	public repuestoEn?: number;
+	/** Un mercader: lo que vuelve a tener al reponer (RNM-1): los ids y cantidades de sus datos, con las monedas de su nivel. */
+	public mercanciaInicial?: Record<string, number>;
 	/** Un actor: los modificadores de sus stats, estado de la instancia (se leen con `Stats`). */
 	public modificadores?: Modificador[];
 	/** Un actor: los efectos que tiene, estado de la instancia (se manejan con `Efectos`). */

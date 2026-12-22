@@ -126,6 +126,12 @@ export type ActorSerializado = {
 	dueño?: number,
 	/** Dónde está el carro que arrastra (sin el campo, ninguno: CAR-5). La feature y lo de adentro se guardan con el chunk. */
 	arrastrando?: PosicionLocal,
+	/** La clave del chunk que lo pobló, si es un animal de la fauna (sin el campo, no se cría: RNF-1 de `specs/archivo/53-renovacion-del-mundo.md`). */
+	origen?: string,
+	/** Cuándo repuso su mercadería, si es un mercader (RNM-1). */
+	repuestoEn?: number,
+	/** Lo que vuelve a tener al reponer, si es un mercader (RNM-1). */
+	mercanciaInicial?: Record<string, number>,
 };
 
 export type ActividadSerializada = Omit<Actividad, 'vigilancia' | 'niveles' | 'camino'>;
@@ -142,6 +148,8 @@ export type ItemSerializado = {
 	encendida?: true,
 	restante?: number,
 	vence?: number,
+	/** Cuándo se lo compró un mercader al jugador (RNM-1 de `specs/archivo/53-renovacion-del-mundo.md`): lo descarta al reponer. */
+	compradoEn?: number,
 };
 
 /**
@@ -290,6 +298,15 @@ export function serializar(actor: Actor): ActorSerializado {
 	}
 	if (actor.arrastrando) {
 		datos.arrastrando = { ...actor.arrastrando };
+	}
+	if (actor.origen !== undefined) {
+		datos.origen = actor.origen;
+	}
+	if (actor.repuestoEn !== undefined) {
+		datos.repuestoEn = actor.repuestoEn;
+	}
+	if (actor.mercanciaInicial) {
+		datos.mercanciaInicial = { ...actor.mercanciaInicial };
 	}
 	return datos;
 }
@@ -458,6 +475,15 @@ export function deserializar(datos: ActorSerializado): Actor {
 	if (datos.arrastrando) {
 		actor.arrastrando = { ...datos.arrastrando };
 	}
+	if (datos.origen !== undefined) {
+		actor.origen = datos.origen;
+	}
+	if (datos.repuestoEn !== undefined) {
+		actor.repuestoEn = datos.repuestoEn;
+	}
+	if (datos.mercanciaInicial) {
+		actor.mercanciaInicial = { ...datos.mercanciaInicial };
+	}
 	if (datos.inventario && actor.inventarioComp) {
 		actor.inventarioComp.items.push(...datos.inventario.map((item) => deserializarItem(item, `del actor ${ datos.idInstancia }`)));
 	}
@@ -549,6 +575,9 @@ export function serializarItem(item: Item): ItemSerializado {
 	if (item.vence !== undefined) {
 		datos.vence = item.vence;
 	}
+	if (item.compradoEn !== undefined) {
+		datos.compradoEn = item.compradoEn;
+	}
 	return datos;
 }
 
@@ -571,6 +600,9 @@ export function deserializarItem(datos: ItemSerializado, donde: string): Item {
 	// Sin el campo (una partida de antes de que se pudriera), el de un item nuevo.
 	if (item.vence !== undefined && datos.vence !== undefined) {
 		item.vence = datos.vence;
+	}
+	if (datos.compradoEn !== undefined) {
+		item.compradoEn = datos.compradoEn;
 	}
 	ContadorDeInstancias.reservar(datos.idInstancia);
 	return item;

@@ -66,6 +66,8 @@ const MUESTRARIO_SUR: [IdEntidad, IdEntidad | null][] = [
 	['cursed_mire', null],
 	// El sauce y lo que queda al descortezarlo (DLR-4 de `specs/archivo/50-partes-del-cuerpo.md`).
 	['stripped_willow' as IdEntidad, 'willow' as IdEntidad],
+	// El hielo del agua helada (RNI-1 de `specs/archivo/53-renovacion-del-mundo.md`): en el juego solo aparece en invierno.
+	['ice' as IdEntidad, null],
 ];
 const MUESTRARIO_SUR_TY = 14;
 /** Un montón de piedras dos tiles al este del jugador: una pila para probar recoger y soltar cantidades. */

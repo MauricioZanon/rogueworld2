@@ -259,7 +259,7 @@ describe('recolectar (REC-4 a REC-7)', () => {
 		recolectar(arbusto);
 		avanzarMientrasHaga();
 
-		expect(arbusto.feature.id).toBe('bush');
+		expect(arbusto.feature.id).toBe('picked_berry_bush');
 		const bayas = cuantos('berry', jugador.inventarioComp.items);
 		expect(bayas).toBeGreaterThanOrEqual(3);
 		expect(bayas).toBeLessThanOrEqual(6);

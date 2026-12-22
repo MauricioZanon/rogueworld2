@@ -6,7 +6,10 @@ import { atenuarSimbolo, mezclarColores, VARIACION_MAXIMA_FONDO } from '../utils
 import RNG from '../utils/RNG/RNG';
 import type Chunk from './Chunk';
 import { FuentesDeLuz } from './fuentesDeLuz';
+import { cambiaEnInvierno, claveDelInvierno, terrenoEfectivoEn } from './invierno';
 import { obtenerGlobal, PosicionLocal } from './Posicion';
+import { RegistroDeRebrotes } from './registroDeRebrotes';
+import { Tiempo } from '../utils/tiempo/Tiempo';
 
 /** Los tiles cuyo contenido cambió desde la última vez que se pidieron, o `todos` si fueron demasiados para guardarlos. */
 export type CambiosDeTiles = { todos: boolean; tiles: Set<Tile> };
@@ -38,11 +41,23 @@ export default class Tile {
 	/** Definiciones compartidas (ver `EntidadFactory.obtenerDefinicion`): el tile no las modifica. */
 	private _terreno?: Entidad = null;
 	private _feature?: Entidad = null;
+	/** El terreno efectivo (RNI-2 de `specs/archivo/53-renovacion-del-mundo.md`) y la clave del día con que se calculó. */
+	private _efectivo?: Entidad = null;
+	private _claveDelEfectivo: string | null = null;
+	/** El terreno efectivo con que se dibujó por última vez: `refrescarInvierno` redibuja si cambió. */
+	private _terrenoDibujado?: Entidad = null;
 	private _actor: Entidad = null;
 	/** La pila de items: el último es el de arriba (el que se ve). */
 	private readonly _items: Item[] = [];
 	/** El chunk al que pertenece: se lo asigna el chunk al crearse, después de generar el tile. */
 	private _chunk: Chunk | null = null;
+
+	/**
+	 * Cuándo cambió la feature a una que vuelve a crecer (`rebrota`), en ms de juego (RNR-2 de
+	 * `specs/archivo/53-renovacion-del-mundo.md`): lo pone el setter de `feature`, y se guarda con el chunk. Sin una feature que
+	 * rebrota, `undefined`.
+	 */
+	public cambioEn?: number;
 
 	public simbolo: string;
 	public colorSimbolo: string;
@@ -90,8 +105,35 @@ export default class Tile {
 		return this._actor?.aiComp?.oculto ? null : this._actor;
 	}
 
+	/** El terreno de verdad: el que se guarda y el que cambian construir, cavar y recolectar. Para moverse y dibujar, `terrenoEfectivo`. */
 	public get terreno(): Entidad {
 		return this._terreno;
+	}
+
+	/**
+	 * El terreno con que se ve y se comporta hoy (RNI-2, RNI-3 de `specs/archivo/53-renovacion-del-mundo.md`): el pasto nevado, el lago
+	 * helado (`mapa/invierno.ts`). Lo leen el movimiento, la transitabilidad, el A*, el dibujo, la descripción, la recolección y beber.
+	 * Se calcula una vez por día de juego.
+	 */
+	public get terrenoEfectivo(): Entidad {
+		const terreno = this._terreno;
+		if (!cambiaEnInvierno(terreno)) return terreno;
+		const clave = claveDelInvierno();
+		if (this._claveDelEfectivo !== clave) {
+			this._efectivo = terrenoEfectivoEn(terreno, this.posicion);
+			this._claveDelEfectivo = clave;
+		}
+		return this._efectivo;
+	}
+
+	/**
+	 * Redibuja el tile si su terreno efectivo cambió desde la última vez (cambió el día y nevó o se derritió). Lo llama
+	 * `Mapa.refrescarInvierno` una vez por hora de juego. No marca el chunk como modificado: el terreno de verdad es el mismo.
+	 */
+	public refrescarInvierno(): void {
+		if (!cambiaEnInvierno(this._terreno) || this.terrenoEfectivo === this._terrenoDibujado) return;
+		this.actualizarFondo();
+		this.actualizarGraficos();
 	}
 
 	public set terreno(terreno: Entidad) {
@@ -104,11 +146,9 @@ export default class Tile {
 			console.log(terreno);
 			throw new Error('Se intentó colocar una entidad no terreno en el slot de terreno ' + terreno.nombreComp.nombre);
 		}
-		// Solo acá: el fondo depende únicamente del terreno, y mover actores no debería recalcularlo.
-		const render = this._terreno?.renderComp;
-		this.colorFondo = render?.colorFondo
-			? mezclarColores(render.colorFondo, render.colorSimbolo, this.variacionFondo)
-			: '#000';
+		this._claveDelEfectivo = null;
+		// Solo acá (y al cambiar el invierno): el fondo depende únicamente del terreno, y mover actores no debería recalcularlo.
+		this.actualizarFondo();
 		// Una puerta que se abre deja pasar la luz (LUZ-5 de `specs/archivo/16-luz-y-fuego.md`).
 		if (eraOpaco !== !!this._terreno?.flags.has('OPACO')) FuentesDeLuz.marcarCambio();
 		this._chunk?.marcarModificado();
@@ -131,6 +171,14 @@ export default class Tile {
 		}
 		// Una fogata, un fuego: se registran como fuentes de luz (LUZ-2 de `specs/archivo/16-luz-y-fuego.md`).
 		FuentesDeLuz.alCambiarFeature(this, anterior, this._feature);
+		// Un arbusto cosechado cuenta los días desde ahora para volver a dar (RNR-2).
+		if (this._feature?.rebrota) {
+			this.cambioEn = Tiempo.obtenerTranscurrido();
+			if (this._chunk) RegistroDeRebrotes.agregar(this);
+		} else if (this.cambioEn !== undefined) {
+			this.cambioEn = undefined;
+			RegistroDeRebrotes.quitar(this);
+		}
 		this._chunk?.marcarModificado();
 		this.actualizarGraficos();
 	}
@@ -206,7 +254,16 @@ export default class Tile {
 	 */
 	public estaLibre(actor?: Entidad): boolean {
 		if (this._actor) return false;
-		return actor ? puedePisar(actor, this._terreno) : !this._terreno?.flags.has('INTRANSITABLE');
+		const terreno = this.terrenoEfectivo;
+		return actor ? puedePisar(actor, terreno) : !terreno?.flags.has('INTRANSITABLE');
+	}
+
+	/** El color de fondo: el del terreno efectivo, desplazado `variacionFondo` hacia el de su símbolo. */
+	private actualizarFondo(): void {
+		const render = this.terrenoEfectivo?.renderComp;
+		this.colorFondo = render?.colorFondo
+			? mezclarColores(render.colorFondo, render.colorSimbolo, this.variacionFondo)
+			: '#000';
 	}
 
 	/** Quema a quien está en él: tiene una feature con `QUEMA` (el fuego, la fogata; spec `specs/archivo/16-luz-y-fuego.md`). */
@@ -223,23 +280,28 @@ export default class Tile {
 		}
 	}
 
-	/** Lo que se ve del tile: el actor (no uno oculto); si no hay, el item de arriba (no el de adentro de un cofre); si no, la feature; si no, el terreno. */
+	/**
+	 * Lo que se ve del tile: el actor (no uno oculto); si no hay, el item de arriba (no el de adentro de un cofre); si no, la feature; si
+	 * no, el terreno efectivo (la nieve sobre el pasto).
+	 */
 	private loQueSeVe(): Entidad | Item | null {
-		return this.actorVisible ?? this.itemVisible ?? this._feature ?? this._terreno;
+		return this.actorVisible ?? this.itemVisible ?? this._feature ?? this.terrenoEfectivo;
 	}
 
 	private actualizarGraficos(): void {
 		this.registrarModificacion();
+		const terreno = this.terrenoEfectivo;
+		this._terrenoDibujado = terreno;
 		const visible = this.loQueSeVe();
 		this.simbolo = visible?.renderComp.simbolo ?? '¿';
-		this.colorSimbolo = visible === this._terreno ? this.colorDelTerreno() : visible.renderComp.colorSimbolo;
+		this.colorSimbolo = visible === terreno ? this.colorDelTerreno(terreno) : visible.renderComp.colorSimbolo;
 	}
 
 	/** El color del símbolo del terreno: el de un piso, atenuado, para que se destaque lo que hay encima (features, items, actores). */
-	private colorDelTerreno(): string {
-		const render = this._terreno?.renderComp;
+	private colorDelTerreno(terreno: Entidad | null | undefined): string {
+		const render = terreno?.renderComp;
 		if (!render) return '#fff';
-		return this._terreno.flags.has('PISO') && render.colorFondo
+		return terreno.flags.has('PISO') && render.colorFondo
 			? atenuarSimbolo(render.colorSimbolo, render.colorFondo)
 			: render.colorSimbolo;
 	}

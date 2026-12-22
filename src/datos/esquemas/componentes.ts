@@ -14,6 +14,14 @@ import { z } from './zod';
  * `entidades/componentes/`.
  */
 
+/** Las estaciones del año, en orden (spec `specs/archivo/31-clima-y-temperatura.md`, CAL-1). Acá y no en `biomas.ts`: las usan los componentes. */
+export const ESTACIONES = ['primavera', 'verano', 'otono', 'invierno'] as const;
+export type Estacion = typeof ESTACIONES[number];
+
+/** Una lista de estaciones, sin repetir (las de un recurso que se junta, las de una planta que rebrota). */
+export const esquemaEstaciones = z.array(z.enum(ESTACIONES)).min(1)
+	.refine((estaciones) => new Set(estaciones).size === estaciones.length, { error: 'una estación repetida' });
+
 export const esquemaColor = z.string().regex(/^#([0-9a-fA-F]{3,4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/, {
 	error: 'se esperaba un color hexadecimal (#rgb, #rgba, #rrggbb o #rrggbbaa)',
 });
@@ -373,6 +381,24 @@ export const esquemaRecoleccion = z.strictObject({
 	 * feature, si es de una feature (sin el campo, desaparece).
 	 */
 	queda: z.string().optional(),
+	/**
+	 * En qué estaciones hay algo que juntar (spec `specs/archivo/53-renovacion-del-mundo.md`, RNR-5): las bayas, las hierbas. Sin el
+	 * campo, todo el año.
+	 */
+	estaciones: esquemaEstaciones.optional(),
+});
+
+/**
+ * Una feature que vuelve a crecer (spec `specs/archivo/53-renovacion-del-mundo.md`, RNR-1): un arbusto cosechado. Cuenta los días desde
+ * que el tile cambió a ella (`Tile.cambioEn`), solo los de sus estaciones (ver `mapa/rebrotes.ts`).
+ */
+export const esquemaRebrota = z.strictObject({
+	/** La feature en que vuelve a crecer (validada al cargar). */
+	a: z.string(),
+	/** Cuántos días de crecimiento tarda. */
+	dias: z.number().positive(),
+	/** En qué estaciones crece. Sin el campo, todas (bajo tierra no hay estaciones). */
+	estaciones: esquemaEstaciones.optional(),
 });
 
 /**
@@ -633,6 +659,7 @@ export type DatosSantuario = z.infer<typeof esquemaSantuario>;
 export type VerboDeUso = typeof VERBOS_DE_USO[number];
 export type DatosCualidades = z.infer<typeof esquemaCualidades>;
 export type DatosRecoleccion = z.infer<typeof esquemaRecoleccion>;
+export type DatosRebrota = z.infer<typeof esquemaRebrota>;
 export type DatosDesarmar = z.infer<typeof esquemaDesarmar>;
 export type DatosCama = z.infer<typeof esquemaCama>;
 export type DatosContenedor = z.infer<typeof esquemaContenedor>;

@@ -145,7 +145,7 @@ export function carroQueArrastra(actor: Entidad): Tile | null {
  */
 export function motivoParaNoAdmitirCarro(tile: Tile, carro: Entidad, tileDelPropio?: Tile | null): string | undefined {
 	const nombre = nombreDe(carro);
-	const terreno = tile.terreno;
+	const terreno = tile.terrenoEfectivo;
 	if (!terreno) return `The ${ nombre } can't go there.`;
 	if (terreno.flags.has('ESTRECHO')) return `The ${ nombre } won't fit through the ${ nombreDe(terreno) }.`;
 	if (terreno.flags.has('INTRANSITABLE') || (terreno.costoMovimiento ?? 1) > 1) return `The ${ nombre } can't go over the ${ nombreDe(terreno) }.`;
@@ -188,7 +188,7 @@ export function motivoParaSoltarCarro(actor: Entidad): string | undefined {
 export function motivoParaNoLlevar(actor: Entidad, tile: Tile): string | undefined {
 	const montura = actor.montando;
 	if (montura) {
-		if (!puedePisar(montura, tile.terreno)) return `Your ${ nombreDe(montura) } won't go there.`;
+		if (!puedePisar(montura, tile.terrenoEfectivo)) return `Your ${ nombreDe(montura) } won't go there.`;
 		if (tile.terreno?.flags.has('ESTRECHO')) return `You can't ride through the ${ nombreDe(tile.terreno) }.`;
 	}
 	const delCarro = tileDelCarro(actor);

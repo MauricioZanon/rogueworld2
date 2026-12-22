@@ -47,7 +47,7 @@ export function tileRecordado(actor: Entidad, posicion: PosicionLocal): Tile | n
  */
 export function seViajaPorLaPosicion(actor: Entidad, posicion: PosicionLocal): boolean {
 	if (Mapa.existeChunk(posicion)) return seViajaPor(actor, Mapa.obtenerTile(posicion));
-	const terreno = Mapa.terrenoSinCargar(posicion);
+	const terreno = Mapa.terrenoEfectivoSinCargar(posicion);
 	return puedePisar(actor, terreno) && !dañaElTerreno(actor, terreno);
 }
 
@@ -56,7 +56,7 @@ export function seViajaPorLaPosicion(actor: Entidad, posicion: PosicionLocal): b
  * un lago sin nadar) y puede llevar ahí su montura y su carro (MONM-5, CAR-3 de `specs/archivo/43-monturas-y-carros.md`).
  */
 export function seViajaPor(actor: Entidad, tile: Tile): boolean {
-	return puedePisar(actor, tile.terreno) && !terrenoDañino(actor, tile) && !motivoParaNoLlevar(actor, tile);
+	return puedePisar(actor, tile.terrenoEfectivo) && !terrenoDañino(actor, tile) && !motivoParaNoLlevar(actor, tile);
 }
 
 /**

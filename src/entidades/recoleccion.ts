@@ -6,6 +6,7 @@ import { IdEntidad } from '../types/types';
 import { Eventos } from '../utils/eventos/Eventos';
 import { refrescarVisionDelJugador } from '../utils/FOV/FOV';
 import RNG from '../utils/RNG/RNG';
+import { estacionEn } from '../utils/tiempo/calendario';
 import Definiciones from './Definiciones';
 import type Entidad from './Entidad';
 import EntidadFactory from './EntidadFactory';
@@ -56,7 +57,8 @@ function itemRecolectable(tile: Tile, id?: string): Item | null {
  */
 function definicionEn(tile: Tile, parte: ParteDelTile, recurso?: string): Entidad | null {
 	if (parte === 'item') return itemRecolectable(tile, recurso)?.definicion ?? null;
-	return (parte === 'feature' ? tile.feature : tile.terreno) ?? null;
+	// El terreno efectivo: bajo la nieve no se corta el pasto (RNI-3 de `specs/archivo/53-renovacion-del-mundo.md`).
+	return (parte === 'feature' ? tile.feature : tile.terrenoEfectivo) ?? null;
 }
 
 /**
@@ -96,9 +98,20 @@ export function motivoParaSeguir(actor: Entidad, tile: Tile, parte: ParteDelTile
 function motivoParaElRecurso(actor: Entidad, tile: Tile, recurso: Recurso | null): string | undefined {
 	if (!actor.posicion || distanciaEntre(actor.posicion, tile.posicion) > 1) return 'It\'s too far away.';
 	if (!recurso) return NADA;
+	const { estaciones } = recurso.recoleccion;
+	if (estaciones && !estaciones.includes(estacionEn())) return fueraDeEstacion(recurso.recoleccion);
 	if (tile.actor && tile.actor !== actor) return `The ${ tile.actor.nombreComp?.nombre ?? tile.actor.id } is in the way.`;
 	const { herramienta } = recurso.recoleccion;
 	return herramienta ? motivoSinHerramienta(actor, herramienta.cualidad, herramienta.nivel) : undefined;
+}
+
+/**
+ * Por qué no se junta fuera de sus estaciones (RNR-5 de `specs/archivo/53-renovacion-del-mundo.md`): `There are no berries this time of
+ * year.`, con el plural de lo primero que da.
+ */
+function fueraDeEstacion({ da }: DatosRecoleccion): string {
+	const nombre = da[0] ? Definiciones.obtener(da[0].id).nombreComp : undefined;
+	return `There are no ${ nombre?.plural ?? nombre?.nombre ?? 'plants' } this time of year.`;
 }
 
 /**

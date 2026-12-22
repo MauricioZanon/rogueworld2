@@ -1,5 +1,6 @@
 import Actor from '../../entidades/Actor';
 import { nombreAlAzar } from '../../entidades/creacion/creacion';
+import { prepararReposicion } from '../../entidades/reposicion';
 import RNG from '../../utils/RNG/RNG';
 import { ContextoDeFabrica } from '../locaciones/contexto';
 import { ItemDelPlano, Plano } from '../locaciones/plano';
@@ -66,6 +67,8 @@ export default class ErmitaFactory {
 		if (!ermitano) return;
 		ermitano.aiComp.hogar = p.posicion(-1, -1);
 		ermitano.aiComp.trabajo = p.posicion(0, 0);
+		// Repone cada semana lo de sus datos (RNM-1 de `specs/archivo/53-renovacion-del-mundo.md`).
+		prepararReposicion(ermitano);
 		this.ermitano = ermitano;
 	}
 

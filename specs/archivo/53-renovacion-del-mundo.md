@@ -17,11 +17,11 @@ Formato y flujo como en `archivo/mejoras-tecnicas.md`: requisitos con identifica
 
 | # | Especificación | Estado | Depende de |
 |---|---|---|---|
-| 1 | Las plantas vuelven a dar | Pendiente | — |
-| 2 | La fauna se reproduce | Pendiente | — |
-| 3 | Los mercaderes reponen | Pendiente | — |
-| 4 | El invierno en el terreno | Pendiente | — |
-| 5 | Interfaz | Pendiente | 1 a 4 |
+| 1 | Las plantas vuelven a dar | Hecha | — |
+| 2 | La fauna se reproduce | Hecha | — |
+| 3 | Los mercaderes reponen | Hecha | — |
+| 4 | El invierno en el terreno | Hecha | — |
+| 5 | Interfaz | Hecha | 1 a 4 |
 
 Depende de las partidas largas (52): todo lo que vuelve se calcula al cargar un chunk, y los chunks se descargan.
 

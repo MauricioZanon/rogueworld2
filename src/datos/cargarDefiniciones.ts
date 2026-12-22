@@ -660,6 +660,10 @@ function referenciasInvalidas(ubicados: DatoUbicado[], validos: DefinicionUbicad
 			});
 			validarReferencia(definicion, ruta, 'mecanismo.queda', definicion.mecanismo.queda, Tipo.FEATURE);
 		}
+		if (definicion.tipo === Tipo.FEATURE) {
+			// RNR-1 de `specs/archivo/53-renovacion-del-mundo.md`: vuelve a crecer en otra feature.
+			validarReferencia(definicion, ruta, 'rebrota.a', definicion.rebrota?.a, Tipo.FEATURE);
+		}
 		if (definicion.tipo === Tipo.FEATURE && definicion.cerradura) {
 			errores.push(...cerraduraDeContenedorInvalida(definicion, ruta, validarReferencia));
 		}
@@ -672,6 +676,9 @@ function referenciasInvalidas(ubicados: DatoUbicado[], validos: DefinicionUbicad
 		validarReferencia(definicion, ruta, 'abrir', definicion.abrir, Tipo.TERRENO);
 		validarReferencia(definicion, ruta, 'cerrar', definicion.cerrar, Tipo.TERRENO);
 		validarReferencia(definicion, ruta, 'inflamable.alQuemarse', definicion.inflamable?.alQuemarse, Tipo.TERRENO);
+		// RNI-1 de `specs/archivo/53-renovacion-del-mundo.md`: el invierno lo cambia por otro terreno.
+		validarReferencia(definicion, ruta, 'enInvierno', definicion.enInvierno, Tipo.TERRENO);
+		validarReferencia(definicion, ruta, 'alHelarse', definicion.alHelarse, Tipo.TERRENO);
 	});
 	return errores;
 }

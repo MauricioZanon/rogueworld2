@@ -56,7 +56,8 @@ export function aStar(origen: PosicionGlobal, destino: PosicionGlobal, opciones:
 	const {
 		maxNodos = MAX_NODOS_POR_DEFECTO, puedePasar = () => true, abrePuertas = false, atravesar, soloChunksGenerados = false, supuesto, actor,
 	} = opciones;
-	const pisa = (tile: Tile): boolean => (actor ? puedePisar(actor, tile.terreno) : !tile.terreno.flags.has('INTRANSITABLE'));
+	// El terreno efectivo: el lago helado se cruza (RNI-3 de `specs/archivo/53-renovacion-del-mundo.md`).
+	const pisa = (tile: Tile): boolean => (actor ? puedePisar(actor, tile.terrenoEfectivo) : !tile.terrenoEfectivo.flags.has('INTRANSITABLE'));
 	/** El costo de entrar al tile desde `desde`, o `null` si no se puede. */
 	const costoDeEntrar = (posicion: PosicionGlobal, desde: PosicionGlobal): number | null => {
 		const enDiagonal = posicion.x !== desde.x && posicion.y !== desde.y;
@@ -65,7 +66,7 @@ export function aStar(origen: PosicionGlobal, destino: PosicionGlobal, opciones:
 		if (soloChunksGenerados && !Mapa.existeChunk(local)) return null;
 		const tile = Mapa.obtenerTile(local);
 		if (!puedePasar(tile)) return null;
-		const costo = (tile.terreno.costoMovimiento ?? 1) * (enDiagonal ? COSTO_DIAGONAL : 1);
+		const costo = (tile.terrenoEfectivo.costoMovimiento ?? 1) * (enDiagonal ? COSTO_DIAGONAL : 1);
 		if (abrePuertas && tile.terreno.abrir) return costo + 1;
 		if (pisa(tile)) return costo;
 		const extra = atravesar?.(tile, desde) ?? null;

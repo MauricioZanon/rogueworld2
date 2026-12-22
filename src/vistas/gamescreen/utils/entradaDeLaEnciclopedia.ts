@@ -13,6 +13,7 @@ import { RegistroDeLocaciones } from '../../../mapa/locaciones/RegistroDeLocacio
 import { describirDefinicionDeItem, describirModificador, textoDelHechizoQueEnsena } from './describirItem';
 import { velocidadDeLaEspecie } from './describirVelocidad';
 import { COLORES_CONSOLA } from './MensajeConsola';
+import { Estacion, NOMBRES_DE_ESTACIONES } from '../../../utils/tiempo/calendario';
 
 /**
  * Una entrada de la enciclopedia (ENCV-1 de `specs/archivo/25-ayuda-en-el-juego.md`): se arma con la definición, nunca con una instancia
@@ -118,6 +119,12 @@ function cuantas(cantidad: number): string {
  * Un terreno o una feature: si se pisa (y, si no, por qué: el `motivo` de su `paso`), lo que le pasa al lector si entra, qué
  * se recolecta, si arde, si guarda cosas y qué enseña.
  */
+/** `spring, summer and autumn`. */
+function listaDeEstaciones(estaciones: readonly Estacion[]): string {
+	const nombres = estaciones.map((estacion) => NOMBRES_DE_ESTACIONES[estacion]);
+	return nombres.length > 1 ? `${ nombres.slice(0, -1).join(', ') } and ${ nombres[nombres.length - 1] }` : nombres[0];
+}
+
 function describirLugar(lugar: Entidad, lector: Entidad | null): string[] {
 	const lineas: string[] = [];
 	const sePisa = !lugar.flags.has('INTRANSITABLE') || (!!lugar.paso && !!lector && puedePisar(lector, lugar));
@@ -138,6 +145,14 @@ function describirLugar(lugar: Entidad, lector: Entidad | null): string[] {
 			return plural ?? nombre;
 		});
 		lineas.push(items.length ? `Gather ${ con }: ${ items.join(', ') }.` : `Gather ${ con }.`);
+		// En qué estaciones da (RNU-1 de `specs/archivo/53-renovacion-del-mundo.md`).
+		if (lugar.recoleccion.estaciones) lineas.push(`In season: ${ listaDeEstaciones(lugar.recoleccion.estaciones) }.`);
+	}
+	// Una planta cosechada: en qué vuelve a crecer y cuándo (RNU-1).
+	if (lugar.rebrota) {
+		const { a, dias, estaciones } = lugar.rebrota;
+		const cuando = estaciones ? ` of ${ listaDeEstaciones(estaciones) }` : '';
+		lineas.push(`Grows back into a ${ Definiciones.obtener(a).nombreComp.nombre } in ${ dias } days${ cuando }.`);
 	}
 	if (lugar.desarmar) lineas.push('You can take it apart.');
 	if (lugar.flags.has('QUEMA')) lineas.push('It burns whoever stands on it.');

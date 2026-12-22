@@ -1,4 +1,5 @@
 import { Eventos } from '../../utils/eventos/Eventos';
+import { Tiempo } from '../../utils/tiempo/Tiempo';
 import { motivoParaNoComprar, motivoParaNoVender, pagar, precioDeCompra, precioDeVenta } from '../comercio';
 import type Entidad from '../Entidad';
 import { agregarAlInventario, quitarDelInventario } from '../inventario';
@@ -14,7 +15,10 @@ export function comprar(actor: Entidad, mercader: Entidad, item: Item, cantidad 
 	if (motivoParaNoComprar(actor, mercader, item, cantidad)) return false;
 	const precio = precioDeVenta(mercader, item, cantidad);
 	pagar(actor, mercader, precio);
-	const pila = agregarAlInventario(actor, quitarDelInventario(mercader, item, cantidad));
+	const comprado = quitarDelInventario(mercader, item, cantidad);
+	// Ya no es algo que el mercader compró (RNM-1 de `specs/archivo/53-renovacion-del-mundo.md`): se junta con lo del jugador.
+	comprado.compradoEn = undefined;
+	const pila = agregarAlInventario(actor, comprado);
 	Eventos.emitir('comercio', { actor, mercader, item: pila, cantidad, precio, tipo: 'compra' });
 	return true;
 }
@@ -23,7 +27,10 @@ export function vender(actor: Entidad, mercader: Entidad, item: Item, cantidad =
 	if (motivoParaNoVender(actor, mercader, item, cantidad)) return false;
 	const precio = precioDeCompra(mercader, item, cantidad);
 	pagar(mercader, actor, precio);
-	const pila = agregarAlInventario(mercader, quitarDelInventario(actor, item, cantidad));
+	const vendido = quitarDelInventario(actor, item, cantidad);
+	// Lo descarta al reponer, pasados `DIAS_PARA_DESCARTAR` (RNM-1 de `specs/archivo/53-renovacion-del-mundo.md`).
+	vendido.compradoEn = Tiempo.obtenerTranscurrido();
+	const pila = agregarAlInventario(mercader, vendido);
 	Eventos.emitir('comercio', { actor, mercader, item: pila, cantidad, precio, tipo: 'venta' });
 	return true;
 }

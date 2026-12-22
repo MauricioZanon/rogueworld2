@@ -32,6 +32,7 @@ export const FLAGS = [
 	'NADA',
 	'ESTRECHO',
 	'TECHADO',
+	'HIELO',
 ] as const;
 
 export type Flag = typeof FLAGS[number];

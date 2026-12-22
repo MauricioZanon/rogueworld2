@@ -5,7 +5,7 @@
  */
 export const IDS_CONSEJOS = [
 	'bienvenida', 'primer_item', 'enemigo', 'aldeano', 'hambre', 'sed', 'cansancio', 'frio', 'calor', 'noche', 'herida', 'vida_baja',
-	'recolectar', 'skill', 'pergamino', 'agitado', 'encumbrance', 'fractura', 'dolor', 'manada',
+	'recolectar', 'skill', 'pergamino', 'agitado', 'encumbrance', 'fractura', 'dolor', 'manada', 'invierno',
 ] as const;
 
 export type IdConsejo = typeof IDS_CONSEJOS[number];

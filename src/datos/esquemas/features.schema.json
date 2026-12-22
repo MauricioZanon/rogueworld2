@@ -69,7 +69,8 @@
 								"LEE",
 								"NADA",
 								"ESTRECHO",
-								"TECHADO"
+								"TECHADO",
+								"HIELO"
 							]
 						}
 					},
@@ -182,6 +183,19 @@
 							},
 							"queda": {
 								"type": "string"
+							},
+							"estaciones": {
+								"minItems": 1,
+								"type": "array",
+								"items": {
+									"type": "string",
+									"enum": [
+										"primavera",
+										"verano",
+										"otono",
+										"invierno"
+									]
+								}
 							}
 						},
 						"required": [
@@ -411,6 +425,36 @@
 					"carro": {
 						"type": "boolean",
 						"const": true
+					},
+					"rebrota": {
+						"type": "object",
+						"properties": {
+							"a": {
+								"type": "string"
+							},
+							"dias": {
+								"type": "number",
+								"exclusiveMinimum": 0
+							},
+							"estaciones": {
+								"minItems": 1,
+								"type": "array",
+								"items": {
+									"type": "string",
+									"enum": [
+										"primavera",
+										"verano",
+										"otono",
+										"invierno"
+									]
+								}
+							}
+						},
+						"required": [
+							"a",
+							"dias"
+						],
+						"additionalProperties": false
 					}
 				},
 				"required": [
@@ -480,7 +524,8 @@
 								"LEE",
 								"NADA",
 								"ESTRECHO",
-								"TECHADO"
+								"TECHADO",
+								"HIELO"
 							]
 						}
 					},
@@ -586,6 +631,19 @@
 							},
 							"queda": {
 								"type": "string"
+							},
+							"estaciones": {
+								"minItems": 1,
+								"type": "array",
+								"items": {
+									"type": "string",
+									"enum": [
+										"primavera",
+										"verano",
+										"otono",
+										"invierno"
+									]
+								}
 							}
 						},
 						"additionalProperties": false
@@ -778,6 +836,32 @@
 					"carro": {
 						"type": "boolean",
 						"const": true
+					},
+					"rebrota": {
+						"type": "object",
+						"properties": {
+							"a": {
+								"type": "string"
+							},
+							"dias": {
+								"type": "number",
+								"exclusiveMinimum": 0
+							},
+							"estaciones": {
+								"minItems": 1,
+								"type": "array",
+								"items": {
+									"type": "string",
+									"enum": [
+										"primavera",
+										"verano",
+										"otono",
+										"invierno"
+									]
+								}
+							}
+						},
+						"additionalProperties": false
 					},
 					"copiaDe": {
 						"type": "string",
@@ -852,7 +936,8 @@
 								"LEE",
 								"NADA",
 								"ESTRECHO",
-								"TECHADO"
+								"TECHADO",
+								"HIELO"
 							]
 						}
 					},
@@ -958,6 +1043,19 @@
 							},
 							"queda": {
 								"type": "string"
+							},
+							"estaciones": {
+								"minItems": 1,
+								"type": "array",
+								"items": {
+									"type": "string",
+									"enum": [
+										"primavera",
+										"verano",
+										"otono",
+										"invierno"
+									]
+								}
 							}
 						},
 						"additionalProperties": false
@@ -1150,6 +1248,32 @@
 					"carro": {
 						"type": "boolean",
 						"const": true
+					},
+					"rebrota": {
+						"type": "object",
+						"properties": {
+							"a": {
+								"type": "string"
+							},
+							"dias": {
+								"type": "number",
+								"exclusiveMinimum": 0
+							},
+							"estaciones": {
+								"minItems": 1,
+								"type": "array",
+								"items": {
+									"type": "string",
+									"enum": [
+										"primavera",
+										"verano",
+										"otono",
+										"invierno"
+									]
+								}
+							}
+						},
+						"additionalProperties": false
 					},
 					"copiaDe": {
 						"type": "string",

@@ -138,6 +138,12 @@ export default class Actor implements Entidad {
 	public dueño?: number;
 	/** Dónde está el carro que arrastra (CAR-1). */
 	public arrastrando?: PosicionLocal;
+	/** Un animal de la fauna: la clave del chunk que lo pobló, su zona de cría (RNF-1 de `specs/archivo/53-renovacion-del-mundo.md`). */
+	public origen?: string;
+	/** Un mercader: cuándo repuso su mercadería por última vez, en ms de juego (RNM-1 de la misma spec). */
+	public repuestoEn?: number;
+	/** Un mercader: lo que vuelve a tener al reponer (RNM-1): los ids y cantidades de sus datos, con las monedas de su nivel. */
+	public mercanciaInicial?: Record<string, number>;
 	/** El color de fondo de esta instancia, si la definición tiene uno. */
 	public readonly colorFondoPropio?: string;
 	private readonly renderPropio?: DatosRender;

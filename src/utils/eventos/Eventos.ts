@@ -142,6 +142,8 @@ export type EventosDeJuego = {
 	 * pila en que quedó lo que pasó, `cantidad` cuántas unidades pasaron y `precio`, las monedas que se pagaron.
 	 */
 	comercio: { actor: Entidad; mercader: Entidad; item: Item; cantidad: number; precio: number; tipo: 'compra' | 'venta' };
+	/** Un mercader repuso su mercadería (RNM-2 de `specs/archivo/53-renovacion-del-mundo.md`). */
+	reponer: { mercader: Entidad };
 	/** Un alumno le pagó a un maestro una lección de la skill, hasta `nivel` (MAE-3): empieza la actividad `leccion`. */
 	leccion: { alumno: Entidad; maestro: Entidad; skill: DatosSkill; nivel: number; precio: number };
 	/** Un actor abrió la cerradura de la puerta del tile con su llave (spec `specs/archivo/20-cerraduras-y-barreras.md`, CER-2). */

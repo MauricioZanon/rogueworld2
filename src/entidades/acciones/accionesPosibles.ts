@@ -496,7 +496,7 @@ function motivoParaNoCaminar(actor: Entidad, tile: Tile): string | undefined {
 	if (!actor.visionComp?.memoria?.has(tile)) return 'You don\'t know what\'s there.';
 	const llevar = motivoParaNoLlevar(actor, tile);
 	if (llevar) return llevar;
-	if (!puedePisar(actor, tile.terreno) && !atraviesaSinRomper(actor, tile)) return tile.terreno?.paso?.motivo ?? 'You can\'t get through.';
+	if (!puedePisar(actor, tile.terrenoEfectivo) && !atraviesaSinRomper(actor, tile)) return tile.terrenoEfectivo?.paso?.motivo ?? 'You can\'t get through.';
 	return caminoConocido(actor, tile) ? undefined : 'You don\'t know a way there.';
 }
 

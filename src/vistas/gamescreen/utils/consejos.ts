@@ -9,7 +9,7 @@ import { useStore } from '../../../store/store';
 import { EventManager } from '../../../utils/event-manager/eventManager';
 import { EventosDeJuego, Eventos, TipoEvento } from '../../../utils/eventos/Eventos';
 import { Opciones } from '../../../utils/opciones/Opciones';
-import { momentoDelDia } from '../../../utils/tiempo/calendario';
+import { estacionEn, momentoDelDia } from '../../../utils/tiempo/calendario';
 import { IDS_COMANDOS, IdComando, teclaVisible } from '../controllers/teclas';
 import { IdConsejo } from './idsDeConsejos';
 import { MensajeConsola } from './MensajeConsola';
@@ -178,6 +178,12 @@ export const CONSEJOS: readonly Consejo[] = [
 		id: 'manada',
 		texto: 'Tip: Wolves wait for the pack. Find a narrow spot before they attack together.',
 		disparador: { condicion: (jugador) => actoresALaVista(jugador).some(acecha) },
+	},
+	// RNU-3 de `specs/archivo/53-renovacion-del-mundo.md`: el primer invierno, en la superficie.
+	{
+		id: 'invierno',
+		texto: 'Tip: Nothing grows in winter. Stock up on preserved food and firewood.',
+		disparador: { condicion: (jugador) => jugador.posicion?.cz === 0 && estacionEn() === 'invierno' },
 	},
 ];
 

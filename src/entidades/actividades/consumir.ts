@@ -44,12 +44,14 @@ function aguaAlAlcance(actor: Entidad, origen: Actividad['origen']): boolean {
 	return !!Mapa.obtenerTile(origen).terreno?.flags.has('AGUA');
 }
 
-/** Por qué no puede beber del agua ahora: no tiene sed (o no le da sed), o el agua no está a su alcance. */
+/** Por qué no puede beber del agua ahora: no tiene sed (o no le da sed), el agua no está a su alcance o está helada. */
 export function motivoParaNoBeberAgua(actor: Entidad, origen: Actividad['origen']): string | undefined {
 	const sed = Necesidades.carencia(actor, 'thirst');
 	if (sed === undefined) return 'You don\'t get thirsty.';
 	if (sed <= 0) return 'You aren\'t thirsty.';
 	if (!aguaAlAlcance(actor, origen)) return 'The water is too far away.';
+	// El agua helada (RNI-3 de `specs/archivo/53-renovacion-del-mundo.md`): su terreno efectivo, el hielo, no es agua.
+	if (!Mapa.obtenerTile(origen).terrenoEfectivo?.flags.has('AGUA')) return 'The water is frozen.';
 	return undefined;
 }
 

@@ -69,7 +69,8 @@
 								"LEE",
 								"NADA",
 								"ESTRECHO",
-								"TECHADO"
+								"TECHADO",
+								"HIELO"
 							]
 						}
 					},
@@ -335,7 +336,8 @@
 										"LEE",
 										"NADA",
 										"ESTRECHO",
-										"TECHADO"
+										"TECHADO",
+										"HIELO"
 									]
 								}
 							},
@@ -587,7 +589,8 @@
 								"LEE",
 								"NADA",
 								"ESTRECHO",
-								"TECHADO"
+								"TECHADO",
+								"HIELO"
 							]
 						}
 					},
@@ -827,7 +830,8 @@
 										"LEE",
 										"NADA",
 										"ESTRECHO",
-										"TECHADO"
+										"TECHADO",
+										"HIELO"
 									]
 								}
 							},
@@ -1072,7 +1076,8 @@
 								"LEE",
 								"NADA",
 								"ESTRECHO",
-								"TECHADO"
+								"TECHADO",
+								"HIELO"
 							]
 						}
 					},
@@ -1312,7 +1317,8 @@
 										"LEE",
 										"NADA",
 										"ESTRECHO",
-										"TECHADO"
+										"TECHADO",
+										"HIELO"
 									]
 								}
 							},

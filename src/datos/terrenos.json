@@ -59,7 +59,8 @@
 				}
 			],
 			"queda": "dirt_floor"
-		}
+		},
+		"enInvierno": "snow"
 	},
 	{
 		"id": "dirt_floor",
@@ -71,7 +72,8 @@
 		"renderComp": {
 			"colorSimbolo": "#7b6248",
 			"colorFondo": "#45362aff"
-		}
+		},
+		"enInvierno": "snow"
 	},
 	{
 		"id": "tree",
@@ -749,7 +751,8 @@
 		"peligro": {
 			"efecto": "wet",
 			"aviso": "You'll get wet."
-		}
+		},
+		"alHelarse": "ice"
 	},
 	{
 		"id": "deep_water",
@@ -799,7 +802,8 @@
 				"efecto": "wet",
 				"aviso": "You'll get soaked."
 			}
-		]
+		],
+		"alHelarse": "ice"
 	},
 	{
 		"id": "flooded_passage",
@@ -843,6 +847,23 @@
 		}
 	},
 	{
+		"id": "ice",
+		"tipo": "TERRENO",
+		"nombreComp": {
+			"nombre": "ice"
+		},
+		"descripcion": "Frozen water. It holds your weight, but the footing is slippery.",
+		"renderComp": {
+			"simbolo": "~",
+			"colorSimbolo": "#e4f4fc",
+			"colorFondo": "#7fa6bcff"
+		},
+		"flags": [
+			"HIELO"
+		],
+		"costoMovimiento": 1.5
+	},
+	{
 		"id": "sand",
 		"copiaDe": "floor",
 		"nombreComp": {
@@ -852,7 +873,8 @@
 		"renderComp": {
 			"colorSimbolo": "#e0cf96",
 			"colorFondo": "#8f7f4fff"
-		}
+		},
+		"enInvierno": "snow"
 	},
 	{
 		"id": "mud",
@@ -920,7 +942,8 @@
 			"duracion": 20,
 			"propagacion": 0.02,
 			"alQuemarse": "dirt_floor"
-		}
+		},
+		"enInvierno": "snow"
 	},
 	{
 		"id": "pine_tree",

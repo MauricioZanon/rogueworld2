@@ -282,15 +282,18 @@ describe('alquimia (MAGA-1 a MAGA-6)', () => {
 		expect(acolito.inventarioComp.items.some((item) => item.idDefinicion === 'bitterroot')).toBe(false);
 	});
 
-	test('las hierbas nuevas | se recolectan sin herramienta y dan su hierba', () => {
+	test('las hierbas nuevas | se recolectan sin herramienta, dan su hierba y dejan la planta cosechada', () => {
 		const planta = tile(3, 3);
 		[
-			['glowcap_cluster', 'glowcap'], ['bitterroot_plant', 'bitterroot'], ['waterweed', 'strand_of_waterweed'], ['frostbloom_plant', 'frostbloom'],
-		].forEach(([id, hierba]) => {
+			['glowcap_cluster', 'glowcap', 'picked_glowcaps'], ['bitterroot_plant', 'bitterroot', 'dug_bitterroot'],
+			['waterweed', 'strand_of_waterweed', 'picked_waterweed'], ['frostbloom_plant', 'frostbloom', 'picked_frostbloom'],
+		].forEach(([id, hierba, cosechada]) => {
+			// La flor de escarcha solo se junta en invierno (`specs/archivo/53-renovacion-del-mundo.md`, RNR-5).
+			if (id === 'frostbloom_plant') Tiempo.avanzar(91 * 24 * 3_600_000);
 			planta.feature = Definiciones.obtener(id);
 			expect([id, motivoParaNoRecolectar(jugador, planta)]).toEqual([id, undefined]);
 			completarRecoleccion(jugador, planta, 'feature');
-			expect(planta.feature).toBeNull();
+			expect(planta.feature?.id).toBe(cosechada);
 			expect(jugador.inventarioComp.items.some((item) => item.idDefinicion === hierba)).toBe(true);
 		});
 	});

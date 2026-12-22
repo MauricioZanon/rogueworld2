@@ -16,6 +16,7 @@ import { regenerar } from '../../entidades/regeneracion';
 import { actualizarSospecha, olvidarAlJugador, practicarSigilo } from '../../entidades/sigilo';
 import { hayHostilCerca } from '../../entidades/vigilancia';
 import { RegistroDeFuegos } from '../../mapa/registroDeFuegos';
+import { rebrotarCargados } from '../../mapa/rebrotes';
 import { VELOCIDAD_BASE } from '../../entidades/stats/derivados';
 import { Stats } from '../../entidades/stats/stats';
 import { puedeVer, refrescarVisionSiCambioLaLuz } from '../FOV/FOV';
@@ -59,6 +60,7 @@ export namespace EventManager {
 	export const PASO_GRANDE = 60_000;
 	/** Cuántos turnos da, como mucho, cada uno de los demás actores activos durante un paso grande (PLT-2). */
 	export const TURNOS_POR_PASO_GRANDE = 10;
+	const MS_POR_HORA = 3_600_000;
 
 	/**
 	 * Cuánto avanza una llamada con el jugador en una actividad (RIT-1): hasta `pasosDeActividad` pasos, y ninguno más
@@ -425,13 +427,30 @@ export namespace EventManager {
 		const { proximoTurno } = entidad.aiComp;
 		if (proximoTurno > turnoActual) {
 			const transcurrido = proximoTurno - turnoActual;
+			const horaAntes = horaDeJuego();
 			Tiempo.avanzar(transcurrido);
+			if (horaDeJuego() !== horaAntes) alPasarLaHora();
 			turnoActual = proximoTurno;
 			// Los fuegos de los chunks activos arden con el reloj del mundo (FUE-1 de `specs/archivo/16-luz-y-fuego.md`).
 			Fuego.avanzar(transcurrido, tileActivo);
 			// La luz natural pudo cambiar, o un fuego se prendió o se apagó (LUZ-5).
 			refrescarVisionSiCambioLaLuz();
 		}
+	}
+
+	/** Cuántas horas de juego enteras pasaron desde el principio. */
+	function horaDeJuego(): number {
+		return Math.floor(Tiempo.obtenerTranscurrido() / MS_POR_HORA);
+	}
+
+	/**
+	 * Lo que se revisa una vez por hora de juego: las plantas de los chunks cargados que vuelven a dar (RNR-4 de
+	 * `specs/archivo/53-renovacion-del-mundo.md`) y el invierno en el terreno.
+	 */
+	function alPasarLaHora(): void {
+		rebrotarCargados();
+		// Y el terreno nevado o helado se redibuja si cambió el día (RNI-3).
+		Mapa.refrescarInvierno();
 	}
 
 	/**

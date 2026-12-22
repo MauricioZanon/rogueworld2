@@ -247,7 +247,7 @@ function recordar(vc: VisionComp): void {
 	const ahora = Tiempo.obtenerTranscurrido();
 	vc.tilesVisibles.forEach((tile) => {
 		// Lo de adentro de un cofre no se ve: se recuerda el cofre (CTN-1 de `specs/archivo/24-contenedores.md`).
-		const simbolo = (tile.itemVisible ?? tile.feature ?? tile.terreno)?.renderComp.simbolo;
+		const simbolo = (tile.itemVisible ?? tile.feature ?? tile.terrenoEfectivo)?.renderComp.simbolo;
 		if (simbolo) vc.memoria.set(tile, simbolo, ahora);
 	});
 	// Lo que vuelve a ver de un chunk resumido lo vuelve a recordar tile a tile (PLE-2 de `specs/archivo/52-partidas-largas.md`).

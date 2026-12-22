@@ -8,6 +8,7 @@ import Definiciones from '../../../entidades/Definiciones';
 import { Leccion, TipoDeLeccion, idDeLeccion, leccionDe, leccionesDe, motivoParaNoAprender, motivoParaNoAprenderDe } from '../../../entidades/maestros';
 import { presentacionDe } from '../../../entidades/mapaDelMundo/variantes';
 import { escucharRumor } from '../../../entidades/rumores';
+import { reponer } from '../../../entidades/reposicion';
 import Mapa from '../../../mapa/Mapa';
 import { PosicionLocal } from '../../../mapa/Posicion';
 import { useStore } from '../../../store/store';
@@ -47,6 +48,8 @@ export function abrirConversacion(posicion: PosicionLocal): void {
 		avisar(motivo);
 		return;
 	}
+	// Un mercader repone su mercadería al abrir la conversación, si pasó una semana (RNM-2 de `specs/archivo/53-renovacion-del-mundo.md`).
+	reponer(npc);
 	setVentana({ tipo: 'conversacion', posicion: { ...posicion } });
 }
 

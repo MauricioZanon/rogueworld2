@@ -207,13 +207,13 @@ describe('el contenido (HERI-7)', () => {
 		expect(EntidadFactory.crearEntidad('goblin_shaman').inventarioComp.items.find((item) => item.id === 'bandage').cantidad).toBe(2);
 	});
 
-	test('recolectar una planta de milenrama | da milenrama y la planta desaparece', () => {
+	test('recolectar una planta de milenrama | da milenrama y queda la planta cosechada', () => {
 		tile(2, 1).feature = EntidadFactory.obtenerDefinicion('yarrow_plant');
 
 		const { obtenidos } = completarRecoleccion(jugador, tile(2, 1), 'feature');
 
 		expect(obtenidos.map((item) => item.id)).toEqual(['sprig_of_yarrow']);
-		expect(tile(2, 1).feature).toBeNull();
+		expect(tile(2, 1).feature?.id).toBe('picked_yarrow');
 	});
 
 });

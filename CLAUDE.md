@@ -99,6 +99,7 @@ Cada sistema del juego tiene un archivo en `docs/` con lo que hace y cómo está
 - Ayuda en el juego (`docs/ayuda-en-el-juego.md`): las descripciones de los datos, lo que conoce el personaje, la enciclopedia, examinar y los consejos de primera vez.
 - Herramientas de balance (`docs/herramientas-de-balance.md`): la arena, los bots, los perfiles por nivel, los escenarios, el reporte y las curvas objetivo, en `tests/balance/`.
 - Partidas largas (`docs/partidas-largas.md`): descargar los chunks lejanos, la memoria resumida, el guardado comprimido, los pasos grandes, esperar y los presupuestos.
+- Renovación del mundo (`docs/renovacion-del-mundo.md`): plantas que vuelven a dar, la cría de la fauna, los mercaderes que reponen y el invierno en el terreno.
 - Menú de debug (`docs/menu-de-debug.md`): solo en desarrollo, `F9`; cambiar al jugador, los items, el mundo, el reloj y los actores sin jugar hasta ahí.
 
 ## Especificaciones

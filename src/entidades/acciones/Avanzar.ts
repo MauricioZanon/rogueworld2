@@ -49,7 +49,7 @@ export default (actor: Entidad, tileOrigen: Tile, tileDestino: Tile): boolean =>
 		const sigilo = andaSigiloso(actor) ? COSTO_SIGILOSO : 1;
 		const lleva = multiplicadorDeMovimiento(actor, !!carro);
 		const carrera = corriendo ? COSTO_CORRIENDO : 1;
-		actor.aiComp.multiplicadorDeCosto = (tileDestino.terreno?.costoMovimiento ?? 1) * (tiempo?.movimiento ?? 1) * sigilo * lleva * carrera;
+		actor.aiComp.multiplicadorDeCosto = (tileDestino.terrenoEfectivo?.costoMovimiento ?? 1) * (tiempo?.movimiento ?? 1) * sigilo * lleva * carrera;
 	}
 	if (carro) {
 		arrastrarCarro(actor, carro, tileOrigen);
@@ -78,7 +78,7 @@ function cansarse(actor: Entidad, tile: Tile, corriendo: boolean): void {
 	if (corriendo) {
 		gastarStamina(actor, GASTO_POR_PASO_CORRIENDO);
 		descansarSiNoDaMas(actor);
-	} else if (seNada(tile.terreno) && !actor.movimientoComp?.soloPor) {
+	} else if (seNada(tile.terrenoEfectivo) && !actor.movimientoComp?.soloPor) {
 		gastarStamina(actor, GASTO_POR_PASO_NADANDO);
 	} else {
 		gastarStamina(actor, GASTO_POR_PASO, { caminando: true });

@@ -47,7 +47,7 @@ export default class PlayerAI implements AIState {
 			const direccion = Direcciones.obtenerDireccionDesde(entidad.posicion, siguiente.posicion);
 			return Acciones.bump(entidad, direccion) || this.descartarCamino(entidad);
 		}
-		if (!puedePisar(entidad, siguiente.terreno)) {
+		if (!puedePisar(entidad, siguiente.terrenoEfectivo)) {
 			return this.descartarCamino(entidad);
 		}
 		// El fuego se propagó al camino: no lo cruza sin que el jugador lo decida (FUE-4 de `specs/archivo/16-luz-y-fuego.md`).

@@ -10,7 +10,7 @@ import { TAMAÑO_CHUNK } from '../../mapa/Chunk';
 import { descubrirLaVariante, poblarMundo } from '../../mapa/locaciones/locaciones';
 import Mapa from '../../mapa/Mapa';
 import { ChunkPos, PosicionLocal } from '../../mapa/Posicion';
-import { RegistroDeFauna } from '../../mapa/registroDeFauna';
+import { ChunkPoblado, RegistroDeFauna } from '../../mapa/registroDeFauna';
 import { RegionesConstruidas } from '../../mapa/regionesConstruidas';
 import { ChunkSerializado, restaurarChunks, serializarChunks } from '../../mapa/serializacionMapa';
 import { EventManager } from '../event-manager/eventManager';
@@ -56,8 +56,11 @@ export type PartidaGuardada = {
 	chunks: ChunkSerializado[],
 	/** Los fuegos que arden (sus features están en `chunks`) y el tiempo desde su último pulso, si hay alguno. */
 	fuego?: FuegosGuardados,
-	/** Los chunks de la superficie que ya tienen su fauna, si hay alguno (FAUM-4 de `specs/archivo/18-fauna-y-caza.md`). */
-	fauna?: ChunkPos[],
+	/**
+	 * Los chunks de la superficie que ya tienen su fauna, si hay alguno (FAUM-4 de `specs/archivo/18-fauna-y-caza.md`), con la fecha de su
+	 * última cría (RNF-2 de `specs/archivo/53-renovacion-del-mundo.md`).
+	 */
+	fauna?: ChunkPoblado[],
 	/**
 	 * Las regiones cuya locación ya se construyó, si hay alguna (LOCG-5 de `specs/archivo/30-locaciones-procedurales.md`), y con qué variante (VAR-4
 	 * de `specs/archivo/47-variantes-de-locaciones.md`): sin el campo, se construyó antes de que hubiera variantes.
@@ -78,6 +81,7 @@ const esquemaItem = z.object({
 	encendida: z.literal(true).optional(),
 	restante: z.number().min(0).optional(),
 	vence: z.number().optional(),
+	compradoEn: z.number().optional(),
 });
 /** Solo lo que necesita la carga para ubicar al actor: el resto lo revisa `deserializar`. */
 const esquemaActor = z.looseObject({
@@ -93,6 +97,7 @@ const esquemaTile = z.object({
 	terreno: z.string().optional(),
 	feature: z.string().nullable().optional(),
 	items: z.array(esquemaItem).optional(),
+	cambioEn: z.number().optional(),
 });
 const esquemaPartida = z.object({
 	version: z.literal(VERSION_DEL_GUARDADO),
@@ -107,7 +112,7 @@ const esquemaPartida = z.object({
 		acumulado: z.number().min(0),
 		fuegos: z.array(z.object({ posicion: z.object({ x: entero, y: entero, z: entero }), restante: z.number() })),
 	}).optional(),
-	fauna: z.array(z.object({ cx: entero, cy: entero, cz: entero })).optional(),
+	fauna: z.array(z.object({ cx: entero, cy: entero, cz: entero, criaEn: z.number().optional() })).optional(),
 	locaciones: z.array(z.object({ rx: entero, ry: entero, variante: z.string().nullable().optional() })).optional(),
 });
 
@@ -196,7 +201,7 @@ export function restaurarPartida(datos: unknown): Actor {
 		// Después de los chunks: las features de los fuegos ya están en sus tiles.
 		if (partida.fuego) Fuego.restaurar(partida.fuego);
 		// Antes de cualquier revisión de la cercanía: los chunks que ya tenían fauna no se vuelven a poblar.
-		partida.fauna?.forEach((chunk) => RegistroDeFauna.marcar(chunk));
+		partida.fauna?.forEach((chunk) => RegistroDeFauna.marcar(chunk, chunk.criaEn));
 		// Lo mismo con las locaciones: lo que construyeron está en los chunks.
 		partida.locaciones?.forEach((region) => RegionesConstruidas.marcar(region, region.variante));
 		const cerca = chunkDelJugador(partida.actores);

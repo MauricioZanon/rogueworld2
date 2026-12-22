@@ -93,9 +93,8 @@ const esquemaMapaDelBioma = z.strictObject({
 	color: esquemaColor,
 });
 
-/** Las estaciones del año, en orden (spec `specs/archivo/31-clima-y-temperatura.md`, CAL-1). */
-export const ESTACIONES = ['primavera', 'verano', 'otono', 'invierno'] as const;
-export type Estacion = typeof ESTACIONES[number];
+export { ESTACIONES } from './componentes';
+export type { Estacion } from './componentes';
 
 /**
  * El tiempo de un bioma (spec `specs/archivo/31-clima-y-temperatura.md`, CLID-1): la temperatura del aire en cada estación (en °C, la de su

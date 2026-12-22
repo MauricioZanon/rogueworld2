@@ -4,11 +4,15 @@ import EntidadFactory from '../../entidades/EntidadFactory';
 import { Facciones } from '../../entidades/Facciones';
 import { esPeligroso } from '../../entidades/transitabilidad';
 import { IdEntidad } from '../../types/types';
+import type Entidad from '../../entidades/Entidad';
+import { EventManager } from '../../utils/event-manager/eventManager';
 import RNG from '../../utils/RNG/RNG';
+import { estacionEn } from '../../utils/tiempo/calendario';
+import { Tiempo } from '../../utils/tiempo/Tiempo';
 import { biomaDelChunk } from '../biomas/biomas';
 import { TAMAÑO_CHUNK } from '../Chunk';
 import Mapa from '../Mapa';
-import { ChunkPos, PosicionLocal } from '../Posicion';
+import { ChunkPos, obtenerGlobal, obtenerLocal, PosicionLocal, toString } from '../Posicion';
 import { RegistroDeFauna } from '../registroDeFauna';
 
 /**
@@ -21,6 +25,13 @@ import { RegistroDeFauna } from '../registroDeFauna';
 
 /** El canal de `RNG.getAleatorioDePosicion` de la fauna: independiente del fondo (0) y de los recursos (1). */
 export const CANAL_DE_FAUNA = 2;
+/** El canal de `RNG.getAleatorioDePosicion` de dónde aparece una cría (RNF-3 de `specs/archivo/53-renovacion-del-mundo.md`). */
+export const CANAL_DE_CRIA = 12;
+/** Cada cuántos días se reproduce un grupo (RNF-3); en invierno, el doble. */
+export const DIAS_DE_CRIA = 10;
+/** Cuántos tiles, como mucho, se aparta del centro del grupo el lugar donde aparece una cría. */
+const DISPERSION_DE_LA_CRIA = 3;
+const MS_POR_DIA = 24 * 3_600_000;
 /** A cuántos chunks del chunk 0,0 (Chebyshev) empieza a haber especies hostiles al jugador: fuera de la zona activa del principio. */
 export const DISTANCIA_DE_DEPREDADORES = 3;
 
@@ -78,20 +89,92 @@ function porPeso(especies: readonly EspecieDelBioma[], valor: number): EspecieDe
 
 /**
  * Pone su grupo a cada chunk de la superficie que todavía no se pobló (FAUM-2) y lo marca: cada animal, en el tile libre
- * más cercano al centro que no quema. Los chunks del subsuelo se ignoran.
+ * más cercano al centro que no quema, con el chunk como su `origen` (RNF-1 de `specs/archivo/53-renovacion-del-mundo.md`). A los que ya
+ * estaban poblados, les cría su grupo (`criar`). Los chunks del subsuelo se ignoran.
  */
 export function poblar(chunks: readonly ChunkPos[]): void {
+	let vivos: Map<string, number> | null = null;
 	for (const chunk of chunks) {
-		if (chunk.cz !== 0 || RegistroDeFauna.estaPoblado(chunk)) continue;
-		RegistroDeFauna.marcar(chunk);
+		if (chunk.cz !== 0) continue;
+		if (RegistroDeFauna.estaPoblado(chunk)) {
+			vivos ??= contarVivos();
+			criar(chunk, vivos);
+			continue;
+		}
+		RegistroDeFauna.marcar(chunk, Tiempo.obtenerTranscurrido());
 		const grupo = grupoDelChunk(chunk);
 		if (!grupo) continue;
-		const especie = Definiciones.obtener(grupo.id);
 		for (let i = 0; i < grupo.cantidad; i++) {
-			// Libre para su especie y sin peligro para ella (TRAI-4 de `specs/archivo/36-transitabilidad-por-actor.md`): un pez, en el agua.
-			const tile = Mapa.buscarTileLibreCercano(grupo.centro, TAMAÑO_CHUNK, (candidato) => !esPeligroso(especie, candidato), especie);
-			if (!tile) break;
-			tile.actor = EntidadFactory.crearEntidad(grupo.id);
+			if (!ponerAnimal(grupo, chunk, grupo.centro)) break;
 		}
 	}
+}
+
+/** Pone un animal del grupo en el tile libre más cercano a `cerca` que pueda pisar sin peligro, con su `origen`. Devuelve si pudo. */
+function ponerAnimal(grupo: GrupoDeFauna, chunk: ChunkPos, cerca: PosicionLocal): Entidad | null {
+	const especie = Definiciones.obtener(grupo.id);
+	// Libre para su especie y sin peligro para ella (TRAI-4 de `specs/archivo/36-transitabilidad-por-actor.md`): un pez, en el agua.
+	const tile = Mapa.buscarTileLibreCercano(cerca, TAMAÑO_CHUNK, (candidato) => !esPeligroso(especie, candidato), especie);
+	if (!tile) return null;
+	const animal = EntidadFactory.crearEntidad(grupo.id);
+	animal.origen = toString(chunk);
+	tile.actor = animal;
+	return animal;
+}
+
+/** Cuántos vivos hay de cada especie por zona de origen, en todo el `EventManager` (activos y dormidos): `clave|id`. */
+function contarVivos(): Map<string, number> {
+	const vivos = new Map<string, number>();
+	EventManager.obtenerActores().forEach((actor) => {
+		if (actor.origen === undefined || !actor.aiComp?.estaActivo) return;
+		const clave = claveDeCria(actor.origen, actor.id);
+		vivos.set(clave, (vivos.get(clave) ?? 0) + 1);
+	});
+	return vivos;
+}
+
+function claveDeCria(origen: string, id: string): string {
+	return `${ origen }|${ id }`;
+}
+
+/** Cada cuánto se reproduce un grupo a partir de esa fecha (RNF-3): `DIAS_DE_CRIA` días, o el doble si empieza en invierno. */
+export function periodoDeCria(desde: number): number {
+	return DIAS_DE_CRIA * MS_POR_DIA * (estacionEn(desde) === 'invierno' ? 2 : 1);
+}
+
+/**
+ * La cría de un chunk ya poblado (RNF-3, RNF-4): por cada período de cría desde la última (`RegistroDeFauna.criaEn`), si de la especie de
+ * su grupo quedan vivos 2 o más con ese origen, y menos que los del grupo, aparece uno más cerca del centro del grupo. Con 0 o 1, no
+ * aparece nunca más. Anota la fecha del último período. `vivos` es `contarVivos`, que actualiza. Sin el `RNG`: el lugar sale de
+ * `getAleatorioDePosicion` con la fecha.
+ */
+export function criar(chunk: ChunkPos, vivos: Map<string, number> = contarVivos(), ahora = Tiempo.obtenerTranscurrido()): void {
+	const desde = RegistroDeFauna.criaEn(chunk);
+	// Un chunk poblado antes de que hubiera cría: empieza a contar ahora.
+	if (desde === undefined) {
+		RegistroDeFauna.fijarCria(chunk, ahora);
+		return;
+	}
+	const grupo = grupoDelChunk(chunk);
+	if (!grupo) {
+		RegistroDeFauna.fijarCria(chunk, ahora);
+		return;
+	}
+	const clave = claveDeCria(toString(chunk), grupo.id);
+	let momento = desde;
+	for (let periodo = periodoDeCria(momento); momento + periodo <= ahora; periodo = periodoDeCria(momento)) {
+		momento += periodo;
+		const cuantos = vivos.get(clave) ?? 0;
+		if (cuantos < 2 || cuantos >= grupo.cantidad) continue;
+		if (ponerAnimal(grupo, chunk, lugarDeLaCria(grupo, momento))) vivos.set(clave, cuantos + 1);
+	}
+	RegistroDeFauna.fijarCria(chunk, momento);
+}
+
+/** Dónde busca lugar la cría de ese momento: cerca del centro del grupo, apartado según la posición y el día (sin el `RNG`). */
+function lugarDeLaCria({ centro }: GrupoDeFauna, momento: number): PosicionLocal {
+	const { x, y, z } = obtenerGlobal(centro);
+	const dia = Math.floor(momento / MS_POR_DIA);
+	const desvio = (eje: number): number => Math.floor(RNG.getAleatorioDePosicion(x + eje, y + dia, z, CANAL_DE_CRIA) * ((2 * DISPERSION_DE_LA_CRIA) + 1)) - DISPERSION_DE_LA_CRIA;
+	return obtenerLocal({ x: x + desvio(0), y: y + desvio(1), z });
 }

@@ -20,6 +20,8 @@ export type TileSerializado = {
 	feature?: string | null,
 	/** De abajo hacia arriba, como en el tile. Reemplazan a los que genera la semilla: `[]` es que se los llevaron. */
 	items?: ItemSerializado[],
+	/** Cuándo cambió a una feature que vuelve a crecer (RNR-2 de `specs/archivo/53-renovacion-del-mundo.md`): `Tile.cambioEn`. */
+	cambioEn?: number,
 };
 
 /** Features que ya no existen: un guardado viejo que tiene una se carga sin ella. Las ramas caídas ahora son un item. */
@@ -66,6 +68,10 @@ function serializarTile(tile: Tile): TileSerializado | null {
 	}
 	if (!tieneLosItemsNaturales(tile, natural.item)) {
 		datos.items = tile.items.map(serializarItem);
+		difiere = true;
+	}
+	if (tile.cambioEn !== undefined) {
+		datos.cambioEn = tile.cambioEn;
 		difiere = true;
 	}
 	return difiere ? datos : null;
@@ -126,6 +132,8 @@ function restaurarTile(tile: Tile, datos: TileSerializado, nombre: string): void
 	} catch (error) {
 		throw new Error(`No se puede reconstruir el tile ${ nombre }: ${ (error as Error).message }`);
 	}
+	// Después de la feature, que lo pone en la hora de ahora: la que tenía (RNR-2).
+	if (datos.cambioEn !== undefined && tile.feature?.rebrota) tile.cambioEn = datos.cambioEn;
 	if (datos.items) tile.quitarItemsNaturales();
 	datos.items?.forEach((item) => tile.agregarItem(deserializarItem(item, `del tile ${ nombre }`)));
 }

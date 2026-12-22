@@ -69,7 +69,8 @@
 								"LEE",
 								"NADA",
 								"ESTRECHO",
-								"TECHADO"
+								"TECHADO",
+								"HIELO"
 							]
 						}
 					},
@@ -206,6 +207,19 @@
 							},
 							"queda": {
 								"type": "string"
+							},
+							"estaciones": {
+								"minItems": 1,
+								"type": "array",
+								"items": {
+									"type": "string",
+									"enum": [
+										"primavera",
+										"verano",
+										"otono",
+										"invierno"
+									]
+								}
 							}
 						},
 						"required": [
@@ -398,7 +412,8 @@
 														"LEE",
 														"NADA",
 														"ESTRECHO",
-														"TECHADO"
+														"TECHADO",
+														"HIELO"
 													]
 												}
 											},
@@ -466,7 +481,8 @@
 																"LEE",
 																"NADA",
 																"ESTRECHO",
-																"TECHADO"
+																"TECHADO",
+																"HIELO"
 															]
 														}
 													},
@@ -536,7 +552,8 @@
 																	"LEE",
 																	"NADA",
 																	"ESTRECHO",
-																	"TECHADO"
+																	"TECHADO",
+																	"HIELO"
 																]
 															}
 														},
@@ -573,6 +590,14 @@
 								}
 							}
 						]
+					},
+					"enInvierno": {
+						"type": "string",
+						"pattern": "^[a-z][a-z0-9_]*$"
+					},
+					"alHelarse": {
+						"type": "string",
+						"pattern": "^[a-z][a-z0-9_]*$"
 					}
 				},
 				"required": [
@@ -642,7 +667,8 @@
 								"LEE",
 								"NADA",
 								"ESTRECHO",
-								"TECHADO"
+								"TECHADO",
+								"HIELO"
 							]
 						}
 					},
@@ -771,6 +797,19 @@
 							},
 							"queda": {
 								"type": "string"
+							},
+							"estaciones": {
+								"minItems": 1,
+								"type": "array",
+								"items": {
+									"type": "string",
+									"enum": [
+										"primavera",
+										"verano",
+										"otono",
+										"invierno"
+									]
+								}
 							}
 						},
 						"additionalProperties": false
@@ -937,7 +976,8 @@
 														"LEE",
 														"NADA",
 														"ESTRECHO",
-														"TECHADO"
+														"TECHADO",
+														"HIELO"
 													]
 												}
 											},
@@ -1002,7 +1042,8 @@
 																"LEE",
 																"NADA",
 																"ESTRECHO",
-																"TECHADO"
+																"TECHADO",
+																"HIELO"
 															]
 														}
 													},
@@ -1072,7 +1113,8 @@
 																	"LEE",
 																	"NADA",
 																	"ESTRECHO",
-																	"TECHADO"
+																	"TECHADO",
+																	"HIELO"
 																]
 															}
 														},
@@ -1109,6 +1151,14 @@
 								}
 							}
 						]
+					},
+					"enInvierno": {
+						"type": "string",
+						"pattern": "^[a-z][a-z0-9_]*$"
+					},
+					"alHelarse": {
+						"type": "string",
+						"pattern": "^[a-z][a-z0-9_]*$"
 					},
 					"copiaDe": {
 						"type": "string",
@@ -1183,7 +1233,8 @@
 								"LEE",
 								"NADA",
 								"ESTRECHO",
-								"TECHADO"
+								"TECHADO",
+								"HIELO"
 							]
 						}
 					},
@@ -1312,6 +1363,19 @@
 							},
 							"queda": {
 								"type": "string"
+							},
+							"estaciones": {
+								"minItems": 1,
+								"type": "array",
+								"items": {
+									"type": "string",
+									"enum": [
+										"primavera",
+										"verano",
+										"otono",
+										"invierno"
+									]
+								}
 							}
 						},
 						"additionalProperties": false
@@ -1478,7 +1542,8 @@
 														"LEE",
 														"NADA",
 														"ESTRECHO",
-														"TECHADO"
+														"TECHADO",
+														"HIELO"
 													]
 												}
 											},
@@ -1543,7 +1608,8 @@
 																"LEE",
 																"NADA",
 																"ESTRECHO",
-																"TECHADO"
+																"TECHADO",
+																"HIELO"
 															]
 														}
 													},
@@ -1613,7 +1679,8 @@
 																	"LEE",
 																	"NADA",
 																	"ESTRECHO",
-																	"TECHADO"
+																	"TECHADO",
+																	"HIELO"
 																]
 															}
 														},
@@ -1650,6 +1717,14 @@
 								}
 							}
 						]
+					},
+					"enInvierno": {
+						"type": "string",
+						"pattern": "^[a-z][a-z0-9_]*$"
+					},
+					"alHelarse": {
+						"type": "string",
+						"pattern": "^[a-z][a-z0-9_]*$"
 					},
 					"copiaDe": {
 						"type": "string",

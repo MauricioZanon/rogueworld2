@@ -30,6 +30,11 @@ export const HORA_DEL_AMANECER = 5;
 export const HORA_DEL_ANOCHECER = 18;
 /** La partida empieza a mediodía: las horas que ya pasaron del primer día. */
 const HORA_INICIAL = 12;
+export const MS_POR_DIA_DE_JUEGO = MS_POR_DIA;
+const MS_POR_ESTACION = DIAS_POR_ESTACION * MS_POR_DIA;
+const MS_POR_AÑO = DIAS_POR_AÑO * MS_POR_DIA;
+/** Los ms desde la medianoche del primer día del año 1 hasta el principio de la partida. */
+const MS_ANTES_DEL_PRINCIPIO = (DIA_INICIAL * MS_POR_DIA) + (HORA_INICIAL * MS_POR_HORA);
 
 export type FechaDelJuego = {
 	/** Desde 1. */
@@ -74,6 +79,59 @@ export function horaDelDia(transcurrido = Tiempo.obtenerTranscurrido()): number 
 export function msHastaLaHora(hora: number, transcurrido = Tiempo.obtenerTranscurrido()): number {
 	const faltan = Math.round((((hora - horaDelDia(transcurrido)) % 24) + 24) % 24 * MS_POR_HORA);
 	return faltan > 0 ? faltan : MS_POR_DIA;
+}
+
+/** La estación en ese momento. */
+export function estacionEn(transcurrido = Tiempo.obtenerTranscurrido()): Estacion {
+	return ESTACIONES[indiceDeLaEstacion(transcurrido)];
+}
+
+function indiceDeLaEstacion(transcurrido: number): number {
+	return Math.floor(msDelAño(transcurrido) / MS_POR_ESTACION);
+}
+
+/** Los ms desde el principio del año, en enteros si `transcurrido` lo es (sin los decimales de `momentoDelAño`). */
+function msDelAño(transcurrido: number): number {
+	return (((transcurrido + MS_ANTES_DEL_PRINCIPIO) % MS_POR_AÑO) + MS_POR_AÑO) % MS_POR_AÑO;
+}
+
+/**
+ * Los ms de juego entre las dos fechas que caen en esas estaciones (RNR-3 de `specs/archivo/53-renovacion-del-mundo.md`): lo que crece
+ * una planta que solo crece en ellas. Con `hasta` antes que `desde`, 0.
+ */
+export function msEnEstaciones(desde: number, hasta: number, estaciones: readonly Estacion[] = ESTACIONES): number {
+	let total = 0;
+	let momento = desde;
+	while (momento < hasta) {
+		const indice = indiceDeLaEstacion(momento);
+		const fin = Math.min(hasta, momento + ((indice + 1) * MS_POR_ESTACION) - msDelAño(momento));
+		if (estaciones.includes(ESTACIONES[indice])) total += fin - momento;
+		momento = fin;
+	}
+	return total;
+}
+
+/** Los ms de juego que faltan para que termine la estación de ese momento. */
+export function msHastaElFinDeLaEstacion(transcurrido = Tiempo.obtenerTranscurrido()): number {
+	return ((indiceDeLaEstacion(transcurrido) + 1) * MS_POR_ESTACION) - msDelAño(transcurrido);
+}
+
+/**
+ * La primera de esas estaciones que empieza después del momento (la de ahora no cuenta, aunque esté entre ellas): hasta cuándo no
+ * crece una planta fuera de estación. `null` sin estaciones.
+ */
+export function proximaEstacion(estaciones: readonly Estacion[], transcurrido = Tiempo.obtenerTranscurrido()): Estacion | null {
+	const actual = indiceDeLaEstacion(transcurrido);
+	for (let paso = 1; paso <= ESTACIONES.length; paso++) {
+		const estacion = ESTACIONES[(actual + paso) % ESTACIONES.length];
+		if (estaciones.includes(estacion)) return estacion;
+	}
+	return null;
+}
+
+/** El día de juego (desde 0, el primero de la partida, que cambia a medianoche): para lo que se calcula una vez por día. */
+export function diaDeJuego(transcurrido = Tiempo.obtenerTranscurrido()): number {
+	return Math.floor((transcurrido + (HORA_INICIAL * MS_POR_HORA)) / MS_POR_DIA);
 }
 
 /** Las horas de juego desde el principio, con decimales: para mover los frentes del tiempo. */

@@ -192,7 +192,31 @@
 					}
 				}
 			],
-			"queda": "bush"
+			"queda": "picked_berry_bush",
+			"estaciones": [
+				"primavera",
+				"verano"
+			]
+		}
+	},
+	{
+		"id": "picked_berry_bush",
+		"tipo": "FEATURE",
+		"nombreComp": {
+			"nombre": "picked berry bush"
+		},
+		"descripcion": "A berry bush, picked clean.",
+		"renderComp": {
+			"simbolo": "*",
+			"colorSimbolo": "#6f8a4c"
+		},
+		"rebrota": {
+			"a": "berry_bush",
+			"dias": 10,
+			"estaciones": [
+				"primavera",
+				"verano"
+			]
 		}
 	},
 	{
@@ -218,6 +242,33 @@
 						"max": 3
 					}
 				}
+			],
+			"queda": "picked_yarrow",
+			"estaciones": [
+				"primavera",
+				"verano",
+				"otono"
+			]
+		}
+	},
+	{
+		"id": "picked_yarrow",
+		"tipo": "FEATURE",
+		"nombreComp": {
+			"nombre": "picked yarrow"
+		},
+		"descripcion": "A yarrow plant, cut back to the stem.",
+		"renderComp": {
+			"simbolo": "ψ",
+			"colorSimbolo": "#8f8a6a"
+		},
+		"rebrota": {
+			"a": "yarrow_plant",
+			"dias": 7,
+			"estaciones": [
+				"primavera",
+				"verano",
+				"otono"
 			]
 		}
 	},
@@ -270,7 +321,24 @@
 						"max": 3
 					}
 				}
-			]
+			],
+			"queda": "picked_glowcaps"
+		}
+	},
+	{
+		"id": "picked_glowcaps",
+		"tipo": "FEATURE",
+		"nombreComp": {
+			"nombre": "picked glowcaps"
+		},
+		"descripcion": "The stumps of a glowcap cluster. They grow back in the dark.",
+		"renderComp": {
+			"simbolo": "τ",
+			"colorSimbolo": "#3f7068"
+		},
+		"rebrota": {
+			"a": "glowcap_cluster",
+			"dias": 14
 		}
 	},
 	{
@@ -296,6 +364,33 @@
 						"max": 2
 					}
 				}
+			],
+			"queda": "dug_bitterroot",
+			"estaciones": [
+				"primavera",
+				"verano",
+				"otono"
+			]
+		}
+	},
+	{
+		"id": "dug_bitterroot",
+		"tipo": "FEATURE",
+		"nombreComp": {
+			"nombre": "dug bitterroot"
+		},
+		"descripcion": "A patch of turned earth where a bitterroot was dug up.",
+		"renderComp": {
+			"simbolo": "ψ",
+			"colorSimbolo": "#6a5038"
+		},
+		"rebrota": {
+			"a": "bitterroot_plant",
+			"dias": 20,
+			"estaciones": [
+				"primavera",
+				"verano",
+				"otono"
 			]
 		}
 	},
@@ -322,6 +417,33 @@
 						"max": 4
 					}
 				}
+			],
+			"queda": "picked_waterweed",
+			"estaciones": [
+				"primavera",
+				"verano",
+				"otono"
+			]
+		}
+	},
+	{
+		"id": "picked_waterweed",
+		"tipo": "FEATURE",
+		"nombreComp": {
+			"nombre": "picked waterweed"
+		},
+		"descripcion": "A few stalks of waterweed, picked over.",
+		"renderComp": {
+			"simbolo": "ψ",
+			"colorSimbolo": "#36604a"
+		},
+		"rebrota": {
+			"a": "waterweed",
+			"dias": 7,
+			"estaciones": [
+				"primavera",
+				"verano",
+				"otono"
 			]
 		}
 	},
@@ -348,6 +470,29 @@
 						"max": 2
 					}
 				}
+			],
+			"queda": "picked_frostbloom",
+			"estaciones": [
+				"invierno"
+			]
+		}
+	},
+	{
+		"id": "picked_frostbloom",
+		"tipo": "FEATURE",
+		"nombreComp": {
+			"nombre": "picked frostbloom"
+		},
+		"descripcion": "A frostbloom plant with its flowers picked.",
+		"renderComp": {
+			"simbolo": "*",
+			"colorSimbolo": "#7f99a6"
+		},
+		"rebrota": {
+			"a": "frostbloom_plant",
+			"dias": 14,
+			"estaciones": [
+				"invierno"
 			]
 		}
 	},
@@ -412,6 +557,27 @@
 						"max": 4
 					}
 				}
+			],
+			"queda": "cut_reeds"
+		}
+	},
+	{
+		"id": "cut_reeds",
+		"tipo": "FEATURE",
+		"nombreComp": {
+			"nombre": "cut reeds"
+		},
+		"descripcion": "Reed stubble at the water's edge.",
+		"renderComp": {
+			"simbolo": "|",
+			"colorSimbolo": "#7a7a48"
+		},
+		"rebrota": {
+			"a": "reeds",
+			"dias": 14,
+			"estaciones": [
+				"primavera",
+				"verano"
 			]
 		}
 	},

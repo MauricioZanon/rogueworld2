@@ -32,6 +32,11 @@ export default class Item {
 	 * (`Tiempo.obtenerTranscurrido`). Estado de la instancia, que se guarda. Sin `perecedero`, `undefined`.
 	 */
 	public vence: number | undefined;
+	/**
+	 * Cuándo se lo compró un mercader al jugador, en ms de juego (RNM-1 de `specs/archivo/53-renovacion-del-mundo.md`): pasados
+	 * `DIAS_PARA_DESCARTAR`, lo descarta al reponer (`reposicion.ts`). Estado del item; sin el campo, no se lo compró a nadie.
+	 */
+	public compradoEn?: number;
 
 	/** Lanza un error si el id no es de un item, o si la cantidad no es válida para él (ver `validarCantidad`). */
 	public constructor(idDefinicion: string, idInstancia: number, cantidad = 1) {
@@ -187,10 +192,12 @@ export default class Item {
 
 	/**
 	 * Si `otro` se puede juntar con este: otra instancia, apilable, de la misma definición y, si es perecedera, las dos
-	 * podridas o las dos no (POD-2 de `specs/archivo/19-heridas-y-enfermedades.md`).
+	 * podridas o las dos no (POD-2 de `specs/archivo/19-heridas-y-enfermedades.md`); y los dos comprados por un mercader o los dos
+	 * no (RNM-1 de `specs/archivo/53-renovacion-del-mundo.md`: lo comprado se descarta aparte de su mercadería).
 	 */
 	public apilaCon(otro: Item): boolean {
-		return otro !== this && this.apilable && otro.idDefinicion === this.idDefinicion && otro.podrido === this.podrido;
+		return otro !== this && this.apilable && otro.idDefinicion === this.idDefinicion && otro.podrido === this.podrido
+			&& (otro.compradoEn === undefined) === (this.compradoEn === undefined);
 	}
 
 	/**
@@ -204,6 +211,8 @@ export default class Item {
 		if (this.vence !== undefined && otro.vence !== undefined) {
 			this.vence = Math.round(((this.vence * this._cantidad) + (otro.vence * otro._cantidad)) / (this._cantidad + otro._cantidad));
 		}
+		// Lo comprado en dos veces se descarta con la compra más nueva.
+		if (this.compradoEn !== undefined && otro.compradoEn !== undefined) this.compradoEn = Math.max(this.compradoEn, otro.compradoEn);
 		this._cantidad += otro._cantidad;
 	}
 
@@ -219,8 +228,9 @@ export default class Item {
 		if (cantidad === this._cantidad) return this;
 		this._cantidad -= cantidad;
 		const parte = new Item(this.idDefinicion, ContadorDeInstancias.siguiente(), cantidad);
-		// La parte se pudre cuando se pudría la pila (POD-2).
+		// La parte se pudre cuando se pudría la pila (POD-2), y es tan comprada como ella (RNM-1).
 		parte.vence = this.vence;
+		parte.compradoEn = this.compradoEn;
 		return parte;
 	}
 

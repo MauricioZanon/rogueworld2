@@ -2,6 +2,7 @@ import Actor, { OpcionesDeActor } from '../../entidades/Actor';
 import { nombreAlAzar } from '../../entidades/creacion/creacion';
 import EntidadFactory from '../../entidades/EntidadFactory';
 import { agregarAlInventario } from '../../entidades/inventario';
+import { prepararReposicion } from '../../entidades/reposicion';
 import { IdEntidad } from '../../types/types';
 import RNG from '../../utils/RNG/RNG';
 import { botin } from '../locaciones/botin';
@@ -116,6 +117,8 @@ export default class AldeaFactory {
 				.filter((item) => item.id !== 'coin')
 				.forEach(({ id: item, cantidad }) => agregarAlInventario(aldeano, EntidadFactory.crearItem(item, cantidad ?? 1)));
 		}
+		// Lo que repone cada semana: lo de sus datos y las monedas de su nivel, no el botín (RNM-1 de `specs/archivo/53-renovacion-del-mundo.md`).
+		if (aldeano.comercio) prepararReposicion(aldeano, monedas);
 		this.aldeanos.push(aldeano);
 	}
 
