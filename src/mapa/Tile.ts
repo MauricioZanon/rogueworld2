@@ -6,6 +6,7 @@ import { Tipo } from '../entidades/Tipos';
 import { atenuarSimbolo, mezclarColores, VARIACION_MAXIMA_FONDO } from '../utils/colores/colores';
 import RNG from '../utils/RNG/RNG';
 import type Chunk from './Chunk';
+import { marcarCambioDeTerreno } from './chunksCargados';
 import { FuentesDeLuz } from './fuentesDeLuz';
 import { cambiaEnInvierno, claveDelInvierno, terrenoEfectivoEn } from './invierno';
 import { obtenerGlobal, PosicionLocal } from './Posicion';
@@ -55,8 +56,8 @@ export default class Tile {
 
 	/**
 	 * Cuándo cambió la feature a una que vuelve a crecer (`rebrota`) o a la etapa de un cultivo (`crece`), en ms de juego (RNR-2 de
-	 * `specs/archivo/53-renovacion-del-mundo.md`): lo pone el setter de `feature`, y se guarda con el chunk. Sin una de esas,
-	 * `undefined`.
+	 * `specs/archivo/53-renovacion-del-mundo.md`): lo pone el setter de `feature`, y se guarda con el chunk. En un lazo, hasta cuándo se
+	 * revisó; en uno disparado, cuándo atrapó, hasta que el jugador se entera (ver `mapa/trampas.ts`). Sin una de esas, `undefined`.
 	 */
 	public cambioEn?: number;
 
@@ -138,7 +139,8 @@ export default class Tile {
 	}
 
 	public set terreno(terreno: Entidad) {
-		const eraOpaco = !!this._terreno?.flags.has('OPACO');
+		const anterior = this._terreno;
+		const eraOpaco = !!anterior?.flags.has('OPACO');
 		if (!terreno) {
 			this._terreno = null;
 		} else if (terreno.tipo === Tipo.TERRENO) {
@@ -152,6 +154,8 @@ export default class Tile {
 		this.actualizarFondo();
 		// Una puerta que se abre deja pasar la luz (LUZ-5 de `specs/archivo/16-luz-y-fuego.md`).
 		if (eraOpaco !== !!this._terreno?.flags.has('OPACO')) FuentesDeLuz.marcarCambio();
+		// Las habitaciones se calculan de nuevo (TCH-6 de `specs/archivo/56-refugio-y-base.md`).
+		if (this._chunk && anterior !== this._terreno) marcarCambioDeTerreno();
 		this._chunk?.marcarModificado();
 		this.actualizarGraficos();
 	}
@@ -174,15 +178,20 @@ export default class Tile {
 		// Una fogata, un fuego: se registran como fuentes de luz (LUZ-2 de `specs/archivo/16-luz-y-fuego.md`).
 		FuentesDeLuz.alCambiarFeature(this, anterior, this._feature);
 		// Un arbusto cosechado cuenta los días desde ahora para volver a dar (RNR-2); un cultivo, para pasar de etapa.
-		if (this._feature?.rebrota || this._feature?.crece) {
+		if (this._feature?.rebrota || this._feature?.crece || this._feature?.lazo || this._feature?.rearma) {
 			this.cambioEn = Tiempo.obtenerTranscurrido();
 			if (this._chunk) RegistroDeRebrotes.agregar(this);
 		} else if (this.cambioEn !== undefined) {
-			this.cambioEn = undefined;
-			RegistroDeRebrotes.quitar(this);
+			this.olvidarElCambio();
 		}
 		this._chunk?.marcarModificado();
 		this.actualizarGraficos();
+	}
+
+	/** Deja de contar desde cuándo está la feature (`cambioEn`): no hay nada más que revisar en el tile. */
+	public olvidarElCambio(): void {
+		this.cambioEn = undefined;
+		RegistroDeRebrotes.quitar(this);
 	}
 
 	/** Dónde se pudren sus items: acá, y adentro del contenedor si lo hay (la despensa conserva: PUD-3). */

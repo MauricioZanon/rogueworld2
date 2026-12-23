@@ -1,8 +1,7 @@
 import Actor from '../../entidades/Actor';
 import EntidadFactory from '../../entidades/EntidadFactory';
 import { agregarAlInventario } from '../../entidades/inventario';
-import { IdEntidad } from '../../types/types';
-import { botin } from '../locaciones/botin';
+import { TABLA_GENERAL } from '../locaciones/botin';
 import { ContextoDeFabrica } from '../locaciones/contexto';
 import { ItemDelPlano, Plano } from '../locaciones/plano';
 import Tile from '../Tile';
@@ -16,26 +15,31 @@ const BARRILES: [number, number, ItemDelPlano[]][] = [
 	[5, -5, [{ id: 'arrow', cantidad: 15 }]],
 ];
 const COFRE = { dx: 0, dy: -5 };
-/** Donde esperan los bandidos, por su orden: alrededor de la fogata y, los que sobran, cerca del portón. */
-const PUESTOS = [[-1, -2], [2, -1], [1, 2], [-2, 1], [0, 5], [-4, 0], [4, 0], [-2, -4], [2, 4]];
+/** Donde esperan los del grupo, por su orden: alrededor de la fogata y, los que sobran, cerca del portón. */
+const PUESTOS: [number, number][] = [[-1, -2], [2, -1], [1, 2], [-2, 1], [0, 5], [-4, 0], [4, 0], [-2, -4], [2, 4]];
 
 /**
  * El campamento de bandidos (spec `specs/archivo/30-locaciones-procedurales.md`, LOCN-5): una empalizada cuadrada con un portón al sur, una fogata
  * en el medio, camas alrededor, barriles con comida y flechas, y el cofre de los bandidos, cerrado con una llave que lleva el
- * primero de ellos. Son `2 + nivel`, quietos en su puesto; uno de cada tres es arquero.
+ * primero de ellos. Son un grupo de su facción (`specs/archivo/57-niveles-del-mundo.md`, NVF-2), cada uno quieto en su puesto: en `bandit_gang`,
+ * `2 + nivel`, uno de cada tres arquero.
  */
 export default class CampamentoFactory {
 
 	public porton: Tile | null = null;
 	public fogata: Tile | null = null;
 	public cofre: Tile | null = null;
-	public readonly bandidos: Actor[] = [];
+	public readonly enemigos: Actor[] = [];
 	private readonly plano: Plano;
 	private readonly nivel: number;
+	private readonly faccion: string;
+	private readonly tabla: string;
 
 	public constructor(contexto: ContextoDeFabrica) {
 		this.plano = new Plano(contexto.centro);
 		this.nivel = contexto.nivel;
+		this.faccion = contexto.faccion ?? 'bandits';
+		this.tabla = contexto.botin ?? TABLA_GENERAL;
 	}
 
 	public construir(): void {
@@ -50,25 +54,18 @@ export default class CampamentoFactory {
 			p.items(dx, dy, items);
 		});
 		this.cofre = p.feature(COFRE.dx, COFRE.dy, 'iron_bound_chest');
-		p.items(COFRE.dx, COFRE.dy, botin(this.nivel, 1 + this.nivel));
-		this.ponerBandidos();
+		p.botin(COFRE.dx, COFRE.dy, this.tabla, this.nivel, 1 + this.nivel);
+		this.ponerEnemigos();
 	}
 
 	/** Cada uno en su puesto (o en el tile libre más cercano dentro de la empalizada); el primero, con la llave del cofre. */
-	private ponerBandidos(): void {
-		const cuantos = 2 + this.nivel;
+	private ponerEnemigos(): void {
 		const adentro = (tile: Tile): boolean => {
 			const { dx, dy } = this.plano.relativa(tile);
 			return Math.max(Math.abs(dx), Math.abs(dy)) < RADIO && tile.items.length === 0 && !tile.feature;
 		};
-		for (let i = 0; i < cuantos; i++) {
-			const [dx, dy] = PUESTOS[i % PUESTOS.length];
-			const id: IdEntidad = i % 3 === 2 ? 'bandit_archer' : 'bandit';
-			const bandido = this.plano.actor(dx, dy, id, 0, RADIO - 1, adentro);
-			if (!bandido) continue;
-			this.bandidos.push(bandido);
-		}
-		if (this.bandidos.length) agregarAlInventario(this.bandidos[0], EntidadFactory.crearItem('iron_key'));
+		this.enemigos.push(...this.plano.encuentro(0, 0, this.faccion, this.nivel, { radio: RADIO - 1, aceptar: adentro, puestos: PUESTOS }));
+		if (this.enemigos.length) agregarAlInventario(this.enemigos[0], EntidadFactory.crearItem('iron_key'));
 	}
 
 }

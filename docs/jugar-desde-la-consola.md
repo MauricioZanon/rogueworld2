@@ -22,7 +22,7 @@ npm run jugar -- --nueva foto
 
 En orden, cada uno un argumento (entre comillas si tiene `*`, espacios o caracteres del shell):
 
-- Una tecla, con los nombres de Playwright: `g`, `F9`, `Enter`, `Escape`, `Numpad8`, `ArrowUp`, `?`, `<`. `Numpad6*5` la aprieta cinco veces.
+- Una tecla, con los nombres de Playwright: `g`, `F9`, `Enter`, `Escape`, `Numpad8`, `ArrowUp`, `?`, `<`. `Numpad6*5` la aprieta cinco veces. Una letra mayúscula va con Shift: `Shift+B` (construir), no `B`.
 - `escribir:texto`: escribe el texto letra por letra (filtrar una lista, el nombre del personaje).
 - `clic:texto`: clic en el primer elemento de la interfaz que contiene ese texto (una opción de una lista, un botón).
 - `celda:dx,dy`, `derecho:dx,dy`, `sobre:dx,dy`: clic, clic derecho o el mouse encima de una celda del mapa, contada desde la del jugador (`1,0` es la del este, `0,-1` la del norte). La celda se calcula como `ajustarGrilla`.

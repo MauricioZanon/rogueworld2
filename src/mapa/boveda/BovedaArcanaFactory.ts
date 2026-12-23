@@ -1,5 +1,5 @@
 import Actor from '../../entidades/Actor';
-import { botin, objetoMagico } from '../locaciones/botin';
+import { botin, TABLA_GENERAL } from '../locaciones/botin';
 import { ContextoDeFabrica } from '../locaciones/contexto';
 import { Plano } from '../locaciones/plano';
 import Tile from '../Tile';
@@ -13,12 +13,14 @@ const TILES_INUNDADOS = 6;
 /** La cámara (7 × 5 por dentro), justo después del pasaje. */
 const ANCHO_DE_LA_CAMARA = 7;
 const ALTO_DE_LA_CAMARA = 2;
+/** Dónde está cada uno del grupo, por su orden y relativo al primero (el jefe), que está junto al cofre. */
+const PUESTOS: [number, number][] = [[0, 0], [-3, -1], [-2, 1], [-1, -1], [-3, 1], [-2, -1], [-1, 1]];
 
 /**
  * Una bóveda arcana (MAGL-1 y MAGL-2 de `specs/archivo/38-contenido-magico.md`): la locación que combina las barreras. En la superficie, un
  * edificio de ladrillo de 5 × 5 cerrado por una puerta sellada al sur, con la escalera en el medio. Abajo, a oscuras, un vestíbulo
- * con la subida y, hacia el este, un pasillo cerrado por dos tiles de roca viva, un pasaje inundado de 6 tiles y la cámara: el
- * nigromante, `nivel − 2` esqueletos (al menos uno) y un cofre con botín de un nivel más y un objeto mágico. Todo entre paredes de
+ * con la subida y, hacia el este, un pasillo cerrado por dos tiles de roca viva, un pasaje inundado de 6 tiles y la cámara: un
+ * grupo de rol `jefe` (`necromancer_coven`: el nigromante y `nivel − 2` esqueletos) y un cofre con botín de un nivel más y un objeto mágico. Todo entre paredes de
  * ladrillo, que no se cavan; bajo tierra, el ladrillo solo reemplaza a lo intransitable.
  */
 export default class BovedaArcanaFactory {
@@ -29,14 +31,18 @@ export default class BovedaArcanaFactory {
 	public readonly rocaViva: Tile[] = [];
 	public readonly pasaje: Tile[] = [];
 	public cofre: Tile | null = null;
-	public nigromante: Actor | null = null;
-	public readonly esqueletos: Actor[] = [];
+	/** Los del grupo de la cámara, con el jefe (el nigromante) primero. */
+	public readonly enemigos: Actor[] = [];
 	private readonly plano: Plano;
 	private readonly nivel: number;
+	private readonly faccion: string;
+	private readonly tabla: string;
 
 	public constructor(contexto: ContextoDeFabrica) {
 		this.plano = new Plano(contexto.centro);
 		this.nivel = contexto.nivel;
+		this.faccion = contexto.faccion ?? 'undead';
+		this.tabla = contexto.botin ?? TABLA_GENERAL;
 	}
 
 	public construir(): void {
@@ -83,19 +89,15 @@ export default class BovedaArcanaFactory {
 		p.piso(entrada, 0, 'brick_floor', 1);
 		const fondo = este - 2;
 		this.cofre = p.feature(fondo, 0, 'wooden_chest', 1);
-		p.items(fondo, 0, [...botin(this.nivel + 1, 3), objetoMagico(this.nivel)], 1);
+		p.botin(fondo, 0, this.tabla, this.nivel + 1, 3, 1);
+		p.items(fondo, 0, botin('magic', this.nivel, 1), 1);
 		p.feature(fondo, -ALTO_DE_LA_CAMARA, 'pile_of_bones', 1);
 		p.feature(fondo, ALTO_DE_LA_CAMARA, 'pile_of_bones', 1);
 		const adentro = (tile: Tile): boolean => {
 			const { dx, dy } = p.relativa(tile);
 			return tile !== this.cofre && dx > entrada && dx < este && Math.abs(dy) <= ALTO_DE_LA_CAMARA;
 		};
-		this.nigromante = p.actor(fondo - 1, 0, 'necromancer', 1, 3, adentro);
-		const esqueletos = Math.max(1, this.nivel - 2);
-		for (let i = 0; i < esqueletos; i++) {
-			const esqueleto = p.actor(entrada + 2 + (i % 3), i % 2 === 0 ? -1 : 1, 'skeleton', 1, 3, adentro);
-			if (esqueleto) this.esqueletos.push(esqueleto);
-		}
+		this.enemigos.push(...p.encuentro(fondo - 1, 0, this.faccion, this.nivel, { dz: 1, radio: 3, rol: 'jefe', puestos: PUESTOS, aceptar: adentro }));
 	}
 
 	/** Una pared de ladrillo, solo donde es intransitable: no tapa los pisos de otra estructura. */

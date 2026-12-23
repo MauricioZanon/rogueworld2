@@ -70,6 +70,9 @@ const MUESTRARIO_SUR: [IdEntidad, IdEntidad | null][] = [
 	['ice' as IdEntidad, null],
 	// La tierra labrada y el agua de la costa (spec `specs/archivo/55-agricultura-y-conservacion.md`): la primera solo la hace el jugador.
 	['tilled_soil', 'salt_water' as IdEntidad],
+	// El piso de madera sin techo con el muro de mampostería, y la tierra techada (spec `specs/archivo/56-refugio-y-base.md`): los construye el jugador.
+	['plank_floor' as IdEntidad, 'masonry_wall' as IdEntidad],
+	['roofed_dirt_floor' as IdEntidad, null],
 ];
 const MUESTRARIO_SUR_TY = 14;
 /** Un montón de piedras dos tiles al este del jugador: una pila para probar recoger y soltar cantidades. */

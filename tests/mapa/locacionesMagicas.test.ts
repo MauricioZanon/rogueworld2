@@ -126,14 +126,14 @@ describe('las ruinas sumergidas (BML-3)', () => {
 		expect(ruinas.sello.terreno.id).toBe('sealed_door');
 		expect(ruinas.cofre.feature.id).toBe('wooden_chest');
 		expect(ruinas.cofre.items.length).toBeGreaterThan(0);
-		expect(ruinas.zombis).toHaveLength(2);
+		expect(ruinas.enemigos).toHaveLength(2);
 
 		// A la cámara no se llega sin cruzar el pasaje y romper el sello.
 		const buceando = (tile: Tile): boolean => conPuertas(tile) || tile.terreno.id === 'flooded_passage';
 		expect(alcanzables(ruinas.subida, conPuertas).has(ruinas.cofre)).toBe(false);
 		expect(alcanzables(ruinas.subida, buceando).has(ruinas.cofre)).toBe(false);
 		expect(alcanzables(ruinas.subida, (tile) => buceando(tile) || tile === ruinas.sello).has(ruinas.cofre)).toBe(true);
-		ruinas.zombis.forEach((zombi) => {
+		ruinas.enemigos.forEach((zombi) => {
 			expect(alcanzables(ruinas.subida, buceando).has(Mapa.obtenerTile(zombi.posicion))).toBe(false);
 		});
 	});
@@ -153,8 +153,8 @@ describe('el pantano maldito (BML-4)', () => {
 		expect(pantano.sarcofago.terreno.id).toBe('cursed_mire');
 		expect(pantano.sarcofago.items.length).toBeGreaterThan(0);
 		expect(pantano.huesos.items.map(({ id }) => id)).toContain('bitter_tonic');
-		expect(pantano.zombis).toHaveLength(2);
-		pantano.zombis.forEach((zombi) => expect(Mapa.obtenerTile(zombi.posicion).terreno.id).not.toBe('cursed_mire'));
+		expect(pantano.enemigos).toHaveLength(2);
+		pantano.enemigos.forEach((zombi) => expect(Mapa.obtenerTile(zombi.posicion).terreno.id).not.toBe('cursed_mire'));
 	});
 
 });

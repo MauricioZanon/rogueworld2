@@ -126,6 +126,7 @@
 		"cerca": [
 			"campfire",
 			"brazier",
+			"fireplace",
 			"fire",
 			"furnace"
 		],
@@ -149,6 +150,7 @@
 		"cerca": [
 			"campfire",
 			"brazier",
+			"fireplace",
 			"fire",
 			"furnace"
 		],
@@ -172,6 +174,7 @@
 		"cerca": [
 			"campfire",
 			"brazier",
+			"fireplace",
 			"fire",
 			"furnace"
 		],
@@ -200,6 +203,7 @@
 		"cerca": [
 			"campfire",
 			"brazier",
+			"fireplace",
 			"fire",
 			"furnace"
 		],
@@ -262,6 +266,7 @@
 		"cerca": [
 			"campfire",
 			"brazier",
+			"fireplace",
 			"fire",
 			"furnace"
 		],
@@ -336,6 +341,7 @@
 		"cerca": [
 			"campfire",
 			"brazier",
+			"fireplace",
 			"fire",
 			"furnace"
 		],
@@ -397,6 +403,7 @@
 		"cerca": [
 			"campfire",
 			"brazier",
+			"fireplace",
 			"fire",
 			"furnace"
 		],
@@ -600,6 +607,7 @@
 		"cerca": [
 			"campfire",
 			"brazier",
+			"fireplace",
 			"fire",
 			"furnace"
 		],
@@ -1008,6 +1016,142 @@
 		"tiempo": 1200
 	},
 	{
+		"id": "door_bar",
+		"categoria": "construccion",
+		"resultado": {
+			"id": "door_bar"
+		},
+		"componentes": [
+			[
+				{
+					"id": "log",
+					"cantidad": 2
+				}
+			]
+		],
+		"skill": "woodworking",
+		"tiempo": 600
+	},
+	{
+		"id": "plank_floor",
+		"categoria": "construccion",
+		"resultado": {
+			"id": "plank_floor"
+		},
+		"componentes": [
+			[
+				{
+					"id": "log",
+					"cantidad": 2
+				}
+			]
+		],
+		"herramientas": [
+			{
+				"cualidad": "MARTILLAR"
+			}
+		],
+		"skill": "woodworking",
+		"tiempo": 900
+	},
+	{
+		"id": "roof",
+		"categoria": "construccion",
+		"resultado": {
+			"id": "roofed_dirt_floor"
+		},
+		"nombre": "roof",
+		"techa": true,
+		"componentes": [
+			[
+				{
+					"id": "log",
+					"cantidad": 2
+				}
+			],
+			[
+				{
+					"id": "branch",
+					"cantidad": 4
+				}
+			]
+		],
+		"herramientas": [
+			{
+				"cualidad": "MARTILLAR"
+			}
+		],
+		"skill": "woodworking",
+		"tiempo": 1800
+	},
+	{
+		"id": "masonry_wall",
+		"categoria": "construccion",
+		"resultado": {
+			"id": "masonry_wall"
+		},
+		"componentes": [
+			[
+				{
+					"id": "stone",
+					"cantidad": 12
+				}
+			]
+		],
+		"herramientas": [
+			{
+				"cualidad": "MARTILLAR"
+			}
+		],
+		"tiempo": 7200
+	},
+	{
+		"id": "snare",
+		"categoria": "construccion",
+		"resultado": {
+			"id": "snare"
+		},
+		"terrenos": [
+			"grass_floor",
+			"forest_floor"
+		],
+		"componentes": [
+			[
+				{
+					"id": "plant_fiber",
+					"cantidad": 2
+				}
+			],
+			[
+				{
+					"id": "branch"
+				}
+			]
+		],
+		"tiempo": 300
+	},
+	{
+		"id": "spiked_pit",
+		"categoria": "construccion",
+		"resultado": {
+			"id": "spiked_pit"
+		},
+		"componentes": [
+			[
+				{
+					"id": "branch",
+					"cantidad": 4
+				}
+			]
+		],
+		"herramientas": [
+			{
+				"cualidad": "CAVAR"
+			}
+		],
+		"tiempo": 3600
+	},
+	{
 		"id": "straw_bed",
 		"categoria": "muebles",
 		"resultado": {
@@ -1093,6 +1237,7 @@
 			"dirt_floor",
 			"tilled_soil"
 		],
+		"bajoTierra": true,
 		"componentes": [
 			[
 				{
@@ -1265,6 +1410,28 @@
 		],
 		"encender": true,
 		"tiempo": 2400
+	},
+	{
+		"id": "fireplace",
+		"categoria": "muebles",
+		"resultado": {
+			"id": "fireplace"
+		},
+		"juntoAMuro": true,
+		"componentes": [
+			[
+				{
+					"id": "stone",
+					"cantidad": 20
+				}
+			]
+		],
+		"herramientas": [
+			{
+				"cualidad": "MARTILLAR"
+			}
+		],
+		"tiempo": 7200
 	},
 	{
 		"id": "iron_ingot",

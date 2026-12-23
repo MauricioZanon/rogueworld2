@@ -8,9 +8,13 @@ import { botin } from '../../../src/mapa/locaciones/botin';
 import Mapa from '../../../src/mapa/Mapa';
 import { PosicionLocal } from '../../../src/mapa/Posicion';
 import RuinasFactory from '../../../src/mapa/ruinas/RuinasFactory';
-import TorreFactory, { GRIMORIOS } from '../../../src/mapa/torre/TorreFactory';
+import TorreFactory from '../../../src/mapa/torre/TorreFactory';
 import { EventManager } from '../../../src/utils/event-manager/eventManager';
 import RNG from '../../../src/utils/RNG/RNG';
+import { idsDeLaTabla } from '../../botinDePrueba';
+
+/** Los grimorios que pueden salir en la cámara de la torre (`botin.json`), en orden. */
+const GRIMORIOS = idsDeLaTabla('grimoires', 1);
 
 /** El contenido de los hechizos que se aprenden (spec `specs/archivo/35-aprender-hechizos.md`, punto 5). */
 
@@ -125,7 +129,7 @@ describe('dónde están', () => {
 		const torre = new TorreFactory({ centro: { ...CENTRO }, nivel: 3 });
 		torre.construir();
 
-		expect(torre.grimorio.items.some(({ id }) => GRIMORIOS.includes(id as never))).toBe(true);
+		expect(torre.grimorio.items.some(({ id }) => GRIMORIOS.includes(id))).toBe(true);
 	});
 
 	test.each(SEMILLAS)('semilla %s | en la ermita vive el ermitaño', (semilla) => {
@@ -138,7 +142,7 @@ describe('dónde están', () => {
 	});
 
 	test('el botín | da grimorios desde el nivel 3, no antes', () => {
-		const ids = (nivel: number): Set<string> => new Set(Array.from({ length: 200 }, () => botin(nivel, 3)).flat().map(({ id }) => id));
+		const ids = (nivel: number): Set<string> => new Set(Array.from({ length: 200 }, () => botin('general', nivel, 3)).flat().map(({ id }) => id));
 
 		expect(GRIMORIOS.some((id) => ids(1).has(id))).toBe(false);
 		expect(GRIMORIOS.some((id) => ids(5).has(id))).toBe(true);

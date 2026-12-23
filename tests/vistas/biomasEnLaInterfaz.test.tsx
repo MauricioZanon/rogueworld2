@@ -9,7 +9,7 @@ import { useStore } from '../../src/store/store';
 import { comenzarNuevaPartida } from '../../src/utils/partida/nuevaPartida';
 import RNG from '../../src/utils/RNG/RNG';
 import SideBarVC from '../../src/vistas/gamescreen/components/SideBarVC';
-import { ZONA_BAJO_TIERRA, zonaParaElSidebar } from '../../src/vistas/gamescreen/utils/describirZona';
+import { TITULO_DEL_PELIGRO, ZONA_BAJO_TIERRA, zonaParaElSidebar } from '../../src/vistas/gamescreen/utils/describirZona';
 import { sincronizarSidebar } from '../../src/vistas/gamescreen/utils/sincronizarSidebar';
 
 /** El bioma en la interfaz (spec `specs/archivo/29-biomas.md`, punto 6). */
@@ -29,11 +29,15 @@ describe('la zona del jugador (BIOI-1)', () => {
 		expect(zonaParaElSidebar({ cx: 0, cy: 0, cz: 0, tx: 12, ty: 12 })).toEqual({
 			nombre: 'Meadow',
 			descripcion: RegistroDeBiomas.obtener('meadow').descripcion,
+			peligro: { texto: 'Danger: low', titulo: TITULO_DEL_PELIGRO },
 		});
 	});
 
 	test('bajo tierra | Underground', () => {
-		expect(zonaParaElSidebar({ cx: 0, cy: 0, cz: 1, tx: 12, ty: 12 })).toEqual(ZONA_BAJO_TIERRA);
+		expect(zonaParaElSidebar({ cx: 0, cy: 0, cz: 1, tx: 12, ty: 12 })).toEqual({
+			...ZONA_BAJO_TIERRA,
+			peligro: { texto: 'Danger: low', titulo: TITULO_DEL_PELIGRO },
+		});
 		expect(ZONA_BAJO_TIERRA.nombre).toBe('Underground');
 	});
 

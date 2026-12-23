@@ -1,12 +1,27 @@
+import { RolDeGrupo } from '../../datos/esquemas/encuentros';
 import Actor, { OpcionesDeActor } from '../../entidades/Actor';
 import EntidadFactory from '../../entidades/EntidadFactory';
 import { IdEntidad } from '../../types/types';
 import Mapa from '../Mapa';
 import { obtenerGlobal, obtenerLocal, PosicionGlobal, PosicionLocal } from '../Posicion';
 import Tile from '../Tile';
+import { botin } from './botin';
+import { encuentro } from './encuentros';
+import { darBotin } from './habitantes';
 
 /** Un item que pone una fábrica: el id y, si es una pila, cuántos. */
 export type ItemDelPlano = { id: IdEntidad, cantidad?: number };
+
+/** Cómo pone `Plano.encuentro` a los de un grupo. */
+export type OpcionesDeEncuentro = {
+	dz?: number,
+	/** Hasta cuántos tiles de su lugar se busca uno libre. */
+	radio?: number,
+	aceptar?: (tile: Tile) => boolean,
+	rol?: RolDeGrupo,
+	/** El lugar de cada uno, por su orden y relativo al punto (si no alcanzan, se repiten). Sin él, todos alrededor del punto. */
+	puestos?: readonly (readonly [number, number])[],
+};
 
 /**
  * Un ayudante para las fábricas de locaciones (spec `specs/archivo/30-locaciones-procedurales.md`, LOCN-2): todo es relativo al centro de la
@@ -81,6 +96,25 @@ export class Plano {
 		const actor = EntidadFactory.crearEntidad(id, opciones);
 		tile.actor = actor;
 		return actor;
+	}
+
+	/**
+	 * Pone los miembros de un `encuentro` de la facción (NVF-1 de `specs/archivo/57-niveles-del-mundo.md`), con el `RNG` en curso: cada uno, con su
+	 * botín, en el tile libre más cercano al punto o a su puesto. Devuelve los que tuvieron lugar, en el orden del grupo (el jefe, primero).
+	 */
+	public encuentro(
+		dx: number, dy: number, faccion: string, nivel: number, { dz = 0, radio = 6, aceptar, rol, puestos = [[0, 0]] }: OpcionesDeEncuentro = {}
+	): Actor[] {
+		return encuentro(faccion, nivel, undefined, rol).flatMap((id, i) => {
+			const [x, y] = puestos[i % puestos.length];
+			const actor = this.actor(dx + x, dy + y, id, dz, radio, aceptar);
+			return actor ? [darBotin(actor, nivel)] : [];
+		});
+	}
+
+	/** Pone lo que guarda un contenedor: `cuantos` items de la tabla (NVF-2) y las monedas del nivel. Devuelve el tile. */
+	public botin(dx: number, dy: number, tabla: string, nivel: number, cuantos: number, dz = 0): Tile {
+		return this.items(dx, dy, [...botin(tabla, nivel, cuantos), ...botin('coins', nivel, 1)], dz);
 	}
 
 	/**

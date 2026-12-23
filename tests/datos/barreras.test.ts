@@ -159,7 +159,7 @@ describe('los datos del juego (BARI-5)', () => {
 		expect(Definiciones.obtener('locked_mausoleum_door').cerradura).toEqual({
 			llave: 'mausoleum_key', dificultad: 20, queda: 'closed_mausoleum_door', rota: 'closed_door',
 		});
-		expect(Definiciones.obtener('barred_door_east').tranca).toEqual({ lado: 'este', queda: 'closed_door' });
+		expect(Definiciones.obtener('barred_door_east').tranca).toEqual({ lado: 'este', queda: 'closed_door', devuelve: 'door_bar' });
 		expect(Definiciones.obtener('closed_door').romper).toEqual({ tiempo: 60, queda: 'broken_door' });
 	});
 

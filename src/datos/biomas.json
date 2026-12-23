@@ -40,7 +40,11 @@
 				{
 					"id": "bear",
 					"peso": 50,
-					"cantidad": 1
+					"cantidad": 1,
+					"niveles": {
+						"min": 2
+					},
+					"distanciaMinima": 3
 				},
 				{
 					"id": "wolf",
@@ -48,7 +52,11 @@
 					"cantidad": {
 						"min": 2,
 						"max": 3
-					}
+					},
+					"niveles": {
+						"min": 1
+					},
+					"distanciaMinima": 3
 				}
 			]
 		},
@@ -143,12 +151,20 @@
 					"cantidad": {
 						"min": 2,
 						"max": 4
-					}
+					},
+					"niveles": {
+						"min": 1
+					},
+					"distanciaMinima": 3
 				},
 				{
 					"id": "bear",
 					"peso": 15,
-					"cantidad": 1
+					"cantidad": 1,
+					"niveles": {
+						"min": 2
+					},
+					"distanciaMinima": 3
 				}
 			]
 		},
@@ -398,7 +414,11 @@
 					"cantidad": {
 						"min": 2,
 						"max": 5
-					}
+					},
+					"niveles": {
+						"min": 1
+					},
+					"distanciaMinima": 3
 				},
 				{
 					"id": "deer",
@@ -411,7 +431,11 @@
 				{
 					"id": "bear",
 					"peso": 20,
-					"cantidad": 1
+					"cantidad": 1,
+					"niveles": {
+						"min": 2
+					},
+					"distanciaMinima": 3
 				}
 			]
 		},
@@ -520,7 +544,11 @@
 					"cantidad": {
 						"min": 2,
 						"max": 3
-					}
+					},
+					"niveles": {
+						"min": 1
+					},
+					"distanciaMinima": 3
 				}
 			]
 		},
@@ -616,7 +644,11 @@
 					"cantidad": {
 						"min": 3,
 						"max": 5
-					}
+					},
+					"niveles": {
+						"min": 1
+					},
+					"distanciaMinima": 3
 				},
 				{
 					"id": "boar",
@@ -629,7 +661,11 @@
 				{
 					"id": "bear",
 					"peso": 20,
-					"cantidad": 1
+					"cantidad": 1,
+					"niveles": {
+						"min": 2
+					},
+					"distanciaMinima": 3
 				},
 				{
 					"id": "deer",
@@ -757,12 +793,20 @@
 					"cantidad": {
 						"min": 2,
 						"max": 4
-					}
+					},
+					"niveles": {
+						"min": 1
+					},
+					"distanciaMinima": 3
 				},
 				{
 					"id": "bear",
 					"peso": 8,
-					"cantidad": 1
+					"cantidad": 1,
+					"niveles": {
+						"min": 2
+					},
+					"distanciaMinima": 3
 				}
 			]
 		},
@@ -875,12 +919,20 @@
 					"cantidad": {
 						"min": 2,
 						"max": 4
-					}
+					},
+					"niveles": {
+						"min": 1
+					},
+					"distanciaMinima": 3
 				},
 				{
 					"id": "bear",
 					"peso": 8,
-					"cantidad": 1
+					"cantidad": 1,
+					"niveles": {
+						"min": 2
+					},
+					"distanciaMinima": 3
 				}
 			]
 		},

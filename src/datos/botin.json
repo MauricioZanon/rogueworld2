@@ -1,0 +1,896 @@
+[
+	{
+		"id": "general",
+		"entradas": [
+			{
+				"tabla": "medicine",
+				"peso": 3,
+				"niveles": {
+					"max": 1
+				}
+			},
+			{
+				"tabla": "medicine",
+				"peso": 7,
+				"niveles": {
+					"min": 2
+				}
+			},
+			{
+				"tabla": "ammunition",
+				"peso": 1
+			},
+			{
+				"tabla": "tools",
+				"peso": 1,
+				"niveles": {
+					"max": 1
+				}
+			},
+			{
+				"tabla": "tools",
+				"peso": 3,
+				"niveles": {
+					"min": 2,
+					"max": 2
+				}
+			},
+			{
+				"tabla": "tools",
+				"peso": 4,
+				"niveles": {
+					"min": 3
+				}
+			},
+			{
+				"tabla": "scrolls",
+				"peso": 3,
+				"niveles": {
+					"max": 1
+				}
+			},
+			{
+				"tabla": "scrolls",
+				"peso": 10,
+				"niveles": {
+					"min": 2,
+					"max": 2
+				}
+			},
+			{
+				"tabla": "scrolls",
+				"peso": 16,
+				"niveles": {
+					"min": 3,
+					"max": 3
+				}
+			},
+			{
+				"tabla": "scrolls",
+				"peso": 17,
+				"niveles": {
+					"min": 4
+				}
+			},
+			{
+				"tabla": "weapons",
+				"peso": 1,
+				"niveles": {
+					"min": 2,
+					"max": 2
+				}
+			},
+			{
+				"tabla": "weapons",
+				"peso": 3,
+				"niveles": {
+					"min": 3
+				}
+			},
+			{
+				"tabla": "armor",
+				"peso": 2,
+				"niveles": {
+					"min": 2,
+					"max": 2
+				}
+			},
+			{
+				"tabla": "armor",
+				"peso": 3,
+				"niveles": {
+					"min": 3
+				}
+			},
+			{
+				"tabla": "books",
+				"peso": 1,
+				"niveles": {
+					"min": 2,
+					"max": 2
+				}
+			},
+			{
+				"tabla": "books",
+				"peso": 5,
+				"niveles": {
+					"min": 3
+				}
+			},
+			{
+				"tabla": "magic",
+				"peso": 5,
+				"niveles": {
+					"min": 3,
+					"max": 3
+				}
+			},
+			{
+				"tabla": "magic",
+				"peso": 11,
+				"niveles": {
+					"min": 4
+				}
+			}
+		]
+	},
+	{
+		"id": "medicine",
+		"entradas": [
+			{
+				"id": "healing_potion",
+				"peso": 1
+			},
+			{
+				"id": "bandage",
+				"peso": 1,
+				"cantidad": {
+					"min": 2,
+					"max": 3
+				}
+			},
+			{
+				"id": "healing_herb",
+				"peso": 1,
+				"cantidad": {
+					"min": 1,
+					"max": 3
+				}
+			},
+			{
+				"id": "antidote",
+				"peso": 1,
+				"niveles": {
+					"min": 2
+				}
+			},
+			{
+				"id": "water_breathing_potion",
+				"peso": 1,
+				"niveles": {
+					"min": 2
+				}
+			},
+			{
+				"id": "bitter_tonic",
+				"peso": 1,
+				"niveles": {
+					"min": 2
+				}
+			},
+			{
+				"id": "mana_potion",
+				"peso": 1,
+				"niveles": {
+					"min": 2
+				}
+			}
+		]
+	},
+	{
+		"id": "ammunition",
+		"entradas": [
+			{
+				"id": "arrow",
+				"peso": 1,
+				"cantidad": {
+					"min": 8,
+					"max": 15
+				}
+			}
+		]
+	},
+	{
+		"id": "tools",
+		"entradas": [
+			{
+				"id": "torch",
+				"peso": 1
+			},
+			{
+				"id": "lantern",
+				"peso": 1,
+				"niveles": {
+					"min": 2
+				}
+			},
+			{
+				"id": "lockpick",
+				"peso": 1,
+				"niveles": {
+					"min": 2
+				},
+				"cantidad": {
+					"min": 1,
+					"max": 3
+				}
+			},
+			{
+				"id": "leather_backpack",
+				"peso": 1,
+				"niveles": {
+					"min": 3
+				}
+			}
+		]
+	},
+	{
+		"id": "scrolls",
+		"entradas": [
+			{
+				"id": "scroll_of_light",
+				"peso": 1
+			},
+			{
+				"id": "scroll_of_mend_wounds",
+				"peso": 1
+			},
+			{
+				"id": "scroll_of_withering_touch",
+				"peso": 1
+			},
+			{
+				"id": "scroll_of_fire_dart",
+				"peso": 1,
+				"niveles": {
+					"min": 2
+				}
+			},
+			{
+				"id": "scroll_of_cats_eyes",
+				"peso": 1,
+				"niveles": {
+					"min": 2
+				}
+			},
+			{
+				"id": "scroll_of_stoneskin",
+				"peso": 1,
+				"niveles": {
+					"min": 2
+				}
+			},
+			{
+				"id": "scroll_of_daze",
+				"peso": 1,
+				"niveles": {
+					"min": 2
+				}
+			},
+			{
+				"id": "scroll_of_enfeeble",
+				"peso": 1,
+				"niveles": {
+					"min": 2
+				}
+			},
+			{
+				"id": "scroll_of_shadow_veil",
+				"peso": 1,
+				"niveles": {
+					"min": 2
+				}
+			},
+			{
+				"id": "scroll_of_break_seal",
+				"peso": 1,
+				"niveles": {
+					"min": 2
+				}
+			},
+			{
+				"id": "scroll_of_frost_blast",
+				"peso": 1,
+				"niveles": {
+					"min": 3
+				}
+			},
+			{
+				"id": "scroll_of_cleanse",
+				"peso": 1,
+				"niveles": {
+					"min": 3
+				}
+			},
+			{
+				"id": "scroll_of_tremor",
+				"peso": 1,
+				"niveles": {
+					"min": 3
+				}
+			},
+			{
+				"id": "scroll_of_shape_earth",
+				"peso": 1,
+				"niveles": {
+					"min": 3
+				}
+			},
+			{
+				"id": "scroll_of_water_breathing",
+				"peso": 1,
+				"niveles": {
+					"min": 3
+				}
+			},
+			{
+				"id": "scroll_of_inner_warmth",
+				"peso": 1,
+				"niveles": {
+					"min": 3
+				}
+			},
+			{
+				"id": "scroll_of_shape_stone",
+				"peso": 1,
+				"niveles": {
+					"min": 4
+				}
+			}
+		]
+	},
+	{
+		"id": "weapons",
+		"entradas": [
+			{
+				"id": "rusty_dagger",
+				"peso": 1,
+				"niveles": {
+					"max": 1
+				}
+			},
+			{
+				"id": "club",
+				"peso": 1,
+				"niveles": {
+					"max": 1
+				}
+			},
+			{
+				"id": "short_sword",
+				"peso": 1,
+				"niveles": {
+					"min": 2
+				}
+			},
+			{
+				"id": "long_sword",
+				"peso": 1,
+				"niveles": {
+					"min": 3
+				}
+			},
+			{
+				"id": "short_bow",
+				"peso": 1,
+				"niveles": {
+					"min": 3
+				}
+			}
+		]
+	},
+	{
+		"id": "armor",
+		"entradas": [
+			{
+				"id": "leather_cap",
+				"peso": 1,
+				"niveles": {
+					"max": 1
+				}
+			},
+			{
+				"id": "leather_boots",
+				"peso": 1,
+				"niveles": {
+					"max": 1
+				}
+			},
+			{
+				"id": "wooden_shield",
+				"peso": 1,
+				"niveles": {
+					"min": 2
+				}
+			},
+			{
+				"id": "leather_armor",
+				"peso": 1,
+				"niveles": {
+					"min": 2
+				}
+			},
+			{
+				"id": "chain_mail",
+				"peso": 1,
+				"niveles": {
+					"min": 3
+				}
+			}
+		]
+	},
+	{
+		"id": "books",
+		"entradas": [
+			{
+				"id": "herbal",
+				"peso": 1,
+				"niveles": {
+					"max": 1
+				}
+			},
+			{
+				"id": "alchemists_notes",
+				"peso": 1,
+				"niveles": {
+					"min": 2
+				}
+			},
+			{
+				"tabla": "grimoires",
+				"peso": 4,
+				"niveles": {
+					"min": 3
+				}
+			}
+		]
+	},
+	{
+		"id": "grimoires",
+		"entradas": [
+			{
+				"id": "tome_of_the_elements",
+				"peso": 1
+			},
+			{
+				"id": "book_of_the_mind",
+				"peso": 1
+			},
+			{
+				"id": "book_of_stone",
+				"peso": 1
+			},
+			{
+				"id": "black_grimoire",
+				"peso": 1
+			}
+		]
+	},
+	{
+		"id": "magic",
+		"entradas": [
+			{
+				"tabla": "scrolls",
+				"peso": 1,
+				"niveles": {
+					"max": 2
+				}
+			},
+			{
+				"id": "ring_of_protection",
+				"peso": 1,
+				"niveles": {
+					"min": 3
+				}
+			},
+			{
+				"id": "ring_of_strength",
+				"peso": 1,
+				"niveles": {
+					"min": 3
+				}
+			},
+			{
+				"id": "owl_amulet",
+				"peso": 1,
+				"niveles": {
+					"min": 3
+				}
+			},
+			{
+				"id": "amulet_of_warmth",
+				"peso": 1,
+				"niveles": {
+					"min": 3
+				}
+			},
+			{
+				"id": "venom_dagger",
+				"peso": 1,
+				"niveles": {
+					"min": 3
+				}
+			},
+			{
+				"id": "ring_of_the_depths",
+				"peso": 1,
+				"niveles": {
+					"min": 4
+				}
+			},
+			{
+				"id": "arcane_amulet",
+				"peso": 1,
+				"niveles": {
+					"min": 4
+				}
+			},
+			{
+				"id": "frost_blade",
+				"peso": 1,
+				"niveles": {
+					"min": 4
+				}
+			},
+			{
+				"id": "flame_sword",
+				"peso": 1,
+				"niveles": {
+					"min": 4
+				}
+			},
+			{
+				"id": "arcane_staff",
+				"peso": 1,
+				"niveles": {
+					"min": 4
+				}
+			},
+			{
+				"id": "runic_pickaxe",
+				"peso": 1,
+				"niveles": {
+					"min": 4
+				}
+			}
+		]
+	},
+	{
+		"id": "coins",
+		"entradas": [
+			{
+				"id": "coin",
+				"peso": 1,
+				"niveles": {
+					"min": 1,
+					"max": 1
+				},
+				"cantidad": 5
+			},
+			{
+				"id": "coin",
+				"peso": 1,
+				"niveles": {
+					"min": 2,
+					"max": 2
+				},
+				"cantidad": 10
+			},
+			{
+				"id": "coin",
+				"peso": 1,
+				"niveles": {
+					"min": 3,
+					"max": 3
+				},
+				"cantidad": 15
+			},
+			{
+				"id": "coin",
+				"peso": 1,
+				"niveles": {
+					"min": 4,
+					"max": 4
+				},
+				"cantidad": 20
+			},
+			{
+				"id": "coin",
+				"peso": 1,
+				"niveles": {
+					"min": 5,
+					"max": 5
+				},
+				"cantidad": 25
+			},
+			{
+				"id": "coin",
+				"peso": 1,
+				"niveles": {
+					"min": 6,
+					"max": 6
+				},
+				"cantidad": 30
+			},
+			{
+				"id": "coin",
+				"peso": 1,
+				"niveles": {
+					"min": 7,
+					"max": 7
+				},
+				"cantidad": 35
+			},
+			{
+				"id": "coin",
+				"peso": 1,
+				"niveles": {
+					"min": 8,
+					"max": 8
+				},
+				"cantidad": 40
+			}
+		]
+	},
+	{
+		"id": "food",
+		"entradas": [
+			{
+				"id": "bread",
+				"peso": 1
+			},
+			{
+				"id": "berry",
+				"peso": 1,
+				"cantidad": {
+					"min": 3,
+					"max": 10
+				}
+			},
+			{
+				"id": "flask_of_water",
+				"peso": 1,
+				"cantidad": {
+					"min": 1,
+					"max": 3
+				}
+			},
+			{
+				"id": "piece_of_dried_meat",
+				"peso": 1,
+				"cantidad": {
+					"min": 1,
+					"max": 3
+				}
+			}
+		]
+	},
+	{
+		"id": "materials",
+		"entradas": [
+			{
+				"id": "plant_fiber",
+				"peso": 1,
+				"cantidad": {
+					"min": 2,
+					"max": 6
+				}
+			},
+			{
+				"id": "hide",
+				"peso": 1,
+				"cantidad": {
+					"min": 1,
+					"max": 3
+				}
+			},
+			{
+				"id": "nail",
+				"peso": 1,
+				"cantidad": {
+					"min": 4,
+					"max": 10
+				}
+			},
+			{
+				"id": "chunk_of_iron_ore",
+				"peso": 1,
+				"cantidad": {
+					"min": 1,
+					"max": 4
+				}
+			},
+			{
+				"id": "iron_ingot",
+				"peso": 1,
+				"niveles": {
+					"min": 2
+				},
+				"cantidad": {
+					"min": 1,
+					"max": 2
+				}
+			}
+		]
+	},
+	{
+		"id": "farm_tools",
+		"entradas": [
+			{
+				"id": "shovel",
+				"peso": 1
+			},
+			{
+				"id": "axe",
+				"peso": 1
+			},
+			{
+				"id": "pickaxe",
+				"peso": 1
+			},
+			{
+				"id": "club",
+				"peso": 1
+			}
+		]
+	},
+	{
+		"id": "dungeon_floor",
+		"entradas": [
+			{
+				"id": "rusty_dagger",
+				"peso": 1
+			},
+			{
+				"id": "short_sword",
+				"peso": 1
+			},
+			{
+				"id": "long_sword",
+				"peso": 1
+			},
+			{
+				"id": "wooden_shield",
+				"peso": 1
+			},
+			{
+				"id": "club",
+				"peso": 1
+			},
+			{
+				"id": "axe",
+				"peso": 1
+			},
+			{
+				"id": "spear",
+				"peso": 1
+			},
+			{
+				"id": "short_bow",
+				"peso": 1
+			},
+			{
+				"id": "sling",
+				"peso": 1
+			},
+			{
+				"id": "leather_armor",
+				"peso": 1
+			},
+			{
+				"id": "chain_mail",
+				"peso": 1
+			},
+			{
+				"id": "bread",
+				"peso": 1
+			},
+			{
+				"id": "berry",
+				"peso": 1,
+				"cantidad": {
+					"min": 3,
+					"max": 10
+				}
+			},
+			{
+				"id": "flask_of_water",
+				"peso": 1,
+				"cantidad": {
+					"min": 1,
+					"max": 3
+				}
+			},
+			{
+				"id": "healing_potion",
+				"peso": 1
+			},
+			{
+				"id": "healing_herb",
+				"peso": 1,
+				"cantidad": {
+					"min": 1,
+					"max": 3
+				}
+			},
+			{
+				"id": "antidote",
+				"peso": 1
+			},
+			{
+				"id": "bandage",
+				"peso": 1,
+				"cantidad": {
+					"min": 1,
+					"max": 3
+				}
+			},
+			{
+				"id": "sprig_of_yarrow",
+				"peso": 1,
+				"cantidad": {
+					"min": 1,
+					"max": 3
+				}
+			},
+			{
+				"id": "arrow",
+				"peso": 1,
+				"cantidad": {
+					"min": 5,
+					"max": 20
+				}
+			},
+			{
+				"id": "coin",
+				"peso": 1,
+				"cantidad": {
+					"min": 3,
+					"max": 15
+				}
+			},
+			{
+				"id": "torch",
+				"peso": 1
+			},
+			{
+				"id": "flask_of_lamp_oil",
+				"peso": 1,
+				"cantidad": {
+					"min": 1,
+					"max": 2
+				}
+			},
+			{
+				"id": "lantern",
+				"peso": 1
+			},
+			{
+				"id": "pickaxe",
+				"peso": 1
+			},
+			{
+				"id": "shovel",
+				"peso": 1
+			},
+			{
+				"id": "lockpick",
+				"peso": 1,
+				"cantidad": {
+					"min": 1,
+					"max": 3
+				}
+			}
+		]
+	}
+]

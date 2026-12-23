@@ -94,7 +94,10 @@ describe('el contenido (APC-1 a APC-3)', () => {
 			'piece_of_dried_meat', 'handful_of_dried_berries', 'piece_of_salted_meat',
 			'bandage', 'splint',
 			// Las de construcción y las básicas de herrería (CONC-6, CONC-7 de `specs/archivo/23-construccion-y-muebles.md`).
-			'stone_hammer', 'palisade', 'wooden_wall', 'closed_door', 'straw_bed', 'workbench', 'furnace', 'iron_ingot', 'anvil', 'nails',
+			'stone_hammer', 'palisade', 'wooden_wall', 'closed_door',
+			// El techo, los muros, las trancas y las trampas (spec `specs/archivo/56-refugio-y-base.md`).
+			'door_bar', 'plank_floor', 'roof', 'masonry_wall', 'snare', 'spiked_pit',
+			'straw_bed', 'workbench', 'furnace', 'fireplace', 'iron_ingot', 'anvil', 'nails',
 			// El cofre y la bolsa de fibra (CTX-3 de `specs/archivo/24-contenedores.md`).
 			'wooden_chest',
 			// La despensa, el sótano y el molino de mano (spec `specs/archivo/55-agricultura-y-conservacion.md`).

@@ -449,6 +449,8 @@ export const esquemaDesarmar = z.strictObject({
 	da: z.array(esquemaItemRecolectado),
 	/** El id en que queda: un terreno (sin el campo, su `pisoEquivalente`) o una feature (sin el campo, desaparece). */
 	queda: z.string().optional(),
+	/** Cómo se llama lo que se desarma, si no es la definición entera: `roof`, el techo de un piso (TCH-3 de `specs/archivo/56-refugio-y-base.md`). */
+	nombre: z.string().regex(/\S/, { error: 'no puede estar vacío' }).optional(),
 });
 
 /** Una cama (COND-3): cuánto más rápido baja el cansancio durmiendo encima (1,5: la mitad más rápido). */
@@ -498,6 +500,8 @@ export const esquemaTranca = z.strictObject({
 	}),
 	/** El terreno en que queda al destrabarla (una puerta cerrada común). */
 	queda: z.string(),
+	/** El item que deja al destrabarla, en el tile de quien la destraba (la tranca, TRB-3 de `specs/archivo/56-refugio-y-base.md`). */
+	devuelve: z.string().optional(),
 });
 
 /** Un terreno que se rompe a golpes (BARD-1; ver `entidades/acciones/Romper.ts`): cuánto tarda y en qué queda. */
@@ -506,6 +510,8 @@ export const esquemaRomper = z.strictObject({
 	tiempo: z.number().positive(),
 	/** El terreno en que queda (la puerta rota). */
 	queda: z.string(),
+	/** Aguanta los golpes de los NPC (un muro de madera): solo lo rompe la actividad del jugador (MUR-3 de `specs/archivo/56-refugio-y-base.md`). */
+	aguantaGolpes: z.literal(true).optional(),
 });
 
 /**
@@ -644,6 +650,29 @@ export const esquemaPeligro = z.strictObject({
 	aviso: z.string().min(1),
 });
 
+/**
+ * El peligro de una feature (TRP-3 de `specs/archivo/56-refugio-y-base.md`; ver `entidades/trampas.ts`): el pozo con estacas. A diferencia del de un
+ * terreno, lo sufre una sola vez quien entra: el `daño`, en una pierna, y el `efecto` en ella.
+ */
+export const esquemaPeligroDeFeature = z.strictObject({
+	efecto: z.string(),
+	daño: esquemaTiradaDeDaño,
+	/** Para el jugador: `The pit is full of sharpened stakes.` */
+	aviso: z.string().min(1),
+});
+
+/**
+ * Un lazo (TRP-1 de `specs/archivo/56-refugio-y-base.md`; ver `mapa/trampas.ts`): cada `horas`, si en su chunk hay animales vivos de la especie
+ * `presa`, atrapa uno con esa `chance` y queda en `queda`.
+ */
+export const esquemaLazo = z.strictObject({
+	presa: z.string(),
+	horas: z.number().positive(),
+	chance: z.number().positive().max(1),
+	/** La feature del lazo disparado. */
+	queda: z.string(),
+});
+
 /** Los peligros de un terreno: uno o una lista (el agua profunda moja a todos y ahoga a quien no nada; AGU-3 de `specs/archivo/47-variantes-de-locaciones.md`). */
 export const esquemaPeligros = z.union([esquemaPeligro, z.array(esquemaPeligro).min(1)]);
 
@@ -713,5 +742,7 @@ export type DatosMovimiento = z.infer<typeof esquemaMovimiento>;
 export type DatosCondicion = z.infer<typeof esquemaCondicion>;
 export type DatosPaso = z.infer<typeof esquemaPaso>;
 export type DatosPeligro = z.infer<typeof esquemaPeligro>;
+export type DatosPeligroDeFeature = z.infer<typeof esquemaPeligroDeFeature>;
+export type DatosLazo = z.infer<typeof esquemaLazo>;
 export type DatosInventario = z.infer<typeof esquemaInventario>;
 export type DatosItemInicial = z.infer<typeof esquemaItemInicial>;

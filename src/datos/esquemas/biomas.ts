@@ -1,5 +1,6 @@
 import { esquemaCantidadRecolectada, esquemaColor, esquemaItemRecolectado } from './componentes';
 import { esquemaId } from './definiciones';
+import { esquemaNiveles } from './niveles';
 import { z } from './zod';
 
 const textoNoVacio = z.string().regex(/\S/, { error: 'no puede estar vacío' });
@@ -85,6 +86,10 @@ const esquemaEspecie = z.strictObject({
 	id: esquemaId,
 	peso: z.number().positive(),
 	cantidad: esquemaCantidadRecolectada,
+	/** En qué niveles del mundo aparece (NVA-1 de `specs/archivo/57-niveles-del-mundo.md`). Sin el campo, en todos. */
+	niveles: esquemaNiveles.optional(),
+	/** A cuántos chunks del inicio (Chebyshev), como mínimo. Sin el campo, desde el inicio. */
+	distanciaMinima: z.number().int().min(0).optional(),
 });
 
 /** Cómo se ve un bioma en el mapa del mundo (spec `specs/archivo/33-mapa-del-mundo.md`, MAPD-1): un solo carácter y su color. */

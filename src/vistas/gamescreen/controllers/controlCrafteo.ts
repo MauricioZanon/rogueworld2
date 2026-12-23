@@ -13,12 +13,14 @@ import { itemsParaReparar, requisitosDeReparacion } from '../../../entidades/rep
 import { itemsEquipados } from '../../../entidades/equipo';
 import { RegistroDeSkills } from '../../../entidades/skills/RegistroDeSkills';
 import { Skills } from '../../../entidades/skills/Skills';
+import { DISTANCIA_DEL_APOYO } from '../../../mapa/habitaciones';
 import { useStore } from '../../../store/store';
 import { EventManager } from '../../../utils/event-manager/eventManager';
 import { duracionLegible } from '../utils/describirActividad';
 import { describirConservacion } from '../utils/describirCultivo';
 import { describirDurabilidad } from '../utils/describirDesgaste';
 import { describirItem } from '../utils/describirItem';
+import { describirTrampa } from '../utils/describirTrampa';
 import { motivoParaRepararAhora } from './controlInventario';
 
 /**
@@ -210,11 +212,24 @@ function describirResultado(receta: DatosReceta): string[] {
 	const { id, cantidad = 1 } = receta.resultado;
 	if (!seConstruye(receta)) return describirItem(new Item(id, 0, cantidad));
 	const construido = Definiciones.obtener(id);
-	const lineas = ['Built on a free tile next to you.'];
+	// Lo de un techo y dónde va lo demás, de `specs/archivo/56-refugio-y-base.md`.
+	if (receta.techa) {
+		return [
+			`Built over the floor of a tile next to you, within ${ DISTANCIA_DEL_APOYO } tiles of a wall or another roof.`,
+			'Keeps the weather off, and you rest properly under it. A closed room with a fire in it stays warm.',
+			'It can be taken apart.',
+		];
+	}
+	const lineas = [receta.juntoAMuro ? 'Built on a free tile next to you, against a wall.' : 'Built on a free tile next to you.'];
+	if (receta.terrenos && !receta.bajoTierra) {
+		lineas.push(`It has to go on ${ receta.terrenos.map((terreno) => Definiciones.obtener(terreno).nombreComp.nombre).join(' or ') }.`);
+	}
+	if (construido.alTechar) lineas.push('It has no roof.');
 	if (construido.flags.has('INTRANSITABLE')) lineas.push(construido.flags.has('OPACO') ? 'Blocks the way and the view.' : 'Blocks the way.');
 	if (construido.abrir) lineas.push('A door: it opens and closes.');
 	if (construido.luzComp) lineas.push(`Gives light (radius ${ construido.luzComp.radio }).`);
 	if (construido.contenedor) lineas.push(`Holds up to ${ construido.contenedor.capacidad } kg.`, ...describirConservacion(construido.contenedor));
+	lineas.push(...describirTrampa(construido));
 	if (construido.cama) lineas.push(`Sleeping on it rests you ${ Math.round((construido.cama.descanso - 1) * 100) }% faster.`);
 	const lasPiden = RegistroDeRecetas.todas().filter((otra) => otra.cerca?.includes(id));
 	if (lasPiden.length) lineas.push(`Needed nearby to make: ${ lasPiden.map(nombreDeLaReceta).join(', ') }.`);

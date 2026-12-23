@@ -5,6 +5,7 @@ import { Tiempo } from '../../utils/tiempo/Tiempo';
 import { biomaDelClima } from '../biomas/biomas';
 import { climaEn, percentil } from '../biomas/clima';
 import { RegistroDeBiomas } from '../biomas/RegistroDeBiomas';
+import { bajoTecho } from '../habitaciones';
 import { obtenerGlobal, PosicionLocal } from '../Posicion';
 
 /**
@@ -114,11 +115,19 @@ type Cielo = 'despejado' | 'nublado' | 'niebla' | 'precipitacion' | 'precipitaci
 const cache: { clave: string | null, cielo: Cielo, nieva: Map<string, boolean> } = { clave: null, cielo: 'despejado', nieva: new Map() };
 
 /**
- * El tiempo que hace en el tile (TIEM-2), o `null` bajo tierra. El cielo es el mismo en toda la superficie: caminar no
+ * El tiempo que le llega al tile (TCH-4 de `specs/archivo/56-refugio-y-base.md`): el del cielo (`tiempoDelCieloEn`) o, bajo un techo y bajo tierra,
+ * `null`. Es lo que moja, apaga el fuego, acorta la vista, frena y enfría.
+ */
+export function tiempoEn(posicion: PosicionLocal, transcurrido = Tiempo.obtenerTranscurrido()): IdTiempo | null {
+	return bajoTecho(posicion) ? null : tiempoDelCieloEn(posicion, transcurrido);
+}
+
+/**
+ * El tiempo que hace en el lugar (TIEM-2), aunque haya un techo, o `null` bajo tierra. El cielo es el mismo en toda la superficie: caminar no
  * cambia el tiempo, salvo que llueva y se llegue a un lugar bajo cero, donde nieva. Depende solo de la semilla, de la
  * posición y del reloj: no consume el `RNG`. El de los tests (`usarTiempo`) y el forzado por el debug lo reemplazan.
  */
-export function tiempoEn(posicion: PosicionLocal, transcurrido = Tiempo.obtenerTranscurrido()): IdTiempo | null {
+export function tiempoDelCieloEn(posicion: PosicionLocal, transcurrido = Tiempo.obtenerTranscurrido()): IdTiempo | null {
 	if (deLaPrueba) return deLaPrueba(posicion, transcurrido);
 	if (posicion.cz > 0) return null;
 	if (forzado) return forzado;
@@ -150,9 +159,15 @@ function nievaEn(posicion: PosicionLocal, minuto: number): boolean {
 	return nieva;
 }
 
-/** El tipo del tiempo que hace en el tile, o `null` bajo tierra. */
+/** El tipo del tiempo que le llega al tile, o `null` bajo un techo y bajo tierra. */
 export function tipoDeTiempoEn(posicion: PosicionLocal, transcurrido?: number): Readonly<TipoDeTiempo> | null {
 	const id = tiempoEn(posicion, transcurrido);
+	return id ? TIPOS_DE_TIEMPO[id] : null;
+}
+
+/** El tipo del tiempo que hace en el lugar, aunque haya un techo (la luz del día, lo que muestra el sidebar), o `null` bajo tierra. */
+export function tipoDelCieloEn(posicion: PosicionLocal, transcurrido?: number): Readonly<TipoDeTiempo> | null {
+	const id = tiempoDelCieloEn(posicion, transcurrido);
 	return id ? TIPOS_DE_TIEMPO[id] : null;
 }
 

@@ -231,7 +231,7 @@ describe('qué falta (CRA-2, CRA-3)', () => {
 	test('la carne asada | solo junto al fuego, y la podrida no sirve', () => {
 		darle('chunk_of_raw_meat');
 
-		expect(motivoParaNoCraftear(jugador, receta('piece_of_roasted_meat'))).toBe('Missing: to be next to a campfire, a brazier, a fire or a furnace.');
+		expect(motivoParaNoCraftear(jugador, receta('piece_of_roasted_meat'))).toBe('Missing: to be next to a campfire, a brazier, a fireplace, a fire or a furnace.');
 		poner(11, 11, 'dirt_floor', 'campfire');
 		expect(motivoParaNoCraftear(jugador, receta('piece_of_roasted_meat'))).toBeUndefined();
 		Tiempo.avanzar(2 * 86400 * SEGUNDO);

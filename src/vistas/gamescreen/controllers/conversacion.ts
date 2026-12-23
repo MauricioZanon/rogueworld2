@@ -4,6 +4,7 @@ import { motivoParaNoComerciar, monedasDe } from '../../../entidades/comercio';
 import { motivoParaNoHablar, nombreConOficio, saludoDe } from '../../../entidades/conversacion';
 import type Entidad from '../../../entidades/Entidad';
 import { Actividades } from '../../../entidades/actividades/Actividades';
+import { loQueHaceLaReceta } from '../../../entidades/crafteo/crafteo';
 import Definiciones from '../../../entidades/Definiciones';
 import { Leccion, TipoDeLeccion, idDeLeccion, leccionDe, leccionesDe, motivoParaNoAprender, motivoParaNoAprenderDe } from '../../../entidades/maestros';
 import { presentacionDe } from '../../../entidades/mapaDelMundo/variantes';
@@ -151,16 +152,10 @@ export function textoDeDuracion(milisegundos: number): string {
 
 function textoDeLeccion(leccion: Leccion): string {
 	if (leccion.tipo === 'receta') {
-		const resultado = leccion.receta.resultado;
-		return `Recipe: ${ nombreDelResultado(resultado.id) } (${ leccion.precio } c)`;
+		return `Recipe: ${ loQueHaceLaReceta({ ...leccion.receta, resultado: { id: leccion.receta.resultado.id } }) } (${ leccion.precio } c)`;
 	}
 	if (leccion.tipo === 'hechizo') return `Spell: ${ leccion.hechizo.nombre } (${ leccion.precio } c)`;
 	return `${ leccion.skill.nombre } ${ leccion.nivel } (${ leccion.precio } c, ${ textoDeDuracion(leccion.duracion) })`;
-}
-
-/** El nombre de lo que da una receta (un item, una feature o un terreno). */
-function nombreDelResultado(id: string): string {
-	return Definiciones.obtener(id).nombreComp?.nombre ?? id;
 }
 
 const GRUPOS_DE_LECCIONES: Record<TipoDeLeccion, string> = { receta: 'Recipes', skill: 'Skills', hechizo: 'Spells' };

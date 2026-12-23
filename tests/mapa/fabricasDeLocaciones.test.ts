@@ -163,9 +163,9 @@ describe('la cueva, el dungeon y el cementerio con el nivel (LOCF-1)', () => {
 		mundo('dungeon');
 		const dungeon = crearDungeon({ ...CENTRO }, 2);
 
-		expect(dungeon.esqueletos).toHaveLength(2);
+		expect(dungeon.guardianes).toHaveLength(2);
 		expect(actores().filter((actor) => actor.id === 'skeleton')).toHaveLength(2);
-		dungeon.esqueletos.forEach((esqueleto) => {
+		dungeon.guardianes.forEach((esqueleto) => {
 			const tile = Mapa.obtenerTile(esqueleto.posicion);
 			expect(dungeon.habitaciones[0].pisos.has(tile)).toBe(false);
 			expect(dungeon.habitaciones.some((habitacion) => habitacion.pisos.has(tile))).toBe(true);
@@ -225,9 +225,9 @@ describe('el campamento de bandidos (LOCN-5)', () => {
 		const campamento = new CampamentoFactory(contexto(4));
 		campamento.construir();
 
-		expect(campamento.bandidos).toHaveLength(6);
-		expect(campamento.bandidos.map(({ id }) => id)).toEqual(['bandit', 'bandit', 'bandit_archer', 'bandit', 'bandit', 'bandit_archer']);
-		campamento.bandidos.forEach((bandido) => {
+		expect(campamento.enemigos).toHaveLength(6);
+		expect(campamento.enemigos.map(({ id }) => id)).toEqual(['bandit', 'bandit', 'bandit', 'bandit', 'bandit_archer', 'bandit_archer']);
+		campamento.enemigos.forEach((bandido) => {
 			const { dx, dy } = relativa(Mapa.obtenerTile(bandido.posicion));
 			expect(Math.max(Math.abs(dx), Math.abs(dy))).toBeLessThan(7);
 		});
@@ -235,7 +235,7 @@ describe('el campamento de bandidos (LOCN-5)', () => {
 		expect(cofre.feature.id).toBe('iron_bound_chest');
 		expect(cofre.feature.cerradura.llave).toBe('iron_key');
 		expect(cofre.items.length).toBeGreaterThan(1);
-		expect(campamento.bandidos[0].inventarioComp.items.map(({ id }) => id)).toContain('iron_key');
+		expect(campamento.enemigos[0].inventarioComp.items.map(({ id }) => id)).toContain('iron_key');
 		expect(campamento.fogata.feature.id).toBe('campfire');
 		// Por el portón se llega al cofre.
 		expect(alcanzables(tileRelativo(0, 9), transitable).has(cofre)).toBe(true);
@@ -249,8 +249,8 @@ describe('el campamento de bandidos (LOCN-5)', () => {
 		const cinco = new CampamentoFactory(contexto(5));
 		cinco.construir();
 
-		expect(uno.bandidos).toHaveLength(3);
-		expect(cinco.bandidos).toHaveLength(7);
+		expect(uno.enemigos).toHaveLength(3);
+		expect(cinco.enemigos).toHaveLength(7);
 	});
 
 });
@@ -268,8 +268,8 @@ describe('la mina abandonada (LOCN-6)', () => {
 		expect(transitable(tileRelativo(-14, 0, 1))).toBe(true);
 		expect(mina.vetas.length).toBeGreaterThan(0);
 		mina.vetas.forEach((veta) => expect(veta.terreno.id).toBe('iron_vein'));
-		expect(mina.zombis).toHaveLength(3);
-		mina.zombis.forEach((zombi) => {
+		expect(mina.enemigos).toHaveLength(3);
+		mina.enemigos.forEach((zombi) => {
 			const { dx, dy } = relativa(Mapa.obtenerTile(zombi.posicion));
 			expect(Math.max(Math.abs(dx), Math.abs(dy))).toBeGreaterThanOrEqual(6);
 		});
@@ -288,8 +288,8 @@ describe('la mina abandonada (LOCN-6)', () => {
 		const cinco = new MinaFactory(contexto(5));
 		cinco.construir();
 
-		expect(uno.zombis).toHaveLength(2);
-		expect(cinco.zombis).toHaveLength(6);
+		expect(uno.enemigos).toHaveLength(2);
+		expect(cinco.enemigos).toHaveLength(6);
 		expect(cinco.pisos.size).toBeGreaterThan(uno.pisos.size);
 	});
 
@@ -304,7 +304,7 @@ describe('la torre en ruinas (LOCN-7)', () => {
 
 		expect(torre.escalera.feature.id).toBe('downstairs');
 		expect(torre.subida.feature.id).toBe('upstairs');
-		expect(torre.esqueletos).toHaveLength(3);
+		expect(torre.enemigos).toHaveLength(3);
 		expect(torre.puerta.terreno.tranca?.lado).toBe('este');
 		expect(torre.cofre.feature.id).toBe('wooden_chest');
 		expect(torre.cofre.items.length).toBeGreaterThan(1);
@@ -332,8 +332,8 @@ describe('las ruinas antiguas (LOCN-8)', () => {
 		expect(ruinas.rastrillos).toHaveLength(4);
 		ruinas.rastrillos.forEach((rastrillo) => expect(rastrillo.terreno.id).toBe('sealed_portcullis'));
 		expect(ruinas.sarcofagos.some((sarcofago) => sarcofago.items.length > 0)).toBe(true);
-		expect(ruinas.noMuertos).toHaveLength(5);
-		ruinas.noMuertos.forEach((noMuerto) => {
+		expect(ruinas.enemigos).toHaveLength(5);
+		ruinas.enemigos.forEach((noMuerto) => {
 			const { dx, dy } = relativa(Mapa.obtenerTile(noMuerto.posicion));
 			expect(Math.max(Math.abs(dx), Math.abs(dy))).toBeGreaterThan(3);
 		});

@@ -6,7 +6,10 @@ import { CANTIDAD_DE_ORIENTACIONES, dibujoDeRectangulo, Planta, plantaDe } from 
 import { RegistroDeHabitaciones } from './RegistroDeHabitaciones';
 import RNG from '../../utils/RNG/RNG';
 import { Direccion, Direcciones, ESTE, NORTE, OESTE, SUR } from '../Direcciones';
+import { botin } from '../locaciones/botin';
+import { encuentro } from '../locaciones/encuentros';
 import { armarEstructura, Estructura } from '../locaciones/estructura';
+import { ponerGrupo } from '../locaciones/habitantes';
 import Mapa from '../Mapa';
 import { IdEntidad } from '../../types/types';
 import Entidad from '../../entidades/Entidad';
@@ -17,42 +20,14 @@ import Entidad from '../../entidades/Entidad';
  */
 const MAX_INTENTOS_HABITACION = 1000;
 const MAX_INTENTOS_ENTRADA = 1000;
-/** Cada habitación, salvo la de entrada, tiene esta probabilidad de tener un item, elegido de ITEMS_DEL_DUNGEON. */
+/** Cada habitación, salvo la de entrada, tiene esta probabilidad de tener un item, de la tabla de la locación. */
 const CHANCE_ITEM_POR_HABITACION = 0.4;
 /** Los pergaminos del dungeon (PERG-4 de `specs/archivo/34-mana-y-hechizos.md`), en el orden en que se reparten (ver `colocarPergaminos`). */
 const PERGAMINOS_DEL_DUNGEON: IdEntidad[] = [
 	'scroll_of_mend_wounds' as IdEntidad, 'scroll_of_light' as IdEntidad, 'scroll_of_shape_earth' as IdEntidad, 'scroll_of_daze' as IdEntidad, 'scroll_of_kindle' as IdEntidad,
 ];
-/** Los items apilables tienen `cantidad`: la pila tiene entre esas dos cantidades (incluidas). */
-const ITEMS_DEL_DUNGEON: { id: IdEntidad; cantidad?: [number, number] }[] = [
-	{ id: 'rusty_dagger' },
-	{ id: 'short_sword' },
-	{ id: 'long_sword' },
-	{ id: 'wooden_shield' },
-	{ id: 'club' },
-	{ id: 'axe' },
-	{ id: 'spear' },
-	{ id: 'short_bow' },
-	{ id: 'sling' },
-	{ id: 'leather_armor' },
-	{ id: 'chain_mail' },
-	{ id: 'bread' },
-	{ id: 'berry', cantidad: [3, 10] },
-	{ id: 'flask_of_water', cantidad: [1, 3] },
-	{ id: 'healing_potion' },
-	{ id: 'healing_herb', cantidad: [1, 3] },
-	{ id: 'antidote' },
-	{ id: 'bandage', cantidad: [1, 3] },
-	{ id: 'sprig_of_yarrow', cantidad: [1, 3] },
-	{ id: 'arrow', cantidad: [5, 20] },
-	{ id: 'coin', cantidad: [3, 15] },
-	{ id: 'torch' },
-	{ id: 'flask_of_lamp_oil', cantidad: [1, 2] },
-	{ id: 'lantern' },
-	{ id: 'pickaxe' },
-	{ id: 'shovel' },
-	{ id: 'lockpick', cantidad: [1, 3] },
-];
+/** La tabla de `botin.json` de los items de las habitaciones. */
+const TABLA_DEL_DUNGEON = 'dungeon_floor';
 /** Lo que hay en el cofre cerrado con llave de la habitación más alejada (CTX-4 de `specs/archivo/24-contenedores.md`). */
 const CONTENIDO_DEL_COFRE_CERRADO: { id: IdEntidad; cantidad?: number }[] = [
 	{ id: 'leather_backpack' },
@@ -93,8 +68,8 @@ export default class DungeonFactory {
 	public manual: Tile | null = null;
 	/** Las puertas trabadas que son atajos entre habitaciones lejanas por el camino. */
 	public trabadas: Tile[] = [];
-	/** Los esqueletos que guardan las habitaciones (spec `specs/archivo/30-locaciones-procedurales.md`, LOCF-1): ninguno, salvo que se pidan. */
-	public esqueletos: Entidad[] = [];
+	/** Los que guardan las habitaciones (spec `specs/archivo/30-locaciones-procedurales.md`, LOCF-1): ninguno, salvo que se pidan. */
+	public guardianes: Entidad[] = [];
 	private subida: Tile;
 	/** De qué habitación sale la puerta de cada una (por índice; la de entrada no tiene: -1). */
 	private readonly padres: number[] = [];
@@ -119,7 +94,7 @@ export default class DungeonFactory {
 		this.colocarAtajosTrabados();
 		this.colocarManual();
 		this.colocarPergaminos();
-		this.colocarEsqueletos(this.preferencias.esqueletos ?? 0);
+		this.colocarGuardianes(this.preferencias.grupos ?? 0);
 	}
 
 	/** El dungeon, para los cambios de su variante (VARE-1 de `specs/archivo/47-variantes-de-locaciones.md`). Su fondo es el tile del manual. */
@@ -133,18 +108,17 @@ export default class DungeonFactory {
 	}
 
 	/**
-	 * Los esqueletos (LOCF-1 de `specs/archivo/30-locaciones-procedurales.md`): cada uno en un piso libre al azar de una habitación que no es la
-	 * de entrada, repartidos por su orden. Al final, para no cambiar lo de antes cuando no hay ninguno.
+	 * Los grupos de guardianes (LOCF-1 de `specs/archivo/30-locaciones-procedurales.md`; en `encuentros.json`, un esqueleto cada uno): cada grupo
+	 * alrededor de un piso libre al azar de una habitación que no es la de entrada, repartidos por su orden. Al final, para no cambiar lo de antes cuando no hay ninguno.
 	 */
-	private colocarEsqueletos(cantidad: number): void {
+	private colocarGuardianes(cantidad: number): void {
+		const { nivel = 1, faccion = 'undead' } = this.preferencias;
 		const otras = this.habitaciones.slice(1);
 		for (let i = 0; i < cantidad && otras.length; i++) {
 			const habitacion = otras[i % otras.length];
 			const libres = [...habitacion.pisos].filter((tile) => tile.terreno.flags.has('PISO') && tile.estaLibre() && !tile.quema());
 			if (!libres.length) continue;
-			const esqueleto = EntidadFactory.crearEntidad('skeleton');
-			RNG.getElementoRandom(libres).actor = esqueleto;
-			this.esqueletos.push(esqueleto);
+			this.guardianes.push(...ponerGrupo(encuentro(faccion, nivel, undefined, 'guardianes'), libres, nivel));
 		}
 	}
 
@@ -321,8 +295,8 @@ export default class DungeonFactory {
 			const pisos = [...habitacion.pisos].filter((tile) => tile.terreno.flags.has('PISO') && !tile.feature);
 			if (!pisos.length) return;
 			const tile = RNG.getElementoRandom(pisos);
-			const { id, cantidad } = RNG.getElementoRandom(ITEMS_DEL_DUNGEON);
-			tile.agregarItem(EntidadFactory.crearItem(id, cantidad ? RNG.getRandomEntre(...cantidad) : 1));
+			const { nivel = 1, botin: tabla = TABLA_DEL_DUNGEON } = this.preferencias;
+			botin(tabla, nivel, 1).forEach(({ id, cantidad }) => tile.agregarItem(EntidadFactory.crearItem(id, cantidad)));
 			this.tilesConItems.push(tile);
 			// Uno de cada dos, en un cofre (CTX-4 de `specs/archivo/24-contenedores.md`): por su orden, sin azar.
 			if (this.tilesConItems.length % 2 === 0) {
@@ -419,8 +393,12 @@ export type PreferenciasDungeon = {
 	posicionEntrada: PosicionLocal,
 	preferenciasHabitacion: PreferenciasHabitacionDungeon,
 	preferenciasPasillos?: PreferenciasPasillosDungeon;
-	/** Cuántos esqueletos guardan las habitaciones: por defecto, ninguno. */
-	esqueletos?: number;
+	/** Cuántos grupos de enemigos guardan las habitaciones: por defecto, ninguno. */
+	grupos?: number;
+	/** El nivel, la facción de sus enemigos y la tabla de sus items: por defecto, 1, `undead` y `dungeon_floor`. */
+	nivel?: number;
+	faccion?: string;
+	botin?: string;
 };
 
 type PreferenciasHabitacionDungeon = {

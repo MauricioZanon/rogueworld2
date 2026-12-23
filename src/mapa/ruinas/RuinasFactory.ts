@@ -1,8 +1,7 @@
 import Actor from '../../entidades/Actor';
-import { IdEntidad } from '../../types/types';
 import RNG from '../../utils/RNG/RNG';
 import { SANTUARIOS } from '../circulo/CirculoFactory';
-import { botin } from '../locaciones/botin';
+import { TABLA_GENERAL } from '../locaciones/botin';
 import { ContextoDeFabrica } from '../locaciones/contexto';
 import { Plano } from '../locaciones/plano';
 import Tile from '../Tile';
@@ -19,13 +18,12 @@ const CHANCE_DE_DERRUMBE = 0.3;
 const CHANCE_DE_HUESOS = 0.06;
 /** Los sarcófagos de la cámara. */
 const SARCOFAGOS = [[-1, -1], [1, -1], [-1, 1], [1, 1]];
-const NO_MUERTOS: IdEntidad[] = ['skeleton', 'zombie'];
 
 /**
  * Unas ruinas antiguas (spec `specs/archivo/30-locaciones-procedurales.md`, LOCN-8): una grilla de 3 × 3 cuartos de ladrillo, con aberturas entre
  * los vecinos y hacia afuera, paredes derrumbadas, huesos y piedras. El cuarto del medio es la cámara: sus cuatro aberturas
  * son rastrillos, que levanta una palanca en otro cuarto, y adentro hay sarcófagos con botín. Entre las ruinas, `2 + nivel`
- * no muertos. En el centro de la cámara, un santuario de una escuela al azar (spec `specs/archivo/35-aprender-hechizos.md`, CNH-4). Los rastrillos
+ * grupos de no muertos, de cualquier rol. En el centro de la cámara, un santuario de una escuela al azar (spec `specs/archivo/35-aprender-hechizos.md`, CNH-4). Los rastrillos
  * están sellados (spec `specs/archivo/37-barreras-magicas.md`, BML-1): hace falta romper los sellos y después la palanca.
  */
 export default class RuinasFactory {
@@ -35,13 +33,17 @@ export default class RuinasFactory {
 	/** El santuario de la cámara (spec `specs/archivo/35-aprender-hechizos.md`, CNH-4), en lugar del altar. */
 	public santuario: Tile | null = null;
 	public readonly sarcofagos: Tile[] = [];
-	public readonly noMuertos: Actor[] = [];
+	public readonly enemigos: Actor[] = [];
 	private readonly plano: Plano;
 	private readonly nivel: number;
+	private readonly faccion: string;
+	private readonly tabla: string;
 
 	public constructor(contexto: ContextoDeFabrica) {
 		this.plano = new Plano(contexto.centro);
 		this.nivel = contexto.nivel;
+		this.faccion = contexto.faccion ?? 'undead';
+		this.tabla = contexto.botin ?? TABLA_GENERAL;
 	}
 
 	public construir(): void {
@@ -52,7 +54,7 @@ export default class RuinasFactory {
 		this.cerrarCamara();
 		this.ponerPalanca();
 		this.decorar();
-		this.ponerNoMuertos();
+		this.ponerEnemigos();
 		// Al final: elegirlo no cambia lo que salió del `RNG` para lo demás.
 		this.santuario = this.plano.feature(0, 0, RNG.getElementoRandom(SANTUARIOS));
 	}
@@ -102,7 +104,7 @@ export default class RuinasFactory {
 		SARCOFAGOS.forEach(([dx, dy], i) => {
 			const sarcofago = this.plano.feature(dx, dy, 'sarcophagus');
 			// La mitad guarda algo, por su orden.
-			if (i % 2 === 0) this.plano.items(dx, dy, botin(this.nivel, 1));
+			if (i % 2 === 0) this.plano.botin(dx, dy, this.tabla, this.nivel, 1);
 			this.sarcofagos.push(sarcofago);
 		});
 		this.plano.feature(0, 0, 'altar');
@@ -126,7 +128,7 @@ export default class RuinasFactory {
 	}
 
 	/** En los cuartos de afuera, nunca en la cámara. */
-	private ponerNoMuertos(): void {
+	private ponerEnemigos(): void {
 		const afuera = (tile: Tile): boolean => {
 			const { dx, dy } = this.plano.relativa(tile);
 			return !this.esDeLaCamara(dx, dy) && Math.max(Math.abs(dx), Math.abs(dy)) < BORDE;
@@ -135,8 +137,7 @@ export default class RuinasFactory {
 			const dx = RNG.getElementoRandom(CENTROS.filter((c) => c !== 0));
 			const dy = RNG.getElementoRandom(CENTROS);
 			const [x, y] = RNG.getRandom() < 0.5 ? [dx, dy] : [dy, dx];
-			const noMuerto = this.plano.actor(x, y, RNG.getElementoRandom(NO_MUERTOS), 0, 4, afuera);
-			if (noMuerto) this.noMuertos.push(noMuerto);
+			this.enemigos.push(...this.plano.encuentro(x, y, this.faccion, this.nivel, { radio: 4, aceptar: afuera }));
 		}
 	}
 

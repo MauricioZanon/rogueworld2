@@ -18,6 +18,7 @@ import { actualizarSospecha, olvidarAlJugador, practicarSigilo } from '../../ent
 import { hayHostilCerca } from '../../entidades/vigilancia';
 import { RegistroDeFuegos } from '../../mapa/registroDeFuegos';
 import { rebrotarCargados } from '../../mapa/rebrotes';
+import { avisarDeLosLazos, revisarLazosCargados } from '../../mapa/trampas';
 import { VELOCIDAD_BASE } from '../../entidades/stats/derivados';
 import { Stats } from '../../entidades/stats/stats';
 import { puedeVer, refrescarVisionSiCambioLaLuz } from '../FOV/FOV';
@@ -450,6 +451,8 @@ export namespace EventManager {
 	 */
 	function alPasarLaHora(): void {
 		rebrotarCargados();
+		// Los lazos atrapan solos (TRP-2 de `specs/archivo/56-refugio-y-base.md`).
+		revisarLazosCargados();
 		// Y el terreno nevado o helado se redibuja si cambió el día (RNI-3).
 		Mapa.refrescarInvierno();
 	}
@@ -497,6 +500,8 @@ export namespace EventManager {
 			// Puede descubrir a un emboscador antes de que lo ataque (IAE-2 de `specs/archivo/51-ia-tactica.md`).
 			buscarEmboscadas(entidad);
 			revisarSiHaceFalta();
+			// Se entera de lo que cayó en sus lazos (REFI-3 de `specs/archivo/56-refugio-y-base.md`).
+			avisarDeLosLazos(entidad);
 		} else if (estaCerca(entidad)) {
 			insertarOrdenado(entidad);
 		} else {

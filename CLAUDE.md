@@ -94,6 +94,7 @@ Cada sistema del juego tiene un archivo en `docs/` con lo que hace y cómo está
 - Contenido mágico (`docs/contenido-magico.md`): NPC que lanzan hechizos, items mágicos, alquimia y la bóveda.
 - Biomas (`docs/biomas.md`): clima, terreno, recursos y fauna de la superficie.
 - Locaciones (`docs/locaciones.md`): regiones, qué locación hay en cada una, sus fábricas y sus variantes.
+- Niveles del mundo (`docs/niveles-del-mundo.md`): el peligro de cada lugar, la amenaza que crece con el tiempo en lo que falta explorar, los grupos de enemigos (`encuentros.json`) y las tablas de botín (`botin.json`) por nivel.
 - Mapa del mundo (`docs/mapa-del-mundo.md`): lo explorado, rumores, notas y viajar.
 - Monturas y carros (`docs/monturas-y-carros.md`): montar, desmontar, comprar una montura, arrastrar un carro y los pasos estrechos.
 - Jugar desde la consola (`docs/jugar-desde-la-consola.md`): abrir el juego, mandarle teclas y clics y sacar capturas, sin jugar a mano.
@@ -102,6 +103,7 @@ Cada sistema del juego tiene un archivo en `docs/` con lo que hace y cómo está
 - Partidas largas (`docs/partidas-largas.md`): descargar los chunks lejanos, la memoria resumida, el guardado comprimido, los pasos grandes, esperar y los presupuestos.
 - Renovación del mundo (`docs/renovacion-del-mundo.md`): plantas que vuelven a dar, la cría de la fauna, los mercaderes que reponen y el invierno en el terreno.
 - Agricultura, cocina y conservación (`docs/agricultura-y-conservacion.md`): lo que se pudre según la temperatura, el agua, los cultivos, cocinar y conservar.
+- Refugio y base (`docs/refugio-y-base.md`): techos, habitaciones cerradas, muros de piedra, la chimenea, trabar puertas, lazos y pozos.
 - Menú de debug (`docs/menu-de-debug.md`): solo en desarrollo, `F9`; cambiar al jugador, los items, el mundo, el reloj y los actores sin jugar hasta ahí.
 
 ## Especificaciones

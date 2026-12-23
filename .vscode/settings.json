@@ -74,6 +74,14 @@
 		{
 			"fileMatch": ["/src/datos/cuerpos.json", "/src/datos/cuerpos/*.json"],
 			"url": "./src/datos/esquemas/cuerpos.schema.json"
+		},
+		{
+			"fileMatch": ["/src/datos/encuentros.json", "/src/datos/encuentros/*.json"],
+			"url": "./src/datos/esquemas/encuentros.schema.json"
+		},
+		{
+			"fileMatch": ["/src/datos/botin.json", "/src/datos/botin/*.json"],
+			"url": "./src/datos/esquemas/botin.schema.json"
 		}
 	]
 }

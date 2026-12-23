@@ -1316,6 +1316,21 @@
 		}
 	},
 	{
+		"id": "door_bar",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "door bar",
+			"plural": "door bars"
+		},
+		"descripcion": "A thick beam to bar a closed door from your side.",
+		"renderComp": {
+			"simbolo": "=",
+			"colorSimbolo": "#a9713a"
+		},
+		"peso": 6,
+		"valor": 6
+	},
+	{
 		"id": "log",
 		"tipo": "ITEM",
 		"nombreComp": {

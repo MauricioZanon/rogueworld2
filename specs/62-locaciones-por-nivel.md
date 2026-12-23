@@ -85,7 +85,7 @@ Archivos: `src/datos/locaciones.json`, `src/mapa/fortin/FortinFactory.ts` (nuevo
 
 - El fortín tiene al capitán bandido en el cuartel y la puerta trabada por dentro.
 - El pueblo tiene la biblioteca con los manuales de oficial a la venta y la muralla cerrada de noche.
-- Dormir en la posada pagando no tiene la penalidad de la intemperie y no recibe apariciones (es techado, 56, y aldea, 58).
+- Dormir en la posada pagando no tiene la penalidad de la intemperie (es techado, 56).
 
 ---
 

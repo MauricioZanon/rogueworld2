@@ -16,6 +16,7 @@
 			"min": 2,
 			"max": 24
 		},
+		"botin": "farm_tools",
 		"mapa": {
 			"simbolo": "F",
 			"color": "#d7a35b"
@@ -62,6 +63,7 @@
 		"distancia": {
 			"min": 6
 		},
+		"faccion": "predators",
 		"mapa": {
 			"simbolo": "C",
 			"color": "#e05a4f"
@@ -76,19 +78,8 @@
 		"habitantes": {
 			"extra": [
 				{
-					"id": "giant_bat",
-					"cantidad": 4,
-					"porNivel": 1
-				},
-				{
-					"id": "giant_rat",
-					"cantidad": 3,
-					"porNivel": 1
-				},
-				{
-					"id": "giant_spider",
-					"cantidad": 1,
-					"porNivel": 1
+					"encuentro": "predators",
+					"cantidad": 1
 				}
 			]
 		},
@@ -133,17 +124,7 @@
 				"habitantes": {
 					"extra": [
 						{
-							"id": "goblin",
-							"cantidad": 14,
-							"porNivel": 3
-						},
-						{
-							"id": "goblin_archer",
-							"cantidad": 4,
-							"porNivel": 1
-						},
-						{
-							"id": "goblin_shaman",
+							"encuentro": "goblins",
 							"cantidad": 2
 						}
 					]
@@ -257,6 +238,8 @@
 		"distancia": {
 			"min": 6
 		},
+		"faccion": "undead",
+		"botin": "dungeon_floor",
 		"mapa": {
 			"simbolo": "D",
 			"color": "#c77dd8"
@@ -359,6 +342,7 @@
 		"distancia": {
 			"min": 6
 		},
+		"faccion": "undead",
 		"mapa": {
 			"simbolo": "G",
 			"color": "#c0c0d0"
@@ -434,6 +418,8 @@
 		"distancia": {
 			"min": 6
 		},
+		"faccion": "undead",
+		"botin": "general",
 		"mapa": {
 			"simbolo": "M",
 			"color": "#d08a40"
@@ -513,6 +499,8 @@
 		"distancia": {
 			"min": 8
 		},
+		"faccion": "bandits",
+		"botin": "general",
 		"mapa": {
 			"simbolo": "B",
 			"color": "#e8734a"
@@ -536,6 +524,8 @@
 		"distancia": {
 			"min": 10
 		},
+		"faccion": "undead",
+		"botin": "general",
 		"mapa": {
 			"simbolo": "T",
 			"color": "#b0a090"
@@ -558,6 +548,8 @@
 		"distancia": {
 			"min": 14
 		},
+		"faccion": "undead",
+		"botin": "general",
 		"mapa": {
 			"simbolo": "R",
 			"color": "#d8c060"
@@ -579,6 +571,7 @@
 		"distancia": {
 			"min": 6
 		},
+		"botin": "general",
 		"mapa": {
 			"simbolo": "V",
 			"color": "#ffe082"
@@ -622,6 +615,8 @@
 		"distancia": {
 			"min": 10
 		},
+		"faccion": "undead",
+		"botin": "general",
 		"mapa": {
 			"simbolo": "S",
 			"color": "#5fb8e0"
@@ -640,6 +635,8 @@
 		"distancia": {
 			"min": 8
 		},
+		"faccion": "undead",
+		"botin": "general",
 		"mapa": {
 			"simbolo": "X",
 			"color": "#9aa24a"
@@ -661,6 +658,8 @@
 		"distancia": {
 			"min": 18
 		},
+		"faccion": "undead",
+		"botin": "general",
 		"mapa": {
 			"simbolo": "A",
 			"color": "#a070ff"

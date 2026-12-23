@@ -1,7 +1,9 @@
 import actores from './actores.json';
 import biomas from './biomas.json';
+import botin from './botin.json';
 import cuerpos from './cuerpos.json';
 import efectos from './efectos.json';
+import encuentros from './encuentros.json';
 import facciones from './facciones.json';
 import hechizos from './hechizos.json';
 import habitaciones from './habitaciones.json';
@@ -26,7 +28,7 @@ export type ArchivoDeDatos = {
 /**
  * Todos los archivos de datos del juego. Hay un archivo por tipo de definición (`terrenos.json`, `features.json`,
  * `actores.json`, `items.json`), con un array de definiciones de ese tipo, más las facciones (`facciones.json`), los
- * efectos (`efectos.json`), las skills (`skills.json`), las necesidades (`necesidades.json`) las recetas (`recetas.json`), las razas (`razas.json`), los traits (`traits.json`), los trasfondos (`trasfondos.json`), los personajes armados (`personajes.json`) los biomas (`biomas.json`) los tipos de locación (`locaciones.json`), los hechizos (`hechizos.json`), los cuerpos (`cuerpos.json`) y las formas de las habitaciones del dungeon (`habitaciones.json`). Si uno crece demasiado, se puede partir en archivos de una
+ * efectos (`efectos.json`), las skills (`skills.json`), las necesidades (`necesidades.json`) las recetas (`recetas.json`), las razas (`razas.json`), los traits (`traits.json`), los trasfondos (`trasfondos.json`), los personajes armados (`personajes.json`) los biomas (`biomas.json`) los tipos de locación (`locaciones.json`), los hechizos (`hechizos.json`), los cuerpos (`cuerpos.json`) , las formas de las habitaciones del dungeon (`habitaciones.json`), los grupos de enemigos (`encuentros.json`) y las tablas de botín (`botin.json`). Si uno crece demasiado, se puede partir en archivos de una
  * carpeta con el mismo nombre (`actores/goblins.json`), que conviven con él (ver `TIPOS_DE_DATOS`).
  *
  * Al agregar un archivo hay que importarlo y registrarlo acá, con su ruta: los imports explícitos funcionan igual en
@@ -66,4 +68,8 @@ export const ARCHIVOS_DE_DATOS: ArchivoDeDatos[] = [
 	{ ruta: 'habitaciones.json', datos: habitaciones },
 	// Ni los cuerpos: los valida `cargarCuerpos`.
 	{ ruta: 'cuerpos.json', datos: cuerpos },
+	// Ni los grupos de enemigos: los valida `cargarEncuentros`.
+	{ ruta: 'encuentros.json', datos: encuentros },
+	// Ni las tablas de botín: las valida `cargarBotin`.
+	{ ruta: 'botin.json', datos: botin },
 ];

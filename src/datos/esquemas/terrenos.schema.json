@@ -412,6 +412,9 @@
 							},
 							"queda": {
 								"type": "string"
+							},
+							"devuelve": {
+								"type": "string"
 							}
 						},
 						"required": [
@@ -429,6 +432,10 @@
 							},
 							"queda": {
 								"type": "string"
+							},
+							"aguantaGolpes": {
+								"type": "boolean",
+								"const": true
 							}
 						},
 						"required": [
@@ -517,6 +524,10 @@
 							},
 							"queda": {
 								"type": "string"
+							},
+							"nombre": {
+								"type": "string",
+								"pattern": "\\S"
 							}
 						},
 						"required": [
@@ -738,6 +749,10 @@
 						"pattern": "^[a-z][a-z0-9_]*$"
 					},
 					"alHelarse": {
+						"type": "string",
+						"pattern": "^[a-z][a-z0-9_]*$"
+					},
+					"alTechar": {
 						"type": "string",
 						"pattern": "^[a-z][a-z0-9_]*$"
 					}
@@ -1144,6 +1159,9 @@
 							},
 							"queda": {
 								"type": "string"
+							},
+							"devuelve": {
+								"type": "string"
 							}
 						},
 						"additionalProperties": false
@@ -1157,6 +1175,10 @@
 							},
 							"queda": {
 								"type": "string"
+							},
+							"aguantaGolpes": {
+								"type": "boolean",
+								"const": true
 							}
 						},
 						"additionalProperties": false
@@ -1237,6 +1259,10 @@
 							},
 							"queda": {
 								"type": "string"
+							},
+							"nombre": {
+								"type": "string",
+								"pattern": "\\S"
 							}
 						},
 						"additionalProperties": false
@@ -1451,6 +1477,10 @@
 						"pattern": "^[a-z][a-z0-9_]*$"
 					},
 					"alHelarse": {
+						"type": "string",
+						"pattern": "^[a-z][a-z0-9_]*$"
+					},
+					"alTechar": {
 						"type": "string",
 						"pattern": "^[a-z][a-z0-9_]*$"
 					},
@@ -1862,6 +1892,9 @@
 							},
 							"queda": {
 								"type": "string"
+							},
+							"devuelve": {
+								"type": "string"
 							}
 						},
 						"additionalProperties": false
@@ -1875,6 +1908,10 @@
 							},
 							"queda": {
 								"type": "string"
+							},
+							"aguantaGolpes": {
+								"type": "boolean",
+								"const": true
 							}
 						},
 						"additionalProperties": false
@@ -1955,6 +1992,10 @@
 							},
 							"queda": {
 								"type": "string"
+							},
+							"nombre": {
+								"type": "string",
+								"pattern": "\\S"
 							}
 						},
 						"additionalProperties": false
@@ -2169,6 +2210,10 @@
 						"pattern": "^[a-z][a-z0-9_]*$"
 					},
 					"alHelarse": {
+						"type": "string",
+						"pattern": "^[a-z][a-z0-9_]*$"
+					},
+					"alTechar": {
 						"type": "string",
 						"pattern": "^[a-z][a-z0-9_]*$"
 					},

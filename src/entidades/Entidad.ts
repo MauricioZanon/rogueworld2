@@ -1,7 +1,7 @@
 import { Tipo } from './Tipos';
 import {
 	DatosArma, DatosArmadura, DatosArrojadizo, DatosCalor, DatosCama, DatosCerradura, DatosCombate, DatosComercio, DatosContenedor, DatosCrece, DatosDesarmar, DatosCualidades, DatosInflamable, DatosLuzFeature, DatosLuzItem, DatosMecanismo,
-	DatosLectura, DatosMaestro, DatosMontura, DatosPergamino, DatosNombre, DatosPaso, DatosPeligro, DatosRebrota, DatosRecoleccion, DatosRender, DatosRomper, DatosSantuario, DatosSemilla, DatosTranca, DatosUso
+	DatosLazo, DatosLectura, DatosMaestro, DatosMontura, DatosPergamino, DatosNombre, DatosPaso, DatosPeligro, DatosRebrota, DatosRecoleccion, DatosRender, DatosRomper, DatosSantuario, DatosSemilla, DatosTranca, DatosUso
 } from '../datos/esquemas/componentes';
 import type { DatosReparacion } from '../datos/esquemas/definiciones';
 import { StatsComp } from './componentes/StatsComp';
@@ -39,11 +39,21 @@ export default class Entidad {
 	public costoMovimiento?: number;
 	/** Un terreno intransitable: quién pasa igual (spec `specs/archivo/36-transitabilidad-por-actor.md`; ver `entidades/transitabilidad.ts`). */
 	public paso?: DatosPaso;
-	/** Un terreno: el efecto que le aplica a quien entra o termina su turno ahí (ver `entidades/peligros.ts`). */
+	/**
+	 * Un terreno: el efecto que le aplica a quien entra o termina su turno ahí (ver `entidades/peligros.ts`). Una feature: lo que le hace a quien cae
+	 * en ella (`DatosPeligroDeFeature`, ver `trampaDe` en `entidades/trampas.ts`).
+	 */
 	public peligro?: DatosPeligro | DatosPeligro[];
 	/** Un terreno: en qué terreno se convierte en invierno, y helado (ver `mapa/invierno.ts`, spec `specs/archivo/53-renovacion-del-mundo.md`). */
 	public enInvierno?: string;
 	public alHelarse?: string;
+	/** Un piso: en qué terreno queda al techarlo (ver `mapa/habitaciones.ts`, spec `specs/archivo/56-refugio-y-base.md`). */
+	public alTechar?: string;
+	/** Una feature: un lazo, y uno disparado, en qué queda al rearmarlo (ver `mapa/trampas.ts`, de la misma spec). */
+	public lazo?: DatosLazo;
+	public rearma?: string;
+	/** Una feature: cuántos turnos pierde quien cae en ella (ver `entidades/trampas.ts`). */
+	public atrapa?: number;
 	/** Una feature: vuelve a crecer (ver `mapa/rebrotes.ts`, spec `specs/archivo/53-renovacion-del-mundo.md`). */
 	public rebrota?: DatosRebrota;
 	/** Una feature: la etapa de un cultivo (ver `mapa/rebrotes.ts`, AGR-2 de `specs/archivo/55-agricultura-y-conservacion.md`). */
@@ -136,6 +146,8 @@ export default class Entidad {
 	public comercio?: DatosComercio;
 	/** Un actor: enseña recetas y skills (un maestro, ver `maestros.ts`). Dato de la definición. */
 	public maestro?: DatosMaestro;
+	/** Un actor: lo que lleva además si lo crea la fábrica de una locación (BTN-4 de `specs/archivo/57-niveles-del-mundo.md`; ver `mapa/locaciones/habitantes.ts`). Dato de la definición. */
+	public botin?: { tabla: string, cuantos: number };
 	/** Un actor: lo que dice al saludar; sin el campo, no habla. Dato de la definición. */
 	public saludos?: readonly string[];
 	/**

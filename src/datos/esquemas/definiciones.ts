@@ -3,7 +3,7 @@ import { Tipo } from '../../entidades/Tipos';
 import { FLAGS } from '../../types/types';
 import {
 	esquemaArma, esquemaArmadura, esquemaArrojadizo, esquemaCalor, esquemaCama, esquemaCerradura, esquemaCombate, esquemaComercio, esquemaContenedor, esquemaCrece, esquemaCualidades, esquemaDesarmar, esquemaIA, esquemaInflamable, esquemaInventario, esquemaLuzFeature, esquemaMontura,
-	esquemaLectura, esquemaLuzItem, esquemaMaestro, esquemaPergamino, esquemaMecanismo, esquemaMovimiento, esquemaNombre, esquemaPaso, esquemaPeligros, esquemaRebrota, esquemaRecoleccion, esquemaRecolecciones, esquemaRender, esquemaRomper, esquemaSantuario, esquemaSemilla, esquemaStats, esquemaTranca, esquemaUso,
+	esquemaLazo, esquemaLectura, esquemaLuzItem, esquemaMaestro, esquemaPergamino, esquemaMecanismo, esquemaMovimiento, esquemaNombre, esquemaPaso, esquemaPeligroDeFeature, esquemaPeligros, esquemaRebrota, esquemaRecoleccion, esquemaRecolecciones, esquemaRender, esquemaRomper, esquemaSantuario, esquemaSemilla, esquemaStats, esquemaTranca, esquemaUso,
 	esquemaVision
 } from './componentes';
 import { z } from './zod';
@@ -124,6 +124,8 @@ export const esquemaTerreno = z.strictObject({
 	enInvierno: esquemaId.optional(),
 	/** El terreno con que se ve y se comporta con la media del día bajo `UMBRAL_DE_HIELO` (RNI-1): el agua, el hielo. */
 	alHelarse: esquemaId.optional(),
+	/** Un piso: el terreno con el flag `TECHADO` en que queda al techarlo (TCH-1 de `specs/archivo/56-refugio-y-base.md`). Sin el campo, no se techa. */
+	alTechar: esquemaId.optional(),
 }).superRefine((terreno, contexto) => {
 	if (terreno.aguaSalada && terreno.aguaSucia !== undefined) {
 		contexto.addIssue({ code: 'custom', path: ['aguaSucia'], message: 'el agua salada no se bebe: no puede tener aguaSucia' });
@@ -170,7 +172,18 @@ export const esquemaFeature = z.strictObject({
 	rebrota: esquemaRebrota.optional(),
 	/** La etapa de un cultivo que todavía crece (AGR-2 de `specs/archivo/55-agricultura-y-conservacion.md`): en qué se convierte y qué lo mata. */
 	crece: esquemaCrece.optional(),
+	/** Un lazo (TRP-1 de `specs/archivo/56-refugio-y-base.md`): atrapa solo a los animales de su chunk. */
+	lazo: esquemaLazo.optional(),
+	/** Un lazo disparado: la feature en que queda al rearmarlo (TRP-1). */
+	rearma: esquemaId.optional(),
+	/** Una trampa (TRP-3): lo que le hace a quien entra. */
+	peligro: esquemaPeligroDeFeature.optional(),
+	/** Cuántos turnos pierde quien cae en la trampa (TRP-3). Pide `peligro`. */
+	atrapa: z.number().int().min(1).optional(),
 }).superRefine((feature, contexto) => {
+	if (feature.atrapa !== undefined && !feature.peligro) {
+		contexto.addIssue({ code: 'custom', path: ['atrapa'], message: 'pide peligro: solo una trampa atrapa' });
+	}
 	if (feature.rebrota && feature.crece) {
 		contexto.addIssue({ code: 'custom', path: ['crece'], message: 'una feature rebrota o crece, no las dos: cada una cuenta los días desde que apareció' });
 	}
@@ -226,7 +239,15 @@ export const esquemaActor = z.strictObject({
 	saludos: z.array(z.string().min(1)).min(1).optional(),
 	/** Se monta (spec `specs/archivo/43-monturas-y-carros.md`, MOND-2): el caballo, la mula. */
 	montura: esquemaMontura.optional(),
+	/**
+	 * Lo que lleva, además de lo de `inventarioComp.inicial`, cuando lo crea la fábrica de una locación: `cuantos` sorteos en esa tabla de
+	 * `botin.json`, con el nivel de la locación (BTN-4 de `specs/archivo/57-niveles-del-mundo.md`). Pide `inventarioComp`.
+	 */
+	botin: z.strictObject({ tabla: esquemaId, cuantos: z.number().int().min(1) }).optional(),
 }).superRefine((actor, contexto) => {
+	if (actor.botin && !actor.inventarioComp) {
+		contexto.addIssue({ code: 'custom', path: ['botin'], message: 'falta inventarioComp: no tiene dónde llevarlo' });
+	}
 	if ((actor.comercio || actor.maestro) && !actor.inventarioComp) {
 		contexto.addIssue({ code: 'custom', path: [actor.comercio ? 'comercio' : 'maestro'], message: 'falta inventarioComp: cobra y paga con las monedas que lleva' });
 	}

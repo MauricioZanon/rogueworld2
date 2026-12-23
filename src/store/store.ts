@@ -306,7 +306,11 @@ export type NombreConDescripcion = { nombre: string; descripcion: string };
  * Dónde está el jugador: el bioma de la zona o `Underground` (BIOI-1 de `specs/archivo/29-biomas.md`) y, si está en una, la locación
  * (LOCI-2 de `specs/archivo/30-locaciones-procedurales.md`).
  */
-export type ZonaMostrada = NombreConDescripcion & { lugar?: NombreConDescripcion };
+export type ZonaMostrada = NombreConDescripcion & {
+	lugar?: NombreConDescripcion,
+	/** El peligro del nivel del mundo ahí (NVU-1 de `specs/archivo/57-niveles-del-mundo.md`): `Danger: low`. */
+	peligro: TextoConTitulo,
+};
 /**
  * La fecha, el tiempo y el abrigo del jugador como los muestra el sidebar (`climaParaElSidebar`, CLII-1 de
  * `specs/archivo/31-clima-y-temperatura.md`): `Spring, day 15`, `Weather: Rain, 8 °C` y `Warmth: Cold (feels 2 °C)`, con sus `title`.
@@ -316,6 +320,9 @@ export type ClimaMostrado = {
 	fecha: string;
 	tiempo: string;
 	tituloTiempo: string;
+	/** `Warm room`, en una habitación cerrada con un fuego (REFI-1 de `specs/archivo/56-refugio-y-base.md`). */
+	habitacion?: string;
+	tituloHabitacion?: string;
 	abrigo?: string;
 	tituloAbrigo?: string;
 	nivel?: number;

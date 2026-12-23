@@ -11,6 +11,7 @@ import { COSTO_SIGILOSO, RUIDO_DE_PASOS, andaSigiloso } from '../sigilo';
 import { RUIDO_DE_CASCOS, carroQueArrastra, haceRuidoDeCascos, motivoParaNoLlevar, multiplicadorDeMovimiento } from '../monturas';
 import { GASTO_POR_PASO, GASTO_POR_PASO_CORRIENDO, GASTO_POR_PASO_NADANDO, gastarStamina } from '../stamina';
 import { esPeligroso, seNada } from '../transitabilidad';
+import CaerEnTrampa from './CaerEnTrampa';
 import { arrastrarCarro } from './Montar';
 
 /**
@@ -66,6 +67,8 @@ export default (actor: Entidad, tileOrigen: Tile, tileDestino: Tile): boolean =>
 		Fuego.quemar(actor);
 	}
 	sufrirPeligro(actor);
+	// Quien no vio la trampa (los NPC que la ven no llegan hasta acá) o la pisa igual, cae (TRP-3 de `specs/archivo/56-refugio-y-base.md`).
+	CaerEnTrampa(actor, tileDestino);
 	return true;
 };
 

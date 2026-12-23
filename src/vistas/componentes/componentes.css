@@ -162,6 +162,14 @@
     flex: 1;
 }
 
+/* Los días sobrevividos: arriba de la lista, siempre a la vista. */
+.personaje-supervivencia {
+    flex: none;
+    margin-bottom: 0.5rem;
+    font-size: 0.9rem;
+    color: #cfc8a8;
+}
+
 /*
  * El equipo: las ranuras, las opciones de la elegida y la comparación del item resaltado, una debajo de la otra. Del
  * mismo tamaño siempre: si no entra, la ventana se desplaza.

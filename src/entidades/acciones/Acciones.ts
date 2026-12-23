@@ -27,11 +27,13 @@ import Lanzar, { TiradasDeHechizo } from './Lanzar';
 import Llenar from './Llenar';
 import Morir from './Morir';
 import { comprarMontura, desmontar, engancharCarro, montar, soltarCarro } from './Montar';
+import Rearmar from './Rearmar';
 import Recargar from './Recargar';
 import Recoger from './Recoger';
 import Reparar from './Reparar';
 import Sembrar from './Sembrar';
 import Soltar from './Soltar';
+import Trabar from './Trabar';
 import Usar from './Usar';
 
 /**
@@ -72,12 +74,14 @@ export default {
 	llenar: (actor: Entidad, frasco: Item | undefined, tile: Tile): boolean => Llenar(actor, frasco, tile),
 	montar: (actor: Entidad, tile: Tile): boolean => montar(actor, tile),
 	morir: Morir,
+	rearmar: (actor: Entidad, tile: Tile): boolean => Rearmar(actor, tile),
 	recargar: Recargar,
 	recoger: Recoger,
 	sembrar: (actor: Entidad, semilla: Item | undefined, tile: Tile): boolean => Sembrar(actor, semilla, tile),
 	soltar: Soltar,
 	soltarCarro: (actor: Entidad): boolean => soltarCarro(actor),
 	tomarLeccion: (alumno: Entidad, maestro: Entidad, skill: string): boolean => tomarLeccion(alumno, maestro, skill),
+	trabar: (actor: Entidad, tile: Tile): boolean => Trabar(actor, tile),
 	usar: Usar,
 	vender: (actor: Entidad, mercader: Entidad, item: Item, cantidad?: number): boolean => vender(actor, mercader, item, cantidad),
 };

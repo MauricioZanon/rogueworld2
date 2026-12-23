@@ -23,7 +23,7 @@ const EXCEPCIONES = new Set([
 ]);
 
 /** Las formas de las habitaciones del dungeon no tienen nombre visible. */
-const SIN_NOMBRE = ['habitaciones.json'];
+const SIN_NOMBRE = ['habitaciones.json', 'encuentros.json', 'botin.json'];
 
 const DATOS = ARCHIVOS_DE_DATOS.filter(({ ruta }) => !SIN_NOMBRE.includes(ruta))
 	.flatMap(({ ruta, datos }) => (datos as Dato[]).flatMap((dato) => [dato, ...(dato.variantes ?? [])]).map((dato) => ({ ruta, dato })));
@@ -42,7 +42,8 @@ test('todo id | es el nombre visible en snake_case', () => {
 });
 
 // Hervir el agua da el mismo frasco que se compra: el nombre de la receta dice qué se hace (AGU-2 de `specs/archivo/55-agricultura-y-conservacion.md`).
-const RECETAS_CON_NOMBRE_PROPIO = ['boil_water'];
+// Techar da el piso techado, y se llama como lo que se construye (TCH-3 de `specs/archivo/56-refugio-y-base.md`).
+const RECETAS_CON_NOMBRE_PROPIO = ['boil_water', 'roof'];
 
 test('el id de una receta | es el de lo que da, o su plural', () => {
 	const distintos = DATOS

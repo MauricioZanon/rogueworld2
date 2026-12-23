@@ -11,6 +11,7 @@ import { alcanzablesDesde, cortesPosibles, DISTANCIA_LIBRE, distanciaALaSubida, 
 import { crearCueva, FABRICAS } from '../../src/mapa/locaciones/fabricas';
 import { construirRegion, Locacion, locacionDeLaRegion, usarVariantes } from '../../src/mapa/locaciones/locaciones';
 import { NombreDeFabrica } from '../../src/mapa/locaciones/nombresDeFabricas';
+import { encuentro } from '../../src/mapa/locaciones/encuentros';
 import { RegistroDeLocaciones } from '../../src/mapa/locaciones/RegistroDeLocaciones';
 import { Direcciones } from '../../src/mapa/Direcciones';
 import Mapa from '../../src/mapa/Mapa';
@@ -396,12 +397,13 @@ function huella(lineas: string[]): string {
 /**
  * Las huellas de antes de las variantes, con las semillas `antes0` a `antes9`: si cambian a propósito (otro dato, otra fábrica), se vuelven a
  * tomar. Algunas cambiaron con los sauces de los lagos y las amapolas de la pradera de alrededor (DLR-4 de `specs/archivo/50-partes-del-cuerpo.md`), y
- * después con la sal de la mina, la cebolla silvestre y el agua salada (`specs/archivo/55-agricultura-y-conservacion.md`).
+ * después con la sal de la mina, la cebolla silvestre y el agua salada (`specs/archivo/55-agricultura-y-conservacion.md`). Las de la mina, con las
+ * tablas de botín (`specs/archivo/57-niveles-del-mundo.md`): cambian el botín de su cámara y la sal, que se sortea después.
  */
 const HUELLAS_DE_ANTES = {
 	abandoned_mine: [
-		'ad4c5dca5a1d6646', 'f6e98fc555d535eb', 'bed055b9666c0d25', '4ef093d395edfa3a', '95de2d94ed50df74',
-		'07e4fb7e4033b21b', '83acb5d43a68b46a', 'f778168722cd697b', '1fe31922e2a308ec', '5ff0f7e029a43aa5',
+		'2cb86b53a2dc550a', 'f414fd0a6f98af74', 'ebbc142e8249624b', '8b0041c460f45cfd', 'f949c619448fde08',
+		'93bbea1b157f171e', 'acb4a0f2706b1a51', '61333a3d6838bf08', '341cc94891d24ef5', 'f5bd815a71ae3fee',
 	],
 	graveyard: [
 		'3b9bb98361afe381', 'd344c8baab8ae73c', 'c840c98860530e37', '138be751dbbaa034', '19b3ea8e4867fc85',
@@ -471,7 +473,9 @@ describe.each(RegistroDeLocaciones.todos().flatMap((tipo) => (tipo.variantes ?? 
 
 		expect(pisosAlcanzados(estructura)).toBeGreaterThanOrEqual(PARTE_LIBRE * estructura.pisos.length);
 		barreras(estructura).forEach((tile) => expect(distanciaALaSubida(estructura, tile)).toBeGreaterThan(DISTANCIA_LIBRE));
-		const extra = (variante.habitantes?.extra ?? []).reduce((total, { cantidad, porNivel = 0 }) => total + cantidad + (porNivel * (nivel - 1)), 0);
+		const extra = (variante.habitantes?.extra ?? []).reduce((total, { encuentro: faccion, cantidad, porNivel = 0 }) => (
+			total + ((cantidad + (porNivel * (nivel - 1))) * (faccion === undefined ? 1 : encuentro(faccion, nivel).length))
+		), 0);
 		expect(actores()).toHaveLength(deLaFabrica + extra);
 		actores().forEach((actor) => {
 			const tile = Mapa.obtenerTile(actor.posicion);

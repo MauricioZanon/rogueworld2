@@ -63,7 +63,8 @@ export type PartidaGuardada = {
 	fauna?: ChunkPoblado[],
 	/**
 	 * Las regiones cuya locación ya se construyó, si hay alguna (LOCG-5 de `specs/archivo/30-locaciones-procedurales.md`), y con qué variante (VAR-4
-	 * de `specs/archivo/47-variantes-de-locaciones.md`): sin el campo, se construyó antes de que hubiera variantes.
+	 * de `specs/archivo/47-variantes-de-locaciones.md`): sin el campo, se construyó antes de que hubiera variantes. Y con qué nivel (NVM-2 de
+	 * `specs/archivo/57-niveles-del-mundo.md`).
 	 */
 	locaciones?: RegionesConstruidas.RegionConstruida[],
 };
@@ -115,8 +116,8 @@ const esquemaPartida = z.object({
 		acumulado: z.number().min(0),
 		fuegos: z.array(z.object({ posicion: z.object({ x: entero, y: entero, z: entero }), restante: z.number() })),
 	}).optional(),
-	fauna: z.array(z.object({ cx: entero, cy: entero, cz: entero, criaEn: z.number().optional() })).optional(),
-	locaciones: z.array(z.object({ rx: entero, ry: entero, variante: z.string().nullable().optional() })).optional(),
+	fauna: z.array(z.object({ cx: entero, cy: entero, cz: entero, pobladoEn: z.number().optional(), criaEn: z.number().optional() })).optional(),
+	locaciones: z.array(z.object({ rx: entero, ry: entero, variante: z.string().nullable().optional(), nivel: entero.optional() })).optional(),
 });
 
 /** La partida en curso como datos planos, listos para `JSON.stringify` (EST-1). */
@@ -253,9 +254,9 @@ export function restaurarPartida(datos: unknown): Actor {
 		// Después de los chunks: las features de los fuegos ya están en sus tiles.
 		if (partida.fuego) Fuego.restaurar(partida.fuego);
 		// Antes de cualquier revisión de la cercanía: los chunks que ya tenían fauna no se vuelven a poblar.
-		partida.fauna?.forEach((chunk) => RegistroDeFauna.marcar(chunk, chunk.criaEn));
+		partida.fauna?.forEach((chunk) => RegistroDeFauna.marcar(chunk, chunk.pobladoEn, chunk.criaEn));
 		// Lo mismo con las locaciones: lo que construyeron está en los chunks.
-		partida.locaciones?.forEach((region) => RegionesConstruidas.marcar(region, region.variante));
+		partida.locaciones?.forEach((region) => RegionesConstruidas.marcar(region, region.variante, region.nivel));
 		const cerca = chunkDelJugador(partida.actores);
 		const actores = partida.actores.map((datosActor) => ubicarActor(datosActor, cerca));
 		const jugador = actores.find((actor) => actor.flags.has('JUGADOR'));

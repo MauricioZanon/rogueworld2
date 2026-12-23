@@ -17,6 +17,8 @@ import { NivelDeSospecha, nivelDeSospecha } from '../../../entidades/sigilo';
 import { estaAgitado } from '../../../entidades/stamina';
 import { peligrosPara, puedePisar } from '../../../entidades/transitabilidad';
 import { Stats } from '../../../entidades/stats/stats';
+import { trampaDe } from '../../../entidades/trampas';
+import { estaTechado } from '../../../mapa/habitaciones';
 import Mapa from '../../../mapa/Mapa';
 import { PosicionLocal } from '../../../mapa/Posicion';
 import { estacionEnQueVuelveACrecer, msHastaRebrotar } from '../../../mapa/rebrotes';
@@ -72,11 +74,15 @@ export function describirTile(tile: Tile, vision: VisionComp, jugador?: Entidad)
 			lineas.push(`It teaches ${ tile.feature.santuario.hechizos.map((id) => textoDelHechizoQueEnsena(id, jugador ?? null)).join(', ') }.`);
 		}
 		lineas.push(...cuandoVuelveADar(tile), ...describirCultivo(tile));
+		// Lo que haría caer en una trampa (TRP-3 de `specs/archivo/56-refugio-y-base.md`): `The pit is full of sharpened stakes.`
+		const trampa = trampaDe(tile);
+		if (trampa) lineas.push(trampa.aviso);
 	}
 	// El terreno efectivo: el pasto nevado se describe como nieve (RNI-3 de `specs/archivo/53-renovacion-del-mundo.md`).
 	const terreno = tile.terrenoEfectivo;
 	if (terreno) {
-		lineas.push(nombre(terreno));
+		// `Wooden floor, under a roof` (REFI-1 de `specs/archivo/56-refugio-y-base.md`); bajo tierra no hace falta decirlo.
+		lineas.push(`${ nombre(terreno) }${ tile.posicion.cz === 0 && estaTechado(tile) ? ', under a roof' : '' }`);
 		// Si el jugador no lo puede pisar y qué le haría (TRAU-2 de `specs/archivo/36-transitabilidad-por-actor.md`): `You can't swim.`, `You'll get soaked.`
 		// También si está parado en él: el hielo se derritió debajo de él.
 		if (jugador && terreno.paso && !puedePisar(jugador, terreno)) lineas.push(terreno.paso.motivo);

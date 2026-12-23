@@ -1,3 +1,7 @@
+import { aceptaNivel } from '../../src/datos/esquemas/niveles';
+import Definiciones from '../../src/entidades/Definiciones';
+import { RegistroDeBiomas } from '../../src/mapa/biomas/RegistroDeBiomas';
+import { RegistroDeEncuentros } from '../../src/mapa/locaciones/RegistroDeEncuentros';
 import { IdEntidad } from '../../src/types/types';
 import { crearArena, Pelea, ResumenDeSimulacion } from './arena';
 import { Politica } from './BotAI';
@@ -11,24 +15,32 @@ import { Politica } from './BotAI';
 export const PELEAS_DE_LAS_CURVAS = 100;
 export const TOLERANCIA_DE_LAS_CURVAS = 0.1;
 
-/**
- * Los enemigos de cada nivel del mundo, hasta que existan los encuentros (`encuentros.json`, 57): una lista fija con lo que hay hoy. El
- * primero es el típico del nivel.
- */
-export const ENEMIGOS_POR_NIVEL: Readonly<Record<number, readonly IdEntidad[]>> = {
-	1: ['goblin', 'skeleton', 'zombie', 'giant_rat', 'giant_spider', 'wolf', 'goblin_archer'],
-	2: ['bandit', 'bandit_archer', 'boar', 'goblin_shaman'],
-	3: ['bear'],
-	4: ['necromancer'],
-	5: [],
-	6: [],
-	7: [],
-	8: [],
-};
+/** El enemigo con que se miden las curvas de cada nivel del mundo; los que faltan llegan con 60 y 61. */
+const ENEMIGO_TIPICO: Readonly<Record<number, IdEntidad>> = { 1: 'goblin', 2: 'bandit', 3: 'bear', 4: 'necromancer' };
 
 /** El enemigo típico de un nivel, o `null` si todavía no hay (60, 61). */
 export function enemigoTipico(nivel: number): IdEntidad | null {
-	return ENEMIGOS_POR_NIVEL[nivel]?.[0] ?? null;
+	return ENEMIGO_TIPICO[nivel] ?? null;
+}
+
+/**
+ * Los enemigos que se encuentran en un nivel del mundo, sin repetir: el típico, los de los grupos de `encuentros.json` que lo aceptan y la
+ * fauna de los biomas que pelea y lo acepta.
+ */
+export function enemigosDelNivel(nivel: number): IdEntidad[] {
+	const deLosGrupos = RegistroDeEncuentros.todos()
+		.filter(({ niveles }) => aceptaNivel(niveles, nivel))
+		.flatMap(({ jefe, miembros }) => [...(jefe === undefined ? [] : [jefe]), ...miembros.map(({ id }) => id)]);
+	const fauna = RegistroDeBiomas.todos()
+		.flatMap((bioma) => bioma.fauna?.especies ?? [])
+		.filter(({ id, niveles }) => aceptaNivel(niveles, nivel) && pelea(id));
+	const tipico = enemigoTipico(nivel);
+	return [...new Set([...(tipico ? [tipico] : []), ...deLosGrupos, ...fauna.map(({ id }) => id)])] as IdEntidad[];
+}
+
+/** Si un animal ataca, aunque sea cuando lo provocan: los que huyen de todos no son enemigos. */
+function pelea(id: string): boolean {
+	return Definiciones.obtener(id).aiComp.distanciaDeHuida === undefined;
 }
 
 /** El jefe de cada nivel: hasta las criaturas (61), ninguno. */

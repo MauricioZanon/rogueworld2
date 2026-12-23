@@ -1,17 +1,18 @@
-import { EspecieDelBioma } from '../../datos/esquemas/biomas';
+import { aceptaNivel } from '../../datos/esquemas/niveles';
 import Definiciones from '../../entidades/Definiciones';
 import EntidadFactory from '../../entidades/EntidadFactory';
-import { Facciones } from '../../entidades/Facciones';
 import { esPeligroso } from '../../entidades/transitabilidad';
 import { IdEntidad } from '../../types/types';
 import type Entidad from '../../entidades/Entidad';
 import { EventManager } from '../../utils/event-manager/eventManager';
+import { cantidadAlAzar, porPeso } from '../../utils/porPeso';
 import RNG from '../../utils/RNG/RNG';
 import { estacionEn } from '../../utils/tiempo/calendario';
 import { Tiempo } from '../../utils/tiempo/Tiempo';
 import { biomaDelChunk } from '../biomas/biomas';
 import { TAMAÑO_CHUNK } from '../Chunk';
 import Mapa from '../Mapa';
+import { distanciaAlInicio, nivelDelMundo } from '../nivelDelMundo';
 import { ChunkPos, obtenerGlobal, obtenerLocal, PosicionLocal, toString } from '../Posicion';
 import { RegistroDeFauna } from '../registroDeFauna';
 
@@ -32,13 +33,8 @@ export const DIAS_DE_CRIA = 10;
 /** Cuántos tiles, como mucho, se aparta del centro del grupo el lugar donde aparece una cría. */
 const DISPERSION_DE_LA_CRIA = 3;
 const MS_POR_DIA = 24 * 3_600_000;
-/** A cuántos chunks del chunk 0,0 (Chebyshev) empieza a haber especies hostiles al jugador: fuera de la zona activa del principio. */
-export const DISTANCIA_DE_DEPREDADORES = 3;
-
-/** Si los de esa especie son hostiles al jugador por su facción (los depredadores). */
-export function esHostilAlJugador(id: string): boolean {
-	return Facciones.relacion(Definiciones.obtener(id).faccion, 'player') === 'hostil';
-}
+/** Cuántos más tiene un grupo de depredadores de un chunk que se puebla en invierno (AMS-1 de `specs/archivo/58-amenaza-creciente.md`). */
+export const EXTRA_DE_DEPREDADORES_EN_INVIERNO = 1;
 
 /** El grupo de un chunk: qué especie, cuántos y alrededor de qué tile. */
 export type GrupoDeFauna = { id: IdEntidad; cantidad: number; centro: PosicionLocal };
@@ -51,40 +47,33 @@ function tirada({ cx, cy, cz }: ChunkPos, cual: Tirada): number {
 }
 
 /**
- * El grupo de animales del chunk (FAUM-1, BIOF-1), o `null`: con la chance de su bioma, una de sus especies por su peso
- * (las hostiles al jugador, solo a `DISTANCIA_DE_DEPREDADORES` chunks o más del 0,0), una cantidad en su rango y un
- * centro. El chunk del inicio, los del subsuelo y los de un bioma sin fauna no tienen. No consume el `RNG`.
+ * El grupo de animales del chunk (FAUM-1, BIOF-1) si se puebla en esa fecha, o `null`: con la chance de su bioma, una de sus especies por su peso
+ * (entre las que aceptan el nivel del mundo del chunk en esa fecha y están a su `distanciaMinima` del inicio o más: NVA-1 y NVA-2 de
+ * `specs/archivo/57-niveles-del-mundo.md`), una cantidad en su rango y un centro. Si la fecha es de invierno, los
+ * depredadores son `EXTRA_DE_DEPREDADORES_EN_INVIERNO` más (AMS-1 de `specs/archivo/58-amenaza-creciente.md`). El grupo de un chunk ya poblado
+ * es el de su `pobladoEn` (AME-2). El chunk del inicio, los del subsuelo y los de un bioma sin fauna no tienen. No consume el `RNG`.
  */
-export function grupoDelChunk(chunk: ChunkPos): GrupoDeFauna | null {
+export function grupoDelChunk(chunk: ChunkPos, fecha = Tiempo.obtenerTranscurrido()): GrupoDeFauna | null {
 	const { cx, cy, cz } = chunk;
 	if (cz !== 0 || (cx === 0 && cy === 0)) return null;
 	const { fauna } = biomaDelChunk(chunk);
 	if (!fauna || tirada(chunk, Tirada.GRUPO) >= fauna.chance) return null;
-	const lejos = Math.max(Math.abs(cx), Math.abs(cy)) >= DISTANCIA_DE_DEPREDADORES;
-	const especies = fauna.especies.filter((especie) => lejos || !esHostilAlJugador(especie.id));
+	const nivel = nivelDelMundo(chunk, fecha);
+	const distancia = distanciaAlInicio(chunk);
+	const especies = fauna.especies.filter(({ niveles, distanciaMinima = 0 }) => aceptaNivel(niveles, nivel) && distancia >= distanciaMinima);
 	if (especies.length === 0) return null;
 	const especie = porPeso(especies, tirada(chunk, Tirada.ESPECIE));
-	const { min, max } = typeof especie.cantidad === 'number' ? { min: especie.cantidad, max: especie.cantidad } : especie.cantidad;
+	const id = especie.id as IdEntidad;
+	const extra = estacionEn(fecha) === 'invierno' && Definiciones.obtener(id).faccion === 'predators' ? EXTRA_DE_DEPREDADORES_EN_INVIERNO : 0;
 	return {
-		id: especie.id as IdEntidad,
-		cantidad: min + Math.floor(tirada(chunk, Tirada.CANTIDAD) * ((max - min) + 1)),
+		id,
+		cantidad: cantidadAlAzar(especie.cantidad, () => tirada(chunk, Tirada.CANTIDAD)) + extra,
 		centro: {
 			cx, cy, cz,
 			tx: Math.floor(tirada(chunk, Tirada.CENTRO_X) * TAMAÑO_CHUNK),
 			ty: Math.floor(tirada(chunk, Tirada.CENTRO_Y) * TAMAÑO_CHUNK),
 		},
 	};
-}
-
-/** La especie que le toca a `valor` (entre 0 y 1) según los pesos. */
-function porPeso(especies: readonly EspecieDelBioma[], valor: number): EspecieDelBioma {
-	const total = especies.reduce((suma, especie) => suma + especie.peso, 0);
-	let acumulado = 0;
-	for (const especie of especies) {
-		acumulado += especie.peso / total;
-		if (valor < acumulado) return especie;
-	}
-	return especies[especies.length - 1];
 }
 
 /**
@@ -101,8 +90,9 @@ export function poblar(chunks: readonly ChunkPos[]): void {
 			criar(chunk, vivos);
 			continue;
 		}
-		RegistroDeFauna.marcar(chunk, Tiempo.obtenerTranscurrido());
-		const grupo = grupoDelChunk(chunk);
+		const ahora = Tiempo.obtenerTranscurrido();
+		RegistroDeFauna.marcar(chunk, ahora, ahora);
+		const grupo = grupoDelChunk(chunk, ahora);
 		if (!grupo) continue;
 		for (let i = 0; i < grupo.cantidad; i++) {
 			if (!ponerAnimal(grupo, chunk, grupo.centro)) break;
@@ -145,7 +135,7 @@ export function periodoDeCria(desde: number): number {
 /**
  * La cría de un chunk ya poblado (RNF-3, RNF-4): por cada período de cría desde la última (`RegistroDeFauna.criaEn`), si de la especie de
  * su grupo quedan vivos 2 o más con ese origen, y menos que los del grupo, aparece uno más cerca del centro del grupo. Con 0 o 1, no
- * aparece nunca más. Anota la fecha del último período. `vivos` es `contarVivos`, que actualiza. Sin el `RNG`: el lugar sale de
+ * aparece nunca más. El grupo es el de la fecha en que se pobló (AME-2 de `specs/archivo/58-amenaza-creciente.md`). Anota la fecha del último período. `vivos` es `contarVivos`, que actualiza. Sin el `RNG`: el lugar sale de
  * `getAleatorioDePosicion` con la fecha.
  */
 export function criar(chunk: ChunkPos, vivos: Map<string, number> = contarVivos(), ahora = Tiempo.obtenerTranscurrido()): void {
@@ -155,7 +145,7 @@ export function criar(chunk: ChunkPos, vivos: Map<string, number> = contarVivos(
 		RegistroDeFauna.fijarCria(chunk, ahora);
 		return;
 	}
-	const grupo = grupoDelChunk(chunk);
+	const grupo = grupoDelChunk(chunk, RegistroDeFauna.pobladoEn(chunk));
 	if (!grupo) {
 		RegistroDeFauna.fijarCria(chunk, ahora);
 		return;

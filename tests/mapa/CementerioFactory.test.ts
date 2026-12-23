@@ -9,7 +9,7 @@ import { EventManager } from '../../src/utils/event-manager/eventManager';
 import RNG from '../../src/utils/RNG/RNG';
 
 const ENTRADA: PosicionLocal = { cx: 0, cy: 0, cz: 0, tx: 12, ty: 12 };
-const PREFERENCIAS = { celdasCripta: { minimo: 16, maximo: 24 }, cantidadZombis: 6, chanceEsqueletoEnNicho: 0.3 };
+const PREFERENCIAS = { celdasCripta: { minimo: 16, maximo: 24 }, gruposErrantes: 6, chanceDeGuardianEnNicho: 0.3 };
 const SEMILLAS = Array.from({ length: 20 }, (_, i) => `cementerio${ i }`);
 const { x: X, y: Y } = obtenerGlobal(ENTRADA);
 

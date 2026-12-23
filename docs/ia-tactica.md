@@ -51,7 +51,7 @@ Un actor con `emboscada` se crea **oculto** (`aiComp.oculto`), solo para el juga
 
 ## Horario (`horario.ts`)
 
-Fuera de su hora, en `idle` y en la superficie, el actor va al refugio más cercano a `RADIO_DE_REFUGIO` (15) tiles o menos y espera ahí (`refugiarse`). Un refugio es un tile con el flag `TECHADO` (`wooden_floor` y `brick_floor`) o sin luz natural. Si no llega a ninguno, se queda quieto. Bajo tierra siempre es su hora. Si ve a un enemigo, pelea igual.
+Fuera de su hora, en `idle` y en la superficie, el actor va al refugio más cercano a `RADIO_DE_REFUGIO` (15) tiles o menos y espera ahí (`refugiarse`). Un refugio es un tile con el flag `TECHADO` (`wooden_floor`, `brick_floor` y lo que techa el jugador) o sin luz natural. Si no llega a ninguno, se queda quieto. Bajo tierra siempre es su hora. Si ve a un enemigo, pelea igual.
 
 `quieto`, `deambular` y `randomWalk` llaman al empezar a `emboscar` y a `refugiarse`: un estado tranquilo nuevo tiene que hacer lo mismo.
 

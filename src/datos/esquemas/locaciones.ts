@@ -55,14 +55,17 @@ const esquemaHabitantes = z.strictObject({
 	/** Multiplica los enemigos que pone la fábrica, hacia arriba: 0, ninguno. Por defecto, 1. */
 	factor: z.number().min(0).optional(),
 	extra: z.array(z.strictObject({
-		id: esquemaId,
-		/** Cuántos, en una locación de nivel 1. */
+		/** Un actor. */
+		id: esquemaId.optional(),
+		/** O la facción de unos grupos de `encuentros.json` (NVF-3 de `specs/archivo/57-niveles-del-mundo.md`), del nivel de la locación. */
+		encuentro: esquemaId.optional(),
+		/** Cuántos actores o cuántos grupos, en una locación de nivel 1. */
 		cantidad: z.number().int().min(0),
 		/** Cuántos más por cada nivel después del primero. */
 		porNivel: z.number().int().min(0).optional(),
 		/** En cualquier piso (por defecto) o en el fondo de la locación. */
 		donde: z.enum(['cualquiera', 'fondo']).optional(),
-	})).min(1, { error: 'tiene que haber al menos uno (sin extra: ninguno)' }).optional(),
+	}).refine(({ id, encuentro }) => (id === undefined) !== (encuentro === undefined), { error: 'tiene que tener un id o un encuentro, uno solo' })).min(1, { error: 'tiene que haber al menos uno (sin extra: ninguno)' }).optional(),
 });
 
 /** Lo que una locación tiene de más sobre lo que construye su fábrica: el de una variante o, sin ella, el de su tipo. */
@@ -103,6 +106,10 @@ export const esquemaLocacion = z.strictObject({
 	/** Los biomas de la zona de su centro en que aparece. Sin `biomas`, en cualquiera. */
 	biomas: z.array(esquemaId).min(1, { error: 'tiene que haber al menos un bioma (sin biomas: en cualquiera)' }).optional(),
 	distancia: esquemaDistancia.optional(),
+	/** La facción de los enemigos que pone su fábrica (NVF-4 de `specs/archivo/57-niveles-del-mundo.md`). Sin el campo, no tiene enemigos. */
+	faccion: esquemaId.optional(),
+	/** La tabla de `botin.json` de sus contenedores (NVF-4). Sin el campo, `general`. */
+	botin: esquemaId.optional(),
 	/** Cómo se ve en el mapa del mundo (spec `specs/archivo/33-mapa-del-mundo.md`, MAPD-2). */
 	mapa: esquemaMapaDeLaLocacion,
 	/** Lo que tiene la locación normal, sin variante (VARD-0b): una variante lo reemplaza, no lo suma. */

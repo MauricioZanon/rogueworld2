@@ -20,6 +20,8 @@ import { NOMBRES_DE_STATS, describirStat, marcaDeCambio } from './describirStat'
 import { describirTrait } from './describirTrait';
 import { describirTrasfondo } from './describirTrasfondo';
 import { trasfondoDe } from '../../../entidades/trasfondos/trasfondos';
+import { nivelPorTiempo } from '../../../mapa/nivelDelMundo';
+import { diasSobrevividos, Tiempo } from '../../../utils/tiempo/Tiempo';
 
 /**
  * Los grupos de la pantalla del personaje, en orden (SKI-2; la raza, RAI-3 de `specs/archivo/26-razas.md`; los traits, TRI-3 de
@@ -82,6 +84,17 @@ export type LineaDelPersonaje = {
 	texto: string,
 	detalle: string[],
 };
+
+/**
+ * Lo de arriba de la pantalla del personaje (AMI-1 de `specs/archivo/58-amenaza-creciente.md`): los días sobrevividos y cuánto subió con el
+ * tiempo el peligro de lo que falta explorar.
+ */
+export function lineasDeSupervivencia(transcurrido = Tiempo.obtenerTranscurrido()): string[] {
+	return [
+		`Day ${ diasSobrevividos(transcurrido) } of your survival`,
+		`Unexplored lands grow more dangerous with time: +${ nivelPorTiempo(transcurrido) } danger.`,
+	];
+}
 
 /**
  * Lo que muestra la pantalla del personaje (SKI-2): la raza, si tiene, con lo que cambia (RAI-3 de `specs/archivo/26-razas.md`), sus traits,

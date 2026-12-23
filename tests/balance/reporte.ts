@@ -5,7 +5,7 @@ import { usarTiempo } from '../../src/mapa/meteorologia/meteorologia';
 import { usarLuzNatural } from '../../src/utils/FOV/luz';
 import { crearArena, ResumenDeSimulacion, simular } from './arena';
 import { Politica, POLITICAS } from './BotAI';
-import { Curva, CURVAS, describirCriterio, DOS_A_LA_VEZ, enemigoTipico, ENEMIGOS_POR_NIVEL, evaluar, Evaluacion, peleaDeLaCurva, TRES_A_LA_VEZ, UN_ENEMIGO_TIPICO } from './curvas';
+import { Curva, CURVAS, describirCriterio, DOS_A_LA_VEZ, enemigosDelNivel, enemigoTipico, evaluar, Evaluacion, peleaDeLaCurva, TRES_A_LA_VEZ, UN_ENEMIGO_TIPICO } from './curvas';
 import { escenario, ESCENARIOS, NOMBRES_DE_ESCENARIOS } from './escenarios';
 import { NIVELES_DEL_MUNDO, perfilDeNivel } from './perfiles';
 
@@ -75,12 +75,12 @@ function marcaDeCurva(curva: Curva, politica: Politica, resumen: ResumenDeSimula
 
 function seccionDelNivel(nivel: number, opciones: Opciones): string[] {
 	const lineas = [`## Level ${ nivel }`, '', perfilDeNivel(nivel).descripcion, ''];
-	const enemigos = (ENEMIGOS_POR_NIVEL[nivel] ?? []).filter((id) => !opciones.enemigo || id === opciones.enemigo);
+	const enemigos = enemigosDelNivel(nivel).filter((id) => !opciones.enemigo || id === opciones.enemigo);
 	const tipico = opciones.enemigo ?? enemigoTipico(nivel);
 
 	lineas.push('### One enemy', '');
 	if (!enemigos.length) {
-		lineas.push('No enemies of this level yet (57, 60, 61).', '');
+		lineas.push('No enemies of this level.', '');
 	} else {
 		lineas.push(ENCABEZADO, SEPARADOR);
 		enemigos.forEach((id) => POLITICAS.forEach((politica) => {
@@ -93,7 +93,7 @@ function seccionDelNivel(nivel: number, opciones: Opciones): string[] {
 
 	lineas.push('### Groups', '');
 	if (!tipico) {
-		lineas.push('No typical enemy of this level yet (57, 60, 61).', '');
+		lineas.push('No typical enemy of this level yet (60, 61).', '');
 	} else {
 		lineas.push(ENCABEZADO, SEPARADOR);
 		([[2, DOS_A_LA_VEZ], [3, TRES_A_LA_VEZ]] as const).forEach(([cuantos, curva]) => POLITICAS.forEach((politica) => {

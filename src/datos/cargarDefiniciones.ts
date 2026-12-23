@@ -9,7 +9,9 @@ import {
 import { esquemaAbstracta } from './esquemas/plantillas';
 import { z } from './esquemas/zod';
 import { cargarBiomas, TIPO_BIOMAS } from './cargarBiomas';
+import { cargarBotin, TIPO_BOTIN } from './cargarBotin';
 import { cargarCuerpos, TIPO_CUERPOS } from './cargarCuerpos';
+import { cargarEncuentros, nivelesSinGrupo, TIPO_ENCUENTROS } from './cargarEncuentros';
 import { cargarLocaciones, TIPO_LOCACIONES } from './cargarLocaciones';
 import { cargarEfectos, TIPO_EFECTOS } from './cargarEfectos';
 import { cargarHabitaciones, TIPO_HABITACIONES } from './cargarHabitaciones';
@@ -23,7 +25,9 @@ import { cargarPersonajes, TIPO_PERSONAJES } from './cargarPersonajes';
 import { cargarTraits, razasInvalidasDeLosTraits, rutaDelId, TIPO_TRAITS } from './cargarTraits';
 import { cargarTrasfondos, TIPO_TRASFONDOS } from './cargarTrasfondos';
 import { DatosBioma } from './esquemas/biomas';
+import { DatosTablaDeBotin } from './esquemas/botin';
 import { DatosCuerpo } from './esquemas/cuerpos';
+import { DatosEncuentro } from './esquemas/encuentros';
 import { DatosLocacion } from './esquemas/locaciones';
 import { DatosAlGolpear, DatosCondicion } from './esquemas/componentes';
 import { DatosEfecto } from './esquemas/efectos';
@@ -97,6 +101,10 @@ export type DefinicionesCargadas = {
 	habitaciones: DatosHabitacion[],
 	/** Los cuerpos de `cuerpos.json` (ver `cargarCuerpos`), en orden. */
 	cuerpos: DatosCuerpo[],
+	/** Los grupos de enemigos de `encuentros.json` (ver `cargarEncuentros`), en orden. */
+	encuentros: DatosEncuentro[],
+	/** Las tablas de `botin.json` (ver `cargarBotin`), en orden. */
+	botin: DatosTablaDeBotin[],
 };
 
 /**
@@ -128,6 +136,9 @@ export type DefinicionesCargadas = {
  *   `cargarHechizos`, con las skills, los efectos y los terrenos, y el `pergaminoComp.hechizo` de cada item tiene que ser uno de ellos.
  *   Ni las formas de las habitaciones (`habitaciones.json`): las valida `cargarHabitaciones`. Ni los cuerpos (`cuerpos.json`): los
  *   valida `cargarCuerpos`, el `cuerpo` de cada actor tiene que ser uno de ellos, y cada parte de `armaduraComp.cubre`, una del `humanoid`.
+ *   Ni los grupos de enemigos (`encuentros.json`): los valida `cargarEncuentros`, con las facciones y las definiciones, y tienen que alcanzar para
+ *   todos los niveles de las locaciones (`nivelesSinGrupo`). Ni las tablas de botín (`botin.json`): las valida `cargarBotin`, con las definiciones,
+ *   y el `botin.tabla` de cada actor tiene que ser una de ellas.
  * - Convierte `flags` en `Set`.
  * - Avisa una sola vez por cada estado de IA inexistente; esas entidades usan su estado `idle` en su lugar.
  */
@@ -170,14 +181,17 @@ export function cargarDefiniciones(archivos: ArchivoDeDatos[]): DefinicionesCarg
 	const esDeHechizos = ({ ruta }: ArchivoDeDatos): boolean => tipoDeRuta(ruta) === TIPO_HECHIZOS;
 	const esDeHabitaciones = ({ ruta }: ArchivoDeDatos): boolean => tipoDeRuta(ruta) === TIPO_HABITACIONES;
 	const esDeCuerpos = ({ ruta }: ArchivoDeDatos): boolean => tipoDeRuta(ruta) === TIPO_CUERPOS;
+	const esDeEncuentros = ({ ruta }: ArchivoDeDatos): boolean => tipoDeRuta(ruta) === TIPO_ENCUENTROS;
+	const esDeBotin = ({ ruta }: ArchivoDeDatos): boolean => tipoDeRuta(ruta) === TIPO_BOTIN;
 	const esDeDefiniciones = (archivo: ArchivoDeDatos): boolean => (
 		!esDeFacciones(archivo) && !esDeEfectos(archivo) && !esDeSkills(archivo) && !esDeNecesidades(archivo) && !esDeRecetas(archivo) && !esDeRazas(archivo) && !esDeTraits(archivo)
 		&& !esDeTrasfondos(archivo) && !esDePersonajes(archivo) && !esDeBiomas(archivo) && !esDeLocaciones(archivo) && !esDeHechizos(archivo) && !esDeHabitaciones(archivo) && !esDeCuerpos(archivo)
+		&& !esDeEncuentros(archivo) && !esDeBotin(archivo)
 	);
 	archivos.filter(esDeDefiniciones).forEach(({ ruta, datos }) => {
 		const nombre = tipoDeRuta(ruta);
 		if (!(nombre in TIPOS_DE_DATOS)) {
-			const esperados = [...Object.keys(TIPOS_DE_DATOS), TIPO_FACCIONES, TIPO_EFECTOS, TIPO_SKILLS, TIPO_NECESIDADES, TIPO_RECETAS, TIPO_RAZAS, TIPO_TRAITS, TIPO_TRASFONDOS, TIPO_PERSONAJES, TIPO_BIOMAS, TIPO_LOCACIONES, TIPO_HECHIZOS, TIPO_HABITACIONES, TIPO_CUERPOS].map((tipo) => `${ tipo }.json`).join(', ');
+			const esperados = [...Object.keys(TIPOS_DE_DATOS), TIPO_FACCIONES, TIPO_EFECTOS, TIPO_SKILLS, TIPO_NECESIDADES, TIPO_RECETAS, TIPO_RAZAS, TIPO_TRAITS, TIPO_TRASFONDOS, TIPO_PERSONAJES, TIPO_BIOMAS, TIPO_LOCACIONES, TIPO_HECHIZOS, TIPO_HABITACIONES, TIPO_CUERPOS, TIPO_ENCUENTROS, TIPO_BOTIN].map((tipo) => `${ tipo }.json`).join(', ');
 			errores.push(`${ ruta }: tipo de datos desconocido "${ nombre }" (se esperaba ${ esperados }, o un archivo en esa carpeta)`);
 			return;
 		}
@@ -258,12 +272,22 @@ export function cargarDefiniciones(archivos: ArchivoDeDatos[]): DefinicionesCarg
 	// Los biomas nombran terrenos, features y actores.
 	const { biomas, errores: erroresDeBiomas } = cargarBiomas(archivos.filter(esDeBiomas), new Map(validos.map(({ definicion }) => [definicion.id, definicion])));
 	errores.push(...erroresDeBiomas);
-	// Las locaciones nombran biomas, y sus variantes, terrenos, features, actores e items.
+	// Los grupos de enemigos nombran facciones y actores; las tablas de botín, items.
+	const { encuentros, errores: erroresDeEncuentros } = cargarEncuentros(archivos.filter(esDeEncuentros), {
+		facciones: new Set(facciones.map(({ id }) => id)),
+		definiciones: new Map(validos.map(({ definicion }) => [definicion.id, definicion])),
+	});
+	const { tablas, errores: erroresDeBotin } = cargarBotin(archivos.filter(esDeBotin), new Map(validos.map(({ definicion }) => [definicion.id, definicion])));
+	const idsDeTablas = new Set(tablas.map(({ id }) => id));
+	errores.push(...erroresDeEncuentros, ...erroresDeBotin, ...tablasInexistentes(validos, idsDeTablas));
+	// Las locaciones nombran biomas, facciones, tablas de botín y, en sus variantes, terrenos, features, actores e items.
 	const { locaciones, errores: erroresDeLocaciones } = cargarLocaciones(archivos.filter(esDeLocaciones), {
 		biomas: new Set(biomas.map(({ id }) => id)),
 		definiciones: new Map(validos.map(({ definicion }) => [definicion.id, definicion])),
+		facciones: new Set(facciones.map(({ id }) => id)),
+		tablas: idsDeTablas,
 	});
-	errores.push(...erroresDeLocaciones);
+	errores.push(...erroresDeLocaciones, ...nivelesSinGrupo(locaciones, encuentros));
 	// Los hechizos nombran escuelas (skills), efectos y terrenos; los pergaminos, hechizos.
 	const { hechizos, errores: erroresDeHechizos } = cargarHechizos(archivos.filter(esDeHechizos), {
 		definiciones: new Map(validos.map(({ definicion }) => [definicion.id, definicion])),
@@ -308,7 +332,17 @@ export function cargarDefiniciones(archivos: ArchivoDeDatos[]): DefinicionesCarg
 		hechizos,
 		habitaciones,
 		cuerpos,
+		encuentros,
+		botin: tablas,
 	};
+}
+
+/** La tabla del `botin` de cada actor (BTN-4 de `specs/archivo/57-niveles-del-mundo.md`) tiene que ser de `botin.json`. */
+function tablasInexistentes(validos: DefinicionUbicada[], tablas: Set<string>): string[] {
+	return validos.flatMap(({ definicion, ruta }) => {
+		if (definicion.tipo !== Tipo.ACTOR || !definicion.botin || tablas.has(definicion.botin.tabla)) return [];
+		return [`${ ruta }: ${ definicion.id }: botin.tabla: no existe la tabla: ${ definicion.botin.tabla }`];
+	});
 }
 
 /**
@@ -513,6 +547,9 @@ function efectosDelTerrenoInexistentes(validos: DefinicionUbicada[], efectos: Se
 		});
 	};
 	validos.forEach(({ definicion, ruta }) => {
+		if (definicion.tipo === Tipo.FEATURE && definicion.peligro && !efectos.has(definicion.peligro.efecto)) {
+			errores.push(`${ ruta }: ${ definicion.id }: peligro.efecto: no existe el efecto: ${ definicion.peligro.efecto }`);
+		}
 		if (definicion.tipo !== Tipo.TERRENO) return;
 		revisarCondiciones(ruta, definicion.id, 'paso.con', definicion.paso?.con);
 		const { peligro } = definicion;
@@ -672,6 +709,18 @@ function referenciasInvalidas(ubicados: DatoUbicado[], validos: DefinicionUbicad
 		if (definicion.tipo === Tipo.TERRENO || definicion.tipo === Tipo.FEATURE || definicion.tipo === Tipo.ITEM) {
 			errores.push(...recoleccionInvalida(definicion, ruta, validarReferencia));
 		}
+		if (definicion.tipo === Tipo.FEATURE) {
+			// TRP-1 de `specs/archivo/56-refugio-y-base.md`: el lazo atrapa a un actor que deja un cadáver, queda disparado y se rearma.
+			const presa = validarReferencia(definicion, ruta, 'lazo.presa', definicion.lazo?.presa, Tipo.ACTOR);
+			if (presa?.tipo === Tipo.ACTOR && !presa.cadaver) {
+				errores.push(`${ ruta }: ${ definicion.id }: lazo.presa: ${ presa.id } no deja un cadáver (le falta cadaver)`);
+			}
+			const disparado = validarReferencia(definicion, ruta, 'lazo.queda', definicion.lazo?.queda, Tipo.FEATURE);
+			if (disparado?.tipo === Tipo.FEATURE && !disparado.rearma) {
+				errores.push(`${ ruta }: ${ definicion.id }: lazo.queda: ${ disparado.id } no se rearma (le falta rearma)`);
+			}
+			validarReferencia(definicion, ruta, 'rearma', definicion.rearma, Tipo.FEATURE);
+		}
 		if (definicion.tipo === Tipo.FEATURE && definicion.mecanismo) {
 			// BARD-4 de `specs/archivo/20-cerraduras-y-barreras.md`.
 			definicion.mecanismo.alterna.forEach(({ de, a }, i) => {
@@ -696,6 +745,11 @@ function referenciasInvalidas(ubicados: DatoUbicado[], validos: DefinicionUbicad
 			errores.push(`${ ruta }: ${ definicion.id }: pisoEquivalente: ${ piso.id } no es un piso (le falta el flag PISO)`);
 		}
 		validarReferencia(definicion, ruta, 'abrir', definicion.abrir, Tipo.TERRENO);
+		// TEC-1 de `specs/archivo/56-refugio-y-base.md`: el piso techado.
+		const techado = validarReferencia(definicion, ruta, 'alTechar', definicion.alTechar, Tipo.TERRENO);
+		if (techado && !techado.flags?.includes('TECHADO')) {
+			errores.push(`${ ruta }: ${ definicion.id }: alTechar: ${ techado.id } no tiene techo (le falta el flag TECHADO)`);
+		}
 		validarReferencia(definicion, ruta, 'cerrar', definicion.cerrar, Tipo.TERRENO);
 		validarReferencia(definicion, ruta, 'inflamable.alQuemarse', definicion.inflamable?.alQuemarse, Tipo.TERRENO);
 		// RNI-1 de `specs/archivo/53-renovacion-del-mundo.md`: el invierno lo cambia por otro terreno.
@@ -745,6 +799,7 @@ function barrerasInvalidas(terreno: DefinicionTerreno, ruta: string, validarRefe
 		errores.push(`${ ruta }: ${ terreno.id }: cerrarConLlave: ${ conLlave.id } no tiene cerradura`);
 	}
 	validarReferencia(terreno, ruta, 'tranca.queda', terreno.tranca?.queda, Tipo.TERRENO);
+	validarReferencia(terreno, ruta, 'tranca.devuelve', terreno.tranca?.devuelve, Tipo.ITEM);
 	validarReferencia(terreno, ruta, 'romper.queda', terreno.romper?.queda, Tipo.TERRENO);
 	return errores;
 }

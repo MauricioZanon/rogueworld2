@@ -1,23 +1,23 @@
 # Especificación: refugio y base
 
-Punto 56 de la hoja de ruta (`hoja-de-ruta.md`). En CDDA el jugador termina armando un lugar donde vivir: un techo que lo protege de la lluvia, paredes que no se queman, una chimenea, puertas que se traban por dentro y trampas alrededor. Hoy se pueden levantar muros de madera, puertas, camas y muebles, pero:
+Punto 56 de la hoja de ruta (`../hoja-de-ruta.md`). En CDDA el jugador termina armando un lugar donde vivir: un techo que lo protege de la lluvia, paredes que no se queman, una chimenea, puertas que se traban por dentro y trampas alrededor. Hoy se pueden levantar muros de madera, puertas, camas y muebles, pero:
 
 - No hay **techos**: dormir dentro de una casa construida es dormir a la intemperie.
-- Los muros de madera **se queman** y los zombis **los rompen**.
+- Los muros de madera **se queman** y los zombis **los rompen**, así que cerrar la puerta no alcanza: entran por la pared.
 - Una puerta construida **no se traba**.
 - No hay **trampas**.
 
 Con esto la base protege del clima y de lo que aparece en la superficie (la amenaza, 58), y da comida sin estar (el lazo). No hay ataques a la base: lo que la amenaza son las apariciones y la fauna.
 
-Formato y flujo como en `archivo/mejoras-tecnicas.md`: requisitos con identificador, criterios de aceptación que se convierten en tests antes de implementar, diseño propuesto y fuera de alcance.
+Formato y flujo como en `mejoras-tecnicas.md`: requisitos con identificador, criterios de aceptación que se convierten en tests antes de implementar, diseño propuesto y fuera de alcance.
 
 | # | Especificación | Estado | Depende de |
 |---|---|---|---|
-| 1 | Techos | Pendiente | — |
-| 2 | Muros de piedra y chimenea | Pendiente | — |
-| 3 | Trabar las puertas | Pendiente | — |
-| 4 | Trampas | Pendiente | — |
-| 5 | Interfaz | Pendiente | 1 a 4 |
+| 1 | Techos | Hecha | — |
+| 2 | Muros de piedra y chimenea | Hecha | — |
+| 3 | Trabar las puertas | Hecha | — |
+| 4 | Trampas | Hecha | — |
+| 5 | Interfaz | Hecha | 1 a 4 |
 
 El lazo depende de la cría de la fauna (53): lo que atrapa sale de los animales de la zona.
 
@@ -33,7 +33,8 @@ El lazo depende de la cría de la fauna (53): lo que atrapa sale de los animales
   - La sensación térmica no tiene lo que enfría el tiempo (la lluvia, el viento de la tormenta) y suma `ABRIGO_BAJO_TECHO` (3 °C).
   - Se duerme sin la penalidad de la intemperie: hoy es `EFICACIA_AL_AIRE_LIBRE` en toda la superficie, y pasa a ser solo sin techo.
 - **Habitaciones cerradas**: un tile techado cuya **habitación** (los tiles techados y transitables conectados a él, sin pasar por una puerta abierta ni por un tile sin techo, hasta `TAMAÑO_MAXIMO_DE_HABITACION`, 64 tiles) está cerrada conserva el calor. El calor de las features con `calor` adentro llega a toda la habitación, no solo a su radio. Así una cabaña con chimenea es un refugio de invierno de verdad. Se calcula al leerla (con un caché que se borra cuando cambia un terreno del chunk), sin estado.
-- **Muros de piedra**: el muro de mampostería (`masonry_wall`, receta de construcción: 12 piedras y `MARTILLAR`, 2 h, sin skill) no es `inflamable` y no se puede **romper** (no tiene `romper`): solo se desarma con `CAVAR` 2. El muro de madera sigue igual: barato, rápido, se quema y se rompe.
+- **Muros de piedra**: el muro de mampostería (`masonry_wall`, receta de construcción: 12 piedras y `MARTILLAR`, 2 h, sin skill) no es `inflamable` y no se puede **romper** (no tiene `romper`): solo se desarma con `CAVAR` 2. El muro de madera sigue siendo barato y rápido, y se quema.
+- **Los zombis no rompen paredes de madera**: los no muertos (`ROMPE_PUERTAS`) rompen solo puertas, también las trabadas. El muro de madera y la empalizada aguantan sus golpes, así que el punto débil de una base es la puerta. El jugador los sigue rompiendo con la actividad `romper`, como hoy.
 - **La chimenea** (`fireplace`, feature de construcción: 20 piedras, junto a un muro): da calor (como el brasero) y luz, cocina como una fogata (`cerca`) y **no propaga el fuego** (la fogata tampoco lo propaga hoy; la chimenea se distingue porque no se apaga con la lluvia, aunque esté sin techo).
 - **Trabar las puertas**:
   - La tranca (`door_bar`, un item de carpintería: 2 troncos) traba una puerta cerrada desde el lado del jugador: la puerta pasa a la `barred_door_<lado>` que ya existe, del lado del jugador.
@@ -89,16 +90,19 @@ Archivos: `src/datos/terrenos.json`, `src/datos/recetas.json`, `src/datos/esquem
 
 ## 2. Muros de piedra y chimenea
 
-Archivos: `src/datos/terrenos.json`, `src/datos/features.json`, `src/datos/recetas.json`.
+Archivos: `src/datos/terrenos.json`, `src/datos/features.json`, `src/datos/recetas.json`, `src/datos/esquemas/componentes.ts`, `src/entidades/acciones/puertas.ts`, `src/entidades/acciones/GolpearPuerta.ts`.
 
 ### Requisitos
 
 - **MUR-1**: `masonry_wall` (opaco, intransitable, no `inflamable`, sin `romper`, `desarmar` con `CAVAR` 2 que devuelve 6 piedras) y su receta.
 - **MUR-2**: `fireplace` (feature: `calor` como el brasero, `luzComp`, sirve de `cerca` para las recetas de fogata, no se apaga con la lluvia) y su receta (20 piedras, `MARTILLAR`, 2 h; se construye al lado de un muro: `A fireplace needs a wall behind it.`).
+- **MUR-3**: `romper.aguantaGolpes` (booleano, opcional) en los datos del terreno: solo lo rompe la actividad del jugador. Lo tienen `wooden_wall` y `palisade`; las puertas, no. Con el campo, `comoAtravesar` no devuelve `romper` (el A* de los NPC no pasa por ahí) y `Acciones.golpearPuerta` devuelve `false`.
 
 ### Criterios de aceptación
 
-- Un zombi no rompe el muro de mampostería; el fuego no lo quema.
+- El fuego no quema el muro de mampostería, y ni el jugador ni un zombi lo rompen.
+- Un zombi no golpea un muro de madera ni una empalizada: con el jugador adentro de una cabaña de madera cerrada, va a la puerta y la rompe, aunque la pared le quede más cerca; si no hay puerta, no entra.
+- El jugador sigue pudiendo romper un muro de madera.
 - Se asa carne junto a la chimenea.
 
 ---

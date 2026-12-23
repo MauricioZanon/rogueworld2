@@ -169,6 +169,41 @@
 		}
 	},
 	{
+		"id": "fireplace",
+		"tipo": "FEATURE",
+		"nombreComp": {
+			"nombre": "fireplace"
+		},
+		"descripcion": "A stone hearth that burns whatever the weather. It heats a closed room.",
+		"renderComp": {
+			"simbolo": "⌂",
+			"colorSimbolo": "#ff9a4d"
+		},
+		"flags": [
+			"QUEMA"
+		],
+		"luzComp": {
+			"radio": 5
+		},
+		"calor": {
+			"grados": 12,
+			"radio": 2
+		},
+		"desarmar": {
+			"herramienta": {
+				"cualidad": "CAVAR",
+				"nivel": 1
+			},
+			"tiempo": 1200,
+			"da": [
+				{
+					"id": "stone",
+					"cantidad": 10
+				}
+			]
+		}
+	},
+	{
 		"id": "berry_bush",
 		"tipo": "FEATURE",
 		"nombreComp": {
@@ -1495,6 +1530,93 @@
 		"santuario": {
 			"hechizos": [
 				"blight"
+			]
+		}
+	},
+	{
+		"id": "snare",
+		"tipo": "FEATURE",
+		"nombreComp": {
+			"nombre": "snare"
+		},
+		"descripcion": "A loop of twisted fiber on a bent branch. Leave it where rabbits live and come back later.",
+		"renderComp": {
+			"simbolo": "δ",
+			"colorSimbolo": "#c9b26a"
+		},
+		"lazo": {
+			"presa": "rabbit",
+			"horas": 12,
+			"chance": 0.3,
+			"queda": "sprung_snare"
+		},
+		"desarmar": {
+			"tiempo": 30,
+			"da": [
+				{
+					"id": "plant_fiber"
+				},
+				{
+					"id": "branch"
+				}
+			]
+		}
+	},
+	{
+		"id": "sprung_snare",
+		"tipo": "FEATURE",
+		"nombreComp": {
+			"nombre": "sprung snare"
+		},
+		"descripcion": "A snare that has already gone off. It catches nothing until someone resets it.",
+		"renderComp": {
+			"simbolo": "δ",
+			"colorSimbolo": "#7d7560"
+		},
+		"rearma": "snare",
+		"desarmar": {
+			"tiempo": 30,
+			"da": [
+				{
+					"id": "plant_fiber"
+				},
+				{
+					"id": "branch"
+				}
+			]
+		}
+	},
+	{
+		"id": "spiked_pit",
+		"tipo": "FEATURE",
+		"nombreComp": {
+			"nombre": "spiked pit"
+		},
+		"descripcion": "A pit with sharpened stakes at the bottom, under a layer of leaves.",
+		"renderComp": {
+			"simbolo": "×",
+			"colorSimbolo": "#b5734a"
+		},
+		"peligro": {
+			"efecto": "bleeding",
+			"daño": {
+				"min": 2,
+				"max": 8
+			},
+			"aviso": "The pit is full of sharpened stakes."
+		},
+		"atrapa": 3,
+		"desarmar": {
+			"herramienta": {
+				"cualidad": "CAVAR",
+				"nivel": 1
+			},
+			"tiempo": 900,
+			"da": [
+				{
+					"id": "branch",
+					"cantidad": 2
+				}
 			]
 		}
 	}

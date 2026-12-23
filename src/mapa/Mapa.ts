@@ -1,5 +1,6 @@
 import { contenidoNatural, crearChunk } from './builder/ChunkFactory';
 import Chunk, { TAMAÑO_CHUNK } from './Chunk';
+import { avisarQueSeCargo, chunksCargados, marcarCambioDeTerreno } from './chunksCargados';
 import { ChunksDescargados } from './chunksDescargados';
 import { FuentesDeLuz } from './fuentesDeLuz';
 import { restaurarChunk, serializarChunk, terrenoGuardado } from './serializacionMapa';
@@ -25,7 +26,7 @@ export default class Mapa {
 	/** Cuántos chunks descarga, como mucho, cada llamada a `descargarLejanos`: para no trabar un frame. */
 	public static readonly CHUNKS_POR_DESCARGA = 4;
 
-	private static readonly mapas = new Map<string, Chunk>();
+	private static readonly mapas = chunksCargados;
 	/**
 	 * Los actores que estaban en los tiles de un chunk al descargarlo (los dormidos, que no se mueven), por su clave: vuelven a
 	 * sus tiles cuando el chunk se vuelve a generar. No se guardan acá: el guardado los tiene por el `EventManager`.
@@ -58,6 +59,8 @@ export default class Mapa {
 					chunk.obtenerTile(actor.posicion).actor = actor;
 				});
 			}
+			marcarCambioDeTerreno();
+			if (diferencia) avisarQueSeCargo(chunk);
 		}
 		return chunk;
 	}
@@ -105,6 +108,22 @@ export default class Mapa {
 		this.actoresFuera.set(clave, lista);
 	}
 
+	/** Saca al actor del tile en que está, sin cargar su chunk: si está descargado, ya no vuelve a su tile al generarlo. */
+	public static sacarSinCargar (actor: Entidad): void {
+		if (this.existeChunk(actor.posicion)) {
+			const tile = this.obtenerTile(actor.posicion);
+			if (tile.actor === actor) tile.actor = null;
+			return;
+		}
+		const clave = toString(actor.posicion);
+		const quedan = (this.actoresFuera.get(clave) ?? []).filter((otro) => otro !== actor);
+		if (quedan.length) {
+			this.actoresFuera.set(clave, quedan);
+		} else {
+			this.actoresFuera.delete(clave);
+		}
+	}
+
 	/**
 	 * Descarga los chunks lejanos (PLD-2): los de otro nivel y los que están a más de `RADIO_DE_CARGA` chunks de `centro`, los
 	 * más lejanos primero y como mucho `CHUNKS_POR_DESCARGA`. Un chunk modificado deja su diferencia en `ChunksDescargados`;
@@ -139,6 +158,7 @@ export default class Mapa {
 		FuentesDeLuz.olvidarChunk(chunk.posicion);
 		RegistroDeRebrotes.olvidarChunk(chunk.posicion);
 		this.mapas.delete(clave);
+		marcarCambioDeTerreno();
 	}
 
 	/**
@@ -181,6 +201,7 @@ export default class Mapa {
 	/** Descarta todo el mundo generado: los chunks se vuelven a crear al pedirlos. */
 	public static reiniciar (): void {
 		this.mapas.clear();
+		marcarCambioDeTerreno();
 		this.actoresFuera.clear();
 		this.claveDelInvierno = null;
 		ChunksDescargados.reiniciar();

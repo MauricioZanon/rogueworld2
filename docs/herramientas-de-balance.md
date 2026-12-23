@@ -42,7 +42,7 @@ Hoy: el 1 es el soldado sin cambios; del 2 al 4, la espada larga, la cota de mal
 
 `node herramientas/balance.js [--nivel N] [--enemigo id] [--peleas N] [--semilla s]` corre `tests/balance/reporte.ts` con Jest (la configuración de `jest.balance.config.js`, con otro `testMatch`; las opciones van por variables de entorno `BALANCE_*`) y escribe `.balance/reporte.md` (ignorado por git). Por cada nivel: el perfil, una tabla con cada enemigo del nivel contra el perfil con los dos bots (victorias, muertes, empates, escapes, mediana de la vida perdida y de los turnos, consumibles por pelea), otra con los grupos de 2 y 3 del enemigo típico, la tabla de las curvas (lo que pide, lo que dio y `✓` o `⚠`) y la de los escenarios (una pelea por cada 100 de las demás, al menos una). Las filas que son una curva y quedan afuera llevan `⚠`. Con 1000 peleas y todos los niveles tarda varios minutos; `--nivel 1 --peleas 50`, ≈ 30 s.
 
-Hasta los encuentros (57), los enemigos de cada nivel son una lista fija (`ENEMIGOS_POR_NIVEL` en `curvas.ts`): el primero es el típico.
+Los enemigos de cada nivel (`enemigosDelNivel` en `curvas.ts`) son el típico, los de los grupos de `encuentros.json` que aceptan el nivel y la fauna de los biomas que pelea y lo acepta (ver Niveles del mundo). El típico, con el que se miden las curvas, es fijo (`ENEMIGO_TIPICO`): un grupo nuevo no las cambia.
 
 ## Las curvas (`tests/balance/curvas.ts`, `curvas.test.ts`)
 

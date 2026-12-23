@@ -32,7 +32,10 @@ const INICIALES = [
 	'stone_knife', 'stone_axe', 'torch', 'campfire', 'piece_of_roasted_meat', 'piece_of_roasted_fish', 'roasted_turnip', 'boil_water',
 	'flour', 'porridge', 'piece_of_smoked_meat', 'piece_of_smoked_fish', 'piece_of_dried_meat', 'handful_of_dried_berries', 'piece_of_salted_meat',
 	'bandage', 'splint', 'leather_cap', 'leather_boots', 'fiber_sack',
-	'stone_hammer', 'palisade', 'wooden_wall', 'closed_door', 'straw_bed', 'wooden_chest', 'pantry', 'root_cellar', 'quern', 'workbench', 'furnace', 'iron_ingot', 'anvil', 'nails',
+	'stone_hammer', 'palisade', 'wooden_wall', 'closed_door',
+	// El techo, los muros, las trancas y las trampas (spec `specs/archivo/56-refugio-y-base.md`).
+	'door_bar', 'plank_floor', 'roof', 'masonry_wall', 'snare', 'spiked_pit',
+	'straw_bed', 'wooden_chest', 'pantry', 'root_cellar', 'quern', 'workbench', 'furnace', 'fireplace', 'iron_ingot', 'anvil', 'nails',
 ];
 
 function tile(x: number, y: number): Tile {

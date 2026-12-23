@@ -1,4 +1,5 @@
 import { DatosCerradura, LadoDeTranca } from '../../datos/esquemas/componentes';
+import type { Direccion } from '../../mapa/Direcciones';
 import { PosicionLocal, obtenerGlobal } from '../../mapa/Posicion';
 import Tile from '../../mapa/Tile';
 import Entidad from '../Entidad';
@@ -53,12 +54,28 @@ export function puedeAbrirConLlave(actor: Entidad, tile: Tile): boolean {
 }
 
 /** Hacia dónde está cada lado de una tranca, desde la puerta. */
-const DIRECCION_DEL_LADO: Record<LadoDeTranca, { eje: 'x' | 'y'; signo: number }> = {
+const DIRECCION_DEL_LADO: Record<LadoDeTranca, { eje: 'x' | 'y'; signo: -1 | 1 }> = {
 	norte: { eje: 'y', signo: -1 },
 	sur: { eje: 'y', signo: 1 },
 	oeste: { eje: 'x', signo: -1 },
 	este: { eje: 'x', signo: 1 },
 };
+
+/** Los lados de la puerta del tile en que está la posición, el del norte o el sur primero: uno o, en diagonal, dos. */
+export function ladosDe(posicion: PosicionLocal, tile: Tile): LadoDeTranca[] {
+	const desde = obtenerGlobal(posicion);
+	const puerta = obtenerGlobal(tile.posicion);
+	return (Object.keys(DIRECCION_DEL_LADO) as LadoDeTranca[]).filter((lado) => {
+		const { eje, signo } = DIRECCION_DEL_LADO[lado];
+		return Math.sign(desde[eje] - puerta[eje]) === signo;
+	});
+}
+
+/** Hacia dónde está ese lado, desde la puerta. */
+export function direccionDelLado(lado: LadoDeTranca): Direccion {
+	const { eje, signo } = DIRECCION_DEL_LADO[lado];
+	return eje === 'x' ? { x: signo, y: 0 } : { x: 0, y: signo };
+}
 
 /**
  * Si la posición está del lado de la tranca de la puerta del tile (TRA-1): con la tranca al norte, una `y` menor que
@@ -67,10 +84,7 @@ const DIRECCION_DEL_LADO: Record<LadoDeTranca, { eje: 'x' | 'y'; signo: number }
 export function delLadoDeLaTranca(posicion: PosicionLocal, tile: Tile): boolean {
 	const tranca = tile.terreno?.tranca;
 	if (!tranca || !posicion) return false;
-	const { eje, signo } = DIRECCION_DEL_LADO[tranca.lado];
-	const desde = obtenerGlobal(posicion);
-	const puerta = obtenerGlobal(tile.posicion);
-	return Math.sign(desde[eje] - puerta[eje]) === signo;
+	return ladosDe(posicion, tile).includes(tranca.lado);
 }
 
 /** Si el actor, desde `desde` (sin ella, desde donde está), puede destrabar la puerta del tile. */
@@ -81,7 +95,8 @@ export function puedeDestrabar(actor: Entidad, tile: Tile, desde: PosicionLocal 
 /**
  * Cómo pasa el actor por el terreno del tile (IAB-1), viniendo de `desde` (sin ella, de donde está): abre una puerta
  * cerrada, abre la cerradura con su llave, destraba la tranca de su lado o, si rompe puertas, la rompe. `null` si no
- * puede, o si no hay nada que hacer (un terreno transitable o una pared).
+ * puede, o si no hay nada que hacer (un terreno transitable o una pared, también de madera: `aguantaGolpes`, MUR-3 de
+ * `specs/archivo/56-refugio-y-base.md`).
  */
 export function comoAtravesar(actor: Entidad, tile: Tile, desde?: PosicionLocal): FormaDeAtravesar | null {
 	const terreno = tile.terreno;
@@ -89,6 +104,6 @@ export function comoAtravesar(actor: Entidad, tile: Tile, desde?: PosicionLocal)
 	if (puedeAbrir(actor, tile)) return 'abrir';
 	if (terreno.cerradura && puedeAbrirConLlave(actor, tile)) return 'abrirConLlave';
 	if (terreno.tranca && puedeDestrabar(actor, tile, desde)) return 'destrabar';
-	if (terreno.romper && terreno.flags.has('INTRANSITABLE') && actor.flags.has('ROMPE_PUERTAS')) return 'romper';
+	if (terreno.romper && !terreno.romper.aguantaGolpes && terreno.flags.has('INTRANSITABLE') && actor.flags.has('ROMPE_PUERTAS')) return 'romper';
 	return null;
 }

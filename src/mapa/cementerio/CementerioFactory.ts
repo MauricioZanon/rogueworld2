@@ -1,9 +1,12 @@
 import Entidad from '../../entidades/Entidad';
 import EntidadFactory from '../../entidades/EntidadFactory';
+import { RolDeGrupo } from '../../datos/esquemas/encuentros';
 import { IdEntidad } from '../../types/types';
 import RNG from '../../utils/RNG/RNG';
 import { conFactor } from '../locaciones/contexto';
+import { encuentro } from '../locaciones/encuentros';
 import { armarEstructura, Estructura } from '../locaciones/estructura';
+import { ponerGrupo } from '../locaciones/habitantes';
 import Mapa from '../Mapa';
 import { PosicionGlobal, PosicionLocal, obtenerGlobal, obtenerLocal } from '../Posicion';
 import Tile from '../Tile';
@@ -40,7 +43,8 @@ const RADIO_CRIPTA = (CELDA_CENTRAL * SEPARACION_CELDAS) + RADIO_SALA + 1;
 const CHANCE_CONEXION_EXTRA = 0.12;
 /** La sala del fondo (el osario) tiene que estar al menos a estas celdas de la entrada, por el camino. */
 const DISTANCIA_MINIMA_OSARIO = 2;
-const ESQUELETOS_EN_EL_OSARIO = 3;
+/** Los grupos de guardianes del osario. */
+const GRUPOS_EN_EL_OSARIO = 3;
 /** El rastrillo de cada pasillo que llega al osario, a esta distancia de su centro: el primer tile fuera de la sala. */
 const DISTANCIA_DEL_RASTRILLO = RADIO_SALA + 1;
 const CANTIDAD_HUESOS = 10;
@@ -370,13 +374,13 @@ export default class CementerioFactory {
 			const otro = obtenerGlobal(tile.posicion);
 			return tile !== this.osario && Math.max(Math.abs(otro.x - x), Math.abs(otro.y - y)) <= RADIO_SALA;
 		});
-		this.colocarActores('skeleton', alrededor, conFactor(ESQUELETOS_EN_EL_OSARIO, this.preferencias));
+		this.colocarGrupos('guardianes', alrededor, conFactor(GRUPOS_EN_EL_OSARIO, this.preferencias));
 	}
 
 	private poblarNichos(): void {
 		this.nichos.forEach((nicho, i) => {
-			if (RNG.getRandom() < this.preferencias.chanceEsqueletoEnNicho) {
-				this.colocarActores('skeleton', [nicho], 1);
+			if (RNG.getRandom() < this.preferencias.chanceDeGuardianEnNicho) {
+				this.colocarGrupos('guardianes', [nicho], 1);
 			}
 			// Uno de cada tres sarcófagos guarda algo (CTX-6 de `specs/archivo/24-contenedores.md`): por su orden, sin azar.
 			if (i % 3 === 0) {
@@ -386,26 +390,24 @@ export default class CementerioFactory {
 		});
 	}
 
-	/** Los zombis deambulan por la cripta, pero no empiezan en la sala de la escalera. */
+	/** Los errantes (zombis) deambulan por la cripta, pero no empiezan en la sala de la escalera. */
 	private poblarPasillos(): void {
 		const lejosDeLaEntrada = Array.from(this.pisosCripta).filter((tile) => {
 			const { x, y } = obtenerGlobal(tile.posicion);
 			return Math.max(Math.abs(x - this.entrada.x), Math.abs(y - this.entrada.y)) > RADIO_SALA;
 		});
-		this.colocarActores('zombie', lejosDeLaEntrada, this.preferencias.cantidadZombis);
+		this.colocarGrupos('errantes', lejosDeLaEntrada, this.preferencias.gruposErrantes);
 	}
 
 	/**
-	 * Crea hasta `cantidad` actores en tiles libres distintos de `tiles`. Cada actor se crea recién cuando ya tiene
-	 * tile: `crearEntidad` lo agrega a la cola de turnos, y uno que no quedara en el mapa actuaría como "fantasma".
+	 * Pone hasta `cantidad` grupos de la facción, con ese rol, en tiles libres distintos de `tiles`. Cada actor se crea recién cuando
+	 * ya tiene tile (`ponerGrupo`): `crearEntidad` lo agrega a la cola de turnos, y uno que no quedara en el mapa actuaría como "fantasma".
 	 */
-	private colocarActores(id: IdEntidad, tiles: Tile[], cantidad: number): void {
+	private colocarGrupos(rol: RolDeGrupo, tiles: Tile[], cantidad: number): void {
+		const { nivel = 1, faccion = 'undead' } = this.preferencias;
 		const libres = tiles.filter((tile) => tile.estaLibre());
 		for (let i = 0; i < cantidad && libres.length; i++) {
-			const [tile] = libres.splice(RNG.getRandomHasta(libres.length), 1);
-			const actor = EntidadFactory.crearEntidad(id);
-			tile.actor = actor;
-			this.actores.push(actor);
+			this.actores.push(...ponerGrupo(encuentro(faccion, nivel, undefined, rol), libres, nivel));
 		}
 	}
 
@@ -491,9 +493,13 @@ export type PreferenciasCementerio = {
 	posicionEntrada: PosicionLocal,
 	/** Cuántas celdas de la grilla ocupan las catacumbas (de 1 a 49). */
 	celdasCripta: { minimo: number, maximo: number },
-	cantidadZombis: number,
-	/** Probabilidad de que un nicho tenga un esqueleto. */
-	chanceEsqueletoEnNicho: number,
-	/** Multiplica los esqueletos del osario (los demás ya vienen multiplicados): por defecto, 1. */
+	/** Cuántos grupos deambulan por los pasillos (en `encuentros.json`, un zombi cada uno). */
+	gruposErrantes: number,
+	/** Probabilidad de que un nicho tenga un grupo de guardianes (un esqueleto). */
+	chanceDeGuardianEnNicho: number,
+	/** Multiplica los grupos del osario (los demás ya vienen multiplicados): por defecto, 1. */
 	factor?: number,
+	/** El nivel y la facción de sus enemigos: por defecto, 1 y `undead`. */
+	nivel?: number,
+	faccion?: string,
 };

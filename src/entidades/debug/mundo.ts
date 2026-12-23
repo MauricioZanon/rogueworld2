@@ -3,7 +3,7 @@ import { biomaDelTile } from '../../mapa/biomas/biomas';
 import { Locacion, construirRegion, locacionDeLaRegion, locacionEn } from '../../mapa/locaciones/locaciones';
 import { regionDe } from '../../mapa/locaciones/regiones';
 import Mapa from '../../mapa/Mapa';
-import { TIPOS_DE_TIEMPO, temperaturaDelAire, tiempoEn } from '../../mapa/meteorologia/meteorologia';
+import { TIPOS_DE_TIEMPO, temperaturaDelAire, tiempoDelCieloEn } from '../../mapa/meteorologia/meteorologia';
 import { ChunkPos, PosicionLocal, obtenerGlobal } from '../../mapa/Posicion';
 import { RegionesConstruidas } from '../../mapa/regionesConstruidas';
 import Tile from '../../mapa/Tile';
@@ -149,7 +149,7 @@ export function dondeEsta(actor: Entidad): string[] {
 	const { x, y, z } = obtenerGlobal(posicion);
 	const region = regionDe(posicion);
 	const locacion = locacionEn(posicion);
-	const tiempo = tiempoEn(posicion);
+	const tiempo = tiempoDelCieloEn(posicion);
 	return [
 		`Chunk ${ posicion.cx }, ${ posicion.cy }, level ${ posicion.cz }; tile ${ posicion.tx }, ${ posicion.ty } (global ${ x }, ${ y }, ${ z }).`,
 		`Region ${ region.rx }, ${ region.ry }; location: ${ locacion ? `${ nombreReal(locacion) } (level ${ locacion.nivel })` : 'none' }.`,

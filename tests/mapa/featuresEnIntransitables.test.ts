@@ -20,7 +20,7 @@ test('el cementerio no deja vegetación natural sobre la cerca, adentro ni en su
 		for (let dy = -8; dy <= 11; dy++) p.tile(dx, dy).feature = bayas();
 	}
 
-	new CementerioFactory({ posicionEntrada: centro, celdasCripta: { minimo: 5, maximo: 5 }, cantidadZombis: 0, chanceEsqueletoEnNicho: 0 }).crearCementerio();
+	new CementerioFactory({ posicionEntrada: centro, celdasCripta: { minimo: 5, maximo: 5 }, gruposErrantes: 0, chanceDeGuardianEnNicho: 0 }).crearCementerio();
 
 	for (let dx = -12; dx <= 12; dx++) {
 		for (let dy = -8; dy <= 11; dy++) expect(p.tile(dx, dy).feature?.id).not.toBe('berry_bush');

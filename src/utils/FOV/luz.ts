@@ -2,7 +2,7 @@ import { radioDeLuz } from '../../entidades/luces';
 import { TAMAÑO_CHUNK } from '../../mapa/Chunk';
 import { FuentesDeLuz, RADIO_MAXIMO_DE_LUZ } from '../../mapa/fuentesDeLuz';
 import Mapa from '../../mapa/Mapa';
-import { tipoDeTiempoEn } from '../../mapa/meteorologia/meteorologia';
+import { tipoDelCieloEn } from '../../mapa/meteorologia/meteorologia';
 import { PosicionGlobal, PosicionLocal, obtenerGlobal, obtenerLocal } from '../../mapa/Posicion';
 import Tile from '../../mapa/Tile';
 import { Tiempo } from '../tiempo/Tiempo';
@@ -48,12 +48,12 @@ export function luzNatural(z: number): number {
 /**
  * La luz natural que llega a esa posición: la de su nivel por la parte que deja pasar el tiempo que hace ahí (`luz` en
  * `TIPOS_DE_TIEMPO`). De día solo baja el brillo; con el cielo cerrado, amanece un poco más tarde y anochece antes. La
- * que fijan los tests (`usarLuzNatural`) no depende del tiempo.
+ * que fijan los tests (`usarLuzNatural`) no depende del tiempo. Un techo no la cambia.
  */
 export function luzNaturalEn(posicion: PosicionLocal): number {
 	const natural = luzNatural(posicion.cz);
 	if (natural === 0 || luzNaturalPorNivel !== LUZ_NATURAL_DEL_MUNDO) return natural;
-	return natural * (tipoDeTiempoEn(posicion)?.luz ?? 1);
+	return natural * (tipoDelCieloEn(posicion)?.luz ?? 1);
 }
 
 /** Si la luz natural ilumina esa posición (en la superficie, de día). */

@@ -1,8 +1,10 @@
 import { esquemaBioma } from './biomas';
+import { esquemaTablaDeBotin } from './botin';
 import { esquemaCuerpo } from './cuerpos';
 import { esquemaLocacion } from './locaciones';
 import { esquemaActor, esquemaFeature, esquemaItem, esquemaTerreno } from './definiciones';
 import { esquemaEfecto } from './efectos';
+import { esquemaEncuentro } from './encuentros';
 import { esquemaFaccion } from './facciones';
 import { esquemaHabitacion } from './habitaciones';
 import { esquemaHechizo } from './hechizos';
@@ -55,6 +57,10 @@ const ARCHIVOS = {
 	habitaciones: z.array(esquemaHabitacion),
 	// Ni los cuerpos.
 	cuerpos: z.array(esquemaCuerpo),
+	// Ni los grupos de enemigos.
+	encuentros: z.array(esquemaEncuentro),
+	// Ni las tablas de botín.
+	botin: z.array(esquemaTablaDeBotin),
 };
 
 export function generarEsquemasJson(): Record<string, object> {

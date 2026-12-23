@@ -3,15 +3,18 @@ import type Entidad from '../../entidades/Entidad';
 import EntidadFactory from '../../entidades/EntidadFactory';
 import { aprenderLaVariante } from '../../entidades/mapaDelMundo/variantes';
 import { EventManager } from '../../utils/event-manager/eventManager';
+import { porPeso } from '../../utils/porPeso';
 import RNG from '../../utils/RNG/RNG';
 import { biomaDeLaZona } from '../biomas/biomas';
 import { RegistroDeBiomas } from '../biomas/RegistroDeBiomas';
 import { poblar } from '../fauna/Fauna';
+import { distanciaAlInicio, NIVEL_MAXIMO, nivelDelMundo, nivelPorDistancia } from '../nivelDelMundo';
 import { ChunkPos, obtenerGlobal, PosicionLocal } from '../Posicion';
 import { RegionesConstruidas } from '../regionesConstruidas';
 import { aplicarContenido } from './aplicarContenido';
 import { gastarBotin } from './botin';
 import { FABRICAS } from './fabricas';
+import { LOCACIONES_DEL_INICIO } from './locacionesDelInicio';
 import { claveDeRegion, primerChunkDe, regionDe, RegionPos } from './regiones';
 import { RegistroDeLocaciones } from './RegistroDeLocaciones';
 
@@ -26,9 +29,9 @@ export const CANAL_DE_LOCACIONES = 3;
 export const CHANCE_DE_LOCACION = 0.7;
 /** La chance de que una locación cuyo tipo tiene variantes sea una de ellas (VAR-1 de `specs/archivo/47-variantes-de-locaciones.md`). */
 export const CHANCE_DE_VARIANTE = 0.25;
-/** Cada cuántos chunks del inicio sube un nivel. */
-export const CHUNKS_POR_NIVEL = 6;
-export const NIVEL_MAXIMO_DE_LOCACION = 5;
+export const NIVEL_MAXIMO_DE_LOCACION = NIVEL_MAXIMO;
+/** El nivel máximo de las que construyó una partida de antes de los niveles del mundo, que no lo guardaba. */
+const NIVEL_MAXIMO_DE_ANTES = 5;
 /**
  * Las regiones cuyo centro está a esta distancia o menos del chunk del jugador (Chebyshev, en x e y) se construyen: dos más
  * que la zona activa, así que la superficie de una locación (a `ALCANCE_EN_SUPERFICIE` tiles de su centro, menos de un chunk)
@@ -44,17 +47,6 @@ const TILE_MINIMO_DEL_CENTRO = 6;
 const TILE_MAXIMO_DEL_CENTRO = 18;
 
 /**
- * Las del inicio: siempre en el mismo lugar (las de antes de este punto y la aldea al este, ALD-1 de
- * `specs/archivo/32-aldeas-npc-y-comercio.md`), con nivel 1.
- */
-export const LOCACIONES_DEL_INICIO: readonly { tipo: string, centro: PosicionLocal }[] = [
-	{ tipo: 'cave', centro: { cx: 0, cy: -4, cz: 0, tx: 0, ty: 0 } },
-	{ tipo: 'old_dungeon', centro: { cx: 0, cy: 4, cz: 0, tx: 12, ty: 12 } },
-	{ tipo: 'graveyard', centro: { cx: -4, cy: 0, cz: 0, tx: 12, ty: 12 } },
-	{ tipo: 'village', centro: { cx: 4, cy: 0, cz: 0, tx: 12, ty: 12 } },
-];
-
-/**
  * Lo que era cada tipo en las partidas de antes de las variantes (VAR-4): una región construida que no dice con cuál es eso, y los demás
  * tipos, normales.
  */
@@ -68,15 +60,11 @@ export type Locacion = Readonly<{
 	variante: DatosVariante | null,
 	centro: PosicionLocal,
 	distancia: number,
+	/** El nivel del mundo en su centro (NVM-2 de `specs/archivo/57-niveles-del-mundo.md`): el de ahora o, si ya se construyó, el de ese momento. */
 	nivel: number,
 	/** Si es una de `LOCACIONES_DEL_INICIO`. */
 	fija: boolean,
 }>;
-
-/** LOCR-3. */
-export function nivelPorDistancia(distancia: number): number {
-	return Math.min(NIVEL_MAXIMO_DE_LOCACION, 1 + Math.floor(distancia / CHUNKS_POR_NIVEL));
-}
 
 /** Los números de la región, uno por pregunta. */
 enum Tirada { HAY, TIPO, CHUNK_X, CHUNK_Y, TILE_X, TILE_Y, HAY_VARIANTE, VARIANTE }
@@ -105,7 +93,7 @@ export function usarVariantes(variantes: Record<string, string> | null): void {
  * La locación de la región (LOCR-2), o `null`: la del inicio no tiene; las fijas, la suya; las demás, con la chance
  * `CHANCE_DE_LOCACION`, un tipo por su peso entre los que aceptan el bioma de la zona de su centro y su distancia. No consume
  * el `RNG` y da siempre lo mismo. Su variante sale de la semilla (VAR-1 de `specs/archivo/47-variantes-de-locaciones.md`) o, si la región ya se construyó,
- * es la que se construyó (VAR-3).
+ * es la que se construyó (VAR-3); lo mismo su nivel (NVM-2 de `specs/archivo/57-niveles-del-mundo.md`), que si no es el del mundo en este momento.
  */
 export function locacionDeLaRegion(region: RegionPos): Locacion | null {
 	const vigente = `${ RNG.obtenerSemilla() }|${ RegistroDeLocaciones.version }|${ RegistroDeBiomas.version }`;
@@ -116,12 +104,25 @@ export function locacionDeLaRegion(region: RegionPos): Locacion | null {
 	const clave = claveDeRegion(region);
 	if (!cache.has(clave)) cache.set(clave, calcular(region));
 	const sorteada = cache.get(clave);
-	if (!sorteada || !RegionesConstruidas.estaConstruida(region)) return sorteada;
-	const variante = varianteConstruida(sorteada);
-	if (variante === sorteada.variante) return sorteada;
-	const claveDeLaConstruida = `${ clave } ${ variante?.id ?? '' }`;
-	if (!cache.has(claveDeLaConstruida)) cache.set(claveDeLaConstruida, Object.freeze({ ...sorteada, variante }));
-	return cache.get(claveDeLaConstruida);
+	if (!sorteada) return null;
+	const construida = RegionesConstruidas.estaConstruida(region);
+	const variante = construida ? varianteConstruida(sorteada) : sorteada.variante;
+	const nivel = construida ? nivelConstruido(sorteada) : nivelDeAhora(sorteada);
+	if (variante === sorteada.variante && nivel === sorteada.nivel) return sorteada;
+	// Con la clave completa, siempre el mismo objeto mientras no cambie nada.
+	const claveCompleta = `${ clave } ${ variante?.id ?? '' } ${ nivel }`;
+	if (!cache.has(claveCompleta)) cache.set(claveCompleta, Object.freeze({ ...sorteada, variante, nivel }));
+	return cache.get(claveCompleta);
+}
+
+/** El nivel que tendría si se construyera en este momento: el del mundo en su centro (las del inicio, 1). */
+function nivelDeAhora({ centro, fija }: Pick<Locacion, 'centro' | 'fija'>): number {
+	return fija ? 1 : nivelDelMundo(centro);
+}
+
+/** El nivel con que se construyó la región; si no se sabe (una partida de antes), el que le daba su distancia. */
+function nivelConstruido({ region, distancia, fija }: Locacion): number {
+	return RegionesConstruidas.nivelDe(region) ?? (fija ? 1 : Math.min(NIVEL_MAXIMO_DE_ANTES, nivelPorDistancia(distancia)));
 }
 
 /** La variante con que se construyó la región: ninguna si se construyó normal o si ya no está en los datos. */
@@ -184,24 +185,9 @@ function crear(region: RegionPos, tipo: DatosLocacion, centro: PosicionLocal, fi
 		variante: sortearVariante(region, tipo),
 		centro: Object.freeze({ ...centro }),
 		distancia,
-		nivel: fija ? 1 : nivelPorDistancia(distancia),
+		nivel: nivelDeAhora({ centro, fija }),
 		fija,
 	});
-}
-
-function distanciaAlInicio({ cx, cy }: Pick<ChunkPos, 'cx' | 'cy'>): number {
-	return Math.max(Math.abs(cx), Math.abs(cy));
-}
-
-/** El que le toca a `valor` (entre 0 y 1) según los pesos. */
-function porPeso<T extends { peso: number }>(opciones: readonly T[], valor: number): T {
-	const total = opciones.reduce((suma, opcion) => suma + opcion.peso, 0);
-	let acumulado = 0;
-	for (const opcion of opciones) {
-		acumulado += opcion.peso / total;
-		if (valor < acumulado) return opcion;
-	}
-	return opciones[opciones.length - 1];
 }
 
 /**
@@ -222,11 +208,13 @@ export function construirRegion(region: RegionPos, variante?: string | null): vo
 	const { tipo, centro, nivel } = locacion;
 	let elegida = locacion.variante;
 	if (variante !== undefined) elegida = variante === null ? null : buscarVariante(tipo, variante);
-	RegionesConstruidas.marcar(region, elegida?.id ?? null);
+	RegionesConstruidas.marcar(region, elegida?.id ?? null, nivel);
 	const contenido = elegida ?? tipo;
 	RNG.conSecuencia(`locacion ${ claveDeRegion(region) }`, () => {
 		const items = EntidadFactory.itemsCreadosEn(() => {
-			const estructura = FABRICAS[tipo.fabrica]({ centro: { ...centro }, nivel, factor: contenido.habitantes?.factor });
+			const estructura = FABRICAS[tipo.fabrica]({
+				centro: { ...centro }, nivel, factor: contenido.habitantes?.factor, faccion: tipo.faccion, botin: tipo.botin,
+			});
 			if (estructura) aplicarContenido(estructura, contenido, nivel);
 		});
 		// Al final de la secuencia: lo que tira no cambia lo que se construyó.

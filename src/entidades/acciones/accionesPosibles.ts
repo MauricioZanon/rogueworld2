@@ -13,7 +13,7 @@ import { cantidadQuePuedeCargar } from '../inventario';
 import type Item from '../Item';
 import { motivoParaNoRecolectar, Recurso, recursosDe } from '../recoleccion';
 import { contenedorDe, motivoParaNoAlcanzar } from '../contenedores';
-import { desarmableDe, motivoParaNoDesarmar } from '../construccion/desarmar';
+import { desarmableDe, motivoParaNoDesarmar, nombreDelDesarmable } from '../construccion/desarmar';
 import { hechizoParaElTile } from '../magia/barreras';
 import { chanceDeLanzar, motivoParaLanzar } from '../magia/hechizos';
 import { RegistroDeHechizos } from '../magia/RegistroDeHechizos';
@@ -30,6 +30,8 @@ import {
 import { motivoParaNoCerrar } from './Cerrar';
 import { motivoParaNoDestrabar } from './Destrabar';
 import { motivoParaNoIncendiar } from './Incendiar';
+import { motivoParaNoRearmar } from './Rearmar';
+import { esTrabable, motivoParaTrabar } from './Trabar';
 import { frascoVacioDe, motivoParaNoLlenar } from './Llenar';
 import { motivoParaNoSembrar, semillasDe, TIERRA_LABRADA } from './Sembrar';
 import { hablaCon, motivoParaNoHablar } from '../conversacion';
@@ -52,7 +54,7 @@ export type IdAccionBase =
 	| 'caminar' | 'atacar' | 'disparar' | 'arrojar' | 'abrir' | 'cerrar' | 'recoger' | 'subir' | 'bajar' | 'esperar' | 'descansar' | 'beber'
 	| 'incendiar' | 'recolectar' | 'abrirConLlave' | 'cerrarConLlave' | 'destrabar' | 'forzarCerradura' | 'forzarConPalanca' | 'romper'
 	| 'accionar' | 'desarmar' | 'meditar' | 'lanzarSobre' | 'abrirContenedor' | 'hablar' | 'sigilo' | 'montar' | 'desmontar' | 'engancharCarro'
-	| 'soltarCarro' | 'llenar' | 'sembrar' | 'mirar';
+	| 'soltarCarro' | 'llenar' | 'sembrar' | 'trabar' | 'rearmar' | 'mirar';
 
 /**
  * Una acción de un tile. Las que pueden ser varias en el mismo tile dicen cuál (spec `specs/archivo/55-agricultura-y-conservacion.md`):
@@ -124,6 +126,8 @@ const NO_HAY: Record<IdAccionBase, AccionPosible> = {
 	soltarCarro: { id: 'soltarCarro', texto: 'Unhitch the cart', motivo: 'You aren\'t pulling a cart.' },
 	llenar: { id: 'llenar', texto: 'Fill the flask', motivo: 'There\'s no water there.' },
 	sembrar: { id: 'sembrar', texto: 'Sow', motivo: 'You can only sow on tilled soil.' },
+	trabar: { id: 'trabar', texto: 'Bar the door', motivo: 'You can only bar a closed door.' },
+	rearmar: { id: 'rearmar', texto: 'Reset the snare', motivo: 'There\'s no sprung snare there.' },
 	mirar: { id: 'mirar', texto: 'Look' },
 };
 
@@ -163,7 +167,7 @@ export function accionesPosibles(actor: Entidad, tile: Tile): AccionPosible[] {
  */
 const NUNCA_POR_DEFECTO: readonly IdAccionBase[] = [
 	'mirar', 'arrojar', 'incendiar', 'recolectar', 'cerrarConLlave', 'forzarCerradura', 'forzarConPalanca', 'romper', 'desarmar', 'meditar',
-	'lanzarSobre', 'sigilo', 'engancharCarro', 'soltarCarro', 'llenar', 'sembrar',
+	'lanzarSobre', 'sigilo', 'engancharCarro', 'soltarCarro', 'llenar', 'sembrar', 'trabar', 'rearmar',
 ];
 
 /** La primera acción disponible que no sea de `NUNCA_POR_DEFECTO` ni tenga un aviso, o `null`. */
@@ -240,6 +244,8 @@ export function ejecutarAccion(actor: Entidad, tile: Tile, id: IdAccion): boolea
 		case 'soltarCarro': return Acciones.soltarCarro(actor);
 		case 'llenar': return Acciones.llenar(actor, frascoVacioDe(actor), tile);
 		case 'sembrar': return Acciones.sembrar(actor, laSemilla(actor, id), tile);
+		case 'trabar': return Acciones.trabar(actor, tile);
+		case 'rearmar': return Acciones.rearmar(actor, tile);
 		case 'mirar': return false;
 	}
 }
@@ -272,9 +278,15 @@ function enElPropioTile(actor: Entidad, tile: Tile): AccionPosible[] {
 	acciones.push(...recolectar(actor, tile));
 	acciones.push(...sembrar(actor, tile));
 	acciones.push(...accionar(actor, tile));
+	acciones.push(...rearmar(actor, tile));
 	acciones.push(...meditar(actor, tile));
 	acciones.push(...desarmar(actor, tile));
 	return acciones;
+}
+
+/** Rearmar el lazo disparado del tile (TRP-1 de `specs/archivo/56-refugio-y-base.md`), con el motivo si no se puede. */
+function rearmar(actor: Entidad, tile: Tile): AccionPosible[] {
+	return tile.feature?.rearma ? [{ ...NO_HAY.rearmar, motivo: motivoParaNoRearmar(actor, tile) }] : [];
 }
 
 /** Por qué no puede golpear con lo que empuña (PCC-2 de `specs/archivo/50-partes-del-cuerpo.md`), o `undefined`. */
@@ -338,6 +350,7 @@ function enOtroTile(actor: Entidad, tile: Tile, distancia: number): AccionPosibl
 	acciones.push(...recolectar(actor, tile));
 	acciones.push(...sembrar(actor, tile));
 	acciones.push(...romper(actor, tile));
+	acciones.push(...rearmar(actor, tile));
 	acciones.push(...meditar(actor, tile));
 	acciones.push(...desarmar(actor, tile));
 	if (!adyacente) acciones.push(...accionar(actor, tile));
@@ -423,7 +436,7 @@ function desarmar(actor: Entidad, tile: Tile): AccionPosible[] {
 	const motivo = motivoParaNoDesarmar(actor, tile) ?? Actividades.motivoParaEmpezar(actor, 'desarmar', {
 		origen: tile.posicion, parte: desarmable.parte, recurso: desarmable.definicion.id,
 	});
-	const accion: AccionPosible = { id: 'desarmar', texto: `Take apart the ${ desarmable.definicion.nombreComp?.nombre ?? desarmable.definicion.id }` };
+	const accion: AccionPosible = { id: 'desarmar', texto: `Take apart the ${ nombreDelDesarmable(desarmable.definicion.id) }` };
 	return [motivo ? { ...accion, motivo } : accion];
 }
 
@@ -471,6 +484,10 @@ function barreras(actor: Entidad, tile: Tile): AccionPosible[] {
 	}
 	if (terreno?.tranca) {
 		acciones.push({ ...NO_HAY.destrabar, motivo: motivoParaNoDestrabar(actor, tile) });
+	}
+	// Una puerta cerrada común, con una tranca (TRB-2 de `specs/archivo/56-refugio-y-base.md`).
+	if (esTrabable(tile)) {
+		acciones.push({ ...NO_HAY.trabar, motivo: motivoParaTrabar(actor, tile) });
 	}
 	return acciones;
 }

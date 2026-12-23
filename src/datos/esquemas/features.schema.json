@@ -462,6 +462,10 @@
 							},
 							"queda": {
 								"type": "string"
+							},
+							"nombre": {
+								"type": "string",
+								"pattern": "\\S"
 							}
 						},
 						"required": [
@@ -626,6 +630,80 @@
 							"dias"
 						],
 						"additionalProperties": false
+					},
+					"lazo": {
+						"type": "object",
+						"properties": {
+							"presa": {
+								"type": "string"
+							},
+							"horas": {
+								"type": "number",
+								"exclusiveMinimum": 0
+							},
+							"chance": {
+								"type": "number",
+								"exclusiveMinimum": 0,
+								"maximum": 1
+							},
+							"queda": {
+								"type": "string"
+							}
+						},
+						"required": [
+							"presa",
+							"horas",
+							"chance",
+							"queda"
+						],
+						"additionalProperties": false
+					},
+					"rearma": {
+						"type": "string",
+						"pattern": "^[a-z][a-z0-9_]*$"
+					},
+					"peligro": {
+						"type": "object",
+						"properties": {
+							"efecto": {
+								"type": "string"
+							},
+							"daño": {
+								"type": "object",
+								"properties": {
+									"min": {
+										"type": "integer",
+										"minimum": 0,
+										"maximum": 9007199254740991
+									},
+									"max": {
+										"type": "integer",
+										"minimum": 0,
+										"maximum": 9007199254740991
+									}
+								},
+								"required": [
+									"min",
+									"max"
+								],
+								"additionalProperties": false
+							},
+							"aviso": {
+								"type": "string",
+								"minLength": 1
+							}
+						},
+						"required": [
+							"efecto",
+							"daño",
+							"aviso"
+						],
+						"additionalProperties": false
+					},
+					"atrapa": {
+						"type": "integer",
+						"minimum": 1,
+						"maximum": 9007199254740991
 					}
 				},
 				"required": [
@@ -1075,6 +1153,10 @@
 							},
 							"queda": {
 								"type": "string"
+							},
+							"nombre": {
+								"type": "string",
+								"pattern": "\\S"
 							}
 						},
 						"additionalProperties": false
@@ -1210,6 +1292,65 @@
 							}
 						},
 						"additionalProperties": false
+					},
+					"lazo": {
+						"type": "object",
+						"properties": {
+							"presa": {
+								"type": "string"
+							},
+							"horas": {
+								"type": "number",
+								"exclusiveMinimum": 0
+							},
+							"chance": {
+								"type": "number",
+								"exclusiveMinimum": 0,
+								"maximum": 1
+							},
+							"queda": {
+								"type": "string"
+							}
+						},
+						"additionalProperties": false
+					},
+					"rearma": {
+						"type": "string",
+						"pattern": "^[a-z][a-z0-9_]*$"
+					},
+					"peligro": {
+						"type": "object",
+						"properties": {
+							"efecto": {
+								"type": "string"
+							},
+							"daño": {
+								"type": "object",
+								"properties": {
+									"min": {
+										"type": "integer",
+										"minimum": 0,
+										"maximum": 9007199254740991
+									},
+									"max": {
+										"type": "integer",
+										"minimum": 0,
+										"maximum": 9007199254740991
+									}
+								},
+								"additionalProperties": false
+							},
+							"aviso": {
+								"type": "string",
+								"minLength": 1
+							}
+						},
+						"additionalProperties": false
+					},
+					"atrapa": {
+						"type": "integer",
+						"minimum": 1,
+						"maximum": 9007199254740991
 					},
 					"copiaDe": {
 						"type": "string",
@@ -1664,6 +1805,10 @@
 							},
 							"queda": {
 								"type": "string"
+							},
+							"nombre": {
+								"type": "string",
+								"pattern": "\\S"
 							}
 						},
 						"additionalProperties": false
@@ -1799,6 +1944,65 @@
 							}
 						},
 						"additionalProperties": false
+					},
+					"lazo": {
+						"type": "object",
+						"properties": {
+							"presa": {
+								"type": "string"
+							},
+							"horas": {
+								"type": "number",
+								"exclusiveMinimum": 0
+							},
+							"chance": {
+								"type": "number",
+								"exclusiveMinimum": 0,
+								"maximum": 1
+							},
+							"queda": {
+								"type": "string"
+							}
+						},
+						"additionalProperties": false
+					},
+					"rearma": {
+						"type": "string",
+						"pattern": "^[a-z][a-z0-9_]*$"
+					},
+					"peligro": {
+						"type": "object",
+						"properties": {
+							"efecto": {
+								"type": "string"
+							},
+							"daño": {
+								"type": "object",
+								"properties": {
+									"min": {
+										"type": "integer",
+										"minimum": 0,
+										"maximum": 9007199254740991
+									},
+									"max": {
+										"type": "integer",
+										"minimum": 0,
+										"maximum": 9007199254740991
+									}
+								},
+								"additionalProperties": false
+							},
+							"aviso": {
+								"type": "string",
+								"minLength": 1
+							}
+						},
+						"additionalProperties": false
+					},
+					"atrapa": {
+						"type": "integer",
+						"minimum": 1,
+						"maximum": 9007199254740991
 					},
 					"copiaDe": {
 						"type": "string",

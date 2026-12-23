@@ -31,11 +31,11 @@ Depende de los niveles del mundo (57: el nivel, los encuentros y las tablas de b
 - **Los tipos son datos** (`encargos.json`, una lista):
   - **Traer** (`traer`): una cantidad de items de una lista (cueros, troncos, carne, hierbas, lingotes), que crece con el nivel. Se entregan en la aldea.
   - **Cazar** (`cazar`): un grupo de depredadores de la fauna de un chunk a `DISTANCIA_DE_ENCARGO` (3 regiones) o menos de la aldea (los lobos que bajan al pueblo). Se cumple cuando los del grupo (por su `origen`, 53) están muertos.
-  - **Despejar** (`despejar`): la locación hostil más cercana no despejada (un campamento, una cueva, una mina embrujada) a esa distancia. Se cumple cuando no queda vivo ninguno de los enemigos que la fábrica puso ahí (`actor.locacion`, la región, estado que se guarda, que las fábricas ponen desde ahora; los aparecidos, 58, no cuentan).
+  - **Despejar** (`despejar`): la locación hostil más cercana no despejada (un campamento, una cueva, una mina embrujada) a esa distancia. Se cumple cuando no queda vivo ninguno de los enemigos que la fábrica puso ahí (`actor.locacion`, la región, estado que se guarda, que las fábricas ponen desde ahora).
   - **Llevar** (`llevar`): un paquete (`parcel`, un item que no se vende) a la aldea más cercana que no sea esta. Si el jugador no la conoce, aceptar el encargo la anota en el mapa (`You mark the village of … on your map.`, como un rumor).
   - Un tipo sin objetivo posible (no hay fauna ni locación cerca) no se genera.
 - **El plazo** se cuenta en días desde que se acepta: `traer` 7, `cazar` 5, `despejar` 10, `llevar` 7. Vencido, el encargo **falla**: la reputación baja `PERDIDA_POR_FALLAR` (5) y el paquete, si se lleva, pasa a valer como cualquier cosa robada (el jugador se lo queda).
-- **La recompensa** (dato del tipo, escalado con el nivel del objetivo): monedas (`MONEDAS_POR_NIVEL` × nivel × el factor del tipo), reputación con la facción de la aldea (`villagers`: 10 a 25) y, en `despejar`, un item de la tabla de botín `recompensa` (57) del nivel. Se cobra al volver a hablar con cualquier aldeano de la aldea (`llevar`: al entregarlo en el destino).
+- **La recompensa** (dato del tipo, escalado con el nivel del objetivo): monedas (`MONEDAS_POR_NIVEL` × nivel × el factor del tipo), reputación con la facción de la aldea (`villagers`: 10 a 25) y, en `despejar`, un item de la tabla de botín `reward` (57) del nivel. Se cobra al volver a hablar con cualquier aldeano de la aldea (`llevar`: al entregarlo en el destino).
 - **A lo sumo `MAXIMO_DE_ENCARGOS` (3) activos** a la vez.
 - **La reputación se recupera** con los encargos, que el punto 32 dejó afuera:
   - Con la reputación de la aldea hostil (−30 o menos), los aldeanos no hablan y no hay encargos.
@@ -110,7 +110,7 @@ Archivos: `src/entidades/encargos/encargos.ts`, `src/entidades/acciones/Morir.ts
 
 - Con 10 cueros en el inventario, cobrar `traer` los quita, paga y sube la reputación.
 - Matar a los lobos del grupo marca `cazar` como hecho; cobrarlo paga.
-- Matar a todos los bandidos del campamento marca `despejar`; un aparecido cerca no lo impide.
+- Matar a todos los bandidos del campamento marca `despejar`; un lobo cerca, que no es del campamento, no lo impide.
 - Pasado el plazo, el encargo falla y la reputación baja 5.
 
 ---

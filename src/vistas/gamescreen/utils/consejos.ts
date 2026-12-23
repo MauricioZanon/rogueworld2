@@ -9,6 +9,7 @@ import { nivelDeEncumbrance } from '../../../entidades/inventario';
 import type Item from '../../../entidades/Item';
 import { EFECTO_AGITADO } from '../../../entidades/stamina';
 import { Stats } from '../../../entidades/stats/stats';
+import { esMuro } from '../../../mapa/habitaciones';
 import { useStore } from '../../../store/store';
 import { EventManager } from '../../../utils/event-manager/eventManager';
 import { EventosDeJuego, Eventos, TipoEvento } from '../../../utils/eventos/Eventos';
@@ -219,6 +220,12 @@ export const CONSEJOS: readonly Consejo[] = [
 		id: 'conservar_carne',
 		texto: 'Tip: Smoke, dry or salt meat to keep it for weeks.',
 		disparador: { condicion: (jugador) => (jugador.inventarioComp?.items ?? []).some(carnePorPudrirse) },
+	},
+	// REFI-4 de `specs/archivo/56-refugio-y-base.md`: al primer muro construido en la superficie (bajo tierra ya hay techo).
+	{
+		id: 'techo',
+		texto: 'Tip: A roof keeps the rain off. Build one within 3 tiles of a wall.',
+		disparador: alEvento('craftear', ({ actor, tile }) => delJugador(actor) && tile?.posicion.cz === 0 && esMuro(tile.terreno)),
 	},
 ];
 

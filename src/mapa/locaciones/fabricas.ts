@@ -15,13 +15,15 @@ import { PosicionLocal } from '../Posicion';
 import RuinasFactory from '../ruinas/RuinasFactory';
 import RuinasSumergidasFactory from '../sumergidas/RuinasSumergidasFactory';
 import TorreFactory from '../torre/TorreFactory';
-import { conFactor, Fabrica } from './contexto';
+import { conFactor, ContextoDeFabrica, Fabrica } from './contexto';
 import { NombreDeFabrica } from './nombresDeFabricas';
 
-/** Los zombis de un cementerio de nivel 1. */
-const ZOMBIS_DEL_CEMENTERIO = 6;
-/** La chance de que un nicho de la cripta tenga un esqueleto. */
-const CHANCE_DE_ESQUELETO_EN_NICHO = 0.3;
+/** Los grupos que deambulan por la cripta de un cementerio de nivel 1; cada nivel suma `GRUPOS_POR_NIVEL`. */
+const GRUPOS_DEL_CEMENTERIO = 6;
+/** Los grupos que suma cada nivel en un cementerio y en un dungeon (que en el nivel 1 no tiene ninguno). */
+const GRUPOS_POR_NIVEL = 2;
+/** La chance de que un nicho de la cripta tenga un guardián. */
+const CHANCE_DE_GUARDIAN_EN_NICHO = 0.3;
 
 /**
  * Las fábricas de locaciones, por el nombre que usa `locaciones.json` (spec `specs/archivo/30-locaciones-procedurales.md`, LOCG-2, LOCF-1 y
@@ -29,9 +31,11 @@ const CHANCE_DE_ESQUELETO_EN_NICHO = 0.3;
  */
 export const FABRICAS: Record<NombreDeFabrica, Fabrica> = {
 	cueva: ({ centro }) => crearCueva(entradaLibreCerca(centro)).estructura(),
-	dungeon: (contexto) => crearDungeon(entradaLibreCerca(contexto.centro), conFactor(2 * (contexto.nivel - 1), contexto)).estructura(),
+	dungeon: (contexto) => crearDungeon(
+		entradaLibreCerca(contexto.centro), conFactor(GRUPOS_POR_NIVEL * (contexto.nivel - 1), contexto), contexto
+	).estructura(),
 	cementerio: (contexto) => crearCementerio(
-		{ ...contexto.centro }, conFactor(ZOMBIS_DEL_CEMENTERIO + (2 * (contexto.nivel - 1)), contexto), contexto.factor
+		{ ...contexto.centro }, conFactor(GRUPOS_DEL_CEMENTERIO + (GRUPOS_POR_NIVEL * (contexto.nivel - 1)), contexto), contexto
 	).estructura(),
 	granja: (contexto) => new GranjaFactory(contexto).construir(),
 	ermita: (contexto) => new ErmitaFactory(contexto).construir(),
@@ -73,28 +77,38 @@ export function crearCueva(positionEntrada: PosicionLocal): CuevaFactory {
 	return cueva;
 }
 
-/** Un dungeon con su entrada en esa posición (LOCF-2): con el `RNG` en curso. */
-export function crearDungeon(posicionEntrada: PosicionLocal, esqueletos = 0): DungeonFactory {
+/** Lo que le importa del contexto a una fábrica que recibe su entrada aparte. */
+type ContextoSinCentro = Partial<Omit<ContextoDeFabrica, 'centro'>>;
+
+/** Un dungeon con su entrada en esa posición y esos grupos de guardianes (LOCF-2): con el `RNG` en curso. */
+export function crearDungeon(posicionEntrada: PosicionLocal, grupos = 0, { nivel, faccion, botin }: ContextoSinCentro = {}): DungeonFactory {
 	const dungeon = new DungeonFactory({
 		posicionEntrada: posicionEntrada,
 		preferenciasHabitacion: {
 			maximo: 20,
 			minimo: 12,
 		},
-		esqueletos,
+		grupos,
+		nivel,
+		faccion,
+		botin,
 	});
 	dungeon.crearDungeon();
 	return dungeon;
 }
 
-/** Un cementerio con su escalera en esa posición (LOCF-2): con el `RNG` en curso. */
-export function crearCementerio(posicionEntrada: PosicionLocal, zombis = ZOMBIS_DEL_CEMENTERIO, factor = 1): CementerioFactory {
+/** Un cementerio con su escalera en esa posición y esos grupos en los pasillos (LOCF-2): con el `RNG` en curso. */
+export function crearCementerio(
+	posicionEntrada: PosicionLocal, gruposErrantes = GRUPOS_DEL_CEMENTERIO, { nivel, faccion, factor = 1 }: ContextoSinCentro = {}
+): CementerioFactory {
 	const cementerio = new CementerioFactory({
 		posicionEntrada,
 		celdasCripta: { minimo: 16, maximo: 24 },
-		cantidadZombis: zombis,
-		chanceEsqueletoEnNicho: CHANCE_DE_ESQUELETO_EN_NICHO * factor,
+		gruposErrantes,
+		chanceDeGuardianEnNicho: CHANCE_DE_GUARDIAN_EN_NICHO * factor,
 		factor,
+		nivel,
+		faccion,
 	});
 	cementerio.crearCementerio();
 	return cementerio;

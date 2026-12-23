@@ -74,7 +74,8 @@
 				"superficie": true
 			}
 		],
-		"enInvierno": "snow"
+		"enInvierno": "snow",
+		"alTechar": "roofed_dirt_floor"
 	},
 	{
 		"id": "dirt_floor",
@@ -99,6 +100,41 @@
 			"da": [],
 			"queda": "tilled_soil",
 			"superficie": true
+		},
+		"alTechar": "roofed_dirt_floor"
+	},
+	{
+		"id": "roofed_dirt_floor",
+		"copiaDe": "floor",
+		"nombreComp": {
+			"nombre": "roofed dirt floor"
+		},
+		"descripcion": "Bare earth under a roof of logs and branches.",
+		"renderComp": {
+			"colorSimbolo": "#8a6a45",
+			"colorFondo": "#33271dff"
+		},
+		"flags": [
+			"PISO",
+			"TECHADO"
+		],
+		"desarmar": {
+			"nombre": "roof",
+			"herramienta": {
+				"cualidad": "MARTILLAR",
+				"nivel": 1
+			},
+			"tiempo": 600,
+			"da": [
+				{
+					"id": "log"
+				},
+				{
+					"id": "branch",
+					"cantidad": 2
+				}
+			],
+			"queda": "dirt_floor"
 		}
 	},
 	{
@@ -281,6 +317,55 @@
 			"duracion": 60,
 			"propagacion": 0.02,
 			"alQuemarse": "ash_floor"
+		},
+		"desarmar": {
+			"nombre": "roof",
+			"herramienta": {
+				"cualidad": "MARTILLAR",
+				"nivel": 1
+			},
+			"tiempo": 600,
+			"da": [
+				{
+					"id": "log"
+				},
+				{
+					"id": "branch",
+					"cantidad": 2
+				}
+			],
+			"queda": "plank_floor"
+		}
+	},
+	{
+		"id": "plank_floor",
+		"copiaDe": "floor",
+		"nombreComp": {
+			"nombre": "plank floor"
+		},
+		"descripcion": "A floor of planks, open to the sky.",
+		"renderComp": {
+			"colorSimbolo": "#b98a55",
+			"colorFondo": "#67492bff"
+		},
+		"alTechar": "wooden_floor",
+		"inflamable": {
+			"duracion": 60,
+			"propagacion": 0.02,
+			"alQuemarse": "ash_floor"
+		},
+		"desarmar": {
+			"herramienta": {
+				"cualidad": "MARTILLAR",
+				"nivel": 1
+			},
+			"tiempo": 180,
+			"da": [
+				{
+					"id": "log"
+				}
+			],
+			"queda": "dirt_floor"
 		}
 	},
 	{
@@ -302,7 +387,8 @@
 		},
 		"romper": {
 			"tiempo": 300,
-			"queda": "wooden_floor"
+			"queda": "wooden_floor",
+			"aguantaGolpes": true
 		},
 		"desarmar": {
 			"herramienta": {
@@ -337,7 +423,8 @@
 		},
 		"romper": {
 			"tiempo": 600,
-			"queda": "dirt_floor"
+			"queda": "dirt_floor",
+			"aguantaGolpes": true
 		},
 		"desarmar": {
 			"herramienta": {
@@ -349,6 +436,32 @@
 				{
 					"id": "log",
 					"cantidad": 2
+				}
+			],
+			"queda": "dirt_floor"
+		}
+	},
+	{
+		"id": "masonry_wall",
+		"copiaDe": "wall",
+		"nombreComp": {
+			"nombre": "masonry wall"
+		},
+		"descripcion": "A thick wall of fitted stones. It won't burn, and nobody is going to knock it down.",
+		"renderComp": {
+			"colorSimbolo": "#cfc8b8",
+			"colorFondo": "#85806fff"
+		},
+		"desarmar": {
+			"herramienta": {
+				"cualidad": "CAVAR",
+				"nivel": 2
+			},
+			"tiempo": 1800,
+			"da": [
+				{
+					"id": "stone",
+					"cantidad": 6
 				}
 			],
 			"queda": "dirt_floor"
@@ -544,7 +657,8 @@
 		},
 		"tranca": {
 			"lado": "norte",
-			"queda": "closed_door"
+			"queda": "closed_door",
+			"devuelve": "door_bar"
 		}
 	},
 	{

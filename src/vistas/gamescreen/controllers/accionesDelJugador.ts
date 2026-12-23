@@ -18,6 +18,7 @@ import { cambiarCorrer, corre, motivoParaNoCorrer } from '../../../entidades/cor
 import { andaSigiloso, cambiarSigilo, motivoParaNoAndarSigiloso } from '../../../entidades/sigilo';
 import { esMontura, esSuya, motivoParaNoLlevar } from '../../../entidades/monturas';
 import { esPeligroso, peligroPara, puedePisar, terrenoDañino } from '../../../entidades/transitabilidad';
+import { trampaDe } from '../../../entidades/trampas';
 import { Direccion, Direcciones } from '../../../mapa/Direcciones';
 import Mapa from '../../../mapa/Mapa';
 import { PosicionLocal, distanciaEntre } from '../../../mapa/Posicion';
@@ -420,11 +421,11 @@ function seVePeligroso(jugador: Entidad, tile: Tile): boolean {
 /**
  * Si entrar al tile pide confirmación: es peligroso para el jugador (TRAU-3 de `specs/archivo/36-transitabilidad-por-actor.md`), salvo que
  * ya esté en un tile con el mismo peligro (BMI-3 de `specs/archivo/37-barreras-magicas.md`: cruzar un pasaje inundado no pregunta en cada paso).
- * El fuego pregunta siempre.
+ * El fuego y una trampa (el pozo con estacas) preguntan siempre.
  */
 function pideConfirmarEntrada(jugador: Entidad, tile: Tile): boolean {
 	if (!esPeligroso(jugador, tile)) return false;
-	if (tile.quema() || !jugador.posicion) return true;
+	if (tile.quema() || trampaDe(tile) || !jugador.posicion) return true;
 	const peligro = peligroPara(jugador, tile);
 	return peligroPara(jugador, Mapa.obtenerTile(jugador.posicion))?.efecto !== peligro?.efecto;
 }
@@ -438,7 +439,7 @@ export const PREGUNTA_ENTRAR_AL_FUEGO = 'Walk into the fire?';
  */
 export function preguntaParaEntrar(posicion: PosicionLocal): string {
 	const tile = Mapa.obtenerTile(posicion);
-	const peligro = tile.quema() ? undefined : peligroPara(useStore.getState().player, tile);
+	const peligro = tile.quema() ? undefined : trampaDe(tile) ?? peligroPara(useStore.getState().player, tile);
 	return peligro ? `${ peligro.aviso } Step in anyway?` : PREGUNTA_ENTRAR_AL_FUEGO;
 }
 

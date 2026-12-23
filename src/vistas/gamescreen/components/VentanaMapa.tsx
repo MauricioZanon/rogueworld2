@@ -8,6 +8,7 @@ import {
 	motivoParaViajarDesdeElMapa, vistaConElCursor, viajarDesdeElMapa
 } from '../controllers/controlMapa';
 import { TECLA_SALIR, Tecla, direccionDeTecla, mostrarTecla, teclaDeEvento } from '../controllers/teclas';
+import { TITULO_DEL_PELIGRO, textoDelPeligro } from '../utils/describirZona';
 
 const TECLA_VIAJAR: Tecla = 'Enter';
 const TECLA_NOTA: Tecla = 'N';
@@ -59,6 +60,7 @@ function ContenidoDelMapa(): React.JSX.Element {
 	if (!motivos.current.has(clave)) motivos.current.set(clave, motivoParaViajarDesdeElMapa(jugador, chunk));
 	const motivo = motivos.current.get(clave);
 	const notaActual = notaEn(jugador, chunk);
+	const lineaDelPeligro = textoDelPeligro(chunk);
 	const celdas = celdasDelMapa(jugador, conocimiento, centro);
 	const leyenda = leyendaDelMapa(conocimiento, celdas);
 
@@ -162,7 +164,9 @@ function ContenidoDelMapa(): React.JSX.Element {
 				</div>
 				<div className="mapa-panel">
 					<div className="mapa-descripcion" data-testid="mapa-descripcion" aria-live="polite">
-						{ describirChunk(jugador, conocimiento, cursor, motivo).map((linea, i) => <div key={ i }>{ linea }</div>) }
+						{ describirChunk(jugador, conocimiento, cursor, motivo).map((linea, i) => (
+							<div key={ i } title={ linea === lineaDelPeligro ? TITULO_DEL_PELIGRO : undefined }>{ linea }</div>
+						)) }
 					</div>
 					{ nota === null
 						? (

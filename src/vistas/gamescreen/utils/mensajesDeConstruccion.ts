@@ -1,3 +1,4 @@
+import { nombreDelDesarmable } from '../../../entidades/construccion/desarmar';
 import type Entidad from '../../../entidades/Entidad';
 import type Item from '../../../entidades/Item';
 import { useStore } from '../../../store/store';
@@ -20,7 +21,7 @@ export function escucharDesarmados(): () => void {
 
 /** El mensaje de lo que desarmó el jugador: qué, lo que recibió y lo que quedó en el suelo. */
 export function mensajeDeDesarmar(definicion: Entidad, obtenidos: Item[], enElSuelo: Item[]): string {
-	const accion = `You take apart the ${ definicion.nombreComp.nombre }`;
+	const accion = `You take apart the ${ nombreDelDesarmable(definicion.id) }`;
 	const recibido = obtenidos.length ? `${ accion }: ${ enumerar(obtenidos) }.` : `${ accion }.`;
 	return enElSuelo.length ? `${ recibido } You can't carry ${ enumerar(enElSuelo) }: it's on the ground.` : recibido;
 }

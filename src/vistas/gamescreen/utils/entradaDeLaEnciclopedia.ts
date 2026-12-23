@@ -13,6 +13,7 @@ import { RegistroDeBiomas } from '../../../mapa/biomas/RegistroDeBiomas';
 import { RegistroDeLocaciones } from '../../../mapa/locaciones/RegistroDeLocaciones';
 import { describirConservacion, listaDeEstaciones } from './describirCultivo';
 import { describirDefinicionDeItem, describirModificador, textoDelHechizoQueEnsena } from './describirItem';
+import { describirTrampa } from './describirTrampa';
 import { velocidadDeLaEspecie } from './describirVelocidad';
 import { COLORES_CONSOLA } from './MensajeConsola';
 
@@ -159,7 +160,12 @@ function describirLugar(lugar: Entidad, lector: Entidad | null): string[] {
 		const cuando = estaciones ? ` of ${ listaDeEstaciones(estaciones) }` : '';
 		lineas.push(`Grows into ${ Definiciones.obtener(a).nombreComp.nombre } in ${ dias } days${ cuando }. A frost kills it.`);
 	}
-	if (lugar.desarmar) lineas.push('You can take it apart.');
+	// Un techo, lo que se techa y las trampas (`specs/archivo/56-refugio-y-base.md`).
+	if (lugar.flags.has('TECHADO')) lineas.push('It has a roof: the weather doesn\'t reach you here.');
+	if (lugar.alTechar) lineas.push('You can build a roof over it.');
+	lineas.push(...describirTrampa(lugar));
+	if (lugar.romper?.aguantaGolpes) lineas.push('The undead can\'t break it down.');
+	if (lugar.desarmar) lineas.push(lugar.desarmar.nombre ? `You can take the ${ lugar.desarmar.nombre } apart.` : 'You can take it apart.');
 	if (lugar.flags.has('QUEMA')) lineas.push('It burns whoever stands on it.');
 	if (lugar.inflamable) lineas.push('It burns.');
 	if (lugar.luzComp) lineas.push('It gives light.');

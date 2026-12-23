@@ -2,9 +2,11 @@ import Actor from '../../entidades/Actor';
 import EntidadFactory from '../../entidades/EntidadFactory';
 import { IdEntidad } from '../../types/types';
 import RNG from '../../utils/RNG/RNG';
-import { botin } from '../locaciones/botin';
+import { TABLA_GENERAL } from '../locaciones/botin';
 import { conFactor, ContextoDeFabrica } from '../locaciones/contexto';
+import { encuentro } from '../locaciones/encuentros';
 import { armarEstructura, Estructura } from '../locaciones/estructura';
+import { ponerGrupo } from '../locaciones/habitantes';
 import { ItemDelPlano, Plano } from '../locaciones/plano';
 import Mapa from '../Mapa';
 import Tile from '../Tile';
@@ -16,8 +18,8 @@ const LARGO_DE_RAMAL = { min: 3, max: 6 };
 const CHANCE_DE_VETA = 0.12;
 /** Lo que quedó detrás del derrumbe. */
 const DETRAS_DEL_DERRUMBE: ItemDelPlano[] = [{ id: 'lantern' }, { id: 'flask_of_lamp_oil', cantidad: 2 }, { id: 'chunk_of_iron_ore', cantidad: 3 }];
-/** Los zombis no aparecen a menos de esto de la escalera: el que baja tiene un momento para ver dónde está. */
-const DISTANCIA_DE_LOS_ZOMBIS = 6;
+/** Los enemigos no aparecen a menos de esto de la escalera: el que baja tiene un momento para ver dónde está. */
+const DISTANCIA_DE_LOS_ENEMIGOS = 6;
 /** Cuántos depósitos de sal hay en las galerías. */
 const DEPOSITOS_DE_SAL = 3;
 
@@ -25,7 +27,7 @@ const DEPOSITOS_DE_SAL = 3;
  * Una mina abandonada (spec `specs/archivo/30-locaciones-procedurales.md`, LOCN-6). En la superficie, un cobertizo de madera con la escalera; abajo,
  * una galería de este a oeste (de `10 + 2 × nivel` tiles hacia cada lado) con ramales al norte y al sur que terminan en
  * cámaras de 3 × 3, vetas de hierro en las paredes, un pico tirado, el ramal más alejado tapado por un derrumbe (con un farol,
- * aceite y mineral en su cámara) y `1 + nivel` zombis lejos de la escalera. Al final de la galería, una cámara en roca viva
+ * aceite y mineral en su cámara) y `1 + nivel` grupos que deambulan (zombis) lejos de la escalera. Al final de la galería, una cámara en roca viva
  * (spec `specs/archivo/37-barreras-magicas.md`, BML-2). Bajo tierra solo excava lo intransitable.
  */
 export default class MinaFactory {
@@ -37,19 +39,23 @@ export default class MinaFactory {
 	public botin: Tile | null = null;
 	public readonly pisos = new Set<Tile>();
 	public readonly vetas: Tile[] = [];
-	public readonly zombis: Actor[] = [];
+	public readonly enemigos: Actor[] = [];
 	public readonly sal: Tile[] = [];
 	/** El centro de la cámara profunda, con su botín, y la roca viva que la rodea (BML-2 de `specs/archivo/37-barreras-magicas.md`). */
 	public camaraProfunda: Tile | null = null;
 	public readonly rocaViva: Tile[] = [];
 	private readonly plano: Plano;
 	private readonly nivel: number;
-	private readonly cantidadDeZombis: number;
+	private readonly grupos: number;
+	private readonly faccion: string;
+	private readonly tabla: string;
 
 	public constructor(contexto: ContextoDeFabrica) {
 		this.plano = new Plano(contexto.centro);
 		this.nivel = contexto.nivel;
-		this.cantidadDeZombis = conFactor(1 + contexto.nivel, contexto);
+		this.grupos = conFactor(1 + contexto.nivel, contexto);
+		this.faccion = contexto.faccion ?? 'undead';
+		this.tabla = contexto.botin ?? TABLA_GENERAL;
 	}
 
 	public construir(): void {
@@ -58,15 +64,16 @@ export default class MinaFactory {
 		// Antes de las vetas (la roca viva no es una veta) y sin azar: no cambia lo que sale del `RNG` para lo demás.
 		this.construirCamaraProfunda();
 		this.ponerVetas();
-		this.ponerZombis();
+		this.ponerEnemigos();
 		// Al final, por lo mismo: el botín usa el `RNG`.
-		this.plano.items(this.oesteDeLaCamara() + 2, 0, [...botin(this.nivel + 1, 2), { id: 'chunk_of_iron_ore', cantidad: 4 }], 1);
+		this.plano.botin(this.oesteDeLaCamara() + 2, 0, this.tabla, this.nivel + 1, 2, 1);
+		this.plano.items(this.oesteDeLaCamara() + 2, 0, [{ id: 'chunk_of_iron_ore', cantidad: 4 }], 1);
 		this.ponerSal();
 	}
 
 	/** Los depósitos de sal (CNS-3 de `specs/archivo/55-agricultura-y-conservacion.md`): en pisos libres de la mina, lejos de la escalera. */
 	private ponerSal(): void {
-		const lejos = (tile: Tile): boolean => Math.abs(this.plano.relativa(tile).dx) >= DISTANCIA_DE_LOS_ZOMBIS;
+		const lejos = (tile: Tile): boolean => Math.abs(this.plano.relativa(tile).dx) >= DISTANCIA_DE_LOS_ENEMIGOS;
 		// Pegados a una pared: no cortan nada (se pisan), pero en el medio de la galería quedarían raros.
 		const libres = [...this.pisos].filter((tile) => !tile.feature && tile.items.length === 0 && lejos(tile)
 			&& Mapa.obtenerTilesAdyacentesOrtogonales(tile.posicion).some(({ terreno }) => terreno.flags.has('INTRANSITABLE')));
@@ -90,7 +97,7 @@ export default class MinaFactory {
 	/**
 	 * La cámara profunda (spec `specs/archivo/37-barreras-magicas.md`, BML-2): al final de la galería, al este, una cámara de 3 × 3 rodeada de
 	 * roca viva, que solo abre moldear piedra; su botín (de un nivel más, y mineral) lo pone `construir` al final. No es parte de
-	 * los pisos de la mina (no hay zombis ni vetas ahí).
+	 * los pisos de la mina (no hay enemigos ni vetas ahí).
 	 */
 	private construirCamaraProfunda(): void {
 		const oeste = this.oesteDeLaCamara();
@@ -165,18 +172,15 @@ export default class MinaFactory {
 	}
 
 	/** Los mineros muertos, en pisos libres lejos de la escalera (sin contar los de detrás del derrumbe). */
-	private ponerZombis(): void {
+	private ponerEnemigos(): void {
 		const lejos = (tile: Tile): boolean => {
 			const { dx, dy } = this.plano.relativa(tile);
-			return Math.max(Math.abs(dx), Math.abs(dy)) >= DISTANCIA_DE_LOS_ZOMBIS;
+			return Math.max(Math.abs(dx), Math.abs(dy)) >= DISTANCIA_DE_LOS_ENEMIGOS;
 		};
 		const detras = this.detrasDelDerrumbe();
 		const libres = [...this.pisos].filter((tile) => tile.estaLibre() && lejos(tile) && !detras.has(tile));
-		for (let i = 0; i < this.cantidadDeZombis && libres.length; i++) {
-			const [tile] = libres.splice(RNG.getRandomHasta(libres.length), 1);
-			const zombi = EntidadFactory.crearEntidad('zombie');
-			tile.actor = zombi;
-			this.zombis.push(zombi);
+		for (let i = 0; i < this.grupos && libres.length; i++) {
+			this.enemigos.push(...ponerGrupo(encuentro(this.faccion, this.nivel, undefined, 'errantes'), libres, this.nivel));
 		}
 	}
 

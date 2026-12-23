@@ -3,8 +3,9 @@ import { ARCHIVOS_DE_DATOS } from '../../src/datos/index';
 import { RegistroDeRecetas } from '../../src/entidades/crafteo/RegistroDeRecetas';
 import Definiciones from '../../src/entidades/Definiciones';
 import { RegistroDeBiomas } from '../../src/mapa/biomas/RegistroDeBiomas';
-import { botin, OBJETOS_MAGICOS, objetoMagico } from '../../src/mapa/locaciones/botin';
+import { botin } from '../../src/mapa/locaciones/botin';
 import RNG from '../../src/utils/RNG/RNG';
+import { idsDeLaTabla } from '../botinDePrueba';
 
 /** Los datos del contenido mágico (spec `specs/archivo/38-contenido-magico.md`). */
 
@@ -142,23 +143,23 @@ describe('alquimia (MAGA-1 a MAGA-6)', () => {
 
 describe('el botín (MAGI-5, MAGL-2)', () => {
 
-	const MAGICOS = new Set<string>(OBJETOS_MAGICOS.map(({ id }) => id));
+	const MAGICOS = new Set<string>(idsDeLaTabla('magic', 8));
 
 	test('el botín de nivel 2 | no tiene objetos mágicos; el de nivel 4 puede tenerlos todos', () => {
 		RNG.setSemilla('botin magico');
-		const nivel2 = new Set<string>(Array.from({ length: 50 }, () => botin(2, 5)).flat().map(({ id }) => id));
-		const nivel4 = new Set<string>(Array.from({ length: 200 }, () => botin(4, 5)).flat().map(({ id }) => id));
+		const nivel2 = new Set<string>(Array.from({ length: 50 }, () => botin('general', 2, 5)).flat().map(({ id }) => id));
+		const nivel4 = new Set<string>(Array.from({ length: 200 }, () => botin('general', 4, 5)).flat().map(({ id }) => id));
 
 		expect([...nivel2].filter((id) => MAGICOS.has(id))).toEqual([]);
 		expect([...MAGICOS].filter((id) => !nivel4.has(id))).toEqual([]);
 	});
 
-	test('objetoMagico | uno de los objetos mágicos de su nivel', () => {
+	test('la tabla magia | uno de los objetos mágicos de su nivel', () => {
 		RNG.setSemilla('objeto magico');
-		const nivel3 = new Set(Array.from({ length: 100 }, () => objetoMagico(3).id));
+		const nivel3 = new Set(Array.from({ length: 100 }, () => botin('magic', 3, 1)[0].id));
 
-		expect([...nivel3].every((id) => OBJETOS_MAGICOS.find((objeto) => objeto.id === id).desde <= 3)).toBe(true);
-		expect(MAGICOS.has(objetoMagico(5).id)).toBe(true);
+		expect([...nivel3].sort()).toEqual(['amulet_of_warmth', 'owl_amulet', 'ring_of_protection', 'ring_of_strength', 'venom_dagger']);
+		expect(MAGICOS.has(botin('magic', 5, 1)[0].id)).toBe(true);
 	});
 
 });

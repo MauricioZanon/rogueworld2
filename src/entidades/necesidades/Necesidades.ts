@@ -1,5 +1,6 @@
 import type { DatosEfecto } from '../../datos/esquemas/efectos';
 import { DatosNecesidad, DatosUmbral } from '../../datos/esquemas/necesidades';
+import { estaTechado } from '../../mapa/habitaciones';
 import Mapa from '../../mapa/Mapa';
 import { Eventos } from '../../utils/eventos/Eventos';
 // `Morir` y no `Acciones`: el `EventManager` importa este archivo, y un ciclo con `Acciones` dejaría algo en `undefined`.
@@ -60,15 +61,16 @@ export namespace Necesidades {
 
 	/**
 	 * El factor de lo que baja durmiendo donde está el actor (CAMA-1 de `specs/archivo/23-construccion-y-muebles.md`): el `cama.descanso`
-	 * de la feature de su tile, si es una cama; si no, `EFICACIA_AL_AIRE_LIBRE` en la superficie o 1 bajo tierra. Por el `descanso` de sus
+	 * de la feature de su tile, si es una cama; si no, 1 bajo un techo o bajo tierra, y `EFICACIA_AL_AIRE_LIBRE` a la intemperie. Por el `descanso` de sus
 	 * efectos (enfermo del estómago se duerme mal, HRV-5 de `specs/archivo/55-agricultura-y-conservacion.md`).
 	 */
 	export function eficaciaDelDescanso(actor: Entidad): number {
 		const porEfectos = porLosEfectos(actor, ({ descanso }) => descanso);
 		if (!actor.posicion) return porEfectos;
-		const cama = Mapa.obtenerTile(actor.posicion).feature?.cama;
+		const tile = Mapa.obtenerTile(actor.posicion);
+		const cama = tile.feature?.cama;
 		if (cama) return cama.descanso * porEfectos;
-		return (actor.posicion.cz === 0 ? EFICACIA_AL_AIRE_LIBRE : 1) * porEfectos;
+		return (estaTechado(tile) ? 1 : EFICACIA_AL_AIRE_LIBRE) * porEfectos;
 	}
 
 	/** Cuánto le falta de la necesidad, en minutos, o `undefined` si no la tiene. */

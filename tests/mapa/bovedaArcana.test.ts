@@ -1,12 +1,12 @@
 import { Direcciones } from '../../src/mapa/Direcciones';
 import BovedaArcanaFactory from '../../src/mapa/boveda/BovedaArcanaFactory';
-import { OBJETOS_MAGICOS } from '../../src/mapa/locaciones/botin';
 import Mapa from '../../src/mapa/Mapa';
 import { obtenerGlobal, obtenerLocal, PosicionLocal } from '../../src/mapa/Posicion';
 import Tile from '../../src/mapa/Tile';
 import { EventManager } from '../../src/utils/event-manager/eventManager';
 import { Eventos } from '../../src/utils/eventos/Eventos';
 import RNG from '../../src/utils/RNG/RNG';
+import { idsDeLaTabla } from '../botinDePrueba';
 
 /** La bóveda arcana (spec `specs/archivo/38-contenido-magico.md`, punto 4). */
 
@@ -79,9 +79,8 @@ describe('la bóveda arcana (MAGL-1, MAGL-2)', () => {
 	test.each(SEMILLAS)('semilla %s | el nigromante, los esqueletos y un objeto mágico en el cofre de la cámara', (semilla) => {
 		const boveda = construir(semilla, 5);
 
-		expect(boveda.nigromante?.id).toBe('necromancer');
-		expect(boveda.esqueletos).toHaveLength(3);
-		const magicos = new Set<string>(OBJETOS_MAGICOS.map(({ id }) => id));
+		expect(boveda.enemigos.map(({ id }) => id)).toEqual(['necromancer', 'skeleton', 'skeleton', 'skeleton']);
+		const magicos = new Set<string>(idsDeLaTabla('magic', 5));
 		expect(boveda.cofre.feature.id).toBe('wooden_chest');
 		expect(boveda.cofre.items.some((item) => magicos.has(item.idDefinicion))).toBe(true);
 	});

@@ -260,7 +260,7 @@ Archivos: `src/datos/botin.json`, `src/datos/actores.json`, `src/mapa/aldea/Alde
 
 ### Requisitos
 
-- **TALL-1**: Cada item nuevo está en una tabla de botín (57) con los niveles de su escalón (I: 1–3, II: 3–5, III: 5–7, IV: 7–8, este último con peso bajo), y cada manual y libro de recetas, en `libros` con su escalón.
+- **TALL-1**: Cada item nuevo está en una tabla de botín (57) con los niveles de su escalón (I: 1–3, II: 3–5, III: 5–7, IV: 7–8, este último con peso bajo), y cada manual y libro de recetas, en `books` con su escalón.
 - **TALL-2**: El herrero de la aldea vende el equipo y las herramientas de los escalones I y II; el mercader, los manuales básicos y los minerales comunes. Los escalones III y IV no se venden en la aldea (el pueblo, 62, vende el III).
 - **TALL-3**: Los enemigos llevan el equipo de su nivel en su definición (61): el bandido veterano, hierro; el caballero desertor, acero.
 

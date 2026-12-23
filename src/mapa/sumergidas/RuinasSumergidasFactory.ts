@@ -1,5 +1,5 @@
 import Actor from '../../entidades/Actor';
-import { botin } from '../locaciones/botin';
+import { TABLA_GENERAL } from '../locaciones/botin';
 import { ContextoDeFabrica } from '../locaciones/contexto';
 import { Plano } from '../locaciones/plano';
 import Tile from '../Tile';
@@ -19,7 +19,7 @@ const ALTO_DE_LA_CAMARA = 2;
  * Unas ruinas sumergidas (spec `specs/archivo/37-barreras-magicas.md`, BML-3), en un lago. En la superficie, una isla de ladrillo con columnas rotas y la
  * escalera, rodeada de agua profunda (se llega nadando o respirando bajo el agua). Abajo, un cuarto de ladrillo y, hacia el este, un
  * pasaje inundado de `16 + 2 × nivel` tiles entre paredes de ladrillo, con una bolsa de aire en el medio, que lleva a una cámara cerrada
- * por una puerta sellada: un cofre con botín de un nivel más y `nivel` zombis, los ahogados. Bajo tierra, el ladrillo solo reemplaza a
+ * por una puerta sellada: un cofre con botín de un nivel más y `nivel` grupos que deambulan (zombis), los ahogados. Bajo tierra, el ladrillo solo reemplaza a
  * lo intransitable.
  */
 export default class RuinasSumergidasFactory {
@@ -31,13 +31,17 @@ export default class RuinasSumergidasFactory {
 	public bolsa: Tile | null = null;
 	public sello: Tile | null = null;
 	public cofre: Tile | null = null;
-	public readonly zombis: Actor[] = [];
+	public readonly enemigos: Actor[] = [];
 	private readonly plano: Plano;
 	private readonly nivel: number;
+	private readonly faccion: string;
+	private readonly tabla: string;
 
 	public constructor(contexto: ContextoDeFabrica) {
 		this.plano = new Plano(contexto.centro);
 		this.nivel = contexto.nivel;
+		this.faccion = contexto.faccion ?? 'undead';
+		this.tabla = contexto.botin ?? TABLA_GENERAL;
 	}
 
 	public construir(): void {
@@ -96,7 +100,7 @@ export default class RuinasSumergidasFactory {
 		this.sello = p.terreno(puerta, 0, 'sealed_door', 1);
 		const medio = puerta + Math.ceil(ANCHO_DE_LA_CAMARA / 2);
 		this.cofre = p.feature(medio, 0, 'wooden_chest', 1);
-		p.items(medio, 0, botin(this.nivel + 1, 3), 1);
+		p.botin(medio, 0, this.tabla, this.nivel + 1, 3, 1);
 		p.feature(medio - 1, -ALTO_DE_LA_CAMARA, 'pile_of_bones', 1);
 		p.feature(medio + 1, ALTO_DE_LA_CAMARA, 'pile_of_bones', 1);
 		const adentro = (tile: Tile): boolean => {
@@ -104,8 +108,7 @@ export default class RuinasSumergidasFactory {
 			return tile !== this.cofre && dx > puerta && dx < este && Math.abs(dy) <= ALTO_DE_LA_CAMARA;
 		};
 		for (let i = 0; i < this.nivel; i++) {
-			const zombi = p.actor(medio + 1, i % 2 === 0 ? -1 : 1, 'zombie', 1, 3, adentro);
-			if (zombi) this.zombis.push(zombi);
+			this.enemigos.push(...p.encuentro(medio + 1, i % 2 === 0 ? -1 : 1, this.faccion, this.nivel, { dz: 1, radio: 3, rol: 'errantes', aceptar: adentro }));
 		}
 	}
 

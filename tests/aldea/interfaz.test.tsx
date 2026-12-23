@@ -187,7 +187,7 @@ describe('la conversación (ALDI-2)', () => {
 
 		fireEvent.click(within(dialogo()).getByRole('option', { name: /Any news/ }));
 
-		expect(dialogo()).toHaveTextContent(/They say there's an? [a-z ]+ to the (north|northeast|east|southeast|south|southwest|west|northwest), (not far|a fair walk|far) from here\./);
+		expect(dialogo()).toHaveTextContent(/They say there's an? [a-z ]+ to the (north|northeast|east|southeast|south|southwest|west|northwest), (not far|a fair walk|far) from here(, and that [a-z' ]+)?\./);
 		expect(dialogo()).toHaveTextContent(rumorPara(mercader));
 	});
 

@@ -22,7 +22,7 @@ import { Consejos } from './consejos';
 
 /**
  * El bioma de la zona del jugador (BIOI-1 de `specs/archivo/29-biomas.md`) y la locación en la que está (LOCI-2 de
- * `specs/archivo/30-locaciones-procedurales.md`); solo escribe si cambió. Se calcula en cada frame: son tres valores de ruido y, con la caché de
+ * `specs/archivo/30-locaciones-procedurales.md`), con su peligro; solo escribe si cambió. Se calcula en cada frame: son tres valores de ruido y, con la caché de
  * las regiones, nueve búsquedas en un mapa; depende también de la semilla (otra partida en la misma posición).
  */
 function sincronizarZona(): void {
@@ -30,6 +30,7 @@ function sincronizarZona(): void {
 	const zona = zonaParaElSidebar(estado.player?.posicion, estado.player);
 	const actual = estado.zonaJugador;
 	if (zona?.nombre !== actual?.nombre || zona?.descripcion !== actual?.descripcion
+		|| zona?.peligro.texto !== actual?.peligro.texto
 		|| zona?.lugar?.nombre !== actual?.lugar?.nombre || zona?.lugar?.descripcion !== actual?.lugar?.descripcion) {
 		estado.setZonaJugador(zona);
 	}

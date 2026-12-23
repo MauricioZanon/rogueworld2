@@ -41,6 +41,14 @@
 				],
 				"additionalProperties": false
 			},
+			"nombre": {
+				"type": "string",
+				"pattern": "\\S"
+			},
+			"techa": {
+				"type": "boolean",
+				"const": true
+			},
 			"devuelve": {
 				"minItems": 1,
 				"type": "array",
@@ -137,6 +145,14 @@
 					"type": "string",
 					"pattern": "^[a-z][a-z0-9_]*$"
 				}
+			},
+			"bajoTierra": {
+				"type": "boolean",
+				"const": true
+			},
+			"juntoAMuro": {
+				"type": "boolean",
+				"const": true
 			},
 			"skill": {
 				"type": "string",

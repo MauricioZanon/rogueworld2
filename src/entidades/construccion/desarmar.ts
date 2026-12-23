@@ -37,9 +37,10 @@ export function desarmableDe(tile: Tile): Desarmable | null {
 	return null;
 }
 
-/** `wooden wall`: el nombre de lo que se desarma. */
+/** `wooden wall`: el nombre de lo que se desarma; el de un piso techado, `roof` (TCH-3 de `specs/archivo/56-refugio-y-base.md`). */
 export function nombreDelDesarmable(id: string): string {
-	return Definiciones.obtener(id).nombreComp?.nombre ?? id;
+	const { desarmar, nombreComp } = Definiciones.obtener(id);
+	return desarmar?.nombre ?? nombreComp?.nombre ?? id;
 }
 
 /**

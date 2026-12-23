@@ -28,6 +28,13 @@ export const esquemaReceta = z.strictObject({
 	 * `specs/archivo/23-construccion-y-muebles.md`, COND-1).
 	 */
 	resultado: esquemaCantidadDeReceta,
+	/** Cómo se llama lo que se hace, si no es el nombre del resultado: `roof` (TCH-3 de `specs/archivo/56-refugio-y-base.md`). */
+	nombre: textoNoVacio.optional(),
+	/**
+	 * Techa el piso del tile (TCH-3): lo deja en su `alTechar`, así que el `resultado` es solo el más común. Pide apoyo (`tieneApoyo`) y se puede
+	 * hacer sobre un mueble y sobre items.
+	 */
+	techa: z.literal(true).optional(),
 	/** Lo que devuelve además (items): el frasco vacío del agua que se usó (HRV-3 de `specs/archivo/55-agricultura-y-conservacion.md`). */
 	devuelve: z.array(esquemaCantidadDeReceta).min(1, { error: 'tiene que devolver al menos un item' }).optional(),
 	/**
@@ -42,10 +49,13 @@ export const esquemaReceta = z.strictObject({
 	/** Features de las que tiene que haber una en el tile del actor o al lado (alternativas): el fuego para cocinar. */
 	cerca: z.array(esquemaId).min(1, { error: 'tiene que tener al menos una feature' }).optional(),
 	/**
-	 * Lo que se construye: los terrenos de la superficie donde va; bajo tierra, en cualquiera (el sótano de raíces, PUD-3 de
-	 * `specs/archivo/55-agricultura-y-conservacion.md`). Sin el campo, donde se pueda construir.
+	 * Lo que se construye: los terrenos donde va (el lazo, en el pasto o en el bosque). Sin el campo, donde se pueda construir.
 	 */
 	terrenos: z.array(esquemaId).min(1, { error: 'tiene que tener al menos un terreno' }).optional(),
+	/** Con `terrenos`: bajo tierra va en cualquiera (el sótano de raíces, PUD-3 de `specs/archivo/55-agricultura-y-conservacion.md`). */
+	bajoTierra: z.literal(true).optional(),
+	/** Se construye pegado a un muro, no en diagonal (la chimenea, MUR-2 de `specs/archivo/56-refugio-y-base.md`). */
+	juntoAMuro: z.literal(true).optional(),
 	/** La skill de crafteo que practica y que la acelera. */
 	skill: esquemaId.optional(),
 	/** El nivel mínimo de la skill para hacerla (0 por defecto). */
@@ -62,6 +72,9 @@ export const esquemaReceta = z.strictObject({
 }).superRefine((receta, contexto) => {
 	if (receta.nivel !== undefined && receta.skill === undefined) {
 		contexto.addIssue({ code: 'custom', path: ['nivel'], message: 'pide una skill: sin skill no hay nivel' });
+	}
+	if (receta.bajoTierra && !receta.terrenos) {
+		contexto.addIssue({ code: 'custom', path: ['bajoTierra'], message: 'pide terrenos: sin ellos ya va en cualquiera' });
 	}
 	if (receta.conPractica !== undefined && receta.skill === undefined) {
 		contexto.addIssue({ code: 'custom', path: ['conPractica'], message: 'pide una skill: se aprende practicándola' });

@@ -3,6 +3,7 @@ import type Tile from '../mapa/Tile';
 import { efectosConcedidos } from './efectos/concedidos';
 import { RegistroDeEfectos } from './efectos/RegistroDeEfectos';
 import type Entidad from './Entidad';
+import { evitaLaTrampa } from './trampas';
 
 /**
  * La transitabilidad por actor (spec `specs/archivo/36-transitabilidad-por-actor.md`): qué terrenos pisa cada actor y qué terrenos son
@@ -73,11 +74,12 @@ export function esDañino(peligro: DatosPeligro): boolean {
 }
 
 /**
- * Si el terreno del tile daña al actor (AGU-5 de `specs/archivo/47-variantes-de-locaciones.md`): a diferencia del fuego, no se apaga ni se mueve, así que los
+ * Si el tile daña al actor: su terreno (AGU-5 de `specs/archivo/47-variantes-de-locaciones.md`) o una trampa que ve (TRP-4 de
+ * `specs/archivo/56-refugio-y-base.md`). A diferencia del fuego, no se apaga ni se mueve, así que los
  * caminos lo evitan también donde el actor lo recuerda y no lo está viendo.
  */
 export function terrenoDañino(actor: Entidad, tile: Tile): boolean {
-	return dañaElTerreno(actor, tile.terrenoEfectivo);
+	return dañaElTerreno(actor, tile.terrenoEfectivo) || evitaLaTrampa(actor, tile);
 }
 
 /** Si el terreno daña al actor (`terrenoDañino`, sin el tile). */
@@ -87,7 +89,7 @@ export function dañaElTerreno(actor: Entidad, terreno: Entidad | null | undefin
 }
 
 /**
- * Si el tile es peligroso para el actor (PELT-2): quema (el fuego, una fogata) o tiene un peligro dañino para él. Los NPC no
+ * Si el tile es peligroso para el actor (PELT-2): quema (el fuego, una fogata), tiene un peligro dañino para él o una trampa que ve. Los NPC no
  * entran (PELT-4) y el jugador lo confirma antes (TRAU-3).
  */
 export function esPeligroso(actor: Entidad, tile: Tile): boolean {

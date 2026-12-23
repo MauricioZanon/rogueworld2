@@ -11,6 +11,7 @@ import { TAMAÑO_CHUNK } from '../../../mapa/Chunk';
 import { ChunkPos, obtenerGlobal } from '../../../mapa/Posicion';
 import { useStore } from '../../../store/store';
 import { EventManager } from '../../../utils/event-manager/eventManager';
+import { textoDelPeligro } from '../utils/describirZona';
 import { PARTIDA_TERMINADA } from './accionesDelJugador';
 
 /**
@@ -193,7 +194,7 @@ export function motivoParaViajarDesdeElMapa(actor: Entidad, chunk: ChunkPos): st
 
 /**
  * La descripción del chunk (MAPI-3): el bioma (o `Underground`, o `Unexplored`), la locación conocida (con su descripción,
- * o `(heard of)`), la nota, dónde queda y, si no se puede viajar, por qué. `motivo` es el de `motivoParaViajarDesdeElMapa`.
+ * o `(heard of)`), el peligro (NVU-2 de `specs/archivo/57-niveles-del-mundo.md`, también de lo inexplorado), la nota, dónde queda y, si no se puede viajar, por qué. `motivo` es el de `motivoParaViajarDesdeElMapa`.
  */
 export function describirChunk(actor: Entidad, conocimiento: ConocimientoDelMapa, punto: PuntoDelMapa, motivo?: string): string[] {
 	const chunk = chunkDelPunto(conocimiento, punto);
@@ -215,6 +216,7 @@ export function describirChunk(actor: Entidad, conocimiento: ConocimientoDelMapa
 			lineas.push(mayuscula(nombre), descripcion);
 		}
 	}
+	lineas.push(textoDelPeligro(chunk));
 	const nota = notaEn(actor, chunk);
 	if (nota !== null) lineas.push(`Note: ${ nota }`);
 	lineas.push(textoDeDondeQueda(actor, chunk));

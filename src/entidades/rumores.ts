@@ -1,5 +1,6 @@
 import { Locacion, locacionDeLaRegion, locacionEn } from '../mapa/locaciones/locaciones';
 import { regionDe } from '../mapa/locaciones/regiones';
+import { Peligro, peligroDelNivel } from '../mapa/nivelDelMundo';
 import { obtenerGlobal } from '../mapa/Posicion';
 import type Entidad from './Entidad';
 import { anotarRumor, fueVisitada } from './mapaDelMundo/conocimiento';
@@ -20,6 +21,14 @@ export const UN_BUEN_TRECHO = 400;
 export const CHANCE_DE_SABER_LA_VARIANTE = 0.5;
 /** El canal de `RNG.getAleatorioDePosicion` de lo que sabe cada NPC: independiente de los del mapa. */
 const CANAL_DE_RUMORES = 10;
+
+/** Lo que se dice del peligro de una locación con enemigos (NVU-2 de `specs/archivo/57-niveles-del-mundo.md`), después de `and that`. */
+const DICHOS_DEL_PELIGRO: Readonly<Record<Peligro, string>> = {
+	low: 'it\'s not very dangerous',
+	moderate: 'it\'s dangerous',
+	high: 'it\'s very dangerous',
+	deadly: 'nobody comes back from it',
+};
 
 /** Los nombres de las ocho direcciones, desde el este y en sentido antihorario (el norte es `y` negativo). */
 const DIRECCIONES = ['east', 'northeast', 'north', 'northwest', 'west', 'southwest', 'south', 'southeast'];
@@ -72,7 +81,7 @@ export function sabeLaVariante(npc: Entidad, { region, variante }: Locacion): bo
 
 /**
  * Lo que cuenta el actor (ALDI-2): `They say there's a flooded cave to the north, not far from here.` (o `a cave`, si no sabe cuál es);
- * sin locaciones cerca, `I haven't heard anything worth telling.`
+ * si es de las que tienen enemigos (`faccion`), también qué tan peligrosa es, por su nivel: `..., and that it's dangerous.`; sin locaciones cerca, `I haven't heard anything worth telling.`
  */
 export function rumorPara(actor: Entidad): string {
 	const locacion = locacionDelRumor(actor);
@@ -83,7 +92,8 @@ export function rumorPara(actor: Entidad): string {
 	const articulo = /^[aeiou]/i.test(nombre) ? 'an' : 'a';
 	const lejos = textoDeLaDistancia(Math.hypot(hacia.x - desde.x, hacia.y - desde.y));
 	const cuanto = lejos === 'far' ? 'far from here' : `${ lejos } from here`;
-	return `They say there's ${ articulo } ${ nombre } to the ${ nombreDeDireccion(desde, hacia) }, ${ cuanto }.`;
+	const peligro = locacion.tipo.faccion ? `, and that ${ DICHOS_DEL_PELIGRO[peligroDelNivel(locacion.nivel)] }` : '';
+	return `They say there's ${ articulo } ${ nombre } to the ${ nombreDeDireccion(desde, hacia) }, ${ cuanto }${ peligro }.`;
 }
 
 /** Lo que el oyente se lleva de un rumor (MAPC-3 de `specs/archivo/33-mapa-del-mundo.md`). */

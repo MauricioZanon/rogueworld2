@@ -5,7 +5,7 @@ import { agregarAlInventario } from '../../entidades/inventario';
 import { prepararReposicion } from '../../entidades/reposicion';
 import { IdEntidad } from '../../types/types';
 import RNG from '../../utils/RNG/RNG';
-import { botin } from '../locaciones/botin';
+import { botin, TABLA_GENERAL } from '../locaciones/botin';
 import { ContextoDeFabrica } from '../locaciones/contexto';
 import { ItemDelPlano, Plano } from '../locaciones/plano';
 import Tile from '../Tile';
@@ -69,10 +69,12 @@ export default class AldeaFactory {
 	public pozo: Tile | null = null;
 	private readonly plano: Plano;
 	private readonly nivel: number;
+	private readonly tabla: string;
 
 	public constructor(contexto: ContextoDeFabrica) {
 		this.plano = new Plano(contexto.centro);
 		this.nivel = contexto.nivel;
+		this.tabla = contexto.botin ?? TABLA_GENERAL;
 	}
 
 	public construir(): void {
@@ -113,9 +115,8 @@ export default class AldeaFactory {
 		const monedas = (MONEDAS_POR_NIVEL[id] ?? 0) * this.nivel;
 		if (monedas > 0) agregarAlInventario(aldeano, EntidadFactory.crearItem('coin', monedas));
 		if (id === 'merchant') {
-			botin(this.nivel, 1 + this.nivel)
-				.filter((item) => item.id !== 'coin')
-				.forEach(({ id: item, cantidad }) => agregarAlInventario(aldeano, EntidadFactory.crearItem(item, cantidad ?? 1)));
+			botin(this.tabla, this.nivel, 1 + this.nivel)
+				.forEach(({ id: item, cantidad }) => agregarAlInventario(aldeano, EntidadFactory.crearItem(item, cantidad)));
 		}
 		// Lo que repone cada semana: lo de sus datos y las monedas de su nivel, no el botín (RNM-1 de `specs/archivo/53-renovacion-del-mundo.md`).
 		if (aldeano.comercio) prepararReposicion(aldeano, monedas);

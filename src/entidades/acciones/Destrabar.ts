@@ -1,3 +1,4 @@
+import Mapa from '../../mapa/Mapa';
 import { distanciaEntre } from '../../mapa/Posicion';
 import Tile from '../../mapa/Tile';
 import { IdEntidad } from '../../types/types';
@@ -9,12 +10,15 @@ import { delLadoDeLaTranca } from './puertas';
 
 /**
  * Destraba la puerta trabada del tile desde el lado de la tranca (spec `specs/archivo/20-cerraduras-y-barreras.md`, TRA-2): queda en
- * `tranca.queda`, una puerta cerrada común. Cuesta un turno. Devuelve `false` (no consume el turno) si no puede.
+ * `tranca.queda`, una puerta cerrada común, y la tranca, en el tile del actor. Cuesta un turno. Devuelve `false` (no consume el turno) si no puede.
  */
 export default (actor: Entidad, tile: Tile): boolean => {
 	if (motivoParaNoDestrabar(actor, tile)) return false;
-	// La referencia se validó al cargar los datos.
-	tile.terreno = EntidadFactory.obtenerDefinicion(tile.terreno.tranca.queda as IdEntidad);
+	// Las referencias se validaron al cargar los datos.
+	const { queda, devuelve } = tile.terreno.tranca;
+	tile.terreno = EntidadFactory.obtenerDefinicion(queda as IdEntidad);
+	// La tranca queda en el suelo, de su lado (TRB-3 de `specs/archivo/56-refugio-y-base.md`).
+	if (devuelve) Mapa.obtenerTile(actor.posicion).agregarItem(EntidadFactory.crearItem(devuelve as IdEntidad));
 	refrescarVisionDelJugador(tile, actor.flags.has('JUGADOR') ? actor : undefined);
 	Eventos.emitir('destrabar', { actor, tile });
 	return true;

@@ -85,10 +85,15 @@ function sirveParaAndar(parte: DatosParte): boolean {
 	return !!parte.consecuencias?.inutilizada?.impide?.includes('correr');
 }
 
+/** Las partes con las que anda: las dos piernas, las cuatro patas. Un cuerpo sin partes, ninguna. */
+export function partesParaAndar(actor: Entidad): readonly DatosParte[] {
+	return partesDe(actor).filter(sirveParaAndar);
+}
+
 /** Si todas las partes con las que anda (las dos piernas, las cuatro patas) están inutilizadas: se arrastra (PCC-3). */
 export function seArrastraConVidaMaxima(actor: Entidad, vidaMaxima: number): boolean {
 	if (!tieneAlgoEnLasPartes(actor)) return false;
-	const paraAndar = partesDe(actor).filter(sirveParaAndar);
+	const paraAndar = partesParaAndar(actor);
 	return paraAndar.length > 0 && paraAndar.every((parte) => estadoConVidaMaxima(actor, parte, vidaMaxima) === 'inutilizada');
 }
 

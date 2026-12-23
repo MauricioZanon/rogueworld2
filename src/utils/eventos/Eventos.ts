@@ -163,6 +163,17 @@ export type EventosDeJuego = {
 	abrirConLlave: { actor: Entidad; tile: Tile; llave: Item; parte: 'terreno' | 'feature' };
 	/** Un actor cerró con llave la puerta del tile (CER-3). */
 	cerrarConLlave: { actor: Entidad; tile: Tile; llave: Item };
+	/** Un actor trabó la puerta del tile con una tranca, de su lado (TRB-2 de `specs/archivo/56-refugio-y-base.md`). */
+	trabar: { actor: Entidad; tile: Tile };
+	/** Un actor rearmó el lazo disparado del tile (TRP-1 de la misma spec). */
+	rearmar: { actor: Entidad; tile: Tile };
+	/** El jugador se enteró de que un lazo atrapó un animal (REFI-3): `presa` es la definición del animal. */
+	lazoAtrapo: { tile: Tile; presa: Entidad };
+	/**
+	 * Un actor cayó en la trampa del tile (TRP-3): `trampa` es su definición, y `parte`, la pierna lastimada (sin ella, un cuerpo sin partes). Si lo
+	 * mata, después `muerte`.
+	 */
+	caerEnTrampa: { actor: Entidad; tile: Tile; trampa: Entidad; daño: number; mata: boolean; parte?: string };
 	/** Un actor destrabó la puerta del tile desde el lado de la tranca (TRA-2). */
 	destrabar: { actor: Entidad; tile: Tile };
 	/**

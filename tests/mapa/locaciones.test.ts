@@ -7,9 +7,10 @@ import { TAMAÑO_CHUNK } from '../../src/mapa/Chunk';
 import { ESTE, NORTE, OESTE, SUR } from '../../src/mapa/Direcciones';
 import {
 	ALCANCE_EN_SUPERFICIE, CHANCE_DE_LOCACION, construirCerca, construirRegion, Locacion, locacionDeLaRegion,
-	NIVEL_MAXIMO_DE_LOCACION, nivelPorDistancia, RADIO_DE_LOCACIONES,
+	NIVEL_MAXIMO_DE_LOCACION, RADIO_DE_LOCACIONES,
 } from '../../src/mapa/locaciones/locaciones';
 import { RegistroDeLocaciones } from '../../src/mapa/locaciones/RegistroDeLocaciones';
+import { nivelPorDistancia } from '../../src/mapa/nivelDelMundo';
 import { RegionPos, regionDe, TAMAÑO_REGION } from '../../src/mapa/locaciones/regiones';
 import Mapa from '../../src/mapa/Mapa';
 import { ChunkPos, obtenerGlobal, obtenerLocal, PosicionLocal } from '../../src/mapa/Posicion';
@@ -193,7 +194,7 @@ describe('la locación de cada región (LOCR-2, LOCR-3)', () => {
 		expect(nivelPorDistancia(6)).toBe(2);
 		expect(nivelPorDistancia(13)).toBe(3);
 		expect(nivelPorDistancia(1000)).toBe(NIVEL_MAXIMO_DE_LOCACION);
-		expect(NIVEL_MAXIMO_DE_LOCACION).toBe(5);
+		expect(NIVEL_MAXIMO_DE_LOCACION).toBe(8);
 	});
 
 });

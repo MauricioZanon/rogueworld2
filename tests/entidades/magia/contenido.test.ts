@@ -29,7 +29,7 @@ test('en el dungeon | al menos un pergamino, en el suelo de una habitación', ()
 });
 
 test('en el botín | aparecen pergaminos desde el nivel 1', () => {
-	const ids = new Set(Array.from({ length: 40 }, () => botin(1, 3)).flat().map(({ id }) => id));
+	const ids = new Set(Array.from({ length: 40 }, () => botin('general', 1, 3)).flat().map(({ id }) => id));
 
 	expect([...ids].some((id) => id.startsWith('scroll_of_'))).toBe(true);
 });

@@ -140,7 +140,12 @@ function restaurarTile(tile: Tile, datos: TileSerializado, nombre: string): void
 		throw new Error(`No se puede reconstruir el tile ${ nombre }: ${ (error as Error).message }`);
 	}
 	// Después de la feature, que lo pone en la hora de ahora: la que tenía (RNR-2).
-	if (datos.cambioEn !== undefined && (tile.feature?.rebrota || tile.feature?.crece)) tile.cambioEn = datos.cambioEn;
+	if (datos.cambioEn !== undefined && tile.cambioEn !== undefined) {
+		tile.cambioEn = datos.cambioEn;
+	} else if (tile.feature?.rearma) {
+		// Un lazo disparado del que el jugador ya se enteró (`avisarDeLosLazos`).
+		tile.olvidarElCambio();
+	}
 }
 
 function definicionDeTipo(id: string, tipo: Tipo): Entidad {

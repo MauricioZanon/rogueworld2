@@ -1,6 +1,6 @@
 # Especificación: niveles del mundo
 
-Punto 57 de la hoja de ruta (`hoja-de-ruta.md`). Hoy el nivel de una locación (1 a 5, uno cada `CHUNKS_POR_NIVEL`, 6 chunks del inicio) solo cambia cuántos enemigos pone la fábrica y qué hay en el botín:
+Punto 57 de la hoja de ruta (`../hoja-de-ruta.md`). Hoy el nivel de una locación (1 a 5, uno cada `CHUNKS_POR_NIVEL`, 6 chunks del inicio) solo cambia cuántos enemigos pone la fábrica y qué hay en el botín:
 
 - **Los enemigos** están en el código de cada fábrica: un goblin es un goblin en el nivel 1 y en el 5.
 - **El botín** es una lista en el código (`src/mapa/locaciones/botin.ts`).
@@ -15,18 +15,25 @@ Para repartir el contenido desde el principio hasta el final de la partida (60 a
 
 Así una criatura, un item o una locación nueva es solo un JSON.
 
-Formato y flujo como en `archivo/mejoras-tecnicas.md`: requisitos con identificador, criterios de aceptación que se convierten en tests antes de implementar, diseño propuesto y fuera de alcance.
+Formato y flujo como en `mejoras-tecnicas.md`: requisitos con identificador, criterios de aceptación que se convierten en tests antes de implementar, diseño propuesto y fuera de alcance.
 
 | # | Especificación | Estado | Depende de |
 |---|---|---|---|
-| 1 | El nivel del mundo | Pendiente | — |
-| 2 | Encuentros en datos | Pendiente | 1 |
-| 3 | Botín en datos | Pendiente | 1 |
-| 4 | Las fábricas usan los encuentros y el botín | Pendiente | 2, 3 |
-| 5 | La fauna escala con el nivel | Pendiente | 1 |
-| 6 | Interfaz | Pendiente | 1 |
+| 1 | El nivel del mundo | Hecha | — |
+| 2 | Encuentros en datos | Hecha | 1 |
+| 3 | Botín en datos | Hecha | 1 |
+| 4 | Las fábricas usan los encuentros y el botín | Hecha | 2, 3 |
+| 5 | La fauna escala con el nivel | Hecha | 1 |
+| 6 | Interfaz | Hecha | 1 |
 
 Depende de las herramientas de balance (48): el reporte lista los enemigos de cada nivel desde `encuentros.json`.
+
+**Al implementarla** cambió esto (ver `docs/niveles-del-mundo.md`):
+
+- El nivel con que se construyó una locación no se guardaba: ahora sí. En una partida de antes, vale el de su distancia, hasta 5.
+- Un grupo puede tener un `rol` (`errantes`, `guardianes` o `jefe`) y su `porNivel` puede ser una fracción: sin eso, pedir por facción no reproducía el contenido de antes.
+- El rumor dice el peligro al final de la frase de siempre: `They say there's a bandit camp to the north, a fair walk from here, and that it's dangerous.`
+- Los ids de las tablas de botín están en inglés, como los demás ids de los datos: `weapons`, `armor`, `tools`, `food`, `medicine`, `ammunition`, `scrolls`, `books`, `magic`, `coins` y `materials` son las que esta spec llama `armas`, `armaduras`, `herramientas`, `comida`, `medicina`, `municion`, `pergaminos`, `libros`, `magia`, `monedas` y `materiales`.
 
 ### Decisiones de diseño (diciembre 2026)
 

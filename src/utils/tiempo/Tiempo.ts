@@ -3,6 +3,13 @@ import dayjs, { Dayjs, ManipulateType } from 'dayjs';
 /** Fija, para que el juego no dependa del día en que se abre. Mediodía: la partida empieza a plena luz. */
 const FECHA_INICIAL = dayjs('2000-01-01T12:00:00');
 
+const MS_POR_DIA = 24 * 3_600_000;
+
+/** Los días enteros que pasaron desde el comienzo de la partida (AMT-1 de `specs/archivo/58-amenaza-creciente.md`). */
+export function diasSobrevividos(transcurrido = Tiempo.obtenerTranscurrido()): number {
+	return Math.floor(transcurrido / MS_POR_DIA);
+}
+
 export abstract class Tiempo {
 
 	private static horaActual = FECHA_INICIAL;

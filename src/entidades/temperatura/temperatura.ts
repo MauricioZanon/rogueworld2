@@ -1,5 +1,6 @@
 import { RADIO_MAXIMO_DE_CALOR } from '../../datos/esquemas/componentes';
-import { IdTiempo, temperaturaDelAire, tiempoEn, TIPOS_DE_TIEMPO } from '../../mapa/meteorologia/meteorologia';
+import { estaTechado, habitacionDe } from '../../mapa/habitaciones';
+import { IdTiempo, temperaturaDelAire, tiempoDelCieloEn, tiempoEn, TIPOS_DE_TIEMPO } from '../../mapa/meteorologia/meteorologia';
 import Mapa from '../../mapa/Mapa';
 import { obtenerGlobal, obtenerLocal } from '../../mapa/Posicion';
 import { Eventos } from '../../utils/eventos/Eventos';
@@ -21,14 +22,18 @@ export const NECESIDAD_DE_FRIO = 'cold';
 /** Junto al calor de un fuego, el efecto `wet` se seca este tanto más rápido (TIEE-4). */
 export const SECADO_JUNTO_AL_FUEGO = 4;
 
+/** Cuánto más abrigado se está bajo un techo de la superficie, en °C (TCH-5 de `specs/archivo/56-refugio-y-base.md`): bajo tierra, el aire ya es el de ahí. */
+export const ABRIGO_BAJO_TECHO = 3;
+
 /**
- * El calor que le llega al actor del fuego más cercano (TEMP-2), en °C: el de las features con `calor` a su `radio` o menos
- * (Chebyshev) y con línea de visión; entero en su tile y al lado, y cada vez menos hasta el radio.
+ * El calor que le llega al actor (TEMP-2), en °C: el de la feature con `calor` más cercana a su `radio` o menos (Chebyshev) y con línea de visión,
+ * entero en su tile y al lado, y cada vez menos hasta el radio. En una habitación cerrada, si es más, el de todas las de la habitación, sumado
+ * y esté donde esté (TCH-6 de `specs/archivo/56-refugio-y-base.md`).
  */
 export function calorCercano(actor: Entidad): number {
 	if (!actor.posicion) return 0;
 	const centro = obtenerGlobal(actor.posicion);
-	let mayor = 0;
+	let mayor = calorDeLaHabitacion(actor);
 	for (let dx = -RADIO_MAXIMO_DE_CALOR; dx <= RADIO_MAXIMO_DE_CALOR; dx++) {
 		for (let dy = -RADIO_MAXIMO_DE_CALOR; dy <= RADIO_MAXIMO_DE_CALOR; dy++) {
 			const tile = Mapa.obtenerTile(obtenerLocal({ x: centro.x + dx, y: centro.y + dy, z: centro.z }));
@@ -43,21 +48,34 @@ export function calorCercano(actor: Entidad): number {
 	return mayor;
 }
 
-/** Las partes de la sensación térmica del actor (TEMP-3), para explicarla. */
-export type PartesDeLaSensacion = { aire: number, abrigo: number, fuego: number };
+/** El calor de todas las features de la habitación cerrada en que está el actor, sumado; si no está en una, 0. */
+export function calorDeLaHabitacion(actor: Entidad): number {
+	if (!actor.posicion) return 0;
+	const habitacion = habitacionDe(Mapa.obtenerTile(actor.posicion));
+	if (!habitacion?.cerrada) return 0;
+	let grados = 0;
+	habitacion.tiles.forEach(({ feature }) => {
+		grados += feature?.calor?.grados ?? 0;
+	});
+	return grados;
+}
+
+/** Las partes de la sensación térmica del actor (TEMP-3), para explicarla. `techo`: `ABRIGO_BAJO_TECHO` o 0. */
+export type PartesDeLaSensacion = { aire: number, abrigo: number, techo: number, fuego: number };
 
 export function partesDeLaSensacion(actor: Entidad): PartesDeLaSensacion {
 	return {
 		aire: actor.posicion ? temperaturaDelAire(actor.posicion) : 0,
 		abrigo: Stats.valor(actor, 'abrigo'),
+		techo: actor.posicion?.cz === 0 && estaTechado(Mapa.obtenerTile(actor.posicion)) ? ABRIGO_BAJO_TECHO : 0,
 		fuego: calorCercano(actor),
 	};
 }
 
-/** La sensación térmica del actor (TEMP-3), en °C: el aire de su tile más su abrigo y el calor cercano. */
+/** La sensación térmica del actor (TEMP-3), en °C: el aire de su tile más su abrigo, el del techo y el calor cercano. */
 export function sensacionTermica(actor: Entidad): number {
-	const { aire, abrigo, fuego } = partesDeLaSensacion(actor);
-	return aire + abrigo + fuego;
+	const { aire, abrigo, techo, fuego } = partesDeLaSensacion(actor);
+	return aire + abrigo + techo + fuego;
 }
 
 /** Si el actor siente el frío (tiene la necesidad): solo a esos los moja la lluvia. */
@@ -76,7 +94,7 @@ export function reiniciarTiempoDelJugador(): void {
 /**
  * Hace pasar `milisegundos` para lo que el tiempo le hace al actor (TIEE-4, TIEE-5); lo llama `reprogramar` después de las
  * necesidades. A quien siente el frío, la lluvia lo moja (renueva `wet`) y el calor de un fuego lo seca más rápido. Si
- * es el jugador y cambió el tiempo donde está, emite `cambioDelTiempo`.
+ * es el jugador y cambió el tiempo donde está, emite `cambioDelTiempo`: el del cielo, que se oye también bajo un techo.
  */
 export function avanzarTemperatura(actor: Entidad, milisegundos: number): void {
 	if (!actor.posicion) return;
@@ -88,7 +106,7 @@ export function avanzarTemperatura(actor: Entidad, milisegundos: number): void {
 			secar(actor, milisegundos);
 		}
 	}
-	if (actor.flags.has('JUGADOR')) avisarDelTiempo(actor, tiempo);
+	if (actor.flags.has('JUGADOR')) avisarDelTiempo(actor, tiempoDelCieloEn(actor.posicion));
 }
 
 /** Junto al calor de un fuego, el efecto `wet` pierde `SECADO_JUNTO_AL_FUEGO − 1` veces más tiempo (el resto lo gasta `Efectos`). */

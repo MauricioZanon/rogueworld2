@@ -96,8 +96,8 @@ describe('la cueva y la cripta (CTX-5, CTX-6)', () => {
 		const cementerio = new CementerioFactory({
 			posicionEntrada: { ...ENTRADA },
 			celdasCripta: { minimo: 16, maximo: 24 },
-			cantidadZombis: 6,
-			chanceEsqueletoEnNicho: 0.3,
+			gruposErrantes: 6,
+			chanceDeGuardianEnNicho: 0.3,
 		});
 
 		cementerio.crearCementerio();

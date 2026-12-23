@@ -224,7 +224,6 @@ Archivos: `src/datos/encuentros.json`, `src/datos/biomas.json`, `tests/balance/e
   - **Bandidos**: de 2–4, salteadores; de 3–5, veteranos; de 5–7, caballeros, con el capitán como jefe desde el 4.
   - **No muertos**: de 3 a 6, con necrófagos y guerreros esqueleto; de 5–8, con espectros; el túmulo, con el señor del túmulo como jefe.
   - **Trogloditas**, **gólems** y la **reina araña**, en el subsuelo (63).
-  - Las **apariciones** (58): `wandering_dead` suma necrófagos desde el 3; `night_prowlers`, el acechador nocturno desde el 3.
 - **CRE-2**: La fauna de los biomas (`biomas.json`) suma el jabalí gigante, el lobo terrible, el acechador nocturno, el oso de las cavernas, el guiverno y las sanguijuelas, con sus `niveles` (57).
 - **CRE-3**: Escenarios de la arena (48) con los jefes (`caudillo`, `capitan`, `tumulo`) y las curvas de los jefes activadas para los niveles que tienen contenido.
 

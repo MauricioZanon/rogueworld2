@@ -524,6 +524,25 @@
 							"valor"
 						],
 						"additionalProperties": false
+					},
+					"botin": {
+						"type": "object",
+						"properties": {
+							"tabla": {
+								"type": "string",
+								"pattern": "^[a-z][a-z0-9_]*$"
+							},
+							"cuantos": {
+								"type": "integer",
+								"minimum": 1,
+								"maximum": 9007199254740991
+							}
+						},
+						"required": [
+							"tabla",
+							"cuantos"
+						],
+						"additionalProperties": false
 					}
 				},
 				"required": [
@@ -1004,6 +1023,21 @@
 								"minimum": 0
 							},
 							"valor": {
+								"type": "integer",
+								"minimum": 1,
+								"maximum": 9007199254740991
+							}
+						},
+						"additionalProperties": false
+					},
+					"botin": {
+						"type": "object",
+						"properties": {
+							"tabla": {
+								"type": "string",
+								"pattern": "^[a-z][a-z0-9_]*$"
+							},
+							"cuantos": {
 								"type": "integer",
 								"minimum": 1,
 								"maximum": 9007199254740991
@@ -1495,6 +1529,21 @@
 								"minimum": 0
 							},
 							"valor": {
+								"type": "integer",
+								"minimum": 1,
+								"maximum": 9007199254740991
+							}
+						},
+						"additionalProperties": false
+					},
+					"botin": {
+						"type": "object",
+						"properties": {
+							"tabla": {
+								"type": "string",
+								"pattern": "^[a-z][a-z0-9_]*$"
+							},
+							"cuantos": {
 								"type": "integer",
 								"minimum": 1,
 								"maximum": 9007199254740991

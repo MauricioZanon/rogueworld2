@@ -1,6 +1,7 @@
 import { DatosCantidadDeReceta, DatosReceta } from '../../datos/esquemas/recetas';
 import { Direcciones } from '../../mapa/Direcciones';
 import { itemsAccesibles } from '../contenedores';
+import { estaTechado, juntoAUnMuro, tieneApoyo } from '../../mapa/habitaciones';
 import Mapa from '../../mapa/Mapa';
 import { PosicionLocal, distanciaEntre } from '../../mapa/Posicion';
 import Tile from '../../mapa/Tile';
@@ -55,8 +56,11 @@ export const SIN_LUGAR = 'There\'s no room next to you to build it.';
 export const DONDE_ESTAS = 'You can\'t build where you stand.';
 export const LEJOS = 'It\'s too far away.';
 export const CON_ITEMS = 'Move the items out of the way first.';
-/** Una receta con `terrenos` (el sótano de raíces) en otro terreno de la superficie. */
+/** Una receta con `terrenos` y `bajoTierra` (el sótano de raíces) en otro terreno de la superficie. */
 export const SOLO_EN_TIERRA = 'It has to be dug into bare earth, or built underground.';
+/** Los de techar (TCH-3 de `specs/archivo/56-refugio-y-base.md`). */
+export const SIN_APOYO = 'There\'s nothing to hold up a roof here.';
+export const YA_TECHADO = 'There\'s already a roof there.';
 
 /** El actor como lo ven las cuentas de la receta (RCD-3): solo la skill de la receta aplica entre las de crafteo. */
 export function vistaDelCrafteo(actor: Entidad, receta: Requisitos): Entidad {
@@ -212,21 +216,59 @@ export function seConstruye(receta: DatosReceta): boolean {
 
 /**
  * Por qué el actor no puede construir en ese tile (CONS-2), o `undefined` si puede: tiene que estar al lado (no el
- * propio), tener piso sin agua y no tener feature, actor ni items; con la `receta`, además, ser de sus `terrenos` (PUD-3 de
- * `specs/archivo/55-agricultura-y-conservacion.md`) si los pide y es la superficie.
+ * propio), tener piso sin agua y no tener feature, actor ni items; con la `receta`, además, ser de sus `terrenos` si los pide (con `bajoTierra`,
+ * en la superficie: PUD-3 de `specs/archivo/55-agricultura-y-conservacion.md`), tener un muro al lado (`juntoAMuro`) y no ser ya lo que
+ * construye. La que `techa` tiene sus propias reglas (`motivoParaTechar`).
  */
 export function motivoParaConstruirEn(actor: Entidad, tile: Tile, receta?: DatosReceta): string | undefined {
 	if (!actor.posicion) return NO_PUEDE;
 	const distancia = distanciaEntre(actor.posicion, tile.posicion);
 	if (distancia === 0) return DONDE_ESTAS;
 	if (distancia > 1) return LEJOS;
+	if (receta?.techa) return motivoParaTechar(tile);
 	const { terreno } = tile;
 	if (!terreno?.flags.has('PISO') || terreno.flags.has('AGUA')) return `You can't build on the ${ nombreDe(terreno) }.`;
 	if (tile.feature) return `There's already ${ conArticulo(nombreDe(tile.feature)) } there.`;
 	if (tile.actor) return `The ${ nombreDe(tile.actor) } is in the way.`;
 	if (tile.items.length) return CON_ITEMS;
-	if (receta?.terrenos && tile.posicion.cz === 0 && !receta.terrenos.includes(terreno.id)) return SOLO_EN_TIERRA;
+	if (!receta) return undefined;
+	if (loQueQueda(tile, receta) === terreno) return `There's already ${ conArticulo(nombreDe(terreno)) } there.`;
+	if (receta.terrenos && !(receta.bajoTierra && tile.posicion.cz > 0) && !receta.terrenos.includes(terreno.id)) return soloEnSusTerrenos(receta);
+	if (receta.juntoAMuro && !juntoAUnMuro(tile)) return `${ mayuscula(loQueHaceLaReceta(receta, { articulo: true })) } needs a wall behind it.`;
 	return undefined;
+}
+
+/**
+ * Por qué no se puede techar el tile (TCH-3 de `specs/archivo/56-refugio-y-base.md`), o `undefined` si se puede: el piso tiene que techarse (`alTechar`),
+ * no tener techo, tener de dónde sostenerlo (`tieneApoyo`) y a nadie en el medio. Los muebles y los items no molestan.
+ */
+function motivoParaTechar(tile: Tile): string | undefined {
+	if (!tile.terreno?.alTechar) {
+		return estaTechado(tile) && tile.terreno?.flags.has('PISO') ? YA_TECHADO : `You can't roof the ${ nombreDe(tile.terreno) }.`;
+	}
+	if (estaTechado(tile)) return YA_TECHADO;
+	if (tile.actor) return `The ${ nombreDe(tile.actor) } is in the way.`;
+	return tieneApoyo(tile) ? undefined : SIN_APOYO;
+}
+
+/** `It has to go on grass floor or forest floor.`: dónde va una receta con `terrenos`. */
+function soloEnSusTerrenos(receta: DatosReceta): string {
+	return receta.bajoTierra ? SOLO_EN_TIERRA : `It has to go on ${ receta.terrenos.map((id) => nombreDe(Definiciones.obtener(id))).join(' or ') }.`;
+}
+
+/**
+ * Lo que queda en el tile al construir la receta: su resultado; si `techa`, el piso techado que le toca al de ahí; y un piso construido bajo un
+ * techo queda techado (el de madera, sobre la tierra techada).
+ */
+function loQueQueda(tile: Tile, receta: DatosReceta): Entidad {
+	const construido = Definiciones.obtener(receta.resultado.id);
+	const { alTechar } = receta.techa ? tile.terreno : construido;
+	const techado = receta.techa || tile.terreno?.flags.has('TECHADO');
+	return techado && alTechar ? Definiciones.obtener(alTechar) : construido;
+}
+
+function mayuscula(texto: string): string {
+	return texto.charAt(0).toUpperCase() + texto.slice(1);
 }
 
 /** Los tiles de al lado donde el actor puede construir (CONS-2), en el orden de las direcciones; con la `receta`, los que le sirven a ella. */
@@ -253,7 +295,17 @@ export function motivoParaNoCraftear(actor: Entidad, receta: DatosReceta, origen
 	if (!seConstruye(receta)) return undefined;
 	if (origen) return motivoParaConstruirEn(actor, Mapa.obtenerTile(origen), receta);
 	if (lugaresParaConstruir(actor, receta).length) return undefined;
-	return receta.terrenos && lugaresParaConstruir(actor).length ? SOLO_EN_TIERRA : SIN_LUGAR;
+	return porQueNoHayLugar(actor, receta);
+}
+
+/** Sin ningún lugar para la receta: qué le falta a alguno en que se podría construir otra cosa, o que no hay lugar. */
+function porQueNoHayLugar(actor: Entidad, receta: DatosReceta): string {
+	if (receta.techa) {
+		const motivos = Direcciones.TODAS.map((direccion) => motivoParaTechar(Mapa.obtenerTile(actor.posicion, direccion)));
+		return [SIN_APOYO, YA_TECHADO].find((motivo) => motivos.includes(motivo)) ?? 'There\'s nothing you can roof next to you.';
+	}
+	const [otro] = lugaresParaConstruir(actor);
+	return otro ? motivoParaConstruirEn(actor, otro, receta) : SIN_LUGAR;
 }
 
 /**
@@ -275,10 +327,15 @@ export function verboDeLaReceta(receta: DatosReceta): string {
 	return receta.verbo ?? (seConstruye(receta) ? 'build' : 'make');
 }
 
+/** Los nombres de lo que da la receta: el suyo, si tiene uno propio (`roof`), o el de su resultado. */
+function nombreDelResultado(receta: DatosReceta): { nombre: string, plural?: string, incontable?: true } {
+	return receta.nombre ? { nombre: receta.nombre } : Definiciones.obtener(receta.resultado.id).nombreComp;
+}
+
 /** `stone axe`, `5 arrows`: lo que da la receta, sin artículo. */
 export function nombreDeLaReceta(receta: DatosReceta): string {
-	const { id, cantidad = 1 } = receta.resultado;
-	const { nombre, plural } = Definiciones.obtener(id).nombreComp;
+	const { cantidad = 1 } = receta.resultado;
+	const { nombre, plural } = nombreDelResultado(receta);
 	return cantidad === 1 ? nombre : `${ cantidad } ${ plural ?? nombre }`;
 }
 
@@ -287,22 +344,27 @@ export function nombreDeLaReceta(receta: DatosReceta): string {
  * (para decir qué se aprende: spec `specs/archivo/22-aprender-recetas.md`, API-3, API-4).
  */
 export function loQueHaceLaReceta(receta: DatosReceta, { articulo = false } = {}): string {
-	const { id, cantidad = 1 } = receta.resultado;
-	const { nombre, plural, incontable } = Definiciones.obtener(id).nombreComp;
+	const { cantidad = 1 } = receta.resultado;
+	const { nombre, plural, incontable } = nombreDelResultado(receta);
 	if (cantidad > 1) return plural ?? nombre;
 	return articulo ? unidadDe({ nombre, incontable }) : nombre;
 }
 
+/** `a stone axe`, `5 arrows`: lo que da la receta, con el artículo o la cantidad. */
+export function cantidadDeLaReceta(receta: DatosReceta): string {
+	return (receta.resultado.cantidad ?? 1) > 1 ? nombreDeLaReceta(receta) : loQueHaceLaReceta(receta, { articulo: true });
+}
+
 /** `make a stone axe`, `build a campfire`, `cook a piece of roasted meat`: la acción de la receta. */
 export function accionDeLaReceta(receta: DatosReceta): string {
-	return `${ verboDeLaReceta(receta) } ${ cantidadDe(receta.resultado.id, receta.resultado.cantidad) }`;
+	return `${ verboDeLaReceta(receta) } ${ cantidadDeLaReceta(receta) }`;
 }
 
 /** `Making a stone axe`: la acción en gerundio, con mayúscula (para el panel de la actividad). */
 export function gerundioDeLaReceta(receta: DatosReceta): string {
 	const verbo = verboDeLaReceta(receta);
 	const gerundio = /[^e]e$/.test(verbo) ? `${ verbo.slice(0, -1) }ing` : `${ verbo }ing`;
-	return `${ gerundio.charAt(0).toUpperCase() }${ gerundio.slice(1) } ${ cantidadDe(receta.resultado.id, receta.resultado.cantidad) }`;
+	return `${ gerundio.charAt(0).toUpperCase() }${ gerundio.slice(1) } ${ cantidadDeLaReceta(receta) }`;
 }
 
 /**
@@ -314,12 +376,11 @@ export function gerundioDeLaReceta(receta: DatosReceta): string {
 export function completarCrafteo(actor: Entidad, receta: DatosReceta, origen?: PosicionLocal): Obtenido {
 	gastarHerramientas(actor, receta);
 	gastarComponentes(actor, receta);
-	const { id } = receta.resultado;
 	let obtenido: Obtenido = { obtenidos: [], enElSuelo: [] };
 	let tile: Tile | undefined;
 	if (seConstruye(receta)) {
 		tile = Mapa.obtenerTile(origen);
-		const construido = EntidadFactory.obtenerDefinicion(id as IdEntidad);
+		const construido = loQueQueda(tile, receta);
 		if (construido.tipo === Tipo.TERRENO) {
 			tile.terreno = construido;
 		} else {

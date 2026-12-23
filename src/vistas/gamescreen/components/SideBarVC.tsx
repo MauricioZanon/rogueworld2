@@ -82,6 +82,11 @@ export default function SideBarVC(): React.JSX.Element {
 						{ zona.lugar && <span className="lugar-jugador" title={ zona.lugar.descripcion }>{ zona.lugar.nombre }</span> }
 					</div>
 				) }
+				{ zona && (
+					<div className="linea-del-sidebar peligro-de-la-zona">
+						<span title={ zona.peligro.titulo }>{ zona.peligro.texto }</span>
+					</div>
+				) }
 				<div className="linea-del-sidebar">
 					<span title={ salud.explicacion }>Health { salud.actual } / { salud.max }</span>
 					{ mana && <span className="mana-jugador" title={ mana.explicacion }>Mana { mana.actual } / { mana.max }</span> }
@@ -136,6 +141,7 @@ export default function SideBarVC(): React.JSX.Element {
 				{ (clima || luz) && (
 					<div className="linea-del-sidebar">
 						{ clima && <span className="tiempo-jugador" title={ clima.tituloTiempo }>{ clima.tiempo }</span> }
+						{ clima?.habitacion && <span className="habitacion-jugador" title={ clima.tituloHabitacion }>{ clima.habitacion }</span> }
 						{ luz && <span className="luz-jugador" title={ luz.titulo }>{ luz.texto }</span> }
 					</div>
 				) }

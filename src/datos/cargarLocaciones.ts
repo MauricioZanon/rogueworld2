@@ -21,15 +21,20 @@ export type LocacionesCargadas = {
 export type ReferenciasDeLocaciones = {
 	biomas: Set<string>,
 	definiciones: Map<string, Definicion>,
+	facciones: Set<string>,
+	/** Los ids de las tablas de `botin.json`. */
+	tablas: Set<string>,
 };
 
 /**
  * Valida los tipos de locación (`esquemaLocacion`, spec `specs/archivo/30-locaciones-procedurales.md`, LOCD-2): cada uno con su esquema, que los
  * ids no se repitan y que sus biomas existan. Y sus variantes (spec `specs/archivo/47-variantes-de-locaciones.md`, VARD-2): que la fábrica las
- * admita, que sus ids no se repitan (ni con los tipos) y que lo que nombran exista y sirva. No lanza errores: los devuelve para
+ * admita, que sus ids no se repitan (ni con los tipos) y que lo que nombran exista y sirva. También la `faccion` y la tabla de `botin` (spec
+ * `specs/archivo/57-niveles-del-mundo.md`, NVF-4). No lanza errores: los devuelve para
  * que `cargarDefiniciones` los informe junto a los de las definiciones.
  */
-export function cargarLocaciones(archivos: ArchivoDeDatos[], { biomas, definiciones }: ReferenciasDeLocaciones): LocacionesCargadas {
+export function cargarLocaciones(archivos: ArchivoDeDatos[], referencias: ReferenciasDeLocaciones): LocacionesCargadas {
+	const { biomas, facciones, tablas } = referencias;
 	const { elementos, errores: erroresDeLaLista } = cargarLista(archivos, esquemaLocacion, 'locaciones');
 	const errores = erroresDeLaLista.map((error) => nombrarLaVariante(error, archivos));
 	elementos.forEach((locacion) => {
@@ -37,14 +42,16 @@ export function cargarLocaciones(archivos: ArchivoDeDatos[], { biomas, definicio
 		(locacion.biomas ?? []).forEach((id, i) => {
 			if (!biomas.has(id)) errores.push(`${ prefijo }: biomas.${ i }: no existe el bioma: ${ id }`);
 		});
+		if (locacion.faccion !== undefined && !facciones.has(locacion.faccion)) errores.push(`${ prefijo }: faccion: no existe la facción: ${ locacion.faccion }`);
+		if (locacion.botin !== undefined && !tablas.has(locacion.botin)) errores.push(`${ prefijo }: botin: no existe la tabla: ${ locacion.botin }`);
 		if (!FABRICAS_CON_VARIANTES.includes(locacion.fabrica)) {
 			(['cambios', 'habitantes', 'variantes'] as const).filter((campo) => locacion[campo] !== undefined).forEach((campo) => {
 				errores.push(`${ prefijo }: ${ campo }: la fábrica ${ locacion.fabrica } no admite variantes (las admiten ${ FABRICAS_CON_VARIANTES.join(', ') })`);
 			});
 		}
-		errores.push(...contenidoInvalido(locacion, definiciones).map((problema) => `${ prefijo }: ${ problema }`));
+		errores.push(...contenidoInvalido(locacion, referencias).map((problema) => `${ prefijo }: ${ problema }`));
 		(locacion.variantes ?? []).forEach((variante) => {
-			errores.push(...contenidoInvalido(variante, definiciones).map((problema) => `${ prefijo }: ${ variante.id }: ${ problema }`));
+			errores.push(...contenidoInvalido(variante, referencias).map((problema) => `${ prefijo }: ${ variante.id }: ${ problema }`));
 		});
 	});
 	errores.push(...idsDeVariantesRepetidos(archivos, elementos));
@@ -52,7 +59,7 @@ export function cargarLocaciones(archivos: ArchivoDeDatos[], { biomas, definicio
 }
 
 /** Los problemas de las referencias de los cambios y los habitantes, cada uno con su campo. */
-function contenidoInvalido({ cambios, habitantes }: DatosContenido, definiciones: Map<string, Definicion>): string[] {
+function contenidoInvalido({ cambios, habitantes }: DatosContenido, { definiciones, facciones }: ReferenciasDeLocaciones): string[] {
 	const errores: string[] = [];
 	(cambios ?? []).forEach((cambio, i) => {
 		const campo = `cambios.${ i }`;
@@ -83,7 +90,11 @@ function contenidoInvalido({ cambios, habitantes }: DatosContenido, definiciones
 			});
 		}
 	});
-	(habitantes?.extra ?? []).forEach(({ id }, i) => {
+	(habitantes?.extra ?? []).forEach(({ id, encuentro }, i) => {
+		if (encuentro !== undefined) {
+			if (!facciones.has(encuentro)) errores.push(`habitantes.extra.${ i }.encuentro: no existe la facción: ${ encuentro }`);
+			return;
+		}
 		if (definiciones.get(id)?.tipo !== Tipo.ACTOR) errores.push(`habitantes.extra.${ i }.id: no existe el actor: ${ id }`);
 	});
 	return errores;

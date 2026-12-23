@@ -1,0 +1,124 @@
+[
+	{
+		"id": "goblin_band",
+		"faccion": "goblins",
+		"niveles": {
+			"min": 1,
+			"max": 8
+		},
+		"peso": 10,
+		"miembros": [
+			{
+				"id": "goblin",
+				"cantidad": 7,
+				"porNivel": 1.5
+			},
+			{
+				"id": "goblin_archer",
+				"cantidad": 2,
+				"porNivel": 0.5
+			},
+			{
+				"id": "goblin_shaman",
+				"cantidad": 1
+			}
+		]
+	},
+	{
+		"id": "bandit_gang",
+		"faccion": "bandits",
+		"niveles": {
+			"min": 1,
+			"max": 8
+		},
+		"peso": 10,
+		"miembros": [
+			{
+				"id": "bandit",
+				"cantidad": 2,
+				"porNivel": 0.67
+			},
+			{
+				"id": "bandit_archer",
+				"cantidad": 1,
+				"porNivel": 0.34
+			}
+		]
+	},
+	{
+		"id": "bone_guard",
+		"faccion": "undead",
+		"niveles": {
+			"min": 1,
+			"max": 8
+		},
+		"peso": 10,
+		"rol": "guardianes",
+		"miembros": [
+			{
+				"id": "skeleton",
+				"cantidad": 1
+			}
+		]
+	},
+	{
+		"id": "undead_rabble",
+		"faccion": "undead",
+		"niveles": {
+			"min": 1,
+			"max": 8
+		},
+		"peso": 10,
+		"rol": "errantes",
+		"miembros": [
+			{
+				"id": "zombie",
+				"cantidad": 1
+			}
+		]
+	},
+	{
+		"id": "necromancer_coven",
+		"faccion": "undead",
+		"niveles": {
+			"min": 3,
+			"max": 8
+		},
+		"peso": 10,
+		"rol": "jefe",
+		"jefe": "necromancer",
+		"miembros": [
+			{
+				"id": "skeleton",
+				"cantidad": 1,
+				"porNivel": 1
+			}
+		]
+	},
+	{
+		"id": "cave_vermin",
+		"faccion": "predators",
+		"niveles": {
+			"min": 1,
+			"max": 8
+		},
+		"peso": 10,
+		"miembros": [
+			{
+				"id": "giant_bat",
+				"cantidad": 4,
+				"porNivel": 1
+			},
+			{
+				"id": "giant_rat",
+				"cantidad": 3,
+				"porNivel": 1
+			},
+			{
+				"id": "giant_spider",
+				"cantidad": 1,
+				"porNivel": 1
+			}
+		]
+	}
+]

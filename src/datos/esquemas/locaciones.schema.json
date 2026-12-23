@@ -68,6 +68,14 @@
 				},
 				"additionalProperties": false
 			},
+			"faccion": {
+				"type": "string",
+				"pattern": "^[a-z][a-z0-9_]*$"
+			},
+			"botin": {
+				"type": "string",
+				"pattern": "^[a-z][a-z0-9_]*$"
+			},
 			"mapa": {
 				"type": "object",
 				"properties": {
@@ -207,6 +215,10 @@
 									"type": "string",
 									"pattern": "^[a-z][a-z0-9_]*$"
 								},
+								"encuentro": {
+									"type": "string",
+									"pattern": "^[a-z][a-z0-9_]*$"
+								},
 								"cantidad": {
 									"type": "integer",
 									"minimum": 0,
@@ -226,7 +238,6 @@
 								}
 							},
 							"required": [
-								"id",
 								"cantidad"
 							],
 							"additionalProperties": false
@@ -378,6 +389,10 @@
 												"type": "string",
 												"pattern": "^[a-z][a-z0-9_]*$"
 											},
+											"encuentro": {
+												"type": "string",
+												"pattern": "^[a-z][a-z0-9_]*$"
+											},
 											"cantidad": {
 												"type": "integer",
 												"minimum": 0,
@@ -397,7 +412,6 @@
 											}
 										},
 										"required": [
-											"id",
 											"cantidad"
 										],
 										"additionalProperties": false

@@ -1,13 +1,12 @@
 import Actor from '../../entidades/Actor';
-import { IdEntidad } from '../../types/types';
 import RNG from '../../utils/RNG/RNG';
-import { botin } from '../locaciones/botin';
+import { botin, TABLA_GENERAL } from '../locaciones/botin';
 import { ContextoDeFabrica } from '../locaciones/contexto';
 import { Plano } from '../locaciones/plano';
 import Tile from '../Tile';
 
-/** Los grimorios (spec `specs/archivo/35-aprender-hechizos.md`, CNH-3): el de la cámara sale al azar. */
-export const GRIMORIOS: IdEntidad[] = ['tome_of_the_elements', 'book_of_the_mind', 'book_of_stone', 'black_grimoire'];
+/** La tabla del libro de la cámara (spec `specs/archivo/35-aprender-hechizos.md`, CNH-3), en `botin.json`. */
+const TABLA_DEL_GRIMORIO = 'grimoires';
 
 /** El muro de la torre: los tiles a esta distancia euclídea del centro, del interior (excluido) al exterior (excluido). */
 const MURO = { interior: 4.5, exterior: 5.5 };
@@ -27,7 +26,7 @@ const TUNEL: [number, number][] = [
 
 /**
  * Una torre en ruinas (spec `specs/archivo/30-locaciones-procedurales.md`, LOCN-7). En la superficie, un muro circular de piedra con huecos y piedras
- * sueltas, la entrada al sur y la escalera en el centro. Abajo, un sótano con `nivel` esqueletos y, al este, la cámara con un
+ * sueltas, la entrada al sur y la escalera en el centro. Abajo, un sótano con `nivel` grupos de guardianes (esqueletos) y, al este, la cámara con un
  * cofre y un grimorio (spec `specs/archivo/35-aprender-hechizos.md`, CNH-4): su puerta está trabada del lado de la cámara, así que se entra
  * rompiéndola o por un túnel tapado por un derrumbe.
  * Bajo tierra, las paredes solo reemplazan a lo intransitable.
@@ -41,13 +40,17 @@ export default class TorreFactory {
 	public cofre: Tile | null = null;
 	/** El tile de la cámara con el grimorio, junto al cofre. */
 	public grimorio: Tile | null = null;
-	public readonly esqueletos: Actor[] = [];
+	public readonly enemigos: Actor[] = [];
 	private readonly plano: Plano;
 	private readonly nivel: number;
+	private readonly faccion: string;
+	private readonly tabla: string;
 
 	public constructor(contexto: ContextoDeFabrica) {
 		this.plano = new Plano(contexto.centro);
 		this.nivel = contexto.nivel;
+		this.faccion = contexto.faccion ?? 'undead';
+		this.tabla = contexto.botin ?? TABLA_GENERAL;
 	}
 
 	public construir(): void {
@@ -55,14 +58,14 @@ export default class TorreFactory {
 		this.construirSotano();
 		this.construirCamara();
 		this.excavarTunel();
-		this.ponerEsqueletos();
+		this.ponerEnemigos();
 		this.ponerGrimorio();
 	}
 
 	/** Un grimorio al azar en el suelo de la cámara, junto al cofre (al final: no cambia lo que salió del `RNG` para lo demás). */
 	private ponerGrimorio(): void {
 		const { x1 } = CAMARA;
-		this.grimorio = this.plano.items(x1 - 1, 1, [{ id: RNG.getElementoRandom(GRIMORIOS) }], 1);
+		this.grimorio = this.plano.items(x1 - 1, 1, botin(TABLA_DEL_GRIMORIO, this.nivel, 1), 1);
 	}
 
 	private construirMuro(): void {
@@ -101,7 +104,7 @@ export default class TorreFactory {
 		// La tranca, del lado de la cámara (al este de la puerta).
 		this.puerta = p.terreno(x0, 0, 'barred_door_east', 1);
 		this.cofre = p.feature(x1 - 1, 0, 'wooden_chest', 1);
-		p.items(x1 - 1, 0, botin(this.nivel, this.nivel + 1), 1);
+		p.botin(x1 - 1, 0, this.tabla, this.nivel, this.nivel + 1, 1);
 	}
 
 	private excavarTunel(): void {
@@ -112,13 +115,14 @@ export default class TorreFactory {
 	}
 
 	/** Los guardianes del sótano, en pisos libres que no son la escalera. */
-	private ponerEsqueletos(): void {
+	private ponerEnemigos(): void {
 		const { x0, y0, x1, y1 } = SOTANO;
 		for (let i = 0; i < this.nivel; i++) {
 			const dx = RNG.getRandomEntre(x0 + 1, x1 - 1);
 			const dy = RNG.getRandomEntre(y0 + 1, y1 - 1);
-			const esqueleto = this.plano.actor(dx, dy, 'skeleton', 1, 3, (tile) => tile !== this.subida && this.enElSotano(tile));
-			if (esqueleto) this.esqueletos.push(esqueleto);
+			this.enemigos.push(...this.plano.encuentro(dx, dy, this.faccion, this.nivel, {
+				dz: 1, radio: 3, rol: 'guardianes', aceptar: (tile) => tile !== this.subida && this.enElSotano(tile),
+			}));
 		}
 	}
 

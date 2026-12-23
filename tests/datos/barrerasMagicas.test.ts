@@ -170,7 +170,7 @@ describe('calor interior y dónde se aprenden (BMC-1 a BMC-4)', () => {
 		const ids = (nivel: number): Set<string> => {
 			RNG.setSemilla(`botin ${ nivel }`);
 			const vistos = new Set<string>();
-			for (let i = 0; i < 400; i++) botin(nivel, 3).forEach(({ id }) => vistos.add(id));
+			for (let i = 0; i < 400; i++) botin('general', nivel, 3).forEach(({ id }) => vistos.add(id));
 			return vistos;
 		};
 		const nuevos = [...NUEVOS.map((id) => `scroll_of_${ id }`), 'water_breathing_potion', 'bitter_tonic'];

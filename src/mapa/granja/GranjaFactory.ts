@@ -1,11 +1,11 @@
-import { IdEntidad } from '../../types/types';
 import RNG from '../../utils/RNG/RNG';
+import { botin } from '../locaciones/botin';
 import { ContextoDeFabrica } from '../locaciones/contexto';
 import { ItemDelPlano, Plano } from '../locaciones/plano';
 import Tile from '../Tile';
 
-/** Las herramientas que pueden quedar en el cofre de la casa: una, al azar. */
-const HERRAMIENTAS: IdEntidad[] = ['shovel', 'axe', 'pickaxe', 'club'];
+/** La tabla de `botin.json` de la herramienta que quedó en el cofre de la casa. */
+const TABLA_DE_LA_GRANJA = 'farm_tools';
 const EN_EL_BARRIL: ItemDelPlano[] = [{ id: 'bread' }, { id: 'bread' }, { id: 'berry', cantidad: 8 }, { id: 'flask_of_water', cantidad: 2 }];
 /** La bolsa de semillas de cada cultivo que quedó en el cofre (AGR-5 de `specs/archivo/55-agricultura-y-conservacion.md`). */
 const SEMILLAS: ItemDelPlano[] = [{ id: 'wheat_seed', cantidad: 6 }, { id: 'turnip_seed', cantidad: 6 }, { id: 'onion_seed', cantidad: 6 }];
@@ -29,9 +29,13 @@ export default class GranjaFactory {
 	public pozo: Tile | null = null;
 	public readonly arbustos: Tile[] = [];
 	private readonly plano: Plano;
+	private readonly nivel: number;
+	private readonly tabla: string;
 
 	public constructor(contexto: ContextoDeFabrica) {
 		this.plano = new Plano(contexto.centro);
+		this.nivel = contexto.nivel;
+		this.tabla = contexto.botin ?? TABLA_DE_LA_GRANJA;
 	}
 
 	public construir(): void {
@@ -49,7 +53,7 @@ export default class GranjaFactory {
 		this.barril = p.feature(-2, -5, 'barrel');
 		p.items(-2, -5, EN_EL_BARRIL);
 		this.cofre = p.feature(-2, -2, 'wooden_chest');
-		p.items(-2, -2, [{ id: RNG.getElementoRandom(HERRAMIENTAS) }, { id: 'plant_fiber', cantidad: 4 }, { id: 'bandage', cantidad: 2 }, ...SEMILLAS]);
+		p.items(-2, -2, [...botin(this.tabla, this.nivel, 1), { id: 'plant_fiber', cantidad: 4 }, { id: 'bandage', cantidad: 2 }, ...SEMILLAS]);
 	}
 
 	private construirHuerto(): void {

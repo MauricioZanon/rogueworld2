@@ -38,6 +38,7 @@ import { escucharCrafteos } from './utils/mensajesDeCrafteo';
 import { escucharBarreras } from './utils/mensajesDeBarreras';
 import { escucharDesarmados } from './utils/mensajesDeConstruccion';
 import { escucharMagia } from './utils/mensajesDeMagia';
+import { escucharTrampas } from './utils/mensajesDeTrampas';
 import { escucharCorrer } from './utils/mensajesDeCorrer';
 import { escucharSigilo } from './utils/mensajesDeSigilo';
 import { escucharMonturas } from './utils/mensajesDeMonturas';
@@ -155,6 +156,7 @@ export default function GameScreenVC(): React.JSX.Element {
 	useEffect(() => escucharSigilo(), []);
 	useEffect(() => escucharCorrer(), []);
 	useEffect(() => escucharMonturas(), []);
+	useEffect(() => escucharTrampas(), []);
 	// Los consejos de primera vez (CONS-6 de `specs/archivo/25-ayuda-en-el-juego.md`).
 	useEffect(() => escucharConsejos(), []);
 	// Cerrar la ventana guarda la partida en curso (PART-4).

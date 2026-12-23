@@ -6,9 +6,10 @@ import { Stats } from '../../src/entidades/stats/stats';
 import { ESTE, NORTE, OESTE, SUR } from '../../src/mapa/Direcciones';
 import { biomaDelChunk } from '../../src/mapa/biomas/biomas';
 import { RegistroDeBiomas } from '../../src/mapa/biomas/RegistroDeBiomas';
-import { DISTANCIA_DE_DEPREDADORES, esHostilAlJugador, grupoDelChunk } from '../../src/mapa/fauna/Fauna';
+import { grupoDelChunk } from '../../src/mapa/fauna/Fauna';
 import Mapa from '../../src/mapa/Mapa';
 import { ChunkPos, PosicionLocal } from '../../src/mapa/Posicion';
+import { CHUNKS_POR_NIVEL, nivelDelMundo } from '../../src/mapa/nivelDelMundo';
 import { RegistroDeFauna } from '../../src/mapa/registroDeFauna';
 import { serializarChunks } from '../../src/mapa/serializacionMapa';
 import { useStore } from '../../src/store/store';
@@ -23,6 +24,9 @@ import { Tiempo } from '../../src/utils/tiempo/Tiempo';
 
 /** Los chunks de la zona activa: un cuadrado de lado 2 × radio + 1. */
 const CHUNKS_ACTIVOS = ((2 * EventManager.RADIO_DE_SIMULACION) + 1) ** 2;
+
+/** La `distanciaMinima` de los lobos en `biomas.json` (NVA-2 de `specs/archivo/57-niveles-del-mundo.md`). */
+const DISTANCIA_DE_LOS_LOBOS = 3;
 
 function animales(): Entidad[] {
 	return EventManager.obtenerActores().filter((actor) => actor.flags.has('ANIMAL'));
@@ -103,7 +107,7 @@ describe('el grupo de un chunk (FAUM-1)', () => {
 		const porBioma = new Map<string, { chunks: number; conGrupo: number }>();
 		for (let cx = -40; cx <= 40; cx++) {
 			for (let cy = -40; cy <= 40; cy++) {
-				if (distanciaAlInicio({ cx, cy, cz: 0 }) < DISTANCIA_DE_DEPREDADORES) continue;
+				if (distanciaAlInicio({ cx, cy, cz: 0 }) < DISTANCIA_DE_LOS_LOBOS) continue;
 				const bioma = biomaDelChunk({ cx, cy, cz: 0 });
 				const conteo = porBioma.get(bioma.id) ?? { chunks: 0, conGrupo: 0 };
 				conteo.chunks++;
@@ -136,7 +140,7 @@ describe('el grupo de un chunk (FAUM-1)', () => {
 		let conGrupo = 0;
 		for (let cx = -60; cx <= 60; cx++) {
 			for (let cy = -60; cy <= 60; cy++) {
-				if (distanciaAlInicio({ cx, cy, cz: 0 }) < DISTANCIA_DE_DEPREDADORES) continue;
+				if (distanciaAlInicio({ cx, cy, cz: 0 }) < CHUNKS_POR_NIVEL) continue;
 				if (biomaDelChunk({ cx, cy, cz: 0 }).id !== 'meadow') continue;
 				const grupo = grupoDelChunk({ cx, cy, cz: 0 });
 				if (!grupo) continue;
@@ -154,7 +158,7 @@ describe('el grupo de un chunk (FAUM-1)', () => {
 	});
 
 	test('cerca del inicio | nunca hay depredadores', () => {
-		const cerca = DISTANCIA_DE_DEPREDADORES - 1;
+		const cerca = DISTANCIA_DE_LOS_LOBOS - 1;
 		for (const semilla of ['a', 'b', 'c', 'd', 'e']) {
 			RNG.setSemilla(semilla);
 			for (let cx = -cerca; cx <= cerca; cx++) {
@@ -166,11 +170,39 @@ describe('el grupo de un chunk (FAUM-1)', () => {
 		}
 	});
 
-	test('las especies hostiles al jugador | son los depredadores', () => {
-		expect(esHostilAlJugador('wolf')).toBe(true);
-		expect(esHostilAlJugador('bear')).toBe(true);
-		expect(esHostilAlJugador('deer')).toBe(false);
-		expect(esHostilAlJugador('boar')).toBe(false);
+	// NVA-1 y NVA-2 de `specs/archivo/57-niveles-del-mundo.md`.
+	test('por el nivel del mundo | en un bosque de nivel 1 hay lobos pero nunca osos; en uno de nivel 2 o 3, también osos', () => {
+		const porNivel = new Map<number, Set<string>>();
+		for (const semilla of ['a', 'b', 'c', 'd', 'e', 'f']) {
+			RNG.setSemilla(semilla);
+			for (let cx = -17; cx <= 17; cx++) {
+				for (let cy = -17; cy <= 17; cy++) {
+					const chunk = { cx, cy, cz: 0 };
+					const grupo = biomaDelChunk(chunk).id === 'forest' ? grupoDelChunk(chunk) : null;
+					if (!grupo) continue;
+					const nivel = nivelDelMundo(chunk);
+					porNivel.set(nivel, (porNivel.get(nivel) ?? new Set()).add(grupo.id));
+				}
+			}
+		}
+
+		expect(porNivel.get(1).has('bear')).toBe(false);
+		expect(porNivel.get(1).has('wolf')).toBe(true);
+		expect(porNivel.get(2).has('bear')).toBe(true);
+		expect(porNivel.get(3).has('bear')).toBe(true);
+	});
+
+	test('un bioma sin especies del nivel | ningún grupo', () => {
+		RNG.setSemilla('fauna');
+		const biomas = RegistroDeBiomas.todos();
+		const soloLejos = biomas.map((bioma) => (bioma.fauna ? { ...bioma, fauna: { chance: 1, especies: [{ id: 'deer', peso: 1, cantidad: 1, niveles: { min: 3 } }] } } : bioma));
+		RegistroDeBiomas.cargar(soloLejos);
+		try {
+			for (let cx = 1; cx < 12; cx++) expect(grupoDelChunk({ cx, cy: 0, cz: 0 })).toBeNull();
+			expect(Array.from({ length: 20 }, (_, i) => grupoDelChunk({ cx: 12 + i, cy: 0, cz: 0 })).some((grupo) => grupo?.id === 'deer')).toBe(true);
+		} finally {
+			RegistroDeBiomas.cargar([...biomas]);
+		}
 	});
 
 });
