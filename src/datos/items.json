@@ -25,6 +25,28 @@
 			"colorSimbolo": "#a8836a"
 		},
 		"peso": 0.5,
+		"durabilidad": 80,
+		"reparacion": {
+			"skill": "smithing",
+			"nivel": 1,
+			"componentes": [
+				[
+					{
+						"id": "iron_ingot",
+						"cantidad": 2
+					}
+				]
+			],
+			"herramientas": [
+				{
+					"cualidad": "MARTILLAR"
+				}
+			],
+			"cerca": [
+				"anvil"
+			],
+			"tiempo": 1200
+		},
 		"valor": 6,
 		"cualidades": {
 			"CORTAR": 1
@@ -72,6 +94,7 @@
 			"colorSimbolo": "#d6dde4"
 		},
 		"peso": 1.5,
+		"durabilidad": 300,
 		"valor": 40,
 		"cualidades": {
 			"CORTAR": 1
@@ -104,6 +127,37 @@
 			"colorSimbolo": "#e8eef4"
 		},
 		"peso": 3,
+		"durabilidad": 300,
+		"reparacion": {
+			"skill": "smithing",
+			"nivel": 4,
+			"componentes": [
+				[
+					{
+						"id": "iron_ingot",
+						"cantidad": 5
+					}
+				],
+				[
+					{
+						"id": "hide"
+					},
+					{
+						"id": "plant_fiber",
+						"cantidad": 3
+					}
+				]
+			],
+			"herramientas": [
+				{
+					"cualidad": "MARTILLAR"
+				}
+			],
+			"cerca": [
+				"anvil"
+			],
+			"tiempo": 5400
+		},
 		"valor": 80,
 		"cualidades": {
 			"CORTAR": 1
@@ -136,6 +190,7 @@
 			"colorSimbolo": "#b07a43"
 		},
 		"peso": 3,
+		"durabilidad": 100,
 		"valor": 15,
 		"armaduraComp": {
 			"ranura": "manoSecundaria",
@@ -161,6 +216,24 @@
 			"colorSimbolo": "#8a5a32"
 		},
 		"peso": 1.5,
+		"durabilidad": 100,
+		"reparacion": {
+			"skill": "woodworking",
+			"componentes": [
+				[
+					{
+						"id": "branch",
+						"cantidad": 2
+					}
+				]
+			],
+			"herramientas": [
+				{
+					"cualidad": "CORTAR"
+				}
+			],
+			"tiempo": 600
+		},
 		"valor": 5,
 		"armaComp": {
 			"daño": {
@@ -181,6 +254,7 @@
 			"colorSimbolo": "#b5bcc4"
 		},
 		"peso": 2,
+		"durabilidad": 300,
 		"valor": 25,
 		"cualidades": {
 			"TALAR": 2,
@@ -221,6 +295,33 @@
 			"colorSimbolo": "#c9a46b"
 		},
 		"peso": 2.5,
+		"durabilidad": 300,
+		"reparacion": {
+			"skill": "smithing",
+			"nivel": 2,
+			"componentes": [
+				[
+					{
+						"id": "iron_ingot",
+						"cantidad": 1
+					}
+				],
+				[
+					{
+						"id": "branch"
+					}
+				]
+			],
+			"herramientas": [
+				{
+					"cualidad": "MARTILLAR"
+				}
+			],
+			"cerca": [
+				"anvil"
+			],
+			"tiempo": 1800
+		},
 		"valor": 20,
 		"armaComp": {
 			"daño": {
@@ -266,6 +367,7 @@
 			"colorSimbolo": "#b8864b"
 		},
 		"peso": 1,
+		"durabilidad": 150,
 		"valor": 30,
 		"armaComp": {
 			"daño": {
@@ -306,6 +408,27 @@
 			"colorSimbolo": "#9c7a55"
 		},
 		"peso": 0.2,
+		"durabilidad": 100,
+		"reparacion": {
+			"skill": "tailoring",
+			"componentes": [
+				[
+					{
+						"id": "hide"
+					},
+					{
+						"id": "plant_fiber",
+						"cantidad": 3
+					}
+				]
+			],
+			"herramientas": [
+				{
+					"cualidad": "CORTAR"
+				}
+			],
+			"tiempo": 600
+		},
 		"valor": 4,
 		"armaComp": {
 			"daño": {
@@ -336,6 +459,7 @@
 			"colorSimbolo": "#9c6b3f"
 		},
 		"peso": 4,
+		"durabilidad": 150,
 		"valor": 35,
 		"armaduraComp": {
 			"ranura": "torso",
@@ -360,6 +484,28 @@
 			"colorSimbolo": "#aeb6bf"
 		},
 		"peso": 10,
+		"durabilidad": 400,
+		"reparacion": {
+			"skill": "smithing",
+			"nivel": 4,
+			"componentes": [
+				[
+					{
+						"id": "iron_ingot",
+						"cantidad": 8
+					}
+				]
+			],
+			"herramientas": [
+				{
+					"cualidad": "MARTILLAR"
+				}
+			],
+			"cerca": [
+				"anvil"
+			],
+			"tiempo": 7200
+		},
 		"valor": 120,
 		"armaduraComp": {
 			"ranura": "torso",
@@ -429,6 +575,7 @@
 			"colorSimbolo": "#a0703f"
 		},
 		"peso": 0.3,
+		"durabilidad": 150,
 		"valor": 8,
 		"armaduraComp": {
 			"ranura": "cabeza",
@@ -448,6 +595,7 @@
 			"colorSimbolo": "#a0703f"
 		},
 		"peso": 0.4,
+		"durabilidad": 150,
 		"valor": 8,
 		"armaduraComp": {
 			"ranura": "brazos",
@@ -482,6 +630,7 @@
 			"colorSimbolo": "#a0703f"
 		},
 		"peso": 1.2,
+		"durabilidad": 150,
 		"valor": 14,
 		"armaduraComp": {
 			"ranura": "piernas",
@@ -504,6 +653,7 @@
 			"colorSimbolo": "#a0703f"
 		},
 		"peso": 3,
+		"durabilidad": 150,
 		"valor": 40,
 		"armaduraComp": {
 			"ranura": "torso",
@@ -948,6 +1098,7 @@
 			"colorSimbolo": "#a7adb4"
 		},
 		"peso": 4,
+		"durabilidad": 300,
 		"valor": 25,
 		"cualidades": {
 			"CAVAR": 2
@@ -972,6 +1123,33 @@
 			"colorSimbolo": "#9c8a6e"
 		},
 		"peso": 2.5,
+		"durabilidad": 300,
+		"reparacion": {
+			"skill": "smithing",
+			"nivel": 1,
+			"componentes": [
+				[
+					{
+						"id": "iron_ingot",
+						"cantidad": 2
+					}
+				],
+				[
+					{
+						"id": "branch"
+					}
+				]
+			],
+			"herramientas": [
+				{
+					"cualidad": "MARTILLAR"
+				}
+			],
+			"cerca": [
+				"anvil"
+			],
+			"tiempo": 1800
+		},
 		"valor": 15,
 		"cualidades": {
 			"CAVAR": 1
@@ -1040,6 +1218,28 @@
 			"colorSimbolo": "#8f949a"
 		},
 		"peso": 2.5,
+		"durabilidad": 300,
+		"reparacion": {
+			"skill": "smithing",
+			"nivel": 1,
+			"componentes": [
+				[
+					{
+						"id": "iron_ingot",
+						"cantidad": 2
+					}
+				]
+			],
+			"herramientas": [
+				{
+					"cualidad": "MARTILLAR"
+				}
+			],
+			"cerca": [
+				"anvil"
+			],
+			"tiempo": 1200
+		},
 		"valor": 18,
 		"cualidades": {
 			"HACER_PALANCA": 1
@@ -1469,6 +1669,7 @@
 			"colorSimbolo": "#a39d8f"
 		},
 		"peso": 0.3,
+		"durabilidad": 60,
 		"valor": 3,
 		"cualidades": {
 			"CORTAR": 1
@@ -1502,6 +1703,7 @@
 			"colorSimbolo": "#9c9384"
 		},
 		"peso": 1.5,
+		"durabilidad": 60,
 		"valor": 6,
 		"cualidades": {
 			"TALAR": 1,
@@ -1756,6 +1958,7 @@
 			"colorSimbolo": "#8f887a"
 		},
 		"peso": 1,
+		"durabilidad": 60,
 		"valor": 3,
 		"cualidades": {
 			"MARTILLAR": 1
@@ -1780,6 +1983,7 @@
 			"colorSimbolo": "#b5bcc4"
 		},
 		"peso": 1.2,
+		"durabilidad": 300,
 		"valor": 15,
 		"cualidades": {
 			"MARTILLAR": 2
@@ -2202,6 +2406,28 @@
 			"colorSimbolo": "#9fd8ff"
 		},
 		"peso": 1.5,
+		"durabilidad": 1000,
+		"reparacion": {
+			"skill": "smithing",
+			"nivel": 5,
+			"componentes": [
+				[
+					{
+						"id": "iron_ingot",
+						"cantidad": 4
+					}
+				]
+			],
+			"herramientas": [
+				{
+					"cualidad": "MARTILLAR"
+				}
+			],
+			"cerca": [
+				"anvil"
+			],
+			"tiempo": 7200
+		},
 		"valor": 160,
 		"cualidades": {
 			"CORTAR": 1
@@ -2240,6 +2466,28 @@
 			"colorSimbolo": "#ff7030"
 		},
 		"peso": 3,
+		"durabilidad": 1500,
+		"reparacion": {
+			"skill": "smithing",
+			"nivel": 6,
+			"componentes": [
+				[
+					{
+						"id": "iron_ingot",
+						"cantidad": 6
+					}
+				]
+			],
+			"herramientas": [
+				{
+					"cualidad": "MARTILLAR"
+				}
+			],
+			"cerca": [
+				"anvil"
+			],
+			"tiempo": 9000
+		},
 		"valor": 220,
 		"cualidades": {
 			"CORTAR": 1
@@ -2281,6 +2529,28 @@
 			"colorSimbolo": "#70c040"
 		},
 		"peso": 0.5,
+		"durabilidad": 1000,
+		"reparacion": {
+			"skill": "smithing",
+			"nivel": 4,
+			"componentes": [
+				[
+					{
+						"id": "iron_ingot",
+						"cantidad": 3
+					}
+				]
+			],
+			"herramientas": [
+				{
+					"cualidad": "MARTILLAR"
+				}
+			],
+			"cerca": [
+				"anvil"
+			],
+			"tiempo": 5400
+		},
 		"valor": 90,
 		"cualidades": {
 			"CORTAR": 1
@@ -2333,6 +2603,28 @@
 			"colorSimbolo": "#a070ff"
 		},
 		"peso": 2,
+		"durabilidad": 1000,
+		"reparacion": {
+			"skill": "woodworking",
+			"nivel": 5,
+			"componentes": [
+				[
+					{
+						"id": "log",
+						"cantidad": 2
+					}
+				]
+			],
+			"herramientas": [
+				{
+					"cualidad": "CORTAR"
+				}
+			],
+			"cerca": [
+				"workbench"
+			],
+			"tiempo": 7200
+		},
 		"valor": 150,
 		"armaComp": {
 			"daño": {
@@ -2366,6 +2658,28 @@
 			"colorSimbolo": "#8fd0ff"
 		},
 		"peso": 4,
+		"durabilidad": 2000,
+		"reparacion": {
+			"skill": "smithing",
+			"nivel": 6,
+			"componentes": [
+				[
+					{
+						"id": "iron_ingot",
+						"cantidad": 6
+					}
+				]
+			],
+			"herramientas": [
+				{
+					"cualidad": "MARTILLAR"
+				}
+			],
+			"cerca": [
+				"anvil"
+			],
+			"tiempo": 9000
+		},
 		"valor": 200,
 		"cualidades": {
 			"CAVAR": 3

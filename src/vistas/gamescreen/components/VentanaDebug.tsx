@@ -493,7 +493,7 @@ export default function VentanaDebug({ actor }: { actor?: PosicionLocal }): Reac
 				return (
 					<ListaDeHerramientas filtrable etiqueta="Inventory" herramientas={ todos.map((item): Herramienta => ({
 						id: String(item.idInstancia),
-						texto: `${ item.nombreConCantidad() }${ equipados.includes(item) ? ' (worn)' : '' }`,
+						texto: `${ item.nombreConCantidad() }${ equipados.includes(item) ? ' (equipped)' : '' }`,
 						busqueda: item.nombreComp.nombre,
 						hacer: () => {
 							const nombre = item.nombreConCantidad();

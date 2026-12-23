@@ -6,11 +6,11 @@ Formato y flujo como en `archivo/mejoras-tecnicas.md`: requisitos con identifica
 
 | # | Especificación | Estado | Depende de |
 |---|---|---|---|
-| 1 | Datos: durabilidad y reparación | Pendiente | — |
-| 2 | Desgaste | Pendiente | 1 |
-| 3 | Gastado y roto | Pendiente | 2 |
-| 4 | Reparar | Pendiente | 1, 3 |
-| 5 | Interfaz | Pendiente | 2, 3, 4 |
+| 1 | Datos: durabilidad y reparación | Hecha | — |
+| 2 | Desgaste | Hecha | 1 |
+| 3 | Gastado y roto | Hecha | 2 |
+| 4 | Reparar | Hecha | 1, 3 |
+| 5 | Interfaz | Hecha | 2, 3, 4 |
 
 Depende de la armadura por parte (50): una armadura se gasta cuando la golpean en una parte que cubre.
 
@@ -59,6 +59,14 @@ Depende de la armadura por parte (50): una armadura se gasta cuando la golpean e
 - **Reparar es una actividad** (`reparar`), con el mismo tratamiento que craftear: gasta los componentes **al terminar**, se pausa y se retoma, y si falta algo se pausa sola con el motivo.
 - **Nada usa el `RNG`** salvo el botín gastado (con la secuencia de la locación).
 - **Guardar y cargar conserva** la durabilidad de cada item. El campo es opcional: no cambia `VERSION_DEL_GUARDADO`.
+
+### Cambios al implementarla
+
+- **DUG-4**: no hay `gastado: true` en los planos. `construirRegion` junta todo lo que crea la locación y lo gasta al final de su secuencia de azar: así las tiradas no cambian lo que se construye. La aldea y la ermita quedan afuera.
+- **DUD-1**: `gastar(item, dueño, cantidad = 1)` y un evento más, `itemGastado`, para la consola.
+- **RPR-1**: "cada componente" incluye el segundo de la espada: además de los 2 lingotes, pide un cuero o 2 fibras.
+- **RPR-3**: la práctica es la mitad de la de la receta para un item roto, y menos si le faltaba menos.
+- **DUR-1**: sin durabilidad la ganzúa (se apila) y lo que no resta daño (botas, mochilas, anillos y amuletos).
 
 ### Por qué este orden
 

@@ -3,6 +3,7 @@ import {
 	DatosArma, DatosArmadura, DatosArrojadizo, DatosCalor, DatosCama, DatosCerradura, DatosCombate, DatosComercio, DatosContenedor, DatosDesarmar, DatosCualidades, DatosInflamable, DatosLuzFeature, DatosLuzItem, DatosMecanismo,
 	DatosLectura, DatosMaestro, DatosMontura, DatosPergamino, DatosNombre, DatosPaso, DatosPeligro, DatosRebrota, DatosRecoleccion, DatosRender, DatosRomper, DatosSantuario, DatosTranca, DatosUso
 } from '../datos/esquemas/componentes';
+import type { DatosReparacion } from '../datos/esquemas/definiciones';
 import { StatsComp } from './componentes/StatsComp';
 import { PosicionLocal } from '../mapa/Posicion';
 import { Flag } from '../types/types';
@@ -118,6 +119,10 @@ export default class Entidad {
 	public pergaminoComp?: DatosPergamino;
 	/** Un item: lo que vale una unidad, en monedas (ver `comercio.ts`). Sin el campo, no se comercia. */
 	public valor?: number;
+	/** Un item: cuántos usos aguanta entero (ver `durabilidad.ts`). Sin el campo, no se gasta. */
+	public durabilidad?: number;
+	/** Un item: cómo se repara, si no tiene receta (ver `reparacion.ts`). */
+	public reparacion?: DatosReparacion;
 	/** Un actor: compra y vende (un mercader, ver `comercio.ts`). Dato de la definición. */
 	public comercio?: DatosComercio;
 	/** Un actor: enseña recetas y skills (un maestro, ver `maestros.ts`). Dato de la definición. */

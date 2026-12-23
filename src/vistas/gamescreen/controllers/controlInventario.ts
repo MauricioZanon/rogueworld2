@@ -11,6 +11,7 @@ import type Item from '../../../entidades/Item';
 import { motivoParaNoEncender, motivoParaNoRecargar } from '../../../entidades/luces';
 import { motivoParaLanzar } from '../../../entidades/magia/hechizos';
 import { comoLanzar } from '../../../entidades/magia/pergaminos';
+import { motivoParaNoReparar } from '../../../entidades/reparacion';
 import { Stats } from '../../../entidades/stats/stats';
 import Mapa from '../../../mapa/Mapa';
 import { PosicionLocal } from '../../../mapa/Posicion';
@@ -185,6 +186,41 @@ export function leerItem(indice: number): void {
 	cerrarInventario();
 }
 
+/** Las opciones de la actividad de reparar el item. */
+function opcionesDeReparacion(item: Item): OpcionesDeActividad {
+	return { item: item.idInstancia, recurso: item.id };
+}
+
+/** Por qué el actor no puede empezar a reparar el item ahora: lo que falta o, si no falta nada, un enemigo a la vista. */
+export function motivoParaRepararAhora(actor: Entidad, item: Item): string | undefined {
+	return motivoParaNoReparar(actor, item) ?? Actividades.motivoParaEmpezar(actor, 'reparar', opcionesDeReparacion(item));
+}
+
+/**
+ * El jugador empieza a reparar el item, que lleva en el inventario o puesto (DUI-2 de `specs/archivo/54-desgaste-y-reparacion.md`): cierra la ventana y empieza
+ * la actividad `reparar`, sin consumir el turno. Si no se puede, la consola dice por qué.
+ */
+export function repararItem(item: Item): void {
+	if (!EventManager.esTurnoDelJugador()) return;
+	const { player, agregarMensajeALaConsola } = useStore.getState();
+	const motivo = motivoParaRepararAhora(player, item);
+	if (motivo) {
+		agregarMensajeALaConsola(MensajeConsola.aviso(motivo));
+		return;
+	}
+	EventManager.accionDelJugador((jugador) => {
+		Acciones.empezarReparacion(jugador, item);
+		return false;
+	});
+	cerrarInventario();
+}
+
+/** Repara el item en esa posición del inventario. */
+export function repararDelInventario(indice: number): void {
+	const item = useStore.getState().player.inventarioComp?.items[indice];
+	if (item) repararItem(item);
+}
+
 /** `The bread is rotten. Eat it anyway?`: la pregunta de la ventana `comerPodrido` (HERI-6). */
 export function preguntaComerPodrido(indice: number): string {
 	const item = useStore.getState().player?.inventarioComp?.items[indice];
@@ -292,6 +328,7 @@ function vistaDelInventario(jugador: Entidad, modo: Modo, objetivo?: PosicionLoc
 			...(item.usoComp ? { uso: { verbo: item.usoComp.verbo, motivo: motivoParaUsarAhora(jugador, item) } } : {}),
 			arrojar: { motivo: motivoParaNoArrojar(jugador, item, tileObjetivo) },
 			...(item.luzComp ? { luz: luzParaMostrar(jugador, item) } : {}),
+			...(item.durabilidadMaxima !== undefined ? { reparar: { motivo: motivoParaRepararAhora(jugador, item) } } : {}),
 			// Si conoce el hechizo, `Cast` lo lanza de memoria (CONH-5 de `specs/archivo/35-aprender-hechizos.md`); estudiarlo lo enseña (APHI-3).
 			...(item.pergaminoComp ? {
 				pergamino: { motivo: motivoParaLanzar(jugador, comoLanzar(jugador, item.pergaminoComp.hechizo)) },

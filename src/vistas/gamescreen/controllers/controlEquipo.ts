@@ -90,7 +90,9 @@ export function vistaDelEquipo(jugador: Entidad): VistaEquipo {
 		}));
 		const mostrada: RanuraMostrada = { ranura, letra: letras[i], nombre: NOMBRES_DE_RANURAS[ranura], candidatos };
 		if (puesto) {
-			mostrada.item = puesto.nombreComp.nombre;
+			// Gastado o roto, lo dice (DUI-3 de `specs/archivo/54-desgaste-y-reparacion.md`).
+			const desgaste = puesto.nombreDelDesgaste;
+			mostrada.item = `${ puesto.nombreComp.nombre }${ desgaste ? ` (${ desgaste })` : '' }`;
 			const motivoParaQuitar = motivoParaNoQuitar(jugador, ranura);
 			if (motivoParaQuitar) mostrada.motivoParaQuitar = motivoParaQuitar;
 		} else if (ocupante) {

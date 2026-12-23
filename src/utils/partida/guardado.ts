@@ -82,6 +82,7 @@ const esquemaItem = z.object({
 	restante: z.number().min(0).optional(),
 	vence: z.number().optional(),
 	compradoEn: z.number().optional(),
+	durabilidad: entero.min(0).optional(),
 });
 /** Solo lo que necesita la carga para ubicar al actor: el resto lo revisa `deserializar`. */
 const esquemaActor = z.looseObject({

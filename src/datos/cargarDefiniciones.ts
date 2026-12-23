@@ -234,6 +234,7 @@ export function cargarDefiniciones(archivos: ArchivoDeDatos[]): DefinicionesCarg
 		existentes: new Set(ubicados.map(({ etiqueta }) => etiqueta)),
 		abstractas: new Set(abstractas),
 		skills: new Map(skills.map((skill) => [skill.id, skill])),
+		rutas: new Map(validos.map(({ definicion, ruta }) => [definicion.id, ruta])),
 	});
 	errores.push(...erroresDeRecetas);
 	errores.push(...recetasInexistentes(validos, new Set(recetas.map(({ id }) => id))));

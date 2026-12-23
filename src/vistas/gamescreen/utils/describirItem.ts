@@ -19,6 +19,7 @@ import { RegistroDeSkills } from '../../../entidades/skills/RegistroDeSkills';
 import type { Stat } from '../../../entidades/stats/stats';
 import { useStore } from '../../../store/store';
 import { duracionLegible } from './describirActividad';
+import { describirDurabilidad } from './describirDesgaste';
 import { describirHechizo, nombreDeLaEscuela } from './describirHechizo';
 import { nombresDePartes } from './describirCuerpo';
 import { tiempoRestante } from './describirEfecto';
@@ -34,8 +35,8 @@ const MS_POR_DIA = 24 * 60 * MS_POR_MINUTO;
  * hace al usarse (`Cura 20 de vida.`, `Quita: envenenado.`, `Te deja saciado 2 min: ...`), si es un arma o se lleva
  * puesto, los modificadores que da, la habilidad con que se usa y el peso. El inventario lo muestra al resaltar el item: es su "examinar".
  * Si se lee, qué enseña, marcando lo que el `lector` (por defecto, el jugador) ya sabe (API-3 de `specs/archivo/22-aprender-recetas.md`).
- * Es lo de su definición (`describirDefinicionDeItem`) más lo propio de la instancia: la cantidad, la carga de una luz, la
- * frescura y lo que vale.
+ * Es lo de su definición (`describirDefinicionDeItem`) más lo propio de la instancia: la cantidad, la carga de una luz, lo
+ * gastado que está, la frescura y lo que vale.
  */
 export function describirItem(item: Item, lector: Entidad | null = useStore.getState().player): string[] {
 	return lineasDelItem(item.definicion, lector, item);
@@ -119,9 +120,12 @@ function lineasDelItem(item: Entidad, lector: Entidad | null, instancia?: Item):
 		lineas.push(describirCualidades(item.cualidades));
 	}
 	if (!instancia) {
+		if (item.durabilidad !== undefined) lineas.push(`Durability ${ item.durabilidad }.`);
 		lineas.push(`Weighs ${ redondear(item.peso ?? 0) } kg.`);
 		return lineas;
 	}
+	const durabilidad = describirDurabilidad(instancia);
+	if (durabilidad) lineas.push(durabilidad);
 	const frescura = describirFrescura(instancia);
 	if (frescura) lineas.push(frescura);
 	lineas.push(describirPeso(instancia));

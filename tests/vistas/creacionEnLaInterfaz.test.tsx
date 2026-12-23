@@ -39,7 +39,7 @@ describe('lo que da cada trasfondo (CRI-3)', () => {
 
 	test('el cazador | lo puesto primero, las skills y las recetas', () => {
 		expect(describirTrasfondo(RegistroDeTrasfondos.obtener('hunter'))).toEqual([
-			'Starts with: a short bow (worn), 20 arrows and a stone knife.',
+			'Starts with: a short bow (equipped), 20 arrows and a stone knife.',
 			'Skills: bows 1, stealth 1.',
 			'Knows how to make: arrows.',
 		]);
@@ -47,7 +47,7 @@ describe('lo que da cada trasfondo (CRI-3)', () => {
 
 	test('el desertor | sin recetas', () => {
 		expect(describirTrasfondo(RegistroDeTrasfondos.obtener('deserter'))).toEqual([
-			'Starts with: a short sword (worn) and a leather armor (worn).',
+			'Starts with: a short sword (equipped) and a leather armor (equipped).',
 			'Skills: short blades 1, dodge 1.',
 		]);
 	});

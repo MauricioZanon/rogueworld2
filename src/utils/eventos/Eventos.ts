@@ -79,6 +79,12 @@ export type EventosDeJuego = {
 	soltar: { actor: Entidad; item: Item; cantidad: number; tile: Tile };
 	/** Un actor se puso un item de su inventario en `ranura`; `quitados` es lo que se quitó para eso (volvió al inventario). */
 	equipar: { actor: Entidad; item: Item; ranura: Ranura; quitados: Item[] };
+	/** Un item de `dueño` dejó de estar entero: rinde menos (spec `specs/archivo/54-desgaste-y-reparacion.md`; ver `desgaste.ts`). */
+	itemGastado: { item: Item; dueño: Entidad };
+	/** Un item de `dueño` se rompió (DUD-1): no sirve hasta repararlo. Si lo tenía puesto, sigue puesto. */
+	itemRoto: { item: Item; dueño: Entidad };
+	/** Un actor terminó de reparar un item suyo (RPR-3): quedó entero. */
+	reparado: { actor: Entidad; item: Item };
 	/** Un actor se quitó el item que tenía en `ranura`: volvió a su inventario. */
 	desequipar: { actor: Entidad; item: Item; ranura: Ranura };
 	/**

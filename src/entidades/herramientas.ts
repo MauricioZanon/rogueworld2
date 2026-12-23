@@ -1,5 +1,7 @@
+import type { DatosRecoleccion } from '../datos/esquemas/componentes';
 import { Cualidad, CUALIDADES } from './cualidades';
 import Definiciones from './Definiciones';
+import { LENTITUD_POR_DESGASTE, estaRoto, estadoDeDesgaste } from './durabilidad';
 import type Entidad from './Entidad';
 import { itemsEquipados } from './equipo';
 import type Item from './Item';
@@ -15,19 +17,41 @@ function itemsQueLleva(actor: Entidad): Item[] {
 	return [...(actor.inventarioComp?.items ?? []), ...(actor.inventarioComp ? itemsEquipados(actor) : [])];
 }
 
-/** El mayor nivel de esa cualidad entre lo que lleva el actor; 0 si nada la tiene. */
-export function nivelDeCualidad(actor: Entidad, cualidad: Cualidad): number {
-	return Math.max(0, ...itemsQueLleva(actor).map((item) => item.cualidades?.[cualidad] ?? 0));
+/** El nivel de esa cualidad que tiene el item como herramienta: 0 si no la tiene o si está roto (DUG-3 de `specs/archivo/54-desgaste-y-reparacion.md`). */
+export function nivelComoHerramienta(item: Item, cualidad: Cualidad): number {
+	return estaRoto(item) ? 0 : item.cualidades?.[cualidad] ?? 0;
 }
 
-/** El item que lleva con más nivel de esa cualidad, si llega a `nivel`; si no, `null`. */
+/** Por cuánto multiplica el tiempo trabajar con el item, según lo gastado que está (DUG-2); sin herramienta, 1. */
+export function lentitudDe(item: Item | null): number {
+	return item ? LENTITUD_POR_DESGASTE[estadoDeDesgaste(item)] : 1;
+}
+
+/** El mayor nivel de esa cualidad entre lo que lleva el actor; 0 si nada la tiene. */
+export function nivelDeCualidad(actor: Entidad, cualidad: Cualidad): number {
+	return Math.max(0, ...itemsQueLleva(actor).map((item) => nivelComoHerramienta(item, cualidad)));
+}
+
+/** El item que lleva con más nivel de esa cualidad (a igual nivel, el menos gastado), si llega a `nivel`; si no, `null`. */
 export function herramientaPara(actor: Entidad, cualidad: Cualidad, nivel: number): Item | null {
 	let mejor: Item | null = null;
 	itemsQueLleva(actor).forEach((item) => {
-		const suNivel = item.cualidades?.[cualidad] ?? 0;
-		if (suNivel >= nivel && suNivel > (mejor?.cualidades?.[cualidad] ?? 0)) mejor = item;
+		const suNivel = nivelComoHerramienta(item, cualidad);
+		if (suNivel === 0 || suNivel < nivel) return;
+		const elMejor = mejor ? nivelComoHerramienta(mejor, cualidad) : 0;
+		if (suNivel > elMejor || (suNivel === elMejor && lentitudDe(item) < lentitudDe(mejor))) mejor = item;
 	});
 	return mejor;
+}
+
+/**
+ * Por cuánto se multiplica el tiempo de un trabajo que pide esa herramienta: el nivel pedido sobre el de la que lleva (una de nivel 2 donde
+ * alcanza una de 1 tarda la mitad), más lo que la hace más lenta estar gastada. Sin pedir ninguna, 1.
+ */
+export function tiempoConHerramienta(actor: Entidad, pedida: DatosRecoleccion['herramienta'] | undefined): number {
+	if (!pedida) return 1;
+	const { cualidad, nivel } = pedida;
+	return nivel / Math.max(nivel, nivelDeCualidad(actor, cualidad)) * lentitudDe(herramientaPara(actor, cualidad, nivel));
 }
 
 /** El nombre de un item de los datos que tiene la cualidad a ese nivel, para los motivos (`an axe`), o `null`. */

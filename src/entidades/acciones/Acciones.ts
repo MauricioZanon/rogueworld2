@@ -28,6 +28,7 @@ import Morir from './Morir';
 import { comprarMontura, desmontar, engancharCarro, montar, soltarCarro } from './Montar';
 import Recargar from './Recargar';
 import Recoger from './Recoger';
+import Reparar from './Reparar';
 import Soltar from './Soltar';
 import Usar from './Usar';
 
@@ -58,6 +59,7 @@ export default {
 	destrabar: (actor: Entidad, tile: Tile): boolean => Destrabar(actor, tile),
 	desequipar: Desequipar,
 	disparar: Disparar,
+	empezarReparacion: (actor: Entidad, item: Item): boolean => Reparar(actor, item),
 	encender: Encender,
 	engancharCarro: (actor: Entidad, tile: Tile): boolean => engancharCarro(actor, tile),
 	equipar: Equipar,

@@ -114,6 +114,8 @@ export type ItemMostrado = {
 	lectura?: { motivo?: string };
 	/** Un pergamino de un hechizo (HEZI-5 de `specs/archivo/34-mana-y-hechizos.md`): por qué no se puede lanzar ahora, si no se puede. */
 	pergamino?: { motivo?: string };
+	/** Se gasta (DUI-2 de `specs/archivo/54-desgaste-y-reparacion.md`): por qué no se puede reparar ahora, si no se puede. */
+	reparar?: { motivo?: string };
 	/** Un pergamino que se estudia para aprender su hechizo (APHI-3 de `specs/archivo/35-aprender-hechizos.md`): por qué no se puede ahora, si no se puede. */
 	estudio?: { motivo?: string };
 };

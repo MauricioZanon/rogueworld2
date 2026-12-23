@@ -7,6 +7,7 @@ import { motivoParaNoAtacar } from './acciones/motivoParaNoAtacar';
 import { Ataque, TipoDeAtaque, ataqueADistancia, ataqueArrojando, chanceDeAcertar } from './combate';
 import { noPuedeEmpuñar, textoDeNoPuedeEmpuñar } from './cuerpo';
 import Definiciones from './Definiciones';
+import { estaRoto, textoDeRoto } from './durabilidad';
 import Entidad from './Entidad';
 import { itemEn } from './equipo';
 import type Item from './Item';
@@ -67,6 +68,7 @@ export function nombreDeLaMunicion(arma: Item): string {
 export function motivoParaNoDisparar(actor: Entidad, tile?: Tile): string | undefined {
 	const arma = armaADistancia(actor);
 	if (!arma) return 'You aren\'t holding a ranged weapon.';
+	if (estaRoto(arma)) return textoDeRoto(arma);
 	if (noPuedeEmpuñar(actor, arma)) return textoDeNoPuedeEmpuñar(arma);
 	if (!municionPara(actor)) return `You have no ${ nombreDeLaMunicion(arma) }.`;
 	if (!tile) return undefined;

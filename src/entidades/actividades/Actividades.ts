@@ -17,6 +17,7 @@ import { LECCION } from './leccion';
 import { LEER } from './leer';
 import { MEDITAR } from './meditar';
 import { RECOLECTAR } from './recolectar';
+import { REPARAR } from './reparar';
 import { ROMPER } from './romper';
 import { VIAJAR } from './viajar';
 
@@ -27,7 +28,7 @@ import { VIAJAR } from './viajar';
  */
 
 export type IdActividad = 'descansar' | 'comer' | 'beber' | 'dormir' | 'recolectar' | 'forzar' | 'romper' | 'craftear' | 'leer' | 'desarmar' | 'leccion'
-	| 'viajar' | 'meditar' | 'esperar';
+	| 'viajar' | 'meditar' | 'esperar' | 'reparar';
 
 /**
  * Una actividad en curso o pausada: estado del actor (`actor.actividad`). Los tiempos son milisegundos de juego.
@@ -40,7 +41,7 @@ export type Actividad = {
 	duracion?: number;
 	/** Pausada: por qué, en una frase corta para el jugador (`ves un goblin`). Sin el campo, está en curso. */
 	pausa?: string;
-	/** Comer, beber o leer un item: su `idInstancia` (tiene que seguir en el inventario). */
+	/** Comer, beber o leer un item: su `idInstancia` (tiene que seguir en el inventario). Repararlo: también si está puesto. */
 	item?: number;
 	/**
 	 * Beber del agua: la posición del tile con `AGUA` (el del actor o uno de al lado). Recolectar: la del recurso. Forzar y
@@ -51,7 +52,7 @@ export type Actividad = {
 	parte?: ParteDelTile;
 	/**
 	 * Recolectar: el id de la definición del recurso (`tree`); romper: el del terreno. Si el tile ya no lo tiene, no sigue.
-	 * Leer: el del item, para nombrarla. Una lección: el de la skill (spec `specs/archivo/32-aldeas-npc-y-comercio.md`, MAE-3). Meditar: el
+	 * Leer y reparar: el del item, para nombrarla. Una lección: el de la skill (spec `specs/archivo/32-aldeas-npc-y-comercio.md`, MAE-3). Meditar: el
 	 * del santuario (spec `specs/archivo/35-aprender-hechizos.md`, SAN-3).
 	 */
 	recurso?: string;
@@ -158,6 +159,7 @@ const DEFINICIONES: Readonly<Record<IdActividad, DefinicionDeActividad>> = {
 	viajar: VIAJAR,
 	meditar: MEDITAR,
 	esperar: ESPERAR,
+	reparar: REPARAR,
 };
 
 const ENEMIGOS_A_LA_VISTA = 'There are enemies in sight.';

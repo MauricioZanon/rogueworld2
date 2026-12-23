@@ -1,10 +1,17 @@
 import { DatosArma, DatosArmadura, DatosArrojadizo, DatosCualidades, DatosLectura, DatosLuzItem, DatosNombre, DatosPergamino, DatosRecoleccion, DatosRender, DatosUso } from '../datos/esquemas/componentes';
+import type { DatosReparacion } from '../datos/esquemas/definiciones';
 import { Flag } from '../types/types';
 import { Tiempo } from '../utils/tiempo/Tiempo';
 import { ContadorDeInstancias } from './contadorDeInstancias';
 import Definiciones from './Definiciones';
+import { EstadoDeDesgaste, estadoDeDesgaste } from './durabilidad';
 import Entidad from './Entidad';
 import { Tipo } from './Tipos';
+
+/** Cómo se dice en el nombre cada estado de desgaste (DUI-1 de `specs/archivo/54-desgaste-y-reparacion.md`); entero, nada. */
+export const NOMBRES_DE_DESGASTE: Readonly<Record<EstadoDeDesgaste, string | undefined>> = Object.freeze({
+	entero: undefined, gastado: 'worn', muyGastado: 'badly worn', roto: 'broken',
+});
 
 /**
  * Una instancia de item: una referencia a su definición (por id, ver `Definiciones`), su id de instancia y su estado:
@@ -37,6 +44,11 @@ export default class Item {
 	 * `DIAS_PARA_DESCARTAR`, lo descarta al reponer (`reposicion.ts`). Estado del item; sin el campo, no se lo compró a nadie.
 	 */
 	public compradoEn?: number;
+	/**
+	 * Los usos que le quedan, si se gasta (DUR-4 de `specs/archivo/54-desgaste-y-reparacion.md`). Estado del item; sin el campo, está entero. Se lee con
+	 * `durabilidadDe` (`durabilidad.ts`) y lo cambian `gastar` y `dejarEntero` (`desgaste.ts`).
+	 */
+	public durabilidad?: number;
 
 	/** Lanza un error si el id no es de un item, o si la cantidad no es válida para él (ver `validarCantidad`). */
 	public constructor(idDefinicion: string, idInstancia: number, cantidad = 1) {
@@ -142,12 +154,22 @@ export default class Item {
 		return this.definicion.recoleccion;
 	}
 
-	/** Si varias unidades forman una pila. */
+	/** Cuántos usos aguanta entero, o `undefined` si no se gasta. */
+	public get durabilidadMaxima(): number | undefined {
+		return this.definicion.durabilidad;
+	}
+
+	/** Cómo se repara, si no tiene receta (ver `reparacion.ts`). */
+	public get reparacion(): DatosReparacion | undefined {
+		return this.definicion.reparacion;
+	}
+
 	/** Lo que vale una unidad, en monedas, según la definición (sin el campo, no se comercia: ver `comercio.ts`). */
 	public get valor(): number | undefined {
 		return this.definicion.valor;
 	}
 
+	/** Si varias unidades forman una pila. */
 	public get apilable(): boolean {
 		return !!this.definicion.apilable;
 	}
@@ -170,13 +192,18 @@ export default class Item {
 	/**
 	 * El nombre visible para esa cantidad: el nombre para 1 y `<cantidad> <plural>` para más (`5 arrows`). Una luz dice
 	 * su estado (LUZI-5 de `specs/archivo/16-luz-y-fuego.md`): `torch (lit, 52 min)`, `lantern (empty)`, `torch (52 min)`; uno
-	 * podrido, que lo está (HERI-5 de `specs/archivo/19-heridas-y-enfermedades.md`): `bread (rotten)`.
+	 * podrido, que lo está (HERI-5 de `specs/archivo/19-heridas-y-enfermedades.md`): `bread (rotten)`; uno gastado, cuánto (DUI-1 de `specs/archivo/54-desgaste-y-reparacion.md`): `short sword (worn)`.
 	 */
 	public nombreConCantidad(cantidad = this._cantidad): string {
 		const { nombre, plural } = this.nombreComp;
 		const base = cantidad === 1 ? nombre : `${ cantidad } ${ plural ?? nombre }`;
-		const estado = this.podrido ? 'rotten' : this.estadoDeLaLuz();
+		const estado = this.podrido ? 'rotten' : this.estadoDeLaLuz() ?? this.nombreDelDesgaste;
 		return estado ? `${ base } (${ estado })` : base;
+	}
+
+	/** `worn`, `badly worn`, `broken`, o nada si está entero. */
+	public get nombreDelDesgaste(): string | undefined {
+		return NOMBRES_DE_DESGASTE[estadoDeDesgaste(this)];
 	}
 
 	/** `lit, 52 min`, `empty` o lo que le queda si se usó; nada si no es una luz o está nueva y apagada. */

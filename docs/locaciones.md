@@ -29,3 +29,5 @@ Spec `specs/archivo/47-variantes-de-locaciones.md`. Una locación subterránea (
 **Contenido**: la cueva de goblins (`goblin_cave`, la de siempre: 20 goblins y 6 fogatas en el nivel 1), la inundada, la derrumbada y la guarida de bestias (lobos y un oso); el dungeon inundado, el derrumbado y el invadido por goblins (`factor` 0: sin no muertos); el cementerio cubierto de zarzas y el profanado (un nigromante en el osario); la mina inundada, la derrumbada y la embrujada.
 
 **Qué sabe el jugador**: la variante se descubre al entrar o por un rumor; hasta entonces, una cueva inundada es una `Cave` (ver Mapa del mundo).
+
+Lo que se encuentra en una locación, y lo que llevan sus enemigos, viene gastado (`gastarBotin`), salvo en la aldea y la ermita: ver Desgaste y reparación.

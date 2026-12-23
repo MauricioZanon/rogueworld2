@@ -1,5 +1,7 @@
 import { VerboDeUso } from '../../../datos/esquemas/componentes';
 import { contenedorDe } from '../../../entidades/contenedores';
+import { estaRoto, textoDeRoto } from '../../../entidades/durabilidad';
+import { itemEn } from '../../../entidades/equipo';
 import { parteDe } from '../../../entidades/cuerpo';
 import Entidad from '../../../entidades/Entidad';
 import type Item from '../../../entidades/Item';
@@ -19,6 +21,7 @@ const VERBOS_EN_TERCERA_PERSONA: Record<VerboDeUso, string> = { comer: 'eats', b
  * (EQI-5) y lo que come, bebe o usa, con la vida que recupera, redondeada (USOI-5). De los demás actores, solo lo que usan
  * y si el jugador los ve (IAI-1 de `specs/archivo/14-ia-ampliada.md`): `The goblin drinks a healing potion.`, `The goblin shaman uses a
  * healing herb on the goblin.`
+ * También lo que se le gasta, se le rompe y repara (DUI-4 de `specs/archivo/54-desgaste-y-reparacion.md`), y que ataca con el arma rota (DUG-3).
  * Devuelve la función que deja de escuchar (pensada para el `useEffect` de la pantalla de juego).
  */
 export function escucharItems(): () => void {
@@ -59,7 +62,25 @@ export function escucharItems(): () => void {
 	const dejarDeEscucharArrojar = Eventos.suscribir('arrojar', ({ actor, item, objetivo }) => {
 		if (!objetivo) avisarSiEsElJugador(actor, `You throw the ${ item.nombreComp.nombre }.`, [resalteDeItem(item.nombreComp.nombre)]);
 	});
+	const nombreResaltado = (item: Item): (Resalte | null)[] => [resalteDeItem(item.nombreComp.nombre)];
+	const dejarDeEscucharGastado = Eventos.suscribir('itemGastado', ({ item, dueño }) => {
+		avisarSiEsElJugador(dueño, `Your ${ item.nombreComp.nombre } is wearing out.`, nombreResaltado(item));
+	});
+	const dejarDeEscucharRoto = Eventos.suscribir('itemRoto', ({ item, dueño }) => {
+		avisarSiEsElJugador(dueño, `Your ${ item.nombreComp.nombre } breaks!`, nombreResaltado(item));
+	});
+	const dejarDeEscucharReparado = Eventos.suscribir('reparado', ({ actor, item }) => {
+		avisarSiEsElJugador(actor, `You repair the ${ item.nombreComp.nombre }.`, nombreResaltado(item));
+	});
+	const dejarDeEscucharAtaque = Eventos.suscribir('ataque', ({ atacante, tipo }) => {
+		const arma = itemEn(atacante, 'manoPrincipal');
+		if (tipo === 'cuerpoACuerpo' && estaRoto(arma)) avisarSiEsElJugador(atacante, textoDeRoto(arma), nombreResaltado(arma));
+	});
 	return () => {
+		dejarDeEscucharGastado();
+		dejarDeEscucharRoto();
+		dejarDeEscucharReparado();
+		dejarDeEscucharAtaque();
 		dejarDeEscucharArrojar();
 		dejarDeEscucharUsar();
 		dejarDeEscucharRecoger();

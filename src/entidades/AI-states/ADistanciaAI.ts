@@ -4,6 +4,7 @@ import { distanciaEntre } from '../../mapa/Posicion';
 import Tile from '../../mapa/Tile';
 import Acciones from '../acciones/Acciones';
 import { armaADistancia, motivoParaNoDisparar, municionPara } from '../distancia';
+import { estaRoto } from '../durabilidad';
 import Entidad from '../Entidad';
 import { esPeligroso } from '../transitabilidad';
 import AIState from './AIState';
@@ -27,7 +28,7 @@ export default class ADistanciaAI implements AIState {
 
 /**
  * El turno de `aDistancia` sin las reacciones (lo usa también el curandero):
- * - sin munición para el arma de disparo que tiene en la mano, se pone un arma cuerpo a cuerpo del inventario si tiene;
+ * - sin munición para el arma de disparo que tiene en la mano, o si está rota, se pone un arma cuerpo a cuerpo del inventario si tiene;
  * - si no puede disparar (sin arma de disparo o sin munición), pelea como `meleeCombat`;
  * - con el enemigo más cercano adyacente, se aleja un paso (a un tile libre que no esté al lado de ningún enemigo que ve)
  *   o, si no puede, lo golpea;
@@ -60,8 +61,9 @@ export function pelearADistancia(entidad: Entidad): boolean {
  * devuelve si consumió el turno); si no, `null`.
  */
 function cambiarDeArma(entidad: Entidad): boolean | null {
-	if (!armaADistancia(entidad) || municionPara(entidad)) return null;
-	const arma = (entidad.inventarioComp?.items ?? []).find((item) => item.armaComp && !item.armaComp.disparo);
+	const deDisparo = armaADistancia(entidad);
+	if (!deDisparo || (municionPara(entidad) && !estaRoto(deDisparo))) return null;
+	const arma = (entidad.inventarioComp?.items ?? []).find((item) => item.armaComp && !item.armaComp.disparo && !estaRoto(item));
 	return arma ? Acciones.equipar(entidad, arma) : null;
 }
 

@@ -20,6 +20,6 @@ export default (actor: Entidad, tileObjetivo: Tile, dados?: Dados): boolean => {
 	const aTraicion = estaDesprevenido(tileObjetivo.actor, actor);
 	const ataque = ataqueDe(actor);
 	const resultado = resolverAtaque(actor, tileObjetivo.actor, dados, { ataque, desprevenido: aTraicion });
-	golpear(actor, tileObjetivo, resultado, { tipo: 'cuerpoACuerpo', skill: skillDelAtaque(actor), aTraicion, tipoDeDaño: tipoDeDañoDe(ataque) });
+	golpear(actor, tileObjetivo, resultado, { tipo: 'cuerpoACuerpo', skill: skillDelAtaque(actor), aTraicion, tipoDeDaño: tipoDeDañoDe(ataque), arma: ataque.arma });
 	return true;
 };

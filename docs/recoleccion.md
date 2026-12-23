@@ -7,3 +7,5 @@
 **Interfaz**: comando `recolectar` (`G`, `Gather`, en el menú de acciones y el menú contextual; `recolectarCerca` en `accionesDelJugador.ts`: con varios tiles pide la dirección con `accionPendiente` y la tecla de esperar elige el propio), `utils/mensajesDeRecoleccion.ts` (`You chop down the tree: 3 logs and 2 branches.`, y lo que quedó en el suelo) y las cualidades en `describirItem` (`Tool: chop 2, cut 1.`). La IA no recolecta. Las plantas cosechadas vuelven a dar y algunos recursos solo se juntan en ciertas estaciones (ver Renovación del mundo); el resto de los recursos no vuelve a crecer.
 
 Un recurso puede dar dos cosas en dos pasos con `queda`: el sauce (`willow`) da corteza con algo que corte y queda como `stripped_willow`, que se tala (ver Partes del cuerpo).
+
+Terminar gasta la herramienta en 1; gastada tarda más (`tiempoConHerramienta`) y rota no cuenta como cualidad: ver Desgaste y reparación.

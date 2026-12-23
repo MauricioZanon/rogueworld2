@@ -1,5 +1,6 @@
 import { DatosLocacion, DatosVariante } from '../../datos/esquemas/locaciones';
 import type Entidad from '../../entidades/Entidad';
+import EntidadFactory from '../../entidades/EntidadFactory';
 import { aprenderLaVariante } from '../../entidades/mapaDelMundo/variantes';
 import { EventManager } from '../../utils/event-manager/eventManager';
 import RNG from '../../utils/RNG/RNG';
@@ -9,6 +10,7 @@ import { poblar } from '../fauna/Fauna';
 import { ChunkPos, obtenerGlobal, PosicionLocal } from '../Posicion';
 import { RegionesConstruidas } from '../regionesConstruidas';
 import { aplicarContenido } from './aplicarContenido';
+import { gastarBotin } from './botin';
 import { FABRICAS } from './fabricas';
 import { claveDeRegion, primerChunkDe, regionDe, RegionPos } from './regiones';
 import { RegistroDeLocaciones } from './RegistroDeLocaciones';
@@ -35,6 +37,8 @@ export const NIVEL_MAXIMO_DE_LOCACION = 5;
 export const RADIO_DE_LOCACIONES = EventManager.RADIO_DE_SIMULACION + 2;
 /** Hasta dónde llega lo que una fábrica construye en la superficie, en tiles desde el centro (LOCG-4). */
 export const ALCANCE_EN_SUPERFICIE = 15;
+/** Las fábricas de los lugares donde se vive en paz: lo que hay y lo que se vende ahí está entero (DUG-4 de `specs/archivo/54-desgaste-y-reparacion.md`). */
+const FABRICAS_CON_TODO_ENTERO: readonly string[] = ['aldea', 'ermita'];
 /** Entre qué tiles de su chunk está el centro de una locación: lejos del borde. */
 const TILE_MINIMO_DEL_CENTRO = 6;
 const TILE_MAXIMO_DEL_CENTRO = 18;
@@ -204,7 +208,8 @@ function porPeso<T extends { peso: number }>(opciones: readonly T[], valor: numb
  * Construye la locación de la región, si no se construyó ya (LOCG-2): la marca antes (también si no tiene) y llama a la
  * fábrica de su tipo con una copia del centro y su nivel, dentro de la secuencia de azar de la región; después, aplica lo de su
  * variante o, si es normal, lo de su tipo (VARE-3 de `specs/archivo/47-variantes-de-locaciones.md`). Con `variante` (un id, o `null` para la normal),
- * construye esa en lugar de la sorteada: si no es de su tipo, lanza un error y no marca la región (VAR-5).
+ * construye esa en lugar de la sorteada: si no es de su tipo, lanza un error y no marca la región (VAR-5). Lo que se encuentra en ella (y lo que
+ * llevan sus enemigos) viene gastado (`gastarBotin`).
  */
 export function construirRegion(region: RegionPos, variante?: string | null): void {
 	if (RegionesConstruidas.estaConstruida(region)) return;
@@ -220,8 +225,12 @@ export function construirRegion(region: RegionPos, variante?: string | null): vo
 	RegionesConstruidas.marcar(region, elegida?.id ?? null);
 	const contenido = elegida ?? tipo;
 	RNG.conSecuencia(`locacion ${ claveDeRegion(region) }`, () => {
-		const estructura = FABRICAS[tipo.fabrica]({ centro: { ...centro }, nivel, factor: contenido.habitantes?.factor });
-		if (estructura) aplicarContenido(estructura, contenido, nivel);
+		const items = EntidadFactory.itemsCreadosEn(() => {
+			const estructura = FABRICAS[tipo.fabrica]({ centro: { ...centro }, nivel, factor: contenido.habitantes?.factor });
+			if (estructura) aplicarContenido(estructura, contenido, nivel);
+		});
+		// Al final de la secuencia: lo que tira no cambia lo que se construyó.
+		if (!FABRICAS_CON_TODO_ENTERO.includes(tipo.fabrica)) gastarBotin(items);
 	});
 }
 

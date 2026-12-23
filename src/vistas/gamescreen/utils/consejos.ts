@@ -1,6 +1,8 @@
 import { acecha } from '../../../entidades/AI-states/manada';
 import { leDuele } from '../../../entidades/dolor';
+import { estadoDeDesgaste } from '../../../entidades/durabilidad';
 import type Entidad from '../../../entidades/Entidad';
+import { itemsEquipados } from '../../../entidades/equipo';
 import { sonEnemigos } from '../../../entidades/Facciones';
 import { nivelDeEncumbrance } from '../../../entidades/inventario';
 import { EFECTO_AGITADO } from '../../../entidades/stamina';
@@ -184,6 +186,14 @@ export const CONSEJOS: readonly Consejo[] = [
 		id: 'invierno',
 		texto: 'Tip: Nothing grows in winter. Stock up on preserved food and firewood.',
 		disparador: { condicion: (jugador) => jugador.posicion?.cz === 0 && estacionEn() === 'invierno' },
+	},
+	// DUI-5 de `specs/archivo/54-desgaste-y-reparacion.md`: también si encontró algo ya gastado.
+	{
+		id: 'desgaste',
+		texto: 'Tip: Gear wears out with use. Repair it with the same skill used to make it.',
+		disparador: {
+			condicion: (jugador) => [...itemsEquipados(jugador), ...(jugador.inventarioComp?.items ?? [])].some((item) => estadoDeDesgaste(item) !== 'entero'),
+		},
 	},
 ];
 

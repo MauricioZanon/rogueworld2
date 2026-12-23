@@ -1,6 +1,7 @@
 import type { DatosConsecuencia, DatosParte, Impedimento } from '../datos/esquemas/cuerpos';
 import { IDS_EFECTOS, RegistroDeEfectos } from './efectos/RegistroDeEfectos';
 import { esInvulnerable } from './debug/interruptores';
+import { armaduraDeLaPieza, estaRoto } from './durabilidad';
 import type Entidad from './Entidad';
 import { itemsEquipados, motivoParaNoEquipar } from './equipo';
 import type Item from './Item';
@@ -71,8 +72,9 @@ export function textoDeNoPuedeEmpuñar(item: Item): string {
 	return `You can't wield the ${ item.nombreComp.nombre } with your arm like this.`;
 }
 
-/** Por qué no se lo puede poner ahora: `motivoParaNoEquipar` o, un arma a dos manos, por el brazo (PCC-2). */
+/** Por qué no se lo puede poner ahora: está roto (DUG-3 de `specs/archivo/54-desgaste-y-reparacion.md`), `motivoParaNoEquipar` o, un arma a dos manos, por el brazo (PCC-2). */
 export function motivoParaNoPonerse(actor: Entidad, item: Item): string | undefined {
+	if (estaRoto(item)) return 'It\'s broken.';
 	return motivoParaNoEquipar(actor, item) ?? (noPuedeEmpuñar(actor, item) ? textoDeNoPuedeEmpuñar(item) : undefined);
 }
 
@@ -88,11 +90,19 @@ export function partesQueCubre(item: Pick<Entidad, 'armaduraComp'>): DatosParte[
 	return (RegistroDeCuerpos.buscar(CUERPO_HUMANOIDE)?.partes ?? []).filter((parte) => cubreLaParte(item, parte));
 }
 
-/** Lo que suman las piezas puestas: las que cubren la parte o, sin una (un cuerpo sin partes), todas. */
+/** Las piezas puestas que le restan algo a un golpe: las que cubren la parte o, sin una (un cuerpo sin partes), todas. */
+function piezasQueProtegen(actor: Entidad, parte: DatosParte | undefined): Item[] {
+	return itemsEquipados(actor).filter((item) => armaduraDeLaPieza(item) > 0 && (!parte || cubreLaParte(item, parte)));
+}
+
+/** Las que le restan algo a un golpe en esa parte (por id): las que se gastan con él (DUD-2 de `specs/archivo/54-desgaste-y-reparacion.md`). */
+export function piezasQueCubren(actor: Entidad, id?: string): Item[] {
+	return piezasQueProtegen(actor, parteDe(actor, id));
+}
+
+/** Lo que suman, con lo que pierden por estar gastadas (DUG-2). */
 function armaduraDeLasPiezas(actor: Entidad, parte: DatosParte | undefined): number {
-	return itemsEquipados(actor)
-		.filter((item) => item.armaduraComp?.armadura && (!parte || cubreLaParte(item, parte)))
-		.reduce((total, item) => total + item.armaduraComp.armadura, 0);
+	return piezasQueProtegen(actor, parte).reduce((total, item) => total + armaduraDeLaPieza(item), 0);
 }
 
 /**

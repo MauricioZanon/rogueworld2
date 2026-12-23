@@ -150,6 +150,8 @@ export type ItemSerializado = {
 	vence?: number,
 	/** Cuándo se lo compró un mercader al jugador (RNM-1 de `specs/archivo/53-renovacion-del-mundo.md`): lo descarta al reponer. */
 	compradoEn?: number,
+	/** Los usos que le quedan, si no está entero (DUR-4 de `specs/archivo/54-desgaste-y-reparacion.md`). */
+	durabilidad?: number,
 };
 
 /**
@@ -578,6 +580,9 @@ export function serializarItem(item: Item): ItemSerializado {
 	if (item.compradoEn !== undefined) {
 		datos.compradoEn = item.compradoEn;
 	}
+	if (item.durabilidad !== undefined) {
+		datos.durabilidad = item.durabilidad;
+	}
 	return datos;
 }
 
@@ -603,6 +608,9 @@ export function deserializarItem(datos: ItemSerializado, donde: string): Item {
 	}
 	if (datos.compradoEn !== undefined) {
 		item.compradoEn = datos.compradoEn;
+	}
+	if (datos.durabilidad !== undefined && item.durabilidadMaxima !== undefined) {
+		item.durabilidad = datos.durabilidad;
 	}
 	ContadorDeInstancias.reservar(datos.idInstancia);
 	return item;

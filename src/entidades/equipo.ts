@@ -1,3 +1,4 @@
+import { estaRoto } from './durabilidad';
 import { actualizarPortador } from './efectos/luzDeEfectos';
 import type Entidad from './Entidad';
 import { CARGA_MAXIMA, MARGEN_DE_PESO, pesoCargado } from './encumbrance';
@@ -86,9 +87,11 @@ export function fuenteDelEquipo(item: Item): string {
 
 /**
  * Los modificadores que da el item puesto: el abrigo y los `modificadores` de sus datos. La armadura no es un modificador: protege las
- * partes que cubre (`armaduraEn` en `cuerpo.ts`, PCA-1 de `specs/archivo/50-partes-del-cuerpo.md`).
+ * partes que cubre (`armaduraEn` en `cuerpo.ts`, PCA-1 de `specs/archivo/50-partes-del-cuerpo.md`). Roto no da ninguno (DUG-3 de
+ * `specs/archivo/54-desgaste-y-reparacion.md`).
  */
 export function modificadoresDe(item: Item): Modificador[] {
+	if (estaRoto(item)) return [];
 	const fuente = fuenteDelEquipo(item);
 	const nombre = item.nombreComp.nombre;
 	const datos = item.armaComp ?? item.armaduraComp;

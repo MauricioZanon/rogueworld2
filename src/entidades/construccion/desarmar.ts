@@ -6,9 +6,10 @@ import { Eventos } from '../../utils/eventos/Eventos';
 import { refrescarVisionDelJugador } from '../../utils/FOV/FOV';
 import RNG from '../../utils/RNG/RNG';
 import Definiciones from '../Definiciones';
+import { gastar } from '../desgaste';
 import type Entidad from '../Entidad';
 import EntidadFactory from '../EntidadFactory';
-import { motivoSinHerramienta, nivelDeCualidad } from '../herramientas';
+import { herramientaPara, motivoSinHerramienta, tiempoConHerramienta } from '../herramientas';
 import { Obtenido, entregar } from '../recoleccion';
 
 /**
@@ -73,8 +74,7 @@ function motivoPara(actor: Entidad, tile: Tile, desarmable: Desarmable | null): 
  */
 export function duracionDeDesarmar(actor: Entidad, desarmar: DatosDesarmar): number {
 	const { herramienta, tiempo } = desarmar;
-	const porLaHerramienta = herramienta ? herramienta.nivel / Math.max(herramienta.nivel, nivelDeCualidad(actor, herramienta.cualidad)) : 1;
-	return Math.round(tiempo * MS_POR_SEGUNDO * porLaHerramienta);
+	return Math.round(tiempo * MS_POR_SEGUNDO * tiempoConHerramienta(actor, herramienta));
 }
 
 /**
@@ -92,10 +92,14 @@ export function completarDesarmar(actor: Entidad, tile: Tile, parte: ParteDesarm
 	}
 	// Un muro desarmado deja ver lo de atrás, y la memoria tiene que recordar el tile como quedó.
 	refrescarVisionDelJugador(tile, actor.flags.has('JUGADOR') ? actor : undefined);
+	// La que usó, antes de recibir nada (DUD-3 de `specs/archivo/54-desgaste-y-reparacion.md`).
+	const { herramienta } = desarmar;
+	const usada = herramienta && herramientaPara(actor, herramienta.cualidad, herramienta.nivel);
 	// Un rango se tira con el `RNG`, como en la recolección; una cantidad fija no consume números.
 	const obtenido = entregar(actor, desarmar.da.map(({ id, cantidad }) => (
 		EntidadFactory.crearItem(id as IdEntidad, typeof cantidad === 'object' ? RNG.getRandomEntre(cantidad.min, cantidad.max) : cantidad ?? 1)
 	)));
 	Eventos.emitir('desarmar', { actor, tile, definicion, ...obtenido });
+	if (usada) gastar(usada, actor);
 	return obtenido;
 }

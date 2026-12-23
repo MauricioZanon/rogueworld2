@@ -1,8 +1,10 @@
 import Mapa from '../../mapa/Mapa';
 import {
-	MetodoDeForzar, TIEMPO_CON_GANZUA, TIEMPO_CON_PALANCA, intentarForzar, motivoParaNoForzar, queTieneLaCerradura
+	CUALIDAD_DEL_METODO, MetodoDeForzar, TIEMPO_CON_GANZUA, TIEMPO_CON_PALANCA, intentarForzar, motivoParaNoForzar, queTieneLaCerradura
 } from '../acciones/Cerraduras';
+import { gastar } from '../desgaste';
 import type Entidad from '../Entidad';
+import { herramientaPara, lentitudDe } from '../herramientas';
 // Solo tipos: `Actividades` importa este archivo para armar sus definiciones.
 import type { Actividad, DefinicionDeActividad, NombresDeActividad, OpcionesDeActividad } from './Actividades';
 
@@ -42,13 +44,17 @@ export const FORZAR: DefinicionDeActividad = {
 	gerundio: NOMBRES.ganzua.gerundio,
 	nombresDe,
 	motivoParaNoHacer: motivo,
-	duracionDe: (_actor, { metodo }) => (metodo ? DURACIONES[metodo] : undefined),
+	duracionDe: (actor, { metodo }) => (metodo ? DURACIONES[metodo] * lentitudDe(herramientaPara(actor, CUALIDAD_DEL_METODO[metodo], 1)) : undefined),
 	paso: (actor, actividad) => motivo(actor, actividad),
 	pasaElTiempo: (actor: Entidad, actividad: Actividad) => {
 		if (actividad.transcurrido < actividad.duracion || motivo(actor, actividad) !== undefined) return;
+		const usada = herramientaPara(actor, CUALIDAD_DEL_METODO[actividad.metodo], 1);
 		if (!intentarForzar(actor, Mapa.obtenerTile(actividad.origen), actividad.metodo)) {
 			// Falló: el intento siguiente empieza de cero.
 			actividad.transcurrido = 0;
+		} else if (usada) {
+			// La pata de cabra se gasta (DUD-3 de `specs/archivo/54-desgaste-y-reparacion.md`); la ganzúa no tiene durabilidad: se rompe al fallar.
+			gastar(usada, actor);
 		}
 	},
 	silenciosaAlTerminar: true,

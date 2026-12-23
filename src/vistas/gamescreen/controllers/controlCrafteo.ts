@@ -1,6 +1,6 @@
 import { CATEGORIAS_DE_RECETAS, CategoriaDeReceta, DatosReceta } from '../../../datos/esquemas/recetas';
 import {
-	ComponenteDelPlan, cantidadDe, duracionDeCrafteo, motivoParaNoCraftear, nivelDeCualidadCerca, nombreDeLaReceta, planDeReceta,
+	ComponenteDelPlan, Requisitos, cantidadDe, duracionDeCrafteo, motivoParaNoCraftear, nivelDeCualidadCerca, nombreDeLaReceta, planDeReceta,
 	seConstruye, textoDeCerca, textoDeEncender, textoDeLaHerramienta, textoDelComponente, tieneCerca, tieneElNivel
 } from '../../../entidades/crafteo/crafteo';
 import { recetasConocidas } from '../../../entidades/crafteo/conocimiento';
@@ -9,12 +9,16 @@ import Definiciones from '../../../entidades/Definiciones';
 import type Entidad from '../../../entidades/Entidad';
 import Item from '../../../entidades/Item';
 import { tieneConQueEncender } from '../../../entidades/luces';
+import { itemsParaReparar, requisitosDeReparacion } from '../../../entidades/reparacion';
+import { itemsEquipados } from '../../../entidades/equipo';
 import { RegistroDeSkills } from '../../../entidades/skills/RegistroDeSkills';
 import { Skills } from '../../../entidades/skills/Skills';
 import { useStore } from '../../../store/store';
 import { EventManager } from '../../../utils/event-manager/eventManager';
 import { duracionLegible } from '../utils/describirActividad';
+import { describirDurabilidad } from '../utils/describirDesgaste';
 import { describirItem } from '../utils/describirItem';
+import { motivoParaRepararAhora } from './controlInventario';
 
 /**
  * La pantalla de crafteo (spec `specs/archivo/21-recetas-y-crafteo.md`, punto 4): qué recetas mostrar, en qué orden, con qué motivo y con
@@ -44,6 +48,12 @@ export const GRUPO_FALTA = 'Missing something';
 /** Cómo se aprenden otras recetas: debajo de la lista (API-1 de `specs/archivo/22-aprender-recetas.md`). */
 export const PISTA_PARA_APRENDER = 'Learn new recipes by reading books and by practicing crafting skills.';
 
+/** La pestaña de lo que se puede reparar (DUI-2 de `specs/archivo/54-desgaste-y-reparacion.md`): no es una categoría de recetas. */
+export const PESTAÑA_REPARAR = 'reparar';
+export type PestañaDeCrafteo = CategoriaDeReceta | typeof PESTAÑA_REPARAR | null;
+
+export const GRUPO_SE_REPARA = 'Can repair';
+
 /** Qué recetas se muestran: las de una categoría (`null`: todas) cuyo nombre contiene la búsqueda. */
 export type FiltroDeRecetas = { categoria: CategoriaDeReceta | null; busqueda: string };
 
@@ -69,7 +79,15 @@ export function abrirConstruccion(): void {
 }
 
 /**
- * Las pestañas: todas (`null`) y las categorías que tienen recetas que el actor conoce (API-1 de `specs/archivo/22-aprender-recetas.md`),
+ * Las pestañas de la pantalla: las de las recetas y, si lleva algo que no está entero, `Repair` (DUI-2 de
+ * `specs/archivo/54-desgaste-y-reparacion.md`).
+ */
+export function pestañasDeLaPantalla(actor: Entidad): PestañaDeCrafteo[] {
+	return [...categoriasDeLaPantalla(actor), ...(itemsParaReparar(actor).length ? [PESTAÑA_REPARAR] as const : [])];
+}
+
+/**
+ * Las pestañas de las recetas: todas (`null`) y las categorías que tienen recetas que el actor conoce (API-1 de `specs/archivo/22-aprender-recetas.md`),
  * en el orden de `CATEGORIAS_DE_RECETAS`.
  */
 export function categoriasDeLaPantalla(actor: Entidad): (CategoriaDeReceta | null)[] {
@@ -78,13 +96,14 @@ export function categoriasDeLaPantalla(actor: Entidad): (CategoriaDeReceta | nul
 }
 
 /** La pestaña siguiente (Tab), dando la vuelta. */
-export function categoriaSiguiente(actor: Entidad, actual: CategoriaDeReceta | null): CategoriaDeReceta | null {
-	const categorias = categoriasDeLaPantalla(actor);
+export function categoriaSiguiente(actor: Entidad, actual: PestañaDeCrafteo): PestañaDeCrafteo {
+	const categorias = pestañasDeLaPantalla(actor);
 	return categorias[(categorias.indexOf(actual) + 1) % categorias.length];
 }
 
-/** `All`, `Tools`... */
-export function nombreDeLaCategoria(categoria: CategoriaDeReceta | null): string {
+/** `All`, `Tools`..., `Repair`. */
+export function nombreDeLaCategoria(categoria: PestañaDeCrafteo): string {
+	if (categoria === PESTAÑA_REPARAR) return 'Repair';
 	return categoria === null ? TODAS : NOMBRES_DE_CATEGORIAS[categoria];
 }
 
@@ -121,7 +140,34 @@ export function recetasParaLaPantalla(actor: Entidad, { categoria, busqueda }: F
  * skill, cada línea con `✓` o `✗` (no solo un color), y cuánto tarda.
  */
 export function detalleDeLaReceta(actor: Entidad, receta: DatosReceta): string[] {
-	const lineas: string[] = [...describirResultado(receta), 'Components:'];
+	return [...describirResultado(receta), ...detalleDeLosRequisitos(actor, receta)];
+}
+
+/**
+ * Lo que muestra la pestaña `Repair` (DUI-2 de `specs/archivo/54-desgaste-y-reparacion.md`): lo que lleva, puesto o en el inventario, que no está entero y cuyo
+ * nombre contiene la búsqueda; primero lo que puede reparar ahora. El `id` es el de la instancia, y el detalle, qué pide.
+ */
+export function reparacionesParaLaPantalla(actor: Entidad, busqueda = ''): RecetaMostrada[] {
+	const buscada = busqueda.trim().toLowerCase();
+	const puestos = new Set(itemsEquipados(actor));
+	const mostradas = itemsParaReparar(actor)
+		.filter((item) => item.nombreComp.nombre.toLowerCase().includes(buscada))
+		.map((item): RecetaMostrada => {
+			const motivo = motivoParaRepararAhora(actor, item);
+			return {
+				id: String(item.idInstancia),
+				texto: `${ conMayuscula(item.nombreConCantidad()) }${ puestos.has(item) ? ', equipped' : '' }`,
+				grupo: motivo ? GRUPO_FALTA : GRUPO_SE_REPARA,
+				...(motivo ? { motivo } : {}),
+				detalle: [describirDurabilidad(item), ...detalleDeLosRequisitos(actor, requisitosDeReparacion(item))],
+			};
+		});
+	return [...mostradas.filter(({ motivo }) => !motivo), ...mostradas.filter(({ motivo }) => motivo)];
+}
+
+/** Lo que pide una receta o una reparación, cada línea con `✓` o `✗`, y cuánto tarda. */
+function detalleDeLosRequisitos(actor: Entidad, receta: Requisitos): string[] {
+	const lineas: string[] = ['Components:'];
 	planDeReceta(actor, receta).forEach((componente) => lineas.push(lineaDelComponente(componente)));
 	const requisitos: string[] = [];
 	(receta.herramientas ?? []).forEach(({ cualidad, nivel = 1 }) => {

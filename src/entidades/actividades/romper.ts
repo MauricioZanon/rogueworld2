@@ -1,6 +1,8 @@
 import Mapa from '../../mapa/Mapa';
 import Definiciones from '../Definiciones';
+import { gastar } from '../desgaste';
 import type Entidad from '../Entidad';
+import { herramientaPara } from '../herramientas';
 import { completarRomper, duracionDeRomper, motivoParaNoRomper } from '../romper';
 // Solo tipos: `Actividades` importa este archivo para armar sus definiciones.
 import type { Actividad, DefinicionDeActividad, OpcionesDeActividad } from './Actividades';
@@ -44,6 +46,8 @@ export const ROMPER: DefinicionDeActividad = {
 		// En el último paso pudo cambiar: si ya no se puede, no lo rompe.
 		if (motivo(actor, actividad) !== undefined) return;
 		completarRomper(actor, Mapa.obtenerTile(actividad.origen));
+		const usada = herramientaPara(actor, 'TALAR', 1);
+		if (usada) gastar(usada, actor);
 	},
 	silenciosaAlTerminar: true,
 };

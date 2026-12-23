@@ -1,4 +1,5 @@
 import { DatosSkill } from '../../datos/esquemas/skills';
+import { estaRoto } from '../durabilidad';
 import type Entidad from '../Entidad';
 import type { Modificador } from '../stats/tipos';
 import { nivelDeExperiencia } from './niveles';
@@ -17,12 +18,13 @@ export function fuenteDeLaSkill(id: string): string {
 }
 
 /**
- * Con qué skill ataca: la del arma de la mano principal (también al disparar con ella) o, sin arma, `unarmed`. En la
+ * Con qué skill ataca: la del arma de la mano principal (también al disparar con ella) o, sin arma o con una rota, `unarmed`. En la
  * vista de un ataque arrojado (`arrojando`, ver `vistaDelAtaque` en `entidades/distancia.ts`), `throwing`.
  */
 export function skillDelAtaque(entidad: Entidad): string {
 	if (entidad.arrojando) return IDS_SKILLS.arrojar;
-	return entidad.inventarioComp?.equipo?.manoPrincipal?.armaComp?.skill ?? IDS_SKILLS.desarmado;
+	const arma = entidad.inventarioComp?.equipo?.manoPrincipal;
+	return (estaRoto(arma) ? undefined : arma?.armaComp?.skill) ?? IDS_SKILLS.desarmado;
 }
 
 /** Si la skill da su bonificación ahora (ver `aplica` en `datos/esquemas/skills.ts`). */
@@ -34,7 +36,7 @@ export function aplicaAhora(entidad: Entidad, skill: DatosSkill): boolean {
 			return skillDelAtaque(entidad) === skill.id;
 		case 'equipo':
 			return Object.values(entidad.inventarioComp?.equipo ?? {})
-				.some((item) => item?.armaduraComp?.skill === skill.id || item?.armaComp?.skill === skill.id);
+				.some((item) => !estaRoto(item) && (item?.armaduraComp?.skill === skill.id || item?.armaComp?.skill === skill.id));
 		case 'crafteo':
 			return entidad.crafteando === skill.id;
 		case 'hechizo':

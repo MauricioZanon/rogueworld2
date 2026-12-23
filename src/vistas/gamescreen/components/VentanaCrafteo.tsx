@@ -1,12 +1,14 @@
 import React, { useState } from 'react';
-import { CategoriaDeReceta } from '../../../datos/esquemas/recetas';
+import { itemQueLleva } from '../../../entidades/reparacion';
 import { useStore } from '../../../store/store';
 import ListaDeOpciones, { Opcion } from '../../componentes/ListaDeOpciones';
 import Ventana from '../../componentes/Ventana';
 import { craftear } from '../controllers/accionesDelJugador';
 import {
-	PISTA_PARA_APRENDER, categoriaSiguiente, categoriasDeLaPantalla, nombreDeLaCategoria, recetasParaLaPantalla
+	PESTAÑA_REPARAR, PISTA_PARA_APRENDER, PestañaDeCrafteo, categoriaSiguiente, nombreDeLaCategoria, pestañasDeLaPantalla, recetasParaLaPantalla,
+	reparacionesParaLaPantalla
 } from '../controllers/controlCrafteo';
+import { repararItem } from '../controllers/controlInventario';
 import { Tecla, mostrarTecla } from '../controllers/teclas';
 
 const TECLA_CATEGORIA: Tecla = 'Tab';
@@ -26,7 +28,8 @@ function escribe(tecla: Tecla): boolean {
  * que se escribe con el teclado (Backspace borra) y la lista de recetas, primero las que se pueden hacer; al resaltar
  * una, su detalle al lado. Solo las recetas que conoce, y debajo cómo se aprenden otras (API-1 de `specs/archivo/22-aprender-recetas.md`).
  * Elegir una (un clic o Enter) cierra la pantalla y empieza a hacerla (o, si se construye, entra en el modo construir:
- * `controllers/construir.ts`). Las opciones no tienen
+ * `controllers/construir.ts`). Con algo gastado, la pestaña `Repair` lista lo que se puede reparar (DUI-2 de
+ * `specs/archivo/54-desgaste-y-reparacion.md`), y elegirlo empieza a repararlo. Las opciones no tienen
  * letras: todas las teclas que escriben van a la búsqueda. Lee al jugador al dibujarse; con la ventana abierta, el
  * juego está en pausa.
  */
@@ -36,17 +39,22 @@ export default function VentanaCrafteo(): React.JSX.Element {
 	// La pestaña con que se abre (el comando Build: CONI-1 de `specs/archivo/23-construccion-y-muebles.md`), si tiene recetas que conoce.
 	const ventana = useStore((state) => state.ventana);
 	const pedida = ventana?.tipo === 'crafteo' ? ventana.categoria ?? null : null;
-	const [categoria, setCategoria] = useState<CategoriaDeReceta | null>(
-		() => (categoriasDeLaPantalla(jugador).includes(pedida) ? pedida : null)
+	const [categoria, setCategoria] = useState<PestañaDeCrafteo>(
+		() => (pestañasDeLaPantalla(jugador).includes(pedida) ? pedida : null)
 	);
 	const [busqueda, setBusqueda] = useState('');
 
-	const recetas = recetasParaLaPantalla(jugador, { categoria, busqueda });
+	const reparando = categoria === PESTAÑA_REPARAR;
+	const recetas = reparando ? reparacionesParaLaPantalla(jugador, busqueda) : recetasParaLaPantalla(jugador, { categoria, busqueda });
 	const opciones: Opcion[] = recetas.map(({ id, texto, grupo, motivo, detalle }) => ({ id, texto, grupo, motivo, detalle }));
 
 	function elegir(opcion: Opcion): void {
 		cerrar();
-		craftear(opcion.id);
+		if (reparando) {
+			repararItem(itemQueLleva(jugador, Number(opcion.id)));
+		} else {
+			craftear(opcion.id);
+		}
 	}
 
 	function resolverTecla(tecla: Tecla): boolean {
@@ -68,7 +76,7 @@ export default function VentanaCrafteo(): React.JSX.Element {
 	return (
 		<Ventana titulo="Craft" clase="ventana-crafteo" alCerrar={ cerrar } alPresionarTecla={ resolverTecla }>
 			<div className="crafteo-categorias" role="tablist" aria-label="Categories">
-				{ categoriasDeLaPantalla(jugador).map((otra) => (
+				{ pestañasDeLaPantalla(jugador).map((otra) => (
 					<button
 						key={ otra ?? 'todas' }
 						role="tab"
@@ -86,8 +94,8 @@ export default function VentanaCrafteo(): React.JSX.Element {
 				<span className="crafteo-ayuda">{ busqueda ? ` (${ mostrarTecla(TECLA_BORRAR) } deletes)` : ' type to filter' }</span>
 			</div>
 			{ opciones.length
-				? <ListaDeOpciones key={ `${ categoria }-${ busqueda }` } etiqueta="Recipes" opciones={ opciones } alElegir={ elegir } detalleAlLado />
-				: <div className="crafteo-vacia">No recipes match.</div> }
+				? <ListaDeOpciones key={ `${ categoria }-${ busqueda }` } etiqueta={ reparando ? 'Repairs' : 'Recipes' } opciones={ opciones } alElegir={ elegir } detalleAlLado />
+				: <div className="crafteo-vacia">{ reparando ? 'Nothing to repair matches.' : 'No recipes match.' }</div> }
 			<div className="crafteo-pista">{ PISTA_PARA_APRENDER }</div>
 		</Ventana>
 	);

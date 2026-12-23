@@ -1,6 +1,20 @@
+import type Item from '../../entidades/Item';
 import { IdEntidad } from '../../types/types';
 import RNG from '../../utils/RNG/RNG';
 import { ItemDelPlano } from './plano';
+
+/** Entre qué fracciones de su durabilidad está lo que se encuentra (DUG-4 de `specs/archivo/54-desgaste-y-reparacion.md`). */
+export const DURABILIDAD_MINIMA_DEL_BOTIN = 0.3;
+export const DURABILIDAD_MAXIMA_DEL_BOTIN = 0.9;
+
+/** Gasta los items que se gastan (DUG-4), con una tirada del `RNG` en curso por cada uno: lo que se encuentra ya se usó. */
+export function gastarBotin(items: readonly Item[]): void {
+	items.forEach((item) => {
+		if (item.durabilidadMaxima === undefined) return;
+		const minima = Math.ceil(item.durabilidadMaxima * DURABILIDAD_MINIMA_DEL_BOTIN);
+		item.durabilidad = RNG.getRandomEntre(minima, Math.floor(item.durabilidadMaxima * DURABILIDAD_MAXIMA_DEL_BOTIN));
+	});
+}
 
 /** Los items mágicos (MAGI-5 de `specs/archivo/38-contenido-magico.md`), por el nivel desde el que aparecen en el botín. */
 export const OBJETOS_MAGICOS: { desde: number, id: IdEntidad }[] = [

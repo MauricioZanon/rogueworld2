@@ -6,11 +6,13 @@ import { duermeElNPC } from '../AI-states/rutina';
 import { Eventos } from '../../utils/eventos/Eventos';
 import type { TipoDeDaño } from '../../datos/esquemas/componentes';
 import type { ResultadoDeAtaque, TipoDeAtaque } from '../combate';
-import { dañoEnParte, estaFracturada, lastimarParte, parteDe, resistenciaDeParte } from '../cuerpo';
+import { dañoEnParte, estaFracturada, lastimarParte, impide, parteDe, piezasQueCubren, resistenciaDeParte } from '../cuerpo';
 import { salvarAlInvulnerable } from '../debug/interruptores';
+import { gastar } from '../desgaste';
 import { dolerle } from '../dolor';
 import { Efectos } from '../efectos/Efectos';
 import { IDS_EFECTOS } from '../efectos/RegistroDeEfectos';
+import { estaRoto } from '../durabilidad';
 import Entidad from '../Entidad';
 import { itemEn, itemsEquipados } from '../equipo';
 import { estadoPorDaño } from '../partes';
@@ -28,9 +30,10 @@ import { ofensaDeAtacar } from './motivoParaNoAtacar';
 
 /**
  * Cómo fue el ataque: el tipo, la skill que practica el atacante, a distancia, el proyectil, si fue a traición (el defensor
- * estaba desprevenido, SIGT-1 de `specs/archivo/39-sigilo.md`) y cómo lastima (`tipoDeDañoDe`; sin él, no fractura).
+ * estaba desprevenido, SIGT-1 de `specs/archivo/39-sigilo.md`) y cómo lastima (`tipoDeDañoDe`; sin él, no fractura). `arma`, la que se
+ * gasta si acierta: la de la mano (DUD-2 de `specs/archivo/54-desgaste-y-reparacion.md`); lo arrojado no se gasta.
  */
-export type DatosDelGolpe = { tipo: TipoDeAtaque, skill: string, proyectil?: Item, aTraicion?: boolean, tipoDeDaño?: TipoDeDaño };
+export type DatosDelGolpe = { tipo: TipoDeAtaque, skill: string, proyectil?: Item, aTraicion?: boolean, tipoDeDaño?: TipoDeDaño, arma?: Item };
 
 /**
  * Aplica al actor del tile un ataque ya resuelto (`resolverAtaque`), sea un golpe, un disparo o un item arrojado: le
@@ -45,7 +48,7 @@ export type DatosDelGolpe = { tipo: TipoDeAtaque, skill: string, proyectil?: Ite
  * daño también queda en la parte en que pegó y duele (PCG-2 y DLR-2 de `specs/archivo/50-partes-del-cuerpo.md`): un golpe en un
  * cuerpo con partes solo mata si destruye una vital, aunque quede vida (PCG-3), y uno contundente puede fracturar las demás (`fracturar`). Las heridas de una parte se aplican en ella.
  */
-export function golpear(atacante: Entidad, tile: Tile, resultado: ResultadoDeAtaque, { tipo, skill, proyectil, aTraicion, tipoDeDaño }: DatosDelGolpe): void {
+export function golpear(atacante: Entidad, tile: Tile, resultado: ResultadoDeAtaque, { tipo, skill, proyectil, aTraicion, tipoDeDaño, arma }: DatosDelGolpe): void {
 	const objetivo: Entidad = tile.actor;
 	// Un aldeano dormido se despierta con el golpe (RUT-3): va a buscar a su atacante.
 	const dormido = duermeElNPC(objetivo);
@@ -64,6 +67,7 @@ export function golpear(atacante: Entidad, tile: Tile, resultado: ResultadoDeAta
 		atacante, objetivo, tile, acerto, critico, daño, absorbido, mata, tipo, efectos: mata ? [] : efectos, ...(proyectil ? { proyectil } : {}),
 		...(aTraicion ? { aTraicion: true as const } : {}), ...(parte ? { parte } : {}),
 	});
+	desgastar(atacante, objetivo, resultado, arma, aTraicion);
 	Skills.practicar(atacante, skill);
 	if (aTraicion) Skills.practicar(atacante, IDS_SKILLS.sigilo, PRACTICA_POR_TRAICION);
 	if (atacante.posicion) hacerRuidoLeve(Mapa.obtenerTile(atacante.posicion), RUIDO_DE_PELEA, atacante);
@@ -80,6 +84,20 @@ export function golpear(atacante: Entidad, tile: Tile, resultado: ResultadoDeAta
 	if (tipo !== 'cuerpoACuerpo' || dormido || aTraicion) {
 		buscarAlAtacante(objetivo, atacante);
 	}
+}
+
+/**
+ * Lo que gasta el ataque (DUD-2 de `specs/archivo/54-desgaste-y-reparacion.md`): si acierta, el arma y cada pieza que le restó daño; si lo esquivó, el escudo que
+ * puede levantar (a un desprevenido se le erra: no esquivó).
+ */
+function desgastar(atacante: Entidad, objetivo: Entidad, { acerto, absorbido, parte }: ResultadoDeAtaque, arma?: Item, aTraicion?: boolean): void {
+	if (acerto) {
+		if (arma) gastar(arma, atacante);
+		if (absorbido > 0) piezasQueCubren(objetivo, parte).forEach((pieza) => gastar(pieza, objetivo));
+		return;
+	}
+	const escudo = itemEn(objetivo, 'manoSecundaria');
+	if (escudo?.armaduraComp && !aTraicion && !impide(objetivo, 'escudo')) gastar(escudo, objetivo);
 }
 
 /**
@@ -125,7 +143,7 @@ function provocar(atacado: Entidad, atacante: Entidad): void {
 function practicarDefensa(defensor: Entidad): void {
 	Skills.practicar(defensor, IDS_SKILLS.esquiva);
 	itemsEquipados(defensor)
-		.map((item) => item.armaduraComp?.skill)
+		.map((item) => (estaRoto(item) ? undefined : item.armaduraComp?.skill))
 		.filter((skill) => skill)
 		.forEach((skill) => Skills.practicar(defensor, skill));
 }

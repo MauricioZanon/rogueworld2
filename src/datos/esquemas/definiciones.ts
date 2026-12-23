@@ -1,3 +1,4 @@
+import { IDS_CUALIDADES } from '../../entidades/cualidades';
 import { Tipo } from '../../entidades/Tipos';
 import { FLAGS } from '../../types/types';
 import {
@@ -11,6 +12,49 @@ import { z } from './zod';
 export const FORMATO_ID = /^[a-z][a-z0-9_]*$/;
 
 export const esquemaId = z.string().regex(FORMATO_ID, { error: `formato inválido (se esperaba ${ FORMATO_ID.source })` });
+
+/** Un item (o, en el resultado de una receta, una feature) y cuántos: 1 por defecto. */
+export const esquemaCantidadDeReceta = z.strictObject({
+	id: esquemaId,
+	cantidad: z.number().int().min(1).optional(),
+});
+
+/**
+ * Una herramienta que pide una receta o una reparación: una cualidad con un nivel mínimo (1 por defecto). No se consume, pero se
+ * desgasta (spec `specs/archivo/54-desgaste-y-reparacion.md`, DUD-3).
+ */
+export const esquemaHerramientaDeReceta = z.strictObject({
+	cualidad: z.enum(IDS_CUALIDADES, {
+		error: (problema) => `cualidad desconocida: ${ String(problema.input) } (se esperaba ${ IDS_CUALIDADES.join(', ') })`,
+	}),
+	nivel: z.number().int().min(1).optional(),
+});
+
+/** Lo que gasta una receta o una reparación: cada componente es una lista de alternativas. */
+export const esquemaComponentesDeReceta = z.array(
+	z.array(esquemaCantidadDeReceta).min(1, { error: 'cada componente tiene que tener al menos una alternativa' })
+).min(1, { error: 'tiene que gastar algo: al menos un componente' });
+
+/**
+ * Cómo se repara un item sin receta (DUR-2 de `specs/archivo/54-desgaste-y-reparacion.md`), con el formato de las recetas y como si se lo
+ * hiciera entero: `requisitosDeReparacion` lo escala por lo que le falta. Las referencias las valida `cargarRecetas`.
+ */
+export const esquemaReparacion = z.strictObject({
+	skill: esquemaId.optional(),
+	nivel: z.number().int().min(0).optional(),
+	componentes: esquemaComponentesDeReceta,
+	herramientas: z.array(esquemaHerramientaDeReceta).optional(),
+	/** Features de las que tiene que haber una en el tile del actor o al lado (alternativas). */
+	cerca: z.array(esquemaId).min(1, { error: 'tiene que tener al menos una feature' }).optional(),
+	/** Segundos de juego. */
+	tiempo: z.number().positive(),
+}).superRefine((reparacion, contexto) => {
+	if (reparacion.nivel !== undefined && reparacion.skill === undefined) {
+		contexto.addIssue({ code: 'custom', path: ['nivel'], message: 'pide una skill: sin skill no hay nivel' });
+	}
+});
+
+export type DatosReparacion = z.infer<typeof esquemaReparacion>;
 
 export const esquemaFlags = z.array(z.enum(FLAGS, {
 	error: (problema) => `flag desconocido: ${ String(problema.input) }`,
@@ -210,7 +254,20 @@ export const esquemaItem = z.strictObject({
 	pergaminoComp: esquemaPergamino.optional(),
 	/** Lo que vale una unidad, en monedas (spec `specs/archivo/32-aldeas-npc-y-comercio.md`, ALDD-1). Sin el campo, no se comercia. */
 	valor: z.number().int().nonnegative().optional(),
+	/**
+	 * Cuántos usos aguanta entero (spec `specs/archivo/54-desgaste-y-reparacion.md`, DUR-1; ver `entidades/durabilidad.ts`): se gasta, se rompe y se
+	 * repara. Sin el campo, no se gasta. Pide una receta que lo dé o una `reparacion` (lo valida `cargarRecetas`).
+	 */
+	durabilidad: z.number().int().min(1).optional(),
+	/** Cómo se repara, si no tiene receta (DUR-2). */
+	reparacion: esquemaReparacion.optional(),
 }).superRefine((item, contexto) => {
+	if (item.durabilidad !== undefined && item.apilable) {
+		contexto.addIssue({ code: 'custom', path: ['durabilidad'], message: 'un item con durabilidad no puede ser apilable: cada uno tiene la suya' });
+	}
+	if (item.reparacion && item.durabilidad === undefined) {
+		contexto.addIssue({ code: 'custom', path: ['reparacion'], message: 'pide durabilidad: lo que no se gasta no se repara' });
+	}
 	if (item.lecturaComp && item.usoComp) {
 		contexto.addIssue({ code: 'custom', path: ['usoComp'], message: 'un item que se lee (lecturaComp) no se usa: los dos se eligen con la tecla de usar' });
 	}

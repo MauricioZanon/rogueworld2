@@ -6,7 +6,7 @@ import { Eventos } from '../utils/eventos/Eventos';
 import { refrescarVisionDelJugador } from '../utils/FOV/FOV';
 import type Entidad from './Entidad';
 import EntidadFactory from './EntidadFactory';
-import { nivelDeCualidad } from './herramientas';
+import { herramientaPara, lentitudDe, nivelDeCualidad } from './herramientas';
 import { hacerRuido } from './ruido';
 import { Stats } from './stats/stats';
 
@@ -26,11 +26,14 @@ const MS_POR_SEGUNDO = 1000;
 
 /**
  * Cuánto tarda el actor en romperlo, en ms (ROM-1): el `tiempo` de los datos con `STR` 10 y sin herramienta, menos con
- * más fuerza o con algo para talar: `tiempo × 10 / (STR + 10 × nivel de TALAR)`.
+ * más fuerza o con algo para talar: `tiempo × 10 / (STR + 10 × nivel de TALAR)`, más si está gastado, pero nunca más que sin nada.
  */
 export function duracionDeRomper(actor: Entidad, romper: DatosRomper): number {
-	const fuerza = Stats.valor(actor, 'STR') + (FUERZA_POR_NIVEL_DE_TALAR * nivelDeCualidad(actor, 'TALAR'));
-	return Math.round(romper.tiempo * MS_POR_SEGUNDO * FUERZA_DE_REFERENCIA / Math.max(1, fuerza));
+	const str = Stats.valor(actor, 'STR');
+	const sinNada = romper.tiempo * MS_POR_SEGUNDO * FUERZA_DE_REFERENCIA / Math.max(1, str);
+	const fuerza = str + (FUERZA_POR_NIVEL_DE_TALAR * nivelDeCualidad(actor, 'TALAR'));
+	const conHerramienta = romper.tiempo * MS_POR_SEGUNDO * FUERZA_DE_REFERENCIA / Math.max(1, fuerza) * lentitudDe(herramientaPara(actor, 'TALAR', 1));
+	return Math.round(Math.min(sinNada, conHerramienta));
 }
 
 /** Cuántos turnos tarda en promedio (cada acción cuesta ≈ 1 s): el costo de romperlo para el A*. */

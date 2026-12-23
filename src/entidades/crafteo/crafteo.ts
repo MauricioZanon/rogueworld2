@@ -10,9 +10,11 @@ import { refrescarVisionDelJugador } from '../../utils/FOV/FOV';
 import { CUALIDADES, Cualidad } from '../cualidades';
 import { conoceReceta } from './conocimiento';
 import Definiciones from '../Definiciones';
+import { gastar } from '../desgaste';
 import type Entidad from '../Entidad';
 import EntidadFactory from '../EntidadFactory';
-import { conArticulo, ejemploDeHerramienta, nivelDeCualidad } from '../herramientas';
+import { itemsEquipados } from '../equipo';
+import { conArticulo, ejemploDeHerramienta, lentitudDe, nivelComoHerramienta } from '../herramientas';
 import { quitarDelInventario } from '../inventario';
 import type Item from '../Item';
 import { tieneConQueEncender } from '../luces';
@@ -27,6 +29,9 @@ import { Tipo } from '../Tipos';
  * tile del actor y de los de al lado), cuánto tarda y lo que pasa al terminar. El tiempo lo pasa la actividad `craftear`
  * (`actividades/craftear.ts`).
  */
+
+/** Lo que hace falta para hacer algo: lo de una receta sin lo que da. También lo que pide reparar (`reparacion.ts`). */
+export type Requisitos = Pick<DatosReceta, 'componentes' | 'herramientas' | 'encender' | 'cerca' | 'skill' | 'nivel' | 'tiempo'>;
 
 /** Un item cercano y dónde está: en el inventario (sin tile) o en el suelo de ese tile. */
 export type ItemCercano = { item: Item; tile: Tile | null };
@@ -52,7 +57,7 @@ export const LEJOS = 'It\'s too far away.';
 export const CON_ITEMS = 'Move the items out of the way first.';
 
 /** El actor como lo ven las cuentas de la receta (RCD-3): solo la skill de la receta aplica entre las de crafteo. */
-export function vistaDelCrafteo(actor: Entidad, receta: DatosReceta): Entidad {
+export function vistaDelCrafteo(actor: Entidad, receta: Requisitos): Entidad {
 	const vista: Entidad = Object.create(actor);
 	vista.crafteando = receta.skill;
 	return vista;
@@ -78,10 +83,32 @@ export function itemsCercanos(actor: Entidad): ItemCercano[] {
 	return cercanos.filter(({ item }) => !item.podrido);
 }
 
+/** Lo que puede usar como herramienta (CRA-1): lo que lleva, también puesto, y los items del suelo cercano. */
+function posiblesHerramientas(actor: Entidad): Item[] {
+	const enElSuelo = actor.posicion ? tilesCercanos(actor).flatMap((tile) => [...itemsAccesibles(tile)]) : [];
+	return [...(actor.inventarioComp ? [...actor.inventarioComp.items, ...itemsEquipados(actor)] : []), ...enElSuelo];
+}
+
 /** El mayor nivel de la cualidad entre lo que lleva el actor (también puesto) y los items del suelo cercano (CRA-1). */
 export function nivelDeCualidadCerca(actor: Entidad, cualidad: Cualidad): number {
-	const enElSuelo = actor.posicion ? tilesCercanos(actor).flatMap((tile) => [...itemsAccesibles(tile)]) : [];
-	return Math.max(nivelDeCualidad(actor, cualidad), ...enElSuelo.map((item) => item.cualidades?.[cualidad] ?? 0));
+	return Math.max(0, ...posiblesHerramientas(actor).map((item) => nivelComoHerramienta(item, cualidad)));
+}
+
+/**
+ * Las herramientas con que haría la receta, sin repetir: por cada cualidad, la menos gastada que llega al nivel (el nivel de más no la hace más
+ * rápida); a igual desgaste, la primera, y lo que lleva antes que lo del suelo.
+ */
+function herramientasQueUsa(actor: Entidad, receta: Requisitos): Item[] {
+	const posibles = posiblesHerramientas(actor);
+	const usadas = (receta.herramientas ?? []).map(({ cualidad, nivel = 1 }) => posibles
+		.filter((item) => nivelComoHerramienta(item, cualidad) >= nivel)
+		.reduce<Item | null>((mejor, item) => (mejor && lentitudDe(mejor) <= lentitudDe(item) ? mejor : item), null));
+	return [...new Set(usadas.filter((item) => item))];
+}
+
+/** Gasta una vez cada herramienta con que hizo la receta (DUD-3 de `specs/archivo/54-desgaste-y-reparacion.md`). */
+export function gastarHerramientas(actor: Entidad, receta: Requisitos): void {
+	herramientasQueUsa(actor, receta).forEach((item) => gastar(item, actor));
 }
 
 /** Cuántas unidades de cada definición hay cerca. */
@@ -95,7 +122,7 @@ function disponibles(actor: Entidad): Map<string, number> {
  * Qué usaría la receta (CRA-2): por cada componente, la primera alternativa que alcanza con lo que hay cerca,
  * descontando lo que ya usan los componentes anteriores (dos componentes de ramas suman).
  */
-export function planDeReceta(actor: Entidad, receta: DatosReceta): ComponenteDelPlan[] {
+export function planDeReceta(actor: Entidad, receta: Requisitos): ComponenteDelPlan[] {
 	const quedan = disponibles(actor);
 	return receta.componentes.map((alternativas) => {
 		const elegida = alternativas.find(({ id, cantidad = 1 }) => (quedan.get(id) ?? 0) >= cantidad);
@@ -139,17 +166,17 @@ export function textoDeCerca(cerca: readonly string[]): string {
 }
 
 /** `woodworking 1`: la skill y el nivel que pide la receta. */
-export function textoDeLaSkill(receta: DatosReceta): string {
+export function textoDeLaSkill(receta: Requisitos): string {
 	return `${ RegistroDeSkills.obtener(receta.skill).nombre } ${ receta.nivel }`;
 }
 
 /** Si tiene el nivel de skill que pide la receta (sin nivel, siempre). */
-export function tieneElNivel(actor: Entidad, receta: DatosReceta): boolean {
+export function tieneElNivel(actor: Entidad, receta: Requisitos): boolean {
 	return !receta.skill || Skills.nivel(actor, receta.skill) >= (receta.nivel ?? 0);
 }
 
 /** Si tiene cerca una de las features que pide la receta (sin `cerca`, siempre): en su tile o en uno de al lado. */
-export function tieneCerca(actor: Entidad, receta: DatosReceta): boolean {
+export function tieneCerca(actor: Entidad, receta: Requisitos): boolean {
 	if (!receta.cerca) return true;
 	return !!actor.posicion && tilesCercanos(actor).some((tile) => tile.feature && receta.cerca.includes(tile.feature.id));
 }
@@ -158,7 +185,7 @@ export function tieneCerca(actor: Entidad, receta: DatosReceta): boolean {
  * Lo que le falta al actor para la receta (CRA-3), en orden: el nivel de la skill, las herramientas, algo con qué
  * encender, la feature cercana y los componentes. Vacío si tiene todo.
  */
-export function faltantes(actor: Entidad, receta: DatosReceta): string[] {
+export function faltantes(actor: Entidad, receta: Requisitos): string[] {
 	const faltan: string[] = [];
 	if (!tieneElNivel(actor, receta)) faltan.push(textoDeLaSkill(receta));
 	(receta.herramientas ?? []).forEach(({ cualidad, nivel = 1 }) => {
@@ -224,13 +251,17 @@ export function motivoParaNoCraftear(actor: Entidad, receta: DatosReceta, origen
 	return lugaresParaConstruir(actor).length ? undefined : SIN_LUGAR;
 }
 
-/** Cuánto tarda el actor en hacer la receta, en ms (CRA-4): el `tiempo` de los datos dividido por su ritmo de crafteo para ella. */
-export function duracionDeCrafteo(actor: Entidad, receta: DatosReceta): number {
-	return Math.round(receta.tiempo * MS_POR_SEGUNDO * 100 / Stats.valor(vistaDelCrafteo(actor, receta), 'ritmoDeCrafteo'));
+/**
+ * Cuánto tarda el actor en hacer la receta, en ms (CRA-4): el `tiempo` de los datos dividido por su ritmo de crafteo para ella y, con una
+ * herramienta gastada, más (DUG-2 de `specs/archivo/54-desgaste-y-reparacion.md`: lo de la más gastada de las que usa).
+ */
+export function duracionDeCrafteo(actor: Entidad, receta: Requisitos): number {
+	const lentitud = Math.max(1, ...herramientasQueUsa(actor, receta).map(lentitudDe));
+	return Math.round(receta.tiempo * MS_POR_SEGUNDO * lentitud * 100 / Stats.valor(vistaDelCrafteo(actor, receta), 'ritmoDeCrafteo'));
 }
 
 /** Los puntos de práctica que da terminarla (CRA-7): uno por minuto del tiempo de los datos, al menos uno. */
-export function puntosDePractica(receta: DatosReceta): number {
+export function puntosDePractica(receta: Requisitos): number {
 	return Math.max(1, Math.round(receta.tiempo / SEGUNDOS_POR_PUNTO_DE_PRACTICA));
 }
 
@@ -276,8 +307,8 @@ export function gerundioDeLaReceta(receta: DatosReceta): string {
  * skill. No mira los motivos: eso lo hace la actividad.
  */
 export function completarCrafteo(actor: Entidad, receta: DatosReceta, origen?: PosicionLocal): Obtenido {
-	const cercanos = itemsCercanos(actor);
-	planDeReceta(actor, receta).forEach(({ elegida }) => gastar(actor, cercanos, elegida.id, elegida.cantidad));
+	gastarHerramientas(actor, receta);
+	gastarComponentes(actor, receta);
 	const { id, cantidad = 1 } = receta.resultado;
 	let obtenido: Obtenido = { obtenidos: [], enElSuelo: [] };
 	let tile: Tile | undefined;
@@ -299,8 +330,14 @@ export function completarCrafteo(actor: Entidad, receta: DatosReceta, origen?: P
 	return obtenido;
 }
 
+/** Gasta los componentes que elige el plan. No mira si alcanzan. */
+export function gastarComponentes(actor: Entidad, receta: Requisitos): void {
+	const cercanos = itemsCercanos(actor);
+	planDeReceta(actor, receta).forEach(({ elegida }) => consumir(actor, cercanos, elegida.id, elegida.cantidad));
+}
+
 /** Gasta `cantidad` unidades de la definición de los items cercanos, en su orden. */
-function gastar(actor: Entidad, cercanos: ItemCercano[], id: string, cantidad: number): void {
+function consumir(actor: Entidad, cercanos: ItemCercano[], id: string, cantidad: number): void {
 	let falta = cantidad;
 	for (const { item, tile } of cercanos) {
 		if (falta === 0) return;

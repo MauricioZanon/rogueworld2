@@ -13,7 +13,7 @@ import { RegistroDeSkills } from '../../../entidades/skills/RegistroDeSkills';
 export function describirTrasfondo(trasfondo: DatosTrasfondo): string[] {
 	const lineas: string[] = [];
 	const items = [
-		...(trasfondo.equipo ?? []).map((id) => `${ nombreDeItem(id, 1) } (worn)`),
+		...(trasfondo.equipo ?? []).map((id) => `${ nombreDeItem(id, 1) } (equipped)`),
 		...(trasfondo.items ?? []).map((inicial) => (typeof inicial === 'string' ? nombreDeItem(inicial, 1) : nombreDeItem(inicial.id, inicial.cantidad))),
 	];
 	if (items.length) lineas.push(`Starts with: ${ enumerar(items) }.`);

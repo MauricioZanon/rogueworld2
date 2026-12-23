@@ -1,5 +1,4 @@
-import { IDS_CUALIDADES } from '../../entidades/cualidades';
-import { esquemaId } from './definiciones';
+import { esquemaCantidadDeReceta, esquemaComponentesDeReceta, esquemaHerramientaDeReceta, esquemaId } from './definiciones';
 import { z } from './zod';
 
 const textoNoVacio = z.string().regex(/\S/, { error: 'no puede estar vacío' });
@@ -11,20 +10,6 @@ const textoNoVacio = z.string().regex(/\S/, { error: 'no puede estar vacío' });
 export const CATEGORIAS_DE_RECETAS = [
 	'herramientas', 'armas', 'ropa', 'comida', 'medicina', 'alquimia', 'fuego', 'materiales', 'construccion', 'muebles',
 ] as const;
-
-/** Un item (o, en el resultado, una feature) y cuántos: 1 por defecto. */
-export const esquemaCantidadDeReceta = z.strictObject({
-	id: esquemaId,
-	cantidad: z.number().int().min(1).optional(),
-});
-
-/** Una herramienta que pide la receta: una cualidad con un nivel mínimo (1 por defecto). No se gasta. */
-export const esquemaHerramientaDeReceta = z.strictObject({
-	cualidad: z.enum(IDS_CUALIDADES, {
-		error: (problema) => `cualidad desconocida: ${ String(problema.input) } (se esperaba ${ IDS_CUALIDADES.join(', ') })`,
-	}),
-	nivel: z.number().int().min(1).optional(),
-});
 
 /**
  * Una receta de `recetas.json` (spec `specs/archivo/21-recetas-y-crafteo.md`, RCD-1): qué da, qué gasta, qué pide y cuánto tarda. No es
@@ -47,10 +32,8 @@ export const esquemaReceta = z.strictObject({
 	 * Lo que gasta: cada componente es una lista de alternativas, y se usa la primera que alcanza con lo que hay cerca
 	 * (la antorcha: fibra o aceite).
 	 */
-	componentes: z.array(
-		z.array(esquemaCantidadDeReceta).min(1, { error: 'cada componente tiene que tener al menos una alternativa' })
-	).min(1, { error: 'tiene que gastar algo: al menos un componente' }),
-	/** Las cualidades que tiene que tener algo cerca (llevado o en el suelo). No se gastan. */
+	componentes: esquemaComponentesDeReceta,
+	/** Las cualidades que tiene que tener algo cerca (llevado o en el suelo). No se consumen, pero se desgastan. */
 	herramientas: z.array(esquemaHerramientaDeReceta).optional(),
 	/** Si hace falta algo con qué encender (un yesquero, una antorcha encendida, un fuego al lado): la fogata. */
 	encender: z.literal(true).optional(),

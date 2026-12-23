@@ -7,7 +7,7 @@ import Ventana from '../../componentes/Ventana';
 import { abrirEnciclopedia } from '../controllers/controlEnciclopedia';
 import { equiparItem } from '../controllers/controlEquipo';
 import {
-	arrojarItem, cerrarInventario, encenderItem, leerItem, recargarItem, resolverTeclaDelInventario, soltarItem, usarItem
+	arrojarItem, cerrarInventario, encenderItem, leerItem, recargarItem, repararDelInventario, resolverTeclaDelInventario, soltarItem, usarItem
 } from '../controllers/controlInventario';
 import { lanzarItem } from '../controllers/lanzar';
 import { IdComando, teclasDe } from '../controllers/teclas';
@@ -92,6 +92,10 @@ export default function VentanaInventario({ vista }: Props): React.JSX.Element {
 		...(itemElegido?.comparacion
 			? [{ id: 'equipar', texto: 'Equip', teclas: teclasDe('equipo'), detalle: itemElegido.comparacion, motivo: itemElegido.motivoParaEquipar }]
 			: []),
+		// DUI-2 de `specs/archivo/54-desgaste-y-reparacion.md`.
+		...(itemElegido?.reparar
+			? [{ id: 'reparar', texto: 'Repair', motivo: itemElegido.reparar.motivo }]
+			: []),
 		{ id: 'arrojar', texto: 'Throw', teclas: teclasDe('arrojar'), motivo: itemElegido?.arrojar?.motivo },
 		{ id: 'soltar', texto: 'Drop', teclas: teclasDe('soltar') },
 		// Su entrada de la enciclopedia (ENCV-5 de `specs/archivo/25-ayuda-en-el-juego.md`).
@@ -109,6 +113,8 @@ export default function VentanaInventario({ vista }: Props): React.JSX.Element {
 			encenderItem(elegido);
 		} else if (opcion.id === 'recargar') {
 			recargarItem(elegido);
+		} else if (opcion.id === 'reparar') {
+			repararDelInventario(elegido);
 		} else if (opcion.id === 'equipar') {
 			equiparItem(elegido);
 		} else if (opcion.id === 'arrojar') {

@@ -18,6 +18,9 @@ export type { OpcionesDeActor };
 
 export default class EntidadFactory {
 
+	/** Los items creados desde que se llamó a `itemsCreadosEn`, o `null` si nadie los anota. */
+	private static creados: Item[] | null = null;
+
 	/**
 	 * La definición compartida e inmutable (modificarla lanza `TypeError`). Los terrenos y las features se usan así,
 	 * sin instanciarlos: todos los tiles de un mismo terreno guardan la misma definición.
@@ -88,7 +91,22 @@ export default class EntidadFactory {
 	 * de un item, o si la cantidad no es un entero mayor que 0, o es mayor que 1 en un item que no es apilable.
 	 */
 	public static crearItem(id: IdEntidad, cantidad = 1): Item {
-		return new Item(id, ContadorDeInstancias.siguiente(), cantidad);
+		const item = new Item(id, ContadorDeInstancias.siguiente(), cantidad);
+		EntidadFactory.creados?.push(item);
+		return item;
+	}
+
+	/** Corre `accion` y devuelve los items que creó, en orden: también los que llevan los actores (el botín de una locación). */
+	public static itemsCreadosEn(accion: () => void): Item[] {
+		const anteriores = EntidadFactory.creados;
+		const creados: Item[] = [];
+		EntidadFactory.creados = creados;
+		try {
+			accion();
+		} finally {
+			EntidadFactory.creados = anteriores;
+		}
+		return creados;
 	}
 
 	/** El color de fondo de la definición, desplazado entre 0 % y 14 % hacia el del símbolo, si tiene uno. */

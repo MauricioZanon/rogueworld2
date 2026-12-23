@@ -8,9 +8,10 @@ import { refrescarVisionDelJugador } from '../utils/FOV/FOV';
 import RNG from '../utils/RNG/RNG';
 import { estacionEn } from '../utils/tiempo/calendario';
 import Definiciones from './Definiciones';
+import { gastar } from './desgaste';
 import type Entidad from './Entidad';
 import EntidadFactory from './EntidadFactory';
-import { motivoSinHerramienta, nivelDeCualidad } from './herramientas';
+import { herramientaPara, motivoSinHerramienta, tiempoConHerramienta } from './herramientas';
 import { agregarAlInventario, cantidadQuePuedeCargar } from './inventario';
 import type Item from './Item';
 import { IDS_SKILLS } from './skills/RegistroDeSkills';
@@ -116,12 +117,11 @@ function fueraDeEstacion({ da }: DatosRecoleccion): string {
 
 /**
  * Cuánto tarda el actor en recolectarlo, en ms (REC-3): el `tiempo` de los datos, por el nivel pedido sobre el de su mejor
- * herramienta (una de nivel 2 donde alcanza una de 1 tarda la mitad) y dividido por su `ritmoDeRecoleccion`.
+ * herramienta (una de nivel 2 donde alcanza una de 1 tarda la mitad), más si está gastada, y dividido por su `ritmoDeRecoleccion`.
  */
 export function duracionDeRecoleccion(actor: Entidad, recoleccion: DatosRecoleccion): number {
 	const { herramienta, tiempo } = recoleccion;
-	const porLaHerramienta = herramienta ? herramienta.nivel / Math.max(herramienta.nivel, nivelDeCualidad(actor, herramienta.cualidad)) : 1;
-	return Math.round(tiempo * MS_POR_SEGUNDO * porLaHerramienta * 100 / Stats.valor(actor, 'ritmoDeRecoleccion'));
+	return Math.round(tiempo * MS_POR_SEGUNDO * tiempoConHerramienta(actor, herramienta) * 100 / Stats.valor(actor, 'ritmoDeRecoleccion'));
 }
 
 /** Los puntos de práctica que da terminarlo (REC-7): uno por minuto del tiempo de los datos, al menos uno. */
@@ -142,8 +142,12 @@ export function completarRecoleccion(actor: Entidad, tile: Tile, parte: ParteDel
 	transformar(tile, parte, definicion);
 	// Si lo ve: una pared minada deja ver lo de atrás, y la memoria tiene que recordar el tile como quedó.
 	refrescarVisionDelJugador(tile, actor.flags.has('JUGADOR') ? actor : undefined);
+	// La que usó, antes de recibir nada (DUD-3 de `specs/archivo/54-desgaste-y-reparacion.md`).
+	const { herramienta } = recoleccion;
+	const usada = herramienta && herramientaPara(actor, herramienta.cualidad, herramienta.nivel);
 	const obtenido = dar(actor, recoleccion.da, vence);
 	Eventos.emitir('recolectar', { actor, tile, recoleccion, ...obtenido });
+	if (usada) gastar(usada, actor);
 	Skills.practicar(actor, IDS_SKILLS.recoleccion, puntosDePractica(recoleccion));
 	return obtenido;
 }
