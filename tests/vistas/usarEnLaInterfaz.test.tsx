@@ -249,7 +249,7 @@ describe('la descripción de los items (USOI-4)', () => {
 	});
 
 	test('el antídoto | lo que quita', () => {
-		expect(describirItem(EntidadFactory.crearItem('antidote' as IdEntidad))).toContain('Removes: poisoned, sick.');
+		expect(describirItem(EntidadFactory.crearItem('antidote' as IdEntidad))).toContain('Removes: poisoned, sick, stomach-sick.');
 	});
 
 	test('las armas | de una o de dos manos, con su daño y sus modificadores', () => {

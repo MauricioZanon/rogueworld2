@@ -20,7 +20,7 @@
 
 ## Guardado comprimido
 
-`electron/archivoDePartida.ts` escribe `partida.json.gz` (`zlib.gzipSync`, a un temporal y después renombrado) y borra el `partida.json` viejo; leer lee el comprimido o, si no está, el viejo; borrar borra los dos. El renderer sigue mandando texto. `VERSION_DEL_GUARDADO` es 6: `migrarDe5` convierte la memoria de la versión 5 (una lista de tiles) a la de por chunk, vista en el momento en que se guardó. `TAMAÑO_MAXIMO_DEL_GUARDADO` (5 MB comprimido) es el presupuesto del test de la partida larga.
+`electron/archivoDePartida.ts` escribe `partida.json.gz` (`zlib.gzipSync`, a un temporal y después renombrado) y borra el `partida.json` viejo; leer lee el comprimido o, si no está, el viejo; borrar borra los dos. El renderer sigue mandando texto. En la versión 6 del guardado, `migrarDe5` convierte la memoria de la versión 5 (una lista de tiles) a la de por chunk, vista en el momento en que se guardó. `TAMAÑO_MAXIMO_DEL_GUARDADO` (5 MB comprimido) es el presupuesto del test de la partida larga.
 
 ## Pasos grandes
 

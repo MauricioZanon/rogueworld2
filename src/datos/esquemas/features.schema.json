@@ -20,6 +20,10 @@
 							"plural": {
 								"type": "string",
 								"pattern": "\\S"
+							},
+							"incontable": {
+								"type": "boolean",
+								"const": true
 							}
 						},
 						"required": [
@@ -97,114 +101,242 @@
 						"additionalProperties": false
 					},
 					"recoleccion": {
-						"type": "object",
-						"properties": {
-							"accion": {
-								"type": "string",
-								"pattern": "\\S"
-							},
-							"gerundio": {
-								"type": "string",
-								"pattern": "\\S"
-							},
-							"herramienta": {
+						"anyOf": [
+							{
 								"type": "object",
 								"properties": {
-									"cualidad": {
+									"accion": {
 										"type": "string",
-										"enum": [
-											"CORTAR",
-											"TALAR",
-											"CAVAR",
-											"GANZUA",
-											"HACER_PALANCA",
-											"MARTILLAR"
-										]
+										"pattern": "\\S"
 									},
-									"nivel": {
-										"type": "integer",
-										"minimum": 1,
-										"maximum": 9007199254740991
-									}
-								},
-								"required": [
-									"cualidad",
-									"nivel"
-								],
-								"additionalProperties": false
-							},
-							"tiempo": {
-								"type": "number",
-								"exclusiveMinimum": 0
-							},
-							"da": {
-								"type": "array",
-								"items": {
-									"type": "object",
-									"properties": {
-										"id": {
-											"type": "string"
+									"gerundio": {
+										"type": "string",
+										"pattern": "\\S"
+									},
+									"herramienta": {
+										"type": "object",
+										"properties": {
+											"cualidad": {
+												"type": "string",
+												"enum": [
+													"CORTAR",
+													"TALAR",
+													"CAVAR",
+													"GANZUA",
+													"HACER_PALANCA",
+													"MARTILLAR",
+													"HERVIR"
+												]
+											},
+											"nivel": {
+												"type": "integer",
+												"minimum": 1,
+												"maximum": 9007199254740991
+											}
 										},
-										"cantidad": {
-											"anyOf": [
-												{
-													"type": "integer",
-													"minimum": 1,
-													"maximum": 9007199254740991
+										"required": [
+											"cualidad",
+											"nivel"
+										],
+										"additionalProperties": false
+									},
+									"tiempo": {
+										"type": "number",
+										"exclusiveMinimum": 0
+									},
+									"da": {
+										"type": "array",
+										"items": {
+											"type": "object",
+											"properties": {
+												"id": {
+													"type": "string"
 												},
-												{
-													"type": "object",
-													"properties": {
-														"min": {
+												"cantidad": {
+													"anyOf": [
+														{
 															"type": "integer",
 															"minimum": 1,
 															"maximum": 9007199254740991
 														},
-														"max": {
-															"type": "integer",
-															"minimum": 1,
-															"maximum": 9007199254740991
+														{
+															"type": "object",
+															"properties": {
+																"min": {
+																	"type": "integer",
+																	"minimum": 1,
+																	"maximum": 9007199254740991
+																},
+																"max": {
+																	"type": "integer",
+																	"minimum": 1,
+																	"maximum": 9007199254740991
+																}
+															},
+															"required": [
+																"min",
+																"max"
+															],
+															"additionalProperties": false
 														}
-													},
-													"required": [
-														"min",
-														"max"
-													],
-													"additionalProperties": false
+													]
 												}
+											},
+											"required": [
+												"id"
+											],
+											"additionalProperties": false
+										}
+									},
+									"queda": {
+										"type": "string"
+									},
+									"estaciones": {
+										"minItems": 1,
+										"type": "array",
+										"items": {
+											"type": "string",
+											"enum": [
+												"primavera",
+												"verano",
+												"otono",
+												"invierno"
 											]
 										}
 									},
-									"required": [
-										"id"
-									],
-									"additionalProperties": false
-								}
+									"superficie": {
+										"type": "boolean",
+										"const": true
+									}
+								},
+								"required": [
+									"accion",
+									"gerundio",
+									"tiempo",
+									"da"
+								],
+								"additionalProperties": false
 							},
-							"queda": {
-								"type": "string"
-							},
-							"estaciones": {
+							{
 								"minItems": 1,
 								"type": "array",
 								"items": {
-									"type": "string",
-									"enum": [
-										"primavera",
-										"verano",
-										"otono",
-										"invierno"
-									]
+									"type": "object",
+									"properties": {
+										"accion": {
+											"type": "string",
+											"pattern": "\\S"
+										},
+										"gerundio": {
+											"type": "string",
+											"pattern": "\\S"
+										},
+										"herramienta": {
+											"type": "object",
+											"properties": {
+												"cualidad": {
+													"type": "string",
+													"enum": [
+														"CORTAR",
+														"TALAR",
+														"CAVAR",
+														"GANZUA",
+														"HACER_PALANCA",
+														"MARTILLAR",
+														"HERVIR"
+													]
+												},
+												"nivel": {
+													"type": "integer",
+													"minimum": 1,
+													"maximum": 9007199254740991
+												}
+											},
+											"required": [
+												"cualidad",
+												"nivel"
+											],
+											"additionalProperties": false
+										},
+										"tiempo": {
+											"type": "number",
+											"exclusiveMinimum": 0
+										},
+										"da": {
+											"type": "array",
+											"items": {
+												"type": "object",
+												"properties": {
+													"id": {
+														"type": "string"
+													},
+													"cantidad": {
+														"anyOf": [
+															{
+																"type": "integer",
+																"minimum": 1,
+																"maximum": 9007199254740991
+															},
+															{
+																"type": "object",
+																"properties": {
+																	"min": {
+																		"type": "integer",
+																		"minimum": 1,
+																		"maximum": 9007199254740991
+																	},
+																	"max": {
+																		"type": "integer",
+																		"minimum": 1,
+																		"maximum": 9007199254740991
+																	}
+																},
+																"required": [
+																	"min",
+																	"max"
+																],
+																"additionalProperties": false
+															}
+														]
+													}
+												},
+												"required": [
+													"id"
+												],
+												"additionalProperties": false
+											}
+										},
+										"queda": {
+											"type": "string"
+										},
+										"estaciones": {
+											"minItems": 1,
+											"type": "array",
+											"items": {
+												"type": "string",
+												"enum": [
+													"primavera",
+													"verano",
+													"otono",
+													"invierno"
+												]
+											}
+										},
+										"superficie": {
+											"type": "boolean",
+											"const": true
+										}
+									},
+									"required": [
+										"accion",
+										"gerundio",
+										"tiempo",
+										"da"
+									],
+									"additionalProperties": false
 								}
 							}
-						},
-						"required": [
-							"accion",
-							"gerundio",
-							"tiempo",
-							"da"
-						],
-						"additionalProperties": false
+						]
 					},
 					"mecanismo": {
 						"type": "object",
@@ -264,7 +396,8 @@
 											"CAVAR",
 											"GANZUA",
 											"HACER_PALANCA",
-											"MARTILLAR"
+											"MARTILLAR",
+											"HERVIR"
 										]
 									},
 									"nivel": {
@@ -375,6 +508,11 @@
 							"capacidad": {
 								"type": "number",
 								"exclusiveMinimum": 0
+							},
+							"conservacion": {
+								"type": "number",
+								"exclusiveMinimum": 0,
+								"maximum": 1
 							}
 						},
 						"required": [
@@ -455,6 +593,39 @@
 							"dias"
 						],
 						"additionalProperties": false
+					},
+					"crece": {
+						"type": "object",
+						"properties": {
+							"a": {
+								"type": "string"
+							},
+							"dias": {
+								"type": "number",
+								"exclusiveMinimum": 0
+							},
+							"estaciones": {
+								"minItems": 1,
+								"type": "array",
+								"items": {
+									"type": "string",
+									"enum": [
+										"primavera",
+										"verano",
+										"otono",
+										"invierno"
+									]
+								}
+							},
+							"helada": {
+								"type": "number"
+							}
+						},
+						"required": [
+							"a",
+							"dias"
+						],
+						"additionalProperties": false
 					}
 				},
 				"required": [
@@ -482,6 +653,10 @@
 							"plural": {
 								"type": "string",
 								"pattern": "\\S"
+							},
+							"incontable": {
+								"type": "boolean",
+								"const": true
 							}
 						},
 						"additionalProperties": false
@@ -549,104 +724,242 @@
 						"additionalProperties": false
 					},
 					"recoleccion": {
-						"type": "object",
-						"properties": {
-							"accion": {
-								"type": "string",
-								"pattern": "\\S"
-							},
-							"gerundio": {
-								"type": "string",
-								"pattern": "\\S"
-							},
-							"herramienta": {
+						"anyOf": [
+							{
 								"type": "object",
 								"properties": {
-									"cualidad": {
+									"accion": {
 										"type": "string",
-										"enum": [
-											"CORTAR",
-											"TALAR",
-											"CAVAR",
-											"GANZUA",
-											"HACER_PALANCA",
-											"MARTILLAR"
-										]
+										"pattern": "\\S"
 									},
-									"nivel": {
-										"type": "integer",
-										"minimum": 1,
-										"maximum": 9007199254740991
-									}
-								},
-								"additionalProperties": false
-							},
-							"tiempo": {
-								"type": "number",
-								"exclusiveMinimum": 0
-							},
-							"da": {
-								"type": "array",
-								"items": {
-									"type": "object",
-									"properties": {
-										"id": {
-											"type": "string"
+									"gerundio": {
+										"type": "string",
+										"pattern": "\\S"
+									},
+									"herramienta": {
+										"type": "object",
+										"properties": {
+											"cualidad": {
+												"type": "string",
+												"enum": [
+													"CORTAR",
+													"TALAR",
+													"CAVAR",
+													"GANZUA",
+													"HACER_PALANCA",
+													"MARTILLAR",
+													"HERVIR"
+												]
+											},
+											"nivel": {
+												"type": "integer",
+												"minimum": 1,
+												"maximum": 9007199254740991
+											}
 										},
-										"cantidad": {
-											"anyOf": [
-												{
-													"type": "integer",
-													"minimum": 1,
-													"maximum": 9007199254740991
+										"required": [
+											"cualidad",
+											"nivel"
+										],
+										"additionalProperties": false
+									},
+									"tiempo": {
+										"type": "number",
+										"exclusiveMinimum": 0
+									},
+									"da": {
+										"type": "array",
+										"items": {
+											"type": "object",
+											"properties": {
+												"id": {
+													"type": "string"
 												},
-												{
-													"type": "object",
-													"properties": {
-														"min": {
+												"cantidad": {
+													"anyOf": [
+														{
 															"type": "integer",
 															"minimum": 1,
 															"maximum": 9007199254740991
 														},
-														"max": {
-															"type": "integer",
-															"minimum": 1,
-															"maximum": 9007199254740991
+														{
+															"type": "object",
+															"properties": {
+																"min": {
+																	"type": "integer",
+																	"minimum": 1,
+																	"maximum": 9007199254740991
+																},
+																"max": {
+																	"type": "integer",
+																	"minimum": 1,
+																	"maximum": 9007199254740991
+																}
+															},
+															"required": [
+																"min",
+																"max"
+															],
+															"additionalProperties": false
 														}
-													},
-													"required": [
-														"min",
-														"max"
-													],
-													"additionalProperties": false
+													]
 												}
+											},
+											"required": [
+												"id"
+											],
+											"additionalProperties": false
+										}
+									},
+									"queda": {
+										"type": "string"
+									},
+									"estaciones": {
+										"minItems": 1,
+										"type": "array",
+										"items": {
+											"type": "string",
+											"enum": [
+												"primavera",
+												"verano",
+												"otono",
+												"invierno"
 											]
 										}
 									},
-									"required": [
-										"id"
-									],
-									"additionalProperties": false
-								}
+									"superficie": {
+										"type": "boolean",
+										"const": true
+									}
+								},
+								"required": [
+									"accion",
+									"gerundio",
+									"tiempo",
+									"da"
+								],
+								"additionalProperties": false
 							},
-							"queda": {
-								"type": "string"
-							},
-							"estaciones": {
+							{
 								"minItems": 1,
 								"type": "array",
 								"items": {
-									"type": "string",
-									"enum": [
-										"primavera",
-										"verano",
-										"otono",
-										"invierno"
-									]
+									"type": "object",
+									"properties": {
+										"accion": {
+											"type": "string",
+											"pattern": "\\S"
+										},
+										"gerundio": {
+											"type": "string",
+											"pattern": "\\S"
+										},
+										"herramienta": {
+											"type": "object",
+											"properties": {
+												"cualidad": {
+													"type": "string",
+													"enum": [
+														"CORTAR",
+														"TALAR",
+														"CAVAR",
+														"GANZUA",
+														"HACER_PALANCA",
+														"MARTILLAR",
+														"HERVIR"
+													]
+												},
+												"nivel": {
+													"type": "integer",
+													"minimum": 1,
+													"maximum": 9007199254740991
+												}
+											},
+											"required": [
+												"cualidad",
+												"nivel"
+											],
+											"additionalProperties": false
+										},
+										"tiempo": {
+											"type": "number",
+											"exclusiveMinimum": 0
+										},
+										"da": {
+											"type": "array",
+											"items": {
+												"type": "object",
+												"properties": {
+													"id": {
+														"type": "string"
+													},
+													"cantidad": {
+														"anyOf": [
+															{
+																"type": "integer",
+																"minimum": 1,
+																"maximum": 9007199254740991
+															},
+															{
+																"type": "object",
+																"properties": {
+																	"min": {
+																		"type": "integer",
+																		"minimum": 1,
+																		"maximum": 9007199254740991
+																	},
+																	"max": {
+																		"type": "integer",
+																		"minimum": 1,
+																		"maximum": 9007199254740991
+																	}
+																},
+																"required": [
+																	"min",
+																	"max"
+																],
+																"additionalProperties": false
+															}
+														]
+													}
+												},
+												"required": [
+													"id"
+												],
+												"additionalProperties": false
+											}
+										},
+										"queda": {
+											"type": "string"
+										},
+										"estaciones": {
+											"minItems": 1,
+											"type": "array",
+											"items": {
+												"type": "string",
+												"enum": [
+													"primavera",
+													"verano",
+													"otono",
+													"invierno"
+												]
+											}
+										},
+										"superficie": {
+											"type": "boolean",
+											"const": true
+										}
+									},
+									"required": [
+										"accion",
+										"gerundio",
+										"tiempo",
+										"da"
+									],
+									"additionalProperties": false
 								}
 							}
-						},
-						"additionalProperties": false
+						]
 					},
 					"mecanismo": {
 						"type": "object",
@@ -700,7 +1013,8 @@
 											"CAVAR",
 											"GANZUA",
 											"HACER_PALANCA",
-											"MARTILLAR"
+											"MARTILLAR",
+											"HERVIR"
 										]
 									},
 									"nivel": {
@@ -796,6 +1110,11 @@
 							"capacidad": {
 								"type": "number",
 								"exclusiveMinimum": 0
+							},
+							"conservacion": {
+								"type": "number",
+								"exclusiveMinimum": 0,
+								"maximum": 1
 							}
 						},
 						"additionalProperties": false
@@ -859,6 +1178,35 @@
 										"invierno"
 									]
 								}
+							}
+						},
+						"additionalProperties": false
+					},
+					"crece": {
+						"type": "object",
+						"properties": {
+							"a": {
+								"type": "string"
+							},
+							"dias": {
+								"type": "number",
+								"exclusiveMinimum": 0
+							},
+							"estaciones": {
+								"minItems": 1,
+								"type": "array",
+								"items": {
+									"type": "string",
+									"enum": [
+										"primavera",
+										"verano",
+										"otono",
+										"invierno"
+									]
+								}
+							},
+							"helada": {
+								"type": "number"
 							}
 						},
 						"additionalProperties": false
@@ -894,6 +1242,10 @@
 							"plural": {
 								"type": "string",
 								"pattern": "\\S"
+							},
+							"incontable": {
+								"type": "boolean",
+								"const": true
 							}
 						},
 						"additionalProperties": false
@@ -961,104 +1313,242 @@
 						"additionalProperties": false
 					},
 					"recoleccion": {
-						"type": "object",
-						"properties": {
-							"accion": {
-								"type": "string",
-								"pattern": "\\S"
-							},
-							"gerundio": {
-								"type": "string",
-								"pattern": "\\S"
-							},
-							"herramienta": {
+						"anyOf": [
+							{
 								"type": "object",
 								"properties": {
-									"cualidad": {
+									"accion": {
 										"type": "string",
-										"enum": [
-											"CORTAR",
-											"TALAR",
-											"CAVAR",
-											"GANZUA",
-											"HACER_PALANCA",
-											"MARTILLAR"
-										]
+										"pattern": "\\S"
 									},
-									"nivel": {
-										"type": "integer",
-										"minimum": 1,
-										"maximum": 9007199254740991
-									}
-								},
-								"additionalProperties": false
-							},
-							"tiempo": {
-								"type": "number",
-								"exclusiveMinimum": 0
-							},
-							"da": {
-								"type": "array",
-								"items": {
-									"type": "object",
-									"properties": {
-										"id": {
-											"type": "string"
+									"gerundio": {
+										"type": "string",
+										"pattern": "\\S"
+									},
+									"herramienta": {
+										"type": "object",
+										"properties": {
+											"cualidad": {
+												"type": "string",
+												"enum": [
+													"CORTAR",
+													"TALAR",
+													"CAVAR",
+													"GANZUA",
+													"HACER_PALANCA",
+													"MARTILLAR",
+													"HERVIR"
+												]
+											},
+											"nivel": {
+												"type": "integer",
+												"minimum": 1,
+												"maximum": 9007199254740991
+											}
 										},
-										"cantidad": {
-											"anyOf": [
-												{
-													"type": "integer",
-													"minimum": 1,
-													"maximum": 9007199254740991
+										"required": [
+											"cualidad",
+											"nivel"
+										],
+										"additionalProperties": false
+									},
+									"tiempo": {
+										"type": "number",
+										"exclusiveMinimum": 0
+									},
+									"da": {
+										"type": "array",
+										"items": {
+											"type": "object",
+											"properties": {
+												"id": {
+													"type": "string"
 												},
-												{
-													"type": "object",
-													"properties": {
-														"min": {
+												"cantidad": {
+													"anyOf": [
+														{
 															"type": "integer",
 															"minimum": 1,
 															"maximum": 9007199254740991
 														},
-														"max": {
-															"type": "integer",
-															"minimum": 1,
-															"maximum": 9007199254740991
+														{
+															"type": "object",
+															"properties": {
+																"min": {
+																	"type": "integer",
+																	"minimum": 1,
+																	"maximum": 9007199254740991
+																},
+																"max": {
+																	"type": "integer",
+																	"minimum": 1,
+																	"maximum": 9007199254740991
+																}
+															},
+															"required": [
+																"min",
+																"max"
+															],
+															"additionalProperties": false
 														}
-													},
-													"required": [
-														"min",
-														"max"
-													],
-													"additionalProperties": false
+													]
 												}
+											},
+											"required": [
+												"id"
+											],
+											"additionalProperties": false
+										}
+									},
+									"queda": {
+										"type": "string"
+									},
+									"estaciones": {
+										"minItems": 1,
+										"type": "array",
+										"items": {
+											"type": "string",
+											"enum": [
+												"primavera",
+												"verano",
+												"otono",
+												"invierno"
 											]
 										}
 									},
-									"required": [
-										"id"
-									],
-									"additionalProperties": false
-								}
+									"superficie": {
+										"type": "boolean",
+										"const": true
+									}
+								},
+								"required": [
+									"accion",
+									"gerundio",
+									"tiempo",
+									"da"
+								],
+								"additionalProperties": false
 							},
-							"queda": {
-								"type": "string"
-							},
-							"estaciones": {
+							{
 								"minItems": 1,
 								"type": "array",
 								"items": {
-									"type": "string",
-									"enum": [
-										"primavera",
-										"verano",
-										"otono",
-										"invierno"
-									]
+									"type": "object",
+									"properties": {
+										"accion": {
+											"type": "string",
+											"pattern": "\\S"
+										},
+										"gerundio": {
+											"type": "string",
+											"pattern": "\\S"
+										},
+										"herramienta": {
+											"type": "object",
+											"properties": {
+												"cualidad": {
+													"type": "string",
+													"enum": [
+														"CORTAR",
+														"TALAR",
+														"CAVAR",
+														"GANZUA",
+														"HACER_PALANCA",
+														"MARTILLAR",
+														"HERVIR"
+													]
+												},
+												"nivel": {
+													"type": "integer",
+													"minimum": 1,
+													"maximum": 9007199254740991
+												}
+											},
+											"required": [
+												"cualidad",
+												"nivel"
+											],
+											"additionalProperties": false
+										},
+										"tiempo": {
+											"type": "number",
+											"exclusiveMinimum": 0
+										},
+										"da": {
+											"type": "array",
+											"items": {
+												"type": "object",
+												"properties": {
+													"id": {
+														"type": "string"
+													},
+													"cantidad": {
+														"anyOf": [
+															{
+																"type": "integer",
+																"minimum": 1,
+																"maximum": 9007199254740991
+															},
+															{
+																"type": "object",
+																"properties": {
+																	"min": {
+																		"type": "integer",
+																		"minimum": 1,
+																		"maximum": 9007199254740991
+																	},
+																	"max": {
+																		"type": "integer",
+																		"minimum": 1,
+																		"maximum": 9007199254740991
+																	}
+																},
+																"required": [
+																	"min",
+																	"max"
+																],
+																"additionalProperties": false
+															}
+														]
+													}
+												},
+												"required": [
+													"id"
+												],
+												"additionalProperties": false
+											}
+										},
+										"queda": {
+											"type": "string"
+										},
+										"estaciones": {
+											"minItems": 1,
+											"type": "array",
+											"items": {
+												"type": "string",
+												"enum": [
+													"primavera",
+													"verano",
+													"otono",
+													"invierno"
+												]
+											}
+										},
+										"superficie": {
+											"type": "boolean",
+											"const": true
+										}
+									},
+									"required": [
+										"accion",
+										"gerundio",
+										"tiempo",
+										"da"
+									],
+									"additionalProperties": false
 								}
 							}
-						},
-						"additionalProperties": false
+						]
 					},
 					"mecanismo": {
 						"type": "object",
@@ -1112,7 +1602,8 @@
 											"CAVAR",
 											"GANZUA",
 											"HACER_PALANCA",
-											"MARTILLAR"
+											"MARTILLAR",
+											"HERVIR"
 										]
 									},
 									"nivel": {
@@ -1208,6 +1699,11 @@
 							"capacidad": {
 								"type": "number",
 								"exclusiveMinimum": 0
+							},
+							"conservacion": {
+								"type": "number",
+								"exclusiveMinimum": 0,
+								"maximum": 1
 							}
 						},
 						"additionalProperties": false
@@ -1271,6 +1767,35 @@
 										"invierno"
 									]
 								}
+							}
+						},
+						"additionalProperties": false
+					},
+					"crece": {
+						"type": "object",
+						"properties": {
+							"a": {
+								"type": "string"
+							},
+							"dias": {
+								"type": "number",
+								"exclusiveMinimum": 0
+							},
+							"estaciones": {
+								"minItems": 1,
+								"type": "array",
+								"items": {
+									"type": "string",
+									"enum": [
+										"primavera",
+										"verano",
+										"otono",
+										"invierno"
+									]
+								}
+							},
+							"helada": {
+								"type": "number"
 							}
 						},
 						"additionalProperties": false

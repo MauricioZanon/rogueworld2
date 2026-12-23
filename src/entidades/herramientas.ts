@@ -1,4 +1,4 @@
-import type { DatosRecoleccion } from '../datos/esquemas/componentes';
+import type { DatosNombre, DatosRecoleccion } from '../datos/esquemas/componentes';
 import { Cualidad, CUALIDADES } from './cualidades';
 import Definiciones from './Definiciones';
 import { LENTITUD_POR_DESGASTE, estaRoto, estadoDeDesgaste } from './durabilidad';
@@ -75,6 +75,11 @@ export function motivoSinHerramienta(actor: Entidad, cualidad: Cualidad, nivel: 
 	return tiene > 0
 		? `You need a better tool to ${ verbo }${ comoPor }.`
 		: `You need something to ${ verbo } with${ comoPor }.`;
+}
+
+/** `an axe`, `bread`: el nombre de una unidad con su artículo, o sin él si no se cuenta (`nombreComp.incontable`). */
+export function unidadDe({ nombre, incontable }: DatosNombre): string {
+	return incontable ? nombre : conArticulo(nombre);
 }
 
 /** `an axe`, `a pickaxe`: el artículo indefinido en inglés según la primera letra. */

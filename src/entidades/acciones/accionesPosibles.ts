@@ -3,14 +3,15 @@ import { distanciaEntre, obtenerGlobal, obtenerLocal } from '../../mapa/Posicion
 import { Fuego } from '../fuego/Fuego';
 import Tile from '../../mapa/Tile';
 import { aStar } from '../../utils/path-finding/AStar';
-import { Actividades } from '../actividades/Actividades';
+import { Actividades, OpcionesDeActividad } from '../actividades/Actividades';
+import { aguaDe } from '../agua';
 import { algoParaArrojar, armaADistancia, ataqueParaApuntar, chanceADistancia, motivoParaNoDisparar } from '../distancia';
 import { noPuedeEmpuñar, textoDeNoPuedeEmpuñar } from '../cuerpo';
 import Entidad from '../Entidad';
 import { itemEn } from '../equipo';
 import { cantidadQuePuedeCargar } from '../inventario';
 import type Item from '../Item';
-import { motivoParaNoRecolectar, recursoDe } from '../recoleccion';
+import { motivoParaNoRecolectar, Recurso, recursosDe } from '../recoleccion';
 import { contenedorDe, motivoParaNoAlcanzar } from '../contenedores';
 import { desarmableDe, motivoParaNoDesarmar } from '../construccion/desarmar';
 import { hechizoParaElTile } from '../magia/barreras';
@@ -29,6 +30,8 @@ import {
 import { motivoParaNoCerrar } from './Cerrar';
 import { motivoParaNoDestrabar } from './Destrabar';
 import { motivoParaNoIncendiar } from './Incendiar';
+import { frascoVacioDe, motivoParaNoLlenar } from './Llenar';
+import { motivoParaNoSembrar, semillasDe, TIERRA_LABRADA } from './Sembrar';
 import { hablaCon, motivoParaNoHablar } from '../conversacion';
 import { Facciones } from '../Facciones';
 import { actorQueVe } from '../AI-states/emboscada';
@@ -45,17 +48,34 @@ import { esPeligroso, puedePisar, terrenoDañino } from '../transitabilidad';
  * elija qué (el inventario), `abrirContenedor` abre la pantalla para pasar items (spec `specs/archivo/24-contenedores.md`, CTN-7)
  * y `hablar`, la conversación (ALDI-1 de `specs/archivo/32-aldeas-npc-y-comercio.md`): la lógica no los ejecuta.
  */
-export type IdAccion =
+export type IdAccionBase =
 	| 'caminar' | 'atacar' | 'disparar' | 'arrojar' | 'abrir' | 'cerrar' | 'recoger' | 'subir' | 'bajar' | 'esperar' | 'descansar' | 'beber'
 	| 'incendiar' | 'recolectar' | 'abrirConLlave' | 'cerrarConLlave' | 'destrabar' | 'forzarCerradura' | 'forzarConPalanca' | 'romper'
 	| 'accionar' | 'desarmar' | 'meditar' | 'lanzarSobre' | 'abrirContenedor' | 'hablar' | 'sigilo' | 'montar' | 'desmontar' | 'engancharCarro'
-	| 'soltarCarro' | 'mirar';
+	| 'soltarCarro' | 'llenar' | 'sembrar' | 'mirar';
+
+/**
+ * Una acción de un tile. Las que pueden ser varias en el mismo tile dicen cuál (spec `specs/archivo/55-agricultura-y-conservacion.md`):
+ * `recolectar:1` es el segundo de los recursos de lo que hay ahí (arar el pasto; `recolectar`, el primero) y `sembrar:wheat_seed`, sembrar
+ * esa semilla (`sembrar`, la primera que lleva).
+ */
+export type IdAccion = IdAccionBase | `recolectar:${ number }` | `sembrar:${ string }`;
+
+/** La acción sin el cuál: `recolectar` de `recolectar:1`. */
+export function accionBase(id: IdAccion): IdAccionBase {
+	return id.split(':')[0] as IdAccionBase;
+}
+
+/** El cuál de la acción (`1` de `recolectar:1`), o `undefined`. */
+function cualDe(id: IdAccion): string | undefined {
+	return id.split(':')[1];
+}
 
 /**
  * Las acciones que no consumen el turno al ejecutarse: preparan algo que el jugador hace en sus próximos turnos (el
  * camino del clic, una actividad).
  */
-export const ACCIONES_SIN_TURNO: readonly IdAccion[] = [
+export const ACCIONES_SIN_TURNO: readonly IdAccionBase[] = [
 	'caminar', 'descansar', 'beber', 'recolectar', 'forzarCerradura', 'forzarConPalanca', 'romper', 'desarmar', 'meditar', 'sigilo',
 ];
 
@@ -70,7 +90,7 @@ const LEJOS = 'It\'s too far away.';
 const ENCIMA = 'You have to stand on it.';
 
 /** El motivo de `buscarAccion` para una acción que el tile no tiene. */
-const NO_HAY: Record<IdAccion, AccionPosible> = {
+const NO_HAY: Record<IdAccionBase, AccionPosible> = {
 	caminar: { id: 'caminar', texto: 'Walk here', motivo: 'You can\'t go there.' },
 	atacar: { id: 'atacar', texto: 'Attack', motivo: 'There\'s nobody there.' },
 	disparar: { id: 'disparar', texto: 'Shoot', motivo: 'There\'s nobody there.' },
@@ -102,6 +122,8 @@ const NO_HAY: Record<IdAccion, AccionPosible> = {
 	desmontar: { id: 'desmontar', texto: 'Dismount', motivo: 'You aren\'t riding anything.' },
 	engancharCarro: { id: 'engancharCarro', texto: 'Hitch the cart', motivo: 'There\'s no cart there.' },
 	soltarCarro: { id: 'soltarCarro', texto: 'Unhitch the cart', motivo: 'You aren\'t pulling a cart.' },
+	llenar: { id: 'llenar', texto: 'Fill the flask', motivo: 'There\'s no water there.' },
+	sembrar: { id: 'sembrar', texto: 'Sow', motivo: 'You can only sow on tilled soil.' },
 	mirar: { id: 'mirar', texto: 'Look' },
 };
 
@@ -109,7 +131,8 @@ const NO_HAY: Record<IdAccion, AccionPosible> = {
  * Las acciones que el actor puede intentar sobre el tile, en orden de prioridad, las bloqueadas con su motivo. Usa
  * solo lo que el actor sabe del tile: de uno que no ve, solo caminar (si lo recuerda) y mirar, para no revelar lo que
  * hay ahí. La usan el clic, el menú contextual, los botones y las teclas, así que nunca se contradicen.
- * - En el tile del actor: recoger, subir, bajar, esperar, descansar, andar sigiloso, en el agua, beber y, si tiene un recurso, recolectarlo
+ * - En el tile del actor: recoger, subir, bajar, esperar, descansar, andar sigiloso, en el agua, beber y llenar un frasco, en la tierra labrada,
+ *   sembrar (spec `specs/archivo/55-agricultura-y-conservacion.md`) y, si tiene un recurso, recolectarlo
  *   (spec `specs/archivo/17-herramientas-y-recoleccion.md`, REC-8).
  * - En uno adyacente: atacar, abrir, cerrar, caminar, en el agua, beber (spec `specs/archivo/15-necesidades.md`, COM-4) y,
  *   si puede arder, prenderle fuego (spec `specs/archivo/16-luz-y-fuego.md`, FUE-3); si tiene un recurso, recolectarlo (antes de
@@ -138,14 +161,14 @@ export function accionesPosibles(actor: Entidad, tile: Tile): AccionPosible[] {
  * Las que nunca son la acción por defecto: piden algo más que el clic (un modo, elegir qué arrojar) o no se hacen por
  * accidente (un clic en una pared de madera no la prende fuego; uno en una pared de piedra no se pone a minarla).
  */
-const NUNCA_POR_DEFECTO: readonly IdAccion[] = [
+const NUNCA_POR_DEFECTO: readonly IdAccionBase[] = [
 	'mirar', 'arrojar', 'incendiar', 'recolectar', 'cerrarConLlave', 'forzarCerradura', 'forzarConPalanca', 'romper', 'desarmar', 'meditar',
-	'lanzarSobre', 'sigilo', 'engancharCarro', 'soltarCarro',
+	'lanzarSobre', 'sigilo', 'engancharCarro', 'soltarCarro', 'llenar', 'sembrar',
 ];
 
 /** La primera acción disponible que no sea de `NUNCA_POR_DEFECTO` ni tenga un aviso, o `null`. */
 export function accionPorDefecto(acciones: AccionPosible[]): AccionPosible | null {
-	return acciones.find((accion) => !accion.motivo && !accion.aviso && !NUNCA_POR_DEFECTO.includes(accion.id)) ?? null;
+	return acciones.find((accion) => !accion.motivo && !accion.aviso && !NUNCA_POR_DEFECTO.includes(accionBase(accion.id))) ?? null;
 }
 
 /**
@@ -157,7 +180,7 @@ export function buscarAccion(actor: Entidad, tile: Tile, id: IdAccion): AccionPo
 	if (accion) return accion;
 	// Sin un arma a distancia, eso es lo que falta, haya alguien o no.
 	if (id === 'disparar') return { ...NO_HAY.disparar, motivo: motivoParaNoDisparar(actor, tile) ?? NO_HAY.disparar.motivo };
-	return NO_HAY[id];
+	return { ...NO_HAY[accionBase(id)], id };
 }
 
 /**
@@ -167,7 +190,7 @@ export function buscarAccion(actor: Entidad, tile: Tile, id: IdAccion): AccionPo
  */
 export function ejecutarAccion(actor: Entidad, tile: Tile, id: IdAccion): boolean {
 	if (buscarAccion(actor, tile, id).motivo) return false;
-	switch (id) {
+	switch (accionBase(id)) {
 		case 'caminar': {
 			const camino = caminoConocido(actor, tile);
 			if (!camino) return false;
@@ -187,8 +210,8 @@ export function ejecutarAccion(actor: Entidad, tile: Tile, id: IdAccion): boolea
 		case 'beber': return Actividades.empezar(actor, 'beber', { origen: tile.posicion });
 		case 'incendiar': return Acciones.incendiar(actor, tile);
 		case 'recolectar': {
-			const { parte, definicion } = recursoDe(tile);
-			return Actividades.empezar(actor, 'recolectar', { origen: tile.posicion, parte, recurso: definicion.id });
+			const recurso = elRecurso(tile, id);
+			return Actividades.empezar(actor, 'recolectar', opcionesDeRecolectar(tile, recurso));
 		}
 		case 'abrirConLlave': return Acciones.abrirConLlave(actor, tile);
 		case 'cerrarConLlave': return Acciones.cerrarConLlave(actor, tile);
@@ -215,6 +238,8 @@ export function ejecutarAccion(actor: Entidad, tile: Tile, id: IdAccion): boolea
 		case 'desmontar': return Acciones.desmontar(actor);
 		case 'engancharCarro': return Acciones.engancharCarro(actor, tile);
 		case 'soltarCarro': return Acciones.soltarCarro(actor);
+		case 'llenar': return Acciones.llenar(actor, frascoVacioDe(actor), tile);
+		case 'sembrar': return Acciones.sembrar(actor, laSemilla(actor, id), tile);
 		case 'mirar': return false;
 	}
 }
@@ -243,10 +268,9 @@ function enElPropioTile(actor: Entidad, tile: Tile): AccionPosible[] {
 	if (actor.montando) acciones.push({ ...NO_HAY.desmontar, motivo: motivoParaDesmontar(actor) });
 	const delCarro = tileDelCarro(actor);
 	if (delCarro) acciones.push(soltarCarro(carroDe(delCarro)));
-	if (tile.terreno?.flags.has('AGUA')) {
-		acciones.push(beber(actor, tile));
-	}
+	acciones.push(...delAgua(actor, tile));
 	acciones.push(...recolectar(actor, tile));
+	acciones.push(...sembrar(actor, tile));
 	acciones.push(...accionar(actor, tile));
 	acciones.push(...meditar(actor, tile));
 	acciones.push(...desarmar(actor, tile));
@@ -299,8 +323,9 @@ function enOtroTile(actor: Entidad, tile: Tile, distancia: number): AccionPosibl
 	acciones.push(...lanzarSobre(actor, tile));
 	if (adyacente) acciones.push(...accionar(actor, tile));
 	// El clic en el agua de al lado que lo dañaría (la profunda, sin nadar) bebe; en la demás, o si ya está adentro, entra.
-	const bebeAntes = adyacente && terrenoDañino(actor, tile) && !terrenoDañino(actor, Mapa.obtenerTile(actor.posicion));
-	const agua = tile.terreno?.flags.has('AGUA') ? [adyacente ? beber(actor, tile) : { ...NO_HAY.beber, motivo: LEJOS }] : [];
+	const bebeAntes = adyacente && !!tile.terreno?.flags.has('AGUA') && terrenoDañino(actor, tile)
+		&& !terrenoDañino(actor, Mapa.obtenerTile(actor.posicion));
+	const agua = delAgua(actor, tile);
 	if (bebeAntes) acciones.push(...agua);
 	// Con alguien al lado no se camina hasta ahí: se lo ataca o se lo rodea. Lejos, el camino lleva hasta él.
 	if (!adyacente || !otro) {
@@ -311,6 +336,7 @@ function enOtroTile(actor: Entidad, tile: Tile, distancia: number): AccionPosibl
 	}
 	if (!bebeAntes) acciones.push(...agua);
 	acciones.push(...recolectar(actor, tile));
+	acciones.push(...sembrar(actor, tile));
 	acciones.push(...romper(actor, tile));
 	acciones.push(...meditar(actor, tile));
 	acciones.push(...desarmar(actor, tile));
@@ -343,17 +369,48 @@ function soltarCarro(elCarro: Entidad): AccionPosible {
 }
 
 /**
- * Recolectar el recurso del tile, si tiene uno (REC-8), con el texto de los datos (`Chop down the tree`) y el motivo si no
- * se puede (lejos, sin la herramienta). Empezarlo la pone en curso: la recolección sigue en los próximos turnos.
+ * Recolectar los recursos del tile (REC-8), cada uno con el texto de los datos (`Chop down the tree`) y el motivo si no
+ * se puede (lejos, sin la herramienta). Empezarlo la pone en curso: la recolección sigue en los próximos turnos. El pasto tiene dos:
+ * cortarlo y ararlo (AGR-1 de `specs/archivo/55-agricultura-y-conservacion.md`).
  */
 function recolectar(actor: Entidad, tile: Tile): AccionPosible[] {
-	const recurso = recursoDe(tile);
-	if (!recurso) return [];
-	const motivo = motivoParaNoRecolectar(actor, tile) ?? Actividades.motivoParaEmpezar(actor, 'recolectar', {
-		origen: tile.posicion, parte: recurso.parte, recurso: recurso.definicion.id,
+	return recursosDe(tile).map((recurso, i) => {
+		const motivo = motivoParaNoRecolectar(actor, tile, recurso)
+			?? Actividades.motivoParaEmpezar(actor, 'recolectar', opcionesDeRecolectar(tile, recurso));
+		const accion: AccionPosible = { id: i === 0 ? 'recolectar' : `recolectar:${ recurso.cual }`, texto: recurso.recoleccion.accion };
+		return motivo ? { ...accion, motivo } : accion;
 	});
-	const accion: AccionPosible = { id: 'recolectar', texto: recurso.recoleccion.accion };
-	return [motivo ? { ...accion, motivo } : accion];
+}
+
+/** El recurso del tile de una acción `recolectar` (el primero) o `recolectar:<cual>`. */
+function elRecurso(tile: Tile, id: IdAccion): Recurso {
+	const cual = cualDe(id);
+	return recursosDe(tile).find((recurso) => cual === undefined || recurso.cual === Number(cual));
+}
+
+function opcionesDeRecolectar(tile: Tile, { parte, definicion, cual }: Recurso): OpcionesDeActividad {
+	return { origen: tile.posicion, parte, recurso: definicion.id, cual };
+}
+
+/**
+ * Sembrar en la tierra labrada (AGRU-3 de `specs/archivo/55-agricultura-y-conservacion.md`): una por cada semilla que lleva (`Sow wheat seeds`) o,
+ * sin ninguna, una bloqueada que dice qué falta. En lo demás, nada.
+ */
+function sembrar(actor: Entidad, tile: Tile): AccionPosible[] {
+	if (tile.terreno?.id !== TIERRA_LABRADA || tile.feature) return [];
+	const semillas = semillasDe(actor);
+	if (!semillas.length) return [{ ...NO_HAY.sembrar, motivo: motivoParaNoSembrar(actor, undefined, tile) }];
+	return semillas.map((semilla) => {
+		const motivo = motivoParaNoSembrar(actor, semilla, tile);
+		const { nombre, plural } = semilla.nombreComp;
+		return { id: `sembrar:${ semilla.id }`, texto: `Sow ${ plural ?? nombre }`, ...(motivo ? { motivo } : {}) };
+	});
+}
+
+/** La semilla de una acción `sembrar` (la primera que lleva) o `sembrar:<id>`. */
+function laSemilla(actor: Entidad, id: IdAccion): Item | undefined {
+	const cual = cualDe(id);
+	return semillasDe(actor).find((semilla) => cual === undefined || semilla.id === cual);
 }
 
 /**
@@ -459,9 +516,22 @@ function accionar(actor: Entidad, tile: Tile): AccionPosible[] {
 	return [{ id: 'accionar', texto: mecanismo.accion, motivo: motivoParaNoAccionar(actor, tile) }];
 }
 
-/** Beber del agua del tile (el del actor o uno de al lado): una actividad, con su motivo si no se puede. */
-function beber(actor: Entidad, tile: Tile): AccionPosible {
-	return { id: 'beber', texto: NO_HAY.beber.texto, motivo: Actividades.motivoParaEmpezar(actor, 'beber', { origen: tile.posicion }) };
+/**
+ * Lo que se hace con el agua del tile, si tiene (HRV-1 a HRV-3 de `specs/archivo/55-agricultura-y-conservacion.md`): beberla, una actividad, y, si
+ * lleva un frasco vacío, llenarlo. Cada una con su motivo si no se puede (lejos, agua salada).
+ */
+function delAgua(actor: Entidad, tile: Tile): AccionPosible[] {
+	const agua = aguaDe(tile);
+	if (!agua) return [];
+	const lejos = distanciaEntre(actor.posicion, tile.posicion) > 1;
+	const delLugar = agua.de ? `Drink from the ${ agua.de }` : NO_HAY.beber.texto;
+	const texto = agua.llenaFrascos ? delLugar : 'Drink the muddy water';
+	const acciones: AccionPosible[] = [
+		{ id: 'beber', texto, motivo: lejos ? LEJOS : Actividades.motivoParaEmpezar(actor, 'beber', { origen: tile.posicion }) },
+	];
+	const frasco = frascoVacioDe(actor);
+	if (frasco) acciones.push({ ...NO_HAY.llenar, motivo: motivoParaNoLlenar(actor, frasco, tile) });
+	return acciones;
 }
 
 /**

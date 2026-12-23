@@ -68,6 +68,8 @@ const MUESTRARIO_SUR: [IdEntidad, IdEntidad | null][] = [
 	['stripped_willow' as IdEntidad, 'willow' as IdEntidad],
 	// El hielo del agua helada (RNI-1 de `specs/archivo/53-renovacion-del-mundo.md`): en el juego solo aparece en invierno.
 	['ice' as IdEntidad, null],
+	// La tierra labrada y el agua de la costa (spec `specs/archivo/55-agricultura-y-conservacion.md`): la primera solo la hace el jugador.
+	['tilled_soil', 'salt_water' as IdEntidad],
 ];
 const MUESTRARIO_SUR_TY = 14;
 /** Un montón de piedras dos tiles al este del jugador: una pila para probar recoger y soltar cantidades. */

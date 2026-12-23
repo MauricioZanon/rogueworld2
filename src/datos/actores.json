@@ -146,6 +146,16 @@
 			"torch",
 			"campfire",
 			"piece_of_roasted_meat",
+			"piece_of_roasted_fish",
+			"roasted_turnip",
+			"boil_water",
+			"flour",
+			"porridge",
+			"piece_of_smoked_meat",
+			"piece_of_smoked_fish",
+			"piece_of_dried_meat",
+			"handful_of_dried_berries",
+			"piece_of_salted_meat",
 			"bandage",
 			"splint",
 			"stone_hammer",
@@ -159,6 +169,9 @@
 			"anvil",
 			"nails",
 			"wooden_chest",
+			"pantry",
+			"root_cellar",
+			"quern",
 			"fiber_sack",
 			"leather_cap",
 			"leather_boots"
@@ -447,7 +460,28 @@
 				"leather_cap",
 				"leather_boots",
 				"fiber_sack",
-				"shovel"
+				"shovel",
+				{
+					"id": "empty_flask",
+					"cantidad": 3
+				},
+				"cooking_pot",
+				{
+					"id": "salt",
+					"cantidad": 10
+				},
+				{
+					"id": "wheat_seed",
+					"cantidad": 10
+				},
+				{
+					"id": "turnip_seed",
+					"cantidad": 10
+				},
+				{
+					"id": "onion_seed",
+					"cantidad": 10
+				}
 			]
 		},
 		"saludos": [

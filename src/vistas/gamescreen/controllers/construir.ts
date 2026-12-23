@@ -30,7 +30,7 @@ export function empezarAConstruir(idReceta: string): void {
 	const receta = RegistroDeRecetas.obtener(idReceta);
 	if (!seConstruye(receta)) return;
 	const { player } = useStore.getState();
-	const lugares = lugaresParaConstruir(player);
+	const lugares = lugaresParaConstruir(player, receta);
 	const motivo = Actividades.motivoParaEmpezar(player, 'craftear', { receta: idReceta, ...(lugares.length ? { origen: lugares[0].posicion } : {}) });
 	if (motivo) {
 		avisar(motivo);
@@ -105,7 +105,7 @@ function construirEn(idReceta: string, posicion: PosicionLocal): void {
 	setConstruccion({
 		receta: idReceta,
 		posicion: { ...posicion },
-		lugares: lugaresParaConstruir(player).map((lugar) => ({ ...lugar.posicion })),
+		lugares: lugaresParaConstruir(player, receta).map((lugar) => ({ ...lugar.posicion })),
 		titulo: `Building: ${ nombreDeLaReceta(receta) }`,
 		simbolo: renderComp.simbolo,
 		color: renderComp.colorSimbolo,

@@ -99,11 +99,18 @@ export function restaurarChunks(chunks: ChunkSerializado[]): void {
 	}
 }
 
-/** Aplica las diferencias guardadas al chunk recién generado: les cambia el terreno, la feature y los items a sus tiles. */
+/**
+ * Aplica las diferencias guardadas al chunk recién generado: les cambia el terreno, la feature y los items a sus tiles. Los items, al
+ * final: lo que se pudrieron desde que se guardaron depende de las features (el calor de una fogata de al lado).
+ */
 export function restaurarChunk(chunk: Chunk, datos: ChunkSerializado): void {
-	for (const datosTile of datos.tiles) {
-		restaurarTile(chunk.obtenerTile(datosTile), datosTile, `${ toString(datos) } ${ datosTile.tx },${ datosTile.ty }`);
-	}
+	const nombreDe = ({ tx, ty }: TileSerializado): string => `${ toString(datos) } ${ tx },${ ty }`;
+	datos.tiles.forEach((datosTile) => restaurarTile(chunk.obtenerTile(datosTile), datosTile, nombreDe(datosTile)));
+	datos.tiles.forEach((datosTile) => {
+		const tile = chunk.obtenerTile(datosTile);
+		if (datosTile.items) tile.quitarItemsNaturales();
+		datosTile.items?.forEach((item) => tile.agregarItem(deserializarItem(item, `del tile ${ nombreDe(datosTile) }`)));
+	});
 }
 
 /** La definición del terreno guardado en el tile, si difiere del que genera la semilla (sin crear el tile). */
@@ -133,9 +140,7 @@ function restaurarTile(tile: Tile, datos: TileSerializado, nombre: string): void
 		throw new Error(`No se puede reconstruir el tile ${ nombre }: ${ (error as Error).message }`);
 	}
 	// Después de la feature, que lo pone en la hora de ahora: la que tenía (RNR-2).
-	if (datos.cambioEn !== undefined && tile.feature?.rebrota) tile.cambioEn = datos.cambioEn;
-	if (datos.items) tile.quitarItemsNaturales();
-	datos.items?.forEach((item) => tile.agregarItem(deserializarItem(item, `del tile ${ nombre }`)));
+	if (datos.cambioEn !== undefined && (tile.feature?.rebrota || tile.feature?.crece)) tile.cambioEn = datos.cambioEn;
 }
 
 function definicionDeTipo(id: string, tipo: Tipo): Entidad {

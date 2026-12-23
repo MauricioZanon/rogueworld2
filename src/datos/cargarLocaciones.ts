@@ -5,6 +5,7 @@ import { rutaDelId } from './cargarTraits';
 import { Definicion } from './esquemas/definiciones';
 import { DatosContenido, DatosLocacion, esquemaLocacion } from './esquemas/locaciones';
 import type { ArchivoDeDatos } from './index';
+import { recoleccionesDe } from './recoleccionesDe';
 
 /** El nombre de los archivos de locaciones: `locaciones.json` o los de la carpeta `locaciones/`. */
 export const TIPO_LOCACIONES = 'locaciones';
@@ -61,7 +62,7 @@ function contenidoInvalido({ cambios, habitantes }: DatosContenido, definiciones
 				errores.push(`${ campo }.terreno: no existe el terreno: ${ cambio.terreno }`);
 			} else if (!terreno.flags?.includes('INTRANSITABLE')) {
 				errores.push(`${ campo }.terreno: ${ cambio.terreno } no corta el paso (tiene que ser INTRANSITABLE)`);
-			} else if (!terreno.recoleccion?.queda) {
+			} else if (!recoleccionesDe(terreno)[0]?.queda) {
 				errores.push(`${ campo }.terreno: ${ cambio.terreno } no se puede despejar (tiene que tener recoleccion con queda)`);
 			}
 		}

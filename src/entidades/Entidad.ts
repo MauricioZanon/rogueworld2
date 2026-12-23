@@ -1,7 +1,7 @@
 import { Tipo } from './Tipos';
 import {
-	DatosArma, DatosArmadura, DatosArrojadizo, DatosCalor, DatosCama, DatosCerradura, DatosCombate, DatosComercio, DatosContenedor, DatosDesarmar, DatosCualidades, DatosInflamable, DatosLuzFeature, DatosLuzItem, DatosMecanismo,
-	DatosLectura, DatosMaestro, DatosMontura, DatosPergamino, DatosNombre, DatosPaso, DatosPeligro, DatosRebrota, DatosRecoleccion, DatosRender, DatosRomper, DatosSantuario, DatosTranca, DatosUso
+	DatosArma, DatosArmadura, DatosArrojadizo, DatosCalor, DatosCama, DatosCerradura, DatosCombate, DatosComercio, DatosContenedor, DatosCrece, DatosDesarmar, DatosCualidades, DatosInflamable, DatosLuzFeature, DatosLuzItem, DatosMecanismo,
+	DatosLectura, DatosMaestro, DatosMontura, DatosPergamino, DatosNombre, DatosPaso, DatosPeligro, DatosRebrota, DatosRecoleccion, DatosRender, DatosRomper, DatosSantuario, DatosSemilla, DatosTranca, DatosUso
 } from '../datos/esquemas/componentes';
 import type { DatosReparacion } from '../datos/esquemas/definiciones';
 import { StatsComp } from './componentes/StatsComp';
@@ -46,6 +46,11 @@ export default class Entidad {
 	public alHelarse?: string;
 	/** Una feature: vuelve a crecer (ver `mapa/rebrotes.ts`, spec `specs/archivo/53-renovacion-del-mundo.md`). */
 	public rebrota?: DatosRebrota;
+	/** Una feature: la etapa de un cultivo (ver `mapa/rebrotes.ts`, AGR-2 de `specs/archivo/55-agricultura-y-conservacion.md`). */
+	public crece?: DatosCrece;
+	/** Un terreno del que se bebe: la chance de enfermarse, y si es agua salada, que no se bebe (ver `agua.ts`, HRV-1 de la misma spec). */
+	public aguaSucia?: number;
+	public aguaSalada?: true;
 	/** Un terreno: arde (ver `entidades/fuego/Fuego.ts`). */
 	public inflamable?: DatosInflamable;
 	/**
@@ -76,6 +81,8 @@ export default class Entidad {
 	 * `specs/archivo/17-herramientas-y-recoleccion.md` y `specs/archivo/18-fauna-y-caza.md`).
 	 */
 	public recoleccion?: DatosRecoleccion;
+	/** Todos los recursos de un terreno o una feature, si tiene varios (el pasto se corta y se ara): `recoleccion` es el primero. */
+	public recolecciones?: readonly DatosRecoleccion[];
 	/**
 	 * Un item o una feature: da luz (spec `specs/archivo/16-luz-y-fuego.md`). Una feature, siempre; un item (`DatosLuzItem`),
 	 * encendido y equipado (ver `luces.ts`).
@@ -101,7 +108,7 @@ export default class Entidad {
 	public peso?: number;
 	/** Un item: si varias unidades forman una pila (ver `Item.cantidad`). */
 	public apilable?: boolean;
-	/** Un item: los segundos de juego que tarda en pudrirse (ver `Item.vence`). */
+	/** Un item: los segundos de juego que tarda en pudrirse a temperatura normal (ver `perecedero.ts`). */
 	public perecedero?: number;
 	/** Un item: se empuña en la mano principal (ver `equipo.ts`). */
 	public armaComp?: DatosArma;
@@ -109,6 +116,8 @@ export default class Entidad {
 	public armaduraComp?: DatosArmadura;
 	/** Un item: se come, se bebe o se usa, y se gasta (ver `acciones/Usar.ts`). */
 	public usoComp?: DatosUso;
+	/** Un item: una semilla, que se siembra (ver `acciones/Sembrar.ts`). */
+	public semillaComp?: DatosSemilla;
 	/** Un item: se arroja bien, con este daño (ver `distancia.ts`). */
 	public arrojadizoComp?: DatosArrojadizo;
 	/** Un item: sirve de herramienta, con estas cualidades y su nivel (ver `herramientas.ts`). */

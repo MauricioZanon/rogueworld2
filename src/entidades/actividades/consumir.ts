@@ -1,6 +1,7 @@
 import Mapa from '../../mapa/Mapa';
 import { distanciaEntre } from '../../mapa/Posicion';
-import { consumir, motivoParaNoUsar } from '../acciones/Usar';
+import { consumir, enfermarPorElAgua, motivoParaNoUsar } from '../acciones/Usar';
+import { Agua, aguaDe, motivoPorElAgua } from '../agua';
 import type Entidad from '../Entidad';
 import type Item from '../Item';
 import { Necesidades } from '../necesidades/Necesidades';
@@ -10,7 +11,8 @@ import type { Actividad, DefinicionDeActividad, OpcionesDeActividad, Progreso } 
 /**
  * Comer y beber (spec `specs/archivo/15-necesidades.md`, punto 3): dos actividades cortas. Con un item (`item`, su
  * `idInstancia`), duran su `usoComp.tiempo` y lo gastan al terminar (`consumir`, con el evento `usar`). Beber también
- * se puede del agua (`origen`, un tile con `AGUA` en el que está el actor o al lado): baja la sed hasta 0. No importa
+ * se puede del agua (`origen`, un tile con agua, `aguaDe`, en el que está el actor o al lado): baja la sed hasta 0 y, si está sucia, puede
+ * enfermar desde el primer trago (HRV-2 de `specs/archivo/55-agricultura-y-conservacion.md`). No importa
  * `Actividades` (sería un ciclo): solo sus tipos.
  */
 
@@ -37,22 +39,22 @@ function motivoParaElItem(actor: Entidad, idInstancia: number): string | undefin
 	return motivoParaNoUsar(actor, item);
 }
 
-/** Si el tile de esa posición tiene agua y está debajo del actor o al lado. */
-function aguaAlAlcance(actor: Entidad, origen: Actividad['origen']): boolean {
-	if (!origen || !actor.posicion) return false;
-	if (distanciaEntre(actor.posicion, origen) > 1) return false;
-	return !!Mapa.obtenerTile(origen).terreno?.flags.has('AGUA');
+/** El agua del tile de esa posición, si tiene y está debajo del actor o al lado; si no, `null`. */
+function aguaAlAlcance(actor: Entidad, origen: Actividad['origen']): Agua | null {
+	if (!origen || !actor.posicion) return null;
+	if (distanciaEntre(actor.posicion, origen) > 1) return null;
+	return aguaDe(Mapa.obtenerTile(origen));
 }
 
-/** Por qué no puede beber del agua ahora: no tiene sed (o no le da sed), el agua no está a su alcance o está helada. */
+/** Por qué no puede beber del agua ahora: no tiene sed (o no le da sed), el agua no está a su alcance, es salada o está helada. */
 export function motivoParaNoBeberAgua(actor: Entidad, origen: Actividad['origen']): string | undefined {
 	const sed = Necesidades.carencia(actor, 'thirst');
 	if (sed === undefined) return 'You don\'t get thirsty.';
+	const agua = aguaAlAlcance(actor, origen);
+	// La del mar, con o sin sed (HRV-1 de `specs/archivo/55-agricultura-y-conservacion.md`).
+	if (agua?.salada) return motivoPorElAgua(agua);
 	if (sed <= 0) return 'You aren\'t thirsty.';
-	if (!aguaAlAlcance(actor, origen)) return 'The water is too far away.';
-	// El agua helada (RNI-3 de `specs/archivo/53-renovacion-del-mundo.md`): su terreno efectivo, el hielo, no es agua.
-	if (!Mapa.obtenerTile(origen).terrenoEfectivo?.flags.has('AGUA')) return 'The water is frozen.';
-	return undefined;
+	return agua ? motivoPorElAgua(agua) : 'The water is too far away.';
 }
 
 function duracionDelItem(actor: Entidad, { item }: OpcionesDeActividad): number | undefined {
@@ -64,6 +66,17 @@ function duracionDelItem(actor: Entidad, { item }: OpcionesDeActividad): number 
 function gastarElItem(actor: Entidad, actividad: Actividad): void {
 	const item = itemDelInventario(actor, actividad.item);
 	if (item) consumir(actor, item);
+}
+
+/**
+ * El tiempo que pasa bebiendo del agua de un tile: baja la sed y, con el primer trago, tira si enferma (HRV-2). Una sola vez por bebida: interrumpirla
+ * no evita el riesgo, y retomarla no lo repite.
+ */
+function beberDelAgua(actor: Entidad, actividad: Actividad, milisegundos: number): void {
+	if (actividad.item !== undefined || milisegundos <= 0) return;
+	const esElPrimerTrago = actividad.transcurrido <= milisegundos;
+	Necesidades.aliviar(actor, 'thirst', SED_POR_SEGUNDO * (milisegundos / MS_POR_SEGUNDO));
+	if (esElPrimerTrago && actividad.origen) enfermarPorElAgua(actor, aguaDe(Mapa.obtenerTile(actividad.origen))?.suciedad ?? 0);
 }
 
 export const COMER: DefinicionDeActividad = {
@@ -93,9 +106,7 @@ export const BEBER: DefinicionDeActividad = {
 		const total = actividad.transcurrido + restante;
 		return { tipo: 'tiempo', fraccion: total > 0 ? actividad.transcurrido / total : 1, transcurrido: actividad.transcurrido, total };
 	},
-	pasaElTiempo: (actor, actividad, milisegundos) => {
-		if (actividad.item === undefined) Necesidades.aliviar(actor, 'thirst', SED_POR_SEGUNDO * (milisegundos / MS_POR_SEGUNDO));
-	},
+	pasaElTiempo: beberDelAgua,
 	alTerminar: gastarElItem,
 	silenciosaAlTerminar: true,
 };

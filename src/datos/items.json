@@ -686,7 +686,8 @@
 		"id": "bread",
 		"tipo": "ITEM",
 		"nombreComp": {
-			"nombre": "bread"
+			"nombre": "bread",
+			"incontable": true
 		},
 		"renderComp": {
 			"simbolo": "%",
@@ -760,7 +761,8 @@
 			"verbo": "beber",
 			"quitaEfectos": [
 				"poisoned",
-				"sick"
+				"sick",
+				"stomach_sick"
 			]
 		}
 	},
@@ -1014,7 +1016,49 @@
 			"alivia": {
 				"thirst": 240
 			},
-			"tiempo": 10
+			"tiempo": 10,
+			"deja": "empty_flask"
+		}
+	},
+	{
+		"id": "empty_flask",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "empty flask",
+			"plural": "empty flasks"
+		},
+		"descripcion": "A glass flask. Fill it with water at a lake or a well.",
+		"renderComp": {
+			"simbolo": "!",
+			"colorSimbolo": "#c8d0d4"
+		},
+		"peso": 0.1,
+		"apilable": true,
+		"valor": 1
+	},
+	{
+		"id": "flask_of_unboiled_water",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "flask of unboiled water",
+			"plural": "flasks of unboiled water"
+		},
+		"descripcion": "Water straight from a lake. Boil it in a pot by a fire to make it safe.",
+		"renderComp": {
+			"simbolo": "!",
+			"colorSimbolo": "#8fb0a0"
+		},
+		"peso": 0.5,
+		"apilable": true,
+		"valor": 1,
+		"usoComp": {
+			"verbo": "beber",
+			"alivia": {
+				"thirst": 240
+			},
+			"tiempo": 10,
+			"deja": "empty_flask",
+			"aguaSucia": 0.1
 		}
 	},
 	{
@@ -1086,6 +1130,25 @@
 		],
 		"peso": 0.2,
 		"valor": 6
+	},
+	{
+		"id": "cooking_pot",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "cooking pot",
+			"plural": "cooking pots"
+		},
+		"descripcion": "An iron pot. Next to a fire, it boils water and cooks stews.",
+		"renderComp": {
+			"simbolo": "u",
+			"colorSimbolo": "#9a9eab"
+		},
+		"peso": 1.5,
+		"durabilidad": 300,
+		"valor": 18,
+		"cualidades": {
+			"HERVIR": 1
+		}
 	},
 	{
 		"id": "pickaxe",
@@ -1366,7 +1429,7 @@
 			"tiempo": 120,
 			"da": [
 				{
-					"id": "chunk_of_raw_meat",
+					"id": "chunk_of_raw_fish",
 					"cantidad": 1
 				}
 			]
@@ -1642,6 +1705,30 @@
 		"perecedero": 86400
 	},
 	{
+		"id": "chunk_of_raw_fish",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "chunk of raw fish",
+			"plural": "chunks of raw fish"
+		},
+		"descripcion": "Raw fish. It spoils fast: cook it, smoke it or salt it.",
+		"renderComp": {
+			"simbolo": "%",
+			"colorSimbolo": "#b8d0d8"
+		},
+		"peso": 0.4,
+		"apilable": true,
+		"valor": 2,
+		"usoComp": {
+			"verbo": "comer",
+			"alivia": {
+				"hunger": 100
+			},
+			"tiempo": 60
+		},
+		"perecedero": 86400
+	},
+	{
 		"id": "hide",
 		"tipo": "ITEM",
 		"nombreComp": {
@@ -1756,6 +1843,423 @@
 			"tiempo": 60
 		},
 		"perecedero": 259200
+	},
+	{
+		"id": "piece_of_roasted_fish",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "piece of roasted fish",
+			"plural": "pieces of roasted fish"
+		},
+		"descripcion": "Fish cooked over a fire.",
+		"renderComp": {
+			"simbolo": "%",
+			"colorSimbolo": "#c8a070"
+		},
+		"peso": 0.35,
+		"apilable": true,
+		"valor": 3,
+		"usoComp": {
+			"verbo": "comer",
+			"curacion": 1,
+			"alivia": {
+				"hunger": 200
+			},
+			"tiempo": 60
+		},
+		"perecedero": 259200
+	},
+	{
+		"id": "wheat",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "wheat",
+			"plural": "ears of wheat",
+			"incontable": true
+		},
+		"descripcion": "Ears of ripe wheat. Grind them into flour at a quern.",
+		"renderComp": {
+			"simbolo": ";",
+			"colorSimbolo": "#e6c35c"
+		},
+		"peso": 0.05,
+		"apilable": true,
+		"valor": 1
+	},
+	{
+		"id": "turnip",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "turnip",
+			"plural": "turnips"
+		},
+		"descripcion": "A round root. You can eat it raw, but it's better cooked.",
+		"renderComp": {
+			"simbolo": "%",
+			"colorSimbolo": "#d8a0c8"
+		},
+		"peso": 0.2,
+		"apilable": true,
+		"valor": 1,
+		"usoComp": {
+			"verbo": "comer",
+			"alivia": {
+				"hunger": 60,
+				"thirst": 10
+			},
+			"tiempo": 60
+		},
+		"perecedero": 1209600
+	},
+	{
+		"id": "onion",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "onion",
+			"plural": "onions"
+		},
+		"descripcion": "A strong onion. You can eat it raw, but it's better in a soup.",
+		"renderComp": {
+			"simbolo": "%",
+			"colorSimbolo": "#e0b070"
+		},
+		"peso": 0.1,
+		"apilable": true,
+		"valor": 1,
+		"usoComp": {
+			"verbo": "comer",
+			"alivia": {
+				"hunger": 30,
+				"thirst": 5
+			},
+			"tiempo": 30
+		},
+		"perecedero": 1814400
+	},
+	{
+		"id": "wheat_seed",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "wheat seed",
+			"plural": "wheat seeds"
+		},
+		"descripcion": "Sow it on tilled soil, in spring or summer.",
+		"renderComp": {
+			"simbolo": ",",
+			"colorSimbolo": "#e6c35c"
+		},
+		"peso": 0.005,
+		"apilable": true,
+		"valor": 2,
+		"semillaComp": {
+			"cultivo": "wheat_sprouts"
+		}
+	},
+	{
+		"id": "turnip_seed",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "turnip seed",
+			"plural": "turnip seeds"
+		},
+		"descripcion": "Sow it on tilled soil, from spring to autumn. It stands a light frost.",
+		"renderComp": {
+			"simbolo": ",",
+			"colorSimbolo": "#d8a0c8"
+		},
+		"peso": 0.005,
+		"apilable": true,
+		"valor": 2,
+		"semillaComp": {
+			"cultivo": "turnip_sprouts"
+		}
+	},
+	{
+		"id": "onion_seed",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "onion seed",
+			"plural": "onion seeds"
+		},
+		"descripcion": "Sow it on tilled soil, from spring to autumn.",
+		"renderComp": {
+			"simbolo": ",",
+			"colorSimbolo": "#e0b070"
+		},
+		"peso": 0.005,
+		"apilable": true,
+		"valor": 2,
+		"semillaComp": {
+			"cultivo": "onion_sprouts"
+		}
+	},
+	{
+		"id": "flour",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "flour",
+			"plural": "measures of flour",
+			"incontable": true
+		},
+		"descripcion": "Ground wheat, for bread and porridge.",
+		"renderComp": {
+			"simbolo": ":",
+			"colorSimbolo": "#f0e8d0"
+		},
+		"peso": 0.1,
+		"apilable": true,
+		"valor": 3
+	},
+	{
+		"id": "salt",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "salt",
+			"plural": "handfuls of salt",
+			"incontable": true
+		},
+		"descripcion": "Coarse salt, to preserve meat.",
+		"renderComp": {
+			"simbolo": ":",
+			"colorSimbolo": "#ffffff"
+		},
+		"peso": 0.05,
+		"apilable": true,
+		"valor": 2
+	},
+	{
+		"id": "roasted_turnip",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "roasted turnip",
+			"plural": "roasted turnips"
+		},
+		"descripcion": "A turnip roasted by the fire, soft and sweet.",
+		"renderComp": {
+			"simbolo": "%",
+			"colorSimbolo": "#c88a90"
+		},
+		"peso": 0.2,
+		"apilable": true,
+		"valor": 2,
+		"usoComp": {
+			"verbo": "comer",
+			"curacion": 1,
+			"alivia": {
+				"hunger": 110,
+				"thirst": 10
+			},
+			"tiempo": 60
+		},
+		"perecedero": 432000
+	},
+	{
+		"id": "porridge",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "porridge",
+			"plural": "bowls of porridge",
+			"incontable": true
+		},
+		"descripcion": "Flour boiled in water. Plain, but filling.",
+		"renderComp": {
+			"simbolo": "%",
+			"colorSimbolo": "#e0d0a8"
+		},
+		"peso": 0.5,
+		"apilable": true,
+		"valor": 4,
+		"usoComp": {
+			"verbo": "comer",
+			"efectos": [
+				"well_fed"
+			],
+			"alivia": {
+				"hunger": 240,
+				"thirst": 60
+			},
+			"tiempo": 60
+		},
+		"perecedero": 259200
+	},
+	{
+		"id": "onion_soup",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "onion soup",
+			"plural": "bowls of onion soup",
+			"incontable": true
+		},
+		"descripcion": "Hot onion soup.",
+		"renderComp": {
+			"simbolo": "%",
+			"colorSimbolo": "#d9a860"
+		},
+		"peso": 0.5,
+		"apilable": true,
+		"valor": 4,
+		"usoComp": {
+			"verbo": "comer",
+			"efectos": [
+				"well_fed"
+			],
+			"alivia": {
+				"hunger": 180,
+				"thirst": 180
+			},
+			"tiempo": 60
+		},
+		"perecedero": 259200
+	},
+	{
+		"id": "stew",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "stew",
+			"plural": "bowls of stew",
+			"incontable": true
+		},
+		"descripcion": "Meat and vegetables, slowly boiled in a pot.",
+		"renderComp": {
+			"simbolo": "%",
+			"colorSimbolo": "#a86a40"
+		},
+		"peso": 0.5,
+		"apilable": true,
+		"valor": 8,
+		"usoComp": {
+			"verbo": "comer",
+			"curacion": 2,
+			"efectos": [
+				"well_fed"
+			],
+			"alivia": {
+				"hunger": 280,
+				"thirst": 60
+			},
+			"tiempo": 60
+		},
+		"perecedero": 345600
+	},
+	{
+		"id": "piece_of_smoked_meat",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "piece of smoked meat",
+			"plural": "pieces of smoked meat"
+		},
+		"descripcion": "Meat cured in smoke. It keeps for weeks.",
+		"renderComp": {
+			"simbolo": "%",
+			"colorSimbolo": "#7a4a38"
+		},
+		"peso": 0.35,
+		"apilable": true,
+		"valor": 6,
+		"usoComp": {
+			"verbo": "comer",
+			"alivia": {
+				"hunger": 240
+			},
+			"tiempo": 60
+		},
+		"perecedero": 2592000
+	},
+	{
+		"id": "piece_of_smoked_fish",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "piece of smoked fish",
+			"plural": "pieces of smoked fish"
+		},
+		"descripcion": "Fish cured in smoke. It keeps for weeks.",
+		"renderComp": {
+			"simbolo": "%",
+			"colorSimbolo": "#a08868"
+		},
+		"peso": 0.3,
+		"apilable": true,
+		"valor": 5,
+		"usoComp": {
+			"verbo": "comer",
+			"alivia": {
+				"hunger": 200
+			},
+			"tiempo": 60
+		},
+		"perecedero": 2592000
+	},
+	{
+		"id": "piece_of_dried_meat",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "piece of dried meat",
+			"plural": "pieces of dried meat"
+		},
+		"descripcion": "Tough, dry meat. Light to carry, and it keeps for a while.",
+		"renderComp": {
+			"simbolo": "%",
+			"colorSimbolo": "#8a5040"
+		},
+		"peso": 0.15,
+		"apilable": true,
+		"valor": 5,
+		"usoComp": {
+			"verbo": "comer",
+			"alivia": {
+				"hunger": 200
+			},
+			"tiempo": 60
+		},
+		"perecedero": 1728000
+	},
+	{
+		"id": "piece_of_salted_meat",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "piece of salted meat",
+			"plural": "pieces of salted meat"
+		},
+		"descripcion": "Meat packed in salt. It keeps for months.",
+		"renderComp": {
+			"simbolo": "%",
+			"colorSimbolo": "#d8a8a0"
+		},
+		"peso": 0.45,
+		"apilable": true,
+		"valor": 6,
+		"usoComp": {
+			"verbo": "comer",
+			"alivia": {
+				"hunger": 200
+			},
+			"tiempo": 60
+		},
+		"perecedero": 5184000
+	},
+	{
+		"id": "handful_of_dried_berries",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "handful of dried berries",
+			"plural": "handfuls of dried berries"
+		},
+		"descripcion": "Berries dried in the open air. They keep for months.",
+		"renderComp": {
+			"simbolo": "%",
+			"colorSimbolo": "#8a3050"
+		},
+		"peso": 0.05,
+		"apilable": true,
+		"valor": 4,
+		"usoComp": {
+			"verbo": "comer",
+			"alivia": {
+				"hunger": 160
+			},
+			"tiempo": 30
+		},
+		"perecedero": 5184000
 	},
 	{
 		"id": "yarrow_poultice",

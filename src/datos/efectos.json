@@ -36,12 +36,20 @@
 	{
 		"id": "well_fed",
 		"nombre": "well fed",
-		"descripcion": "You recover 1 health every 10 seconds.",
+		"descripcion": "You recover 1 health every 10 seconds. You recover stamina and heal your body 10% faster.",
 		"duracion": 120,
 		"periodico": {
 			"cada": 10,
 			"curacion": 1
-		}
+		},
+		"modificadores": [
+			{
+				"stat": "recuperacionDeStamina",
+				"tipo": "multiplicador",
+				"valor": 1.1
+			}
+		],
+		"curacionDePartes": 1.1
 	},
 	{
 		"id": "hungry",
@@ -310,6 +318,26 @@
 				"valor": -1
 			}
 		]
+	},
+	{
+		"id": "stomach_sick",
+		"nombre": "stomach-sick",
+		"descripcion": "Bad water made you sick: -2 constitution and some pain. You get hungry and thirsty faster, and you sleep badly.",
+		"perjudicial": true,
+		"duracion": 21600,
+		"modificadores": [
+			{
+				"stat": "CON",
+				"tipo": "suma",
+				"valor": -2
+			}
+		],
+		"dolor": 10,
+		"necesidades": {
+			"hunger": 1.5,
+			"thirst": 1.5
+		},
+		"descanso": 0.75
 	},
 	{
 		"id": "feverish",

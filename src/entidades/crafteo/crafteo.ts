@@ -14,7 +14,7 @@ import { gastar } from '../desgaste';
 import type Entidad from '../Entidad';
 import EntidadFactory from '../EntidadFactory';
 import { itemsEquipados } from '../equipo';
-import { conArticulo, ejemploDeHerramienta, lentitudDe, nivelComoHerramienta } from '../herramientas';
+import { conArticulo, ejemploDeHerramienta, lentitudDe, nivelComoHerramienta, unidadDe } from '../herramientas';
 import { quitarDelInventario } from '../inventario';
 import type Item from '../Item';
 import { tieneConQueEncender } from '../luces';
@@ -55,6 +55,8 @@ export const SIN_LUGAR = 'There\'s no room next to you to build it.';
 export const DONDE_ESTAS = 'You can\'t build where you stand.';
 export const LEJOS = 'It\'s too far away.';
 export const CON_ITEMS = 'Move the items out of the way first.';
+/** Una receta con `terrenos` (el sótano de raíces) en otro terreno de la superficie. */
+export const SOLO_EN_TIERRA = 'It has to be dug into bare earth, or built underground.';
 
 /** El actor como lo ven las cuentas de la receta (RCD-3): solo la skill de la receta aplica entre las de crafteo. */
 export function vistaDelCrafteo(actor: Entidad, receta: Requisitos): Entidad {
@@ -136,8 +138,8 @@ export function planDeReceta(actor: Entidad, receta: Requisitos): ComponenteDelP
 
 /** `2 branches`, `a stone`: una cantidad de una definición, con artículo si es una. */
 export function cantidadDe(id: string, cantidad = 1): string {
-	const { nombre, plural } = Definiciones.obtener(id).nombreComp;
-	return cantidad === 1 ? conArticulo(nombre) : `${ cantidad } ${ plural ?? nombre }`;
+	const { nombre, plural, incontable } = Definiciones.obtener(id).nombreComp;
+	return cantidad === 1 ? unidadDe({ nombre, incontable }) : `${ cantidad } ${ plural ?? nombre }`;
 }
 
 /** `2 plant fibers or a flask of lamp oil`: las alternativas de un componente. */
@@ -210,9 +212,10 @@ export function seConstruye(receta: DatosReceta): boolean {
 
 /**
  * Por qué el actor no puede construir en ese tile (CONS-2), o `undefined` si puede: tiene que estar al lado (no el
- * propio), tener piso sin agua y no tener feature, actor ni items.
+ * propio), tener piso sin agua y no tener feature, actor ni items; con la `receta`, además, ser de sus `terrenos` (PUD-3 de
+ * `specs/archivo/55-agricultura-y-conservacion.md`) si los pide y es la superficie.
  */
-export function motivoParaConstruirEn(actor: Entidad, tile: Tile): string | undefined {
+export function motivoParaConstruirEn(actor: Entidad, tile: Tile, receta?: DatosReceta): string | undefined {
 	if (!actor.posicion) return NO_PUEDE;
 	const distancia = distanciaEntre(actor.posicion, tile.posicion);
 	if (distancia === 0) return DONDE_ESTAS;
@@ -222,14 +225,15 @@ export function motivoParaConstruirEn(actor: Entidad, tile: Tile): string | unde
 	if (tile.feature) return `There's already ${ conArticulo(nombreDe(tile.feature)) } there.`;
 	if (tile.actor) return `The ${ nombreDe(tile.actor) } is in the way.`;
 	if (tile.items.length) return CON_ITEMS;
+	if (receta?.terrenos && tile.posicion.cz === 0 && !receta.terrenos.includes(terreno.id)) return SOLO_EN_TIERRA;
 	return undefined;
 }
 
-/** Los tiles de al lado donde el actor puede construir (CONS-2), en el orden de las direcciones. */
-export function lugaresParaConstruir(actor: Entidad): Tile[] {
+/** Los tiles de al lado donde el actor puede construir (CONS-2), en el orden de las direcciones; con la `receta`, los que le sirven a ella. */
+export function lugaresParaConstruir(actor: Entidad, receta?: DatosReceta): Tile[] {
 	if (!actor.posicion) return [];
 	return Direcciones.TODAS.map((direccion) => Mapa.obtenerTile(actor.posicion, direccion))
-		.filter((tile) => motivoParaConstruirEn(actor, tile) === undefined);
+		.filter((tile) => motivoParaConstruirEn(actor, tile, receta) === undefined);
 }
 
 function nombreDe(entidad: Entidad | null | undefined): string {
@@ -247,8 +251,9 @@ export function motivoParaNoCraftear(actor: Entidad, receta: DatosReceta, origen
 	const faltan = faltantes(actor, receta);
 	if (faltan.length) return `Missing: ${ faltan.join('; ') }.`;
 	if (!seConstruye(receta)) return undefined;
-	if (origen) return motivoParaConstruirEn(actor, Mapa.obtenerTile(origen));
-	return lugaresParaConstruir(actor).length ? undefined : SIN_LUGAR;
+	if (origen) return motivoParaConstruirEn(actor, Mapa.obtenerTile(origen), receta);
+	if (lugaresParaConstruir(actor, receta).length) return undefined;
+	return receta.terrenos && lugaresParaConstruir(actor).length ? SOLO_EN_TIERRA : SIN_LUGAR;
 }
 
 /**
@@ -283,9 +288,9 @@ export function nombreDeLaReceta(receta: DatosReceta): string {
  */
 export function loQueHaceLaReceta(receta: DatosReceta, { articulo = false } = {}): string {
 	const { id, cantidad = 1 } = receta.resultado;
-	const { nombre, plural } = Definiciones.obtener(id).nombreComp;
+	const { nombre, plural, incontable } = Definiciones.obtener(id).nombreComp;
 	if (cantidad > 1) return plural ?? nombre;
-	return articulo ? conArticulo(nombre) : nombre;
+	return articulo ? unidadDe({ nombre, incontable }) : nombre;
 }
 
 /** `make a stone axe`, `build a campfire`, `cook a piece of roasted meat`: la acción de la receta. */
@@ -309,7 +314,7 @@ export function gerundioDeLaReceta(receta: DatosReceta): string {
 export function completarCrafteo(actor: Entidad, receta: DatosReceta, origen?: PosicionLocal): Obtenido {
 	gastarHerramientas(actor, receta);
 	gastarComponentes(actor, receta);
-	const { id, cantidad = 1 } = receta.resultado;
+	const { id } = receta.resultado;
 	let obtenido: Obtenido = { obtenidos: [], enElSuelo: [] };
 	let tile: Tile | undefined;
 	if (seConstruye(receta)) {
@@ -323,7 +328,9 @@ export function completarCrafteo(actor: Entidad, receta: DatosReceta, origen?: P
 		// Un muro tapa lo de atrás; una feature cambia lo que se recuerda del tile.
 		refrescarVisionDelJugador(tile, actor.flags.has('JUGADOR') ? actor : undefined);
 	} else {
-		obtenido = entregar(actor, [EntidadFactory.crearItem(id as IdEntidad, cantidad)]);
+		// Con lo que devuelve: el frasco vacío del agua que usó (HRV-3 de `specs/archivo/55-agricultura-y-conservacion.md`).
+		const items = [receta.resultado, ...(receta.devuelve ?? [])];
+		obtenido = entregar(actor, items.map((item) => EntidadFactory.crearItem(item.id as IdEntidad, item.cantidad)));
 	}
 	Eventos.emitir('craftear', { actor, receta, ...obtenido, ...(tile ? { tile } : {}) });
 	if (receta.skill) Skills.practicar(actor, receta.skill, puntosDePractica(receta));

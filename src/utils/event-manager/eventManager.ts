@@ -11,6 +11,7 @@ import { avanzarTemperatura } from '../../entidades/temperatura/temperatura';
 import Mapa from '../../mapa/Mapa';
 import { ChunkPos, toString } from '../../mapa/Posicion';
 import Tile from '../../mapa/Tile';
+import { revisarLoQueLleva } from '../../entidades/perecedero';
 import { ponerAlDia } from '../../entidades/puestaAlDia';
 import { regenerar } from '../../entidades/regeneracion';
 import { actualizarSospecha, olvidarAlJugador, practicarSigilo } from '../../entidades/sigilo';
@@ -483,6 +484,8 @@ export namespace EventManager {
 		avanzarTemperatura(entidad, costo);
 		// La antorcha se gasta con el reloj de quien la lleva (ANT-5 de `specs/archivo/16-luz-y-fuego.md`); al agotarse, cambia la luz.
 		avanzarLuces(entidad, costo);
+		// La comida que lleva se pudre según dónde está (PUD-1 de `specs/archivo/55-agricultura-y-conservacion.md`).
+		revisarLoQueLleva(entidad);
 		refrescarVisionSiCambioLaLuz();
 		// Después de la regeneración: descansar hasta curarse termina con la vida que se recuperó en este paso.
 		Actividades.avanzar(entidad, costo);

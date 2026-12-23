@@ -11,6 +11,7 @@ import Definiciones from './Definiciones';
 import { RegistroDeEfectos } from './efectos/RegistroDeEfectos';
 import type { EfectoActivo } from './efectos/Efectos';
 import Item from './Item';
+import { lugarDelActor, ubicar } from './perecedero';
 import { parteDe } from './cuerpo';
 import { RANURAS, Ranura, fuenteDelEquipo, itemEn, itemsEquipados, ranuraDe } from './equipo';
 import { registrarPortador } from './luces';
@@ -139,7 +140,8 @@ export type ActividadSerializada = Omit<Actividad, 'vigilancia' | 'niveles' | 'c
 /**
  * Un item guardado: el id de su definición, su id de instancia y, si es una pila de más de uno, su cantidad. Una luz
  * (ANT-1 de `specs/archivo/16-luz-y-fuego.md`), además, si está encendida y, si no está llena, el combustible que le queda (en ms).
- * Uno perecedero, cuándo se pudre (POD-3 de `specs/archivo/19-heridas-y-enfermedades.md`).
+ * Uno perecedero, cuánto se pudrió, hasta cuándo se contó y, congelado, cuánto le falta para descongelarse (PUD-1 de
+ * `specs/archivo/55-agricultura-y-conservacion.md`; ver `Item`).
  */
 export type ItemSerializado = {
 	definicion: string,
@@ -147,7 +149,9 @@ export type ItemSerializado = {
 	cantidad?: number,
 	encendida?: true,
 	restante?: number,
-	vence?: number,
+	podredumbre?: number,
+	revisadoEn?: number,
+	porDescongelar?: number,
 	/** Cuándo se lo compró un mercader al jugador (RNM-1 de `specs/archivo/53-renovacion-del-mundo.md`): lo descarta al reponer. */
 	compradoEn?: number,
 	/** Los usos que le quedan, si no está entero (DUR-4 de `specs/archivo/54-desgaste-y-reparacion.md`). */
@@ -487,7 +491,9 @@ export function deserializar(datos: ActorSerializado): Actor {
 		actor.mercanciaInicial = { ...datos.mercanciaInicial };
 	}
 	if (datos.inventario && actor.inventarioComp) {
-		actor.inventarioComp.items.push(...datos.inventario.map((item) => deserializarItem(item, `del actor ${ datos.idInstancia }`)));
+		const items = datos.inventario.map((item) => deserializarItem(item, `del actor ${ datos.idInstancia }`));
+		items.forEach((item) => ubicar(item, lugarDelActor(actor)));
+		actor.inventarioComp.items.push(...items);
 	}
 	if (datos.equipo && actor.inventarioComp) {
 		actor.inventarioComp.equipo = deserializarEquipo(datos.equipo, datos.idInstancia);
@@ -574,8 +580,11 @@ export function serializarItem(item: Item): ItemSerializado {
 	if (item.luzComp && item.restante !== item.combustibleMaximo) {
 		datos.restante = item.restante;
 	}
-	if (item.vence !== undefined) {
-		datos.vence = item.vence;
+	if (item.podredumbre !== undefined) {
+		// Sin ponerlo al día: lo que falta contar pasó en el mismo lugar, y se cuenta igual al cargar (como en un chunk descargado).
+		datos.podredumbre = item.podredumbre;
+		datos.revisadoEn = item.revisadoEn;
+		if (item.porDescongelar !== undefined) datos.porDescongelar = item.porDescongelar;
 	}
 	if (item.compradoEn !== undefined) {
 		datos.compradoEn = item.compradoEn;
@@ -603,8 +612,10 @@ export function deserializarItem(datos: ItemSerializado, donde: string): Item {
 		item.restante = Math.min(datos.restante ?? item.combustibleMaximo, item.combustibleMaximo);
 	}
 	// Sin el campo (una partida de antes de que se pudriera), el de un item nuevo.
-	if (item.vence !== undefined && datos.vence !== undefined) {
-		item.vence = datos.vence;
+	if (item.podredumbre !== undefined && datos.podredumbre !== undefined) {
+		item.podredumbre = datos.podredumbre;
+		item.revisadoEn = datos.revisadoEn ?? item.revisadoEn;
+		item.porDescongelar = datos.porDescongelar;
 	}
 	if (datos.compradoEn !== undefined) {
 		item.compradoEn = datos.compradoEn;

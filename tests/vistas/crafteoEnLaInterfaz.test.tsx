@@ -195,7 +195,7 @@ describe('la pantalla (CRI-2)', () => {
 		expect(fogata.detalle).toEqual(expect.arrayContaining([
 			'Built on a free tile next to you.',
 			'Gives light (radius 6).',
-			'Needed nearby to make: piece of roasted meat, willow tea.',
+			expect.stringMatching(/^Needed nearby to make: piece of roasted meat, .*willow tea\.$/),
 			'✗ something to light it with (like a tinderbox)',
 		]));
 	});
@@ -243,9 +243,12 @@ describe('la pantalla (CRI-2)', () => {
 		teclear('Tab');
 
 		expect(screen.getByRole('tab', { selected: true }).textContent).toBe('Tools');
-		expect(opcionesVisibles()).toEqual(['Stone knife', 'Stone axe', 'Stone hammer', 'Hammer', 'Axe', 'Pickaxe']);
+		expect(opcionesVisibles()).toEqual(['Stone knife', 'Stone axe', 'Stone hammer', 'Hammer', 'Cooking pot', 'Axe', 'Pickaxe']);
 		fireEvent.click(screen.getByRole('tab', { name: 'Food' }));
-		expect(opcionesVisibles()).toEqual(['Piece of roasted meat']);
+		expect(opcionesVisibles()).toEqual([
+			'Piece of roasted meat', 'Piece of roasted fish', 'Roasted turnip', 'Flask of water', 'Flour', 'Porridge', 'Bread', 'Onion soup', '3 bowls of stew', 'Piece of smoked meat',
+			'Piece of smoked fish', 'Piece of dried meat', 'Handful of dried berries', 'Piece of salted meat',
+		]);
 		fireEvent.click(screen.getByRole('tab', { name: 'All' }));
 		expect(opcionesVisibles()).toHaveLength(RegistroDeRecetas.todas().length);
 	});

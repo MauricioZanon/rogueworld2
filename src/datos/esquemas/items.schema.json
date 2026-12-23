@@ -20,6 +20,10 @@
 							"plural": {
 								"type": "string",
 								"pattern": "\\S"
+							},
+							"incontable": {
+								"type": "boolean",
+								"const": true
 							}
 						},
 						"required": [
@@ -462,6 +466,14 @@
 							"tiempo": {
 								"type": "number",
 								"exclusiveMinimum": 0
+							},
+							"deja": {
+								"type": "string"
+							},
+							"aguaSucia": {
+								"type": "number",
+								"exclusiveMinimum": 0,
+								"maximum": 1
 							}
 						},
 						"required": [
@@ -566,7 +578,8 @@
 								"CAVAR",
 								"GANZUA",
 								"HACER_PALANCA",
-								"MARTILLAR"
+								"MARTILLAR",
+								"HERVIR"
 							]
 						},
 						"additionalProperties": {
@@ -597,7 +610,8 @@
 											"CAVAR",
 											"GANZUA",
 											"HACER_PALANCA",
-											"MARTILLAR"
+											"MARTILLAR",
+											"HERVIR"
 										]
 									},
 									"nivel": {
@@ -675,6 +689,10 @@
 										"invierno"
 									]
 								}
+							},
+							"superficie": {
+								"type": "boolean",
+								"const": true
 							}
 						},
 						"required": [
@@ -688,6 +706,18 @@
 					"perecedero": {
 						"type": "number",
 						"exclusiveMinimum": 0
+					},
+					"semillaComp": {
+						"type": "object",
+						"properties": {
+							"cultivo": {
+								"type": "string"
+							}
+						},
+						"required": [
+							"cultivo"
+						],
+						"additionalProperties": false
 					},
 					"lecturaComp": {
 						"type": "object",
@@ -793,7 +823,8 @@
 												"CAVAR",
 												"GANZUA",
 												"HACER_PALANCA",
-												"MARTILLAR"
+												"MARTILLAR",
+												"HERVIR"
 											]
 										},
 										"nivel": {
@@ -854,6 +885,10 @@
 							"plural": {
 								"type": "string",
 								"pattern": "\\S"
+							},
+							"incontable": {
+								"type": "boolean",
+								"const": true
 							}
 						},
 						"additionalProperties": false
@@ -1265,6 +1300,14 @@
 							"tiempo": {
 								"type": "number",
 								"exclusiveMinimum": 0
+							},
+							"deja": {
+								"type": "string"
+							},
+							"aguaSucia": {
+								"type": "number",
+								"exclusiveMinimum": 0,
+								"maximum": 1
 							}
 						},
 						"additionalProperties": false
@@ -1355,7 +1398,8 @@
 								"CAVAR",
 								"GANZUA",
 								"HACER_PALANCA",
-								"MARTILLAR"
+								"MARTILLAR",
+								"HERVIR"
 							]
 						},
 						"additionalProperties": {
@@ -1386,7 +1430,8 @@
 											"CAVAR",
 											"GANZUA",
 											"HACER_PALANCA",
-											"MARTILLAR"
+											"MARTILLAR",
+											"HERVIR"
 										]
 									},
 									"nivel": {
@@ -1460,6 +1505,10 @@
 										"invierno"
 									]
 								}
+							},
+							"superficie": {
+								"type": "boolean",
+								"const": true
 							}
 						},
 						"additionalProperties": false
@@ -1467,6 +1516,15 @@
 					"perecedero": {
 						"type": "number",
 						"exclusiveMinimum": 0
+					},
+					"semillaComp": {
+						"type": "object",
+						"properties": {
+							"cultivo": {
+								"type": "string"
+							}
+						},
+						"additionalProperties": false
 					},
 					"lecturaComp": {
 						"type": "object",
@@ -1566,7 +1624,8 @@
 												"CAVAR",
 												"GANZUA",
 												"HACER_PALANCA",
-												"MARTILLAR"
+												"MARTILLAR",
+												"HERVIR"
 											]
 										},
 										"nivel": {
@@ -1627,6 +1686,10 @@
 							"plural": {
 								"type": "string",
 								"pattern": "\\S"
+							},
+							"incontable": {
+								"type": "boolean",
+								"const": true
 							}
 						},
 						"additionalProperties": false
@@ -2038,6 +2101,14 @@
 							"tiempo": {
 								"type": "number",
 								"exclusiveMinimum": 0
+							},
+							"deja": {
+								"type": "string"
+							},
+							"aguaSucia": {
+								"type": "number",
+								"exclusiveMinimum": 0,
+								"maximum": 1
 							}
 						},
 						"additionalProperties": false
@@ -2128,7 +2199,8 @@
 								"CAVAR",
 								"GANZUA",
 								"HACER_PALANCA",
-								"MARTILLAR"
+								"MARTILLAR",
+								"HERVIR"
 							]
 						},
 						"additionalProperties": {
@@ -2159,7 +2231,8 @@
 											"CAVAR",
 											"GANZUA",
 											"HACER_PALANCA",
-											"MARTILLAR"
+											"MARTILLAR",
+											"HERVIR"
 										]
 									},
 									"nivel": {
@@ -2233,6 +2306,10 @@
 										"invierno"
 									]
 								}
+							},
+							"superficie": {
+								"type": "boolean",
+								"const": true
 							}
 						},
 						"additionalProperties": false
@@ -2240,6 +2317,15 @@
 					"perecedero": {
 						"type": "number",
 						"exclusiveMinimum": 0
+					},
+					"semillaComp": {
+						"type": "object",
+						"properties": {
+							"cultivo": {
+								"type": "string"
+							}
+						},
+						"additionalProperties": false
 					},
 					"lecturaComp": {
 						"type": "object",
@@ -2339,7 +2425,8 @@
 												"CAVAR",
 												"GANZUA",
 												"HACER_PALANCA",
-												"MARTILLAR"
+												"MARTILLAR",
+												"HERVIR"
 											]
 										},
 										"nivel": {

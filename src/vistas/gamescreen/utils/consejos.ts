@@ -1,10 +1,12 @@
 import { acecha } from '../../../entidades/AI-states/manada';
 import { leDuele } from '../../../entidades/dolor';
 import { estadoDeDesgaste } from '../../../entidades/durabilidad';
+import { IDS_EFECTOS } from '../../../entidades/efectos/RegistroDeEfectos';
 import type Entidad from '../../../entidades/Entidad';
 import { itemsEquipados } from '../../../entidades/equipo';
 import { sonEnemigos } from '../../../entidades/Facciones';
 import { nivelDeEncumbrance } from '../../../entidades/inventario';
+import type Item from '../../../entidades/Item';
 import { EFECTO_AGITADO } from '../../../entidades/stamina';
 import { Stats } from '../../../entidades/stats/stats';
 import { useStore } from '../../../store/store';
@@ -61,6 +63,18 @@ function actoresALaVista(jugador: Entidad): Entidad[] {
 		if (tile.actorVisible && tile.actorVisible !== jugador) actores.push(tile.actorVisible);
 	});
 	return actores;
+}
+
+/** Lo que se ahúma, se seca o se sala. */
+const CARNES: ReadonlySet<string> = new Set(['chunk_of_raw_meat', 'chunk_of_raw_fish']);
+/** Está por pudrirse cuando le queda menos de esta parte de lo que dura. */
+const POR_PUDRIRSE = 0.25;
+
+/** Si es carne cruda a la que le queda poco. Lee lo contado hasta la última revisión: los consejos no tocan la partida. */
+function carnePorPudrirse(item: Item): boolean {
+	if (!CARNES.has(item.id) || item.perecedero === undefined) return false;
+	const queda = item.perecedero - item.podredumbre;
+	return queda > 0 && queda <= item.perecedero * POR_PUDRIRSE;
 }
 
 function esDeNoche(momento: string | null): boolean {
@@ -194,6 +208,17 @@ export const CONSEJOS: readonly Consejo[] = [
 		disparador: {
 			condicion: (jugador) => [...itemsEquipados(jugador), ...(jugador.inventarioComp?.items ?? [])].some((item) => estadoDeDesgaste(item) !== 'entero'),
 		},
+	},
+	// Los dos, AGRU-4 de `specs/archivo/55-agricultura-y-conservacion.md`.
+	{
+		id: 'agua_sucia',
+		texto: 'Tip: Boil water in a pot by a fire before drinking it.',
+		disparador: alEvento('efectoAplicado', ({ actor, efecto }) => delJugador(actor) && efecto.id === IDS_EFECTOS.aguaSucia),
+	},
+	{
+		id: 'conservar_carne',
+		texto: 'Tip: Smoke, dry or salt meat to keep it for weeks.',
+		disparador: { condicion: (jugador) => (jugador.inventarioComp?.items ?? []).some(carnePorPudrirse) },
 	},
 ];
 

@@ -28,6 +28,8 @@ export const esquemaReceta = z.strictObject({
 	 * `specs/archivo/23-construccion-y-muebles.md`, COND-1).
 	 */
 	resultado: esquemaCantidadDeReceta,
+	/** Lo que devuelve además (items): el frasco vacío del agua que se usó (HRV-3 de `specs/archivo/55-agricultura-y-conservacion.md`). */
+	devuelve: z.array(esquemaCantidadDeReceta).min(1, { error: 'tiene que devolver al menos un item' }).optional(),
 	/**
 	 * Lo que gasta: cada componente es una lista de alternativas, y se usa la primera que alcanza con lo que hay cerca
 	 * (la antorcha: fibra o aceite).
@@ -39,6 +41,11 @@ export const esquemaReceta = z.strictObject({
 	encender: z.literal(true).optional(),
 	/** Features de las que tiene que haber una en el tile del actor o al lado (alternativas): el fuego para cocinar. */
 	cerca: z.array(esquemaId).min(1, { error: 'tiene que tener al menos una feature' }).optional(),
+	/**
+	 * Lo que se construye: los terrenos de la superficie donde va; bajo tierra, en cualquiera (el sótano de raíces, PUD-3 de
+	 * `specs/archivo/55-agricultura-y-conservacion.md`). Sin el campo, donde se pueda construir.
+	 */
+	terrenos: z.array(esquemaId).min(1, { error: 'tiene que tener al menos un terreno' }).optional(),
 	/** La skill de crafteo que practica y que la acelera. */
 	skill: esquemaId.optional(),
 	/** El nivel mínimo de la skill para hacerla (0 por defecto). */

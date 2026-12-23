@@ -193,9 +193,13 @@ export function curarPartes(actor: Entidad, milisegundos: number, durmiendo: boo
 	});
 }
 
-/** Cuánto baja el daño de la parte por milisegundo, sin contar si está tratada. */
+/**
+ * Cuánto baja el daño de la parte por milisegundo, sin contar si está tratada: más con los efectos que curan las partes (bien alimentado, COCI-3 de
+ * `specs/archivo/55-agricultura-y-conservacion.md`).
+ */
 function curacionPorMs(actor: Entidad, id: string, durmiendo: boolean): number {
-	return CURACION_DE_PARTES * resistenciaDeParte(actor, id) * (durmiendo ? MULTIPLICADOR_DURMIENDO : 1) / MS_POR_DIA;
+	const porEfectos = (actor.efectos ?? []).reduce((total, activo) => total * (RegistroDeEfectos.obtener(activo.id).curacionDePartes ?? 1), 1);
+	return CURACION_DE_PARTES * resistenciaDeParte(actor, id) * (durmiendo ? MULTIPLICADOR_DURMIENDO : 1) * porEfectos / MS_POR_DIA;
 }
 
 /** Los milisegundos que le quedan a la parte tratada (0 si no lo está). */

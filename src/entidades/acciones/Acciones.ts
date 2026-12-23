@@ -24,11 +24,13 @@ import Esperar from './Esperar';
 import GolpearPuerta from './GolpearPuerta';
 import Incendiar from './Incendiar';
 import Lanzar, { TiradasDeHechizo } from './Lanzar';
+import Llenar from './Llenar';
 import Morir from './Morir';
 import { comprarMontura, desmontar, engancharCarro, montar, soltarCarro } from './Montar';
 import Recargar from './Recargar';
 import Recoger from './Recoger';
 import Reparar from './Reparar';
+import Sembrar from './Sembrar';
 import Soltar from './Soltar';
 import Usar from './Usar';
 
@@ -67,10 +69,12 @@ export default {
 	golpearPuerta: (actor: Entidad, tile: Tile): boolean => GolpearPuerta(actor, tile),
 	incendiar: Incendiar,
 	lanzar: (actor: Entidad, como: ComoLanzar, tile?: Tile, tiradas?: TiradasDeHechizo): boolean => Lanzar(actor, como, tile, tiradas),
+	llenar: (actor: Entidad, frasco: Item | undefined, tile: Tile): boolean => Llenar(actor, frasco, tile),
 	montar: (actor: Entidad, tile: Tile): boolean => montar(actor, tile),
 	morir: Morir,
 	recargar: Recargar,
 	recoger: Recoger,
+	sembrar: (actor: Entidad, semilla: Item | undefined, tile: Tile): boolean => Sembrar(actor, semilla, tile),
 	soltar: Soltar,
 	soltarCarro: (actor: Entidad): boolean => soltarCarro(actor),
 	tomarLeccion: (alumno: Entidad, maestro: Entidad, skill: string): boolean => tomarLeccion(alumno, maestro, skill),

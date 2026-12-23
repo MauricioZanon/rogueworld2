@@ -40,6 +40,7 @@ import { DatosTrasfondo } from './esquemas/trasfondos';
 import { resolverHerencia } from './herencia';
 import type { ArchivoDeDatos } from './index';
 import { ranurasDeLosDatos } from './ranurasDeLosDatos';
+import { recoleccionesDe } from './recoleccionesDe';
 
 /**
  * Los tipos de datos, con el tipo de definición y el esquema de cada uno. Las definiciones de un tipo van en
@@ -144,6 +145,10 @@ export function cargarDefiniciones(archivos: ArchivoDeDatos[]): DefinicionesCarg
 	const { necesidades, errores: erroresDeNecesidades } = cargarNecesidades(archivos.filter(esDeNecesidades), efectos);
 	errores.push(...erroresDeFacciones, ...erroresDeEfectos, ...erroresDeSkills, ...erroresDeNecesidades);
 	const idsDeNecesidades = new Set(necesidades.map(({ id }) => id));
+	// Las necesidades nombran efectos y los efectos, necesidades (HRV-5 de `specs/archivo/55-agricultura-y-conservacion.md`).
+	efectos.forEach((efecto) => Object.keys(efecto.necesidades ?? {}).filter((id) => !idsDeNecesidades.has(id)).forEach((id) => {
+		errores.push(`${ rutaDelId(archivos.filter(esDeEfectos), efecto.id, TIPO_EFECTOS) }: ${ efecto.id }: necesidades.${ id }: no existe la necesidad: ${ id }`);
+	}));
 	// Los traits nombran razas y las razas, traits innatos: primero los traits sin sus razas, después las razas y al final
 	// las razas de los traits.
 	const esDeTraits = ({ ruta }: ArchivoDeDatos): boolean => tipoDeRuta(ruta) === TIPO_TRAITS;
@@ -281,7 +286,13 @@ export function cargarDefiniciones(archivos: ArchivoDeDatos[]): DefinicionesCarg
 	avisarEstadosInexistentes(definiciones);
 	return {
 		// La definición tiene los datos de `aiComp`: `EntidadFactory.crearEntidad` los convierte en un `AIComp`.
-		definiciones: definiciones.map((definicion) => ({ ...definicion, flags: new Set(definicion.flags ?? []) }) as unknown as Entidad),
+		// Y el primer recurso en `recoleccion` y todos en `recolecciones` (AGR-1 de `specs/archivo/55-agricultura-y-conservacion.md`).
+		definiciones: definiciones.map((definicion) => {
+			const recolecciones = recoleccionesDe(definicion);
+			return {
+				...definicion, flags: new Set(definicion.flags ?? []), ...(recolecciones.length ? { recoleccion: recolecciones[0], recolecciones } : {}),
+			} as unknown as Entidad;
+		}),
 		abstractas,
 		facciones,
 		efectos,
@@ -650,6 +661,14 @@ function referenciasInvalidas(ubicados: DatoUbicado[], validos: DefinicionUbicad
 				}
 			});
 		}
+		if (definicion.tipo === Tipo.ITEM) {
+			// HRV-3 y AGR-3 de `specs/archivo/55-agricultura-y-conservacion.md`: lo que deja al gastarlo y el brote que siembra.
+			validarReferencia(definicion, ruta, 'usoComp.deja', definicion.usoComp?.deja, Tipo.ITEM);
+			const brote = validarReferencia(definicion, ruta, 'semillaComp.cultivo', definicion.semillaComp?.cultivo, Tipo.FEATURE);
+			if (brote?.tipo === Tipo.FEATURE && !brote.crece) {
+				errores.push(`${ ruta }: ${ definicion.id }: semillaComp.cultivo: ${ brote.id } no es un cultivo (le falta crece)`);
+			}
+		}
 		if (definicion.tipo === Tipo.TERRENO || definicion.tipo === Tipo.FEATURE || definicion.tipo === Tipo.ITEM) {
 			errores.push(...recoleccionInvalida(definicion, ruta, validarReferencia));
 		}
@@ -664,6 +683,8 @@ function referenciasInvalidas(ubicados: DatoUbicado[], validos: DefinicionUbicad
 		if (definicion.tipo === Tipo.FEATURE) {
 			// RNR-1 de `specs/archivo/53-renovacion-del-mundo.md`: vuelve a crecer en otra feature.
 			validarReferencia(definicion, ruta, 'rebrota.a', definicion.rebrota?.a, Tipo.FEATURE);
+			// AGR-2 de `specs/archivo/55-agricultura-y-conservacion.md`: la etapa que sigue.
+			validarReferencia(definicion, ruta, 'crece.a', definicion.crece?.a, Tipo.FEATURE);
 		}
 		if (definicion.tipo === Tipo.FEATURE && definicion.cerradura) {
 			errores.push(...cerraduraDeContenedorInvalida(definicion, ruta, validarReferencia));
@@ -735,7 +756,11 @@ function barrerasInvalidas(terreno: DefinicionTerreno, ruta: string, validarRefe
  * (lo prohíbe el esquema: desaparece).
  */
 function recoleccionInvalida(definicion: DefinicionTerreno | DefinicionFeature | DefinicionItem, ruta: string, validarReferencia: ValidarReferencia): string[] {
-	const errores = transformacionInvalida(definicion, 'recoleccion', definicion.recoleccion, ruta, validarReferencia);
+	// Con una lista, el campo dice cuál (`recoleccion.1.queda`).
+	const enLista = Array.isArray(definicion.recoleccion);
+	const errores = recoleccionesDe(definicion).flatMap((recoleccion, i) => (
+		transformacionInvalida(definicion, enLista ? `recoleccion.${ i }` : 'recoleccion', recoleccion, ruta, validarReferencia)
+	));
 	// Lo que se desarma (COND-2 de `specs/archivo/23-construccion-y-muebles.md`) sigue las mismas reglas.
 	if (definicion.tipo !== Tipo.ITEM) {
 		errores.push(...transformacionInvalida(definicion, 'desarmar', definicion.desarmar, ruta, validarReferencia));

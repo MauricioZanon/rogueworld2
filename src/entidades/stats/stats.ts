@@ -14,6 +14,9 @@ export * from './tipos';
 /** Margen para los errores de redondeo al multiplicar decimales (12 × 1.15...). */
 const EPSILON = 1e-9;
 
+/** Los stats que se leen con un decimal. */
+const CON_DECIMAL: ReadonlySet<Stat> = new Set<Stat>(['recuperacionDeStamina']);
+
 /**
  * La única puerta de entrada a los stats: todo lo que usa un stat lo lee con `Stats.valor`, que suma los
  * modificadores de la instancia a la base (la de los datos, o la fórmula de un derivado). Funciona con cualquier
@@ -21,7 +24,7 @@ const EPSILON = 1e-9;
  */
 export const Stats = {
 
-	/** El valor efectivo: `(base + sumas) × multiplicadores`, redondeado hacia abajo y nunca menor que el mínimo. */
+	/** El valor efectivo: `(base + sumas) × multiplicadores`, redondeado hacia abajo (ver `redondear`) y nunca menor que el mínimo. */
 	valor(entidad: Entidad, stat: Stat): number {
 		return explicar(entidad, stat).valor;
 	},
@@ -66,11 +69,11 @@ function explicar(entidad: Entidad, stat: Stat): ExplicacionDeStat {
 	[...deLaRaza, ...otros].forEach((modificador) => {
 		partes.push({ tipo: modificador.tipo, valor: modificador.valor, nombre: modificador.nombre, fuente: modificador.fuente });
 	});
-	const calculado = Math.floor(aplicar(base, [...deLaRaza, ...otros]) + EPSILON);
+	const calculado = redondear(stat, aplicar(base, [...deLaRaza, ...otros]));
 	if (calculado < minimo) {
 		partes.push({ tipo: 'minimo', valor: minimo });
 	}
-	const natural = Math.floor(aplicar(base, deLaRaza) + EPSILON);
+	const natural = redondear(stat, aplicar(base, deLaRaza));
 	return { stat, valor: Math.max(minimo, calculado), base: Math.max(minimo, natural), partes };
 }
 
@@ -97,6 +100,15 @@ function sinElEscudoInutil(entidad: Entidad, stat: Stat, modificadores: Modifica
 	if (stat !== 'esquiva') return modificadores;
 	const fuentes = fuentesDelEscudoInutil(entidad, () => explicar(entidad, 'saludMaxima').valor);
 	return fuentes.length ? modificadores.filter(({ fuente }) => !fuentes.includes(fuente)) : modificadores;
+}
+
+/**
+ * Hacia abajo, al entero; los de `CON_DECIMAL`, al décimo (un +10 % sobre 3 no se notaría: COCI-3 de
+ * `specs/archivo/55-agricultura-y-conservacion.md`).
+ */
+function redondear(stat: Stat, valor: number): number {
+	const partes = CON_DECIMAL.has(stat) ? 10 : 1;
+	return Math.floor((valor * partes) + EPSILON) / partes;
 }
 
 /** `(base + sumas) × multiplicadores`, sin redondear. */

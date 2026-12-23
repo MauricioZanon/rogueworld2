@@ -420,7 +420,7 @@ describe('cuándo se construyen (LOCG-3)', () => {
 		}
 
 		test('la versión del guardado | 6 (la memoria por chunk, spec 52)', () => {
-			expect(VERSION_DEL_GUARDADO).toBe(6);
+			expect(VERSION_DEL_GUARDADO).toBe(7);
 		});
 
 		test('el guardado | tiene las regiones construidas', () => {

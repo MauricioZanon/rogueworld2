@@ -7,13 +7,14 @@ import { comoSeTrata } from '../../../entidades/efectos/tratamientos';
 import { sonEnemigosPorFaccion } from '../../../entidades/Facciones';
 import { DatosPeligro } from '../../../datos/esquemas/componentes';
 import { entradasDeLocaciones, LocacionesDeLaEntrada } from '../../../entidades/mapaDelMundo/conocimiento';
+import { recoleccionesDe } from '../../../entidades/recoleccion';
 import { cumpleCondicion, puedePisar } from '../../../entidades/transitabilidad';
 import { RegistroDeBiomas } from '../../../mapa/biomas/RegistroDeBiomas';
 import { RegistroDeLocaciones } from '../../../mapa/locaciones/RegistroDeLocaciones';
+import { describirConservacion, listaDeEstaciones } from './describirCultivo';
 import { describirDefinicionDeItem, describirModificador, textoDelHechizoQueEnsena } from './describirItem';
 import { velocidadDeLaEspecie } from './describirVelocidad';
 import { COLORES_CONSOLA } from './MensajeConsola';
-import { Estacion, NOMBRES_DE_ESTACIONES } from '../../../utils/tiempo/calendario';
 
 /**
  * Una entrada de la enciclopedia (ENCV-1 de `specs/archivo/25-ayuda-en-el-juego.md`): se arma con la definición, nunca con una instancia
@@ -119,12 +120,6 @@ function cuantas(cantidad: number): string {
  * Un terreno o una feature: si se pisa (y, si no, por qué: el `motivo` de su `paso`), lo que le pasa al lector si entra, qué
  * se recolecta, si arde, si guarda cosas y qué enseña.
  */
-/** `spring, summer and autumn`. */
-function listaDeEstaciones(estaciones: readonly Estacion[]): string {
-	const nombres = estaciones.map((estacion) => NOMBRES_DE_ESTACIONES[estacion]);
-	return nombres.length > 1 ? `${ nombres.slice(0, -1).join(', ') } and ${ nombres[nombres.length - 1] }` : nombres[0];
-}
-
 function describirLugar(lugar: Entidad, lector: Entidad | null): string[] {
 	const lineas: string[] = [];
 	const sePisa = !lugar.flags.has('INTRANSITABLE') || (!!lugar.paso && !!lector && puedePisar(lector, lugar));
@@ -136,23 +131,33 @@ function describirLugar(lugar: Entidad, lector: Entidad | null): string[] {
 		lineas.push(...peligrosDe(lugar).filter(({ salvo }) => !lector || !salvo?.some((condicion) => cumpleCondicion(lector, condicion)))
 			.map(({ aviso }) => aviso));
 	}
-	if (lugar.flags.has('AGUA')) lineas.push('You can drink from it.');
-	if (lugar.recoleccion) {
-		const { herramienta, da } = lugar.recoleccion;
+	lineas.push(...describirElAgua(lugar));
+	recoleccionesDe(lugar).forEach(({ herramienta, da, estaciones, superficie }) => {
 		const con = herramienta ? `with ${ CUALIDADES[herramienta.cualidad].herramienta }` : 'by hand';
 		const items = da.map(({ id }) => {
 			const { nombre, plural } = Definiciones.obtener(id).nombreComp;
 			return plural ?? nombre;
 		});
+		// Arar no da nada: deja la tierra labrada (AGR-1 de `specs/archivo/55-agricultura-y-conservacion.md`).
+		if (superficie && !items.length) {
+			lineas.push(`You can till it ${ con } to sow seeds, on the surface.`);
+			return;
+		}
 		lineas.push(items.length ? `Gather ${ con }: ${ items.join(', ') }.` : `Gather ${ con }.`);
 		// En qué estaciones da (RNU-1 de `specs/archivo/53-renovacion-del-mundo.md`).
-		if (lugar.recoleccion.estaciones) lineas.push(`In season: ${ listaDeEstaciones(lugar.recoleccion.estaciones) }.`);
-	}
+		if (estaciones) lineas.push(`In season: ${ listaDeEstaciones(estaciones) }.`);
+	});
 	// Una planta cosechada: en qué vuelve a crecer y cuándo (RNU-1).
 	if (lugar.rebrota) {
 		const { a, dias, estaciones } = lugar.rebrota;
 		const cuando = estaciones ? ` of ${ listaDeEstaciones(estaciones) }` : '';
 		lineas.push(`Grows back into a ${ Definiciones.obtener(a).nombreComp.nombre } in ${ dias } days${ cuando }.`);
+	}
+	// Un cultivo: en qué se convierte y cuándo (AGR-2 de `specs/archivo/55-agricultura-y-conservacion.md`).
+	if (lugar.crece) {
+		const { a, dias, estaciones } = lugar.crece;
+		const cuando = estaciones ? ` of ${ listaDeEstaciones(estaciones) }` : '';
+		lineas.push(`Grows into ${ Definiciones.obtener(a).nombreComp.nombre } in ${ dias } days${ cuando }. A frost kills it.`);
 	}
 	if (lugar.desarmar) lineas.push('You can take it apart.');
 	if (lugar.flags.has('QUEMA')) lineas.push('It burns whoever stands on it.');
@@ -160,12 +165,19 @@ function describirLugar(lugar: Entidad, lector: Entidad | null): string[] {
 	if (lugar.luzComp) lineas.push('It gives light.');
 	if (lugar.calor) lineas.push('It gives warmth.');
 	if (lugar.cama) lineas.push('A bed: you rest better sleeping on it.');
-	if (lugar.contenedor) lineas.push(`A container: holds up to ${ lugar.contenedor.capacidad } kg.`);
+	if (lugar.contenedor) lineas.push(`A container: holds up to ${ lugar.contenedor.capacidad } kg.`, ...describirConservacion(lugar.contenedor));
 	if (lugar.cerradura) lineas.push('Locked.');
 	if (lugar.santuario) {
 		lineas.push(`Meditate next to it to learn: ${ lugar.santuario.hechizos.map((id) => textoDelHechizoQueEnsena(id, lector)).join(', ') }.`);
 	}
 	return lineas;
+}
+
+/** Si se bebe (HRV-1 de `specs/archivo/55-agricultura-y-conservacion.md`) y si puede enfermar. */
+function describirElAgua(lugar: Entidad): string[] {
+	if (lugar.aguaSalada) return ['Salt water: you can\'t drink it.'];
+	if (lugar.aguaSucia) return ['You can drink from it, but it might make you sick.'];
+	return lugar.flags.has('AGUA') ? ['You can drink from it.'] : [];
 }
 
 function peligrosDe(lugar: Entidad): DatosPeligro[] {

@@ -114,6 +114,10 @@ export type ItemMostrado = {
 	lectura?: { motivo?: string };
 	/** Un pergamino de un hechizo (HEZI-5 de `specs/archivo/34-mana-y-hechizos.md`): por qué no se puede lanzar ahora, si no se puede. */
 	pergamino?: { motivo?: string };
+	/** Un frasco vacío (AGRU-3 de `specs/archivo/55-agricultura-y-conservacion.md`): por qué no se puede llenar ahora, si no se puede. */
+	llenar?: { motivo?: string };
+	/** Una semilla (AGRU-3): por qué no se puede sembrar ahora, si no se puede. */
+	sembrar?: { motivo?: string };
 	/** Se gasta (DUI-2 de `specs/archivo/54-desgaste-y-reparacion.md`): por qué no se puede reparar ahora, si no se puede. */
 	reparar?: { motivo?: string };
 	/** Un pergamino que se estudia para aprender su hechizo (APHI-3 de `specs/archivo/35-aprender-hechizos.md`): por qué no se puede ahora, si no se puede. */
@@ -216,6 +220,8 @@ export type VentanaAbierta =
 	| { tipo: 'entrarAlFuego'; accion: 'mover' | 'caminar'; posicion: PosicionLocal }
 	/** La confirmación de comer o beber algo podrido (HERI-6 de `specs/archivo/19-heridas-y-enfermedades.md`): el item en esa posición del inventario. */
 	| { tipo: 'comerPodrido'; indice: number }
+	/** La confirmación de beber agua que puede enfermar (AGRU-3 de `specs/archivo/55-agricultura-y-conservacion.md`): la del tile en esa posición. */
+	| { tipo: 'beberAguaSucia'; posicion: PosicionLocal }
 	/** En qué parte del cuerpo usar el item en esa posición del inventario (PCI-5 de `specs/archivo/50-partes-del-cuerpo.md`). */
 	| { tipo: 'elegirParte'; indice: number }
 	| ({ tipo: 'menuContextual' } & MenuContextual)

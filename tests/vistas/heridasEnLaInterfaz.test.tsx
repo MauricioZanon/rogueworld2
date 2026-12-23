@@ -62,7 +62,7 @@ function mensajes(): string[] {
 
 function panPodrido(): Item {
 	const pan = jugador.inventarioComp.items.find((item) => item.id === 'bread');
-	pan.vence = -1;
+	pan.podredumbre = pan.perecedero;
 	return pan;
 }
 
@@ -150,7 +150,7 @@ describe('la consola (HERI-3, HERI-4)', () => {
 describe('la comida podrida (HERI-5, HERI-6)', () => {
 
 	test('el nombre y la descripción | dicen que está podrida; la fresca, cuánto le falta', () => {
-		expect(describirItem(jugador.inventarioComp.items.find((item) => item.id === 'bread'))).toContain('It will go bad in about 5 days.');
+		expect(describirItem(jugador.inventarioComp.items.find((item) => item.id === 'bread'))).toContain('Fresh for about 10 days here. Keeps longer somewhere cold.');
 		const pan = panPodrido();
 
 		expect(pan.nombreConCantidad()).toBe('bread (rotten)');

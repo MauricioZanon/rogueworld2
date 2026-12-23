@@ -1,12 +1,14 @@
 import { distanciaEntre } from '../../mapa/Posicion';
 import { Eventos } from '../../utils/eventos/Eventos';
+import RNG from '../../utils/RNG/RNG';
+import { ContadorDeInstancias } from '../contadorDeInstancias';
 import { partesDe, partesQueTrata } from '../cuerpo';
 import { EnQueParte, Efectos } from '../efectos/Efectos';
 import { IDS_EFECTOS } from '../efectos/RegistroDeEfectos';
 import Entidad from '../Entidad';
-import { quitarDelInventario } from '../inventario';
+import { agregarAlInventario, quitarDelInventario } from '../inventario';
 import { Mana } from '../magia/mana';
-import type Item from '../Item';
+import Item from '../Item';
 import { Necesidades } from '../necesidades/Necesidades';
 import { Stats } from '../stats/stats';
 
@@ -25,6 +27,8 @@ export function motivoParaNoUsar(actor: Entidad, item: Item, objetivo: Entidad =
 	if (!uso) return 'It can\'t be used.';
 	if (!actor.inventarioComp?.items.includes(item)) return 'You aren\'t carrying it.';
 	if (objetivo !== actor && !estaAlLado(actor, objetivo)) return 'It\'s too far away.';
+	// PUD-2 de `specs/archivo/55-agricultura-y-conservacion.md`.
+	if (item.congelado) return 'It\'s frozen solid.';
 	const tratables = partesQueTrata(item, objetivo);
 	if (parte !== undefined && !tratables.some(({ id }) => id === parte)) {
 		const nombre = partesDe(objetivo).find(({ id }) => id === parte)?.nombre ?? parte;
@@ -45,7 +49,7 @@ export function motivoParaNoUsar(actor: Entidad, item: Item, objetivo: Entidad =
 		motivos.push(esElActor ? 'you\'re already at full health' : `the ${ nombreDe(objetivo) } is already at full health`);
 	}
 	if (quita.length) {
-		const efectos = quita.map((id) => Efectos.obtener(id).nombre).join(' or ');
+		const efectos = listaConO(quita.map((id) => Efectos.obtener(id).nombre));
 		motivos.push(esElActor ? `you aren't ${ efectos }` : `the ${ nombreDe(objetivo) } isn't ${ efectos }`);
 	}
 	if (uso.mana) {
@@ -53,7 +57,7 @@ export function motivoParaNoUsar(actor: Entidad, item: Item, objetivo: Entidad =
 	}
 	if (alivia.length) {
 		// El nombre del primer umbral de cada una: `hungry`, `thirsty`.
-		const estados = alivia.map((id) => Efectos.obtener(Necesidades.obtener(id).umbrales[0].efecto).nombre).join(' or ');
+		const estados = listaConO(alivia.map((id) => Efectos.obtener(Necesidades.obtener(id).umbrales[0].efecto).nombre));
 		motivos.push(esElActor ? `you aren't ${ estados }` : `the ${ nombreDe(objetivo) } isn't ${ estados }`);
 	}
 	return `It wouldn't do anything: ${ motivos.join(' and ') }.`;
@@ -101,6 +105,15 @@ export function consumir(actor: Entidad, item: Item, objetivo: Entidad = actor, 
 	(uso.efectos ?? []).filter((id) => parte !== undefined || !Efectos.obtener(id).porParte).forEach((id) => Efectos.aplicar(objetivo, id, { parte }));
 	// Lo podrido hace lo de siempre y además intoxica (POD-4 de `specs/archivo/19-heridas-y-enfermedades.md`).
 	if (podrido) Efectos.aplicar(objetivo, IDS_EFECTOS.intoxicacion);
+	// El agua sin hervir (HRV-3 de `specs/archivo/55-agricultura-y-conservacion.md`).
+	enfermarPorElAgua(objetivo, uso.aguaSucia ?? 0);
+	// Lo que queda al gastarlo: el frasco vacío (`EntidadFactory` acá sería un ciclo de imports).
+	if (uso.deja) agregarAlInventario(actor, new Item(uso.deja, ContadorDeInstancias.siguiente()));
+}
+
+/** Beber agua con esa chance de enfermar (HRV-2): la tira y, si sale, `stomach_sick`. El agua limpia no usa el `RNG`. */
+export function enfermarPorElAgua(actor: Entidad, chance: number): void {
+	if (chance > 0 && RNG.getRandom() < chance) Efectos.aplicar(actor, IDS_EFECTOS.aguaSucia);
 }
 
 /**
@@ -135,4 +148,9 @@ function estaAlLado(actor: Entidad, otro: Entidad): boolean {
 
 function nombreDe(actor: Entidad): string {
 	return actor.nombreComp?.nombre ?? actor.id;
+}
+
+/** `poisoned, sick or stomach-sick`. */
+function listaConO(nombres: readonly string[]): string {
+	return nombres.length > 1 ? `${ nombres.slice(0, -1).join(', ') } or ${ nombres[nombres.length - 1] }` : nombres[0];
 }

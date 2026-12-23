@@ -243,7 +243,7 @@ describe('el comercio (ALDI-3)', () => {
 		expect(monedasDe(jugador)).toBe(200 - precio);
 		expect(monedasDe(mercader)).toBe(antes + precio);
 		expect(useStore.getState().ventana?.tipo).toBe('comercio');
-		expect(mensajes()[0]).toMatch(new RegExp(`^You buy an? ${ item.nombreConCantidad() } for ${ precio } coins\\.$`));
+		expect(mensajes()[0]).toMatch(new RegExp(`^You buy (an? )?${ item.nombreConCantidad() } for ${ precio } coins\\.$`));
 	});
 
 	test('vender | pasa el item y las monedas', () => {

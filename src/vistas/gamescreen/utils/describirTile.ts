@@ -22,6 +22,7 @@ import { PosicionLocal } from '../../../mapa/Posicion';
 import { estacionEnQueVuelveACrecer, msHastaRebrotar } from '../../../mapa/rebrotes';
 import Tile from '../../../mapa/Tile';
 import { MS_POR_DIA_DE_JUEGO, NOMBRES_DE_ESTACIONES } from '../../../utils/tiempo/calendario';
+import { describirCultivo } from './describirCultivo';
 import { loQueLleva } from './describirEquipo';
 import { textoDelHechizoQueEnsena } from './describirItem';
 import { velocidadComparada } from './describirVelocidad';
@@ -70,7 +71,7 @@ export function describirTile(tile: Tile, vision: VisionComp, jugador?: Entidad)
 		if (tile.feature.santuario) {
 			lineas.push(`It teaches ${ tile.feature.santuario.hechizos.map((id) => textoDelHechizoQueEnsena(id, jugador ?? null)).join(', ') }.`);
 		}
-		lineas.push(...cuandoVuelveADar(tile));
+		lineas.push(...cuandoVuelveADar(tile), ...describirCultivo(tile));
 	}
 	// El terreno efectivo: el pasto nevado se describe como nieve (RNI-3 de `specs/archivo/53-renovacion-del-mundo.md`).
 	const terreno = tile.terrenoEfectivo;

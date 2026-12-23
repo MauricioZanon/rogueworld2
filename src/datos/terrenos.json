@@ -41,25 +41,39 @@
 			"propagacion": 0.015,
 			"alQuemarse": "dirt_floor"
 		},
-		"recoleccion": {
-			"accion": "Cut the grass",
-			"gerundio": "Cutting the grass",
-			"herramienta": {
-				"cualidad": "CORTAR",
-				"nivel": 1
-			},
-			"tiempo": 20,
-			"da": [
-				{
-					"id": "plant_fiber",
-					"cantidad": {
-						"min": 1,
-						"max": 2
+		"recoleccion": [
+			{
+				"accion": "Cut the grass",
+				"gerundio": "Cutting the grass",
+				"herramienta": {
+					"cualidad": "CORTAR",
+					"nivel": 1
+				},
+				"tiempo": 20,
+				"da": [
+					{
+						"id": "plant_fiber",
+						"cantidad": {
+							"min": 1,
+							"max": 2
+						}
 					}
-				}
-			],
-			"queda": "dirt_floor"
-		},
+				],
+				"queda": "dirt_floor"
+			},
+			{
+				"accion": "Till the soil",
+				"gerundio": "Tilling the soil",
+				"herramienta": {
+					"cualidad": "CAVAR",
+					"nivel": 1
+				},
+				"tiempo": 300,
+				"da": [],
+				"queda": "tilled_soil",
+				"superficie": true
+			}
+		],
 		"enInvierno": "snow"
 	},
 	{
@@ -73,6 +87,33 @@
 			"colorSimbolo": "#7b6248",
 			"colorFondo": "#45362aff"
 		},
+		"enInvierno": "snow",
+		"recoleccion": {
+			"accion": "Till the soil",
+			"gerundio": "Tilling the soil",
+			"herramienta": {
+				"cualidad": "CAVAR",
+				"nivel": 1
+			},
+			"tiempo": 300,
+			"da": [],
+			"queda": "tilled_soil",
+			"superficie": true
+		}
+	},
+	{
+		"id": "tilled_soil",
+		"copiaDe": "floor",
+		"nombreComp": {
+			"nombre": "tilled soil"
+		},
+		"descripcion": "Loose, turned earth, ready for seeds.",
+		"renderComp": {
+			"simbolo": "¦",
+			"colorSimbolo": "#a98455",
+			"colorFondo": "#33231aff"
+		},
+		"costoMovimiento": 1.2,
 		"enInvierno": "snow"
 	},
 	{
@@ -738,7 +779,7 @@
 		"nombreComp": {
 			"nombre": "shallow water"
 		},
-		"descripcion": "Water up to your knees. You can drink from it.",
+		"descripcion": "Water up to your knees. You can drink from it, but it's not clean.",
 		"renderComp": {
 			"simbolo": "~",
 			"colorSimbolo": "#7cc0e8",
@@ -752,7 +793,8 @@
 			"efecto": "wet",
 			"aviso": "You'll get wet."
 		},
-		"alHelarse": "ice"
+		"alHelarse": "ice",
+		"aguaSucia": 0.1
 	},
 	{
 		"id": "deep_water",
@@ -803,7 +845,30 @@
 				"aviso": "You'll get soaked."
 			}
 		],
-		"alHelarse": "ice"
+		"alHelarse": "ice",
+		"aguaSucia": 0.1
+	},
+	{
+		"id": "salt_water",
+		"tipo": "TERRENO",
+		"nombreComp": {
+			"nombre": "salt water"
+		},
+		"descripcion": "The edge of the sea. Too salty to drink.",
+		"renderComp": {
+			"simbolo": "~",
+			"colorSimbolo": "#8fd0d8",
+			"colorFondo": "#1d5f6eff"
+		},
+		"flags": [
+			"AGUA"
+		],
+		"costoMovimiento": 2,
+		"peligro": {
+			"efecto": "wet",
+			"aviso": "You'll get wet."
+		},
+		"aguaSalada": true
 	},
 	{
 		"id": "flooded_passage",
@@ -844,7 +909,8 @@
 				}
 			],
 			"aviso": "There's no air down there: you'll have to hold your breath."
-		}
+		},
+		"aguaSucia": 0.1
 	},
 	{
 		"id": "ice",
@@ -888,7 +954,8 @@
 			"colorSimbolo": "#806a46",
 			"colorFondo": "#3b2f20ff"
 		},
-		"costoMovimiento": 2
+		"costoMovimiento": 2,
+		"aguaSucia": 0.4
 	},
 	{
 		"id": "cursed_mire",
@@ -943,7 +1010,19 @@
 			"propagacion": 0.02,
 			"alQuemarse": "dirt_floor"
 		},
-		"enInvierno": "snow"
+		"enInvierno": "snow",
+		"recoleccion": {
+			"accion": "Till the soil",
+			"gerundio": "Tilling the soil",
+			"herramienta": {
+				"cualidad": "CAVAR",
+				"nivel": 1
+			},
+			"tiempo": 300,
+			"da": [],
+			"queda": "tilled_soil",
+			"superficie": true
+		}
 	},
 	{
 		"id": "pine_tree",

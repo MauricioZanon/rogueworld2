@@ -3,6 +3,7 @@ import { contenedorDe } from '../../../entidades/contenedores';
 import { estaRoto, textoDeRoto } from '../../../entidades/durabilidad';
 import { itemEn } from '../../../entidades/equipo';
 import { parteDe } from '../../../entidades/cuerpo';
+import Definiciones from '../../../entidades/Definiciones';
 import Entidad from '../../../entidades/Entidad';
 import type Item from '../../../entidades/Item';
 import Mapa from '../../../mapa/Mapa';
@@ -21,7 +22,7 @@ const VERBOS_EN_TERCERA_PERSONA: Record<VerboDeUso, string> = { comer: 'eats', b
  * (EQI-5) y lo que come, bebe o usa, con la vida que recupera, redondeada (USOI-5). De los demás actores, solo lo que usan
  * y si el jugador los ve (IAI-1 de `specs/archivo/14-ia-ampliada.md`): `The goblin drinks a healing potion.`, `The goblin shaman uses a
  * healing herb on the goblin.`
- * También lo que se le gasta, se le rompe y repara (DUI-4 de `specs/archivo/54-desgaste-y-reparacion.md`), y que ataca con el arma rota (DUG-3).
+ * También cuando llena un frasco o siembra. Y lo que se le gasta, se le rompe y repara (DUI-4 de `specs/archivo/54-desgaste-y-reparacion.md`), y que ataca con el arma rota (DUG-3).
  * Devuelve la función que deja de escuchar (pensada para el `useEffect` de la pantalla de juego).
  */
 export function escucharItems(): () => void {
@@ -76,7 +77,18 @@ export function escucharItems(): () => void {
 		const arma = itemEn(atacante, 'manoPrincipal');
 		if (tipo === 'cuerpoACuerpo' && estaRoto(arma)) avisarSiEsElJugador(atacante, textoDeRoto(arma), nombreResaltado(arma));
 	});
+	// AGRU-3 de `specs/archivo/55-agricultura-y-conservacion.md`: `You fill the flask: flask of unboiled water.`
+	const dejarDeEscucharLlenar = Eventos.suscribir('llenar', ({ actor, id, enElSuelo }) => {
+		const { nombre } = Definiciones.obtener(id).nombreComp;
+		const suelo = enElSuelo ? ' You can\'t carry it: it\'s on the ground.' : '';
+		avisarSiEsElJugador(actor, `You fill the flask: ${ nombre }.${ suelo }`, [resalteDeItem(nombre)]);
+	});
+	const dejarDeEscucharSembrar = Eventos.suscribir('sembrar', ({ actor, item }) => {
+		avisarSiEsElJugador(actor, `You sow: ${ item.nombreConCantidad(1) }.`, [resalteDeItem(item.nombreConCantidad(1))]);
+	});
 	return () => {
+		dejarDeEscucharLlenar();
+		dejarDeEscucharSembrar();
 		dejarDeEscucharGastado();
 		dejarDeEscucharRoto();
 		dejarDeEscucharReparado();
@@ -100,7 +112,7 @@ function avisarSiEsElJugador(actor: Entidad, texto: string, resaltes: (Resalte |
 
 /** Lo que usa otro actor: `The goblin eats a berry.` o, en otro, `The goblin shaman uses a healing herb on the goblin.` */
 function textoDeUsoAjeno(actor: Entidad, item: Item, verbo: VerboDeUso, objetivo?: Entidad): string {
-	const que = conArticulo(item.nombreConCantidad(1));
+	const que = item.nombreComp.incontable ? item.nombreConCantidad(1) : conArticulo(item.nombreConCantidad(1));
 	if (!objetivo) return `The ${ actor.nombreComp.nombre } ${ VERBOS_EN_TERCERA_PERSONA[verbo] } ${ que }.`;
 	const enQuien = objetivo === useStore.getState().player ? 'you' : `the ${ objetivo.nombreComp.nombre }`;
 	return `The ${ actor.nombreComp.nombre } uses ${ que } on ${ enQuien }.`;

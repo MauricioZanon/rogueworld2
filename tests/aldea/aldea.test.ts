@@ -109,7 +109,7 @@ describe('la fábrica (ALD-2)', () => {
 
 	test.each(SEMILLAS)('semilla %s | el pozo en el centro de una plaza de tierra, con el brasero cerca', (semilla) => {
 		const fabrica = aldea(semilla);
-		expect(fabrica.pozo.terreno.flags.has('AGUA')).toBe(true);
+		expect(fabrica.pozo.feature?.flags.has('AGUA')).toBe(true);
 		expect(relativa(fabrica.pozo.posicion)).toEqual({ dx: 0, dy: 0 });
 		const plaza = Mapa.obtenerTile(obtenerLocal({ ...obtenerGlobal(CENTRO), x: obtenerGlobal(CENTRO).x + 4 }));
 		expect(plaza.terreno.id).toBe('dirt_floor');

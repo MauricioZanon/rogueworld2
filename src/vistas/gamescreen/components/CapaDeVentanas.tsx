@@ -24,7 +24,7 @@ import VentanaPersonaje from './VentanaPersonaje';
 import VentanaRecogerParte from './VentanaRecogerParte';
 import { Partida } from '../../../utils/partida/Partida';
 import { MensajeConsola } from '../utils/MensajeConsola';
-import { atacarConfirmado, entrarAlFuego, preguntaParaEntrar } from '../controllers/accionesDelJugador';
+import { PREGUNTA_AGUA_SUCIA, atacarConfirmado, beberAguaSucia, entrarAlFuego, preguntaParaEntrar } from '../controllers/accionesDelJugador';
 import { preguntaComerPodrido, usarItem } from '../controllers/controlInventario';
 
 const PREGUNTA_ABANDONAR = 'Save the game and go back to the menu?';
@@ -95,6 +95,16 @@ export default function CapaDeVentanas(): React.JSX.Element | null {
 					alResponder={ (si) => {
 						useStore.getState().setVentana(null);
 						if (si) entrarAlFuego(ventana.accion, ventana.posicion);
+					} }
+				/>
+			);
+		case 'beberAguaSucia':
+			return (
+				<DialogoDeConfirmacion
+					pregunta={ PREGUNTA_AGUA_SUCIA }
+					alResponder={ (si) => {
+						useStore.getState().setVentana(null);
+						if (si) beberAguaSucia(ventana.posicion);
 					} }
 				/>
 			);

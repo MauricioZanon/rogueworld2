@@ -68,7 +68,7 @@ describe('Precios (COMR-1)', () => {
 	test('sin valor o podrido | no vale nada', () => {
 		const piedra = EntidadFactory.crearItem('stone');
 		const pan = EntidadFactory.crearItem('bread');
-		pan.vence = -1;
+		pan.podredumbre = pan.perecedero;
 
 		expect(valorDe(piedra)).toBe(0);
 		expect(pan.podrido).toBe(true);
@@ -168,7 +168,7 @@ describe('Lo que no se puede (COMR-2, COMR-3)', () => {
 		const monedas = darAlJugador('coin', 3);
 		const piedra = darAlJugador('stone');
 		const pan = darAlJugador('bread');
-		pan.vence = -1;
+		pan.podredumbre = pan.perecedero;
 
 		expect(motivoParaNoVender(jugador, mercader, monedas)).toBe('Coins are what you pay with.');
 		expect(motivoParaNoVender(jugador, mercader, piedra)).toBe('The merchant isn\'t interested in that.');

@@ -136,6 +136,24 @@
 				"type": "number",
 				"exclusiveMinimum": 0,
 				"maximum": 100
+			},
+			"necesidades": {
+				"type": "object",
+				"propertyNames": {
+					"type": "string"
+				},
+				"additionalProperties": {
+					"type": "number",
+					"exclusiveMinimum": 0
+				}
+			},
+			"descanso": {
+				"type": "number",
+				"exclusiveMinimum": 0
+			},
+			"curacionDePartes": {
+				"type": "number",
+				"exclusiveMinimum": 0
 			}
 		},
 		"required": [

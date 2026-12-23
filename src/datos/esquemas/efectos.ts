@@ -52,6 +52,15 @@ export const esquemaEfecto = z.strictObject({
 	dolor: z.number().positive().max(100).optional(),
 	/** Cuánto dolor deja de sentir mientras dura (DLR-1 de la misma spec). Los de varios efectos se suman. */
 	calmante: z.number().positive().max(100).optional(),
+	/**
+	 * Por cuánto multiplica lo que crece cada necesidad, por id (HRV-5 de `specs/archivo/55-agricultura-y-conservacion.md`): enfermo del
+	 * estómago, el hambre y la sed, 1,5. Los ids se validan al cargar.
+	 */
+	necesidades: z.record(z.string(), z.number().positive()).optional(),
+	/** Por cuánto multiplica lo que se descansa durmiendo (HRV-5): menos de 1, se duerme mal. */
+	descanso: z.number().positive().optional(),
+	/** Por cuánto multiplica lo que se curan solas las partes del cuerpo (COCI-3 de la misma spec): bien alimentado, 1,1. */
+	curacionDePartes: z.number().positive().optional(),
 }).refine((efecto) => !efecto.inutiliza || !!efecto.porParte, {
 	error: 'inutiliza pide porParte: lo que se inutiliza es una parte',
 	path: ['inutiliza'],

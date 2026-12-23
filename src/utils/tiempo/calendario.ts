@@ -134,6 +134,11 @@ export function diaDeJuego(transcurrido = Tiempo.obtenerTranscurrido()): number 
 	return Math.floor((transcurrido + (HORA_INICIAL * MS_POR_HORA)) / MS_POR_DIA);
 }
 
+/** El momento en que termina el día de juego (la medianoche siguiente): para lo que se cuenta día por día. */
+export function finDelDiaDeJuego(transcurrido = Tiempo.obtenerTranscurrido()): number {
+	return ((diaDeJuego(transcurrido) + 1) * MS_POR_DIA) - (HORA_INICIAL * MS_POR_HORA);
+}
+
 /** Las horas de juego desde el principio, con decimales: para mover los frentes del tiempo. */
 export function horasTranscurridas(transcurrido = Tiempo.obtenerTranscurrido()): number {
 	return transcurrido / MS_POR_HORA;

@@ -1,4 +1,4 @@
-import { IdAccion, accionesPosibles, buscarAccion } from '../../../entidades/acciones/accionesPosibles';
+import { IdAccion, IdAccionBase, accionBase, accionesPosibles, buscarAccion } from '../../../entidades/acciones/accionesPosibles';
 import { Actividades } from '../../../entidades/actividades/Actividades';
 import { DURACIONES_DE_DESCANSO } from '../../../entidades/actividades/descansar';
 import { contenedorDe } from '../../../entidades/contenedores';
@@ -104,13 +104,13 @@ export function motivosDelMenuDeAcciones(): MotivosDelMenuDeAcciones {
  * Las acciones que dependen del lugar (MENL-1 de `specs/archivo/mejoras-de-interfaz.md`): las que el menú de acciones muestra
  * primero, en el grupo `Here`, si se pueden hacer en el tile del jugador o en uno de al lado.
  */
-export const ACCIONES_DEL_LUGAR: ReadonlySet<IdAccion> = new Set<IdAccion>([
+export const ACCIONES_DEL_LUGAR: ReadonlySet<IdAccionBase> = new Set<IdAccionBase>([
 	'recoger', 'abrirContenedor', 'subir', 'bajar', 'beber', 'recolectar', 'abrir', 'cerrar', 'abrirConLlave', 'cerrarConLlave', 'destrabar',
-	'forzarCerradura', 'forzarConPalanca', 'accionar', 'meditar', 'hablar',
+	'forzarCerradura', 'forzarConPalanca', 'accionar', 'meditar', 'hablar', 'llenar', 'sembrar',
 ]);
 
 /** Las que, con el mismo texto, aparecen una sola vez (el agua de un río, los árboles de un bosque): la del tile más cercano. */
-const UNA_SOLA_VEZ: ReadonlySet<IdAccion> = new Set<IdAccion>(['beber', 'recolectar']);
+const UNA_SOLA_VEZ: ReadonlySet<IdAccionBase> = new Set<IdAccionBase>(['beber', 'recolectar', 'llenar', 'sembrar']);
 
 /** Los comandos del menú que hacen una acción del lugar: si la acción está en `Here`, el comando no se repite (MENL-2). */
 const COMANDOS_DEL_LUGAR: Partial<Record<IdComando, readonly IdAccion[]>> = {
@@ -144,8 +144,8 @@ export function accionesDelLugar(jugador: Entidad): AccionDelLugar[] {
 	for (const { tile, direccion } of lugares) {
 		if (!visibles?.has(tile)) continue;
 		for (const { id, texto, motivo, aviso } of accionesPosibles(jugador, tile)) {
-			if (motivo || aviso || !ACCIONES_DEL_LUGAR.has(id)) continue;
-			if (UNA_SOLA_VEZ.has(id)) {
+			if (motivo || aviso || !ACCIONES_DEL_LUGAR.has(accionBase(id))) continue;
+			if (UNA_SOLA_VEZ.has(accionBase(id))) {
 				if (vistas.has(`${ id }:${ texto }`)) continue;
 				vistas.add(`${ id }:${ texto }`);
 			}

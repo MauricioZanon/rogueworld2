@@ -41,6 +41,28 @@
 				],
 				"additionalProperties": false
 			},
+			"devuelve": {
+				"minItems": 1,
+				"type": "array",
+				"items": {
+					"type": "object",
+					"properties": {
+						"id": {
+							"type": "string",
+							"pattern": "^[a-z][a-z0-9_]*$"
+						},
+						"cantidad": {
+							"type": "integer",
+							"minimum": 1,
+							"maximum": 9007199254740991
+						}
+					},
+					"required": [
+						"id"
+					],
+					"additionalProperties": false
+				}
+			},
 			"componentes": {
 				"minItems": 1,
 				"type": "array",
@@ -80,7 +102,8 @@
 								"CAVAR",
 								"GANZUA",
 								"HACER_PALANCA",
-								"MARTILLAR"
+								"MARTILLAR",
+								"HERVIR"
 							]
 						},
 						"nivel": {
@@ -100,6 +123,14 @@
 				"const": true
 			},
 			"cerca": {
+				"minItems": 1,
+				"type": "array",
+				"items": {
+					"type": "string",
+					"pattern": "^[a-z][a-z0-9_]*$"
+				}
+			},
+			"terrenos": {
 				"minItems": 1,
 				"type": "array",
 				"items": {

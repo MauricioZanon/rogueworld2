@@ -1,6 +1,7 @@
 import Entidad from './Entidad';
 import { CARGA_MAXIMA, MARGEN_DE_PESO, NivelDeEncumbrance, nivelPorCarga, pesoCargado } from './encumbrance';
 import type Item from './Item';
+import { lugarDelActor, ubicar } from './perecedero';
 import { Stats } from './stats/stats';
 
 export { pesoCargado };
@@ -45,6 +46,8 @@ export function cantidadQuePuedeCargar(actor: Entidad, item: Item, carga = carga
  */
 export function agregarAlInventario(actor: Entidad, item: Item): Item {
 	const items = actor.inventarioComp.items;
+	// Desde ahora se pudre donde esté el actor (PUD-1 de `specs/archivo/55-agricultura-y-conservacion.md`).
+	ubicar(item, lugarDelActor(actor));
 	const igual = items.find((otro) => otro.apilaCon(item));
 	if (igual) {
 		igual.juntar(item);
@@ -65,6 +68,7 @@ export function quitarDelInventario(actor: Entidad, item: Item, cantidad = item.
 	const parte = item.separar(cantidad);
 	if (parte === item) {
 		items.splice(indice, 1);
+		ubicar(item, null);
 	}
 	return parte;
 }

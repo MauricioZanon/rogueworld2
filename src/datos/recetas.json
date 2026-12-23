@@ -134,6 +134,395 @@
 		"tiempo": 120
 	},
 	{
+		"id": "piece_of_roasted_fish",
+		"categoria": "comida",
+		"resultado": {
+			"id": "piece_of_roasted_fish"
+		},
+		"componentes": [
+			[
+				{
+					"id": "chunk_of_raw_fish"
+				}
+			]
+		],
+		"cerca": [
+			"campfire",
+			"brazier",
+			"fire",
+			"furnace"
+		],
+		"skill": "cooking",
+		"verbo": "cook",
+		"tiempo": 120
+	},
+	{
+		"id": "roasted_turnip",
+		"categoria": "comida",
+		"resultado": {
+			"id": "roasted_turnip"
+		},
+		"componentes": [
+			[
+				{
+					"id": "turnip"
+				}
+			]
+		],
+		"cerca": [
+			"campfire",
+			"brazier",
+			"fire",
+			"furnace"
+		],
+		"skill": "cooking",
+		"verbo": "roast",
+		"tiempo": 180
+	},
+	{
+		"id": "boil_water",
+		"categoria": "comida",
+		"resultado": {
+			"id": "flask_of_water"
+		},
+		"componentes": [
+			[
+				{
+					"id": "flask_of_unboiled_water"
+				}
+			]
+		],
+		"herramientas": [
+			{
+				"cualidad": "HERVIR"
+			}
+		],
+		"cerca": [
+			"campfire",
+			"brazier",
+			"fire",
+			"furnace"
+		],
+		"skill": "cooking",
+		"verbo": "boil",
+		"tiempo": 300
+	},
+	{
+		"id": "flour",
+		"categoria": "comida",
+		"resultado": {
+			"id": "flour"
+		},
+		"componentes": [
+			[
+				{
+					"id": "wheat",
+					"cantidad": 2
+				}
+			]
+		],
+		"cerca": [
+			"quern"
+		],
+		"skill": "cooking",
+		"verbo": "grind",
+		"tiempo": 600
+	},
+	{
+		"id": "porridge",
+		"categoria": "comida",
+		"resultado": {
+			"id": "porridge"
+		},
+		"componentes": [
+			[
+				{
+					"id": "flour"
+				}
+			],
+			[
+				{
+					"id": "flask_of_unboiled_water"
+				},
+				{
+					"id": "flask_of_water"
+				}
+			]
+		],
+		"devuelve": [
+			{
+				"id": "empty_flask"
+			}
+		],
+		"herramientas": [
+			{
+				"cualidad": "HERVIR"
+			}
+		],
+		"cerca": [
+			"campfire",
+			"brazier",
+			"fire",
+			"furnace"
+		],
+		"skill": "cooking",
+		"verbo": "cook",
+		"tiempo": 600
+	},
+	{
+		"id": "bread",
+		"categoria": "comida",
+		"resultado": {
+			"id": "bread"
+		},
+		"componentes": [
+			[
+				{
+					"id": "flour"
+				}
+			],
+			[
+				{
+					"id": "flask_of_water"
+				}
+			]
+		],
+		"devuelve": [
+			{
+				"id": "empty_flask"
+			}
+		],
+		"cerca": [
+			"furnace"
+		],
+		"skill": "cooking",
+		"nivel": 1,
+		"conPractica": 1,
+		"verbo": "bake",
+		"tiempo": 3600
+	},
+	{
+		"id": "onion_soup",
+		"categoria": "comida",
+		"resultado": {
+			"id": "onion_soup"
+		},
+		"componentes": [
+			[
+				{
+					"id": "onion",
+					"cantidad": 2
+				}
+			],
+			[
+				{
+					"id": "flask_of_unboiled_water"
+				},
+				{
+					"id": "flask_of_water"
+				}
+			]
+		],
+		"devuelve": [
+			{
+				"id": "empty_flask"
+			}
+		],
+		"herramientas": [
+			{
+				"cualidad": "HERVIR"
+			}
+		],
+		"cerca": [
+			"campfire",
+			"brazier",
+			"fire",
+			"furnace"
+		],
+		"skill": "cooking",
+		"nivel": 1,
+		"conPractica": 1,
+		"verbo": "cook",
+		"tiempo": 900
+	},
+	{
+		"id": "stew",
+		"categoria": "comida",
+		"resultado": {
+			"id": "stew",
+			"cantidad": 3
+		},
+		"componentes": [
+			[
+				{
+					"id": "chunk_of_raw_meat"
+				},
+				{
+					"id": "chunk_of_raw_fish"
+				},
+				{
+					"id": "piece_of_salted_meat"
+				},
+				{
+					"id": "piece_of_dried_meat"
+				}
+			],
+			[
+				{
+					"id": "turnip"
+				},
+				{
+					"id": "onion"
+				}
+			],
+			[
+				{
+					"id": "flask_of_unboiled_water"
+				},
+				{
+					"id": "flask_of_water"
+				}
+			]
+		],
+		"devuelve": [
+			{
+				"id": "empty_flask"
+			}
+		],
+		"herramientas": [
+			{
+				"cualidad": "HERVIR"
+			}
+		],
+		"cerca": [
+			"campfire",
+			"brazier",
+			"fire",
+			"furnace"
+		],
+		"skill": "cooking",
+		"nivel": 2,
+		"conPractica": 2,
+		"verbo": "cook",
+		"tiempo": 1800
+	},
+	{
+		"id": "piece_of_smoked_meat",
+		"categoria": "comida",
+		"resultado": {
+			"id": "piece_of_smoked_meat"
+		},
+		"componentes": [
+			[
+				{
+					"id": "chunk_of_raw_meat"
+				}
+			],
+			[
+				{
+					"id": "log",
+					"cantidad": 2
+				}
+			]
+		],
+		"cerca": [
+			"smoking_rack"
+		],
+		"skill": "cooking",
+		"verbo": "smoke",
+		"tiempo": 14400
+	},
+	{
+		"id": "piece_of_smoked_fish",
+		"categoria": "comida",
+		"resultado": {
+			"id": "piece_of_smoked_fish"
+		},
+		"componentes": [
+			[
+				{
+					"id": "chunk_of_raw_fish"
+				}
+			],
+			[
+				{
+					"id": "log",
+					"cantidad": 2
+				}
+			]
+		],
+		"cerca": [
+			"smoking_rack"
+		],
+		"skill": "cooking",
+		"verbo": "smoke",
+		"tiempo": 14400
+	},
+	{
+		"id": "piece_of_dried_meat",
+		"categoria": "comida",
+		"resultado": {
+			"id": "piece_of_dried_meat"
+		},
+		"componentes": [
+			[
+				{
+					"id": "chunk_of_raw_meat"
+				}
+			]
+		],
+		"cerca": [
+			"drying_rack"
+		],
+		"skill": "cooking",
+		"verbo": "dry",
+		"tiempo": 43200
+	},
+	{
+		"id": "handful_of_dried_berries",
+		"categoria": "comida",
+		"resultado": {
+			"id": "handful_of_dried_berries"
+		},
+		"componentes": [
+			[
+				{
+					"id": "berry",
+					"cantidad": 10
+				}
+			]
+		],
+		"cerca": [
+			"drying_rack"
+		],
+		"skill": "cooking",
+		"verbo": "dry",
+		"tiempo": 43200
+	},
+	{
+		"id": "piece_of_salted_meat",
+		"categoria": "comida",
+		"resultado": {
+			"id": "piece_of_salted_meat"
+		},
+		"componentes": [
+			[
+				{
+					"id": "chunk_of_raw_meat"
+				}
+			],
+			[
+				{
+					"id": "salt",
+					"cantidad": 2
+				}
+			]
+		],
+		"skill": "cooking",
+		"verbo": "salt",
+		"tiempo": 1800
+	},
+	{
 		"id": "bandage",
 		"categoria": "medicina",
 		"resultado": {
@@ -673,6 +1062,140 @@
 		"tiempo": 2400
 	},
 	{
+		"id": "pantry",
+		"categoria": "muebles",
+		"resultado": {
+			"id": "pantry"
+		},
+		"componentes": [
+			[
+				{
+					"id": "log",
+					"cantidad": 5
+				}
+			]
+		],
+		"herramientas": [
+			{
+				"cualidad": "MARTILLAR"
+			}
+		],
+		"skill": "woodworking",
+		"tiempo": 3000
+	},
+	{
+		"id": "root_cellar",
+		"categoria": "muebles",
+		"resultado": {
+			"id": "root_cellar"
+		},
+		"terrenos": [
+			"dirt_floor",
+			"tilled_soil"
+		],
+		"componentes": [
+			[
+				{
+					"id": "stone",
+					"cantidad": 10
+				}
+			],
+			[
+				{
+					"id": "log",
+					"cantidad": 2
+				}
+			]
+		],
+		"herramientas": [
+			{
+				"cualidad": "CAVAR"
+			}
+		],
+		"tiempo": 5400
+	},
+	{
+		"id": "quern",
+		"categoria": "muebles",
+		"resultado": {
+			"id": "quern"
+		},
+		"componentes": [
+			[
+				{
+					"id": "stone",
+					"cantidad": 6
+				}
+			]
+		],
+		"herramientas": [
+			{
+				"cualidad": "MARTILLAR"
+			}
+		],
+		"tiempo": 1800
+	},
+	{
+		"id": "smoking_rack",
+		"categoria": "muebles",
+		"resultado": {
+			"id": "smoking_rack"
+		},
+		"componentes": [
+			[
+				{
+					"id": "log",
+					"cantidad": 4
+				}
+			],
+			[
+				{
+					"id": "stone",
+					"cantidad": 4
+				}
+			]
+		],
+		"herramientas": [
+			{
+				"cualidad": "MARTILLAR"
+			}
+		],
+		"skill": "woodworking",
+		"nivel": 1,
+		"conPractica": 1,
+		"tiempo": 2400
+	},
+	{
+		"id": "drying_rack",
+		"categoria": "muebles",
+		"resultado": {
+			"id": "drying_rack"
+		},
+		"componentes": [
+			[
+				{
+					"id": "branch",
+					"cantidad": 8
+				}
+			],
+			[
+				{
+					"id": "plant_fiber",
+					"cantidad": 6
+				}
+			]
+		],
+		"herramientas": [
+			{
+				"cualidad": "CORTAR"
+			}
+		],
+		"skill": "woodworking",
+		"nivel": 1,
+		"conPractica": 1,
+		"tiempo": 1800
+	},
+	{
 		"id": "wooden_cart",
 		"categoria": "muebles",
 		"resultado": {
@@ -830,6 +1353,33 @@
 			[
 				{
 					"id": "branch"
+				}
+			]
+		],
+		"herramientas": [
+			{
+				"cualidad": "MARTILLAR"
+			}
+		],
+		"cerca": [
+			"anvil"
+		],
+		"skill": "smithing",
+		"nivel": 1,
+		"conPractica": 1,
+		"verbo": "forge",
+		"tiempo": 900
+	},
+	{
+		"id": "cooking_pot",
+		"categoria": "herramientas",
+		"resultado": {
+			"id": "cooking_pot"
+		},
+		"componentes": [
+			[
+				{
+					"id": "iron_ingot"
 				}
 			]
 		],

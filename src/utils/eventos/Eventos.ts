@@ -124,6 +124,13 @@ export type EventosDeJuego = {
 	 */
 	recolectar: { actor: Entidad; tile: Tile; recoleccion: DatosRecoleccion; obtenidos: Item[]; enElSuelo: Item[] };
 	/**
+	 * Un actor llenó un frasco en el agua del tile (HRV-3 de `specs/archivo/55-agricultura-y-conservacion.md`): `id` es el del frasco lleno, que
+	 * quedó en el suelo si no le entraba.
+	 */
+	llenar: { actor: Entidad; id: string; tile: Tile; enElSuelo: boolean };
+	/** Un actor sembró en el tile (AGR-3 de la misma spec): `item` es la semilla que gastó. */
+	sembrar: { actor: Entidad; item: Item; tile: Tile };
+	/**
 	 * Un actor terminó una receta (spec `specs/archivo/21-recetas-y-crafteo.md`, CRA-7): `obtenidos` es lo que fue a su inventario y
 	 * `enElSuelo`, lo que no le entró; si la receta se construye (una feature o un terreno), `tile` es donde quedó.
 	 */

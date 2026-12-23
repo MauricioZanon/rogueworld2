@@ -1,6 +1,7 @@
 import Entidad from '../entidades/Entidad';
 import { puedePisar } from '../entidades/transitabilidad';
 import type Item from '../entidades/Item';
+import { LugarDeItem, revisar, revisarAlrededor, ubicar } from '../entidades/perecedero';
 import { Tipo } from '../entidades/Tipos';
 import { atenuarSimbolo, mezclarColores, VARIACION_MAXIMA_FONDO } from '../utils/colores/colores';
 import RNG from '../utils/RNG/RNG';
@@ -53,9 +54,9 @@ export default class Tile {
 	private _chunk: Chunk | null = null;
 
 	/**
-	 * Cuándo cambió la feature a una que vuelve a crecer (`rebrota`), en ms de juego (RNR-2 de
-	 * `specs/archivo/53-renovacion-del-mundo.md`): lo pone el setter de `feature`, y se guarda con el chunk. Sin una feature que
-	 * rebrota, `undefined`.
+	 * Cuándo cambió la feature a una que vuelve a crecer (`rebrota`) o a la etapa de un cultivo (`crece`), en ms de juego (RNR-2 de
+	 * `specs/archivo/53-renovacion-del-mundo.md`): lo pone el setter de `feature`, y se guarda con el chunk. Sin una de esas,
+	 * `undefined`.
 	 */
 	public cambioEn?: number;
 
@@ -161,6 +162,7 @@ export default class Tile {
 
 	public set feature(feature: Entidad) {
 		const anterior = this._feature;
+		this.contarLoQueSePudrio(anterior, feature);
 		if (!feature) {
 			this._feature = null;
 		} else if (feature.tipo === Tipo.FEATURE) {
@@ -171,8 +173,8 @@ export default class Tile {
 		}
 		// Una fogata, un fuego: se registran como fuentes de luz (LUZ-2 de `specs/archivo/16-luz-y-fuego.md`).
 		FuentesDeLuz.alCambiarFeature(this, anterior, this._feature);
-		// Un arbusto cosechado cuenta los días desde ahora para volver a dar (RNR-2).
-		if (this._feature?.rebrota) {
+		// Un arbusto cosechado cuenta los días desde ahora para volver a dar (RNR-2); un cultivo, para pasar de etapa.
+		if (this._feature?.rebrota || this._feature?.crece) {
 			this.cambioEn = Tiempo.obtenerTranscurrido();
 			if (this._chunk) RegistroDeRebrotes.agregar(this);
 		} else if (this.cambioEn !== undefined) {
@@ -181,6 +183,18 @@ export default class Tile {
 		}
 		this._chunk?.marcarModificado();
 		this.actualizarGraficos();
+	}
+
+	/** Dónde se pudren sus items: acá, y adentro del contenedor si lo hay (la despensa conserva: PUD-3). */
+	private readonly lugarDeLosItems = (): LugarDeItem => ({ posicion: this.posicion, conservacion: this._feature?.contenedor?.conservacion });
+
+	/** Antes de cambiar la feature: lo que se pudrió hasta ahora fue con la de antes (en otro contenedor, sin el calor de la fogata). */
+	private contarLoQueSePudrio(anterior: Entidad | null, nueva: Entidad | null): void {
+		if (!anterior?.calor !== !nueva?.calor) {
+			revisarAlrededor(this.posicion);
+		} else if (anterior?.contenedor || nueva?.contenedor) {
+			this._items.forEach((item) => revisar(item));
+		}
 	}
 
 	/** Los items del tile, de abajo hacia arriba. Para cambiarlos, `agregarItem` y `quitarItem`. */
@@ -211,6 +225,8 @@ export default class Tile {
 	 * su id) y esa pila pasa arriba: lo último que se dejó es lo que se ve. Devuelve el item en que quedó.
 	 */
 	public agregarItem(item: Item): Item {
+		// Desde ahora se pudre acá (PUD-1 de `specs/archivo/55-agricultura-y-conservacion.md`).
+		ubicar(item, this.lugarDeLosItems);
 		const igual = this._items.find((otro) => otro.apilaCon(item));
 		let arriba = item;
 		if (igual) {
@@ -234,6 +250,7 @@ export default class Tile {
 		const parte = item.separar(cantidad);
 		if (parte === item) {
 			this._items.splice(indice, 1);
+			ubicar(item, null);
 		}
 		this._chunk?.marcarModificado();
 		this.actualizarGraficos();

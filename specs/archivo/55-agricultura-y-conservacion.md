@@ -13,12 +13,12 @@ Formato y flujo como en `archivo/mejoras-tecnicas.md`: requisitos con identifica
 
 | # | Especificación | Estado | Depende de |
 |---|---|---|---|
-| 1 | Pudrirse según la temperatura | Pendiente | — |
-| 2 | Agua hervida | Pendiente | — |
-| 3 | Agricultura | Pendiente | — |
-| 4 | Cocina | Pendiente | 2, 3 |
-| 5 | Conservación | Pendiente | 1 |
-| 6 | Interfaz | Pendiente | 1 a 5 |
+| 1 | Pudrirse según la temperatura | Hecha | — |
+| 2 | Agua hervida | Hecha | — |
+| 3 | Agricultura | Hecha | — |
+| 4 | Cocina | Hecha | 2, 3 |
+| 5 | Conservación | Hecha | 1 |
+| 6 | Interfaz | Hecha | 1 a 5 |
 
 Depende de la renovación del mundo (53): los cultivos crecen con el mismo mecanismo por fecha que las plantas que vuelven a dar.
 
@@ -63,6 +63,16 @@ Depende de la renovación del mundo (53): los cultivos crecen con el mismo mecan
   - **La sal** sale de los depósitos de sal (`salt_deposit`, una feature de la costa y de las minas, que no vuelve) o se compra.
 - **El azar**: beber agua sucia y llenar un frasco usan el `RNG`; lo demás es por fecha y temperatura, sin azar (la cosecha da cantidades con el `RNG`, como toda recolección).
 - **Guardar y cargar conserva** la podredumbre de cada item, los cultivos (son features con `cambioEn`) y los frascos. **Cambia `VERSION_DEL_GUARDADO`**: `vence` pasa a `podredumbre` y `revisadoEn`, y las partidas viejas se convierten al cargar (lo que faltaba para `vence`, a podredumbre).
+
+### Cambios al implementarla
+
+- **La temperatura media del día** es `mediaDelDia` (`mapa/invierno.ts`), la misma del terreno de invierno.
+- **La helada** cuenta todos los días, también los de las estaciones en que el cultivo no crece: el invierno mata lo que no maduró.
+- **Las recetas devuelven el frasco vacío** del agua que usan (`devuelve`), y el agua sin hervir sirve para lo que se cocina en la olla.
+- **El pescado** pasa a ser un item propio (`chunk_of_raw_fish`, y asado).
+- **HRV-2**: la tirada es con el primer trago, no al terminar: si bajó la sed, hubo riesgo, aunque se interrumpa.
+- **AGRU-3**: la confirmación del agua se pide siempre, no solo la primera vez.
+- **`well_fed` sigue durando 2 minutos**: el +10 % de curación de las partes casi no se nota.
 
 ### Por qué este orden
 

@@ -5,6 +5,7 @@ import { conoceReceta } from '../../../entidades/crafteo/conocimiento';
 import { loQueHaceLaReceta } from '../../../entidades/crafteo/crafteo';
 import { RegistroDeRecetas } from '../../../entidades/crafteo/RegistroDeRecetas';
 import { CUALIDADES, Cualidad } from '../../../entidades/cualidades';
+import { conArticulo } from '../../../entidades/herramientas';
 import Definiciones from '../../../entidades/Definiciones';
 import { partesQueCubre } from '../../../entidades/cuerpo';
 import type Entidad from '../../../entidades/Entidad';
@@ -22,6 +23,7 @@ import { duracionLegible } from './describirActividad';
 import { describirDurabilidad } from './describirDesgaste';
 import { describirHechizo, nombreDeLaEscuela } from './describirHechizo';
 import { nombresDePartes } from './describirCuerpo';
+import { describirSemilla } from './describirCultivo';
 import { tiempoRestante } from './describirEfecto';
 import { RANURAS_EN_FRASE, textoDelRango } from './describirEquipo';
 import { NOMBRES_DE_STATS } from './describirStat';
@@ -56,6 +58,9 @@ function lineasDelItem(item: Entidad, lector: Entidad | null, instancia?: Item):
 	const lineas: string[] = [];
 	if (item.usoComp) {
 		lineas.push(...describirUso(item.usoComp));
+	}
+	if (item.semillaComp) {
+		lineas.push(describirSemilla(item));
 	}
 	if (item.lecturaComp) {
 		lineas.push(...describirLectura(item, lector));
@@ -120,6 +125,7 @@ function lineasDelItem(item: Entidad, lector: Entidad | null, instancia?: Item):
 		lineas.push(describirCualidades(item.cualidades));
 	}
 	if (!instancia) {
+		if (item.perecedero !== undefined) lineas.push(`Perishable: keeps about ${ textoDeDias(item.perecedero * MS_POR_SEGUNDO) }, longer somewhere cold.`);
 		if (item.durabilidad !== undefined) lineas.push(`Durability ${ item.durabilidad }.`);
 		lineas.push(`Weighs ${ redondear(item.peso ?? 0) } kg.`);
 		return lineas;
@@ -256,19 +262,30 @@ function describirUso(uso: DatosUso): string[] {
 	if (uso.tiempo !== undefined) {
 		lineas.push(`Takes ${ tiempoRestante(uso.tiempo * MS_POR_SEGUNDO) } to ${ uso.verbo === 'beber' ? 'drink' : 'eat' }.`);
 	}
+	// HRV-3 de `specs/archivo/55-agricultura-y-conservacion.md`.
+	if (uso.aguaSucia) lineas.push('It might make you sick: boil it first.');
+	if (uso.deja) lineas.push(`Leaves ${ conArticulo(Definiciones.obtener(uso.deja).nombreComp.nombre) }.`);
 	return lineas;
 }
 
 /**
- * Cuánto le falta para pudrirse (HERI-5 de `specs/archivo/19-heridas-y-enfermedades.md`): `It will go bad in about 3 days.`, `It's rotten:
- * eating it will make you sick.`; nada si no es perecedero.
+ * Cuánto le falta para pudrirse al ritmo de ahora, donde está (HERI-5 de `specs/archivo/19-heridas-y-enfermedades.md`, AGRU-1 de
+ * `specs/archivo/55-agricultura-y-conservacion.md`): `Fresh for about 3 days here. Keeps longer somewhere cold.`, `Frozen: it won't spoil, but it
+ * has to thaw before you can eat it.`, `It's rotten: eating it will make you sick.`; nada si no es perecedero.
  */
 function describirFrescura(item: Item): string | undefined {
 	const restante = item.restanteParaPudrirse;
 	if (restante === undefined) return undefined;
 	if (item.podrido) return 'It\'s rotten: eating it will make you sick.';
-	const dias = Math.round(restante / MS_POR_DIA);
-	return `It will go bad in about ${ dias >= 2 ? `${ dias } days` : tiempoRestante(restante) }.`;
+	if (item.congelado) return 'Frozen: it won\'t spoil, but it has to thaw before you can use it.';
+	if (restante === Infinity) return 'It won\'t spoil here.';
+	return `Fresh for about ${ textoDeDias(restante) } here. Keeps longer somewhere cold.`;
+}
+
+/** `3 days` o, si es menos de dos días, `20 h`. */
+function textoDeDias(milisegundos: number): string {
+	const dias = Math.round(milisegundos / MS_POR_DIA);
+	return dias >= 2 ? `${ dias } days` : tiempoRestante(milisegundos);
 }
 
 /** `Esquiva -1.`, `Fuerza +2.`, `Velocidad ×1.5.` */

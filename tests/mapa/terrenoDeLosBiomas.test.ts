@@ -75,10 +75,10 @@ describe('el terreno de cada bioma (BIOT-1)', () => {
 		expect(pantano.features.get('reeds')).toBeGreaterThan(0);
 	});
 
-	test('la costa | arena y agua poco profunda', () => {
+	test('la costa | arena y agua salada', () => {
 		const costa = porBioma.get('shore');
 		expect(fraccion(costa, 'sand')).toBeGreaterThan(0.3);
-		expect(fraccion(costa, 'shallow_water')).toBeGreaterThan(0.1);
+		expect(fraccion(costa, 'salt_water')).toBeGreaterThan(0.1);
 	});
 
 	test('cada terreno y cada feature de un tile | es una capa o un recurso de su bioma', () => {

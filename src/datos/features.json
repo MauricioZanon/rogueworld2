@@ -880,6 +880,511 @@
 		}
 	},
 	{
+		"id": "pantry",
+		"tipo": "FEATURE",
+		"nombreComp": {
+			"nombre": "pantry"
+		},
+		"descripcion": "A cool, dry cupboard for food. What is inside keeps twice as long.",
+		"renderComp": {
+			"simbolo": "≡",
+			"colorSimbolo": "#d8c28a"
+		},
+		"contenedor": {
+			"capacidad": 40,
+			"conservacion": 0.5
+		},
+		"desarmar": {
+			"herramienta": {
+				"cualidad": "MARTILLAR",
+				"nivel": 1
+			},
+			"tiempo": 180,
+			"da": [
+				{
+					"id": "log",
+					"cantidad": 2
+				}
+			]
+		}
+	},
+	{
+		"id": "root_cellar",
+		"tipo": "FEATURE",
+		"nombreComp": {
+			"nombre": "root cellar"
+		},
+		"descripcion": "A lined pit under a trapdoor. What is inside keeps four times as long.",
+		"renderComp": {
+			"simbolo": "≡",
+			"colorSimbolo": "#8a7a5a"
+		},
+		"contenedor": {
+			"capacidad": 80,
+			"conservacion": 0.25
+		},
+		"desarmar": {
+			"herramienta": {
+				"cualidad": "MARTILLAR",
+				"nivel": 1
+			},
+			"tiempo": 600,
+			"da": [
+				{
+					"id": "stone",
+					"cantidad": 5
+				},
+				{
+					"id": "log",
+					"cantidad": 1
+				}
+			]
+		}
+	},
+	{
+		"id": "well",
+		"tipo": "FEATURE",
+		"nombreComp": {
+			"nombre": "well"
+		},
+		"descripcion": "A stone well with a bucket. The water is cold and clean.",
+		"renderComp": {
+			"simbolo": "Θ",
+			"colorSimbolo": "#7cc0e8"
+		},
+		"flags": [
+			"AGUA"
+		]
+	},
+	{
+		"id": "quern",
+		"tipo": "FEATURE",
+		"nombreComp": {
+			"nombre": "quern"
+		},
+		"descripcion": "Two round stones for grinding grain by hand.",
+		"renderComp": {
+			"simbolo": "Φ",
+			"colorSimbolo": "#a8a39a"
+		},
+		"desarmar": {
+			"herramienta": {
+				"cualidad": "MARTILLAR",
+				"nivel": 1
+			},
+			"tiempo": 180,
+			"da": [
+				{
+					"id": "stone",
+					"cantidad": 4
+				}
+			]
+		}
+	},
+	{
+		"id": "smoking_rack",
+		"tipo": "FEATURE",
+		"nombreComp": {
+			"nombre": "smoking rack"
+		},
+		"descripcion": "A covered rack over a smoldering fire pit. Smoked meat keeps for weeks.",
+		"renderComp": {
+			"simbolo": "π",
+			"colorSimbolo": "#8a7a70"
+		},
+		"desarmar": {
+			"herramienta": {
+				"cualidad": "MARTILLAR",
+				"nivel": 1
+			},
+			"tiempo": 180,
+			"da": [
+				{
+					"id": "log",
+					"cantidad": 2
+				}
+			]
+		}
+	},
+	{
+		"id": "drying_rack",
+		"tipo": "FEATURE",
+		"nombreComp": {
+			"nombre": "drying rack"
+		},
+		"descripcion": "A wooden frame for drying meat and fruit in the open air.",
+		"renderComp": {
+			"simbolo": "π",
+			"colorSimbolo": "#c9a878"
+		},
+		"desarmar": {
+			"herramienta": {
+				"cualidad": "MARTILLAR",
+				"nivel": 1
+			},
+			"tiempo": 120,
+			"da": [
+				{
+					"id": "branch",
+					"cantidad": 4
+				}
+			]
+		}
+	},
+	{
+		"id": "salt_deposit",
+		"tipo": "FEATURE",
+		"nombreComp": {
+			"nombre": "salt deposit"
+		},
+		"descripcion": "A crust of white salt. Dig it out to preserve meat.",
+		"renderComp": {
+			"simbolo": "•",
+			"colorSimbolo": "#f2f2ea"
+		},
+		"recoleccion": {
+			"accion": "Dig out the salt",
+			"gerundio": "Digging out salt",
+			"herramienta": {
+				"cualidad": "CAVAR",
+				"nivel": 1
+			},
+			"tiempo": 120,
+			"da": [
+				{
+					"id": "salt",
+					"cantidad": {
+						"min": 4,
+						"max": 8
+					}
+				}
+			]
+		}
+	},
+	{
+		"id": "wild_onion",
+		"tipo": "FEATURE",
+		"nombreComp": {
+			"nombre": "wild onion"
+		},
+		"descripcion": "A clump of wild onions, with their seed heads.",
+		"renderComp": {
+			"simbolo": "ψ",
+			"colorSimbolo": "#c9b8e0"
+		},
+		"recoleccion": {
+			"accion": "Pull up the wild onions",
+			"gerundio": "Pulling up wild onions",
+			"tiempo": 20,
+			"da": [
+				{
+					"id": "onion",
+					"cantidad": {
+						"min": 1,
+						"max": 3
+					}
+				},
+				{
+					"id": "onion_seed",
+					"cantidad": {
+						"min": 1,
+						"max": 2
+					}
+				}
+			],
+			"queda": "dug_wild_onion",
+			"estaciones": [
+				"primavera",
+				"verano",
+				"otono"
+			]
+		}
+	},
+	{
+		"id": "dug_wild_onion",
+		"tipo": "FEATURE",
+		"nombreComp": {
+			"nombre": "dug wild onion"
+		},
+		"descripcion": "Turned earth where wild onions grew. A few bulbs are left.",
+		"renderComp": {
+			"simbolo": "ψ",
+			"colorSimbolo": "#8f8a6a"
+		},
+		"rebrota": {
+			"a": "wild_onion",
+			"dias": 12,
+			"estaciones": [
+				"primavera",
+				"verano",
+				"otono"
+			]
+		}
+	},
+	{
+		"id": "wheat_sprouts",
+		"tipo": "FEATURE",
+		"nombreComp": {
+			"nombre": "wheat sprouts"
+		},
+		"descripcion": "Thin green blades of wheat, just out of the ground.",
+		"renderComp": {
+			"simbolo": "υ",
+			"colorSimbolo": "#7fb04a"
+		},
+		"crece": {
+			"a": "young_wheat",
+			"dias": 10,
+			"estaciones": [
+				"primavera",
+				"verano"
+			]
+		}
+	},
+	{
+		"id": "young_wheat",
+		"tipo": "FEATURE",
+		"nombreComp": {
+			"nombre": "young wheat"
+		},
+		"descripcion": "Knee-high wheat, still green.",
+		"renderComp": {
+			"simbolo": "ψ",
+			"colorSimbolo": "#5f9a3c"
+		},
+		"crece": {
+			"a": "tall_wheat",
+			"dias": 10,
+			"estaciones": [
+				"primavera",
+				"verano"
+			]
+		}
+	},
+	{
+		"id": "tall_wheat",
+		"tipo": "FEATURE",
+		"nombreComp": {
+			"nombre": "tall wheat"
+		},
+		"descripcion": "Tall wheat, turning yellow. Not ripe yet.",
+		"renderComp": {
+			"simbolo": "|",
+			"colorSimbolo": "#b0b04a"
+		},
+		"crece": {
+			"a": "ripe_wheat",
+			"dias": 10,
+			"estaciones": [
+				"primavera",
+				"verano"
+			]
+		}
+	},
+	{
+		"id": "ripe_wheat",
+		"tipo": "FEATURE",
+		"nombreComp": {
+			"nombre": "ripe wheat"
+		},
+		"descripcion": "Golden wheat, ready to harvest.",
+		"renderComp": {
+			"simbolo": "|",
+			"colorSimbolo": "#f0c84a"
+		},
+		"recoleccion": {
+			"accion": "Harvest the wheat",
+			"gerundio": "Harvesting wheat",
+			"tiempo": 60,
+			"da": [
+				{
+					"id": "wheat",
+					"cantidad": {
+						"min": 4,
+						"max": 8
+					}
+				},
+				{
+					"id": "wheat_seed",
+					"cantidad": {
+						"min": 1,
+						"max": 3
+					}
+				}
+			]
+		}
+	},
+	{
+		"id": "turnip_sprouts",
+		"tipo": "FEATURE",
+		"nombreComp": {
+			"nombre": "turnip sprouts"
+		},
+		"descripcion": "Small round leaves of turnip.",
+		"renderComp": {
+			"simbolo": "υ",
+			"colorSimbolo": "#7fb04a"
+		},
+		"crece": {
+			"a": "young_turnips",
+			"dias": 10,
+			"estaciones": [
+				"primavera",
+				"verano",
+				"otono"
+			],
+			"helada": -3
+		}
+	},
+	{
+		"id": "young_turnips",
+		"tipo": "FEATURE",
+		"nombreComp": {
+			"nombre": "young turnips"
+		},
+		"descripcion": "Leafy turnips, still small. They stand a light frost.",
+		"renderComp": {
+			"simbolo": "ψ",
+			"colorSimbolo": "#5f9a3c"
+		},
+		"crece": {
+			"a": "ripe_turnips",
+			"dias": 10,
+			"estaciones": [
+				"primavera",
+				"verano",
+				"otono"
+			],
+			"helada": -3
+		}
+	},
+	{
+		"id": "ripe_turnips",
+		"tipo": "FEATURE",
+		"nombreComp": {
+			"nombre": "ripe turnips"
+		},
+		"descripcion": "Turnips, ready to harvest.",
+		"renderComp": {
+			"simbolo": "ψ",
+			"colorSimbolo": "#d8a0c8"
+		},
+		"recoleccion": {
+			"accion": "Harvest the turnips",
+			"gerundio": "Harvesting turnips",
+			"tiempo": 60,
+			"da": [
+				{
+					"id": "turnip",
+					"cantidad": {
+						"min": 2,
+						"max": 4
+					}
+				},
+				{
+					"id": "turnip_seed",
+					"cantidad": {
+						"min": 1,
+						"max": 2
+					}
+				}
+			]
+		}
+	},
+	{
+		"id": "onion_sprouts",
+		"tipo": "FEATURE",
+		"nombreComp": {
+			"nombre": "onion sprouts"
+		},
+		"descripcion": "Thin shoots of onion.",
+		"renderComp": {
+			"simbolo": "υ",
+			"colorSimbolo": "#7fb04a"
+		},
+		"crece": {
+			"a": "young_onions",
+			"dias": 12,
+			"estaciones": [
+				"primavera",
+				"verano",
+				"otono"
+			]
+		}
+	},
+	{
+		"id": "young_onions",
+		"tipo": "FEATURE",
+		"nombreComp": {
+			"nombre": "young onions"
+		},
+		"descripcion": "Onions with long green leaves, still small.",
+		"renderComp": {
+			"simbolo": "ψ",
+			"colorSimbolo": "#5f9a3c"
+		},
+		"crece": {
+			"a": "ripe_onions",
+			"dias": 13,
+			"estaciones": [
+				"primavera",
+				"verano",
+				"otono"
+			]
+		}
+	},
+	{
+		"id": "ripe_onions",
+		"tipo": "FEATURE",
+		"nombreComp": {
+			"nombre": "ripe onions"
+		},
+		"descripcion": "Onions, ready to harvest.",
+		"renderComp": {
+			"simbolo": "ψ",
+			"colorSimbolo": "#e0b070"
+		},
+		"recoleccion": {
+			"accion": "Harvest the onions",
+			"gerundio": "Harvesting onions",
+			"tiempo": 60,
+			"da": [
+				{
+					"id": "onion",
+					"cantidad": {
+						"min": 3,
+						"max": 6
+					}
+				},
+				{
+					"id": "onion_seed",
+					"cantidad": {
+						"min": 1,
+						"max": 2
+					}
+				}
+			]
+		}
+	},
+	{
+		"id": "dead_crop",
+		"tipo": "FEATURE",
+		"nombreComp": {
+			"nombre": "dead crop"
+		},
+		"descripcion": "What the frost left of a crop. Clear it to sow again.",
+		"renderComp": {
+			"simbolo": "¤",
+			"colorSimbolo": "#7a6a50"
+		},
+		"recoleccion": {
+			"accion": "Clear the dead crop",
+			"gerundio": "Clearing the dead crop",
+			"tiempo": 30,
+			"da": []
+		}
+	},
+	{
 		"id": "wooden_cart",
 		"tipo": "FEATURE",
 		"nombreComp": {

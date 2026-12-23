@@ -2,8 +2,8 @@ import { IDS_CUALIDADES } from '../../entidades/cualidades';
 import { Tipo } from '../../entidades/Tipos';
 import { FLAGS } from '../../types/types';
 import {
-	esquemaArma, esquemaArmadura, esquemaArrojadizo, esquemaCalor, esquemaCama, esquemaCerradura, esquemaCombate, esquemaComercio, esquemaContenedor, esquemaCualidades, esquemaDesarmar, esquemaIA, esquemaInflamable, esquemaInventario, esquemaLuzFeature, esquemaMontura,
-	esquemaLectura, esquemaLuzItem, esquemaMaestro, esquemaPergamino, esquemaMecanismo, esquemaMovimiento, esquemaNombre, esquemaPaso, esquemaPeligros, esquemaRebrota, esquemaRecoleccion, esquemaRender, esquemaRomper, esquemaSantuario, esquemaStats, esquemaTranca, esquemaUso,
+	esquemaArma, esquemaArmadura, esquemaArrojadizo, esquemaCalor, esquemaCama, esquemaCerradura, esquemaCombate, esquemaComercio, esquemaContenedor, esquemaCrece, esquemaCualidades, esquemaDesarmar, esquemaIA, esquemaInflamable, esquemaInventario, esquemaLuzFeature, esquemaMontura,
+	esquemaLectura, esquemaLuzItem, esquemaMaestro, esquemaPergamino, esquemaMecanismo, esquemaMovimiento, esquemaNombre, esquemaPaso, esquemaPeligros, esquemaRebrota, esquemaRecoleccion, esquemaRecolecciones, esquemaRender, esquemaRomper, esquemaSantuario, esquemaSemilla, esquemaStats, esquemaTranca, esquemaUso,
 	esquemaVision
 } from './componentes';
 import { z } from './zod';
@@ -91,8 +91,18 @@ export const esquemaTerreno = z.strictObject({
 	costoMovimiento: z.number().min(1).optional(),
 	/** Arde: cuánto, cómo se propaga y en qué queda (ver `entidades/fuego/Fuego.ts`). Sin el campo, no arde. */
 	inflamable: esquemaInflamable.optional(),
-	/** Un recurso: se tala, se corta, se mina (ver `entidades/recoleccion.ts`). Sin `queda`, queda en su `pisoEquivalente`. */
-	recoleccion: esquemaRecoleccion.optional(),
+	/**
+	 * Un recurso: se tala, se corta, se mina (ver `entidades/recoleccion.ts`). Sin `queda`, queda en su `pisoEquivalente`. Una lista, si
+	 * tiene varios (el pasto se corta y se ara). Al cargar, la definición tiene el primero en `recoleccion` y todos en `recolecciones`.
+	 */
+	recoleccion: esquemaRecolecciones.optional(),
+	/**
+	 * Se bebe, y es la chance (de 0 a 1) de que enferme (HRV-1 de `specs/archivo/55-agricultura-y-conservacion.md`): el lago, 0,1; el barro,
+	 * 0,4. El agua sin el campo es limpia.
+	 */
+	aguaSucia: z.number().positive().max(1).optional(),
+	/** El agua del mar (HRV-1): no se bebe ni llena un frasco. */
+	aguaSalada: z.literal(true).optional(),
 	/** Cerrada con llave (spec `specs/archivo/20-cerraduras-y-barreras.md`, BARD-1): se abre con su llave o se fuerza. */
 	cerradura: esquemaCerradura.optional(),
 	/** Una puerta cerrada que se cierra con llave: el id del terreno con `cerradura` en que se convierte. */
@@ -115,6 +125,9 @@ export const esquemaTerreno = z.strictObject({
 	/** El terreno con que se ve y se comporta con la media del día bajo `UMBRAL_DE_HIELO` (RNI-1): el agua, el hielo. */
 	alHelarse: esquemaId.optional(),
 }).superRefine((terreno, contexto) => {
+	if (terreno.aguaSalada && terreno.aguaSucia !== undefined) {
+		contexto.addIssue({ code: 'custom', path: ['aguaSucia'], message: 'el agua salada no se bebe: no puede tener aguaSucia' });
+	}
 	if (terreno.paso && !terreno.flags?.includes('INTRANSITABLE')) {
 		contexto.addIssue({ code: 'custom', path: ['paso'], message: 'solo un terreno INTRANSITABLE puede tener paso' });
 	}
@@ -135,8 +148,8 @@ export const esquemaFeature = z.strictObject({
 	tipo: z.literal(Tipo.FEATURE),
 	/** Da luz, siempre (ver `utils/luz/Luz.ts`). */
 	luzComp: esquemaLuzFeature.optional(),
-	/** Un recurso: se junta (ver `entidades/recoleccion.ts`). Sin `queda`, la feature desaparece al recolectarla. */
-	recoleccion: esquemaRecoleccion.optional(),
+	/** Un recurso (o varios, como en un terreno): se junta (ver `entidades/recoleccion.ts`). Sin `queda`, la feature desaparece al recolectarla. */
+	recoleccion: esquemaRecolecciones.optional(),
 	/** Un mecanismo (la palanca, spec `specs/archivo/20-cerraduras-y-barreras.md`, BARD-3): al accionarlo cambia los terrenos de alrededor. */
 	mecanismo: esquemaMecanismo.optional(),
 	/** Se desarma (spec `specs/archivo/23-construccion-y-muebles.md`, COND-2). Sin `queda`, desaparece. */
@@ -155,7 +168,12 @@ export const esquemaFeature = z.strictObject({
 	carro: z.literal(true).optional(),
 	/** Vuelve a crecer (spec `specs/archivo/53-renovacion-del-mundo.md`, RNR-1): un arbusto cosechado, en qué feature, en cuántos días y en qué estaciones. */
 	rebrota: esquemaRebrota.optional(),
+	/** La etapa de un cultivo que todavía crece (AGR-2 de `specs/archivo/55-agricultura-y-conservacion.md`): en qué se convierte y qué lo mata. */
+	crece: esquemaCrece.optional(),
 }).superRefine((feature, contexto) => {
+	if (feature.rebrota && feature.crece) {
+		contexto.addIssue({ code: 'custom', path: ['crece'], message: 'una feature rebrota o crece, no las dos: cada una cuenta los días desde que apareció' });
+	}
 	if (feature.cerradura && !feature.contenedor) {
 		contexto.addIssue({ code: 'custom', path: ['cerradura'], message: 'solo un contenedor (un cofre) puede tener cerradura' });
 	}
@@ -244,10 +262,12 @@ export const esquemaItem = z.strictObject({
 	/** Un recurso: se carnea (un cadáver, ver `entidades/recoleccion.ts`). Desaparece al recolectarlo: no tiene `queda`. */
 	recoleccion: esquemaRecoleccion.optional(),
 	/**
-	 * Segundos de juego hasta que se pudre (spec `specs/archivo/19-heridas-y-enfermedades.md`, HERD-3): cada instancia guarda cuándo
-	 * (`vence`, ver `Item`). Comer algo podrido intoxica. Sin el campo, no se pudre.
+	 * Segundos de juego hasta que se pudre a temperatura normal (spec `specs/archivo/19-heridas-y-enfermedades.md`, HERD-3): cada instancia
+	 * guarda cuánto se pudrió (`podredumbre`, ver `entidades/perecedero.ts`). Comer algo podrido intoxica. Sin el campo, no se pudre.
 	 */
 	perecedero: z.number().positive().optional(),
+	/** Se siembra en la tierra labrada (AGR-3 de `specs/archivo/55-agricultura-y-conservacion.md`; ver `acciones/Sembrar.ts`). */
+	semillaComp: esquemaSemilla.optional(),
 	/** Se lee y enseña recetas: un libro o un patrón (spec `specs/archivo/22-aprender-recetas.md`, APD-3; ver `entidades/lectura.ts`). */
 	lecturaComp: esquemaLectura.optional(),
 	/** Lleva escrito un hechizo, que lanza quien lo lee (spec `specs/archivo/34-mana-y-hechizos.md`, PERG-1; ver `entidades/magia/pergaminos.ts`). */

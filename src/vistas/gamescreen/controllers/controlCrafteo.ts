@@ -16,6 +16,7 @@ import { Skills } from '../../../entidades/skills/Skills';
 import { useStore } from '../../../store/store';
 import { EventManager } from '../../../utils/event-manager/eventManager';
 import { duracionLegible } from '../utils/describirActividad';
+import { describirConservacion } from '../utils/describirCultivo';
 import { describirDurabilidad } from '../utils/describirDesgaste';
 import { describirItem } from '../utils/describirItem';
 import { motivoParaRepararAhora } from './controlInventario';
@@ -140,7 +141,7 @@ export function recetasParaLaPantalla(actor: Entidad, { categoria, busqueda }: F
  * skill, cada línea con `✓` o `✗` (no solo un color), y cuánto tarda.
  */
 export function detalleDeLaReceta(actor: Entidad, receta: DatosReceta): string[] {
-	return [...describirResultado(receta), ...detalleDeLosRequisitos(actor, receta)];
+	return [...describirResultado(receta), ...detalleDeLosRequisitos(actor, receta), ...loQueDevuelve(receta)];
 }
 
 /**
@@ -188,6 +189,12 @@ function detalleDeLosRequisitos(actor: Entidad, receta: Requisitos): string[] {
 	return lineas;
 }
 
+/** `You get back: an empty flask.` (HRV-3 de `specs/archivo/55-agricultura-y-conservacion.md`). */
+function loQueDevuelve(receta: DatosReceta): string[] {
+	if (!receta.devuelve) return [];
+	return [`You get back: ${ receta.devuelve.map(({ id, cantidad = 1 }) => cantidadDe(id, cantidad)).join(', ') }.`];
+}
+
 /** `✓ 2 branches (3 nearby)`, `✗ 2 plant fibers or a flask of lamp oil (0 nearby)`. */
 function lineaDelComponente({ alternativas, elegida, hay }: ComponenteDelPlan): string {
 	const texto = elegida ? cantidadDe(elegida.id, elegida.cantidad) : textoDelComponente(alternativas);
@@ -207,6 +214,7 @@ function describirResultado(receta: DatosReceta): string[] {
 	if (construido.flags.has('INTRANSITABLE')) lineas.push(construido.flags.has('OPACO') ? 'Blocks the way and the view.' : 'Blocks the way.');
 	if (construido.abrir) lineas.push('A door: it opens and closes.');
 	if (construido.luzComp) lineas.push(`Gives light (radius ${ construido.luzComp.radio }).`);
+	if (construido.contenedor) lineas.push(`Holds up to ${ construido.contenedor.capacidad } kg.`, ...describirConservacion(construido.contenedor));
 	if (construido.cama) lineas.push(`Sleeping on it rests you ${ Math.round((construido.cama.descanso - 1) * 100) }% faster.`);
 	const lasPiden = RegistroDeRecetas.todas().filter((otra) => otra.cerca?.includes(id));
 	if (lasPiden.length) lineas.push(`Needed nearby to make: ${ lasPiden.map(nombreDeLaReceta).join(', ') }.`);

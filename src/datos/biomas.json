@@ -240,7 +240,7 @@
 			"capas": [
 				{
 					"hasta": 0.25,
-					"id": "shallow_water"
+					"id": "salt_water"
 				},
 				{
 					"hasta": 0.75,
@@ -252,7 +252,7 @@
 			]
 		},
 		"recursos": {
-			"shallow_water": [
+			"salt_water": [
 				{
 					"chance": 0.03,
 					"feature": "reeds"
@@ -276,6 +276,10 @@
 				{
 					"chance": 0.02,
 					"feature": "loose_stones"
+				},
+				{
+					"chance": 0.01,
+					"feature": "salt_deposit"
 				}
 			],
 			"grass_floor": [
@@ -713,6 +717,10 @@
 				{
 					"chance": 0.005,
 					"terreno": "brambles"
+				},
+				{
+					"chance": 0.004,
+					"feature": "wild_onion"
 				}
 			]
 		},
@@ -821,6 +829,10 @@
 				{
 					"chance": 0.004,
 					"feature": "poppy_plant"
+				},
+				{
+					"chance": 0.006,
+					"feature": "wild_onion"
 				}
 			],
 			"dirt_floor": [

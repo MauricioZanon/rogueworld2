@@ -28,9 +28,9 @@ import { resumirMemoria } from '../../entidades/mapaDelMundo/conocimiento';
 
 /**
  * Cambia si lo guardado deja de ser compatible: lo guardado con otra versión no se carga (EST-7), salvo las que se
- * convierten (`migrarDe5`).
+ * convierten (`migrarDe5`, `migrarDe6`).
  */
-export const VERSION_DEL_GUARDADO = 6;
+export const VERSION_DEL_GUARDADO = 7;
 
 /**
  * Lo más que puede pesar el guardado comprimido (`partida.json.gz`) de una partida larga, con 2 000 chunks explorados (PLP-2 de
@@ -80,7 +80,9 @@ const esquemaItem = z.object({
 	cantidad: entero.positive().optional(),
 	encendida: z.literal(true).optional(),
 	restante: z.number().min(0).optional(),
-	vence: z.number().optional(),
+	podredumbre: z.number().min(0).optional(),
+	revisadoEn: z.number().optional(),
+	porDescongelar: z.number().positive().optional(),
 	compradoEn: z.number().optional(),
 	durabilidad: entero.min(0).optional(),
 });
@@ -143,11 +145,11 @@ export function capturarPartida(): PartidaGuardada {
  */
 export function migrarDe5(datos: Record<string, unknown>): Record<string, unknown> {
 	const { actores, transcurrido } = datos;
-	if (!Array.isArray(actores)) return { ...datos, version: VERSION_DEL_GUARDADO };
+	if (!Array.isArray(actores)) return { ...datos, version: 6 };
 	const momento = typeof transcurrido === 'number' ? transcurrido : 0;
 	return {
 		...datos,
-		version: VERSION_DEL_GUARDADO,
+		version: 6,
 		actores: actores.map((actor: Record<string, unknown>) => {
 			if (!Array.isArray(actor?.memoria)) return actor;
 			const memoria = new MemoriaDeTiles();
@@ -160,13 +162,57 @@ export function migrarDe5(datos: Record<string, unknown>): Record<string, unknow
 	};
 }
 
+/**
+ * Convierte una partida de la versión 6 (antes de `specs/archivo/55-agricultura-y-conservacion.md`) a la 7: los items perecederos guardaban
+ * cuándo se pudrían (`vence`) y pasan a guardar cuánto se pudrieron, contado hasta el momento en que se guardó (PUD-5): cargan con la
+ * misma frescura. No modifica los datos recibidos, y lo que no tiene la forma esperada lo deja como está: lo rechaza la validación.
+ */
+export function migrarDe6(datos: Record<string, unknown>): Record<string, unknown> {
+	const { actores, chunks, transcurrido } = datos;
+	const momento = typeof transcurrido === 'number' ? transcurrido : 0;
+	const deItems = (items: unknown): unknown => (Array.isArray(items) ? items.map((item) => sinVence(item, momento)) : items);
+	const deActor = (actor: unknown): unknown => {
+		if (!esObjeto(actor)) return actor;
+		const { inventario, equipo, montando } = actor;
+		return {
+			...actor,
+			...(inventario ? { inventario: deItems(inventario) } : {}),
+			...(esObjeto(equipo) ? { equipo: Object.fromEntries(Object.entries(equipo).map(([ranura, item]) => [ranura, sinVence(item, momento)])) } : {}),
+			...(montando ? { montando: deActor(montando) } : {}),
+		};
+	};
+	const deTile = (tile: unknown): unknown => (esObjeto(tile) && tile.items ? { ...tile, items: deItems(tile.items) } : tile);
+	const deChunk = (chunk: unknown): unknown => (
+		esObjeto(chunk) && Array.isArray(chunk.tiles) ? { ...chunk, tiles: chunk.tiles.map(deTile) } : chunk
+	);
+	return {
+		...datos,
+		version: 7,
+		...(Array.isArray(actores) ? { actores: actores.map(deActor) } : {}),
+		...(Array.isArray(chunks) ? { chunks: chunks.map(deChunk) } : {}),
+	};
+}
+
+/** El item guardado sin `vence`, con su podredumbre al momento de guardar. */
+function sinVence(item: unknown, momento: number): unknown {
+	if (!esObjeto(item) || typeof item.vence !== 'number') return item;
+	const { vence, ...resto } = item;
+	const perecedero = typeof item.definicion === 'string' && Definiciones.existe(item.definicion) ? Definiciones.obtener(item.definicion).perecedero : undefined;
+	if (perecedero === undefined) return resto;
+	return { ...resto, podredumbre: Math.max(0, perecedero - ((vence - momento) / 1000)), revisadoEn: momento };
+}
+
+function esObjeto(valor: unknown): valor is Record<string, unknown> {
+	return typeof valor === 'object' && valor !== null && !Array.isArray(valor);
+}
+
 function esPosicion(valor: unknown): valor is PosicionLocal {
 	return esquemaPosicion.safeParse(valor).success;
 }
 
 /**
  * Valida los datos (EST-7) sin cambiar nada: devuelve la partida, o lanza un error que dice qué falla. Una partida de una
- * versión que se convierte (`migrarDe5`) la devuelve convertida. Sirve para saber si se puede cargar sin cargarla (el menú).
+ * versión que se convierte (`migrarDe5`, `migrarDe6`) la devuelve convertida. Sirve para saber si se puede cargar sin cargarla (el menú).
  */
 export function validarPartida(datos: unknown): PartidaGuardada {
 	if (typeof datos !== 'object' || datos === null || Array.isArray(datos)) {
@@ -174,6 +220,9 @@ export function validarPartida(datos: unknown): PartidaGuardada {
 	}
 	if ((datos as { version?: unknown }).version === 5) {
 		datos = migrarDe5(datos as Record<string, unknown>);
+	}
+	if ((datos as { version?: unknown }).version === 6) {
+		datos = migrarDe6(datos as Record<string, unknown>);
 	}
 	const { version } = datos as { version?: unknown };
 	if (version !== VERSION_DEL_GUARDADO) {
@@ -198,6 +247,8 @@ export function restaurarPartida(datos: unknown): Actor {
 		reiniciarEstadoDePartida();
 		// La semilla primero: los chunks se generan con ella antes de aplicarles las diferencias.
 		RNG.setSemilla(partida.rng.semilla);
+		// Y el reloj: lo que se pudre y lo que crece se cuenta hasta ahora al generar los chunks.
+		Tiempo.fijarTranscurrido(partida.transcurrido);
 		restaurarChunks(partida.chunks);
 		// Después de los chunks: las features de los fuegos ya están en sus tiles.
 		if (partida.fuego) Fuego.restaurar(partida.fuego);
@@ -214,7 +265,6 @@ export function restaurarPartida(datos: unknown): Actor {
 		EventManager.restaurar(actores, partida.turnoActual);
 		EventManager.usarPoblador(poblarMundo);
 		EventManager.usarAlCambiarDeZona(resumirMemoria);
-		Tiempo.fijarTranscurrido(partida.transcurrido);
 		// `deserializar` reservó los ids que reconstruyó; el guardado puede tener uno mayor.
 		ContadorDeInstancias.fijarSiguiente(Math.max(partida.siguienteId, ContadorDeInstancias.obtenerSiguiente()));
 		usarModo(partida.modo);

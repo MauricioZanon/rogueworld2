@@ -7,6 +7,8 @@ import Tile from '../Tile';
 /** Las herramientas que pueden quedar en el cofre de la casa: una, al azar. */
 const HERRAMIENTAS: IdEntidad[] = ['shovel', 'axe', 'pickaxe', 'club'];
 const EN_EL_BARRIL: ItemDelPlano[] = [{ id: 'bread' }, { id: 'bread' }, { id: 'berry', cantidad: 8 }, { id: 'flask_of_water', cantidad: 2 }];
+/** La bolsa de semillas de cada cultivo que quedó en el cofre (AGR-5 de `specs/archivo/55-agricultura-y-conservacion.md`). */
+const SEMILLAS: ItemDelPlano[] = [{ id: 'wheat_seed', cantidad: 6 }, { id: 'turnip_seed', cantidad: 6 }, { id: 'onion_seed', cantidad: 6 }];
 /** El huerto: la empalizada (los extremos incluidos) y el portón, en el medio del lado sur. */
 const HUERTO = { x0: 1, y0: -6, x1: 9, y1: 3, porton: 5 };
 /** Las filas de arbustos del huerto (una sí y una no) y su chance de seguir en pie. */
@@ -35,7 +37,7 @@ export default class GranjaFactory {
 	public construir(): void {
 		this.plano.despejar(-10, -8, 10, 6);
 		this.construirCasa();
-		this.pozo = this.plano.piso(-6, 2, 'shallow_water');
+		this.pozo = this.plano.feature(-6, 2, 'well');
 		this.construirHuerto();
 	}
 
@@ -47,7 +49,7 @@ export default class GranjaFactory {
 		this.barril = p.feature(-2, -5, 'barrel');
 		p.items(-2, -5, EN_EL_BARRIL);
 		this.cofre = p.feature(-2, -2, 'wooden_chest');
-		p.items(-2, -2, [{ id: RNG.getElementoRandom(HERRAMIENTAS) }, { id: 'plant_fiber', cantidad: 4 }, { id: 'bandage', cantidad: 2 }]);
+		p.items(-2, -2, [{ id: RNG.getElementoRandom(HERRAMIENTAS) }, { id: 'plant_fiber', cantidad: 4 }, { id: 'bandage', cantidad: 2 }, ...SEMILLAS]);
 	}
 
 	private construirHuerto(): void {

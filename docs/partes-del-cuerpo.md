@@ -74,7 +74,7 @@ El turno perdido lo decide el `EventManager` antes de que actúe (`loParalizaElD
 
 ## Curación
 
-`curarPartes(actor, ms, durmiendo)` la llama `regenerar`, también al poner al día a los dormidos: el daño de cada parte baja un 15 % de su resistencia por día, el doble durmiendo y 1,5 veces con `tended` (1 día; lo dan la venda y la cataplasma de milenrama). Una fracturada no se cura. Curar la vida (una poción, un hechizo) no cura las partes.
+`curarPartes(actor, ms, durmiendo)` la llama `regenerar`, también al poner al día a los dormidos: el daño de cada parte baja un 15 % de su resistencia por día, el doble durmiendo y 1,1 veces con `well_fed` (`curacionDePartes`, ver Efectos) y 1,5 veces con `tended` (1 día; lo dan la venda y la cataplasma de milenrama). Una fracturada no se cura. Curar la vida (una poción, un hechizo) no cura las partes.
 
 La `regeneracion` del jugador es 0,05 de vida por minuto, el triple durmiendo.
 

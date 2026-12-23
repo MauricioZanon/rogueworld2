@@ -192,7 +192,7 @@ describe('la granja (LOCN-3)', () => {
 		expect(granja.cama.feature.id).toBe('straw_bed');
 		expect(granja.barril.items.map(({ id }) => id)).toContain('bread');
 		expect(granja.cofre.items.some((item) => item.cualidades && Object.keys(item.cualidades).length > 0 || item.armaComp)).toBe(true);
-		expect(granja.pozo.terreno.flags.has('AGUA')).toBe(true);
+		expect(granja.pozo.feature?.flags.has('AGUA')).toBe(true);
 		expect(granja.arbustos.length).toBeGreaterThan(0);
 		// Desde afuera se llega al cofre (abriendo la puerta) y al huerto (por el portón).
 		const desdeAfuera = alcanzables(tileRelativo(0, 8), conPuertas);

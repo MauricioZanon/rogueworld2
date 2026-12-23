@@ -12,6 +12,8 @@ export const CUALIDADES = {
 	HACER_PALANCA: { verbo: 'pry', herramienta: 'a prying tool' },
 	// Construir y forjar (spec `specs/archivo/23-construccion-y-muebles.md`, COND-4).
 	MARTILLAR: { verbo: 'hammer', herramienta: 'a hammer' },
+	// Cocinar y hervir agua (spec `specs/archivo/55-agricultura-y-conservacion.md`, HRV-4).
+	HERVIR: { verbo: 'boil', herramienta: 'a cooking pot' },
 } as const;
 
 export type Cualidad = keyof typeof CUALIDADES;

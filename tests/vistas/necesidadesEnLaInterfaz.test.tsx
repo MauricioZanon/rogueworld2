@@ -163,11 +163,14 @@ describe('los comandos (NECI-3)', () => {
 		expect(jugador.aiComp.proximoTurno).toBe(turno);
 	});
 
-	test('q al lado del agua | empieza a beber', () => {
+	test('q al lado del agua | pregunta, porque puede enfermar, y al aceptar empieza a beber', () => {
 		jugador.carencias.thirst = 100;
 		renderizar();
 
 		teclear('q');
+		// AGRU-3 de `specs/archivo/55-agricultura-y-conservacion.md`.
+		expect(jugador.actividad).toBeUndefined();
+		fireEvent.click(screen.getByRole('button', { name: /Yes/ }));
 
 		expect(jugador.actividad).toMatchObject({ id: 'beber', origen: tile(2, 1).posicion });
 	});

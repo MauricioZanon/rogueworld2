@@ -18,6 +18,8 @@ const CHANCE_DE_VETA = 0.12;
 const DETRAS_DEL_DERRUMBE: ItemDelPlano[] = [{ id: 'lantern' }, { id: 'flask_of_lamp_oil', cantidad: 2 }, { id: 'chunk_of_iron_ore', cantidad: 3 }];
 /** Los zombis no aparecen a menos de esto de la escalera: el que baja tiene un momento para ver dónde está. */
 const DISTANCIA_DE_LOS_ZOMBIS = 6;
+/** Cuántos depósitos de sal hay en las galerías. */
+const DEPOSITOS_DE_SAL = 3;
 
 /**
  * Una mina abandonada (spec `specs/archivo/30-locaciones-procedurales.md`, LOCN-6). En la superficie, un cobertizo de madera con la escalera; abajo,
@@ -36,6 +38,7 @@ export default class MinaFactory {
 	public readonly pisos = new Set<Tile>();
 	public readonly vetas: Tile[] = [];
 	public readonly zombis: Actor[] = [];
+	public readonly sal: Tile[] = [];
 	/** El centro de la cámara profunda, con su botín, y la roca viva que la rodea (BML-2 de `specs/archivo/37-barreras-magicas.md`). */
 	public camaraProfunda: Tile | null = null;
 	public readonly rocaViva: Tile[] = [];
@@ -58,6 +61,20 @@ export default class MinaFactory {
 		this.ponerZombis();
 		// Al final, por lo mismo: el botín usa el `RNG`.
 		this.plano.items(this.oesteDeLaCamara() + 2, 0, [...botin(this.nivel + 1, 2), { id: 'chunk_of_iron_ore', cantidad: 4 }], 1);
+		this.ponerSal();
+	}
+
+	/** Los depósitos de sal (CNS-3 de `specs/archivo/55-agricultura-y-conservacion.md`): en pisos libres de la mina, lejos de la escalera. */
+	private ponerSal(): void {
+		const lejos = (tile: Tile): boolean => Math.abs(this.plano.relativa(tile).dx) >= DISTANCIA_DE_LOS_ZOMBIS;
+		// Pegados a una pared: no cortan nada (se pisan), pero en el medio de la galería quedarían raros.
+		const libres = [...this.pisos].filter((tile) => !tile.feature && tile.items.length === 0 && lejos(tile)
+			&& Mapa.obtenerTilesAdyacentesOrtogonales(tile.posicion).some(({ terreno }) => terreno.flags.has('INTRANSITABLE')));
+		for (let i = 0; i < DEPOSITOS_DE_SAL && libres.length; i++) {
+			const [tile] = libres.splice(RNG.getRandomHasta(libres.length), 1);
+			tile.feature = EntidadFactory.obtenerDefinicion('salt_deposit');
+			this.sal.push(tile);
+		}
 	}
 
 	/** La mina, para los cambios de su variante (VARE-1 de `specs/archivo/47-variantes-de-locaciones.md`): sin la cámara de roca viva. */

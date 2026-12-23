@@ -7,7 +7,7 @@ import Ventana from '../../componentes/Ventana';
 import { abrirEnciclopedia } from '../controllers/controlEnciclopedia';
 import { equiparItem } from '../controllers/controlEquipo';
 import {
-	arrojarItem, cerrarInventario, encenderItem, leerItem, recargarItem, repararDelInventario, resolverTeclaDelInventario, soltarItem, usarItem
+	arrojarItem, cerrarInventario, encenderItem, leerItem, llenarItem, recargarItem, repararDelInventario, resolverTeclaDelInventario, sembrarItem, soltarItem, usarItem
 } from '../controllers/controlInventario';
 import { lanzarItem } from '../controllers/lanzar';
 import { IdComando, teclasDe } from '../controllers/teclas';
@@ -92,6 +92,13 @@ export default function VentanaInventario({ vista }: Props): React.JSX.Element {
 		...(itemElegido?.comparacion
 			? [{ id: 'equipar', texto: 'Equip', teclas: teclasDe('equipo'), detalle: itemElegido.comparacion, motivo: itemElegido.motivoParaEquipar }]
 			: []),
+		// Los dos, AGRU-3 de `specs/archivo/55-agricultura-y-conservacion.md`.
+		...(itemElegido?.llenar
+			? [{ id: 'llenar', texto: 'Fill the flask', motivo: itemElegido.llenar.motivo }]
+			: []),
+		...(itemElegido?.sembrar
+			? [{ id: 'sembrar', texto: 'Sow', motivo: itemElegido.sembrar.motivo }]
+			: []),
 		// DUI-2 de `specs/archivo/54-desgaste-y-reparacion.md`.
 		...(itemElegido?.reparar
 			? [{ id: 'reparar', texto: 'Repair', motivo: itemElegido.reparar.motivo }]
@@ -113,6 +120,10 @@ export default function VentanaInventario({ vista }: Props): React.JSX.Element {
 			encenderItem(elegido);
 		} else if (opcion.id === 'recargar') {
 			recargarItem(elegido);
+		} else if (opcion.id === 'llenar') {
+			llenarItem(elegido);
+		} else if (opcion.id === 'sembrar') {
+			sembrarItem(elegido);
 		} else if (opcion.id === 'reparar') {
 			repararDelInventario(elegido);
 		} else if (opcion.id === 'equipar') {

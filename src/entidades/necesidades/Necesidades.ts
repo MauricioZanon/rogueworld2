@@ -1,3 +1,4 @@
+import type { DatosEfecto } from '../../datos/esquemas/efectos';
 import { DatosNecesidad, DatosUmbral } from '../../datos/esquemas/necesidades';
 import Mapa from '../../mapa/Mapa';
 import { Eventos } from '../../utils/eventos/Eventos';
@@ -38,11 +39,16 @@ export namespace Necesidades {
 	}
 
 	/**
-	 * Lo que multiplican su raza (RAN-1 de `specs/archivo/26-razas.md`) y sus traits (TRA-3 de `specs/archivo/27-traits.md`) el ritmo al que crece
-	 * la necesidad: 1 si ninguno dice nada; 0 si no la tiene.
+	 * Lo que multiplican su raza (RAN-1 de `specs/archivo/26-razas.md`), sus traits (TRA-3 de `specs/archivo/27-traits.md`) y sus efectos (HRV-5 de
+	 * `specs/archivo/55-agricultura-y-conservacion.md`) el ritmo al que crece la necesidad: 1 si ninguno dice nada; 0 si no la tiene.
 	 */
 	export function ritmo(actor: Entidad, id: string): number {
-		return (razaDe(actor)?.necesidades?.[id] ?? 1) * ritmoPorTraits(actor, id);
+		return (razaDe(actor)?.necesidades?.[id] ?? 1) * ritmoPorTraits(actor, id) * porLosEfectos(actor, (efecto) => efecto.necesidades?.[id]);
+	}
+
+	/** Lo que multiplican entre todos los efectos que tiene el actor. */
+	function porLosEfectos(actor: Entidad, factorDe: (efecto: DatosEfecto) => number | undefined): number {
+		return Efectos.activos(actor).reduce((total, activo) => total * (factorDe(Efectos.obtener(activo.id)) ?? 1), 1);
 	}
 
 	/** Las carencias con que empieza un actor nuevo (el `inicial` de cada una), o `undefined` si no tiene necesidades. */
@@ -54,13 +60,15 @@ export namespace Necesidades {
 
 	/**
 	 * El factor de lo que baja durmiendo donde está el actor (CAMA-1 de `specs/archivo/23-construccion-y-muebles.md`): el `cama.descanso`
-	 * de la feature de su tile, si es una cama; si no, `EFICACIA_AL_AIRE_LIBRE` en la superficie o 1 bajo tierra.
+	 * de la feature de su tile, si es una cama; si no, `EFICACIA_AL_AIRE_LIBRE` en la superficie o 1 bajo tierra. Por el `descanso` de sus
+	 * efectos (enfermo del estómago se duerme mal, HRV-5 de `specs/archivo/55-agricultura-y-conservacion.md`).
 	 */
 	export function eficaciaDelDescanso(actor: Entidad): number {
-		if (!actor.posicion) return 1;
+		const porEfectos = porLosEfectos(actor, ({ descanso }) => descanso);
+		if (!actor.posicion) return porEfectos;
 		const cama = Mapa.obtenerTile(actor.posicion).feature?.cama;
-		if (cama) return cama.descanso;
-		return actor.posicion.cz === 0 ? EFICACIA_AL_AIRE_LIBRE : 1;
+		if (cama) return cama.descanso * porEfectos;
+		return (actor.posicion.cz === 0 ? EFICACIA_AL_AIRE_LIBRE : 1) * porEfectos;
 	}
 
 	/** Cuánto le falta de la necesidad, en minutos, o `undefined` si no la tiene. */

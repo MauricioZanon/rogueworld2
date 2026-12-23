@@ -288,7 +288,7 @@ describe('los chunks modificados (EST-2, EST-3)', () => {
 		] });
 	});
 
-	test('una baya en el piso y un pan en el inventario | conservan cuándo se pudren (POD-3 de heridas-y-enfermedades)', () => {
+	test('una baya en el piso y un pan en el inventario | conservan cuánto se pudrieron (PUD-1 de agricultura-y-conservacion)', () => {
 		Tiempo.reiniciar();
 		const jugador = EntidadFactory.crearEntidad('player');
 		colocar(jugador, en(0, 0));
@@ -296,13 +296,15 @@ describe('los chunks modificados (EST-2, EST-3)', () => {
 		const piso = Mapa.obtenerTile(en(0, 0, 0, 6, 3));
 		const baya = piso.agregarItem(EntidadFactory.crearItem('berry', 4));
 		const pan = jugador.inventarioComp.items.find((item) => item.id === 'bread');
-		const [vencePan, venceBaya] = [pan.vence, baya.vence];
+		Tiempo.avanzar(60 * MINUTO);
+		const [restantePan, restanteBaya] = [pan.restanteParaPudrirse, baya.restanteParaPudrirse];
 
 		const cargado = cargarTexto(guardarComoTexto());
 
-		expect(cargado.inventarioComp.items.find((item) => item.id === 'bread').vence).toBe(vencePan);
-		expect(Mapa.obtenerTile(piso.posicion).items[0].vence).toBe(venceBaya);
-		expect(Tiempo.obtenerTranscurrido()).toBe(3 * 60 * MINUTO);
+		expect(cargado.inventarioComp.items.find((item) => item.id === 'bread').restanteParaPudrirse).toBe(restantePan);
+		expect(Mapa.obtenerTile(piso.posicion).items[0].restanteParaPudrirse).toBe(restanteBaya);
+		expect(baya.podredumbre).toBeGreaterThan(0);
+		expect(Tiempo.obtenerTranscurrido()).toBe(4 * 60 * MINUTO);
 	});
 
 	test('un chunk solo generado, uno por el que pasó un actor y uno con un cambio deshecho | no se guardan', () => {

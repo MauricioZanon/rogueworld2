@@ -29,8 +29,10 @@ conTodoIluminado();
 
 const SEGUNDO = 1000;
 const INICIALES = [
-	'stone_knife', 'stone_axe', 'torch', 'campfire', 'piece_of_roasted_meat', 'bandage', 'splint', 'leather_cap', 'leather_boots', 'fiber_sack',
-	'stone_hammer', 'palisade', 'wooden_wall', 'closed_door', 'straw_bed', 'wooden_chest', 'workbench', 'furnace', 'iron_ingot', 'anvil', 'nails',
+	'stone_knife', 'stone_axe', 'torch', 'campfire', 'piece_of_roasted_meat', 'piece_of_roasted_fish', 'roasted_turnip', 'boil_water',
+	'flour', 'porridge', 'piece_of_smoked_meat', 'piece_of_smoked_fish', 'piece_of_dried_meat', 'handful_of_dried_berries', 'piece_of_salted_meat',
+	'bandage', 'splint', 'leather_cap', 'leather_boots', 'fiber_sack',
+	'stone_hammer', 'palisade', 'wooden_wall', 'closed_door', 'straw_bed', 'wooden_chest', 'pantry', 'root_cellar', 'quern', 'workbench', 'furnace', 'iron_ingot', 'anvil', 'nails',
 ];
 
 function tile(x: number, y: number): Tile {
@@ -117,10 +119,11 @@ describe('practicar enseña (CON-3)', () => {
 
 		expect(conoceReceta(jugador, receta('arrows'))).toBe(true);
 		expect(conoceReceta(jugador, receta('short_bow'))).toBe(false);
-		// El escudo de madera y el carro (MOND-4 de `specs/archivo/43-monturas-y-carros.md`) también son de carpintería 1.
+		// El escudo de madera, el carro (MOND-4 de `specs/archivo/43-monturas-y-carros.md`), el ahumadero y el secadero (CNS-1 de
+		// `specs/archivo/55-agricultura-y-conservacion.md`) también son de carpintería 1.
 		expect(aprendidas).toHaveLength(1);
 		expect(aprendidas[0].actor).toBe(jugador);
-		expect(aprendidas[0].recetas.map(({ id }) => id)).toEqual(['arrows', 'wooden_cart', 'wooden_shield']);
+		expect(aprendidas[0].recetas.map(({ id }) => id)).toEqual(['arrows', 'smoking_rack', 'drying_rack', 'wooden_cart', 'wooden_shield']);
 		expect(aprendidas[0].skill?.id).toBe('woodworking');
 		expect(orden).toEqual(['skillSubio', 'aprenderRecetas']);
 		// Se deduce del nivel: no queda entre las aprendidas.
@@ -130,11 +133,11 @@ describe('practicar enseña (CON-3)', () => {
 	test('subir dos niveles de una vez | enseña las de los dos', () => {
 		Skills.practicar(jugador, 'woodworking', experienciaParaNivel(2));
 
-		expect(aprendidas[0].recetas.map(({ id }) => id)).toEqual(['short_bow', 'arrows', 'wooden_cart', 'wooden_shield']);
+		expect(aprendidas[0].recetas.map(({ id }) => id)).toEqual(['short_bow', 'arrows', 'smoking_rack', 'drying_rack', 'wooden_cart', 'wooden_shield']);
 	});
 
 	test('una receta que ya conocía leyendo | no se vuelve a avisar al subir', () => {
-		aprenderRecetas(jugador, ['arrows', 'wooden_cart', 'wooden_shield']);
+		aprenderRecetas(jugador, ['arrows', 'smoking_rack', 'drying_rack', 'wooden_cart', 'wooden_shield']);
 		aprendidas.length = 0;
 
 		Skills.practicar(jugador, 'woodworking', experienciaParaNivel(1));

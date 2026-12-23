@@ -1,4 +1,6 @@
 import Acciones from '../../../entidades/acciones/Acciones';
+import { FRASCO_VACIO, dondeLlenar } from '../../../entidades/acciones/Llenar';
+import { dondeSembrar } from '../../../entidades/acciones/Sembrar';
 import { motivoParaNoUsar } from '../../../entidades/acciones/Usar';
 import { Actividades, OpcionesDeActividad } from '../../../entidades/actividades/Actividades';
 import { actividadParaConsumir } from '../../../entidades/actividades/consumir';
@@ -15,6 +17,7 @@ import { motivoParaNoReparar } from '../../../entidades/reparacion';
 import { Stats } from '../../../entidades/stats/stats';
 import Mapa from '../../../mapa/Mapa';
 import { PosicionLocal } from '../../../mapa/Posicion';
+import type Tile from '../../../mapa/Tile';
 import { ItemMostrado, VistaInventario, useStore } from '../../../store/store';
 import { EventManager } from '../../../utils/event-manager/eventManager';
 import { describirItem } from '../utils/describirItem';
@@ -186,6 +189,37 @@ export function leerItem(indice: number): void {
 	cerrarInventario();
 }
 
+/**
+ * Llena el frasco vacío en esa posición del inventario con el agua más limpia que hay al lado (AGRU-3 de
+ * `specs/archivo/55-agricultura-y-conservacion.md`). Si consumió el turno, cierra la ventana; si no se puede, la consola dice por qué.
+ */
+export function llenarItem(indice: number): void {
+	hacerCerca(indice, dondeLlenar, (jugador, item, tile) => Acciones.llenar(jugador, item, tile));
+}
+
+/** Siembra la semilla en esa posición del inventario en la tierra labrada de al lado (AGRU-3), como `llenarItem`. */
+export function sembrarItem(indice: number): void {
+	hacerCerca(indice, dondeSembrar, (jugador, item, tile) => Acciones.sembrar(jugador, item, tile));
+}
+
+function hacerCerca(
+	indice: number,
+	donde: (jugador: Entidad, item: Item) => { tile?: Tile; motivo?: string },
+	accion: (jugador: Entidad, item: Item, tile: Tile) => boolean
+): void {
+	const { player, agregarMensajeALaConsola } = useStore.getState();
+	const item = player.inventarioComp?.items[indice];
+	if (!item || !EventManager.esTurnoDelJugador()) return;
+	const { tile, motivo } = donde(player, item);
+	if (!tile) {
+		agregarMensajeALaConsola(MensajeConsola.aviso(motivo));
+		return;
+	}
+	if (EventManager.accionDelJugador((jugador) => accion(jugador, item, tile))) {
+		cerrarInventario();
+	}
+}
+
 /** Las opciones de la actividad de reparar el item. */
 function opcionesDeReparacion(item: Item): OpcionesDeActividad {
 	return { item: item.idInstancia, recurso: item.id };
@@ -328,6 +362,8 @@ function vistaDelInventario(jugador: Entidad, modo: Modo, objetivo?: PosicionLoc
 			...(item.usoComp ? { uso: { verbo: item.usoComp.verbo, motivo: motivoParaUsarAhora(jugador, item) } } : {}),
 			arrojar: { motivo: motivoParaNoArrojar(jugador, item, tileObjetivo) },
 			...(item.luzComp ? { luz: luzParaMostrar(jugador, item) } : {}),
+			...(item.id === FRASCO_VACIO ? { llenar: { motivo: dondeLlenar(jugador, item).motivo } } : {}),
+			...(item.semillaComp ? { sembrar: { motivo: dondeSembrar(jugador, item).motivo } } : {}),
 			...(item.durabilidadMaxima !== undefined ? { reparar: { motivo: motivoParaRepararAhora(jugador, item) } } : {}),
 			// Si conoce el hechizo, `Cast` lo lanza de memoria (CONH-5 de `specs/archivo/35-aprender-hechizos.md`); estudiarlo lo enseña (APHI-3).
 			...(item.pergaminoComp ? {

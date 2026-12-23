@@ -1,4 +1,4 @@
-import { DatosArma, DatosArmadura, DatosArrojadizo, DatosCualidades, DatosLectura, DatosLuzItem, DatosNombre, DatosPergamino, DatosRecoleccion, DatosRender, DatosUso } from '../datos/esquemas/componentes';
+import { DatosArma, DatosArmadura, DatosArrojadizo, DatosCualidades, DatosLectura, DatosLuzItem, DatosNombre, DatosPergamino, DatosRecoleccion, DatosRender, DatosSemilla, DatosUso } from '../datos/esquemas/componentes';
 import type { DatosReparacion } from '../datos/esquemas/definiciones';
 import { Flag } from '../types/types';
 import { Tiempo } from '../utils/tiempo/Tiempo';
@@ -6,6 +6,7 @@ import { ContadorDeInstancias } from './contadorDeInstancias';
 import Definiciones from './Definiciones';
 import { EstadoDeDesgaste, estadoDeDesgaste } from './durabilidad';
 import Entidad from './Entidad';
+import { congelado, podrido, restanteParaPudrirse, revisar } from './perecedero';
 import { Tipo } from './Tipos';
 
 /** Cómo se dice en el nombre cada estado de desgaste (DUI-1 de `specs/archivo/54-desgaste-y-reparacion.md`); entero, nada. */
@@ -35,10 +36,14 @@ export default class Item {
 	public encendida = false;
 	public restante = 0;
 	/**
-	 * Un item perecedero (spec `specs/archivo/19-heridas-y-enfermedades.md`, POD-1): cuándo se pudre, en ms del reloj de la partida
-	 * (`Tiempo.obtenerTranscurrido`). Estado de la instancia, que se guarda. Sin `perecedero`, `undefined`.
+	 * Un item perecedero (PUD-1 de `specs/archivo/55-agricultura-y-conservacion.md`; ver `perecedero.ts`): cuánto se pudrió, en segundos a
+	 * temperatura normal, y hasta cuándo se contó, en ms del reloj de la partida. Estado de la instancia, que se guarda. Se leen con
+	 * `podrido`, `congelado` y `restanteParaPudrirse`, que los ponen al día. Sin `perecedero`, `undefined`.
 	 */
-	public vence: number | undefined;
+	public podredumbre?: number;
+	public revisadoEn?: number;
+	/** Un perecedero congelado: los ms de juego que le faltan para descongelarse (PUD-2). Sin el campo, no lo está. */
+	public porDescongelar?: number;
 	/**
 	 * Cuándo se lo compró un mercader al jugador, en ms de juego (RNM-1 de `specs/archivo/53-renovacion-del-mundo.md`): pasados
 	 * `DIAS_PARA_DESCARTAR`, lo descarta al reponer (`reposicion.ts`). Estado del item; sin el campo, no se lo compró a nadie.
@@ -60,23 +65,33 @@ export default class Item {
 		this.validarCantidad(cantidad);
 		this._cantidad = cantidad;
 		this.restante = this.combustibleMaximo;
-		const perecedero = this.perecedero;
-		this.vence = perecedero === undefined ? undefined : Tiempo.obtenerTranscurrido() + (perecedero * 1000);
+		if (this.perecedero !== undefined) {
+			this.podredumbre = 0;
+			this.revisadoEn = Tiempo.obtenerTranscurrido();
+		}
 	}
 
-	/** Segundos de juego que tarda en pudrirse uno nuevo, o `undefined` si no se pudre. */
+	/** Segundos de juego que tarda en pudrirse uno nuevo a temperatura normal, o `undefined` si no se pudre. */
 	public get perecedero(): number | undefined {
 		return this.definicion.perecedero;
 	}
 
-	/** Si el reloj llegó a `vence` (POD-1). Un item que no es perecedero nunca está podrido. */
+	/** Si se pudrió, contando hasta ahora (POD-1). Un item que no es perecedero nunca está podrido. */
 	public get podrido(): boolean {
-		return this.vence !== undefined && Tiempo.obtenerTranscurrido() >= this.vence;
+		return podrido(this);
 	}
 
-	/** Los ms de juego que le faltan para pudrirse (0 si ya está podrido), o `undefined` si no se pudre. */
+	/** Si está congelado (PUD-2): no se pudre, pero no se come. */
+	public get congelado(): boolean {
+		return congelado(this);
+	}
+
+	/**
+	 * Los ms de juego que le faltan para pudrirse al ritmo de ahora, donde está (0 si ya está podrido, `Infinity` si está congelado), o
+	 * `undefined` si no se pudre.
+	 */
 	public get restanteParaPudrirse(): number | undefined {
-		return this.vence === undefined ? undefined : Math.max(0, this.vence - Tiempo.obtenerTranscurrido());
+		return restanteParaPudrirse(this);
 	}
 
 	/** Si da luz encendido y equipado (la antorcha, el farol). */
@@ -127,6 +142,11 @@ export default class Item {
 	/** Si se come, se bebe o se usa: lo que hace (ver `acciones/Usar.ts`). */
 	public get usoComp(): DatosUso | undefined {
 		return this.definicion.usoComp;
+	}
+
+	/** Si es una semilla: el cultivo que siembra (ver `acciones/Sembrar.ts`). */
+	public get semillaComp(): DatosSemilla | undefined {
+		return this.definicion.semillaComp;
 	}
 
 	/** Si se arroja bien: su daño al arrojarlo (ver `distancia.ts`). */
@@ -192,18 +212,24 @@ export default class Item {
 	/**
 	 * El nombre visible para esa cantidad: el nombre para 1 y `<cantidad> <plural>` para más (`5 arrows`). Una luz dice
 	 * su estado (LUZI-5 de `specs/archivo/16-luz-y-fuego.md`): `torch (lit, 52 min)`, `lantern (empty)`, `torch (52 min)`; uno
-	 * podrido, que lo está (HERI-5 de `specs/archivo/19-heridas-y-enfermedades.md`): `bread (rotten)`; uno gastado, cuánto (DUI-1 de `specs/archivo/54-desgaste-y-reparacion.md`): `short sword (worn)`.
+	 * podrido o congelado, que lo está (HERI-5 de `specs/archivo/19-heridas-y-enfermedades.md`): `bread (rotten)`, `bread (frozen)`; uno gastado, cuánto (DUI-1 de `specs/archivo/54-desgaste-y-reparacion.md`): `short sword (worn)`.
 	 */
 	public nombreConCantidad(cantidad = this._cantidad): string {
 		const { nombre, plural } = this.nombreComp;
 		const base = cantidad === 1 ? nombre : `${ cantidad } ${ plural ?? nombre }`;
-		const estado = this.podrido ? 'rotten' : this.estadoDeLaLuz() ?? this.nombreDelDesgaste;
+		const estado = this.estadoDeLaComida() ?? this.estadoDeLaLuz() ?? this.nombreDelDesgaste;
 		return estado ? `${ base } (${ estado })` : base;
 	}
 
 	/** `worn`, `badly worn`, `broken`, o nada si está entero. */
 	public get nombreDelDesgaste(): string | undefined {
 		return NOMBRES_DE_DESGASTE[estadoDeDesgaste(this)];
+	}
+
+	/** `rotten`, `frozen`, o nada. */
+	private estadoDeLaComida(): string | undefined {
+		if (this.podrido) return 'rotten';
+		return this.congelado ? 'frozen' : undefined;
 	}
 
 	/** `lit, 52 min`, `empty` o lo que le queda si se usó; nada si no es una luz o está nueva y apagada. */
@@ -228,15 +254,17 @@ export default class Item {
 	}
 
 	/**
-	 * Le suma la cantidad de `otro`, que no se vuelve a usar. Si son perecederas, la pila se pudre en el promedio de los
-	 * dos `vence`, pesado por la cantidad (POD-2). Lanza un error si no apila con él.
+	 * Le suma la cantidad de `otro`, que no se vuelve a usar. Si son perecederas, la pila queda con el promedio de las
+	 * dos podredumbres, pesado por la cantidad (PUD-4); si una estaba congelada, queda congelada. Lanza un error si no apila con él.
 	 */
 	public juntar(otro: Item): void {
 		if (!this.apilaCon(otro)) {
 			throw new Error(`No se puede juntar ${ otro.idDefinicion } ${ otro.idInstancia } con ${ this.idDefinicion } ${ this.idInstancia }`);
 		}
-		if (this.vence !== undefined && otro.vence !== undefined) {
-			this.vence = Math.round(((this.vence * this._cantidad) + (otro.vence * otro._cantidad)) / (this._cantidad + otro._cantidad));
+		// `apilaCon` ya puso las dos al día.
+		if (this.podredumbre !== undefined && otro.podredumbre !== undefined) {
+			this.podredumbre = ((this.podredumbre * this._cantidad) + (otro.podredumbre * otro._cantidad)) / (this._cantidad + otro._cantidad);
+			this.porDescongelar = Math.max(this.porDescongelar ?? 0, otro.porDescongelar ?? 0) || undefined;
 		}
 		// Lo comprado en dos veces se descarta con la compra más nueva.
 		if (this.compradoEn !== undefined && otro.compradoEn !== undefined) this.compradoEn = Math.max(this.compradoEn, otro.compradoEn);
@@ -245,7 +273,7 @@ export default class Item {
 
 	/**
 	 * Separa esa cantidad de la pila: con la cantidad completa devuelve este mismo item; con menos, se la resta y
-	 * devuelve un item nuevo, con otro id de instancia (y el mismo `vence`). Lanza un error si la cantidad no es entera o
+	 * devuelve un item nuevo, con otro id de instancia (e igual de podrido). Lanza un error si la cantidad no es entera o
 	 * está fuera de 1..`cantidad`.
 	 */
 	public separar(cantidad: number): Item {
@@ -253,10 +281,13 @@ export default class Item {
 			throw new Error(`No se puede separar la cantidad ${ cantidad } de ${ this.idDefinicion } ${ this.idInstancia } (tiene ${ this._cantidad })`);
 		}
 		if (cantidad === this._cantidad) return this;
+		revisar(this);
 		this._cantidad -= cantidad;
 		const parte = new Item(this.idDefinicion, ContadorDeInstancias.siguiente(), cantidad);
-		// La parte se pudre cuando se pudría la pila (POD-2), y es tan comprada como ella (RNM-1).
-		parte.vence = this.vence;
+		// La parte está tan podrida como la pila (POD-2), contada hasta el mismo momento, y es tan comprada como ella (RNM-1).
+		parte.podredumbre = this.podredumbre;
+		parte.revisadoEn = this.revisadoEn;
+		parte.porDescongelar = this.porDescongelar;
 		parte.compradoEn = this.compradoEn;
 		return parte;
 	}

@@ -1,8 +1,9 @@
 import Acciones from '../../../entidades/acciones/Acciones';
 import {
-	ACCIONES_SIN_TURNO, IdAccion, accionPorDefecto, accionesPosibles, buscarAccion, ejecutarAccion
+	ACCIONES_SIN_TURNO, IdAccion, accionBase, accionPorDefecto, accionesPosibles, buscarAccion, ejecutarAccion
 } from '../../../entidades/acciones/accionesPosibles';
 import { Actividades } from '../../../entidades/actividades/Actividades';
+import { aguaDe, motivoPorElAgua } from '../../../entidades/agua';
 import { motivoParaNoCerrar } from '../../../entidades/acciones/Cerrar';
 import { motivoParaNoIncendiar } from '../../../entidades/acciones/Incendiar';
 import { Fuego } from '../../../entidades/fuego/Fuego';
@@ -59,6 +60,11 @@ export function intentar(tile: Tile, id: IdAccion, { confirmado = false }: { con
 		pedirConfirmacionDeAtaque(id, tile.posicion, aviso);
 		return;
 	}
+	// Beber agua que puede enfermar pide confirmación siempre (AGRU-3 de `specs/archivo/55-agricultura-y-conservacion.md`).
+	if (id === 'beber' && !confirmado && aguaDe(tile)?.suciedad > 0) {
+		useStore.getState().setVentana({ tipo: 'beberAguaSucia', posicion: { ...tile.posicion } });
+		return;
+	}
 	// Hablar abre la conversación (ALDI-1): no es un turno.
 	if (id === 'hablar') {
 		abrirConversacion(tile.posicion);
@@ -71,7 +77,7 @@ export function intentar(tile: Tile, id: IdAccion, { confirmado = false }: { con
 	}
 	// El clic o el menú también eligen el objetivo del modo apuntar (APU-3).
 	if (id === 'disparar' && tile.actorVisible) recordarObjetivo(tile.actorVisible);
-	EventManager.accionDelJugador((jugador) => ejecutarAccion(jugador, tile, id) && !ACCIONES_SIN_TURNO.includes(id));
+	EventManager.accionDelJugador((jugador) => ejecutarAccion(jugador, tile, id) && !ACCIONES_SIN_TURNO.includes(accionBase(id)));
 }
 
 /**
@@ -160,12 +166,29 @@ export function beberAgua(): void {
 	intentar(agua, 'beber');
 }
 
+/** La pregunta antes de beber agua que puede enfermar (AGRU-3 de `specs/archivo/55-agricultura-y-conservacion.md`). */
+export const PREGUNTA_AGUA_SUCIA = 'The water might make you sick. Drink anyway?';
+
+/** Lo que pasa al aceptarla: bebe. */
+export function beberAguaSucia(posicion: PosicionLocal): void {
+	intentar(Mapa.obtenerTile(posicion), 'beber', { confirmado: true });
+}
+
 export const SIN_AGUA_CERCA = 'There\'s no water nearby.';
 
-/** El tile con agua de donde bebe el comando beber: el del jugador o, si no tiene, el primero de al lado con agua. */
+/**
+ * El tile con agua de donde bebe el comando beber, entre el del jugador y los de al lado: el del agua más limpia (HRV-2 de
+ * `specs/archivo/55-agricultura-y-conservacion.md`) y, entre iguales, el del jugador o el primero. La que no se bebe (salada, helada), solo si no
+ * hay otra: el motivo lo dice.
+ */
 export function aguaCerca(jugador: Entidad): Tile | null {
 	const vecinos = Direcciones.TODAS.map((direccion) => Mapa.obtenerTile(jugador.posicion, direccion));
-	return [Mapa.obtenerTile(jugador.posicion), ...vecinos].find((tile) => tile.terreno?.flags.has('AGUA')) ?? null;
+	const conAgua = [Mapa.obtenerTile(jugador.posicion), ...vecinos].filter((tile) => aguaDe(tile));
+	const riesgo = (tile: Tile): number => {
+		const agua = aguaDe(tile);
+		return motivoPorElAgua(agua) ? Infinity : agua.suciedad;
+	};
+	return conAgua.reduce<Tile | null>((mejor, tile) => (mejor && riesgo(mejor) <= riesgo(tile) ? mejor : tile), null);
 }
 
 /**
@@ -485,9 +508,15 @@ export function tilesParaRecolectar(jugador: Entidad): { tiles: Tile[]; motivo?:
 	const visibles = jugador.visionComp?.tilesVisibles;
 	const conRecurso = [Mapa.obtenerTile(jugador.posicion), ...Mapa.obtenerTilesAdyacentes(jugador.posicion)]
 		.filter((tile) => visibles?.has(tile) && recursoDe(tile));
-	const tiles = conRecurso.filter((tile) => !buscarAccion(jugador, tile, 'recolectar').motivo);
-	if (tiles.length) return { tiles };
-	return { tiles, motivo: conRecurso.length ? buscarAccion(jugador, conRecurso[0], 'recolectar').motivo : 'There\'s nothing to gather here.' };
+	const sePuede = conRecurso.filter((tile) => !buscarAccion(jugador, tile, 'recolectar').motivo);
+	// Arar solo cuenta si no hay otra cosa: si no, la tecla preguntaría la dirección en todos lados (AGR-1 de
+	// `specs/archivo/55-agricultura-y-conservacion.md`).
+	const soloSeAra = (tile: Tile): boolean => !!recursoDe(tile).recoleccion.superficie;
+	const deVerdad = sePuede.filter((tile) => !soloSeAra(tile));
+	const bloqueado = conRecurso.find((tile) => !soloSeAra(tile));
+	if (deVerdad.length) return { tiles: deVerdad };
+	if (bloqueado) return { tiles: [], motivo: buscarAccion(jugador, bloqueado, 'recolectar').motivo };
+	return sePuede.length ? { tiles: sePuede } : { tiles: [], motivo: 'There\'s nothing to gather here.' };
 }
 
 /**

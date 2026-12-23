@@ -50,7 +50,7 @@ export const IDS_ENTIDADES = [
 	'downstairs', 'upstairs', 'grave', 'sarcophagus', 'pile_of_bones', 'altar', 'fire', 'campfire', 'brazier',
 	'berry_bush', 'bush', 'loose_stones', 'yarrow_plant',
 	'rusty_dagger', 'short_sword', 'long_sword', 'wooden_shield', 'club', 'axe', 'spear', 'leather_armor', 'chain_mail', 'short_bow', 'sling', 'bone', 'bread', 'arrow', 'coin', 'stone',
-	'healing_potion', 'healing_herb', 'antidote', 'bandage', 'sprig_of_yarrow', 'berry', 'flask_of_water', 'torch', 'lantern', 'flask_of_lamp_oil', 'tinderbox',
+	'healing_potion', 'healing_herb', 'antidote', 'bandage', 'sprig_of_yarrow', 'berry', 'flask_of_water', 'empty_flask', 'flask_of_unboiled_water', 'well', 'dead_crop', 'tilled_soil', 'salt_deposit', 'wheat_seed', 'turnip_seed', 'onion_seed', 'torch', 'lantern', 'flask_of_lamp_oil', 'tinderbox',
 	'pickaxe', 'shovel', 'log', 'branch', 'plant_fiber', 'chunk_of_iron_ore',
 	'goblin', 'goblin_archer', 'goblin_shaman', 'skeleton', 'zombie', 'player',
 	'rabbit', 'deer', 'boar', 'wolf', 'bear', 'giant_bat', 'giant_rat', 'giant_spider', 'chunk_of_raw_meat', 'hide',

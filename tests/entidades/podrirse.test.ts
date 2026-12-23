@@ -52,7 +52,7 @@ describe('cuándo se pudre (POD-1)', () => {
 	test('un pan nuevo | no está podrido; pasado su tiempo, sí', () => {
 		const pan = crear('bread');
 
-		expect(pan.vence).toBe(Tiempo.obtenerTranscurrido() + (pan.perecedero * SEGUNDO));
+		expect(pan.podredumbre).toBe(0);
 		expect(pan.podrido).toBe(false);
 		expect(pan.restanteParaPudrirse).toBe(pan.perecedero * SEGUNDO);
 		pasar(pan.perecedero * SEGUNDO);
@@ -64,7 +64,7 @@ describe('cuándo se pudre (POD-1)', () => {
 		const frasco = crear('flask_of_water');
 		pasar(365 * DIA);
 
-		expect(frasco.vence).toBeUndefined();
+		expect(frasco.podredumbre).toBeUndefined();
 		expect(frasco.podrido).toBe(false);
 		expect(frasco.restanteParaPudrirse).toBeUndefined();
 	});
@@ -85,18 +85,20 @@ describe('las pilas (POD-2)', () => {
 		const vieja = crear('berry');
 		pasar(DIA);
 		const frescas = crear('berry', 3);
-		const esperado = Math.round(((vieja.vence * 1) + (frescas.vence * 3)) / 4);
 
 		const pila = agregarAlInventario(jugador, frescas);
 		agregarAlInventario(jugador, vieja);
+		// Bajo tierra (12 °C), la vieja se pudrió la mitad de un día.
+		const esperado = vieja.podredumbre / 4;
 
 		expect(pila.cantidad).toBe(4);
-		expect(pila.vence).toBe(esperado);
+		expect(vieja.podredumbre).toBeCloseTo(DIA / 1000 / 2);
+		expect(pila.podredumbre).toBeCloseTo(esperado);
 	});
 
 	test('una baya podrida y una fresca | no se juntan, ni en el inventario ni en el tile', () => {
 		const podrida = crear('berry');
-		pasar(podrida.perecedero * SEGUNDO);
+		podrida.podredumbre = podrida.perecedero;
 		const fresca = crear('berry');
 
 		agregarAlInventario(jugador, podrida);
@@ -104,42 +106,45 @@ describe('las pilas (POD-2)', () => {
 		const suelo = tile(4, 4);
 		suelo.agregarItem(crear('berry'));
 		const otraPodrida = crear('berry');
-		otraPodrida.vence = 0;
+		otraPodrida.podredumbre = otraPodrida.perecedero;
 		suelo.agregarItem(otraPodrida);
 
 		expect(jugador.inventarioComp.items.filter((item) => item.id === 'berry')).toHaveLength(2);
 		expect(suelo.items).toHaveLength(2);
 	});
 
-	test('separar 2 de una pila | conserva su vence', () => {
+	test('separar 2 de una pila | queda igual de podrida', () => {
 		const bayas = crear('berry', 5);
 		pasar(HORA);
 
-		expect(bayas.separar(2).vence).toBe(bayas.vence);
+		expect(bayas.podrido).toBe(false);
+		expect(bayas.podredumbre).toBe(HORA / SEGUNDO);
+		expect(bayas.separar(2).podredumbre).toBe(bayas.podredumbre);
 		agregarAlInventario(jugador, bayas);
-		expect(quitarDelInventario(jugador, bayas, 1).vence).toBe(bayas.vence);
+		expect(quitarDelInventario(jugador, bayas, 1).podredumbre).toBe(bayas.podredumbre);
 	});
 
 });
 
 describe('guardar y cargar (POD-3)', () => {
 
-	test('un pan en el inventario y una baya en el piso | conservan su vence y se pudren a la misma hora', () => {
+	test('un pan en el inventario y una baya en el piso | conservan cuánto se pudrieron', () => {
 		const pan = agregarAlInventario(jugador, crear('bread'));
 		pasar(2 * DIA);
 		const baya = crear('berry');
-		const vencePan = pan.vence;
+		pasar(HORA);
+		expect(pan.podrido || baya.podrido).toBe(false);
 
 		const copia = deserializar(JSON.parse(JSON.stringify(serializar(jugador))));
 		const bayaCopia = deserializarItem(JSON.parse(JSON.stringify(serializarItem(baya))), 'del tile de prueba');
 
-		expect(copia.inventarioComp.items.find((item) => item.id === 'bread').vence).toBe(vencePan);
-		expect(bayaCopia.vence).toBe(baya.vence);
+		expect(copia.inventarioComp.items.find((item) => item.id === 'bread').restanteParaPudrirse).toBe(pan.restanteParaPudrirse);
+		expect(bayaCopia.restanteParaPudrirse).toBe(baya.restanteParaPudrirse);
 	});
 
-	test('un item perecedero guardado sin vence (una partida vieja) | se pudre como uno nuevo', () => {
+	test('un item perecedero guardado sin su podredumbre (una partida vieja) | se pudre como uno nuevo', () => {
 		const datos = serializarItem(crear('bread'));
-		delete datos.vence;
+		delete datos.podredumbre;
 
 		expect(deserializarItem(datos, 'de prueba').podrido).toBe(false);
 	});
@@ -153,7 +158,7 @@ describe('comer podrido (POD-4, POD-6)', () => {
 		Eventos.suscribir('usar', (datos) => usos.push(datos));
 		const carne = agregarAlInventario(jugador, crear('chunk_of_raw_meat'));
 		jugador.carencias.hunger = 500;
-		pasar(DIA);
+		pasar(2 * DIA);
 
 		consumir(jugador, carne);
 
@@ -187,9 +192,9 @@ describe('carnear un cadáver (POD-5)', () => {
 		return tile(3, 2);
 	}
 
-	test('un ciervo muerto hace más de un día | da carne podrida', () => {
+	test('un ciervo muerto hace más de dos días (bajo tierra, a 12 °C) | da carne podrida', () => {
 		const elTile = ciervoMuerto();
-		pasar(DIA + HORA);
+		pasar((2 * DIA) + HORA);
 
 		const { obtenidos, enElSuelo } = completarRecoleccion(jugador, elTile, 'item', 'deer_corpse');
 
@@ -197,17 +202,18 @@ describe('carnear un cadáver (POD-5)', () => {
 		expect(carne.podrido).toBe(true);
 	});
 
-	test('un ciervo recién muerto | da carne fresca, que se pudre cuando se pudría el cadáver', () => {
+	test('un ciervo recién muerto | da carne fresca, tan podrida como el cadáver (PUD-4)', () => {
 		const elTile = ciervoMuerto();
-		const vence = elTile.items.find((item) => item.id === 'deer_corpse').vence;
+		const cadaver = elTile.items.find((item) => item.id === 'deer_corpse');
 		pasar(HORA);
 
 		const { obtenidos, enElSuelo } = completarRecoleccion(jugador, elTile, 'item', 'deer_corpse');
 
 		const carne = [...obtenidos, ...enElSuelo].find((item) => item.id === 'chunk_of_raw_meat');
 		expect(carne.podrido).toBe(false);
-		expect(carne.vence).toBe(vence);
-		expect([...obtenidos, ...enElSuelo].find((item) => item.id === 'hide').vence).toBeUndefined();
+		expect(carne.podredumbre).toBe(cadaver.podredumbre);
+		expect(carne.podredumbre).toBe(HORA / SEGUNDO / 2);
+		expect([...obtenidos, ...enElSuelo].find((item) => item.id === 'hide').podredumbre).toBeUndefined();
 	});
 
 });

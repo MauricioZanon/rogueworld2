@@ -44,7 +44,7 @@ export type Actividad = {
 	/** Comer, beber o leer un item: su `idInstancia` (tiene que seguir en el inventario). Repararlo: también si está puesto. */
 	item?: number;
 	/**
-	 * Beber del agua: la posición del tile con `AGUA` (el del actor o uno de al lado). Recolectar: la del recurso. Forzar y
+	 * Beber del agua: la posición del tile con agua (el del actor o uno de al lado). Recolectar: la del recurso. Forzar y
 	 * romper: la de la puerta. Craftear una feature (la fogata): el tile donde va.
 	 */
 	origen?: PosicionLocal;
@@ -56,6 +56,8 @@ export type Actividad = {
 	 * del santuario (spec `specs/archivo/35-aprender-hechizos.md`, SAN-3).
 	 */
 	recurso?: string;
+	/** Recolectar: cuál de los recursos de esa definición, si tiene varios (arar el pasto, 1). Sin el campo, el primero. */
+	cual?: number;
 	/** Una lección: el nivel al que lleva la skill (ya está pagada). */
 	nivel?: number;
 	/** Forzar: con qué (spec `specs/archivo/20-cerraduras-y-barreras.md`, CER-4). */
@@ -78,7 +80,7 @@ export type Actividad = {
 
 /** Cómo empezar una actividad: cuánto dura (descansar un rato) y con qué (el item que come, el agua que bebe). */
 export type OpcionesDeActividad = {
-	duracion?: number; item?: number; origen?: PosicionLocal; parte?: ParteDelTile; recurso?: string; metodo?: MetodoDeForzar;
+	duracion?: number; item?: number; origen?: PosicionLocal; parte?: ParteDelTile; recurso?: string; cual?: number; metodo?: MetodoDeForzar;
 	receta?: string; nivel?: number; objetivo?: ObjetivoDeEspera;
 };
 
@@ -224,6 +226,7 @@ export namespace Actividades {
 		if (opciones.origen !== undefined) actor.actividad.origen = { ...opciones.origen };
 		if (opciones.parte !== undefined) actor.actividad.parte = opciones.parte;
 		if (opciones.recurso !== undefined) actor.actividad.recurso = opciones.recurso;
+		if (opciones.cual) actor.actividad.cual = opciones.cual;
 		if (opciones.metodo !== undefined) actor.actividad.metodo = opciones.metodo;
 		if (opciones.receta !== undefined) actor.actividad.receta = opciones.receta;
 		if (opciones.nivel !== undefined) actor.actividad.nivel = opciones.nivel;
@@ -307,8 +310,8 @@ export namespace Actividades {
 	export function motivoParaRetomar(actor: Entidad): string | undefined {
 		const { actividad } = actor;
 		if (!actividad || actividad.pausa === undefined) return NADA_QUE_RETOMAR;
-		const { duracion, item, origen, parte, recurso, metodo, receta, nivel, objetivo } = actividad;
-		return motivoParaEmpezar(actor, actividad.id, { duracion, item, origen, parte, recurso, metodo, receta, nivel, objetivo });
+		const { duracion, item, origen, parte, recurso, cual, metodo, receta, nivel, objetivo } = actividad;
+		return motivoParaEmpezar(actor, actividad.id, { duracion, item, origen, parte, recurso, cual, metodo, receta, nivel, objetivo });
 	}
 
 	/** Vuelve a poner en curso la actividad pausada, con el progreso que tenía. Devuelve si la retomó. */

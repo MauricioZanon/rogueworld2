@@ -88,11 +88,18 @@ describe('el contenido (APC-1 a APC-3)', () => {
 
 	test('el jugador | conoce las recetas básicas', () => {
 		expect(Definiciones.obtener('player').recetasIniciales).toEqual([
-			'stone_knife', 'stone_axe', 'torch', 'campfire', 'piece_of_roasted_meat', 'bandage', 'splint',
+			'stone_knife', 'stone_axe', 'torch', 'campfire', 'piece_of_roasted_meat',
+			// Cocinar y conservar (spec `specs/archivo/55-agricultura-y-conservacion.md`).
+			'piece_of_roasted_fish', 'roasted_turnip', 'boil_water', 'flour', 'porridge', 'piece_of_smoked_meat', 'piece_of_smoked_fish',
+			'piece_of_dried_meat', 'handful_of_dried_berries', 'piece_of_salted_meat',
+			'bandage', 'splint',
 			// Las de construcción y las básicas de herrería (CONC-6, CONC-7 de `specs/archivo/23-construccion-y-muebles.md`).
 			'stone_hammer', 'palisade', 'wooden_wall', 'closed_door', 'straw_bed', 'workbench', 'furnace', 'iron_ingot', 'anvil', 'nails',
 			// El cofre y la bolsa de fibra (CTX-3 de `specs/archivo/24-contenedores.md`).
-			'wooden_chest', 'fiber_sack',
+			'wooden_chest',
+			// La despensa, el sótano y el molino de mano (spec `specs/archivo/55-agricultura-y-conservacion.md`).
+			'pantry', 'root_cellar', 'quern',
+			'fiber_sack',
 			// La ropa de abrigo básica (CLIN-5 de `specs/archivo/31-clima-y-temperatura.md`).
 			'leather_cap', 'leather_boots',
 		]);

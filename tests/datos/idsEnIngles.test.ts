@@ -41,6 +41,9 @@ test('todo id | es el nombre visible en snake_case', () => {
 	expect(distintos).toEqual([]);
 });
 
+// Hervir el agua da el mismo frasco que se compra: el nombre de la receta dice qué se hace (AGU-2 de `specs/archivo/55-agricultura-y-conservacion.md`).
+const RECETAS_CON_NOMBRE_PROPIO = ['boil_water'];
+
 test('el id de una receta | es el de lo que da, o su plural', () => {
 	const distintos = DATOS
 		.filter(({ ruta }) => ruta === 'recetas.json')
@@ -50,5 +53,5 @@ test('el id de una receta | es el de lo que da, o su plural', () => {
 		})
 		.map(({ dato }) => dato.id);
 
-	expect(distintos).toEqual([]);
+	expect(distintos).toEqual(RECETAS_CON_NOMBRE_PROPIO);
 });

@@ -31,6 +31,8 @@ export const esquemaNombre = z.strictObject({
 	nombre: z.string().regex(/\S/, { error: 'no puede estar vacío' }),
 	/** El nombre de más de una unidad de un item apilable (`arrows`); sin él, se usa `nombre`. Solo se muestra. */
 	plural: z.string().regex(/\S/, { error: 'no puede estar vacío' }).optional(),
+	/** No se cuenta: va sin artículo (`You make bread.`, no `a bread`). */
+	incontable: z.literal(true).optional(),
 });
 
 export const esquemaRender = z.strictObject({
@@ -237,6 +239,10 @@ export const esquemaUso = z.strictObject({
 	 * al terminar; sin él, cuesta un turno (las pociones: se usan en combate).
 	 */
 	tiempo: z.number().positive().optional(),
+	/** El item que queda al gastarlo (HRV-3 de `specs/archivo/55-agricultura-y-conservacion.md`; validado al cargar): el frasco vacío. */
+	deja: z.string().optional(),
+	/** La chance (de 0 a 1) de que enferme, como la `aguaSucia` de un terreno (HRV-3): el agua sin hervir. */
+	aguaSucia: z.number().positive().max(1).optional(),
 }).refine((uso) => (
 	uso.curacion !== undefined || uso.mana !== undefined || !!uso.efectos?.length || !!uso.quitaEfectos?.length || Object.keys(uso.alivia ?? {}).length > 0 || uso.convierte !== undefined
 ), {
@@ -386,7 +392,18 @@ export const esquemaRecoleccion = z.strictObject({
 	 * campo, todo el año.
 	 */
 	estaciones: esquemaEstaciones.optional(),
+	/**
+	 * Solo en la superficie y sin una feature encima (arar, AGR-1 de `specs/archivo/55-agricultura-y-conservacion.md`). Sin el campo, en
+	 * cualquier lado.
+	 */
+	superficie: z.literal(true).optional(),
 });
+
+/** Uno o varios recursos del mismo lugar (AGR-1): el pasto se corta y se ara. El primero es el de siempre. */
+export const esquemaRecolecciones = z.union([
+	esquemaRecoleccion,
+	z.array(esquemaRecoleccion).min(1, { error: 'tiene que tener al menos un recurso' }),
+]);
 
 /**
  * Una feature que vuelve a crecer (spec `specs/archivo/53-renovacion-del-mundo.md`, RNR-1): un arbusto cosechado. Cuenta los días desde
@@ -399,6 +416,20 @@ export const esquemaRebrota = z.strictObject({
 	dias: z.number().positive(),
 	/** En qué estaciones crece. Sin el campo, todas (bajo tierra no hay estaciones). */
 	estaciones: esquemaEstaciones.optional(),
+});
+
+/**
+ * La etapa de un cultivo (AGR-2 de `specs/archivo/55-agricultura-y-conservacion.md`): crece como una planta que rebrota, pero un día con la
+ * media bajo `helada` grados la mata.
+ */
+export const esquemaCrece = esquemaRebrota.extend({
+	/** Bajo cuántos °C de media en el día se muere. Sin el campo, 0. */
+	helada: z.number().optional(),
+});
+
+/** Una semilla (AGR-3): la feature del brote que pone al sembrarla (validada al cargar). */
+export const esquemaSemilla = z.strictObject({
+	cultivo: z.string(),
 });
 
 /**
@@ -427,10 +458,13 @@ export const esquemaCama = z.strictObject({
 
 /**
  * Un contenedor (spec `specs/archivo/24-contenedores.md`, CTD-1; ver `entidades/contenedores.ts`): los items de su tile están
- * adentro. `capacidad`: cuánto se puede guardar a propósito, en kg.
+ * adentro. `capacidad`: cuánto se puede guardar a propósito, en kg. `conservacion`: lo que multiplica a la velocidad con que se pudre
+ * lo de adentro (PUD-3 de `specs/archivo/55-agricultura-y-conservacion.md`; ver `entidades/perecedero.ts`): la despensa, 0,5. Sin el
+ * campo, 1.
  */
 export const esquemaContenedor = z.strictObject({
 	capacidad: z.number().positive(),
+	conservacion: z.number().positive().max(1).optional(),
 });
 
 /**
@@ -660,6 +694,8 @@ export type VerboDeUso = typeof VERBOS_DE_USO[number];
 export type DatosCualidades = z.infer<typeof esquemaCualidades>;
 export type DatosRecoleccion = z.infer<typeof esquemaRecoleccion>;
 export type DatosRebrota = z.infer<typeof esquemaRebrota>;
+export type DatosCrece = z.infer<typeof esquemaCrece>;
+export type DatosSemilla = z.infer<typeof esquemaSemilla>;
 export type DatosDesarmar = z.infer<typeof esquemaDesarmar>;
 export type DatosCama = z.infer<typeof esquemaCama>;
 export type DatosContenedor = z.infer<typeof esquemaContenedor>;

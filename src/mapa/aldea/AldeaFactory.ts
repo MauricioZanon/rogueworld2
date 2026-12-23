@@ -81,7 +81,7 @@ export default class AldeaFactory {
 		for (let dx = PLAZA.x0; dx <= PLAZA.x1; dx++) {
 			for (let dy = PLAZA.y0; dy <= PLAZA.y1; dy++) p.piso(dx, dy, 'dirt_floor');
 		}
-		this.pozo = p.piso(...POZO, 'shallow_water');
+		this.pozo = p.feature(...POZO, 'well');
 		p.feature(...BRASERO, 'brazier');
 		CASAS.forEach((casa) => this.construirCasa(casa));
 		VECINOS.forEach(({ cama }) => p.feature(...cama, 'straw_bed'));

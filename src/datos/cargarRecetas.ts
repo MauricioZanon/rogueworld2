@@ -87,6 +87,14 @@ export function cargarRecetas(archivos: ArchivoDeDatos[], { definiciones, existe
 		} else if (resultado?.tipo === Tipo.ITEM && cantidad > 1 && !resultado.apilable) {
 			error('resultado.cantidad', `${ id } no es apilable: no puede salir más de 1`);
 		}
+		(receta.terrenos ?? []).forEach((terreno, i) => buscarReferida(error, `terrenos.${ i }`, terreno, [Tipo.TERRENO], 'un terreno'));
+		if (receta.terrenos && resultado?.tipo === Tipo.ITEM) error('terrenos', `${ id } es un item: no se construye en un terreno`);
+		(receta.devuelve ?? []).forEach((devuelto, i) => {
+			const item = buscarReferida(error, `devuelve.${ i }.id`, devuelto.id, [Tipo.ITEM], 'un item');
+			if (item?.tipo === Tipo.ITEM && (devuelto.cantidad ?? 1) > 1 && !item.apilable) {
+				error(`devuelve.${ i }.cantidad`, `${ devuelto.id } no es apilable: no puede salir más de 1`);
+			}
+		});
 		validarRequisitos(error, '', receta);
 	});
 

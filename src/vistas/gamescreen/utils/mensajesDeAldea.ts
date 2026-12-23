@@ -14,7 +14,7 @@ import { MensajeConsola } from './MensajeConsola';
 export function escucharAldea(): () => void {
 	const desuscribir = [
 		Eventos.suscribir('comercio', ({ actor, item, cantidad, precio, tipo }) => {
-			const que = cantidad === 1 ? conArticulo(item.nombreConCantidad(1)) : item.nombreConCantidad(cantidad);
+			const que = cantidad === 1 && !item.nombreComp.incontable ? conArticulo(item.nombreConCantidad(1)) : item.nombreConCantidad(cantidad);
 			avisarAlJugador(actor, `You ${ tipo === 'compra' ? 'buy' : 'sell' } ${ que } for ${ monedas(precio) }.`);
 		}),
 		// RNU-2 de `specs/archivo/53-renovacion-del-mundo.md`.

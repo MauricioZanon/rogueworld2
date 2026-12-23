@@ -30,7 +30,7 @@ export function mensajeDeRecoleccion(recoleccion: DatosRecoleccion, obtenidos: I
 
 /** `3 logs and 2 branches`, `a log`: cada pila con su cantidad (una sola unidad, con artículo). */
 export function enumerar(items: Item[]): string {
-	const nombres = items.map((item) => (item.cantidad === 1 ? conArticulo(item.nombreConCantidad(1)) : item.nombreConCantidad()));
+	const nombres = items.map((item) => (item.cantidad === 1 && !item.nombreComp.incontable ? conArticulo(item.nombreConCantidad(1)) : item.nombreConCantidad()));
 	if (nombres.length === 1) return nombres[0];
 	return `${ nombres.slice(0, -1).join(', ') } and ${ nombres[nombres.length - 1] }`;
 }
