@@ -73,6 +73,10 @@ const MUESTRARIO_SUR: [IdEntidad, IdEntidad | null][] = [
 	// El piso de madera sin techo con el muro de mampostería, y la tierra techada (spec `specs/archivo/56-refugio-y-base.md`): los construye el jugador.
 	['plank_floor' as IdEntidad, 'masonry_wall' as IdEntidad],
 	['roofed_dirt_floor' as IdEntidad, null],
+	// Las vetas de los metales comunes (MTL-1 de `specs/archivo/60-materiales-y-equipo.md`). Las de los mágicos no: se buscan en lo profundo.
+	['stone_floor', 'copper_vein'],
+	['stone_floor', 'tin_vein'],
+	['stone_floor', 'silver_vein'],
 ];
 const MUESTRARIO_SUR_TY = 14;
 /** Un montón de piedras dos tiles al este del jugador: una pila para probar recoger y soltar cantidades. */

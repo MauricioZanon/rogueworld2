@@ -204,6 +204,7 @@ describe('sacar y guardar (CTN-3, CTN-4, CTN-5)', () => {
 	test('con troncos en un cofre de al lado | se puede craftear lo que los pide', () => {
 		const receta = RegistroDeRecetas.obtener('wooden_chest');
 		darle('stone_hammer');
+		darle('iron_saw' as IdEntidad);
 		expect(motivoParaNoCraftear(jugador, receta)).toContain('log');
 
 		cofre.agregarItem(crear('log', 4));

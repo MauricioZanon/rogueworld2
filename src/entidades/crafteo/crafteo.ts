@@ -15,7 +15,7 @@ import { gastar } from '../desgaste';
 import type Entidad from '../Entidad';
 import EntidadFactory from '../EntidadFactory';
 import { itemsEquipados } from '../equipo';
-import { conArticulo, ejemploDeHerramienta, lentitudDe, nivelComoHerramienta, unidadDe } from '../herramientas';
+import { conArticulo, ejemploDeHerramienta, nivelComoHerramienta, tiempoConElItem, unidadDe } from '../herramientas';
 import { quitarDelInventario } from '../inventario';
 import type Item from '../Item';
 import { tieneConQueEncender } from '../luces';
@@ -101,20 +101,22 @@ export function nivelDeCualidadCerca(actor: Entidad, cualidad: Cualidad): number
 }
 
 /**
- * Las herramientas con que haría la receta, sin repetir: por cada cualidad, la menos gastada que llega al nivel (el nivel de más no la hace más
- * rápida); a igual desgaste, la primera, y lo que lleva antes que lo del suelo.
+ * Las herramientas con que haría la receta: por cada cualidad que pide, la que la hace más rápido (la de más nivel y menos gastada:
+ * `tiempoConElItem`) de las que llegan al nivel, y por cuánto multiplica el tiempo; a igual tiempo, la primera, y lo que lleva antes que lo del suelo.
  */
-function herramientasQueUsa(actor: Entidad, receta: Requisitos): Item[] {
+function herramientasQueUsa(actor: Entidad, receta: Requisitos): { item: Item; tiempo: number }[] {
 	const posibles = posiblesHerramientas(actor);
-	const usadas = (receta.herramientas ?? []).map(({ cualidad, nivel = 1 }) => posibles
-		.filter((item) => nivelComoHerramienta(item, cualidad) >= nivel)
-		.reduce<Item | null>((mejor, item) => (mejor && lentitudDe(mejor) <= lentitudDe(item) ? mejor : item), null));
-	return [...new Set(usadas.filter((item) => item))];
+	return (receta.herramientas ?? []).flatMap(({ cualidad, nivel = 1 }) => {
+		const lasQueSirven = posibles
+			.filter((item) => nivelComoHerramienta(item, cualidad) >= nivel)
+			.map((item) => ({ item, tiempo: tiempoConElItem(item, cualidad, nivel) }));
+		return lasQueSirven.length ? [lasQueSirven.reduce((mejor, otra) => (mejor.tiempo <= otra.tiempo ? mejor : otra))] : [];
+	});
 }
 
 /** Gasta una vez cada herramienta con que hizo la receta (DUD-3 de `specs/archivo/54-desgaste-y-reparacion.md`). */
 export function gastarHerramientas(actor: Entidad, receta: Requisitos): void {
-	herramientasQueUsa(actor, receta).forEach((item) => gastar(item, actor));
+	new Set(herramientasQueUsa(actor, receta).map(({ item }) => item)).forEach((item) => gastar(item, actor));
 }
 
 /** Cuántas unidades de cada definición hay cerca. */
@@ -309,12 +311,14 @@ function porQueNoHayLugar(actor: Entidad, receta: DatosReceta): string {
 }
 
 /**
- * Cuánto tarda el actor en hacer la receta, en ms (CRA-4): el `tiempo` de los datos dividido por su ritmo de crafteo para ella y, con una
- * herramienta gastada, más (DUG-2 de `specs/archivo/54-desgaste-y-reparacion.md`: lo de la más gastada de las que usa).
+ * Cuánto tarda el actor en hacer la receta, en ms (CRA-4): el `tiempo` de los datos dividido por su ritmo de crafteo para ella, menos con
+ * herramientas mejores que las que pide (CUAL-3 de `specs/archivo/60-materiales-y-equipo.md`) y más con una gastada (DUG-2 de
+ * `specs/archivo/54-desgaste-y-reparacion.md`). Si usa varias, manda la que la hace más lenta.
  */
 export function duracionDeCrafteo(actor: Entidad, receta: Requisitos): number {
-	const lentitud = Math.max(1, ...herramientasQueUsa(actor, receta).map(lentitudDe));
-	return Math.round(receta.tiempo * MS_POR_SEGUNDO * lentitud * 100 / Stats.valor(vistaDelCrafteo(actor, receta), 'ritmoDeCrafteo'));
+	const herramientas = herramientasQueUsa(actor, receta);
+	const conHerramientas = herramientas.length ? Math.max(...herramientas.map(({ tiempo }) => tiempo)) : 1;
+	return Math.round(receta.tiempo * MS_POR_SEGUNDO * conHerramientas * 100 / Stats.valor(vistaDelCrafteo(actor, receta), 'ritmoDeCrafteo'));
 }
 
 /** Los puntos de práctica que da terminarla (CRA-7): uno por minuto del tiempo de los datos, al menos uno. */

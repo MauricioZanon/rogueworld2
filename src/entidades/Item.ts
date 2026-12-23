@@ -1,4 +1,6 @@
-import { DatosArma, DatosArmadura, DatosArrojadizo, DatosCualidades, DatosLectura, DatosLuzItem, DatosNombre, DatosPergamino, DatosRecoleccion, DatosRender, DatosSemilla, DatosUso } from '../datos/esquemas/componentes';
+import {
+	DatosArma, DatosArmadura, DatosArrojadizo, DatosCualidades, DatosLectura, DatosLuzItem, DatosMunicion, DatosNombre, DatosPergamino, DatosRecoleccion, DatosRender, DatosSemilla, DatosUso
+} from '../datos/esquemas/componentes';
 import type { DatosReparacion } from '../datos/esquemas/definiciones';
 import { Flag } from '../types/types';
 import { Tiempo } from '../utils/tiempo/Tiempo';
@@ -152,6 +154,11 @@ export default class Item {
 	/** Si se arroja bien: su daño al arrojarlo (ver `distancia.ts`). */
 	public get arrojadizoComp(): DatosArrojadizo | undefined {
 		return this.definicion.arrojadizoComp;
+	}
+
+	/** Si es una munición que suma daño al disparo (ver `ataqueADistancia` en `combate.ts`). */
+	public get municionComp(): DatosMunicion | undefined {
+		return this.definicion.municionComp;
 	}
 
 	/** Si sirve de herramienta: sus cualidades con su nivel (ver `herramientas.ts`). */

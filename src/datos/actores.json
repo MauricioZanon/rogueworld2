@@ -25,7 +25,8 @@
 		"cuerpo": "humanoid",
 		"faccion": "undead",
 		"flags": [
-			"ROMPE_PUERTAS"
+			"ROMPE_PUERTAS",
+			"NO_MUERTO"
 		],
 		"aiComp": {
 			"idle": "quieto",
@@ -181,7 +182,13 @@
 			"quern",
 			"fiber_sack",
 			"leather_cap",
-			"leather_boots"
+			"leather_boots",
+			"bone_needle",
+			"planks",
+			"charcoal_kiln",
+			"charcoal",
+			"tanning_rack",
+			"tanned_leather"
 		],
 		"aiComp": {
 			"idle": "playerIdle",
@@ -488,7 +495,37 @@
 				{
 					"id": "onion_seed",
 					"cantidad": 10
-				}
+				},
+				{
+					"id": "chunk_of_copper_ore",
+					"cantidad": 8
+				},
+				{
+					"id": "chunk_of_tin_ore",
+					"cantidad": 4
+				},
+				{
+					"id": "chunk_of_iron_ore",
+					"cantidad": 6
+				},
+				"brawlers_primer",
+				"knife_fighters_primer",
+				"swordplay_primer",
+				"axe_drill_book",
+				"mace_drill_book",
+				"spear_drill_book",
+				"archers_primer",
+				"slingers_primer",
+				"shield_drill_book",
+				"tumblers_primer",
+				"foragers_primer",
+				"tinkers_guide_to_locks",
+				"poachers_primer",
+				"carpenters_primer",
+				"tailors_primer",
+				"hearth_cookbook",
+				"herb_gatherers_primer",
+				"smiths_primer"
 			]
 		},
 		"saludos": [
@@ -503,7 +540,7 @@
 		"nombreComp": {
 			"nombre": "blacksmith"
 		},
-		"descripcion": "Works iron at the forge. Sells tools and weapons, and can teach you to make them.",
+		"descripcion": "Works bronze and iron at the forge. Sells tools, weapons and armor, and can teach you to make them.",
 		"renderComp": {
 			"simbolo": "@",
 			"colorSimbolo": "#a8a8b8"
@@ -530,7 +567,19 @@
 				"hammer",
 				"axe",
 				"pickaxe",
-				"short_sword"
+				"short_sword",
+				"bronze_ingot",
+				"bronze_helm",
+				"iron_saw",
+				"iron_mace",
+				"iron_spear",
+				"iron_arrows",
+				"bolts",
+				"throwing_axes",
+				"kite_shield",
+				"crossbow",
+				"chain_coif",
+				"chain_leggings"
 			],
 			"skills": [
 				{
@@ -552,7 +601,46 @@
 				{
 					"id": "iron_ingot",
 					"cantidad": 4
-				}
+				},
+				"long_sword",
+				"chain_mail",
+				"bone_needle",
+				"skinning_knife",
+				"bronze_axe",
+				"bronze_pickaxe",
+				"bronze_dagger",
+				"bronze_sword",
+				"bronze_mace",
+				"bronze_spear",
+				"gambeson",
+				"padded_hood",
+				"bronze_helm",
+				"buckler",
+				"iron_saw",
+				"iron_mace",
+				"iron_spear",
+				"longbow",
+				"crossbow",
+				{
+					"id": "iron_arrow",
+					"cantidad": 20
+				},
+				{
+					"id": "bolt",
+					"cantidad": 20
+				},
+				{
+					"id": "javelin",
+					"cantidad": 6
+				},
+				{
+					"id": "throwing_axe",
+					"cantidad": 4
+				},
+				"hardened_leather_cuirass",
+				"chain_coif",
+				"chain_leggings",
+				"kite_shield"
 			]
 		},
 		"saludos": [

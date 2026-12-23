@@ -768,6 +768,117 @@
 		}
 	},
 	{
+		"id": "forge",
+		"tipo": "FEATURE",
+		"nombreComp": {
+			"nombre": "forge"
+		},
+		"descripcion": "A roaring forge, hot enough for steel and for the metals of the deep. It burns charcoal.",
+		"renderComp": {
+			"simbolo": "∩",
+			"colorSimbolo": "#ff5a2e"
+		},
+		"luzComp": {
+			"radio": 3
+		},
+		"desarmar": {
+			"herramienta": {
+				"cualidad": "MARTILLAR",
+				"nivel": 2
+			},
+			"tiempo": 900,
+			"da": [
+				{
+					"id": "stone",
+					"cantidad": 15
+				},
+				{
+					"id": "iron_ingot",
+					"cantidad": 2
+				}
+			]
+		},
+		"calor": {
+			"grados": 12,
+			"radio": 2
+		}
+	},
+	{
+		"id": "charcoal_kiln",
+		"tipo": "FEATURE",
+		"nombreComp": {
+			"nombre": "charcoal kiln"
+		},
+		"descripcion": "A stone dome where logs smolder until they turn into charcoal.",
+		"renderComp": {
+			"simbolo": "∩",
+			"colorSimbolo": "#8a8a92"
+		},
+		"desarmar": {
+			"tiempo": 600,
+			"da": [
+				{
+					"id": "stone",
+					"cantidad": 10
+				}
+			]
+		}
+	},
+	{
+		"id": "loom",
+		"tipo": "FEATURE",
+		"nombreComp": {
+			"nombre": "loom"
+		},
+		"descripcion": "A wooden frame for weaving plant fiber into cloth.",
+		"renderComp": {
+			"simbolo": "π",
+			"colorSimbolo": "#e0c088"
+		},
+		"desarmar": {
+			"herramienta": {
+				"cualidad": "MARTILLAR",
+				"nivel": 1
+			},
+			"tiempo": 300,
+			"da": [
+				{
+					"id": "log",
+					"cantidad": 4
+				},
+				{
+					"id": "nail",
+					"cantidad": 5
+				}
+			]
+		}
+	},
+	{
+		"id": "tanning_rack",
+		"tipo": "FEATURE",
+		"nombreComp": {
+			"nombre": "tanning rack"
+		},
+		"descripcion": "A frame to stretch hides on while bark or salt turns them into leather.",
+		"renderComp": {
+			"simbolo": "π",
+			"colorSimbolo": "#a0703c"
+		},
+		"desarmar": {
+			"tiempo": 120,
+			"da": [
+				{
+					"id": "branch",
+					"cantidad": 3
+				},
+				{
+					"id": "log",
+					"cantidad": 1
+				}
+			]
+		}
+	},
+	{
 		"id": "alchemy_bench",
 		"tipo": "FEATURE",
 		"nombreComp": {

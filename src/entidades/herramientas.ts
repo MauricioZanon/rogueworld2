@@ -12,6 +12,9 @@ import { Tipo } from './Tipos';
  * su nivel, si el actor lo lleva (en el inventario o puesto). No hace falta empuñarlo.
  */
 
+/** Cuánto más rápido trabaja cada nivel de la cualidad sobre el que se pide (CUAL-3 de `specs/archivo/60-materiales-y-equipo.md`). */
+export const RITMO_POR_NIVEL_DE_CUALIDAD = 0.25;
+
 /** Lo que lleva el actor: el inventario y lo puesto. */
 function itemsQueLleva(actor: Entidad): Item[] {
 	return [...(actor.inventarioComp?.items ?? []), ...(actor.inventarioComp ? itemsEquipados(actor) : [])];
@@ -45,13 +48,19 @@ export function herramientaPara(actor: Entidad, cualidad: Cualidad, nivel: numbe
 }
 
 /**
- * Por cuánto se multiplica el tiempo de un trabajo que pide esa herramienta: el nivel pedido sobre el de la que lleva (una de nivel 2 donde
- * alcanza una de 1 tarda la mitad), más lo que la hace más lenta estar gastada. Sin pedir ninguna, 1.
+ * Por cuánto se multiplica el tiempo de un trabajo que pide `cualidad` a `nivel`, hecho con el item: cada nivel de más lo hace un
+ * `RITMO_POR_NIVEL_DE_CUALIDAD` más rápido (CUAL-3), y estar gastado, más lento (DUG-2).
  */
+export function tiempoConElItem(item: Item, cualidad: Cualidad, nivel: number): number {
+	return lentitudDe(item) / (1 + (RITMO_POR_NIVEL_DE_CUALIDAD * Math.max(0, nivelComoHerramienta(item, cualidad) - nivel)));
+}
+
+/** Por cuánto se multiplica el tiempo de un trabajo que pide esa herramienta, con la mejor que lleva. Sin pedir ninguna o sin tenerla, 1. */
 export function tiempoConHerramienta(actor: Entidad, pedida: DatosRecoleccion['herramienta'] | undefined): number {
 	if (!pedida) return 1;
 	const { cualidad, nivel } = pedida;
-	return nivel / Math.max(nivel, nivelDeCualidad(actor, cualidad)) * lentitudDe(herramientaPara(actor, cualidad, nivel));
+	const herramienta = herramientaPara(actor, cualidad, nivel);
+	return herramienta ? tiempoConElItem(herramienta, cualidad, nivel) : 1;
 }
 
 /** El nombre de un item de los datos que tiene la cualidad a ese nivel, para los motivos (`an axe`), o `null`. */

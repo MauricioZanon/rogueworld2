@@ -34,6 +34,9 @@ export const CHANCE_MAXIMA_DE_CRITICO = 0.25;
 /** Un crítico multiplica el daño, antes de la armadura. */
 export const MULTIPLICADOR_DE_CRITICO = 2;
 
+/** Por cuánto multiplica el golpe un arma o una munición de plata (flag `PLATA`) contra un `NO_MUERTO`, antes de la armadura (MTL-4 de `specs/archivo/60-materiales-y-equipo.md`). */
+export const MULTIPLICADOR_CONTRA_NO_MUERTOS = 1.5;
+
 /** Las tiradas de un ataque: en el juego salen del `RNG`; los tests las fijan. */
 export type Dados = {
 	/** De 0 a 1 (sin incluirlo): acierta si es menor que la chance. */
@@ -111,9 +114,12 @@ export type TipoDeAtaque = 'cuerpoACuerpo' | 'disparo' | 'arrojar';
 /**
  * Con qué ataca: la tirada de daño (antes de la fuerza), el arma (la que tiene en la mano, en un golpe o un disparo, o
  * el item arrojado), cómo ataca, si el daño suma la bonificación de fuerza (un disparo no: la fuerza es del arco) y lo que
- * hace el golpe además del daño (`alGolpear`, HERC-1 de `specs/archivo/19-heridas-y-enfermedades.md`: la daga sangra).
+ * hace el golpe además del daño (`alGolpear`, HERC-1 de `specs/archivo/19-heridas-y-enfermedades.md`: la daga sangra). `plata`, si lo que pega
+ * es de plata: el arma, lo arrojado o la munición.
  */
-export type Ataque = { daño: RangoDeDaño, arma?: Item, tipo: TipoDeAtaque, conFuerza: boolean, alGolpear?: DatosAlGolpear, tipoDeDaño?: TipoDeDaño };
+export type Ataque = {
+	daño: RangoDeDaño, arma?: Item, tipo: TipoDeAtaque, conFuerza: boolean, alGolpear?: DatosAlGolpear, tipoDeDaño?: TipoDeDaño, plata?: true,
+};
 
 /** Cómo lastima un arma que no lo dice, por su skill (PCD-4 de `specs/archivo/50-partes-del-cuerpo.md`): las demás golpean. */
 export const TIPO_DE_DAÑO_POR_SKILL: Readonly<Record<string, TipoDeDaño>> = Object.freeze({
@@ -139,18 +145,24 @@ export const DAÑO_ARROJADO_POR_DEFECTO = Object.freeze({ min: 1, max: 2 });
 export function ataqueDe(atacante: Entidad): Ataque {
 	const arma = itemEn(atacante, 'manoPrincipal');
 	return arma?.armaComp && !estaRoto(arma) && !noPuedeEmpuñar(atacante, arma)
-		? { daño: arma.armaComp.daño, arma, tipo: 'cuerpoACuerpo', conFuerza: true, ...conAlGolpear(arma.armaComp.alGolpear) }
+		? { daño: arma.armaComp.daño, arma, tipo: 'cuerpoACuerpo', conFuerza: true, ...conAlGolpear(arma.armaComp.alGolpear), ...conPlata(arma) }
 		: {
 			daño: dañoDesarmado(atacante), tipo: 'cuerpoACuerpo', conFuerza: true, ...conAlGolpear(atacante.combateComp?.alGolpear),
 			...(atacante.combateComp?.tipoDeDaño ? { tipoDeDaño: atacante.combateComp.tipoDeDaño } : {}),
 		};
 }
 
-/** El disparo del arma a distancia que tiene en la mano principal (sin la fuerza), o `null` si no tiene una. */
-export function ataqueADistancia(atacante: Entidad): Ataque | null {
+/**
+ * El disparo del arma a distancia que tiene en la mano principal (sin la fuerza), o `null` si no tiene una. Con la `municion`, más lo que
+ * suma ella (`municionComp`, ARMA-2 de `specs/archivo/60-materiales-y-equipo.md`).
+ */
+export function ataqueADistancia(atacante: Entidad, municion?: Item | null): Ataque | null {
 	const arma = itemEn(atacante, 'manoPrincipal');
 	const disparo = arma?.armaComp?.disparo;
-	return disparo ? { daño: disparo.daño, arma, tipo: 'disparo', conFuerza: false, ...conAlGolpear(disparo.alGolpear) } : null;
+	if (!disparo) return null;
+	const suma = municion?.municionComp?.daño ?? 0;
+	const daño = suma ? { min: disparo.daño.min + suma, max: disparo.daño.max + suma } : disparo.daño;
+	return { daño, arma, tipo: 'disparo', conFuerza: false, ...conAlGolpear(disparo.alGolpear), ...conPlata(municion) };
 }
 
 /** Lo que hace arrojar el item: su `arrojadizoComp` o `DAÑO_ARROJADO_POR_DEFECTO`, más la fuerza. */
@@ -161,7 +173,13 @@ export function ataqueArrojando(item: Item): Ataque {
 		daño: item.arrojadizoComp?.daño ?? DAÑO_ARROJADO_POR_DEFECTO, arma: item, tipo: 'arrojar', conFuerza: true,
 		...conAlGolpear(item.arrojadizoComp?.alGolpear),
 		...(item.arrojadizoComp?.tipoDeDaño ? { tipoDeDaño: item.arrojadizoComp.tipoDeDaño } : {}),
+		...conPlata(item),
 	};
+}
+
+/** El campo `plata` del ataque, solo si lo que pega es de plata. */
+function conPlata(item: Item | null | undefined): { plata?: true } {
+	return item?.flags.has('PLATA') ? { plata: true } : {};
 }
 
 /** El campo `alGolpear` del ataque, solo si tiene: así un ataque sin heridas sigue siendo igual a uno sin el campo. */
@@ -198,16 +216,21 @@ function dañoDelGolpe(tirada: number, bonificacion: number, arma: Item | undefi
 	return Math.max(1, Math.round(Math.max(1, tirada + bonificacion) * factorDeDaño(arma)));
 }
 
+/** El golpe contra ese defensor: la plata hace más a un no muerto (MTL-4). */
+function golpeContra(defensor: Entidad | undefined, ataque: Ataque, golpe: number): number {
+	return ataque.plata && defensor?.flags.has('NO_MUERTO') ? Math.round(golpe * MULTIPLICADOR_CONTRA_NO_MUERTOS) : golpe;
+}
+
 /** Lo que suma la fuerza al ataque: nada si es un disparo. */
 function bonificacionDelAtaque(atacante: Entidad, ataque: Ataque): number {
 	return ataque.conFuerza ? bonificacionDeFuerza(atacante) : 0;
 }
 
-/** El daño de un ataque que acierta (por defecto, el cuerpo a cuerpo), sin crítico ni armadura. */
-export function rangoDeDaño(atacante: Entidad, ataque: Ataque = ataqueDe(atacante)): RangoDeDaño {
-	const { min, max } = ataque.daño;
+/** El daño de un ataque que acierta (por defecto, el cuerpo a cuerpo), sin crítico ni armadura. Con el `defensor`, contra él. */
+export function rangoDeDaño(atacante: Entidad, ataque: Ataque = ataqueDe(atacante), defensor?: Entidad): RangoDeDaño {
 	const bonificacion = bonificacionDelAtaque(atacante, ataque);
-	return { min: dañoDelGolpe(min, bonificacion, ataque.arma), max: dañoDelGolpe(max, bonificacion, ataque.arma) };
+	const conTirada = (tirada: number): number => golpeContra(defensor, ataque, dañoDelGolpe(tirada, bonificacion, ataque.arma));
+	return { min: conTirada(ataque.daño.min), max: conTirada(ataque.daño.max) };
 }
 
 /** Lo que le llega al defensor de un golpe que acertó: con el crítico y la armadura. */
@@ -239,7 +262,7 @@ export function resolverAtaque(atacante: Entidad, defensor: Entidad, dados: Dado
 	const tirada = dados.daño(min, max);
 	const parte = dondePega(defensor, dados);
 	const critico = (desprevenido && ataque.tipo === 'cuerpoACuerpo') || dados.critico() < chanceDeCritico(atacante);
-	const golpe = dañoDelGolpe(tirada, bonificacionDelAtaque(atacante, ataque), ataque.arma) * (critico ? MULTIPLICADOR_DE_CRITICO : 1);
+	const golpe = golpeContra(defensor, ataque, dañoDelGolpe(tirada, bonificacionDelAtaque(atacante, ataque), ataque.arma)) * (critico ? MULTIPLICADOR_DE_CRITICO : 1);
 	const { daño, absorbido } = aplicarArmadura(golpe, armaduraEn(defensor, parte));
 	const mata = parte ? destruiria(defensor, parte, daño) : daño >= (defensor.statsComp?.salud?.actual ?? Infinity);
 	const efectos = daño > 0 && !mata ? tirarHeridas(ataque.alGolpear ?? [], critico, dados) : [];
@@ -273,7 +296,7 @@ export function dañoEsperado(atacante: Entidad, defensor: Entidad, opciones: Op
 	const chanceCritico = chanceDeCritico(atacante);
 	let total = 0;
 	for (let tirada = min; tirada <= max; tirada++) {
-		const golpe = dañoDelGolpe(tirada, bonificacion, ataque.arma);
+		const golpe = golpeContra(defensor, ataque, dañoDelGolpe(tirada, bonificacion, ataque.arma));
 		total += ((1 - chanceCritico) * queEntra(golpe)) + (chanceCritico * queEntra(golpe * MULTIPLICADOR_DE_CRITICO));
 	}
 	return chanceDeAcertar(atacante, defensor, opciones.distancia) * total / (max - min + 1);

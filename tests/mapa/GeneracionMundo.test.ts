@@ -265,6 +265,9 @@ describe('mundo inicial', () => {
 		crearMundoInicial(jugador);
 	}
 
+	/** Las vetas de los metales mágicos no están en el muestrario (`specs/archivo/60-materiales-y-equipo.md`): se buscan en lo profundo. */
+	const SOLO_EN_LO_PROFUNDO = ['mithril_vein', 'orichalcum_vein', 'adamantine_vein'];
+
 	test.each(SEMILLAS)('semilla %s | el jugador empieza en (12,12) y ve un tile de cada terreno', (semilla) => {
 		crearMundo(semilla);
 
@@ -272,7 +275,8 @@ describe('mundo inicial', () => {
 		const terrenosVisibles = new Set([...jugador.visionComp.tilesVisibles].map((tile) => tile.terreno.id));
 		const terrenos = EntidadRepository.obtenerEntidades().filter((entidad) => entidad.tipo === Tipo.TERRENO);
 		expect(terrenos.length).toBeGreaterThan(0);
-		terrenos.forEach((terreno) => expect(terrenosVisibles).toContain(terreno.id));
+		terrenos.filter(({ id }) => !SOLO_EN_LO_PROFUNDO.includes(id)).forEach((terreno) => expect(terrenosVisibles).toContain(terreno.id));
+		SOLO_EN_LO_PROFUNDO.forEach((id) => expect(terrenosVisibles).not.toContain(id));
 	});
 
 	test.each(SEMILLAS)('semilla %s | el claro inicial conserva el terreno natural y solo convierte en piso lo intransitable', (semilla) => {

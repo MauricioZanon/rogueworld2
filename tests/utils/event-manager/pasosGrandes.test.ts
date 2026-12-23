@@ -248,7 +248,7 @@ describe('un paso grande (PLT-2)', () => {
 		Skills.fijarNivel(jugador, 'tailoring', 1);
 		agregarAlInventario(jugador, EntidadFactory.crearItem('hide' as IdEntidad, 3));
 		agregarAlInventario(jugador, EntidadFactory.crearItem('plant_fiber' as IdEntidad, 4));
-		agregarAlInventario(jugador, EntidadFactory.crearItem('rusty_dagger' as IdEntidad));
+		agregarAlInventario(jugador, EntidadFactory.crearItem('bone_needle' as IdEntidad));
 		expect(Actividades.motivoParaEmpezar(jugador, 'craftear', { receta: 'leather_armor' })).toBeUndefined();
 		Actividades.empezar(jugador, 'craftear', { receta: 'leather_armor' });
 

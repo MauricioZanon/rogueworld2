@@ -267,7 +267,7 @@ describe('la mina abandonada (LOCN-6)', () => {
 		expect(transitable(tileRelativo(14, 0, 1))).toBe(true);
 		expect(transitable(tileRelativo(-14, 0, 1))).toBe(true);
 		expect(mina.vetas.length).toBeGreaterThan(0);
-		mina.vetas.forEach((veta) => expect(veta.terreno.id).toBe('iron_vein'));
+		mina.vetas.forEach((veta) => expect(['iron_vein', 'copper_vein', 'tin_vein']).toContain(veta.terreno.id));
 		expect(mina.enemigos).toHaveLength(3);
 		mina.enemigos.forEach((zombi) => {
 			const { dx, dy } = relativa(Mapa.obtenerTile(zombi.posicion));

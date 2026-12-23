@@ -74,7 +74,9 @@
 								"NADA",
 								"ESTRECHO",
 								"TECHADO",
-								"HIELO"
+								"HIELO",
+								"PLATA",
+								"NO_MUERTO"
 							]
 						}
 					},
@@ -149,7 +151,10 @@
 													"GANZUA",
 													"HACER_PALANCA",
 													"MARTILLAR",
-													"HERVIR"
+													"HERVIR",
+													"CARNEAR",
+													"COSER",
+													"ASERRAR"
 												]
 											},
 											"nivel": {
@@ -267,7 +272,10 @@
 														"GANZUA",
 														"HACER_PALANCA",
 														"MARTILLAR",
-														"HERVIR"
+														"HERVIR",
+														"CARNEAR",
+														"COSER",
+														"ASERRAR"
 													]
 												},
 												"nivel": {
@@ -459,7 +467,10 @@
 											"GANZUA",
 											"HACER_PALANCA",
 											"MARTILLAR",
-											"HERVIR"
+											"HERVIR",
+											"CARNEAR",
+											"COSER",
+											"ASERRAR"
 										]
 									},
 									"nivel": {
@@ -566,7 +577,9 @@
 														"NADA",
 														"ESTRECHO",
 														"TECHADO",
-														"HIELO"
+														"HIELO",
+														"PLATA",
+														"NO_MUERTO"
 													]
 												}
 											},
@@ -635,7 +648,9 @@
 																"NADA",
 																"ESTRECHO",
 																"TECHADO",
-																"HIELO"
+																"HIELO",
+																"PLATA",
+																"NO_MUERTO"
 															]
 														}
 													},
@@ -706,7 +721,9 @@
 																	"NADA",
 																	"ESTRECHO",
 																	"TECHADO",
-																	"HIELO"
+																	"HIELO",
+																	"PLATA",
+																	"NO_MUERTO"
 																]
 															}
 														},
@@ -829,7 +846,9 @@
 								"NADA",
 								"ESTRECHO",
 								"TECHADO",
-								"HIELO"
+								"HIELO",
+								"PLATA",
+								"NO_MUERTO"
 							]
 						}
 					},
@@ -900,7 +919,10 @@
 													"GANZUA",
 													"HACER_PALANCA",
 													"MARTILLAR",
-													"HERVIR"
+													"HERVIR",
+													"CARNEAR",
+													"COSER",
+													"ASERRAR"
 												]
 											},
 											"nivel": {
@@ -1018,7 +1040,10 @@
 														"GANZUA",
 														"HACER_PALANCA",
 														"MARTILLAR",
-														"HERVIR"
+														"HERVIR",
+														"CARNEAR",
+														"COSER",
+														"ASERRAR"
 													]
 												},
 												"nivel": {
@@ -1198,7 +1223,10 @@
 											"GANZUA",
 											"HACER_PALANCA",
 											"MARTILLAR",
-											"HERVIR"
+											"HERVIR",
+											"CARNEAR",
+											"COSER",
+											"ASERRAR"
 										]
 									},
 									"nivel": {
@@ -1297,7 +1325,9 @@
 														"NADA",
 														"ESTRECHO",
 														"TECHADO",
-														"HIELO"
+														"HIELO",
+														"PLATA",
+														"NO_MUERTO"
 													]
 												}
 											},
@@ -1363,7 +1393,9 @@
 																"NADA",
 																"ESTRECHO",
 																"TECHADO",
-																"HIELO"
+																"HIELO",
+																"PLATA",
+																"NO_MUERTO"
 															]
 														}
 													},
@@ -1434,7 +1466,9 @@
 																	"NADA",
 																	"ESTRECHO",
 																	"TECHADO",
-																	"HIELO"
+																	"HIELO",
+																	"PLATA",
+																	"NO_MUERTO"
 																]
 															}
 														},
@@ -1562,7 +1596,9 @@
 								"NADA",
 								"ESTRECHO",
 								"TECHADO",
-								"HIELO"
+								"HIELO",
+								"PLATA",
+								"NO_MUERTO"
 							]
 						}
 					},
@@ -1633,7 +1669,10 @@
 													"GANZUA",
 													"HACER_PALANCA",
 													"MARTILLAR",
-													"HERVIR"
+													"HERVIR",
+													"CARNEAR",
+													"COSER",
+													"ASERRAR"
 												]
 											},
 											"nivel": {
@@ -1751,7 +1790,10 @@
 														"GANZUA",
 														"HACER_PALANCA",
 														"MARTILLAR",
-														"HERVIR"
+														"HERVIR",
+														"CARNEAR",
+														"COSER",
+														"ASERRAR"
 													]
 												},
 												"nivel": {
@@ -1931,7 +1973,10 @@
 											"GANZUA",
 											"HACER_PALANCA",
 											"MARTILLAR",
-											"HERVIR"
+											"HERVIR",
+											"CARNEAR",
+											"COSER",
+											"ASERRAR"
 										]
 									},
 									"nivel": {
@@ -2030,7 +2075,9 @@
 														"NADA",
 														"ESTRECHO",
 														"TECHADO",
-														"HIELO"
+														"HIELO",
+														"PLATA",
+														"NO_MUERTO"
 													]
 												}
 											},
@@ -2096,7 +2143,9 @@
 																"NADA",
 																"ESTRECHO",
 																"TECHADO",
-																"HIELO"
+																"HIELO",
+																"PLATA",
+																"NO_MUERTO"
 															]
 														}
 													},
@@ -2167,7 +2216,9 @@
 																	"NADA",
 																	"ESTRECHO",
 																	"TECHADO",
-																	"HIELO"
+																	"HIELO",
+																	"PLATA",
+																	"NO_MUERTO"
 																]
 															}
 														},

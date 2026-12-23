@@ -1,6 +1,6 @@
 import { Tipo } from './Tipos';
 import {
-	DatosArma, DatosArmadura, DatosArrojadizo, DatosCalor, DatosCama, DatosCerradura, DatosCombate, DatosComercio, DatosContenedor, DatosCrece, DatosDesarmar, DatosCualidades, DatosInflamable, DatosLuzFeature, DatosLuzItem, DatosMecanismo,
+	DatosArma, DatosArmadura, DatosArrojadizo, DatosCalor, DatosCama, DatosCerradura, DatosCombate, DatosComercio, DatosContenedor, DatosCrece, DatosDesarmar, DatosCualidades, DatosInflamable, DatosLuzFeature, DatosLuzItem, DatosMecanismo, DatosMunicion,
 	DatosLazo, DatosLectura, DatosMaestro, DatosMontura, DatosPergamino, DatosNombre, DatosPaso, DatosPeligro, DatosRebrota, DatosRecoleccion, DatosRender, DatosRomper, DatosSantuario, DatosSemilla, DatosTranca, DatosUso
 } from '../datos/esquemas/componentes';
 import type { DatosReparacion } from '../datos/esquemas/definiciones';
@@ -131,9 +131,11 @@ export default class Entidad {
 	public semillaComp?: DatosSemilla;
 	/** Un item: se arroja bien, con este daño (ver `distancia.ts`). */
 	public arrojadizoComp?: DatosArrojadizo;
+	/** Un item: una munición que suma daño al disparo (ver `ataqueADistancia` en `combate.ts`). */
+	public municionComp?: DatosMunicion;
 	/** Un item: sirve de herramienta, con estas cualidades y su nivel (ver `herramientas.ts`). */
 	public cualidades?: DatosCualidades;
-	/** Un item: se lee y enseña recetas (un libro, un patrón; ver `lectura.ts`). */
+	/** Un item: se lee y enseña recetas, hechizos o una skill (un libro, un patrón, un manual; ver `lectura.ts`). */
 	public lecturaComp?: DatosLectura;
 	/** Un item: lleva escrito un hechizo, que lanza quien lo lee (ver `magia/pergaminos.ts`, spec `specs/archivo/34-mana-y-hechizos.md`). */
 	public pergaminoComp?: DatosPergamino;

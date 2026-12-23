@@ -260,12 +260,12 @@ describe('desarmar (DES-1 a DES-4)', () => {
 		expect(motivoParaNoDesarmar(jugador, elTile())).toBe(motivo);
 	});
 
-	test('la duración | es el tiempo por el nivel pedido sobre el de la herramienta', () => {
+	test('la duración | es un 25 % más rápida por cada nivel de más de la herramienta', () => {
 		const muro = Definiciones.obtener('wooden_wall').desarmar;
 		darle('stone_hammer');
 		expect(duracionDeDesarmar(jugador, muro)).toBe(muro.tiempo * SEGUNDO);
 		darle('hammer');
-		expect(duracionDeDesarmar(jugador, muro)).toBe(muro.tiempo * SEGUNDO / 2);
+		expect(duracionDeDesarmar(jugador, muro)).toBe(muro.tiempo * SEGUNDO / 1.25);
 	});
 
 	test('el muro de madera con un martillo | se desarma en su tiempo: queda piso de tierra y da troncos', () => {

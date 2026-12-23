@@ -55,12 +55,21 @@ export function modificadoresDeLaSkill(skill: DatosSkill, nivel: number): Modifi
 	}));
 }
 
+/**
+ * La puntería que da la skill del ataque con un arma `mitadDeSkill` (la ballesta: ARMA-2 de `specs/archivo/60-materiales-y-equipo.md`): la mitad, hacia
+ * abajo. Lo demás (el crítico), entero.
+ */
+function conElArma(entidad: Entidad, skill: DatosSkill, modificadores: Modificador[]): Modificador[] {
+	if (skill.aplica !== 'ataque' || entidad.arrojando || !entidad.inventarioComp?.equipo?.manoPrincipal?.armaComp?.mitadDeSkill) return modificadores;
+	return modificadores.map((modificador) => (modificador.stat === 'punteria' ? { ...modificador, valor: Math.floor(modificador.valor / 2) } : modificador));
+}
+
 /** Los modificadores de las skills con nivel que aplican ahora, en el orden de los datos. */
 export function modificadoresDeSkills(entidad: Entidad): Modificador[] {
 	const experiencias = entidad.skills;
 	if (!experiencias) return [];
 	return RegistroDeSkills.todas().flatMap((skill) => {
 		const nivel = nivelDeExperiencia(experiencias[skill.id] ?? 0);
-		return nivel > 0 && aplicaAhora(entidad, skill) ? modificadoresDeLaSkill(skill, nivel) : [];
+		return nivel > 0 && aplicaAhora(entidad, skill) ? conElArma(entidad, skill, modificadoresDeLaSkill(skill, nivel)) : [];
 	});
 }

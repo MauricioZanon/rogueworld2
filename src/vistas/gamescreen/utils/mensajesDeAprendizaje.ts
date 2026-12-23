@@ -26,7 +26,14 @@ export function escucharAprendizaje(): () => void {
 		if (actor !== player) return;
 		agregarMensajeALaConsola(MensajeConsola.aviso(mensajeDeHechizosAprendidos(hechizos, { libro, maestro, santuario })));
 	});
+	// Un manual (LIBR-1 de `specs/archivo/60-materiales-y-equipo.md`): si además sube de nivel, lo dice `escucharSkills`.
+	const dejarDeEscucharManuales = Eventos.suscribir('estudiar', ({ actor, libro, skill }) => {
+		const { player, agregarMensajeALaConsola } = useStore.getState();
+		if (actor !== player) return;
+		agregarMensajeALaConsola(MensajeConsola.aviso(`You finish reading the ${ libro.nombreComp.nombre }. You know more about ${ skill.nombre } now.`));
+	});
 	return () => {
+		dejarDeEscucharManuales();
 		dejarDeEscucharRecetas();
 		dejarDeEscucharHechizos();
 	};

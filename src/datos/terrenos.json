@@ -299,6 +299,234 @@
 		}
 	},
 	{
+		"id": "copper_vein",
+		"copiaDe": "wall",
+		"nombreComp": {
+			"nombre": "copper vein"
+		},
+		"descripcion": "Rock streaked with copper ore, green at the edges.",
+		"renderComp": {
+			"colorSimbolo": "#e0905c",
+			"colorFondo": "#5f6b62ff"
+		},
+		"pisoEquivalente": "stone_floor",
+		"recoleccion": {
+			"accion": "Mine the copper vein",
+			"gerundio": "Mining the copper vein",
+			"herramienta": {
+				"cualidad": "CAVAR",
+				"nivel": 2
+			},
+			"tiempo": 900,
+			"da": [
+				{
+					"id": "chunk_of_copper_ore",
+					"cantidad": {
+						"min": 1,
+						"max": 2
+					}
+				},
+				{
+					"id": "stone",
+					"cantidad": {
+						"min": 1,
+						"max": 2
+					}
+				}
+			]
+		}
+	},
+	{
+		"id": "tin_vein",
+		"copiaDe": "wall",
+		"nombreComp": {
+			"nombre": "tin vein"
+		},
+		"descripcion": "Rock flecked with tin ore. With copper, it makes bronze.",
+		"renderComp": {
+			"colorSimbolo": "#cfd8d2",
+			"colorFondo": "#66696bff"
+		},
+		"pisoEquivalente": "stone_floor",
+		"recoleccion": {
+			"accion": "Mine the tin vein",
+			"gerundio": "Mining the tin vein",
+			"herramienta": {
+				"cualidad": "CAVAR",
+				"nivel": 2
+			},
+			"tiempo": 900,
+			"da": [
+				{
+					"id": "chunk_of_tin_ore",
+					"cantidad": {
+						"min": 1,
+						"max": 2
+					}
+				},
+				{
+					"id": "stone",
+					"cantidad": {
+						"min": 1,
+						"max": 2
+					}
+				}
+			]
+		}
+	},
+	{
+		"id": "silver_vein",
+		"copiaDe": "wall",
+		"nombreComp": {
+			"nombre": "silver vein"
+		},
+		"descripcion": "Rock with bright threads of silver ore.",
+		"renderComp": {
+			"colorSimbolo": "#f2f6ff",
+			"colorFondo": "#62667aff"
+		},
+		"pisoEquivalente": "stone_floor",
+		"recoleccion": {
+			"accion": "Mine the silver vein",
+			"gerundio": "Mining the silver vein",
+			"herramienta": {
+				"cualidad": "CAVAR",
+				"nivel": 2
+			},
+			"tiempo": 900,
+			"da": [
+				{
+					"id": "chunk_of_silver_ore",
+					"cantidad": {
+						"min": 1,
+						"max": 2
+					}
+				},
+				{
+					"id": "stone",
+					"cantidad": {
+						"min": 1,
+						"max": 2
+					}
+				}
+			]
+		}
+	},
+	{
+		"id": "mithril_vein",
+		"copiaDe": "wall",
+		"nombreComp": {
+			"nombre": "mithril vein"
+		},
+		"descripcion": "Rock that glimmers with mithril ore. An iron pick can't bite into it.",
+		"renderComp": {
+			"colorSimbolo": "#9ff0e6",
+			"colorFondo": "#4d6a70ff"
+		},
+		"pisoEquivalente": "stone_floor",
+		"recoleccion": {
+			"accion": "Mine the mithril vein",
+			"gerundio": "Mining the mithril vein",
+			"herramienta": {
+				"cualidad": "CAVAR",
+				"nivel": 3
+			},
+			"tiempo": 900,
+			"da": [
+				{
+					"id": "chunk_of_mithril_ore",
+					"cantidad": {
+						"min": 1,
+						"max": 2
+					}
+				},
+				{
+					"id": "stone",
+					"cantidad": {
+						"min": 1,
+						"max": 2
+					}
+				}
+			]
+		}
+	},
+	{
+		"id": "orichalcum_vein",
+		"copiaDe": "wall",
+		"nombreComp": {
+			"nombre": "orichalcum vein"
+		},
+		"descripcion": "Rock glowing faintly with orichalcum ore. An iron pick can't bite into it.",
+		"renderComp": {
+			"colorSimbolo": "#ffb45e",
+			"colorFondo": "#6e5a48ff"
+		},
+		"pisoEquivalente": "stone_floor",
+		"recoleccion": {
+			"accion": "Mine the orichalcum vein",
+			"gerundio": "Mining the orichalcum vein",
+			"herramienta": {
+				"cualidad": "CAVAR",
+				"nivel": 3
+			},
+			"tiempo": 900,
+			"da": [
+				{
+					"id": "chunk_of_orichalcum_ore",
+					"cantidad": {
+						"min": 1,
+						"max": 2
+					}
+				},
+				{
+					"id": "stone",
+					"cantidad": {
+						"min": 1,
+						"max": 2
+					}
+				}
+			]
+		}
+	},
+	{
+		"id": "adamantine_vein",
+		"copiaDe": "wall",
+		"nombreComp": {
+			"nombre": "adamantine vein"
+		},
+		"descripcion": "Dark rock laced with adamantine ore. Even a steel pick is slow to break it.",
+		"renderComp": {
+			"colorSimbolo": "#a492ff",
+			"colorFondo": "#3f3a55ff"
+		},
+		"pisoEquivalente": "stone_floor",
+		"recoleccion": {
+			"accion": "Mine the adamantine vein",
+			"gerundio": "Mining the adamantine vein",
+			"herramienta": {
+				"cualidad": "CAVAR",
+				"nivel": 3
+			},
+			"tiempo": 1800,
+			"da": [
+				{
+					"id": "chunk_of_adamantine_ore",
+					"cantidad": {
+						"min": 1,
+						"max": 2
+					}
+				},
+				{
+					"id": "stone",
+					"cantidad": {
+						"min": 1,
+						"max": 2
+					}
+				}
+			]
+		}
+	},
+	{
 		"id": "wooden_floor",
 		"copiaDe": "floor",
 		"nombreComp": {
@@ -859,7 +1087,7 @@
 		"nombreComp": {
 			"nombre": "living rock"
 		},
-		"descripcion": "Rock that seems alive. No ordinary tool can break it, but magic might.",
+		"descripcion": "Rock that seems alive. Iron only scratches it; the finest steel, or magic, might do better.",
 		"renderComp": {
 			"colorSimbolo": "#7d7f8c",
 			"colorFondo": "#3c3d47ff"

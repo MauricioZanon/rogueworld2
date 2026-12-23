@@ -139,8 +139,8 @@ function fueraDeEstacion({ da }: DatosRecoleccion): string {
 }
 
 /**
- * Cuánto tarda el actor en recolectarlo, en ms (REC-3): el `tiempo` de los datos, por el nivel pedido sobre el de su mejor
- * herramienta (una de nivel 2 donde alcanza una de 1 tarda la mitad), más si está gastada, y dividido por su `ritmoDeRecoleccion`.
+ * Cuánto tarda el actor en recolectarlo, en ms (REC-3): el `tiempo` de los datos, por lo que lo apura o lo demora su mejor
+ * herramienta (`tiempoConHerramienta`), y dividido por su `ritmoDeRecoleccion`.
  */
 export function duracionDeRecoleccion(actor: Entidad, recoleccion: DatosRecoleccion): number {
 	const { herramienta, tiempo } = recoleccion;

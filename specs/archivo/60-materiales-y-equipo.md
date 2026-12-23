@@ -1,6 +1,6 @@
 # Especificación: materiales y equipo
 
-Punto 60 de la hoja de ruta (`hoja-de-ruta.md`). Hoy el equipo termina pronto: la mejor arma es la espada larga de hierro (3 a 8), la mejor armadura la cota de malla (2) y todo se consigue en los primeros niveles. Para una partida larga, como en CDDA, el equipo tiene que mejorar a lo largo de toda la partida y cada escalón tiene que costar:
+Punto 60 de la hoja de ruta (`../hoja-de-ruta.md`). Hoy el equipo termina pronto: la mejor arma es la espada larga de hierro (3 a 8), la mejor armadura la cota de malla (2) y todo se consigue en los primeros niveles. Para una partida larga, como en CDDA, el equipo tiene que mejorar a lo largo de toda la partida y cada escalón tiene que costar:
 
 - **Materiales** más difíciles de conseguir: bronce, hierro, acero, plata y, al final, los **metales mágicos** (mithril, oricalco y adamantino).
 - **Talleres** nuevos.
@@ -9,17 +9,17 @@ Punto 60 de la hoja de ruta (`hoja-de-ruta.md`). Hoy el equipo termina pronto: l
 
 No hay un campo de material: cada item es una definición propia, y lo que lo hace mejor está en sus datos. El metal es un componente de su receta.
 
-Formato y flujo como en `archivo/mejoras-tecnicas.md`: requisitos con identificador, criterios de aceptación que se convierten en tests antes de implementar, diseño propuesto y fuera de alcance.
+Formato y flujo como en `mejoras-tecnicas.md`: requisitos con identificador, criterios de aceptación que se convierten en tests antes de implementar, diseño propuesto y fuera de alcance.
 
 | # | Especificación | Estado | Depende de |
 |---|---|---|---|
-| 1 | Metales y talleres | Pendiente | — |
-| 2 | Cualidades nuevas y herramientas | Pendiente | 1 |
-| 3 | Armas | Pendiente | 1, 2 |
-| 4 | Armaduras y escudos | Pendiente | 1, 2 |
-| 5 | Libros de skills y de recetas | Pendiente | 3, 4 |
-| 6 | Dónde se consigue cada cosa | Pendiente | 1 a 5 |
-| 7 | Interfaz | Pendiente | 5 |
+| 1 | Metales y talleres | Hecha | — |
+| 2 | Cualidades nuevas y herramientas | Hecha | 1 |
+| 3 | Armas | Hecha | 1, 2 |
+| 4 | Armaduras y escudos | Hecha | 1, 2 |
+| 5 | Libros de skills y de recetas | Hecha | 3, 4 |
+| 6 | Dónde se consigue cada cosa | Hecha | 1 a 5 |
+| 7 | Interfaz | Hecha | 5 |
 
 Depende de:
 
@@ -287,3 +287,12 @@ Archivos: `src/vistas/gamescreen/utils/describirItem.ts`, `src/vistas/gamescreen
 ### Fuera de alcance
 
 Un campo de material y armas que cambian de material, calidad de lo crafteado, encantar o mejorar armas, armas de fuego, armaduras para monturas, ropa en capas, aleaciones más allá del bronce y el acero, joyería y gemas, y que el oricalco tenga efectos mágicos propios más allá de los modificadores.
+
+### Lo que cambió al implementarla
+
+- **Los arcos**: con los números de ARMA-2, los tres nuevos eran peores que el arco corto de hoy (3 a 7). Quedaron en 4 a 8 (largo), 5 a 9 (compuesto) y 6 a 11 (mithril).
+- **CUAL-3**: un nivel de más divide el tiempo por 1,25, así que carnear con el cuchillo de desollar es un 25 % más rápido (tarda un 20 % menos). Con varias herramientas, manda la más lenta.
+- **La ballesta**: una receta tiene una sola skill, así que pide herrería 3 y no carpintería.
+- **`municionComp`** (`{ daño }`): el campo con lo que suma la munición, que la spec no nombra.
+- **Recetas iniciales**: además de la aguja, la carbonera, el curtidero, el carbón, el cuero curtido y las tablas, que no tienen skill que las enseñe.
+- **Las vetas de mithril, oricalco y adamantino** están definidas, pero no se generan hasta el subsuelo profundo (63). TALL-3 (los enemigos) es del 61.

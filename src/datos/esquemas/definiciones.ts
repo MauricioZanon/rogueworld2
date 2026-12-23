@@ -2,7 +2,7 @@ import { IDS_CUALIDADES } from '../../entidades/cualidades';
 import { Tipo } from '../../entidades/Tipos';
 import { FLAGS } from '../../types/types';
 import {
-	esquemaArma, esquemaArmadura, esquemaArrojadizo, esquemaCalor, esquemaCama, esquemaCerradura, esquemaCombate, esquemaComercio, esquemaContenedor, esquemaCrece, esquemaCualidades, esquemaDesarmar, esquemaIA, esquemaInflamable, esquemaInventario, esquemaLuzFeature, esquemaMontura,
+	esquemaArma, esquemaArmadura, esquemaArrojadizo, esquemaCalor, esquemaCama, esquemaCerradura, esquemaCombate, esquemaComercio, esquemaContenedor, esquemaCrece, esquemaCualidades, esquemaDesarmar, esquemaIA, esquemaInflamable, esquemaInventario, esquemaLuzFeature, esquemaMontura, esquemaMunicion,
 	esquemaLazo, esquemaLectura, esquemaLuzItem, esquemaMaestro, esquemaPergamino, esquemaMecanismo, esquemaMovimiento, esquemaNombre, esquemaPaso, esquemaPeligroDeFeature, esquemaPeligros, esquemaRebrota, esquemaRecoleccion, esquemaRecolecciones, esquemaRender, esquemaRomper, esquemaSantuario, esquemaSemilla, esquemaStats, esquemaTranca, esquemaUso,
 	esquemaVision
 } from './componentes';
@@ -276,6 +276,8 @@ export const esquemaItem = z.strictObject({
 	usoComp: esquemaUso.optional(),
 	/** Se arroja bien: su daño al arrojarlo (ver `entidades/distancia.ts`). */
 	arrojadizoComp: esquemaArrojadizo.optional(),
+	/** Una munición que suma daño al disparo (ver `ataqueADistancia`). Cuál dispara cada arma lo dice su `armaComp.disparo.municion`. */
+	municionComp: esquemaMunicion.optional(),
 	/** Da luz encendido y equipado, en la mano secundaria, y se gasta (ver `entidades/luces.ts`). */
 	luzComp: esquemaLuzItem.optional(),
 	/** Sirve de herramienta: sus cualidades con su nivel (ver `entidades/herramientas.ts`). */

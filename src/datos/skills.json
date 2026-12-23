@@ -62,7 +62,7 @@
 	{
 		"id": "bows",
 		"nombre": "bows",
-		"descripcion": "Shooting arrows with a bow. Improves when you shoot with one.",
+		"descripcion": "Shooting with bows and crossbows. Improves when you shoot with one.",
 		"aplica": "ataque",
 		"porNivel": [
 			{ "stat": "punteria", "valor": 1 },
@@ -127,7 +127,7 @@
 	{
 		"id": "woodworking",
 		"nombre": "woodworking",
-		"descripcion": "Shaping wood and stone: stone tools, bows, arrows and torches. Improves each time you make one of its recipes.",
+		"descripcion": "Shaping wood and stone: stone tools, bows, arrows, planks and torches. Improves each time you make one of its recipes.",
 		"aplica": "crafteo",
 		"porNivel": [
 			{ "stat": "ritmoDeCrafteo", "valor": 10 }
@@ -136,7 +136,7 @@
 	{
 		"id": "tailoring",
 		"nombre": "tailoring",
-		"descripcion": "Working hides and plant fiber: clothes, armor and bandages. Improves each time you make one of its recipes.",
+		"descripcion": "Working hides, cloth and plant fiber: clothes, armor and bandages. Improves each time you make one of its recipes.",
 		"aplica": "crafteo",
 		"porNivel": [
 			{ "stat": "ritmoDeCrafteo", "valor": 10 }
@@ -163,7 +163,7 @@
 	{
 		"id": "smithing",
 		"nombre": "smithing",
-		"descripcion": "Smelting iron in a furnace and forging it on an anvil: nails, tools and weapons. Improves each time you make one of its recipes.",
+		"descripcion": "Smelting metals and forging them: nails, tools, weapons and armor. Improves each time you make one of its recipes.",
 		"aplica": "crafteo",
 		"porNivel": [
 			{ "stat": "ritmoDeCrafteo", "valor": 10 }

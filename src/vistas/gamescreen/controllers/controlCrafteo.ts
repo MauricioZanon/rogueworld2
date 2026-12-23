@@ -32,12 +32,15 @@ import { motivoParaRepararAhora } from './controlInventario';
 export const NOMBRES_DE_CATEGORIAS: Record<CategoriaDeReceta, string> = {
 	herramientas: 'Tools',
 	armas: 'Weapons',
+	// Lo que se forja (MATI-2 de `specs/archivo/60-materiales-y-equipo.md`).
+	armeria: 'Arms & armor',
 	ropa: 'Clothing',
 	comida: 'Food',
 	medicina: 'Medicine',
 	alquimia: 'Alchemy',
 	fuego: 'Light and fire',
 	materiales: 'Materials',
+	metales: 'Metalwork',
 	construccion: 'Building',
 	muebles: 'Furniture',
 };

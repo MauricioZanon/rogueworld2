@@ -49,7 +49,8 @@
 		},
 		"valor": 6,
 		"cualidades": {
-			"CORTAR": 1
+			"CORTAR": 1,
+			"CARNEAR": 1
 		},
 		"armaComp": {
 			"daño": {
@@ -97,7 +98,8 @@
 		"durabilidad": 300,
 		"valor": 40,
 		"cualidades": {
-			"CORTAR": 1
+			"CORTAR": 1,
+			"CARNEAR": 1
 		},
 		"armaComp": {
 			"daño": {
@@ -383,7 +385,10 @@
 				},
 				"alcance": 8,
 				"municion": [
-					"arrow"
+					"arrow",
+					"iron_arrow",
+					"steel_arrow",
+					"silver_arrow"
 				],
 				"alGolpear": [
 					{
@@ -424,7 +429,7 @@
 			],
 			"herramientas": [
 				{
-					"cualidad": "CORTAR"
+					"cualidad": "COSER"
 				}
 			],
 			"tiempo": 600
@@ -599,7 +604,8 @@
 		"valor": 8,
 		"armaduraComp": {
 			"ranura": "brazos",
-			"armadura": 1
+			"armadura": 1,
+			"abrigo": 1
 		}
 	},
 	{
@@ -1407,7 +1413,7 @@
 			"accion": "Butcher the rabbit corpse",
 			"gerundio": "Butchering the rabbit corpse",
 			"herramienta": {
-				"cualidad": "CORTAR",
+				"cualidad": "CARNEAR",
 				"nivel": 1
 			},
 			"tiempo": 300,
@@ -1438,7 +1444,7 @@
 			"accion": "Clean the dead fish",
 			"gerundio": "Cleaning the dead fish",
 			"herramienta": {
-				"cualidad": "CORTAR",
+				"cualidad": "CARNEAR",
 				"nivel": 1
 			},
 			"tiempo": 120,
@@ -1465,7 +1471,7 @@
 			"accion": "Butcher the deer corpse",
 			"gerundio": "Butchering the deer corpse",
 			"herramienta": {
-				"cualidad": "CORTAR",
+				"cualidad": "CARNEAR",
 				"nivel": 1
 			},
 			"tiempo": 1800,
@@ -1487,6 +1493,20 @@
 						"min": 3,
 						"max": 5
 					}
+				},
+				{
+					"id": "sinew",
+					"cantidad": {
+						"min": 2,
+						"max": 3
+					}
+				},
+				{
+					"id": "antler",
+					"cantidad": {
+						"min": 1,
+						"max": 2
+					}
 				}
 			]
 		}
@@ -1506,7 +1526,7 @@
 			"accion": "Butcher the boar corpse",
 			"gerundio": "Butchering the boar corpse",
 			"herramienta": {
-				"cualidad": "CORTAR",
+				"cualidad": "CARNEAR",
 				"nivel": 1
 			},
 			"tiempo": 1800,
@@ -1528,6 +1548,13 @@
 						"min": 3,
 						"max": 5
 					}
+				},
+				{
+					"id": "sinew",
+					"cantidad": {
+						"min": 2,
+						"max": 3
+					}
 				}
 			]
 		}
@@ -1547,7 +1574,7 @@
 			"accion": "Butcher the wolf corpse",
 			"gerundio": "Butchering the wolf corpse",
 			"herramienta": {
-				"cualidad": "CORTAR",
+				"cualidad": "CARNEAR",
 				"nivel": 1
 			},
 			"tiempo": 1200,
@@ -1569,6 +1596,13 @@
 						"min": 2,
 						"max": 3
 					}
+				},
+				{
+					"id": "sinew",
+					"cantidad": {
+						"min": 1,
+						"max": 2
+					}
 				}
 			]
 		}
@@ -1588,7 +1622,7 @@
 			"accion": "Butcher the bear corpse",
 			"gerundio": "Butchering the bear corpse",
 			"herramienta": {
-				"cualidad": "CORTAR",
+				"cualidad": "CARNEAR",
 				"nivel": 1
 			},
 			"tiempo": 3600,
@@ -1612,6 +1646,13 @@
 					"cantidad": {
 						"min": 6,
 						"max": 8
+					}
+				},
+				{
+					"id": "sinew",
+					"cantidad": {
+						"min": 4,
+						"max": 6
 					}
 				}
 			]
@@ -1668,7 +1709,7 @@
 			"accion": "Butcher the giant rat corpse",
 			"gerundio": "Butchering the giant rat corpse",
 			"herramienta": {
-				"cualidad": "CORTAR",
+				"cualidad": "CARNEAR",
 				"nivel": 1
 			},
 			"tiempo": 300,
@@ -1774,7 +1815,8 @@
 		"durabilidad": 60,
 		"valor": 3,
 		"cualidades": {
-			"CORTAR": 1
+			"CORTAR": 1,
+			"CARNEAR": 1
 		},
 		"armaComp": {
 			"daño": {
@@ -2949,7 +2991,8 @@
 		},
 		"valor": 160,
 		"cualidades": {
-			"CORTAR": 1
+			"CORTAR": 1,
+			"CARNEAR": 1
 		},
 		"armaComp": {
 			"daño": {
@@ -3072,7 +3115,8 @@
 		},
 		"valor": 90,
 		"cualidades": {
-			"CORTAR": 1
+			"CORTAR": 1,
+			"CARNEAR": 1
 		},
 		"armaComp": {
 			"daño": {
@@ -3454,5 +3498,3560 @@
 		},
 		"peso": 3,
 		"valor": 20
+	},
+	{
+		"id": "chunk_of_copper_ore",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "chunk of copper ore",
+			"plural": "chunks of copper ore"
+		},
+		"descripcion": "Rock veined with copper. Smelt it in a furnace.",
+		"renderComp": {
+			"simbolo": "*",
+			"colorSimbolo": "#d98a5a"
+		},
+		"peso": 1,
+		"apilable": true,
+		"valor": 3
+	},
+	{
+		"id": "chunk_of_tin_ore",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "chunk of tin ore",
+			"plural": "chunks of tin ore"
+		},
+		"descripcion": "Rock flecked with tin. Smelt it and mix it with copper to make bronze.",
+		"renderComp": {
+			"simbolo": "*",
+			"colorSimbolo": "#b9c4c0"
+		},
+		"peso": 1,
+		"apilable": true,
+		"valor": 4
+	},
+	{
+		"id": "chunk_of_silver_ore",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "chunk of silver ore",
+			"plural": "chunks of silver ore"
+		},
+		"descripcion": "Rock with bright threads of silver. Smelt it in a furnace.",
+		"renderComp": {
+			"simbolo": "*",
+			"colorSimbolo": "#e6ecf5"
+		},
+		"peso": 1,
+		"apilable": true,
+		"valor": 14
+	},
+	{
+		"id": "chunk_of_mithril_ore",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "chunk of mithril ore",
+			"plural": "chunks of mithril ore"
+		},
+		"descripcion": "Pale ore, strangely light in the hand. Only a forge gets hot enough to smelt it.",
+		"renderComp": {
+			"simbolo": "*",
+			"colorSimbolo": "#9ff0e6"
+		},
+		"peso": 0.5,
+		"apilable": true,
+		"valor": 60
+	},
+	{
+		"id": "chunk_of_orichalcum_ore",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "chunk of orichalcum ore",
+			"plural": "chunks of orichalcum ore"
+		},
+		"descripcion": "Ore that hums with magic. Only a forge gets hot enough to smelt it.",
+		"renderComp": {
+			"simbolo": "*",
+			"colorSimbolo": "#ffb45e"
+		},
+		"peso": 1,
+		"apilable": true,
+		"valor": 70
+	},
+	{
+		"id": "chunk_of_adamantine_ore",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "chunk of adamantine ore",
+			"plural": "chunks of adamantine ore"
+		},
+		"descripcion": "The hardest ore there is. Only a forge gets hot enough to smelt it.",
+		"renderComp": {
+			"simbolo": "*",
+			"colorSimbolo": "#8c7bd8"
+		},
+		"peso": 1.5,
+		"apilable": true,
+		"valor": 90
+	},
+	{
+		"id": "copper_ingot",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "copper ingot",
+			"plural": "copper ingots"
+		},
+		"descripcion": "A bar of soft red copper. Two of them and one of tin make bronze.",
+		"renderComp": {
+			"simbolo": "=",
+			"colorSimbolo": "#d98a5a"
+		},
+		"peso": 1,
+		"apilable": true,
+		"valor": 8
+	},
+	{
+		"id": "tin_ingot",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "tin ingot",
+			"plural": "tin ingots"
+		},
+		"descripcion": "A bar of tin. Mixed with copper, it makes bronze.",
+		"renderComp": {
+			"simbolo": "=",
+			"colorSimbolo": "#c9d4d0"
+		},
+		"peso": 1,
+		"apilable": true,
+		"valor": 10
+	},
+	{
+		"id": "bronze_ingot",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "bronze ingot",
+			"plural": "bronze ingots"
+		},
+		"descripcion": "A bar of copper and tin, easy to cast into tools and weapons.",
+		"renderComp": {
+			"simbolo": "=",
+			"colorSimbolo": "#c98a4b"
+		},
+		"peso": 1,
+		"apilable": true,
+		"valor": 12
+	},
+	{
+		"id": "silver_ingot",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "silver ingot",
+			"plural": "silver ingots"
+		},
+		"descripcion": "A bar of silver. The undead fear it.",
+		"renderComp": {
+			"simbolo": "=",
+			"colorSimbolo": "#f4f6ff"
+		},
+		"peso": 1,
+		"apilable": true,
+		"valor": 35
+	},
+	{
+		"id": "steel_ingot",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "steel ingot",
+			"plural": "steel ingots"
+		},
+		"descripcion": "Iron hardened with charcoal at a forge. It keeps a keen edge.",
+		"renderComp": {
+			"simbolo": "=",
+			"colorSimbolo": "#dfe8f2"
+		},
+		"peso": 1,
+		"apilable": true,
+		"valor": 30
+	},
+	{
+		"id": "mithril_ingot",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "mithril ingot",
+			"plural": "mithril ingots"
+		},
+		"descripcion": "A bar of pale metal, half the weight of steel and stronger.",
+		"renderComp": {
+			"simbolo": "=",
+			"colorSimbolo": "#9ff0e6"
+		},
+		"peso": 0.5,
+		"apilable": true,
+		"valor": 150
+	},
+	{
+		"id": "orichalcum_ingot",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "orichalcum ingot",
+			"plural": "orichalcum ingots"
+		},
+		"descripcion": "A bar of golden metal that draws magic to it.",
+		"renderComp": {
+			"simbolo": "=",
+			"colorSimbolo": "#ffb45e"
+		},
+		"peso": 1,
+		"apilable": true,
+		"valor": 170
+	},
+	{
+		"id": "adamantine_ingot",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "adamantine ingot",
+			"plural": "adamantine ingots"
+		},
+		"descripcion": "A bar of dark metal that nothing else can scratch.",
+		"renderComp": {
+			"simbolo": "=",
+			"colorSimbolo": "#8c7bd8"
+		},
+		"peso": 1.5,
+		"apilable": true,
+		"valor": 220
+	},
+	{
+		"id": "charcoal",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "charcoal",
+			"plural": "lumps of charcoal",
+			"incontable": true
+		},
+		"descripcion": "Burnt wood, the fuel of a forge. It turns iron into steel.",
+		"renderComp": {
+			"simbolo": "*",
+			"colorSimbolo": "#5a5a60"
+		},
+		"peso": 0.3,
+		"apilable": true,
+		"valor": 2
+	},
+	{
+		"id": "plank",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "plank",
+			"plural": "planks"
+		},
+		"descripcion": "A sawn board, for floors, shields and fine woodwork.",
+		"renderComp": {
+			"simbolo": "=",
+			"colorSimbolo": "#c89a5e"
+		},
+		"peso": 1.5,
+		"apilable": true,
+		"valor": 3
+	},
+	{
+		"id": "bolt_of_cloth",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "bolt of cloth",
+			"plural": "bolts of cloth"
+		},
+		"descripcion": "Cloth woven on a loom, for padded armor.",
+		"renderComp": {
+			"simbolo": "~",
+			"colorSimbolo": "#d8cfb8"
+		},
+		"peso": 0.4,
+		"apilable": true,
+		"valor": 8
+	},
+	{
+		"id": "tanned_leather",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "tanned leather",
+			"plural": "pieces of tanned leather",
+			"incontable": true
+		},
+		"descripcion": "Hide cured with bark or salt until it is tough, for the best leather armor.",
+		"renderComp": {
+			"simbolo": "~",
+			"colorSimbolo": "#8a5a34"
+		},
+		"peso": 1.5,
+		"apilable": true,
+		"valor": 14
+	},
+	{
+		"id": "sinew",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "sinew",
+			"plural": "strands of sinew",
+			"incontable": true
+		},
+		"descripcion": "Strong, springy cord from a big animal, for bows.",
+		"renderComp": {
+			"simbolo": "~",
+			"colorSimbolo": "#e8dcc0"
+		},
+		"peso": 0.05,
+		"apilable": true,
+		"valor": 3
+	},
+	{
+		"id": "antler",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "antler",
+			"plural": "antlers"
+		},
+		"descripcion": "A deer antler. Bowyers use it to back their best bows.",
+		"renderComp": {
+			"simbolo": "ψ",
+			"colorSimbolo": "#d9c7a0"
+		},
+		"peso": 0.8,
+		"apilable": true,
+		"valor": 6
+	},
+	{
+		"id": "bone_needle",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "bone needle"
+		},
+		"renderComp": {
+			"simbolo": "-",
+			"colorSimbolo": "#e3dcc2"
+		},
+		"peso": 0.01,
+		"durabilidad": 60,
+		"valor": 2,
+		"cualidades": {
+			"COSER": 1
+		}
+	},
+	{
+		"id": "skinning_knife",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "skinning knife"
+		},
+		"renderComp": {
+			"simbolo": ")",
+			"colorSimbolo": "#c98a4b"
+		},
+		"peso": 0.4,
+		"durabilidad": 150,
+		"valor": 18,
+		"cualidades": {
+			"CORTAR": 1,
+			"CARNEAR": 2
+		},
+		"armaComp": {
+			"daño": {
+				"min": 1,
+				"max": 5
+			},
+			"skill": "short_blades",
+			"alGolpear": [
+				{
+					"chance": 15,
+					"efectos": [
+						"bleeding",
+						"wounded"
+					]
+				}
+			]
+		}
+	},
+	{
+		"id": "bronze_axe",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "bronze axe"
+		},
+		"renderComp": {
+			"simbolo": ")",
+			"colorSimbolo": "#c98a4b"
+		},
+		"peso": 2,
+		"durabilidad": 150,
+		"valor": 30,
+		"cualidades": {
+			"TALAR": 2,
+			"CORTAR": 1
+		},
+		"armaComp": {
+			"daño": {
+				"min": 3,
+				"max": 7
+			},
+			"skill": "axes",
+			"modificadores": [
+				{
+					"stat": "punteria",
+					"tipo": "suma",
+					"valor": -1
+				}
+			],
+			"alGolpear": [
+				{
+					"chance": 20,
+					"efectos": [
+						"bleeding",
+						"wounded"
+					]
+				}
+			]
+		}
+	},
+	{
+		"id": "bronze_pickaxe",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "bronze pickaxe"
+		},
+		"renderComp": {
+			"simbolo": "\\",
+			"colorSimbolo": "#c98a4b"
+		},
+		"peso": 4,
+		"durabilidad": 150,
+		"valor": 30,
+		"cualidades": {
+			"CAVAR": 2
+		},
+		"armaComp": {
+			"daño": {
+				"min": 2,
+				"max": 6
+			},
+			"skill": "blunt_weapons",
+			"dosManos": true
+		}
+	},
+	{
+		"id": "iron_saw",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "iron saw"
+		},
+		"renderComp": {
+			"simbolo": ")",
+			"colorSimbolo": "#b5bcc4"
+		},
+		"peso": 1,
+		"durabilidad": 300,
+		"valor": 30,
+		"cualidades": {
+			"ASERRAR": 1
+		}
+	},
+	{
+		"id": "steel_needle",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "steel needle"
+		},
+		"renderComp": {
+			"simbolo": "-",
+			"colorSimbolo": "#dfe8f2"
+		},
+		"peso": 0.01,
+		"durabilidad": 500,
+		"valor": 40,
+		"cualidades": {
+			"COSER": 2
+		}
+	},
+	{
+		"id": "steel_saw",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "steel saw"
+		},
+		"renderComp": {
+			"simbolo": ")",
+			"colorSimbolo": "#dfe8f2"
+		},
+		"peso": 1,
+		"durabilidad": 500,
+		"valor": 110,
+		"cualidades": {
+			"ASERRAR": 2
+		}
+	},
+	{
+		"id": "butchers_cleaver",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "butcher's cleaver"
+		},
+		"renderComp": {
+			"simbolo": ")",
+			"colorSimbolo": "#dfe8f2"
+		},
+		"peso": 0.8,
+		"durabilidad": 500,
+		"valor": 110,
+		"cualidades": {
+			"CORTAR": 1,
+			"CARNEAR": 3
+		},
+		"armaComp": {
+			"daño": {
+				"min": 3,
+				"max": 7
+			},
+			"skill": "short_blades",
+			"modificadores": [
+				{
+					"stat": "punteria",
+					"tipo": "suma",
+					"valor": -1
+				}
+			],
+			"alGolpear": [
+				{
+					"chance": 30,
+					"efectos": [
+						"bleeding",
+						"wounded"
+					]
+				}
+			]
+		}
+	},
+	{
+		"id": "smithing_hammer",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "smithing hammer"
+		},
+		"renderComp": {
+			"simbolo": ")",
+			"colorSimbolo": "#dfe8f2"
+		},
+		"peso": 2,
+		"durabilidad": 500,
+		"valor": 140,
+		"cualidades": {
+			"MARTILLAR": 3
+		},
+		"armaComp": {
+			"daño": {
+				"min": 3,
+				"max": 7
+			},
+			"skill": "blunt_weapons"
+		}
+	},
+	{
+		"id": "steel_pickaxe",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "steel pickaxe"
+		},
+		"renderComp": {
+			"simbolo": "\\",
+			"colorSimbolo": "#dfe8f2"
+		},
+		"peso": 4,
+		"durabilidad": 500,
+		"valor": 180,
+		"cualidades": {
+			"CAVAR": 3
+		},
+		"armaComp": {
+			"daño": {
+				"min": 3,
+				"max": 9
+			},
+			"skill": "blunt_weapons",
+			"dosManos": true
+		}
+	},
+	{
+		"id": "felling_axe",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "felling axe"
+		},
+		"renderComp": {
+			"simbolo": ")",
+			"colorSimbolo": "#dfe8f2"
+		},
+		"peso": 2.5,
+		"durabilidad": 500,
+		"valor": 160,
+		"cualidades": {
+			"TALAR": 3,
+			"CORTAR": 1
+		},
+		"armaComp": {
+			"daño": {
+				"min": 4,
+				"max": 10
+			},
+			"skill": "axes",
+			"dosManos": true,
+			"modificadores": [
+				{
+					"stat": "punteria",
+					"tipo": "suma",
+					"valor": -1
+				}
+			],
+			"alGolpear": [
+				{
+					"chance": 25,
+					"efectos": [
+						"bleeding",
+						"wounded"
+					]
+				}
+			]
+		}
+	},
+	{
+		"id": "bronze_dagger",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "bronze dagger"
+		},
+		"renderComp": {
+			"simbolo": ")",
+			"colorSimbolo": "#c98a4b"
+		},
+		"peso": 0.5,
+		"durabilidad": 150,
+		"valor": 18,
+		"cualidades": {
+			"CORTAR": 1,
+			"CARNEAR": 1
+		},
+		"arrojadizoComp": {
+			"daño": {
+				"min": 1,
+				"max": 4
+			},
+			"tipoDeDaño": "perforacion",
+			"alGolpear": [
+				{
+					"chance": 20,
+					"efectos": [
+						"bleeding",
+						"wounded"
+					]
+				}
+			]
+		},
+		"armaComp": {
+			"daño": {
+				"min": 2,
+				"max": 5
+			},
+			"skill": "short_blades",
+			"alGolpear": [
+				{
+					"chance": 20,
+					"efectos": [
+						"bleeding",
+						"wounded"
+					]
+				}
+			]
+		}
+	},
+	{
+		"id": "bronze_sword",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "bronze sword"
+		},
+		"renderComp": {
+			"simbolo": ")",
+			"colorSimbolo": "#c98a4b"
+		},
+		"peso": 1.8,
+		"durabilidad": 150,
+		"valor": 45,
+		"cualidades": {
+			"CORTAR": 1
+		},
+		"armaComp": {
+			"daño": {
+				"min": 3,
+				"max": 7
+			},
+			"skill": "long_blades",
+			"alGolpear": [
+				{
+					"chance": 25,
+					"efectos": [
+						"bleeding",
+						"wounded"
+					]
+				}
+			]
+		}
+	},
+	{
+		"id": "bronze_mace",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "bronze mace"
+		},
+		"renderComp": {
+			"simbolo": ")",
+			"colorSimbolo": "#c98a4b"
+		},
+		"peso": 2,
+		"durabilidad": 150,
+		"valor": 32,
+		"armaComp": {
+			"daño": {
+				"min": 3,
+				"max": 6
+			},
+			"skill": "blunt_weapons"
+		}
+	},
+	{
+		"id": "bronze_spear",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "bronze spear"
+		},
+		"renderComp": {
+			"simbolo": "/",
+			"colorSimbolo": "#c98a4b"
+		},
+		"peso": 2.5,
+		"durabilidad": 150,
+		"valor": 26,
+		"arrojadizoComp": {
+			"daño": {
+				"min": 2,
+				"max": 6
+			},
+			"tipoDeDaño": "perforacion",
+			"alGolpear": [
+				{
+					"chance": 20,
+					"efectos": [
+						"bleeding",
+						"wounded"
+					]
+				}
+			]
+		},
+		"armaComp": {
+			"daño": {
+				"min": 4,
+				"max": 9
+			},
+			"skill": "spears",
+			"dosManos": true,
+			"alGolpear": [
+				{
+					"chance": 20,
+					"efectos": [
+						"bleeding",
+						"wounded"
+					]
+				}
+			]
+		}
+	},
+	{
+		"id": "iron_mace",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "iron mace"
+		},
+		"renderComp": {
+			"simbolo": ")",
+			"colorSimbolo": "#b5bcc4"
+		},
+		"peso": 2.5,
+		"durabilidad": 300,
+		"valor": 60,
+		"armaComp": {
+			"daño": {
+				"min": 3,
+				"max": 8
+			},
+			"skill": "blunt_weapons"
+		}
+	},
+	{
+		"id": "iron_spear",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "iron spear"
+		},
+		"renderComp": {
+			"simbolo": "/",
+			"colorSimbolo": "#b5bcc4"
+		},
+		"peso": 2.8,
+		"durabilidad": 300,
+		"valor": 55,
+		"arrojadizoComp": {
+			"daño": {
+				"min": 3,
+				"max": 7
+			},
+			"tipoDeDaño": "perforacion",
+			"alGolpear": [
+				{
+					"chance": 25,
+					"efectos": [
+						"bleeding",
+						"wounded"
+					]
+				}
+			]
+		},
+		"armaComp": {
+			"daño": {
+				"min": 5,
+				"max": 10
+			},
+			"skill": "spears",
+			"dosManos": true,
+			"alGolpear": [
+				{
+					"chance": 25,
+					"efectos": [
+						"bleeding",
+						"wounded"
+					]
+				}
+			]
+		}
+	},
+	{
+		"id": "steel_dagger",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "steel dagger"
+		},
+		"renderComp": {
+			"simbolo": ")",
+			"colorSimbolo": "#dfe8f2"
+		},
+		"peso": 0.5,
+		"durabilidad": 500,
+		"valor": 150,
+		"cualidades": {
+			"CORTAR": 1,
+			"CARNEAR": 1
+		},
+		"arrojadizoComp": {
+			"daño": {
+				"min": 2,
+				"max": 6
+			},
+			"tipoDeDaño": "perforacion",
+			"alGolpear": [
+				{
+					"chance": 20,
+					"efectos": [
+						"bleeding",
+						"wounded"
+					]
+				}
+			]
+		},
+		"armaComp": {
+			"daño": {
+				"min": 3,
+				"max": 8
+			},
+			"skill": "short_blades",
+			"alGolpear": [
+				{
+					"chance": 25,
+					"efectos": [
+						"bleeding",
+						"wounded"
+					]
+				}
+			]
+		}
+	},
+	{
+		"id": "silver_dagger",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "silver dagger"
+		},
+		"renderComp": {
+			"simbolo": ")",
+			"colorSimbolo": "#f4f6ff"
+		},
+		"peso": 0.5,
+		"durabilidad": 400,
+		"valor": 190,
+		"flags": [
+			"PLATA"
+		],
+		"cualidades": {
+			"CORTAR": 1,
+			"CARNEAR": 1
+		},
+		"arrojadizoComp": {
+			"daño": {
+				"min": 2,
+				"max": 5
+			},
+			"tipoDeDaño": "perforacion",
+			"alGolpear": [
+				{
+					"chance": 20,
+					"efectos": [
+						"bleeding",
+						"wounded"
+					]
+				}
+			]
+		},
+		"armaComp": {
+			"daño": {
+				"min": 3,
+				"max": 7
+			},
+			"skill": "short_blades",
+			"alGolpear": [
+				{
+					"chance": 25,
+					"efectos": [
+						"bleeding",
+						"wounded"
+					]
+				}
+			]
+		}
+	},
+	{
+		"id": "steel_longsword",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "steel longsword"
+		},
+		"renderComp": {
+			"simbolo": ")",
+			"colorSimbolo": "#dfe8f2"
+		},
+		"peso": 3,
+		"durabilidad": 500,
+		"valor": 320,
+		"cualidades": {
+			"CORTAR": 1
+		},
+		"armaComp": {
+			"daño": {
+				"min": 4,
+				"max": 11
+			},
+			"skill": "long_blades",
+			"alGolpear": [
+				{
+					"chance": 30,
+					"efectos": [
+						"bleeding",
+						"wounded"
+					]
+				}
+			]
+		}
+	},
+	{
+		"id": "silver_sword",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "silver sword"
+		},
+		"renderComp": {
+			"simbolo": ")",
+			"colorSimbolo": "#f4f6ff"
+		},
+		"peso": 2.8,
+		"durabilidad": 400,
+		"valor": 380,
+		"flags": [
+			"PLATA"
+		],
+		"cualidades": {
+			"CORTAR": 1
+		},
+		"armaComp": {
+			"daño": {
+				"min": 4,
+				"max": 10
+			},
+			"skill": "long_blades",
+			"alGolpear": [
+				{
+					"chance": 30,
+					"efectos": [
+						"bleeding",
+						"wounded"
+					]
+				}
+			]
+		}
+	},
+	{
+		"id": "battle_axe",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "battle axe"
+		},
+		"renderComp": {
+			"simbolo": ")",
+			"colorSimbolo": "#dfe8f2"
+		},
+		"peso": 4,
+		"durabilidad": 500,
+		"valor": 300,
+		"armaComp": {
+			"daño": {
+				"min": 5,
+				"max": 14
+			},
+			"skill": "axes",
+			"dosManos": true,
+			"modificadores": [
+				{
+					"stat": "punteria",
+					"tipo": "suma",
+					"valor": -1
+				}
+			],
+			"alGolpear": [
+				{
+					"chance": 35,
+					"efectos": [
+						"bleeding",
+						"wounded"
+					]
+				}
+			]
+		}
+	},
+	{
+		"id": "war_hammer",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "war hammer"
+		},
+		"renderComp": {
+			"simbolo": ")",
+			"colorSimbolo": "#dfe8f2"
+		},
+		"peso": 5,
+		"durabilidad": 500,
+		"valor": 300,
+		"armaComp": {
+			"daño": {
+				"min": 5,
+				"max": 13
+			},
+			"skill": "blunt_weapons",
+			"dosManos": true,
+			"alGolpear": [
+				{
+					"chance": 25,
+					"efectos": [
+						"dazed"
+					]
+				}
+			]
+		}
+	},
+	{
+		"id": "halberd",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "halberd"
+		},
+		"renderComp": {
+			"simbolo": "/",
+			"colorSimbolo": "#dfe8f2"
+		},
+		"peso": 4,
+		"durabilidad": 500,
+		"valor": 320,
+		"armaComp": {
+			"daño": {
+				"min": 6,
+				"max": 14
+			},
+			"skill": "spears",
+			"dosManos": true,
+			"alGolpear": [
+				{
+					"chance": 30,
+					"efectos": [
+						"bleeding",
+						"wounded"
+					]
+				}
+			]
+		}
+	},
+	{
+		"id": "mithril_dagger",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "mithril dagger"
+		},
+		"renderComp": {
+			"simbolo": ")",
+			"colorSimbolo": "#9ff0e6"
+		},
+		"peso": 0.25,
+		"durabilidad": 1200,
+		"valor": 700,
+		"cualidades": {
+			"CORTAR": 1,
+			"CARNEAR": 1
+		},
+		"arrojadizoComp": {
+			"daño": {
+				"min": 3,
+				"max": 8
+			},
+			"tipoDeDaño": "perforacion",
+			"alGolpear": [
+				{
+					"chance": 20,
+					"efectos": [
+						"bleeding",
+						"wounded"
+					]
+				}
+			]
+		},
+		"armaComp": {
+			"daño": {
+				"min": 4,
+				"max": 10
+			},
+			"skill": "short_blades",
+			"alGolpear": [
+				{
+					"chance": 30,
+					"efectos": [
+						"bleeding",
+						"wounded"
+					]
+				}
+			]
+		}
+	},
+	{
+		"id": "mithril_sword",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "mithril sword"
+		},
+		"renderComp": {
+			"simbolo": ")",
+			"colorSimbolo": "#9ff0e6"
+		},
+		"peso": 1.5,
+		"durabilidad": 1200,
+		"valor": 1400,
+		"cualidades": {
+			"CORTAR": 1
+		},
+		"armaComp": {
+			"daño": {
+				"min": 5,
+				"max": 13
+			},
+			"skill": "long_blades",
+			"alGolpear": [
+				{
+					"chance": 35,
+					"efectos": [
+						"bleeding",
+						"wounded"
+					]
+				}
+			]
+		}
+	},
+	{
+		"id": "adamantine_greatsword",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "adamantine greatsword"
+		},
+		"renderComp": {
+			"simbolo": ")",
+			"colorSimbolo": "#8c7bd8"
+		},
+		"peso": 6,
+		"durabilidad": 2000,
+		"valor": 2200,
+		"cualidades": {
+			"CORTAR": 1
+		},
+		"armaComp": {
+			"daño": {
+				"min": 8,
+				"max": 18
+			},
+			"skill": "long_blades",
+			"dosManos": true,
+			"alGolpear": [
+				{
+					"chance": 40,
+					"efectos": [
+						"bleeding",
+						"wounded"
+					]
+				}
+			]
+		}
+	},
+	{
+		"id": "adamantine_axe",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "adamantine axe"
+		},
+		"renderComp": {
+			"simbolo": ")",
+			"colorSimbolo": "#8c7bd8"
+		},
+		"peso": 3,
+		"durabilidad": 2000,
+		"valor": 1800,
+		"cualidades": {
+			"TALAR": 2,
+			"CORTAR": 1
+		},
+		"armaComp": {
+			"daño": {
+				"min": 6,
+				"max": 15
+			},
+			"skill": "axes",
+			"alGolpear": [
+				{
+					"chance": 35,
+					"efectos": [
+						"bleeding",
+						"wounded"
+					]
+				}
+			]
+		}
+	},
+	{
+		"id": "adamantine_maul",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "adamantine maul"
+		},
+		"renderComp": {
+			"simbolo": ")",
+			"colorSimbolo": "#8c7bd8"
+		},
+		"peso": 8,
+		"durabilidad": 2000,
+		"valor": 2000,
+		"armaComp": {
+			"daño": {
+				"min": 8,
+				"max": 17
+			},
+			"skill": "blunt_weapons",
+			"dosManos": true,
+			"alGolpear": [
+				{
+					"chance": 35,
+					"efectos": [
+						"dazed"
+					]
+				}
+			]
+		}
+	},
+	{
+		"id": "mithril_spear",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "mithril spear"
+		},
+		"renderComp": {
+			"simbolo": "/",
+			"colorSimbolo": "#9ff0e6"
+		},
+		"peso": 1.5,
+		"durabilidad": 1200,
+		"valor": 1500,
+		"arrojadizoComp": {
+			"daño": {
+				"min": 5,
+				"max": 12
+			},
+			"tipoDeDaño": "perforacion",
+			"alGolpear": [
+				{
+					"chance": 30,
+					"efectos": [
+						"bleeding",
+						"wounded"
+					]
+				}
+			]
+		},
+		"armaComp": {
+			"daño": {
+				"min": 7,
+				"max": 16
+			},
+			"skill": "spears",
+			"dosManos": true,
+			"alGolpear": [
+				{
+					"chance": 35,
+					"efectos": [
+						"bleeding",
+						"wounded"
+					]
+				}
+			]
+		}
+	},
+	{
+		"id": "longbow",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "longbow"
+		},
+		"renderComp": {
+			"simbolo": "}",
+			"colorSimbolo": "#b8864b"
+		},
+		"peso": 1.3,
+		"durabilidad": 200,
+		"valor": 90,
+		"armaComp": {
+			"daño": {
+				"min": 1,
+				"max": 3
+			},
+			"skill": "bows",
+			"dosManos": true,
+			"disparo": {
+				"daño": {
+					"min": 4,
+					"max": 8
+				},
+				"alcance": 12,
+				"municion": [
+					"arrow",
+					"iron_arrow",
+					"steel_arrow",
+					"silver_arrow"
+				],
+				"alGolpear": [
+					{
+						"chance": 30,
+						"efectos": [
+							"bleeding",
+							"wounded"
+						]
+					}
+				]
+			}
+		}
+	},
+	{
+		"id": "crossbow",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "crossbow"
+		},
+		"renderComp": {
+			"simbolo": "}",
+			"colorSimbolo": "#9a8468"
+		},
+		"peso": 3.5,
+		"durabilidad": 250,
+		"valor": 130,
+		"armaComp": {
+			"daño": {
+				"min": 1,
+				"max": 3
+			},
+			"skill": "bows",
+			"dosManos": true,
+			"modificadores": [
+				{
+					"stat": "punteria",
+					"tipo": "suma",
+					"valor": 3
+				}
+			],
+			"recarga": 3,
+			"mitadDeSkill": true,
+			"disparo": {
+				"daño": {
+					"min": 4,
+					"max": 9
+				},
+				"alcance": 10,
+				"municion": [
+					"bolt",
+					"steel_bolt"
+				],
+				"alGolpear": [
+					{
+						"chance": 35,
+						"efectos": [
+							"bleeding",
+							"wounded"
+						]
+					}
+				]
+			}
+		}
+	},
+	{
+		"id": "composite_bow",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "composite bow"
+		},
+		"renderComp": {
+			"simbolo": "}",
+			"colorSimbolo": "#d8b070"
+		},
+		"peso": 1.2,
+		"durabilidad": 350,
+		"valor": 280,
+		"armaComp": {
+			"daño": {
+				"min": 1,
+				"max": 3
+			},
+			"skill": "bows",
+			"dosManos": true,
+			"disparo": {
+				"daño": {
+					"min": 5,
+					"max": 9
+				},
+				"alcance": 12,
+				"municion": [
+					"arrow",
+					"iron_arrow",
+					"steel_arrow",
+					"silver_arrow"
+				],
+				"alGolpear": [
+					{
+						"chance": 35,
+						"efectos": [
+							"bleeding",
+							"wounded"
+						]
+					}
+				]
+			}
+		}
+	},
+	{
+		"id": "heavy_crossbow",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "heavy crossbow"
+		},
+		"renderComp": {
+			"simbolo": "}",
+			"colorSimbolo": "#b0b8c4"
+		},
+		"peso": 5.5,
+		"durabilidad": 400,
+		"valor": 360,
+		"armaComp": {
+			"daño": {
+				"min": 1,
+				"max": 3
+			},
+			"skill": "bows",
+			"dosManos": true,
+			"modificadores": [
+				{
+					"stat": "punteria",
+					"tipo": "suma",
+					"valor": 3
+				}
+			],
+			"recarga": 3,
+			"mitadDeSkill": true,
+			"disparo": {
+				"daño": {
+					"min": 6,
+					"max": 13
+				},
+				"alcance": 10,
+				"municion": [
+					"bolt",
+					"steel_bolt"
+				],
+				"alGolpear": [
+					{
+						"chance": 40,
+						"efectos": [
+							"bleeding",
+							"wounded"
+						]
+					}
+				]
+			}
+		}
+	},
+	{
+		"id": "mithril_longbow",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "mithril longbow"
+		},
+		"renderComp": {
+			"simbolo": "}",
+			"colorSimbolo": "#9ff0e6"
+		},
+		"peso": 0.7,
+		"durabilidad": 1000,
+		"valor": 1300,
+		"armaComp": {
+			"daño": {
+				"min": 1,
+				"max": 3
+			},
+			"skill": "bows",
+			"dosManos": true,
+			"disparo": {
+				"daño": {
+					"min": 6,
+					"max": 11
+				},
+				"alcance": 14,
+				"municion": [
+					"arrow",
+					"iron_arrow",
+					"steel_arrow",
+					"silver_arrow"
+				],
+				"alGolpear": [
+					{
+						"chance": 40,
+						"efectos": [
+							"bleeding",
+							"wounded"
+						]
+					}
+				]
+			}
+		}
+	},
+	{
+		"id": "iron_arrow",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "iron arrow",
+			"plural": "iron arrows"
+		},
+		"renderComp": {
+			"simbolo": "|",
+			"colorSimbolo": "#b5bcc4"
+		},
+		"peso": 0.03,
+		"apilable": true,
+		"valor": 3,
+		"municionComp": {
+			"daño": 1
+		}
+	},
+	{
+		"id": "steel_arrow",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "steel arrow",
+			"plural": "steel arrows"
+		},
+		"renderComp": {
+			"simbolo": "|",
+			"colorSimbolo": "#dfe8f2"
+		},
+		"peso": 0.03,
+		"apilable": true,
+		"valor": 8,
+		"municionComp": {
+			"daño": 2
+		}
+	},
+	{
+		"id": "silver_arrow",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "silver arrow",
+			"plural": "silver arrows"
+		},
+		"renderComp": {
+			"simbolo": "|",
+			"colorSimbolo": "#f4f6ff"
+		},
+		"peso": 0.03,
+		"apilable": true,
+		"valor": 9,
+		"flags": [
+			"PLATA"
+		]
+	},
+	{
+		"id": "bolt",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "bolt",
+			"plural": "bolts"
+		},
+		"renderComp": {
+			"simbolo": "|",
+			"colorSimbolo": "#a8906c"
+		},
+		"peso": 0.05,
+		"apilable": true,
+		"valor": 3
+	},
+	{
+		"id": "steel_bolt",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "steel bolt",
+			"plural": "steel bolts"
+		},
+		"renderComp": {
+			"simbolo": "|",
+			"colorSimbolo": "#dfe8f2"
+		},
+		"peso": 0.05,
+		"apilable": true,
+		"valor": 8,
+		"municionComp": {
+			"daño": 2
+		}
+	},
+	{
+		"id": "javelin",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "javelin",
+			"plural": "javelins"
+		},
+		"renderComp": {
+			"simbolo": "/",
+			"colorSimbolo": "#c9a46b"
+		},
+		"peso": 0.8,
+		"apilable": true,
+		"valor": 8,
+		"arrojadizoComp": {
+			"daño": {
+				"min": 3,
+				"max": 8
+			},
+			"tipoDeDaño": "perforacion",
+			"alGolpear": [
+				{
+					"chance": 25,
+					"efectos": [
+						"bleeding",
+						"wounded"
+					]
+				}
+			]
+		}
+	},
+	{
+		"id": "throwing_axe",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "throwing axe",
+			"plural": "throwing axes"
+		},
+		"renderComp": {
+			"simbolo": ")",
+			"colorSimbolo": "#b5bcc4"
+		},
+		"peso": 0.8,
+		"apilable": true,
+		"valor": 12,
+		"arrojadizoComp": {
+			"daño": {
+				"min": 3,
+				"max": 7
+			},
+			"tipoDeDaño": "corte",
+			"alGolpear": [
+				{
+					"chance": 30,
+					"efectos": [
+						"bleeding",
+						"wounded"
+					]
+				}
+			]
+		}
+	},
+	{
+		"id": "gambeson",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "gambeson"
+		},
+		"renderComp": {
+			"simbolo": "[",
+			"colorSimbolo": "#d8cfb8"
+		},
+		"peso": 3,
+		"durabilidad": 150,
+		"valor": 45,
+		"armaduraComp": {
+			"ranura": "torso",
+			"armadura": 1,
+			"cubre": [
+				"torso",
+				"left_arm",
+				"right_arm"
+			],
+			"abrigo": 6,
+			"estorbo": 1
+		}
+	},
+	{
+		"id": "padded_hood",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "padded hood"
+		},
+		"renderComp": {
+			"simbolo": "[",
+			"colorSimbolo": "#d8cfb8"
+		},
+		"peso": 0.4,
+		"durabilidad": 150,
+		"valor": 14,
+		"armaduraComp": {
+			"ranura": "cabeza",
+			"armadura": 1,
+			"abrigo": 4
+		}
+	},
+	{
+		"id": "hardened_leather_cuirass",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "hardened leather cuirass"
+		},
+		"renderComp": {
+			"simbolo": "[",
+			"colorSimbolo": "#7a4a2a"
+		},
+		"peso": 5,
+		"durabilidad": 250,
+		"valor": 95,
+		"armaduraComp": {
+			"ranura": "torso",
+			"armadura": 2,
+			"cubre": [
+				"torso"
+			],
+			"abrigo": 2,
+			"estorbo": 2
+		}
+	},
+	{
+		"id": "bronze_helm",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "bronze helm"
+		},
+		"renderComp": {
+			"simbolo": "[",
+			"colorSimbolo": "#c98a4b"
+		},
+		"peso": 1.8,
+		"durabilidad": 250,
+		"valor": 40,
+		"armaduraComp": {
+			"ranura": "cabeza",
+			"armadura": 2,
+			"abrigo": 1,
+			"estorbo": 1
+		}
+	},
+	{
+		"id": "chain_coif",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "chain coif"
+		},
+		"renderComp": {
+			"simbolo": "[",
+			"colorSimbolo": "#b5bcc4"
+		},
+		"peso": 1.8,
+		"durabilidad": 400,
+		"valor": 65,
+		"armaduraComp": {
+			"ranura": "cabeza",
+			"armadura": 2,
+			"abrigo": 1,
+			"estorbo": 1
+		}
+	},
+	{
+		"id": "chain_leggings",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "chain leggings"
+		},
+		"renderComp": {
+			"simbolo": "[",
+			"colorSimbolo": "#b5bcc4"
+		},
+		"peso": 5,
+		"durabilidad": 400,
+		"valor": 95,
+		"armaduraComp": {
+			"ranura": "piernas",
+			"armadura": 2,
+			"abrigo": 1,
+			"estorbo": 2
+		}
+	},
+	{
+		"id": "brigandine",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "brigandine"
+		},
+		"renderComp": {
+			"simbolo": "[",
+			"colorSimbolo": "#dfe8f2"
+		},
+		"peso": 9,
+		"durabilidad": 600,
+		"valor": 420,
+		"armaduraComp": {
+			"ranura": "torso",
+			"armadura": 4,
+			"cubre": [
+				"torso",
+				"left_arm",
+				"right_arm"
+			],
+			"abrigo": 3,
+			"estorbo": 4
+		}
+	},
+	{
+		"id": "steel_helm",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "steel helm"
+		},
+		"renderComp": {
+			"simbolo": "[",
+			"colorSimbolo": "#dfe8f2"
+		},
+		"peso": 2,
+		"durabilidad": 600,
+		"valor": 220,
+		"armaduraComp": {
+			"ranura": "cabeza",
+			"armadura": 3,
+			"abrigo": 1,
+			"estorbo": 1
+		}
+	},
+	{
+		"id": "steel_gauntlets",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "steel gauntlets"
+		},
+		"renderComp": {
+			"simbolo": "[",
+			"colorSimbolo": "#dfe8f2"
+		},
+		"peso": 1.2,
+		"durabilidad": 600,
+		"valor": 200,
+		"armaduraComp": {
+			"ranura": "brazos",
+			"armadura": 3,
+			"abrigo": 1,
+			"estorbo": 1
+		}
+	},
+	{
+		"id": "steel_greaves",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "steel greaves"
+		},
+		"renderComp": {
+			"simbolo": "[",
+			"colorSimbolo": "#dfe8f2"
+		},
+		"peso": 3,
+		"durabilidad": 600,
+		"valor": 240,
+		"armaduraComp": {
+			"ranura": "piernas",
+			"armadura": 3,
+			"abrigo": 1,
+			"estorbo": 2
+		}
+	},
+	{
+		"id": "plate_armor",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "plate armor"
+		},
+		"renderComp": {
+			"simbolo": "[",
+			"colorSimbolo": "#dfe8f2"
+		},
+		"peso": 16,
+		"durabilidad": 800,
+		"valor": 800,
+		"armaduraComp": {
+			"ranura": "torso",
+			"armadura": 6,
+			"cubre": [
+				"torso",
+				"left_arm",
+				"right_arm"
+			],
+			"abrigo": 2,
+			"estorbo": 6
+		}
+	},
+	{
+		"id": "mithril_shirt",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "mithril shirt"
+		},
+		"renderComp": {
+			"simbolo": "[",
+			"colorSimbolo": "#9ff0e6"
+		},
+		"peso": 4,
+		"durabilidad": 1500,
+		"valor": 2400,
+		"armaduraComp": {
+			"ranura": "torso",
+			"armadura": 5,
+			"cubre": [
+				"torso",
+				"left_arm",
+				"right_arm"
+			],
+			"abrigo": 1,
+			"estorbo": 1
+		}
+	},
+	{
+		"id": "orichalcum_circlet",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "orichalcum circlet"
+		},
+		"renderComp": {
+			"simbolo": "[",
+			"colorSimbolo": "#ffb45e"
+		},
+		"peso": 0.3,
+		"durabilidad": 1000,
+		"valor": 1200,
+		"armaduraComp": {
+			"ranura": "cabeza",
+			"armadura": 1,
+			"modificadores": [
+				{
+					"stat": "manaMaximo",
+					"tipo": "suma",
+					"valor": 5
+				},
+				{
+					"stat": "lanzarHechizos",
+					"tipo": "suma",
+					"valor": 5
+				}
+			]
+		}
+	},
+	{
+		"id": "orichalcum_robe",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "orichalcum robe"
+		},
+		"renderComp": {
+			"simbolo": "[",
+			"colorSimbolo": "#ffb45e"
+		},
+		"peso": 2,
+		"durabilidad": 1000,
+		"valor": 2200,
+		"armaduraComp": {
+			"ranura": "torso",
+			"armadura": 2,
+			"cubre": [
+				"torso",
+				"left_arm",
+				"right_arm",
+				"left_leg",
+				"right_leg"
+			],
+			"abrigo": 5,
+			"modificadores": [
+				{
+					"stat": "manaMaximo",
+					"tipo": "suma",
+					"valor": 10
+				},
+				{
+					"stat": "lanzarHechizos",
+					"tipo": "suma",
+					"valor": 10
+				}
+			]
+		}
+	},
+	{
+		"id": "adamantine_plate",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "adamantine plate"
+		},
+		"renderComp": {
+			"simbolo": "[",
+			"colorSimbolo": "#8c7bd8"
+		},
+		"peso": 18,
+		"durabilidad": 2000,
+		"valor": 3600,
+		"armaduraComp": {
+			"ranura": "torso",
+			"armadura": 8,
+			"cubre": [
+				"torso",
+				"left_arm",
+				"right_arm"
+			],
+			"abrigo": 2,
+			"estorbo": 6
+		}
+	},
+	{
+		"id": "adamantine_helm",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "adamantine helm"
+		},
+		"renderComp": {
+			"simbolo": "[",
+			"colorSimbolo": "#8c7bd8"
+		},
+		"peso": 2.5,
+		"durabilidad": 2000,
+		"valor": 1500,
+		"armaduraComp": {
+			"ranura": "cabeza",
+			"armadura": 5,
+			"abrigo": 1,
+			"estorbo": 1
+		}
+	},
+	{
+		"id": "buckler",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "buckler"
+		},
+		"renderComp": {
+			"simbolo": "[",
+			"colorSimbolo": "#c98a4b"
+		},
+		"peso": 1,
+		"durabilidad": 150,
+		"valor": 20,
+		"armaduraComp": {
+			"ranura": "manoSecundaria",
+			"modificadores": [
+				{
+					"stat": "esquiva",
+					"tipo": "suma",
+					"valor": 1
+				}
+			],
+			"skill": "shields"
+		}
+	},
+	{
+		"id": "kite_shield",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "kite shield"
+		},
+		"renderComp": {
+			"simbolo": "[",
+			"colorSimbolo": "#b5bcc4"
+		},
+		"peso": 5,
+		"durabilidad": 300,
+		"valor": 90,
+		"armaduraComp": {
+			"ranura": "manoSecundaria",
+			"estorbo": 2,
+			"modificadores": [
+				{
+					"stat": "esquiva",
+					"tipo": "suma",
+					"valor": 3
+				}
+			],
+			"skill": "shields"
+		}
+	},
+	{
+		"id": "pavise",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "pavise"
+		},
+		"renderComp": {
+			"simbolo": "[",
+			"colorSimbolo": "#dfe8f2"
+		},
+		"peso": 9,
+		"durabilidad": 500,
+		"valor": 320,
+		"armaduraComp": {
+			"ranura": "manoSecundaria",
+			"estorbo": 4,
+			"modificadores": [
+				{
+					"stat": "esquiva",
+					"tipo": "suma",
+					"valor": 5
+				}
+			],
+			"skill": "shields"
+		}
+	},
+	{
+		"id": "adamantine_shield",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "adamantine shield"
+		},
+		"renderComp": {
+			"simbolo": "[",
+			"colorSimbolo": "#8c7bd8"
+		},
+		"peso": 5,
+		"durabilidad": 2000,
+		"valor": 1900,
+		"armaduraComp": {
+			"ranura": "manoSecundaria",
+			"estorbo": 2,
+			"modificadores": [
+				{
+					"stat": "esquiva",
+					"tipo": "suma",
+					"valor": 5
+				}
+			],
+			"skill": "shields"
+		}
+	},
+	{
+		"id": "brawlers_primer",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "brawler's primer"
+		},
+		"descripcion": "Drawings of fists, elbows and good footing, with short notes.",
+		"renderComp": {
+			"simbolo": "?",
+			"colorSimbolo": "#c08a6a"
+		},
+		"peso": 0.4,
+		"valor": 40,
+		"lecturaComp": {
+			"skill": {
+				"id": "unarmed",
+				"hasta": 2,
+				"puntos": 30
+			},
+			"tiempo": 3600
+		}
+	},
+	{
+		"id": "wrestlers_manual",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "wrestler's manual"
+		},
+		"descripcion": "Holds, throws and how to land on your feet, from a fairground champion.",
+		"renderComp": {
+			"simbolo": "?",
+			"colorSimbolo": "#c08a6a"
+		},
+		"peso": 0.6,
+		"valor": 140,
+		"lecturaComp": {
+			"skill": {
+				"id": "unarmed",
+				"hasta": 5,
+				"puntos": 60
+			},
+			"tiempo": 10800
+		}
+	},
+	{
+		"id": "way_of_the_open_hand",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "way of the open hand"
+		},
+		"descripcion": "A quiet old book. Half of it is about breathing.",
+		"renderComp": {
+			"simbolo": "?",
+			"colorSimbolo": "#c08a6a"
+		},
+		"peso": 1,
+		"valor": 400,
+		"lecturaComp": {
+			"skill": {
+				"id": "unarmed",
+				"hasta": 8,
+				"puntos": 120
+			},
+			"tiempo": 21600
+		}
+	},
+	{
+		"id": "knife_fighters_primer",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "knife fighter's primer"
+		},
+		"descripcion": "How to hold a knife, and why most people hold it wrong.",
+		"renderComp": {
+			"simbolo": "?",
+			"colorSimbolo": "#b0b8c0"
+		},
+		"peso": 0.4,
+		"valor": 40,
+		"lecturaComp": {
+			"skill": {
+				"id": "short_blades",
+				"hasta": 2,
+				"puntos": 30
+			},
+			"tiempo": 3600
+		}
+	},
+	{
+		"id": "duelists_companion",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "duelist's companion"
+		},
+		"descripcion": "Feints and counters for short blades, set out as a hundred duels.",
+		"renderComp": {
+			"simbolo": "?",
+			"colorSimbolo": "#b0b8c0"
+		},
+		"peso": 0.6,
+		"valor": 140,
+		"lecturaComp": {
+			"skill": {
+				"id": "short_blades",
+				"hasta": 5,
+				"puntos": 60
+			},
+			"tiempo": 10800
+		}
+	},
+	{
+		"id": "treatise_on_the_short_blade",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "treatise on the short blade"
+		},
+		"descripcion": "A dense study of distance and timing, written by someone who lived long enough.",
+		"renderComp": {
+			"simbolo": "?",
+			"colorSimbolo": "#b0b8c0"
+		},
+		"peso": 1,
+		"valor": 400,
+		"lecturaComp": {
+			"skill": {
+				"id": "short_blades",
+				"hasta": 8,
+				"puntos": 120
+			},
+			"tiempo": 21600
+		}
+	},
+	{
+		"id": "swordplay_primer",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "swordplay primer"
+		},
+		"descripcion": "Eight guards and eight cuts, with a drill for each.",
+		"renderComp": {
+			"simbolo": "?",
+			"colorSimbolo": "#cdd6e0"
+		},
+		"peso": 0.4,
+		"valor": 40,
+		"lecturaComp": {
+			"skill": {
+				"id": "long_blades",
+				"hasta": 2,
+				"puntos": 30
+			},
+			"tiempo": 3600
+		}
+	},
+	{
+		"id": "fencing_masters_manual",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "fencing master's manual"
+		},
+		"descripcion": "The lessons of a city fencing school, with corrections in the margins.",
+		"renderComp": {
+			"simbolo": "?",
+			"colorSimbolo": "#cdd6e0"
+		},
+		"peso": 0.6,
+		"valor": 140,
+		"lecturaComp": {
+			"skill": {
+				"id": "long_blades",
+				"hasta": 5,
+				"puntos": 60
+			},
+			"tiempo": 10800
+		}
+	},
+	{
+		"id": "book_of_the_long_sword",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "book of the long sword"
+		},
+		"descripcion": "The whole art of the long blade, in one heavy volume.",
+		"renderComp": {
+			"simbolo": "?",
+			"colorSimbolo": "#cdd6e0"
+		},
+		"peso": 1,
+		"valor": 400,
+		"lecturaComp": {
+			"skill": {
+				"id": "long_blades",
+				"hasta": 8,
+				"puntos": 120
+			},
+			"tiempo": 21600
+		}
+	},
+	{
+		"id": "axe_drill_book",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "axe drill book"
+		},
+		"descripcion": "A levy sergeant's drills for people who only ever chopped wood.",
+		"renderComp": {
+			"simbolo": "?",
+			"colorSimbolo": "#b89a78"
+		},
+		"peso": 0.4,
+		"valor": 40,
+		"lecturaComp": {
+			"skill": {
+				"id": "axes",
+				"hasta": 2,
+				"puntos": 30
+			},
+			"tiempo": 3600
+		}
+	},
+	{
+		"id": "reavers_manual",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "reaver's manual"
+		},
+		"descripcion": "How the coast raiders hook a shield and split a helm.",
+		"renderComp": {
+			"simbolo": "?",
+			"colorSimbolo": "#b89a78"
+		},
+		"peso": 0.6,
+		"valor": 140,
+		"lecturaComp": {
+			"skill": {
+				"id": "axes",
+				"hasta": 5,
+				"puntos": 60
+			},
+			"tiempo": 10800
+		}
+	},
+	{
+		"id": "book_of_the_great_axe",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "book of the great axe"
+		},
+		"descripcion": "On weight, momentum and never stopping the swing.",
+		"renderComp": {
+			"simbolo": "?",
+			"colorSimbolo": "#b89a78"
+		},
+		"peso": 1,
+		"valor": 400,
+		"lecturaComp": {
+			"skill": {
+				"id": "axes",
+				"hasta": 8,
+				"puntos": 120
+			},
+			"tiempo": 21600
+		}
+	},
+	{
+		"id": "mace_drill_book",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "mace drill book"
+		},
+		"descripcion": "Simple drills for clubs, maces and hammers.",
+		"renderComp": {
+			"simbolo": "?",
+			"colorSimbolo": "#a09080"
+		},
+		"peso": 0.4,
+		"valor": 40,
+		"lecturaComp": {
+			"skill": {
+				"id": "blunt_weapons",
+				"hasta": 2,
+				"puntos": 30
+			},
+			"tiempo": 3600
+		}
+	},
+	{
+		"id": "hammer_fighters_manual",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "hammer fighter's manual"
+		},
+		"descripcion": "Where armor gives way, and how to make it happen sooner.",
+		"renderComp": {
+			"simbolo": "?",
+			"colorSimbolo": "#a09080"
+		},
+		"peso": 0.6,
+		"valor": 140,
+		"lecturaComp": {
+			"skill": {
+				"id": "blunt_weapons",
+				"hasta": 5,
+				"puntos": 60
+			},
+			"tiempo": 10800
+		}
+	},
+	{
+		"id": "book_of_broken_shields",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "book of broken shields"
+		},
+		"descripcion": "A knight's notes on beating down anyone who hides behind steel.",
+		"renderComp": {
+			"simbolo": "?",
+			"colorSimbolo": "#a09080"
+		},
+		"peso": 1,
+		"valor": 400,
+		"lecturaComp": {
+			"skill": {
+				"id": "blunt_weapons",
+				"hasta": 8,
+				"puntos": 120
+			},
+			"tiempo": 21600
+		}
+	},
+	{
+		"id": "spear_drill_book",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "spear drill book"
+		},
+		"descripcion": "Keep the point between you and them: forty pages about it.",
+		"renderComp": {
+			"simbolo": "?",
+			"colorSimbolo": "#c9a46b"
+		},
+		"peso": 0.4,
+		"valor": 40,
+		"lecturaComp": {
+			"skill": {
+				"id": "spears",
+				"hasta": 2,
+				"puntos": 30
+			},
+			"tiempo": 3600
+		}
+	},
+	{
+		"id": "spearhands_manual",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "spearhand's manual"
+		},
+		"descripcion": "Thrusts, sweeps and footwork for spears and halberds.",
+		"renderComp": {
+			"simbolo": "?",
+			"colorSimbolo": "#c9a46b"
+		},
+		"peso": 0.6,
+		"valor": 140,
+		"lecturaComp": {
+			"skill": {
+				"id": "spears",
+				"hasta": 5,
+				"puntos": 60
+			},
+			"tiempo": 10800
+		}
+	},
+	{
+		"id": "book_of_the_long_point",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "book of the long point"
+		},
+		"descripcion": "The masters of the reach, from hunting spears to the great halberds.",
+		"renderComp": {
+			"simbolo": "?",
+			"colorSimbolo": "#c9a46b"
+		},
+		"peso": 1,
+		"valor": 400,
+		"lecturaComp": {
+			"skill": {
+				"id": "spears",
+				"hasta": 8,
+				"puntos": 120
+			},
+			"tiempo": 21600
+		}
+	},
+	{
+		"id": "archers_primer",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "archer's primer"
+		},
+		"descripcion": "How to stand, draw and loose without hurting yourself.",
+		"renderComp": {
+			"simbolo": "?",
+			"colorSimbolo": "#b8864b"
+		},
+		"peso": 0.4,
+		"valor": 40,
+		"lecturaComp": {
+			"skill": {
+				"id": "bows",
+				"hasta": 2,
+				"puntos": 30
+			},
+			"tiempo": 3600
+		}
+	},
+	{
+		"id": "royal_archers_manual",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "royal archer's manual"
+		},
+		"descripcion": "Wind, range and rhythm, as taught to the king's archers.",
+		"renderComp": {
+			"simbolo": "?",
+			"colorSimbolo": "#b8864b"
+		},
+		"peso": 0.6,
+		"valor": 140,
+		"lecturaComp": {
+			"skill": {
+				"id": "bows",
+				"hasta": 5,
+				"puntos": 60
+			},
+			"tiempo": 10800
+		}
+	},
+	{
+		"id": "book_of_the_silent_string",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "book of the silent string"
+		},
+		"descripcion": "A hunter's life work, about the moment before the arrow leaves.",
+		"renderComp": {
+			"simbolo": "?",
+			"colorSimbolo": "#b8864b"
+		},
+		"peso": 1,
+		"valor": 400,
+		"lecturaComp": {
+			"skill": {
+				"id": "bows",
+				"hasta": 8,
+				"puntos": 120
+			},
+			"tiempo": 21600
+		}
+	},
+	{
+		"id": "slingers_primer",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "slinger's primer"
+		},
+		"descripcion": "Stones, knives and slings, explained by a shepherd.",
+		"renderComp": {
+			"simbolo": "?",
+			"colorSimbolo": "#a8a090"
+		},
+		"peso": 0.4,
+		"valor": 40,
+		"lecturaComp": {
+			"skill": {
+				"id": "throwing",
+				"hasta": 2,
+				"puntos": 30
+			},
+			"tiempo": 3600
+		}
+	},
+	{
+		"id": "javelin_throwers_manual",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "javelin thrower's manual"
+		},
+		"descripcion": "How to put your whole body behind a throw.",
+		"renderComp": {
+			"simbolo": "?",
+			"colorSimbolo": "#a8a090"
+		},
+		"peso": 0.6,
+		"valor": 140,
+		"lecturaComp": {
+			"skill": {
+				"id": "throwing",
+				"hasta": 5,
+				"puntos": 60
+			},
+			"tiempo": 10800
+		}
+	},
+	{
+		"id": "book_of_the_flying_blade",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "book of the flying blade"
+		},
+		"descripcion": "On axes, daggers and javelins that land where you look.",
+		"renderComp": {
+			"simbolo": "?",
+			"colorSimbolo": "#a8a090"
+		},
+		"peso": 1,
+		"valor": 400,
+		"lecturaComp": {
+			"skill": {
+				"id": "throwing",
+				"hasta": 8,
+				"puntos": 120
+			},
+			"tiempo": 21600
+		}
+	},
+	{
+		"id": "shield_drill_book",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "shield drill book"
+		},
+		"descripcion": "Raise it, turn it, don't drop it.",
+		"renderComp": {
+			"simbolo": "?",
+			"colorSimbolo": "#b07a43"
+		},
+		"peso": 0.4,
+		"valor": 40,
+		"lecturaComp": {
+			"skill": {
+				"id": "shields",
+				"hasta": 2,
+				"puntos": 30
+			},
+			"tiempo": 3600
+		}
+	},
+	{
+		"id": "shieldbearers_manual",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "shieldbearer's manual"
+		},
+		"descripcion": "How to turn a blow aside and make room for your own.",
+		"renderComp": {
+			"simbolo": "?",
+			"colorSimbolo": "#b07a43"
+		},
+		"peso": 0.6,
+		"valor": 140,
+		"lecturaComp": {
+			"skill": {
+				"id": "shields",
+				"hasta": 5,
+				"puntos": 60
+			},
+			"tiempo": 10800
+		}
+	},
+	{
+		"id": "book_of_the_unbroken_wall",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "book of the unbroken wall"
+		},
+		"descripcion": "The story of a shield wall that held for three days, and how.",
+		"renderComp": {
+			"simbolo": "?",
+			"colorSimbolo": "#b07a43"
+		},
+		"peso": 1,
+		"valor": 400,
+		"lecturaComp": {
+			"skill": {
+				"id": "shields",
+				"hasta": 8,
+				"puntos": 120
+			},
+			"tiempo": 21600
+		}
+	},
+	{
+		"id": "tumblers_primer",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "tumbler's primer"
+		},
+		"descripcion": "Falls and rolls, by a travelling acrobat.",
+		"renderComp": {
+			"simbolo": "?",
+			"colorSimbolo": "#9cc0b0"
+		},
+		"peso": 0.4,
+		"valor": 40,
+		"lecturaComp": {
+			"skill": {
+				"id": "dodge",
+				"hasta": 2,
+				"puntos": 30
+			},
+			"tiempo": 3600
+		}
+	},
+	{
+		"id": "dancers_guide_to_dodging",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "dancer's guide to dodging"
+		},
+		"descripcion": "Dance steps that also happen to save your life.",
+		"renderComp": {
+			"simbolo": "?",
+			"colorSimbolo": "#9cc0b0"
+		},
+		"peso": 0.6,
+		"valor": 140,
+		"lecturaComp": {
+			"skill": {
+				"id": "dodge",
+				"hasta": 5,
+				"puntos": 60
+			},
+			"tiempo": 10800
+		}
+	},
+	{
+		"id": "book_of_the_empty_space",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "book of the empty space"
+		},
+		"descripcion": "It teaches one thing: don't be there.",
+		"renderComp": {
+			"simbolo": "?",
+			"colorSimbolo": "#9cc0b0"
+		},
+		"peso": 1,
+		"valor": 400,
+		"lecturaComp": {
+			"skill": {
+				"id": "dodge",
+				"hasta": 8,
+				"puntos": 120
+			},
+			"tiempo": 21600
+		}
+	},
+	{
+		"id": "foragers_primer",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "forager's primer"
+		},
+		"descripcion": "What to pick, where to dig and when to leave it alone.",
+		"renderComp": {
+			"simbolo": "?",
+			"colorSimbolo": "#7fae5a"
+		},
+		"peso": 0.4,
+		"valor": 40,
+		"lecturaComp": {
+			"skill": {
+				"id": "gathering",
+				"hasta": 2,
+				"puntos": 30
+			},
+			"tiempo": 3600
+		}
+	},
+	{
+		"id": "woodland_almanac",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "woodland almanac"
+		},
+		"descripcion": "A year in the woods, week by week, with every root and vein.",
+		"renderComp": {
+			"simbolo": "?",
+			"colorSimbolo": "#7fae5a"
+		},
+		"peso": 0.6,
+		"valor": 140,
+		"lecturaComp": {
+			"skill": {
+				"id": "gathering",
+				"hasta": 5,
+				"puntos": 60
+			},
+			"tiempo": 10800
+		}
+	},
+	{
+		"id": "great_book_of_the_wilds",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "great book of the wilds"
+		},
+		"descripcion": "All that the land gives, and the quickest way to take it.",
+		"renderComp": {
+			"simbolo": "?",
+			"colorSimbolo": "#7fae5a"
+		},
+		"peso": 1,
+		"valor": 400,
+		"lecturaComp": {
+			"skill": {
+				"id": "gathering",
+				"hasta": 8,
+				"puntos": 120
+			},
+			"tiempo": 21600
+		}
+	},
+	{
+		"id": "tinkers_guide_to_locks",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "tinker's guide to locks"
+		},
+		"descripcion": "How a lock works, with cutaway drawings.",
+		"renderComp": {
+			"simbolo": "?",
+			"colorSimbolo": "#b5bcc4"
+		},
+		"peso": 0.4,
+		"valor": 40,
+		"lecturaComp": {
+			"skill": {
+				"id": "lockpicking",
+				"hasta": 2,
+				"puntos": 30
+			},
+			"tiempo": 3600
+		}
+	},
+	{
+		"id": "burglars_handbook",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "burglar's handbook"
+		},
+		"descripcion": "Honest advice for a dishonest trade.",
+		"renderComp": {
+			"simbolo": "?",
+			"colorSimbolo": "#b5bcc4"
+		},
+		"peso": 0.6,
+		"valor": 140,
+		"lecturaComp": {
+			"skill": {
+				"id": "lockpicking",
+				"hasta": 5,
+				"puntos": 60
+			},
+			"tiempo": 10800
+		}
+	},
+	{
+		"id": "lockmasters_treatise",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "lockmaster's treatise"
+		},
+		"descripcion": "Written by the maker of the locks nobody opened.",
+		"renderComp": {
+			"simbolo": "?",
+			"colorSimbolo": "#b5bcc4"
+		},
+		"peso": 1,
+		"valor": 400,
+		"lecturaComp": {
+			"skill": {
+				"id": "lockpicking",
+				"hasta": 8,
+				"puntos": 120
+			},
+			"tiempo": 21600
+		}
+	},
+	{
+		"id": "poachers_primer",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "poacher's primer"
+		},
+		"descripcion": "How to walk on leaves without a sound.",
+		"renderComp": {
+			"simbolo": "?",
+			"colorSimbolo": "#6a6f8a"
+		},
+		"peso": 0.4,
+		"valor": 40,
+		"lecturaComp": {
+			"skill": {
+				"id": "stealth",
+				"hasta": 2,
+				"puntos": 30
+			},
+			"tiempo": 3600
+		}
+	},
+	{
+		"id": "night_watchers_handbook",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "night watcher's handbook"
+		},
+		"descripcion": "What the guards look at, and what they never do.",
+		"renderComp": {
+			"simbolo": "?",
+			"colorSimbolo": "#6a6f8a"
+		},
+		"peso": 0.6,
+		"valor": 140,
+		"lecturaComp": {
+			"skill": {
+				"id": "stealth",
+				"hasta": 5,
+				"puntos": 60
+			},
+			"tiempo": 10800
+		}
+	},
+	{
+		"id": "book_of_the_unseen_step",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "book of the unseen step"
+		},
+		"descripcion": "The pages are gray on gray. It takes a while to see the words.",
+		"renderComp": {
+			"simbolo": "?",
+			"colorSimbolo": "#6a6f8a"
+		},
+		"peso": 1,
+		"valor": 400,
+		"lecturaComp": {
+			"skill": {
+				"id": "stealth",
+				"hasta": 8,
+				"puntos": 120
+			},
+			"tiempo": 21600
+		}
+	},
+	{
+		"id": "carpenters_primer",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "carpenter's primer"
+		},
+		"descripcion": "Joints, nails and how to read the grain.",
+		"renderComp": {
+			"simbolo": "?",
+			"colorSimbolo": "#c89a5e"
+		},
+		"peso": 0.4,
+		"valor": 40,
+		"lecturaComp": {
+			"skill": {
+				"id": "woodworking",
+				"hasta": 2,
+				"puntos": 30
+			},
+			"tiempo": 3600
+		}
+	},
+	{
+		"id": "journeyman_joiners_manual",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "journeyman joiner's manual"
+		},
+		"descripcion": "Furniture, frames and bows, with exact measures.",
+		"renderComp": {
+			"simbolo": "?",
+			"colorSimbolo": "#c89a5e"
+		},
+		"peso": 0.6,
+		"valor": 140,
+		"lecturaComp": {
+			"skill": {
+				"id": "woodworking",
+				"hasta": 5,
+				"puntos": 60
+			},
+			"tiempo": 10800
+		}
+	},
+	{
+		"id": "master_carpenters_treatise",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "master carpenter's treatise"
+		},
+		"descripcion": "How to bend, laminate and trust wood.",
+		"renderComp": {
+			"simbolo": "?",
+			"colorSimbolo": "#c89a5e"
+		},
+		"peso": 1,
+		"valor": 400,
+		"lecturaComp": {
+			"skill": {
+				"id": "woodworking",
+				"hasta": 8,
+				"puntos": 120
+			},
+			"tiempo": 21600
+		}
+	},
+	{
+		"id": "tailors_primer",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "tailor's primer"
+		},
+		"descripcion": "Stitches and simple patterns for clothes that hold.",
+		"renderComp": {
+			"simbolo": "?",
+			"colorSimbolo": "#d0a0a0"
+		},
+		"peso": 0.4,
+		"valor": 40,
+		"lecturaComp": {
+			"skill": {
+				"id": "tailoring",
+				"hasta": 2,
+				"puntos": 30
+			},
+			"tiempo": 3600
+		}
+	},
+	{
+		"id": "guild_tailors_manual",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "guild tailor's manual"
+		},
+		"descripcion": "Leather, padding and a good fit, by the guild's rules.",
+		"renderComp": {
+			"simbolo": "?",
+			"colorSimbolo": "#d0a0a0"
+		},
+		"peso": 0.6,
+		"valor": 140,
+		"lecturaComp": {
+			"skill": {
+				"id": "tailoring",
+				"hasta": 5,
+				"puntos": 60
+			},
+			"tiempo": 10800
+		}
+	},
+	{
+		"id": "master_tailors_treatise",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "master tailor's treatise"
+		},
+		"descripcion": "On cutting once, and on cloth that stops a blade.",
+		"renderComp": {
+			"simbolo": "?",
+			"colorSimbolo": "#d0a0a0"
+		},
+		"peso": 1,
+		"valor": 400,
+		"lecturaComp": {
+			"skill": {
+				"id": "tailoring",
+				"hasta": 8,
+				"puntos": 120
+			},
+			"tiempo": 21600
+		}
+	},
+	{
+		"id": "hearth_cookbook",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "hearth cookbook"
+		},
+		"descripcion": "Plain food over a fire, without burning it.",
+		"renderComp": {
+			"simbolo": "?",
+			"colorSimbolo": "#e0a050"
+		},
+		"peso": 0.4,
+		"valor": 40,
+		"lecturaComp": {
+			"skill": {
+				"id": "cooking",
+				"hasta": 2,
+				"puntos": 30
+			},
+			"tiempo": 3600
+		}
+	},
+	{
+		"id": "innkeepers_cookbook",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "innkeeper's cookbook"
+		},
+		"descripcion": "Stews and breads for thirty people a night.",
+		"renderComp": {
+			"simbolo": "?",
+			"colorSimbolo": "#e0a050"
+		},
+		"peso": 0.6,
+		"valor": 140,
+		"lecturaComp": {
+			"skill": {
+				"id": "cooking",
+				"hasta": 5,
+				"puntos": 60
+			},
+			"tiempo": 10800
+		}
+	},
+	{
+		"id": "royal_kitchen_cookbook",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "royal kitchen cookbook"
+		},
+		"descripcion": "Feasts for kings, with a warning in red about the stove.",
+		"renderComp": {
+			"simbolo": "?",
+			"colorSimbolo": "#e0a050"
+		},
+		"peso": 1,
+		"valor": 400,
+		"lecturaComp": {
+			"skill": {
+				"id": "cooking",
+				"hasta": 8,
+				"puntos": 120
+			},
+			"tiempo": 21600
+		}
+	},
+	{
+		"id": "herb_gatherers_primer",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "herb gatherer's primer"
+		},
+		"descripcion": "Common healing plants, with pressed leaves.",
+		"renderComp": {
+			"simbolo": "?",
+			"colorSimbolo": "#6fa05a"
+		},
+		"peso": 0.4,
+		"valor": 40,
+		"lecturaComp": {
+			"skill": {
+				"id": "herbalism",
+				"hasta": 2,
+				"puntos": 30
+			},
+			"tiempo": 3600
+		}
+	},
+	{
+		"id": "apothecarys_manual",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "apothecary's manual"
+		},
+		"descripcion": "Doses, mixtures and what not to mix.",
+		"renderComp": {
+			"simbolo": "?",
+			"colorSimbolo": "#6fa05a"
+		},
+		"peso": 0.6,
+		"valor": 140,
+		"lecturaComp": {
+			"skill": {
+				"id": "herbalism",
+				"hasta": 5,
+				"puntos": 60
+			},
+			"tiempo": 10800
+		}
+	},
+	{
+		"id": "great_herbal",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "great herbal"
+		},
+		"descripcion": "Every plant that heals and every one that kills, side by side.",
+		"renderComp": {
+			"simbolo": "?",
+			"colorSimbolo": "#6fa05a"
+		},
+		"peso": 1,
+		"valor": 400,
+		"lecturaComp": {
+			"skill": {
+				"id": "herbalism",
+				"hasta": 8,
+				"puntos": 120
+			},
+			"tiempo": 21600
+		}
+	},
+	{
+		"id": "smiths_primer",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "smith's primer"
+		},
+		"descripcion": "How to light a furnace, tell the heat by its color and hit straight.",
+		"renderComp": {
+			"simbolo": "?",
+			"colorSimbolo": "#a9adb3"
+		},
+		"peso": 0.4,
+		"valor": 40,
+		"lecturaComp": {
+			"skill": {
+				"id": "smithing",
+				"hasta": 2,
+				"puntos": 30
+			},
+			"tiempo": 3600
+		}
+	},
+	{
+		"id": "journeymans_anvil",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "journeyman's anvil"
+		},
+		"descripcion": "What a smith learns on the road: iron, steel and patience.",
+		"renderComp": {
+			"simbolo": "?",
+			"colorSimbolo": "#a9adb3"
+		},
+		"peso": 0.6,
+		"valor": 140,
+		"lecturaComp": {
+			"skill": {
+				"id": "smithing",
+				"hasta": 5,
+				"puntos": 60
+			},
+			"tiempo": 10800
+		}
+	},
+	{
+		"id": "master_smiths_testament",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "master smith's testament"
+		},
+		"descripcion": "The last book of a great smith, on steel and on the metals of the deep.",
+		"renderComp": {
+			"simbolo": "?",
+			"colorSimbolo": "#a9adb3"
+		},
+		"peso": 1,
+		"valor": 400,
+		"lecturaComp": {
+			"skill": {
+				"id": "smithing",
+				"hasta": 8,
+				"puntos": 120
+			},
+			"tiempo": 21600
+		}
+	},
+	{
+		"id": "armorers_pattern_book",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "armorer's pattern book"
+		},
+		"descripcion": "Patterns for hardened leather, chain and a good shield.",
+		"renderComp": {
+			"simbolo": "?",
+			"colorSimbolo": "#b0a080"
+		},
+		"peso": 0.8,
+		"valor": 160,
+		"lecturaComp": {
+			"recetas": [
+				"tanned_leather",
+				"hardened_leather_cuirass",
+				"chain_coif",
+				"chain_leggings",
+				"kite_shield"
+			],
+			"tiempo": 7200
+		}
+	},
+	{
+		"id": "plate_armorers_pattern_book",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "plate armorer's pattern book"
+		},
+		"descripcion": "Patterns for armor of steel plates, from helm to greaves.",
+		"renderComp": {
+			"simbolo": "?",
+			"colorSimbolo": "#dfe8f2"
+		},
+		"peso": 0.8,
+		"valor": 500,
+		"lecturaComp": {
+			"recetas": [
+				"steel_ingot",
+				"brigandine",
+				"steel_helm",
+				"steel_gauntlets",
+				"steel_greaves",
+				"plate_armor",
+				"pavise"
+			],
+			"tiempo": 14400
+		}
+	},
+	{
+		"id": "deep_kings_pattern_book",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "deep king's pattern book"
+		},
+		"descripcion": "The armor of the kings under the mountain, drawn in gold ink.",
+		"renderComp": {
+			"simbolo": "?",
+			"colorSimbolo": "#8c7bd8"
+		},
+		"peso": 0.8,
+		"valor": 1500,
+		"lecturaComp": {
+			"recetas": [
+				"mithril_shirt",
+				"orichalcum_circlet",
+				"orichalcum_robe",
+				"adamantine_plate",
+				"adamantine_helm",
+				"adamantine_shield"
+			],
+			"tiempo": 21600
+		}
+	},
+	{
+		"id": "weaponsmiths_book",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "weaponsmith's book"
+		},
+		"descripcion": "How to forge weapons of iron, steel and silver.",
+		"renderComp": {
+			"simbolo": "?",
+			"colorSimbolo": "#c0c4cc"
+		},
+		"peso": 0.8,
+		"valor": 450,
+		"lecturaComp": {
+			"recetas": [
+				"forge",
+				"steel_ingot",
+				"silver_ingot",
+				"iron_mace",
+				"iron_spear",
+				"throwing_axes",
+				"steel_dagger",
+				"silver_dagger",
+				"steel_longsword",
+				"silver_sword",
+				"battle_axe",
+				"war_hammer",
+				"halberd"
+			],
+			"tiempo": 14400
+		}
+	},
+	{
+		"id": "master_fletchers_book",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "master fletcher's book"
+		},
+		"descripcion": "Great bows, crossbows and the points to go with them.",
+		"renderComp": {
+			"simbolo": "?",
+			"colorSimbolo": "#a0703c"
+		},
+		"peso": 0.8,
+		"valor": 450,
+		"lecturaComp": {
+			"recetas": [
+				"longbow",
+				"crossbow",
+				"composite_bow",
+				"heavy_crossbow",
+				"iron_arrows",
+				"steel_arrows",
+				"silver_arrows",
+				"bolts",
+				"steel_bolts",
+				"javelins"
+			],
+			"tiempo": 14400
+		}
+	},
+	{
+		"id": "treatise_on_the_deep_metals",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "treatise on the deep metals"
+		},
+		"descripcion": "How to smelt and forge mithril, orichalcum and adamantine.",
+		"renderComp": {
+			"simbolo": "?",
+			"colorSimbolo": "#9ff0e6"
+		},
+		"peso": 0.8,
+		"valor": 1500,
+		"lecturaComp": {
+			"recetas": [
+				"mithril_ingot",
+				"orichalcum_ingot",
+				"adamantine_ingot",
+				"mithril_dagger",
+				"mithril_sword",
+				"adamantine_greatsword",
+				"adamantine_axe",
+				"adamantine_maul",
+				"mithril_spear",
+				"mithril_longbow"
+			],
+			"tiempo": 21600
+		}
 	}
 ]

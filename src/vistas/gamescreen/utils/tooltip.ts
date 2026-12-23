@@ -77,7 +77,7 @@ function sePuedeTraicionar(actor: Entidad | null | undefined, jugador: Entidad):
 function disparoDelClic(tile: Tile, jugador: Entidad): { linea: string; trayectoria: PosicionLocal[] } | null {
 	if (!jugador.posicion || tile.posicion.cz !== jugador.posicion.cz) return null;
 	if (accionPorDefecto(accionesPosibles(jugador, tile))?.id !== 'disparar') return null;
-	const ataque = ataqueParaApuntar(jugador);
+	const ataque = ataqueParaApuntar(jugador, undefined, tile.actorVisible);
 	if (!ataque) return null;
 	const chance = Math.round(chanceADistancia(jugador, tile, ataque) * 100);
 	return {

@@ -107,19 +107,17 @@ describe('botin.json (BTN-1, BTN-3)', () => {
 		expect(errorCon(conBotin('rabbit', 'coins'))).toContain('rabbit: botin: falta inventarioComp');
 	});
 
-	/** Los items de cada nivel antes de las tablas: todos con la misma chance, uno de cada N. */
-	const DE_ANTES: Record<number, string[]> = {
-		1: ['healing_potion', 'bandage', 'healing_herb', 'torch', 'arrow', 'scroll_of_light', 'scroll_of_mend_wounds', 'scroll_of_withering_touch'],
-		2: [
-			'scroll_of_fire_dart', 'scroll_of_cats_eyes', 'scroll_of_stoneskin', 'scroll_of_daze', 'scroll_of_enfeeble', 'scroll_of_shadow_veil', 'short_sword',
-			'wooden_shield', 'leather_armor', 'lantern', 'lockpick', 'antidote', 'scroll_of_break_seal', 'water_breathing_potion', 'bitter_tonic', 'alchemists_notes', 'mana_potion',
-		],
-		3: [
-			'scroll_of_frost_blast', 'scroll_of_cleanse', 'scroll_of_tremor', 'scroll_of_shape_earth', 'long_sword', 'chain_mail', 'short_bow', 'leather_backpack',
-			'tome_of_the_elements', 'book_of_the_mind', 'book_of_stone', 'black_grimoire', 'scroll_of_water_breathing', 'scroll_of_inner_warmth',
-			'ring_of_protection', 'ring_of_strength', 'owl_amulet', 'amulet_of_warmth', 'venom_dagger',
-		],
-		4: ['scroll_of_shape_stone', 'ring_of_the_depths', 'arcane_amulet', 'frost_blade', 'flame_sword', 'arcane_staff', 'runic_pickaxe'],
+	/** Qué parte del botín general es de cada tabla, en % (`specs/archivo/60-materiales-y-equipo.md`, TALL-1: con más equipo, libros y materiales que antes). */
+	const REPARTO: Record<string, number[]> = {
+		scrolls: [25, 32, 30, 28, 28, 28, 28, 28],
+		medicine: [25, 23, 13, 11, 11, 11, 11, 11],
+		magic: [0, 0, 9, 18, 18, 18, 18, 18],
+		weapons: [8, 10, 9, 8, 8, 8, 8, 8],
+		armor: [8, 10, 9, 8, 8, 8, 8, 8],
+		books: [8, 6, 15, 13, 13, 13, 13, 13],
+		tools: [8, 10, 7, 7, 7, 7, 7, 7],
+		materials: [8, 6, 4, 3, 3, 3, 3, 3],
+		ammunition: [8, 3, 4, 3, 3, 3, 3, 3],
 	};
 
 	/** La chance exacta de cada item en un sorteo de la tabla. */
@@ -134,14 +132,23 @@ describe('botin.json (BTN-1, BTN-3)', () => {
 		return suma;
 	}
 
-	test.each(Array.from({ length: NIVEL_MAXIMO }, (_, i) => i + 1))('general, nivel %i | las frecuencias de antes, con un 10 %% de tolerancia', (nivel) => {
-		const antes = Object.entries(DE_ANTES).filter(([desde]) => Number(desde) <= nivel).flatMap(([, ids]) => ids);
-		const ahora = chances('general', nivel);
+	test.each(Array.from({ length: NIVEL_MAXIMO }, (_, i) => i + 1))('general, nivel %i | reparte entre las tablas lo que dice el diseño', (nivel) => {
+		const entradas = RegistroDeBotin.obtener('general').entradas.filter(({ niveles }) => aceptaNivel(niveles, nivel));
+		const total = entradas.reduce((acumulado, { peso }) => acumulado + peso, 0);
 
-		expect([...ahora.keys()].sort()).toEqual([...antes].sort());
-		ahora.forEach((chance, id) => {
-			expect([id, Math.abs((chance * antes.length) - 1) <= 0.1]).toEqual([id, true]);
+		Object.entries(REPARTO).forEach(([tabla, porNivel]) => {
+			const suyo = entradas.filter((entrada) => entrada.tabla === tabla).reduce((acumulado, { peso }) => acumulado + peso, 0);
+			expect([tabla, Math.round(100 * suyo / total)]).toEqual([tabla, porNivel[nivel - 1]]);
 		});
+	});
+
+	test('general | ningún item se lleva más de la décima parte de los sorteos, y las chances suman 1', () => {
+		for (let nivel = 1; nivel <= NIVEL_MAXIMO; nivel++) {
+			const todas = [...chances('general', nivel).values()];
+
+			expect(todas.reduce((total, chance) => total + chance, 0)).toBeCloseTo(1);
+			expect(Math.max(...todas)).toBeLessThanOrEqual(0.1);
+		}
 	});
 
 });

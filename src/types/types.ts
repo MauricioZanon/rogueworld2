@@ -14,6 +14,8 @@ import Entidad from '../entidades/Entidad';
  * - `ROMPE_PUERTAS`: actor que rompe a golpes las puertas que no abre (los no muertos; ver `entidades/romper.ts`).
  * - `LEE`: actor que sabe leer (ver `entidades/lectura.ts`).
  * - `NADA`: actor que nada: cruza el agua profunda (su `paso`; ver `entidades/transitabilidad.ts`).
+ * - `PLATA`: arma o munición de plata, que daña más a los `NO_MUERTO` (ver `MULTIPLICADOR_CONTRA_NO_MUERTOS` en `entidades/combate.ts`).
+ * - `NO_MUERTO`: actor muerto que anda (la plantilla `undead`).
  */
 export const FLAGS = [
 	'INTRANSITABLE',
@@ -33,6 +35,8 @@ export const FLAGS = [
 	'ESTRECHO',
 	'TECHADO',
 	'HIELO',
+	'PLATA',
+	'NO_MUERTO',
 ] as const;
 
 export type Flag = typeof FLAGS[number];
@@ -46,7 +50,7 @@ export const IDS_ENTIDADES = [
 	'grass_floor', 'dirt_floor', 'stone_floor', 'wooden_floor', 'brick_floor',
 	'dirt_wall', 'stone_wall', 'wooden_wall', 'brick_wall',
 	'iron_fence', 'closed_door', 'open_door', 'shallow_water', 'deep_water',
-	'ash_floor', 'tree', 'iron_vein',
+	'ash_floor', 'tree', 'iron_vein', 'copper_vein', 'tin_vein', 'silver_vein',
 	'downstairs', 'upstairs', 'grave', 'sarcophagus', 'pile_of_bones', 'altar', 'fire', 'campfire', 'brazier',
 	'berry_bush', 'bush', 'loose_stones', 'yarrow_plant',
 	'rusty_dagger', 'short_sword', 'long_sword', 'wooden_shield', 'club', 'axe', 'spear', 'leather_armor', 'chain_mail', 'short_bow', 'sling', 'bone', 'bread', 'arrow', 'coin', 'stone',

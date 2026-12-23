@@ -61,6 +61,7 @@ Cada sistema del juego tiene un archivo en `docs/` con lo que hace y cómo está
 - Pilas de items (`docs/pilas-de-items.md`): items apilables, cantidades, juntar y separar.
 - Equipo (`docs/equipo.md`): ranuras, armas y armaduras, equipar y quitar.
 - Desgaste y reparación (`docs/desgaste-y-reparacion.md`): la durabilidad de los items, lo gastado y lo roto, el botín gastado y reparar.
+- Materiales y equipo (`docs/materiales-y-equipo.md`): los escalones del equipo, los metales y sus vetas, los talleres, las cualidades, la plata, las ballestas y la munición, y los libros que enseñan skills.
 - Consumibles (`docs/consumibles.md`): usar, comer y beber items (`usoComp`).
 - Skills (`docs/skills.md`): experiencia, niveles, práctica y bonificaciones.
 - Razas (`docs/razas.md`): modificadores, skills, necesidades y relaciones por raza.

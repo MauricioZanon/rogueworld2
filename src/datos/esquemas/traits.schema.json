@@ -111,7 +111,9 @@
 						"NADA",
 						"ESTRECHO",
 						"TECHADO",
-						"HIELO"
+						"HIELO",
+						"PLATA",
+						"NO_MUERTO"
 					]
 				}
 			},
@@ -136,7 +138,9 @@
 						"NADA",
 						"ESTRECHO",
 						"TECHADO",
-						"HIELO"
+						"HIELO",
+						"PLATA",
+						"NO_MUERTO"
 					]
 				}
 			},

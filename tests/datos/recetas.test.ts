@@ -60,6 +60,16 @@ describe('las recetas de los datos (RCD-1, RCD-2)', () => {
 			'axe', 'pickaxe', 'short_sword', 'wooden_shield',
 			// La alquimia (MAGA-4 y MAGA-5 de `specs/archivo/38-contenido-magico.md`).
 			'alchemy_bench', 'healing_potion', 'antidote', 'poppy_tincture', 'bitter_tonic', 'mana_potion', 'warming_draught', 'water_breathing_potion',
+			// Los metales, los talleres, las herramientas, las armas y las armaduras (spec `specs/archivo/60-materiales-y-equipo.md`).
+			'charcoal_kiln', 'forge', 'loom', 'tanning_rack', 'charcoal', 'planks', 'bolt_of_cloth', 'tanned_leather', 'copper_ingot', 'tin_ingot',
+			'bronze_ingot', 'silver_ingot', 'steel_ingot', 'mithril_ingot', 'orichalcum_ingot', 'adamantine_ingot', 'bone_needle', 'skinning_knife',
+			'bronze_axe', 'bronze_pickaxe', 'iron_saw', 'steel_needle', 'steel_saw', 'butchers_cleaver', 'smithing_hammer', 'steel_pickaxe', 'felling_axe',
+			'bronze_dagger', 'bronze_sword', 'bronze_mace', 'bronze_spear', 'iron_mace', 'iron_spear', 'steel_dagger', 'silver_dagger', 'steel_longsword',
+			'silver_sword', 'battle_axe', 'war_hammer', 'halberd', 'mithril_dagger', 'mithril_sword', 'adamantine_greatsword', 'adamantine_axe',
+			'adamantine_maul', 'mithril_spear', 'longbow', 'crossbow', 'composite_bow', 'heavy_crossbow', 'mithril_longbow', 'iron_arrows', 'steel_arrows',
+			'silver_arrows', 'bolts', 'steel_bolts', 'javelins', 'throwing_axes', 'gambeson', 'padded_hood', 'hardened_leather_cuirass', 'bronze_helm',
+			'chain_coif', 'chain_leggings', 'brigandine', 'steel_helm', 'steel_gauntlets', 'steel_greaves', 'plate_armor', 'mithril_shirt', 'orichalcum_circlet',
+			'orichalcum_robe', 'adamantine_plate', 'adamantine_helm', 'buckler', 'kite_shield', 'pavise', 'adamantine_shield',
 		]);
 		expect(Object.isFrozen(RegistroDeRecetas.obtener('torch').componentes[1])).toBe(true);
 		expect(RegistroDeRecetas.existe('campfire')).toBe(true);
@@ -185,8 +195,8 @@ describe('el contenido (CRC-2, CRC-3)', () => {
 		});
 	});
 
-	test('las herramientas de piedra | cortan, y el hacha de piedra tala peor que el hacha', () => {
-		expect(Definiciones.obtener('stone_knife').cualidades).toEqual({ CORTAR: 1 });
+	test('las herramientas de piedra | cortan, el cuchillo carnea y el hacha de piedra tala peor que el hacha', () => {
+		expect(Definiciones.obtener('stone_knife').cualidades).toEqual({ CORTAR: 1, CARNEAR: 1 });
 		expect(Definiciones.obtener('stone_axe').cualidades).toEqual({ TALAR: 1, CORTAR: 1 });
 		expect(Definiciones.obtener('axe').cualidades.TALAR).toBeGreaterThan(Definiciones.obtener('stone_axe').cualidades.TALAR);
 	});

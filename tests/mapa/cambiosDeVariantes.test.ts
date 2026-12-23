@@ -398,15 +398,16 @@ function huella(lineas: string[]): string {
  * Las huellas de antes de las variantes, con las semillas `antes0` a `antes9`: si cambian a propósito (otro dato, otra fábrica), se vuelven a
  * tomar. Algunas cambiaron con los sauces de los lagos y las amapolas de la pradera de alrededor (DLR-4 de `specs/archivo/50-partes-del-cuerpo.md`), y
  * después con la sal de la mina, la cebolla silvestre y el agua salada (`specs/archivo/55-agricultura-y-conservacion.md`). Las de la mina, con las
- * tablas de botín (`specs/archivo/57-niveles-del-mundo.md`): cambian el botín de su cámara y la sal, que se sortea después.
+ * tablas de botín (`specs/archivo/57-niveles-del-mundo.md`): cambian el botín de su cámara y la sal, que se sortea después. Y las dos, con las vetas
+ * de cobre y de estaño y el botín de `specs/archivo/60-materiales-y-equipo.md`.
  */
 const HUELLAS_DE_ANTES = {
 	abandoned_mine: [
-		'2cb86b53a2dc550a', 'f414fd0a6f98af74', 'ebbc142e8249624b', '8b0041c460f45cfd', 'f949c619448fde08',
-		'93bbea1b157f171e', 'acb4a0f2706b1a51', '61333a3d6838bf08', '341cc94891d24ef5', 'f5bd815a71ae3fee',
+		'ee2ba90245122b40', 'dbdfb3e5c5f58a53', 'b19742d0b5dd099c', '49f1869ff22b8e02', '0454e279d1f53fd0',
+		'8a0121c2813814a6', '2edbb83642cd84fe', 'faa50cd6875c8b1d', '11ad41e081407019', 'bc333339a9b86a12',
 	],
 	graveyard: [
-		'3b9bb98361afe381', 'd344c8baab8ae73c', 'c840c98860530e37', '138be751dbbaa034', '19b3ea8e4867fc85',
+		'3b9bb98361afe381', 'c346886c9700ce07', 'f7a18d7d1170462f', '138be751dbbaa034', '19b3ea8e4867fc85',
 		'091e22c3a99bfab1', '389c60f7b4112a91', '3770788f59618c6f', '58f01285174d986d', '5a8371bcf4ea8ce7',
 	],
 	cueva: [

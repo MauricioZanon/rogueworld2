@@ -707,7 +707,7 @@
 		],
 		"herramientas": [
 			{
-				"cualidad": "CORTAR"
+				"cualidad": "COSER"
 			}
 		],
 		"skill": "tailoring",
@@ -731,7 +731,7 @@
 		],
 		"herramientas": [
 			{
-				"cualidad": "CORTAR"
+				"cualidad": "COSER"
 			}
 		],
 		"skill": "tailoring",
@@ -759,7 +759,7 @@
 		],
 		"herramientas": [
 			{
-				"cualidad": "CORTAR"
+				"cualidad": "COSER"
 			}
 		],
 		"skill": "tailoring",
@@ -789,7 +789,7 @@
 		],
 		"herramientas": [
 			{
-				"cualidad": "CORTAR"
+				"cualidad": "COSER"
 			}
 		],
 		"skill": "tailoring",
@@ -817,7 +817,7 @@
 		],
 		"herramientas": [
 			{
-				"cualidad": "CORTAR"
+				"cualidad": "COSER"
 			}
 		],
 		"skill": "tailoring",
@@ -847,7 +847,7 @@
 		],
 		"herramientas": [
 			{
-				"cualidad": "CORTAR"
+				"cualidad": "COSER"
 			}
 		],
 		"skill": "tailoring",
@@ -871,7 +871,7 @@
 		],
 		"herramientas": [
 			{
-				"cualidad": "CORTAR"
+				"cualidad": "COSER"
 			}
 		],
 		"skill": "tailoring",
@@ -899,7 +899,7 @@
 		],
 		"herramientas": [
 			{
-				"cualidad": "CORTAR"
+				"cualidad": "COSER"
 			}
 		],
 		"skill": "tailoring",
@@ -1043,6 +1043,10 @@
 				{
 					"id": "log",
 					"cantidad": 2
+				},
+				{
+					"id": "plank",
+					"cantidad": 4
 				}
 			]
 		],
@@ -1198,6 +1202,9 @@
 			]
 		],
 		"herramientas": [
+			{
+				"cualidad": "ASERRAR"
+			},
 			{
 				"cualidad": "MARTILLAR"
 			}
@@ -1435,7 +1442,7 @@
 	},
 	{
 		"id": "iron_ingot",
-		"categoria": "materiales",
+		"categoria": "metales",
 		"resultado": {
 			"id": "iron_ingot"
 		},
@@ -1632,7 +1639,7 @@
 	},
 	{
 		"id": "short_sword",
-		"categoria": "armas",
+		"categoria": "armeria",
 		"resultado": {
 			"id": "short_sword"
 		},
@@ -1677,6 +1684,10 @@
 			[
 				{
 					"id": "log"
+				},
+				{
+					"id": "plank",
+					"cantidad": 2
 				}
 			],
 			[
@@ -1918,5 +1929,2767 @@
 		"skill": "herbalism",
 		"nivel": 2,
 		"tiempo": 600
+	},
+	{
+		"id": "charcoal_kiln",
+		"categoria": "muebles",
+		"resultado": {
+			"id": "charcoal_kiln"
+		},
+		"componentes": [
+			[
+				{
+					"id": "stone",
+					"cantidad": 20
+				}
+			]
+		],
+		"tiempo": 3600
+	},
+	{
+		"id": "forge",
+		"categoria": "muebles",
+		"resultado": {
+			"id": "forge"
+		},
+		"componentes": [
+			[
+				{
+					"id": "stone",
+					"cantidad": 30
+				}
+			],
+			[
+				{
+					"id": "iron_ingot",
+					"cantidad": 4
+				}
+			]
+		],
+		"herramientas": [
+			{
+				"cualidad": "MARTILLAR"
+			}
+		],
+		"skill": "smithing",
+		"nivel": 3,
+		"conPractica": 3,
+		"tiempo": 7200
+	},
+	{
+		"id": "loom",
+		"categoria": "muebles",
+		"resultado": {
+			"id": "loom"
+		},
+		"componentes": [
+			[
+				{
+					"id": "log",
+					"cantidad": 8
+				}
+			],
+			[
+				{
+					"id": "nail",
+					"cantidad": 10
+				}
+			]
+		],
+		"herramientas": [
+			{
+				"cualidad": "ASERRAR"
+			},
+			{
+				"cualidad": "MARTILLAR"
+			}
+		],
+		"skill": "woodworking",
+		"nivel": 2,
+		"conPractica": 2,
+		"tiempo": 5400
+	},
+	{
+		"id": "tanning_rack",
+		"categoria": "muebles",
+		"resultado": {
+			"id": "tanning_rack"
+		},
+		"componentes": [
+			[
+				{
+					"id": "branch",
+					"cantidad": 6
+				}
+			],
+			[
+				{
+					"id": "log",
+					"cantidad": 2
+				}
+			]
+		],
+		"tiempo": 1800
+	},
+	{
+		"id": "charcoal",
+		"categoria": "materiales",
+		"resultado": {
+			"id": "charcoal",
+			"cantidad": 4
+		},
+		"componentes": [
+			[
+				{
+					"id": "log",
+					"cantidad": 4
+				}
+			]
+		],
+		"cerca": [
+			"charcoal_kiln"
+		],
+		"verbo": "burn",
+		"tiempo": 28800
+	},
+	{
+		"id": "planks",
+		"categoria": "materiales",
+		"resultado": {
+			"id": "plank",
+			"cantidad": 2
+		},
+		"componentes": [
+			[
+				{
+					"id": "log"
+				}
+			]
+		],
+		"herramientas": [
+			{
+				"cualidad": "ASERRAR"
+			}
+		],
+		"skill": "woodworking",
+		"verbo": "saw",
+		"tiempo": 600
+	},
+	{
+		"id": "bolt_of_cloth",
+		"categoria": "materiales",
+		"resultado": {
+			"id": "bolt_of_cloth"
+		},
+		"componentes": [
+			[
+				{
+					"id": "plant_fiber",
+					"cantidad": 6
+				}
+			]
+		],
+		"cerca": [
+			"loom"
+		],
+		"skill": "tailoring",
+		"conPractica": 1,
+		"verbo": "weave",
+		"tiempo": 1800
+	},
+	{
+		"id": "tanned_leather",
+		"categoria": "materiales",
+		"resultado": {
+			"id": "tanned_leather",
+			"cantidad": 3
+		},
+		"componentes": [
+			[
+				{
+					"id": "hide",
+					"cantidad": 3
+				}
+			],
+			[
+				{
+					"id": "willow_bark",
+					"cantidad": 4
+				},
+				{
+					"id": "salt",
+					"cantidad": 4
+				}
+			]
+		],
+		"cerca": [
+			"tanning_rack"
+		],
+		"verbo": "tan",
+		"tiempo": 86400
+	},
+	{
+		"id": "copper_ingot",
+		"categoria": "metales",
+		"resultado": {
+			"id": "copper_ingot"
+		},
+		"componentes": [
+			[
+				{
+					"id": "chunk_of_copper_ore",
+					"cantidad": 2
+				}
+			]
+		],
+		"cerca": [
+			"furnace"
+		],
+		"skill": "smithing",
+		"conPractica": 1,
+		"verbo": "smelt",
+		"tiempo": 900
+	},
+	{
+		"id": "tin_ingot",
+		"categoria": "metales",
+		"resultado": {
+			"id": "tin_ingot"
+		},
+		"componentes": [
+			[
+				{
+					"id": "chunk_of_tin_ore",
+					"cantidad": 2
+				}
+			]
+		],
+		"cerca": [
+			"furnace"
+		],
+		"skill": "smithing",
+		"conPractica": 1,
+		"verbo": "smelt",
+		"tiempo": 900
+	},
+	{
+		"id": "bronze_ingot",
+		"categoria": "metales",
+		"resultado": {
+			"id": "bronze_ingot"
+		},
+		"componentes": [
+			[
+				{
+					"id": "copper_ingot",
+					"cantidad": 2
+				}
+			],
+			[
+				{
+					"id": "tin_ingot"
+				}
+			]
+		],
+		"cerca": [
+			"furnace"
+		],
+		"skill": "smithing",
+		"nivel": 1,
+		"conPractica": 1,
+		"verbo": "smelt",
+		"tiempo": 900
+	},
+	{
+		"id": "silver_ingot",
+		"categoria": "metales",
+		"resultado": {
+			"id": "silver_ingot"
+		},
+		"componentes": [
+			[
+				{
+					"id": "chunk_of_silver_ore",
+					"cantidad": 2
+				}
+			]
+		],
+		"cerca": [
+			"furnace"
+		],
+		"skill": "smithing",
+		"nivel": 3,
+		"conPractica": 3,
+		"verbo": "smelt",
+		"tiempo": 900
+	},
+	{
+		"id": "steel_ingot",
+		"categoria": "metales",
+		"resultado": {
+			"id": "steel_ingot"
+		},
+		"componentes": [
+			[
+				{
+					"id": "iron_ingot",
+					"cantidad": 2
+				}
+			],
+			[
+				{
+					"id": "charcoal",
+					"cantidad": 2
+				}
+			]
+		],
+		"cerca": [
+			"forge"
+		],
+		"skill": "smithing",
+		"nivel": 4,
+		"conPractica": 4,
+		"verbo": "smelt",
+		"tiempo": 1800
+	},
+	{
+		"id": "mithril_ingot",
+		"categoria": "metales",
+		"resultado": {
+			"id": "mithril_ingot"
+		},
+		"componentes": [
+			[
+				{
+					"id": "chunk_of_mithril_ore",
+					"cantidad": 2
+				}
+			],
+			[
+				{
+					"id": "charcoal",
+					"cantidad": 2
+				}
+			]
+		],
+		"cerca": [
+			"forge"
+		],
+		"skill": "smithing",
+		"nivel": 7,
+		"verbo": "smelt",
+		"tiempo": 1800
+	},
+	{
+		"id": "orichalcum_ingot",
+		"categoria": "metales",
+		"resultado": {
+			"id": "orichalcum_ingot"
+		},
+		"componentes": [
+			[
+				{
+					"id": "chunk_of_orichalcum_ore",
+					"cantidad": 2
+				}
+			],
+			[
+				{
+					"id": "charcoal",
+					"cantidad": 2
+				}
+			]
+		],
+		"cerca": [
+			"forge"
+		],
+		"skill": "smithing",
+		"nivel": 7,
+		"verbo": "smelt",
+		"tiempo": 1800
+	},
+	{
+		"id": "adamantine_ingot",
+		"categoria": "metales",
+		"resultado": {
+			"id": "adamantine_ingot"
+		},
+		"componentes": [
+			[
+				{
+					"id": "chunk_of_adamantine_ore",
+					"cantidad": 2
+				}
+			],
+			[
+				{
+					"id": "charcoal",
+					"cantidad": 2
+				}
+			]
+		],
+		"cerca": [
+			"forge"
+		],
+		"skill": "smithing",
+		"nivel": 8,
+		"verbo": "smelt",
+		"tiempo": 1800
+	},
+	{
+		"id": "bone_needle",
+		"categoria": "herramientas",
+		"resultado": {
+			"id": "bone_needle"
+		},
+		"componentes": [
+			[
+				{
+					"id": "bone"
+				}
+			]
+		],
+		"herramientas": [
+			{
+				"cualidad": "CORTAR"
+			}
+		],
+		"skill": "woodworking",
+		"tiempo": 600
+	},
+	{
+		"id": "skinning_knife",
+		"categoria": "herramientas",
+		"resultado": {
+			"id": "skinning_knife"
+		},
+		"componentes": [
+			[
+				{
+					"id": "bronze_ingot"
+				}
+			],
+			[
+				{
+					"id": "branch"
+				}
+			]
+		],
+		"herramientas": [
+			{
+				"cualidad": "MARTILLAR"
+			}
+		],
+		"cerca": [
+			"furnace"
+		],
+		"skill": "smithing",
+		"nivel": 1,
+		"conPractica": 1,
+		"verbo": "cast",
+		"tiempo": 1200
+	},
+	{
+		"id": "bronze_axe",
+		"categoria": "herramientas",
+		"resultado": {
+			"id": "bronze_axe"
+		},
+		"componentes": [
+			[
+				{
+					"id": "bronze_ingot",
+					"cantidad": 2
+				}
+			],
+			[
+				{
+					"id": "branch"
+				}
+			]
+		],
+		"herramientas": [
+			{
+				"cualidad": "MARTILLAR"
+			}
+		],
+		"cerca": [
+			"furnace"
+		],
+		"skill": "smithing",
+		"nivel": 1,
+		"conPractica": 1,
+		"verbo": "cast",
+		"tiempo": 1800
+	},
+	{
+		"id": "bronze_pickaxe",
+		"categoria": "herramientas",
+		"resultado": {
+			"id": "bronze_pickaxe"
+		},
+		"componentes": [
+			[
+				{
+					"id": "bronze_ingot",
+					"cantidad": 3
+				}
+			],
+			[
+				{
+					"id": "branch"
+				}
+			]
+		],
+		"herramientas": [
+			{
+				"cualidad": "MARTILLAR"
+			}
+		],
+		"cerca": [
+			"furnace"
+		],
+		"skill": "smithing",
+		"nivel": 2,
+		"conPractica": 2,
+		"verbo": "cast",
+		"tiempo": 2400
+	},
+	{
+		"id": "iron_saw",
+		"categoria": "herramientas",
+		"resultado": {
+			"id": "iron_saw"
+		},
+		"componentes": [
+			[
+				{
+					"id": "iron_ingot",
+					"cantidad": 2
+				}
+			],
+			[
+				{
+					"id": "branch"
+				}
+			]
+		],
+		"herramientas": [
+			{
+				"cualidad": "MARTILLAR"
+			}
+		],
+		"cerca": [
+			"anvil"
+		],
+		"skill": "smithing",
+		"nivel": 2,
+		"conPractica": 2,
+		"verbo": "forge",
+		"tiempo": 2400
+	},
+	{
+		"id": "steel_needle",
+		"categoria": "herramientas",
+		"resultado": {
+			"id": "steel_needle"
+		},
+		"componentes": [
+			[
+				{
+					"id": "steel_ingot"
+				}
+			],
+			[
+				{
+					"id": "charcoal",
+					"cantidad": 2
+				}
+			]
+		],
+		"herramientas": [
+			{
+				"cualidad": "MARTILLAR",
+				"nivel": 2
+			}
+		],
+		"cerca": [
+			"forge"
+		],
+		"skill": "smithing",
+		"nivel": 4,
+		"conPractica": 4,
+		"verbo": "forge",
+		"tiempo": 1800
+	},
+	{
+		"id": "steel_saw",
+		"categoria": "herramientas",
+		"resultado": {
+			"id": "steel_saw"
+		},
+		"componentes": [
+			[
+				{
+					"id": "steel_ingot",
+					"cantidad": 2
+				}
+			],
+			[
+				{
+					"id": "branch"
+				}
+			],
+			[
+				{
+					"id": "charcoal",
+					"cantidad": 2
+				}
+			]
+		],
+		"herramientas": [
+			{
+				"cualidad": "MARTILLAR",
+				"nivel": 2
+			}
+		],
+		"cerca": [
+			"forge"
+		],
+		"skill": "smithing",
+		"nivel": 4,
+		"conPractica": 4,
+		"verbo": "forge",
+		"tiempo": 3600
+	},
+	{
+		"id": "butchers_cleaver",
+		"categoria": "herramientas",
+		"resultado": {
+			"id": "butchers_cleaver"
+		},
+		"componentes": [
+			[
+				{
+					"id": "steel_ingot",
+					"cantidad": 2
+				}
+			],
+			[
+				{
+					"id": "branch"
+				}
+			],
+			[
+				{
+					"id": "charcoal",
+					"cantidad": 2
+				}
+			]
+		],
+		"herramientas": [
+			{
+				"cualidad": "MARTILLAR",
+				"nivel": 2
+			}
+		],
+		"cerca": [
+			"forge"
+		],
+		"skill": "smithing",
+		"nivel": 4,
+		"conPractica": 4,
+		"verbo": "forge",
+		"tiempo": 3600
+	},
+	{
+		"id": "smithing_hammer",
+		"categoria": "herramientas",
+		"resultado": {
+			"id": "smithing_hammer"
+		},
+		"componentes": [
+			[
+				{
+					"id": "steel_ingot",
+					"cantidad": 3
+				}
+			],
+			[
+				{
+					"id": "branch"
+				}
+			],
+			[
+				{
+					"id": "charcoal",
+					"cantidad": 2
+				}
+			]
+		],
+		"herramientas": [
+			{
+				"cualidad": "MARTILLAR",
+				"nivel": 2
+			}
+		],
+		"cerca": [
+			"forge"
+		],
+		"skill": "smithing",
+		"nivel": 5,
+		"conPractica": 5,
+		"verbo": "forge",
+		"tiempo": 5400
+	},
+	{
+		"id": "steel_pickaxe",
+		"categoria": "herramientas",
+		"resultado": {
+			"id": "steel_pickaxe"
+		},
+		"componentes": [
+			[
+				{
+					"id": "steel_ingot",
+					"cantidad": 4
+				}
+			],
+			[
+				{
+					"id": "branch"
+				}
+			],
+			[
+				{
+					"id": "charcoal",
+					"cantidad": 2
+				}
+			]
+		],
+		"herramientas": [
+			{
+				"cualidad": "MARTILLAR",
+				"nivel": 2
+			}
+		],
+		"cerca": [
+			"forge"
+		],
+		"skill": "smithing",
+		"nivel": 5,
+		"conPractica": 5,
+		"verbo": "forge",
+		"tiempo": 7200
+	},
+	{
+		"id": "felling_axe",
+		"categoria": "herramientas",
+		"resultado": {
+			"id": "felling_axe"
+		},
+		"componentes": [
+			[
+				{
+					"id": "steel_ingot",
+					"cantidad": 3
+				}
+			],
+			[
+				{
+					"id": "branch"
+				}
+			],
+			[
+				{
+					"id": "charcoal",
+					"cantidad": 2
+				}
+			]
+		],
+		"herramientas": [
+			{
+				"cualidad": "MARTILLAR",
+				"nivel": 2
+			}
+		],
+		"cerca": [
+			"forge"
+		],
+		"skill": "smithing",
+		"nivel": 5,
+		"conPractica": 5,
+		"verbo": "forge",
+		"tiempo": 7200
+	},
+	{
+		"id": "bronze_dagger",
+		"categoria": "armeria",
+		"resultado": {
+			"id": "bronze_dagger"
+		},
+		"componentes": [
+			[
+				{
+					"id": "bronze_ingot"
+				}
+			],
+			[
+				{
+					"id": "tanned_leather"
+				},
+				{
+					"id": "hide"
+				},
+				{
+					"id": "plant_fiber",
+					"cantidad": 3
+				}
+			]
+		],
+		"herramientas": [
+			{
+				"cualidad": "MARTILLAR"
+			}
+		],
+		"cerca": [
+			"furnace"
+		],
+		"skill": "smithing",
+		"nivel": 1,
+		"conPractica": 1,
+		"verbo": "cast",
+		"tiempo": 1800
+	},
+	{
+		"id": "bronze_sword",
+		"categoria": "armeria",
+		"resultado": {
+			"id": "bronze_sword"
+		},
+		"componentes": [
+			[
+				{
+					"id": "bronze_ingot",
+					"cantidad": 3
+				}
+			],
+			[
+				{
+					"id": "tanned_leather"
+				},
+				{
+					"id": "hide"
+				},
+				{
+					"id": "plant_fiber",
+					"cantidad": 3
+				}
+			]
+		],
+		"herramientas": [
+			{
+				"cualidad": "MARTILLAR"
+			}
+		],
+		"cerca": [
+			"furnace"
+		],
+		"skill": "smithing",
+		"nivel": 2,
+		"conPractica": 2,
+		"verbo": "cast",
+		"tiempo": 3600
+	},
+	{
+		"id": "bronze_mace",
+		"categoria": "armeria",
+		"resultado": {
+			"id": "bronze_mace"
+		},
+		"componentes": [
+			[
+				{
+					"id": "bronze_ingot",
+					"cantidad": 2
+				}
+			],
+			[
+				{
+					"id": "branch"
+				}
+			]
+		],
+		"herramientas": [
+			{
+				"cualidad": "MARTILLAR"
+			}
+		],
+		"cerca": [
+			"furnace"
+		],
+		"skill": "smithing",
+		"nivel": 1,
+		"conPractica": 1,
+		"verbo": "cast",
+		"tiempo": 2400
+	},
+	{
+		"id": "bronze_spear",
+		"categoria": "armeria",
+		"resultado": {
+			"id": "bronze_spear"
+		},
+		"componentes": [
+			[
+				{
+					"id": "bronze_ingot"
+				}
+			],
+			[
+				{
+					"id": "branch",
+					"cantidad": 2
+				}
+			]
+		],
+		"herramientas": [
+			{
+				"cualidad": "MARTILLAR"
+			}
+		],
+		"cerca": [
+			"furnace"
+		],
+		"skill": "smithing",
+		"nivel": 1,
+		"conPractica": 1,
+		"verbo": "cast",
+		"tiempo": 1800
+	},
+	{
+		"id": "iron_mace",
+		"categoria": "armeria",
+		"resultado": {
+			"id": "iron_mace"
+		},
+		"componentes": [
+			[
+				{
+					"id": "iron_ingot",
+					"cantidad": 3
+				}
+			],
+			[
+				{
+					"id": "branch"
+				}
+			]
+		],
+		"herramientas": [
+			{
+				"cualidad": "MARTILLAR"
+			}
+		],
+		"cerca": [
+			"anvil"
+		],
+		"skill": "smithing",
+		"nivel": 3,
+		"conPractica": 3,
+		"verbo": "forge",
+		"tiempo": 3600
+	},
+	{
+		"id": "iron_spear",
+		"categoria": "armeria",
+		"resultado": {
+			"id": "iron_spear"
+		},
+		"componentes": [
+			[
+				{
+					"id": "iron_ingot",
+					"cantidad": 2
+				}
+			],
+			[
+				{
+					"id": "branch",
+					"cantidad": 2
+				}
+			]
+		],
+		"herramientas": [
+			{
+				"cualidad": "MARTILLAR"
+			}
+		],
+		"cerca": [
+			"anvil"
+		],
+		"skill": "smithing",
+		"nivel": 2,
+		"conPractica": 3,
+		"verbo": "forge",
+		"tiempo": 3600
+	},
+	{
+		"id": "steel_dagger",
+		"categoria": "armeria",
+		"resultado": {
+			"id": "steel_dagger"
+		},
+		"componentes": [
+			[
+				{
+					"id": "steel_ingot",
+					"cantidad": 2
+				}
+			],
+			[
+				{
+					"id": "tanned_leather"
+				},
+				{
+					"id": "hide"
+				},
+				{
+					"id": "plant_fiber",
+					"cantidad": 3
+				}
+			],
+			[
+				{
+					"id": "charcoal",
+					"cantidad": 2
+				}
+			]
+		],
+		"herramientas": [
+			{
+				"cualidad": "MARTILLAR",
+				"nivel": 2
+			}
+		],
+		"cerca": [
+			"forge"
+		],
+		"skill": "smithing",
+		"nivel": 4,
+		"conPractica": 5,
+		"verbo": "forge",
+		"tiempo": 5400
+	},
+	{
+		"id": "silver_dagger",
+		"categoria": "armeria",
+		"resultado": {
+			"id": "silver_dagger"
+		},
+		"componentes": [
+			[
+				{
+					"id": "silver_ingot",
+					"cantidad": 2
+				}
+			],
+			[
+				{
+					"id": "tanned_leather"
+				},
+				{
+					"id": "hide"
+				},
+				{
+					"id": "plant_fiber",
+					"cantidad": 3
+				}
+			],
+			[
+				{
+					"id": "charcoal",
+					"cantidad": 2
+				}
+			]
+		],
+		"herramientas": [
+			{
+				"cualidad": "MARTILLAR",
+				"nivel": 2
+			}
+		],
+		"cerca": [
+			"forge"
+		],
+		"skill": "smithing",
+		"nivel": 4,
+		"verbo": "forge",
+		"tiempo": 5400
+	},
+	{
+		"id": "steel_longsword",
+		"categoria": "armeria",
+		"resultado": {
+			"id": "steel_longsword"
+		},
+		"componentes": [
+			[
+				{
+					"id": "steel_ingot",
+					"cantidad": 4
+				}
+			],
+			[
+				{
+					"id": "tanned_leather"
+				},
+				{
+					"id": "hide"
+				},
+				{
+					"id": "plant_fiber",
+					"cantidad": 3
+				}
+			],
+			[
+				{
+					"id": "charcoal",
+					"cantidad": 2
+				}
+			]
+		],
+		"herramientas": [
+			{
+				"cualidad": "MARTILLAR",
+				"nivel": 2
+			}
+		],
+		"cerca": [
+			"forge"
+		],
+		"skill": "smithing",
+		"nivel": 5,
+		"conPractica": 6,
+		"verbo": "forge",
+		"tiempo": 10800
+	},
+	{
+		"id": "silver_sword",
+		"categoria": "armeria",
+		"resultado": {
+			"id": "silver_sword"
+		},
+		"componentes": [
+			[
+				{
+					"id": "silver_ingot",
+					"cantidad": 4
+				}
+			],
+			[
+				{
+					"id": "tanned_leather"
+				},
+				{
+					"id": "hide"
+				},
+				{
+					"id": "plant_fiber",
+					"cantidad": 3
+				}
+			],
+			[
+				{
+					"id": "charcoal",
+					"cantidad": 2
+				}
+			]
+		],
+		"herramientas": [
+			{
+				"cualidad": "MARTILLAR",
+				"nivel": 2
+			}
+		],
+		"cerca": [
+			"forge"
+		],
+		"skill": "smithing",
+		"nivel": 5,
+		"verbo": "forge",
+		"tiempo": 10800
+	},
+	{
+		"id": "battle_axe",
+		"categoria": "armeria",
+		"resultado": {
+			"id": "battle_axe"
+		},
+		"componentes": [
+			[
+				{
+					"id": "steel_ingot",
+					"cantidad": 4
+				}
+			],
+			[
+				{
+					"id": "branch",
+					"cantidad": 2
+				}
+			],
+			[
+				{
+					"id": "charcoal",
+					"cantidad": 2
+				}
+			]
+		],
+		"herramientas": [
+			{
+				"cualidad": "MARTILLAR",
+				"nivel": 2
+			}
+		],
+		"cerca": [
+			"forge"
+		],
+		"skill": "smithing",
+		"nivel": 5,
+		"conPractica": 6,
+		"verbo": "forge",
+		"tiempo": 10800
+	},
+	{
+		"id": "war_hammer",
+		"categoria": "armeria",
+		"resultado": {
+			"id": "war_hammer"
+		},
+		"componentes": [
+			[
+				{
+					"id": "steel_ingot",
+					"cantidad": 5
+				}
+			],
+			[
+				{
+					"id": "branch",
+					"cantidad": 2
+				}
+			],
+			[
+				{
+					"id": "charcoal",
+					"cantidad": 2
+				}
+			]
+		],
+		"herramientas": [
+			{
+				"cualidad": "MARTILLAR",
+				"nivel": 2
+			}
+		],
+		"cerca": [
+			"forge"
+		],
+		"skill": "smithing",
+		"nivel": 5,
+		"conPractica": 6,
+		"verbo": "forge",
+		"tiempo": 10800
+	},
+	{
+		"id": "halberd",
+		"categoria": "armeria",
+		"resultado": {
+			"id": "halberd"
+		},
+		"componentes": [
+			[
+				{
+					"id": "steel_ingot",
+					"cantidad": 4
+				}
+			],
+			[
+				{
+					"id": "branch",
+					"cantidad": 3
+				}
+			],
+			[
+				{
+					"id": "charcoal",
+					"cantidad": 2
+				}
+			]
+		],
+		"herramientas": [
+			{
+				"cualidad": "MARTILLAR",
+				"nivel": 2
+			}
+		],
+		"cerca": [
+			"forge"
+		],
+		"skill": "smithing",
+		"nivel": 6,
+		"verbo": "forge",
+		"tiempo": 12600
+	},
+	{
+		"id": "mithril_dagger",
+		"categoria": "armeria",
+		"resultado": {
+			"id": "mithril_dagger"
+		},
+		"componentes": [
+			[
+				{
+					"id": "mithril_ingot",
+					"cantidad": 2
+				}
+			],
+			[
+				{
+					"id": "tanned_leather"
+				},
+				{
+					"id": "hide"
+				},
+				{
+					"id": "plant_fiber",
+					"cantidad": 3
+				}
+			],
+			[
+				{
+					"id": "charcoal",
+					"cantidad": 3
+				}
+			]
+		],
+		"herramientas": [
+			{
+				"cualidad": "MARTILLAR",
+				"nivel": 3
+			}
+		],
+		"cerca": [
+			"forge"
+		],
+		"skill": "smithing",
+		"nivel": 7,
+		"verbo": "forge",
+		"tiempo": 10800
+	},
+	{
+		"id": "mithril_sword",
+		"categoria": "armeria",
+		"resultado": {
+			"id": "mithril_sword"
+		},
+		"componentes": [
+			[
+				{
+					"id": "mithril_ingot",
+					"cantidad": 4
+				}
+			],
+			[
+				{
+					"id": "tanned_leather"
+				},
+				{
+					"id": "hide"
+				},
+				{
+					"id": "plant_fiber",
+					"cantidad": 3
+				}
+			],
+			[
+				{
+					"id": "charcoal",
+					"cantidad": 3
+				}
+			]
+		],
+		"herramientas": [
+			{
+				"cualidad": "MARTILLAR",
+				"nivel": 3
+			}
+		],
+		"cerca": [
+			"forge"
+		],
+		"skill": "smithing",
+		"nivel": 8,
+		"verbo": "forge",
+		"tiempo": 18000
+	},
+	{
+		"id": "adamantine_greatsword",
+		"categoria": "armeria",
+		"resultado": {
+			"id": "adamantine_greatsword"
+		},
+		"componentes": [
+			[
+				{
+					"id": "adamantine_ingot",
+					"cantidad": 6
+				}
+			],
+			[
+				{
+					"id": "tanned_leather"
+				},
+				{
+					"id": "hide"
+				},
+				{
+					"id": "plant_fiber",
+					"cantidad": 3
+				}
+			],
+			[
+				{
+					"id": "charcoal",
+					"cantidad": 3
+				}
+			]
+		],
+		"herramientas": [
+			{
+				"cualidad": "MARTILLAR",
+				"nivel": 3
+			}
+		],
+		"cerca": [
+			"forge"
+		],
+		"skill": "smithing",
+		"nivel": 9,
+		"verbo": "forge",
+		"tiempo": 21600
+	},
+	{
+		"id": "adamantine_axe",
+		"categoria": "armeria",
+		"resultado": {
+			"id": "adamantine_axe"
+		},
+		"componentes": [
+			[
+				{
+					"id": "adamantine_ingot",
+					"cantidad": 4
+				}
+			],
+			[
+				{
+					"id": "branch",
+					"cantidad": 2
+				}
+			],
+			[
+				{
+					"id": "charcoal",
+					"cantidad": 3
+				}
+			]
+		],
+		"herramientas": [
+			{
+				"cualidad": "MARTILLAR",
+				"nivel": 3
+			}
+		],
+		"cerca": [
+			"forge"
+		],
+		"skill": "smithing",
+		"nivel": 8,
+		"verbo": "forge",
+		"tiempo": 18000
+	},
+	{
+		"id": "adamantine_maul",
+		"categoria": "armeria",
+		"resultado": {
+			"id": "adamantine_maul"
+		},
+		"componentes": [
+			[
+				{
+					"id": "adamantine_ingot",
+					"cantidad": 6
+				}
+			],
+			[
+				{
+					"id": "branch",
+					"cantidad": 2
+				}
+			],
+			[
+				{
+					"id": "charcoal",
+					"cantidad": 3
+				}
+			]
+		],
+		"herramientas": [
+			{
+				"cualidad": "MARTILLAR",
+				"nivel": 3
+			}
+		],
+		"cerca": [
+			"forge"
+		],
+		"skill": "smithing",
+		"nivel": 8,
+		"verbo": "forge",
+		"tiempo": 18000
+	},
+	{
+		"id": "mithril_spear",
+		"categoria": "armeria",
+		"resultado": {
+			"id": "mithril_spear"
+		},
+		"componentes": [
+			[
+				{
+					"id": "mithril_ingot",
+					"cantidad": 3
+				}
+			],
+			[
+				{
+					"id": "branch",
+					"cantidad": 3
+				}
+			],
+			[
+				{
+					"id": "charcoal",
+					"cantidad": 3
+				}
+			]
+		],
+		"herramientas": [
+			{
+				"cualidad": "MARTILLAR",
+				"nivel": 3
+			}
+		],
+		"cerca": [
+			"forge"
+		],
+		"skill": "smithing",
+		"nivel": 8,
+		"verbo": "forge",
+		"tiempo": 16200
+	},
+	{
+		"id": "longbow",
+		"categoria": "armas",
+		"resultado": {
+			"id": "longbow"
+		},
+		"componentes": [
+			[
+				{
+					"id": "log"
+				}
+			],
+			[
+				{
+					"id": "sinew"
+				},
+				{
+					"id": "plant_fiber",
+					"cantidad": 10
+				}
+			]
+		],
+		"herramientas": [
+			{
+				"cualidad": "CORTAR"
+			}
+		],
+		"skill": "woodworking",
+		"nivel": 4,
+		"conPractica": 4,
+		"tiempo": 5400
+	},
+	{
+		"id": "crossbow",
+		"categoria": "armeria",
+		"resultado": {
+			"id": "crossbow"
+		},
+		"componentes": [
+			[
+				{
+					"id": "iron_ingot",
+					"cantidad": 2
+				}
+			],
+			[
+				{
+					"id": "plank",
+					"cantidad": 2
+				}
+			],
+			[
+				{
+					"id": "sinew"
+				},
+				{
+					"id": "plant_fiber",
+					"cantidad": 10
+				}
+			]
+		],
+		"herramientas": [
+			{
+				"cualidad": "MARTILLAR"
+			},
+			{
+				"cualidad": "ASERRAR"
+			}
+		],
+		"cerca": [
+			"anvil"
+		],
+		"skill": "smithing",
+		"nivel": 3,
+		"conPractica": 4,
+		"tiempo": 7200
+	},
+	{
+		"id": "composite_bow",
+		"categoria": "armas",
+		"resultado": {
+			"id": "composite_bow"
+		},
+		"componentes": [
+			[
+				{
+					"id": "plank",
+					"cantidad": 2
+				}
+			],
+			[
+				{
+					"id": "antler",
+					"cantidad": 2
+				}
+			],
+			[
+				{
+					"id": "sinew",
+					"cantidad": 3
+				}
+			]
+		],
+		"herramientas": [
+			{
+				"cualidad": "CORTAR"
+			}
+		],
+		"cerca": [
+			"workbench"
+		],
+		"skill": "woodworking",
+		"nivel": 6,
+		"conPractica": 7,
+		"tiempo": 10800
+	},
+	{
+		"id": "heavy_crossbow",
+		"categoria": "armeria",
+		"resultado": {
+			"id": "heavy_crossbow"
+		},
+		"componentes": [
+			[
+				{
+					"id": "steel_ingot",
+					"cantidad": 3
+				}
+			],
+			[
+				{
+					"id": "plank",
+					"cantidad": 3
+				}
+			],
+			[
+				{
+					"id": "sinew",
+					"cantidad": 2
+				}
+			],
+			[
+				{
+					"id": "charcoal",
+					"cantidad": 2
+				}
+			]
+		],
+		"herramientas": [
+			{
+				"cualidad": "MARTILLAR",
+				"nivel": 2
+			},
+			{
+				"cualidad": "ASERRAR"
+			}
+		],
+		"cerca": [
+			"forge"
+		],
+		"skill": "smithing",
+		"nivel": 5,
+		"verbo": "forge",
+		"tiempo": 10800
+	},
+	{
+		"id": "mithril_longbow",
+		"categoria": "armeria",
+		"resultado": {
+			"id": "mithril_longbow"
+		},
+		"componentes": [
+			[
+				{
+					"id": "mithril_ingot",
+					"cantidad": 3
+				}
+			],
+			[
+				{
+					"id": "sinew",
+					"cantidad": 3
+				}
+			],
+			[
+				{
+					"id": "charcoal",
+					"cantidad": 2
+				}
+			]
+		],
+		"herramientas": [
+			{
+				"cualidad": "MARTILLAR",
+				"nivel": 3
+			}
+		],
+		"cerca": [
+			"forge"
+		],
+		"skill": "smithing",
+		"nivel": 8,
+		"verbo": "forge",
+		"tiempo": 16200
+	},
+	{
+		"id": "iron_arrows",
+		"categoria": "armeria",
+		"resultado": {
+			"id": "iron_arrow",
+			"cantidad": 10
+		},
+		"componentes": [
+			[
+				{
+					"id": "iron_ingot"
+				}
+			],
+			[
+				{
+					"id": "branch",
+					"cantidad": 2
+				}
+			],
+			[
+				{
+					"id": "plant_fiber",
+					"cantidad": 2
+				}
+			]
+		],
+		"herramientas": [
+			{
+				"cualidad": "MARTILLAR"
+			}
+		],
+		"cerca": [
+			"anvil"
+		],
+		"skill": "smithing",
+		"nivel": 2,
+		"conPractica": 2,
+		"verbo": "forge",
+		"tiempo": 1200
+	},
+	{
+		"id": "steel_arrows",
+		"categoria": "armeria",
+		"resultado": {
+			"id": "steel_arrow",
+			"cantidad": 10
+		},
+		"componentes": [
+			[
+				{
+					"id": "steel_ingot"
+				}
+			],
+			[
+				{
+					"id": "branch",
+					"cantidad": 2
+				}
+			],
+			[
+				{
+					"id": "plant_fiber",
+					"cantidad": 2
+				}
+			],
+			[
+				{
+					"id": "charcoal",
+					"cantidad": 2
+				}
+			]
+		],
+		"herramientas": [
+			{
+				"cualidad": "MARTILLAR",
+				"nivel": 2
+			}
+		],
+		"cerca": [
+			"forge"
+		],
+		"skill": "smithing",
+		"nivel": 4,
+		"conPractica": 5,
+		"verbo": "forge",
+		"tiempo": 1800
+	},
+	{
+		"id": "silver_arrows",
+		"categoria": "armeria",
+		"resultado": {
+			"id": "silver_arrow",
+			"cantidad": 10
+		},
+		"componentes": [
+			[
+				{
+					"id": "silver_ingot"
+				}
+			],
+			[
+				{
+					"id": "branch",
+					"cantidad": 2
+				}
+			],
+			[
+				{
+					"id": "plant_fiber",
+					"cantidad": 2
+				}
+			],
+			[
+				{
+					"id": "charcoal",
+					"cantidad": 2
+				}
+			]
+		],
+		"herramientas": [
+			{
+				"cualidad": "MARTILLAR",
+				"nivel": 2
+			}
+		],
+		"cerca": [
+			"forge"
+		],
+		"skill": "smithing",
+		"nivel": 4,
+		"verbo": "forge",
+		"tiempo": 1800
+	},
+	{
+		"id": "bolts",
+		"categoria": "armeria",
+		"resultado": {
+			"id": "bolt",
+			"cantidad": 10
+		},
+		"componentes": [
+			[
+				{
+					"id": "iron_ingot"
+				}
+			],
+			[
+				{
+					"id": "branch",
+					"cantidad": 2
+				}
+			]
+		],
+		"herramientas": [
+			{
+				"cualidad": "MARTILLAR"
+			}
+		],
+		"cerca": [
+			"anvil"
+		],
+		"skill": "smithing",
+		"nivel": 2,
+		"conPractica": 3,
+		"verbo": "forge",
+		"tiempo": 1200
+	},
+	{
+		"id": "steel_bolts",
+		"categoria": "armeria",
+		"resultado": {
+			"id": "steel_bolt",
+			"cantidad": 10
+		},
+		"componentes": [
+			[
+				{
+					"id": "steel_ingot"
+				}
+			],
+			[
+				{
+					"id": "branch",
+					"cantidad": 2
+				}
+			],
+			[
+				{
+					"id": "charcoal",
+					"cantidad": 2
+				}
+			]
+		],
+		"herramientas": [
+			{
+				"cualidad": "MARTILLAR",
+				"nivel": 2
+			}
+		],
+		"cerca": [
+			"forge"
+		],
+		"skill": "smithing",
+		"nivel": 4,
+		"conPractica": 5,
+		"verbo": "forge",
+		"tiempo": 1800
+	},
+	{
+		"id": "javelins",
+		"categoria": "armeria",
+		"resultado": {
+			"id": "javelin",
+			"cantidad": 3
+		},
+		"componentes": [
+			[
+				{
+					"id": "iron_ingot"
+				}
+			],
+			[
+				{
+					"id": "branch",
+					"cantidad": 3
+				}
+			]
+		],
+		"herramientas": [
+			{
+				"cualidad": "MARTILLAR"
+			}
+		],
+		"cerca": [
+			"anvil"
+		],
+		"skill": "smithing",
+		"nivel": 2,
+		"conPractica": 2,
+		"verbo": "forge",
+		"tiempo": 1800
+	},
+	{
+		"id": "throwing_axes",
+		"categoria": "armeria",
+		"resultado": {
+			"id": "throwing_axe",
+			"cantidad": 3
+		},
+		"componentes": [
+			[
+				{
+					"id": "iron_ingot",
+					"cantidad": 2
+				}
+			],
+			[
+				{
+					"id": "branch",
+					"cantidad": 2
+				}
+			]
+		],
+		"herramientas": [
+			{
+				"cualidad": "MARTILLAR"
+			}
+		],
+		"cerca": [
+			"anvil"
+		],
+		"skill": "smithing",
+		"nivel": 2,
+		"conPractica": 3,
+		"verbo": "forge",
+		"tiempo": 2400
+	},
+	{
+		"id": "gambeson",
+		"categoria": "ropa",
+		"resultado": {
+			"id": "gambeson"
+		},
+		"componentes": [
+			[
+				{
+					"id": "bolt_of_cloth",
+					"cantidad": 4
+				}
+			],
+			[
+				{
+					"id": "plant_fiber",
+					"cantidad": 4
+				}
+			]
+		],
+		"herramientas": [
+			{
+				"cualidad": "COSER"
+			}
+		],
+		"skill": "tailoring",
+		"nivel": 1,
+		"conPractica": 1,
+		"tiempo": 5400
+	},
+	{
+		"id": "padded_hood",
+		"categoria": "ropa",
+		"resultado": {
+			"id": "padded_hood"
+		},
+		"componentes": [
+			[
+				{
+					"id": "bolt_of_cloth"
+				}
+			],
+			[
+				{
+					"id": "plant_fiber",
+					"cantidad": 2
+				}
+			]
+		],
+		"herramientas": [
+			{
+				"cualidad": "COSER"
+			}
+		],
+		"skill": "tailoring",
+		"nivel": 1,
+		"conPractica": 1,
+		"tiempo": 1800
+	},
+	{
+		"id": "hardened_leather_cuirass",
+		"categoria": "ropa",
+		"resultado": {
+			"id": "hardened_leather_cuirass"
+		},
+		"componentes": [
+			[
+				{
+					"id": "tanned_leather",
+					"cantidad": 4
+				}
+			],
+			[
+				{
+					"id": "plant_fiber",
+					"cantidad": 4
+				}
+			]
+		],
+		"herramientas": [
+			{
+				"cualidad": "COSER"
+			}
+		],
+		"skill": "tailoring",
+		"nivel": 3,
+		"conPractica": 3,
+		"tiempo": 7200
+	},
+	{
+		"id": "bronze_helm",
+		"categoria": "armeria",
+		"resultado": {
+			"id": "bronze_helm"
+		},
+		"componentes": [
+			[
+				{
+					"id": "bronze_ingot",
+					"cantidad": 2
+				}
+			]
+		],
+		"herramientas": [
+			{
+				"cualidad": "MARTILLAR"
+			}
+		],
+		"cerca": [
+			"furnace"
+		],
+		"skill": "smithing",
+		"nivel": 2,
+		"conPractica": 2,
+		"verbo": "cast",
+		"tiempo": 2400
+	},
+	{
+		"id": "chain_coif",
+		"categoria": "armeria",
+		"resultado": {
+			"id": "chain_coif"
+		},
+		"componentes": [
+			[
+				{
+					"id": "iron_ingot",
+					"cantidad": 3
+				}
+			]
+		],
+		"herramientas": [
+			{
+				"cualidad": "MARTILLAR"
+			}
+		],
+		"cerca": [
+			"anvil"
+		],
+		"skill": "smithing",
+		"nivel": 3,
+		"conPractica": 4,
+		"verbo": "forge",
+		"tiempo": 5400
+	},
+	{
+		"id": "chain_leggings",
+		"categoria": "armeria",
+		"resultado": {
+			"id": "chain_leggings"
+		},
+		"componentes": [
+			[
+				{
+					"id": "iron_ingot",
+					"cantidad": 5
+				}
+			]
+		],
+		"herramientas": [
+			{
+				"cualidad": "MARTILLAR"
+			}
+		],
+		"cerca": [
+			"anvil"
+		],
+		"skill": "smithing",
+		"nivel": 4,
+		"conPractica": 4,
+		"verbo": "forge",
+		"tiempo": 7200
+	},
+	{
+		"id": "brigandine",
+		"categoria": "armeria",
+		"resultado": {
+			"id": "brigandine"
+		},
+		"componentes": [
+			[
+				{
+					"id": "steel_ingot",
+					"cantidad": 6
+				}
+			],
+			[
+				{
+					"id": "tanned_leather",
+					"cantidad": 3
+				}
+			],
+			[
+				{
+					"id": "charcoal",
+					"cantidad": 2
+				}
+			]
+		],
+		"herramientas": [
+			{
+				"cualidad": "MARTILLAR",
+				"nivel": 2
+			}
+		],
+		"cerca": [
+			"forge"
+		],
+		"skill": "smithing",
+		"nivel": 5,
+		"verbo": "forge",
+		"tiempo": 12600
+	},
+	{
+		"id": "steel_helm",
+		"categoria": "armeria",
+		"resultado": {
+			"id": "steel_helm"
+		},
+		"componentes": [
+			[
+				{
+					"id": "steel_ingot",
+					"cantidad": 3
+				}
+			],
+			[
+				{
+					"id": "tanned_leather"
+				},
+				{
+					"id": "hide"
+				}
+			],
+			[
+				{
+					"id": "charcoal",
+					"cantidad": 2
+				}
+			]
+		],
+		"herramientas": [
+			{
+				"cualidad": "MARTILLAR",
+				"nivel": 2
+			}
+		],
+		"cerca": [
+			"forge"
+		],
+		"skill": "smithing",
+		"nivel": 4,
+		"conPractica": 5,
+		"verbo": "forge",
+		"tiempo": 7200
+	},
+	{
+		"id": "steel_gauntlets",
+		"categoria": "armeria",
+		"resultado": {
+			"id": "steel_gauntlets"
+		},
+		"componentes": [
+			[
+				{
+					"id": "steel_ingot",
+					"cantidad": 3
+				}
+			],
+			[
+				{
+					"id": "tanned_leather"
+				},
+				{
+					"id": "hide"
+				}
+			],
+			[
+				{
+					"id": "charcoal",
+					"cantidad": 2
+				}
+			]
+		],
+		"herramientas": [
+			{
+				"cualidad": "MARTILLAR",
+				"nivel": 2
+			}
+		],
+		"cerca": [
+			"forge"
+		],
+		"skill": "smithing",
+		"nivel": 5,
+		"verbo": "forge",
+		"tiempo": 7200
+	},
+	{
+		"id": "steel_greaves",
+		"categoria": "armeria",
+		"resultado": {
+			"id": "steel_greaves"
+		},
+		"componentes": [
+			[
+				{
+					"id": "steel_ingot",
+					"cantidad": 4
+				}
+			],
+			[
+				{
+					"id": "tanned_leather"
+				},
+				{
+					"id": "hide"
+				}
+			],
+			[
+				{
+					"id": "charcoal",
+					"cantidad": 2
+				}
+			]
+		],
+		"herramientas": [
+			{
+				"cualidad": "MARTILLAR",
+				"nivel": 2
+			}
+		],
+		"cerca": [
+			"forge"
+		],
+		"skill": "smithing",
+		"nivel": 5,
+		"verbo": "forge",
+		"tiempo": 9000
+	},
+	{
+		"id": "plate_armor",
+		"categoria": "armeria",
+		"resultado": {
+			"id": "plate_armor"
+		},
+		"componentes": [
+			[
+				{
+					"id": "steel_ingot",
+					"cantidad": 12
+				}
+			],
+			[
+				{
+					"id": "tanned_leather",
+					"cantidad": 2
+				}
+			],
+			[
+				{
+					"id": "charcoal",
+					"cantidad": 2
+				}
+			]
+		],
+		"herramientas": [
+			{
+				"cualidad": "MARTILLAR",
+				"nivel": 2
+			}
+		],
+		"cerca": [
+			"forge"
+		],
+		"skill": "smithing",
+		"nivel": 6,
+		"verbo": "forge",
+		"tiempo": 14400
+	},
+	{
+		"id": "mithril_shirt",
+		"categoria": "armeria",
+		"resultado": {
+			"id": "mithril_shirt"
+		},
+		"componentes": [
+			[
+				{
+					"id": "mithril_ingot",
+					"cantidad": 8
+				}
+			],
+			[
+				{
+					"id": "charcoal",
+					"cantidad": 3
+				}
+			]
+		],
+		"herramientas": [
+			{
+				"cualidad": "MARTILLAR",
+				"nivel": 3
+			}
+		],
+		"cerca": [
+			"forge"
+		],
+		"skill": "smithing",
+		"nivel": 8,
+		"verbo": "forge",
+		"tiempo": 21600
+	},
+	{
+		"id": "orichalcum_circlet",
+		"categoria": "armeria",
+		"resultado": {
+			"id": "orichalcum_circlet"
+		},
+		"componentes": [
+			[
+				{
+					"id": "orichalcum_ingot",
+					"cantidad": 2
+				}
+			],
+			[
+				{
+					"id": "charcoal",
+					"cantidad": 3
+				}
+			]
+		],
+		"herramientas": [
+			{
+				"cualidad": "MARTILLAR",
+				"nivel": 3
+			}
+		],
+		"cerca": [
+			"forge"
+		],
+		"skill": "smithing",
+		"nivel": 7,
+		"verbo": "forge",
+		"tiempo": 10800
+	},
+	{
+		"id": "orichalcum_robe",
+		"categoria": "armeria",
+		"resultado": {
+			"id": "orichalcum_robe"
+		},
+		"componentes": [
+			[
+				{
+					"id": "orichalcum_ingot",
+					"cantidad": 4
+				}
+			],
+			[
+				{
+					"id": "bolt_of_cloth",
+					"cantidad": 6
+				}
+			],
+			[
+				{
+					"id": "charcoal",
+					"cantidad": 2
+				}
+			]
+		],
+		"herramientas": [
+			{
+				"cualidad": "MARTILLAR",
+				"nivel": 3
+			},
+			{
+				"cualidad": "COSER",
+				"nivel": 2
+			}
+		],
+		"cerca": [
+			"forge"
+		],
+		"skill": "smithing",
+		"nivel": 8,
+		"verbo": "forge",
+		"tiempo": 18000
+	},
+	{
+		"id": "adamantine_plate",
+		"categoria": "armeria",
+		"resultado": {
+			"id": "adamantine_plate"
+		},
+		"componentes": [
+			[
+				{
+					"id": "adamantine_ingot",
+					"cantidad": 12
+				}
+			],
+			[
+				{
+					"id": "tanned_leather",
+					"cantidad": 2
+				}
+			],
+			[
+				{
+					"id": "charcoal",
+					"cantidad": 3
+				}
+			]
+		],
+		"herramientas": [
+			{
+				"cualidad": "MARTILLAR",
+				"nivel": 3
+			}
+		],
+		"cerca": [
+			"forge"
+		],
+		"skill": "smithing",
+		"nivel": 9,
+		"verbo": "forge",
+		"tiempo": 21600
+	},
+	{
+		"id": "adamantine_helm",
+		"categoria": "armeria",
+		"resultado": {
+			"id": "adamantine_helm"
+		},
+		"componentes": [
+			[
+				{
+					"id": "adamantine_ingot",
+					"cantidad": 4
+				}
+			],
+			[
+				{
+					"id": "tanned_leather"
+				},
+				{
+					"id": "hide"
+				}
+			],
+			[
+				{
+					"id": "charcoal",
+					"cantidad": 3
+				}
+			]
+		],
+		"herramientas": [
+			{
+				"cualidad": "MARTILLAR",
+				"nivel": 3
+			}
+		],
+		"cerca": [
+			"forge"
+		],
+		"skill": "smithing",
+		"nivel": 8,
+		"verbo": "forge",
+		"tiempo": 14400
+	},
+	{
+		"id": "buckler",
+		"categoria": "armeria",
+		"resultado": {
+			"id": "buckler"
+		},
+		"componentes": [
+			[
+				{
+					"id": "bronze_ingot",
+					"cantidad": 2
+				}
+			]
+		],
+		"herramientas": [
+			{
+				"cualidad": "MARTILLAR"
+			}
+		],
+		"cerca": [
+			"furnace"
+		],
+		"skill": "smithing",
+		"nivel": 1,
+		"conPractica": 1,
+		"verbo": "cast",
+		"tiempo": 1800
+	},
+	{
+		"id": "kite_shield",
+		"categoria": "armeria",
+		"resultado": {
+			"id": "kite_shield"
+		},
+		"componentes": [
+			[
+				{
+					"id": "iron_ingot",
+					"cantidad": 2
+				}
+			],
+			[
+				{
+					"id": "plank",
+					"cantidad": 3
+				}
+			]
+		],
+		"herramientas": [
+			{
+				"cualidad": "MARTILLAR"
+			}
+		],
+		"cerca": [
+			"anvil"
+		],
+		"skill": "smithing",
+		"nivel": 3,
+		"conPractica": 3,
+		"verbo": "forge",
+		"tiempo": 5400
+	},
+	{
+		"id": "pavise",
+		"categoria": "armeria",
+		"resultado": {
+			"id": "pavise"
+		},
+		"componentes": [
+			[
+				{
+					"id": "steel_ingot",
+					"cantidad": 3
+				}
+			],
+			[
+				{
+					"id": "plank",
+					"cantidad": 5
+				}
+			],
+			[
+				{
+					"id": "charcoal",
+					"cantidad": 2
+				}
+			]
+		],
+		"herramientas": [
+			{
+				"cualidad": "MARTILLAR",
+				"nivel": 2
+			}
+		],
+		"cerca": [
+			"forge"
+		],
+		"skill": "smithing",
+		"nivel": 5,
+		"verbo": "forge",
+		"tiempo": 9000
+	},
+	{
+		"id": "adamantine_shield",
+		"categoria": "armeria",
+		"resultado": {
+			"id": "adamantine_shield"
+		},
+		"componentes": [
+			[
+				{
+					"id": "adamantine_ingot",
+					"cantidad": 5
+				}
+			],
+			[
+				{
+					"id": "charcoal",
+					"cantidad": 3
+				}
+			]
+		],
+		"herramientas": [
+			{
+				"cualidad": "MARTILLAR",
+				"nivel": 3
+			}
+		],
+		"cerca": [
+			"forge"
+		],
+		"skill": "smithing",
+		"nivel": 8,
+		"verbo": "forge",
+		"tiempo": 16200
 	}
 ]

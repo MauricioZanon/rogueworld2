@@ -79,11 +79,11 @@ describe('los animales (FAUD-1, FAUD-5)', () => {
 
 describe('los cadáveres y lo que dan (FAUD-3, FAUD-6)', () => {
 
-	test.each([...ANIMALES, 'giant_rat'])('el cadáver de %s | se carnea con algo que corte y da carne', (id) => {
+	test.each([...ANIMALES, 'giant_rat'])('el cadáver de %s | se carnea con un cuchillo y da carne', (id) => {
 		const { recoleccion, apilable } = Definiciones.obtener(`${ id }_corpse`);
 
 		expect(apilable).toBeFalsy();
-		expect(recoleccion.herramienta).toEqual({ cualidad: 'CORTAR', nivel: 1 });
+		expect(recoleccion.herramienta).toEqual({ cualidad: 'CARNEAR', nivel: 1 });
 		expect(recoleccion.accion).toMatch(/^Butcher the /);
 		expect(recoleccion.da.map((dado) => dado.id)).toContain('chunk_of_raw_meat');
 	});

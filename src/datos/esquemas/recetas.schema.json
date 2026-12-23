@@ -13,12 +13,14 @@
 				"enum": [
 					"herramientas",
 					"armas",
+					"armeria",
 					"ropa",
 					"comida",
 					"medicina",
 					"alquimia",
 					"fuego",
 					"materiales",
+					"metales",
 					"construccion",
 					"muebles"
 				]
@@ -111,7 +113,10 @@
 								"GANZUA",
 								"HACER_PALANCA",
 								"MARTILLAR",
-								"HERVIR"
+								"HERVIR",
+								"CARNEAR",
+								"COSER",
+								"ASERRAR"
 							]
 						},
 						"nivel": {

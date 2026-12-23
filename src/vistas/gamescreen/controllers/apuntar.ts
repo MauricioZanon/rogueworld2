@@ -214,13 +214,13 @@ function apuntar(modo: Modo, posicion: PosicionLocal): void {
 	const tile = Mapa.obtenerTile(posicion);
 	const item = itemDelModo(player, modo);
 	const motivo = motivoDelModo(player, modo, tile, item);
-	const ataque = ataqueParaApuntar(player, item);
+	const ataque = ataqueParaApuntar(player, item, tile.actorVisible);
 	const chance = !motivo && tile.actorVisible && ataque ? `${ Math.round(chanceADistancia(player, tile, ataque) * 100) }% to hit` : undefined;
 	setApuntado({
 		...modo,
 		posicion: { ...posicion },
 		trayectoria: (trayectoria(player.posicion, posicion) ?? []).map((paso) => ({ ...paso.posicion })),
-		titulo: tituloDelModo(player, modo, item),
+		titulo: tituloDelModo(player, modo, item, tile),
 		descripcion: describirParaElJugador(posicion, player),
 		...(chance ? { chance } : {}),
 		...(motivo ? { motivo } : {}),
@@ -255,11 +255,11 @@ function alcanceDelModo(jugador: Entidad, modo: Modo, item: Item | undefined): n
 	return item ? alcanceDeArrojar(jugador, item) : 0;
 }
 
-/** `Shooting: short bow (9 arrows)`, `Throwing: stone`. */
-function tituloDelModo(jugador: Entidad, modo: Modo, item: Item | undefined): string {
+/** `Shooting: short bow (9 arrows)`, con la munición que saldría contra lo que hay en el tile (la de plata, si es un no muerto); `Throwing: stone`. */
+function tituloDelModo(jugador: Entidad, modo: Modo, item: Item | undefined, tile: Tile): string {
 	if (modo.tipo === 'arrojar') return `Throwing: ${ item?.nombreComp.nombre ?? '' }`;
 	const arma = armaADistancia(jugador);
-	const municion = municionPara(jugador);
+	const municion = municionPara(jugador, tile.actorVisible);
 	const cuantas = municion ? contar(municion) : 'no ammo';
 	return `Shooting: ${ arma?.nombreComp.nombre ?? '' } (${ cuantas })`;
 }

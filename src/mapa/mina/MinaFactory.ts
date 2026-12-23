@@ -9,13 +9,20 @@ import { armarEstructura, Estructura } from '../locaciones/estructura';
 import { ponerGrupo } from '../locaciones/habitantes';
 import { ItemDelPlano, Plano } from '../locaciones/plano';
 import Mapa from '../Mapa';
+import { obtenerGlobal } from '../Posicion';
 import Tile from '../Tile';
 
 /** Cada cuántos tiles de la galería sale un ramal, hacia el norte o hacia el sur. */
 const SEPARACION_DE_RAMALES = 4;
 const LARGO_DE_RAMAL = { min: 3, max: 6 };
-/** La fracción de las paredes de la mina que son vetas de hierro. */
+/** La fracción de las paredes de la mina que son vetas. */
 const CHANCE_DE_VETA = 0.12;
+/** De qué son, con su peso (MTL-1 de `specs/archivo/60-materiales-y-equipo.md`): la plata, recién en una de nivel 4. */
+const METALES_DE_LAS_VETAS: { id: IdEntidad, peso: number, desde?: number }[] = [
+	{ id: 'iron_vein', peso: 50 }, { id: 'copper_vein', peso: 30 }, { id: 'tin_vein', peso: 20 }, { id: 'silver_vein', peso: 15, desde: 4 },
+];
+/** El canal de `getAleatorioDePosicion` con que cada veta elige su metal: no consume números de la secuencia. */
+const CANAL_DE_VETAS = 14;
 /** Lo que quedó detrás del derrumbe. */
 const DETRAS_DEL_DERRUMBE: ItemDelPlano[] = [{ id: 'lantern' }, { id: 'flask_of_lamp_oil', cantidad: 2 }, { id: 'chunk_of_iron_ore', cantidad: 3 }];
 /** Los enemigos no aparecen a menos de esto de la escalera: el que baja tiene un momento para ver dónde está. */
@@ -26,7 +33,7 @@ const DEPOSITOS_DE_SAL = 3;
 /**
  * Una mina abandonada (spec `specs/archivo/30-locaciones-procedurales.md`, LOCN-6). En la superficie, un cobertizo de madera con la escalera; abajo,
  * una galería de este a oeste (de `10 + 2 × nivel` tiles hacia cada lado) con ramales al norte y al sur que terminan en
- * cámaras de 3 × 3, vetas de hierro en las paredes, un pico tirado, el ramal más alejado tapado por un derrumbe (con un farol,
+ * cámaras de 3 × 3, vetas de metal en las paredes, un pico tirado, el ramal más alejado tapado por un derrumbe (con un farol,
  * aceite y mineral en su cámara) y `1 + nivel` grupos que deambulan (zombis) lejos de la escalera. Al final de la galería, una cámara en roca viva
  * (spec `specs/archivo/37-barreras-magicas.md`, BML-2). Bajo tierra solo excava lo intransitable.
  */
@@ -158,7 +165,7 @@ export default class MinaFactory {
 		return tile;
 	}
 
-	/** Algunas de las paredes de tierra o de piedra que tocan la mina pasan a ser vetas de hierro. */
+	/** Algunas de las paredes de tierra o de piedra que tocan la mina pasan a ser vetas. */
 	private ponerVetas(): void {
 		const paredes = new Set<Tile>();
 		this.pisos.forEach((piso) => Mapa.obtenerTilesAdyacentesOrtogonales(piso.posicion).forEach((vecino) => {
@@ -166,9 +173,17 @@ export default class MinaFactory {
 		}));
 		paredes.forEach((pared) => {
 			if (RNG.getRandom() >= CHANCE_DE_VETA) return;
-			pared.terreno = EntidadFactory.obtenerDefinicion('iron_vein');
+			pared.terreno = EntidadFactory.obtenerDefinicion(this.metalDeLaVeta(pared));
 			this.vetas.push(pared);
 		});
+	}
+
+	/** La veta que le toca a esa pared, según el nivel de la mina. */
+	private metalDeLaVeta(pared: Tile): IdEntidad {
+		const metales = METALES_DE_LAS_VETAS.filter(({ desde = 1 }) => this.nivel >= desde);
+		const { x, y, z } = obtenerGlobal(pared.posicion);
+		let resto = RNG.getAleatorioDePosicion(x, y, z, CANAL_DE_VETAS) * metales.reduce((total, { peso }) => total + peso, 0);
+		return (metales.find(({ peso }) => (resto -= peso) < 0) ?? metales[0]).id;
 	}
 
 	/** Los mineros muertos, en pisos libres lejos de la escalera (sin contar los de detrás del derrumbe). */

@@ -57,15 +57,15 @@ export const Skills = {
 
 	/**
 	 * El actor practica la skill (SKM-3): suma `puntos × aprendizaje / 100` a su experiencia, sin pasar de la del nivel
-	 * máximo. Si subió de nivel, emite `skillSubio` una vez, con el nivel nuevo, y lo devuelve; si no, `null`. No usa el
+	 * `hasta` (por defecto, el máximo; un manual enseña hasta el suyo: LIBR-1 de `specs/archivo/60-materiales-y-equipo.md`). Si subió de nivel, emite `skillSubio` una vez, con el nivel nuevo, y lo devuelve; si no, `null`. No usa el
 	 * `RNG`. Lanza `Skill desconocida` si la skill no existe.
 	 */
-	practicar(actor: Entidad, id: string, puntos = PRACTICA_POR_USO): number | null {
+	practicar(actor: Entidad, id: string, puntos = PRACTICA_POR_USO, hasta = NIVEL_MAXIMO_DE_SKILL): number | null {
 		const skill = RegistroDeSkills.obtener(id);
 		const antes = Skills.nivel(actor, id);
-		if (antes >= NIVEL_MAXIMO_DE_SKILL) return null;
+		if (antes >= Math.min(hasta, NIVEL_MAXIMO_DE_SKILL)) return null;
 		const ganancia = puntos * Stats.valor(actor, 'aprendizaje') / 100;
-		const tope = experienciaParaNivel(NIVEL_MAXIMO_DE_SKILL);
+		const tope = experienciaParaNivel(Math.min(hasta, NIVEL_MAXIMO_DE_SKILL));
 		actor.skills = { ...(actor.skills ?? {}), [id]: Math.min(tope, redondear(Skills.experiencia(actor, id) + ganancia)) };
 		const despues = Skills.nivel(actor, id);
 		if (despues === antes) return null;

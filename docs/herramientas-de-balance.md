@@ -14,7 +14,7 @@ Spec `specs/archivo/48-herramientas-de-balance.md`. Miden qué tan difícil es p
 
 Un perfil por nivel del mundo (1 a 8): con qué llega a ese nivel un jugador que juega bien. Es la expectativa contra la que se balancea el contenido (no lo que da un trasfondo) y se revisa con él (64). Campos: `nivel`, `descripcion` (`Level 3: ...`, para el reporte), `personaje` (el de `personajes.json` del que parte), `raza`, `traits` y `atributos` (reemplazan a los del personaje), `skills` (el nivel de cada una), `equipo` (un id por ranura: lo que reemplaza deja de llevarlo) e `inventario` (lo que lleva además de lo de siempre). `cargarPerfiles` los valida con zod y las referencias, y un error nombra el nivel y el campo (`Perfil de nivel 3, equipo.torso: no existe el item iron_mail`). `jugadorDePerfil(nivel)` crea al jugador con `crearEntidad` y le aplica el perfil.
 
-Hoy: el 1 es el soldado sin cambios; del 2 al 4, la espada larga, la cota de malla, el escudo y skills de combate de 2 a 4, con hierbas y una poción; del 5 al 6, lo mismo con el anillo de protección (no hay acero), skills 5 y 6 y pociones; del 7 al 8, la espada de fuego y el anillo de fuerza (no hay metales mágicos), skills 7 y 8. Lo que falta lo trae el 60 y se ajusta en el 64.
+Hoy: el 1 es el soldado sin cambios; del 2 al 4, la espada larga, la cota de malla, el escudo y skills de combate de 2 a 4, con hierbas y una poción; del 5 al 6, acero (la espada larga, la brigandina y después las placas), skills 5 y 6 y pociones; del 7 al 8, mithril y adamantino, skills 7 y 8 (ver Materiales y equipo). Se ajustan en el 64.
 
 ## Los bots (`tests/balance/BotAI.ts`)
 

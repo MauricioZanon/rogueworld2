@@ -31,8 +31,8 @@ beforeEach(() => {
 
 describe('las cualidades de las herramientas (RECD-1)', () => {
 
-	test('las cualidades | son cortar, talar, cavar, las de forzar cerraduras, martillar y hervir, con su verbo', () => {
-		expect(Object.keys(CUALIDADES)).toEqual(['CORTAR', 'TALAR', 'CAVAR', 'GANZUA', 'HACER_PALANCA', 'MARTILLAR', 'HERVIR']);
+	test('las cualidades | son cortar, talar, cavar, las de forzar cerraduras, martillar, hervir, carnear, coser y aserrar, con su verbo', () => {
+		expect(Object.keys(CUALIDADES)).toEqual(['CORTAR', 'TALAR', 'CAVAR', 'GANZUA', 'HACER_PALANCA', 'MARTILLAR', 'HERVIR', 'CARNEAR', 'COSER', 'ASERRAR']);
 		expect(CUALIDADES.MARTILLAR.verbo).toBe('hammer');
 		expect(CUALIDADES.GANZUA.verbo).toBe('pick the lock');
 		expect(CUALIDADES.HACER_PALANCA.verbo).toBe('pry');
@@ -45,8 +45,8 @@ describe('las cualidades de las herramientas (RECD-1)', () => {
 		['axe', { TALAR: 2, CORTAR: 1 }],
 		['pickaxe', { CAVAR: 2 }],
 		['shovel', { CAVAR: 1 }],
-		['rusty_dagger', { CORTAR: 1 }],
-		['short_sword', { CORTAR: 1 }],
+		['rusty_dagger', { CORTAR: 1, CARNEAR: 1 }],
+		['short_sword', { CORTAR: 1, CARNEAR: 1 }],
 		['long_sword', { CORTAR: 1 }],
 	])('%s | tiene sus cualidades', (id, cualidades) => {
 		expect(Definiciones.obtener(id).cualidades).toEqual(cualidades);

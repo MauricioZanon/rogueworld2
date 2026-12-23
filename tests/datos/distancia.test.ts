@@ -77,7 +77,7 @@ describe('arrojadizoComp (DSD-2)', () => {
 describe('los datos del juego (DSD-3, DSD-4)', () => {
 
 	test('el arco dispara flechas y la honda piedras', () => {
-		expect(Definiciones.obtener('short_bow').armaComp.disparo.municion).toEqual(['arrow']);
+		expect(Definiciones.obtener('short_bow').armaComp.disparo.municion).toEqual(['arrow', 'iron_arrow', 'steel_arrow', 'silver_arrow']);
 		expect(Definiciones.obtener('short_bow').armaComp.skill).toBe('bows');
 		expect(Definiciones.obtener('short_bow').armaComp.dosManos).toBe(true);
 		expect(Definiciones.obtener('sling').armaComp.disparo.municion).toEqual(['stone']);

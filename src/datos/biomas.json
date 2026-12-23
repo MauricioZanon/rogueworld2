@@ -31,6 +31,14 @@
 				{
 					"chance": 0.04,
 					"terreno": "iron_vein"
+				},
+				{
+					"chance": 0.02,
+					"terreno": "copper_vein"
+				},
+				{
+					"chance": 0.015,
+					"terreno": "tin_vein"
 				}
 			]
 		},
@@ -123,6 +131,10 @@
 				{
 					"chance": 0.04,
 					"terreno": "iron_vein"
+				},
+				{
+					"chance": 0.03,
+					"terreno": "copper_vein"
 				}
 			]
 		},

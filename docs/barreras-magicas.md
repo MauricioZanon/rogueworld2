@@ -2,7 +2,7 @@
 
 **Barreras mágicas** (spec `specs/archivo/37-barreras-magicas.md`): la magia es una forma más de pasar barreras.
 
-**Solo con magia**: `sealed_door`, `sealed_portcullis` (las ruinas antiguas) y `living_rock` (`pisoEquivalente: stone_floor`), intransitables con `paso` sin `con` (`A magic seal holds the door shut.`); los transforma el `transforma` de `break_seal` (mente 1: en `closed_door` / `portcullis`; la palanca solo alterna `portcullis`) y `shape_stone` (tierra 2: en `stone_floor`, también la `stone_wall`).
+**Solo con magia**: `sealed_door`, `sealed_portcullis` (las ruinas antiguas) y `living_rock` (`pisoEquivalente: stone_floor`; también la cava un pico de acero, `CAVAR` 3: ver Materiales y equipo), intransitables con `paso` sin `con` (`A magic seal holds the door shut.`); los transforma el `transforma` de `break_seal` (mente 1: en `closed_door` / `portcullis`; la palanca solo alterna `portcullis`) y `shape_stone` (tierra 2: en `stone_floor`, también la `stone_wall`).
 
 **Bajo el agua**: `flooded_passage` (el pasaje inundado: `paso` con `NADA`, el efecto `water_breathing` o `JUGADOR`; `peligro` `drowning`, que se renueva cada turno sin reiniciar el pulso: daña 8 cada 10 s, salvo con `water_breathing`); El jugador puede cruzarlos igual, conteniendo la respiración y perdiendo vida (ver Transitabilidad por actor); con `water_breathing`, sin daño, también el agua profunda. Lo dan el hechizo `water_breathing` (vida) y la `water_breathing_potion`.
 

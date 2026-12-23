@@ -14,6 +14,10 @@ export const CUALIDADES = {
 	MARTILLAR: { verbo: 'hammer', herramienta: 'a hammer' },
 	// Cocinar y hervir agua (spec `specs/archivo/55-agricultura-y-conservacion.md`, HRV-4).
 	HERVIR: { verbo: 'boil', herramienta: 'a cooking pot' },
+	// Carnear, coser y aserrar (spec `specs/archivo/60-materiales-y-equipo.md`, CUAL-1).
+	CARNEAR: { verbo: 'butcher', herramienta: 'a butchering knife' },
+	COSER: { verbo: 'sew', herramienta: 'a needle' },
+	ASERRAR: { verbo: 'saw', herramienta: 'a saw' },
 } as const;
 
 export type Cualidad = keyof typeof CUALIDADES;

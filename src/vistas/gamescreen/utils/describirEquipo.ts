@@ -1,4 +1,4 @@
-import { RangoDeDaño, ataqueDe, rangoDeDaño } from '../../../entidades/combate';
+import { RangoDeDaño, ataqueADistancia, ataqueDe, rangoDeDaño } from '../../../entidades/combate';
 import { armaADistancia, municionPara, nombreDeLaMunicion } from '../../../entidades/distancia';
 import Entidad from '../../../entidades/Entidad';
 import { Ranura, itemsEquipados, simularEquipo } from '../../../entidades/equipo';
@@ -90,12 +90,12 @@ export function resumenDeCombate(jugador: Entidad): CombateMostrado {
 	};
 }
 
-/** El disparo del arma a distancia de la mano (DII-6): `Ranged 3–7 (9 arrows)`, o `(no arrows)` sin munición. */
+/** El disparo del arma a distancia de la mano (DII-6), con lo que suma la munición que saldría: `Ranged 3–7 (9 arrows)`, o `(no arrows)` sin munición. */
 function textoDelDisparo(jugador: Entidad): string {
 	const arma = armaADistancia(jugador);
 	const municion = municionPara(jugador);
-	const cuantas = municion ? `${ municion.cantidad } ${ municion.cantidad === 1 ? municion.nombreComp.nombre : nombreDeLaMunicion(arma) }` : `no ${ nombreDeLaMunicion(arma) }`;
-	return `Ranged ${ textoDelRango(arma.armaComp.disparo.daño) } (${ cuantas })`;
+	const cuantas = municion ? `${ municion.cantidad === 1 ? '1 ' : '' }${ municion.nombreConCantidad() }` : `no ${ nombreDeLaMunicion(arma) }`;
+	return `Ranged ${ textoDelRango(ataqueADistancia(jugador, municion).daño) } (${ cuantas })`;
 }
 
 /** Lo que lleva puesto un actor, para describirlo (EQI-7): `Lleva: rusty dagger, wooden shield`, o `null` si nada. */

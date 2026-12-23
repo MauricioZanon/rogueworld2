@@ -18,7 +18,17 @@
 			},
 			{
 				"tabla": "ammunition",
-				"peso": 1
+				"peso": 1,
+				"niveles": {
+					"max": 2
+				}
+			},
+			{
+				"tabla": "ammunition",
+				"peso": 2,
+				"niveles": {
+					"min": 3
+				}
 			},
 			{
 				"tabla": "tools",
@@ -76,20 +86,34 @@
 				"tabla": "weapons",
 				"peso": 1,
 				"niveles": {
-					"min": 2,
-					"max": 2
+					"max": 1
 				}
 			},
 			{
 				"tabla": "weapons",
 				"peso": 3,
 				"niveles": {
+					"min": 2,
+					"max": 2
+				}
+			},
+			{
+				"tabla": "weapons",
+				"peso": 5,
+				"niveles": {
 					"min": 3
 				}
 			},
 			{
 				"tabla": "armor",
-				"peso": 2,
+				"peso": 1,
+				"niveles": {
+					"max": 1
+				}
+			},
+			{
+				"tabla": "armor",
+				"peso": 3,
 				"niveles": {
 					"min": 2,
 					"max": 2
@@ -97,7 +121,7 @@
 			},
 			{
 				"tabla": "armor",
-				"peso": 3,
+				"peso": 5,
 				"niveles": {
 					"min": 3
 				}
@@ -106,15 +130,36 @@
 				"tabla": "books",
 				"peso": 1,
 				"niveles": {
+					"max": 1
+				}
+			},
+			{
+				"tabla": "books",
+				"peso": 2,
+				"niveles": {
 					"min": 2,
 					"max": 2
 				}
 			},
 			{
 				"tabla": "books",
-				"peso": 5,
+				"peso": 8,
 				"niveles": {
 					"min": 3
+				}
+			},
+			{
+				"tabla": "materials",
+				"peso": 1,
+				"niveles": {
+					"max": 1
+				}
+			},
+			{
+				"tabla": "materials",
+				"peso": 2,
+				"niveles": {
+					"min": 2
 				}
 			},
 			{
@@ -197,6 +242,90 @@
 					"min": 8,
 					"max": 15
 				}
+			},
+			{
+				"id": "iron_arrow",
+				"peso": 1,
+				"niveles": {
+					"min": 3,
+					"max": 5
+				},
+				"cantidad": {
+					"min": 6,
+					"max": 12
+				}
+			},
+			{
+				"id": "bolt",
+				"peso": 1,
+				"niveles": {
+					"min": 3,
+					"max": 5
+				},
+				"cantidad": {
+					"min": 8,
+					"max": 15
+				}
+			},
+			{
+				"id": "javelin",
+				"peso": 1,
+				"niveles": {
+					"min": 3,
+					"max": 5
+				},
+				"cantidad": {
+					"min": 2,
+					"max": 4
+				}
+			},
+			{
+				"id": "throwing_axe",
+				"peso": 1,
+				"niveles": {
+					"min": 3,
+					"max": 5
+				},
+				"cantidad": {
+					"min": 2,
+					"max": 3
+				}
+			},
+			{
+				"id": "steel_arrow",
+				"peso": 1,
+				"niveles": {
+					"min": 5,
+					"max": 7
+				},
+				"cantidad": {
+					"min": 6,
+					"max": 12
+				}
+			},
+			{
+				"id": "silver_arrow",
+				"peso": 1,
+				"niveles": {
+					"min": 5,
+					"max": 7
+				},
+				"cantidad": {
+					"min": 4,
+					"max": 8
+				}
+			},
+			{
+				"id": "steel_bolt",
+				"peso": 1,
+				"niveles": {
+					"min": 5,
+					"max": 7
+				},
+				"cantidad": {
+					"min": 6,
+					"max": 12
+				}
 			}
 		]
 	},
@@ -230,6 +359,86 @@
 				"peso": 1,
 				"niveles": {
 					"min": 3
+				}
+			},
+			{
+				"id": "bone_needle",
+				"peso": 0.5,
+				"niveles": {
+					"min": 1,
+					"max": 3
+				}
+			},
+			{
+				"id": "skinning_knife",
+				"peso": 0.5,
+				"niveles": {
+					"min": 1,
+					"max": 3
+				}
+			},
+			{
+				"id": "bronze_pickaxe",
+				"peso": 0.5,
+				"niveles": {
+					"min": 1,
+					"max": 3
+				}
+			},
+			{
+				"id": "iron_saw",
+				"peso": 0.5,
+				"niveles": {
+					"min": 3,
+					"max": 5
+				}
+			},
+			{
+				"id": "steel_needle",
+				"peso": 0.5,
+				"niveles": {
+					"min": 5,
+					"max": 7
+				}
+			},
+			{
+				"id": "steel_saw",
+				"peso": 0.5,
+				"niveles": {
+					"min": 5,
+					"max": 7
+				}
+			},
+			{
+				"id": "butchers_cleaver",
+				"peso": 0.5,
+				"niveles": {
+					"min": 5,
+					"max": 7
+				}
+			},
+			{
+				"id": "smithing_hammer",
+				"peso": 0.5,
+				"niveles": {
+					"min": 5,
+					"max": 7
+				}
+			},
+			{
+				"id": "steel_pickaxe",
+				"peso": 0.5,
+				"niveles": {
+					"min": 5,
+					"max": 7
+				}
+			},
+			{
+				"id": "felling_axe",
+				"peso": 0.5,
+				"niveles": {
+					"min": 5,
+					"max": 7
 				}
 			}
 		]
@@ -386,6 +595,206 @@
 				"niveles": {
 					"min": 3
 				}
+			},
+			{
+				"id": "bronze_dagger",
+				"peso": 1,
+				"niveles": {
+					"min": 1,
+					"max": 3
+				}
+			},
+			{
+				"id": "bronze_sword",
+				"peso": 1,
+				"niveles": {
+					"min": 1,
+					"max": 3
+				}
+			},
+			{
+				"id": "bronze_mace",
+				"peso": 1,
+				"niveles": {
+					"min": 1,
+					"max": 3
+				}
+			},
+			{
+				"id": "bronze_spear",
+				"peso": 1,
+				"niveles": {
+					"min": 1,
+					"max": 3
+				}
+			},
+			{
+				"id": "bronze_axe",
+				"peso": 1,
+				"niveles": {
+					"min": 1,
+					"max": 3
+				}
+			},
+			{
+				"id": "iron_mace",
+				"peso": 1,
+				"niveles": {
+					"min": 3,
+					"max": 5
+				}
+			},
+			{
+				"id": "iron_spear",
+				"peso": 1,
+				"niveles": {
+					"min": 3,
+					"max": 5
+				}
+			},
+			{
+				"id": "longbow",
+				"peso": 1,
+				"niveles": {
+					"min": 3,
+					"max": 5
+				}
+			},
+			{
+				"id": "crossbow",
+				"peso": 1,
+				"niveles": {
+					"min": 3,
+					"max": 5
+				}
+			},
+			{
+				"id": "steel_dagger",
+				"peso": 1,
+				"niveles": {
+					"min": 5,
+					"max": 7
+				}
+			},
+			{
+				"id": "silver_dagger",
+				"peso": 1,
+				"niveles": {
+					"min": 5,
+					"max": 7
+				}
+			},
+			{
+				"id": "steel_longsword",
+				"peso": 1,
+				"niveles": {
+					"min": 5,
+					"max": 7
+				}
+			},
+			{
+				"id": "silver_sword",
+				"peso": 1,
+				"niveles": {
+					"min": 5,
+					"max": 7
+				}
+			},
+			{
+				"id": "battle_axe",
+				"peso": 1,
+				"niveles": {
+					"min": 5,
+					"max": 7
+				}
+			},
+			{
+				"id": "war_hammer",
+				"peso": 1,
+				"niveles": {
+					"min": 5,
+					"max": 7
+				}
+			},
+			{
+				"id": "halberd",
+				"peso": 1,
+				"niveles": {
+					"min": 5,
+					"max": 7
+				}
+			},
+			{
+				"id": "composite_bow",
+				"peso": 1,
+				"niveles": {
+					"min": 5,
+					"max": 7
+				}
+			},
+			{
+				"id": "heavy_crossbow",
+				"peso": 1,
+				"niveles": {
+					"min": 5,
+					"max": 7
+				}
+			},
+			{
+				"id": "mithril_dagger",
+				"peso": 0.25,
+				"niveles": {
+					"min": 7,
+					"max": 8
+				}
+			},
+			{
+				"id": "mithril_sword",
+				"peso": 0.25,
+				"niveles": {
+					"min": 7,
+					"max": 8
+				}
+			},
+			{
+				"id": "adamantine_greatsword",
+				"peso": 0.25,
+				"niveles": {
+					"min": 7,
+					"max": 8
+				}
+			},
+			{
+				"id": "adamantine_axe",
+				"peso": 0.25,
+				"niveles": {
+					"min": 7,
+					"max": 8
+				}
+			},
+			{
+				"id": "adamantine_maul",
+				"peso": 0.25,
+				"niveles": {
+					"min": 7,
+					"max": 8
+				}
+			},
+			{
+				"id": "mithril_spear",
+				"peso": 0.25,
+				"niveles": {
+					"min": 7,
+					"max": 8
+				}
+			},
+			{
+				"id": "mithril_longbow",
+				"peso": 0.25,
+				"niveles": {
+					"min": 7,
+					"max": 8
+				}
 			}
 		]
 	},
@@ -426,6 +835,174 @@
 				"niveles": {
 					"min": 3
 				}
+			},
+			{
+				"id": "gambeson",
+				"peso": 1,
+				"niveles": {
+					"min": 1,
+					"max": 3
+				}
+			},
+			{
+				"id": "padded_hood",
+				"peso": 1,
+				"niveles": {
+					"min": 1,
+					"max": 3
+				}
+			},
+			{
+				"id": "leather_bracers",
+				"peso": 1,
+				"niveles": {
+					"min": 1,
+					"max": 3
+				}
+			},
+			{
+				"id": "bronze_helm",
+				"peso": 1,
+				"niveles": {
+					"min": 1,
+					"max": 3
+				}
+			},
+			{
+				"id": "buckler",
+				"peso": 1,
+				"niveles": {
+					"min": 1,
+					"max": 3
+				}
+			},
+			{
+				"id": "hardened_leather_cuirass",
+				"peso": 1,
+				"niveles": {
+					"min": 3,
+					"max": 5
+				}
+			},
+			{
+				"id": "chain_coif",
+				"peso": 1,
+				"niveles": {
+					"min": 3,
+					"max": 5
+				}
+			},
+			{
+				"id": "chain_leggings",
+				"peso": 1,
+				"niveles": {
+					"min": 3,
+					"max": 5
+				}
+			},
+			{
+				"id": "kite_shield",
+				"peso": 1,
+				"niveles": {
+					"min": 3,
+					"max": 5
+				}
+			},
+			{
+				"id": "brigandine",
+				"peso": 1,
+				"niveles": {
+					"min": 5,
+					"max": 7
+				}
+			},
+			{
+				"id": "steel_helm",
+				"peso": 1,
+				"niveles": {
+					"min": 5,
+					"max": 7
+				}
+			},
+			{
+				"id": "steel_gauntlets",
+				"peso": 1,
+				"niveles": {
+					"min": 5,
+					"max": 7
+				}
+			},
+			{
+				"id": "steel_greaves",
+				"peso": 1,
+				"niveles": {
+					"min": 5,
+					"max": 7
+				}
+			},
+			{
+				"id": "plate_armor",
+				"peso": 1,
+				"niveles": {
+					"min": 5,
+					"max": 7
+				}
+			},
+			{
+				"id": "pavise",
+				"peso": 1,
+				"niveles": {
+					"min": 5,
+					"max": 7
+				}
+			},
+			{
+				"id": "mithril_shirt",
+				"peso": 0.25,
+				"niveles": {
+					"min": 7,
+					"max": 8
+				}
+			},
+			{
+				"id": "orichalcum_circlet",
+				"peso": 0.25,
+				"niveles": {
+					"min": 7,
+					"max": 8
+				}
+			},
+			{
+				"id": "orichalcum_robe",
+				"peso": 0.25,
+				"niveles": {
+					"min": 7,
+					"max": 8
+				}
+			},
+			{
+				"id": "adamantine_plate",
+				"peso": 0.25,
+				"niveles": {
+					"min": 7,
+					"max": 8
+				}
+			},
+			{
+				"id": "adamantine_helm",
+				"peso": 0.25,
+				"niveles": {
+					"min": 7,
+					"max": 8
+				}
+			},
+			{
+				"id": "adamantine_shield",
+				"peso": 0.25,
+				"niveles": {
+					"min": 7,
+					"max": 8
+				}
 			}
 		]
 	},
@@ -451,6 +1028,486 @@
 				"peso": 4,
 				"niveles": {
 					"min": 3
+				}
+			},
+			{
+				"id": "brawlers_primer",
+				"peso": 0.25,
+				"niveles": {
+					"min": 1,
+					"max": 3
+				}
+			},
+			{
+				"id": "knife_fighters_primer",
+				"peso": 0.25,
+				"niveles": {
+					"min": 1,
+					"max": 3
+				}
+			},
+			{
+				"id": "swordplay_primer",
+				"peso": 0.25,
+				"niveles": {
+					"min": 1,
+					"max": 3
+				}
+			},
+			{
+				"id": "axe_drill_book",
+				"peso": 0.25,
+				"niveles": {
+					"min": 1,
+					"max": 3
+				}
+			},
+			{
+				"id": "mace_drill_book",
+				"peso": 0.25,
+				"niveles": {
+					"min": 1,
+					"max": 3
+				}
+			},
+			{
+				"id": "spear_drill_book",
+				"peso": 0.25,
+				"niveles": {
+					"min": 1,
+					"max": 3
+				}
+			},
+			{
+				"id": "archers_primer",
+				"peso": 0.25,
+				"niveles": {
+					"min": 1,
+					"max": 3
+				}
+			},
+			{
+				"id": "slingers_primer",
+				"peso": 0.25,
+				"niveles": {
+					"min": 1,
+					"max": 3
+				}
+			},
+			{
+				"id": "shield_drill_book",
+				"peso": 0.25,
+				"niveles": {
+					"min": 1,
+					"max": 3
+				}
+			},
+			{
+				"id": "tumblers_primer",
+				"peso": 0.25,
+				"niveles": {
+					"min": 1,
+					"max": 3
+				}
+			},
+			{
+				"id": "foragers_primer",
+				"peso": 0.25,
+				"niveles": {
+					"min": 1,
+					"max": 3
+				}
+			},
+			{
+				"id": "tinkers_guide_to_locks",
+				"peso": 0.25,
+				"niveles": {
+					"min": 1,
+					"max": 3
+				}
+			},
+			{
+				"id": "poachers_primer",
+				"peso": 0.25,
+				"niveles": {
+					"min": 1,
+					"max": 3
+				}
+			},
+			{
+				"id": "carpenters_primer",
+				"peso": 0.25,
+				"niveles": {
+					"min": 1,
+					"max": 3
+				}
+			},
+			{
+				"id": "tailors_primer",
+				"peso": 0.25,
+				"niveles": {
+					"min": 1,
+					"max": 3
+				}
+			},
+			{
+				"id": "hearth_cookbook",
+				"peso": 0.25,
+				"niveles": {
+					"min": 1,
+					"max": 3
+				}
+			},
+			{
+				"id": "herb_gatherers_primer",
+				"peso": 0.25,
+				"niveles": {
+					"min": 1,
+					"max": 3
+				}
+			},
+			{
+				"id": "smiths_primer",
+				"peso": 0.25,
+				"niveles": {
+					"min": 1,
+					"max": 3
+				}
+			},
+			{
+				"id": "wrestlers_manual",
+				"peso": 0.25,
+				"niveles": {
+					"min": 3,
+					"max": 5
+				}
+			},
+			{
+				"id": "duelists_companion",
+				"peso": 0.25,
+				"niveles": {
+					"min": 3,
+					"max": 5
+				}
+			},
+			{
+				"id": "fencing_masters_manual",
+				"peso": 0.25,
+				"niveles": {
+					"min": 3,
+					"max": 5
+				}
+			},
+			{
+				"id": "reavers_manual",
+				"peso": 0.25,
+				"niveles": {
+					"min": 3,
+					"max": 5
+				}
+			},
+			{
+				"id": "hammer_fighters_manual",
+				"peso": 0.25,
+				"niveles": {
+					"min": 3,
+					"max": 5
+				}
+			},
+			{
+				"id": "spearhands_manual",
+				"peso": 0.25,
+				"niveles": {
+					"min": 3,
+					"max": 5
+				}
+			},
+			{
+				"id": "royal_archers_manual",
+				"peso": 0.25,
+				"niveles": {
+					"min": 3,
+					"max": 5
+				}
+			},
+			{
+				"id": "javelin_throwers_manual",
+				"peso": 0.25,
+				"niveles": {
+					"min": 3,
+					"max": 5
+				}
+			},
+			{
+				"id": "shieldbearers_manual",
+				"peso": 0.25,
+				"niveles": {
+					"min": 3,
+					"max": 5
+				}
+			},
+			{
+				"id": "dancers_guide_to_dodging",
+				"peso": 0.25,
+				"niveles": {
+					"min": 3,
+					"max": 5
+				}
+			},
+			{
+				"id": "woodland_almanac",
+				"peso": 0.25,
+				"niveles": {
+					"min": 3,
+					"max": 5
+				}
+			},
+			{
+				"id": "burglars_handbook",
+				"peso": 0.25,
+				"niveles": {
+					"min": 3,
+					"max": 5
+				}
+			},
+			{
+				"id": "night_watchers_handbook",
+				"peso": 0.25,
+				"niveles": {
+					"min": 3,
+					"max": 5
+				}
+			},
+			{
+				"id": "journeyman_joiners_manual",
+				"peso": 0.25,
+				"niveles": {
+					"min": 3,
+					"max": 5
+				}
+			},
+			{
+				"id": "guild_tailors_manual",
+				"peso": 0.25,
+				"niveles": {
+					"min": 3,
+					"max": 5
+				}
+			},
+			{
+				"id": "innkeepers_cookbook",
+				"peso": 0.25,
+				"niveles": {
+					"min": 3,
+					"max": 5
+				}
+			},
+			{
+				"id": "apothecarys_manual",
+				"peso": 0.25,
+				"niveles": {
+					"min": 3,
+					"max": 5
+				}
+			},
+			{
+				"id": "journeymans_anvil",
+				"peso": 0.25,
+				"niveles": {
+					"min": 3,
+					"max": 5
+				}
+			},
+			{
+				"id": "way_of_the_open_hand",
+				"peso": 0.25,
+				"niveles": {
+					"min": 5,
+					"max": 7
+				}
+			},
+			{
+				"id": "treatise_on_the_short_blade",
+				"peso": 0.25,
+				"niveles": {
+					"min": 5,
+					"max": 7
+				}
+			},
+			{
+				"id": "book_of_the_long_sword",
+				"peso": 0.25,
+				"niveles": {
+					"min": 5,
+					"max": 7
+				}
+			},
+			{
+				"id": "book_of_the_great_axe",
+				"peso": 0.25,
+				"niveles": {
+					"min": 5,
+					"max": 7
+				}
+			},
+			{
+				"id": "book_of_broken_shields",
+				"peso": 0.25,
+				"niveles": {
+					"min": 5,
+					"max": 7
+				}
+			},
+			{
+				"id": "book_of_the_long_point",
+				"peso": 0.25,
+				"niveles": {
+					"min": 5,
+					"max": 7
+				}
+			},
+			{
+				"id": "book_of_the_silent_string",
+				"peso": 0.25,
+				"niveles": {
+					"min": 5,
+					"max": 7
+				}
+			},
+			{
+				"id": "book_of_the_flying_blade",
+				"peso": 0.25,
+				"niveles": {
+					"min": 5,
+					"max": 7
+				}
+			},
+			{
+				"id": "book_of_the_unbroken_wall",
+				"peso": 0.25,
+				"niveles": {
+					"min": 5,
+					"max": 7
+				}
+			},
+			{
+				"id": "book_of_the_empty_space",
+				"peso": 0.25,
+				"niveles": {
+					"min": 5,
+					"max": 7
+				}
+			},
+			{
+				"id": "great_book_of_the_wilds",
+				"peso": 0.25,
+				"niveles": {
+					"min": 5,
+					"max": 7
+				}
+			},
+			{
+				"id": "lockmasters_treatise",
+				"peso": 0.25,
+				"niveles": {
+					"min": 5,
+					"max": 7
+				}
+			},
+			{
+				"id": "book_of_the_unseen_step",
+				"peso": 0.25,
+				"niveles": {
+					"min": 5,
+					"max": 7
+				}
+			},
+			{
+				"id": "master_carpenters_treatise",
+				"peso": 0.25,
+				"niveles": {
+					"min": 5,
+					"max": 7
+				}
+			},
+			{
+				"id": "master_tailors_treatise",
+				"peso": 0.25,
+				"niveles": {
+					"min": 5,
+					"max": 7
+				}
+			},
+			{
+				"id": "royal_kitchen_cookbook",
+				"peso": 0.25,
+				"niveles": {
+					"min": 5,
+					"max": 7
+				}
+			},
+			{
+				"id": "great_herbal",
+				"peso": 0.25,
+				"niveles": {
+					"min": 5,
+					"max": 7
+				}
+			},
+			{
+				"id": "master_smiths_testament",
+				"peso": 0.25,
+				"niveles": {
+					"min": 5,
+					"max": 7
+				}
+			},
+			{
+				"id": "armorers_pattern_book",
+				"peso": 1,
+				"niveles": {
+					"min": 3,
+					"max": 5
+				}
+			},
+			{
+				"id": "weaponsmiths_book",
+				"peso": 1,
+				"niveles": {
+					"min": 3,
+					"max": 7
+				}
+			},
+			{
+				"id": "master_fletchers_book",
+				"peso": 1,
+				"niveles": {
+					"min": 3,
+					"max": 7
+				}
+			},
+			{
+				"id": "plate_armorers_pattern_book",
+				"peso": 1,
+				"niveles": {
+					"min": 5,
+					"max": 7
+				}
+			},
+			{
+				"id": "deep_kings_pattern_book",
+				"peso": 1,
+				"niveles": {
+					"min": 7,
+					"max": 8
+				}
+			},
+			{
+				"id": "treatise_on_the_deep_metals",
+				"peso": 1,
+				"niveles": {
+					"min": 7,
+					"max": 8
 				}
 			}
 		]
@@ -719,6 +1776,242 @@
 				"cantidad": {
 					"min": 1,
 					"max": 2
+				}
+			},
+			{
+				"id": "chunk_of_copper_ore",
+				"peso": 1,
+				"niveles": {
+					"min": 1,
+					"max": 3
+				},
+				"cantidad": {
+					"min": 1,
+					"max": 4
+				}
+			},
+			{
+				"id": "chunk_of_tin_ore",
+				"peso": 1,
+				"niveles": {
+					"min": 1,
+					"max": 3
+				},
+				"cantidad": {
+					"min": 1,
+					"max": 3
+				}
+			},
+			{
+				"id": "copper_ingot",
+				"peso": 1,
+				"niveles": {
+					"min": 1,
+					"max": 3
+				},
+				"cantidad": {
+					"min": 1,
+					"max": 2
+				}
+			},
+			{
+				"id": "tin_ingot",
+				"peso": 1,
+				"niveles": {
+					"min": 1,
+					"max": 3
+				},
+				"cantidad": {
+					"min": 1,
+					"max": 2
+				}
+			},
+			{
+				"id": "bronze_ingot",
+				"peso": 1,
+				"niveles": {
+					"min": 1,
+					"max": 3
+				},
+				"cantidad": {
+					"min": 1,
+					"max": 2
+				}
+			},
+			{
+				"id": "charcoal",
+				"peso": 1,
+				"niveles": {
+					"min": 1,
+					"max": 3
+				},
+				"cantidad": {
+					"min": 2,
+					"max": 6
+				}
+			},
+			{
+				"id": "plank",
+				"peso": 1,
+				"niveles": {
+					"min": 1,
+					"max": 3
+				},
+				"cantidad": {
+					"min": 2,
+					"max": 4
+				}
+			},
+			{
+				"id": "bolt_of_cloth",
+				"peso": 1,
+				"niveles": {
+					"min": 1,
+					"max": 3
+				},
+				"cantidad": {
+					"min": 1,
+					"max": 3
+				}
+			},
+			{
+				"id": "sinew",
+				"peso": 1,
+				"niveles": {
+					"min": 1,
+					"max": 3
+				},
+				"cantidad": {
+					"min": 1,
+					"max": 3
+				}
+			},
+			{
+				"id": "antler",
+				"peso": 1,
+				"niveles": {
+					"min": 1,
+					"max": 3
+				},
+				"cantidad": {
+					"min": 1,
+					"max": 2
+				}
+			},
+			{
+				"id": "tanned_leather",
+				"peso": 1,
+				"niveles": {
+					"min": 3,
+					"max": 5
+				},
+				"cantidad": {
+					"min": 1,
+					"max": 3
+				}
+			},
+			{
+				"id": "chunk_of_silver_ore",
+				"peso": 1,
+				"niveles": {
+					"min": 5,
+					"max": 7
+				},
+				"cantidad": {
+					"min": 1,
+					"max": 3
+				}
+			},
+			{
+				"id": "silver_ingot",
+				"peso": 1,
+				"niveles": {
+					"min": 5,
+					"max": 7
+				},
+				"cantidad": {
+					"min": 1,
+					"max": 2
+				}
+			},
+			{
+				"id": "steel_ingot",
+				"peso": 1,
+				"niveles": {
+					"min": 5,
+					"max": 7
+				},
+				"cantidad": {
+					"min": 1,
+					"max": 3
+				}
+			},
+			{
+				"id": "chunk_of_mithril_ore",
+				"peso": 0.25,
+				"niveles": {
+					"min": 7,
+					"max": 8
+				},
+				"cantidad": {
+					"min": 1,
+					"max": 3
+				}
+			},
+			{
+				"id": "chunk_of_orichalcum_ore",
+				"peso": 0.25,
+				"niveles": {
+					"min": 7,
+					"max": 8
+				},
+				"cantidad": {
+					"min": 1,
+					"max": 3
+				}
+			},
+			{
+				"id": "chunk_of_adamantine_ore",
+				"peso": 0.25,
+				"niveles": {
+					"min": 7,
+					"max": 8
+				},
+				"cantidad": {
+					"min": 1,
+					"max": 2
+				}
+			},
+			{
+				"id": "mithril_ingot",
+				"peso": 0.25,
+				"niveles": {
+					"min": 7,
+					"max": 8
+				},
+				"cantidad": {
+					"min": 1,
+					"max": 2
+				}
+			},
+			{
+				"id": "orichalcum_ingot",
+				"peso": 0.25,
+				"niveles": {
+					"min": 7,
+					"max": 8
+				},
+				"cantidad": {
+					"min": 1,
+					"max": 2
+				}
+			},
+			{
+				"id": "adamantine_ingot",
+				"peso": 0.25,
+				"niveles": {
+					"min": 7,
+					"max": 8
 				}
 			}
 		]

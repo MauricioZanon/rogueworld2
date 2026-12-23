@@ -186,21 +186,21 @@ describe('el recurso de un tile y por qué no se puede (REC-2)', () => {
 
 describe('cuánto tarda (REC-3)', () => {
 
-	test('con un hacha de talar 2 | un árbol de 600 s tarda la mitad', () => {
+	test('con un hacha de talar 2 | un árbol de 600 s va un 25 % más rápido: 480 s', () => {
 		darle('axe');
 		const { recoleccion } = recursoDe(poner(11, 10, 'tree'));
 
 		expect(recoleccion.tiempo).toBe(600);
-		expect(duracionDeRecoleccion(jugador, recoleccion)).toBe(300 * SEGUNDO);
+		expect(duracionDeRecoleccion(jugador, recoleccion)).toBe(480 * SEGUNDO);
 	});
 
-	test('con la skill en el nivel 5 | tarda un 150 % menos: 200 s', () => {
+	test('con la skill en el nivel 5 | va una vez y media más rápido: 320 s', () => {
 		darle('axe');
 		jugador.skills = { gathering: experienciaParaNivel(5) };
 		const { recoleccion } = recursoDe(poner(11, 10, 'tree'));
 
 		expect(Stats.valor(jugador, 'ritmoDeRecoleccion')).toBe(150);
-		expect(duracionDeRecoleccion(jugador, recoleccion)).toBe(200 * SEGUNDO);
+		expect(duracionDeRecoleccion(jugador, recoleccion)).toBe(320 * SEGUNDO);
 	});
 
 	test('sin herramienta pedida | solo cuenta el ritmo', () => {
@@ -218,7 +218,7 @@ describe('recolectar (REC-4 a REC-7)', () => {
 		const arbol = poner(11, 10, 'tree');
 
 		expect(recolectar(arbol)).toBe(true);
-		expect(jugador.actividad).toMatchObject({ id: 'recolectar', parte: 'terreno', recurso: 'tree', duracion: 300 * SEGUNDO });
+		expect(jugador.actividad).toMatchObject({ id: 'recolectar', parte: 'terreno', recurso: 'tree', duracion: 480 * SEGUNDO });
 		avanzarMientrasHaga();
 
 		expect(jugador.actividad).toBeUndefined();
@@ -434,7 +434,7 @@ describe('interrumpir y retomar (REC-4)', () => {
 
 		expect(copia.actividad).toEqual({
 			id: 'recolectar', parte: 'terreno', recurso: 'tree', origen: { ...arbol.posicion },
-			duracion: 300 * SEGUNDO, transcurrido: jugador.actividad.transcurrido, pausa: 'you stopped',
+			duracion: 480 * SEGUNDO, transcurrido: jugador.actividad.transcurrido, pausa: 'you stopped',
 		});
 	});
 

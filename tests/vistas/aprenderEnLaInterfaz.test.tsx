@@ -112,15 +112,15 @@ describe('la pantalla de crafteo (API-1)', () => {
 		const ids = (): string[] => recetasParaLaPantalla(jugador, { categoria: null, busqueda: '' }).map(({ id }) => id);
 
 		expect(ids()).not.toContain('short_bow');
-		expect(ids()).toHaveLength(41);
+		expect(ids()).toHaveLength(47);
 		aprenderRecetas(jugador, ['short_bow']);
 		expect(ids()).toContain('short_bow');
 	});
 
 	test('las pestañas | son las categorías que tienen alguna receta conocida', () => {
-		expect(categoriasDeLaPantalla(jugador)).toEqual([null, 'herramientas', 'ropa', 'comida', 'medicina', 'fuego', 'materiales', 'construccion', 'muebles']);
+		expect(categoriasDeLaPantalla(jugador)).toEqual([null, 'herramientas', 'ropa', 'comida', 'medicina', 'fuego', 'materiales', 'metales', 'construccion', 'muebles']);
 		aprenderRecetas(jugador, ['short_bow']);
-		expect(categoriasDeLaPantalla(jugador)).toEqual([null, 'herramientas', 'armas', 'ropa', 'comida', 'medicina', 'fuego', 'materiales', 'construccion', 'muebles']);
+		expect(categoriasDeLaPantalla(jugador)).toEqual([null, 'herramientas', 'armas', 'ropa', 'comida', 'medicina', 'fuego', 'materiales', 'metales', 'construccion', 'muebles']);
 	});
 
 	test('en la ventana | dice cómo se aprenden otras', () => {
@@ -243,7 +243,7 @@ describe('la pantalla del personaje (API-5)', () => {
 
 		const carpinteria = vistaDelPersonaje(jugador).find((linea) => linea.id === 'skill:woodworking');
 
-		expect(carpinteria.detalle).toContain('Practice teaches: arrows (level 1, known), smoking rack (level 1), drying rack (level 1), wooden cart (level 1), wooden shield (level 1), short bow (level 2).');
+		expect(carpinteria.detalle).toContain('Practice teaches: arrows (level 1, known), smoking rack (level 1), drying rack (level 1), wooden cart (level 1), wooden shield (level 1), short bow (level 2), loom (level 2), longbow (level 4), composite bow (level 7).');
 		const herbolaria = vistaDelPersonaje(jugador).find((linea) => linea.id === 'skill:herbalism');
 		expect(herbolaria.detalle.join(' ')).not.toContain('Practice teaches');
 	});

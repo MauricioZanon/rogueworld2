@@ -105,6 +105,8 @@ describe('el contenido (APC-1 a APC-3)', () => {
 			'fiber_sack',
 			// La ropa de abrigo básica (CLIN-5 de `specs/archivo/31-clima-y-temperatura.md`).
 			'leather_cap', 'leather_boots',
+			// La aguja, para la ropa, y lo que no se aprende practicando porque no pide una skill (spec `specs/archivo/60-materiales-y-equipo.md`).
+			'bone_needle', 'planks', 'charcoal_kiln', 'charcoal', 'tanning_rack', 'tanned_leather',
 		]);
 	});
 

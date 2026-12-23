@@ -127,7 +127,7 @@ describe('el menú contextual (FAUI-2)', () => {
 		Morir(quietoEn('deer', 5, 4));
 
 		expect(opcionesDelMenu(tile(5, 4).posicion).find((opcion) => opcion.id === 'recolectar').motivo)
-			.toBe('You need something to cut with, like a rusty dagger.');
+			.toBe('You need something to butcher with, like a rusty dagger.');
 	});
 
 });

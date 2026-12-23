@@ -12,11 +12,12 @@ import type Entidad from '../../../entidades/Entidad';
 import { GASTO_POR_ESTORBO, STATS_POR_ESTORBO } from '../../../entidades/estorbo';
 import { Efectos } from '../../../entidades/efectos/Efectos';
 import Item from '../../../entidades/Item';
-import { duracionDeLectura, tiempoDeEstudio } from '../../../entidades/lectura';
+import { duracionDeLectura, ensenaLaSkill, tiempoDeEstudio } from '../../../entidades/lectura';
 import { conoceHechizo, motivoPorElNivel } from '../../../entidades/magia/conocimiento';
 import { Necesidades } from '../../../entidades/necesidades/Necesidades';
 import { RegistroDeHechizos } from '../../../entidades/magia/RegistroDeHechizos';
 import { RegistroDeSkills } from '../../../entidades/skills/RegistroDeSkills';
+import { Skills } from '../../../entidades/skills/Skills';
 import type { Stat } from '../../../entidades/stats/stats';
 import { useStore } from '../../../store/store';
 import { duracionLegible } from './describirActividad';
@@ -78,8 +79,10 @@ function lineasDelItem(item: Entidad, lector: Entidad | null, instancia?: Item):
 		lineas.push(`${ manos } weapon: damage ${ textoDelRango(item.armaComp.daño) }.`);
 		const { disparo } = item.armaComp;
 		if (disparo) {
-			lineas.push(`Ranged: damage ${ textoDelRango(disparo.daño) }, range ${ disparo.alcance }, shoots ${ nombresDeMunicion(disparo.municion) }.`);
+			lineas.push(`Ranged: damage ${ textoDelRango(disparo.daño) }, range ${ disparo.alcance }, shoots ${ enPlural(disparo.municion[0]) }.`);
 		}
+		// MATI-1 de `specs/archivo/60-materiales-y-equipo.md`, y la plata y la munición más abajo.
+		if (item.armaComp.recarga) lineas.push('Slow to reload.');
 		lineas.push(...(item.armaComp.modificadores ?? []).map(describirModificador));
 		lineas.push(...describirConcede(item.armaComp.concede));
 	}
@@ -117,6 +120,12 @@ function lineasDelItem(item: Entidad, lector: Entidad | null, instancia?: Item):
 	if (item.arrojadizoComp) {
 		lineas.push(`Thrown: damage ${ textoDelRango(item.arrojadizoComp.daño) }.`);
 	}
+	if (item.municionComp) {
+		lineas.push(`Ammunition: damage +${ item.municionComp.daño }.`);
+	}
+	if (item.flags.has('PLATA')) {
+		lineas.push('Silver: deals more damage to the undead.');
+	}
 	const skill = item.armaComp?.skill ?? item.armaduraComp?.skill;
 	if (skill) {
 		lineas.push(`Skill: ${ RegistroDeSkills.obtener(skill).nombre }.`);
@@ -153,11 +162,25 @@ function describirLectura(item: Entidad, lector: Entidad | null): string[] {
 	});
 	const duracion = lector?.statsComp ? duracionDeLectura(lector, item) : tiempo * MS_POR_SEGUNDO;
 	return [
+		...describirSkillQueEnsena(item, lector),
 		...(ensena.length ? [`Teaches: ${ ensena.join(', ') }.`] : []),
 		...(hechizos?.length ? [`Teaches spells: ${ hechizos.map((id) => textoDelHechizoQueEnsena(id, lector)).join(', ') }.`] : []),
 		soloDibujos ? 'Only pictures: anyone can follow it.' : 'You need to know how to read it.',
 		`Reading it takes ${ duracionLegible(duracion) }.`,
 	];
+}
+
+/**
+ * La skill que enseña un manual (MATI-1 de `specs/archivo/60-materiales-y-equipo.md`), hasta dónde y en cuál está el lector: `Teaches smithing up to level 5.
+ * You're at 3.`
+ */
+function describirSkillQueEnsena(item: Entidad, lector: Entidad | null): string[] {
+	const { skill } = item.lecturaComp;
+	if (!skill) return [];
+	const ensena = `Teaches ${ RegistroDeSkills.obtener(skill.id).nombre } up to level ${ skill.hasta }.`;
+	if (!lector) return [ensena];
+	const nivel = `You're at ${ Skills.nivel(lector, skill.id) }`;
+	return [`${ ensena } ${ nivel }${ ensenaLaSkill(lector, item) ? '.' : ': you\'ve learned all it can teach you.' }`];
 }
 
 /**
@@ -211,7 +234,7 @@ function describirLuz(luz: DatosLuzItem, instancia?: Item): string[] {
 		lineas.push(`Fuel left: ${ tiempoRestante(instancia.restante) }.`);
 	}
 	if (luz.recarga) {
-		lineas.push(`Refill with ${ nombresDeMunicion([luz.recarga]) }.`);
+		lineas.push(`Refill with ${ enPlural(luz.recarga) }.`);
 	}
 	if (luz.prendeFuego) {
 		lineas.push('While lit, it can set things on fire.');
@@ -219,12 +242,10 @@ function describirLuz(luz: DatosLuzItem, instancia?: Item): string[] {
 	return lineas;
 }
 
-/** `arrows`, `arrows or stones`: el plural de cada munición (o de cualquier item). */
-function nombresDeMunicion(ids: readonly string[]): string {
-	return ids.map((id) => {
-		const { nombre, plural } = Definiciones.obtener(id).nombreComp;
-		return plural ?? nombre;
-	}).join(' or ');
+/** `arrows`: el plural de una munición (de un arma, la primera: las demás son mejores, del mismo tipo) o de cualquier item. */
+function enPlural(id: string): string {
+	const { nombre, plural } = Definiciones.obtener(id).nombreComp;
+	return plural ?? nombre;
 }
 
 /** Lo que concede mientras está puesto (MAGU-2 de `specs/archivo/38-contenido-magico.md`): `While worn: water breathing.`. */

@@ -155,6 +155,10 @@ export const esquemaArma = z.strictObject({
 	modificadores: z.array(esquemaModificador).optional(),
 	/** Un arma a distancia (el arco, la honda): lo que dispara. Su `daño` es el de golpear con ella. */
 	disparo: esquemaDisparo.optional(),
+	/** Los turnos que cuesta cargarla, además del de cada disparo (la ballesta, 3: ARMA-3 de `specs/archivo/60-materiales-y-equipo.md`). */
+	recarga: z.number().int().positive().optional(),
+	/** Su puntería suma solo la mitad de lo que da su skill, hacia abajo (la ballesta: ARMA-3). */
+	mitadDeSkill: z.literal(true).optional(),
 	/** Lo que hace un golpe con ella además del daño (la daga sangra). */
 	alGolpear: esquemaAlGolpear.optional(),
 	/**
@@ -162,6 +166,15 @@ export const esquemaArma = z.strictObject({
 	 * vencen ni se guardan. Se validan al cargar: no perjudiciales, sin modificadores ni daño o curación periódicos.
 	 */
 	concede: z.array(z.string()).min(1).refine((ids) => new Set(ids).size === ids.length, { error: 'un efecto repetido' }).optional(),
+}).refine((arma) => arma.recarga === undefined || arma.disparo !== undefined, {
+	error: 'pide disparo: solo se carga un arma a distancia',
+	path: ['recarga'],
+});
+
+/** Una munición mejor que la común (ARMA-2 de `specs/archivo/60-materiales-y-equipo.md`): la flecha de punta de acero. */
+export const esquemaMunicion = z.strictObject({
+	/** Lo que suma al daño del disparo del arma. */
+	daño: z.number().int().positive(),
 });
 
 /** Un item que se arroja bien (la piedra, la daga, la lanza). Sin él, se arroja con `DAÑO_ARROJADO_POR_DEFECTO`. */
@@ -253,8 +266,8 @@ export const esquemaUso = z.strictObject({
 });
 
 /**
- * Un item que se lee y enseña recetas o hechizos (spec `specs/archivo/22-aprender-recetas.md`, APD-3, y `specs/archivo/35-aprender-hechizos.md`,
- * LEH-1): un libro, un patrón o un grimorio. Leerlo es la actividad `leer` (ver `entidades/lectura.ts`) y no lo gasta. Los ids
+ * Un item que se lee y enseña recetas, hechizos o una skill (spec `specs/archivo/22-aprender-recetas.md`, APD-3, `specs/archivo/35-aprender-hechizos.md`,
+ * LEH-1, y `specs/archivo/60-materiales-y-equipo.md`, LIBR-1): un libro, un patrón, un grimorio o un manual. Leerlo es la actividad `leer` (ver `entidades/lectura.ts`) y no lo gasta. Los ids
  * se validan al cargar.
  */
 export const esquemaLectura = z.strictObject({
@@ -266,12 +279,18 @@ export const esquemaLectura = z.strictObject({
 	hechizos: z.array(z.string()).min(1, { error: 'tiene que enseñar algo: al menos un hechizo' })
 		.refine((ids) => new Set(ids).size === ids.length, { error: 'un hechizo repetido' })
 		.optional(),
+	/** La skill que enseña (id de `skills.json`): los `puntos` de experiencia que da cada lectura, sin pasar de la del nivel `hasta`. */
+	skill: z.strictObject({
+		id: z.string(),
+		hasta: z.number().int().min(1).max(NIVEL_MAXIMO_DE_SKILL),
+		puntos: z.number().int().positive(),
+	}).optional(),
 	/** Segundos de juego que lleva leerlo, con `aprendizaje` 100. */
 	tiempo: z.number().positive(),
 	/** Solo dibujos: se entiende sin saber leer (un patrón). Sin el campo, pide el flag `LEE`. */
 	soloDibujos: z.literal(true).optional(),
-}).refine((lectura) => lectura.recetas !== undefined || lectura.hechizos !== undefined, {
-	error: 'no enseña nada: hace falta recetas o hechizos',
+}).refine((lectura) => lectura.recetas !== undefined || lectura.hechizos !== undefined || lectura.skill !== undefined, {
+	error: 'no enseña nada: hace falta recetas, hechizos o skill',
 });
 
 /**
@@ -714,6 +733,7 @@ export type DatosModificador = z.infer<typeof esquemaModificador>;
 export type DatosArma = z.infer<typeof esquemaArma>;
 export type DatosDisparo = z.infer<typeof esquemaDisparo>;
 export type DatosArrojadizo = z.infer<typeof esquemaArrojadizo>;
+export type DatosMunicion = z.infer<typeof esquemaMunicion>;
 export type DatosArmadura = z.infer<typeof esquemaArmadura>;
 export type DatosUso = z.infer<typeof esquemaUso>;
 export type DatosLectura = z.infer<typeof esquemaLectura>;

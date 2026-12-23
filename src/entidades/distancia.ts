@@ -43,15 +43,17 @@ export function armaADistancia(actor: Entidad): Item | undefined {
 	return arma?.armaComp?.disparo ? arma : undefined;
 }
 
-/** La pila del inventario que dispararía: la primera de un id de la munición del arma, en el orden de los datos. */
-export function municionPara(actor: Entidad): Item | null {
+/**
+ * La pila del inventario que dispararía (ARMA-2 de `specs/archivo/60-materiales-y-equipo.md`): de las de la munición del arma, la que más daño suma y, a
+ * igual daño, la primera en el orden de los datos. Contra un no muerto, antes que nada, la de plata; si no, la de plata es la última: se guarda.
+ */
+export function municionPara(actor: Entidad, objetivo?: Entidad | null): Item | null {
 	const municiones = armaADistancia(actor)?.armaComp.disparo.municion ?? [];
 	const items = actor.inventarioComp?.items ?? [];
-	for (const id of municiones) {
-		const pila = items.find((item) => item.idDefinicion === id);
-		if (pila) return pila;
-	}
-	return null;
+	const pilas = municiones.map((id) => items.find((item) => item.idDefinicion === id)).filter((pila) => pila);
+	const conPlata = objetivo?.flags.has('NO_MUERTO') ? Infinity : -Infinity;
+	const cuantoSirve = (pila: Item): number => (pila.flags.has('PLATA') ? conPlata : pila.municionComp?.daño ?? 0);
+	return pilas.reduce<Item | null>((mejor, pila) => (mejor && cuantoSirve(mejor) >= cuantoSirve(pila) ? mejor : pila), null);
 }
 
 /** El nombre de la munición del arma, en plural (`arrows`): el de la primera de su lista. */
@@ -119,9 +121,9 @@ function motivoDelObjetivo(actor: Entidad, tile: Tile, alcance: number, { propio
 	return undefined;
 }
 
-/** El ataque de disparar o de arrojar el item: para las cuentas de la interfaz (la chance, el daño). */
-export function ataqueParaApuntar(actor: Entidad, item?: Item): Ataque | null {
-	return item ? ataqueArrojando(item) : ataqueADistancia(actor);
+/** El ataque de disparar (al `objetivo`, si hay: elige la munición) o de arrojar el item: para las cuentas de la interfaz (la chance, el daño). */
+export function ataqueParaApuntar(actor: Entidad, item?: Item, objetivo?: Entidad | null): Ataque | null {
+	return item ? ataqueArrojando(item) : ataqueADistancia(actor, municionPara(actor, objetivo));
 }
 
 /**

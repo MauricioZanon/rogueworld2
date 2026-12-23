@@ -57,7 +57,13 @@ describe('Lo que enseña un maestro (MAE-1)', () => {
 		const lecciones = leccionesDe(herrero, jugador);
 
 		expect(lecciones.map((leccion) => (leccion.tipo === 'receta' ? [leccion.receta.id, leccion.precio] : leccion.tipo === 'skill' ? [leccion.skill.id, leccion.nivel, leccion.precio] : [leccion.hechizo.id, leccion.precio])))
-			.toEqual([['hammer', 20], ['axe', 30], ['pickaxe', 30], ['short_sword', 40], ['smithing', 1, 15]]);
+			.toEqual([
+				['hammer', 20], ['axe', 30], ['pickaxe', 30], ['short_sword', 40],
+				// Hasta el escalón II (LIBR-3 de `specs/archivo/60-materiales-y-equipo.md`).
+				['bronze_ingot', 20], ['bronze_helm', 30], ['iron_saw', 30], ['iron_mace', 40], ['iron_spear', 30], ['iron_arrows', 30], ['bolts', 30],
+				['throwing_axes', 30], ['kite_shield', 40], ['crossbow', 40], ['chain_coif', 40], ['chain_leggings', 50],
+				['smithing', 1, 15],
+			]);
 		expect(lecciones.every((leccion) => leccion.motivo === undefined)).toBe(true);
 	});
 

@@ -463,6 +463,11 @@ function skillsDeEquipoInvalidas(validos: DefinicionUbicada[], skills: Map<strin
 			});
 		}
 		if (definicion.tipo !== Tipo.ITEM) return;
+		// La que enseña un manual (LIBR-1 de `specs/archivo/60-materiales-y-equipo.md`), lo mismo.
+		const ensenada = definicion.lecturaComp?.skill?.id;
+		if (ensenada !== undefined && !skills.has(ensenada)) {
+			errores.push(`${ ruta }: ${ definicion.id }: lecturaComp.skill.id: no existe la skill: ${ ensenada }`);
+		}
 		const revisar = (campo: string, id: string | undefined, esperado: AplicaDeSkill): void => {
 			if (id === undefined) return;
 			const skill = skills.get(id);

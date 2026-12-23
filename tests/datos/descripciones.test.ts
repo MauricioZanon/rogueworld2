@@ -13,9 +13,15 @@ const ITEMS_CON_DESCRIPCION = [
 	'branch', 'stone', 'log', 'plant_fiber', 'chunk_of_iron_ore', 'iron_ingot', 'nail', 'hide', 'bone',
 	'mausoleum_key', 'iron_key',
 	'fletchers_handbook', 'herbal', 'leather_armor_pattern', 'tome_of_the_elements', 'book_of_the_mind', 'book_of_stone', 'black_grimoire', 'alchemists_notes',
+	// Los metales y los materiales de `specs/archivo/60-materiales-y-equipo.md`.
+	'chunk_of_copper_ore', 'chunk_of_tin_ore', 'chunk_of_silver_ore', 'chunk_of_mithril_ore', 'chunk_of_orichalcum_ore', 'chunk_of_adamantine_ore', 'copper_ingot', 'tin_ingot',
+	'bronze_ingot', 'silver_ingot', 'steel_ingot', 'mithril_ingot', 'orichalcum_ingot', 'adamantine_ingot', 'charcoal', 'plank', 'bolt_of_cloth', 'tanned_leather', 'sinew', 'antler',
 ];
 
 describe('las descripciones de los datos', () => {
+
+	/** Todo lo que se lee. */
+	const LIBROS = Definiciones.todas().filter((definicion) => definicion.lecturaComp).map(({ id }) => id);
 
 	test('los actores, los terrenos y las features | tienen descripción', () => {
 		const sinDescripcion = Definiciones.todas()
@@ -26,7 +32,7 @@ describe('las descripciones de los datos', () => {
 	});
 
 	test('los materiales, las llaves y los libros | tienen descripción', () => {
-		const sinDescripcion = ITEMS_CON_DESCRIPCION.filter((id) => !Definiciones.obtener(id).descripcion);
+		const sinDescripcion = [...ITEMS_CON_DESCRIPCION, ...LIBROS].filter((id) => !Definiciones.obtener(id).descripcion);
 
 		expect(sinDescripcion).toEqual([]);
 	});

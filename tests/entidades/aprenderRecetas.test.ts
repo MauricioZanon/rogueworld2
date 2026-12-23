@@ -36,6 +36,8 @@ const INICIALES = [
 	// El techo, los muros, las trancas y las trampas (spec `specs/archivo/56-refugio-y-base.md`).
 	'door_bar', 'plank_floor', 'roof', 'masonry_wall', 'snare', 'spiked_pit',
 	'straw_bed', 'wooden_chest', 'pantry', 'root_cellar', 'quern', 'workbench', 'furnace', 'fireplace', 'iron_ingot', 'anvil', 'nails',
+	// El carbón, el curtidero, las tablas y la aguja (spec `specs/archivo/60-materiales-y-equipo.md`).
+	'charcoal_kiln', 'tanning_rack', 'charcoal', 'planks', 'tanned_leather', 'bone_needle',
 ];
 
 function tile(x: number, y: number): Tile {
@@ -136,7 +138,7 @@ describe('practicar enseña (CON-3)', () => {
 	test('subir dos niveles de una vez | enseña las de los dos', () => {
 		Skills.practicar(jugador, 'woodworking', experienciaParaNivel(2));
 
-		expect(aprendidas[0].recetas.map(({ id }) => id)).toEqual(['short_bow', 'arrows', 'smoking_rack', 'drying_rack', 'wooden_cart', 'wooden_shield']);
+		expect(aprendidas[0].recetas.map(({ id }) => id)).toEqual(['short_bow', 'arrows', 'smoking_rack', 'drying_rack', 'wooden_cart', 'wooden_shield', 'loom']);
 	});
 
 	test('una receta que ya conocía leyendo | no se vuelve a avisar al subir', () => {

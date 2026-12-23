@@ -46,7 +46,7 @@ export function contenidoNatural (posicion: PosicionLocal): ContenidoNatural {
 	const { x, y, z } = obtenerGlobal(posicion);
 	const azar = RNG.getAleatorioDePosicion(x, y, z, CANAL_DE_RECURSOS);
 	const { terreno, feature, item } = posicion.cz > 0
-		? recursoDelSubsuelo(terrenoSubterraneo(RNG.getNoise(x, y, z)), azar)
+		? recursoDelSubsuelo(terrenoSubterraneo(RNG.getNoise(x, y, z)), azar, posicion.cz)
 		: delBioma(biomaDelTileEn(x, y), x, y, azar);
 	return {
 		terreno: EntidadFactory.obtenerDefinicion(terreno),
@@ -110,16 +110,17 @@ function delBioma (bioma: DatosBioma, x: number, y: number, azar: number): Recur
 
 /**
  * Los recursos del subsuelo (RECG-2 de `specs/archivo/17-herramientas-y-recoleccion.md`), según su terreno y un número de 0 a 1
- * propio del tile (`azar`): son vetas de hierro el 5 % de la pared de piedra (que es poca) y el 0,5 % de la de tierra. Los
+ * propio del tile (`azar`): son vetas de hierro el 5 % de la pared de piedra (que es poca) y el 0,5 % de la de tierra, y desde el
+ * segundo subsuelo (`desde`), un 1,5 % y un 0,15 % de plata (MTL-1 de `specs/archivo/60-materiales-y-equipo.md`). Los
  * de la superficie son de cada bioma (`biomas.json`).
  */
-const RECURSOS_DEL_SUBSUELO: Partial<Record<IdEntidad, { hasta: number; terreno: IdEntidad }[]>> = {
-	stone_wall: [{ hasta: 0.05, terreno: 'iron_vein' }],
-	dirt_wall: [{ hasta: 0.005, terreno: 'iron_vein' }],
+const RECURSOS_DEL_SUBSUELO: Partial<Record<IdEntidad, { hasta: number; terreno: IdEntidad; desde?: number }[]>> = {
+	stone_wall: [{ hasta: 0.05, terreno: 'iron_vein' }, { hasta: 0.065, terreno: 'silver_vein', desde: 2 }],
+	dirt_wall: [{ hasta: 0.005, terreno: 'iron_vein' }, { hasta: 0.0065, terreno: 'silver_vein', desde: 2 }],
 };
 
-function recursoDelSubsuelo (terreno: IdEntidad, azar: number): Recurso {
-	const recurso = RECURSOS_DEL_SUBSUELO[terreno]?.find(({ hasta }) => azar < hasta);
+function recursoDelSubsuelo (terreno: IdEntidad, azar: number, nivel: number): Recurso {
+	const recurso = RECURSOS_DEL_SUBSUELO[terreno]?.filter(({ desde = 1 }) => nivel >= desde).find(({ hasta }) => azar < hasta);
 	return { terreno: recurso?.terreno ?? terreno, feature: null, item: null };
 }
 

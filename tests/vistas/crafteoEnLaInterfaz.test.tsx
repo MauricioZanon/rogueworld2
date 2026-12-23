@@ -213,13 +213,15 @@ describe('la pantalla (CRI-2)', () => {
 		expect(screen.getByText(GRUPO_FALTA)).toBeTruthy();
 	});
 
-	test('escribir axe | deja solo las hachas y el pico; Backspace borra', () => {
+	test('escribir axe | deja solo las hachas y los picos; Backspace borra', () => {
 		renderizar();
 		teclear('m');
 
 		['a', 'x', 'e'].forEach(teclear);
 
-		expect(opcionesVisibles()).toEqual(['Stone axe', 'Axe', 'Pickaxe']);
+		expect(opcionesVisibles()).toEqual([
+			'Stone axe', 'Axe', 'Pickaxe', 'Bronze axe', 'Bronze pickaxe', 'Steel pickaxe', 'Felling axe', 'Battle axe', 'Adamantine axe', '3 throwing axes',
+		]);
 		teclear('Backspace');
 		teclear('Backspace');
 		teclear('Backspace');
@@ -243,7 +245,10 @@ describe('la pantalla (CRI-2)', () => {
 		teclear('Tab');
 
 		expect(screen.getByRole('tab', { selected: true }).textContent).toBe('Tools');
-		expect(opcionesVisibles()).toEqual(['Stone knife', 'Stone axe', 'Stone hammer', 'Hammer', 'Cooking pot', 'Axe', 'Pickaxe']);
+		expect(opcionesVisibles()).toEqual([
+			'Stone knife', 'Stone axe', 'Stone hammer', 'Hammer', 'Cooking pot', 'Axe', 'Pickaxe', 'Bone needle', 'Skinning knife', 'Bronze axe', 'Bronze pickaxe',
+			'Iron saw', 'Steel needle', 'Steel saw', 'Butcher\'s cleaver', 'Smithing hammer', 'Steel pickaxe', 'Felling axe',
+		]);
 		fireEvent.click(screen.getByRole('tab', { name: 'Food' }));
 		expect(opcionesVisibles()).toEqual([
 			'Piece of roasted meat', 'Piece of roasted fish', 'Roasted turnip', 'Flask of water', 'Flour', 'Porridge', 'Bread', 'Onion soup', '3 bowls of stew', 'Piece of smoked meat',

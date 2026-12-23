@@ -138,10 +138,10 @@ describe('el cadáver como recurso (CAD-2)', () => {
 
 describe('carnear (CAD-3)', () => {
 
-	test('sin nada que corte | no se puede, y el motivo nombra un ejemplo', () => {
+	test('sin nada que carnee | no se puede, y el motivo nombra un ejemplo', () => {
 		const elTile = cadaverEn('deer', 11, 10);
 
-		expect(motivoParaNoRecolectar(jugador, elTile)).toBe('You need something to cut with, like a rusty dagger.');
+		expect(motivoParaNoRecolectar(jugador, elTile)).toBe('You need something to butcher with, like a rusty dagger.');
 	});
 
 	test('con una daga | dura lo que dicen los datos', () => {

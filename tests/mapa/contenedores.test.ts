@@ -1,5 +1,5 @@
 import { contenedorDe } from '../../src/entidades/contenedores';
-import { motivoParaNoCraftear } from '../../src/entidades/crafteo/crafteo';
+import { completarCrafteo, motivoParaNoCraftear } from '../../src/entidades/crafteo/crafteo';
 import { RegistroDeRecetas } from '../../src/entidades/crafteo/RegistroDeRecetas';
 import EntidadFactory from '../../src/entidades/EntidadFactory';
 import { agregarAlInventario } from '../../src/entidades/inventario';
@@ -111,7 +111,7 @@ describe('la cueva y la cripta (CTX-5, CTX-6)', () => {
 
 describe('el claro inicial (CTX-7)', () => {
 
-	test('el cofre del claro | tiene fibra para la bolsa, que se hace con el hacha del suelo', () => {
+	test('el cofre del claro | tiene fibra para la bolsa, que se hace con una aguja de hueso, y el hacha del suelo sirve para hacerla', () => {
 		reiniciar('claro');
 		const jugador = EntidadFactory.crearEntidad('player');
 		crearMundoInicial(jugador);
@@ -125,6 +125,12 @@ describe('el claro inicial (CTX-7)', () => {
 		cofre.quitarItem(cofre.items[0]);
 		agregarAlInventario(jugador, EntidadFactory.crearItem('plant_fiber' as never, 8));
 		agregarAlInventario(jugador, hacha);
+
+		// La aguja (CUAL-2 de `specs/archivo/60-materiales-y-equipo.md`): un hueso y algo que corte.
+		agregarAlInventario(jugador, EntidadFactory.crearItem('bone' as never));
+		const aguja = RegistroDeRecetas.obtener('bone_needle');
+		expect(motivoParaNoCraftear(jugador, aguja)).toBeUndefined();
+		completarCrafteo(jugador, aguja);
 
 		expect(motivoParaNoCraftear(jugador, RegistroDeRecetas.obtener('fiber_sack'))).toBeUndefined();
 	});
