@@ -1,0 +1,308 @@
+{
+	"$schema": "https://json-schema.org/draft/2020-12/schema",
+	"type": "array",
+	"items": {
+		"oneOf": [
+			{
+				"type": "object",
+				"properties": {
+					"id": {
+						"type": "string",
+						"pattern": "^[a-z][a-z0-9_]*$"
+					},
+					"nombre": {
+						"type": "string",
+						"pattern": "\\S"
+					},
+					"descripcion": {
+						"type": "string",
+						"pattern": "\\S"
+					},
+					"plazo": {
+						"type": "number",
+						"exclusiveMinimum": 0
+					},
+					"recompensa": {
+						"type": "object",
+						"properties": {
+							"monedas": {
+								"type": "number",
+								"exclusiveMinimum": 0
+							},
+							"reputacion": {
+								"type": "integer",
+								"minimum": 1,
+								"maximum": 9007199254740991
+							},
+							"botin": {
+								"type": "string",
+								"pattern": "^[a-z][a-z0-9_]*$"
+							}
+						},
+						"required": [
+							"monedas",
+							"reputacion"
+						],
+						"additionalProperties": false
+					},
+					"tipo": {
+						"type": "string",
+						"const": "traer"
+					},
+					"items": {
+						"minItems": 1,
+						"type": "array",
+						"items": {
+							"type": "object",
+							"properties": {
+								"id": {
+									"type": "string",
+									"pattern": "^[a-z][a-z0-9_]*$"
+								},
+								"cantidad": {
+									"anyOf": [
+										{
+											"type": "integer",
+											"minimum": 1,
+											"maximum": 9007199254740991
+										},
+										{
+											"type": "object",
+											"properties": {
+												"min": {
+													"type": "integer",
+													"minimum": 1,
+													"maximum": 9007199254740991
+												},
+												"max": {
+													"type": "integer",
+													"minimum": 1,
+													"maximum": 9007199254740991
+												}
+											},
+											"required": [
+												"min",
+												"max"
+											],
+											"additionalProperties": false
+										}
+									]
+								},
+								"porNivel": {
+									"type": "number",
+									"minimum": 0
+								}
+							},
+							"required": [
+								"id",
+								"cantidad"
+							],
+							"additionalProperties": false
+						}
+					}
+				},
+				"required": [
+					"id",
+					"nombre",
+					"descripcion",
+					"plazo",
+					"recompensa",
+					"tipo",
+					"items"
+				],
+				"additionalProperties": false
+			},
+			{
+				"type": "object",
+				"properties": {
+					"id": {
+						"type": "string",
+						"pattern": "^[a-z][a-z0-9_]*$"
+					},
+					"nombre": {
+						"type": "string",
+						"pattern": "\\S"
+					},
+					"descripcion": {
+						"type": "string",
+						"pattern": "\\S"
+					},
+					"plazo": {
+						"type": "number",
+						"exclusiveMinimum": 0
+					},
+					"recompensa": {
+						"type": "object",
+						"properties": {
+							"monedas": {
+								"type": "number",
+								"exclusiveMinimum": 0
+							},
+							"reputacion": {
+								"type": "integer",
+								"minimum": 1,
+								"maximum": 9007199254740991
+							},
+							"botin": {
+								"type": "string",
+								"pattern": "^[a-z][a-z0-9_]*$"
+							}
+						},
+						"required": [
+							"monedas",
+							"reputacion"
+						],
+						"additionalProperties": false
+					},
+					"tipo": {
+						"type": "string",
+						"const": "cazar"
+					},
+					"faccionObjetivo": {
+						"type": "string",
+						"pattern": "^[a-z][a-z0-9_]*$"
+					},
+					"distancia": {
+						"type": "integer",
+						"minimum": 1,
+						"maximum": 9007199254740991
+					}
+				},
+				"required": [
+					"id",
+					"nombre",
+					"descripcion",
+					"plazo",
+					"recompensa",
+					"tipo",
+					"faccionObjetivo"
+				],
+				"additionalProperties": false
+			},
+			{
+				"type": "object",
+				"properties": {
+					"id": {
+						"type": "string",
+						"pattern": "^[a-z][a-z0-9_]*$"
+					},
+					"nombre": {
+						"type": "string",
+						"pattern": "\\S"
+					},
+					"descripcion": {
+						"type": "string",
+						"pattern": "\\S"
+					},
+					"plazo": {
+						"type": "number",
+						"exclusiveMinimum": 0
+					},
+					"recompensa": {
+						"type": "object",
+						"properties": {
+							"monedas": {
+								"type": "number",
+								"exclusiveMinimum": 0
+							},
+							"reputacion": {
+								"type": "integer",
+								"minimum": 1,
+								"maximum": 9007199254740991
+							},
+							"botin": {
+								"type": "string",
+								"pattern": "^[a-z][a-z0-9_]*$"
+							}
+						},
+						"required": [
+							"monedas",
+							"reputacion"
+						],
+						"additionalProperties": false
+					},
+					"tipo": {
+						"type": "string",
+						"const": "despejar"
+					},
+					"distancia": {
+						"type": "integer",
+						"minimum": 1,
+						"maximum": 9007199254740991
+					}
+				},
+				"required": [
+					"id",
+					"nombre",
+					"descripcion",
+					"plazo",
+					"recompensa",
+					"tipo"
+				],
+				"additionalProperties": false
+			},
+			{
+				"type": "object",
+				"properties": {
+					"id": {
+						"type": "string",
+						"pattern": "^[a-z][a-z0-9_]*$"
+					},
+					"nombre": {
+						"type": "string",
+						"pattern": "\\S"
+					},
+					"descripcion": {
+						"type": "string",
+						"pattern": "\\S"
+					},
+					"plazo": {
+						"type": "number",
+						"exclusiveMinimum": 0
+					},
+					"recompensa": {
+						"type": "object",
+						"properties": {
+							"monedas": {
+								"type": "number",
+								"exclusiveMinimum": 0
+							},
+							"reputacion": {
+								"type": "integer",
+								"minimum": 1,
+								"maximum": 9007199254740991
+							},
+							"botin": {
+								"type": "string",
+								"pattern": "^[a-z][a-z0-9_]*$"
+							}
+						},
+						"required": [
+							"monedas",
+							"reputacion"
+						],
+						"additionalProperties": false
+					},
+					"tipo": {
+						"type": "string",
+						"const": "llevar"
+					},
+					"distancia": {
+						"type": "integer",
+						"minimum": 1,
+						"maximum": 9007199254740991
+					}
+				},
+				"required": [
+					"id",
+					"nombre",
+					"descripcion",
+					"plazo",
+					"recompensa",
+					"tipo"
+				],
+				"additionalProperties": false
+			}
+		]
+	}
+}

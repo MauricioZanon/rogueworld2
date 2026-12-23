@@ -89,6 +89,8 @@ export const COMANDOS: Readonly<Record<IdComando, Comando>> = {
 	mapa: { id: 'mapa', nombre: 'Map', grupo: 'Interface', ejecutar: () => abrirVentana({ tipo: 'mapa' }) },
 	// La enciclopedia (ENCV-3 de `specs/archivo/25-ayuda-en-el-juego.md`): también con la partida terminada (solo muestra).
 	enciclopedia: { id: 'enciclopedia', nombre: 'Encyclopedia', grupo: 'Interface', ejecutar: () => abrirEnciclopedia() },
+	// Los encargos activos (ENI-2 de `specs/archivo/59-encargos.md`): también con la partida terminada (abandonar, no).
+	encargos: { id: 'encargos', nombre: 'Jobs', grupo: 'Interface', ejecutar: () => abrirVentana({ tipo: 'encargos' }) },
 	mirar: { id: 'mirar', nombre: 'Look', grupo: 'Interface', ejecutar: mirarDesdeElJugador },
 	acciones: { id: 'acciones', nombre: 'Actions', grupo: 'Interface', ejecutar: () => abrirVentana({ tipo: 'acciones' }) },
 	ayuda: { id: 'ayuda', nombre: 'Help', grupo: 'Interface', ejecutar: () => abrirVentana({ tipo: 'ayuda' }) },

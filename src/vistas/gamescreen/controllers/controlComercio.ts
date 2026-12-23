@@ -76,13 +76,13 @@ export function vistaDeComercio(jugador: Entidad, mercader: Entidad): VistaComer
 		titulo: nombreConOficio(mercader),
 		jugador: {
 			monedas: monedasDe(jugador),
-			items: propios.map(({ item, indice }) => itemEnVenta(item, indice, precioDeCompra(mercader, item, 1),
+			items: propios.map(({ item, indice }) => itemEnVenta(item, indice, precioDeCompra(mercader, item, 1, jugador),
 				(cantidad) => motivoParaNoVender(jugador, mercader, item, cantidad))),
 		},
 		mercader: {
 			nombre: nombreDe(mercader),
 			monedas: monedasDe(mercader),
-			items: mercanciasDe(mercader).map((item, indice) => itemEnVenta(item, indice, precioDeVenta(mercader, item, 1),
+			items: mercanciasDe(mercader).map((item, indice) => itemEnVenta(item, indice, precioDeVenta(mercader, item, 1, jugador),
 				(cantidad) => motivoParaNoComprar(jugador, mercader, item, cantidad))),
 		},
 	};
@@ -107,6 +107,18 @@ function itemEnVenta(item: Item, indice: number, precioUnitario: number, motivoP
 		...(motivo ? { motivo } : {}),
 		descripcion: describirItem(item),
 	};
+}
+
+/**
+ * Lo que se paga por esa cantidad del item en esa posición de la columna: con el descuento por reputación, que es sobre el total (ENP-2 de
+ * `specs/archivo/59-encargos.md`), no es el precio de una unidad por la cantidad.
+ */
+export function precioDeLaOperacion(columna: 'jugador' | 'mercader', indice: number, cantidad: number): number {
+	const mercader = mercaderAbierto();
+	const { player } = useStore.getState();
+	const item = mercader && (columna === 'mercader' ? mercanciasDe(mercader)[indice] : player.inventarioComp?.items[indice]);
+	if (!item) return 0;
+	return columna === 'mercader' ? precioDeVenta(mercader, item, cantidad, player) : precioDeCompra(mercader, item, cantidad, player);
 }
 
 /**

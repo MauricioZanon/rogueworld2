@@ -33,6 +33,7 @@ Tests: `tests/amenaza/`.
 
 - `general` es la de los cofres de casi todas las locaciones. El peso de cada tabla que nombra es la cantidad de items que esa tabla tiene en ese nivel, así todos salen con la misma chance: al agregar un item a una de ellas, revisar su peso en `general` (y `tests/datos/encuentrosYBotin.test.ts`, que compara con las frecuencias de antes de las tablas).
 - `weapons`, `armor`, `books` y `magic` tienen entradas solo de los primeros niveles, en los que `general` no las nombra: están para que la tabla sirva sola en cualquier nivel.
+- `reward` es lo que da una aldea por despejar una locación (ver Encargos).
 - `coins` da 5 por nivel. `farm_tools`, `dungeon_floor` y `grimoires` son las de la granja, los pisos del dungeon y la cámara de la torre. `food` y `materials` todavía no las usa ninguna locación.
 - Un actor con `botin: { tabla, cuantos }` lo lleva, además de su `inventarioComp.inicial`, cuando lo crea la fábrica de una locación, con el nivel de ella (`habitantes.ts`: `darBotin`, `crearHabitante`). Todavía no lo tiene ninguno.
 

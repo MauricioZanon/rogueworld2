@@ -892,5 +892,82 @@
 				}
 			}
 		]
+	},
+	{
+		"id": "reward",
+		"entradas": [
+			{
+				"tabla": "medicine",
+				"peso": 2,
+				"niveles": {
+					"max": 2
+				}
+			},
+			{
+				"id": "short_sword",
+				"peso": 2,
+				"niveles": {
+					"max": 2
+				}
+			},
+			{
+				"id": "leather_armor",
+				"peso": 2,
+				"niveles": {
+					"max": 2
+				}
+			},
+			{
+				"id": "lantern",
+				"peso": 1,
+				"niveles": {
+					"max": 2
+				}
+			},
+			{
+				"tabla": "weapons",
+				"peso": 2,
+				"niveles": {
+					"min": 3
+				}
+			},
+			{
+				"tabla": "armor",
+				"peso": 2,
+				"niveles": {
+					"min": 3
+				}
+			},
+			{
+				"tabla": "scrolls",
+				"peso": 2,
+				"niveles": {
+					"min": 2,
+					"max": 4
+				}
+			},
+			{
+				"tabla": "magic",
+				"peso": 2,
+				"niveles": {
+					"min": 3,
+					"max": 4
+				}
+			},
+			{
+				"tabla": "magic",
+				"peso": 5,
+				"niveles": {
+					"min": 5
+				}
+			},
+			{
+				"tabla": "grimoires",
+				"peso": 1,
+				"niveles": {
+					"min": 4
+				}
+			}
+		]
 	}
 ]

@@ -13,7 +13,7 @@ import type Item from '../Item';
 
 export function comprar(actor: Entidad, mercader: Entidad, item: Item, cantidad = item.cantidad): boolean {
 	if (motivoParaNoComprar(actor, mercader, item, cantidad)) return false;
-	const precio = precioDeVenta(mercader, item, cantidad);
+	const precio = precioDeVenta(mercader, item, cantidad, actor);
 	pagar(actor, mercader, precio);
 	const comprado = quitarDelInventario(mercader, item, cantidad);
 	// Ya no es algo que el mercader compró (RNM-1 de `specs/archivo/53-renovacion-del-mundo.md`): se junta con lo del jugador.
@@ -25,7 +25,7 @@ export function comprar(actor: Entidad, mercader: Entidad, item: Item, cantidad 
 
 export function vender(actor: Entidad, mercader: Entidad, item: Item, cantidad = item.cantidad): boolean {
 	if (motivoParaNoVender(actor, mercader, item, cantidad)) return false;
-	const precio = precioDeCompra(mercader, item, cantidad);
+	const precio = precioDeCompra(mercader, item, cantidad, actor);
 	pagar(mercader, actor, precio);
 	const vendido = quitarDelInventario(actor, item, cantidad);
 	// Lo descarta al reponer, pasados `DIAS_PARA_DESCARTAR` (RNM-1 de `specs/archivo/53-renovacion-del-mundo.md`).

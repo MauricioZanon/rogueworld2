@@ -1,6 +1,7 @@
 import type Tile from '../../mapa/Tile';
 import type Entidad from '../Entidad';
 import type Item from '../Item';
+import type { Encargo, EncargoActivo } from '../encargos/tipos';
 import type { ComoLanzar } from '../magia/hechizos';
 import Abrir from './Abrir';
 import Accionar from './Accionar';
@@ -18,6 +19,7 @@ import Destrabar from './Destrabar';
 import Desequipar from './Desequipar';
 import Disparar from './Disparar';
 import Encender from './Encender';
+import { aceptarEncargo, cobrarEncargo } from './Encargos';
 import { aprenderHechizo, aprenderReceta, tomarLeccion } from './Ensenar';
 import Equipar from './Equipar';
 import Esperar from './Esperar';
@@ -43,6 +45,7 @@ import Usar from './Usar';
  * llega a la IA y de vuelta a este archivo, y en ese ciclo la referencia directa podría quedar `undefined`.
  */
 export default {
+	aceptarEncargo: (actor: Entidad, aldeano: Entidad, encargo: Encargo): boolean => aceptarEncargo(actor, aldeano, encargo),
 	abrir: Abrir,
 	abrirConLlave: (actor: Entidad, tile: Tile): boolean => abrirConLlave(actor, tile),
 	accionar: (actor: Entidad, tile: Tile): boolean => Accionar(actor, tile),
@@ -55,6 +58,7 @@ export default {
 	avanzar: Avanzar,
 	bump: Bump,
 	cerrar: Cerrar,
+	cobrarEncargo: (actor: Entidad, aldeano: Entidad, encargo: EncargoActivo): boolean => cobrarEncargo(actor, aldeano, encargo),
 	comprar: (actor: Entidad, mercader: Entidad, item: Item, cantidad?: number): boolean => comprar(actor, mercader, item, cantidad),
 	comprarMontura: (actor: Entidad, mercader: Entidad, id: string): boolean => comprarMontura(actor, mercader, id),
 	cerrarConLlave: (actor: Entidad, tile: Tile): boolean => cerrarConLlave(actor, tile),

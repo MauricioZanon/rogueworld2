@@ -15,6 +15,7 @@ import type { Atributo, Modificador } from './stats/tipos';
 import type { EfectoActivo } from './efectos/Efectos';
 import type { Actividad } from './actividades/Actividades';
 import type { RegionPos } from '../mapa/locaciones/regiones';
+import type { EncargoActivo, EncargosTomados } from './encargos/tipos';
 import type { NotaDelMapa } from './mapaDelMundo/notas';
 import type { Enciclopedia } from './enciclopedia/conocimiento';
 
@@ -159,6 +160,10 @@ export default class Entidad {
 	public rumores?: RegionPos[];
 	/** Un actor: las regiones de las locaciones de las que sabe la variante. Estado de la instancia (ver `mapaDelMundo/variantes.ts`). */
 	public variantesConocidas?: RegionPos[];
+	/** Un actor: los encargos que tomó y no cobró ni falló. Estado de la instancia (ENR-1 de `specs/archivo/59-encargos.md`; ver `encargos/encargos.ts`). */
+	public encargos?: EncargoActivo[];
+	/** Un actor: los encargos que ya tomó de cada aldea en la última semana. Estado de la instancia (ENR-1). */
+	public encargosTomados?: EncargosTomados;
 	/** Un actor: sus notas en el mapa del mundo. Estado de la instancia (MAPN-1 de `specs/archivo/33-mapa-del-mundo.md`). */
 	public notas?: NotaDelMapa[];
 	/** Un actor: los chunks de la superficie que descubrió en el mapa del mundo, por clave. Estado de la instancia (ver `mapaDelMundo/descubiertos.ts`). */
@@ -182,6 +187,8 @@ export default class Entidad {
 	public arrastrando?: PosicionLocal;
 	/** Un animal de la fauna: la clave del chunk que lo pobló, su zona de cría (RNF-1 de `specs/archivo/53-renovacion-del-mundo.md`). */
 	public origen?: string;
+	/** Un enemigo que puso la fábrica de una locación: la región de ella (ENG-3 de `specs/archivo/59-encargos.md`). Estado de la instancia. */
+	public locacion?: RegionPos;
 	/** Un mercader: cuándo repuso su mercadería por última vez, en ms de juego (RNM-1 de la misma spec). */
 	public repuestoEn?: number;
 	/** Un mercader: lo que vuelve a tener al reponer (RNM-1): los ids y cantidades de sus datos, con las monedas de su nivel. */

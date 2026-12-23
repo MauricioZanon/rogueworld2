@@ -4,6 +4,7 @@ import { esquemaCuerpo } from './cuerpos';
 import { esquemaLocacion } from './locaciones';
 import { esquemaActor, esquemaFeature, esquemaItem, esquemaTerreno } from './definiciones';
 import { esquemaEfecto } from './efectos';
+import { esquemaEncargo } from './encargos';
 import { esquemaEncuentro } from './encuentros';
 import { esquemaFaccion } from './facciones';
 import { esquemaHabitacion } from './habitaciones';
@@ -61,6 +62,8 @@ const ARCHIVOS = {
 	encuentros: z.array(esquemaEncuentro),
 	// Ni las tablas de botín.
 	botin: z.array(esquemaTablaDeBotin),
+	// Ni los encargos.
+	encargos: z.array(esquemaEncargo),
 };
 
 export function generarEsquemasJson(): Record<string, object> {

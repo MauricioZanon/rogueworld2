@@ -3,11 +3,13 @@ import Actor from '../../src/entidades/Actor';
 import {
 	mercanciasDe, monedasDe, motivoParaNoComerciar, motivoParaNoComprar, motivoParaNoVender, precioDeCompra, precioDeVenta, valorDe
 } from '../../src/entidades/comercio';
+import Definiciones from '../../src/entidades/Definiciones';
 import EntidadFactory from '../../src/entidades/EntidadFactory';
 import { agregarAlInventario } from '../../src/entidades/inventario';
 import Item from '../../src/entidades/Item';
-import { cambiarReputacion } from '../../src/entidades/reputacion';
+import { cambiarReputacion, reputacionCon } from '../../src/entidades/reputacion';
 import { deserializar, serializar } from '../../src/entidades/serializacion';
+import { Tipo } from '../../src/entidades/Tipos';
 import Mapa from '../../src/mapa/Mapa';
 import { EventManager } from '../../src/utils/event-manager/eventManager';
 import { Eventos } from '../../src/utils/eventos/Eventos';
@@ -82,6 +84,42 @@ describe('Precios (COMR-1)', () => {
 		expect(monedasDe(jugador)).toBe(7);
 		expect(monedasDe(mercader)).toBe(100);
 		expect(mercanciasDe(mercader).some((item) => item.id === 'coin')).toBe(false);
+	});
+
+});
+
+describe('El precio por la reputación (ENP-2 de `specs/archivo/59-encargos.md`)', () => {
+
+	test('con 50 con los aldeanos | cobra un 10 % menos y paga un 10 % más; con 49, lo de siempre', () => {
+		const pan = EntidadFactory.crearItem('bread');
+		const flechas = EntidadFactory.crearItem('arrow', 10);
+		cambiarReputacion(jugador, 'villagers', 49 - reputacionCon(jugador, 'villagers'));
+		expect(precioDeVenta(mercader, pan, 1, jugador)).toBe(5);
+
+		cambiarReputacion(jugador, 'villagers', 1);
+		expect(precioDeVenta(mercader, pan, 1, jugador)).toBe(4);
+		expect(precioDeVenta(mercader, flechas, 10, jugador)).toBe(18);
+		expect(precioDeCompra(mercader, flechas, 10, jugador)).toBe(11);
+		expect(precioDeVenta(mercader, flechas)).toBe(20);
+	});
+
+	test('comprar para revender | nunca conviene', () => {
+		cambiarReputacion(jugador, 'villagers', 100);
+
+		Definiciones.todas().filter(({ tipo, valor }) => tipo === Tipo.ITEM && valor).forEach(({ id, apilable }) => {
+			const item = EntidadFactory.crearItem(id as IdEntidad, apilable ? 30 : 1);
+			for (const cantidad of apilable ? [1, 7, 30] : [1]) {
+				expect(precioDeCompra(mercader, item, cantidad, jugador)).toBeLessThanOrEqual(precioDeVenta(mercader, item, cantidad, jugador));
+			}
+		});
+	});
+
+	test('comprar | cobra el precio con el descuento', () => {
+		cambiarReputacion(jugador, 'villagers', 100);
+		darAlJugador('coin', 20);
+
+		expect(Acciones.comprar(jugador, mercader, delMercader('arrow'), 10)).toBe(true);
+		expect(monedasDe(jugador)).toBe(2);
 	});
 
 });

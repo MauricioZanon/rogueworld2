@@ -9,10 +9,13 @@ import type { ComoSeRevela } from '../../entidades/AI-states/emboscada';
 import type { DefinicionDeActividad } from '../../entidades/actividades/Actividades';
 import type { TipoDeAtaque } from '../../entidades/combate';
 import type { MotivoParaNoCorrer } from '../../entidades/correr';
+import type { MotivoDelFallo } from '../../entidades/encargos/fallar';
+import type { EncargoActivo } from '../../entidades/encargos/tipos';
 import Entidad from '../../entidades/Entidad';
 import type Item from '../../entidades/Item';
 import type { Ranura } from '../../entidades/ranuras';
 import type { MetodoDeForzar } from '../../entidades/acciones/Cerraduras';
+import type { Locacion } from '../../mapa/locaciones/locaciones';
 import type { IdTiempo } from '../../mapa/meteorologia/meteorologia';
 import type { PosicionLocal } from '../../mapa/Posicion';
 import Tile from '../../mapa/Tile';
@@ -233,6 +236,17 @@ export type EventosDeJuego = {
 	 * con la actitud que corresponde a cada valor.
 	 */
 	reputacion: { actor: Entidad; faccion: string; antes: number; despues: number; actitudAntes: Actitud; actitudDespues: Actitud };
+	/**
+	 * El actor tomó un encargo de la aldea del aldeano (ENR-2 de `specs/archivo/59-encargos.md`): `destino` es la aldea a la que hay que llevar algo, si no la
+	 * conocía y quedó anotada en su mapa.
+	 */
+	encargoAceptado: { actor: Entidad; aldeano: Entidad; encargo: EncargoActivo; destino?: Locacion };
+	/** Murió el último de los que pedía un encargo de cazar o despejar del actor (ENX-1): falta cobrarlo. */
+	encargoHecho: { actor: Entidad; encargo: EncargoActivo };
+	/** El actor cobró un encargo (ENX-2): las monedas y los items de la recompensa, y cuáles no le entraron. Después, `reputacion`. */
+	encargoCobrado: { actor: Entidad; aldeano: Entidad; encargo: EncargoActivo; monedas: number; items: Item[]; enElSuelo: Item[] };
+	/** Un encargo del actor falló (ENX-3): por el plazo o porque lo abandonó. Después, `reputacion`. */
+	encargoFallado: { actor: Entidad; encargo: EncargoActivo; motivo: MotivoDelFallo };
 	/**
 	 * El actor dejó de seguir su camino porque apareció un enemigo a la vista (`enemigo`, el nuevo más cercano), porque
 	 * recibió daño (sin `enemigo`) o porque el próximo paso quema (`fuego`). No se emite cuando el camino se descarta

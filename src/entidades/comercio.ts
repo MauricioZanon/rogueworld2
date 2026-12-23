@@ -1,9 +1,11 @@
 import { distanciaEntre } from '../mapa/Posicion';
 import { duermeElNPC } from './AI-states/rutina';
+import { debeEntregar } from './encargos/paquete';
 import type Entidad from './Entidad';
 import { sonEnemigos } from './Facciones';
 import { agregarAlInventario, cantidadQuePuedeCargar, quitarDelInventario } from './inventario';
 import type Item from './Item';
+import { reputacionCon } from './reputacion';
 
 /**
  * El comercio (spec `specs/archivo/32-aldeas-npc-y-comercio.md`, punto 4): lo que vale cada item, lo que cobra y paga un mercader y por qué
@@ -12,6 +14,10 @@ import type Item from './Item';
  */
 
 export const ID_MONEDA = 'coin';
+/** Con esta reputación o más con la facción del mercader, cobra menos y paga más (ENP-2 de `specs/archivo/59-encargos.md`). */
+export const REPUTACION_PARA_EL_DESCUENTO = 50;
+/** Cuánto menos cobra y cuánto más paga, en %. */
+export const DESCUENTO_POR_REPUTACION = 10;
 
 export function esMoneda(item: Item): boolean {
 	return item.id === ID_MONEDA;
@@ -32,16 +38,30 @@ export function mercanciasDe(mercader: Entidad): Item[] {
 	return (mercader.inventarioComp?.items ?? []).filter((item) => !esMoneda(item));
 }
 
-/** Lo que paga el jugador por esa cantidad del item (COMR-1): el valor por `venta`, hacia arriba, por unidad. */
-export function precioDeVenta(mercader: Entidad, item: Item, cantidad = item.cantidad): number {
-	return Math.ceil(valorDe(item) * (mercader.comercio?.venta ?? 1)) * cantidad;
+/** Si el mercader le hace mejor precio al cliente (ENP-2 de `specs/archivo/59-encargos.md`): por su reputación con la facción del mercader. */
+export function tieneDescuento(mercader: Entidad, cliente: Entidad | undefined): boolean {
+	return !!cliente && mercader.faccion !== undefined && reputacionCon(cliente, mercader.faccion) >= REPUTACION_PARA_EL_DESCUENTO;
 }
 
-/** Lo que paga el mercader por esa cantidad del item (COMR-1): el valor por `compra`, hacia abajo y al menos 1, por unidad. */
-export function precioDeCompra(mercader: Entidad, item: Item, cantidad = item.cantidad): number {
+/**
+ * Lo que paga el jugador por esa cantidad del item (COMR-1): el valor por `venta`, hacia arriba, por unidad. Con un `cliente` que tiene
+ * descuento (`tieneDescuento`), `DESCUENTO_POR_REPUTACION` menos sobre el total, hacia abajo y al menos 1.
+ */
+export function precioDeVenta(mercader: Entidad, item: Item, cantidad = item.cantidad, cliente?: Entidad): number {
+	const precio = Math.ceil(valorDe(item) * (mercader.comercio?.venta ?? 1)) * cantidad;
+	if (precio === 0 || !tieneDescuento(mercader, cliente)) return precio;
+	return Math.max(1, Math.floor((precio * (100 - DESCUENTO_POR_REPUTACION)) / 100));
+}
+
+/**
+ * Lo que paga el mercader por esa cantidad del item (COMR-1): el valor por `compra`, hacia abajo y al menos 1, por unidad. A un `cliente`
+ * que tiene descuento, `DESCUENTO_POR_REPUTACION` más sobre el total, también hacia abajo: así nunca conviene comprar para revender.
+ */
+export function precioDeCompra(mercader: Entidad, item: Item, cantidad = item.cantidad, cliente?: Entidad): number {
 	const valor = valorDe(item);
 	if (valor === 0) return 0;
-	return Math.max(1, Math.floor(valor * (mercader.comercio?.compra ?? 0))) * cantidad;
+	const precio = Math.max(1, Math.floor(valor * (mercader.comercio?.compra ?? 0))) * cantidad;
+	return tieneDescuento(mercader, cliente) ? Math.floor((precio * (100 + DESCUENTO_POR_REPUTACION)) / 100) : precio;
 }
 
 /** Cómo se lo nombra en los motivos: `merchant`. */
@@ -75,7 +95,7 @@ export function motivoParaNoComprar(actor: Entidad, mercader: Entidad, item: Ite
 	const nombre = nombreDe(mercader);
 	if (!mercanciasDe(mercader).includes(item) || !item.esCantidadValida(cantidad)) return `The ${ nombre } doesn't have that.`;
 	if (valorDe(item) === 0) return `The ${ nombre } isn't selling that.`;
-	const precio = precioDeVenta(mercader, item, cantidad);
+	const precio = precioDeVenta(mercader, item, cantidad, actor);
 	const monedas = monedasDe(actor);
 	if (precio > monedas) return `You need ${ precio } coins; you have ${ monedas }.`;
 	if (cantidadQuePuedeCargar(actor, item) < cantidad) return 'You can\'t carry that much.';
@@ -90,7 +110,8 @@ export function motivoParaNoVender(actor: Entidad, mercader: Entidad, item: Item
 	if (!actor.inventarioComp.items.includes(item) || !item.esCantidadValida(cantidad)) return 'You aren\'t carrying that.';
 	if (esMoneda(item)) return 'Coins are what you pay with.';
 	if (valorDe(item) === 0) return `The ${ nombre } isn't interested in that.`;
-	if (precioDeCompra(mercader, item, cantidad) > monedasDe(mercader)) return `The ${ nombre } can't pay that much.`;
+	if (debeEntregar(actor, item)) return 'The parcel isn\'t yours to sell.';
+	if (precioDeCompra(mercader, item, cantidad, actor) > monedasDe(mercader)) return `The ${ nombre } can't pay that much.`;
 	return undefined;
 }
 

@@ -1,6 +1,6 @@
 # Especificación: encargos
 
-Punto 59 de la hoja de ruta (`hoja-de-ruta.md`). Una partida sin fin necesita motivos que no sean solo sobrevivir: algo que pedir, a dónde ir y qué ganar. Hoy una aldea comercia y enseña, y `Any news?` da un rumor. Pero no hay nada que hacer **para** la aldea, y la reputación perdida no se recupera nunca.
+Punto 59 de la hoja de ruta (`../hoja-de-ruta.md`). Una partida sin fin necesita motivos que no sean solo sobrevivir: algo que pedir, a dónde ir y qué ganar. Hoy una aldea comercia y enseña, y `Any news?` da un rumor. Pero no hay nada que hacer **para** la aldea, y la reputación perdida no se recupera nunca.
 
 Con esto, los aldeanos ofrecen **encargos**:
 
@@ -11,15 +11,15 @@ Con esto, los aldeanos ofrecen **encargos**:
 
 Cada uno tiene plazo y recompensa (monedas, items y reputación). Los encargos salen del nivel del mundo y de lo que hay cerca, así que acompañan al jugador toda la partida.
 
-Formato y flujo como en `archivo/mejoras-tecnicas.md`: requisitos con identificador, criterios de aceptación que se convierten en tests antes de implementar, diseño propuesto y fuera de alcance.
+Formato y flujo como en `mejoras-tecnicas.md`: requisitos con identificador, criterios de aceptación que se convierten en tests antes de implementar, diseño propuesto y fuera de alcance.
 
 | # | Especificación | Estado | Depende de |
 |---|---|---|---|
-| 1 | Datos y generación | Pendiente | — |
-| 2 | Aceptar y llevar los encargos | Pendiente | 1 |
-| 3 | Cumplir y fallar | Pendiente | 2 |
-| 4 | Recuperar la reputación | Pendiente | 3 |
-| 5 | Interfaz | Pendiente | 1 a 4 |
+| 1 | Datos y generación | Hecha | — |
+| 2 | Aceptar y llevar los encargos | Hecha | 1 |
+| 3 | Cumplir y fallar | Hecha | 2 |
+| 4 | Recuperar la reputación | Hecha | 3 |
+| 5 | Interfaz | Hecha | 1 a 4 |
 
 Depende de los niveles del mundo (57: el nivel, los encuentros y las tablas de botín), de la renovación (53: el `origen` de la fauna) y de las partidas largas (52: las consultas a chunks descargados).
 

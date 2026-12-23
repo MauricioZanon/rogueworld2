@@ -32,8 +32,8 @@ describe('JSON Schema de los datos', () => {
 		expect(versionados.sort()).toEqual(Object.keys(esquemas).map((nombre) => `${ nombre }.schema.json`).sort());
 	});
 
-	test('uno por tipo de datos, más el de las facciones, el de los efectos, el de las skills, el de las necesidades, el de las recetas, el de las razas, el de los traits, el de los trasfondos, el de los personajes armados, el de los biomas, el de las locaciones, el de los hechizos, el de las formas de las habitaciones, el de los cuerpos, el de los grupos de enemigos y el de las tablas de botín', () => {
-		expect(Object.keys(esquemas).sort()).toEqual(['actores', 'biomas', 'botin', 'cuerpos', 'efectos', 'encuentros', 'facciones', 'features', 'habitaciones', 'hechizos', 'items', 'locaciones', 'necesidades', 'personajes', 'razas', 'recetas', 'skills', 'terrenos', 'traits', 'trasfondos']);
+	test('uno por tipo de datos, más el de las facciones, el de los efectos, el de las skills, el de las necesidades, el de las recetas, el de las razas, el de los traits, el de los trasfondos, el de los personajes armados, el de los biomas, el de las locaciones, el de los hechizos, el de las formas de las habitaciones, el de los cuerpos, el de los grupos de enemigos, el de las tablas de botín y el de los encargos', () => {
+		expect(Object.keys(esquemas).sort()).toEqual(['actores', 'biomas', 'botin', 'cuerpos', 'efectos', 'encargos', 'encuentros', 'facciones', 'features', 'habitaciones', 'hechizos', 'items', 'locaciones', 'necesidades', 'personajes', 'razas', 'recetas', 'skills', 'terrenos', 'traits', 'trasfondos']);
 	});
 
 	test('el de los terrenos | rechaza campos desconocidos y exige el formato del id', () => {

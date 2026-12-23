@@ -11,6 +11,7 @@ import Definiciones from './Definiciones';
 import type { EfectoActivo } from './efectos/Efectos';
 import type { Actividad } from './actividades/Actividades';
 import type { RegionPos } from '../mapa/locaciones/regiones';
+import type { EncargoActivo, EncargosTomados } from './encargos/tipos';
 import type { NotaDelMapa } from './mapaDelMundo/notas';
 import type { Enciclopedia } from './enciclopedia/conocimiento';
 import Entidad from './Entidad';
@@ -114,6 +115,10 @@ export default class Actor implements Entidad {
 	public rumores: RegionPos[] = [];
 	/** Las regiones de las locaciones de las que sabe la variante, en orden (ver `mapaDelMundo/variantes.ts`, VARI-1 de `specs/archivo/47-variantes-de-locaciones.md`). */
 	public variantesConocidas: RegionPos[] = [];
+	/** Los encargos que tomó y no cobró ni falló, en orden (ver `encargos/encargos.ts`, ENR-1 de `specs/archivo/59-encargos.md`). */
+	public encargos: EncargoActivo[] = [];
+	/** Los encargos que ya tomó de cada aldea en la última semana, por la clave de su región (ENR-1): no se le ofrecen de nuevo. */
+	public encargosTomados: EncargosTomados = {};
 	/** Sus notas en el mapa del mundo, a lo sumo una por chunk (ver `mapaDelMundo/notas.ts`, MAPN-1). */
 	public notas: NotaDelMapa[] = [];
 	/** Los chunks de la superficie que descubrió en el mapa del mundo, por clave (ver `mapaDelMundo/descubiertos.ts`). */
@@ -140,6 +145,8 @@ export default class Actor implements Entidad {
 	public arrastrando?: PosicionLocal;
 	/** Un animal de la fauna: la clave del chunk que lo pobló, su zona de cría (RNF-1 de `specs/archivo/53-renovacion-del-mundo.md`). */
 	public origen?: string;
+	/** Un enemigo que puso la fábrica de una locación: la región de ella (ENG-3 de `specs/archivo/59-encargos.md`). */
+	public locacion?: RegionPos;
 	/** Un mercader: cuándo repuso su mercadería por última vez, en ms de juego (RNM-1 de la misma spec). */
 	public repuestoEn?: number;
 	/** Un mercader: lo que vuelve a tener al reponer (RNM-1): los ids y cantidades de sus datos, con las monedas de su nivel. */

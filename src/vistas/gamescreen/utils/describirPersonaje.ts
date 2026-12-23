@@ -1,6 +1,8 @@
 import { DatosSkill } from '../../../datos/esquemas/skills';
 import { conoceReceta, recetasQueEnsenaLaPractica } from '../../../entidades/crafteo/conocimiento';
 import { loQueHaceLaReceta } from '../../../entidades/crafteo/crafteo';
+import { DESCUENTO_POR_REPUTACION, REPUTACION_PARA_EL_DESCUENTO } from '../../../entidades/comercio';
+import { FACCION_DE_LAS_ALDEAS } from '../../../entidades/encargos/fallar';
 import type Entidad from '../../../entidades/Entidad';
 import { Actitud } from '../../../datos/esquemas/facciones';
 import { Facciones, actitudDeValor } from '../../../entidades/Facciones';
@@ -151,7 +153,11 @@ function lineasDeReputacion(actor: Entidad): LineaDelPersonaje[] {
 			texto: `${ mayuscula(nombre) }: ${ valor } (${ NOMBRES_DE_ACTITUDES[actitudDeValor(valor)] })`,
 			detalle: [
 				'How the faction sees you. It drops when you attack one of them.',
+				...(id === FACCION_DE_LAS_ALDEAS ? ['It rises when you do jobs for their villages, and drops when you fail them.'] : []),
 				`At ${ UMBRAL_HOSTIL } or less, they are hostile to you; at ${ UMBRAL_ALIADO } or more, they are your allies.`,
+				...(id === FACCION_DE_LAS_ALDEAS
+					? [`At ${ REPUTACION_PARA_EL_DESCUENTO } or more, their merchants charge you ${ DESCUENTO_POR_REPUTACION }% less and pay you ${ DESCUENTO_POR_REPUTACION }% more.`]
+					: []),
 			],
 		};
 	});

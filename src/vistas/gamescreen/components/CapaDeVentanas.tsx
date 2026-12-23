@@ -13,6 +13,7 @@ import VentanaDebug from './VentanaDebug';
 import VentanaDescansar from './VentanaDescansar';
 import VentanaEsperar from './VentanaEsperar';
 import VentanaElegirParte from './VentanaElegirParte';
+import VentanaEncargos from './VentanaEncargos';
 import VentanaEnciclopedia from './VentanaEnciclopedia';
 import VentanaEquipo from './VentanaEquipo';
 import VentanaHechizos from './VentanaHechizos';
@@ -22,6 +23,7 @@ import VentanaMapa from './VentanaMapa';
 import VentanaOpciones from './VentanaOpciones';
 import VentanaPersonaje from './VentanaPersonaje';
 import VentanaRecogerParte from './VentanaRecogerParte';
+import VentanaTrabajo from './VentanaTrabajo';
 import { Partida } from '../../../utils/partida/Partida';
 import { MensajeConsola } from '../utils/MensajeConsola';
 import { PREGUNTA_AGUA_SUCIA, atacarConfirmado, beberAguaSucia, entrarAlFuego, preguntaParaEntrar } from '../controllers/accionesDelJugador';
@@ -73,7 +75,11 @@ export default function CapaDeVentanas(): React.JSX.Element | null {
 		case 'personaje':
 			return <VentanaPersonaje />;
 		case 'mapa':
-			return <VentanaMapa />;
+			return <VentanaMapa inicial={ ventana.centro } />;
+		case 'trabajo':
+			return <VentanaTrabajo posicion={ ventana.posicion } />;
+		case 'encargos':
+			return <VentanaEncargos />;
 		case 'crafteo':
 			return <VentanaCrafteo />;
 		case 'enciclopedia':

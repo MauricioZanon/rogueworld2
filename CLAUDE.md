@@ -88,6 +88,7 @@ Cada sistema del juego tiene un archivo en `docs/` con lo que hace y cómo está
 - Heridas y enfermedades (`docs/heridas-y-enfermedades.md`): golpes que hieren, efectos que evolucionan y comida perecedera.
 - Clima y temperatura (`docs/clima-y-temperatura.md`): calendario, tiempo que hace, temperatura, frío y calor.
 - Aldeas, NPC y comercio (`docs/aldeas.md`): rutinas, reputación, comercio, maestros, conversación y la aldea.
+- Encargos (`docs/encargos.md`): lo que piden las aldeas, el plazo, la recompensa, fallar, el descuento por reputación y la ventana `Jobs`.
 - Magia y Aprender hechizos (`docs/magia.md`): maná, hechizos, lanzarlos y aprenderlos, santuarios.
 - Transitabilidad por actor (`docs/transitabilidad.md`): quién pisa qué terreno y terrenos peligrosos.
 - Barreras mágicas (`docs/barreras-magicas.md`): sellos, roca viva, agua sumergida y el pantano.

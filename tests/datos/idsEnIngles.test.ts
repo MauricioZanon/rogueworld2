@@ -22,8 +22,8 @@ const EXCEPCIONES = new Set([
 	'lever_up', 'lever_down', 'locked_wooden_chest', 'frost_chilled',
 ]);
 
-/** Las formas de las habitaciones del dungeon no tienen nombre visible. */
-const SIN_NOMBRE = ['habitaciones.json', 'encuentros.json', 'botin.json'];
+/** Las formas de las habitaciones del dungeon no tienen nombre visible; el de un encargo tiene huecos (`Bring {cantidad} {item}`). */
+const SIN_NOMBRE = ['habitaciones.json', 'encuentros.json', 'botin.json', 'encargos.json'];
 
 const DATOS = ARCHIVOS_DE_DATOS.filter(({ ruta }) => !SIN_NOMBRE.includes(ruta))
 	.flatMap(({ ruta, datos }) => (datos as Dato[]).flatMap((dato) => [dato, ...(dato.variantes ?? [])]).map((dato) => ({ ruta, dato })));

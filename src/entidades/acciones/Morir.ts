@@ -2,6 +2,7 @@ import Mapa from '../../mapa/Mapa';
 import { EventManager } from '../../utils/event-manager/eventManager';
 import { IdEntidad } from '../../types/types';
 import Entidad from '../Entidad';
+import { anotarMuerte } from '../encargos/progreso';
 import EntidadFactory from '../EntidadFactory';
 import { itemsEquipados, ranuraDe, sacarEquipo } from '../equipo';
 
@@ -24,6 +25,8 @@ export default (entidad: Entidad): void => {
 		entidad.aiComp.estaActivo = false;
 	}
 	EventManager.quitar(entidad);
+	// Si era de los que pide un encargo del jugador (ENX-1 de `specs/archivo/59-encargos.md`).
+	anotarMuerte(entidad);
 	if (entidad.flags.has('JUGADOR')) {
 		EventManager.terminarPartida();
 	}

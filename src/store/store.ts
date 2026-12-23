@@ -246,8 +246,12 @@ export type VentanaAbierta =
 	| { tipo: 'esperar' }
 	| { tipo: 'equipo' }
 	| { tipo: 'personaje' }
-	/** El mapa del mundo (MAPI-1 de `specs/archivo/33-mapa-del-mundo.md`): lee al jugador al abrirse. */
-	| { tipo: 'mapa' }
+	/** El mapa del mundo (MAPI-1 de `specs/archivo/33-mapa-del-mundo.md`): lee al jugador al abrirse; con `centro`, empieza con el cursor en ese chunk. */
+	| { tipo: 'mapa'; centro?: { cx: number; cy: number } }
+	/** Los encargos que ofrece el aldeano en esa posición (ENI-1 de `specs/archivo/59-encargos.md`): lee al jugador al dibujarse. */
+	| { tipo: 'trabajo'; posicion: PosicionLocal }
+	/** Los encargos activos del jugador (ENI-2 de la misma spec): lo lee al dibujarse. */
+	| { tipo: 'encargos' }
 	/** La pantalla de crafteo (CRI-1 de `specs/archivo/21-recetas-y-crafteo.md`): lee al jugador al dibujarse. */
 	| { tipo: 'crafteo'; categoria?: CategoriaDeReceta }
 	/**

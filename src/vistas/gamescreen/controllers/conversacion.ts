@@ -18,6 +18,7 @@ import { Opcion } from '../../componentes/ListaDeOpciones';
 import { describirHechizo, nombreDelHechizo } from '../utils/describirHechizo';
 import { MensajeConsola } from '../utils/MensajeConsola';
 import { abrirComercio } from './controlComercio';
+import { cobrarEnConversacion, daTrabajo, opcionesParaCobrar } from './controlEncargos';
 import { turnoEnVentana } from './turnoEnVentana';
 
 /**
@@ -25,8 +26,8 @@ import { turnoEnVentana } from './turnoEnVentana';
  * tile y al jugador al dibujarse (el juego está en pausa mientras están abiertas).
  */
 
-/** `montura:<id>`: comprar esa montura (MONI-3 de `specs/archivo/43-monturas-y-carros.md`). */
-export type IdOpcionDeConversacion = 'comerciar' | 'aprender' | 'noticias' | 'adios' | `montura:${ string }`;
+/** `montura:<id>`: comprar esa montura (MONI-3 de `specs/archivo/43-monturas-y-carros.md`). `cobrar:<id>`: cobrar ese encargo (ENI-1 de `specs/archivo/59-encargos.md`). */
+export type IdOpcionDeConversacion = 'comerciar' | 'aprender' | 'trabajo' | 'noticias' | 'adios' | `montura:${ string }` | `cobrar:${ string }`;
 
 /** Las letras de las opciones para comprar monturas, en orden: no repiten las de las demás opciones. */
 const LETRAS_DE_MONTURAS = 'bcdefhijk';
@@ -72,7 +73,8 @@ export function loQueDice(posicion: PosicionLocal, respuesta?: string): string {
 
 /**
  * Las opciones de la conversación (ALDI-2): `Trade` (si comercia), `Learn` (si enseña), una por cada montura que vende (`Buy a horse
- * (225 c)`, MONI-3 de `specs/archivo/43-monturas-y-carros.md`), `Any news?` y `Goodbye`, con el motivo si no se puede.
+ * (225 c)`, MONI-3 de `specs/archivo/43-monturas-y-carros.md`), una por cada encargo que paga su aldea (`Hand over 10 hides`, ENI-1 de `specs/archivo/59-encargos.md`), `Any work?` si es
+ * de una aldea, `Any news?` y `Goodbye`, con el motivo si no se puede.
  */
 export function opcionesDeConversacion(posicion: PosicionLocal): Opcion[] {
 	const { player } = useStore.getState();
@@ -87,6 +89,8 @@ export function opcionesDeConversacion(posicion: PosicionLocal): Opcion[] {
 			motivo: motivoParaComprarMontura(player, npc, id),
 		});
 	});
+	if (npc) opciones.push(...opcionesParaCobrar(npc));
+	if (daTrabajo(npc)) opciones.push({ id: 'trabajo', letra: 'w', texto: 'Any work?' });
 	opciones.push({ id: 'noticias', letra: 'n', texto: 'Any news?' });
 	opciones.push({ id: 'adios', letra: 'g', texto: 'Goodbye' });
 	return opciones;
@@ -102,6 +106,10 @@ export function elegirEnConversacion(posicion: PosicionLocal, id: IdOpcionDeConv
 	}
 	if (id.startsWith('montura:')) {
 		comprarMontura(posicion, id.slice('montura:'.length));
+	} else if (id.startsWith('cobrar:')) {
+		cobrarEnConversacion(posicion, id.slice('cobrar:'.length));
+	} else if (id === 'trabajo') {
+		setVentana({ tipo: 'trabajo', posicion: { ...posicion } });
 	} else if (id === 'comerciar') {
 		abrirComercio(posicion);
 	} else if (id === 'aprender') {
@@ -132,7 +140,7 @@ function comprarMontura(posicion: PosicionLocal, id: string): void {
 	});
 }
 
-/** Vuelve de las lecciones o del comercio a la conversación con el NPC en esa posición. */
+/** Vuelve de las lecciones, del comercio o de los encargos a la conversación con el NPC en esa posición. */
 export function volverALaConversacion(posicion: PosicionLocal): void {
 	if (npcEn(posicion)) {
 		useStore.getState().setVentana({ tipo: 'conversacion', posicion: { ...posicion } });

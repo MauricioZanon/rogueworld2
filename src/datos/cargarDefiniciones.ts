@@ -11,6 +11,7 @@ import { z } from './esquemas/zod';
 import { cargarBiomas, TIPO_BIOMAS } from './cargarBiomas';
 import { cargarBotin, TIPO_BOTIN } from './cargarBotin';
 import { cargarCuerpos, TIPO_CUERPOS } from './cargarCuerpos';
+import { cargarEncargos, TIPO_ENCARGOS } from './cargarEncargos';
 import { cargarEncuentros, nivelesSinGrupo, TIPO_ENCUENTROS } from './cargarEncuentros';
 import { cargarLocaciones, TIPO_LOCACIONES } from './cargarLocaciones';
 import { cargarEfectos, TIPO_EFECTOS } from './cargarEfectos';
@@ -27,6 +28,7 @@ import { cargarTrasfondos, TIPO_TRASFONDOS } from './cargarTrasfondos';
 import { DatosBioma } from './esquemas/biomas';
 import { DatosTablaDeBotin } from './esquemas/botin';
 import { DatosCuerpo } from './esquemas/cuerpos';
+import { DatosEncargo } from './esquemas/encargos';
 import { DatosEncuentro } from './esquemas/encuentros';
 import { DatosLocacion } from './esquemas/locaciones';
 import { DatosAlGolpear, DatosCondicion } from './esquemas/componentes';
@@ -105,6 +107,8 @@ export type DefinicionesCargadas = {
 	encuentros: DatosEncuentro[],
 	/** Las tablas de `botin.json` (ver `cargarBotin`), en orden. */
 	botin: DatosTablaDeBotin[],
+	/** Los tipos de encargo de `encargos.json` (ver `cargarEncargos`), en orden. */
+	encargos: DatosEncargo[],
 };
 
 /**
@@ -138,7 +142,8 @@ export type DefinicionesCargadas = {
  *   valida `cargarCuerpos`, el `cuerpo` de cada actor tiene que ser uno de ellos, y cada parte de `armaduraComp.cubre`, una del `humanoid`.
  *   Ni los grupos de enemigos (`encuentros.json`): los valida `cargarEncuentros`, con las facciones y las definiciones, y tienen que alcanzar para
  *   todos los niveles de las locaciones (`nivelesSinGrupo`). Ni las tablas de botín (`botin.json`): las valida `cargarBotin`, con las definiciones,
- *   y el `botin.tabla` de cada actor tiene que ser una de ellas.
+ *   y el `botin.tabla` de cada actor tiene que ser una de ellas. Ni los encargos (`encargos.json`): los valida `cargarEncargos`, con las definiciones,
+ *   las facciones y las tablas de botín.
  * - Convierte `flags` en `Set`.
  * - Avisa una sola vez por cada estado de IA inexistente; esas entidades usan su estado `idle` en su lugar.
  */
@@ -183,15 +188,16 @@ export function cargarDefiniciones(archivos: ArchivoDeDatos[]): DefinicionesCarg
 	const esDeCuerpos = ({ ruta }: ArchivoDeDatos): boolean => tipoDeRuta(ruta) === TIPO_CUERPOS;
 	const esDeEncuentros = ({ ruta }: ArchivoDeDatos): boolean => tipoDeRuta(ruta) === TIPO_ENCUENTROS;
 	const esDeBotin = ({ ruta }: ArchivoDeDatos): boolean => tipoDeRuta(ruta) === TIPO_BOTIN;
+	const esDeEncargos = ({ ruta }: ArchivoDeDatos): boolean => tipoDeRuta(ruta) === TIPO_ENCARGOS;
 	const esDeDefiniciones = (archivo: ArchivoDeDatos): boolean => (
 		!esDeFacciones(archivo) && !esDeEfectos(archivo) && !esDeSkills(archivo) && !esDeNecesidades(archivo) && !esDeRecetas(archivo) && !esDeRazas(archivo) && !esDeTraits(archivo)
 		&& !esDeTrasfondos(archivo) && !esDePersonajes(archivo) && !esDeBiomas(archivo) && !esDeLocaciones(archivo) && !esDeHechizos(archivo) && !esDeHabitaciones(archivo) && !esDeCuerpos(archivo)
-		&& !esDeEncuentros(archivo) && !esDeBotin(archivo)
+		&& !esDeEncuentros(archivo) && !esDeBotin(archivo) && !esDeEncargos(archivo)
 	);
 	archivos.filter(esDeDefiniciones).forEach(({ ruta, datos }) => {
 		const nombre = tipoDeRuta(ruta);
 		if (!(nombre in TIPOS_DE_DATOS)) {
-			const esperados = [...Object.keys(TIPOS_DE_DATOS), TIPO_FACCIONES, TIPO_EFECTOS, TIPO_SKILLS, TIPO_NECESIDADES, TIPO_RECETAS, TIPO_RAZAS, TIPO_TRAITS, TIPO_TRASFONDOS, TIPO_PERSONAJES, TIPO_BIOMAS, TIPO_LOCACIONES, TIPO_HECHIZOS, TIPO_HABITACIONES, TIPO_CUERPOS, TIPO_ENCUENTROS, TIPO_BOTIN].map((tipo) => `${ tipo }.json`).join(', ');
+			const esperados = [...Object.keys(TIPOS_DE_DATOS), TIPO_FACCIONES, TIPO_EFECTOS, TIPO_SKILLS, TIPO_NECESIDADES, TIPO_RECETAS, TIPO_RAZAS, TIPO_TRAITS, TIPO_TRASFONDOS, TIPO_PERSONAJES, TIPO_BIOMAS, TIPO_LOCACIONES, TIPO_HECHIZOS, TIPO_HABITACIONES, TIPO_CUERPOS, TIPO_ENCUENTROS, TIPO_BOTIN, TIPO_ENCARGOS].map((tipo) => `${ tipo }.json`).join(', ');
 			errores.push(`${ ruta }: tipo de datos desconocido "${ nombre }" (se esperaba ${ esperados }, o un archivo en esa carpeta)`);
 			return;
 		}
@@ -280,6 +286,13 @@ export function cargarDefiniciones(archivos: ArchivoDeDatos[]): DefinicionesCarg
 	const { tablas, errores: erroresDeBotin } = cargarBotin(archivos.filter(esDeBotin), new Map(validos.map(({ definicion }) => [definicion.id, definicion])));
 	const idsDeTablas = new Set(tablas.map(({ id }) => id));
 	errores.push(...erroresDeEncuentros, ...erroresDeBotin, ...tablasInexistentes(validos, idsDeTablas));
+	// Los encargos nombran items, facciones y tablas de botín.
+	const { encargos, errores: erroresDeEncargos } = cargarEncargos(archivos.filter(esDeEncargos), {
+		definiciones: new Map(validos.map(({ definicion }) => [definicion.id, definicion])),
+		facciones: new Set(facciones.map(({ id }) => id)),
+		tablas: idsDeTablas,
+	});
+	errores.push(...erroresDeEncargos);
 	// Las locaciones nombran biomas, facciones, tablas de botín y, en sus variantes, terrenos, features, actores e items.
 	const { locaciones, errores: erroresDeLocaciones } = cargarLocaciones(archivos.filter(esDeLocaciones), {
 		biomas: new Set(biomas.map(({ id }) => id)),
@@ -334,6 +347,7 @@ export function cargarDefiniciones(archivos: ArchivoDeDatos[]): DefinicionesCarg
 		cuerpos,
 		encuentros,
 		botin: tablas,
+		encargos,
 	};
 }
 

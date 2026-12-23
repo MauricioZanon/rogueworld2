@@ -16,6 +16,9 @@ const TECLA_BORRAR_NOTA: Tecla = 'Delete';
 const TECLA_CENTRAR: Tecla = '@';
 const TECLA_BORRAR_LETRA: Tecla = 'Backspace';
 
+/** Dónde empieza el cursor, con la vista centrada en él (el objetivo de un encargo); por defecto, en el jugador. */
+type Props = { inicial?: PuntoDelMapa };
+
 function cerrar(): void {
 	useStore.getState().setVentana(null);
 }
@@ -34,21 +37,21 @@ const FLECHAS: readonly { texto: string, titulo: string, dx: number, dy: number 
  * escribir o borrar su nota, mover la vista), con sus teclas. Mientras se escribe una nota, el teclado escribe. Lo que el
  * jugador conoce se calcula al abrirla: con la ventana abierta, el juego está en pausa.
  */
-export default function VentanaMapa(): React.JSX.Element {
+export default function VentanaMapa({ inicial }: Props): React.JSX.Element {
 	return (
 		<Ventana titulo="World map" clase="ventana-mapa" alCerrar={ cerrar }>
-			<ContenidoDelMapa />
+			<ContenidoDelMapa inicial={ inicial } />
 		</Ventana>
 	);
 }
 
 /** Lo de adentro de la ventana: dentro de ella, para recibir las teclas antes que la ventana (Escape cancela la nota). */
-function ContenidoDelMapa(): React.JSX.Element {
+function ContenidoDelMapa({ inicial }: Props): React.JSX.Element {
 
 	const jugador = useStore((state) => state.player);
 	const conocimiento = useMemo(() => conocimientoDelMapa(jugador), [jugador]);
-	const [cursor, setCursor] = useState<PuntoDelMapa>(conocimiento.jugador);
-	const [centro, setCentro] = useState<PuntoDelMapa>(conocimiento.jugador);
+	const [cursor, setCursor] = useState<PuntoDelMapa>(inicial ?? conocimiento.jugador);
+	const [centro, setCentro] = useState<PuntoDelMapa>(inicial ?? conocimiento.jugador);
 	const [nota, setNota] = useState<string | null>(null);
 	// Las notas se cambian en el jugador: esto solo hace que se vuelva a dibujar.
 	const [, setVersion] = useState(0);

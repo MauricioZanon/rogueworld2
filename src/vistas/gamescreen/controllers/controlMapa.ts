@@ -1,5 +1,8 @@
 import { Actividades } from '../../../entidades/actividades/Actividades';
 import type Entidad from '../../../entidades/Entidad';
+import { progresoDe } from '../../../entidades/encargos/encargos';
+import { chunkDelObjetivo } from '../../../entidades/encargos/lugares';
+import { enFrase, nombreDelEncargo } from '../../../entidades/encargos/textos';
 import { LocacionConocida, chunksExplorados, claveDeChunk, locacionesConocidas } from '../../../entidades/mapaDelMundo/conocimiento';
 import { notaEn } from '../../../entidades/mapaDelMundo/notas';
 import { YA_ESTA } from '../../../entidades/mapaDelMundo/caminoDelViaje';
@@ -29,10 +32,13 @@ export const VISTA_POR_BOTON = 10;
 export const SIMBOLO_DEL_JUGADOR = '@';
 export const SIMBOLO_DE_RUMOR = '?';
 export const SIMBOLO_DE_NOTA = '!';
+/** Donde hay que ir por un encargo (ENI-3 de `specs/archivo/59-encargos.md`). */
+export const SIMBOLO_DE_ENCARGO = '*';
 /** Un chunk explorado bajo tierra, donde no hay biomas. */
 export const SIMBOLO_DEL_SUBSUELO = '▒';
 const COLOR_DEL_JUGADOR = '#ffffff';
 const COLOR_DE_NOTA = '#ffeb3b';
+const COLOR_DE_ENCARGO = '#ff9d3b';
 const COLOR_DEL_SUBSUELO = '#8a7f70';
 
 /** Un punto del mapa: la columna de un chunk (el nivel es el del mapa). */
@@ -48,6 +54,8 @@ export type ConocimientoDelMapa = {
 	descubiertos: ReadonlySet<string>,
 	/** Las locaciones conocidas, por la clave del chunk de su centro. */
 	locaciones: Map<string, LocacionConocida>,
+	/** Lo que hay que hacer en cada chunk por los encargos sin cumplir, por su clave: `kill the wolves`. */
+	encargos: Map<string, string[]>,
 };
 
 /** Una celda dibujada: su chunk, el carácter y su color (sin color: no explorado, en blanco). */
@@ -62,7 +70,19 @@ export function conocimientoDelMapa(actor: Entidad): ConocimientoDelMapa {
 	const locaciones = new Map<string, LocacionConocida>();
 	locacionesConocidas(actor).forEach((conocida) => locaciones.set(claveDeChunk(conocida.locacion.centro), conocida));
 	const descubiertos = cz === 0 ? new Set(actor.chunksDescubiertos) : new Set<string>();
-	return { cz, jugador: { cx, cy }, explorados: chunksExplorados(actor, cz), descubiertos, locaciones };
+	return { cz, jugador: { cx, cy }, explorados: chunksExplorados(actor, cz), descubiertos, locaciones, encargos: objetivosDeLosEncargos(actor) };
+}
+
+/** Adónde hay que ir por cada encargo activo: los de matar ya hechos y los de traer no tienen un lugar. */
+function objetivosDeLosEncargos(actor: Entidad): Map<string, string[]> {
+	const objetivos = new Map<string, string[]>();
+	(actor.encargos ?? []).forEach((encargo) => {
+		const chunk = chunkDelObjetivo(encargo);
+		if (!chunk || (encargo.tipo !== 'llevar' && progresoDe(actor, encargo).hecho)) return;
+		const clave = claveDeChunk(chunk);
+		objetivos.set(clave, [...(objetivos.get(clave) ?? []), enFrase(nombreDelEncargo(actor, encargo))]);
+	});
+	return objetivos;
 }
 
 /** Si el jugador conoce el terreno del chunk: lo exploró o, en la superficie, lo descubrió. */
@@ -101,13 +121,14 @@ export function vistaConElCursor(centro: PuntoDelMapa, cursor: PuntoDelMapa): Pu
 }
 
 /**
- * Lo que se dibuja en el chunk (MAPI-2), por prioridad: el jugador, la locación conocida (su letra, o `?` de oídas), la nota
- * y el bioma (bajo tierra, `SIMBOLO_DEL_SUBSUELO`); sin nada de eso y sin explorar, en blanco.
+ * Lo que se dibuja en el chunk (MAPI-2), por prioridad: el jugador, el objetivo de un encargo (`*`), la locación conocida (su letra, o `?`
+ * de oídas), la nota y el bioma (bajo tierra, `SIMBOLO_DEL_SUBSUELO`); sin nada de eso y sin explorar, en blanco.
  */
 export function celdaDelMapa(actor: Entidad, conocimiento: ConocimientoDelMapa, punto: PuntoDelMapa): CeldaDelMapa {
 	const { cx, cy } = punto;
 	const clave = claveDeChunk(punto);
 	if (cx === conocimiento.jugador.cx && cy === conocimiento.jugador.cy) return { cx, cy, simbolo: SIMBOLO_DEL_JUGADOR, color: COLOR_DEL_JUGADOR };
+	if (conocimiento.encargos.has(clave)) return { cx, cy, simbolo: SIMBOLO_DE_ENCARGO, color: COLOR_DE_ENCARGO };
 	const conocida = conocimiento.locaciones.get(clave);
 	if (conocida) {
 		const { mapa } = conocida.locacion.tipo;
@@ -129,8 +150,8 @@ export function celdasDelMapa(actor: Entidad, conocimiento: ConocimientoDelMapa,
 }
 
 /**
- * La leyenda de lo que se ve (MAPI-2): el jugador, los biomas (o el subsuelo), las locaciones con el nombre de su tipo (no el de su variante), las de oídas
- * y las notas, una vez cada uno, en ese orden.
+ * La leyenda de lo que se ve (MAPI-2): el jugador, los biomas (o el subsuelo), las locaciones con el nombre de su tipo (no el de su variante), las de oídas,
+ * las notas y los objetivos de los encargos, una vez cada uno, en ese orden.
  */
 export function leyendaDelMapa(conocimiento: ConocimientoDelMapa, celdas: CeldaDelMapa[][]): EntradaDeLeyenda[] {
 	const entradas: EntradaDeLeyenda[] = [{ simbolo: SIMBOLO_DEL_JUGADOR, color: COLOR_DEL_JUGADOR, texto: 'you' }];
@@ -146,6 +167,11 @@ export function leyendaDelMapa(conocimiento: ConocimientoDelMapa, celdas: CeldaD
 	};
 	celdas.flat().forEach((celda) => {
 		const clave = claveDeChunk(celda);
+		// Por el chunk y no por el símbolo: la tundra también es un `*`, de otro color.
+		if (conocimiento.encargos.has(clave) && celda.simbolo !== SIMBOLO_DEL_JUGADOR) {
+			agregar(extras, { simbolo: SIMBOLO_DE_ENCARGO, color: COLOR_DE_ENCARGO, texto: 'Job target' });
+			return;
+		}
 		const conocida = conocimiento.locaciones.get(clave);
 		if (conocida && celda.simbolo !== SIMBOLO_DEL_JUGADOR) {
 			const { nombre, mapa } = conocida.locacion.tipo;
@@ -172,7 +198,7 @@ function mayuscula(texto: string): string {
 }
 
 /** Dónde queda el chunk desde el actor: `You are here.` o `About 80 tiles to the northeast.` */
-function textoDeDondeQueda(actor: Entidad, chunk: ChunkPos): string {
+export function textoDeDondeQueda(actor: Entidad, chunk: ChunkPos): string {
 	if (chunk.cx === actor.posicion.cx && chunk.cy === actor.posicion.cy) return 'You are here.';
 	const mitad = Math.floor(TAMAÑO_CHUNK / 2);
 	const desde = obtenerGlobal(actor.posicion);
@@ -194,7 +220,7 @@ export function motivoParaViajarDesdeElMapa(actor: Entidad, chunk: ChunkPos): st
 
 /**
  * La descripción del chunk (MAPI-3): el bioma (o `Underground`, o `Unexplored`), la locación conocida (con su descripción,
- * o `(heard of)`), el peligro (NVU-2 de `specs/archivo/57-niveles-del-mundo.md`, también de lo inexplorado), la nota, dónde queda y, si no se puede viajar, por qué. `motivo` es el de `motivoParaViajarDesdeElMapa`.
+ * o `(heard of)`), los encargos que se cumplen ahí, el peligro (NVU-2 de `specs/archivo/57-niveles-del-mundo.md`, también de lo inexplorado), la nota, dónde queda y, si no se puede viajar, por qué. `motivo` es el de `motivoParaViajarDesdeElMapa`.
  */
 export function describirChunk(actor: Entidad, conocimiento: ConocimientoDelMapa, punto: PuntoDelMapa, motivo?: string): string[] {
 	const chunk = chunkDelPunto(conocimiento, punto);
@@ -216,6 +242,7 @@ export function describirChunk(actor: Entidad, conocimiento: ConocimientoDelMapa
 			lineas.push(mayuscula(nombre), descripcion);
 		}
 	}
+	(conocimiento.encargos.get(clave) ?? []).forEach((encargo) => lineas.push(`Job: ${ encargo }`));
 	lineas.push(textoDelPeligro(chunk));
 	const nota = notaEn(actor, chunk);
 	if (nota !== null) lineas.push(`Note: ${ nota }`);

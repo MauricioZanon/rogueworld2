@@ -82,6 +82,10 @@
 		{
 			"fileMatch": ["/src/datos/botin.json", "/src/datos/botin/*.json"],
 			"url": "./src/datos/esquemas/botin.schema.json"
+		},
+		{
+			"fileMatch": ["/src/datos/encargos.json", "/src/datos/encargos/*.json"],
+			"url": "./src/datos/esquemas/encargos.schema.json"
 		}
 	]
 }

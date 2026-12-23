@@ -3439,5 +3439,20 @@
 			],
 			"tiempo": 10
 		}
+	},
+	{
+		"id": "parcel",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "parcel",
+			"plural": "parcels"
+		},
+		"descripcion": "A sealed parcel that somebody in another village is waiting for.",
+		"renderComp": {
+			"simbolo": "&",
+			"colorSimbolo": "#b08850"
+		},
+		"peso": 3,
+		"valor": 20
 	}
 ]

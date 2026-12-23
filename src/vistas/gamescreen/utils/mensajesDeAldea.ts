@@ -1,13 +1,16 @@
 import type { Actitud } from '../../../datos/esquemas/facciones';
+import { enFrase, loQueSeCuenta, nombreDelEncargo } from '../../../entidades/encargos/textos';
 import type Entidad from '../../../entidades/Entidad';
 import { Facciones } from '../../../entidades/Facciones';
+import { nombreDeDireccion } from '../../../entidades/rumores';
+import { obtenerGlobal } from '../../../mapa/Posicion';
 import { useStore } from '../../../store/store';
 import { Eventos } from '../../../utils/eventos/Eventos';
 import { MensajeConsola } from './MensajeConsola';
 
 /**
  * Publica en la consola lo que el jugador hace en una aldea (ALDI-6 de `specs/archivo/32-aldeas-npc-y-comercio.md`): las compras y las ventas
- * (`You buy a short sword for 60 coins.`), las lecciones (`You pay the guard 15 coins for a lesson in short blades.`), la mercadería nueva de un mercader (`Aldric has new stock.`) y la
+ * (`You buy a short sword for 60 coins.`), las lecciones (`You pay the guard 15 coins for a lesson in short blades.`), la mercadería nueva de un mercader (`Aldric has new stock.`), los encargos (`You take the job: bring 10 hides.`) y la
  * reputación cuando cambia la actitud de una facción (`The villagers are now hostile to you.`, `The goblins are now your allies.`). Lo de los demás actores, no. Devuelve la función que deja de
  * escuchar (para el `useEffect` de la pantalla de juego).
  */
@@ -28,6 +31,25 @@ export function escucharAldea(): () => void {
 			if (actitudAntes === actitudDespues || Facciones.esImplacable(faccion)) return;
 			const deLaFaccion = Facciones.obtener(faccion)?.nombre ?? faccion;
 			avisarAlJugador(actor, cambioDeActitud(deLaFaccion, actitudAntes, actitudDespues));
+		}),
+		// Los encargos (ENI-4 de `specs/archivo/59-encargos.md`).
+		Eventos.suscribir('encargoAceptado', ({ actor, encargo, destino }) => {
+			avisarAlJugador(actor, `You take the job: ${ enFrase(nombreDelEncargo(actor, encargo)) }.`);
+			if (destino) avisarAlJugador(actor, `You mark the village to the ${ nombreDeDireccion(obtenerGlobal(actor.posicion), obtenerGlobal(destino.centro)) } on your map.`);
+		}),
+		Eventos.suscribir('encargoHecho', ({ actor, encargo }) => {
+			avisarAlJugador(actor, `Job done: ${ loQueSeCuenta(actor, encargo) }. Return to the village.`);
+		}),
+		Eventos.suscribir('encargoCobrado', ({ actor, monedas: cuantas, items, enElSuelo }) => {
+			avisarAlJugador(actor, `You're paid ${ monedas(cuantas) }.`);
+			items.forEach((item) => {
+				const alSuelo = enElSuelo.includes(item) ? ' You can\'t carry it: they leave it on the ground.' : '';
+				avisarAlJugador(actor, `They also give you ${ item.cantidad === 1 ? conArticulo(item.nombreConCantidad()) : item.nombreConCantidad() }.${ alSuelo }`);
+			});
+			avisarAlJugador(actor, 'The villagers think better of you.');
+		}),
+		Eventos.suscribir('encargoFallado', ({ actor, encargo }) => {
+			avisarAlJugador(actor, `You failed the job: ${ enFrase(nombreDelEncargo(actor, encargo)) }.`);
 		}),
 	];
 	return () => desuscribir.forEach((dejar) => dejar());

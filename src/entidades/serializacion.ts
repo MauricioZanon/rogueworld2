@@ -23,6 +23,8 @@ import { RegistroDeNecesidades } from './necesidades/RegistroDeNecesidades';
 import { RegistroDeSkills } from './skills/RegistroDeSkills';
 import { Atributo, Modificador, Stats } from './stats/stats';
 import { Tipo } from './Tipos';
+import { RegistroDeEncargos } from './encargos/RegistroDeEncargos';
+import type { EncargoActivo, EncargosTomados } from './encargos/tipos';
 import type { NotaDelMapa } from './mapaDelMundo/notas';
 import { CATEGORIAS_DE_LA_ENCICLOPEDIA, CategoriaDeLaEnciclopedia, enciclopediaVacia } from './enciclopedia/conocimiento';
 
@@ -97,6 +99,10 @@ export type ActorSerializado = {
 	rumores?: RegionPos[],
 	/** Las regiones de las locaciones de las que sabe la variante, en orden (sin el campo, ninguna: VARI-1 de `specs/archivo/47-variantes-de-locaciones.md`). */
 	variantesConocidas?: RegionPos[],
+	/** Los encargos que tomó, con su plazo y su progreso (sin el campo, ninguno: ENR-1 de `specs/archivo/59-encargos.md`). */
+	encargos?: EncargoActivo[],
+	/** Los que ya tomó de cada aldea en la última semana (sin el campo, ninguno: ENR-1). */
+	encargosTomados?: EncargosTomados,
 	/** Sus notas en el mapa del mundo (sin el campo, ninguna: MAPN-1). */
 	notas?: NotaDelMapa[],
 	/** Los chunks de la superficie que descubrió en el mapa del mundo, por clave (sin el campo, ninguno). */
@@ -129,6 +135,8 @@ export type ActorSerializado = {
 	arrastrando?: PosicionLocal,
 	/** La clave del chunk que lo pobló, si es un animal de la fauna (sin el campo, no se cría: RNF-1 de `specs/archivo/53-renovacion-del-mundo.md`). */
 	origen?: string,
+	/** La región de la locación que lo puso, si es uno de sus enemigos (sin el campo, no es de ninguna: ENG-3 de `specs/archivo/59-encargos.md`). */
+	locacion?: RegionPos,
 	/** Cuándo repuso su mercadería, si es un mercader (RNM-1). */
 	repuestoEn?: number,
 	/** Lo que vuelve a tener al reponer, si es un mercader (RNM-1). */
@@ -268,6 +276,12 @@ export function serializar(actor: Actor): ActorSerializado {
 	if (actor.variantesConocidas.length > 0) {
 		datos.variantesConocidas = actor.variantesConocidas.map((region) => ({ ...region }));
 	}
+	if (actor.encargos.length > 0) {
+		datos.encargos = copiar(actor.encargos);
+	}
+	if (Object.keys(actor.encargosTomados).length > 0) {
+		datos.encargosTomados = copiar(actor.encargosTomados);
+	}
 	if (actor.notas.length > 0) {
 		datos.notas = actor.notas.map((nota) => ({ ...nota }));
 	}
@@ -307,6 +321,9 @@ export function serializar(actor: Actor): ActorSerializado {
 	}
 	if (actor.origen !== undefined) {
 		datos.origen = actor.origen;
+	}
+	if (actor.locacion) {
+		datos.locacion = { ...actor.locacion };
 	}
 	if (actor.repuestoEn !== undefined) {
 		datos.repuestoEn = actor.repuestoEn;
@@ -443,6 +460,16 @@ export function deserializar(datos: ActorSerializado): Actor {
 	if (datos.variantesConocidas) {
 		actor.variantesConocidas = datos.variantesConocidas.map(({ rx, ry }) => ({ rx, ry }));
 	}
+	if (datos.encargos) {
+		actor.encargos = copiar(datos.encargos).filter(({ id, modelo }) => {
+			// Uno que ya no está en los datos no se puede cumplir ni cobrar: se olvida, y la carga sigue.
+			if (!RegistroDeEncargos.existe(modelo)) console.warn(`El encargo ${ id } del actor ${ datos.idInstancia } es de un tipo que ya no existe: se ignora`);
+			return RegistroDeEncargos.existe(modelo);
+		});
+	}
+	if (datos.encargosTomados) {
+		actor.encargosTomados = copiar(datos.encargosTomados);
+	}
 	if (datos.notas) {
 		actor.notas = datos.notas.map(({ cx, cy, cz, texto }) => ({ cx, cy, cz, texto }));
 	}
@@ -484,6 +511,9 @@ export function deserializar(datos: ActorSerializado): Actor {
 	if (datos.origen !== undefined) {
 		actor.origen = datos.origen;
 	}
+	if (datos.locacion) {
+		actor.locacion = { rx: datos.locacion.rx, ry: datos.locacion.ry };
+	}
 	if (datos.repuestoEn !== undefined) {
 		actor.repuestoEn = datos.repuestoEn;
 	}
@@ -502,6 +532,11 @@ export function deserializar(datos: ActorSerializado): Actor {
 	// Si lleva una luz encendida, ilumina (LUZ-2 de `specs/archivo/16-luz-y-fuego.md`).
 	registrarPortador(actor);
 	return actor;
+}
+
+/** Una copia profunda de un estado que ya es de datos planos. */
+function copiar<T>(datos: T): T {
+	return JSON.parse(JSON.stringify(datos)) as T;
 }
 
 /** La enciclopedia, solo con las categorías que tienen algo; sin ninguna, `undefined`. */

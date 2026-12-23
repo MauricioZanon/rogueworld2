@@ -66,7 +66,7 @@ export const IDS_ENTIDADES = [
 	'scroll_of_break_seal', 'scroll_of_water_breathing', 'scroll_of_inner_warmth', 'scroll_of_shape_stone',
 	'necromancer', 'alchemists_notes', 'mana_potion', 'alchemy_bench', 'glowcap_cluster', 'bitterroot_plant', 'waterweed', 'frostbloom_plant',
 	'ring_of_protection', 'ring_of_strength', 'owl_amulet', 'amulet_of_warmth', 'venom_dagger', 'ring_of_the_depths', 'arcane_amulet',
-	'frost_blade', 'flame_sword', 'arcane_staff', 'runic_pickaxe',
+	'frost_blade', 'flame_sword', 'arcane_staff', 'runic_pickaxe', 'parcel',
 ] as const;
 
 export type IdEntidad = typeof IDS_ENTIDADES[number];

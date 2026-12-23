@@ -20,6 +20,8 @@ export default class EntidadFactory {
 
 	/** Los items creados desde que se llamó a `itemsCreadosEn`, o `null` si nadie los anota. */
 	private static creados: Item[] | null = null;
+	/** Los actores creados desde que se llamó a `actoresCreadosEn`, o `null` si nadie los anota. */
+	private static actoresCreados: Actor[] | null = null;
 
 	/**
 	 * La definición compartida e inmutable (modificarla lanza `TypeError`). Los terrenos y las features se usan así,
@@ -73,6 +75,7 @@ export default class EntidadFactory {
 		if (actor.aiComp) {
 			EventManager.agregar(actor);
 		}
+		EntidadFactory.actoresCreados?.push(actor);
 		return actor;
 	}
 
@@ -105,6 +108,19 @@ export default class EntidadFactory {
 			accion();
 		} finally {
 			EntidadFactory.creados = anteriores;
+		}
+		return creados;
+	}
+
+	/** Como `itemsCreadosEn`, con los actores: quiénes puso una fábrica (ENG-3 de `specs/archivo/59-encargos.md`). */
+	public static actoresCreadosEn(accion: () => void): Actor[] {
+		const anteriores = EntidadFactory.actoresCreados;
+		const creados: Actor[] = [];
+		EntidadFactory.actoresCreados = creados;
+		try {
+			accion();
+		} finally {
+			EntidadFactory.actoresCreados = anteriores;
 		}
 		return creados;
 	}

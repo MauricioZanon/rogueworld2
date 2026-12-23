@@ -9,7 +9,7 @@ export { UMBRAL_ALIADO, UMBRAL_HOSTIL, reputacionBase } from './Facciones';
  * La reputación de un actor con cada facción (spec `specs/archivo/reputacion-bidireccional.md`): es el número de la relación entre él
  * y la facción, propio del actor. Sin nada guardado vale lo de los datos (`reputacionBase`); sube y baja de −100 a 100, y la
  * actitud sale de ella en los dos sentidos (`actitudDeValor`). Baja al atacar a alguien de esa facción que no era su
- * enemigo. Es estado del actor (`reputacion`, se guarda); `Facciones.valorEntre` la lee.
+ * enemigo y al fallar un encargo; solo sube al cobrar uno (ENP-1 de `specs/archivo/59-encargos.md`). Es estado del actor (`reputacion`, se guarda); `Facciones.valorEntre` la lee.
  */
 
 /** El rango de la reputación. */

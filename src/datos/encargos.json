@@ -1,0 +1,101 @@
+[
+	{
+		"id": "bring_supplies",
+		"tipo": "traer",
+		"nombre": "Bring {cantidad} {item}",
+		"descripcion": "The village is running short. Hand them over to anyone who lives here.",
+		"plazo": 7,
+		"recompensa": {
+			"monedas": 1.5,
+			"reputacion": 10
+		},
+		"items": [
+			{
+				"id": "hide",
+				"cantidad": {
+					"min": 3,
+					"max": 5
+				},
+				"porNivel": 1
+			},
+			{
+				"id": "log",
+				"cantidad": {
+					"min": 3,
+					"max": 4
+				},
+				"porNivel": 0.5
+			},
+			{
+				"id": "chunk_of_raw_meat",
+				"cantidad": {
+					"min": 4,
+					"max": 8
+				},
+				"porNivel": 2
+			},
+			{
+				"id": "sprig_of_yarrow",
+				"cantidad": {
+					"min": 5,
+					"max": 8
+				},
+				"porNivel": 2
+			},
+			{
+				"id": "healing_herb",
+				"cantidad": {
+					"min": 4,
+					"max": 6
+				},
+				"porNivel": 2
+			},
+			{
+				"id": "iron_ingot",
+				"cantidad": {
+					"min": 2,
+					"max": 3
+				},
+				"porNivel": 1
+			}
+		]
+	},
+	{
+		"id": "hunt_predators",
+		"tipo": "cazar",
+		"nombre": "Kill the {presa}",
+		"descripcion": "They prowl near the village at night. Nobody is safe while they live.",
+		"plazo": 5,
+		"recompensa": {
+			"monedas": 2,
+			"reputacion": 15
+		},
+		"faccionObjetivo": "predators",
+		"distancia": 3
+	},
+	{
+		"id": "clear_place",
+		"tipo": "despejar",
+		"nombre": "Clear the {lugar}",
+		"descripcion": "Whatever lives there is a threat to everyone around. Leave nothing alive.",
+		"plazo": 10,
+		"recompensa": {
+			"monedas": 4,
+			"reputacion": 25,
+			"botin": "reward"
+		},
+		"distancia": 3
+	},
+	{
+		"id": "deliver_parcel",
+		"tipo": "llevar",
+		"nombre": "Deliver the parcel",
+		"descripcion": "Take it to the nearest village and hand it over to anyone who lives there. They will pay you.",
+		"plazo": 7,
+		"recompensa": {
+			"monedas": 1,
+			"reputacion": 10
+		},
+		"distancia": 8
+	}
+]

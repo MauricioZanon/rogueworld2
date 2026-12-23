@@ -4,6 +4,7 @@ import EntidadRepository from './EntidadRepository';
 import { Facciones } from './Facciones';
 import { RegistroDeCuerpos } from './RegistroDeCuerpos';
 import { RegistroDeRecetas } from './crafteo/RegistroDeRecetas';
+import { RegistroDeEncargos } from './encargos/RegistroDeEncargos';
 import { RegistroDeEfectos } from './efectos/RegistroDeEfectos';
 import { RegistroDeNecesidades } from './necesidades/RegistroDeNecesidades';
 import { RegistroDeRazas } from './razas/RegistroDeRazas';
@@ -20,7 +21,7 @@ import { RegistroDeHechizos } from './magia/RegistroDeHechizos';
 
 /**
  * Registro de las definiciones de los datos, compartidas y congeladas, por id (y, al recargar, de las facciones, los
- * efectos, las skills, las necesidades, las recetas, las razas, los traits, los trasfondos, los personajes armados, los biomas, las locaciones, los hechizos, las formas de las habitaciones, los cuerpos, los grupos de enemigos y las tablas de botín). Las carga al importarse: un error en
+ * efectos, las skills, las necesidades, las recetas, las razas, los traits, los trasfondos, los personajes armados, los biomas, las locaciones, los hechizos, las formas de las habitaciones, los cuerpos, los grupos de enemigos, las tablas de botín y los encargos). Las carga al importarse: un error en
  * los datos aparece al arrancar. Las instancias de actores (`Actor`) buscan acá su definición cada vez que leen un
  * dato, así que `recargar` (por ejemplo, después de rebalancear los datos) llega también a los actores existentes.
  */
@@ -36,10 +37,10 @@ export default class Definiciones {
 	 * guardando las definiciones de terreno y feature que tenían hasta que se les asigne otra.
 	 */
 	public static recargar(): void {
-		const { definiciones, abstractas, facciones, efectos, skills, necesidades, recetas, razas, traits, trasfondos, personajes, biomas, locaciones, hechizos, habitaciones, cuerpos, encuentros, botin } = EntidadRepository.obtenerDefiniciones();
+		const { definiciones, abstractas, facciones, efectos, skills, necesidades, recetas, razas, traits, trasfondos, personajes, biomas, locaciones, hechizos, habitaciones, cuerpos, encuentros, botin, encargos } = EntidadRepository.obtenerDefiniciones();
 		Definiciones.definiciones = new Map(definiciones.map((definicion) => [definicion.id, congelarDefinicion(definicion)]));
 		Definiciones.abstractas = new Set(abstractas);
-		// Un repositorio de prueba puede no tener facciones, efectos, skills, necesidades, recetas, razas, traits, trasfondos, personajes armados, biomas, locaciones, hechizos, formas de habitaciones, cuerpos, grupos de enemigos ni tablas de botín.
+		// Un repositorio de prueba puede no tener facciones, efectos, skills, necesidades, recetas, razas, traits, trasfondos, personajes armados, biomas, locaciones, hechizos, formas de habitaciones, cuerpos, grupos de enemigos, tablas de botín ni encargos.
 		Facciones.cargar(facciones ?? []);
 		RegistroDeEfectos.cargar(efectos ?? []);
 		RegistroDeSkills.cargar(skills ?? []);
@@ -56,6 +57,7 @@ export default class Definiciones {
 		RegistroDeCuerpos.cargar(cuerpos ?? []);
 		RegistroDeEncuentros.cargar(encuentros ?? []);
 		RegistroDeBotin.cargar(botin ?? []);
+		RegistroDeEncargos.cargar(encargos ?? []);
 		Definiciones.versionActual++;
 	}
 

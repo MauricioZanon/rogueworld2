@@ -1,6 +1,8 @@
 import { DatosLocacion, DatosVariante } from '../../datos/esquemas/locaciones';
 import type Entidad from '../../entidades/Entidad';
 import EntidadFactory from '../../entidades/EntidadFactory';
+import { Facciones } from '../../entidades/Facciones';
+import type Item from '../../entidades/Item';
 import { aprenderLaVariante } from '../../entidades/mapaDelMundo/variantes';
 import { EventManager } from '../../utils/event-manager/eventManager';
 import { porPeso } from '../../utils/porPeso';
@@ -10,6 +12,7 @@ import { RegistroDeBiomas } from '../biomas/RegistroDeBiomas';
 import { poblar } from '../fauna/Fauna';
 import { distanciaAlInicio, NIVEL_MAXIMO, nivelDelMundo, nivelPorDistancia } from '../nivelDelMundo';
 import { ChunkPos, obtenerGlobal, PosicionLocal } from '../Posicion';
+import { RADIO_DE_SIMULACION } from '../radioDeSimulacion';
 import { RegionesConstruidas } from '../regionesConstruidas';
 import { aplicarContenido } from './aplicarContenido';
 import { gastarBotin } from './botin';
@@ -37,9 +40,11 @@ const NIVEL_MAXIMO_DE_ANTES = 5;
  * que la zona activa, así que la superficie de una locación (a `ALCANCE_EN_SUPERFICIE` tiles de su centro, menos de un chunk)
  * queda fuera de ella al construirse (LOCG-3).
  */
-export const RADIO_DE_LOCACIONES = EventManager.RADIO_DE_SIMULACION + 2;
+export const RADIO_DE_LOCACIONES = RADIO_DE_SIMULACION + 2;
 /** Hasta dónde llega lo que una fábrica construye en la superficie, en tiles desde el centro (LOCG-4). */
 export const ALCANCE_EN_SUPERFICIE = 15;
+/** Con quién se mira si uno de los que puso una fábrica es un enemigo. */
+const FACCION_DEL_JUGADOR = 'player';
 /** Las fábricas de los lugares donde se vive en paz: lo que hay y lo que se vende ahí está entero (DUG-4 de `specs/archivo/54-desgaste-y-reparacion.md`). */
 const FABRICAS_CON_TODO_ENTERO: readonly string[] = ['aldea', 'ermita'];
 /** Entre qué tiles de su chunk está el centro de una locación: lejos del borde. */
@@ -195,7 +200,7 @@ function crear(region: RegionPos, tipo: DatosLocacion, centro: PosicionLocal, fi
  * fábrica de su tipo con una copia del centro y su nivel, dentro de la secuencia de azar de la región; después, aplica lo de su
  * variante o, si es normal, lo de su tipo (VARE-3 de `specs/archivo/47-variantes-de-locaciones.md`). Con `variante` (un id, o `null` para la normal),
  * construye esa en lugar de la sorteada: si no es de su tipo, lanza un error y no marca la región (VAR-5). Lo que se encuentra en ella (y lo que
- * llevan sus enemigos) viene gastado (`gastarBotin`).
+ * llevan sus enemigos) viene gastado (`gastarBotin`). Sus enemigos quedan marcados con la región (`actor.locacion`).
  */
 export function construirRegion(region: RegionPos, variante?: string | null): void {
 	if (RegionesConstruidas.estaConstruida(region)) return;
@@ -211,11 +216,18 @@ export function construirRegion(region: RegionPos, variante?: string | null): vo
 	RegionesConstruidas.marcar(region, elegida?.id ?? null, nivel);
 	const contenido = elegida ?? tipo;
 	RNG.conSecuencia(`locacion ${ claveDeRegion(region) }`, () => {
-		const items = EntidadFactory.itemsCreadosEn(() => {
-			const estructura = FABRICAS[tipo.fabrica]({
-				centro: { ...centro }, nivel, factor: contenido.habitantes?.factor, faccion: tipo.faccion, botin: tipo.botin,
+		let items: Item[] = [];
+		const actores = EntidadFactory.actoresCreadosEn(() => {
+			items = EntidadFactory.itemsCreadosEn(() => {
+				const estructura = FABRICAS[tipo.fabrica]({
+					centro: { ...centro }, nivel, factor: contenido.habitantes?.factor, faccion: tipo.faccion, botin: tipo.botin,
+				});
+				if (estructura) aplicarContenido(estructura, contenido, nivel);
 			});
-			if (estructura) aplicarContenido(estructura, contenido, nivel);
+		});
+		// Sus enemigos son de esta locación, vayan a donde vayan: despejarla es matarlos (ENG-3 de `specs/archivo/59-encargos.md`).
+		actores.filter(({ faccion }) => Facciones.relacion(faccion, FACCION_DEL_JUGADOR) === 'hostil').forEach((actor) => {
+			actor.locacion = { rx: region.rx, ry: region.ry };
 		});
 		// Al final de la secuencia: lo que tira no cambia lo que se construyó.
 		if (!FABRICAS_CON_TODO_ENTERO.includes(tipo.fabrica)) gastarBotin(items);

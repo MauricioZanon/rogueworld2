@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { ItemEnVenta, VistaComercio } from '../../../store/store';
 import SelectorDeCantidad from '../../componentes/SelectorDeCantidad';
 import Ventana from '../../componentes/Ventana';
-import { comprarItem, venderItem } from '../controllers/controlComercio';
+import { comprarItem, precioDeLaOperacion, venderItem } from '../controllers/controlComercio';
 import { volverALaConversacion } from '../controllers/conversacion';
 import { Tecla } from '../controllers/teclas';
 
@@ -122,7 +122,7 @@ export default function VentanaComercio({ vista }: Props): React.JSX.Element {
 					<SelectorDeCantidad
 						key={ `${ eligiendo.columna }-${ eligiendo.item.indice }` }
 						maximo={ eligiendo.item.maximo }
-						detalle={ (cantidad) => monedas(cantidad * eligiendo.item.precioUnitario) }
+						detalle={ (cantidad) => monedas(precioDeLaOperacion(eligiendo.columna, eligiendo.item.indice, cantidad)) }
 						alConfirmar={ (cantidad) => {
 							setEligiendo(null);
 							operar(eligiendo.columna, eligiendo.item, cantidad);

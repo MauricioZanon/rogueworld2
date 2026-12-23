@@ -22,11 +22,11 @@ import { IdComando } from './teclas';
 
 /** Los comandos del menú de acciones (PANT-3): los comunes, que hacen lo mismo que su tecla. */
 export const COMANDOS_DEL_MENU: readonly IdComando[] = [
-	'esperar', 'esperarUnRato', 'descansar', 'dormir', 'recoger', 'transferir', 'recolectar', 'beber', 'craftear', 'construir', 'disparar', 'arrojar', 'lanzar', 'usar', 'luz', 'inventario', 'equipo', 'personaje', 'mapa', 'enciclopedia', 'mirar', 'sigilo', 'correr', 'cerrar', 'subir', 'bajar', 'ayuda', 'opciones',
+	'esperar', 'esperarUnRato', 'descansar', 'dormir', 'recoger', 'transferir', 'recolectar', 'beber', 'craftear', 'construir', 'disparar', 'arrojar', 'lanzar', 'usar', 'luz', 'inventario', 'equipo', 'personaje', 'mapa', 'encargos', 'enciclopedia', 'mirar', 'sigilo', 'correr', 'cerrar', 'subir', 'bajar', 'ayuda', 'opciones',
 ];
 
 /** Los que se pueden usar con la partida terminada (PANT-4): solo muestran. */
-const SIEMPRE_DISPONIBLES: readonly IdComando[] = ['personaje', 'mapa', 'enciclopedia', 'ayuda', 'opciones'];
+const SIEMPRE_DISPONIBLES: readonly IdComando[] = ['personaje', 'mapa', 'encargos', 'enciclopedia', 'ayuda', 'opciones'];
 
 /** Los comandos que son una acción sobre el tile del jugador: su motivo sale de `accionesPosibles`. */
 const ACCIONES_AQUI: Partial<Record<IdComando, IdAccion>> = {

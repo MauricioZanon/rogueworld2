@@ -3,6 +3,8 @@ import { buscarEmboscadas } from '../../entidades/AI-states/emboscada';
 import { loParalizaElDolor } from '../../entidades/dolor';
 import { Efectos } from '../../entidades/efectos/Efectos';
 import { Fuego } from '../../entidades/fuego/Fuego';
+import { vencerEncargos } from '../../entidades/encargos/fallar';
+import { avisarEncargosHechos } from '../../entidades/encargos/progreso';
 import { sufrirPeligro } from '../../entidades/peligros';
 import { avanzarLuces } from '../../entidades/luces';
 import Entidad from '../../entidades/Entidad';
@@ -16,6 +18,7 @@ import { ponerAlDia } from '../../entidades/puestaAlDia';
 import { regenerar } from '../../entidades/regeneracion';
 import { actualizarSospecha, olvidarAlJugador, practicarSigilo } from '../../entidades/sigilo';
 import { hayHostilCerca } from '../../entidades/vigilancia';
+import { RADIO_DE_SIMULACION as RADIO } from '../../mapa/radioDeSimulacion';
 import { RegistroDeFuegos } from '../../mapa/registroDeFuegos';
 import { rebrotarCargados } from '../../mapa/rebrotes';
 import { avisarDeLosLazos, revisarLazosCargados } from '../../mapa/trampas';
@@ -54,7 +57,7 @@ export namespace EventManager {
 	 * A cuántos chunks del chunk del jugador (distancia de Chebyshev, en su mismo nivel) actúan los actores (SIM-1). Con
 	 * 2, un actor dormido está a más de 50 tiles: fuera de la pantalla y de la visión del jugador.
 	 */
-	export const RADIO_DE_SIMULACION = 2;
+	export const RADIO_DE_SIMULACION = RADIO;
 	/**
 	 * Cuánto avanza el reloj un paso grande del jugador (PLT-2 de `specs/archivo/52-partidas-largas.md`), en milisegundos de juego: una
 	 * actividad larga sin hostiles cerca da pasos de un minuto en lugar de uno por turno.
@@ -447,7 +450,7 @@ export namespace EventManager {
 
 	/**
 	 * Lo que se revisa una vez por hora de juego: las plantas de los chunks cargados que vuelven a dar (RNR-4 de
-	 * `specs/archivo/53-renovacion-del-mundo.md`) y el invierno en el terreno.
+	 * `specs/archivo/53-renovacion-del-mundo.md`), los lazos, el invierno en el terreno y el plazo de los encargos.
 	 */
 	function alPasarLaHora(): void {
 		rebrotarCargados();
@@ -455,6 +458,8 @@ export namespace EventManager {
 		revisarLazosCargados();
 		// Y el terreno nevado o helado se redibuja si cambió el día (RNI-3).
 		Mapa.refrescarInvierno();
+		// Los encargos que vencieron fallan (ENX-3 de `specs/archivo/59-encargos.md`).
+		vencerEncargos(obtenerJugador());
 	}
 
 	/**
@@ -502,6 +507,8 @@ export namespace EventManager {
 			revisarSiHaceFalta();
 			// Se entera de lo que cayó en sus lazos (REFI-3 de `specs/archivo/56-refugio-y-base.md`).
 			avisarDeLosLazos(entidad);
+			// Y de los encargos que cumplió con lo que murió (ENI-4 de `specs/archivo/59-encargos.md`).
+			avisarEncargosHechos(entidad);
 		} else if (estaCerca(entidad)) {
 			insertarOrdenado(entidad);
 		} else {

@@ -499,6 +499,18 @@
 }
 
 /*
+ * LOS ENCARGOS (spec `specs/archivo/59-encargos.md`, ENI-1 y ENI-2): los que ofrece una aldea y los activos. Con un tamaño fijo, para que no
+ * cambie con el encargo resaltado ni al elegir uno.
+ */
+.ventana.ventana-encargos {
+    width: 44rem;
+    max-width: 95%;
+    height: 24rem;
+    max-height: 90%;
+    overflow-y: auto;
+}
+
+/*
  * EL MAPA DEL MUNDO (spec `specs/archivo/mapa-del-mundo.md`, MAPI-2): la grilla de chunks, el panel del cursor al lado
  * y la leyenda abajo. Siempre del mismo tamaño, sea cual sea el chunk del cursor: el panel no cuenta para el alto (lo
  * pone la grilla) y la descripción se desplaza si no entra; la leyenda se queda con lo que sobra abajo.
