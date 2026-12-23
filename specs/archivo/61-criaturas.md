@@ -1,6 +1,6 @@
 # Especificación: criaturas
 
-Punto 61 de la hoja de ruta (`hoja-de-ruta.md`). Hoy hay 30 actores, y los enemigos de verdad son el goblin y sus variantes, el bandido, el zombi, el esqueleto, el nigromante y la fauna: todo es de los primeros niveles, y lo único que distingue a uno de otro son sus números. Para una partida larga, cada nivel del mundo tiene que tener enemigos propios que pidan algo distinto, como en CDDA:
+Punto 61 de la hoja de ruta (`../hoja-de-ruta.md`). Hoy hay 30 actores, y los enemigos de verdad son el goblin y sus variantes, el bandido, el zombi, el esqueleto, el nigromante y la fauna: todo es de los primeros niveles, y lo único que distingue a uno de otro son sus números. Para una partida larga, cada nivel del mundo tiene que tener enemigos propios que pidan algo distinto, como en CDDA:
 
 - Un trol que solo muere con fuego.
 - Un espectro que pide plata o magia.
@@ -11,18 +11,18 @@ Punto 61 de la hoja de ruta (`hoja-de-ruta.md`). Hoy hay 30 actores, y los enemi
 
 Esta spec agrega los **rasgos** que hacen falta, en datos, y **unas 25 criaturas** repartidas por nivel, facción y bioma, con sus encuentros (57).
 
-Formato y flujo como en `archivo/mejoras-tecnicas.md`: requisitos con identificador, criterios de aceptación que se convierten en tests antes de implementar, diseño propuesto y fuera de alcance.
+Formato y flujo como en `mejoras-tecnicas.md`: requisitos con identificador, criterios de aceptación que se convierten en tests antes de implementar, diseño propuesto y fuera de alcance.
 
 | # | Especificación | Estado | Depende de |
 |---|---|---|---|
-| 1 | Rasgos nuevos | Pendiente | — |
-| 2 | Jefes | Pendiente | 1 |
-| 3 | Goblins y bandidos | Pendiente | 1, 2 |
-| 4 | No muertos | Pendiente | 1, 2 |
-| 5 | Bestias | Pendiente | 1 |
-| 6 | Criaturas del subsuelo y del pantano | Pendiente | 1, 2 |
-| 7 | Encuentros, fauna y escenarios | Pendiente | 3 a 6 |
-| 8 | Interfaz | Pendiente | 1 a 7 |
+| 1 | Rasgos nuevos | Hecha | — |
+| 2 | Jefes | Hecha | 1 |
+| 3 | Goblins y bandidos | Hecha | 1, 2 |
+| 4 | No muertos | Hecha | 1, 2 |
+| 5 | Bestias | Hecha | 1 |
+| 6 | Criaturas del subsuelo y del pantano | Hecha | 1, 2 |
+| 7 | Encuentros, fauna y escenarios | Hecha | 3 a 6 |
+| 8 | Interfaz | Hecha | 1 a 7 |
 
 Depende de:
 
@@ -38,7 +38,7 @@ Depende de:
 - **Los rasgos son datos de la definición** (en `combateComp` o en `aiComp`), y cada uno es una regla chica en el combate o la IA:
   - **Resistencias** (`combateComp.resistencias`): un multiplicador por tipo de daño (`corte`, `perforacion`, `contundente`, `fuego`, `frio`, `magia`). El esqueleto resiste el corte y la perforación (0,5) y es débil a lo contundente (1,5); el gólem, más. Así "pide un arma contundente" es una consecuencia, no una regla aparte.
   - **Daño de fuego, frío y magia**: el fuego (el terreno, el efecto `burning`), la espada llameante y los hechizos de fuego son de tipo `fuego`; la escarcha, `frio`; los demás hechizos, `magia`. Un ataque con un efecto de fuego aplica la resistencia de `fuego` al daño del efecto.
-  - **Solo lo daña** (`combateComp.soloLoDaña: ['PLATA', 'magia']`): un golpe que no es de plata (MTL-4 de `archivo/60-materiales-y-equipo.md`) ni mágico hace `DAÑO_SIN_LO_QUE_PIDE` (0,2) del daño. No es inmune: es casi.
+  - **Solo lo daña** (`combateComp.soloLoDaña: ['PLATA', 'magia']`): un golpe que no es de plata (MTL-4 de `60-materiales-y-equipo.md`) ni mágico hace `DAÑO_SIN_LO_QUE_PIDE` (0,2) del daño. No es inmune: es casi.
   - **Se regenera salvo** (`combateComp.regenera: { porTurno, salvo: ['fuego'] }`): cura `porTurno` cada turno, salvo si en los últimos `TURNOS_SIN_REGENERAR` (10) recibió daño de un tipo de `salvo` o tiene `burning`. Al morir, si no fue con fuego, **se levanta** a los `TURNOS_PARA_LEVANTARSE` (20) con la mitad de la vida, salvo que su cadáver se queme o se carnee. El trol del pantano.
   - **Vuela** (`movimientoComp.vuela`): pisa el agua, el barro y los peligros del suelo sin sufrirlos (los pozos con estacas, 56), y no lo frena el terreno (costo 1). No cruza muros. Los murciélagos y el guiverno.
   - **Emboscada**, **manada**, **rastrea**, **horario** e **incansable**: los del 51.
@@ -55,6 +55,14 @@ Depende de:
 - **El equipo de las criaturas** sale de su definición (`equipoInicial`) y su `botin` (57): el hobgoblin lleva hierro, el caballero desertor acero, el señor del túmulo la espada de escarcha.
 - **Nada usa el `RNG` aparte** de lo que ya lo usa (los golpes, la tirada de aterrar).
 - **Guardar y cargar conserva** el estado de los rasgos que tienen estado: cuándo recibió fuego el trol (`ultimoFuegoEn`, en turnos), un trol caído que va a levantarse (su cadáver guarda cuándo: `seLevantaEn`) y si el jugador ya se aterró de un actor (`actor.yaAterro`). Los campos son opcionales: no cambia `VERSION_DEL_GUARDADO`.
+
+### Cambios al implementar
+
+- **Los niveles de los grupos** se estiran hasta el 8 donde una facción necesita un grupo en cada nivel (los hobgoblins, los caballeros, los necrófagos...).
+- **Un rol más en los encuentros**, `unico`: el grupo de un lugar en particular (el túmulo, la reina araña), que se pide por su id con `grupo`.
+- **`ENCANTADO`**: un flag para las armas mágicas (la espada de escarcha, la llameante). Cualquier hechizo, sea del tipo que sea, cuenta como `magia` para `soloLoDaña`.
+- **El caudillo, el señor del túmulo, la reina araña, los trogloditas y los gólems** tienen sus datos y sus grupos, y el `deep_lurker` sus datos, pero ninguna locación los pone hasta el 62 y el 63. Mientras tanto, el caudillo y el túmulo se pelean en un salón de la arena.
+- **Las curvas** de los niveles 5 a 8 y de los jefes se miden, y las que no se cumplen quedaron en `CURVAS_PENDIENTES` para el 64.
 
 ### Por qué este orden
 

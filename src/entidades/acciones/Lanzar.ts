@@ -13,11 +13,14 @@ import { Fuego, seMojaElFuego } from '../fuego/Fuego';
 import { quitarDelInventario } from '../inventario';
 import { alcanzados, chanceDeLanzar, ComoLanzar, ELEGIR_UN_OBJETIVO, esDañino, motivoParaLanzar, potenciaDe } from '../magia/hechizos';
 import { Mana } from '../magia/mana';
+import { descubrirRasgo } from '../enciclopedia/descubrirRasgo';
+import { anotarDaño, contraLosRasgos } from '../rasgos';
+import { quemarCaidos } from '../../mapa/caidos';
 import { RegistroDeHechizos } from '../magia/RegistroDeHechizos';
 import { Skills } from '../skills/Skills';
 import { Stats } from '../stats/stats';
 import { buscarAlAtacante, ofenderYProvocar } from './golpear';
-import Morir from './Morir';
+import Morir, { comoJefe } from './Morir';
 
 /** La causa de la muerte de quien se mata con el contragolpe de un hechizo. */
 export const CAUSA_DEL_CONTRAGOLPE = 'a backfiring spell';
@@ -77,19 +80,25 @@ function alcanzar(lanzador: Entidad, objetivo: Entidad, hechizo: DatosHechizo): 
 	if (ataca) ofenderYProvocar(lanzador, objetivo);
 	quita.forEach((id) => Efectos.quitar(objetivo, id));
 	const potencia = potenciaDe(lanzador, hechizo);
-	const daño = tiradaDeDaño ? Math.round(RNG.getRandomEntre(tiradaDeDaño.min, tiradaDeDaño.max) * potencia) : 0;
+	// Lo que resiste (CRR-2 de `specs/archivo/61-criaturas.md`): un hechizo siempre cuenta como magia para quien la necesita.
+	const tipo = hechizo.hace.tipo ?? 'magia';
+	const { factor, resistido } = contraLosRasgos(objetivo, { tipo, magico: true });
+	const daño = tiradaDeDaño ? Math.round(RNG.getRandomEntre(tiradaDeDaño.min, tiradaDeDaño.max) * potencia * factor) : 0;
 	salud.actual -= daño;
 	salvarAlInvulnerable(objetivo);
+	if (daño > 0) anotarDaño(objetivo, tipo);
+	const loResiste = !!tiradaDeDaño && resistido;
+	if (loResiste) descubrirRasgo(objetivo, `resiste:${ tipo }`);
 	if (salud.actual <= 0) {
 		const tile = Mapa.obtenerTile(objetivo.posicion);
 		Eventos.emitir('hechizoAlcanzo', { lanzador, objetivo, hechizo, daño, curado: 0, efectos: [], mata: true });
-		Morir(objetivo);
-		Eventos.emitir('muerte', { atacante: lanzador, objetivo, tile });
+		Morir(objetivo, tipo);
+		Eventos.emitir('muerte', { atacante: lanzador, objetivo, tile, ...comoJefe(objetivo) });
 		return;
 	}
 	const antes = salud.actual;
 	if (curacion) salud.actual = Math.max(antes, Math.min(Stats.valor(objetivo, 'saludMaxima'), antes + Math.round(curacion * potencia)));
-	Eventos.emitir('hechizoAlcanzo', { lanzador, objetivo, hechizo, daño, curado: salud.actual - antes, efectos: [...aplica], mata: false });
+	Eventos.emitir('hechizoAlcanzo', { lanzador, objetivo, hechizo, daño, curado: salud.actual - antes, efectos: [...aplica], mata: false, ...(loResiste ? { resistido: true } : {}) });
 	aplica.forEach((id) => Efectos.aplicar(objetivo, id));
 	if (ataca) buscarAlAtacante(objetivo, lanzador);
 }
@@ -104,6 +113,8 @@ function cambiarTile(lanzador: Entidad, tile: Tile, { hace }: DatosHechizo): voi
 	if (hace.incendia && Fuego.puedeArder(tile) && !seMojaElFuego(tile)) {
 		Fuego.prender(tile);
 	}
+	// El fuego de un hechizo también quema al que se iba a levantar (CRR-4 de `specs/archivo/61-criaturas.md`).
+	if (hace.incendia || hace.tipo === 'fuego') quemarCaidos(tile);
 }
 
 /** Falla (HEZ-5): la mitad del maná y, con otra tirada contra la chance de fallar, el contragolpe. */
@@ -125,7 +136,7 @@ function fallar(actor: Entidad, hechizo: DatosHechizo, { pergamino }: ComoLanzar
 	if (muere) {
 		const tileDelActor = Mapa.obtenerTile(actor.posicion);
 		Morir(actor);
-		Eventos.emitir('muerte', { objetivo: actor, tile: tileDelActor, causa: CAUSA_DEL_CONTRAGOLPE });
+		Eventos.emitir('muerte', { objetivo: actor, tile: tileDelActor, causa: CAUSA_DEL_CONTRAGOLPE, ...comoJefe(actor) });
 		return;
 	}
 	aplica.forEach((id) => Efectos.aplicar(actor, id));

@@ -55,7 +55,7 @@ Lo que los trata trata **una** parte: `Acciones.usar(actor, item, objetivo, { pa
 
 **Fracturas** (`fracturar`, en `golpear.ts`): un golpe contundente que deja una parte no vital malherida o peor, o un crítico contundente en una, le aplica `fractured`, sin tirar. Es permanente, inutiliza la parte, no la deja curarse y no baja el dolor de 30. La férula (`splint`) la convierte (`usoComp.convierte: { de, a }`) en `splinted`: 10 días con la parte inutilizada, y después queda sana de la fractura. Otro golpe que fracture una parte entablillada la vuelve a quebrar.
 
-**Tipos de daño**: `corte`, `perforacion` o `contundente` (`tipoDeDañoDe(ataque)`): el `tipoDeDaño` del arma, del ataque natural o del arrojadizo; si no lo dice, el de la skill del arma (`TIPO_DE_DAÑO_POR_SKILL`), y sin arma, contundente.
+**Tipos de daño**: `corte`, `perforacion` o `contundente` (y `fuego`, `frio` y `magia`: ver Criaturas) (`tipoDeDañoDe(ataque)`): el `tipoDeDaño` del arma, del ataque natural o del arrojadizo; si no lo dice, el de la skill del arma (`TIPO_DE_DAÑO_POR_SKILL`), y sin arma, contundente.
 
 ## Dolor
 

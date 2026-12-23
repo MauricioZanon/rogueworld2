@@ -76,6 +76,7 @@
 								"TECHADO",
 								"HIELO",
 								"PLATA",
+								"ENCANTADO",
 								"NO_MUERTO"
 							]
 						}
@@ -126,7 +127,10 @@
 								"enum": [
 									"corte",
 									"perforacion",
-									"contundente"
+									"contundente",
+									"fuego",
+									"frio",
+									"magia"
 								]
 							},
 							"dosManos": {
@@ -520,7 +524,10 @@
 								"enum": [
 									"corte",
 									"perforacion",
-									"contundente"
+									"contundente",
+									"fuego",
+									"frio",
+									"magia"
 								]
 							},
 							"alGolpear": {
@@ -992,6 +999,7 @@
 								"TECHADO",
 								"HIELO",
 								"PLATA",
+								"ENCANTADO",
 								"NO_MUERTO"
 							]
 						}
@@ -1038,7 +1046,10 @@
 								"enum": [
 									"corte",
 									"perforacion",
-									"contundente"
+									"contundente",
+									"fuego",
+									"frio",
+									"magia"
 								]
 							},
 							"dosManos": {
@@ -1405,7 +1416,10 @@
 								"enum": [
 									"corte",
 									"perforacion",
-									"contundente"
+									"contundente",
+									"fuego",
+									"frio",
+									"magia"
 								]
 							},
 							"alGolpear": {
@@ -1843,6 +1857,7 @@
 								"TECHADO",
 								"HIELO",
 								"PLATA",
+								"ENCANTADO",
 								"NO_MUERTO"
 							]
 						}
@@ -1889,7 +1904,10 @@
 								"enum": [
 									"corte",
 									"perforacion",
-									"contundente"
+									"contundente",
+									"fuego",
+									"frio",
+									"magia"
 								]
 							},
 							"dosManos": {
@@ -2256,7 +2274,10 @@
 								"enum": [
 									"corte",
 									"perforacion",
-									"contundente"
+									"contundente",
+									"fuego",
+									"frio",
+									"magia"
 								]
 							},
 							"alGolpear": {

@@ -76,6 +76,7 @@
 								"TECHADO",
 								"HIELO",
 								"PLATA",
+								"ENCANTADO",
 								"NO_MUERTO"
 							]
 						}
@@ -579,6 +580,7 @@
 														"TECHADO",
 														"HIELO",
 														"PLATA",
+														"ENCANTADO",
 														"NO_MUERTO"
 													]
 												}
@@ -650,6 +652,7 @@
 																"TECHADO",
 																"HIELO",
 																"PLATA",
+																"ENCANTADO",
 																"NO_MUERTO"
 															]
 														}
@@ -723,6 +726,7 @@
 																	"TECHADO",
 																	"HIELO",
 																	"PLATA",
+																	"ENCANTADO",
 																	"NO_MUERTO"
 																]
 															}
@@ -848,6 +852,7 @@
 								"TECHADO",
 								"HIELO",
 								"PLATA",
+								"ENCANTADO",
 								"NO_MUERTO"
 							]
 						}
@@ -1327,6 +1332,7 @@
 														"TECHADO",
 														"HIELO",
 														"PLATA",
+														"ENCANTADO",
 														"NO_MUERTO"
 													]
 												}
@@ -1395,6 +1401,7 @@
 																"TECHADO",
 																"HIELO",
 																"PLATA",
+																"ENCANTADO",
 																"NO_MUERTO"
 															]
 														}
@@ -1468,6 +1475,7 @@
 																	"TECHADO",
 																	"HIELO",
 																	"PLATA",
+																	"ENCANTADO",
 																	"NO_MUERTO"
 																]
 															}
@@ -1598,6 +1606,7 @@
 								"TECHADO",
 								"HIELO",
 								"PLATA",
+								"ENCANTADO",
 								"NO_MUERTO"
 							]
 						}
@@ -2077,6 +2086,7 @@
 														"TECHADO",
 														"HIELO",
 														"PLATA",
+														"ENCANTADO",
 														"NO_MUERTO"
 													]
 												}
@@ -2145,6 +2155,7 @@
 																"TECHADO",
 																"HIELO",
 																"PLATA",
+																"ENCANTADO",
 																"NO_MUERTO"
 															]
 														}
@@ -2218,6 +2229,7 @@
 																	"TECHADO",
 																	"HIELO",
 																	"PLATA",
+																	"ENCANTADO",
 																	"NO_MUERTO"
 																]
 															}

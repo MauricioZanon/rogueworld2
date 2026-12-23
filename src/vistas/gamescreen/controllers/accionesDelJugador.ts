@@ -5,6 +5,7 @@ import {
 import { Actividades } from '../../../entidades/actividades/Actividades';
 import { aguaDe, motivoPorElAgua } from '../../../entidades/agua';
 import { motivoParaNoCerrar } from '../../../entidades/acciones/Cerrar';
+import { caidosEn } from '../../../mapa/caidos';
 import { motivoParaNoIncendiar } from '../../../entidades/acciones/Incendiar';
 import { Fuego } from '../../../entidades/fuego/Fuego';
 import { luzParaAlternar } from '../../../entidades/luces';
@@ -477,7 +478,7 @@ export function prenderFuego(): void {
 
 /** Los tiles de al lado del jugador a los que puede prenderles fuego y, si no hay ninguno, por qué. */
 export function tilesParaIncendiar(jugador: Entidad): { tiles: Tile[]; motivo?: string } {
-	const inflamables = Mapa.obtenerTilesAdyacentes(jugador.posicion).filter((tile) => Fuego.puedeArder(tile));
+	const inflamables = Mapa.obtenerTilesAdyacentes(jugador.posicion).filter((tile) => Fuego.puedeArder(tile) || caidosEn(tile).length);
 	const tiles = inflamables.filter((tile) => !motivoParaNoIncendiar(jugador, tile));
 	if (tiles.length) return { tiles };
 	return { tiles, motivo: inflamables.length ? motivoParaNoIncendiar(jugador, inflamables[0]) : 'There\'s nothing to burn next to you.' };

@@ -31,3 +31,5 @@ Spec `specs/archivo/47-variantes-de-locaciones.md`. Una locación subterránea (
 **Qué sabe el jugador**: la variante se descubre al entrar o por un rumor; hasta entonces, una cueva inundada es una `Cave` (ver Mapa del mundo).
 
 Lo que se encuentra en una locación, y lo que llevan sus enemigos, viene gastado (`gastarBotin`), salvo en la aldea y la ermita: ver Desgaste y reparación.
+
+**Los jefes**: desde el nivel 4, el campamento de bandidos pide el grupo de un capitán (`rol: 'jefe'`). Los demás jefes todavía no tienen su locación: ver Criaturas.

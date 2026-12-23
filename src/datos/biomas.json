@@ -65,6 +65,39 @@
 						"min": 1
 					},
 					"distanciaMinima": 3
+				},
+				{
+					"id": "dire_wolf",
+					"peso": 30,
+					"cantidad": {
+						"min": 2,
+						"max": 3
+					},
+					"niveles": {
+						"min": 4,
+						"max": 6
+					},
+					"distanciaMinima": 3
+				},
+				{
+					"id": "cave_bear",
+					"peso": 40,
+					"cantidad": 1,
+					"niveles": {
+						"min": 5,
+						"max": 7
+					},
+					"distanciaMinima": 3
+				},
+				{
+					"id": "wyvern",
+					"peso": 60,
+					"cantidad": 1,
+					"niveles": {
+						"min": 7,
+						"max": 8
+					},
+					"distanciaMinima": 3
 				}
 			]
 		},
@@ -448,6 +481,19 @@
 						"min": 2
 					},
 					"distanciaMinima": 3
+				},
+				{
+					"id": "dire_wolf",
+					"peso": 35,
+					"cantidad": {
+						"min": 2,
+						"max": 3
+					},
+					"niveles": {
+						"min": 4,
+						"max": 6
+					},
+					"distanciaMinima": 3
 				}
 			]
 		},
@@ -559,6 +605,39 @@
 					},
 					"niveles": {
 						"min": 1
+					},
+					"distanciaMinima": 3
+				},
+				{
+					"id": "night_stalker",
+					"peso": 20,
+					"cantidad": 1,
+					"niveles": {
+						"min": 3,
+						"max": 6
+					},
+					"distanciaMinima": 3
+				},
+				{
+					"id": "giant_leech",
+					"peso": 40,
+					"cantidad": {
+						"min": 1,
+						"max": 3
+					},
+					"niveles": {
+						"min": 1,
+						"max": 3
+					},
+					"distanciaMinima": 3
+				},
+				{
+					"id": "bog_troll",
+					"peso": 30,
+					"cantidad": 1,
+					"niveles": {
+						"min": 4,
+						"max": 6
 					},
 					"distanciaMinima": 3
 				}
@@ -686,6 +765,39 @@
 						"min": 2,
 						"max": 3
 					}
+				},
+				{
+					"id": "giant_boar",
+					"peso": 25,
+					"cantidad": 1,
+					"niveles": {
+						"min": 3,
+						"max": 5
+					},
+					"distanciaMinima": 3
+				},
+				{
+					"id": "dire_wolf",
+					"peso": 20,
+					"cantidad": {
+						"min": 2,
+						"max": 3
+					},
+					"niveles": {
+						"min": 4,
+						"max": 6
+					},
+					"distanciaMinima": 3
+				},
+				{
+					"id": "night_stalker",
+					"peso": 20,
+					"cantidad": 1,
+					"niveles": {
+						"min": 3,
+						"max": 6
+					},
+					"distanciaMinima": 3
 				}
 			]
 		},
@@ -817,6 +929,26 @@
 					"cantidad": 1,
 					"niveles": {
 						"min": 2
+					},
+					"distanciaMinima": 3
+				},
+				{
+					"id": "giant_boar",
+					"peso": 20,
+					"cantidad": 1,
+					"niveles": {
+						"min": 3,
+						"max": 5
+					},
+					"distanciaMinima": 3
+				},
+				{
+					"id": "night_stalker",
+					"peso": 12,
+					"cantidad": 1,
+					"niveles": {
+						"min": 3,
+						"max": 6
 					},
 					"distanciaMinima": 3
 				}

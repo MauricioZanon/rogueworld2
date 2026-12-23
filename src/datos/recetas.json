@@ -60,6 +60,40 @@
 		"tiempo": 900
 	},
 	{
+		"id": "stone_spear",
+		"categoria": "herramientas",
+		"resultado": {
+			"id": "stone_spear"
+		},
+		"componentes": [
+			[
+				{
+					"id": "stone"
+				}
+			],
+			[
+				{
+					"id": "branch",
+					"cantidad": 2
+				}
+			],
+			[
+				{
+					"id": "plant_fiber",
+					"cantidad": 3
+				}
+			]
+		],
+		"herramientas": [
+			{
+				"cualidad": "CORTAR"
+			}
+		],
+		"skill": "woodworking",
+		"conPractica": 1,
+		"tiempo": 900
+	},
+	{
 		"id": "torch",
 		"categoria": "fuego",
 		"resultado": {

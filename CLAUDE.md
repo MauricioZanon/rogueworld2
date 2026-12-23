@@ -13,7 +13,7 @@ RogueWorld 2: roguelike por turnos con gráficos ASCII. Electron + React 19 + Ty
 - Compilar sin levantar nada (útil para verificar cambios): `npx webpack --config webpack/react.webpack.js --mode development` y lo mismo con `webpack/electron.webpack.js`.
 - `npm run lint`: ESLint con `--fix` sobre `src/` (modifica archivos). Para solo revisar: `npx eslint src/`. La configuración es `eslint.config.js` (configuración plana de ESLint 9, con typescript-eslint 8).
 - `npm test`: todos los tests de `tests/` (salvo las curvas de balance). Un archivo: `npx jest tests/mapa/Posicion.test.ts`; un test por nombre: `npx jest -t "nombre del test"`.
-- `npm run test:balance`: las curvas de balance (`tests/balance/curvas.test.ts`) y los presupuestos de una partida larga (`tests/rendimiento/`), el proyecto `balance` de Jest (`jest.balance.config.js`), ≈ 1 min. `npm run balance -- [--nivel N] [--enemigo id] [--peleas N] [--semilla s]`: el reporte de balance, en `.balance/reporte.md`. Ver `docs/herramientas-de-balance.md`.
+- `npm run test:balance`: las curvas de balance (`tests/balance/curvas.test.ts`) y los presupuestos de una partida larga (`tests/rendimiento/`), el proyecto `balance` de Jest (`jest.balance.config.js`), ≈ 3 min. `npm run balance -- [--nivel N] [--enemigo id] [--peleas N] [--semilla s]`: el reporte de balance, en `.balance/reporte.md`. Ver `docs/herramientas-de-balance.md`.
 - `npm run typecheck`: `tsc --noEmit` sobre `src/`, `electron/` y `tests/`.
 - `node herramientas/jugar.js [opciones] [pasos...]` (o `npm run jugar -- ...`): abre el juego sin el dev server, hace una lista de pasos (teclas, clics, `foto`, `texto`) y lo cierra; las capturas quedan en `.jugar/fotos/`. Para ver un cambio de la interfaz o del mapa funcionando: `node herramientas/jugar.js --nueva F9 foto`. Ver `docs/jugar-desde-la-consola.md`.
 - `npm run empaquetar`: compila en modo producción y arma la app, sin instalador, en `packages/` (en Windows, `packages/win-unpacked/`) con electron-builder. Sirve para comprobar que el empaquetado sigue funcionando después de actualizar dependencias.
@@ -86,6 +86,7 @@ Cada sistema del juego tiene un archivo en `docs/` con lo que hace y cómo está
 - Construcción y muebles (`docs/construccion.md`): construir, desarmar, camas, herrería y el modo construir.
 - Contenedores (`docs/contenedores.md`): cofres, mochilas y la pantalla para pasar items.
 - Fauna y caza (`docs/fauna-y-caza.md`): animales, provocación, cadáveres y población.
+- Criaturas (`docs/criaturas.md`): los rasgos (resistencias, regenerarse, aterrar, volar), los jefes con nombre y las criaturas de cada nivel.
 - Heridas y enfermedades (`docs/heridas-y-enfermedades.md`): golpes que hieren, efectos que evolucionan y comida perecedera.
 - Clima y temperatura (`docs/clima-y-temperatura.md`): calendario, tiempo que hace, temperatura, frío y calor.
 - Aldeas, NPC y comercio (`docs/aldeas.md`): rutinas, reputación, comercio, maestros, conversación y la aldea.

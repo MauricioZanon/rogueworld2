@@ -95,6 +95,17 @@
 					"curacion": {
 						"type": "number",
 						"exclusiveMinimum": 0
+					},
+					"tipo": {
+						"type": "string",
+						"enum": [
+							"corte",
+							"perforacion",
+							"contundente",
+							"fuego",
+							"frio",
+							"magia"
+						]
 					}
 				},
 				"required": [

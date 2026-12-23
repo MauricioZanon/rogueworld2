@@ -25,7 +25,7 @@ export function escucharEfectos(): () => void {
 			const yaSeConto = parte !== undefined && efecto.id === IDS_EFECTOS.fractura;
 			if (!renovado && !yaSeConto && esElJugador(actor, efecto.id)) {
 				const tratamiento = efecto.perjudicial ? comoSeTrata(efecto.id) : undefined;
-				const texto = [parte ? `${ laParte(actor, parte) } ${ efecto.nombre }.` : `You are affected by: ${ efecto.nombre }.`, tratamiento].filter(Boolean).join(' ');
+				const texto = [parte ? `${ laParte(actor, parte) } ${ efecto.nombre }.` : comoEmpieza(efecto), tratamiento].filter(Boolean).join(' ');
 				useStore.getState().agregarMensajeALaConsola(conElEfecto(texto, efecto, efecto.perjudicial ? COLORES_CONSOLA.malo : COLORES_CONSOLA.bueno));
 			}
 		}),
@@ -44,6 +44,11 @@ export function escucharEfectos(): () => void {
 		}),
 	];
 	return () => desuscribir.forEach((dejar) => dejar());
+}
+
+/** `You are affected by: poisoned.`; el susto (CRU-2 de `specs/archivo/61-criaturas.md`), `You are frightened!` */
+function comoEmpieza({ id, nombre }: DatosEfecto): string {
+	return id === IDS_EFECTOS.susto ? `You are ${ nombre }!` : `You are affected by: ${ nombre }.`;
 }
 
 /** `Your left arm is`: el principio de lo que le pasa a una parte (PCI-3 de `specs/archivo/50-partes-del-cuerpo.md`). */

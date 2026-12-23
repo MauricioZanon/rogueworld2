@@ -9,6 +9,7 @@ import { Tipo } from './Tipos';
 import { ContadorDeInstancias } from './contadorDeInstancias';
 import { agregarAlInventario } from './inventario';
 import { ponerEquipo } from './equipo';
+import { prepararJefe } from './jefes';
 import { Necesidades } from './necesidades/Necesidades';
 import { experienciaParaNivel } from './skills/niveles';
 import { nivelesIniciales, trasfondoDe } from './trasfondos/trasfondos';
@@ -38,6 +39,7 @@ export default class EntidadFactory {
 	 * la vida máxima y las skills de esa raza (RAZ-1, RAZ-3). Con traits (uno que no existe: `Trait desconocido: <id>`), con lo que dan
 	 * (TRA-1). Con atributos, un trasfondo y un nombre (CRP-1, CRP-3 de `specs/archivo/28-creacion-de-personaje.md`), con los atributos elegidos, las
 	 * skills de la raza más las del trasfondo y, después de los items de su definición, los del trasfondo y su equipo puesto.
+	 * Un jefe, con su nombre propio y el doble de vida (CRJ-1 de `specs/archivo/61-criaturas.md`).
 	 * Que la elección sea válida (los puntos, las exclusiones) lo revisa quien la arma (`creacion/creacion.ts`).
 	 */
 	public static crearEntidad(id: IdEntidad, opciones: OpcionesDeActor = {}): Actor {
@@ -48,7 +50,10 @@ export default class EntidadFactory {
 		if (definicion.tipo === Tipo.ITEM) {
 			throw new Error(`${ id } es un item: se crea con crearItem`);
 		}
-		const actor = new Actor(id, ContadorDeInstancias.siguiente(), EntidadFactory.variarColorFondo(definicion), opciones);
+		const actor = new Actor(id, ContadorDeInstancias.siguiente(), EntidadFactory.variarColorFondo(definicion), {
+			...opciones,
+			nombre: opciones.nombre ?? definicion.jefe?.nombre,
+		});
 		EntidadFactory.darSkillsIniciales(actor);
 		// Los ids de `inicial` se validaron al cargar los datos: son items, y apilables si hay más de uno.
 		definicion.inventarioComp?.inicial?.forEach((inicial) => {
@@ -68,6 +73,7 @@ export default class EntidadFactory {
 		trasfondo?.equipo?.forEach((idItem) => {
 			ponerEquipo(actor, EntidadFactory.crearItem(idItem as IdEntidad));
 		});
+		prepararJefe(actor);
 		const carencias = Necesidades.iniciales(actor);
 		if (carencias) {
 			actor.carencias = carencias;

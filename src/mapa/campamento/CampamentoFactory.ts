@@ -58,13 +58,16 @@ export default class CampamentoFactory {
 		this.ponerEnemigos();
 	}
 
-	/** Cada uno en su puesto (o en el tile libre más cercano dentro de la empalizada); el primero, con la llave del cofre. */
+	/**
+	 * Cada uno en su puesto (o en el tile libre más cercano dentro de la empalizada); el primero, con la llave del cofre. Si la facción tiene un
+	 * jefe para ese nivel (el capitán, desde el 4: CRE-1 de `specs/archivo/61-criaturas.md`), es él.
+	 */
 	private ponerEnemigos(): void {
 		const adentro = (tile: Tile): boolean => {
 			const { dx, dy } = this.plano.relativa(tile);
 			return Math.max(Math.abs(dx), Math.abs(dy)) < RADIO && tile.items.length === 0 && !tile.feature;
 		};
-		this.enemigos.push(...this.plano.encuentro(0, 0, this.faccion, this.nivel, { radio: RADIO - 1, aceptar: adentro, puestos: PUESTOS }));
+		this.enemigos.push(...this.plano.encuentro(0, 0, this.faccion, this.nivel, { radio: RADIO - 1, rol: 'jefe', aceptar: adentro, puestos: PUESTOS }));
 		if (this.enemigos.length) agregarAlInventario(this.enemigos[0], EntidadFactory.crearItem('iron_key'));
 	}
 

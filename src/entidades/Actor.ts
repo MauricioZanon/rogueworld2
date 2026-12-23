@@ -1,4 +1,5 @@
 import { DatosCombate, DatosComercio, DatosIA, DatosMaestro, DatosMontura, DatosRender } from '../datos/esquemas/componentes';
+import type { DatosJefe } from '../datos/esquemas/definiciones';
 import { PosicionLocal } from '../mapa/Posicion';
 import { Flag } from '../types/types';
 import AIComp from './componentes/AIComp';
@@ -13,7 +14,7 @@ import type { Actividad } from './actividades/Actividades';
 import type { RegionPos } from '../mapa/locaciones/regiones';
 import type { EncargoActivo, EncargosTomados } from './encargos/tipos';
 import type { NotaDelMapa } from './mapaDelMundo/notas';
-import type { Enciclopedia } from './enciclopedia/conocimiento';
+import type { Enciclopedia, RasgoDescubierto } from './enciclopedia/conocimiento';
 import Entidad from './Entidad';
 import { RegistroDeRazas } from './razas/RegistroDeRazas';
 import { Atributo, Modificador, Stats, esAtributo } from './stats/stats';
@@ -147,6 +148,14 @@ export default class Actor implements Entidad {
 	public origen?: string;
 	/** Un enemigo que puso la fábrica de una locación: la región de ella (ENG-3 de `specs/archivo/59-encargos.md`). */
 	public locacion?: RegionPos;
+	/** Quien se regenera: cuándo recibió por última vez daño de lo que se lo impide, en ms de juego (CRR-4 de `specs/archivo/61-criaturas.md`; ver `rasgos.ts`). */
+	public ultimoFuegoEn?: number;
+	/** Quien se regenera: cuándo se avisó por última vez que se cura. No se guarda. */
+	public seCuroEn?: number;
+	/** Quien aterra: el jugador ya tiró al verlo (CRR-6 de la misma spec; ver `terror.ts`). */
+	public yaAterro?: boolean;
+	/** El jugador: los rasgos que descubrió de cada criatura, por el id de su definición (CRU-1; ver `enciclopedia/conocimiento.ts`). */
+	public rasgosDescubiertos?: Record<string, RasgoDescubierto[]>;
 	/** Un mercader: cuándo repuso su mercadería por última vez, en ms de juego (RNM-1 de la misma spec). */
 	public repuestoEn?: number;
 	/** Un mercader: lo que vuelve a tener al reponer (RNM-1): los ids y cantidades de sus datos, con las monedas de su nivel. */
@@ -332,6 +341,10 @@ export default class Actor implements Entidad {
 	}
 
 	/** El item que deja al morir, si deja uno. */
+	public get jefe(): DatosJefe | undefined {
+		return this.definicion.jefe;
+	}
+
 	public get cadaver(): string | undefined {
 		return this.definicion.cadaver;
 	}

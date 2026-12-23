@@ -85,17 +85,24 @@ export const esquemaAlGolpear = z.array(z.strictObject({
 }));
 
 /**
- * Cómo lastima un ataque (spec `specs/archivo/50-partes-del-cuerpo.md`, PCD-4): lo usan las fracturas (un golpe contundente). Ver
- * `tipoDeDañoDe` en `entidades/combate.ts`.
+ * Cómo lastima un ataque (spec `specs/archivo/50-partes-del-cuerpo.md`, PCD-4), un hechizo o un efecto (CRR-1 de
+ * `specs/archivo/61-criaturas.md`): lo usan las fracturas (un golpe contundente) y las resistencias. Ver `tipoDeDañoDe` en
+ * `entidades/combate.ts` y `entidades/rasgos.ts`.
  */
-export const TIPOS_DE_DAÑO = ['corte', 'perforacion', 'contundente'] as const;
+export const TIPOS_DE_DAÑO = ['corte', 'perforacion', 'contundente', 'fuego', 'frio', 'magia'] as const;
 export type TipoDeDaño = typeof TIPOS_DE_DAÑO[number];
 
-const esquemaTipoDeDaño = z.enum(TIPOS_DE_DAÑO, {
+export const esquemaTipoDeDaño = z.enum(TIPOS_DE_DAÑO, {
 	error: (problema) => `tipo de daño desconocido: ${ String(problema.input) } (se esperaba ${ TIPOS_DE_DAÑO.join(', ') })`,
 });
 
-/** El ataque natural del actor (sin armas) y su armadura natural (ver `entidades/combate.ts`). */
+/** Lo que lastima a un actor con `soloLoDaña`: lo de plata (el flag `PLATA`) o un tipo de daño. */
+export const LO_QUE_DAÑA = ['PLATA', ...TIPOS_DE_DAÑO] as const;
+
+/**
+ * El ataque natural del actor (sin armas), su armadura natural (ver `entidades/combate.ts`) y sus rasgos (spec
+ * `specs/archivo/61-criaturas.md`; ver `entidades/rasgos.ts`).
+ */
 export const esquemaCombate = z.strictObject({
 	/** La tirada de daño de su ataque natural, antes de la bonificación de fuerza. Un arma equipada la reemplaza. */
 	dañoDesarmado: esquemaTiradaDeDaño,
@@ -107,6 +114,19 @@ export const esquemaCombate = z.strictObject({
 	armaduraNatural: z.number().int().nonnegative().optional(),
 	/** Lo que hace su ataque natural además del daño (la mordida del lobo sangra). */
 	alGolpear: esquemaAlGolpear.optional(),
+	/** Por cuánto se multiplica el daño que recibe de cada tipo, antes de la armadura (CRR-2): menos de 1, resiste; más, es débil. */
+	resistencias: z.partialRecord(esquemaTipoDeDaño, z.number().nonnegative())
+		.refine((resistencias) => Object.keys(resistencias).length > 0, { error: 'está vacío: si no resiste nada, hay que quitarlo' })
+		.optional(),
+	/** Un golpe que no tiene nada de esto casi no le hace daño (CRR-3): el espectro, `['PLATA', 'magia']`. */
+	soloLoDaña: z.array(z.enum(LO_QUE_DAÑA)).min(1).optional(),
+	/**
+	 * Se cura `porTurno` de vida por turno (un segundo), salvo si hace poco recibió daño de un tipo de `salvo` o arde, y muerto de otra
+	 * forma se vuelve a levantar (CRR-4). Pide `cadaver`.
+	 */
+	regenera: z.strictObject({ porTurno: z.number().positive(), salvo: z.array(esquemaTipoDeDaño).min(1) }).optional(),
+	/** La primera vez que el jugador lo ve a `radio` tiles o menos, lo puede asustar (CRR-6): `chance`, en %, con `WIS` 10. */
+	aterra: z.strictObject({ radio: z.number().int().min(1), chance: z.number().min(1).max(100) }).optional(),
 });
 
 const STATS = [...ATRIBUTOS, ...STATS_DERIVADOS] as const;
@@ -314,6 +334,8 @@ export const esquemaVision = z.strictObject({
 	 * esté a oscuras. Sin el campo, 1 (lo de al lado). Se lee con el stat `visionEnLaOscuridad`.
 	 */
 	enLaOscuridad: z.number().int().nonnegative().optional(),
+	/** Cuánta `punteria` pierde en un tile iluminado (el troglodita, CRS-2 de `specs/archivo/61-criaturas.md`). Sin el campo, nada. */
+	molestaLaLuz: z.number().int().positive().optional(),
 });
 
 /**
@@ -640,6 +662,11 @@ export const esquemaMovimiento = z.strictObject({
 	 * normal. Sin el campo, 100.
 	 */
 	velocidad: z.number().int().min(10).max(300).optional(),
+	/**
+	 * Vuela (CRR-5 de `specs/archivo/61-criaturas.md`): cruza el agua y los peligros del suelo sin sufrirlos, y ningún terreno lo frena. No
+	 * pasa los muros.
+	 */
+	vuela: z.literal(true).optional(),
 });
 
 /**

@@ -24,7 +24,8 @@ Tests: `tests/amenaza/`.
 `encuentros.json` (`esquemas/encuentros.ts`, `cargarEncuentros.ts`, `RegistroDeEncuentros`): grupos `{ id, faccion, niveles, peso, rol?, jefe?, miembros: [{ id, cantidad, porNivel? }] }`. `encuentro(faccion, nivel, azar?, rol?)` (`mapa/locaciones/encuentros.ts`) elige uno por peso entre los que aceptan el nivel y devuelve los ids, con el jefe primero.
 
 - `porNivel` se suma por cada nivel después del `min` del grupo y puede ser una fracción: se redondea la suma (0,5: uno más cada dos niveles).
-- `rol`: `errantes` (deambulan), `guardianes` (esperan) o `jefe` (aparece solo donde se lo pide). Un grupo sin `rol` sirve para todo menos para jefe: es lo normal en uno nuevo. Si no hay ninguno del rol pedido, sale cualquiera de la facción que no sea de jefe.
+- `rol`: `errantes` (deambulan), `guardianes` (esperan), `jefe` (aparece solo donde se lo pide) o `unico` (el de un lugar en particular, que lo pide por su id). Un grupo sin `rol` sirve para todo menos para jefe: es lo normal en uno nuevo. Si no hay ninguno del rol pedido, sale cualquiera de la facción que no sea `jefe` ni `unico` (`esAparte`).
+- `grupo(id, nivel, azar?)` da los miembros de un grupo por su id: es como se pide uno `unico` (`barrow_court`, `spider_queens_brood`).
 - Al cargar, cada facción que pide una locación (su `faccion` o un `extra`) tiene que tener un grupo en cada nivel desde el de su distancia mínima (1 las del inicio) hasta el 8: `nivelesSinGrupo`.
 
 ## Botín
@@ -36,7 +37,7 @@ Tests: `tests/amenaza/`.
 - El equipo se reparte por escalones (I: niveles 1 a 3; II: 3 a 5; III: 5 a 7; IV: 7 y 8, con poco peso): ver Materiales y equipo.
 - `reward` es lo que da una aldea por despejar una locación (ver Encargos).
 - `coins` da 5 por nivel. `farm_tools`, `dungeon_floor` y `grimoires` son las de la granja, los pisos del dungeon y la cámara de la torre. `food` y `materials` todavía no las usa ninguna locación.
-- Un actor con `botin: { tabla, cuantos }` lo lleva, además de su `inventarioComp.inicial`, cuando lo crea la fábrica de una locación, con el nivel de ella (`habitantes.ts`: `darBotin`, `crearHabitante`). Todavía no lo tiene ninguno.
+- Un actor con `botin: { tabla, cuantos }` lo lleva, además de su `inventarioComp.inicial`, cuando lo crea la fábrica de una locación, con el nivel de ella (`habitantes.ts`: `darBotin`, `crearHabitante`): lo tienen las criaturas nuevas y, aparte, los jefes (`jefe.botin`; ver Criaturas).
 
 ## Las fábricas
 
@@ -44,7 +45,7 @@ Cada tipo de `locaciones.json` dice su `faccion` y su tabla de `botin`, que le l
 
 ## Fauna
 
-Cada especie de la `fauna` de un bioma puede tener `niveles` y `distanciaMinima` (en chunks del inicio): `grupoDelChunk` elige entre las que aceptan el nivel del chunk; si no hay ninguna, el chunk no tiene grupo. El lobo aparece desde los 3 chunks; el oso, desde el nivel 2.
+Cada especie de la `fauna` de un bioma puede tener `niveles` y `distanciaMinima` (en chunks del inicio): `grupoDelChunk` elige entre las que aceptan el nivel del chunk; si no hay ninguna, el chunk no tiene grupo. El lobo aparece desde los 3 chunks; el oso, desde el nivel 2; las bestias de los niveles altos están en Criaturas.
 
 ## Interfaz
 

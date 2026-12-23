@@ -3,7 +3,9 @@ import type Tile from '../mapa/Tile';
 import { efectosConcedidos } from './efectos/concedidos';
 import { RegistroDeEfectos } from './efectos/RegistroDeEfectos';
 import type Entidad from './Entidad';
-import { evitaLaTrampa } from './trampas';
+import { evitaLaTrampa, vuela } from './trampas';
+
+export { vuela };
 
 /**
  * La transitabilidad por actor (spec `specs/archivo/36-transitabilidad-por-actor.md`): qué terrenos pisa cada actor y qué terrenos son
@@ -24,15 +26,22 @@ export function cumpleCondicion(actor: Entidad, condicion: DatosCondicion): bool
 
 /**
  * Si el actor puede pisar el terreno (TRA-4): si está limitado (`soloPor`), el terreno tiene alguno de esos flags; y el
- * terreno no es intransitable o el actor cumple alguna condición de su `paso`. No mira si hay otro actor (`Tile.estaLibre`).
+ * terreno no es intransitable o el actor cumple alguna condición de su `paso`. Quien vuela, además, cruza cualquier agua (CRR-5 de
+ * `specs/archivo/61-criaturas.md`). No mira si hay otro actor (`Tile.estaLibre`).
  */
 export function puedePisar(actor: Entidad, terreno: Entidad | null | undefined): boolean {
 	if (!terreno) return false;
 	const soloPor = actor.movimientoComp?.soloPor;
 	if (soloPor && !soloPor.some((flag) => terreno.flags.has(flag))) return false;
 	if (!terreno.flags.has('INTRANSITABLE')) return true;
+	if (vuela(actor) && terreno.flags.has('AGUA')) return true;
 	// Un `paso` sin condiciones (un sello, la roca viva) no deja pasar a nadie (BMS-1 de `specs/archivo/37-barreras-magicas.md`).
 	return !!terreno.paso?.con?.some((condicion) => cumpleCondicion(actor, condicion));
+}
+
+/** Lo que le cuesta al actor entrar al terreno, en pasos: su `costoMovimiento`, o 1 si vuela (CRR-5 de `specs/archivo/61-criaturas.md`). */
+export function costoDePisar(actor: Entidad | undefined, terreno: Entidad | null | undefined): number {
+	return actor && vuela(actor) ? 1 : terreno?.costoMovimiento ?? 1;
 }
 
 /** Si el terreno se cruza nadando (STM-2 de `specs/archivo/49-stamina-encumbrance-y-velocidad.md`): agua en la que quien nada puede entrar. */
@@ -48,8 +57,9 @@ export function peligrosPara(actor: Entidad, tile: Tile): DatosPeligro[] {
 	return peligrosDelTerreno(actor, tile.terrenoEfectivo);
 }
 
-/** Los peligros del terreno para el actor (`peligrosPara`), sin el tile: para las consultas sin cargar el chunk. */
+/** Los peligros del terreno para el actor (`peligrosPara`), sin el tile: para las consultas sin cargar el chunk. Al que vuela no lo tocan. */
 export function peligrosDelTerreno(actor: Entidad, terreno: Entidad | null | undefined): DatosPeligro[] {
+	if (vuela(actor)) return [];
 	const peligros = [terreno?.peligro ?? []].flat()
 		.filter(({ salvo }) => !salvo?.some((condicion) => cumpleCondicion(actor, condicion)));
 	return peligros.length > 1 ? [...peligros.filter(esDañino), ...peligros.filter((peligro) => !esDañino(peligro))] : peligros;

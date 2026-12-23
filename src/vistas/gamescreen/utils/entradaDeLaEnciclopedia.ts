@@ -1,11 +1,11 @@
 import { CUALIDADES } from '../../../entidades/cualidades';
 import Definiciones from '../../../entidades/Definiciones';
-import type { CategoriaDeLaEnciclopedia, PestañaDeLaEnciclopedia } from '../../../entidades/enciclopedia/conocimiento';
+import { rasgosDescubiertosDe, type CategoriaDeLaEnciclopedia, type PestañaDeLaEnciclopedia, type RasgoDescubierto } from '../../../entidades/enciclopedia/conocimiento';
 import type Entidad from '../../../entidades/Entidad';
 import { Efectos } from '../../../entidades/efectos/Efectos';
 import { comoSeTrata } from '../../../entidades/efectos/tratamientos';
 import { sonEnemigosPorFaccion } from '../../../entidades/Facciones';
-import { DatosPeligro } from '../../../datos/esquemas/componentes';
+import { DatosPeligro, TipoDeDaño } from '../../../datos/esquemas/componentes';
 import { entradasDeLocaciones, LocacionesDeLaEntrada } from '../../../entidades/mapaDelMundo/conocimiento';
 import { recoleccionesDe } from '../../../entidades/recoleccion';
 import { cumpleCondicion, puedePisar } from '../../../entidades/transitabilidad';
@@ -79,7 +79,24 @@ function describirCriatura(criatura: Entidad, lector: Entidad | null): string[] 
 	if (criatura.comercio) lineas.push('A merchant: trades items for coins.');
 	if (criatura.maestro) lineas.push('A teacher: teaches skills and recipes for coins.');
 	if (criatura.montura) lineas.push('You can ride it.');
+	// Solo lo que el lector vio (CRU-1 de `specs/archivo/61-criaturas.md`).
+	lineas.push(...rasgosDescubiertosDe(lector, criatura.id).map((rasgo) => textoDelRasgo(rasgo, criatura)));
 	return lineas;
+}
+
+/** Lo que resiste, en la enciclopedia: `Shrugs off cutting blows.` */
+const LO_QUE_RESISTE: Record<TipoDeDaño, string> = {
+	corte: 'cutting blows', perforacion: 'piercing blows', contundente: 'blunt blows', fuego: 'fire', frio: 'cold', magia: 'magic',
+};
+
+function textoDelRasgo(rasgo: RasgoDescubierto, criatura: Entidad): string {
+	switch (rasgo) {
+		case 'soloLoDaña': return 'Your weapon passes through it. Silver or magic might work.';
+		case 'regenera': return 'Its wounds close on their own. Fire might stop that.';
+		case 'seLevanta': return 'It rises again after it dies, unless its corpse is burned or butchered.';
+		case 'vencido': return `${ criatura.jefe?.nombre ?? 'It' } is dead.`;
+		default: return `Shrugs off ${ LO_QUE_RESISTE[rasgo.slice('resiste:'.length) as TipoDeDaño] }.`;
+	}
 }
 
 function entradaDeEfecto(id: string): EntradaDeLaEnciclopedia {

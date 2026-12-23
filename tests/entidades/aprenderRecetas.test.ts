@@ -128,7 +128,7 @@ describe('practicar enseña (CON-3)', () => {
 		// `specs/archivo/55-agricultura-y-conservacion.md`) también son de carpintería 1.
 		expect(aprendidas).toHaveLength(1);
 		expect(aprendidas[0].actor).toBe(jugador);
-		expect(aprendidas[0].recetas.map(({ id }) => id)).toEqual(['arrows', 'smoking_rack', 'drying_rack', 'wooden_cart', 'wooden_shield']);
+		expect(aprendidas[0].recetas.map(({ id }) => id)).toEqual(['stone_spear', 'arrows', 'smoking_rack', 'drying_rack', 'wooden_cart', 'wooden_shield']);
 		expect(aprendidas[0].skill?.id).toBe('woodworking');
 		expect(orden).toEqual(['skillSubio', 'aprenderRecetas']);
 		// Se deduce del nivel: no queda entre las aprendidas.
@@ -138,11 +138,11 @@ describe('practicar enseña (CON-3)', () => {
 	test('subir dos niveles de una vez | enseña las de los dos', () => {
 		Skills.practicar(jugador, 'woodworking', experienciaParaNivel(2));
 
-		expect(aprendidas[0].recetas.map(({ id }) => id)).toEqual(['short_bow', 'arrows', 'smoking_rack', 'drying_rack', 'wooden_cart', 'wooden_shield', 'loom']);
+		expect(aprendidas[0].recetas.map(({ id }) => id)).toEqual(['stone_spear', 'short_bow', 'arrows', 'smoking_rack', 'drying_rack', 'wooden_cart', 'wooden_shield', 'loom']);
 	});
 
 	test('una receta que ya conocía leyendo | no se vuelve a avisar al subir', () => {
-		aprenderRecetas(jugador, ['arrows', 'smoking_rack', 'drying_rack', 'wooden_cart', 'wooden_shield']);
+		aprenderRecetas(jugador, ['stone_spear', 'arrows', 'smoking_rack', 'drying_rack', 'wooden_cart', 'wooden_shield']);
 		aprendidas.length = 0;
 
 		Skills.practicar(jugador, 'woodworking', experienciaParaNivel(1));

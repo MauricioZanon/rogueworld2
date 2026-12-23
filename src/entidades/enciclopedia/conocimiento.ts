@@ -1,3 +1,4 @@
+import type { TipoDeDaño } from '../../datos/esquemas/componentes';
 import type Entidad from '../Entidad';
 import type Item from '../Item';
 
@@ -44,6 +45,24 @@ export function anotar(actor: Entidad, categoria: CategoriaDeLaEnciclopedia, id:
 	if (!actor.flags.has('JUGADOR')) return;
 	actor.enciclopedia ??= enciclopediaVacia();
 	actor.enciclopedia[categoria].add(id);
+}
+
+/**
+ * Lo que el jugador puede descubrir de una criatura además de haberla visto (CRU-1 de `specs/archivo/61-criaturas.md`): que resiste un tipo de daño,
+ * que casi nada la lastima, que se regenera, que se levanta y, de un jefe, que murió.
+ */
+export type RasgoDescubierto = `resiste:${ TipoDeDaño }` | 'soloLoDaña' | 'regenera' | 'seLevanta' | 'vencido';
+
+/** Los rasgos que descubrió de esa criatura (por el id de su definición), en orden. */
+export function rasgosDescubiertosDe(actor: Entidad | null | undefined, criatura: string): readonly RasgoDescubierto[] {
+	return actor?.rasgosDescubiertos?.[criatura] ?? [];
+}
+
+/** Anota el rasgo de la criatura (si ya lo sabía, nada). Como `anotar`, solo el jugador. */
+export function anotarRasgo(actor: Entidad, criatura: string, rasgo: RasgoDescubierto): void {
+	if (!actor.flags.has('JUGADOR')) return;
+	const sabidos = rasgosDescubiertosDe(actor, criatura);
+	if (!sabidos.includes(rasgo)) actor.rasgosDescubiertos = { ...actor.rasgosDescubiertos, [criatura]: [...sabidos, rasgo] };
 }
 
 /** Anota los items (por su definición). */

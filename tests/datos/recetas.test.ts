@@ -38,7 +38,7 @@ describe('las recetas de los datos (RCD-1, RCD-2)', () => {
 		const ids = RegistroDeRecetas.todas().map(({ id }) => id);
 
 		expect(ids).toEqual([
-			'stone_knife', 'stone_axe', 'torch', 'campfire', 'piece_of_roasted_meat',
+			'stone_knife', 'stone_axe', 'stone_spear', 'torch', 'campfire', 'piece_of_roasted_meat',
 			// Cocinar y conservar (spec `specs/archivo/55-agricultura-y-conservacion.md`).
 			'piece_of_roasted_fish', 'roasted_turnip', 'boil_water', 'flour', 'porridge', 'bread', 'onion_soup', 'stew', 'piece_of_smoked_meat',
 			'piece_of_smoked_fish', 'piece_of_dried_meat', 'handful_of_dried_berries', 'piece_of_salted_meat',

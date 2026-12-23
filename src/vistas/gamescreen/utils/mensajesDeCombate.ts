@@ -36,6 +36,9 @@ export function escucharCombate(): () => void {
 	const dejarDeEscucharMuertes = Eventos.suscribir('muerte', (muerte) => {
 		if (elJugadorSeEntera(muerte.atacante, muerte.objetivo, muerte.tile)) {
 			useStore.getState().agregarMensajeALaConsola(crearMensajeDeMuerte(muerte));
+			// La de un jefe se cuenta aparte, con su nombre (CRJ-3 de `specs/archivo/61-criaturas.md`).
+			const { jefe, objetivo } = muerte;
+			if (jefe) useStore.getState().agregarMensajeALaConsola(MensajeConsola.resaltado(`${ objetivo.nombrePropio } is dead.`, [], { color: COLORES_CONSOLA.bueno, fontWeight: 'bold' }));
 		}
 	});
 	// PCI-3 de `specs/archivo/50-partes-del-cuerpo.md`.
@@ -151,9 +154,26 @@ function crearMensajeDeAtaque(ataque: EventosDeJuego['ataque']): MensajeConsola 
 		resalteDeDaño(ataque.daño, ataque.atacante === jugador, ataque.objetivo === jugador),
 		ataque.tipo === 'arrojar' ? resalteDeItem(ataque.proyectil?.nombreComp.nombre) : null,
 	];
-	const heridas = textoDeHeridas(ataque, jugador);
-	const texto = heridas ? `${ textoDeAtaque(ataque, jugador) } ${ heridas }` : textoDeAtaque(ataque, jugador);
+	const texto = [textoDeAtaque(ataque, jugador), textoDeLoQueResiste(ataque, jugador), textoDeHeridas(ataque, jugador)].filter(Boolean).join(' ');
 	return MensajeConsola.resaltado(texto, resaltes, { color, fontWeight: ataque.critico ? 'bold' : undefined });
+}
+
+/**
+ * Por qué el golpe hizo tan poco (CRU-2 de `specs/archivo/61-criaturas.md`): `Your sword passes through the wraith!` si casi nada lo lastima, o
+ * `The skeleton shrugs off the blow.` si resiste ese tipo de daño. Sin nada de eso, nada.
+ */
+export function textoDeLoQueResiste(
+	{ atacante, objetivo, arma, proyectil, resistido, atraviesa }: Pick<EventosDeJuego['ataque'], 'atacante' | 'objetivo' | 'arma' | 'proyectil' | 'resistido' | 'atraviesa'>,
+	jugador: Entidad | null
+): string | undefined {
+	if (objetivo === jugador) return undefined;
+	const alObjetivo = `the ${ objetivo.nombreComp.nombre }`;
+	if (atraviesa) {
+		const conQue = (proyectil ?? arma)?.nombreComp.nombre;
+		if (atacante === jugador) return conQue ? `Your ${ conQue } passes through ${ alObjetivo }!` : `Your fists pass through ${ alObjetivo }!`;
+		return `The blow passes through ${ alObjetivo }!`;
+	}
+	return resistido ? `The ${ objetivo.nombreComp.nombre } shrugs off the blow.` : undefined;
 }
 
 /**

@@ -2,6 +2,7 @@ import Acciones from '../../src/entidades/acciones/Acciones';
 import Actor from '../../src/entidades/Actor';
 import { sonEnemigos } from '../../src/entidades/Facciones';
 import { aplicarContenido } from '../../src/mapa/locaciones/aplicarContenido';
+import { encuentro, grupo } from '../../src/mapa/locaciones/encuentros';
 import { FABRICAS } from '../../src/mapa/locaciones/fabricas';
 import { Plano } from '../../src/mapa/locaciones/plano';
 import { RegistroDeLocaciones } from '../../src/mapa/locaciones/RegistroDeLocaciones';
@@ -9,6 +10,7 @@ import Mapa from '../../src/mapa/Mapa';
 import { usarTiempo } from '../../src/mapa/meteorologia/meteorologia';
 import { obtenerGlobal, PosicionLocal } from '../../src/mapa/Posicion';
 import Tile from '../../src/mapa/Tile';
+import { IdEntidad } from '../../src/types/types';
 import { EventManager } from '../../src/utils/event-manager/eventManager';
 import { calcularFOV } from '../../src/utils/FOV/FOV';
 import { usarLuzNatural } from '../../src/utils/FOV/luz';
@@ -27,7 +29,7 @@ import BotAI from './BotAI';
 /** Los turnos del jugador después de los cuales un escenario es un empate (HBE-3). */
 export const MAX_TURNOS_DE_ESCENARIO = 20000;
 
-export const ESCENARIOS = ['campamento', 'cueva', 'cripta', 'manada'] as const;
+export const ESCENARIOS = ['campamento', 'cueva', 'cripta', 'manada', 'caudillo', 'capitan', 'tumulo'] as const;
 export type IdEscenario = typeof ESCENARIOS[number];
 
 /** Los nombres para el reporte. */
@@ -36,6 +38,9 @@ export const NOMBRES_DE_ESCENARIOS: Record<IdEscenario, string> = {
 	cueva: 'goblin cave',
 	cripta: 'graveyard crypt',
 	manada: 'wolf pack at night',
+	caudillo: 'goblin warchief and his guard',
+	capitan: 'bandit captain\'s camp',
+	tumulo: 'barrow lord\'s court',
 };
 
 export type OpcionesDeEscenario = Pick<OpcionesDeArena, 'jugador' | 'politica' | 'maxTurnos'>;
@@ -56,6 +61,17 @@ const DISTANCIA_DE_LA_MANADA = 9;
 const LOBOS_EN_EL_NIVEL_1 = 3;
 /** La manada ataca de noche: a las 22 h (la partida empieza a las 12 h). */
 const HORAS_HASTA_LA_NOCHE = 10;
+
+/** El primer nivel del mundo de cada jefe: con un nivel más bajo, el escenario se arma con ese (el jugador sigue siendo el de su nivel). */
+const NIVEL_DEL_CAPITAN = 4;
+const NIVEL_DEL_CAUDILLO = 5;
+const NIVEL_DEL_TUMULO = 6;
+
+/** El salón de un jefe: de `dx` -7 a 7 y, desde el jugador (`dy` 0) hacia el norte, hasta el jefe, al fondo. */
+const MITAD_DEL_SALON = 7;
+const FONDO_DEL_SALON = 16;
+/** Dónde están los pilares, que tapan la vista y las flechas: de los dos lados del salón. */
+const PILARES = [4, 8, 12];
 
 /**
  * Lo que arma cada escenario: dónde empieza el jugador y la zona de la pelea, el radio de la locación en la superficie o, bajo tierra,
@@ -84,7 +100,23 @@ const ARMAR: Record<IdEscenario, (nivel: number) => Armado> = {
 		Tiempo.avanzar(HORAS_HASTA_LA_NOCHE, 'hour');
 		return { entrada: { ...CENTRO }, radio: RADIO_DE_LA_PRADERA };
 	},
+	caudillo: (nivel) => salonDelJefe(encuentro('goblins', Math.max(nivel, NIVEL_DEL_CAUDILLO), undefined, 'jefe')),
+	// Desde el nivel 4, el grupo del campamento es el de un capitán.
+	capitan: (nivel) => ARMAR.campamento(Math.max(nivel, NIVEL_DEL_CAPITAN)),
+	tumulo: (nivel) => salonDelJefe(grupo('barrow_court', Math.max(nivel, NIVEL_DEL_TUMULO))),
 };
+
+/**
+ * Los jefes que todavía no tienen su lugar en el mundo (el caudillo y el señor del túmulo, spec 62) se pelean en un salón de piedra bajo
+ * tierra: el jugador, en la punta sur, y el jefe (el primero del grupo) con los suyos, al fondo.
+ */
+function salonDelJefe(ids: readonly IdEntidad[]): Armado {
+	const plano = new Plano(CENTRO);
+	const { pisos } = plano.rectangulo(-MITAD_DEL_SALON - 1, -FONDO_DEL_SALON - 1, MITAD_DEL_SALON + 1, 1, 'stone_wall', 'stone_floor', 1);
+	PILARES.forEach((dy) => [-4, 4].forEach((dx) => plano.terreno(dx, -dy, 'stone_wall', 1)));
+	ids.forEach((id) => plano.actor(0, 1 - FONDO_DEL_SALON, id, 1, MITAD_DEL_SALON));
+	return { entrada: plano.posicion(0, 0, 1), radio: FONDO_DEL_SALON, pisos: new Set(pisos) };
+}
 
 /** Una locación con subsuelo (la cueva, el cementerio): con lo de su variante (o de su tipo) y el jugador al lado de la escalera de subida. */
 function locacionSubterranea(tipo: string, variante: string | null, nivel: number): Armado {

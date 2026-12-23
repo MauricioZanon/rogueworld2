@@ -10,6 +10,7 @@ import { marcarCambioDeTerreno } from './chunksCargados';
 import { FuentesDeLuz } from './fuentesDeLuz';
 import { cambiaEnInvierno, claveDelInvierno, terrenoEfectivoEn } from './invierno';
 import { obtenerGlobal, PosicionLocal } from './Posicion';
+import { RegistroDeCaidos } from './registroDeCaidos';
 import { RegistroDeRebrotes } from './registroDeRebrotes';
 import { Tiempo } from '../utils/tiempo/Tiempo';
 
@@ -244,6 +245,8 @@ export default class Tile {
 			arriba = igual;
 		}
 		this._items.push(arriba);
+		// Un cadáver que se va a levantar (CRR-4 de `specs/archivo/61-criaturas.md`).
+		if (this._chunk && arriba.seLevantaEn !== undefined) RegistroDeCaidos.agregar(this);
 		this._chunk?.marcarModificado();
 		this.actualizarGraficos();
 		return arriba;

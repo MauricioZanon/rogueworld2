@@ -1,5 +1,5 @@
 import { RADIO_MAXIMO_DE_LUZ } from '../../mapa/fuentesDeLuz';
-import { esquemaModificador } from './componentes';
+import { esquemaModificador, esquemaTipoDeDaño } from './componentes';
 import { esquemaId } from './definiciones';
 import { z } from './zod';
 
@@ -13,6 +13,8 @@ export const esquemaPeriodico = z.strictObject({
 	daño: z.number().positive().optional(),
 	/** Vida que devuelve en cada pulso, sin pasar de la máxima. */
 	curacion: z.number().positive().optional(),
+	/** De qué tipo es el daño (CRR-1 de `specs/archivo/61-criaturas.md`): la quemadura, `fuego`. Sin el campo, de ninguno: nada lo resiste. */
+	tipo: esquemaTipoDeDaño.optional(),
 }).superRefine((periodico, contexto) => {
 	if ((periodico.daño === undefined) === (periodico.curacion === undefined)) {
 		contexto.addIssue({ code: 'custom', message: 'tiene que tener daño o curacion (uno de los dos)' });

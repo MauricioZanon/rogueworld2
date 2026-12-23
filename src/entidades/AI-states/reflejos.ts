@@ -12,8 +12,12 @@ import { cambiarEstado } from './percepcion';
  * qué y, si no, huir si le queda poca vida.
  */
 
-/** Si el actor debe huir (HUI-2): tiene `huyeConVida` y su vida es mayor que 0 y no más de esa fracción de la máxima. */
+/**
+ * Si el actor debe huir (HUI-2): tiene `huyeConVida` y su vida es mayor que 0 y no más de esa fracción de la máxima. Un jefe nunca (CRJ-1 de
+ * `specs/archivo/61-criaturas.md`).
+ */
 export function debeHuir(actor: Entidad): boolean {
+	if (actor.jefe) return false;
 	const umbral = actor.aiComp?.huyeConVida;
 	const salud = actor.statsComp?.salud;
 	if (!umbral || !salud) return false;

@@ -28,6 +28,8 @@ import { jugadorDePerfil, Perfil } from './perfiles';
 export const MAX_TURNOS_DE_ARENA = 2000;
 /** Los turnos seguidos sin rivales a la vista ni nada que explorar después de los cuales la pelea es un empate (ver `BotAI`). */
 export const TURNOS_SIN_NADA_QUE_HACER = 50;
+/** Los turnos seguidos huyendo ileso, sin que nadie lo alcance, después de los cuales también es un empate (ver `BotAI`). */
+export const TURNOS_HUYENDO_ILESO = 200;
 
 export type Punto = { x: number, y: number };
 /** Un enemigo: su id (va en el lado de los enemigos) o su id y dónde, en las coordenadas de la sala. */
@@ -219,7 +221,8 @@ function estaVivo(actor: Entidad): boolean {
 
 /**
  * Hace avanzar el `EventManager` hasta que muere el jugador, quedan fuera de la pelea (muertos o fuera de la zona) todos los enemigos, el
- * jugador escapa o pasan los turnos del límite o `TURNOS_SIN_NADA_QUE_HACER` turnos sin que el bot tenga a quién buscar (empate). En el turno del jugador actúa su bot (`accionDelJugador`); si no hace nada que
+ * jugador escapa o pasan los turnos del límite o `TURNOS_SIN_NADA_QUE_HACER` turnos sin que el bot tenga a quién buscar o
+ * `TURNOS_HUYENDO_ILESO` turnos huyendo sin que lo alcancen (empate). En el turno del jugador actúa su bot (`accionDelJugador`); si no hace nada que
  * consuma el turno, espera. Los golpes y lo que usa los cuenta escuchando el bus de eventos.
  */
 export function pelear(pelea: Pelea, opciones: OpcionesDePelea = {}): ResultadoDePelea {
@@ -239,7 +242,8 @@ export function pelear(pelea: Pelea, opciones: OpcionesDePelea = {}): ResultadoD
 	const murio = (): boolean => !estaVivo(jugador) || EventManager.partidaTerminada();
 	const ganó = (): boolean => enemigos.every((enemigo) => !estaVivo(enemigo) || !dentro(enemigo));
 	const escapó = (): boolean => !murio() && !dentro(jugador);
-	const terminó = (): boolean => murio() || ganó() || escapó() || bot.turnosSinNadaQueHacer >= TURNOS_SIN_NADA_QUE_HACER;
+	const terminó = (): boolean => murio() || ganó() || escapó() 
+		|| bot.turnosSinNadaQueHacer >= TURNOS_SIN_NADA_QUE_HACER || bot.turnosHuyendoIleso >= TURNOS_HUYENDO_ILESO;
 	let turnos = 0;
 	try {
 		while (!terminó() && turnos < maxTurnos) {

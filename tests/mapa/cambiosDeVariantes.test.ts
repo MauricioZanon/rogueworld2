@@ -399,11 +399,12 @@ function huella(lineas: string[]): string {
  * tomar. Algunas cambiaron con los sauces de los lagos y las amapolas de la pradera de alrededor (DLR-4 de `specs/archivo/50-partes-del-cuerpo.md`), y
  * después con la sal de la mina, la cebolla silvestre y el agua salada (`specs/archivo/55-agricultura-y-conservacion.md`). Las de la mina, con las
  * tablas de botín (`specs/archivo/57-niveles-del-mundo.md`): cambian el botín de su cámara y la sal, que se sortea después. Y las dos, con las vetas
- * de cobre y de estaño y el botín de `specs/archivo/60-materiales-y-equipo.md`.
+ * de cobre y de estaño y el botín de `specs/archivo/60-materiales-y-equipo.md`. Las de la mina de nivel 3 o más,
+ * con los necrófagos (`specs/archivo/61-criaturas.md`).
  */
 const HUELLAS_DE_ANTES = {
 	abandoned_mine: [
-		'ee2ba90245122b40', 'dbdfb3e5c5f58a53', 'b19742d0b5dd099c', '49f1869ff22b8e02', '0454e279d1f53fd0',
+		'ee2ba90245122b40', '03f7a685baf915ce', 'b19742d0b5dd099c', 'f45188aaeeb63547', '4c5af064f10ce3b7',
 		'8a0121c2813814a6', '2edbb83642cd84fe', 'faa50cd6875c8b1d', '11ad41e081407019', 'bc333339a9b86a12',
 	],
 	graveyard: [
@@ -520,13 +521,13 @@ describe('lo que tiene cada una (VARN-1)', () => {
 		return { estructura, ids };
 	}
 
-	test('goblin_cave | 20 goblins en el nivel 1 y 28 en el 3, con 6 fogatas y 4 barriles', () => {
+	test('goblin_cave | 20 goblins en el nivel 1; en el 3, 30 con hobgoblins y lobos de guerra, con 6 fogatas y 4 barriles', () => {
 		const { ids, estructura } = cuenta('goblin_cave', 1);
-		expect(ids).toMatchObject({ goblin: 14, goblin_archer: 4, goblin_shaman: 2, campfire: 6, barrel: 4 });
+		expect(ids).toMatchObject({ goblin: 12, goblin_scout: 2, goblin_archer: 4, goblin_shaman: 2, campfire: 6, barrel: 4 });
 		const barriles = estructura.pisos.filter(({ feature }) => feature?.id === 'barrel').map(({ items }) => items.map(({ id }) => id).join('+')).sort();
 		expect(barriles).toEqual(['arrow', 'arrow', 'bread+berry', 'bread+berry']);
 
-		expect(cuenta('goblin_cave', 3).ids).toMatchObject({ goblin: 20, goblin_archer: 6, goblin_shaman: 2 });
+		expect(cuenta('goblin_cave', 3).ids).toMatchObject({ goblin: 12, goblin_scout: 2, goblin_archer: 6, goblin_shaman: 2, hobgoblin: 4, war_wolf: 4 });
 	});
 
 	test('beast_den | 3 lobos y un oso en el fondo; ni goblins ni los animales de la cueva normal', () => {

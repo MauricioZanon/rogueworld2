@@ -10,6 +10,8 @@ import { avanzarLuces } from '../../entidades/luces';
 import Entidad from '../../entidades/Entidad';
 import { Necesidades } from '../../entidades/necesidades/Necesidades';
 import { avanzarTemperatura } from '../../entidades/temperatura/temperatura';
+import { asustarse } from '../../entidades/terror';
+import { levantarCaidos } from '../../mapa/caidos';
 import Mapa from '../../mapa/Mapa';
 import { ChunkPos, toString } from '../../mapa/Posicion';
 import Tile from '../../mapa/Tile';
@@ -436,6 +438,8 @@ export namespace EventManager {
 			Tiempo.avanzar(transcurrido);
 			if (horaDeJuego() !== horaAntes) alPasarLaHora();
 			turnoActual = proximoTurno;
+			// Los que se levantan de su cadáver (CRR-4 de `specs/archivo/61-criaturas.md`).
+			levantarCaidos();
 			// Los fuegos de los chunks activos arden con el reloj del mundo (FUE-1 de `specs/archivo/16-luz-y-fuego.md`).
 			Fuego.avanzar(transcurrido, tileActivo);
 			// La luz natural pudo cambiar, o un fuego se prendió o se apagó (LUZ-5).
@@ -504,6 +508,8 @@ export namespace EventManager {
 			insertarOrdenado(entidad);
 			// Puede descubrir a un emboscador antes de que lo ataque (IAE-2 de `specs/archivo/51-ia-tactica.md`).
 			buscarEmboscadas(entidad);
+			// Y asustarse de lo que ve por primera vez (CRR-6 de `specs/archivo/61-criaturas.md`).
+			asustarse(entidad);
 			revisarSiHaceFalta();
 			// Se entera de lo que cayó en sus lazos (REFI-3 de `specs/archivo/56-refugio-y-base.md`).
 			avisarDeLosLazos(entidad);

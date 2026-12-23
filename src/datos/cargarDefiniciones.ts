@@ -351,11 +351,13 @@ export function cargarDefiniciones(archivos: ArchivoDeDatos[]): DefinicionesCarg
 	};
 }
 
-/** La tabla del `botin` de cada actor (BTN-4 de `specs/archivo/57-niveles-del-mundo.md`) tiene que ser de `botin.json`. */
+/** La tabla del `botin` de cada actor (BTN-4 de `specs/archivo/57-niveles-del-mundo.md`), y la de cada jefe, tienen que ser de `botin.json`. */
 function tablasInexistentes(validos: DefinicionUbicada[], tablas: Set<string>): string[] {
 	return validos.flatMap(({ definicion, ruta }) => {
-		if (definicion.tipo !== Tipo.ACTOR || !definicion.botin || tablas.has(definicion.botin.tabla)) return [];
-		return [`${ ruta }: ${ definicion.id }: botin.tabla: no existe la tabla: ${ definicion.botin.tabla }`];
+		if (definicion.tipo !== Tipo.ACTOR) return [];
+		return ([['botin', definicion.botin], ['jefe.botin', definicion.jefe?.botin]] as const)
+			.filter(([, suyo]) => suyo && !tablas.has(suyo.tabla))
+			.map(([campo, suyo]) => `${ ruta }: ${ definicion.id }: ${ campo }.tabla: no existe la tabla: ${ suyo.tabla }`);
 	});
 }
 

@@ -26,7 +26,7 @@ import { Tipo } from './Tipos';
 import { RegistroDeEncargos } from './encargos/RegistroDeEncargos';
 import type { EncargoActivo, EncargosTomados } from './encargos/tipos';
 import type { NotaDelMapa } from './mapaDelMundo/notas';
-import { CATEGORIAS_DE_LA_ENCICLOPEDIA, CategoriaDeLaEnciclopedia, enciclopediaVacia } from './enciclopedia/conocimiento';
+import { CATEGORIAS_DE_LA_ENCICLOPEDIA, CategoriaDeLaEnciclopedia, enciclopediaVacia, type RasgoDescubierto } from './enciclopedia/conocimiento';
 
 /**
  * Un actor guardado: el id de su definición, su id de instancia y su estado. Nada de la definición (render, stats
@@ -137,6 +137,12 @@ export type ActorSerializado = {
 	origen?: string,
 	/** La región de la locación que lo puso, si es uno de sus enemigos (sin el campo, no es de ninguna: ENG-3 de `specs/archivo/59-encargos.md`). */
 	locacion?: RegionPos,
+	/** Cuándo recibió fuego por última vez, si se regenera (sin el campo, nunca: CRR-4 de `specs/archivo/61-criaturas.md`). */
+	ultimoFuegoEn?: number,
+	/** Si el jugador ya tiró al verlo, si aterra (sin el campo, no: CRR-6 de la misma spec). */
+	yaAterro?: true,
+	/** Los rasgos que el jugador descubrió de cada criatura (sin el campo, ninguno: CRU-1). */
+	rasgosDescubiertos?: Record<string, RasgoDescubierto[]>,
 	/** Cuándo repuso su mercadería, si es un mercader (RNM-1). */
 	repuestoEn?: number,
 	/** Lo que vuelve a tener al reponer, si es un mercader (RNM-1). */
@@ -164,6 +170,9 @@ export type ItemSerializado = {
 	compradoEn?: number,
 	/** Los usos que le quedan, si no está entero (DUR-4 de `specs/archivo/54-desgaste-y-reparacion.md`). */
 	durabilidad?: number,
+	/** Un cadáver del que se va a levantar una criatura: cuándo y quién (CRR-4 de `specs/archivo/61-criaturas.md`). */
+	seLevantaEn?: number,
+	quienSeLevanta?: string,
 };
 
 /**
@@ -324,6 +333,15 @@ export function serializar(actor: Actor): ActorSerializado {
 	}
 	if (actor.locacion) {
 		datos.locacion = { ...actor.locacion };
+	}
+	if (actor.ultimoFuegoEn !== undefined) {
+		datos.ultimoFuegoEn = actor.ultimoFuegoEn;
+	}
+	if (actor.yaAterro) {
+		datos.yaAterro = true;
+	}
+	if (actor.rasgosDescubiertos) {
+		datos.rasgosDescubiertos = copiar(actor.rasgosDescubiertos);
 	}
 	if (actor.repuestoEn !== undefined) {
 		datos.repuestoEn = actor.repuestoEn;
@@ -514,6 +532,15 @@ export function deserializar(datos: ActorSerializado): Actor {
 	if (datos.locacion) {
 		actor.locacion = { rx: datos.locacion.rx, ry: datos.locacion.ry };
 	}
+	if (datos.ultimoFuegoEn !== undefined) {
+		actor.ultimoFuegoEn = datos.ultimoFuegoEn;
+	}
+	if (datos.yaAterro) {
+		actor.yaAterro = true;
+	}
+	if (datos.rasgosDescubiertos) {
+		actor.rasgosDescubiertos = copiar(datos.rasgosDescubiertos);
+	}
 	if (datos.repuestoEn !== undefined) {
 		actor.repuestoEn = datos.repuestoEn;
 	}
@@ -627,6 +654,10 @@ export function serializarItem(item: Item): ItemSerializado {
 	if (item.durabilidad !== undefined) {
 		datos.durabilidad = item.durabilidad;
 	}
+	if (item.seLevantaEn !== undefined) {
+		datos.seLevantaEn = item.seLevantaEn;
+		datos.quienSeLevanta = item.quienSeLevanta;
+	}
 	return datos;
 }
 
@@ -657,6 +688,11 @@ export function deserializarItem(datos: ItemSerializado, donde: string): Item {
 	}
 	if (datos.durabilidad !== undefined && item.durabilidadMaxima !== undefined) {
 		item.durabilidad = datos.durabilidad;
+	}
+	// Si la criatura ya no existe en los datos, no se levanta.
+	if (datos.seLevantaEn !== undefined && datos.quienSeLevanta && Definiciones.existe(datos.quienSeLevanta)) {
+		item.seLevantaEn = datos.seLevantaEn;
+		item.quienSeLevanta = datos.quienSeLevanta;
 	}
 	ContadorDeInstancias.reservar(datos.idInstancia);
 	return item;

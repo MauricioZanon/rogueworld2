@@ -7,12 +7,16 @@ import { obtenerGlobal } from '../Posicion';
 import Tile from '../Tile';
 import { botin } from './botin';
 
-/** Le da al actor lo de su `botin`, si tiene (BTN-4 de `specs/archivo/57-niveles-del-mundo.md`), del nivel de su locación. */
+/**
+ * Le da al actor lo de su `botin`, si tiene (BTN-4 de `specs/archivo/57-niveles-del-mundo.md`), y, si es un jefe, lo asegurado (CRJ-1 de
+ * `specs/archivo/61-criaturas.md`), del nivel de su locación.
+ */
 export function darBotin(actor: Actor, nivel: number): Actor {
-	const suyo = EntidadFactory.obtenerDefinicion(actor.idDefinicion as IdEntidad).botin;
-	if (suyo) {
+	const definicion = EntidadFactory.obtenerDefinicion(actor.idDefinicion as IdEntidad);
+	[definicion.botin, definicion.jefe?.botin].forEach((suyo) => {
+		if (!suyo) return;
 		botin(suyo.tabla, nivel, suyo.cuantos).forEach(({ id, cantidad }) => agregarAlInventario(actor, EntidadFactory.crearItem(id, cantidad)));
-	}
+	});
 	return actor;
 }
 

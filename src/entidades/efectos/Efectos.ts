@@ -2,10 +2,11 @@ import { DatosEfecto } from '../../datos/esquemas/efectos';
 import Mapa from '../../mapa/Mapa';
 import { Eventos } from '../../utils/eventos/Eventos';
 // `Morir` y no `Acciones`: el `EventManager` importa este archivo, y un ciclo con `Acciones` dejaría algo en `undefined`.
-import Morir from '../acciones/Morir';
+import Morir, { comoJefe } from '../acciones/Morir';
 import { revelar } from '../AI-states/emboscada';
 import { salvarAlInvulnerable } from '../debug/interruptores';
 import type Entidad from '../Entidad';
+import { anotarDaño, resistenciaA } from '../rasgos';
 import { Stats } from '../stats/stats';
 import { anotar } from '../enciclopedia/conocimiento';
 import { efectosConcedidos } from './concedidos';
@@ -205,17 +206,21 @@ function avanzarUno(entidad: Entidad, activo: EfectoActivo, milisegundos: number
 function pulsar(entidad: Entidad, efecto: DatosEfecto, pulsos: number): boolean {
 	const salud = entidad.statsComp?.salud;
 	if (!salud || salud.actual <= 0) return false;
-	const { daño, curacion } = efecto.periodico;
+	const { daño, curacion, tipo } = efecto.periodico;
 	if (curacion) {
 		salud.actual = Math.max(salud.actual, Math.min(Stats.valor(entidad, 'saludMaxima'), salud.actual + (curacion * pulsos)));
 		return false;
 	}
-	salud.actual -= daño * pulsos;
+	// Lo que resiste de ese tipo (CRR-2 de `specs/archivo/61-criaturas.md`).
+	const perdido = daño * pulsos * resistenciaA(entidad, tipo);
+	if (perdido <= 0) return false;
+	salud.actual -= perdido;
 	salvarAlInvulnerable(entidad);
+	anotarDaño(entidad, tipo);
 	revelar(entidad, 'daño');
 	if (salud.actual > 0) return false;
 	const tile = Mapa.obtenerTile(entidad.posicion);
-	Morir(entidad);
-	Eventos.emitir('muerte', { objetivo: entidad, tile, causa: efecto.nombre });
+	Morir(entidad, tipo);
+	Eventos.emitir('muerte', { objetivo: entidad, tile, causa: efecto.nombre, ...comoJefe(entidad) });
 	return true;
 }

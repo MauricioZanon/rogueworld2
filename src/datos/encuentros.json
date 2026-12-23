@@ -4,14 +4,18 @@
 		"faccion": "goblins",
 		"niveles": {
 			"min": 1,
-			"max": 8
+			"max": 2
 		},
 		"peso": 10,
 		"miembros": [
 			{
 				"id": "goblin",
-				"cantidad": 7,
+				"cantidad": 6,
 				"porNivel": 1.5
+			},
+			{
+				"id": "goblin_scout",
+				"cantidad": 1
 			},
 			{
 				"id": "goblin_archer",
@@ -25,11 +29,111 @@
 		]
 	},
 	{
+		"id": "goblin_warband",
+		"faccion": "goblins",
+		"niveles": {
+			"min": 3,
+			"max": 4
+		},
+		"peso": 10,
+		"miembros": [
+			{
+				"id": "goblin",
+				"cantidad": 6,
+				"porNivel": 1
+			},
+			{
+				"id": "goblin_scout",
+				"cantidad": 1
+			},
+			{
+				"id": "goblin_archer",
+				"cantidad": 3
+			},
+			{
+				"id": "goblin_shaman",
+				"cantidad": 1
+			},
+			{
+				"id": "hobgoblin",
+				"cantidad": 2,
+				"porNivel": 1
+			},
+			{
+				"id": "war_wolf",
+				"cantidad": 2
+			}
+		]
+	},
+	{
+		"id": "goblin_horde",
+		"faccion": "goblins",
+		"niveles": {
+			"min": 5,
+			"max": 8
+		},
+		"peso": 10,
+		"miembros": [
+			{
+				"id": "goblin",
+				"cantidad": 4
+			},
+			{
+				"id": "goblin_archer",
+				"cantidad": 4
+			},
+			{
+				"id": "goblin_shaman",
+				"cantidad": 2
+			},
+			{
+				"id": "hobgoblin",
+				"cantidad": 4,
+				"porNivel": 1
+			},
+			{
+				"id": "war_wolf",
+				"cantidad": 2,
+				"porNivel": 1
+			}
+		]
+	},
+	{
+		"id": "warchiefs_guard",
+		"faccion": "goblins",
+		"niveles": {
+			"min": 5,
+			"max": 8
+		},
+		"peso": 10,
+		"rol": "jefe",
+		"jefe": "goblin_warchief",
+		"miembros": [
+			{
+				"id": "hobgoblin",
+				"cantidad": 3,
+				"porNivel": 1
+			},
+			{
+				"id": "goblin_archer",
+				"cantidad": 2
+			},
+			{
+				"id": "goblin_shaman",
+				"cantidad": 1
+			},
+			{
+				"id": "war_wolf",
+				"cantidad": 2
+			}
+		]
+	},
+	{
 		"id": "bandit_gang",
 		"faccion": "bandits",
 		"niveles": {
 			"min": 1,
-			"max": 8
+			"max": 3
 		},
 		"peso": 10,
 		"miembros": [
@@ -46,11 +150,132 @@
 		]
 	},
 	{
+		"id": "bandit_ambush",
+		"faccion": "bandits",
+		"niveles": {
+			"min": 2,
+			"max": 4
+		},
+		"peso": 6,
+		"miembros": [
+			{
+				"id": "bandit_ambusher",
+				"cantidad": 2,
+				"porNivel": 0.5
+			},
+			{
+				"id": "bandit",
+				"cantidad": 1
+			},
+			{
+				"id": "bandit_archer",
+				"cantidad": 1
+			}
+		]
+	},
+	{
+		"id": "bandit_veterans",
+		"faccion": "bandits",
+		"niveles": {
+			"min": 3,
+			"max": 5
+		},
+		"peso": 10,
+		"miembros": [
+			{
+				"id": "bandit_veteran",
+				"cantidad": 1,
+				"porNivel": 1
+			},
+			{
+				"id": "bandit",
+				"cantidad": 2
+			},
+			{
+				"id": "bandit_archer",
+				"cantidad": 1,
+				"porNivel": 0.5
+			}
+		]
+	},
+	{
+		"id": "deserters",
+		"faccion": "bandits",
+		"niveles": {
+			"min": 5,
+			"max": 8
+		},
+		"peso": 10,
+		"miembros": [
+			{
+				"id": "deserter_knight",
+				"cantidad": 1,
+				"porNivel": 0.5
+			},
+			{
+				"id": "bandit_veteran",
+				"cantidad": 2
+			},
+			{
+				"id": "bandit_archer",
+				"cantidad": 2
+			}
+		]
+	},
+	{
+		"id": "captains_crew",
+		"faccion": "bandits",
+		"niveles": {
+			"min": 4,
+			"max": 5
+		},
+		"peso": 10,
+		"rol": "jefe",
+		"jefe": "bandit_captain",
+		"miembros": [
+			{
+				"id": "bandit_veteran",
+				"cantidad": 2,
+				"porNivel": 1
+			},
+			{
+				"id": "bandit_archer",
+				"cantidad": 2
+			}
+		]
+	},
+	{
+		"id": "captains_deserters",
+		"faccion": "bandits",
+		"niveles": {
+			"min": 6,
+			"max": 8
+		},
+		"peso": 10,
+		"rol": "jefe",
+		"jefe": "bandit_captain",
+		"miembros": [
+			{
+				"id": "deserter_knight",
+				"cantidad": 1,
+				"porNivel": 0.5
+			},
+			{
+				"id": "bandit_veteran",
+				"cantidad": 2
+			},
+			{
+				"id": "bandit_archer",
+				"cantidad": 2
+			}
+		]
+	},
+	{
 		"id": "bone_guard",
 		"faccion": "undead",
 		"niveles": {
 			"min": 1,
-			"max": 8
+			"max": 5
 		},
 		"peso": 10,
 		"rol": "guardianes",
@@ -62,17 +287,65 @@
 		]
 	},
 	{
+		"id": "bone_warriors",
+		"faccion": "undead",
+		"niveles": {
+			"min": 3,
+			"max": 8
+		},
+		"peso": 10,
+		"rol": "guardianes",
+		"miembros": [
+			{
+				"id": "skeleton_warrior",
+				"cantidad": 1
+			}
+		]
+	},
+	{
 		"id": "undead_rabble",
 		"faccion": "undead",
 		"niveles": {
 			"min": 1,
-			"max": 8
+			"max": 5
 		},
 		"peso": 10,
 		"rol": "errantes",
 		"miembros": [
 			{
 				"id": "zombie",
+				"cantidad": 1
+			}
+		]
+	},
+	{
+		"id": "ghoul_pack",
+		"faccion": "undead",
+		"niveles": {
+			"min": 3,
+			"max": 8
+		},
+		"peso": 8,
+		"rol": "errantes",
+		"miembros": [
+			{
+				"id": "ghoul",
+				"cantidad": 1
+			}
+		]
+	},
+	{
+		"id": "restless_wraith",
+		"faccion": "undead",
+		"niveles": {
+			"min": 5,
+			"max": 8
+		},
+		"peso": 4,
+		"rol": "errantes",
+		"miembros": [
+			{
+				"id": "wraith",
 				"cantidad": 1
 			}
 		]
@@ -92,6 +365,29 @@
 				"id": "skeleton",
 				"cantidad": 1,
 				"porNivel": 1
+			}
+		]
+	},
+	{
+		"id": "barrow_court",
+		"faccion": "undead",
+		"niveles": {
+			"min": 5,
+			"max": 8
+		},
+		"peso": 10,
+		"rol": "unico",
+		"jefe": "barrow_lord",
+		"miembros": [
+			{
+				"id": "skeleton_warrior",
+				"cantidad": 3,
+				"porNivel": 1
+			},
+			{
+				"id": "wraith",
+				"cantidad": 1,
+				"porNivel": 0.5
 			}
 		]
 	},
@@ -118,6 +414,114 @@
 				"id": "giant_spider",
 				"cantidad": 1,
 				"porNivel": 1
+			}
+		]
+	},
+	{
+		"id": "crawler_nest",
+		"faccion": "predators",
+		"niveles": {
+			"min": 2,
+			"max": 5
+		},
+		"peso": 5,
+		"miembros": [
+			{
+				"id": "cave_crawler",
+				"cantidad": 2,
+				"porNivel": 1
+			},
+			{
+				"id": "giant_bat",
+				"cantidad": 3
+			}
+		]
+	},
+	{
+		"id": "cave_bear_den",
+		"faccion": "predators",
+		"niveles": {
+			"min": 5,
+			"max": 7
+		},
+		"peso": 5,
+		"miembros": [
+			{
+				"id": "cave_bear",
+				"cantidad": 1
+			},
+			{
+				"id": "giant_bat",
+				"cantidad": 4
+			}
+		]
+	},
+	{
+		"id": "spider_queens_brood",
+		"faccion": "predators",
+		"niveles": {
+			"min": 5,
+			"max": 8
+		},
+		"peso": 10,
+		"rol": "unico",
+		"jefe": "spider_queen",
+		"miembros": [
+			{
+				"id": "giant_spider",
+				"cantidad": 4,
+				"porNivel": 1
+			}
+		]
+	},
+	{
+		"id": "troglodyte_hunters",
+		"faccion": "troglodytes",
+		"niveles": {
+			"min": 1,
+			"max": 2
+		},
+		"peso": 10,
+		"miembros": [
+			{
+				"id": "troglodyte",
+				"cantidad": 2,
+				"porNivel": 1
+			}
+		]
+	},
+	{
+		"id": "troglodyte_tribe",
+		"faccion": "troglodytes",
+		"niveles": {
+			"min": 3,
+			"max": 8
+		},
+		"peso": 10,
+		"miembros": [
+			{
+				"id": "troglodyte",
+				"cantidad": 3,
+				"porNivel": 1
+			},
+			{
+				"id": "troglodyte_shaman",
+				"cantidad": 1
+			}
+		]
+	},
+	{
+		"id": "rune_guardians",
+		"faccion": "constructs",
+		"niveles": {
+			"min": 1,
+			"max": 8
+		},
+		"peso": 10,
+		"miembros": [
+			{
+				"id": "rune_golem",
+				"cantidad": 1
 			}
 		]
 	}

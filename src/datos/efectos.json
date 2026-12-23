@@ -212,7 +212,8 @@
 		"duracion": 3,
 		"periodico": {
 			"cada": 1,
-			"daño": 2
+			"daño": 2,
+			"tipo": "fuego"
 		}
 	},
 	{
@@ -519,6 +520,25 @@
 				"stat": "esquiva",
 				"tipo": "suma",
 				"valor": -3
+			}
+		]
+	},
+	{
+		"id": "frightened",
+		"nombre": "frightened",
+		"descripcion": "The sight of it shakes you: -2 to hit and -2 perception for a minute.",
+		"perjudicial": true,
+		"duracion": 60,
+		"modificadores": [
+			{
+				"stat": "punteria",
+				"tipo": "suma",
+				"valor": -2
+			},
+			{
+				"stat": "percepcion",
+				"tipo": "suma",
+				"valor": -2
 			}
 		]
 	},

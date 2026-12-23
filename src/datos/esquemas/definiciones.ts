@@ -195,6 +195,14 @@ export const esquemaFeature = z.strictObject({
 	}
 });
 
+/** Un jefe: su nombre propio y su botín asegurado (CRJ-1 de `specs/archivo/61-criaturas.md`; ver `entidades/jefes.ts`). */
+export type DatosJefe = z.infer<typeof esquemaJefe>;
+
+/** Lo que lleva un actor que pone la fábrica de una locación: `cuantos` sorteos en esa tabla de `botin.json`. */
+const esquemaBotinDeActor = z.strictObject({ tabla: esquemaId, cuantos: z.number().int().min(1) });
+
+const esquemaJefe = z.strictObject({ nombre: z.string().regex(/\S/, { error: 'no puede estar vacío' }), botin: esquemaBotinDeActor });
+
 export const esquemaActor = z.strictObject({
 	...camposComunes,
 	tipo: z.literal(Tipo.ACTOR),
@@ -243,10 +251,18 @@ export const esquemaActor = z.strictObject({
 	 * Lo que lleva, además de lo de `inventarioComp.inicial`, cuando lo crea la fábrica de una locación: `cuantos` sorteos en esa tabla de
 	 * `botin.json`, con el nivel de la locación (BTN-4 de `specs/archivo/57-niveles-del-mundo.md`). Pide `inventarioComp`.
 	 */
-	botin: z.strictObject({ tabla: esquemaId, cuantos: z.number().int().min(1) }).optional(),
+	botin: esquemaBotinDeActor.optional(),
+	/**
+	 * Es un jefe (spec `specs/archivo/61-criaturas.md`, CRJ-1; ver `entidades/jefes.ts`): su nombre propio y su botín asegurado, además del
+	 * `botin`. Tiene el doble de vida y no huye. Pide `inventarioComp`.
+	 */
+	jefe: esquemaJefe.optional(),
 }).superRefine((actor, contexto) => {
-	if (actor.botin && !actor.inventarioComp) {
-		contexto.addIssue({ code: 'custom', path: ['botin'], message: 'falta inventarioComp: no tiene dónde llevarlo' });
+	(['botin', 'jefe'] as const).filter((campo) => actor[campo] && !actor.inventarioComp).forEach((campo) => {
+		contexto.addIssue({ code: 'custom', path: [campo], message: 'falta inventarioComp: no tiene dónde llevarlo' });
+	});
+	if (actor.combateComp?.regenera && !actor.cadaver) {
+		contexto.addIssue({ code: 'custom', path: ['cadaver'], message: 'falta: quien se regenera se levanta de su cadáver' });
 	}
 	if ((actor.comercio || actor.maestro) && !actor.inventarioComp) {
 		contexto.addIssue({ code: 'custom', path: [actor.comercio ? 'comercio' : 'maestro'], message: 'falta inventarioComp: cobra y paga con las monedas que lleva' });

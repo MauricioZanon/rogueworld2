@@ -230,8 +230,10 @@ describe('la plata (MTL-4)', () => {
 		expect(contraUnBandido).toBe(dañoA('bandit', 'steel_dagger'));
 
 		(['zombie', 'skeleton'] as const).forEach((id) => {
-			const armadura = 6 - dañoA(id, 'steel_dagger');
-			expect(dañoA(id, 'silver_dagger')).toBe((6 * MULTIPLICADOR_CONTRA_NO_MUERTOS) - armadura);
+			// El esqueleto resiste el corte (CRR-7 de `specs/archivo/61-criaturas.md`).
+			const resistencia = id === 'skeleton' ? 0.5 : 1;
+			const armadura = (6 * resistencia) - dañoA(id, 'steel_dagger');
+			expect(dañoA(id, 'silver_dagger')).toBe(Math.round(6 * MULTIPLICADOR_CONTRA_NO_MUERTOS * resistencia) - armadura);
 		});
 		expect(MULTIPLICADOR_CONTRA_NO_MUERTOS).toBe(1.5);
 	});

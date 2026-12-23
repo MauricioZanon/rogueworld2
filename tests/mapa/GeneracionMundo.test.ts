@@ -192,7 +192,7 @@ describe('goblins de la cueva (B1)', () => {
 	});
 
 	// IAD-4 de `specs/archivo/14-ia-ampliada.md`: uno de cada cinco es arquero y uno de cada diez, chamán.
-	test('la cueva | 14 goblins, 4 arqueros y 2 chamanes', () => {
+	test('la cueva | 12 goblins, 2 exploradores, 4 arqueros y 2 chamanes', () => {
 		RNG.setSemilla('s0');
 		Mapa.reiniciar();
 		EventManager.reiniciar();
@@ -200,7 +200,8 @@ describe('goblins de la cueva (B1)', () => {
 		crearMundoInicial();
 
 		const ids = EventManager.obtenerActores().filter((actor) => actor.faccion === 'goblins').map((actor) => actor.id);
-		expect(ids.filter((id) => id === 'goblin')).toHaveLength(14);
+		expect(ids.filter((id) => id === 'goblin')).toHaveLength(12);
+		expect(ids.filter((id) => id === 'goblin_scout')).toHaveLength(2);
 		expect(ids.filter((id) => id === 'goblin_archer')).toHaveLength(4);
 		expect(ids.filter((id) => id === 'goblin_shaman')).toHaveLength(2);
 	});

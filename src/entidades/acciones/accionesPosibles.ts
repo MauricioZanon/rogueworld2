@@ -29,6 +29,7 @@ import {
 } from './Cerraduras';
 import { motivoParaNoCerrar } from './Cerrar';
 import { motivoParaNoDestrabar } from './Destrabar';
+import { caidosEn } from '../../mapa/caidos';
 import { motivoParaNoIncendiar } from './Incendiar';
 import { motivoParaNoRearmar } from './Rearmar';
 import { esTrabable, motivoParaTrabar } from './Trabar';
@@ -354,8 +355,11 @@ function enOtroTile(actor: Entidad, tile: Tile, distancia: number): AccionPosibl
 	acciones.push(...meditar(actor, tile));
 	acciones.push(...desarmar(actor, tile));
 	if (!adyacente) acciones.push(...accionar(actor, tile));
-	if (adyacente && Fuego.puedeArder(tile)) {
-		acciones.push({ id: 'incendiar', texto: `Set fire to the ${ tile.terreno.nombreComp?.nombre ?? tile.terreno.id }`, motivo: motivoParaNoIncendiar(actor, tile) });
+	// Un cadáver del que se va a levantar alguien se quema aunque el suelo no arda (CRR-4 de `specs/archivo/61-criaturas.md`).
+	const [caido] = caidosEn(tile);
+	if (adyacente && (caido || Fuego.puedeArder(tile))) {
+		const texto = caido ? `Burn the ${ caido.nombreComp.nombre }` : `Set fire to the ${ tile.terreno.nombreComp?.nombre ?? tile.terreno.id }`;
+		acciones.push({ id: 'incendiar', texto, motivo: motivoParaNoIncendiar(actor, tile) });
 	}
 	return acciones;
 }

@@ -76,6 +76,7 @@
 								"TECHADO",
 								"HIELO",
 								"PLATA",
+								"ENCANTADO",
 								"NO_MUERTO"
 							]
 						}
@@ -165,6 +166,11 @@
 								"type": "integer",
 								"minimum": 0,
 								"maximum": 9007199254740991
+							},
+							"molestaLaLuz": {
+								"type": "integer",
+								"exclusiveMinimum": 0,
+								"maximum": 9007199254740991
 							}
 						},
 						"required": [
@@ -200,7 +206,10 @@
 								"enum": [
 									"corte",
 									"perforacion",
-									"contundente"
+									"contundente",
+									"fuego",
+									"frio",
+									"magia"
 								]
 							},
 							"verbo": {
@@ -236,6 +245,89 @@
 									],
 									"additionalProperties": false
 								}
+							},
+							"resistencias": {
+								"type": "object",
+								"propertyNames": {
+									"type": "string",
+									"enum": [
+										"corte",
+										"perforacion",
+										"contundente",
+										"fuego",
+										"frio",
+										"magia"
+									]
+								},
+								"additionalProperties": {
+									"type": "number",
+									"minimum": 0
+								}
+							},
+							"soloLoDaña": {
+								"minItems": 1,
+								"type": "array",
+								"items": {
+									"type": "string",
+									"enum": [
+										"PLATA",
+										"corte",
+										"perforacion",
+										"contundente",
+										"fuego",
+										"frio",
+										"magia"
+									]
+								}
+							},
+							"regenera": {
+								"type": "object",
+								"properties": {
+									"porTurno": {
+										"type": "number",
+										"exclusiveMinimum": 0
+									},
+									"salvo": {
+										"minItems": 1,
+										"type": "array",
+										"items": {
+											"type": "string",
+											"enum": [
+												"corte",
+												"perforacion",
+												"contundente",
+												"fuego",
+												"frio",
+												"magia"
+											]
+										}
+									}
+								},
+								"required": [
+									"porTurno",
+									"salvo"
+								],
+								"additionalProperties": false
+							},
+							"aterra": {
+								"type": "object",
+								"properties": {
+									"radio": {
+										"type": "integer",
+										"minimum": 1,
+										"maximum": 9007199254740991
+									},
+									"chance": {
+										"type": "number",
+										"minimum": 1,
+										"maximum": 100
+									}
+								},
+								"required": [
+									"radio",
+									"chance"
+								],
+								"additionalProperties": false
 							}
 						},
 						"required": [
@@ -345,6 +437,7 @@
 										"TECHADO",
 										"HIELO",
 										"PLATA",
+										"ENCANTADO",
 										"NO_MUERTO"
 									]
 								}
@@ -353,6 +446,10 @@
 								"type": "integer",
 								"minimum": 10,
 								"maximum": 300
+							},
+							"vuela": {
+								"type": "boolean",
+								"const": true
 							}
 						},
 						"required": [
@@ -547,6 +644,39 @@
 							"cuantos"
 						],
 						"additionalProperties": false
+					},
+					"jefe": {
+						"type": "object",
+						"properties": {
+							"nombre": {
+								"type": "string",
+								"pattern": "\\S"
+							},
+							"botin": {
+								"type": "object",
+								"properties": {
+									"tabla": {
+										"type": "string",
+										"pattern": "^[a-z][a-z0-9_]*$"
+									},
+									"cuantos": {
+										"type": "integer",
+										"minimum": 1,
+										"maximum": 9007199254740991
+									}
+								},
+								"required": [
+									"tabla",
+									"cuantos"
+								],
+								"additionalProperties": false
+							}
+						},
+						"required": [
+							"nombre",
+							"botin"
+						],
+						"additionalProperties": false
 					}
 				},
 				"required": [
@@ -623,6 +753,7 @@
 								"TECHADO",
 								"HIELO",
 								"PLATA",
+								"ENCANTADO",
 								"NO_MUERTO"
 							]
 						}
@@ -701,6 +832,11 @@
 								"type": "integer",
 								"minimum": 0,
 								"maximum": 9007199254740991
+							},
+							"molestaLaLuz": {
+								"type": "integer",
+								"exclusiveMinimum": 0,
+								"maximum": 9007199254740991
 							}
 						},
 						"additionalProperties": false
@@ -729,7 +865,10 @@
 								"enum": [
 									"corte",
 									"perforacion",
-									"contundente"
+									"contundente",
+									"fuego",
+									"frio",
+									"magia"
 								]
 							},
 							"verbo": {
@@ -765,6 +904,81 @@
 									],
 									"additionalProperties": false
 								}
+							},
+							"resistencias": {
+								"type": "object",
+								"propertyNames": {
+									"type": "string",
+									"enum": [
+										"corte",
+										"perforacion",
+										"contundente",
+										"fuego",
+										"frio",
+										"magia"
+									]
+								},
+								"additionalProperties": {
+									"type": "number",
+									"minimum": 0
+								}
+							},
+							"soloLoDaña": {
+								"minItems": 1,
+								"type": "array",
+								"items": {
+									"type": "string",
+									"enum": [
+										"PLATA",
+										"corte",
+										"perforacion",
+										"contundente",
+										"fuego",
+										"frio",
+										"magia"
+									]
+								}
+							},
+							"regenera": {
+								"type": "object",
+								"properties": {
+									"porTurno": {
+										"type": "number",
+										"exclusiveMinimum": 0
+									},
+									"salvo": {
+										"minItems": 1,
+										"type": "array",
+										"items": {
+											"type": "string",
+											"enum": [
+												"corte",
+												"perforacion",
+												"contundente",
+												"fuego",
+												"frio",
+												"magia"
+											]
+										}
+									}
+								},
+								"additionalProperties": false
+							},
+							"aterra": {
+								"type": "object",
+								"properties": {
+									"radio": {
+										"type": "integer",
+										"minimum": 1,
+										"maximum": 9007199254740991
+									},
+									"chance": {
+										"type": "number",
+										"minimum": 1,
+										"maximum": 100
+									}
+								},
+								"additionalProperties": false
 							}
 						},
 						"additionalProperties": false
@@ -866,6 +1080,7 @@
 										"TECHADO",
 										"HIELO",
 										"PLATA",
+										"ENCANTADO",
 										"NO_MUERTO"
 									]
 								}
@@ -874,6 +1089,10 @@
 								"type": "integer",
 								"minimum": 10,
 								"maximum": 300
+							},
+							"vuela": {
+								"type": "boolean",
+								"const": true
 							}
 						},
 						"additionalProperties": false
@@ -1049,6 +1268,31 @@
 								"type": "integer",
 								"minimum": 1,
 								"maximum": 9007199254740991
+							}
+						},
+						"additionalProperties": false
+					},
+					"jefe": {
+						"type": "object",
+						"properties": {
+							"nombre": {
+								"type": "string",
+								"pattern": "\\S"
+							},
+							"botin": {
+								"type": "object",
+								"properties": {
+									"tabla": {
+										"type": "string",
+										"pattern": "^[a-z][a-z0-9_]*$"
+									},
+									"cuantos": {
+										"type": "integer",
+										"minimum": 1,
+										"maximum": 9007199254740991
+									}
+								},
+								"additionalProperties": false
 							}
 						},
 						"additionalProperties": false
@@ -1133,6 +1377,7 @@
 								"TECHADO",
 								"HIELO",
 								"PLATA",
+								"ENCANTADO",
 								"NO_MUERTO"
 							]
 						}
@@ -1211,6 +1456,11 @@
 								"type": "integer",
 								"minimum": 0,
 								"maximum": 9007199254740991
+							},
+							"molestaLaLuz": {
+								"type": "integer",
+								"exclusiveMinimum": 0,
+								"maximum": 9007199254740991
 							}
 						},
 						"additionalProperties": false
@@ -1239,7 +1489,10 @@
 								"enum": [
 									"corte",
 									"perforacion",
-									"contundente"
+									"contundente",
+									"fuego",
+									"frio",
+									"magia"
 								]
 							},
 							"verbo": {
@@ -1275,6 +1528,81 @@
 									],
 									"additionalProperties": false
 								}
+							},
+							"resistencias": {
+								"type": "object",
+								"propertyNames": {
+									"type": "string",
+									"enum": [
+										"corte",
+										"perforacion",
+										"contundente",
+										"fuego",
+										"frio",
+										"magia"
+									]
+								},
+								"additionalProperties": {
+									"type": "number",
+									"minimum": 0
+								}
+							},
+							"soloLoDaña": {
+								"minItems": 1,
+								"type": "array",
+								"items": {
+									"type": "string",
+									"enum": [
+										"PLATA",
+										"corte",
+										"perforacion",
+										"contundente",
+										"fuego",
+										"frio",
+										"magia"
+									]
+								}
+							},
+							"regenera": {
+								"type": "object",
+								"properties": {
+									"porTurno": {
+										"type": "number",
+										"exclusiveMinimum": 0
+									},
+									"salvo": {
+										"minItems": 1,
+										"type": "array",
+										"items": {
+											"type": "string",
+											"enum": [
+												"corte",
+												"perforacion",
+												"contundente",
+												"fuego",
+												"frio",
+												"magia"
+											]
+										}
+									}
+								},
+								"additionalProperties": false
+							},
+							"aterra": {
+								"type": "object",
+								"properties": {
+									"radio": {
+										"type": "integer",
+										"minimum": 1,
+										"maximum": 9007199254740991
+									},
+									"chance": {
+										"type": "number",
+										"minimum": 1,
+										"maximum": 100
+									}
+								},
+								"additionalProperties": false
 							}
 						},
 						"additionalProperties": false
@@ -1376,6 +1704,7 @@
 										"TECHADO",
 										"HIELO",
 										"PLATA",
+										"ENCANTADO",
 										"NO_MUERTO"
 									]
 								}
@@ -1384,6 +1713,10 @@
 								"type": "integer",
 								"minimum": 10,
 								"maximum": 300
+							},
+							"vuela": {
+								"type": "boolean",
+								"const": true
 							}
 						},
 						"additionalProperties": false
@@ -1559,6 +1892,31 @@
 								"type": "integer",
 								"minimum": 1,
 								"maximum": 9007199254740991
+							}
+						},
+						"additionalProperties": false
+					},
+					"jefe": {
+						"type": "object",
+						"properties": {
+							"nombre": {
+								"type": "string",
+								"pattern": "\\S"
+							},
+							"botin": {
+								"type": "object",
+								"properties": {
+									"tabla": {
+										"type": "string",
+										"pattern": "^[a-z][a-z0-9_]*$"
+									},
+									"cuantos": {
+										"type": "integer",
+										"minimum": 1,
+										"maximum": 9007199254740991
+									}
+								},
+								"additionalProperties": false
 							}
 						},
 						"additionalProperties": false

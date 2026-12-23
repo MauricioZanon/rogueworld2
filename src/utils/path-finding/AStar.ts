@@ -3,7 +3,7 @@ import Mapa from '../../mapa/Mapa';
 import { PosicionGlobal, obtenerLocal } from '../../mapa/Posicion';
 import Tile from '../../mapa/Tile';
 import type Entidad from '../../entidades/Entidad';
-import { puedePisar } from '../../entidades/transitabilidad';
+import { costoDePisar, puedePisar } from '../../entidades/transitabilidad';
 
 /** Alcanza para cruzar la pantalla con desvíos. El mundo es infinito: sin un límite, un destino inalcanzable cuelga el juego. */
 export const MAX_NODOS_POR_DEFECTO = 2000;
@@ -66,7 +66,7 @@ export function aStar(origen: PosicionGlobal, destino: PosicionGlobal, opciones:
 		if (soloChunksGenerados && !Mapa.existeChunk(local)) return null;
 		const tile = Mapa.obtenerTile(local);
 		if (!puedePasar(tile)) return null;
-		const costo = (tile.terrenoEfectivo.costoMovimiento ?? 1) * (enDiagonal ? COSTO_DIAGONAL : 1);
+		const costo = costoDePisar(actor, tile.terrenoEfectivo) * (enDiagonal ? COSTO_DIAGONAL : 1);
 		if (abrePuertas && tile.terreno.abrir) return costo + 1;
 		if (pisa(tile)) return costo;
 		const extra = atravesar?.(tile, desde) ?? null;

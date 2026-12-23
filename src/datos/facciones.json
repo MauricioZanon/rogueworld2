@@ -42,5 +42,17 @@
 			"player": -50,
 			"villagers": -50
 		}
+	},
+	{
+		"id": "troglodytes",
+		"nombre": "troglodytes",
+		"relacionPorDefecto": -50,
+		"implacable": true
+	},
+	{
+		"id": "constructs",
+		"nombre": "constructs",
+		"relacionPorDefecto": -50,
+		"implacable": true
 	}
 ]

@@ -86,6 +86,9 @@ const esquemaItem = z.object({
 	porDescongelar: z.number().positive().optional(),
 	compradoEn: z.number().optional(),
 	durabilidad: entero.min(0).optional(),
+	// Un cadáver del que se va a levantar una criatura (CRR-4 de `specs/archivo/61-criaturas.md`).
+	seLevantaEn: z.number().optional(),
+	quienSeLevanta: z.string().optional(),
 });
 /** Solo lo que necesita la carga para ubicar al actor: el resto lo revisa `deserializar`. */
 const esquemaActor = z.looseObject({

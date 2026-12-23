@@ -29,7 +29,8 @@
 		"objetivo": "tile",
 		"alcance": 6,
 		"hace": {
-			"incendia": true
+			"incendia": true,
+			"tipo": "fuego"
 		},
 		"contragolpe": {
 			"aplica": [
@@ -50,7 +51,8 @@
 			"daño": {
 				"min": 4,
 				"max": 9
-			}
+			},
+			"tipo": "fuego"
 		},
 		"contragolpe": {
 			"daño": {
@@ -76,7 +78,8 @@
 			},
 			"aplica": [
 				"frost_chilled"
-			]
+			],
+			"tipo": "frio"
 		},
 		"contragolpe": {
 			"aplica": [
@@ -415,7 +418,8 @@
 				"min": 5,
 				"max": 10
 			},
-			"incendia": true
+			"incendia": true,
+			"tipo": "fuego"
 		},
 		"contragolpe": {
 			"daño": {

@@ -15,10 +15,12 @@ import { Politica } from './BotAI';
 export const PELEAS_DE_LAS_CURVAS = 100;
 export const TOLERANCIA_DE_LAS_CURVAS = 0.1;
 
-/** El enemigo con que se miden las curvas de cada nivel del mundo; los que faltan llegan con 60 y 61. */
-const ENEMIGO_TIPICO: Readonly<Record<number, IdEntidad>> = { 1: 'goblin', 2: 'bandit', 3: 'bear', 4: 'necromancer' };
+/** El enemigo con que se miden las curvas de cada nivel del mundo: los del 5 en adelante son los de `specs/archivo/61-criaturas.md`. */
+const ENEMIGO_TIPICO: Readonly<Record<number, IdEntidad>> = {
+	1: 'goblin', 2: 'bandit', 3: 'bear', 4: 'necromancer', 5: 'deserter_knight', 6: 'cave_bear', 7: 'wyvern', 8: 'wyvern',
+};
 
-/** El enemigo típico de un nivel, o `null` si todavía no hay (60, 61). */
+/** El enemigo típico de un nivel, o `null` si no hay (más allá del último). */
 export function enemigoTipico(nivel: number): IdEntidad | null {
 	return ENEMIGO_TIPICO[nivel] ?? null;
 }
@@ -43,8 +45,8 @@ function pelea(id: string): boolean {
 	return Definiciones.obtener(id).aiComp.distanciaDeHuida === undefined;
 }
 
-/** El jefe de cada nivel: hasta las criaturas (61), ninguno. */
-export const JEFES_POR_NIVEL: Readonly<Record<number, IdEntidad>> = {};
+/** El jefe de cada nivel (CRE-3 de `specs/archivo/61-criaturas.md`): los que faltan no tienen uno todavía. */
+export const JEFES_POR_NIVEL: Readonly<Record<number, IdEntidad>> = { 4: 'bandit_captain', 5: 'goblin_warchief', 6: 'barrow_lord' };
 
 export function jefeDeNivel(nivel: number): IdEntidad | null {
 	return JEFES_POR_NIVEL[nivel] ?? null;
@@ -125,7 +127,7 @@ export const DOS_NIVELES_MAS: Curva = {
 		temerario: [{ medicion: 'victorias', max: 0.2 }],
 		prudente: [{ medicion: 'victoriasOEscapes', min: 0.7 }],
 	},
-	falta: 'el enemigo típico de dos niveles más (57, 60, 61)',
+	falta: 'el enemigo típico de dos niveles más: no hay niveles después del último',
 };
 
 /** HBC-1, fila 5: el jefe del nivel. */
@@ -141,7 +143,7 @@ export const EL_JEFE: Curva = {
 		temerario: [{ medicion: 'victorias', max: 0.1 }],
 		prudente: [{ medicion: 'victorias', min: 0.4 }],
 	},
-	falta: 'los jefes (61)',
+	falta: 'el jefe del nivel (62, 63)',
 };
 
 export const CURVAS: readonly Curva[] = [UN_ENEMIGO_TIPICO, DOS_A_LA_VEZ, TRES_A_LA_VEZ, DOS_NIVELES_MAS, EL_JEFE];
@@ -224,4 +226,28 @@ export const CURVAS_PENDIENTES: Readonly<Record<string, string>> = {
 	'4 dos temerario': 'wins 15 % against two necromancers (64)',
 	'4 dos prudente': 'wins 57 % against two necromancers (64)',
 	'4 tres prudente': 'wins 0 % against three necromancers (64)',
+	// Las criaturas (61): los números son un punto de partida, medidos contra el perfil de su nivel; los ajusta el 64.
+	'4 jefe temerario': 'wins 89 % against the bandit captain alone, without his crew (64)',
+	'4 jefe prudente': 'wins 0 % against the bandit captain: it backs away from his crossbow (64)',
+	'5 uno temerario': 'wins 56 % losing 86 % of its life against the deserter knight (64)',
+	'5 uno prudente': 'wins 66 % against the deserter knight (64)',
+	'5 dos temerario': 'wins 0 % against two deserter knights (64)',
+	'5 dos prudente': 'wins 0 % against two deserter knights (64)',
+	'5 tres prudente': 'wins 0 % against three deserter knights (64)',
+	'5 jefe temerario': 'wins 26 % against the goblin warchief alone, without his guard (64)',
+	'5 jefe prudente': 'always draws: it runs around the room from the goblin warchief, who is as fast as it is (64)',
+	'6 uno prudente': 'wins 66 % against the cave bear (64)',
+	'6 dos temerario': 'wins 0 % against two cave bears (64)',
+	'6 dos prudente': 'wins 4 % against two cave bears (64)',
+	'6 tres prudente': 'wins 0 % against three cave bears (64)',
+	'6 jefe prudente': 'always draws: it runs around the room from the barrow lord, who is as fast as it is (64)',
+	'7 uno temerario': 'wins 68 % losing 72 % of its life against the wyvern (64)',
+	'7 uno prudente': 'wins 59 % against the wyvern (64)',
+	'7 dos temerario': 'wins 0 % against two wyverns (64)',
+	'7 dos prudente': 'wins 1 % against two wyverns (64)',
+	'7 tres prudente': 'wins 0 % against three wyverns (64)',
+	'8 uno prudente': 'wins 75 % against the wyvern (64)',
+	'8 dos temerario': 'wins 4 % against two wyverns (64)',
+	'8 dos prudente': 'wins 1 % against two wyverns (64)',
+	'8 tres prudente': 'wins 0 % against three wyverns (64)',
 };

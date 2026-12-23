@@ -56,6 +56,12 @@ export default class Item {
 	 * `durabilidadDe` (`durabilidad.ts`) y lo cambian `gastar` y `dejarEntero` (`desgaste.ts`).
 	 */
 	public durabilidad?: number;
+	/**
+	 * Un cadáver del que se va a levantar una criatura (CRR-4 de `specs/archivo/61-criaturas.md`; ver `mapa/caidos.ts`): cuándo, en ms de juego, y el
+	 * id de quién. Estado del item, que se guarda; sin los campos, no se levanta nadie.
+	 */
+	public seLevantaEn?: number;
+	public quienSeLevanta?: string;
 
 	/** Lanza un error si el id no es de un item, o si la cantidad no es válida para él (ver `validarCantidad`). */
 	public constructor(idDefinicion: string, idInstancia: number, cantidad = 1) {

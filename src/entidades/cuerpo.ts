@@ -193,6 +193,20 @@ export function curarPartes(actor: Entidad, milisegundos: number, durmiendo: boo
 	});
 }
 
+/** Le cura esos puntos a cada parte dañada, salvo a las fracturadas (el trol que se regenera, CRR-4 de `specs/archivo/61-criaturas.md`). */
+export function curarPuntosDeLasPartes(actor: Entidad, puntos: number): void {
+	Object.entries(actor.partes ?? {}).forEach(([id, daño]) => {
+		if (!estaFracturada(actor, id)) fijarDaño(actor, id, daño - puntos);
+	});
+}
+
+/** Lo deja con esa fracción de su vida (al menos 1), y el resto, repartido como daño en cada parte del cuerpo. */
+export function dejarConVida(actor: Entidad, fraccion: number): void {
+	const { salud } = actor.statsComp;
+	salud.actual = Math.max(1, Math.ceil(vidaMaxima(actor) * fraccion));
+	partesDe(actor).forEach(({ id }) => fijarDaño(actor, id, Math.floor(resistenciaDeParte(actor, id) * (1 - fraccion))));
+}
+
 /**
  * Cuánto baja el daño de la parte por milisegundo, sin contar si está tratada: más con los efectos que curan las partes (bien alimentado, COCI-3 de
  * `specs/archivo/55-agricultura-y-conservacion.md`).

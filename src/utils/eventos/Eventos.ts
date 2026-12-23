@@ -37,6 +37,12 @@ export type EventosDeJuego = {
 		aTraicion?: true;
 		/** La parte del cuerpo del defensor en que pegó (PCG-2 de `specs/archivo/50-partes-del-cuerpo.md`), si acertó y tiene partes. */
 		parte?: string;
+		/** El arma de la mano con que atacó, si tenía (lo arrojado y lo disparado, en `proyectil`). */
+		arma?: Item;
+		/** El defensor resiste ese tipo de daño (CRR-2 de `specs/archivo/61-criaturas.md`). */
+		resistido?: true;
+		/** El golpe casi no le hizo nada: no era de plata ni mágico (CRR-3). */
+		atraviesa?: true;
 	};
 	/** Un golpe le fracturó una parte al actor (PCE-3 de la misma spec). Después, `efectoAplicado` con `fractured`. */
 	fractura: { actor: Entidad; parte: string };
@@ -49,9 +55,15 @@ export type EventosDeJuego = {
 	arrojar: { actor: Entidad; item: Item; tile: Tile; objetivo?: Entidad };
 	/**
 	 * Murió un actor, que ya no está en el mapa ni en la cola de turnos: lo mató `atacante` o, sin atacante, la
-	 * `causa` (el nombre del efecto que lo mató, como "envenenado").
+	 * `causa` (el nombre del efecto que lo mató, como "envenenado"). `jefe`, si era uno (CRJ-3 de `specs/archivo/61-criaturas.md`).
 	 */
-	muerte: { atacante?: Entidad; objetivo: Entidad; tile: Tile; causa?: string };
+	muerte: { atacante?: Entidad; objetivo: Entidad; tile: Tile; causa?: string; jefe?: true };
+	/** Un actor que se regenera (el trol) se está curando (CRR-4 de la misma spec): una vez cada tanto, no cada turno. */
+	seCura: { actor: Entidad };
+	/** Una criatura se levantó de su cadáver en el tile (CRR-4). */
+	seLevanta: { actor: Entidad; tile: Tile };
+	/** Se quemó un cadáver del que se iba a levantar una criatura (CRR-4): ya no se levanta. */
+	cadaverQuemado: { tile: Tile; cadaver: Item };
 	/**
 	 * Un actor lanzó un hechizo (HEZ-8 de `specs/archivo/34-mana-y-hechizos.md`): si salió bien y, si falló con contragolpe, el daño y los efectos
 	 * que se llevó; `pergamino` es la pila que leyó (si salió bien, ya con una unidad menos) y `tile`, a dónde apuntó. Después, por
@@ -61,7 +73,7 @@ export type EventosDeJuego = {
 		actor: Entidad; hechizo: DatosHechizo; exito: boolean; contragolpe?: { daño: number; efectos: string[] }; pergamino?: Item; tile?: Tile;
 	};
 	/** Un hechizo que salió bien alcanzó a un actor: el daño, lo que lo curó, los efectos que le aplicó y si lo mató (después, `muerte`). */
-	hechizoAlcanzo: { lanzador: Entidad; objetivo: Entidad; hechizo: DatosHechizo; daño: number; curado: number; efectos: string[]; mata: boolean };
+	hechizoAlcanzo: { lanzador: Entidad; objetivo: Entidad; hechizo: DatosHechizo; daño: number; curado: number; efectos: string[]; mata: boolean; resistido?: true };
 	/** El actor recibió un efecto o, con `renovado`, se le renovó uno que ya tenía (ver `Efectos.aplicar`). */
 	efectoAplicado: { actor: Entidad; efecto: DatosEfecto; renovado?: true; parte?: string };
 	/** Al actor se le terminó un efecto: venció o se lo quitaron. */

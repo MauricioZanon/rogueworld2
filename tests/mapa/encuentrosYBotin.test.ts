@@ -59,11 +59,10 @@ describe('encuentro (ENU-2, ENU-3)', () => {
 
 	test.each([
 		['bandits', 1, { bandit: 2, bandit_archer: 1 }],
-		['bandits', 4, { bandit: 4, bandit_archer: 2 }],
-		['goblins', 1, { goblin: 7, goblin_archer: 2, goblin_shaman: 1 }],
-		['goblins', 3, { goblin: 10, goblin_archer: 3, goblin_shaman: 1 }],
+		['goblins', 1, { goblin: 6, goblin_scout: 1, goblin_archer: 2, goblin_shaman: 1 }],
+		['goblins', 3, { goblin: 6, goblin_scout: 1, goblin_archer: 3, goblin_shaman: 1, hobgoblin: 2, war_wolf: 2 }],
 		['predators', 1, { giant_bat: 4, giant_rat: 3, giant_spider: 1 }],
-		['predators', 5, { giant_bat: 8, giant_rat: 7, giant_spider: 5 }],
+		['predators', 8, { giant_bat: 11, giant_rat: 10, giant_spider: 8 }],
 	])('%s de nivel %i | los de hoy', (faccion, nivel, esperado) => {
 		expect(contar(encuentro(faccion, nivel))).toEqual(esperado);
 	});
@@ -81,7 +80,7 @@ describe('encuentro (ENU-2, ENU-3)', () => {
 	});
 
 	test('por peso y por nivel | solo los que lo aceptan', () => {
-		sumarGrupos({ id: 'raiders', faccion: 'bandits', niveles: { min: 4 }, peso: 30, miembros: [{ id: 'wolf', cantidad: 1 }] });
+		sumarGrupos({ id: 'raiders', faccion: 'bandits', niveles: { min: 4 }, peso: 48, miembros: [{ id: 'wolf', cantidad: 1 }] });
 		const lobos = (nivel: number): number => Array.from({ length: 1000 }, () => encuentro('bandits', nivel)).filter(([id]) => id === 'wolf').length;
 
 		expect(lobos(3)).toBe(0);
@@ -92,7 +91,7 @@ describe('encuentro (ENU-2, ENU-3)', () => {
 	test('el jefe | va primero y solo aparece donde se lo pide', () => {
 		expect(encuentro('undead', 5, undefined, 'jefe')).toEqual(['necromancer', 'skeleton', 'skeleton', 'skeleton']);
 		const sinRol = new Set(Array.from({ length: 100 }, () => encuentro('undead', 5)).flat());
-		expect([...sinRol].sort()).toEqual(['skeleton', 'zombie']);
+		expect([...sinRol].sort()).toEqual(['ghoul', 'skeleton', 'skeleton_warrior', 'wraith', 'zombie']);
 	});
 
 	test('el rol | entre los suyos y los que no tienen; si no hay, cualquiera de la facción', () => {
@@ -175,9 +174,8 @@ describe('las fábricas (NVF)', () => {
 	});
 
 	test('un campamento con grupos de nivel 4 en los datos | puede ser distinto del de nivel 1', () => {
-		sumarGrupos({ id: 'raiders', faccion: 'bandits', niveles: { min: 4 }, peso: 1000, miembros: [{ id: 'bandit_archer', cantidad: 5 }] });
 		FABRICAS.campamento(contexto(4, 'bandits'));
-		expect(conteo()).toEqual({ bandit_archer: 5 });
+		expect(conteo()).toEqual({ bandit_captain: 1, bandit_veteran: 2, bandit_archer: 2 });
 
 		mundo('campamento');
 		FABRICAS.campamento(contexto(1, 'bandits'));
@@ -194,7 +192,7 @@ describe('las fábricas (NVF)', () => {
 	test('un extra con un encuentro | esa cantidad de grupos de la facción, en vez de actores sueltos (NVF-3)', () => {
 		aplicarContenido(cueva(), { habitantes: { extra: [{ encuentro: 'goblins', cantidad: 2 }] } }, 1);
 
-		expect(conteo()).toEqual({ goblin: 14, goblin_archer: 4, goblin_shaman: 2 });
+		expect(conteo()).toEqual({ goblin: 12, goblin_scout: 2, goblin_archer: 4, goblin_shaman: 2 });
 	});
 
 	test('el factor | multiplica los grupos', () => {

@@ -1,6 +1,7 @@
 import Entidad from '../../../entidades/Entidad';
 import Mapa from '../../../mapa/Mapa';
 import { distanciaEntre } from '../../../mapa/Posicion';
+import type Tile from '../../../mapa/Tile';
 import { useStore } from '../../../store/store';
 import { Eventos } from '../../../utils/eventos/Eventos';
 import { resalteDeActor } from './coloresDeConsola';
@@ -12,6 +13,8 @@ import { MensajeConsola } from './MensajeConsola';
  * ve. Un grito que no ve, lo oye si está a la distancia del aviso (`You hear a shout.`). También la táctica (IAU-2 de
  * `specs/archivo/51-ia-tactica.md`): la manada que ataca (`The wolves close in.`) o se retira (`The wolves break off and flee.`), el emboscador que
  * descubre (`You spot a giant spider lurking!`) y el rastreador que lo sigue sin que lo vea (`Something is following your trail.`).
+ * Y lo que hace el que se regenera (CRU-2 de `specs/archivo/61-criaturas.md`): `The bog troll's wounds close.`, `The bog troll rises again!` y, si se
+ * quema su cadáver, `The bog troll corpse burns. It won't rise again.`
  * Devuelve la función que deja de escuchar (pensada para el `useEffect` de la pantalla de juego).
  */
 export function escucharIA(): () => void {
@@ -40,6 +43,15 @@ export function escucharIA(): () => void {
 		Eventos.suscribir('rastro', ({ actor }) => {
 			if (!loVe(actor)) avisar('Something is following your trail.');
 		}),
+		Eventos.suscribir('seCura', ({ actor }) => {
+			if (loVe(actor)) avisar(`The ${ actor.nombreComp.nombre }'s wounds close.`, actor);
+		}),
+		Eventos.suscribir('seLevanta', ({ actor }) => {
+			if (loVe(actor)) avisar(`The ${ actor.nombreComp.nombre } rises again!`, actor);
+		}),
+		Eventos.suscribir('cadaverQuemado', ({ tile, cadaver }) => {
+			if (veElTile(tile)) avisar(`The ${ cadaver.nombreComp.nombre } burns. It won't rise again.`);
+		}),
 	];
 	return () => {
 		dejarDeEscucharHuidas();
@@ -65,10 +77,13 @@ function conArticulo(nombre: string): string {
 	return `${ /^[aeiou]/i.test(nombre) ? 'an' : 'a' } ${ nombre }`;
 }
 
+function veElTile(tile: Tile): boolean {
+	return !!useStore.getState().player?.visionComp?.tilesVisibles?.has(tile);
+}
+
 /** El jugador ve el tile del actor. */
 function loVe(actor: Entidad): boolean {
-	const jugador = useStore.getState().player;
-	return !!actor.posicion && !!jugador?.visionComp?.tilesVisibles?.has(Mapa.obtenerTile(actor.posicion));
+	return !!actor.posicion && veElTile(Mapa.obtenerTile(actor.posicion));
 }
 
 /** El jugador está, en su nivel, a la distancia del aviso del actor o menos. */

@@ -3,7 +3,7 @@ import {
 	DatosArma, DatosArmadura, DatosArrojadizo, DatosCalor, DatosCama, DatosCerradura, DatosCombate, DatosComercio, DatosContenedor, DatosCrece, DatosDesarmar, DatosCualidades, DatosInflamable, DatosLuzFeature, DatosLuzItem, DatosMecanismo, DatosMunicion,
 	DatosLazo, DatosLectura, DatosMaestro, DatosMontura, DatosPergamino, DatosNombre, DatosPaso, DatosPeligro, DatosRebrota, DatosRecoleccion, DatosRender, DatosRomper, DatosSantuario, DatosSemilla, DatosTranca, DatosUso
 } from '../datos/esquemas/componentes';
-import type { DatosReparacion } from '../datos/esquemas/definiciones';
+import type { DatosJefe, DatosReparacion } from '../datos/esquemas/definiciones';
 import { StatsComp } from './componentes/StatsComp';
 import { PosicionLocal } from '../mapa/Posicion';
 import { Flag } from '../types/types';
@@ -17,7 +17,7 @@ import type { Actividad } from './actividades/Actividades';
 import type { RegionPos } from '../mapa/locaciones/regiones';
 import type { EncargoActivo, EncargosTomados } from './encargos/tipos';
 import type { NotaDelMapa } from './mapaDelMundo/notas';
-import type { Enciclopedia } from './enciclopedia/conocimiento';
+import type { Enciclopedia, RasgoDescubierto } from './enciclopedia/conocimiento';
 
 export default class Entidad {
 	/** Id de la definición (`dirt_wall`): identifica a la entidad. El nombre visible (`nombreComp`) solo se muestra. */
@@ -151,6 +151,16 @@ export default class Entidad {
 	public maestro?: DatosMaestro;
 	/** Un actor: lo que lleva además si lo crea la fábrica de una locación (BTN-4 de `specs/archivo/57-niveles-del-mundo.md`; ver `mapa/locaciones/habitantes.ts`). Dato de la definición. */
 	public botin?: { tabla: string, cuantos: number };
+	/** Un actor: es un jefe, con su nombre y su botín asegurado (CRJ-1 de `specs/archivo/61-criaturas.md`; ver `jefes.ts`). Dato de la definición. */
+	public jefe?: DatosJefe;
+	/** Quien se regenera: cuándo recibió por última vez daño de lo que se lo impide, en ms de juego (CRR-4 de la misma spec; ver `rasgos.ts`). Estado de la instancia. */
+	public ultimoFuegoEn?: number;
+	/** Quien se regenera: cuándo se avisó por última vez que se cura. No se guarda. */
+	public seCuroEn?: number;
+	/** Quien aterra: el jugador ya tiró al verlo (CRR-6; ver `terror.ts`). Estado de la instancia. */
+	public yaAterro?: boolean;
+	/** El jugador: los rasgos que descubrió de cada criatura, por el id de su definición (CRU-1; ver `enciclopedia/conocimiento.ts`). Estado de la instancia. */
+	public rasgosDescubiertos?: Record<string, RasgoDescubierto[]>;
 	/** Un actor: lo que dice al saludar; sin el campo, no habla. Dato de la definición. */
 	public saludos?: readonly string[];
 	/**

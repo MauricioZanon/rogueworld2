@@ -6,6 +6,7 @@ import { FuentesDeLuz } from './fuentesDeLuz';
 import { restaurarChunk, serializarChunk, terrenoGuardado } from './serializacionMapa';
 import { RegistroDeFuegos } from './registroDeFuegos';
 import { RegistroDeFauna } from './registroDeFauna';
+import { RegistroDeCaidos } from './registroDeCaidos';
 import { RegistroDeRebrotes } from './registroDeRebrotes';
 import { rebrotarChunk } from './rebrotes';
 import { claveDelInvierno, terrenoEfectivoEn } from './invierno';
@@ -157,6 +158,7 @@ export default class Mapa {
 		if (actores.length) this.actoresFuera.set(clave, actores);
 		FuentesDeLuz.olvidarChunk(chunk.posicion);
 		RegistroDeRebrotes.olvidarChunk(chunk.posicion);
+		RegistroDeCaidos.olvidarChunk(chunk.posicion);
 		this.mapas.delete(clave);
 		marcarCambioDeTerreno();
 	}
@@ -210,6 +212,7 @@ export default class Mapa {
 		RegistroDeFuegos.reiniciar();
 		RegistroDeFauna.reiniciar();
 		RegistroDeRebrotes.reiniciar();
+		RegistroDeCaidos.reiniciar();
 		RegionesConstruidas.reiniciar();
 	}
 

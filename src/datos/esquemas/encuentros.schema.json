@@ -37,7 +37,8 @@
 				"enum": [
 					"errantes",
 					"guardianes",
-					"jefe"
+					"jefe",
+					"unico"
 				]
 			},
 			"jefe": {

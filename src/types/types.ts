@@ -15,6 +15,7 @@ import Entidad from '../entidades/Entidad';
  * - `LEE`: actor que sabe leer (ver `entidades/lectura.ts`).
  * - `NADA`: actor que nada: cruza el agua profunda (su `paso`; ver `entidades/transitabilidad.ts`).
  * - `PLATA`: arma o munición de plata, que daña más a los `NO_MUERTO` (ver `MULTIPLICADOR_CONTRA_NO_MUERTOS` en `entidades/combate.ts`).
+ * - `ENCANTADO`: arma encantada: su golpe cuenta como magia para quien solo se lastima así (`soloLoDaña`, ver `entidades/rasgos.ts`).
  * - `NO_MUERTO`: actor muerto que anda (la plantilla `undead`).
  */
 export const FLAGS = [
@@ -36,6 +37,7 @@ export const FLAGS = [
 	'TECHADO',
 	'HIELO',
 	'PLATA',
+	'ENCANTADO',
 	'NO_MUERTO',
 ] as const;
 
@@ -62,7 +64,7 @@ export const IDS_ENTIDADES = [
 	'rubble', 'brambles', 'portcullis', 'raised_portcullis', 'lever_up', 'lever_down', 'mausoleum_key', 'lockpick', 'crowbar',
 	'fletchers_handbook', 'herbal', 'leather_armor_pattern',
 	'wooden_chest', 'locked_wooden_chest', 'broken_chest', 'barrel', 'fiber_sack', 'leather_backpack',
-	'palisade', 'straw_bed', 'bandit', 'bandit_archer', 'iron_bound_chest', 'iron_key',
+	'palisade', 'straw_bed', 'bandit', 'bandit_archer', 'bandit_captain', 'deserter_knight', 'goblin_warchief', 'barrow_lord', 'cave_bear', 'wyvern', 'iron_bound_chest', 'iron_key',
 	'villager', 'merchant', 'blacksmith', 'healer', 'guard', 'furnace', 'anvil',
 	'hermit', 'shrine_of_flame', 'shrine_of_life', 'shrine_of_thought', 'shrine_of_stone', 'shrine_of_shadow',
 	'tome_of_the_elements', 'book_of_the_mind', 'book_of_stone', 'black_grimoire',

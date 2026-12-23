@@ -49,8 +49,7 @@ describe('encuentros.json (ENU-1)', () => {
 	});
 
 	test('una facción sin un grupo en un nivel en el que hay una locación suya | no carga, y el error la nombra con el nivel', () => {
-		const sinElTres = DATOS('encuentros.json').flatMap((grupo) => (grupo.id === 'goblin_band'
-			? [{ ...grupo, niveles: { max: 2 } }, { ...grupo, id: 'big_band', niveles: { min: 4 } }] : [grupo]));
+		const sinElTres = DATOS('encuentros.json').map((grupo) => (grupo.id === 'goblin_warband' ? { ...grupo, niveles: { min: 4, max: 4 } } : grupo));
 
 		const error = errorCon({ 'encuentros.json': sinElTres });
 

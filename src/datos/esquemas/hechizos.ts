@@ -1,5 +1,5 @@
 import { NIVEL_MAXIMO_DE_SKILL } from '../../entidades/skills/niveles';
-import { esquemaTiradaDeDaño } from './componentes';
+import { esquemaTipoDeDaño, esquemaTiradaDeDaño } from './componentes';
 import { esquemaId } from './definiciones';
 import { z } from './zod';
 
@@ -33,7 +33,9 @@ export const esquemaHaceHechizo = z.strictObject({
 	transforma: z.array(z.strictObject({ de: esquemaId, a: esquemaId })).min(1, { error: 'tiene que tener al menos un cambio' }).optional(),
 	/** Le prende fuego a los tiles alcanzados que pueden arder (ver `entidades/fuego/Fuego.ts`). */
 	incendia: z.literal(true).optional(),
-}).refine((hace) => Object.keys(hace).length > 0, { error: 'tiene que hacer algo' });
+	/** De qué tipo es el daño (CRR-1 de `specs/archivo/61-criaturas.md`): `fuego`, `frio`... Sin el campo, `magia`. */
+	tipo: esquemaTipoDeDaño.optional(),
+}).refine((hace) => Object.keys(hace).some((campo) => campo !== 'tipo'), { error: 'tiene que hacer algo' });
 
 /** Lo que le pasa al que lo lanza si falla con contragolpe (HEZD-3). */
 export const esquemaContragolpe = z.strictObject({

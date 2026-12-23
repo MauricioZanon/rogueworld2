@@ -1738,6 +1738,460 @@
 		"peso": 12
 	},
 	{
+		"id": "hobgoblin_corpse",
+		"copiaDe": "corpse",
+		"nombreComp": {
+			"nombre": "hobgoblin corpse"
+		},
+		"renderComp": {
+			"simbolo": "%",
+			"colorSimbolo": "#b5493f"
+		},
+		"peso": 70
+	},
+	{
+		"id": "ghoul_corpse",
+		"copiaDe": "corpse",
+		"nombreComp": {
+			"nombre": "ghoul corpse"
+		},
+		"renderComp": {
+			"simbolo": "%",
+			"colorSimbolo": "#b8c47a"
+		},
+		"peso": 55
+	},
+	{
+		"id": "troglodyte_corpse",
+		"copiaDe": "corpse",
+		"nombreComp": {
+			"nombre": "troglodyte corpse"
+		},
+		"renderComp": {
+			"simbolo": "%",
+			"colorSimbolo": "#b8b0a0"
+		},
+		"peso": 50
+	},
+	{
+		"id": "war_wolf_corpse",
+		"copiaDe": "corpse",
+		"nombreComp": {
+			"nombre": "war wolf corpse"
+		},
+		"renderComp": {
+			"simbolo": "%",
+			"colorSimbolo": "#b06a4a"
+		},
+		"peso": 45,
+		"recoleccion": {
+			"accion": "Butcher the war wolf corpse",
+			"gerundio": "Butchering the war wolf corpse",
+			"herramienta": {
+				"cualidad": "CARNEAR",
+				"nivel": 1
+			},
+			"tiempo": 1200,
+			"da": [
+				{
+					"id": "chunk_of_raw_meat",
+					"cantidad": {
+						"min": 4,
+						"max": 6
+					}
+				},
+				{
+					"id": "hide",
+					"cantidad": 1
+				},
+				{
+					"id": "bone",
+					"cantidad": {
+						"min": 2,
+						"max": 3
+					}
+				},
+				{
+					"id": "sinew",
+					"cantidad": {
+						"min": 1,
+						"max": 2
+					}
+				}
+			]
+		}
+	},
+	{
+		"id": "dire_wolf_corpse",
+		"copiaDe": "corpse",
+		"nombreComp": {
+			"nombre": "dire wolf corpse"
+		},
+		"renderComp": {
+			"simbolo": "%",
+			"colorSimbolo": "#dfe6ee"
+		},
+		"peso": 90,
+		"recoleccion": {
+			"accion": "Butcher the dire wolf corpse",
+			"gerundio": "Butchering the dire wolf corpse",
+			"herramienta": {
+				"cualidad": "CARNEAR",
+				"nivel": 1
+			},
+			"tiempo": 1800,
+			"da": [
+				{
+					"id": "chunk_of_raw_meat",
+					"cantidad": {
+						"min": 7,
+						"max": 10
+					}
+				},
+				{
+					"id": "hide",
+					"cantidad": 2
+				},
+				{
+					"id": "bone",
+					"cantidad": {
+						"min": 3,
+						"max": 5
+					}
+				},
+				{
+					"id": "sinew",
+					"cantidad": {
+						"min": 2,
+						"max": 3
+					}
+				}
+			]
+		}
+	},
+	{
+		"id": "giant_boar_corpse",
+		"copiaDe": "corpse",
+		"nombreComp": {
+			"nombre": "giant boar corpse"
+		},
+		"renderComp": {
+			"simbolo": "%",
+			"colorSimbolo": "#b0573f"
+		},
+		"peso": 160,
+		"recoleccion": {
+			"accion": "Butcher the giant boar corpse",
+			"gerundio": "Butchering the giant boar corpse",
+			"herramienta": {
+				"cualidad": "CARNEAR",
+				"nivel": 1
+			},
+			"tiempo": 2700,
+			"da": [
+				{
+					"id": "chunk_of_raw_meat",
+					"cantidad": {
+						"min": 12,
+						"max": 16
+					}
+				},
+				{
+					"id": "hide",
+					"cantidad": 3
+				},
+				{
+					"id": "bone",
+					"cantidad": {
+						"min": 4,
+						"max": 6
+					}
+				},
+				{
+					"id": "sinew",
+					"cantidad": {
+						"min": 3,
+						"max": 4
+					}
+				}
+			]
+		}
+	},
+	{
+		"id": "night_stalker_corpse",
+		"copiaDe": "corpse",
+		"nombreComp": {
+			"nombre": "night stalker corpse"
+		},
+		"renderComp": {
+			"simbolo": "%",
+			"colorSimbolo": "#7a6fa8"
+		},
+		"peso": 80,
+		"recoleccion": {
+			"accion": "Butcher the night stalker corpse",
+			"gerundio": "Butchering the night stalker corpse",
+			"herramienta": {
+				"cualidad": "CARNEAR",
+				"nivel": 1
+			},
+			"tiempo": 1800,
+			"da": [
+				{
+					"id": "chunk_of_raw_meat",
+					"cantidad": {
+						"min": 6,
+						"max": 9
+					}
+				},
+				{
+					"id": "hide",
+					"cantidad": 2
+				},
+				{
+					"id": "bone",
+					"cantidad": {
+						"min": 3,
+						"max": 4
+					}
+				},
+				{
+					"id": "sinew",
+					"cantidad": {
+						"min": 2,
+						"max": 3
+					}
+				}
+			]
+		}
+	},
+	{
+		"id": "cave_bear_corpse",
+		"copiaDe": "corpse",
+		"nombreComp": {
+			"nombre": "cave bear corpse"
+		},
+		"renderComp": {
+			"simbolo": "%",
+			"colorSimbolo": "#c09a78"
+		},
+		"peso": 350,
+		"recoleccion": {
+			"accion": "Butcher the cave bear corpse",
+			"gerundio": "Butchering the cave bear corpse",
+			"herramienta": {
+				"cualidad": "CARNEAR",
+				"nivel": 1
+			},
+			"tiempo": 3600,
+			"da": [
+				{
+					"id": "chunk_of_raw_meat",
+					"cantidad": {
+						"min": 20,
+						"max": 28
+					}
+				},
+				{
+					"id": "hide",
+					"cantidad": {
+						"min": 4,
+						"max": 6
+					}
+				},
+				{
+					"id": "bone",
+					"cantidad": {
+						"min": 8,
+						"max": 10
+					}
+				},
+				{
+					"id": "sinew",
+					"cantidad": {
+						"min": 5,
+						"max": 8
+					}
+				}
+			]
+		}
+	},
+	{
+		"id": "wyvern_corpse",
+		"copiaDe": "corpse",
+		"nombreComp": {
+			"nombre": "wyvern corpse"
+		},
+		"renderComp": {
+			"simbolo": "%",
+			"colorSimbolo": "#6fae5a"
+		},
+		"peso": 300,
+		"recoleccion": {
+			"accion": "Butcher the wyvern corpse",
+			"gerundio": "Butchering the wyvern corpse",
+			"herramienta": {
+				"cualidad": "CARNEAR",
+				"nivel": 1
+			},
+			"tiempo": 3600,
+			"da": [
+				{
+					"id": "chunk_of_raw_meat",
+					"cantidad": {
+						"min": 16,
+						"max": 22
+					}
+				},
+				{
+					"id": "hide",
+					"cantidad": {
+						"min": 4,
+						"max": 5
+					}
+				},
+				{
+					"id": "bone",
+					"cantidad": {
+						"min": 7,
+						"max": 9
+					}
+				},
+				{
+					"id": "sinew",
+					"cantidad": {
+						"min": 6,
+						"max": 8
+					}
+				}
+			]
+		}
+	},
+	{
+		"id": "cave_crawler_corpse",
+		"copiaDe": "corpse",
+		"nombreComp": {
+			"nombre": "cave crawler corpse"
+		},
+		"renderComp": {
+			"simbolo": "%",
+			"colorSimbolo": "#c08f5a"
+		},
+		"peso": 25
+	},
+	{
+		"id": "spider_queen_corpse",
+		"copiaDe": "corpse",
+		"nombreComp": {
+			"nombre": "spider queen corpse"
+		},
+		"renderComp": {
+			"simbolo": "%",
+			"colorSimbolo": "#b8e06a"
+		},
+		"peso": 90
+	},
+	{
+		"id": "deep_lurker_corpse",
+		"copiaDe": "corpse",
+		"nombreComp": {
+			"nombre": "deep lurker corpse"
+		},
+		"renderComp": {
+			"simbolo": "%",
+			"colorSimbolo": "#4f8fa8"
+		},
+		"peso": 400,
+		"recoleccion": {
+			"accion": "Butcher the deep lurker corpse",
+			"gerundio": "Butchering the deep lurker corpse",
+			"herramienta": {
+				"cualidad": "CARNEAR",
+				"nivel": 1
+			},
+			"tiempo": 3600,
+			"da": [
+				{
+					"id": "chunk_of_raw_meat",
+					"cantidad": {
+						"min": 20,
+						"max": 28
+					}
+				},
+				{
+					"id": "hide",
+					"cantidad": {
+						"min": 3,
+						"max": 4
+					}
+				},
+				{
+					"id": "sinew",
+					"cantidad": {
+						"min": 5,
+						"max": 7
+					}
+				}
+			]
+		}
+	},
+	{
+		"id": "giant_leech_corpse",
+		"copiaDe": "corpse",
+		"nombreComp": {
+			"nombre": "giant leech corpse"
+		},
+		"renderComp": {
+			"simbolo": "%",
+			"colorSimbolo": "#8f4a5a"
+		},
+		"peso": 4
+	},
+	{
+		"id": "bog_troll_corpse",
+		"copiaDe": "corpse",
+		"nombreComp": {
+			"nombre": "bog troll corpse"
+		},
+		"renderComp": {
+			"simbolo": "%",
+			"colorSimbolo": "#6f9a4a"
+		},
+		"peso": 180,
+		"recoleccion": {
+			"accion": "Butcher the bog troll corpse",
+			"gerundio": "Butchering the bog troll corpse",
+			"herramienta": {
+				"cualidad": "CARNEAR",
+				"nivel": 1
+			},
+			"tiempo": 1800,
+			"da": [
+				{
+					"id": "hide",
+					"cantidad": {
+						"min": 2,
+						"max": 3
+					}
+				},
+				{
+					"id": "bone",
+					"cantidad": {
+						"min": 6,
+						"max": 8
+					}
+				},
+				{
+					"id": "sinew",
+					"cantidad": {
+						"min": 4,
+						"max": 6
+					}
+				}
+			]
+		}
+	},
+	{
 		"id": "chunk_of_raw_meat",
 		"tipo": "ITEM",
 		"nombreComp": {
@@ -1827,6 +2281,52 @@
 			"alGolpear": [
 				{
 					"chance": 10,
+					"efectos": [
+						"bleeding",
+						"wounded"
+					]
+				}
+			]
+		}
+	},
+	{
+		"id": "stone_spear",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "stone spear"
+		},
+		"descripcion": "A short spear with a chipped stone point, light enough to use with a shield.",
+		"renderComp": {
+			"simbolo": "/",
+			"colorSimbolo": "#a39d8f"
+		},
+		"peso": 1.5,
+		"durabilidad": 80,
+		"valor": 5,
+		"armaComp": {
+			"daño": {
+				"min": 3,
+				"max": 6
+			},
+			"skill": "spears",
+			"alGolpear": [
+				{
+					"chance": 15,
+					"efectos": [
+						"bleeding",
+						"wounded"
+					]
+				}
+			]
+		},
+		"arrojadizoComp": {
+			"daño": {
+				"min": 2,
+				"max": 5
+			},
+			"alGolpear": [
+				{
+					"chance": 15,
 					"efectos": [
 						"bleeding",
 						"wounded"
@@ -3015,7 +3515,10 @@
 					]
 				}
 			]
-		}
+		},
+		"flags": [
+			"ENCANTADO"
+		]
 	},
 	{
 		"id": "flame_sword",
@@ -3078,7 +3581,10 @@
 			"concede": [
 				"magic_light"
 			]
-		}
+		},
+		"flags": [
+			"ENCANTADO"
+		]
 	},
 	{
 		"id": "venom_dagger",

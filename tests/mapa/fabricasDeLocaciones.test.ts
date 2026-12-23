@@ -220,13 +220,12 @@ describe('la ermita (LOCN-4)', () => {
 
 describe('el campamento de bandidos (LOCN-5)', () => {
 
-	test.each(SEMILLAS)('semilla %s | 2 + nivel bandidos adentro, uno de cada tres arquero; el primero lleva la llave del cofre, que está cerrado', (semilla) => {
+	test.each(SEMILLAS)('semilla %s | los de su nivel adentro, con el capitán; el primero lleva la llave del cofre, que está cerrado', (semilla) => {
 		mundo(semilla);
 		const campamento = new CampamentoFactory(contexto(4));
 		campamento.construir();
 
-		expect(campamento.enemigos).toHaveLength(6);
-		expect(campamento.enemigos.map(({ id }) => id)).toEqual(['bandit', 'bandit', 'bandit', 'bandit', 'bandit_archer', 'bandit_archer']);
+		expect(campamento.enemigos.map(({ id }) => id)).toEqual(['bandit_captain', 'bandit_veteran', 'bandit_veteran', 'bandit_archer', 'bandit_archer']);
 		campamento.enemigos.forEach((bandido) => {
 			const { dx, dy } = relativa(Mapa.obtenerTile(bandido.posicion));
 			expect(Math.max(Math.abs(dx), Math.abs(dy))).toBeLessThan(7);
@@ -250,7 +249,7 @@ describe('el campamento de bandidos (LOCN-5)', () => {
 		cinco.construir();
 
 		expect(uno.enemigos).toHaveLength(3);
-		expect(cinco.enemigos).toHaveLength(7);
+		expect(cinco.enemigos).toHaveLength(6);
 	});
 
 });

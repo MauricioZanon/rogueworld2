@@ -246,7 +246,7 @@ describe('la pantalla (CRI-2)', () => {
 
 		expect(screen.getByRole('tab', { selected: true }).textContent).toBe('Tools');
 		expect(opcionesVisibles()).toEqual([
-			'Stone knife', 'Stone axe', 'Stone hammer', 'Hammer', 'Cooking pot', 'Axe', 'Pickaxe', 'Bone needle', 'Skinning knife', 'Bronze axe', 'Bronze pickaxe',
+			'Stone knife', 'Stone axe', 'Stone spear', 'Stone hammer', 'Hammer', 'Cooking pot', 'Axe', 'Pickaxe', 'Bone needle', 'Skinning knife', 'Bronze axe', 'Bronze pickaxe',
 			'Iron saw', 'Steel needle', 'Steel saw', 'Butcher\'s cleaver', 'Smithing hammer', 'Steel pickaxe', 'Felling axe',
 		]);
 		fireEvent.click(screen.getByRole('tab', { name: 'Food' }));

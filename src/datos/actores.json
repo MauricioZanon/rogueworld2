@@ -317,6 +317,136 @@
 		]
 	},
 	{
+		"id": "goblin_scout",
+		"copiaDe": "goblin_archer",
+		"nombreComp": {
+			"nombre": "goblin scout"
+		},
+		"descripcion": "A quick goblin with a bow. It runs from a fight and shouts to warn the others.",
+		"renderComp": {
+			"simbolo": "g",
+			"colorSimbolo": "#d8b04a"
+		},
+		"movimientoComp": {
+			"velocidad": 120
+		},
+		"statsComp": {
+			"base": {
+				"DEX": 12,
+				"CUN": 11
+			}
+		},
+		"aiComp": {
+			"huyeConVida": 0.5,
+			"radioDeAviso": 12
+		},
+		"botin": {
+			"tabla": "food",
+			"cuantos": 1
+		}
+	},
+	{
+		"id": "hobgoblin",
+		"copiaDe": "goblin",
+		"nombreComp": {
+			"nombre": "hobgoblin"
+		},
+		"descripcion": "A goblin bred for war: big, disciplined and armed with iron. It holds its ground until the end.",
+		"renderComp": {
+			"simbolo": "H",
+			"colorSimbolo": "#b5493f"
+		},
+		"statsComp": {
+			"base": {
+				"STR": 13,
+				"DEX": 11,
+				"INT": 7,
+				"CUN": 9,
+				"WIS": 10,
+				"CON": 8
+			},
+			"salud": {
+				"regeneracion": 1
+			}
+		},
+		"visionComp": {
+			"rango": 10,
+			"enLaOscuridad": 5
+		},
+		"inventarioComp": {
+			"inicial": [
+				{
+					"id": "coin",
+					"cantidad": 6
+				}
+			],
+			"equipoInicial": [
+				"long_sword",
+				"wooden_shield",
+				"hardened_leather_cuirass"
+			]
+		},
+		"aiComp": {
+			"idle": "quieto",
+			"huyeConVida": 0.1,
+			"radioDeAviso": 10
+		},
+		"cadaver": "hobgoblin_corpse",
+		"botin": {
+			"tabla": "medicine",
+			"cuantos": 1
+		}
+	},
+	{
+		"id": "goblin_warchief",
+		"copiaDe": "hobgoblin",
+		"nombreComp": {
+			"nombre": "goblin warchief"
+		},
+		"descripcion": "It rules the goblins of these lands by the axe. It wears mail, and it never runs.",
+		"renderComp": {
+			"simbolo": "H",
+			"colorSimbolo": "#ff5a3c"
+		},
+		"statsComp": {
+			"base": {
+				"STR": 17,
+				"DEX": 15,
+				"INT": 9,
+				"CUN": 11,
+				"WIS": 12,
+				"CON": 11
+			},
+			"salud": {
+				"regeneracion": 1
+			}
+		},
+		"inventarioComp": {
+			"inicial": [
+				{
+					"id": "coin",
+					"cantidad": 40
+				}
+			],
+			"equipoInicial": [
+				"battle_axe",
+				"chain_mail",
+				"chain_coif",
+				"chain_leggings"
+			]
+		},
+		"aiComp": {
+			"radioDeAviso": 15
+		},
+		"jefe": {
+			"nombre": "Skarra Bonegrinder",
+			"botin": {
+				"tabla": "reward",
+				"cuantos": 2
+			}
+		}
+	},
+	{
 		"id": "bandit",
 		"copiaDe": "humanoid",
 		"faccion": "bandits",
@@ -393,6 +523,202 @@
 		},
 		"aiComp": {
 			"combat": "aDistancia"
+		}
+	},
+	{
+		"id": "bandit_ambusher",
+		"copiaDe": "bandit",
+		"nombreComp": {
+			"nombre": "bandit ambusher"
+		},
+		"descripcion": "A robber who waits hidden by the road for someone to walk past.",
+		"renderComp": {
+			"simbolo": "h",
+			"colorSimbolo": "#6f8f4a"
+		},
+		"statsComp": {
+			"base": {
+				"STR": 10,
+				"DEX": 12,
+				"INT": 8,
+				"CUN": 14,
+				"WIS": 11,
+				"CON": 5
+			},
+			"salud": {
+				"regeneracion": 1
+			}
+		},
+		"inventarioComp": {
+			"inicial": [
+				{
+					"id": "coin",
+					"cantidad": 8
+				}
+			],
+			"equipoInicial": [
+				"short_sword",
+				"leather_armor"
+			]
+		},
+		"aiComp": {
+			"emboscada": true
+		},
+		"botin": {
+			"tabla": "food",
+			"cuantos": 1
+		}
+	},
+	{
+		"id": "bandit_veteran",
+		"copiaDe": "bandit",
+		"nombreComp": {
+			"nombre": "bandit veteran"
+		},
+		"descripcion": "An outlaw who has survived many raids. Better armed, and much harder to scare.",
+		"renderComp": {
+			"simbolo": "h",
+			"colorSimbolo": "#d9773a"
+		},
+		"statsComp": {
+			"base": {
+				"STR": 13,
+				"DEX": 12,
+				"INT": 9,
+				"CUN": 10,
+				"WIS": 11,
+				"CON": 8
+			},
+			"salud": {
+				"regeneracion": 1
+			}
+		},
+		"inventarioComp": {
+			"inicial": [
+				{
+					"id": "coin",
+					"cantidad": 12
+				},
+				"bread"
+			],
+			"equipoInicial": [
+				"iron_mace",
+				"buckler",
+				"hardened_leather_cuirass"
+			]
+		},
+		"aiComp": {
+			"huyeConVida": 0.15
+		},
+		"botin": {
+			"tabla": "medicine",
+			"cuantos": 1
+		}
+	},
+	{
+		"id": "deserter_knight",
+		"copiaDe": "bandit",
+		"nombreComp": {
+			"nombre": "deserter knight"
+		},
+		"descripcion": "A knight who sold their oath. Slow under all that steel, and very hard to hurt.",
+		"renderComp": {
+			"simbolo": "K",
+			"colorSimbolo": "#c8d2dc"
+		},
+		"statsComp": {
+			"base": {
+				"STR": 16,
+				"DEX": 14,
+				"INT": 10,
+				"CUN": 10,
+				"WIS": 12,
+				"CON": 9
+			},
+			"salud": {
+				"regeneracion": 1
+			}
+		},
+		"inventarioComp": {
+			"inicial": [
+				{
+					"id": "coin",
+					"cantidad": 25
+				},
+				"bread"
+			],
+			"equipoInicial": [
+				"steel_longsword",
+				"kite_shield",
+				"plate_armor",
+				"steel_helm",
+				"steel_gauntlets",
+				"steel_greaves"
+			]
+		},
+		"aiComp": {
+			"huyeConVida": 0.1
+		},
+		"botin": {
+			"tabla": "medicine",
+			"cuantos": 1
+		}
+	},
+	{
+		"id": "bandit_captain",
+		"copiaDe": "bandit",
+		"nombreComp": {
+			"nombre": "bandit captain"
+		},
+		"descripcion": "The leader of the gang. Shoots a crossbow first and draws a steel sword after.",
+		"renderComp": {
+			"simbolo": "h",
+			"colorSimbolo": "#ff9a3c"
+		},
+		"statsComp": {
+			"base": {
+				"STR": 15,
+				"DEX": 16,
+				"INT": 11,
+				"CUN": 13,
+				"WIS": 12,
+				"CON": 12
+			},
+			"salud": {
+				"regeneracion": 1
+			}
+		},
+		"visionComp": {
+			"rango": 14
+		},
+		"inventarioComp": {
+			"inicial": [
+				{
+					"id": "coin",
+					"cantidad": 40
+				},
+				{
+					"id": "bolt",
+					"cantidad": 12
+				},
+				"steel_longsword"
+			],
+			"equipoInicial": [
+				"crossbow",
+				"hardened_leather_cuirass",
+				"chain_coif"
+			]
+		},
+		"aiComp": {
+			"combat": "aDistancia",
+			"radioDeAviso": 15
+		},
+		"jefe": {
+			"nombre": "Rusk Halloway",
+			"botin": {
+				"tabla": "reward",
+				"cuantos": 2
+			}
 		}
 	},
 	{
@@ -902,7 +1228,12 @@
 			"enLaOscuridad": 4
 		},
 		"combateComp": {
-			"armaduraNatural": 1
+			"armaduraNatural": 1,
+			"resistencias": {
+				"corte": 0.5,
+				"perforacion": 0.5,
+				"contundente": 1.5
+			}
 		},
 		"inventarioComp": {
 			"inicial": [
@@ -966,6 +1297,235 @@
 			"rastrea": true
 		},
 		"cadaver": "zombie_corpse"
+	},
+	{
+		"id": "skeleton_warrior",
+		"copiaDe": "skeleton",
+		"nombreComp": {
+			"nombre": "skeleton warrior"
+		},
+		"descripcion": "The bones of a soldier, still in its mail and holding its shield. Blades do little to it.",
+		"renderComp": {
+			"simbolo": "S",
+			"colorSimbolo": "#e8e4d4"
+		},
+		"statsComp": {
+			"base": {
+				"STR": 11,
+				"DEX": 10,
+				"INT": 3,
+				"CUN": 4,
+				"WIS": 8,
+				"CON": 3
+			},
+			"salud": {
+				"regeneracion": 0
+			}
+		},
+		"inventarioComp": {
+			"inicial": [
+				"bone"
+			],
+			"equipoInicial": [
+				"long_sword",
+				"wooden_shield",
+				"chain_mail"
+			]
+		},
+		"botin": {
+			"tabla": "coins",
+			"cuantos": 1
+		}
+	},
+	{
+		"id": "ghoul",
+		"copiaDe": "undead",
+		"nombreComp": {
+			"nombre": "ghoul"
+		},
+		"descripcion": "A fast, starving corpse eater that follows your trail. Its filthy claws leave you dazed and feverish.",
+		"renderComp": {
+			"simbolo": "z",
+			"colorSimbolo": "#b8c47a"
+		},
+		"movimientoComp": {
+			"velocidad": 110
+		},
+		"statsComp": {
+			"base": {
+				"STR": 12,
+				"DEX": 11,
+				"INT": 4,
+				"CUN": 8,
+				"WIS": 10,
+				"CON": 6
+			},
+			"salud": {
+				"regeneracion": 0
+			}
+		},
+		"visionComp": {
+			"rango": 8,
+			"enLaOscuridad": 6
+		},
+		"combateComp": {
+			"dañoDesarmado": {
+				"min": 3,
+				"max": 8
+			},
+			"tipoDeDaño": "corte",
+			"alGolpear": [
+				{
+					"chance": 25,
+					"efectos": [
+						"dazed"
+					]
+				},
+				{
+					"chance": 25,
+					"efectos": [
+						"feverish"
+					]
+				}
+			],
+			"verbo": "claws"
+		},
+		"aiComp": {
+			"idle": "randomWalk",
+			"rastrea": true
+		},
+		"inventarioComp": {},
+		"cadaver": "ghoul_corpse",
+		"botin": {
+			"tabla": "coins",
+			"cuantos": 1
+		}
+	},
+	{
+		"id": "wraith",
+		"copiaDe": "undead",
+		"cuerpo": "simple",
+		"nombreComp": {
+			"nombre": "wraith"
+		},
+		"descripcion": "A cold shadow that hates the living. Steel passes through it, and the sight of it chills the heart.",
+		"renderComp": {
+			"simbolo": "W",
+			"colorSimbolo": "#a8c8e8"
+		},
+		"statsComp": {
+			"base": {
+				"STR": 11,
+				"DEX": 15,
+				"INT": 10,
+				"CUN": 12,
+				"WIS": 14,
+				"CON": 5
+			},
+			"salud": {
+				"regeneracion": 0
+			}
+		},
+		"visionComp": {
+			"rango": 10,
+			"enLaOscuridad": 10
+		},
+		"combateComp": {
+			"dañoDesarmado": {
+				"min": 4,
+				"max": 9
+			},
+			"tipoDeDaño": "frio",
+			"alGolpear": [
+				{
+					"chance": 50,
+					"efectos": [
+						"frost_chilled"
+					]
+				}
+			],
+			"verbo": "touches",
+			"soloLoDaña": [
+				"PLATA",
+				"magia"
+			],
+			"aterra": {
+				"radio": 8,
+				"chance": 50
+			}
+		},
+		"aiComp": {
+			"idle": "randomWalk",
+			"horario": "noche"
+		},
+		"inventarioComp": {},
+		"botin": {
+			"tabla": "scrolls",
+			"cuantos": 1
+		}
+	},
+	{
+		"id": "barrow_lord",
+		"copiaDe": "skeleton",
+		"nombreComp": {
+			"nombre": "barrow lord"
+		},
+		"descripcion": "A king of old who won't stay buried. It wears the armor of its age and its blade burns with frost.",
+		"renderComp": {
+			"simbolo": "S",
+			"colorSimbolo": "#8fd8ff"
+		},
+		"movimientoComp": {
+			"velocidad": 95
+		},
+		"statsComp": {
+			"base": {
+				"STR": 17,
+				"DEX": 14,
+				"INT": 10,
+				"CUN": 10,
+				"WIS": 14,
+				"CON": 7
+			},
+			"salud": {
+				"regeneracion": 0
+			}
+		},
+		"visionComp": {
+			"rango": 10,
+			"enLaOscuridad": 8
+		},
+		"combateComp": {
+			"aterra": {
+				"radio": 8,
+				"chance": 60
+			}
+		},
+		"inventarioComp": {
+			"inicial": [
+				{
+					"id": "coin",
+					"cantidad": 60
+				},
+				"bone"
+			],
+			"equipoInicial": [
+				"frost_blade",
+				"kite_shield",
+				"plate_armor",
+				"steel_helm"
+			]
+		},
+		"aiComp": {
+			"radioDeAviso": 15
+		},
+		"jefe": {
+			"nombre": "Othric Palehand",
+			"botin": {
+				"tabla": "reward",
+				"cuantos": 2
+			}
+		}
 	},
 	{
 		"id": "necromancer",
@@ -1303,6 +1863,51 @@
 		"cadaver": "boar_corpse"
 	},
 	{
+		"id": "giant_boar",
+		"copiaDe": "boar",
+		"faccion": "predators",
+		"nombreComp": {
+			"nombre": "giant boar"
+		},
+		"descripcion": "A boar the size of a cart, in a permanent rage. Its tusks tear flesh open.",
+		"renderComp": {
+			"simbolo": "b",
+			"colorSimbolo": "#b0573f"
+		},
+		"movimientoComp": {
+			"velocidad": 110
+		},
+		"statsComp": {
+			"base": {
+				"STR": 15,
+				"DEX": 10,
+				"INT": 2,
+				"CUN": 6,
+				"WIS": 10,
+				"CON": 7
+			},
+			"salud": {
+				"regeneracion": 0.5
+			}
+		},
+		"combateComp": {
+			"dañoDesarmado": {
+				"min": 3,
+				"max": 8
+			},
+			"alGolpear": [
+				{
+					"chance": 35,
+					"efectos": [
+						"bleeding",
+						"wounded"
+					]
+				}
+			]
+		},
+		"cadaver": "giant_boar_corpse"
+	},
+	{
 		"id": "wolf",
 		"copiaDe": "animal",
 		"faccion": "predators",
@@ -1366,6 +1971,91 @@
 		"cadaver": "wolf_corpse"
 	},
 	{
+		"id": "war_wolf",
+		"copiaDe": "wolf",
+		"faccion": "goblins",
+		"nombreComp": {
+			"nombre": "war wolf",
+			"plural": "war wolves"
+		},
+		"descripcion": "A wolf raised by goblins to hunt people. It runs with its pack and follows your trail.",
+		"renderComp": {
+			"simbolo": "w",
+			"colorSimbolo": "#b06a4a"
+		},
+		"movimientoComp": {
+			"velocidad": 130
+		},
+		"statsComp": {
+			"base": {
+				"STR": 11,
+				"DEX": 13,
+				"INT": 2,
+				"CUN": 6,
+				"WIS": 12,
+				"CON": 5
+			},
+			"salud": {
+				"regeneracion": 0.5
+			}
+		},
+		"combateComp": {
+			"dañoDesarmado": {
+				"min": 2,
+				"max": 6
+			}
+		},
+		"cadaver": "war_wolf_corpse"
+	},
+	{
+		"id": "dire_wolf",
+		"copiaDe": "wolf",
+		"nombreComp": {
+			"nombre": "dire wolf",
+			"plural": "dire wolves"
+		},
+		"descripcion": "A wolf as tall as a horse. It hunts in packs and doesn't give up a trail.",
+		"renderComp": {
+			"simbolo": "w",
+			"colorSimbolo": "#dfe6ee"
+		},
+		"movimientoComp": {
+			"velocidad": 135
+		},
+		"statsComp": {
+			"base": {
+				"STR": 13,
+				"DEX": 13,
+				"INT": 2,
+				"CUN": 8,
+				"WIS": 13,
+				"CON": 7
+			},
+			"salud": {
+				"regeneracion": 0.5
+			}
+		},
+		"combateComp": {
+			"dañoDesarmado": {
+				"min": 3,
+				"max": 8
+			},
+			"alGolpear": [
+				{
+					"chance": 30,
+					"efectos": [
+						"bleeding",
+						"wounded"
+					]
+				}
+			]
+		},
+		"aiComp": {
+			"huyeConVida": 0.2
+		},
+		"cadaver": "dire_wolf_corpse"
+	},
+	{
 		"id": "bear",
 		"copiaDe": "animal",
 		"faccion": "predators",
@@ -1426,6 +2116,167 @@
 		"cadaver": "bear_corpse"
 	},
 	{
+		"id": "cave_bear",
+		"copiaDe": "bear",
+		"nombreComp": {
+			"nombre": "cave bear"
+		},
+		"descripcion": "A bear twice the size of the others, with a hide that turns blades. It lives in the mountains and under them.",
+		"renderComp": {
+			"simbolo": "B",
+			"colorSimbolo": "#c09a78"
+		},
+		"statsComp": {
+			"base": {
+				"STR": 18,
+				"DEX": 11,
+				"INT": 2,
+				"CUN": 6,
+				"WIS": 12,
+				"CON": 13
+			},
+			"salud": {
+				"regeneracion": 0.5
+			}
+		},
+		"visionComp": {
+			"enLaOscuridad": 8
+		},
+		"combateComp": {
+			"dañoDesarmado": {
+				"min": 4,
+				"max": 10
+			},
+			"armaduraNatural": 2,
+			"alGolpear": [
+				{
+					"chance": 35,
+					"efectos": [
+						"bleeding",
+						"wounded"
+					]
+				}
+			]
+		},
+		"cadaver": "cave_bear_corpse"
+	},
+	{
+		"id": "night_stalker",
+		"copiaDe": "animal",
+		"faccion": "predators",
+		"nombreComp": {
+			"nombre": "night stalker"
+		},
+		"descripcion": "A great black cat. By day it hides; by night it waits, unseen, for you to walk by.",
+		"flags": [
+			"ANIMAL",
+			"NADA"
+		],
+		"renderComp": {
+			"simbolo": "c",
+			"colorSimbolo": "#7a6fa8"
+		},
+		"movimientoComp": {
+			"velocidad": 140
+		},
+		"statsComp": {
+			"base": {
+				"STR": 12,
+				"DEX": 14,
+				"INT": 2,
+				"CUN": 17,
+				"WIS": 14,
+				"CON": 5
+			},
+			"salud": {
+				"regeneracion": 0.5
+			}
+		},
+		"visionComp": {
+			"rango": 12,
+			"enLaOscuridad": 10
+		},
+		"combateComp": {
+			"dañoDesarmado": {
+				"min": 3,
+				"max": 7
+			},
+			"tipoDeDaño": "corte",
+			"alGolpear": [
+				{
+					"chance": 35,
+					"efectos": [
+						"bleeding",
+						"wounded"
+					]
+				}
+			],
+			"verbo": "claws"
+		},
+		"aiComp": {
+			"idle": "quieto",
+			"combat": "meleeCombat",
+			"emboscada": true,
+			"horario": "noche"
+		},
+		"cadaver": "night_stalker_corpse"
+	},
+	{
+		"id": "wyvern",
+		"copiaDe": "animal",
+		"faccion": "predators",
+		"nombreComp": {
+			"nombre": "wyvern"
+		},
+		"descripcion": "A winged reptile that nests on the peaks. It flies over water, and its sting is full of venom.",
+		"renderComp": {
+			"simbolo": "W",
+			"colorSimbolo": "#6fae5a"
+		},
+		"movimientoComp": {
+			"velocidad": 120,
+			"vuela": true
+		},
+		"statsComp": {
+			"base": {
+				"STR": 18,
+				"DEX": 17,
+				"INT": 3,
+				"CUN": 10,
+				"WIS": 14,
+				"CON": 13
+			},
+			"salud": {
+				"regeneracion": 0.5
+			}
+		},
+		"visionComp": {
+			"rango": 14,
+			"enLaOscuridad": 6
+		},
+		"combateComp": {
+			"dañoDesarmado": {
+				"min": 5,
+				"max": 12
+			},
+			"tipoDeDaño": "perforacion",
+			"armaduraNatural": 2,
+			"alGolpear": [
+				{
+					"chance": 60,
+					"efectos": [
+						"poisoned"
+					]
+				}
+			],
+			"verbo": "stings"
+		},
+		"aiComp": {
+			"combat": "meleeCombat"
+		},
+		"cadaver": "wyvern_corpse"
+	},
+	{
 		"id": "giant_bat",
 		"copiaDe": "animal",
 		"cuerpo": "simple",
@@ -1479,7 +2330,10 @@
 			"combat": "meleeCombat",
 			"horario": "noche"
 		},
-		"cadaver": "giant_bat_corpse"
+		"cadaver": "giant_bat_corpse",
+		"movimientoComp": {
+			"vuela": true
+		}
 	},
 	{
 		"id": "giant_rat",
@@ -1585,5 +2439,452 @@
 			"emboscada": true
 		},
 		"cadaver": "giant_spider_corpse"
+	},
+	{
+		"id": "cave_crawler",
+		"copiaDe": "animal",
+		"cuerpo": "simple",
+		"faccion": "predators",
+		"nombreComp": {
+			"nombre": "cave crawler"
+		},
+		"descripcion": "A centipede as long as a person. It clings to the dark and its bite is venomous.",
+		"renderComp": {
+			"simbolo": "x",
+			"colorSimbolo": "#c08f5a"
+		},
+		"statsComp": {
+			"base": {
+				"STR": 9,
+				"DEX": 12,
+				"INT": 2,
+				"CUN": 12,
+				"WIS": 10,
+				"CON": 5
+			},
+			"salud": {
+				"regeneracion": 0.5
+			}
+		},
+		"visionComp": {
+			"rango": 8,
+			"enLaOscuridad": 8
+		},
+		"combateComp": {
+			"dañoDesarmado": {
+				"min": 2,
+				"max": 6
+			},
+			"tipoDeDaño": "perforacion",
+			"alGolpear": [
+				{
+					"chance": 35,
+					"efectos": [
+						"poisoned"
+					]
+				}
+			],
+			"verbo": "bites"
+		},
+		"aiComp": {
+			"idle": "quieto",
+			"combat": "meleeCombat",
+			"emboscada": true
+		},
+		"cadaver": "cave_crawler_corpse"
+	},
+	{
+		"id": "spider_queen",
+		"copiaDe": "giant_spider",
+		"nombreComp": {
+			"nombre": "spider queen"
+		},
+		"descripcion": "The mother of all the spiders of the caves, swollen with eggs and venom.",
+		"renderComp": {
+			"simbolo": "X",
+			"colorSimbolo": "#b8e06a"
+		},
+		"statsComp": {
+			"base": {
+				"STR": 16,
+				"DEX": 15,
+				"INT": 4,
+				"CUN": 12,
+				"WIS": 14,
+				"CON": 10
+			},
+			"salud": {
+				"regeneracion": 0.5
+			}
+		},
+		"visionComp": {
+			"rango": 10,
+			"enLaOscuridad": 10
+		},
+		"combateComp": {
+			"dañoDesarmado": {
+				"min": 4,
+				"max": 10
+			},
+			"armaduraNatural": 2,
+			"alGolpear": [
+				{
+					"chance": 45,
+					"efectos": [
+						"poisoned"
+					]
+				}
+			]
+		},
+		"aiComp": {
+			"emboscada": false,
+			"radioDeAviso": 12
+		},
+		"inventarioComp": {},
+		"cadaver": "spider_queen_corpse",
+		"jefe": {
+			"nombre": "Vexthra",
+			"botin": {
+				"tabla": "reward",
+				"cuantos": 2
+			}
+		}
+	},
+	{
+		"id": "deep_lurker",
+		"copiaDe": "animal",
+		"cuerpo": "simple",
+		"faccion": "predators",
+		"nombreComp": {
+			"nombre": "deep lurker"
+		},
+		"descripcion": "Something huge that lives in the underground lake. You only see it when it strikes.",
+		"flags": [
+			"ANIMAL",
+			"NADA"
+		],
+		"renderComp": {
+			"simbolo": "L",
+			"colorSimbolo": "#4f8fa8"
+		},
+		"movimientoComp": {
+			"soloPor": [
+				"AGUA"
+			]
+		},
+		"statsComp": {
+			"base": {
+				"STR": 20,
+				"DEX": 16,
+				"INT": 3,
+				"CUN": 17,
+				"WIS": 12,
+				"CON": 22
+			},
+			"salud": {
+				"regeneracion": 0.5
+			}
+		},
+		"visionComp": {
+			"rango": 8,
+			"enLaOscuridad": 8
+		},
+		"combateComp": {
+			"dañoDesarmado": {
+				"min": 6,
+				"max": 13
+			},
+			"tipoDeDaño": "contundente",
+			"armaduraNatural": 1,
+			"alGolpear": [
+				{
+					"chance": 25,
+					"efectos": [
+						"dazed"
+					]
+				}
+			],
+			"verbo": "crushes"
+		},
+		"aiComp": {
+			"idle": "quieto",
+			"combat": "meleeCombat",
+			"emboscada": true
+		},
+		"cadaver": "deep_lurker_corpse"
+	},
+	{
+		"id": "giant_leech",
+		"copiaDe": "animal",
+		"cuerpo": "simple",
+		"faccion": "predators",
+		"nombreComp": {
+			"nombre": "giant leech",
+			"plural": "giant leeches"
+		},
+		"descripcion": "A leech as long as an arm. It waits in the shallows of the swamp and draws blood.",
+		"flags": [
+			"ANIMAL",
+			"NADA"
+		],
+		"renderComp": {
+			"simbolo": "j",
+			"colorSimbolo": "#8f4a5a"
+		},
+		"movimientoComp": {
+			"soloPor": [
+				"AGUA"
+			]
+		},
+		"statsComp": {
+			"base": {
+				"STR": 6,
+				"DEX": 10,
+				"INT": 1,
+				"CUN": 12,
+				"WIS": 8,
+				"CON": 2
+			},
+			"salud": {
+				"regeneracion": 0.5
+			}
+		},
+		"visionComp": {
+			"rango": 5,
+			"enLaOscuridad": 5
+		},
+		"combateComp": {
+			"dañoDesarmado": {
+				"min": 1,
+				"max": 3
+			},
+			"tipoDeDaño": "perforacion",
+			"alGolpear": [
+				{
+					"chance": 50,
+					"efectos": [
+						"bleeding"
+					]
+				}
+			],
+			"verbo": "bites"
+		},
+		"aiComp": {
+			"idle": "quieto",
+			"combat": "meleeCombat",
+			"emboscada": true
+		},
+		"cadaver": "giant_leech_corpse"
+	},
+	{
+		"id": "bog_troll",
+		"copiaDe": "humanoid",
+		"faccion": "predators",
+		"nombreComp": {
+			"nombre": "bog troll"
+		},
+		"descripcion": "A hulking brute covered in moss. Its wounds close as you watch, and it doesn't stay dead.",
+		"flags": [
+			"ROMPE_PUERTAS"
+		],
+		"renderComp": {
+			"simbolo": "T",
+			"colorSimbolo": "#6f9a4a"
+		},
+		"movimientoComp": {
+			"velocidad": 90
+		},
+		"statsComp": {
+			"base": {
+				"STR": 16,
+				"DEX": 11,
+				"INT": 4,
+				"CUN": 6,
+				"WIS": 10,
+				"CON": 7
+			},
+			"salud": {
+				"regeneracion": 0.5
+			}
+		},
+		"visionComp": {
+			"rango": 9,
+			"enLaOscuridad": 6
+		},
+		"combateComp": {
+			"dañoDesarmado": {
+				"min": 3,
+				"max": 9
+			},
+			"armaduraNatural": 1,
+			"regenera": {
+				"porTurno": 1,
+				"salvo": [
+					"fuego"
+				]
+			},
+			"verbo": "smashes"
+		},
+		"aiComp": {
+			"idle": "deambular",
+			"combat": "meleeCombat",
+			"searching": "searching",
+			"rastrea": true
+		},
+		"cadaver": "bog_troll_corpse"
+	},
+	{
+		"id": "troglodyte",
+		"copiaDe": "humanoid",
+		"faccion": "troglodytes",
+		"nombreComp": {
+			"nombre": "troglodyte"
+		},
+		"descripcion": "A pale dweller of the deep that hates everything from above. Light hurts its eyes.",
+		"renderComp": {
+			"simbolo": "t",
+			"colorSimbolo": "#b8b0a0"
+		},
+		"statsComp": {
+			"base": {
+				"STR": 11,
+				"DEX": 11,
+				"INT": 5,
+				"CUN": 9,
+				"WIS": 10,
+				"CON": 5
+			},
+			"salud": {
+				"regeneracion": 0.5
+			}
+		},
+		"visionComp": {
+			"rango": 9,
+			"enLaOscuridad": 8,
+			"molestaLaLuz": 2
+		},
+		"inventarioComp": {
+			"inicial": [
+				"bone"
+			],
+			"equipoInicial": [
+				"stone_spear",
+				"wooden_shield"
+			]
+		},
+		"aiComp": {
+			"idle": "randomWalk",
+			"combat": "meleeCombat",
+			"searching": "searching",
+			"huyeConVida": 0.2,
+			"radioDeAviso": 8
+		},
+		"cadaver": "troglodyte_corpse",
+		"botin": {
+			"tabla": "materials",
+			"cuantos": 1
+		}
+	},
+	{
+		"id": "troglodyte_shaman",
+		"copiaDe": "troglodyte",
+		"nombreComp": {
+			"nombre": "troglodyte shaman"
+		},
+		"descripcion": "A troglodyte who speaks with the dark. It drains your strength and withers what it touches.",
+		"renderComp": {
+			"simbolo": "t",
+			"colorSimbolo": "#b070e0"
+		},
+		"statsComp": {
+			"base": {
+				"STR": 8,
+				"DEX": 11,
+				"INT": 13,
+				"CUN": 11,
+				"WIS": 14,
+				"CON": 6
+			},
+			"salud": {
+				"regeneracion": 0.5
+			}
+		},
+		"inventarioComp": {
+			"inicial": [
+				"healing_potion"
+			],
+			"equipoInicial": []
+		},
+		"hechizosIniciales": [
+			"enfeeble",
+			"withering_touch"
+		],
+		"aiComp": {
+			"combat": "mago"
+		},
+		"botin": {
+			"tabla": "scrolls",
+			"cuantos": 1
+		}
+	},
+	{
+		"id": "rune_golem",
+		"copiaDe": "humanoid",
+		"faccion": "constructs",
+		"nombreComp": {
+			"nombre": "rune golem"
+		},
+		"descripcion": "A dwarven guardian of stone and runes. Slow, tireless, and blades barely scratch it.",
+		"flags": [
+			"ROMPE_PUERTAS"
+		],
+		"renderComp": {
+			"simbolo": "G",
+			"colorSimbolo": "#c8b06a"
+		},
+		"movimientoComp": {
+			"velocidad": 70
+		},
+		"statsComp": {
+			"base": {
+				"STR": 19,
+				"DEX": 16,
+				"INT": 3,
+				"CUN": 4,
+				"WIS": 12,
+				"CON": 12
+			},
+			"salud": {
+				"regeneracion": 0
+			}
+		},
+		"visionComp": {
+			"rango": 8,
+			"enLaOscuridad": 8
+		},
+		"combateComp": {
+			"dañoDesarmado": {
+				"min": 7,
+				"max": 15
+			},
+			"armaduraNatural": 3,
+			"resistencias": {
+				"corte": 0.25,
+				"perforacion": 0.25,
+				"magia": 0.5
+			},
+			"verbo": "smashes"
+		},
+		"inventarioComp": {},
+		"aiComp": {
+			"idle": "quieto",
+			"combat": "meleeCombat",
+			"searching": "searching",
+			"incansable": true
+		},
+		"botin": {
+			"tabla": "materials",
+			"cuantos": 2
+		}
 	}
 ]

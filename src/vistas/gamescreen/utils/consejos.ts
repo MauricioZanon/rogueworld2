@@ -227,6 +227,12 @@ export const CONSEJOS: readonly Consejo[] = [
 		texto: 'Tip: A roof keeps the rain off. Build one within 3 tiles of a wall.',
 		disparador: alEvento('craftear', ({ actor, tile }) => delJugador(actor) && tile?.posicion.cz === 0 && esMuro(tile.terreno)),
 	},
+	// CRU-3 de `specs/archivo/61-criaturas.md`: al primer golpe suyo que resisten.
+	{
+		id: 'resistencia',
+		texto: 'Tip: Some creatures resist certain weapons. Check the encyclopedia.',
+		disparador: alEvento('ataque', ({ atacante, resistido, atraviesa }) => delJugador(atacante) && !!(resistido || atraviesa)),
+	},
 ];
 
 const POR_ID = new Map(CONSEJOS.map((consejo) => [consejo.id, consejo]));

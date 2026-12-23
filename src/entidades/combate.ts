@@ -1,11 +1,14 @@
 import type { DatosAlGolpear, TipoDeDaño } from '../datos/esquemas/componentes';
 import type { DatosParte } from '../datos/esquemas/cuerpos';
+import Mapa from '../mapa/Mapa';
+import { estaIluminado } from '../utils/FOV/luz';
 import RNG from '../utils/RNG/RNG';
 import { armaduraEn, armadurasPorTamaño, dañoParaMatar, destruiria, noPuedeEmpuñar, partesDe } from './cuerpo';
 import { estaRoto, factorDeDaño } from './durabilidad';
 import type Entidad from './Entidad';
 import { itemEn } from './equipo';
 import type Item from './Item';
+import { contraLosRasgos, ContraLosRasgos } from './rasgos';
 import { PARTE_TORSO } from './RegistroDeCuerpos';
 import { Stats } from './stats/stats';
 
@@ -70,6 +73,10 @@ export type ResultadoDeAtaque = {
 	efectos: string[],
 	/** La parte en que pegó, si acertó y el defensor tiene partes. */
 	parte?: string,
+	/** El defensor resiste ese tipo de daño (CRR-2 de `specs/archivo/61-criaturas.md`). */
+	resistido?: true,
+	/** El defensor casi no lo sintió: no es de plata ni mágico, o lo que pida su `soloLoDaña` (CRR-3). */
+	atraviesa?: true,
 };
 
 export type RangoDeDaño = { min: number, max: number };
@@ -114,11 +121,11 @@ export type TipoDeAtaque = 'cuerpoACuerpo' | 'disparo' | 'arrojar';
 /**
  * Con qué ataca: la tirada de daño (antes de la fuerza), el arma (la que tiene en la mano, en un golpe o un disparo, o
  * el item arrojado), cómo ataca, si el daño suma la bonificación de fuerza (un disparo no: la fuerza es del arco) y lo que
- * hace el golpe además del daño (`alGolpear`, HERC-1 de `specs/archivo/19-heridas-y-enfermedades.md`: la daga sangra). `plata`, si lo que pega
- * es de plata: el arma, lo arrojado o la munición.
+ * hace el golpe además del daño (`alGolpear`, HERC-1 de `specs/archivo/19-heridas-y-enfermedades.md`: la daga sangra). `plata` y `magico`, si
+ * lo que pega (el arma, lo arrojado o la munición) es de plata o está encantado (los flags `PLATA` y `ENCANTADO`).
  */
 export type Ataque = {
-	daño: RangoDeDaño, arma?: Item, tipo: TipoDeAtaque, conFuerza: boolean, alGolpear?: DatosAlGolpear, tipoDeDaño?: TipoDeDaño, plata?: true,
+	daño: RangoDeDaño, arma?: Item, tipo: TipoDeAtaque, conFuerza: boolean, alGolpear?: DatosAlGolpear, tipoDeDaño?: TipoDeDaño, plata?: true, magico?: true,
 };
 
 /** Cómo lastima un arma que no lo dice, por su skill (PCD-4 de `specs/archivo/50-partes-del-cuerpo.md`): las demás golpean. */
@@ -177,9 +184,9 @@ export function ataqueArrojando(item: Item): Ataque {
 	};
 }
 
-/** El campo `plata` del ataque, solo si lo que pega es de plata. */
-function conPlata(item: Item | null | undefined): { plata?: true } {
-	return item?.flags.has('PLATA') ? { plata: true } : {};
+/** Los campos `plata` y `magico` del ataque, solo si lo que pega es de plata o está encantado. */
+function conPlata(item: Item | null | undefined): { plata?: true, magico?: true } {
+	return { ...(item?.flags.has('PLATA') ? { plata: true } : {}), ...(item?.flags.has('ENCANTADO') ? { magico: true } : {}) };
 }
 
 /** El campo `alGolpear` del ataque, solo si tiene: así un ataque sin heridas sigue siendo igual a uno sin el campo. */
@@ -192,13 +199,20 @@ export function bonificacionDeFuerza(atacante: Entidad): number {
 	return Math.floor((Stats.valor(atacante, 'STR') - 10) / 2);
 }
 
+/** La `punteria` con que ataca ahora: la de quien no soporta la luz (el troglodita, CRS-2 de `specs/archivo/61-criaturas.md`) baja en un tile iluminado. */
+export function punteriaDe(atacante: Entidad): number {
+	const punteria = Stats.valor(atacante, 'punteria');
+	const molestia = atacante.visionComp?.molestaLaLuz;
+	return molestia && atacante.posicion && estaIluminado(Mapa.obtenerTile(atacante.posicion)) ? punteria - molestia : punteria;
+}
+
 /**
  * De 0 a 1, a esa distancia (en tiles; un golpe, a 1). Contra un defensor desprevenido (un golpe a traición, SIGT-2 de
  * `specs/archivo/39-sigilo.md`), su esquiva cuenta 0.
  */
 export function chanceDeAcertar(atacante: Entidad, defensor: Entidad, distancia = 1, desprevenido = false): number {
 	const esquiva = desprevenido ? 0 : Stats.valor(defensor, 'esquiva');
-	const diferencia = Stats.valor(atacante, 'punteria') - esquiva;
+	const diferencia = punteriaDe(atacante) - esquiva;
 	const penalizacion = PENALIZACION_POR_DISTANCIA * Math.max(0, distancia - 1);
 	return entre(CHANCE_BASE_DE_ACERTAR + (CHANCE_POR_PUNTO * diferencia) - penalizacion, CHANCE_MINIMA_DE_ACERTAR, CHANCE_MAXIMA_DE_ACERTAR);
 }
@@ -216,9 +230,16 @@ function dañoDelGolpe(tirada: number, bonificacion: number, arma: Item | undefi
 	return Math.max(1, Math.round(Math.max(1, tirada + bonificacion) * factorDeDaño(arma)));
 }
 
-/** El golpe contra ese defensor: la plata hace más a un no muerto (MTL-4). */
+/** Lo que hacen los rasgos del defensor con el ataque (CRR-2 y CRR-3 de `specs/archivo/61-criaturas.md`). */
+function rasgosContra(defensor: Entidad, ataque: Ataque): ContraLosRasgos {
+	return contraLosRasgos(defensor, { tipo: tipoDeDañoDe(ataque), plata: ataque.plata, magico: ataque.magico });
+}
+
+/** El golpe contra ese defensor: la plata hace más a un no muerto (MTL-4), y sus rasgos lo cambian. Puede quedar en 0. */
 function golpeContra(defensor: Entidad | undefined, ataque: Ataque, golpe: number): number {
-	return ataque.plata && defensor?.flags.has('NO_MUERTO') ? Math.round(golpe * MULTIPLICADOR_CONTRA_NO_MUERTOS) : golpe;
+	if (!defensor) return golpe;
+	const plata = ataque.plata && defensor.flags.has('NO_MUERTO') ? MULTIPLICADOR_CONTRA_NO_MUERTOS : 1;
+	return Math.round(golpe * plata * rasgosContra(defensor, ataque).factor);
 }
 
 /** Lo que suma la fuerza al ataque: nada si es un disparo. */
@@ -266,7 +287,10 @@ export function resolverAtaque(atacante: Entidad, defensor: Entidad, dados: Dado
 	const { daño, absorbido } = aplicarArmadura(golpe, armaduraEn(defensor, parte));
 	const mata = parte ? destruiria(defensor, parte, daño) : daño >= (defensor.statsComp?.salud?.actual ?? Infinity);
 	const efectos = daño > 0 && !mata ? tirarHeridas(ataque.alGolpear ?? [], critico, dados) : [];
-	return { acerto: true, critico, tirada, daño, absorbido, efectos, ...(parte ? { parte } : {}) };
+	const { resistido, atraviesa } = rasgosContra(defensor, ataque);
+	return {
+		acerto: true, critico, tirada, daño, absorbido, efectos, ...(parte ? { parte } : {}), ...(resistido ? { resistido } : {}), ...(atraviesa ? { atraviesa } : {}),
+	};
 }
 
 /**

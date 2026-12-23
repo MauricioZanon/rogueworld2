@@ -5,6 +5,8 @@ import { defenderse } from '../AI-states/manada';
 import { duermeElNPC } from '../AI-states/rutina';
 import { Eventos } from '../../utils/eventos/Eventos';
 import type { TipoDeDaño } from '../../datos/esquemas/componentes';
+import { descubrirRasgo } from '../enciclopedia/descubrirRasgo';
+import { anotarDaño } from '../rasgos';
 import type { ResultadoDeAtaque, TipoDeAtaque } from '../combate';
 import { dañoEnParte, estaFracturada, lastimarParte, impide, parteDe, piezasQueCubren, resistenciaDeParte } from '../cuerpo';
 import { salvarAlInvulnerable } from '../debug/interruptores';
@@ -25,7 +27,7 @@ import { hacerRuidoLeve } from '../ruido';
 import { PRACTICA_POR_TRAICION, RUIDO_DE_PELEA, descubrir } from '../sigilo';
 import { GASTO_POR_ATAQUE, GASTO_POR_DISPARO, GASTO_POR_ESQUIVA, gastarStamina } from '../stamina';
 import Mapa from '../../mapa/Mapa';
-import Morir from './Morir';
+import Morir, { comoJefe } from './Morir';
 import { ofensaDeAtacar } from './motivoParaNoAtacar';
 
 /**
@@ -53,7 +55,7 @@ export function golpear(atacante: Entidad, tile: Tile, resultado: ResultadoDeAta
 	// Un aldeano dormido se despierta con el golpe (RUT-3): va a buscar a su atacante.
 	const dormido = duermeElNPC(objetivo);
 	ofenderYProvocar(atacante, objetivo);
-	const { acerto, critico, daño, absorbido, efectos, parte } = resultado;
+	const { acerto, critico, daño, absorbido, efectos, parte, resistido, atraviesa } = resultado;
 	gastarStamina(atacante, tipo === 'cuerpoACuerpo' ? GASTO_POR_ATAQUE + (itemEn(atacante, 'manoPrincipal')?.pesoUnitario ?? 0) : GASTO_POR_DISPARO);
 	if (!acerto) gastarStamina(objetivo, GASTO_POR_ESQUIVA);
 	const causa = lastimarParte(objetivo, parte, daño);
@@ -62,18 +64,23 @@ export function golpear(atacante: Entidad, tile: Tile, resultado: ResultadoDeAta
 	salud.actual = causa ? 0 : Math.max(parte ? Math.min(1, salud.actual) : -Infinity, salud.actual - daño);
 	salvarAlInvulnerable(objetivo);
 	dolerle(objetivo, daño, parte);
+	if (daño > 0) anotarDaño(objetivo, tipoDeDaño);
+	// Lo que se aprende al ver el golpe (CRU-1 de `specs/archivo/61-criaturas.md`).
+	if (resistido && tipoDeDaño) descubrirRasgo(objetivo, `resiste:${ tipoDeDaño }`, tile);
+	if (atraviesa) descubrirRasgo(objetivo, 'soloLoDaña', tile);
 	const mata = objetivo.statsComp.salud.actual <= 0;
 	Eventos.emitir('ataque', {
 		atacante, objetivo, tile, acerto, critico, daño, absorbido, mata, tipo, efectos: mata ? [] : efectos, ...(proyectil ? { proyectil } : {}),
 		...(aTraicion ? { aTraicion: true as const } : {}), ...(parte ? { parte } : {}),
+		...(arma ? { arma } : {}), ...(resistido ? { resistido } : {}), ...(atraviesa ? { atraviesa } : {}),
 	});
 	desgastar(atacante, objetivo, resultado, arma, aTraicion);
 	Skills.practicar(atacante, skill);
 	if (aTraicion) Skills.practicar(atacante, IDS_SKILLS.sigilo, PRACTICA_POR_TRAICION);
 	if (atacante.posicion) hacerRuidoLeve(Mapa.obtenerTile(atacante.posicion), RUIDO_DE_PELEA, atacante);
 	if (mata) {
-		Morir(objetivo);
-		Eventos.emitir('muerte', { atacante, objetivo, tile, ...(causa ? { causa } : {}) });
+		Morir(objetivo, tipoDeDaño);
+		Eventos.emitir('muerte', { atacante, objetivo, tile, ...(causa ? { causa } : {}), ...comoJefe(objetivo) });
 		return;
 	}
 	// Las heridas del golpe (HERC-3 de `specs/archivo/19-heridas-y-enfermedades.md`), que avisan con `efectoAplicado`.

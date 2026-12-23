@@ -14,9 +14,13 @@ const esquemaMiembro = z.strictObject({
 
 /**
  * Lo que hace un grupo en el lugar que lo pide: `errantes`, los que deambulan; `guardianes`, los que esperan quietos; `jefe`, uno que
- * aparece solo donde se lo pide. Un grupo sin `rol` sirve para todo menos para jefe.
+ * aparece solo donde se lo pide; `unico`, el de una locación sola (el señor del túmulo, CRE-1 de `specs/archivo/61-criaturas.md`), que se pide por
+ * su id (`grupo`) y no con su facción. Un grupo sin `rol` sirve para todo menos para esos dos.
  */
-export const ROLES_DE_GRUPO = ['errantes', 'guardianes', 'jefe'] as const;
+export const ROLES_DE_GRUPO = ['errantes', 'guardianes', 'jefe', 'unico'] as const;
+
+/** Los roles de los grupos que aparecen solo donde se los pide: los que no cuentan para que una facción tenga un grupo en cada nivel. */
+export const esAparte = (rol: RolDeGrupo | undefined): boolean => rol === 'jefe' || rol === 'unico';
 export type RolDeGrupo = typeof ROLES_DE_GRUPO[number];
 
 /**

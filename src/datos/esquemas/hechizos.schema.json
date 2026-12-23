@@ -127,6 +127,17 @@
 					"incendia": {
 						"type": "boolean",
 						"const": true
+					},
+					"tipo": {
+						"type": "string",
+						"enum": [
+							"corte",
+							"perforacion",
+							"contundente",
+							"fuego",
+							"frio",
+							"magia"
+						]
 					}
 				},
 				"additionalProperties": false

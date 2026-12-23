@@ -4,7 +4,7 @@ import { PosicionLocal } from '../../mapa/Posicion';
 import { IdEntidad } from '../../types/types';
 import { EventManager } from '../../utils/event-manager/eventManager';
 import { Eventos } from '../../utils/eventos/Eventos';
-import Morir from '../acciones/Morir';
+import Morir, { comoJefe } from '../acciones/Morir';
 import type Actor from '../Actor';
 import { Estado } from '../componentes/AIComp';
 import Definiciones from '../Definiciones';
@@ -58,7 +58,7 @@ export function matar(actor: Entidad): void {
 	const salud = actor.statsComp?.salud;
 	if (salud) salud.actual = 0;
 	Morir(actor);
-	Eventos.emitir('muerte', { objetivo: actor, tile, causa: CAUSA_DEBUG });
+	Eventos.emitir('muerte', { objetivo: actor, tile, causa: CAUSA_DEBUG, ...comoJefe(actor) });
 }
 
 /** Lo saca del mapa y de la cola sin dejar nada (DBGA-2). */

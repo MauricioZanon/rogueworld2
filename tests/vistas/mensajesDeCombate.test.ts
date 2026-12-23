@@ -173,14 +173,15 @@ describe('mensajes de ataque (MSJ-1, MSJ-2, MSJ-3)', () => {
 	});
 
 	test('la armadura absorbe todo el golpe | pero no le haces daño', () => {
-		const tileEsqueleto = con(3, 2, 'skeleton');
+		const tileZombi = con(3, 2, 'zombie');
+		Stats.agregarModificador(tileZombi.actor, { fuente: 'test', nombre: 'test', stat: 'armadura', tipo: 'suma', valor: 10 });
 
-		Acciones.atacar(jugador, tileEsqueleto, dadosFijos({ tirada: 1 }));
-		Acciones.atacar(con(4, 3, 'goblin').actor, tileEsqueleto, dadosFijos({ tirada: 3 }));
+		Acciones.atacar(jugador, tileZombi, dadosFijos({ tirada: 1 }));
+		Acciones.atacar(con(4, 3, 'goblin').actor, tileZombi, dadosFijos({ tirada: 3 }));
 
 		expect(textos()).toEqual([
-			'The goblin hits the skeleton in the torso, but does no damage.',
-			'You hit the skeleton in the torso, but you do no damage.',
+			'The goblin hits the zombie in the torso, but does no damage.',
+			'You hit the zombie in the torso, but you do no damage.',
 		]);
 	});
 

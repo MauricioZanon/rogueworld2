@@ -7,3 +7,5 @@
 **Trampas**: una feature también puede tener `peligro` (el pozo con estacas), que actúa solo al entrar y que `terrenoDañino` cuenta para quien la ve: ver Refugio y base.
 
 **Conteniendo la respiración** (`specs/archivo/47-variantes-de-locaciones.md`, punto 2): el paso del agua profunda y del pasaje inundado acepta el flag `JUGADOR`, y su peligro `drowning` (salvo a quien nada, en el agua profunda, o respira bajo el agua) daña 8 cada 10 s: un tramo corto cuesta vida y uno largo mata. Como es un peligro dañino, entrar pide confirmación (una vez: adentro no la repite), ningún camino automático lo cruza, un viaje nunca termina ahí y el clic en el agua profunda de al lado bebe en lugar de entrar. Los NPC que no nadan siguen sin entrar.
+
+**Los que vuelan** (`movimientoComp.vuela`: el murciélago gigante y el guiverno): cruzan el agua, el terreno no los frena (`costoDePisar`) y no les tocan los peligros ni las trampas. No cruzan muros. Ver Criaturas.

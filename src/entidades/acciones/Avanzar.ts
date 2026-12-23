@@ -10,7 +10,7 @@ import { hacerRuidoLeve } from '../ruido';
 import { COSTO_SIGILOSO, RUIDO_DE_PASOS, andaSigiloso } from '../sigilo';
 import { RUIDO_DE_CASCOS, carroQueArrastra, haceRuidoDeCascos, motivoParaNoLlevar, multiplicadorDeMovimiento } from '../monturas';
 import { GASTO_POR_PASO, GASTO_POR_PASO_CORRIENDO, GASTO_POR_PASO_NADANDO, gastarStamina } from '../stamina';
-import { esPeligroso, seNada } from '../transitabilidad';
+import { costoDePisar, esPeligroso, seNada, vuela } from '../transitabilidad';
 import CaerEnTrampa from './CaerEnTrampa';
 import { arrastrarCarro } from './Montar';
 
@@ -50,7 +50,7 @@ export default (actor: Entidad, tileOrigen: Tile, tileDestino: Tile): boolean =>
 		const sigilo = andaSigiloso(actor) ? COSTO_SIGILOSO : 1;
 		const lleva = multiplicadorDeMovimiento(actor, !!carro);
 		const carrera = corriendo ? COSTO_CORRIENDO : 1;
-		actor.aiComp.multiplicadorDeCosto = (tileDestino.terrenoEfectivo?.costoMovimiento ?? 1) * (tiempo?.movimiento ?? 1) * sigilo * lleva * carrera;
+		actor.aiComp.multiplicadorDeCosto = costoDePisar(actor, tileDestino.terrenoEfectivo) * (tiempo?.movimiento ?? 1) * sigilo * lleva * carrera;
 	}
 	if (carro) {
 		arrastrarCarro(actor, carro, tileOrigen);
@@ -81,7 +81,7 @@ function cansarse(actor: Entidad, tile: Tile, corriendo: boolean): void {
 	if (corriendo) {
 		gastarStamina(actor, GASTO_POR_PASO_CORRIENDO);
 		descansarSiNoDaMas(actor);
-	} else if (seNada(tile.terrenoEfectivo) && !actor.movimientoComp?.soloPor) {
+	} else if (seNada(tile.terrenoEfectivo) && !actor.movimientoComp?.soloPor && !vuela(actor)) {
 		gastarStamina(actor, GASTO_POR_PASO_NADANDO);
 	} else {
 		gastarStamina(actor, GASTO_POR_PASO, { caminando: true });

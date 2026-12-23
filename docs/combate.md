@@ -5,3 +5,5 @@
 El arma gastada resta daño (`dañoDelGolpe`), y con una rota se pelea con el ataque natural; `golpear` gasta el arma, la armadura y el escudo: ver Desgaste y reparación.
 
 Un arma o una munición de plata (`PLATA`) hace 1,5 veces el daño a un no muerto (`NO_MUERTO`), y `rangoDeDaño` lo cuenta si recibe el defensor: ver Materiales y equipo.
+
+**Los rasgos del defensor** (`contraLosRasgos`, ver Criaturas) multiplican el daño antes de la armadura: lo que resiste de ese tipo de daño y, si solo lo lastima la plata o la magia, 0,2. `resolverAtaque` devuelve además `resistido` y `atraviesa`, y `rangoDeDaño` y `peligrosidad` lo cuentan. `punteriaDe` le resta puntería a quien le molesta la luz en un tile iluminado (el troglodita).

@@ -8,11 +8,11 @@ No hay un jefe del grupo: cada actor decide con lo que ve. Solo la emboscada usa
 
 | Dato | Quiénes |
 |---|---|
-| `manada` | el lobo |
-| `rastrea` | el lobo, el oso y el zombi |
-| `emboscada` | la araña gigante |
-| `horario: 'noche'` | el murciélago gigante |
-| `incansable` | los no muertos |
+| `manada` | el lobo, el lobo de guerra y el lobo terrible |
+| `rastrea` | los tres lobos, el oso, el oso de las cavernas, el zombi, el necrófago y el trol del pantano |
+| `emboscada` | la araña gigante, el salteador, el acechador nocturno, el reptador de las cavernas, la sanguijuela gigante y el `deep_lurker` |
+| `horario: 'noche'` | el murciélago gigante, el acechador nocturno y el espectro |
+| `incansable` | los no muertos y el gólem rúnico |
 
 ## Rodear (`tactica.ts`)
 
@@ -22,7 +22,7 @@ No hay un jefe del grupo: cada actor decide con lo que ve. Solo la emboscada usa
 - Sin ninguno, se acerca hasta 2 tiles sin pararse donde dejaría a un aliado sin camino (`tapaAUnAliado`). En un pasillo pelean de a uno.
 - **Se turnan** (`leConvieneRetroceder`): un agitado (ver Stamina) que no está al lado del enemigo, con un aliado que sí, se aleja hasta `DISTANCIA_DE_RESPIRO` (3) tiles y espera ahí hasta recuperarse.
 
-Un `incansable` no gasta stamina (`stamina.ts`).
+Un `incansable` no gasta stamina (`stamina.ts`). Un jefe nunca huye (ver Criaturas).
 
 ## Manadas (`manada.ts`)
 

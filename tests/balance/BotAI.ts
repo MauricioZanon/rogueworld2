@@ -63,16 +63,25 @@ export default class BotAI implements AIState {
 	 * rastrillo o de una pared). La pelea lo usa para terminar en empate sin esperar al límite de turnos.
 	 */
 	public turnosSinNadaQueHacer = 0;
+	/**
+	 * El prudente: los turnos seguidos en que se alejó de alguien que no lo alcanza, con la vida entera. En una sala sin salida, contra un
+	 * jefe tan rápido como él, no termina nunca: la pelea también lo usa para terminar en empate.
+	 */
+	public turnosHuyendoIleso = 0;
 
 	public constructor(public readonly politica: Politica, private readonly opciones: OpcionesDeBot = {}) {}
 
 	/** En este turno no tuvo nada que hacer: espera porque no le queda otra. */
 	private ocioso = false;
+	/** En este turno se alejó, ileso. */
+	private huyoIleso = false;
 
 	public actuar(jugador: Entidad): boolean {
 		this.ocioso = false;
+		this.huyoIleso = false;
 		const consumio = this.politica === 'temerario' ? this.temerario(jugador) : this.prudente(jugador);
 		this.turnosSinNadaQueHacer = this.ocioso ? this.turnosSinNadaQueHacer + 1 : 0;
+		this.turnosHuyendoIleso = this.huyoIleso ? this.turnosHuyendoIleso + 1 : 0;
 		return consumio;
 	}
 
@@ -115,7 +124,9 @@ export default class BotAI implements AIState {
 		// Con uno al lado no rompe el contacto (casi todos lo alcanzan): pelea.
 		if (!adyacentes.length && PELIGROS_DE_LOS_QUE_SE_ALEJA.includes(peligrosidadDeGrupo(rivales, jugador))) {
 			const huida = pasoParaAlejarse(jugador, rivales);
-			if (jugador.statsComp.salud.actual >= Stats.valor(jugador, 'saludMaxima')) rivales.forEach((rival) => this.evitados.add(rival));
+			const ileso = jugador.statsComp.salud.actual >= Stats.valor(jugador, 'saludMaxima');
+			if (ileso) rivales.forEach((rival) => this.evitados.add(rival));
+			this.huyoIleso = !!huida && ileso;
 			if (huida) return mover(jugador, huida);
 			// Acorralado: pelea.
 		}
