@@ -233,6 +233,12 @@ export const CONSEJOS: readonly Consejo[] = [
 		texto: 'Tip: Some creatures resist certain weapons. Check the encyclopedia.',
 		disparador: alEvento('ataque', ({ atacante, resistido, atraviesa }) => delJugador(atacante) && !!(resistido || atraviesa)),
 	},
+	// SUU-3 de `specs/archivo/63-subsuelo-profundo.md`.
+	{
+		id: 'subsuelo_profundo',
+		texto: 'Tip: The deep is pitch dark and only gets more dangerous. Bring light, food and a way back.',
+		disparador: { condicion: (jugador) => jugador.posicion?.cz > 1 },
+	},
 ];
 
 const POR_ID = new Map(CONSEJOS.map((consejo) => [consejo.id, consejo]));

@@ -163,7 +163,7 @@ describe('la pantalla (CRI-2)', () => {
 		expect(recetas[0]).toMatchObject({ id: 'stone_knife', texto: 'Stone knife', grupo: GRUPO_SE_PUEDE });
 		expect(recetas[0].motivo).toBeUndefined();
 		expect(recetas.find(({ id }) => id === 'short_bow')).toMatchObject({
-			grupo: GRUPO_FALTA, motivo: 'Missing: woodworking 1; a tool to cut (like a rusty dagger); 2 branches or a log; 5 plant fibers.',
+			grupo: GRUPO_FALTA, motivo: 'Missing: woodworking 1; a tool to cut (like a rusty dagger); 2 branches or a log or mushroom wood; 5 plant fibers.',
 		});
 		// Con lo mismo se hacen también una antorcha y un martillo de piedra.
 		expect(recetas.filter(({ grupo }) => grupo === GRUPO_SE_PUEDE).map(({ id }) => id)).toEqual(['stone_knife', 'torch', 'stone_hammer']);

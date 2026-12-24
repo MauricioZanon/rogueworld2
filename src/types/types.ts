@@ -76,6 +76,8 @@ export const IDS_ENTIDADES = [
 	'frost_blade', 'flame_sword', 'arcane_staff', 'runic_pickaxe', 'parcel',
 	// Las de las locaciones por nivel (spec `specs/archivo/62-locaciones-por-nivel.md`).
 	'war_wolf', 'plank_floor', 'dirt_road', 'masonry_wall', 'steep_slope', 'windswept_snow', 'collapsed_passage', 'narrow_vent', 'barred_gate_north', 'barred_gate_south', 'open_gate_north', 'open_gate_south', 'millstone', 'unfinished_forge', 'dwarven_forge', 'inn_bed', 'bookshelf', 'wyvern_nest', 'fireplace', 'smoking_rack', 'snare', 'ripe_wheat', 'spiked_pit', 'forge', 'skinning_knife', 'iron_mace', 'iron_spear', 'iron_arrow', 'iron_ingot', 'steel_ingot', 'steel_longsword', 'steel_dagger', 'steel_arrow', 'deep_kings_pattern_book', 'treatise_on_the_deep_metals', 'flour', 'wheat', 'warming_draught', 'gatekeeper', 'master_blacksmith', 'librarian', 'alchemist', 'innkeeper', 'sorcerer', 'tower_golem', 'piece_of_dried_meat', 'flask_of_beer', 'mithril_ingot', 'adamantine_ingot', 'orichalcum_ingot',
+	// Las del subsuelo profundo (spec `specs/archivo/63-subsuelo-profundo.md`).
+	'chasm_descent', 'chasm_ascent', 'mithril_sword', 'mithril_shirt', 'mithril_longbow', 'adamantine_axe', 'adamantine_shield',
 ] as const;
 
 export type IdEntidad = typeof IDS_ENTIDADES[number];

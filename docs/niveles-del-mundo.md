@@ -12,7 +12,7 @@ Specs `specs/archivo/57-niveles-del-mundo.md` y `specs/archivo/58-amenaza-crecie
 
 El mundo se vuelve más peligroso con el tiempo, pero solo en lo que falta explorar. `nivelPorTiempo(transcurrido)` suma 1 cada `DIAS_POR_NIVEL_DE_AMENAZA` (30) días sobrevividos (`diasSobrevividos`, en `utils/tiempo/Tiempo.ts`: días enteros desde el comienzo), hasta `NIVEL_MAXIMO_POR_TIEMPO` (3): el primer invierno ya suma 2 y el segundo año, 3.
 
-- **Lo generado queda con el nivel de su fecha**: una locación guarda el suyo al construirse, y un chunk de la superficie, cuándo se pobló (`RegistroDeFauna.pobladoEn`, que no cambia y se guarda; en una partida de antes, sin el campo, 0). Todo lo que pregunte por un lugar que ya existe tiene que usar esa fecha, no la de ahora: `nivelDelMundo(chunk, pobladoEn)`, `grupoDelChunk(chunk, pobladoEn)`.
+- **Lo generado queda con el nivel de su fecha**: una locación guarda el suyo al construirse, y un chunk, cuándo se pobló (`RegistroDeFauna.pobladoEn`, que no cambia y se guarda; en una partida de antes, sin el campo, 0). Todo lo que pregunte por un lugar que ya existe tiene que usar esa fecha, no la de ahora: `nivelDelMundo(chunk, pobladoEn)`, `grupoDelChunk(chunk, pobladoEn)`.
 - **Lo despejado queda despejado**: el tiempo no agrega enemigos en ningún lugar generado. Lo único que suma animales es la cría de un grupo con 2 o más vivos, hasta el tamaño que tuvo (ver Renovación del mundo).
 - **El invierno**: un grupo de la facción `predators` de un chunk que se puebla en invierno tiene `EXTRA_DE_DEPREDADORES_EN_INVIERNO` (1) más.
 - **Fuera de alcance**: eventos que traen enemigos (van a tener su especificación), bandas errantes, ataques a la base y elegir la velocidad de la amenaza.
@@ -45,10 +45,10 @@ Cada tipo de `locaciones.json` dice su `faccion` y su tabla de `botin`, que le l
 
 ## Fauna
 
-Cada especie de la `fauna` de un bioma puede tener `niveles` y `distanciaMinima` (en chunks del inicio): `grupoDelChunk` elige entre las que aceptan el nivel del chunk; si no hay ninguna, el chunk no tiene grupo. El lobo aparece desde los 3 chunks; el oso, desde el nivel 2; las bestias de los niveles altos están en Criaturas.
+Cada especie de la `fauna` de un bioma puede tener `niveles` y `distanciaMinima` (en chunks del inicio): `grupoDelChunk` elige entre las que aceptan el nivel del chunk; si no hay ninguna, el chunk no tiene grupo. Los biomas del subsuelo tienen además `encuentros` (ver El subsuelo profundo). El lobo aparece desde los 3 chunks; el oso, desde el nivel 2; las bestias de los niveles altos están en Criaturas.
 
 ## Interfaz
 
 El sidebar dice `Danger: low` debajo del bioma (`zonaJugador.peligro`, `describirZona.ts`: `textoDelPeligro`), el cursor del mapa del mundo, el peligro del chunk (también sin explorar) y los rumores, el de la locación si tiene enemigos (`..., and that it's dangerous.`). Las locaciones de cada nivel están en Locaciones. El reporte de balance lista los enemigos de cada nivel desde estos datos (`enemigosDelNivel`, ver Herramientas de balance).
 
-`textoDelPeligro` da el peligro de la fecha en que se pobló el chunk (bajo tierra, el de la superficie que tiene encima) o, sin explorar, el de ahora; su `title` (`TITULO_DEL_PELIGRO`), en el sidebar y en el mapa, dice que lo que no se exploró se vuelve más peligroso con el tiempo. Arriba de la pantalla del personaje, `lineasDeSupervivencia` (`describirPersonaje.ts`): `Day 34 of your survival` y `Unexplored lands grow more dangerous with time: +1 danger.`
+`textoDelPeligro` da el peligro de la fecha en que se pobló el chunk (en el primer subsuelo, el de la superficie que tiene encima; más abajo, el suyo) o, sin explorar, el de ahora; su `title` (`TITULO_DEL_PELIGRO`), en el sidebar y en el mapa, dice que lo que no se exploró se vuelve más peligroso con el tiempo. Arriba de la pantalla del personaje, `lineasDeSupervivencia` (`describirPersonaje.ts`): `Day 34 of your survival` y `Unexplored lands grow more dangerous with time: +1 danger.`

@@ -1,4 +1,4 @@
-import { claveDeRegion, RegionPos } from './locaciones/regiones';
+import { claveDeRegion, copiaDeRegion, RegionPos } from './locaciones/regiones';
 
 /**
  * Las regiones cuya locación ya se construyó (spec `specs/archivo/30-locaciones-procedurales.md`, LOCG-2), también las que no tienen, en el
@@ -23,8 +23,8 @@ export namespace RegionesConstruidas {
 		return construidas.has(claveDeRegion(region));
 	}
 
-	export function marcar({ rx, ry }: RegionPos, variante?: string | null, nivel?: number): void {
-		construidas.set(claveDeRegion({ rx, ry }), { rx, ry, ...(variante === undefined ? {} : { variante }), ...(nivel === undefined ? {} : { nivel }) });
+	export function marcar(region: RegionPos, variante?: string | null, nivel?: number): void {
+		construidas.set(claveDeRegion(region), { ...copiaDeRegion(region), ...(variante === undefined ? {} : { variante }), ...(nivel === undefined ? {} : { nivel }) });
 	}
 
 	/** Con qué variante se construyó: `undefined` si no se construyó o si no se sabe (una partida de antes). */

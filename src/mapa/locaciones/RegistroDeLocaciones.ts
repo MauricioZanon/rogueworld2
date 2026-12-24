@@ -52,6 +52,16 @@ export class RegistroDeLocaciones {
 		return [...RegistroDeLocaciones.locaciones.values()];
 	}
 
+	/** Los que van en las regiones de la superficie. */
+	public static deLaSuperficie(): DatosLocacion[] {
+		return RegistroDeLocaciones.todos().filter(({ subsuelo }) => !subsuelo);
+	}
+
+	/** Los que van en las del subsuelo profundo (SUH-3 de `specs/archivo/63-subsuelo-profundo.md`). */
+	public static delSubsuelo(): DatosLocacion[] {
+		return RegistroDeLocaciones.todos().filter(({ subsuelo }) => subsuelo);
+	}
+
 	public static get version(): number {
 		return RegistroDeLocaciones.versionActual;
 	}

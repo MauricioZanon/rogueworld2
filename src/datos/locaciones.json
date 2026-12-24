@@ -215,6 +215,33 @@
 						}
 					]
 				}
+			},
+			{
+				"id": "deep_cave",
+				"nombre": "deep cave",
+				"descripcion": "The last tunnel opens onto a drop with no bottom in sight. Pale things climb up from it.",
+				"peso": 4,
+				"niveles": {
+					"min": 6
+				},
+				"cambios": [
+					{
+						"tipo": "bajar"
+					},
+					{
+						"tipo": "esparcir",
+						"feature": "glowcap_cluster",
+						"cantidad": 10
+					}
+				],
+				"habitantes": {
+					"extra": [
+						{
+							"encuentro": "troglodytes",
+							"cantidad": 1
+						}
+					]
+				}
 			}
 		]
 	},
@@ -999,6 +1026,52 @@
 		"mapa": {
 			"simbolo": "q",
 			"color": "#e8e0d0"
+		}
+	},
+	{
+		"id": "dwarven_ruins",
+		"nombre": "dwarven ruins",
+		"descripcion": "Masonry halls from before the dwarves went up to the mountains. Their guardians never got the order to leave.",
+		"fabrica": "ruinas_enanas",
+		"peso": 3,
+		"radio": 18,
+		"subsuelo": true,
+		"profundidad": {
+			"min": 3,
+			"max": 5
+		},
+		"debajoDe": "dwarven_hall",
+		"biomas": [
+			"fungal_caverns",
+			"chasms"
+		],
+		"faccion": "constructs",
+		"botin": "general",
+		"mapa": {
+			"simbolo": "N",
+			"color": "#e0b060"
+		}
+	},
+	{
+		"id": "spider_queen_lair",
+		"nombre": "spider queen lair",
+		"descripcion": "A cavern choked with webs and bones. The mother of all the spiders waits at the bottom of it.",
+		"fabrica": "nido_de_aranas",
+		"peso": 2,
+		"radio": 16,
+		"subsuelo": true,
+		"profundidad": {
+			"min": 2,
+			"max": 4
+		},
+		"biomas": [
+			"fungal_caverns"
+		],
+		"faccion": "predators",
+		"botin": "general",
+		"mapa": {
+			"simbolo": "Q",
+			"color": "#b8e06a"
 		}
 	}
 ]

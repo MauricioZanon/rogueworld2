@@ -107,6 +107,19 @@ describe('Teleport (DBGM-2)', () => {
 		expect(jugador.posicion.cz).toBe(locacion.centro.cz);
 	});
 
+	test('en el subsuelo 3 | las locaciones de ese nivel; ir a una deja ahí al jugador', () => {
+		[1, 1, 1].forEach(() => cambiarDeNivel(jugador, 1));
+		expect(jugador.posicion.cz).toBe(3);
+		const cercanas = locacionesCercanas(jugador);
+
+		expect(cercanas.length).toBeGreaterThan(0);
+		cercanas.forEach(({ locacion }) => expect(locacion.region.cz).toBe(3));
+		irALaLocacion(jugador, cercanas[0].locacion);
+		expect(jugador.posicion.cz).toBe(3);
+		[1, 1].forEach(() => cambiarDeNivel(jugador, -1));
+		expect(locacionesCercanas(jugador).every(({ locacion }) => locacion.centro.cz === 0)).toBe(true);
+	});
+
 	const VARIANTES = RegistroDeLocaciones.todos().flatMap(({ id, variantes }) => (variantes ?? []).map((variante) => [id, variante.id] as const));
 
 	test.each(VARIANTES)('%s | se puede construir %s, Where am I la nombra, y guardar y cargar la conserva', (tipo, id) => {

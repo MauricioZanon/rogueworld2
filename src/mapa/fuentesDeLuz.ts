@@ -10,8 +10,8 @@ export const RADIO_MAXIMO_DE_LUZ = 10;
 
 /**
  * Dónde hay luz en el mundo (spec `specs/archivo/16-luz-y-fuego.md`, LUZ-2), para no recorrer los tiles buscándola: los tiles con una
- * feature que da luz (la fogata, el fuego), por chunk, y los actores que llevan una luz encendida. Los tiles se
- * registran solos (el setter de `Tile.feature`); los portadores, con `actualizarPortador` (ver `entidades/luces.ts`).
+ * feature o un terreno que da luz (la fogata, el fuego, el magma), por chunk, y los actores que llevan una luz encendida. Los tiles se
+ * registran solos (los setters de `Tile.feature` y `Tile.terreno`); los portadores, con `actualizarPortador` (ver `entidades/luces.ts`).
  *
  * También cuenta los cambios de la luz (`version`): cambia al poner o quitar una feature de luz, al encender o apagar
  * una luz que se lleva, al moverse quien la lleva y al cambiar la opacidad de un terreno (una puerta). El FOV del
@@ -20,7 +20,7 @@ export const RADIO_MAXIMO_DE_LUZ = 10;
  */
 export namespace FuentesDeLuz {
 
-	const features = new Map<string, Set<Tile>>();
+	const tilesConLuz = new Map<string, Set<Tile>>();
 	const portadores = new Set<Entidad>();
 	let version = 0;
 
@@ -33,23 +33,31 @@ export namespace FuentesDeLuz {
 		version++;
 	}
 
-	/** Lo llama el setter de `Tile.feature`: registra o quita el tile si la feature nueva o la anterior dan luz. */
-	export function alCambiarFeature(tile: Tile, anterior: Entidad | null, nueva: Entidad | null): void {
+	/**
+	 * Lo llaman los setters de `Tile.feature` y `Tile.terreno` después de cambiarlos: registra o quita el tile si lo nuevo o lo anterior dan
+	 * luz. Sigue registrado mientras quede algo que dé luz en él.
+	 */
+	export function alCambiar(tile: Tile, anterior: Entidad | null, nueva: Entidad | null): void {
 		if (!anterior?.luzComp && !nueva?.luzComp) return;
 		const clave = toString(tile.posicion);
-		if (nueva?.luzComp) {
-			const tiles = features.get(clave) ?? new Set<Tile>();
+		if (radioDelTile(tile) > 0) {
+			const tiles = tilesConLuz.get(clave) ?? new Set<Tile>();
 			tiles.add(tile);
-			features.set(clave, tiles);
+			tilesConLuz.set(clave, tiles);
 		} else {
-			features.get(clave)?.delete(tile);
+			tilesConLuz.get(clave)?.delete(tile);
 		}
 		marcarCambio();
 	}
 
-	/** Los tiles del chunk con una feature que da luz. */
-	export function featuresEn(chunk: ChunkPos): Iterable<Tile> {
-		return features.get(toString(chunk)) ?? [];
+	/** Hasta cuántos tiles ilumina lo que hay en el tile (sin los actores): lo que más da, entre su feature y su terreno. */
+	export function radioDelTile({ feature, terreno }: Tile): number {
+		return Math.max(feature?.luzComp?.radio ?? 0, terreno?.luzComp?.radio ?? 0);
+	}
+
+	/** Los tiles del chunk con una feature o un terreno que da luz. */
+	export function tilesEn(chunk: ChunkPos): Iterable<Tile> {
+		return tilesConLuz.get(toString(chunk)) ?? [];
 	}
 
 	/**
@@ -57,7 +65,7 @@ export namespace FuentesDeLuz {
 	 * nuevo). No cuenta como un cambio de la luz: un chunk descargado está lejos del jugador, más que `RADIO_MAXIMO_DE_LUZ`.
 	 */
 	export function olvidarChunk(chunk: ChunkPos): void {
-		features.delete(toString(chunk));
+		tilesConLuz.delete(toString(chunk));
 	}
 
 	/** Registra (o quita) al actor como portador de una luz encendida. Si cambió algo, la luz cambió. */
@@ -82,7 +90,7 @@ export namespace FuentesDeLuz {
 
 	/** Olvida todo: lo llama `Mapa.reiniciar`. */
 	export function reiniciar(): void {
-		features.clear();
+		tilesConLuz.clear();
 		portadores.clear();
 		marcarCambio();
 	}

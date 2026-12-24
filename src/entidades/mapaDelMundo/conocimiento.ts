@@ -1,10 +1,11 @@
 import { Locacion, locacionDeLaRegion } from '../../mapa/locaciones/locaciones';
-import { claveDeRegion, regionDe, RegionPos } from '../../mapa/locaciones/regiones';
+import { claveDeRegion, copiaDeRegion, regionDe, RegionPos } from '../../mapa/locaciones/regiones';
 import Mapa from '../../mapa/Mapa';
 import { ChunkPos, obtenerGlobal, obtenerLocal, toString } from '../../mapa/Posicion';
 import { Tiempo } from '../../utils/tiempo/Tiempo';
+import Definiciones from '../Definiciones';
 import type Entidad from '../Entidad';
-import { DIAS_PARA_RESUMIR_MEMORIA, resumenVacio } from '../vision/memoria';
+import { DIAS_PARA_RESUMIR_MEMORIA, EscalerasVistas, MemoriaDeTiles, resumenVacio } from '../vision/memoria';
 import { claveDeChunk } from './descubiertos';
 import { presentacionDe } from './variantes';
 
@@ -40,6 +41,40 @@ export function chunksExplorados(actor: Entidad, cz: number): Map<string, number
 	return explorados;
 }
 
+/**
+ * Las escaleras que el actor encontró en cada chunk de ese nivel (SUU-2 de `specs/archivo/63-subsuelo-profundo.md`), por `claveDeChunk`: las que
+ * recuerda, por su símbolo, o las que anotó al resumir el chunk. Solo los chunks con alguna.
+ */
+export function escalerasConocidas(actor: Entidad, cz: number): Map<string, EscalerasVistas> {
+	const conocidas = new Map<string, EscalerasVistas>();
+	const anotar = (chunk: ChunkPos, { bajada, subida }: EscalerasVistas): void => {
+		if (!bajada && !subida) return;
+		const clave = claveDeChunk(chunk);
+		conocidas.set(clave, { ...conocidas.get(clave), ...(bajada ? { bajada } : {}), ...(subida ? { subida } : {}) });
+	};
+	const { memoria, resumen } = actor.visionComp ?? {};
+	resumen?.chunks.forEach((chunk) => {
+		if (chunk.cz === cz) anotar(chunk, chunk);
+	});
+	memoria?.chunksRecordados().forEach(({ posicion }) => {
+		if (posicion.cz === cz) anotar(posicion, escalerasQueRecuerda(memoria, posicion));
+	});
+	return conocidas;
+}
+
+function escalerasQueRecuerda(memoria: MemoriaDeTiles, chunk: ChunkPos): EscalerasVistas {
+	const recuerda = (escalera: 'downstairs' | 'upstairs'): boolean => (
+		memoria.recuerdaElSimbolo(chunk, Definiciones.obtener(escalera).renderComp.simbolo)
+	);
+	return { ...(recuerda('downstairs') ? { bajada: true } : {}), ...(recuerda('upstairs') ? { subida: true } : {}) };
+}
+
+/** Si el actor ya estuvo en el subsuelo profundo (SUD-3 de la misma spec): si conoce algo del nivel 2 para abajo. */
+export function estuvoEnLoProfundo(actor: Entidad): boolean {
+	const { memoria, resumen } = actor.visionComp ?? {};
+	return !!memoria?.chunksRecordados().some(({ posicion }) => posicion.cz > 1) || [...resumen?.chunks.values() ?? []].some(({ cz }) => cz > 1);
+}
+
 /** Si el actor recuerda algún tile del chunk, o lo tiene resumido (MAPC-1, PLE-1). Solo mira su memoria: no mira el mapa. */
 export function estaExplorado(actor: Entidad, chunk: ChunkPos): boolean {
 	const vision = actor.visionComp;
@@ -47,7 +82,7 @@ export function estaExplorado(actor: Entidad, chunk: ChunkPos): boolean {
 }
 
 /**
- * Si el actor recuerda algún tile de la superficie a `RADIO_PARA_DESCUBRIR` tiles o menos del centro de la locación (MAPC-2),
+ * Si el actor recuerda algún tile del nivel de la locación (la superficie, salvo en las del subsuelo) a `RADIO_PARA_DESCUBRIR` tiles o menos del centro de la locación (MAPC-2),
  * o la visitó en un chunk que ya resumió (PLE-3). No genera chunks.
  */
 export function fueVisitada(actor: Entidad, locacion: Locacion): boolean {
@@ -58,7 +93,7 @@ export function fueVisitada(actor: Entidad, locacion: Locacion): boolean {
 	const centro = obtenerGlobal(locacion.centro);
 	for (let dx = -RADIO_PARA_DESCUBRIR; dx <= RADIO_PARA_DESCUBRIR; dx++) {
 		for (let dy = -RADIO_PARA_DESCUBRIR; dy <= RADIO_PARA_DESCUBRIR; dy++) {
-			if (memoria.has(obtenerLocal({ x: centro.x + dx, y: centro.y + dy, z: 0 }))) return true;
+			if (memoria.has(obtenerLocal({ x: centro.x + dx, y: centro.y + dy, z: centro.z }))) return true;
 		}
 	}
 	return false;
@@ -79,10 +114,12 @@ export function resumirMemoria(actor: Entidad, ahora = Tiempo.obtenerTranscurrid
 	if (!viejos.length) return 0;
 	vision.resumen ??= resumenVacio();
 	for (const { posicion, cantidad } of viejos) {
-		if (posicion.cz === 0) anotarVisitadasCerca(actor, posicion);
+		if (posicion.cz !== 1) anotarVisitadasCerca(actor, posicion);
 		const clave = toString(posicion);
 		const anterior = vision.resumen.chunks.get(clave)?.tiles ?? 0;
-		vision.resumen.chunks.set(clave, { ...posicion, tiles: Math.max(anterior, cantidad) });
+		vision.resumen.chunks.set(clave, {
+			...posicion, ...vision.resumen.chunks.get(clave), ...escalerasQueRecuerda(memoria, posicion), tiles: Math.max(anterior, cantidad),
+		});
 		memoria.olvidarChunk(posicion);
 	}
 	return viejos.length;
@@ -100,19 +137,20 @@ function anotarVisitadasCerca(actor: Entidad, chunk: ChunkPos): void {
 	const revisadas = new Set<string>();
 	for (let dx = -1; dx <= 1; dx++) {
 		for (let dy = -1; dy <= 1; dy++) {
-			const region = regionDe({ cx: chunk.cx + dx, cy: chunk.cy + dy });
+			const region = copiaDeRegion({ ...regionDe({ cx: chunk.cx + dx, cy: chunk.cy + dy }), cz: chunk.cz });
 			const clave = claveDeRegion(region);
 			if (revisadas.has(clave) || visitadas.has(clave)) continue;
 			revisadas.add(clave);
 			const locacion = locacionDeLaRegion(region);
-			if (locacion && fueVisitada(actor, locacion)) visitadas.set(clave, { rx: region.rx, ry: region.ry });
+			if (locacion && fueVisitada(actor, locacion)) visitadas.set(clave, region);
 		}
 	}
 }
 
 /** Si el actor oyó hablar de la locación de esa región. */
 export function oyoHablarDe(actor: Entidad, region: RegionPos): boolean {
-	return !!actor.rumores?.some(({ rx, ry }) => rx === region.rx && ry === region.ry);
+	const clave = claveDeRegion(region);
+	return !!actor.rumores?.some((otra) => claveDeRegion(otra) === clave);
 }
 
 /** Agrega la región a los rumores del actor, si no estaba. Devuelve si la agregó. */
@@ -124,15 +162,15 @@ export function anotarRumor(actor: Entidad, region: RegionPos): boolean {
 
 /**
  * Las locaciones que el actor conoce (MAPC-4): las visitadas (buscadas en las regiones de los chunks explorados de la
- * superficie) y después las de oídas que no visitó, sin repetir.
+ * superficie y del subsuelo profundo) y después las de oídas que no visitó, sin repetir.
  */
 export function locacionesConocidas(actor: Entidad): LocacionConocida[] {
 	const conocidas: LocacionConocida[] = [];
 	const vistas = new Set<string>();
 	const regiones = new Map<string, RegionPos>();
 	actor.visionComp?.memoria?.chunksRecordados().forEach(({ posicion }) => {
-		if (posicion.cz !== 0) return;
-		const region = regionDe(posicion);
+		if (posicion.cz === 1) return;
+		const region = copiaDeRegion({ ...regionDe(posicion), cz: posicion.cz });
 		regiones.set(claveDeRegion(region), region);
 	});
 	actor.visionComp?.resumen?.visitadas.forEach((region, clave) => regiones.set(clave, region));

@@ -275,8 +275,10 @@ export function cargarDefiniciones(archivos: ArchivoDeDatos[]): DefinicionesCarg
 		traits: new Set(traits.map(({ id }) => id)),
 	});
 	errores.push(...erroresDeTrasfondos, ...erroresDePersonajes);
-	// Los biomas nombran terrenos, features y actores.
-	const { biomas, errores: erroresDeBiomas } = cargarBiomas(archivos.filter(esDeBiomas), new Map(validos.map(({ definicion }) => [definicion.id, definicion])));
+	// Los biomas nombran terrenos, features, actores y facciones.
+	const { biomas, errores: erroresDeBiomas } = cargarBiomas(
+		archivos.filter(esDeBiomas), new Map(validos.map(({ definicion }) => [definicion.id, definicion])), new Set(facciones.map(({ id }) => id))
+	);
 	errores.push(...erroresDeBiomas);
 	// Los grupos de enemigos nombran facciones y actores; las tablas de botín, items.
 	const { encuentros, errores: erroresDeEncuentros } = cargarEncuentros(archivos.filter(esDeEncuentros), {
@@ -300,7 +302,7 @@ export function cargarDefiniciones(archivos: ArchivoDeDatos[]): DefinicionesCarg
 		facciones: new Set(facciones.map(({ id }) => id)),
 		tablas: idsDeTablas,
 	});
-	errores.push(...erroresDeLocaciones, ...nivelesSinGrupo(locaciones, encuentros));
+	errores.push(...erroresDeLocaciones, ...nivelesSinGrupo(locaciones, encuentros, biomas));
 	// Los hechizos nombran escuelas (skills), efectos y terrenos; los pergaminos, hechizos.
 	const { hechizos, errores: erroresDeHechizos } = cargarHechizos(archivos.filter(esDeHechizos), {
 		definiciones: new Map(validos.map(({ definicion }) => [definicion.id, definicion])),

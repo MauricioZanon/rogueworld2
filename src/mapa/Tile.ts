@@ -141,6 +141,8 @@ export default class Tile {
 
 	public set terreno(terreno: Entidad) {
 		const anterior = this._terreno;
+		// Lo que se pudrió hasta ahora fue sin el calor del terreno nuevo (o con el del anterior).
+		if (this._chunk && !anterior?.calor !== !terreno?.calor) revisarAlrededor(this.posicion);
 		const eraOpaco = !!anterior?.flags.has('OPACO');
 		if (!terreno) {
 			this._terreno = null;
@@ -155,6 +157,8 @@ export default class Tile {
 		this.actualizarFondo();
 		// Una puerta que se abre deja pasar la luz (LUZ-5 de `specs/archivo/16-luz-y-fuego.md`).
 		if (eraOpaco !== !!this._terreno?.flags.has('OPACO')) FuentesDeLuz.marcarCambio();
+		// El magma y los hongos luminosos dan luz (SUB-3 de `specs/archivo/63-subsuelo-profundo.md`).
+		FuentesDeLuz.alCambiar(this, anterior, this._terreno);
 		// Las habitaciones se calculan de nuevo (TCH-6 de `specs/archivo/56-refugio-y-base.md`).
 		if (this._chunk && anterior !== this._terreno) marcarCambioDeTerreno();
 		this._chunk?.marcarModificado();
@@ -177,7 +181,7 @@ export default class Tile {
 			throw new Error('Se intentó colocar una entidad no feature en el slot de feature ' + feature.nombreComp.nombre);
 		}
 		// Una fogata, un fuego: se registran como fuentes de luz (LUZ-2 de `specs/archivo/16-luz-y-fuego.md`).
-		FuentesDeLuz.alCambiarFeature(this, anterior, this._feature);
+		FuentesDeLuz.alCambiar(this, anterior, this._feature);
 		// Un arbusto cosechado cuenta los días desde ahora para volver a dar (RNR-2); un cultivo, para pasar de etapa.
 		if (this._feature?.rebrota || this._feature?.crece || this._feature?.lazo || this._feature?.rearma) {
 			this.cambioEn = Tiempo.obtenerTranscurrido();

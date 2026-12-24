@@ -1,6 +1,8 @@
 import { FABRICAS_DE_LOCACIONES } from '../../mapa/locaciones/nombresDeFabricas';
+import { esquemaProfundidades } from './biomas';
 import { esquemaColor } from './componentes';
 import { esquemaId } from './definiciones';
+import { esquemaNiveles } from './niveles';
 import { z } from './zod';
 
 const textoNoVacio = z.string().regex(/\S/, { error: 'no puede estar vacío' });
@@ -57,6 +59,10 @@ const esquemaCambio = z.discriminatedUnion('tipo', [
 		/** Lo que hay adentro de cada una, si es un contenedor. */
 		items: z.array(esquemaItemEsparcido).min(1, { error: 'tiene que haber al menos un item (sin items: vacío)' }).optional(),
 	}),
+	z.strictObject({
+		/** Una escalera al segundo subsuelo, lo más al fondo posible (SUD-2 de `specs/archivo/63-subsuelo-profundo.md`). */
+		tipo: z.literal('bajar'),
+	}),
 ]);
 
 /** Quién vive en una locación (VARD-1): los de la fábrica, multiplicados por `factor`, y los `extra`. */
@@ -93,6 +99,8 @@ export const esquemaVariante = z.strictObject({
 	descripcion: textoNoVacio,
 	/** Su peso entre las variantes de su tipo. */
 	peso: z.number().positive(),
+	/** De qué nivel (por su distancia al inicio) puede ser la locación (SUD-2 de `specs/archivo/63-subsuelo-profundo.md`). Sin el campo, de cualquiera. */
+	niveles: esquemaNiveles.optional(),
 	...camposDeContenido,
 });
 
@@ -112,6 +120,14 @@ export const esquemaLocacion = z.strictObject({
 	peso: z.number().positive(),
 	/** Hasta cuántos tiles de su centro (Chebyshev, en x e y) se la nombra en el sidebar. */
 	radio: z.number().int().positive(),
+	/**
+	 * Está en el subsuelo profundo (SUH-3 de `specs/archivo/63-subsuelo-profundo.md`), en las regiones de los niveles de `profundidad`. Las de la
+	 * superficie, sin estos campos.
+	 */
+	subsuelo: z.literal(true).optional(),
+	profundidad: esquemaProfundidades.optional(),
+	/** Una del subsuelo: el tipo de la superficie debajo del que siempre hay una, en el primero de sus niveles. */
+	debajoDe: esquemaId.optional(),
 	/** Los biomas de la zona de su centro en que aparece. Sin `biomas`, en cualquiera. */
 	biomas: z.array(esquemaId).min(1, { error: 'tiene que haber al menos un bioma (sin biomas: en cualquiera)' }).optional(),
 	distancia: esquemaDistancia.optional(),
@@ -132,6 +148,19 @@ export const esquemaLocacion = z.strictObject({
 	...camposDeContenido,
 	/** Lo que puede ser en lugar de una normal (VARD-1), si su fábrica admite variantes. */
 	variantes: z.array(esquemaVariante).min(1, { error: 'tiene que haber al menos una variante (sin variantes: siempre es normal)' }).optional(),
+}).superRefine((locacion, contexto) => {
+	const error = (campo: string, message: string): void => {
+		contexto.addIssue({ code: 'custom', path: [campo], message });
+	};
+	if (locacion.subsuelo) {
+		if (!locacion.profundidad) error('profundidad', 'una locación del subsuelo tiene que decir en qué niveles está');
+		else if (locacion.profundidad.min < 2) error('profundidad', 'las del subsuelo están del nivel 2 para abajo');
+		(['cadaRegiones', 'distancia', 'rumor'] as const).filter((campo) => locacion[campo] !== undefined)
+			.forEach((campo) => error(campo, 'una locación del subsuelo no puede tenerlo'));
+		return;
+	}
+	(['profundidad', 'debajoDe'] as const).filter((campo) => locacion[campo] !== undefined)
+		.forEach((campo) => error(campo, 'solo una locación del subsuelo puede tenerlo'));
 });
 
 export type DatosCambio = z.infer<typeof esquemaCambio>;

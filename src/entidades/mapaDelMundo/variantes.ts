@@ -1,6 +1,6 @@
 // Solo tipos: `locaciones.ts` importa este archivo (el poblador anota la variante de la locación en la que entra el jugador).
 import type { Locacion } from '../../mapa/locaciones/locaciones';
-import type { RegionPos } from '../../mapa/locaciones/regiones';
+import { claveDeRegion, RegionPos } from '../../mapa/locaciones/regiones';
 import type Entidad from '../Entidad';
 
 /**
@@ -10,7 +10,8 @@ import type Entidad from '../Entidad';
 
 /** Si sabe de qué variante es la locación: si entró o si se lo contaron. */
 export function conoceLaVariante(actor: Entidad | null | undefined, { region }: Pick<Locacion, 'region'>): boolean {
-	return !!actor?.variantesConocidas?.some(({ rx, ry }) => rx === region.rx && ry === region.ry);
+	const clave = claveDeRegion(region);
+	return !!actor?.variantesConocidas?.some((otra) => claveDeRegion(otra) === clave);
 }
 
 /** Anota la región entre las que conoce el actor, si no estaba. Devuelve si la agregó. */

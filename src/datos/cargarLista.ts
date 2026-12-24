@@ -7,6 +7,19 @@ export type ListaCargada<T> = {
 	errores: string[],
 };
 
+type Problema = Pick<z.core.$ZodIssue, 'path' | 'message'>;
+
+/**
+ * El problema de un campo que puede ser de varias formas (la temperatura de un bioma, un número o la de cada estación) no dice qué está mal: si el valor
+ * es de una de ellas y lo que falla está adentro, los problemas de esa.
+ */
+function desarmarUnion(problema: z.core.$ZodIssue): Problema[] {
+	if (problema.code !== 'invalid_union') return [problema];
+	const formas: Problema[][] = problema.errors;
+	const suya = formas.find((problemas) => problemas.length > 0 && problemas.every(({ path }) => path.length > 0));
+	return suya ? suya.map(({ path, message }) => ({ path: [...problema.path, ...path], message })) : [problema];
+}
+
 /**
  * Valida una lista de datos con id que no son definiciones (los efectos, las skills): cada elemento con su esquema y
  * que los ids no se repitan entre todos los archivos. No lanza errores: los devuelve para que `cargarDefiniciones` los
@@ -30,7 +43,7 @@ export function cargarLista<T>(archivos: ArchivoDeDatos[], esquema: z.ZodType<T>
 			}
 			const resultado = esquema.safeParse(crudo);
 			if (!resultado.success) {
-				resultado.error.issues.forEach((problema) => {
+				resultado.error.issues.flatMap(desarmarUnion).forEach((problema) => {
 					const campo = problema.path.join('.');
 					errores.push(`${ ruta }: ${ etiqueta }: ${ campo ? `${ campo }: ` : '' }${ problema.message }`);
 				});

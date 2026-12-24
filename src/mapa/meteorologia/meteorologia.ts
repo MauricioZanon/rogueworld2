@@ -2,7 +2,7 @@ import { DatosBioma, ESTACIONES } from '../../datos/esquemas/biomas';
 import RNG from '../../utils/RNG/RNG';
 import { diaDeJuego, DIAS_POR_ESTACION, horaDelDia, horasTranscurridas, momentoDelAño, MS_POR_DIA_DE_JUEGO } from '../../utils/tiempo/calendario';
 import { Tiempo } from '../../utils/tiempo/Tiempo';
-import { biomaDelClima } from '../biomas/biomas';
+import { biomaDelClima, biomaDelSubsuelo } from '../biomas/biomas';
 import { climaEn, percentil } from '../biomas/clima';
 import { RegistroDeBiomas } from '../biomas/RegistroDeBiomas';
 import { tileCargado } from '../chunksCargados';
@@ -204,12 +204,21 @@ function calcularCielo(transcurrido: number): Cielo {
 
 /**
  * La temperatura del aire en el tile sin lo que enfría el tiempo que hace (TEMP-1): la del bioma de la zona en ese momento
- * del año y del día; bajo tierra, `TEMPERATURA_BAJO_TIERRA`.
+ * del año y del día; bajo tierra, la de siempre (`temperaturaDelSubsuelo`).
  */
 export function temperaturaSinElTiempo(posicion: PosicionLocal, transcurrido = Tiempo.obtenerTranscurrido()): number {
-	if (posicion.cz > 0) return TEMPERATURA_BAJO_TIERRA;
+	if (posicion.cz > 0) return temperaturaDelSubsuelo(posicion);
 	const { x, y } = obtenerGlobal(posicion);
 	return temperaturaDelBioma(biomaDelClima(climaEn(x, y), { x, y }), transcurrido);
+}
+
+/**
+ * La temperatura de un lugar del subsuelo (SUB-4 de `specs/archivo/63-subsuelo-profundo.md`): la de su bioma o, si no dice,
+ * `TEMPERATURA_BAJO_TIERRA`. Es la misma todo el año y a toda hora.
+ */
+export function temperaturaDelSubsuelo(posicion: PosicionLocal): number {
+	const temperatura = biomaDelSubsuelo(posicion).tiempo?.temperatura;
+	return typeof temperatura === 'number' ? temperatura : TEMPERATURA_BAJO_TIERRA;
 }
 
 /** La temperatura del aire en el tile (TEMP-1): sin el tiempo, menos lo que enfría el tiempo que hace. */
@@ -224,10 +233,10 @@ const cacheDeMedias: { clave: string | null, medias: Map<string, number> } = { c
 /**
  * La temperatura media del día en el tile (RNI-2 de `specs/archivo/53-renovacion-del-mundo.md`): la del bioma de su celda (de `CELDA`
  * tiles, como la nieve que cae) a mediodía, sin la variación del día ni el tiempo que hace, así que cambia una vez por día. Bajo
- * tierra, `TEMPERATURA_BAJO_TIERRA`. Sin el `RNG`.
+ * tierra, la de siempre. Sin el `RNG`.
  */
 export function temperaturaMediaDelDia(posicion: PosicionLocal, transcurrido = Tiempo.obtenerTranscurrido()): number {
-	if (posicion.cz > 0) return TEMPERATURA_BAJO_TIERRA;
+	if (posicion.cz > 0) return temperaturaDelSubsuelo(posicion);
 	const dia = diaDeJuego(transcurrido);
 	const clave = `${ String(RNG.obtenerSemilla()) }|${ dia }|${ RegistroDeBiomas.version }`;
 	if (cacheDeMedias.clave !== clave) {
@@ -265,6 +274,8 @@ function temperaturaDelAño(bioma: DatosBioma, transcurrido: number): number {
 	const fraccion = tramo - desde;
 	const estaciones = ESTACIONES.length;
 	const temperaturas = bioma.tiempo.temperatura;
+	// Los de la superficie dicen la de cada estación: lo validan los datos.
+	if (typeof temperaturas === 'number') return temperaturas;
 	const anterior = temperaturas[ESTACIONES[((desde % estaciones) + estaciones) % estaciones]];
 	const siguiente = temperaturas[ESTACIONES[(((desde + 1) % estaciones) + estaciones) % estaciones]];
 	return (anterior * (1 - fraccion)) + (siguiente * fraccion);

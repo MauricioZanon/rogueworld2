@@ -16,6 +16,30 @@
 				"type": "string",
 				"pattern": "\\S"
 			},
+			"subsuelo": {
+				"type": "boolean",
+				"const": true
+			},
+			"profundidad": {
+				"type": "object",
+				"properties": {
+					"min": {
+						"type": "integer",
+						"minimum": 1,
+						"maximum": 5
+					},
+					"max": {
+						"type": "integer",
+						"minimum": 1,
+						"maximum": 5
+					}
+				},
+				"required": [
+					"min",
+					"max"
+				],
+				"additionalProperties": false
+			},
 			"clima": {
 				"type": "object",
 				"properties": {
@@ -52,6 +76,22 @@
 						"additionalProperties": false
 					},
 					"humedad": {
+						"type": "object",
+						"properties": {
+							"min": {
+								"type": "number",
+								"minimum": 0,
+								"maximum": 1
+							},
+							"max": {
+								"type": "number",
+								"minimum": 0,
+								"maximum": 1
+							}
+						},
+						"additionalProperties": false
+					},
+					"calor": {
 						"type": "object",
 						"properties": {
 							"min": {
@@ -140,6 +180,11 @@
 								"type": "number",
 								"exclusiveMinimum": 0,
 								"maximum": 1
+							},
+							"desde": {
+								"type": "integer",
+								"minimum": 1,
+								"maximum": 5
 							},
 							"terreno": {
 								"type": "string",
@@ -286,32 +331,62 @@
 				],
 				"additionalProperties": false
 			},
+			"encuentros": {
+				"type": "object",
+				"properties": {
+					"chance": {
+						"type": "number",
+						"exclusiveMinimum": 0,
+						"maximum": 1
+					},
+					"facciones": {
+						"minItems": 1,
+						"type": "array",
+						"items": {
+							"type": "string",
+							"pattern": "^[a-z][a-z0-9_]*$"
+						}
+					}
+				},
+				"required": [
+					"chance",
+					"facciones"
+				],
+				"additionalProperties": false
+			},
 			"tiempo": {
 				"type": "object",
 				"properties": {
 					"temperatura": {
-						"type": "object",
-						"properties": {
-							"primavera": {
-								"type": "number"
+						"anyOf": [
+							{
+								"type": "object",
+								"properties": {
+									"primavera": {
+										"type": "number"
+									},
+									"verano": {
+										"type": "number"
+									},
+									"otono": {
+										"type": "number"
+									},
+									"invierno": {
+										"type": "number"
+									}
+								},
+								"required": [
+									"primavera",
+									"verano",
+									"otono",
+									"invierno"
+								],
+								"additionalProperties": false
 							},
-							"verano": {
-								"type": "number"
-							},
-							"otono": {
-								"type": "number"
-							},
-							"invierno": {
+							{
 								"type": "number"
 							}
-						},
-						"required": [
-							"primavera",
-							"verano",
-							"otono",
-							"invierno"
-						],
-						"additionalProperties": false
+						]
 					}
 				},
 				"required": [
@@ -342,7 +417,6 @@
 			"nombre",
 			"descripcion",
 			"terreno",
-			"tiempo",
 			"mapa"
 		],
 		"additionalProperties": false

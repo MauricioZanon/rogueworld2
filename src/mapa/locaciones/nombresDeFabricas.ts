@@ -7,6 +7,8 @@ export const FABRICAS_DE_LOCACIONES = [
 	'cueva', 'dungeon', 'cementerio', 'granja', 'ermita', 'campamento', 'mina', 'torre', 'ruinas', 'aldea', 'circulo', 'sumergidas', 'pantano', 'boveda',
 	// Las de `specs/archivo/62-locaciones-por-nivel.md`.
 	'cabana', 'molino', 'puesto', 'fortin', 'saqueada', 'guarida_del_trol', 'pueblo', 'fortaleza', 'tumulo', 'torre_del_hechicero', 'salon_enano', 'nido', 'ciudadela',
+	// Las del subsuelo profundo (SUH-3 de `specs/archivo/63-subsuelo-profundo.md`).
+	'ruinas_enanas', 'nido_de_aranas',
 ] as const;
 
 export type NombreDeFabrica = typeof FABRICAS_DE_LOCACIONES[number];

@@ -120,7 +120,7 @@ const esquemaPartida = z.object({
 		fuegos: z.array(z.object({ posicion: z.object({ x: entero, y: entero, z: entero }), restante: z.number() })),
 	}).optional(),
 	fauna: z.array(z.object({ cx: entero, cy: entero, cz: entero, pobladoEn: z.number().optional(), criaEn: z.number().optional() })).optional(),
-	locaciones: z.array(z.object({ rx: entero, ry: entero, variante: z.string().nullable().optional(), nivel: entero.optional() })).optional(),
+	locaciones: z.array(z.object({ rx: entero, ry: entero, cz: entero.optional(), variante: z.string().nullable().optional(), nivel: entero.optional() })).optional(),
 });
 
 /** La partida en curso como datos planos, listos para `JSON.stringify` (EST-1). */

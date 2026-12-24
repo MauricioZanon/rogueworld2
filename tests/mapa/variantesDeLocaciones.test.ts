@@ -78,7 +78,8 @@ describe('el sorteo (VAR-1, VAR-2)', () => {
 
 		expect(conVariante / posibles).toBeGreaterThan(CHANCE_DE_VARIANTE - 0.05);
 		expect(conVariante / posibles).toBeLessThan(CHANCE_DE_VARIANTE + 0.05);
-		expect(cuenta.size).toBe(12);
+		// Las de siempre y la cueva profunda (SUD-2 de `specs/archivo/63-subsuelo-profundo.md`).
+		expect(cuenta.size).toBe(13);
 		expect(cuenta.get('goblin_cave')).toBeGreaterThan(cuenta.get('beast_den'));
 		expect(cuenta.get('collapsed_dungeon')).toBeGreaterThan(cuenta.get('overrun_dungeon'));
 	});

@@ -107,8 +107,8 @@ describe('los minerales y las vetas (MTL-1)', () => {
 		expect(hay(1).has('silver_vein')).toBe(false);
 		const segundo = hay(2);
 		expect(segundo.has('silver_vein')).toBe(true);
-		// Los metales mágicos esperan al subsuelo profundo (63).
-		['mithril_vein', 'orichalcum_vein', 'adamantine_vein'].forEach((id) => expect(segundo.has(id)).toBe(false));
+		// Los de las grietas, más abajo (SUV-1 de `specs/archivo/63-subsuelo-profundo.md`).
+		['orichalcum_vein', 'adamantine_vein'].forEach((id) => expect(segundo.has(id)).toBe(false));
 	});
 
 	test('la mina | tiene cobre, estaño y hierro, y plata recién desde el nivel 4', () => {
@@ -173,13 +173,16 @@ describe('los talleres (MTL-2)', () => {
 	] as [string, [string, number][], [string, number] | undefined][])('%s | se construye con lo suyo y se desarma', (id, componentes, skill) => {
 		const receta = RegistroDeRecetas.obtener(id);
 
-		expect(receta.componentes).toEqual(componentes.map(([componente, cantidad]) => [{ id: componente, cantidad }]));
+		expect(receta.componentes).toEqual(componentes.map(([componente, cantidad]) => (
+			// La madera de hongo sirve como los troncos (SUV-1 de `specs/archivo/63-subsuelo-profundo.md`).
+			[componente, ...(componente === 'log' ? ['mushroom_wood'] : [])].map((uno) => ({ id: uno, cantidad }))
+		)));
 		expect([receta.skill, receta.nivel]).toEqual(skill ?? [undefined, undefined]);
 		expect(definicion(id).desarmar).toBeDefined();
 	});
 
 	test('el carbón, la tela y el cuero curtido | piden su taller', () => {
-		expect(RegistroDeRecetas.obtener('charcoal')).toMatchObject({ componentes: [[{ id: 'log', cantidad: 4 }]], cerca: ['charcoal_kiln'], tiempo: 8 * 3600 });
+		expect(RegistroDeRecetas.obtener('charcoal')).toMatchObject({ componentes: [[{ id: 'log', cantidad: 4 }, { id: 'mushroom_wood', cantidad: 4 }]], cerca: ['charcoal_kiln'], tiempo: 8 * 3600 });
 		expect(RegistroDeRecetas.obtener('bolt_of_cloth')).toMatchObject({ componentes: [[{ id: 'plant_fiber', cantidad: 6 }]], cerca: ['loom'] });
 		const curtir = RegistroDeRecetas.obtener('tanned_leather');
 		expect(curtir).toMatchObject({ cerca: ['tanning_rack'], tiempo: 24 * 3600 });

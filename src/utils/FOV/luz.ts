@@ -63,7 +63,7 @@ export function hayLuzNatural(posicion: PosicionLocal): boolean {
 
 /**
  * Las fuentes de luz que pueden iluminar algún tile a `alcance` tiles (Chebyshev) o menos de la posición, en su nivel:
- * las features de luz de los chunks cercanos y los actores con una luz encendida que siguen en el mapa.
+ * las features y los terrenos de luz de los chunks cercanos y los actores con una luz encendida que siguen en el mapa.
  */
 export function fuentesCerca(posicion: PosicionLocal, alcance: number): Fuente[] {
 	const centro = obtenerGlobal(posicion);
@@ -74,9 +74,9 @@ export function fuentesCerca(posicion: PosicionLocal, alcance: number): Fuente[]
 	const chunks = Math.ceil((alcance + RADIO_MAXIMO_DE_LUZ) / TAMAÑO_CHUNK);
 	for (let dx = -chunks; dx <= chunks; dx++) {
 		for (let dy = -chunks; dy <= chunks; dy++) {
-			for (const tile of FuentesDeLuz.featuresEn({ cx: posicion.cx + dx, cy: posicion.cy + dy, cz: posicion.cz })) {
+			for (const tile of FuentesDeLuz.tilesEn({ cx: posicion.cx + dx, cy: posicion.cy + dy, cz: posicion.cz })) {
 				const origen = obtenerGlobal(tile.posicion);
-				const radio = tile.feature?.luzComp?.radio ?? 0;
+				const radio = FuentesDeLuz.radioDelTile(tile);
 				if (radio > 0 && llegaA(origen, radio)) fuentes.push({ origen, radio });
 			}
 		}

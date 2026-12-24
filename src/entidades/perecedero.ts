@@ -1,6 +1,6 @@
 import { mediaDelDia } from '../mapa/invierno';
 import Mapa from '../mapa/Mapa';
-import { TEMPERATURA_BAJO_TIERRA } from '../mapa/meteorologia/meteorologia';
+import { temperaturaDelSubsuelo } from '../mapa/meteorologia/meteorologia';
 import { obtenerGlobal, obtenerLocal, PosicionLocal } from '../mapa/Posicion';
 import { finDelDiaDeJuego } from '../utils/tiempo/calendario';
 import { Tiempo } from '../utils/tiempo/Tiempo';
@@ -124,12 +124,15 @@ function pasarElRato(item: Item, milisegundos: number, media: number, conCalor: 
 /** La temperatura media del día en el lugar; sin posición, una normal. */
 function temperaturaDelLugar({ posicion }: LugarDeItem, momento: number): number {
 	if (!posicion) return TEMPERATURA_NORMAL;
-	return posicion.cz === 0 ? mediaDelDia(posicion, momento) : TEMPERATURA_BAJO_TIERRA;
+	return posicion.cz === 0 ? mediaDelDia(posicion, momento) : temperaturaDelSubsuelo(posicion);
 }
 
-/** Si hay una feature con calor (la fogata) en el tile o al lado. No carga chunks. */
+/** Si hay algo con calor (la fogata, el magma) en el tile o al lado. No carga chunks. */
 function hayCalorAlLado(posicion: PosicionLocal): boolean {
-	return tilesAlrededor(posicion).some((otra) => !!Mapa.obtenerTile(otra).feature?.calor);
+	return tilesAlrededor(posicion).some((otra) => {
+		const { feature, terreno } = Mapa.obtenerTile(otra);
+		return !!feature?.calor || !!terreno?.calor;
+	});
 }
 
 function tilesAlrededor(posicion: PosicionLocal): PosicionLocal[] {

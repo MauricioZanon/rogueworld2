@@ -1353,6 +1353,23 @@
 		"valor": 3
 	},
 	{
+		"id": "mushroom_wood",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "mushroom wood",
+			"plural": "pieces of mushroom wood",
+			"incontable": true
+		},
+		"descripcion": "The dense stalk of a giant mushroom. It works and burns like a log.",
+		"renderComp": {
+			"simbolo": "=",
+			"colorSimbolo": "#c9a0c4"
+		},
+		"peso": 4,
+		"apilable": true,
+		"valor": 3
+	},
+	{
 		"id": "branch",
 		"tipo": "ITEM",
 		"nombreComp": {
@@ -3681,6 +3698,10 @@
 					{
 						"id": "log",
 						"cantidad": 2
+					},
+					{
+						"id": "mushroom_wood",
+						"cantidad": 2
 					}
 				]
 			],
@@ -3778,6 +3799,31 @@
 		"apilable": true,
 		"valor": 3,
 		"perecedero": 432000
+	},
+	{
+		"id": "cave_mushroom",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "cave mushroom",
+			"plural": "cave mushrooms"
+		},
+		"descripcion": "A mushroom from the deep. You can eat it raw, or put it in a stew.",
+		"renderComp": {
+			"simbolo": "%",
+			"colorSimbolo": "#d8b890"
+		},
+		"peso": 0.1,
+		"apilable": true,
+		"valor": 1,
+		"usoComp": {
+			"verbo": "comer",
+			"alivia": {
+				"hunger": 45,
+				"thirst": 10
+			},
+			"tiempo": 20
+		},
+		"perecedero": 604800
 	},
 	{
 		"id": "bitterroot",

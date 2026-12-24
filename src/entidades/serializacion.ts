@@ -1,6 +1,6 @@
 import Mapa from '../mapa/Mapa';
 import { PosicionLocal, toString } from '../mapa/Posicion';
-import { claveDeRegion, type RegionPos } from '../mapa/locaciones/regiones';
+import { claveDeRegion, copiaDeRegion, type RegionPos } from '../mapa/locaciones/regiones';
 import { ChunkRecordado, ChunkResumido, MemoriaDeTiles } from './vision/memoria';
 import { Actividad, Actividades } from './actividades/Actividades';
 import Actor from './Actor';
@@ -63,7 +63,7 @@ export type ActorSerializado = {
 	/** La memoria del FOV, por chunk: cuándo lo vio y el símbolo de cada tile (PLE-4 de `specs/archivo/52-partidas-largas.md`). */
 	memoria?: ChunkRecordado[],
 	/** Los chunks de la memoria resumida y las locaciones visitadas en ellos (sin el campo, ninguno: PLE-4). */
-	resumen?: { chunks: ChunkResumido[], visitadas: { rx: number, ry: number }[] },
+	resumen?: { chunks: ChunkResumido[], visitadas: RegionPos[] },
 	colorFondo?: string,
 	/** Los items del inventario, en orden. */
 	inventario?: ItemSerializado[],
@@ -530,7 +530,7 @@ export function deserializar(datos: ActorSerializado): Actor {
 		actor.origen = datos.origen;
 	}
 	if (datos.locacion) {
-		actor.locacion = { rx: datos.locacion.rx, ry: datos.locacion.ry };
+		actor.locacion = copiaDeRegion(datos.locacion);
 	}
 	if (datos.ultimoFuegoEn !== undefined) {
 		actor.ultimoFuegoEn = datos.ultimoFuegoEn;

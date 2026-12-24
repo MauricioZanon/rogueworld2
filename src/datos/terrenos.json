@@ -230,6 +230,30 @@
 		}
 	},
 	{
+		"id": "moss_floor",
+		"copiaDe": "floor",
+		"nombreComp": {
+			"nombre": "moss floor"
+		},
+		"descripcion": "Damp moss, soft underfoot. It has never seen the sun.",
+		"renderComp": {
+			"colorSimbolo": "#6d9a78",
+			"colorFondo": "#26352bff"
+		}
+	},
+	{
+		"id": "hot_rock_floor",
+		"copiaDe": "floor",
+		"nombreComp": {
+			"nombre": "hot rock floor"
+		},
+		"descripcion": "Cracked rock, hot to the touch.",
+		"renderComp": {
+			"colorSimbolo": "#a0624a",
+			"colorFondo": "#3a2620ff"
+		}
+	},
+	{
 		"id": "stone_wall",
 		"copiaDe": "wall",
 		"nombreComp": {
@@ -1255,6 +1279,42 @@
 		"aguaSucia": 0.1
 	},
 	{
+		"id": "magma",
+		"tipo": "TERRENO",
+		"nombreComp": {
+			"nombre": "magma"
+		},
+		"descripcion": "Molten rock. It lights the dark, and burns anything that touches it.",
+		"renderComp": {
+			"simbolo": "≈",
+			"colorSimbolo": "#ffd060",
+			"colorFondo": "#a8300cff"
+		},
+		"flags": [
+			"INTRANSITABLE"
+		],
+		"costoMovimiento": 3,
+		"paso": {
+			"con": [
+				{
+					"flag": "JUGADOR"
+				}
+			],
+			"motivo": "The magma would burn you to ash."
+		},
+		"peligro": {
+			"efecto": "burning",
+			"aviso": "The magma will burn you."
+		},
+		"luzComp": {
+			"radio": 3
+		},
+		"calor": {
+			"grados": 15,
+			"radio": 2
+		}
+	},
+	{
 		"id": "ice",
 		"tipo": "TERRENO",
 		"nombreComp": {
@@ -1472,6 +1532,81 @@
 			"accion": "Chop down the willow",
 			"gerundio": "Chopping down the willow",
 			"queda": "mud"
+		}
+	},
+	{
+		"id": "giant_mushroom",
+		"tipo": "TERRENO",
+		"nombreComp": {
+			"nombre": "giant mushroom"
+		},
+		"descripcion": "A mushroom as tall as a tree. Its stalk is as good as timber.",
+		"renderComp": {
+			"simbolo": "♠",
+			"colorSimbolo": "#c9a0c4",
+			"colorFondo": "#2f3a30ff"
+		},
+		"flags": [
+			"INTRANSITABLE"
+		],
+		"recoleccion": {
+			"accion": "Chop down the giant mushroom",
+			"gerundio": "Chopping down the giant mushroom",
+			"herramienta": {
+				"cualidad": "TALAR",
+				"nivel": 1
+			},
+			"tiempo": 480,
+			"da": [
+				{
+					"id": "mushroom_wood",
+					"cantidad": {
+						"min": 2,
+						"max": 3
+					}
+				}
+			],
+			"queda": "moss_floor"
+		}
+	},
+	{
+		"id": "glowing_mushroom_column",
+		"copiaDe": "giant_mushroom",
+		"nombreComp": {
+			"nombre": "glowing mushroom column"
+		},
+		"descripcion": "A giant mushroom whose gills shed a pale light.",
+		"renderComp": {
+			"colorSimbolo": "#8ff0dc"
+		},
+		"luzComp": {
+			"radio": 2
+		},
+		"recoleccion": {
+			"accion": "Chop down the glowing mushroom column",
+			"gerundio": "Chopping down the glowing mushroom column",
+			"herramienta": {
+				"cualidad": "TALAR",
+				"nivel": 1
+			},
+			"tiempo": 480,
+			"da": [
+				{
+					"id": "mushroom_wood",
+					"cantidad": {
+						"min": 2,
+						"max": 3
+					}
+				},
+				{
+					"id": "glowcap",
+					"cantidad": {
+						"min": 1,
+						"max": 2
+					}
+				}
+			],
+			"queda": "moss_floor"
 		}
 	},
 	{

@@ -34,7 +34,7 @@ export function enemigosDelNivel(nivel: number): IdEntidad[] {
 	const deLosGrupos = RegistroDeEncuentros.todos()
 		.filter(({ niveles }) => aceptaNivel(niveles, nivel))
 		.flatMap(({ jefe, miembros }) => [...(jefe === undefined ? [] : [jefe]), ...miembros.map(({ id }) => id)]);
-	const fauna = RegistroDeBiomas.todos()
+	const fauna = [...RegistroDeBiomas.todos(), ...RegistroDeBiomas.delSubsuelo()]
 		.flatMap((bioma) => bioma.fauna?.especies ?? [])
 		.filter(({ id, niveles }) => aceptaNivel(niveles, nivel) && pelea(id));
 	const tipico = enemigoTipico(nivel);
@@ -144,7 +144,7 @@ export const EL_JEFE: Curva = {
 		temerario: [{ medicion: 'victorias', max: 0.1 }],
 		prudente: [{ medicion: 'victorias', min: 0.4 }],
 	},
-	falta: 'el jefe del nivel (63)',
+	falta: 'un jefe de ese nivel',
 };
 
 export const CURVAS: readonly Curva[] = [UN_ENEMIGO_TIPICO, DOS_A_LA_VEZ, TRES_A_LA_VEZ, DOS_NIVELES_MAS, EL_JEFE];

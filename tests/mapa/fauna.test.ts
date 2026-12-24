@@ -196,14 +196,14 @@ describe('el grupo de un chunk (FAUM-1)', () => {
 
 	test('un bioma sin especies del nivel | ningún grupo', () => {
 		RNG.setSemilla('fauna');
-		const biomas = RegistroDeBiomas.todos();
+		const biomas = [...RegistroDeBiomas.todos(), ...RegistroDeBiomas.delSubsuelo()];
 		const soloLejos = biomas.map((bioma) => (bioma.fauna ? { ...bioma, fauna: { chance: 1, especies: [{ id: 'deer', peso: 1, cantidad: 1, niveles: { min: 3 } }] } } : bioma));
 		RegistroDeBiomas.cargar(soloLejos);
 		try {
 			for (let cx = 1; cx < 12; cx++) expect(grupoDelChunk({ cx, cy: 0, cz: 0 })).toBeNull();
 			expect(Array.from({ length: 20 }, (_, i) => grupoDelChunk({ cx: 12 + i, cy: 0, cz: 0 })).some((grupo) => grupo?.id === 'deer')).toBe(true);
 		} finally {
-			RegistroDeBiomas.cargar([...biomas]);
+			RegistroDeBiomas.cargar(biomas);
 		}
 	});
 
@@ -267,12 +267,13 @@ describe('poblar el mundo (FAUM-2, FAUM-3)', () => {
 		expect(animales().filter(({ posicion }) => Mapa.obtenerTile(posicion).terreno.id === 'wooden_floor')).toEqual([]);
 	});
 
-	test('bajar a la cueva | no puebla el subsuelo', () => {
+	test('bajar a la cueva del inicio | el subsuelo también se puebla (SUH-1 de `specs/archivo/63-subsuelo-profundo.md`), pero sin animales: los osos están lejos', () => {
 		const jugador = partidaNueva();
 		const antes = RegistroDeFauna.todos().length;
 		llevarA(jugador, { cx: 0, cy: -4, cz: 1, tx: 0, ty: 0 });
 
-		expect(RegistroDeFauna.todos()).toHaveLength(antes);
+		expect(RegistroDeFauna.todos()).toHaveLength(antes + CHUNKS_ACTIVOS);
+		expect(RegistroDeFauna.estaPoblado({ cx: 0, cy: -4, cz: 1 })).toBe(true);
 		expect(animales().every((animal) => animal.posicion.cz === 0)).toBe(true);
 	});
 

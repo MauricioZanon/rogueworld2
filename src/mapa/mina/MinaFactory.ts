@@ -10,6 +10,7 @@ import { ponerGrupo } from '../locaciones/habitantes';
 import { ItemDelPlano, Plano } from '../locaciones/plano';
 import Mapa from '../Mapa';
 import { obtenerGlobal } from '../Posicion';
+import { bajarAlProfundo } from '../subsuelo/entradas';
 import Tile from '../Tile';
 
 /** Cada cuántos tiles de la galería sale un ramal, hacia el norte o hacia el sur. */
@@ -27,6 +28,9 @@ const CANAL_DE_VETAS = 14;
 const DETRAS_DEL_DERRUMBE: ItemDelPlano[] = [{ id: 'lantern' }, { id: 'flask_of_lamp_oil', cantidad: 2 }, { id: 'chunk_of_iron_ore', cantidad: 3 }];
 /** Los enemigos no aparecen a menos de esto de la escalera: el que baja tiene un momento para ver dónde está. */
 const DISTANCIA_DE_LOS_ENEMIGOS = 6;
+/** Desde qué nivel puede tener una escalera al segundo subsuelo, y con qué chance (SUD-2 de `specs/archivo/63-subsuelo-profundo.md`). */
+const NIVEL_CON_BAJADA = 5;
+const CHANCE_DE_BAJADA = 0.5;
 /** Cuántos depósitos de sal hay en las galerías. */
 const DEPOSITOS_DE_SAL = 3;
 
@@ -35,12 +39,14 @@ const DEPOSITOS_DE_SAL = 3;
  * una galería de este a oeste (de `10 + 2 × nivel` tiles hacia cada lado) con ramales al norte y al sur que terminan en
  * cámaras de 3 × 3, vetas de metal en las paredes, un pico tirado, el ramal más alejado tapado por un derrumbe (con un farol,
  * aceite y mineral en su cámara) y `1 + nivel` grupos que deambulan (zombis) lejos de la escalera. Al final de la galería, una cámara en roca viva
- * (spec `specs/archivo/37-barreras-magicas.md`, BML-2). Bajo tierra solo excava lo intransitable.
+ * (spec `specs/archivo/37-barreras-magicas.md`, BML-2). Una de cada dos de nivel 5 o más tiene, en la otra punta, una escalera al segundo subsuelo. Bajo tierra solo excava lo intransitable.
  */
 export default class MinaFactory {
 
 	public escalera: Tile | null = null;
 	public subida: Tile | null = null;
+	/** La escalera al segundo subsuelo, si tiene. */
+	public bajada: Tile | null = null;
 	public derrumbe: Tile | null = null;
 	/** El centro de la cámara de detrás del derrumbe, con el farol. */
 	public botin: Tile | null = null;
@@ -76,6 +82,15 @@ export default class MinaFactory {
 		this.plano.botin(this.oesteDeLaCamara() + 2, 0, this.tabla, this.nivel + 1, 2, 1);
 		this.plano.items(this.oesteDeLaCamara() + 2, 0, [{ id: 'chunk_of_iron_ore', cantidad: 4 }], 1);
 		this.ponerSal();
+		if (this.nivel >= NIVEL_CON_BAJADA && RNG.getRandom() < CHANCE_DE_BAJADA) this.ponerBajada();
+	}
+
+	/** La escalera al segundo subsuelo: lo más cerca posible de la punta oeste de la galería, donde se llega sin pasar por el derrumbe. */
+	private ponerBajada(): void {
+		const detras = this.detrasDelDerrumbe();
+		const alFondo = (tile: Tile): number => this.plano.relativa(tile).dx;
+		const candidatos = [...this.pisos].filter((tile) => !detras.has(tile) && Math.abs(alFondo(tile)) >= DISTANCIA_DE_LOS_ENEMIGOS);
+		this.bajada = bajarAlProfundo(candidatos.sort((a, b) => alFondo(a) - alFondo(b)));
 	}
 
 	/** Los depósitos de sal (CNS-3 de `specs/archivo/55-agricultura-y-conservacion.md`): en pisos libres de la mina, lejos de la escalera. */

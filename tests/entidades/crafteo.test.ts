@@ -219,10 +219,10 @@ describe('qué falta (CRA-2, CRA-3)', () => {
 
 	test('el arco sin el nivel de carpintería | lo dice primero, y después lo demás', () => {
 		expect(faltantes(jugador, receta('short_bow'))).toEqual([
-			'woodworking 1', 'a tool to cut (like a rusty dagger)', '2 branches or a log', '5 plant fibers',
+			'woodworking 1', 'a tool to cut (like a rusty dagger)', '2 branches or a log or mushroom wood', '5 plant fibers',
 		]);
 		expect(motivoParaNoCraftear(jugador, receta('short_bow')))
-			.toBe('Missing: woodworking 1; a tool to cut (like a rusty dagger); 2 branches or a log; 5 plant fibers.');
+			.toBe('Missing: woodworking 1; a tool to cut (like a rusty dagger); 2 branches or a log or mushroom wood; 5 plant fibers.');
 
 		jugador.skills = { woodworking: experienciaParaNivel(1) };
 		expect(faltantes(jugador, receta('short_bow'))[0]).toBe('a tool to cut (like a rusty dagger)');

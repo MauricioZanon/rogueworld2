@@ -97,6 +97,7 @@ Cada sistema del juego tiene un archivo en `docs/` con lo que hace y cómo está
 - Contenido mágico (`docs/contenido-magico.md`): NPC que lanzan hechizos, items mágicos, alquimia y la bóveda.
 - Biomas (`docs/biomas.md`): clima, terreno, recursos y fauna de la superficie.
 - Locaciones (`docs/locaciones.md`): regiones, qué locación hay en cada una, sus fábricas y sus variantes.
+- El subsuelo profundo (`docs/subsuelo-profundo.md`): los niveles 2 a 5, sus biomas, las escaleras, las vetas mágicas, quién vive ahí y sus locaciones.
 - Niveles del mundo (`docs/niveles-del-mundo.md`): el peligro de cada lugar, la amenaza que crece con el tiempo en lo que falta explorar, los grupos de enemigos (`encuentros.json`) y las tablas de botín (`botin.json`) por nivel.
 - Mapa del mundo (`docs/mapa-del-mundo.md`): lo explorado, rumores, notas y viajar.
 - Monturas y carros (`docs/monturas-y-carros.md`): montar, desmontar, comprar una montura, arrastrar un carro y los pasos estrechos.

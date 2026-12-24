@@ -125,7 +125,7 @@ describe('lo explorado no cambia (AME-1 a AME-3)', () => {
 
 	/** El bosque con ciervos hasta el nivel 2 y lobos desde el 3: el tiempo cambia qué grupo toca. */
 	function conEspeciesPorNivel(hacer: () => void): void {
-		const originales = [...RegistroDeBiomas.todos()];
+		const originales = [...RegistroDeBiomas.todos(), ...RegistroDeBiomas.delSubsuelo()];
 		RegistroDeBiomas.cargar(originales.map((bioma) => (bioma.fauna ? {
 			...bioma,
 			fauna: {

@@ -8,11 +8,16 @@ import { DatosBioma } from '../../datos/esquemas/biomas';
 export class RegistroDeBiomas {
 
 	private static biomas = new Map<string, DatosBioma>();
+	private static deLaSuperficie: DatosBioma[] = [];
+	private static deBajoTierra: DatosBioma[] = [];
 	/** Cambia en cada `cargar`: lo que se calcula de los biomas se puede cachear con ella. */
 	private static versionActual = 0;
 
 	public static cargar(biomas: DatosBioma[]): void {
 		RegistroDeBiomas.biomas = new Map(biomas.map((bioma) => [bioma.id, congelar(copiar(bioma))]));
+		const todos = [...RegistroDeBiomas.biomas.values()];
+		RegistroDeBiomas.deLaSuperficie = todos.filter(({ subsuelo }) => !subsuelo);
+		RegistroDeBiomas.deBajoTierra = todos.filter(({ subsuelo }) => subsuelo);
 		RegistroDeBiomas.versionActual++;
 	}
 
@@ -29,9 +34,14 @@ export class RegistroDeBiomas {
 		return RegistroDeBiomas.biomas.has(id);
 	}
 
-	/** Todos, en el orden de los datos: la prioridad. */
-	public static todos(): DatosBioma[] {
-		return [...RegistroDeBiomas.biomas.values()];
+	/** Los de la superficie, en el orden de los datos: la prioridad. */
+	public static todos(): readonly DatosBioma[] {
+		return RegistroDeBiomas.deLaSuperficie;
+	}
+
+	/** Los del subsuelo (SUB-1 de `specs/archivo/63-subsuelo-profundo.md`), también en orden de prioridad. */
+	public static delSubsuelo(): readonly DatosBioma[] {
+		return RegistroDeBiomas.deBajoTierra;
 	}
 
 	public static get version(): number {

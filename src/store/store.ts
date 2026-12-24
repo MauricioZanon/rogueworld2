@@ -222,6 +222,8 @@ export type VentanaAbierta =
 	| { tipo: 'comerPodrido'; indice: number }
 	/** La confirmación de beber agua que puede enfermar (AGRU-3 de `specs/archivo/55-agricultura-y-conservacion.md`): la del tile en esa posición. */
 	| { tipo: 'beberAguaSucia'; posicion: PosicionLocal }
+	/** La confirmación de la primera vez que se baja al subsuelo profundo (SUD-3 de `specs/archivo/63-subsuelo-profundo.md`): por la escalera de esa posición. */
+	| { tipo: 'bajarAlProfundo'; posicion: PosicionLocal }
 	/** En qué parte del cuerpo usar el item en esa posición del inventario (PCI-5 de `specs/archivo/50-partes-del-cuerpo.md`). */
 	| { tipo: 'elegirParte'; indice: number }
 	| ({ tipo: 'menuContextual' } & MenuContextual)

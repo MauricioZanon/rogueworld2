@@ -45,7 +45,9 @@
 					"torre_del_hechicero",
 					"salon_enano",
 					"nido",
-					"ciudadela"
+					"ciudadela",
+					"ruinas_enanas",
+					"nido_de_aranas"
 				]
 			},
 			"peso": {
@@ -56,6 +58,34 @@
 				"type": "integer",
 				"exclusiveMinimum": 0,
 				"maximum": 9007199254740991
+			},
+			"subsuelo": {
+				"type": "boolean",
+				"const": true
+			},
+			"profundidad": {
+				"type": "object",
+				"properties": {
+					"min": {
+						"type": "integer",
+						"minimum": 1,
+						"maximum": 5
+					},
+					"max": {
+						"type": "integer",
+						"minimum": 1,
+						"maximum": 5
+					}
+				},
+				"required": [
+					"min",
+					"max"
+				],
+				"additionalProperties": false
+			},
+			"debajoDe": {
+				"type": "string",
+				"pattern": "^[a-z][a-z0-9_]*$"
 			},
 			"biomas": {
 				"minItems": 1,
@@ -230,6 +260,19 @@
 								"cantidad"
 							],
 							"additionalProperties": false
+						},
+						{
+							"type": "object",
+							"properties": {
+								"tipo": {
+									"type": "string",
+									"const": "bajar"
+								}
+							},
+							"required": [
+								"tipo"
+							],
+							"additionalProperties": false
 						}
 					]
 				}
@@ -303,6 +346,22 @@
 						"peso": {
 							"type": "number",
 							"exclusiveMinimum": 0
+						},
+						"niveles": {
+							"type": "object",
+							"properties": {
+								"min": {
+									"type": "integer",
+									"minimum": 1,
+									"maximum": 8
+								},
+								"max": {
+									"type": "integer",
+									"minimum": 1,
+									"maximum": 8
+								}
+							},
+							"additionalProperties": false
 						},
 						"cambios": {
 							"minItems": 1,
@@ -402,6 +461,19 @@
 											"tipo",
 											"feature",
 											"cantidad"
+										],
+										"additionalProperties": false
+									},
+									{
+										"type": "object",
+										"properties": {
+											"tipo": {
+												"type": "string",
+												"const": "bajar"
+											}
+										},
+										"required": [
+											"tipo"
 										],
 										"additionalProperties": false
 									}

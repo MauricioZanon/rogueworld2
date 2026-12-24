@@ -131,6 +131,10 @@ export const esquemaTerreno = z.strictObject({
 	alHelarse: esquemaId.optional(),
 	/** Un piso: el terreno con el flag `TECHADO` en que queda al techarlo (TCH-1 de `specs/archivo/56-refugio-y-base.md`). Sin el campo, no se techa. */
 	alTechar: esquemaId.optional(),
+	/** Da luz (SUB-3 de `specs/archivo/63-subsuelo-profundo.md`): el magma, un hongo luminoso. */
+	luzComp: esquemaLuzFeature.optional(),
+	/** Da calor (SUB-3 de la misma spec): el magma. */
+	calor: esquemaCalor.optional(),
 }).superRefine((terreno, contexto) => {
 	if (terreno.aguaSalada && terreno.aguaSucia !== undefined) {
 		contexto.addIssue({ code: 'custom', path: ['aguaSucia'], message: 'el agua salada no se bebe: no puede tener aguaSucia' });

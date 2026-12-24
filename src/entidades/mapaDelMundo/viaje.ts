@@ -1,5 +1,5 @@
 import { TAMAÑO_CHUNK } from '../../mapa/Chunk';
-import { Locacion, locacionDeLaRegion } from '../../mapa/locaciones/locaciones';
+import { Locacion, locacionDeLaRegion, locacionDelSubsuelo } from '../../mapa/locaciones/locaciones';
 import { regionDe } from '../../mapa/locaciones/regiones';
 import { ChunkPos, obtenerGlobal, obtenerLocal, PosicionLocal } from '../../mapa/Posicion';
 import { Actividades } from '../actividades/Actividades';
@@ -17,9 +17,9 @@ export { MAX_NODOS_DE_VIAJE } from './caminoDelViaje';
  * los descubiertos. La actividad que lo sigue es `viajar`.
  */
 
-/** La locación conocida por el actor cuyo centro está en la columna de ese chunk (en cualquier nivel), o `null`. */
+/** La locación conocida por el actor cuyo centro está en la columna de ese chunk, o `null`: en el subsuelo profundo, las de ese nivel. */
 export function locacionDelChunk(actor: Entidad, chunk: ChunkPos): Locacion | null {
-	const locacion = locacionDeLaRegion(regionDe(chunk));
+	const locacion = chunk.cz > 1 ? locacionDelSubsuelo(chunk) : locacionDeLaRegion(regionDe(chunk));
 	if (!locacion || locacion.centro.cx !== chunk.cx || locacion.centro.cy !== chunk.cy) return null;
 	return conoceLaLocacion(actor, locacion) ? locacion : null;
 }

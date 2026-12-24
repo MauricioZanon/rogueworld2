@@ -266,8 +266,13 @@ describe('mundo inicial', () => {
 		crearMundoInicial(jugador);
 	}
 
-	/** Las vetas de los metales mágicos no están en el muestrario (`specs/archivo/60-materiales-y-equipo.md`): se buscan en lo profundo. */
-	const SOLO_EN_LO_PROFUNDO = ['mithril_vein', 'orichalcum_vein', 'adamantine_vein'];
+	/**
+	 * Las vetas de los metales mágicos (`specs/archivo/60-materiales-y-equipo.md`) y los terrenos del subsuelo profundo (`specs/archivo/63-subsuelo-profundo.md`)
+	 * no están en el muestrario: se buscan en lo profundo.
+	 */
+	const SOLO_EN_LO_PROFUNDO = [
+		'mithril_vein', 'orichalcum_vein', 'adamantine_vein', 'moss_floor', 'hot_rock_floor', 'magma', 'giant_mushroom', 'glowing_mushroom_column',
+	];
 
 	test.each(SEMILLAS)('semilla %s | el jugador empieza en (12,12) y ve un tile de cada terreno', (semilla) => {
 		crearMundo(semilla);

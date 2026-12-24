@@ -4,6 +4,8 @@ import { agregarAlInventario } from '../../entidades/inventario';
 import { TABLA_GENERAL } from '../locaciones/botin';
 import { ContextoDeFabrica } from '../locaciones/contexto';
 import { Plano } from '../locaciones/plano';
+import { obtenerGlobal } from '../Posicion';
+import { abrirPaso } from '../subsuelo/entradas';
 import Tile from '../Tile';
 
 type Sala = { x0: number, y0: number, x1: number, y1: number };
@@ -26,6 +28,8 @@ const BAJADA: [number, number] = [19, 3];
 /** El segundo nivel: la antesala, con la subida, y el salón del caudillo, al oeste. */
 const ANTESALA: Sala = { x0: 14, y0: -2, x1: 22, y1: 6 };
 const SALON_DEL_CAUDILLO: Sala = { x0: -4, y0: -6, x1: 10, y1: 8 };
+/** El hueco de la antesala, al este, por el que los goblins salen a las cavernas. */
+const SALIDA: [number, number] = [22, 2];
 const TRONO: [number, number] = [-1, 1];
 const COFRE_DEL_CAUDILLO: [number, number] = [-3, 1];
 /** La horda, en el salón. */
@@ -37,7 +41,8 @@ const LOBOS = 3;
 /**
  * La fortaleza goblin (LPC-1 de `specs/archivo/62-locaciones-por-nivel.md`): una cueva de dos niveles. En el primero, la entrada; al oeste, el corral de los lobos de guerra, con la palanca
  * de los rastrillos; al este, detrás de uno, el salón de la horda con sus fogatas y, detrás de otro, la armería. También se llega al salón por un pasaje
- * inundado, sin levantar nada. En el de abajo, después de una antesala a oscuras, el salón del caudillo (el jefe) con su botín.
+ * inundado, sin levantar nada. En el de abajo, después de una antesala a oscuras, el salón del caudillo (el jefe) con su botín. La antesala también da a
+ * las cavernas del subsuelo profundo (SUD-2 de `specs/archivo/63-subsuelo-profundo.md`).
  */
 export default class FortalezaGoblinFactory {
 
@@ -45,6 +50,8 @@ export default class FortalezaGoblinFactory {
 	public subida: Tile | null = null;
 	public bajada: Tile | null = null;
 	public subidaDelFondo: Tile | null = null;
+	/** El hueco por el que se sale al subsuelo profundo. */
+	public salida: Tile | null = null;
 	public palanca: Tile | null = null;
 	public readonly rastrillos: Tile[] = [];
 	public readonly pasaje: Tile[] = [];
@@ -124,6 +131,9 @@ export default class FortalezaGoblinFactory {
 		[[1, -4], [1, 6]].forEach(([dx, dy]) => p.feature(dx, dy, 'campfire', 2));
 		this.cofre = p.feature(...COFRE_DEL_CAUDILLO, 'iron_bound_chest', 2);
 		p.botin(...COFRE_DEL_CAUDILLO, this.tabla, this.nivel, 4, 2);
+		this.salida = p.piso(...SALIDA, 'dirt_floor', 2);
+		const { x, y, z } = obtenerGlobal(this.salida.posicion);
+		abrirPaso({ x: x + 1, y, z }, (lugar) => lugar.x > x + 1);
 	}
 
 	private ponerEnemigos(): void {

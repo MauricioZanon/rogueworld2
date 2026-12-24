@@ -86,9 +86,11 @@ describe('cada fábrica (LOCG-4, LOCN)', () => {
 	const NUEVAS: NombreDeFabrica[] = ['granja', 'ermita', 'campamento', 'mina', 'torre', 'ruinas', 'aldea', 'circulo', 'sumergidas', 'pantano', 'boveda',
 		// Las de `specs/archivo/62-locaciones-por-nivel.md`.
 		'cabana', 'molino', 'puesto', 'fortin', 'saqueada', 'guarida_del_trol', 'pueblo', 'fortaleza', 'tumulo', 'torre_del_hechicero', 'salon_enano', 'nido', 'ciudadela'];
+	/** Las que se construyen en el subsuelo profundo (SUH-3 de `specs/archivo/63-subsuelo-profundo.md`): las prueba `tests/subsuelo/habitantes.test.ts`. */
+	const DEL_SUBSUELO: NombreDeFabrica[] = ['ruinas_enanas', 'nido_de_aranas'];
 
 	test('están todas las de FABRICAS_DE_LOCACIONES', () => {
-		expect([...FABRICAS_DE_LOCACIONES].sort()).toEqual(['cementerio', 'cueva', 'dungeon', ...NUEVAS].sort());
+		expect([...FABRICAS_DE_LOCACIONES].sort()).toEqual(['cementerio', 'cueva', 'dungeon', ...NUEVAS, ...DEL_SUBSUELO].sort());
 	});
 
 	test.each(NUEVAS.flatMap((fabrica) => SEMILLAS.map((semilla) => [fabrica, semilla])))('%s, semilla %s | lo que cambia en la superficie está dentro de su alcance', (fabrica, semilla) => {

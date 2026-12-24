@@ -9,11 +9,25 @@ export const TAMAÑO_REGION = 4;
 /** Cuánto se corren: el chunk 0,0 es el tercero de su región. */
 const CORRIMIENTO = 2;
 
-export type RegionPos = { rx: number, ry: number };
+/**
+ * Una región. Las del subsuelo profundo (SUH-3 de `specs/archivo/63-subsuelo-profundo.md`) tienen, además, su nivel (`cz`, del 2 al 5): cada nivel
+ * tiene sus propias locaciones, en las mismas columnas que las de la superficie. Sin el campo, es la de la superficie.
+ */
+export type RegionPos = { rx: number, ry: number, cz?: number };
 
-/** La región del chunk (de cualquier nivel: las del subsuelo son las de la superficie de arriba). */
+/** La región de la superficie de la columna del chunk, de cualquier nivel. */
 export function regionDe({ cx, cy }: Pick<ChunkPos, 'cx' | 'cy'> & Partial<ChunkPos>): RegionPos {
 	return { rx: Math.floor((cx + CORRIMIENTO) / TAMAÑO_REGION), ry: Math.floor((cy + CORRIMIENTO) / TAMAÑO_REGION) };
+}
+
+/** La región del subsuelo profundo del chunk: la de su columna, con su nivel. */
+export function regionDelSubsuelo(chunk: ChunkPos): RegionPos {
+	return { ...regionDe(chunk), cz: chunk.cz };
+}
+
+/** Una copia con solo los campos de una región (lo que se guarda). */
+export function copiaDeRegion({ rx, ry, cz }: RegionPos): RegionPos {
+	return { rx, ry, ...(cz ? { cz } : {}) };
 }
 
 /** El primer chunk de la región (el de menor `cx` y `cy`). */
@@ -21,6 +35,6 @@ export function primerChunkDe({ rx, ry }: RegionPos): { cx: number, cy: number }
 	return { cx: (rx * TAMAÑO_REGION) - CORRIMIENTO, cy: (ry * TAMAÑO_REGION) - CORRIMIENTO };
 }
 
-export function claveDeRegion({ rx, ry }: RegionPos): string {
-	return `${ rx },${ ry }`;
+export function claveDeRegion({ rx, ry, cz }: RegionPos): string {
+	return cz ? `${ rx },${ ry },${ cz }` : `${ rx },${ ry }`;
 }

@@ -130,6 +130,9 @@
 					"id": "log"
 				},
 				{
+					"id": "mushroom_wood"
+				},
+				{
 					"id": "branch",
 					"cantidad": 5
 				}
@@ -413,6 +416,10 @@
 				},
 				{
 					"id": "onion"
+				},
+				{
+					"id": "cave_mushroom",
+					"cantidad": 3
 				}
 			],
 			[
@@ -463,6 +470,10 @@
 				{
 					"id": "log",
 					"cantidad": 2
+				},
+				{
+					"id": "mushroom_wood",
+					"cantidad": 2
 				}
 			]
 		],
@@ -488,6 +499,10 @@
 			[
 				{
 					"id": "log",
+					"cantidad": 2
+				},
+				{
+					"id": "mushroom_wood",
 					"cantidad": 2
 				}
 			]
@@ -664,6 +679,9 @@
 				},
 				{
 					"id": "log"
+				},
+				{
+					"id": "mushroom_wood"
 				}
 			],
 			[
@@ -979,6 +997,10 @@
 				{
 					"id": "log",
 					"cantidad": 3
+				},
+				{
+					"id": "mushroom_wood",
+					"cantidad": 3
 				}
 			]
 		],
@@ -1000,6 +1022,10 @@
 			[
 				{
 					"id": "log",
+					"cantidad": 3
+				},
+				{
+					"id": "mushroom_wood",
 					"cantidad": 3
 				}
 			],
@@ -1028,6 +1054,10 @@
 			[
 				{
 					"id": "log",
+					"cantidad": 2
+				},
+				{
+					"id": "mushroom_wood",
 					"cantidad": 2
 				}
 			],
@@ -1060,6 +1090,10 @@
 				{
 					"id": "log",
 					"cantidad": 2
+				},
+				{
+					"id": "mushroom_wood",
+					"cantidad": 2
 				}
 			]
 		],
@@ -1076,6 +1110,10 @@
 			[
 				{
 					"id": "log",
+					"cantidad": 2
+				},
+				{
+					"id": "mushroom_wood",
 					"cantidad": 2
 				},
 				{
@@ -1104,6 +1142,10 @@
 			[
 				{
 					"id": "log",
+					"cantidad": 2
+				},
+				{
+					"id": "mushroom_wood",
 					"cantidad": 2
 				}
 			],
@@ -1200,6 +1242,10 @@
 				{
 					"id": "log",
 					"cantidad": 2
+				},
+				{
+					"id": "mushroom_wood",
+					"cantidad": 2
 				}
 			],
 			[
@@ -1232,6 +1278,10 @@
 				{
 					"id": "log",
 					"cantidad": 4
+				},
+				{
+					"id": "mushroom_wood",
+					"cantidad": 4
 				}
 			]
 		],
@@ -1256,6 +1306,10 @@
 			[
 				{
 					"id": "log",
+					"cantidad": 5
+				},
+				{
+					"id": "mushroom_wood",
 					"cantidad": 5
 				}
 			]
@@ -1289,6 +1343,10 @@
 			[
 				{
 					"id": "log",
+					"cantidad": 2
+				},
+				{
+					"id": "mushroom_wood",
 					"cantidad": 2
 				}
 			]
@@ -1331,6 +1389,10 @@
 			[
 				{
 					"id": "log",
+					"cantidad": 4
+				},
+				{
+					"id": "mushroom_wood",
 					"cantidad": 4
 				}
 			],
@@ -1392,6 +1454,10 @@
 				{
 					"id": "log",
 					"cantidad": 6
+				},
+				{
+					"id": "mushroom_wood",
+					"cantidad": 6
 				}
 			],
 			[
@@ -1420,6 +1486,10 @@
 			[
 				{
 					"id": "log",
+					"cantidad": 3
+				},
+				{
+					"id": "mushroom_wood",
 					"cantidad": 3
 				}
 			]
@@ -1720,6 +1790,9 @@
 					"id": "log"
 				},
 				{
+					"id": "mushroom_wood"
+				},
+				{
 					"id": "plank",
 					"cantidad": 2
 				}
@@ -1757,6 +1830,10 @@
 			[
 				{
 					"id": "log",
+					"cantidad": 2
+				},
+				{
+					"id": "mushroom_wood",
 					"cantidad": 2
 				}
 			],
@@ -2044,6 +2121,10 @@
 				{
 					"id": "log",
 					"cantidad": 8
+				},
+				{
+					"id": "mushroom_wood",
+					"cantidad": 8
 				}
 			],
 			[
@@ -2083,6 +2164,10 @@
 				{
 					"id": "log",
 					"cantidad": 2
+				},
+				{
+					"id": "mushroom_wood",
+					"cantidad": 2
 				}
 			]
 		],
@@ -2099,6 +2184,10 @@
 			[
 				{
 					"id": "log",
+					"cantidad": 4
+				},
+				{
+					"id": "mushroom_wood",
 					"cantidad": 4
 				}
 			]
@@ -2120,6 +2209,9 @@
 			[
 				{
 					"id": "log"
+				},
+				{
+					"id": "mushroom_wood"
 				}
 			]
 		],
@@ -3567,6 +3659,9 @@
 			[
 				{
 					"id": "log"
+				},
+				{
+					"id": "mushroom_wood"
 				}
 			],
 			[

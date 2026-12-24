@@ -11,15 +11,19 @@ import { estacionEn } from '../../utils/tiempo/calendario';
 import { Tiempo } from '../../utils/tiempo/Tiempo';
 import { biomaDelChunk } from '../biomas/biomas';
 import { TAMAÑO_CHUNK } from '../Chunk';
+import { contenidoNatural } from '../builder/ChunkFactory';
 import { estaTechado } from '../habitaciones';
+import { encuentro } from '../locaciones/encuentros';
+import { crearHabitante } from '../locaciones/habitantes';
 import Mapa from '../Mapa';
 import { distanciaAlInicio, nivelDelMundo } from '../nivelDelMundo';
 import { ChunkPos, obtenerGlobal, obtenerLocal, PosicionLocal, toString } from '../Posicion';
 import { RegistroDeFauna } from '../registroDeFauna';
+import Tile from '../Tile';
 
 /**
- * La fauna de la superficie (spec `specs/archivo/18-fauna-y-caza.md`, punto 5): cada chunk de la superficie tiene, o no, un grupo de
- * animales, que aparece la primera vez que el chunk entra en la zona activa (`poblar`, que llama el `EventManager`). Qué
+ * La fauna (spec `specs/archivo/18-fauna-y-caza.md`, punto 5): cada chunk, también los del subsuelo (SUH-1 de
+ * `specs/archivo/63-subsuelo-profundo.md`), tiene, o no, un grupo de animales, que aparece la primera vez que el chunk entra en la zona activa (`poblar`, que llama el `EventManager`). Qué
  * grupo es depende del bioma del chunk (spec `specs/archivo/29-biomas.md`, BIOF-1) y sale de un número por chunk
  * (`getAleatorioDePosicion` con su canal), así que no consume el `RNG` ni depende de cuándo se pobló; dónde queda cada
  * animal depende de qué tiles estén libres en ese momento.
@@ -37,11 +41,16 @@ const MS_POR_DIA = 24 * 3_600_000;
 /** Cuántos más tiene un grupo de depredadores de un chunk que se puebla en invierno (AMS-1 de `specs/archivo/58-amenaza-creciente.md`). */
 export const EXTRA_DE_DEPREDADORES_EN_INVIERNO = 1;
 
+/** A cuántos tiles del jugador (Chebyshev), como mínimo, aparece alguien bajo tierra: los chunks se pueblan justo cuando baja. */
+const DISTANCIA_AL_JUGADOR = 8;
+/** Los pisos que quedan al excavar las paredes naturales del primer subsuelo. */
+const PISOS_DE_LAS_CAPAS_ALTAS: readonly string[] = ['dirt_floor', 'stone_floor'];
+
 /** El grupo de un chunk: qué especie, cuántos y alrededor de qué tile. */
 export type GrupoDeFauna = { id: IdEntidad; cantidad: number; centro: PosicionLocal };
 
 /** Los números del chunk, uno por pregunta: la chance de grupo, la especie, la cantidad y el centro. */
-enum Tirada { GRUPO, ESPECIE, CANTIDAD, CENTRO_X, CENTRO_Y }
+enum Tirada { GRUPO, ESPECIE, CANTIDAD, CENTRO_X, CENTRO_Y, ENCUENTRO, FACCION, ENCUENTRO_X, ENCUENTRO_Y }
 
 function tirada({ cx, cy, cz }: ChunkPos, cual: Tirada): number {
 	return RNG.getAleatorioDePosicion((cx * TAMAÑO_CHUNK) + cual, cy * TAMAÑO_CHUNK, cz, CANAL_DE_FAUNA);
@@ -52,11 +61,11 @@ function tirada({ cx, cy, cz }: ChunkPos, cual: Tirada): number {
  * (entre las que aceptan el nivel del mundo del chunk en esa fecha y están a su `distanciaMinima` del inicio o más: NVA-1 y NVA-2 de
  * `specs/archivo/57-niveles-del-mundo.md`), una cantidad en su rango y un centro. Si la fecha es de invierno, los
  * depredadores son `EXTRA_DE_DEPREDADORES_EN_INVIERNO` más (AMS-1 de `specs/archivo/58-amenaza-creciente.md`). El grupo de un chunk ya poblado
- * es el de su `pobladoEn` (AME-2). El chunk del inicio, los del subsuelo y los de un bioma sin fauna no tienen. No consume el `RNG`.
+ * es el de su `pobladoEn` (AME-2). El chunk del inicio (y los de abajo) y los de un bioma sin fauna no tienen. No consume el `RNG`.
  */
 export function grupoDelChunk(chunk: ChunkPos, fecha = Tiempo.obtenerTranscurrido()): GrupoDeFauna | null {
 	const { cx, cy, cz } = chunk;
-	if (cz !== 0 || (cx === 0 && cy === 0)) return null;
+	if (cx === 0 && cy === 0) return null;
 	const { fauna } = biomaDelChunk(chunk);
 	if (!fauna || tirada(chunk, Tirada.GRUPO) >= fauna.chance) return null;
 	const nivel = nivelDelMundo(chunk, fecha);
@@ -65,7 +74,8 @@ export function grupoDelChunk(chunk: ChunkPos, fecha = Tiempo.obtenerTranscurrid
 	if (especies.length === 0) return null;
 	const especie = porPeso(especies, tirada(chunk, Tirada.ESPECIE));
 	const id = especie.id as IdEntidad;
-	const extra = estacionEn(fecha) === 'invierno' && Definiciones.obtener(id).faccion === 'predators' ? EXTRA_DE_DEPREDADORES_EN_INVIERNO : 0;
+	// Bajo tierra no hay invierno.
+	const extra = cz === 0 && estacionEn(fecha) === 'invierno' && Definiciones.obtener(id).faccion === 'predators' ? EXTRA_DE_DEPREDADORES_EN_INVIERNO : 0;
 	return {
 		id,
 		cantidad: cantidadAlAzar(especie.cantidad, () => tirada(chunk, Tirada.CANTIDAD)) + extra,
@@ -78,14 +88,13 @@ export function grupoDelChunk(chunk: ChunkPos, fecha = Tiempo.obtenerTranscurrid
 }
 
 /**
- * Pone su grupo a cada chunk de la superficie que todavía no se pobló (FAUM-2) y lo marca: cada animal, en el tile libre
+ * Pone su grupo a cada chunk que todavía no se pobló (FAUM-2) y lo marca: cada animal, en el tile libre
  * más cercano al centro que no quema, con el chunk como su `origen` (RNF-1 de `specs/archivo/53-renovacion-del-mundo.md`). A los que ya
- * estaban poblados, les cría su grupo (`criar`). Los chunks del subsuelo se ignoran.
+ * estaban poblados, les cría su grupo (`criar`). En el subsuelo, además, el grupo de enemigos de su bioma (`ponerEncuentro`).
  */
 export function poblar(chunks: readonly ChunkPos[]): void {
 	let vivos: Map<string, number> | null = null;
 	for (const chunk of chunks) {
-		if (chunk.cz !== 0) continue;
 		if (RegistroDeFauna.estaPoblado(chunk)) {
 			vivos ??= contarVivos();
 			criar(chunk, vivos);
@@ -94,24 +103,70 @@ export function poblar(chunks: readonly ChunkPos[]): void {
 		const ahora = Tiempo.obtenerTranscurrido();
 		RegistroDeFauna.marcar(chunk, ahora, ahora);
 		const grupo = grupoDelChunk(chunk, ahora);
-		if (!grupo) continue;
-		for (let i = 0; i < grupo.cantidad; i++) {
+		for (let i = 0; i < (grupo?.cantidad ?? 0); i++) {
 			if (!ponerAnimal(grupo, chunk, grupo.centro)) break;
 		}
+		ponerEncuentro(chunk, ahora);
 	}
+}
+
+/**
+ * Los enemigos de un grupo de `encuentros.json` que andan por ese chunk del subsuelo (SUH-2 de `specs/archivo/63-subsuelo-profundo.md`), o ninguno: con la
+ * chance de su bioma, un grupo de una de sus facciones, del nivel del chunk en esa fecha. Con el `RNG` en curso.
+ */
+function encuentroDelChunk(chunk: ChunkPos, fecha: number): IdEntidad[] {
+	const { encuentros } = biomaDelChunk(chunk);
+	if (!encuentros || tirada(chunk, Tirada.ENCUENTRO) >= encuentros.chance) return [];
+	return encuentro(encuentros.facciones[Math.floor(tirada(chunk, Tirada.FACCION) * encuentros.facciones.length)], nivelDelMundo(chunk, fecha));
+}
+
+/** Pone a los de `encuentroDelChunk` juntos, con su botín. Con una secuencia propia del chunk: no consume la principal del `RNG`. */
+function ponerEncuentro(chunk: ChunkPos, fecha: number): void {
+	if (chunk.cz === 0) return;
+	RNG.conSecuencia(`encuentro ${ toString(chunk) }`, () => {
+		const centro = {
+			cx: chunk.cx, cy: chunk.cy, cz: chunk.cz,
+			tx: Math.floor(tirada(chunk, Tirada.ENCUENTRO_X) * TAMAÑO_CHUNK), ty: Math.floor(tirada(chunk, Tirada.ENCUENTRO_Y) * TAMAÑO_CHUNK),
+		};
+		for (const id of encuentroDelChunk(chunk, fecha)) {
+			const especie = Definiciones.obtener(id);
+			const tile = Mapa.buscarTileLibreCercano(centro, TAMAÑO_CHUNK, (candidato) => seAparece(candidato) && !esPeligroso(especie, candidato), especie);
+			if (!tile) return;
+			tile.actor = crearHabitante(id, nivelDelMundo(chunk, fecha));
+		}
+	});
+}
+
+/**
+ * Si alguien puede aparecer en el tile. En la superficie, no bajo un techo: no aparece un conejo adentro de la posada de un pueblo
+ * (`specs/archivo/62-locaciones-por-nivel.md`). Bajo tierra, donde todo está techado, no en lo que construyó alguien: solo en los pisos naturales, y no en una
+ * escalera ni cerca del jugador, que acaba de bajar.
+ */
+function seAparece(tile: Tile): boolean {
+	if (tile.posicion.cz === 0) return !estaTechado(tile);
+	const { terreno, feature } = tile;
+	return !feature?.flags.has('SUBIDA') && !feature?.flags.has('BAJADA') && !estaCercaDelJugador(tile)
+		&& (tile.posicion.cz === 1 ? PISOS_DE_LAS_CAPAS_ALTAS.includes(terreno.id) : terreno === contenidoNatural(tile.posicion).terreno);
 }
 
 /** Pone un animal del grupo en el tile libre más cercano a `cerca` que pueda pisar sin peligro, con su `origen`. Devuelve si pudo. */
 function ponerAnimal(grupo: GrupoDeFauna, chunk: ChunkPos, cerca: PosicionLocal): Entidad | null {
 	const especie = Definiciones.obtener(grupo.id);
 	// Libre para su especie y sin peligro para ella (TRAI-4 de `specs/archivo/36-transitabilidad-por-actor.md`): un pez, en el agua.
-	// Tampoco bajo un techo: no aparece un conejo adentro de la posada de un pueblo (`specs/archivo/62-locaciones-por-nivel.md`).
-	const tile = Mapa.buscarTileLibreCercano(cerca, TAMAÑO_CHUNK, (candidato) => !esPeligroso(especie, candidato) && !estaTechado(candidato), especie);
+	const tile = Mapa.buscarTileLibreCercano(cerca, TAMAÑO_CHUNK, (candidato) => seAparece(candidato) && !esPeligroso(especie, candidato), especie);
 	if (!tile) return null;
 	const animal = EntidadFactory.crearEntidad(grupo.id);
 	animal.origen = toString(chunk);
 	tile.actor = animal;
 	return animal;
+}
+
+function estaCercaDelJugador(tile: Tile): boolean {
+	const jugador = EventManager.obtenerJugador()?.posicion;
+	if (!jugador || jugador.cz !== tile.posicion.cz) return false;
+	const { x, y } = obtenerGlobal(tile.posicion);
+	const suya = obtenerGlobal(jugador);
+	return Math.max(Math.abs(x - suya.x), Math.abs(y - suya.y)) < DISTANCIA_AL_JUGADOR;
 }
 
 /** Cuántos vivos hay de cada especie por zona de origen, en todo el `EventManager` (activos y dormidos): `clave|id`. */

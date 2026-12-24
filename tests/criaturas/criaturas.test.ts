@@ -244,10 +244,10 @@ describe('dónde aparecen (CRE-1, CRE-2)', () => {
 		expect(() => grupo('nobody', 1)).toThrow('Grupo de enemigos desconocido: nobody');
 	});
 
-	test('todas las criaturas | aparecen en un grupo o en la fauna, salvo la del lago subterráneo (63)', () => {
+	test('todas las criaturas | aparecen en un grupo o en la fauna, también la del subsuelo (SUH-1 de `specs/archivo/63-subsuelo-profundo.md`)', () => {
 		const enGrupos = RegistroDeEncuentros.todos().flatMap(({ jefe, miembros }) => [jefe, ...miembros.map(({ id }) => id)]);
-		const enLaFauna = RegistroDeBiomas.todos().flatMap(({ fauna }) => fauna?.especies ?? []).map(({ id }) => id);
-		expect(TODAS.filter((id) => !enGrupos.includes(id) && !enLaFauna.includes(id))).toEqual(['deep_lurker']);
+		const enLaFauna = [...RegistroDeBiomas.todos(), ...RegistroDeBiomas.delSubsuelo()].flatMap(({ fauna }) => fauna?.especies ?? []).map(({ id }) => id);
+		expect(TODAS.filter((id) => !enGrupos.includes(id) && !enLaFauna.includes(id))).toEqual([]);
 	});
 
 	test.each([

@@ -82,6 +82,8 @@ describe('RegistroDeLocaciones (LOCD-3)', () => {
 			// Las que llenan los niveles (spec `specs/archivo/62-locaciones-por-nivel.md`).
 			'hunters_cabin', 'abandoned_mill', 'waystation', 'deserter_fort', 'ravaged_village', 'troll_den', 'town', 'goblin_stronghold', 'royal_barrow', 'sorcerer_tower',
 			'dwarven_hall', 'wyvern_roost', 'ruined_citadel',
+			// Las del subsuelo (SUH-3 de `specs/archivo/63-subsuelo-profundo.md`).
+			'dwarven_ruins', 'spider_queen_lair',
 		]);
 		expect(RegistroDeLocaciones.obtener('abandoned_farm').nombre).toBe('abandoned farm');
 		expect(RegistroDeLocaciones.existe('castillo')).toBe(false);

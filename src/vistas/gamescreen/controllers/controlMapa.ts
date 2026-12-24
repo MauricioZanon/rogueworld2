@@ -3,14 +3,16 @@ import type Entidad from '../../../entidades/Entidad';
 import { progresoDe } from '../../../entidades/encargos/encargos';
 import { chunkDelObjetivo } from '../../../entidades/encargos/lugares';
 import { enFrase, nombreDelEncargo } from '../../../entidades/encargos/textos';
-import { LocacionConocida, chunksExplorados, claveDeChunk, locacionesConocidas } from '../../../entidades/mapaDelMundo/conocimiento';
+import { LocacionConocida, chunksExplorados, claveDeChunk, escalerasConocidas, locacionesConocidas } from '../../../entidades/mapaDelMundo/conocimiento';
 import { notaEn } from '../../../entidades/mapaDelMundo/notas';
 import { YA_ESTA } from '../../../entidades/mapaDelMundo/caminoDelViaje';
 import { destinoEnElChunk, motivoParaViajar, viajarA } from '../../../entidades/mapaDelMundo/viaje';
 import { presentacionDe } from '../../../entidades/mapaDelMundo/variantes';
 import { nombreDeDireccion } from '../../../entidades/rumores';
+import type { EscalerasVistas } from '../../../entidades/vision/memoria';
 import { biomaDelChunk } from '../../../mapa/biomas/biomas';
 import { TAMAÑO_CHUNK } from '../../../mapa/Chunk';
+import { llegaAlSegundoSubsuelo, Locacion } from '../../../mapa/locaciones/locaciones';
 import { ChunkPos, obtenerGlobal } from '../../../mapa/Posicion';
 import { useStore } from '../../../store/store';
 import { EventManager } from '../../../utils/event-manager/eventManager';
@@ -34,8 +36,12 @@ export const SIMBOLO_DE_RUMOR = '?';
 export const SIMBOLO_DE_NOTA = '!';
 /** Donde hay que ir por un encargo (ENI-3 de `specs/archivo/59-encargos.md`). */
 export const SIMBOLO_DE_ENCARGO = '*';
-/** Un chunk explorado bajo tierra, donde no hay biomas. */
+/** Un chunk explorado del primer subsuelo, que es igual en todo el mundo. */
 export const SIMBOLO_DEL_SUBSUELO = '▒';
+/** Un chunk bajo tierra con una bajada o, si no, una subida que encontró (SUU-2 de `specs/archivo/63-subsuelo-profundo.md`). */
+export const SIMBOLO_DE_BAJADA = '>';
+export const SIMBOLO_DE_SUBIDA = '<';
+const COLOR_DE_ESCALERA = '#f0dc9c';
 const COLOR_DEL_JUGADOR = '#ffffff';
 const COLOR_DE_NOTA = '#ffeb3b';
 const COLOR_DE_ENCARGO = '#ff9d3b';
@@ -52,7 +58,9 @@ export type ConocimientoDelMapa = {
 	explorados: Map<string, number>,
 	/** Los chunks de la superficie que descubrió sin verlos (ver `mapaDelMundo/descubiertos.ts`); bajo tierra, ninguno. */
 	descubiertos: ReadonlySet<string>,
-	/** Las locaciones conocidas, por la clave del chunk de su centro. */
+	/** Bajo tierra, las escaleras que encontró en cada chunk; en la superficie, ninguna. */
+	escaleras: Map<string, EscalerasVistas>,
+	/** Las locaciones conocidas que están en el nivel, por la clave del chunk de su centro. */
 	locaciones: Map<string, LocacionConocida>,
 	/** Lo que hay que hacer en cada chunk por los encargos sin cumplir, por su clave: `kill the wolves`. */
 	encargos: Map<string, string[]>,
@@ -68,9 +76,19 @@ export type EntradaDeLeyenda = { simbolo: string, color: string, texto: string }
 export function conocimientoDelMapa(actor: Entidad): ConocimientoDelMapa {
 	const { cx, cy, cz } = actor.posicion;
 	const locaciones = new Map<string, LocacionConocida>();
-	locacionesConocidas(actor).forEach((conocida) => locaciones.set(claveDeChunk(conocida.locacion.centro), conocida));
+	locacionesConocidas(actor).filter(({ locacion }) => estaEnElNivelDelMapa(locacion, cz))
+		.forEach((conocida) => locaciones.set(claveDeChunk(conocida.locacion.centro), conocida));
 	const descubiertos = cz === 0 ? new Set(actor.chunksDescubiertos) : new Set<string>();
-	return { cz, jugador: { cx, cy }, explorados: chunksExplorados(actor, cz), descubiertos, locaciones, encargos: objetivosDeLosEncargos(actor) };
+	return {
+		cz, jugador: { cx, cy }, explorados: chunksExplorados(actor, cz), descubiertos,
+		escaleras: cz === 0 ? new Map() : escalerasConocidas(actor, cz), locaciones, encargos: objetivosDeLosEncargos(actor),
+	};
+}
+
+/** Las de la superficie, también en el primer subsuelo (y en el segundo, las que llegan hasta ahí); las del subsuelo profundo, solo en su nivel. */
+function estaEnElNivelDelMapa(locacion: Locacion, cz: number): boolean {
+	if (locacion.centro.cz > 0) return locacion.centro.cz === cz;
+	return cz < 2 || (cz === 2 && llegaAlSegundoSubsuelo(locacion));
 }
 
 /** Adónde hay que ir por cada encargo activo: los de matar ya hechos y los de traer no tienen un lugar. */
@@ -122,7 +140,7 @@ export function vistaConElCursor(centro: PuntoDelMapa, cursor: PuntoDelMapa): Pu
 
 /**
  * Lo que se dibuja en el chunk (MAPI-2), por prioridad: el jugador, el objetivo de un encargo (`*`), la locación conocida (su letra, o `?`
- * de oídas), la nota y el bioma (bajo tierra, `SIMBOLO_DEL_SUBSUELO`); sin nada de eso y sin explorar, en blanco.
+ * de oídas), la escalera que encontró, la nota y el bioma (en el primer subsuelo, `SIMBOLO_DEL_SUBSUELO`); sin nada de eso y sin explorar, en blanco.
  */
 export function celdaDelMapa(actor: Entidad, conocimiento: ConocimientoDelMapa, punto: PuntoDelMapa): CeldaDelMapa {
 	const { cx, cy } = punto;
@@ -134,9 +152,11 @@ export function celdaDelMapa(actor: Entidad, conocimiento: ConocimientoDelMapa, 
 		const { mapa } = conocida.locacion.tipo;
 		return { cx, cy, simbolo: conocida.estado === 'rumor' ? SIMBOLO_DE_RUMOR : mapa.simbolo, color: mapa.color };
 	}
+	const escaleras = conocimiento.escaleras.get(clave);
+	if (escaleras) return { cx, cy, simbolo: escaleras.bajada ? SIMBOLO_DE_BAJADA : SIMBOLO_DE_SUBIDA, color: COLOR_DE_ESCALERA };
 	if (notaEn(actor, chunkDelPunto(conocimiento, punto)) !== null) return { cx, cy, simbolo: SIMBOLO_DE_NOTA, color: COLOR_DE_NOTA };
 	if (!conoceElTerreno(conocimiento, clave)) return { cx, cy, simbolo: ' ' };
-	if (conocimiento.cz !== 0) return { cx, cy, simbolo: SIMBOLO_DEL_SUBSUELO, color: COLOR_DEL_SUBSUELO };
+	if (conocimiento.cz === 1) return { cx, cy, simbolo: SIMBOLO_DEL_SUBSUELO, color: COLOR_DEL_SUBSUELO };
 	const { mapa } = biomaDelChunk(chunkDelPunto(conocimiento, punto));
 	return { cx, cy, simbolo: mapa.simbolo, color: mapa.color };
 }
@@ -151,7 +171,7 @@ export function celdasDelMapa(actor: Entidad, conocimiento: ConocimientoDelMapa,
 
 /**
  * La leyenda de lo que se ve (MAPI-2): el jugador, los biomas (o el subsuelo), las locaciones con el nombre de su tipo (no el de su variante), las de oídas,
- * las notas y los objetivos de los encargos, una vez cada uno, en ese orden.
+ * las escaleras, las notas y los objetivos de los encargos, una vez cada uno, en ese orden.
  */
 export function leyendaDelMapa(conocimiento: ConocimientoDelMapa, celdas: CeldaDelMapa[][]): EntradaDeLeyenda[] {
 	const entradas: EntradaDeLeyenda[] = [{ simbolo: SIMBOLO_DEL_JUGADOR, color: COLOR_DEL_JUGADOR, texto: 'you' }];
@@ -182,7 +202,10 @@ export function leyendaDelMapa(conocimiento: ConocimientoDelMapa, celdas: CeldaD
 			}
 			return;
 		}
-		if (celda.simbolo === SIMBOLO_DE_NOTA) {
+		const escaleras = conocimiento.escaleras.get(clave);
+		if (escaleras && celda.simbolo !== SIMBOLO_DEL_JUGADOR) {
+			agregar(extras, { simbolo: celda.simbolo, color: COLOR_DE_ESCALERA, texto: escaleras.bajada ? 'way down' : 'way up' });
+		} else if (celda.simbolo === SIMBOLO_DE_NOTA) {
 			agregar(extras, { simbolo: SIMBOLO_DE_NOTA, color: COLOR_DE_NOTA, texto: 'note' });
 		} else if (celda.simbolo === SIMBOLO_DEL_SUBSUELO) {
 			agregar(biomas, { simbolo: SIMBOLO_DEL_SUBSUELO, color: COLOR_DEL_SUBSUELO, texto: 'underground' });
@@ -219,7 +242,7 @@ export function motivoParaViajarDesdeElMapa(actor: Entidad, chunk: ChunkPos): st
 }
 
 /**
- * La descripción del chunk (MAPI-3): el bioma (o `Underground`, o `Unexplored`), la locación conocida (con su descripción,
+ * La descripción del chunk (MAPI-3): el bioma (o `Underground`, o `Unexplored`; en el subsuelo profundo, con la profundidad), las escaleras que encontró, la locación conocida (con su descripción,
  * o `(heard of)`), los encargos que se cumplen ahí, el peligro (NVU-2 de `specs/archivo/57-niveles-del-mundo.md`, también de lo inexplorado), la nota, dónde queda y, si no se puede viajar, por qué. `motivo` es el de `motivoParaViajarDesdeElMapa`.
  */
 export function describirChunk(actor: Entidad, conocimiento: ConocimientoDelMapa, punto: PuntoDelMapa, motivo?: string): string[] {
@@ -228,11 +251,14 @@ export function describirChunk(actor: Entidad, conocimiento: ConocimientoDelMapa
 	const lineas: string[] = [];
 	if (!conoceElTerreno(conocimiento, clave)) {
 		lineas.push('Unexplored');
-	} else if (conocimiento.cz !== 0) {
+	} else if (conocimiento.cz === 1) {
 		lineas.push('Underground');
 	} else {
-		lineas.push(mayuscula(biomaDelChunk(chunk).nombre));
+		lineas.push(mayuscula(biomaDelChunk(chunk).nombre) + (conocimiento.cz > 1 ? `, depth ${ conocimiento.cz }` : ''));
 	}
+	const { bajada, subida } = conocimiento.escaleras.get(clave) ?? {};
+	if (bajada) lineas.push('You found a way down here.');
+	if (subida) lineas.push('You found a way up here.');
 	const conocida = conocimiento.locaciones.get(clave);
 	if (conocida) {
 		const { nombre, descripcion } = presentacionDe(conocida.locacion, actor);

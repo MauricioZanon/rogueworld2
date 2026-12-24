@@ -176,7 +176,8 @@ describe('la locación de cada región (LOCR-2, LOCR-3)', () => {
 		// Un poco menos que la chance: en algunas (un lago) no hay ningún tipo posible.
 		expect(conLocacion.length / lista.length).toBeGreaterThan(CHANCE_DE_LOCACION - 0.15);
 		expect(conLocacion.length / lista.length).toBeLessThan(CHANCE_DE_LOCACION + 0.05);
-		RegistroDeLocaciones.todos().forEach(({ id }) => expect(tipos).toContain(id));
+		RegistroDeLocaciones.deLaSuperficie().forEach(({ id }) => expect(tipos).toContain(id));
+		RegistroDeLocaciones.delSubsuelo().forEach(({ id }) => expect(tipos).not.toContain(id));
 	});
 
 	test('a menos de 6 chunks del inicio | solo granjas, ermitas, cabañas y molinos, fuera de las fijas', () => {

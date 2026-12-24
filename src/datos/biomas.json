@@ -1092,5 +1092,315 @@
 			"simbolo": "\"",
 			"color": "#9ccc65"
 		}
+	},
+	{
+		"id": "upper_caves",
+		"nombre": "upper caves",
+		"descripcion": "Earth and rock, with tunnels that someone dug or the water opened.",
+		"subsuelo": true,
+		"profundidad": {
+			"min": 1,
+			"max": 1
+		},
+		"terreno": {
+			"capas": [
+				{
+					"hasta": 0.98958151,
+					"id": "dirt_wall"
+				},
+				{
+					"id": "stone_wall"
+				}
+			]
+		},
+		"recursos": {
+			"dirt_wall": [
+				{
+					"chance": 0.005,
+					"terreno": "iron_vein"
+				}
+			],
+			"stone_wall": [
+				{
+					"chance": 0.05,
+					"terreno": "iron_vein"
+				}
+			]
+		},
+		"fauna": {
+			"chance": 0.06,
+			"especies": [
+				{
+					"id": "cave_bear",
+					"peso": 1,
+					"cantidad": 1,
+					"niveles": {
+						"min": 5
+					}
+				}
+			]
+		},
+		"mapa": {
+			"simbolo": "▒",
+			"color": "#8a7a68"
+		}
+	},
+	{
+		"id": "underground_lake",
+		"nombre": "underground lake",
+		"descripcion": "Black, still water under a roof of rock, with islands no light has ever touched.",
+		"subsuelo": true,
+		"profundidad": {
+			"min": 2,
+			"max": 5
+		},
+		"clima": {
+			"humedad": {
+				"min": 0.78
+			}
+		},
+		"terreno": {
+			"escala": 2,
+			"capas": [
+				{
+					"hasta": 0.58,
+					"id": "deep_water"
+				},
+				{
+					"hasta": 0.66,
+					"id": "shallow_water"
+				},
+				{
+					"hasta": 0.86,
+					"id": "stone_floor"
+				},
+				{
+					"id": "stone_wall"
+				}
+			]
+		},
+		"recursos": {
+			"stone_floor": [
+				{
+					"chance": 0.02,
+					"feature": "loose_stones"
+				}
+			],
+			"stone_wall": [
+				{
+					"chance": 0.05,
+					"terreno": "mithril_vein"
+				},
+				{
+					"chance": 0.04,
+					"terreno": "silver_vein"
+				}
+			]
+		},
+		"fauna": {
+			"chance": 0.5,
+			"especies": [
+				{
+					"id": "blind_fish",
+					"peso": 70,
+					"cantidad": {
+						"min": 1,
+						"max": 4
+					}
+				},
+				{
+					"id": "deep_lurker",
+					"peso": 20,
+					"cantidad": 1,
+					"niveles": {
+						"min": 5
+					}
+				}
+			]
+		},
+		"mapa": {
+			"simbolo": "≈",
+			"color": "#4a78c0"
+		}
+	},
+	{
+		"id": "chasms",
+		"nombre": "chasms",
+		"descripcion": "Hot, broken rock split by rivers of magma. The rarest metals are here.",
+		"subsuelo": true,
+		"profundidad": {
+			"min": 3,
+			"max": 5
+		},
+		"clima": {
+			"calor": {
+				"min": 0.5
+			}
+		},
+		"terreno": {
+			"escala": 2,
+			"capas": [
+				{
+					"hasta": 0.34,
+					"id": "hot_rock_floor"
+				},
+				{
+					"hasta": 0.41,
+					"id": "magma"
+				},
+				{
+					"hasta": 0.72,
+					"id": "hot_rock_floor"
+				},
+				{
+					"id": "stone_wall"
+				}
+			]
+		},
+		"recursos": {
+			"hot_rock_floor": [
+				{
+					"chance": 0.02,
+					"feature": "loose_stones"
+				}
+			],
+			"magma": [
+				{
+					"chance": 0.3,
+					"terreno": "hot_rock_floor"
+				}
+			],
+			"stone_wall": [
+				{
+					"chance": 0.03,
+					"terreno": "iron_vein"
+				},
+				{
+					"chance": 0.04,
+					"terreno": "orichalcum_vein",
+					"desde": 4
+				},
+				{
+					"chance": 0.03,
+					"terreno": "adamantine_vein",
+					"desde": 5
+				}
+			]
+		},
+		"encuentros": {
+			"chance": 0.12,
+			"facciones": [
+				"troglodytes"
+			]
+		},
+		"tiempo": {
+			"temperatura": 35
+		},
+		"mapa": {
+			"simbolo": "×",
+			"color": "#ff7a3c"
+		}
+	},
+	{
+		"id": "fungal_caverns",
+		"nombre": "fungal caverns",
+		"descripcion": "Mushrooms as tall as trees over a floor of moss. A few of them glow.",
+		"subsuelo": true,
+		"profundidad": {
+			"min": 2,
+			"max": 4
+		},
+		"terreno": {
+			"escala": 2,
+			"capas": [
+				{
+					"hasta": 0.68,
+					"id": "moss_floor"
+				},
+				{
+					"hasta": 0.82,
+					"id": "dirt_wall"
+				},
+				{
+					"id": "stone_wall"
+				}
+			]
+		},
+		"recursos": {
+			"moss_floor": [
+				{
+					"chance": 0.07,
+					"terreno": "giant_mushroom"
+				},
+				{
+					"chance": 0.012,
+					"terreno": "glowing_mushroom_column"
+				},
+				{
+					"chance": 0.012,
+					"feature": "cave_mushroom_patch"
+				},
+				{
+					"chance": 0.006,
+					"feature": "glowcap_cluster"
+				}
+			],
+			"dirt_wall": [
+				{
+					"chance": 0.005,
+					"terreno": "iron_vein"
+				}
+			],
+			"stone_wall": [
+				{
+					"chance": 0.04,
+					"terreno": "silver_vein"
+				},
+				{
+					"chance": 0.02,
+					"terreno": "mithril_vein",
+					"desde": 3
+				}
+			]
+		},
+		"fauna": {
+			"chance": 0.3,
+			"especies": [
+				{
+					"id": "giant_spider",
+					"peso": 50,
+					"cantidad": {
+						"min": 2,
+						"max": 4
+					}
+				},
+				{
+					"id": "cave_crawler",
+					"peso": 35,
+					"cantidad": {
+						"min": 1,
+						"max": 3
+					}
+				},
+				{
+					"id": "cave_bear",
+					"peso": 15,
+					"cantidad": 1,
+					"niveles": {
+						"min": 5
+					}
+				}
+			]
+		},
+		"encuentros": {
+			"chance": 0.04,
+			"facciones": [
+				"troglodytes"
+			]
+		},
+		"mapa": {
+			"simbolo": "Ψ",
+			"color": "#b48ac8"
+		}
 	}
 ]

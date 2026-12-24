@@ -26,7 +26,7 @@ export const SECADO_JUNTO_AL_FUEGO = 4;
 export const ABRIGO_BAJO_TECHO = 3;
 
 /**
- * El calor que le llega al actor (TEMP-2), en °C: el de la feature con `calor` más cercana a su `radio` o menos (Chebyshev) y con línea de visión,
+ * El calor que le llega al actor (TEMP-2), en °C: el de la feature o el terreno (el magma) con `calor` más cercano a su `radio` o menos (Chebyshev) y con línea de visión,
  * entero en su tile y al lado, y cada vez menos hasta el radio. En una habitación cerrada, si es más, el de todas las de la habitación, sumado
  * y esté donde esté (TCH-6 de `specs/archivo/56-refugio-y-base.md`).
  */
@@ -37,7 +37,7 @@ export function calorCercano(actor: Entidad): number {
 	for (let dx = -RADIO_MAXIMO_DE_CALOR; dx <= RADIO_MAXIMO_DE_CALOR; dx++) {
 		for (let dy = -RADIO_MAXIMO_DE_CALOR; dy <= RADIO_MAXIMO_DE_CALOR; dy++) {
 			const tile = Mapa.obtenerTile(obtenerLocal({ x: centro.x + dx, y: centro.y + dy, z: centro.z }));
-			const calor = tile.feature?.calor;
+			const calor = tile.feature?.calor ?? tile.terreno?.calor;
 			if (!calor) continue;
 			const distancia = Math.max(Math.abs(dx), Math.abs(dy));
 			if (distancia > calor.radio) continue;

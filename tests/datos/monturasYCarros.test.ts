@@ -82,7 +82,7 @@ describe('el contenido (MOND-1 a MOND-4)', () => {
 	test('el carro de madera | es un contenedor de 200 kg que se arrastra, y se construye con troncos y clavos', () => {
 		expect(Definiciones.obtener('wooden_cart')).toMatchObject({ carro: true, contenedor: { capacidad: 200 } });
 		expect(RegistroDeRecetas.obtener('wooden_cart')).toMatchObject({
-			categoria: 'muebles', resultado: { id: 'wooden_cart' }, componentes: [[{ id: 'log', cantidad: 6 }], [{ id: 'nail', cantidad: 20 }]],
+			categoria: 'muebles', resultado: { id: 'wooden_cart' }, componentes: [[{ id: 'log', cantidad: 6 }, { id: 'mushroom_wood', cantidad: 6 }], [{ id: 'nail', cantidad: 20 }]],
 		});
 	});
 

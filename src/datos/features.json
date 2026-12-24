@@ -43,6 +43,36 @@
 		]
 	},
 	{
+		"id": "chasm_descent",
+		"tipo": "FEATURE",
+		"nombreComp": {
+			"nombre": "chasm descent"
+		},
+		"descripcion": "A chasm with a way down along its wall. The air that comes up is older than any kingdom.",
+		"renderComp": {
+			"simbolo": ">",
+			"colorSimbolo": "#e08a5a"
+		},
+		"flags": [
+			"BAJADA"
+		]
+	},
+	{
+		"id": "chasm_ascent",
+		"tipo": "FEATURE",
+		"nombreComp": {
+			"nombre": "chasm ascent"
+		},
+		"descripcion": "A climb up the wall of the chasm, back towards the light.",
+		"renderComp": {
+			"simbolo": "<",
+			"colorSimbolo": "#e08a5a"
+		},
+		"flags": [
+			"SUBIDA"
+		]
+	},
+	{
 		"id": "grave",
 		"tipo": "FEATURE",
 		"nombreComp": {
@@ -374,6 +404,49 @@
 		"rebrota": {
 			"a": "glowcap_cluster",
 			"dias": 14
+		}
+	},
+	{
+		"id": "cave_mushroom_patch",
+		"tipo": "FEATURE",
+		"nombreComp": {
+			"nombre": "cave mushroom patch"
+		},
+		"descripcion": "Plump mushrooms that grow in the dark. These ones are safe to eat.",
+		"renderComp": {
+			"simbolo": "τ",
+			"colorSimbolo": "#d8b890"
+		},
+		"recoleccion": {
+			"accion": "Pick the cave mushrooms",
+			"gerundio": "Picking cave mushrooms",
+			"tiempo": 10,
+			"da": [
+				{
+					"id": "cave_mushroom",
+					"cantidad": {
+						"min": 2,
+						"max": 4
+					}
+				}
+			],
+			"queda": "picked_cave_mushroom_patch"
+		}
+	},
+	{
+		"id": "picked_cave_mushroom_patch",
+		"tipo": "FEATURE",
+		"nombreComp": {
+			"nombre": "picked cave mushroom patch"
+		},
+		"descripcion": "The stumps of some cave mushrooms. They grow back quickly in the damp.",
+		"renderComp": {
+			"simbolo": "τ",
+			"colorSimbolo": "#7a6a55"
+		},
+		"rebrota": {
+			"a": "cave_mushroom_patch",
+			"dias": 7
 		}
 	},
 	{

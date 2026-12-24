@@ -1,4 +1,4 @@
-import { CampoDelClima } from '../../datos/esquemas/biomas';
+import { CampoDelClima, CampoDelClimaDelSubsuelo } from '../../datos/esquemas/biomas';
 import RNG from '../../utils/RNG/RNG';
 import { TAMAÑO_CHUNK } from '../Chunk';
 
@@ -105,6 +105,25 @@ function puntoDeLaRejilla(gx: number, gy: number): Clima {
 		cache.puntos.set(clave, punto);
 	}
 	return punto;
+}
+
+/** El clima de un lugar del subsuelo, en percentiles (SUB-1 de `specs/archivo/63-subsuelo-profundo.md`): sin altitud, y con el calor de la tierra. */
+export type ClimaDelSubsuelo = Record<CampoDelClimaDelSubsuelo, number>;
+
+/** El canal de `RNG.getRuidoSuave` de cada campo: los de la superficie son 1 a 3; hasta el 9, los de la mezcla y el tiempo. */
+const CANALES_DEL_SUBSUELO: Record<CampoDelClimaDelSubsuelo, number> = { humedad: 10, calor: 11 };
+/** El ruido de los dos campos: la forma de la humedad de la superficie, con zonas de unos 8 chunks. */
+export const RUIDO_DEL_SUBSUELO: Readonly<RuidoDelCampo> = { frecuencia: 0.006, octavas: 2, persistencia: 0.35, desvio: 0.1735 };
+/** Cuánto se corre el ruido de un nivel al siguiente (en unidades del ruido): los biomas de cada nivel no son los del de arriba. */
+const CORRIMIENTO_POR_NIVEL = 97;
+
+/** El clima de la posición global (x, y) de ese nivel del subsuelo. Depende solo de la semilla y de la posición. */
+export function climaDelSubsuelo(x: number, y: number, cz: number): ClimaDelSubsuelo {
+	const { frecuencia, octavas, persistencia, desvio } = RUIDO_DEL_SUBSUELO;
+	const campo = (canal: number): number => percentil(
+		RNG.getRuidoSuave(canal, x * frecuencia, (y * frecuencia) + (cz * CORRIMIENTO_POR_NIVEL), { octavas, persistencia }), desvio
+	);
+	return { humedad: campo(CANALES_DEL_SUBSUELO.humedad), calor: campo(CANALES_DEL_SUBSUELO.calor) };
 }
 
 /**

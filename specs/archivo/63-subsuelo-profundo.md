@@ -1,6 +1,6 @@
 # Especificación: el subsuelo profundo
 
-Punto 63 de la hoja de ruta (`hoja-de-ruta.md`). Hoy el subsuelo es un solo tipo de terreno: paredes de tierra y de piedra con recursos (`RECURSOS_DEL_SUBSUELO`), igual en todo el mundo y a cualquier profundidad, y las locaciones que bajan (la cueva, el dungeon, la mina) lo hacen a `cz` 1. No hay razón para bajar más.
+Punto 63 de la hoja de ruta (`../hoja-de-ruta.md`). Hoy el subsuelo es un solo tipo de terreno: paredes de tierra y de piedra con recursos (`RECURSOS_DEL_SUBSUELO`), igual en todo el mundo y a cualquier profundidad, y las locaciones que bajan (la cueva, el dungeon, la mina) lo hacen a `cz` 1. No hay razón para bajar más.
 
 Como los laboratorios de CDDA, el final de la partida está **abajo**:
 
@@ -12,15 +12,15 @@ Como los laboratorios de CDDA, el final de la partida está **abajo**:
 
 Cada nivel de profundidad suma al nivel del mundo (57), así que bajar es lo más peligroso que se puede hacer.
 
-Formato y flujo como en `archivo/mejoras-tecnicas.md`: requisitos con identificador, criterios de aceptación que se convierten en tests antes de implementar, diseño propuesto y fuera de alcance.
+Formato y flujo como en `mejoras-tecnicas.md`: requisitos con identificador, criterios de aceptación que se convierten en tests antes de implementar, diseño propuesto y fuera de alcance.
 
 | # | Especificación | Estado | Depende de |
 |---|---|---|---|
-| 1 | Biomas del subsuelo | Pendiente | — |
-| 2 | Bajar: las escaleras profundas | Pendiente | 1 |
-| 3 | Vetas y recursos | Pendiente | 1 |
-| 4 | Habitantes | Pendiente | 1, 2 |
-| 5 | Interfaz | Pendiente | 1 a 4 |
+| 1 | Biomas del subsuelo | Hecha | — |
+| 2 | Bajar: las escaleras profundas | Hecha | 1 |
+| 3 | Vetas y recursos | Hecha | 1 |
+| 4 | Habitantes | Hecha | 1, 2 |
+| 5 | Interfaz | Hecha | 1 a 4 |
 
 Depende de:
 
@@ -32,7 +32,7 @@ Depende de:
 
 ### Decisiones de diseño (diciembre 2026)
 
-- **Los biomas del subsuelo** son una lista aparte en `biomas.json` (`subsuelo: true`), con el mismo formato de capas, recursos y fauna (`archivo/29-biomas.md`), elegidos por un clima propio de dos campos de ruido (humedad y calor, sin la altitud) y **la profundidad** (`profundidad: { min, max }`). El `cz` 1 sigue como hoy (el bioma `upper_caves`, con las paredes y los recursos de siempre), así que nada de lo construido cambia.
+- **Los biomas del subsuelo** son una lista aparte en `biomas.json` (`subsuelo: true`), con el mismo formato de capas, recursos y fauna (`29-biomas.md`), elegidos por un clima propio de dos campos de ruido (humedad y calor, sin la altitud) y **la profundidad** (`profundidad: { min, max }`). El `cz` 1 sigue como hoy (el bioma `upper_caves`, con las paredes y los recursos de siempre), así que nada de lo construido cambia.
   - **Cavernas de hongos** (`fungal_caverns`, `cz` 2–4):
     - Piso de musgo y columnas de hongos gigantes (`giant_mushroom`, intransitable, que se tala con `TALAR` y da madera de hongo, `mushroom_wood`, que sirve como troncos).
     - El hongo luminoso y hongos comestibles (`cave_mushroom`, que se recolectan y vuelven a dar a los 7 días).

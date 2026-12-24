@@ -2,6 +2,7 @@ import { RolDeGrupo } from '../../datos/esquemas/encuentros';
 import Actor, { OpcionesDeActor } from '../../entidades/Actor';
 import EntidadFactory from '../../entidades/EntidadFactory';
 import { IdEntidad } from '../../types/types';
+import { contenidoNatural } from '../builder/ChunkFactory';
 import Mapa from '../Mapa';
 import { obtenerGlobal, obtenerLocal, PosicionGlobal, PosicionLocal } from '../Posicion';
 import Tile from '../Tile';
@@ -163,7 +164,7 @@ export class Plano {
 					continue;
 				}
 				const tile = this.tile(dx, dy, dz);
-				if (dz > 0 && !tile.terreno.flags.has('INTRANSITABLE')) continue;
+				if (dz > 0 && !this.seTapa(tile)) continue;
 				if (this.terreno(dx, dy, pared, dz)) paredes.push(tile);
 			}
 		}
@@ -175,7 +176,15 @@ export class Plano {
 	 * que ya excavó la fábrica.
 	 */
 	public pared(dx: number, dy: number, pared: IdEntidad, dz: number): void {
-		if (this.tile(dx, dy, dz).terreno.flags.has('INTRANSITABLE')) this.terreno(dx, dy, pared, dz);
+		if (this.seTapa(this.tile(dx, dy, dz))) this.terreno(dx, dy, pared, dz);
+	}
+
+	/**
+	 * Si una pared bajo tierra puede ir en ese tile: es intransitable o, en el subsuelo profundo, donde el bioma ya tiene pisos (SUB-2 de
+	 * `specs/archivo/63-subsuelo-profundo.md`), sigue como lo generó la semilla.
+	 */
+	private seTapa({ terreno, posicion }: Tile): boolean {
+		return terreno.flags.has('INTRANSITABLE') || (posicion.cz > 1 && terreno === contenidoNatural(posicion).terreno);
 	}
 
 	/**

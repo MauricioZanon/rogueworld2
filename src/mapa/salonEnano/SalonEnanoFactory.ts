@@ -2,6 +2,8 @@ import Actor from '../../entidades/Actor';
 import { TABLA_GENERAL } from '../locaciones/botin';
 import { ContextoDeFabrica } from '../locaciones/contexto';
 import { Plano } from '../locaciones/plano';
+import { obtenerGlobal } from '../Posicion';
+import { abrirPaso } from '../subsuelo/entradas';
 import Tile from '../Tile';
 
 /** El vestíbulo, en la ladera y abajo: el rectángulo de sus paredes. */
@@ -22,11 +24,14 @@ const GOLEMS: [number, number][] = [[13, -2], [18, 2], [20, -1], [12, 3]];
 const NIVELES_POR_GOLEM = 3;
 /** El segundo nivel: lo que alcanzaron a cavar antes de irse. */
 const FONDO = { x0: 17, y0: -4, x1: 24, y1: 4 };
+/** El hueco del fondo, al este, que da a las cavernas. */
+const SALIDA: [number, number] = [24, 0];
 
 /**
  * El salón enano (LPD-1 de `specs/archivo/62-locaciones-por-nivel.md`), bajo la montaña: se entra por una puerta de roca viva (con magia o un pico rúnico) o por un respiradero en el que no
  * se cabe con mucha carga. Abajo, el gran salón, que cuidan gólems rúnicos, con la forja que dejaron encendida, y la escalera al
- * segundo subsuelo, donde quedó a medio cavar lo que sigue.
+ * segundo subsuelo, donde quedó a medio cavar lo que sigue: dieron con las cavernas del subsuelo profundo (SUD-2 de
+ * `specs/archivo/63-subsuelo-profundo.md`), y por eso se fueron.
  */
 export default class SalonEnanoFactory {
 
@@ -37,6 +42,8 @@ export default class SalonEnanoFactory {
 	public forja: Tile | null = null;
 	public bajada: Tile | null = null;
 	public subidaDelFondo: Tile | null = null;
+	/** El hueco por el que se sale del fondo al subsuelo profundo. */
+	public salida: Tile | null = null;
 	public cofre: Tile | null = null;
 	public readonly enemigos: Actor[] = [];
 	private readonly plano: Plano;
@@ -93,6 +100,9 @@ export default class SalonEnanoFactory {
 		p.feature(18, 3, 'loose_stones', 2);
 		p.feature(18, -3, 'pile_of_bones', 2);
 		p.items(18, -3, [{ id: 'orichalcum_ingot', cantidad: 1 }, { id: 'pickaxe' }], 2);
+		this.salida = p.piso(...SALIDA, 'stone_floor', 2);
+		const { x, y, z } = obtenerGlobal(this.salida.posicion);
+		abrirPaso({ x: x + 1, y, z }, (lugar) => lugar.x > x + 1);
 	}
 
 }

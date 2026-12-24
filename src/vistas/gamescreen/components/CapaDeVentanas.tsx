@@ -1,6 +1,7 @@
 import React from 'react';
 import { useHistory } from 'react-router-dom';
 import { VentanaAbierta, useStore } from '../../../store/store';
+import Mapa from '../../../mapa/Mapa';
 import DialogoDeConfirmacion from '../../componentes/DialogoDeConfirmacion';
 import MenuContextual from './MenuContextual';
 import VentanaAcciones from './VentanaAcciones';
@@ -26,7 +27,7 @@ import VentanaRecogerParte from './VentanaRecogerParte';
 import VentanaTrabajo from './VentanaTrabajo';
 import { Partida } from '../../../utils/partida/Partida';
 import { MensajeConsola } from '../utils/MensajeConsola';
-import { PREGUNTA_AGUA_SUCIA, atacarConfirmado, beberAguaSucia, entrarAlFuego, preguntaParaEntrar } from '../controllers/accionesDelJugador';
+import { PREGUNTA_AGUA_SUCIA, PREGUNTA_BAJAR_AL_PROFUNDO, atacarConfirmado, beberAguaSucia, entrarAlFuego, intentar, preguntaParaEntrar } from '../controllers/accionesDelJugador';
 import { preguntaComerPodrido, usarItem } from '../controllers/controlInventario';
 
 const PREGUNTA_ABANDONAR = 'Save the game and go back to the menu?';
@@ -101,6 +102,16 @@ export default function CapaDeVentanas(): React.JSX.Element | null {
 					alResponder={ (si) => {
 						useStore.getState().setVentana(null);
 						if (si) entrarAlFuego(ventana.accion, ventana.posicion);
+					} }
+				/>
+			);
+		case 'bajarAlProfundo':
+			return (
+				<DialogoDeConfirmacion
+					pregunta={ PREGUNTA_BAJAR_AL_PROFUNDO }
+					alResponder={ (si) => {
+						useStore.getState().setVentana(null);
+						if (si) intentar(Mapa.obtenerTile(ventana.posicion), 'bajar', { confirmado: true });
 					} }
 				/>
 			);

@@ -1,8 +1,8 @@
-import { CAMPOS_DEL_CLIMA, CampoDelClima, DatosBioma } from '../../datos/esquemas/biomas';
+import { CAMPOS_DEL_CLIMA, CAMPOS_DEL_CLIMA_DEL_SUBSUELO, CampoDelClima, DatosBioma } from '../../datos/esquemas/biomas';
 import RNG from '../../utils/RNG/RNG';
 import { TAMAÑO_CHUNK } from '../Chunk';
 import { ChunkPos, obtenerGlobal, PosicionLocal } from '../Posicion';
-import { Clima, climaEn, PASO_DE_LA_REJILLA } from './clima';
+import { Clima, climaDelSubsuelo, climaEn, PASO_DE_LA_REJILLA } from './clima';
 import { RegistroDeBiomas } from './RegistroDeBiomas';
 
 /**
@@ -54,11 +54,53 @@ const CANAL_DE_DISTANCIA_POR_TILE = 6;
 
 /** Si el clima está en todos los rangos del bioma (`min` incluido, `max` excluido). Sin `clima`, acepta todo. */
 export function aceptaElClima(bioma: DatosBioma, clima: Clima): boolean {
-	return CAMPOS_DEL_CLIMA.every((campo) => {
-		const rango = bioma.clima?.[campo];
-		if (!rango) return true;
-		return (rango.min === undefined || clima[campo] >= rango.min) && (rango.max === undefined || clima[campo] < rango.max);
-	});
+	return CAMPOS_DEL_CLIMA.every((campo) => enElRango(bioma.clima?.[campo], clima[campo]));
+}
+
+function enElRango(rango: { min?: number, max?: number } | undefined, valor: number): boolean {
+	return !rango || ((rango.min === undefined || valor >= rango.min) && (rango.max === undefined || valor < rango.max));
+}
+
+/** Si el bioma del subsuelo está en ese nivel. */
+export function estaEnElNivel({ profundidad }: Pick<DatosBioma, 'profundidad'>, cz: number): boolean {
+	return !!profundidad && cz >= profundidad.min && cz <= profundidad.max;
+}
+
+/**
+ * El bioma de un lugar del subsuelo (SUB-1 de `specs/archivo/63-subsuelo-profundo.md`): el primero de los que están en su nivel que acepta el
+ * clima del subsuelo o, si ninguno lo acepta, el último de ese nivel. Más abajo del último nivel, los del último. Lanza `No hay biomas del subsuelo`
+ * si no hay ninguno.
+ */
+export function biomaDelSubsuelo(posicion: PosicionLocal): DatosBioma {
+	const { x, y, z } = obtenerGlobal(posicion);
+	return biomaDelSubsueloEn(x, y, z);
+}
+
+/** `biomaDelSubsuelo` con la posición global. */
+export function biomaDelSubsueloEn(x: number, y: number, cz: number): DatosBioma {
+	const candidatos = biomasDelNivel(cz);
+	if (candidatos.length === 1) return candidatos[0];
+	const clima = climaDelSubsuelo(x, y, cz);
+	return candidatos.find((bioma) => CAMPOS_DEL_CLIMA_DEL_SUBSUELO.every((campo) => enElRango(bioma.clima?.[campo], clima[campo])))
+		?? candidatos[candidatos.length - 1];
+}
+
+/** Los biomas de cada nivel del subsuelo, cacheados por la versión del registro: se piden en cada tile que se genera. */
+const porNivel: { version: number, biomas: Map<number, readonly DatosBioma[]> } = { version: -1, biomas: new Map() };
+
+function biomasDelNivel(cz: number): readonly DatosBioma[] {
+	if (porNivel.version !== RegistroDeBiomas.version) {
+		porNivel.version = RegistroDeBiomas.version;
+		porNivel.biomas.clear();
+	}
+	let biomas = porNivel.biomas.get(cz);
+	if (!biomas) {
+		const nivel = Math.min(cz, Math.max(...RegistroDeBiomas.delSubsuelo().map(({ profundidad }) => profundidad.max)));
+		biomas = RegistroDeBiomas.delSubsuelo().filter((bioma) => estaEnElNivel(bioma, nivel));
+		if (!biomas.length) throw new Error('No hay biomas del subsuelo cargados');
+		porNivel.biomas.set(cz, biomas);
+	}
+	return biomas;
 }
 
 /**
@@ -141,8 +183,9 @@ function esDelBiomaEnLaRejilla(id: string, gx: number, gy: number): boolean {
 	return resultado;
 }
 
-/** El bioma de la zona del tile: el de su clima y su lugar, sin mezclar. Es el que ve el jugador. */
+/** El bioma de la zona del tile: el de su clima y su lugar, sin mezclar; bajo tierra, `biomaDelSubsuelo`. Es el que ve el jugador. */
 export function biomaDeLaZona(posicion: PosicionLocal): DatosBioma {
+	if (posicion.cz > 0) return biomaDelSubsuelo(posicion);
 	const { x, y } = obtenerGlobal(posicion);
 	return biomaDelClima(climaEn(x, y), { x, y });
 }
@@ -155,9 +198,10 @@ export function biomaDelChunk({ cx, cy, cz }: ChunkPos): DatosBioma {
 
 /**
  * El bioma que elige el terreno del tile: el de su clima movido hasta `MEZCLA` por campo, y con la distancia de `cercaDe`
- * movida hasta `DISTANCIA_SUAVE + DISTANCIA_POR_TILE` tiles.
+ * movida hasta `DISTANCIA_SUAVE + DISTANCIA_POR_TILE` tiles. Bajo tierra es el de la zona: no se mezclan.
  */
 export function biomaDelTile(posicion: PosicionLocal): DatosBioma {
+	if (posicion.cz > 0) return biomaDelSubsuelo(posicion);
 	const { x, y } = obtenerGlobal(posicion);
 	return biomaDelTileEn(x, y);
 }

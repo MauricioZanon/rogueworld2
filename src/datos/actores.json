@@ -1678,6 +1678,22 @@
 		"cadaver": "dead_fish"
 	},
 	{
+		"id": "blind_fish",
+		"copiaDe": "fish",
+		"nombreComp": {
+			"nombre": "blind fish"
+		},
+		"descripcion": "A pale fish with no eyes. It feels you coming through the water.",
+		"renderComp": {
+			"simbolo": "f",
+			"colorSimbolo": "#e8dcd0"
+		},
+		"visionComp": {
+			"rango": 4,
+			"enLaOscuridad": 4
+		}
+	},
+	{
 		"id": "deer",
 		"copiaDe": "animal",
 		"nombreComp": {

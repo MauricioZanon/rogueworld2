@@ -55,7 +55,7 @@ Un actor con `jefe` (`{ nombre, botin: { tabla, cuantos } }`), ver `entidades/je
 | `barrow_lord` | Othric Palehand | la cámara del túmulo real (`barrow_court`) |
 | `old_bog_troll` | Grandmother Mirebone | la guarida del trol (`troll_lair`) |
 | `elder_wyvern` | Veshkara the Pale | el nido de guivernos (`wyvern_flight`) |
-| `spider_queen` | Vexthra | grupo `spider_queens_brood`: sin lugar hasta la spec 63 |
+| `spider_queen` | Vexthra | su guarida, en las cavernas de hongos (`spider_queens_brood`) |
 
 ## Las criaturas
 
@@ -69,7 +69,7 @@ Un actor con `jefe` (`{ nombre, botin: { tabla, cuantos } }`), ver `entidades/je
 | `troglodytes` | `troglodyte` (1 a 8), `troglodyte_shaman` (3 a 8) |
 | `constructs` | `rune_golem` |
 
-Los niveles son los de sus grupos o su fauna: se estiran hasta el 8 donde una facción necesita un grupo en cada nivel. Los trogloditas, los gólems y el `deep_lurker` tienen sus datos y (salvo el último) sus grupos, pero ninguna locación los pone hasta el subsuelo profundo (spec 63).
+Los niveles son los de sus grupos o su fauna: se estiran hasta el 8 donde una facción necesita un grupo en cada nivel. Los trogloditas, los gólems, el `deep_lurker`, el reptador y el pez ciego (`blind_fish`) viven en el subsuelo profundo (ver El subsuelo profundo).
 
 Los números son un punto de partida, medido en la arena; el ajuste fino es de la spec 64 (ver las curvas pendientes en Herramientas de balance).
 

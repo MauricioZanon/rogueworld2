@@ -42,6 +42,9 @@ export function cargarLocaciones(archivos: ArchivoDeDatos[], referencias: Refere
 		(locacion.biomas ?? []).forEach((id, i) => {
 			if (!biomas.has(id)) errores.push(`${ prefijo }: biomas.${ i }: no existe el bioma: ${ id }`);
 		});
+		if (locacion.debajoDe !== undefined && !elementos.some(({ id, subsuelo }) => id === locacion.debajoDe && !subsuelo)) {
+			errores.push(`${ prefijo }: debajoDe: no existe la locación de la superficie: ${ locacion.debajoDe }`);
+		}
 		if (locacion.faccion !== undefined && !facciones.has(locacion.faccion)) errores.push(`${ prefijo }: faccion: no existe la facción: ${ locacion.faccion }`);
 		if (locacion.botin !== undefined && !tablas.has(locacion.botin)) errores.push(`${ prefijo }: botin: no existe la tabla: ${ locacion.botin }`);
 		if (!FABRICAS_CON_VARIANTES.includes(locacion.fabrica)) {

@@ -1,6 +1,7 @@
 import { DatosContenido, DatosHabitantes } from '../../datos/esquemas/locaciones';
 import { IdEntidad } from '../../types/types';
 import RNG from '../../utils/RNG/RNG';
+import { bajarAlProfundo } from '../subsuelo/entradas';
 import Tile from '../Tile';
 import { cortar } from './cambios/cortar';
 import { esparcir } from './cambios/esparcir';
@@ -17,6 +18,12 @@ export function aplicarContenido(estructura: Estructura, { cambios = [], habitan
 	// Lo que tapó la fábrica (el derrumbe de la pata de cabra) queda como estaba: nadie nace encerrado ahí.
 	const accesibles = alcanzablesDesde(estructura);
 	cambios.forEach((cambio) => {
+		if (cambio.tipo === 'bajar') {
+			// Lo más al fondo posible y lejos de la subida, donde se llega (SUD-2 de `specs/archivo/63-subsuelo-profundo.md`).
+			bajarAlProfundo(porCercania(estructura, estructura.fondo).filter((tile) => (
+				accesibles.has(tile) && distanciaALaSubida(estructura, tile) > DISTANCIA_LIBRE
+			)));
+		}
 		if (cambio.tipo === 'inundar') inundar(estructura, cambio);
 		if (cambio.tipo === 'cortar') cortar(estructura, cambio);
 		if (cambio.tipo === 'esparcir') esparcir(estructura, cambio, accesibles);

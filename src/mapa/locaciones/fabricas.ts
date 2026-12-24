@@ -28,6 +28,8 @@ import TorreDelHechiceroFactory from '../torreDelHechicero/TorreDelHechiceroFact
 import SalonEnanoFactory from '../salonEnano/SalonEnanoFactory';
 import NidoDeGuivernosFactory from '../nido/NidoDeGuivernosFactory';
 import CiudadelaFactory from '../ciudadela/CiudadelaFactory';
+import RuinasEnanasFactory from '../ruinasEnanas/RuinasEnanasFactory';
+import NidoDeAranasFactory from '../nidoDeAranas/NidoDeAranasFactory';
 import { conFactor, ContextoDeFabrica, Fabrica } from './contexto';
 import { NombreDeFabrica } from './nombresDeFabricas';
 
@@ -79,6 +81,9 @@ export const FABRICAS: Record<NombreDeFabrica, Fabrica> = {
 	salon_enano: (contexto) => new SalonEnanoFactory(contexto).construir(),
 	nido: (contexto) => new NidoDeGuivernosFactory(contexto).construir(),
 	ciudadela: (contexto) => new CiudadelaFactory(contexto).construir(),
+	// Las del subsuelo profundo (`specs/archivo/63-subsuelo-profundo.md`): su centro ya está bajo tierra.
+	ruinas_enanas: (contexto) => new RuinasEnanasFactory(contexto).construir(),
+	nido_de_aranas: (contexto) => new NidoDeAranasFactory(contexto).construir(),
 };
 
 /** La posición del tile libre más cercano, como copia: las fábricas modifican la posición que reciben. */

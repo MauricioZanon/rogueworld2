@@ -1,4 +1,5 @@
 import { TAMAÑO_CHUNK } from '../../mapa/Chunk';
+import type { RegionPos } from '../../mapa/locaciones/regiones';
 import { ChunkPos, PosicionLocal, toString } from '../../mapa/Posicion';
 import type Tile from '../../mapa/Tile';
 import { Tiempo } from '../../utils/tiempo/Tiempo';
@@ -113,6 +114,11 @@ export class MemoriaDeTiles {
 		return this.chunks.has(toString(chunk));
 	}
 
+	/** Si recuerda ese símbolo en algún tile del chunk. */
+	public recuerdaElSimbolo(chunk: ChunkPos, simbolo: string): boolean {
+		return !!this.chunks.get(toString(chunk))?.simbolos.includes(simbolo);
+	}
+
 	/** Los chunks de los que recuerda algo: su posición, cuántos tiles y cuándo vio algo de él por última vez. */
 	public chunksRecordados(): { posicion: ChunkPos, cantidad: number, visto: number }[] {
 		return [...this.chunks.values()].map(({ posicion, cantidad, visto }) => ({ posicion: { ...posicion }, cantidad, visto }));
@@ -150,8 +156,11 @@ export class MemoriaDeTiles {
 
 }
 
-/** Un chunk resumido (PLE-2): se sabe que está explorado y cuántos tiles recordaba, pero no qué había en cada uno. */
-export type ChunkResumido = ChunkPos & { tiles: number };
+/** Las escaleras que alguien encontró en un chunk (SUU-2 de `specs/archivo/63-subsuelo-profundo.md`): sin el campo, no vio ninguna. */
+export type EscalerasVistas = { bajada?: true, subida?: true };
+
+/** Un chunk resumido (PLE-2): se sabe que está explorado, cuántos tiles recordaba y si había visto una escalera, pero no qué había en cada uno. */
+export type ChunkResumido = ChunkPos & EscalerasVistas & { tiles: number };
 
 /**
  * Lo que queda de la memoria resumida (PLE-2, PLE-3): los chunks explorados de los que ya no recuerda cada tile, por
@@ -159,7 +168,7 @@ export type ChunkResumido = ChunkPos & { tiles: number };
  */
 export type ResumenDeMemoria = {
 	chunks: Map<string, ChunkResumido>,
-	visitadas: Map<string, { rx: number, ry: number }>,
+	visitadas: Map<string, RegionPos>,
 };
 
 export function resumenVacio(): ResumenDeMemoria {

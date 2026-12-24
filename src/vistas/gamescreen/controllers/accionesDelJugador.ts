@@ -9,6 +9,7 @@ import { caidosEn } from '../../../mapa/caidos';
 import { motivoParaNoIncendiar } from '../../../entidades/acciones/Incendiar';
 import { Fuego } from '../../../entidades/fuego/Fuego';
 import { luzParaAlternar } from '../../../entidades/luces';
+import { estuvoEnLoProfundo } from '../../../entidades/mapaDelMundo/conocimiento';
 import { recursoDe } from '../../../entidades/recoleccion';
 import { seConstruye } from '../../../entidades/crafteo/crafteo';
 import { contenedorDe } from '../../../entidades/contenedores';
@@ -42,6 +43,9 @@ import type { ObjetivoDeEspera } from '../../../entidades/actividades/esperar';
  * `EventManager.accionDelJugador`, que las ignora si no es su turno; si una no se puede, la consola dice por qué.
  */
 
+/** La confirmación de la primera vez que se baja al segundo subsuelo (SUD-3 de `specs/archivo/63-subsuelo-profundo.md`). */
+export const PREGUNTA_BAJAR_AL_PROFUNDO = 'The darkness below is deeper than any you have known. Go down?';
+
 /** El motivo de todo lo que no se puede hacer con la partida terminada (el menú contextual, los botones). */
 export const PARTIDA_TERMINADA = 'The game is over.';
 
@@ -65,6 +69,11 @@ export function intentar(tile: Tile, id: IdAccion, { confirmado = false }: { con
 	// Beber agua que puede enfermar pide confirmación siempre (AGRU-3 de `specs/archivo/55-agricultura-y-conservacion.md`).
 	if (id === 'beber' && !confirmado && aguaDe(tile)?.suciedad > 0) {
 		useStore.getState().setVentana({ tipo: 'beberAguaSucia', posicion: { ...tile.posicion } });
+		return;
+	}
+	// La primera vez que baja al subsuelo profundo, lo confirma (SUD-3 de `specs/archivo/63-subsuelo-profundo.md`).
+	if (id === 'bajar' && !confirmado && tile.posicion.cz > 0 && !estuvoEnLoProfundo(useStore.getState().player)) {
+		useStore.getState().setVentana({ tipo: 'bajarAlProfundo', posicion: { ...tile.posicion } });
 		return;
 	}
 	// Hablar abre la conversación (ALDI-1): no es un turno.

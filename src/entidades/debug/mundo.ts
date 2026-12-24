@@ -1,7 +1,7 @@
 import { TAMAÑO_CHUNK } from '../../mapa/Chunk';
 import { biomaDelTile } from '../../mapa/biomas/biomas';
 import { Locacion, construirRegion, locacionDeLaRegion, locacionEn } from '../../mapa/locaciones/locaciones';
-import { regionDe } from '../../mapa/locaciones/regiones';
+import { copiaDeRegion, regionDe } from '../../mapa/locaciones/regiones';
 import Mapa from '../../mapa/Mapa';
 import { TIPOS_DE_TIEMPO, temperaturaDelAire, tiempoDelCieloEn } from '../../mapa/meteorologia/meteorologia';
 import { ChunkPos, PosicionLocal, obtenerGlobal } from '../../mapa/Posicion';
@@ -70,13 +70,14 @@ export function cambiarDeNivel(actor: Entidad, cambio: -1 | 1): Tile | null {
 /** Una locación cercana, con a cuántos chunks está del actor. */
 export type LocacionCercana = { locacion: Locacion; distancia: number };
 
-/** Las locaciones de las regiones a `RADIO_DE_DEBUG` o menos del actor, de la más cercana a la más lejana (DBGM-2). */
+/** Las locaciones de las regiones a `RADIO_DE_DEBUG` o menos del actor, de la más cercana a la más lejana (DBGM-2): en el subsuelo profundo, las de su nivel. */
 export function locacionesCercanas(actor: Entidad): LocacionCercana[] {
 	const region = regionDe(actor.posicion);
+	const nivel = actor.posicion.cz > 1 ? actor.posicion.cz : 0;
 	const cercanas: LocacionCercana[] = [];
 	for (let rx = region.rx - RADIO_DE_DEBUG; rx <= region.rx + RADIO_DE_DEBUG; rx++) {
 		for (let ry = region.ry - RADIO_DE_DEBUG; ry <= region.ry + RADIO_DE_DEBUG; ry++) {
-			const locacion = locacionDeLaRegion({ rx, ry });
+			const locacion = locacionDeLaRegion(copiaDeRegion({ rx, ry, cz: nivel }));
 			if (!locacion) continue;
 			const distancia = Math.max(Math.abs(locacion.centro.cx - actor.posicion.cx), Math.abs(locacion.centro.cy - actor.posicion.cy));
 			cercanas.push({ locacion, distancia });
