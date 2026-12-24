@@ -8,5 +8,5 @@ module.exports = {
 	clearMocks: true,
 	// Las curvas de balance y los presupuestos de una partida larga van en su propio proyecto (`jest.balance.config.js`,
 	// `npm run test:balance`): tardan más.
-	testPathIgnorePatterns: ['/node_modules/', '/tests/balance/curvas\\.test\\.ts$', '/tests/rendimiento/'],
+	testPathIgnorePatterns: ['/node_modules/', '/tests/balance/(curvas\\w*|equipo)\\.test\\.ts$', '/tests/rendimiento/'],
 };
