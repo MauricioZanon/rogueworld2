@@ -49,6 +49,6 @@ Cada especie de la `fauna` de un bioma puede tener `niveles` y `distanciaMinima`
 
 ## Interfaz
 
-El sidebar dice `Danger: low` debajo del bioma (`zonaJugador.peligro`, `describirZona.ts`: `textoDelPeligro`), el cursor del mapa del mundo, el peligro del chunk (también sin explorar) y los rumores, el de la locación si tiene enemigos (`..., and that it's dangerous.`). El reporte de balance lista los enemigos de cada nivel desde estos datos (`enemigosDelNivel`, ver Herramientas de balance).
+El sidebar dice `Danger: low` debajo del bioma (`zonaJugador.peligro`, `describirZona.ts`: `textoDelPeligro`), el cursor del mapa del mundo, el peligro del chunk (también sin explorar) y los rumores, el de la locación si tiene enemigos (`..., and that it's dangerous.`). Las locaciones de cada nivel están en Locaciones. El reporte de balance lista los enemigos de cada nivel desde estos datos (`enemigosDelNivel`, ver Herramientas de balance).
 
 `textoDelPeligro` da el peligro de la fecha en que se pobló el chunk (bajo tierra, el de la superficie que tiene encima) o, sin explorar, el de ahora; su `title` (`TITULO_DEL_PELIGRO`), en el sidebar y en el mapa, dice que lo que no se exploró se vuelve más peligroso con el tiempo. Arriba de la pantalla del personaje, `lineasDeSupervivencia` (`describirPersonaje.ts`): `Day 34 of your survival` y `Unexplored lands grow more dangerous with time: +1 danger.`

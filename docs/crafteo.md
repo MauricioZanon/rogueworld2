@@ -9,3 +9,5 @@
 Craftear gasta las herramientas que se usan y, si están gastadas, tarda más. La pestaña `Repair` repara con los mismos requisitos, escalados: ver Desgaste y reparación.
 
 Las categorías `metales` (`Metalwork`: los lingotes) y `armeria` (`Arms & armor`: lo que se forja) son las de la herrería.
+
+**Talleres y recetas sobre algo** (`specs/archivo/62-locaciones-por-nivel.md`): `cerca` acepta también las features con `taller.como` igual a la que pide (`sirveDe`), y `duracionDeCrafteo` divide por el `ritmo` de la mejor (ver Materiales y equipo). Una receta con `sobre` (el id de una feature, validado al cargar) se construye en el tile de esa feature, que reemplaza, y en ningún otro: `You need to stand next to an unfinished forge.`

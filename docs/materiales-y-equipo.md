@@ -22,6 +22,8 @@ No son un dato: es cómo se reparte el contenido (los tests los tienen en `tests
 - **Talleres** (features que se construyen y se desarman): la carbonera (`charcoal_kiln`: 4 troncos dan 4 de carbón en 8 h), la forja, el telar (`loom`: la tela, `bolt_of_cloth`) y el curtidero (`tanning_rack`: el cuero curtido, con corteza de sauce o sal, en un día). Las recetas los piden con `cerca`. Las actividades largas se retoman, como cualquier otra.
 - **Sin skill**: la carbonera, el curtidero, el carbón, el cuero curtido, las tablas (`planks`) y la aguja de hueso son recetas iniciales del jugador, porque no hay práctica que las enseñe.
 
+**Los talleres mejores** (`specs/archivo/62-locaciones-por-nivel.md`): una feature con `taller` (`{ como, ritmo? }`) cuenta como otra para las recetas que la piden `cerca` (`sirveDe`) y divide su tiempo por `ritmo` (`ritmoDelTaller`). Son la muela del molino (`millstone`, un molinillo × 4) y la forja enana (`dwarven_forge`, una forja × 1,5). La forja a medio hacer de una aldea saqueada (`unfinished_forge`) se termina con cuatro lingotes: la receta `finish_forge`, que se hace `sobre` ella (ver Recetas y crafteo).
+
 ## Cualidades
 
 `CARNEAR` (carnear un cadáver), `COSER` (las recetas de sastrería) y `ASERRAR` (las tablas, el cofre, el telar). Un nivel por encima del pedido hace el trabajo un 25 % más rápido (`RITMO_POR_NIVEL_DE_CUALIDAD`): `tiempoConElItem` en `entidades/herramientas.ts` divide por `1 + 0,25 × niveles de más`, para recolectar, desarmar y craftear. Si una receta usa varias herramientas, manda la más lenta (`duracionDeCrafteo`), y cada cualidad usa la herramienta con la que se tarda menos (`herramientasQueUsa`), que es la que se gasta. El hacha corta pero no carnea.
@@ -45,7 +47,7 @@ Las de siempre, con `cubre` y `estorbo` (ver Equipo, Partes del cuerpo y Stamina
 
 ## Dónde se consigue
 
-El herrero de la aldea vende el equipo y las herramientas de los escalones I y II y enseña sus recetas; el mercader, los minerales comunes y los manuales básicos. Lo de los escalones III y IV no se vende en la aldea. Lo demás sale del botín, por nivel.
+El herrero de la aldea vende el equipo y las herramientas de los escalones I y II y enseña sus recetas; el mercader, los minerales comunes y los manuales básicos. Lo del escalón III lo vende y lo enseña el maestro herrero de un pueblo, que tiene además una biblioteca con los manuales hasta 5 y los libros de recetas (ver Aldeas); lo del IV no se vende. Lo demás sale del botín, por nivel.
 
 ## Interfaz
 

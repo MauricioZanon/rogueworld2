@@ -4,7 +4,9 @@ import type Item from '../Item';
 import type { Encargo, EncargoActivo } from '../encargos/tipos';
 import type { ComoLanzar } from '../magia/hechizos';
 import Abrir from './Abrir';
+import { abrirSello } from './AbrirSello';
 import Accionar from './Accionar';
+import { alquilarCama } from './AlquilarCama';
 import Apagar from './Apagar';
 import Arrojar from './Arrojar';
 import Ascender from './Ascender';
@@ -48,7 +50,9 @@ export default {
 	aceptarEncargo: (actor: Entidad, aldeano: Entidad, encargo: Encargo): boolean => aceptarEncargo(actor, aldeano, encargo),
 	abrir: Abrir,
 	abrirConLlave: (actor: Entidad, tile: Tile): boolean => abrirConLlave(actor, tile),
+	abrirSello: (actor: Entidad, guardian: Entidad): boolean => abrirSello(actor, guardian),
 	accionar: (actor: Entidad, tile: Tile): boolean => Accionar(actor, tile),
+	alquilarCama: (actor: Entidad, posadero: Entidad): boolean => alquilarCama(actor, posadero),
 	apagar: Apagar,
 	aprenderReceta: (alumno: Entidad, maestro: Entidad, receta: string): boolean => aprenderReceta(alumno, maestro, receta),
 	aprenderHechizo: (alumno: Entidad, maestro: Entidad, hechizo: string): boolean => aprenderHechizo(alumno, maestro, hechizo),

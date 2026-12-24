@@ -1730,5 +1730,99 @@
 				}
 			]
 		}
+	},
+	{
+		"id": "millstone",
+		"tipo": "FEATURE",
+		"nombreComp": {
+			"nombre": "millstone"
+		},
+		"descripcion": "The great stone of a mill. It grinds in minutes what takes an hour by hand.",
+		"renderComp": {
+			"simbolo": "Φ",
+			"colorSimbolo": "#e8e0cc"
+		},
+		"taller": {
+			"como": "quern",
+			"ritmo": 4
+		}
+	},
+	{
+		"id": "unfinished_forge",
+		"tipo": "FEATURE",
+		"nombreComp": {
+			"nombre": "unfinished forge"
+		},
+		"descripcion": "A forge without its grate and bellows. Someone was about to finish it.",
+		"renderComp": {
+			"simbolo": "∩",
+			"colorSimbolo": "#8a5a4a"
+		}
+	},
+	{
+		"id": "dwarven_forge",
+		"tipo": "FEATURE",
+		"nombreComp": {
+			"nombre": "dwarven forge"
+		},
+		"descripcion": "A forge the dwarves lit in the deep fire. Its heat has never died down.",
+		"renderComp": {
+			"simbolo": "∩",
+			"colorSimbolo": "#ffd24a"
+		},
+		"luzComp": {
+			"radio": 5
+		},
+		"taller": {
+			"como": "forge",
+			"ritmo": 1.5
+		},
+		"calor": {
+			"grados": 14,
+			"radio": 3
+		}
+	},
+	{
+		"id": "inn_bed",
+		"tipo": "FEATURE",
+		"nombreComp": {
+			"nombre": "inn bed"
+		},
+		"descripcion": "A real mattress and clean blankets, for those who pay the innkeeper.",
+		"renderComp": {
+			"simbolo": "=",
+			"colorSimbolo": "#f0c8a0"
+		},
+		"cama": {
+			"descanso": 1.8,
+			"pide": "lodged"
+		}
+	},
+	{
+		"id": "bookshelf",
+		"tipo": "FEATURE",
+		"nombreComp": {
+			"nombre": "bookshelf"
+		},
+		"descripcion": "Shelves packed with old volumes. The librarian keeps an eye on them.",
+		"renderComp": {
+			"simbolo": "∏",
+			"colorSimbolo": "#b5794a"
+		}
+	},
+	{
+		"id": "wyvern_nest",
+		"tipo": "FEATURE",
+		"nombreComp": {
+			"nombre": "wyvern nest"
+		},
+		"descripcion": "A ring of branches and bones, with what is left of those who climbed here before.",
+		"renderComp": {
+			"simbolo": "ω",
+			"colorSimbolo": "#c8b27a"
+		},
+		"contenedor": {
+			"capacidad": 80
+		}
 	}
 ]

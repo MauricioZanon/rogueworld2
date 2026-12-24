@@ -749,5 +749,11 @@
 			}
 		],
 		"calmante": 15
+	},
+	{
+		"id": "lodged",
+		"nombre": "lodged",
+		"descripcion": "You paid for a bed at the inn.",
+		"duracion": 64800
 	}
 ]

@@ -21,3 +21,5 @@
 **Interfaz**: `moverse` dice por qué no se abre una puerta con llave o trabada, `describirTile` de qué lado está la tranca y `utils/mensajesDeBarreras.ts` avisa en la consola (`You unlock the door with the mausoleum key.`, `The zombie breaks down the door!`, `You hear a loud crash.`). Los cofres también tienen cerradura (ver Contenedores): `cerraduraDe(tile)` (`puertas.ts`) da la de la feature o la del terreno, con su `parte`, y abrir con llave, forzar y sus eventos (`parte`) la usan.
 
 Forzar con la pata de cabra y romper con algo para talar gastan la herramienta: ver Desgaste y reparación.
+
+**Los portones de un pueblo** (`specs/archivo/62-locaciones-por-nivel.md`): `barred_gate_north` y `barred_gate_south` son puertas trabadas, con la tranca del lado que dice su nombre, que se abren en `open_gate_*`; al cerrar uno abierto queda trabado. Los atiende el portero: ver Aldeas.

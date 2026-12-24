@@ -1,12 +1,14 @@
 import Acciones from '../../src/entidades/acciones/Acciones';
 import Actor from '../../src/entidades/Actor';
 import Entidad from '../../src/entidades/Entidad';
+import EntidadFactory from '../../src/entidades/EntidadFactory';
 import { serializar } from '../../src/entidades/serializacion';
 import { Stats } from '../../src/entidades/stats/stats';
 import { ESTE, NORTE, OESTE, SUR } from '../../src/mapa/Direcciones';
 import { biomaDelChunk } from '../../src/mapa/biomas/biomas';
 import { RegistroDeBiomas } from '../../src/mapa/biomas/RegistroDeBiomas';
-import { grupoDelChunk } from '../../src/mapa/fauna/Fauna';
+import { TAMAÑO_CHUNK } from '../../src/mapa/Chunk';
+import { grupoDelChunk, poblar } from '../../src/mapa/fauna/Fauna';
 import Mapa from '../../src/mapa/Mapa';
 import { ChunkPos, PosicionLocal } from '../../src/mapa/Posicion';
 import { CHUNKS_POR_NIVEL, nivelDelMundo } from '../../src/mapa/nivelDelMundo';
@@ -211,7 +213,8 @@ describe('poblar el mundo (FAUM-2, FAUM-3)', () => {
 
 	test('una partida nueva | hay animales en la superficie, ninguno en el chunk del jugador ni depredadores; están en la cola y en su tile', () => {
 		const jugador = partidaNueva();
-		const fauna = animales();
+		// Los lobos de una cabaña del cazador son de su locación (LPA-1 de `specs/archivo/62-locaciones-por-nivel.md`).
+		const fauna = animales().filter((animal) => !animal.locacion);
 
 		expect(fauna.length).toBeGreaterThan(0);
 		fauna.forEach((animal) => {
@@ -243,6 +246,25 @@ describe('poblar el mundo (FAUM-2, FAUM-3)', () => {
 		llevarA(jugador, inicio);
 
 		animales().forEach((animal) => expect(conocidos.has(animal)).toBe(true));
+	});
+
+	test('un chunk lleno de edificios | los animales aparecen afuera, no bajo el techo', () => {
+		RNG.setSemilla('techo');
+		Mapa.reiniciar();
+		EventManager.reiniciar();
+		const poblado = Array.from({ length: 60 }, (_, i) => ({ cx: 40 + i, cy: 40, cz: 0 })).filter((chunk) => grupoDelChunk(chunk));
+		poblado.forEach((chunk) => {
+			for (let tx = 0; tx < TAMAÑO_CHUNK - 4; tx++) {
+				for (let ty = 0; ty < TAMAÑO_CHUNK; ty++) {
+					Mapa.obtenerTile({ ...chunk, tx, ty }).terreno = EntidadFactory.obtenerDefinicion('wooden_floor');
+				}
+			}
+		});
+
+		poblar(poblado);
+
+		expect(animales().length).toBeGreaterThan(0);
+		expect(animales().filter(({ posicion }) => Mapa.obtenerTile(posicion).terreno.id === 'wooden_floor')).toEqual([]);
 	});
 
 	test('bajar a la cueva | no puebla el subsuelo', () => {

@@ -60,6 +60,9 @@ describe('el mapa de las locaciones (MAPD-2, MAPD-3)', () => {
 			sunken_ruins: 'S', cursed_mire: 'X',
 			// MAGL-1 de `specs/archivo/38-contenido-magico.md`.
 			arcane_vault: 'A',
+			// Las que llenan los niveles (spec `specs/archivo/62-locaciones-por-nivel.md`).
+			hunters_cabin: 'L', abandoned_mill: 'W', waystation: 'P', deserter_fort: 'K', ravaged_village: 'r', troll_den: 't', town: 'U',
+			goblin_stronghold: 'g', royal_barrow: 'b', sorcerer_tower: 'Z', dwarven_hall: 'd', wyvern_roost: 'Y', ruined_citadel: 'q',
 		});
 	});
 

@@ -5,6 +5,7 @@ import { RegistroDeEncuentros } from '../../src/mapa/locaciones/RegistroDeEncuen
 import { IdEntidad } from '../../src/types/types';
 import { crearArena, Pelea, ResumenDeSimulacion } from './arena';
 import { Politica } from './BotAI';
+import { IdEscenario } from './escenarios';
 
 /**
  * Las curvas objetivo (HBC de `specs/archivo/48-herramientas-de-balance.md`): qué tan difícil tiene que ser cada pelea para el jugador con
@@ -45,8 +46,8 @@ function pelea(id: string): boolean {
 	return Definiciones.obtener(id).aiComp.distanciaDeHuida === undefined;
 }
 
-/** El jefe de cada nivel (CRE-3 de `specs/archivo/61-criaturas.md`): los que faltan no tienen uno todavía. */
-export const JEFES_POR_NIVEL: Readonly<Record<number, IdEntidad>> = { 4: 'bandit_captain', 5: 'goblin_warchief', 6: 'barrow_lord' };
+/** El jefe de cada nivel (CRE-3 de `specs/archivo/61-criaturas.md` y LPD-2 de `specs/archivo/62-locaciones-por-nivel.md`): los que faltan no tienen uno todavía. */
+export const JEFES_POR_NIVEL: Readonly<Record<number, IdEntidad>> = { 4: 'bandit_captain', 5: 'goblin_warchief', 6: 'barrow_lord', 8: 'elder_wyvern' };
 
 export function jefeDeNivel(nivel: number): IdEntidad | null {
 	return JEFES_POR_NIVEL[nivel] ?? null;
@@ -143,7 +144,7 @@ export const EL_JEFE: Curva = {
 		temerario: [{ medicion: 'victorias', max: 0.1 }],
 		prudente: [{ medicion: 'victorias', min: 0.4 }],
 	},
-	falta: 'el jefe del nivel (62, 63)',
+	falta: 'el jefe del nivel (63)',
 };
 
 export const CURVAS: readonly Curva[] = [UN_ENEMIGO_TIPICO, DOS_A_LA_VEZ, TRES_A_LA_VEZ, DOS_NIVELES_MAS, EL_JEFE];
@@ -158,6 +159,24 @@ export function peleaDeLaCurva(curva: Curva, nivel: number, politica: Politica):
 		enemigos,
 		salidas: curva.conSalida ? [{ x: -1, y: 7 }] : [],
 	});
+}
+
+/** Una curva de un escenario: el lugar de un jefe con todos los suyos, para el perfil de su primer nivel. */
+export type CurvaDeEscenario = { escenario: IdEscenario, nivel: number, criterios: Curva['criterios'] };
+
+/** Las peleas de cada una en los tests: menos que en las demás, porque son más largas. */
+export const PELEAS_DE_LOS_ESCENARIOS = 30;
+
+/** LPI-2 de `specs/archivo/62-locaciones-por-nivel.md`: se les pide lo mismo que contra el jefe solo. Entrar corriendo es morir. */
+export const CURVAS_DE_ESCENARIOS: readonly CurvaDeEscenario[] = [
+	{ escenario: 'fortin', nivel: 3, criterios: EL_JEFE.criterios },
+	{ escenario: 'fortaleza', nivel: 5, criterios: EL_JEFE.criterios },
+	{ escenario: 'tumulo', nivel: 6, criterios: EL_JEFE.criterios },
+];
+
+/** La clave de una curva de escenario con un bot: `escenario fortin temerario`. */
+export function claveDeEscenario({ escenario }: CurvaDeEscenario, politica: Politica): string {
+	return `escenario ${ escenario } ${ politica }`;
 }
 
 export function medir(medicion: Medicion, resumen: ResumenDeSimulacion): number {
@@ -250,4 +269,10 @@ export const CURVAS_PENDIENTES: Readonly<Record<string, string>> = {
 	'8 dos temerario': 'wins 4 % against two wyverns (64)',
 	'8 dos prudente': 'wins 1 % against two wyverns (64)',
 	'8 tres prudente': 'wins 0 % against three wyverns (64)',
+	'8 jefe temerario': 'wins 35 % against the elder wyvern alone, without the other two (64)',
+	'8 jefe prudente': 'wins 30 % against the elder wyvern (64)',
+	// Los jefes en su locación, con todos los suyos (`specs/archivo/62-locaciones-por-nivel.md`).
+	'escenario fortin prudente': 'wins 0 % against the captain and his garrison, all at once (64)',
+	'escenario fortaleza prudente': 'wins 0 % against the warchief and his guard (64)',
+	'escenario tumulo prudente': 'wins 0 % against the barrow lord and his court (64)',
 };

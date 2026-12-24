@@ -5,6 +5,7 @@ import { Tiempo } from '../../utils/tiempo/Tiempo';
 import { biomaDelClima } from '../biomas/biomas';
 import { climaEn, percentil } from '../biomas/clima';
 import { RegistroDeBiomas } from '../biomas/RegistroDeBiomas';
+import { tileCargado } from '../chunksCargados';
 import { bajoTecho } from '../habitaciones';
 import { obtenerGlobal, PosicionLocal } from '../Posicion';
 
@@ -124,7 +125,7 @@ export function tiempoEn(posicion: PosicionLocal, transcurrido = Tiempo.obtenerT
 
 /**
  * El tiempo que hace en el lugar (TIEM-2), aunque haya un techo, o `null` bajo tierra. El cielo es el mismo en toda la superficie: caminar no
- * cambia el tiempo, salvo que llueva y se llegue a un lugar bajo cero, donde nieva. Depende solo de la semilla, de la
+ * cambia el tiempo, salvo que llueva y se llegue a un lugar bajo cero, donde nieva, o que nieve y se llegue a una cumbre (`expuesto`), donde hay ventisca. Depende solo de la semilla, de la
  * posición y del reloj: no consume el `RNG`. El de los tests (`usarTiempo`) y el forzado por el debug lo reemplazan.
  */
 export function tiempoDelCieloEn(posicion: PosicionLocal, transcurrido = Tiempo.obtenerTranscurrido()): IdTiempo | null {
@@ -138,9 +139,20 @@ export function tiempoDelCieloEn(posicion: PosicionLocal, transcurrido = Tiempo.
 		cache.cielo = calcularCielo(minuto * MS_POR_MINUTO);
 		cache.nieva.clear();
 	}
-	if (cache.cielo === 'precipitacion') return nievaEn(posicion, minuto) ? 'nieve' : 'lluvia';
+	if (cache.cielo === 'precipitacion') {
+		if (!nievaEn(posicion, minuto)) return 'lluvia';
+		return aMercedDelViento(posicion) ? 'ventisca' : 'nieve';
+	}
 	if (cache.cielo === 'precipitacionFuerte') return nievaEn(posicion, minuto) ? 'ventisca' : 'tormenta';
 	return cache.cielo;
+}
+
+/**
+ * Si el terreno está a merced del viento (`expuesto`: la cumbre de los guivernos, LPD-2 de `specs/archivo/62-locaciones-por-nivel.md`): ahí toda nevada es una ventisca. Sin cargar
+ * el chunk: si no está cargado, no.
+ */
+function aMercedDelViento(posicion: PosicionLocal): boolean {
+	return !!tileCargado(posicion)?.terreno?.expuesto;
 }
 
 /** Si lo que cae en el tile en ese minuto es nieve: la temperatura de su bioma es `TEMPERATURA_DE_NIEVE` o menos. */

@@ -32,7 +32,20 @@
 					"circulo",
 					"sumergidas",
 					"pantano",
-					"boveda"
+					"boveda",
+					"cabana",
+					"molino",
+					"puesto",
+					"fortin",
+					"saqueada",
+					"guarida_del_trol",
+					"pueblo",
+					"fortaleza",
+					"tumulo",
+					"torre_del_hechicero",
+					"salon_enano",
+					"nido",
+					"ciudadela"
 				]
 			},
 			"peso": {
@@ -66,6 +79,29 @@
 						"maximum": 9007199254740991
 					}
 				},
+				"additionalProperties": false
+			},
+			"cadaRegiones": {
+				"type": "integer",
+				"minimum": 2,
+				"maximum": 9007199254740991
+			},
+			"rumor": {
+				"type": "object",
+				"properties": {
+					"dicho": {
+						"type": "string",
+						"pattern": "\\S"
+					},
+					"pista": {
+						"type": "string",
+						"pattern": "^[A-Z].*[.!]$"
+					}
+				},
+				"required": [
+					"dicho",
+					"pista"
+				],
 				"additionalProperties": false
 			},
 			"faccion": {

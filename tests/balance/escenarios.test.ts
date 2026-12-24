@@ -36,11 +36,12 @@ describe('el campamento (HBE-1, HBE-2)', () => {
 
 });
 
-describe('los escenarios de los jefes (CRE-3 de `specs/archivo/61-criaturas.md`)', () => {
+describe('los escenarios de los jefes (CRE-3 de `specs/archivo/61-criaturas.md` y LPI-2 de `specs/archivo/62-locaciones-por-nivel.md`)', () => {
 
 	test.each([
 		['capitan', 4, 'bandit_captain', 'bandit_veteran'],
-		['caudillo', 5, 'goblin_warchief', 'hobgoblin'],
+		['fortin', 3, 'bandit_captain', 'bandit_veteran'],
+		['fortaleza', 5, 'goblin_warchief', 'hobgoblin'],
 		['tumulo', 6, 'barrow_lord', 'skeleton_warrior'],
 	] as const)('%s de nivel %i | tiene un jefe, el %s, con los suyos', (id, nivel, jefe, guardia) => {
 		RNG.setSemilla(id);
@@ -54,13 +55,13 @@ describe('los escenarios de los jefes (CRE-3 de `specs/archivo/61-criaturas.md`)
 		expect(armado.dentro(armado.jugador)).toBe(true);
 	});
 
-	test.each(['capitan', 'caudillo', 'tumulo'] as const)('%s con el perfil de nivel 1 | se arma con el primer nivel del jefe', (id) => {
+	test.each(['capitan', 'fortin', 'fortaleza', 'tumulo'] as const)('%s con el perfil de nivel 1 | se arma con el primer nivel del jefe', (id) => {
 		RNG.setSemilla(id);
 
 		expect(escenario(id, 1).enemigos.filter(esJefe)).toHaveLength(1);
 	});
 
-	test.each([['caudillo', 5], ['tumulo', 6]] as const)('el temerario en el %s | termina antes del límite', (id, nivel) => {
+	test.each([['fortin', 3], ['fortaleza', 5], ['tumulo', 6]] as const)('el temerario, %s | termina antes del límite', (id, nivel) => {
 		RNG.setSemilla(id);
 
 		expect(pelear(escenario(id, nivel)).turnos).toBeLessThan(MAX_TURNOS_DE_ESCENARIO);

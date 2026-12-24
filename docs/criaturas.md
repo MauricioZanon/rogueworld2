@@ -50,9 +50,11 @@ Un actor con `jefe` (`{ nombre, botin: { tabla, cuantos } }`), ver `entidades/je
 
 | Jefe | Nombre | Dónde |
 |---|---|---|
-| `bandit_captain` | Rusk Halloway | los campamentos de bandidos desde el nivel 4 |
-| `goblin_warchief` | Skarra Bonegrinder | grupo `warchiefs_guard`: sin lugar hasta la spec 62 |
-| `barrow_lord` | Othric Palehand | grupo `barrow_court`: sin lugar hasta la spec 62 |
+| `bandit_captain` | Rusk Halloway | los campamentos de bandidos desde el nivel 4 y el cuartel del fortín (`deserter_garrison`) |
+| `goblin_warchief` | Skarra Bonegrinder | el fondo de la fortaleza goblin (`warchiefs_guard`) |
+| `barrow_lord` | Othric Palehand | la cámara del túmulo real (`barrow_court`) |
+| `old_bog_troll` | Grandmother Mirebone | la guarida del trol (`troll_lair`) |
+| `elder_wyvern` | Veshkara the Pale | el nido de guivernos (`wyvern_flight`) |
 | `spider_queen` | Vexthra | grupo `spider_queens_brood`: sin lugar hasta la spec 63 |
 
 ## Las criaturas

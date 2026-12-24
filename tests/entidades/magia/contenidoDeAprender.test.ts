@@ -43,8 +43,11 @@ function fuentes(): { pergaminos: Set<string>, grimorios: Set<string>, maestros:
 	return { pergaminos, grimorios, maestros, santuarios };
 }
 
-test('toda escuela tiene un santuario con un hechizo que no enseña ningún pergamino, grimorio ni maestro', () => {
+// El hechicero de la torre enseña los más altos de dos escuelas, también los de sus santuarios (LPC-3 de `specs/archivo/62-locaciones-por-nivel.md`).
+test('toda escuela tiene un santuario con un hechizo que no enseña ningún pergamino, grimorio ni maestro, salvo el hechicero', () => {
 	const { pergaminos, grimorios, maestros, santuarios } = fuentes();
+
+	const delHechicero = Definiciones.obtener('sorcerer').maestro.hechizos;
 
 	expect(SANTUARIOS).toHaveLength(ESCUELAS.length);
 	// `SANTUARIOS` está en el orden de las escuelas.
@@ -53,7 +56,7 @@ test('toda escuela tiene un santuario con un hechizo que no enseña ningún perg
 		expect(santuario.santuario.hechizos.length).toBeGreaterThan(0);
 		santuario.santuario.hechizos.forEach((id) => {
 			expect(RegistroDeHechizos.obtener(id).escuela).toBe(escuela);
-			expect(pergaminos.has(id) || grimorios.has(id) || maestros.has(id)).toBe(false);
+			expect(pergaminos.has(id) || grimorios.has(id) || (maestros.has(id) && !delHechicero.includes(id))).toBe(false);
 		});
 	});
 	expect(santuarios.get('fireball')).toBe('shrine_of_flame');

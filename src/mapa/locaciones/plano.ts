@@ -6,7 +6,7 @@ import Mapa from '../Mapa';
 import { obtenerGlobal, obtenerLocal, PosicionGlobal, PosicionLocal } from '../Posicion';
 import Tile from '../Tile';
 import { botin } from './botin';
-import { encuentro } from './encuentros';
+import { encuentro, grupo } from './encuentros';
 import { darBotin } from './habitantes';
 
 /** Un item que pone una fábrica: el id y, si es una pila, cuántos. */
@@ -103,9 +103,23 @@ export class Plano {
 	 * botín, en el tile libre más cercano al punto o a su puesto. Devuelve los que tuvieron lugar, en el orden del grupo (el jefe, primero).
 	 */
 	public encuentro(
-		dx: number, dy: number, faccion: string, nivel: number, { dz = 0, radio = 6, aceptar, rol, puestos = [[0, 0]] }: OpcionesDeEncuentro = {}
+		dx: number, dy: number, faccion: string, nivel: number, { rol, ...opciones }: OpcionesDeEncuentro = {}
 	): Actor[] {
-		return encuentro(faccion, nivel, undefined, rol).flatMap((id, i) => {
+		return this.ponerMiembros(dx, dy, encuentro(faccion, nivel, undefined, rol), nivel, opciones);
+	}
+
+	/**
+	 * Lo mismo con el grupo de ese id (`grupo`): el de una locación que tiene el suyo (el capitán del fortín, LPB-1 de
+	 * `specs/archivo/62-locaciones-por-nivel.md`).
+	 */
+	public grupo(dx: number, dy: number, id: string, nivel: number, opciones: Omit<OpcionesDeEncuentro, 'rol'> = {}): Actor[] {
+		return this.ponerMiembros(dx, dy, grupo(id, nivel), nivel, opciones);
+	}
+
+	private ponerMiembros(
+		dx: number, dy: number, ids: readonly IdEntidad[], nivel: number, { dz = 0, radio = 6, aceptar, puestos = [[0, 0]] }: OpcionesDeEncuentro
+	): Actor[] {
+		return ids.flatMap((id, i) => {
 			const [x, y] = puestos[i % puestos.length];
 			const actor = this.actor(dx + x, dy + y, id, dz, radio, aceptar);
 			return actor ? [darBotin(actor, nivel)] : [];
@@ -154,6 +168,27 @@ export class Plano {
 			}
 		}
 		return { pisos, paredes };
+	}
+
+	/**
+	 * Bajo tierra, una pared en ese tile, solo si es intransitable: así no tapa los pisos de otra estructura que llegue hasta ahí ni los
+	 * que ya excavó la fábrica.
+	 */
+	public pared(dx: number, dy: number, pared: IdEntidad, dz: number): void {
+		if (this.tile(dx, dy, dz).terreno.flags.has('INTRANSITABLE')) this.terreno(dx, dy, pared, dz);
+	}
+
+	/**
+	 * Un pasillo de `piso` por esos tiles, en orden, con `pared` alrededor (LPC-2 de `specs/archivo/62-locaciones-por-nivel.md`): sin ella
+	 * se podría cavar para salteárselo. Primero pone las paredes, así una vuelta del pasillo no las tapa.
+	 */
+	public pasillo(tiles: readonly (readonly [number, number])[], piso: IdEntidad, pared: IdEntidad, dz: number): Tile[] {
+		tiles.forEach(([dx, dy]) => {
+			for (let x = dx - 1; x <= dx + 1; x++) {
+				for (let y = dy - 1; y <= dy + 1; y++) this.pared(x, y, pared, dz);
+			}
+		});
+		return tiles.map(([dx, dy]) => this.piso(dx, dy, piso, dz));
 	}
 
 	/** Un piso sin feature. */

@@ -186,7 +186,18 @@ export function tieneElNivel(actor: Entidad, receta: Requisitos): boolean {
 /** Si tiene cerca una de las features que pide la receta (sin `cerca`, siempre): en su tile o en uno de al lado. */
 export function tieneCerca(actor: Entidad, receta: Requisitos): boolean {
 	if (!receta.cerca) return true;
-	return !!actor.posicion && tilesCercanos(actor).some((tile) => tile.feature && receta.cerca.includes(tile.feature.id));
+	return !!actor.posicion && tilesCercanos(actor).some(({ feature }) => feature && receta.cerca.some((id) => sirveDe(feature, id)));
+}
+
+/** Si la feature es esa o un taller que cuenta como ella (LPA-2 de `specs/archivo/62-locaciones-por-nivel.md`): la muela del molino, como un molinillo. */
+export function sirveDe(feature: Entidad, id: string): boolean {
+	return feature.id === id || feature.taller?.como === id;
+}
+
+/** Por cuánto divide el tiempo de la receta el mejor taller que hay cerca de los que le sirven (el `ritmo` de su `taller`); sin ninguno, 1. */
+function ritmoDelTaller(actor: Entidad, { cerca }: Requisitos): number {
+	if (!cerca || !actor.posicion) return 1;
+	return Math.max(1, ...tilesCercanos(actor).map(({ feature }) => (feature?.taller && cerca.includes(feature.taller.como) ? feature.taller.ritmo ?? 1 : 1)));
 }
 
 /**
@@ -220,7 +231,7 @@ export function seConstruye(receta: DatosReceta): boolean {
  * Por qué el actor no puede construir en ese tile (CONS-2), o `undefined` si puede: tiene que estar al lado (no el
  * propio), tener piso sin agua y no tener feature, actor ni items; con la `receta`, además, ser de sus `terrenos` si los pide (con `bajoTierra`,
  * en la superficie: PUD-3 de `specs/archivo/55-agricultura-y-conservacion.md`), tener un muro al lado (`juntoAMuro`) y no ser ya lo que
- * construye. La que `techa` tiene sus propias reglas (`motivoParaTechar`).
+ * construye. La que `techa` tiene sus propias reglas (`motivoParaTechar`), y la que va `sobre` algo empezado pide esa feature en lugar de ninguna.
  */
 export function motivoParaConstruirEn(actor: Entidad, tile: Tile, receta?: DatosReceta): string | undefined {
 	if (!actor.posicion) return NO_PUEDE;
@@ -230,7 +241,11 @@ export function motivoParaConstruirEn(actor: Entidad, tile: Tile, receta?: Datos
 	if (receta?.techa) return motivoParaTechar(tile);
 	const { terreno } = tile;
 	if (!terreno?.flags.has('PISO') || terreno.flags.has('AGUA')) return `You can't build on the ${ nombreDe(terreno) }.`;
-	if (tile.feature) return `There's already ${ conArticulo(nombreDe(tile.feature)) } there.`;
+	if (receta?.sobre) {
+		if (tile.feature?.id !== receta.sobre) return soloSobre(receta);
+	} else if (tile.feature) {
+		return `There's already ${ conArticulo(nombreDe(tile.feature)) } there.`;
+	}
 	if (tile.actor) return `The ${ nombreDe(tile.actor) } is in the way.`;
 	if (tile.items.length) return CON_ITEMS;
 	if (!receta) return undefined;
@@ -251,6 +266,11 @@ function motivoParaTechar(tile: Tile): string | undefined {
 	if (estaTechado(tile)) return YA_TECHADO;
 	if (tile.actor) return `The ${ nombreDe(tile.actor) } is in the way.`;
 	return tieneApoyo(tile) ? undefined : SIN_APOYO;
+}
+
+/** `You need to stand next to an unfinished forge.`: dónde se hace una receta con `sobre`. */
+function soloSobre(receta: DatosReceta): string {
+	return `You need to stand next to ${ conArticulo(nombreDe(Definiciones.obtener(receta.sobre))) }.`;
 }
 
 /** `It has to go on grass floor or forest floor.`: dónde va una receta con `terrenos`. */
@@ -306,6 +326,7 @@ function porQueNoHayLugar(actor: Entidad, receta: DatosReceta): string {
 		const motivos = Direcciones.TODAS.map((direccion) => motivoParaTechar(Mapa.obtenerTile(actor.posicion, direccion)));
 		return [SIN_APOYO, YA_TECHADO].find((motivo) => motivos.includes(motivo)) ?? 'There\'s nothing you can roof next to you.';
 	}
+	if (receta.sobre) return soloSobre(receta);
 	const [otro] = lugaresParaConstruir(actor);
 	return otro ? motivoParaConstruirEn(actor, otro, receta) : SIN_LUGAR;
 }
@@ -313,12 +334,13 @@ function porQueNoHayLugar(actor: Entidad, receta: DatosReceta): string {
 /**
  * Cuánto tarda el actor en hacer la receta, en ms (CRA-4): el `tiempo` de los datos dividido por su ritmo de crafteo para ella, menos con
  * herramientas mejores que las que pide (CUAL-3 de `specs/archivo/60-materiales-y-equipo.md`) y más con una gastada (DUG-2 de
- * `specs/archivo/54-desgaste-y-reparacion.md`). Si usa varias, manda la que la hace más lenta.
+ * `specs/archivo/54-desgaste-y-reparacion.md`). Si usa varias, manda la que la hace más lenta. Un taller mejor la acelera (`ritmoDelTaller`).
  */
 export function duracionDeCrafteo(actor: Entidad, receta: Requisitos): number {
 	const herramientas = herramientasQueUsa(actor, receta);
 	const conHerramientas = herramientas.length ? Math.max(...herramientas.map(({ tiempo }) => tiempo)) : 1;
-	return Math.round(receta.tiempo * MS_POR_SEGUNDO * conHerramientas * 100 / Stats.valor(vistaDelCrafteo(actor, receta), 'ritmoDeCrafteo'));
+	const ritmo = Stats.valor(vistaDelCrafteo(actor, receta), 'ritmoDeCrafteo') * ritmoDelTaller(actor, receta);
+	return Math.round(receta.tiempo * MS_POR_SEGUNDO * conHerramientas * 100 / ritmo);
 }
 
 /** Los puntos de práctica que da terminarla (CRA-7): uno por minuto del tiempo de los datos, al menos uno. */

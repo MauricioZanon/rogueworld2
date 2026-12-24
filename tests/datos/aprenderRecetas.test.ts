@@ -107,6 +107,8 @@ describe('el contenido (APC-1 a APC-3)', () => {
 			'leather_cap', 'leather_boots',
 			// La aguja, para la ropa, y lo que no se aprende practicando porque no pide una skill (spec `specs/archivo/60-materiales-y-equipo.md`).
 			'bone_needle', 'planks', 'charcoal_kiln', 'charcoal', 'tanning_rack', 'tanned_leather',
+			// Terminar una forja empezada (LPB-2 de `specs/archivo/62-locaciones-por-nivel.md`).
+			'finish_forge',
 		]);
 	});
 

@@ -43,10 +43,19 @@ const NIVEL_MAXIMO_DE_ANTES = 5;
 export const RADIO_DE_LOCACIONES = RADIO_DE_SIMULACION + 2;
 /** Hasta dónde llega lo que una fábrica construye en la superficie, en tiles desde el centro (LOCG-4). */
 export const ALCANCE_EN_SUPERFICIE = 15;
+/** Hasta dónde llegan las más grandes (LPB-4 y LPD-3 de `specs/archivo/62-locaciones-por-nivel.md`): también menos de un chunk. */
+export const ALCANCE_DE_LAS_GRANDES = 24;
+const FABRICAS_GRANDES: readonly string[] = ['pueblo', 'ciudadela'];
+
+/** Hasta dónde llega en la superficie lo que construye esa fábrica, en tiles desde el centro. */
+export function alcanceDe(fabrica: string): number {
+	return FABRICAS_GRANDES.includes(fabrica) ? ALCANCE_DE_LAS_GRANDES : ALCANCE_EN_SUPERFICIE;
+}
+
 /** Con quién se mira si uno de los que puso una fábrica es un enemigo. */
 const FACCION_DEL_JUGADOR = 'player';
 /** Las fábricas de los lugares donde se vive en paz: lo que hay y lo que se vende ahí está entero (DUG-4 de `specs/archivo/54-desgaste-y-reparacion.md`). */
-const FABRICAS_CON_TODO_ENTERO: readonly string[] = ['aldea', 'ermita'];
+const FABRICAS_CON_TODO_ENTERO: readonly string[] = ['aldea', 'ermita', 'pueblo', 'torre_del_hechicero'];
 /** Entre qué tiles de su chunk está el centro de una locación: lejos del borde. */
 const TILE_MINIMO_DEL_CENTRO = 6;
 const TILE_MAXIMO_DEL_CENTRO = 18;
@@ -81,6 +90,8 @@ function tirada({ rx, ry }: RegionPos, cual: Tirada): number {
 /** Lo ya calculado, por región: vale mientras no cambien la semilla ni los datos. */
 let cache = new Map<string, Locacion | null>();
 let claveDeCache = '';
+/** La región de cada cuadrado de las que se reparten (`esSuRegion`), o `null` si no hay ninguna: vale lo mismo que `cache`. */
+let repartidas = new Map<string, string | null>();
 /** La variante de cada tipo que fijó un test, o `null` si se sortean. */
 let variantesFijas: Readonly<Record<string, string>> | null = null;
 
@@ -104,6 +115,7 @@ export function locacionDeLaRegion(region: RegionPos): Locacion | null {
 	const vigente = `${ RNG.obtenerSemilla() }|${ RegistroDeLocaciones.version }|${ RegistroDeBiomas.version }`;
 	if (vigente !== claveDeCache) {
 		cache = new Map();
+		repartidas = new Map();
 		claveDeCache = vigente;
 	}
 	const clave = claveDeRegion(region);
@@ -161,25 +173,59 @@ function calcular(region: RegionPos): Locacion | null {
 		return suya.rx === rx && suya.ry === ry;
 	});
 	if (fija) return crear(region, RegistroDeLocaciones.obtener(fija.tipo), fija.centro, true);
+	const centro = centroSorteado(region);
+	// Las que se reparten (el pueblo, LPB-4 de `specs/archivo/62-locaciones-por-nivel.md`) no dependen de la chance ni del peso.
+	const repartida = RegistroDeLocaciones.todos().find((tipo) => tipo.cadaRegiones && esSuRegion(region, tipo, tipo.cadaRegiones));
+	if (repartida) return crear(region, repartida, centro, false);
 	if (tirada(region, Tirada.HAY) >= CHANCE_DE_LOCACION) return null;
+	const candidatos = RegistroDeLocaciones.todos().filter((tipo) => !tipo.cadaRegiones && aceptaElLugar(tipo, centro));
+	if (!candidatos.length) return null;
+	return crear(region, porPeso(candidatos, tirada(region, Tirada.TIPO)), centro, false);
+}
+
+/** Dónde estaría el centro de una locación de esa región: sale de la semilla. */
+function centroSorteado(region: RegionPos): PosicionLocal {
 	const primero = primerChunkDe(region);
 	const entre = (minimo: number, cantidad: number, valor: number): number => minimo + Math.floor(valor * cantidad);
-	const centro: PosicionLocal = {
+	return {
 		cx: primero.cx + entre(1, 2, tirada(region, Tirada.CHUNK_X)),
 		cy: primero.cy + entre(1, 2, tirada(region, Tirada.CHUNK_Y)),
 		cz: 0,
 		tx: entre(TILE_MINIMO_DEL_CENTRO, TILE_MAXIMO_DEL_CENTRO - TILE_MINIMO_DEL_CENTRO + 1, tirada(region, Tirada.TILE_X)),
 		ty: entre(TILE_MINIMO_DEL_CENTRO, TILE_MAXIMO_DEL_CENTRO - TILE_MINIMO_DEL_CENTRO + 1, tirada(region, Tirada.TILE_Y)),
 	};
+}
+
+/** Si el tipo acepta el bioma de la zona de ese centro y su distancia al inicio (LOCR-2). */
+function aceptaElLugar(tipo: DatosLocacion, centro: PosicionLocal): boolean {
 	const distancia = distanciaAlInicio(centro);
-	const bioma = biomaDeLaZona(centro).id;
-	const candidatos = RegistroDeLocaciones.todos().filter((tipo) => (
-		(!tipo.biomas || tipo.biomas.includes(bioma))
-		&& distancia >= (tipo.distancia?.min ?? 0)
-		&& distancia <= (tipo.distancia?.max ?? Infinity)
-	));
-	if (!candidatos.length) return null;
-	return crear(region, porPeso(candidatos, tirada(region, Tirada.TIPO)), centro, false);
+	return distancia >= (tipo.distancia?.min ?? 0) && distancia <= (tipo.distancia?.max ?? Infinity)
+		&& (!tipo.biomas || tipo.biomas.includes(biomaDeLaZona(centro).id));
+}
+
+/**
+ * Si a esa región le toca la locación de ese tipo, una por cada cuadrado de `lado` × `lado` regiones (`cadaRegiones`, LPB-4 de
+ * `specs/archivo/62-locaciones-por-nivel.md`): la primera, en un orden que sale de la semilla, en la que el tipo acepta el lugar. En un
+ * cuadrado sin ninguna, no hay. La del inicio y las fijas no cuentan.
+ */
+function esSuRegion({ rx, ry }: RegionPos, tipo: DatosLocacion, lado: number): boolean {
+	const bx = Math.floor(rx / lado);
+	const by = Math.floor(ry / lado);
+	const clave = `${ tipo.id }|${ bx },${ by }`;
+	if (!repartidas.has(clave)) {
+		const regiones = Array.from({ length: lado * lado }, (_, i) => ({ rx: (bx * lado) + (i % lado), ry: (by * lado) + Math.floor(i / lado) }));
+		const suya = regiones
+			.map((region) => ({ region, orden: RNG.getAleatorioDePosicion(region.rx, region.ry, 1, CANAL_DE_LOCACIONES) }))
+			.sort((a, b) => a.orden - b.orden)
+			.find(({ region }) => !esDelInicio(region) && aceptaElLugar(tipo, centroSorteado(region)));
+		repartidas.set(clave, suya ? claveDeRegion(suya.region) : null);
+	}
+	return repartidas.get(clave) === claveDeRegion({ rx, ry });
+}
+
+/** Si la región es la del inicio o la de una de las fijas. */
+function esDelInicio(region: RegionPos): boolean {
+	return (region.rx === 0 && region.ry === 0) || LOCACIONES_DEL_INICIO.some(({ centro }) => claveDeRegion(regionDe(centro)) === claveDeRegion(region));
 }
 
 function crear(region: RegionPos, tipo: DatosLocacion, centro: PosicionLocal, fija: boolean): Locacion {

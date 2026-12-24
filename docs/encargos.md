@@ -28,3 +28,5 @@ Spec `specs/archivo/59-encargos.md`. Las aldeas piden cosas y pagan por ellas: e
 - En la conversación, `Any work?` (`w`) abre la ventana `trabajo` (`VentanaTrabajo.tsx`), y hay una opción por cada encargo que paga esa aldea (`Hand over 10 hides`, `Report: the wolves are dead`), deshabilitada con el motivo si todavía no está.
 - El comando `encargos` (`J`, `Jobs`) abre la ventana `encargos` (`VentanaEncargos.tsx`): el progreso, los días que quedan y dónde se cobra, y al elegir uno, `Show on map` (la ventana `mapa` con `centro`) y `Abandon`, que pregunta antes.
 - El mapa del mundo marca los objetivos (`lugares.ts`: `chunkDelObjetivo`) con un `*` naranja, `Job target` en la leyenda. La tundra también es un `*`, casi blanco: la leyenda los separa por el chunk, no por el símbolo.
+
+**En los pueblos** (`specs/archivo/62-locaciones-por-nivel.md`): `esAldea` acepta también un `town`, que ofrece y paga encargos de `NIVELES_DE_MAS_EN_UN_PUEBLO` (1) nivel más.

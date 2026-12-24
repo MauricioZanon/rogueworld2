@@ -1,4 +1,4 @@
-import { Direcciones, ESTE, NORESTE, NOROESTE, NORTE, OESTE, SUDESTE, SUDOESTE, SUR } from '../../mapa/Direcciones';
+import { ESTE, NORESTE, NOROESTE, NORTE, OESTE, SUDESTE, SUDOESTE, SUR } from '../../mapa/Direcciones';
 import Mapa from '../../mapa/Mapa';
 import { PosicionLocal, distanciaEntre } from '../../mapa/Posicion';
 import RNG from '../../utils/RNG/RNG';
@@ -8,7 +8,7 @@ import { esPeligroso } from '../transitabilidad';
 import AIState from './AIState';
 import { CHANCE_DE_DAR_UN_PASO } from './DeambularAI';
 import { investigar } from './investigar';
-import { siguientePaso } from './MeleeCombatAI';
+import { ir } from './ir';
 import { enemigoALaVista, entrarEnCombate } from './percepcion';
 import { RADIO_DE_TRABAJO, duermeElNPC, esDeDia } from './rutina';
 
@@ -43,18 +43,6 @@ export default class RutinaAI implements AIState {
 		return pasear(entidad, centro);
 	}
 
-}
-
-/** Un paso hacia el destino (abriendo las puertas del camino); si ya llegó, si no hay camino o alguien lo tapa, espera. */
-function ir(entidad: Entidad, destino: PosicionLocal): boolean {
-	if (distanciaEntre(entidad.posicion, destino) === 0) {
-		return Acciones.esperar(entidad);
-	}
-	const paso = siguientePaso(entidad, destino);
-	if (!paso || paso.actor) {
-		return Acciones.esperar(entidad);
-	}
-	return Acciones.bump(entidad, Direcciones.obtenerDireccionDesde(entidad.posicion, paso.posicion)) || Acciones.esperar(entidad);
 }
 
 /**

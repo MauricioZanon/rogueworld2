@@ -11,6 +11,7 @@ import { estacionEn } from '../../utils/tiempo/calendario';
 import { Tiempo } from '../../utils/tiempo/Tiempo';
 import { biomaDelChunk } from '../biomas/biomas';
 import { TAMAÑO_CHUNK } from '../Chunk';
+import { estaTechado } from '../habitaciones';
 import Mapa from '../Mapa';
 import { distanciaAlInicio, nivelDelMundo } from '../nivelDelMundo';
 import { ChunkPos, obtenerGlobal, obtenerLocal, PosicionLocal, toString } from '../Posicion';
@@ -104,7 +105,8 @@ export function poblar(chunks: readonly ChunkPos[]): void {
 function ponerAnimal(grupo: GrupoDeFauna, chunk: ChunkPos, cerca: PosicionLocal): Entidad | null {
 	const especie = Definiciones.obtener(grupo.id);
 	// Libre para su especie y sin peligro para ella (TRAI-4 de `specs/archivo/36-transitabilidad-por-actor.md`): un pez, en el agua.
-	const tile = Mapa.buscarTileLibreCercano(cerca, TAMAÑO_CHUNK, (candidato) => !esPeligroso(especie, candidato), especie);
+	// Tampoco bajo un techo: no aparece un conejo adentro de la posada de un pueblo (`specs/archivo/62-locaciones-por-nivel.md`).
+	const tile = Mapa.buscarTileLibreCercano(cerca, TAMAÑO_CHUNK, (candidato) => !esPeligroso(especie, candidato) && !estaTechado(candidato), especie);
 	if (!tile) return null;
 	const animal = EntidadFactory.crearEntidad(grupo.id);
 	animal.origen = toString(chunk);

@@ -188,7 +188,8 @@
 			"charcoal_kiln",
 			"charcoal",
 			"tanning_rack",
-			"tanned_leather"
+			"tanned_leather",
+			"finish_forge"
 		],
 		"aiComp": {
 			"idle": "playerIdle",
@@ -2625,7 +2626,8 @@
 		"descripcion": "A leech as long as an arm. It waits in the shallows of the swamp and draws blood.",
 		"flags": [
 			"ANIMAL",
-			"NADA"
+			"NADA",
+			"DEL_PANTANO"
 		],
 		"renderComp": {
 			"simbolo": "j",
@@ -2685,7 +2687,8 @@
 		},
 		"descripcion": "A hulking brute covered in moss. Its wounds close as you watch, and it doesn't stay dead.",
 		"flags": [
-			"ROMPE_PUERTAS"
+			"ROMPE_PUERTAS",
+			"DEL_PANTANO"
 		],
 		"renderComp": {
 			"simbolo": "T",
@@ -2885,6 +2888,496 @@
 		"botin": {
 			"tabla": "materials",
 			"cuantos": 2
+		}
+	},
+	{
+		"id": "gatekeeper",
+		"copiaDe": "guard",
+		"nombreComp": {
+			"nombre": "gatekeeper"
+		},
+		"descripcion": "Watches a gate of the town day and night, and lets honest folk in after dark.",
+		"renderComp": {
+			"simbolo": "@",
+			"colorSimbolo": "#4f7fe0"
+		},
+		"aiComp": {
+			"idle": "puesto"
+		},
+		"saludos": [
+			"The gates close at dusk. Knock and I will open.",
+			"Wipe your boots before you come in.",
+			"No trouble inside the walls."
+		]
+	},
+	{
+		"id": "master_blacksmith",
+		"copiaDe": "blacksmith",
+		"nombreComp": {
+			"nombre": "master blacksmith"
+		},
+		"descripcion": "Works steel and silver at a real forge. Sells the best arms you can buy, and teaches how to make them.",
+		"renderComp": {
+			"simbolo": "@",
+			"colorSimbolo": "#d0d8e8"
+		},
+		"maestro": {
+			"recetas": [
+				"steel_ingot",
+				"silver_ingot",
+				"smithing_hammer",
+				"steel_pickaxe",
+				"felling_axe",
+				"steel_dagger",
+				"silver_dagger",
+				"steel_longsword",
+				"silver_sword",
+				"battle_axe",
+				"war_hammer",
+				"halberd",
+				"heavy_crossbow",
+				"steel_arrows",
+				"silver_arrows",
+				"steel_bolts",
+				"brigandine",
+				"steel_helm",
+				"steel_gauntlets",
+				"steel_greaves",
+				"plate_armor",
+				"pavise"
+			],
+			"skills": [
+				{
+					"id": "smithing",
+					"hasta": 6
+				}
+			]
+		},
+		"inventarioComp": {
+			"inicial": [
+				"hammer",
+				"smithing_hammer",
+				"steel_needle",
+				"steel_saw",
+				"butchers_cleaver",
+				"steel_pickaxe",
+				"felling_axe",
+				{
+					"id": "steel_ingot",
+					"cantidad": 4
+				},
+				{
+					"id": "silver_ingot",
+					"cantidad": 2
+				},
+				{
+					"id": "charcoal",
+					"cantidad": 10
+				},
+				"steel_dagger",
+				"silver_dagger",
+				"steel_longsword",
+				"silver_sword",
+				"battle_axe",
+				"war_hammer",
+				"halberd",
+				"composite_bow",
+				"heavy_crossbow",
+				{
+					"id": "steel_arrow",
+					"cantidad": 20
+				},
+				{
+					"id": "silver_arrow",
+					"cantidad": 10
+				},
+				{
+					"id": "steel_bolt",
+					"cantidad": 20
+				},
+				"brigandine",
+				"steel_helm",
+				"steel_gauntlets",
+				"steel_greaves",
+				"plate_armor",
+				"pavise"
+			]
+		},
+		"saludos": [
+			"Bronze is for villages. Here we work steel.",
+			"I can teach you, if you have the arm and the coin for it.",
+			"That blade of yours has seen better days."
+		]
+	},
+	{
+		"id": "librarian",
+		"copiaDe": "villager_base",
+		"nombreComp": {
+			"nombre": "librarian"
+		},
+		"descripcion": "Keeps the town's books, and sells copies of the manuals the guilds write for their own.",
+		"renderComp": {
+			"simbolo": "@",
+			"colorSimbolo": "#d8a878"
+		},
+		"statsComp": {
+			"base": {
+				"STR": 8,
+				"DEX": 8,
+				"INT": 14,
+				"CUN": 10,
+				"WIS": 13,
+				"CON": 5
+			},
+			"salud": {
+				"regeneracion": 0.5
+			}
+		},
+		"comercio": {
+			"venta": 1.5,
+			"compra": 0.4
+		},
+		"inventarioComp": {
+			"inicial": [
+				"bread",
+				"wrestlers_manual",
+				"duelists_companion",
+				"fencing_masters_manual",
+				"reavers_manual",
+				"hammer_fighters_manual",
+				"spearhands_manual",
+				"royal_archers_manual",
+				"javelin_throwers_manual",
+				"shieldbearers_manual",
+				"dancers_guide_to_dodging",
+				"woodland_almanac",
+				"burglars_handbook",
+				"night_watchers_handbook",
+				"journeyman_joiners_manual",
+				"guild_tailors_manual",
+				"innkeepers_cookbook",
+				"apothecarys_manual",
+				"journeymans_anvil",
+				"armorers_pattern_book",
+				"weaponsmiths_book",
+				"master_fletchers_book",
+				"plate_armorers_pattern_book"
+			]
+		},
+		"saludos": [
+			"Quiet, please.",
+			"Every craft has its book. I have most of them.",
+			"Clean hands, or no pages."
+		]
+	},
+	{
+		"id": "alchemist",
+		"copiaDe": "villager_base",
+		"nombreComp": {
+			"nombre": "alchemist"
+		},
+		"descripcion": "Brews potions for the whole town, and teaches the craft to those who can pay.",
+		"renderComp": {
+			"simbolo": "@",
+			"colorSimbolo": "#a0e07f"
+		},
+		"statsComp": {
+			"base": {
+				"STR": 8,
+				"DEX": 9,
+				"INT": 13,
+				"CUN": 10,
+				"WIS": 13,
+				"CON": 5
+			},
+			"salud": {
+				"regeneracion": 0.5
+			}
+		},
+		"comercio": {
+			"venta": 1.5,
+			"compra": 0.4
+		},
+		"maestro": {
+			"recetas": [
+				"alchemy_bench",
+				"healing_potion",
+				"antidote",
+				"poppy_tincture",
+				"bitter_tonic",
+				"mana_potion",
+				"warming_draught",
+				"water_breathing_potion"
+			],
+			"skills": [
+				{
+					"id": "herbalism",
+					"hasta": 5
+				}
+			]
+		},
+		"inventarioComp": {
+			"inicial": [
+				"bread",
+				"healing_potion",
+				"healing_potion",
+				"healing_potion",
+				"healing_potion",
+				"mana_potion",
+				"mana_potion",
+				"mana_potion",
+				"antidote",
+				"antidote",
+				"antidote",
+				"water_breathing_potion",
+				"water_breathing_potion",
+				"warming_draught",
+				"warming_draught",
+				"poppy_tincture",
+				"poppy_tincture",
+				"bitter_tonic",
+				"bitter_tonic",
+				{
+					"id": "glowcap",
+					"cantidad": 4
+				},
+				{
+					"id": "bitterroot",
+					"cantidad": 4
+				},
+				{
+					"id": "empty_flask",
+					"cantidad": 6
+				}
+			]
+		},
+		"saludos": [
+			"Don't touch that one. Or that one.",
+			"A potion for every trouble. Almost.",
+			"I can teach you to brew, if your hands are steady."
+		]
+	},
+	{
+		"id": "innkeeper",
+		"copiaDe": "villager_base",
+		"nombreComp": {
+			"nombre": "innkeeper"
+		},
+		"descripcion": "Runs the inn: a hot meal, a drink and a clean bed for a few coins.",
+		"renderComp": {
+			"simbolo": "@",
+			"colorSimbolo": "#e0a060"
+		},
+		"comercio": {
+			"venta": 1.5,
+			"compra": 0.4
+		},
+		"posada": {
+			"precio": 5,
+			"efecto": "lodged"
+		},
+		"inventarioComp": {
+			"inicial": [
+				"bread",
+				"bread",
+				"bread",
+				"bread",
+				"bread",
+				"bread",
+				{
+					"id": "stew",
+					"cantidad": 3
+				},
+				{
+					"id": "onion_soup",
+					"cantidad": 3
+				},
+				{
+					"id": "flask_of_water",
+					"cantidad": 4
+				},
+				{
+					"id": "flask_of_beer",
+					"cantidad": 8
+				},
+				{
+					"id": "bottle_of_wine",
+					"cantidad": 4
+				}
+			]
+		},
+		"saludos": [
+			"A bed and a roof, five coins the night.",
+			"You look like you slept in a ditch.",
+			"Sit down, the stew is hot."
+		],
+		"aiComp": {
+			"idle": "puesto"
+		}
+	},
+	{
+		"id": "sorcerer",
+		"copiaDe": "villager_base",
+		"faccion": "sorcerers",
+		"nombreComp": {
+			"nombre": "sorcerer"
+		},
+		"descripcion": "Studies fire and stone in a lonely tower. Teaches for coin, and opens the sealed room only to friends.",
+		"renderComp": {
+			"simbolo": "@",
+			"colorSimbolo": "#ff8cf0"
+		},
+		"statsComp": {
+			"base": {
+				"STR": 9,
+				"DEX": 12,
+				"INT": 17,
+				"CUN": 12,
+				"WIS": 16,
+				"CON": 10
+			},
+			"salud": {
+				"regeneracion": 0.5
+			}
+		},
+		"visionComp": {
+			"rango": 12,
+			"enLaOscuridad": 5
+		},
+		"comercio": {
+			"venta": 1.5,
+			"compra": 0.4
+		},
+		"maestro": {
+			"skills": [
+				{
+					"id": "elements",
+					"hasta": 5
+				},
+				{
+					"id": "earth",
+					"hasta": 5
+				}
+			],
+			"hechizos": [
+				"fire_dart",
+				"frost_blast",
+				"fireball",
+				"stoneskin",
+				"tremor",
+				"earthquake",
+				"shape_stone"
+			],
+			"reputacion": 10
+		},
+		"inventarioComp": {
+			"inicial": [
+				"bread",
+				"tome_of_the_elements",
+				"book_of_stone",
+				"book_of_the_mind",
+				"black_grimoire",
+				"scroll_of_break_seal",
+				"scroll_of_shape_stone",
+				"mana_potion",
+				"mana_potion"
+			],
+			"equipoInicial": [
+				"arcane_staff"
+			]
+		},
+		"hechizosIniciales": [
+			"fire_dart",
+			"frost_blast",
+			"fireball"
+		],
+		"aiComp": {
+			"combat": "mago"
+		},
+		"saludos": [
+			"Speak, but be brief.",
+			"You climbed all this way to learn? Good. Bring coin.",
+			"Stay away from the sealed room. The golems don't ask twice."
+		],
+		"abreSellos": {
+			"reputacion": 25,
+			"radio": 12
+		}
+	},
+	{
+		"id": "tower_golem",
+		"copiaDe": "rune_golem",
+		"faccion": "sorcerers",
+		"nombreComp": {
+			"nombre": "tower golem"
+		},
+		"descripcion": "A golem of stone and runes that guards a room of the tower. It strikes down whoever enters without leave.",
+		"renderComp": {
+			"simbolo": "G",
+			"colorSimbolo": "#d890e8"
+		},
+		"aiComp": {
+			"idle": "guardian"
+		},
+		"guarda": {
+			"reputacion": 25,
+			"radio": 2
+		}
+	},
+	{
+		"id": "old_bog_troll",
+		"copiaDe": "bog_troll",
+		"nombreComp": {
+			"nombre": "old bog troll"
+		},
+		"descripcion": "The oldest troll of the mire, as big as a hut. Everything that sank there ended up in its den.",
+		"renderComp": {
+			"simbolo": "T",
+			"colorSimbolo": "#b8e05a"
+		},
+		"statsComp": {
+			"base": {
+				"STR": 18,
+				"CON": 9
+			}
+		},
+		"inventarioComp": {},
+		"aiComp": {
+			"idle": "quieto"
+		},
+		"jefe": {
+			"nombre": "Grandmother Mirebone",
+			"botin": {
+				"tabla": "reward",
+				"cuantos": 2
+			}
+		}
+	},
+	{
+		"id": "elder_wyvern",
+		"copiaDe": "wyvern",
+		"nombreComp": {
+			"nombre": "elder wyvern"
+		},
+		"descripcion": "The mother of the roost. Her wings darken the snow, and her sting has killed bears.",
+		"renderComp": {
+			"simbolo": "W",
+			"colorSimbolo": "#c8ff6a"
+		},
+		"statsComp": {
+			"base": {
+				"STR": 20,
+				"DEX": 18,
+				"CON": 14
+			}
+		},
+		"inventarioComp": {},
+		"jefe": {
+			"nombre": "Veshkara the Pale",
+			"botin": {
+				"tabla": "reward",
+				"cuantos": 3
+			}
 		}
 	}
 ]

@@ -61,7 +61,7 @@ describe('las recetas de los datos (RCD-1, RCD-2)', () => {
 			// La alquimia (MAGA-4 y MAGA-5 de `specs/archivo/38-contenido-magico.md`).
 			'alchemy_bench', 'healing_potion', 'antidote', 'poppy_tincture', 'bitter_tonic', 'mana_potion', 'warming_draught', 'water_breathing_potion',
 			// Los metales, los talleres, las herramientas, las armas y las armaduras (spec `specs/archivo/60-materiales-y-equipo.md`).
-			'charcoal_kiln', 'forge', 'loom', 'tanning_rack', 'charcoal', 'planks', 'bolt_of_cloth', 'tanned_leather', 'copper_ingot', 'tin_ingot',
+			'charcoal_kiln', 'forge', 'finish_forge', 'loom', 'tanning_rack', 'charcoal', 'planks', 'bolt_of_cloth', 'tanned_leather', 'copper_ingot', 'tin_ingot',
 			'bronze_ingot', 'silver_ingot', 'steel_ingot', 'mithril_ingot', 'orichalcum_ingot', 'adamantine_ingot', 'bone_needle', 'skinning_knife',
 			'bronze_axe', 'bronze_pickaxe', 'iron_saw', 'steel_needle', 'steel_saw', 'butchers_cleaver', 'smithing_hammer', 'steel_pickaxe', 'felling_axe',
 			'bronze_dagger', 'bronze_sword', 'bronze_mace', 'bronze_spear', 'iron_mace', 'iron_spear', 'steel_dagger', 'silver_dagger', 'steel_longsword',

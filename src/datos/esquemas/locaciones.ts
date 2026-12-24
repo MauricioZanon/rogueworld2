@@ -19,6 +19,15 @@ const esquemaMapaDeLaLocacion = z.strictObject({
 	color: esquemaColor,
 });
 
+/**
+ * El rumor de una locación (LPI-1 de `specs/archivo/62-locaciones-por-nivel.md`): `dicho`, lo que va después de `They say` y antes de la dirección (`a troll
+ * lairs in the mire`), y `pista`, la frase que cuenta cómo pasar su barrera o por qué ir (`Fire is the only thing it fears.`).
+ */
+const esquemaRumor = z.strictObject({
+	dicho: textoNoVacio,
+	pista: z.string().regex(/^[A-Z].*[.!]$/, { error: 'tiene que ser una frase: con mayúscula y punto final' }),
+});
+
 /** Los items que hay adentro de cada contenedor que esparce una variante. */
 const esquemaItemEsparcido = z.strictObject({ id: esquemaId, cantidad: z.number().int().min(1).optional() });
 
@@ -106,6 +115,13 @@ export const esquemaLocacion = z.strictObject({
 	/** Los biomas de la zona de su centro en que aparece. Sin `biomas`, en cualquiera. */
 	biomas: z.array(esquemaId).min(1, { error: 'tiene que haber al menos un bioma (sin biomas: en cualquiera)' }).optional(),
 	distancia: esquemaDistancia.optional(),
+	/**
+	 * Hay una por cada cuadrado de tantas regiones de lado (el pueblo, LPB-4 de `specs/archivo/62-locaciones-por-nivel.md`), en lugar de salir por su peso:
+	 * ver `regionDelRepartido` en `locaciones.ts`.
+	 */
+	cadaRegiones: z.number().int().min(2).optional(),
+	/** Lo que se dice de ella en las aldeas (LPI-1 de la misma spec). Sin el campo, solo qué es y dónde está. */
+	rumor: esquemaRumor.optional(),
 	/** La facción de los enemigos que pone su fábrica (NVF-4 de `specs/archivo/57-niveles-del-mundo.md`). Sin el campo, no tiene enemigos. */
 	faccion: esquemaId.optional(),
 	/** La tabla de `botin.json` de sus contenedores (NVF-4). Sin el campo, `general`. */

@@ -19,6 +19,8 @@ const EXCEPCIONES = new Set([
 	'floor', 'wall', 'door', 'humanoid', 'undead', 'animal', 'villager_base',
 	'closed_door', 'locked_mausoleum_door', 'closed_mausoleum_door', 'open_mausoleum_door',
 	'barred_door_north', 'barred_door_south', 'barred_door_east', 'barred_door_west',
+	// Los portones de un pueblo (spec `specs/archivo/62-locaciones-por-nivel.md`).
+	'barred_gate_north', 'barred_gate_south', 'open_gate_north', 'open_gate_south',
 	'lever_up', 'lever_down', 'locked_wooden_chest', 'frost_chilled',
 ]);
 
@@ -43,7 +45,8 @@ test('todo id | es el nombre visible en snake_case', () => {
 
 // Hervir el agua da el mismo frasco que se compra: el nombre de la receta dice qué se hace (AGU-2 de `specs/archivo/55-agricultura-y-conservacion.md`).
 // Techar da el piso techado, y se llama como lo que se construye (TCH-3 de `specs/archivo/56-refugio-y-base.md`).
-const RECETAS_CON_NOMBRE_PROPIO = ['boil_water', 'roof'];
+// Terminar la forja de la aldea saqueada da una forja (LPB-2 de `specs/archivo/62-locaciones-por-nivel.md`).
+const RECETAS_CON_NOMBRE_PROPIO = ['boil_water', 'roof', 'finish_forge'];
 
 test('el id de una receta | es el de lo que da, o su plural', () => {
 	const distintos = DATOS

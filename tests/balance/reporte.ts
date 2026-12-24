@@ -5,7 +5,7 @@ import { usarTiempo } from '../../src/mapa/meteorologia/meteorologia';
 import { usarLuzNatural } from '../../src/utils/FOV/luz';
 import { crearArena, ResumenDeSimulacion, simular } from './arena';
 import { Politica, POLITICAS } from './BotAI';
-import { Curva, CURVAS, describirCriterio, DOS_A_LA_VEZ, enemigosDelNivel, enemigoTipico, evaluar, Evaluacion, peleaDeLaCurva, TRES_A_LA_VEZ, UN_ENEMIGO_TIPICO } from './curvas';
+import { Curva, CURVAS, CURVAS_DE_ESCENARIOS, describirCriterio, DOS_A_LA_VEZ, enemigosDelNivel, enemigoTipico, evaluar, Evaluacion, peleaDeLaCurva, TRES_A_LA_VEZ, UN_ENEMIGO_TIPICO } from './curvas';
 import { escenario, ESCENARIOS, NOMBRES_DE_ESCENARIOS } from './escenarios';
 import { NIVELES_DEL_MUNDO, perfilDeNivel } from './perfiles';
 
@@ -132,7 +132,8 @@ function tablaDeEscenarios(nivel: number, opciones: Opciones): string[] {
 	const lineas = [`### Scenarios (${ peleas } ${ peleas === 1 ? 'fight' : 'fights' } each)`, '', ENCABEZADO, SEPARADOR];
 	ESCENARIOS.forEach((id) => POLITICAS.forEach((politica) => {
 		const resumen = simular(() => escenario(id, nivel, { politica }), peleas, `${ opciones.semilla } escenario ${ id } ${ nivel } ${ politica }`);
-		lineas.push(fila(NOMBRES_DE_ESCENARIOS[id], politica, resumen));
+		const curva = CURVAS_DE_ESCENARIOS.find((una) => una.escenario === id && una.nivel === nivel);
+		lineas.push(fila(NOMBRES_DE_ESCENARIOS[id], politica, resumen, curva && !evaluar(curva.criterios[politica], resumen).cumple ? '⚠' : ''));
 	}));
 	lineas.push('');
 	return lineas;

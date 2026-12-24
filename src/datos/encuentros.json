@@ -524,5 +524,84 @@
 				"cantidad": 1
 			}
 		]
+	},
+	{
+		"id": "deserter_garrison",
+		"faccion": "bandits",
+		"niveles": {
+			"min": 3,
+			"max": 8
+		},
+		"peso": 10,
+		"rol": "unico",
+		"jefe": "bandit_captain",
+		"miembros": [
+			{
+				"id": "bandit_archer",
+				"cantidad": 2
+			},
+			{
+				"id": "bandit_veteran",
+				"cantidad": 2,
+				"porNivel": 0.5
+			},
+			{
+				"id": "bandit",
+				"cantidad": 1,
+				"porNivel": 0.5
+			}
+		]
+	},
+	{
+		"id": "troll_lair",
+		"faccion": "predators",
+		"niveles": {
+			"min": 4,
+			"max": 8
+		},
+		"peso": 10,
+		"rol": "unico",
+		"jefe": "old_bog_troll",
+		"miembros": [
+			{
+				"id": "giant_rat",
+				"cantidad": 2,
+				"porNivel": 1
+			}
+		]
+	},
+	{
+		"id": "wyvern_flight",
+		"faccion": "predators",
+		"niveles": {
+			"min": 7,
+			"max": 8
+		},
+		"peso": 10,
+		"rol": "unico",
+		"jefe": "elder_wyvern",
+		"miembros": [
+			{
+				"id": "wyvern",
+				"cantidad": 2
+			}
+		]
+	},
+	{
+		"id": "mill_rats",
+		"faccion": "predators",
+		"niveles": {
+			"min": 1,
+			"max": 8
+		},
+		"peso": 10,
+		"rol": "unico",
+		"miembros": [
+			{
+				"id": "giant_rat",
+				"cantidad": 3,
+				"porNivel": 1
+			}
+		]
 	}
 ]

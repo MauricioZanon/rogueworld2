@@ -168,7 +168,8 @@ describe('la locación de cada región (LOCR-2, LOCR-3)', () => {
 	});
 
 	test('sobre muchas regiones | la fracción con locación está cerca de la chance y aparecen todos los tipos', () => {
-		const lista = regiones(12).filter((region) => !esFija(region) && (region.rx !== 0 || region.ry !== 0));
+		// El nido de guivernos está a 48 chunks o más: 12 regiones (LPD-2 de `specs/archivo/62-locaciones-por-nivel.md`).
+		const lista = regiones(16).filter((region) => !esFija(region) && (region.rx !== 0 || region.ry !== 0));
 		const conLocacion = lista.map(locacionDeLaRegion).filter((locacion) => locacion);
 		const tipos = new Set(conLocacion.map(({ tipo }) => tipo.id));
 
@@ -178,13 +179,13 @@ describe('la locación de cada región (LOCR-2, LOCR-3)', () => {
 		RegistroDeLocaciones.todos().forEach(({ id }) => expect(tipos).toContain(id));
 	});
 
-	test('a menos de 6 chunks del inicio | solo granjas y ermitas, fuera de las fijas', () => {
+	test('a menos de 6 chunks del inicio | solo granjas, ermitas, cabañas y molinos, fuera de las fijas', () => {
 		const semillas = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'];
 		semillas.forEach((semilla) => {
 			RNG.setSemilla(semilla);
 			regiones(2).filter((region) => !esFija(region)).map(locacionDeLaRegion)
 				.filter((locacion) => locacion && locacion.distancia < 6)
-				.forEach((locacion) => expect(['abandoned_farm', 'hermitage']).toContain(locacion.tipo.id));
+				.forEach((locacion) => expect(['abandoned_farm', 'hermitage', 'hunters_cabin', 'abandoned_mill']).toContain(locacion.tipo.id));
 		});
 	});
 

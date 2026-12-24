@@ -2,7 +2,7 @@ import { IDS_CUALIDADES } from '../../entidades/cualidades';
 import { Tipo } from '../../entidades/Tipos';
 import { FLAGS } from '../../types/types';
 import {
-	esquemaArma, esquemaArmadura, esquemaArrojadizo, esquemaCalor, esquemaCama, esquemaCerradura, esquemaCombate, esquemaComercio, esquemaContenedor, esquemaCrece, esquemaCualidades, esquemaDesarmar, esquemaIA, esquemaInflamable, esquemaInventario, esquemaLuzFeature, esquemaMontura, esquemaMunicion,
+	esquemaAbreSellos, esquemaArma, esquemaArmadura, esquemaArrojadizo, esquemaCalor, esquemaCama, esquemaPosada, esquemaTaller, esquemaCerradura, esquemaCombate, esquemaComercio, esquemaContenedor, esquemaCrece, esquemaCualidades, esquemaDesarmar, esquemaGuarda, esquemaIA, esquemaInflamable, esquemaInventario, esquemaLuzFeature, esquemaMontura, esquemaMunicion,
 	esquemaLazo, esquemaLectura, esquemaLuzItem, esquemaMaestro, esquemaPergamino, esquemaMecanismo, esquemaMovimiento, esquemaNombre, esquemaPaso, esquemaPeligroDeFeature, esquemaPeligros, esquemaRebrota, esquemaRecoleccion, esquemaRecolecciones, esquemaRender, esquemaRomper, esquemaSantuario, esquemaSemilla, esquemaStats, esquemaTranca, esquemaUso,
 	esquemaVision
 } from './componentes';
@@ -86,9 +86,14 @@ export const esquemaTerreno = z.strictObject({
 	cerrar: esquemaId.optional(),
 	/**
 	 * Cuánto más tarda el próximo turno de un actor que entra en este terreno (por ejemplo, 2 en el agua poco
-	 * profunda). Sin el campo, 1. No puede ser menor que 1: el A* supone que ningún paso cuesta menos.
+	 * profunda). Sin el campo, 1. Un camino cuesta menos (0,8: LPA-3 de `specs/archivo/62-locaciones-por-nivel.md`), pero no mucho: el A* estima los pasos
+	 * que faltan a 1, así que con uno más barato podría no encontrar el mejor.
 	 */
-	costoMovimiento: z.number().min(1).optional(),
+	costoMovimiento: z.number().min(0.8).optional(),
+	/** Un paso angosto (el respiradero, LPD-1 de la misma spec): con qué fracción del peso máximo, como mucho, se pasa. */
+	cargaMaxima: z.number().positive().max(1).optional(),
+	/** A merced del viento (la cumbre de los guivernos, LPD-2 de la misma spec): cuando nieva, ahí es una ventisca. */
+	expuesto: z.literal(true).optional(),
 	/** Arde: cuánto, cómo se propaga y en qué queda (ver `entidades/fuego/Fuego.ts`). Sin el campo, no arde. */
 	inflamable: esquemaInflamable.optional(),
 	/**
@@ -158,6 +163,8 @@ export const esquemaFeature = z.strictObject({
 	desarmar: esquemaDesarmar.optional(),
 	/** Una cama (COND-3): durmiendo encima, el cansancio baja más rápido. */
 	cama: esquemaCama.optional(),
+	/** Un taller mejor (LPA-2 y LPD-1 de `specs/archivo/62-locaciones-por-nivel.md`): sirve para lo que pide otro, y más rápido. */
+	taller: esquemaTaller.optional(),
 	/** Da calor (spec `specs/archivo/31-clima-y-temperatura.md`, CLID-2): sube la sensación térmica de quien está cerca. */
 	calor: esquemaCalor.optional(),
 	/** Un contenedor (spec `specs/archivo/24-contenedores.md`, CTD-1): los items de su tile están adentro. */
@@ -245,6 +252,12 @@ export const esquemaActor = z.strictObject({
 	maestro: esquemaMaestro.optional(),
 	/** Habla (ALDD-2): lo que dice al saludar, una frase por vez. Sin el campo, no se puede hablar con él. */
 	saludos: z.array(z.string().min(1)).min(1).optional(),
+	/** Alquila las camas de su posada (LPB-4 de `specs/archivo/62-locaciones-por-nivel.md`). Pide `inventarioComp`. */
+	posada: esquemaPosada.optional(),
+	/** Abre los sellos de su torre a quien se ganó su confianza (LPC-3 de `specs/archivo/62-locaciones-por-nivel.md`). */
+	abreSellos: esquemaAbreSellos.optional(),
+	/** Lo que cuida un guardián (LPC-3 de la misma spec): para el estado `guardian`. */
+	guarda: esquemaGuarda.optional(),
 	/** Se monta (spec `specs/archivo/43-monturas-y-carros.md`, MOND-2): el caballo, la mula. */
 	montura: esquemaMontura.optional(),
 	/**
@@ -263,6 +276,9 @@ export const esquemaActor = z.strictObject({
 	});
 	if (actor.combateComp?.regenera && !actor.cadaver) {
 		contexto.addIssue({ code: 'custom', path: ['cadaver'], message: 'falta: quien se regenera se levanta de su cadáver' });
+	}
+	if (actor.posada && !actor.inventarioComp) {
+		contexto.addIssue({ code: 'custom', path: ['posada'], message: 'falta inventarioComp: cobra con las monedas que lleva' });
 	}
 	if ((actor.comercio || actor.maestro) && !actor.inventarioComp) {
 		contexto.addIssue({ code: 'custom', path: [actor.comercio ? 'comercio' : 'maestro'], message: 'falta inventarioComp: cobra y paga con las monedas que lleva' });

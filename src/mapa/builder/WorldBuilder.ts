@@ -77,6 +77,13 @@ const MUESTRARIO_SUR: [IdEntidad, IdEntidad | null][] = [
 	['stone_floor', 'copper_vein'],
 	['stone_floor', 'tin_vein'],
 	['stone_floor', 'silver_vein'],
+	// Las de las locaciones por nivel (`specs/archivo/62-locaciones-por-nivel.md`): el camino, la cumbre, los pasos y los portones.
+	['dirt_road', 'collapsed_passage'],
+	['steep_slope', 'barred_gate_north'],
+	['windswept_snow', 'barred_gate_south'],
+	['narrow_vent', null],
+	['open_gate_north', null],
+	['open_gate_south', null],
 ];
 const MUESTRARIO_SUR_TY = 14;
 /** Un montón de piedras dos tiles al este del jugador: una pila para probar recoger y soltar cantidades. */

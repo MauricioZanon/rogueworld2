@@ -2,6 +2,7 @@ import Mapa from '../../mapa/Mapa';
 import { obtenerGlobal, obtenerLocal } from '../../mapa/Posicion';
 import RNG from '../../utils/RNG/RNG';
 import { DEMASIADO_DOLOR_PARA_DORMIR, leDuele } from '../dolor';
+import { Efectos } from '../efectos/Efectos';
 import type Entidad from '../Entidad';
 import { sonEnemigos } from '../Facciones';
 import { Necesidades } from '../necesidades/Necesidades';
@@ -23,6 +24,9 @@ export const CANSANCIO_PARA_DORMIR = 480;
 export const DISTANCIA_PARA_DESPERTAR = 6;
 /** Cuántas veces más pasos por llamada a `EventManager.avanzar` que las demás actividades (DOR-4). */
 export const ACELERACION_AL_DORMIR = 10;
+
+/** Por qué no se duerme en la cama de una posada. */
+export const SIN_PAGAR_LA_CAMA = 'You haven\'t paid for this bed. Talk to the innkeeper.';
 
 const MS_POR_MINUTO = 60_000;
 
@@ -54,6 +58,9 @@ export const DORMIR: DefinicionDeActividad = {
 		const cansancio = Necesidades.carencia(actor, 'fatigue');
 		if (cansancio === undefined) return 'You don\'t need to sleep.';
 		if (cansancio < CANSANCIO_PARA_DORMIR) return 'You aren\'t tired enough to sleep.';
+		// La cama de una posada hay que pagarla (LPB-4 de `specs/archivo/62-locaciones-por-nivel.md`).
+		const pide = actor.posicion && Mapa.obtenerTile(actor.posicion).feature?.cama?.pide;
+		if (pide && !Efectos.tiene(actor, pide)) return SIN_PAGAR_LA_CAMA;
 		// Montado no se duerme (MONM-6 de `specs/archivo/43-monturas-y-carros.md`).
 		if (actor.montando) return 'Dismount first.';
 		// DLR-3 de `specs/archivo/50-partes-del-cuerpo.md`.

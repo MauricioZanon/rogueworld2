@@ -1,4 +1,6 @@
-import { DatosCombate, DatosComercio, DatosIA, DatosMaestro, DatosMontura, DatosRender } from '../datos/esquemas/componentes';
+import {
+	DatosAbreSellos, DatosCombate, DatosComercio, DatosGuarda, DatosIA, DatosMaestro, DatosMontura, DatosPosada, DatosRender
+} from '../datos/esquemas/componentes';
 import type { DatosJefe } from '../datos/esquemas/definiciones';
 import { PosicionLocal } from '../mapa/Posicion';
 import { Flag } from '../types/types';
@@ -328,6 +330,21 @@ export default class Actor implements Entidad {
 	/** Si enseña recetas o skills: un maestro (ver `maestros.ts`). */
 	public get maestro(): DatosMaestro | undefined {
 		return this.definicion.maestro;
+	}
+
+	/** Si alquila las camas de su posada (ver `posada.ts`). */
+	public get posada(): DatosPosada | undefined {
+		return this.definicion.posada;
+	}
+
+	/** Si le abre los sellos de su torre a quien confía (ver `sellos.ts`). */
+	public get abreSellos(): DatosAbreSellos | undefined {
+		return this.definicion.abreSellos;
+	}
+
+	/** Si cuida un lugar: el estado `guardian`. */
+	public get guarda(): DatosGuarda | undefined {
+		return this.definicion.guarda;
 	}
 
 	/** Lo que dice al saludar; sin saludos, no habla. */

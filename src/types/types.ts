@@ -39,6 +39,7 @@ export const FLAGS = [
 	'PLATA',
 	'ENCANTADO',
 	'NO_MUERTO',
+	'DEL_PANTANO',
 ] as const;
 
 export type Flag = typeof FLAGS[number];
@@ -64,7 +65,7 @@ export const IDS_ENTIDADES = [
 	'rubble', 'brambles', 'portcullis', 'raised_portcullis', 'lever_up', 'lever_down', 'mausoleum_key', 'lockpick', 'crowbar',
 	'fletchers_handbook', 'herbal', 'leather_armor_pattern',
 	'wooden_chest', 'locked_wooden_chest', 'broken_chest', 'barrel', 'fiber_sack', 'leather_backpack',
-	'palisade', 'straw_bed', 'bandit', 'bandit_archer', 'bandit_captain', 'deserter_knight', 'goblin_warchief', 'barrow_lord', 'cave_bear', 'wyvern', 'iron_bound_chest', 'iron_key',
+	'palisade', 'straw_bed', 'bandit', 'bandit_archer', 'bandit_captain', 'deserter_knight', 'goblin_warchief', 'barrow_lord', 'elder_wyvern', 'cave_bear', 'wyvern', 'iron_bound_chest', 'iron_key',
 	'villager', 'merchant', 'blacksmith', 'healer', 'guard', 'furnace', 'anvil',
 	'hermit', 'shrine_of_flame', 'shrine_of_life', 'shrine_of_thought', 'shrine_of_stone', 'shrine_of_shadow',
 	'tome_of_the_elements', 'book_of_the_mind', 'book_of_stone', 'black_grimoire',
@@ -73,6 +74,8 @@ export const IDS_ENTIDADES = [
 	'necromancer', 'alchemists_notes', 'mana_potion', 'alchemy_bench', 'glowcap_cluster', 'bitterroot_plant', 'waterweed', 'frostbloom_plant',
 	'ring_of_protection', 'ring_of_strength', 'owl_amulet', 'amulet_of_warmth', 'venom_dagger', 'ring_of_the_depths', 'arcane_amulet',
 	'frost_blade', 'flame_sword', 'arcane_staff', 'runic_pickaxe', 'parcel',
+	// Las de las locaciones por nivel (spec `specs/archivo/62-locaciones-por-nivel.md`).
+	'war_wolf', 'plank_floor', 'dirt_road', 'masonry_wall', 'steep_slope', 'windswept_snow', 'collapsed_passage', 'narrow_vent', 'barred_gate_north', 'barred_gate_south', 'open_gate_north', 'open_gate_south', 'millstone', 'unfinished_forge', 'dwarven_forge', 'inn_bed', 'bookshelf', 'wyvern_nest', 'fireplace', 'smoking_rack', 'snare', 'ripe_wheat', 'spiked_pit', 'forge', 'skinning_knife', 'iron_mace', 'iron_spear', 'iron_arrow', 'iron_ingot', 'steel_ingot', 'steel_longsword', 'steel_dagger', 'steel_arrow', 'deep_kings_pattern_book', 'treatise_on_the_deep_metals', 'flour', 'wheat', 'warming_draught', 'gatekeeper', 'master_blacksmith', 'librarian', 'alchemist', 'innkeeper', 'sorcerer', 'tower_golem', 'piece_of_dried_meat', 'flask_of_beer', 'mithril_ingot', 'adamantine_ingot', 'orichalcum_ingot',
 ] as const;
 
 export type IdEntidad = typeof IDS_ENTIDADES[number];

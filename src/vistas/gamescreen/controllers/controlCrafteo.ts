@@ -1,7 +1,7 @@
 import { CATEGORIAS_DE_RECETAS, CategoriaDeReceta, DatosReceta } from '../../../datos/esquemas/recetas';
 import {
 	ComponenteDelPlan, Requisitos, cantidadDe, duracionDeCrafteo, motivoParaNoCraftear, nivelDeCualidadCerca, nombreDeLaReceta, planDeReceta,
-	seConstruye, textoDeCerca, textoDeEncender, textoDeLaHerramienta, textoDelComponente, tieneCerca, tieneElNivel
+	seConstruye, sirveDe, textoDeCerca, textoDeEncender, textoDeLaHerramienta, textoDelComponente, tieneCerca, tieneElNivel
 } from '../../../entidades/crafteo/crafteo';
 import { recetasConocidas } from '../../../entidades/crafteo/conocimiento';
 import { RegistroDeRecetas } from '../../../entidades/crafteo/RegistroDeRecetas';
@@ -206,6 +206,12 @@ function lineaDelComponente({ alternativas, elegida, hay }: ComponenteDelPlan): 
 	return `${ elegida ? SI : NO } ${ texto } (${ hay } nearby)`;
 }
 
+/** Dónde va lo que se construye con la receta: al lado, contra un muro o sobre lo que ya está empezado. */
+function dondeSeConstruye({ sobre, juntoAMuro }: DatosReceta): string {
+	if (sobre) return `Finishes the ${ Definiciones.obtener(sobre).nombreComp.nombre } next to you.`;
+	return juntoAMuro ? 'Built on a free tile next to you, against a wall.' : 'Built on a free tile next to you.';
+}
+
 /**
  * Qué es lo que da la receta: la descripción del item (`describirItem`, con una instancia de lectura que no usa el
  * contador de instancias) o, si se construye (CONI-7 de `specs/archivo/23-construccion-y-muebles.md`), dónde va, si bloquea el paso o la
@@ -223,7 +229,7 @@ function describirResultado(receta: DatosReceta): string[] {
 			'It can be taken apart.',
 		];
 	}
-	const lineas = [receta.juntoAMuro ? 'Built on a free tile next to you, against a wall.' : 'Built on a free tile next to you.'];
+	const lineas = [dondeSeConstruye(receta)];
 	if (receta.terrenos && !receta.bajoTierra) {
 		lineas.push(`It has to go on ${ receta.terrenos.map((terreno) => Definiciones.obtener(terreno).nombreComp.nombre).join(' or ') }.`);
 	}
@@ -234,7 +240,7 @@ function describirResultado(receta: DatosReceta): string[] {
 	if (construido.contenedor) lineas.push(`Holds up to ${ construido.contenedor.capacidad } kg.`, ...describirConservacion(construido.contenedor));
 	lineas.push(...describirTrampa(construido));
 	if (construido.cama) lineas.push(`Sleeping on it rests you ${ Math.round((construido.cama.descanso - 1) * 100) }% faster.`);
-	const lasPiden = RegistroDeRecetas.todas().filter((otra) => otra.cerca?.includes(id));
+	const lasPiden = RegistroDeRecetas.todas().filter((otra) => otra.cerca?.some((taller) => sirveDe(construido, taller)));
 	if (lasPiden.length) lineas.push(`Needed nearby to make: ${ lasPiden.map(nombreDeLaReceta).join(', ') }.`);
 	if (construido.desarmar) lineas.push('It can be taken apart.');
 	return lineas;

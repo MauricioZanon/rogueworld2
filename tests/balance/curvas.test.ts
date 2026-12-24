@@ -1,9 +1,14 @@
 import Definiciones from '../../src/entidades/Definiciones';
 import EntidadRepository from '../../src/entidades/EntidadRepository';
+import { usarTiempo } from '../../src/mapa/meteorologia/meteorologia';
 import { usarLuzNatural } from '../../src/utils/FOV/luz';
 import { simular } from './arena';
 import { POLITICAS } from './BotAI';
-import { claveDeCurva, CURVAS, CURVAS_PENDIENTES, DOS_A_LA_VEZ, evaluar, peleaDeLaCurva, PELEAS_DE_LAS_CURVAS, TOLERANCIA_DE_LAS_CURVAS, UN_ENEMIGO_TIPICO } from './curvas';
+import {
+	claveDeCurva, claveDeEscenario, CURVAS, CURVAS_DE_ESCENARIOS, CURVAS_PENDIENTES, DOS_A_LA_VEZ, evaluar, peleaDeLaCurva, PELEAS_DE_LAS_CURVAS, PELEAS_DE_LOS_ESCENARIOS,
+	TOLERANCIA_DE_LAS_CURVAS, UN_ENEMIGO_TIPICO,
+} from './curvas';
+import { escenario, NOMBRES_DE_ESCENARIOS } from './escenarios';
 import { NIVELES_DEL_MUNDO } from './perfiles';
 
 /**
@@ -13,6 +18,7 @@ import { NIVELES_DEL_MUNDO } from './perfiles';
 
 afterAll(() => {
 	usarLuzNatural(null);
+	usarTiempo(null);
 });
 
 describe.each(NIVELES_DEL_MUNDO)('el perfil de nivel %i', (nivel) => {
@@ -32,6 +38,24 @@ describe.each(NIVELES_DEL_MUNDO)('el perfil de nivel %i', (nivel) => {
 				expect(evaluar(curva.criterios[politica], resumen, TOLERANCIA_DE_LAS_CURVAS)).toMatchObject({ cumple: true });
 			});
 		}
+	}));
+
+});
+
+describe('los jefes en su locación (LPI-2 de `specs/archivo/62-locaciones-por-nivel.md`)', () => {
+
+	CURVAS_DE_ESCENARIOS.forEach((curva) => POLITICAS.forEach((politica) => {
+		const nombre = `${ NOMBRES_DE_ESCENARIOS[curva.escenario] }, nivel ${ curva.nivel }, ${ politica }`;
+		const clave = claveDeEscenario(curva, politica);
+		if (CURVAS_PENDIENTES[clave]) {
+			test.todo(`${ nombre } | ${ CURVAS_PENDIENTES[clave] }`);
+			return;
+		}
+		test(nombre, () => {
+			const resumen = simular(() => escenario(curva.escenario, curva.nivel, { politica }), PELEAS_DE_LOS_ESCENARIOS, `curva ${ clave }`);
+
+			expect(evaluar(curva.criterios[politica], resumen, TOLERANCIA_DE_LAS_CURVAS)).toMatchObject({ cumple: true });
+		});
 	}));
 
 });

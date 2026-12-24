@@ -127,7 +127,7 @@ describe('el pantano maldito (BMP-1 a BMP-5)', () => {
 		expect(terreno.costoMovimiento).toBe(2);
 		expect(terreno.peligro).toEqual({
 			efecto: 'marsh_sick',
-			salvo: [{ efecto: 'marsh_sick' }, { efecto: 'rotting' }],
+			salvo: [{ flag: 'DEL_PANTANO' }, { efecto: 'marsh_sick' }, { efecto: 'rotting' }],
 			aviso: 'The cursed mire will make you sick.',
 		});
 	});

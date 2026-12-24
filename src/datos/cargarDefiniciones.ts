@@ -568,6 +568,13 @@ function efectosDelTerrenoInexistentes(validos: DefinicionUbicada[], efectos: Se
 		});
 	};
 	validos.forEach(({ definicion, ruta }) => {
+		// La cama de una posada y lo que da quien la alquila (LPB-4 de `specs/archivo/62-locaciones-por-nivel.md`).
+		if (definicion.tipo === Tipo.FEATURE && definicion.cama?.pide !== undefined && !efectos.has(definicion.cama.pide)) {
+			errores.push(`${ ruta }: ${ definicion.id }: cama.pide: no existe el efecto: ${ definicion.cama.pide }`);
+		}
+		if (definicion.tipo === Tipo.ACTOR && definicion.posada && !efectos.has(definicion.posada.efecto)) {
+			errores.push(`${ ruta }: ${ definicion.id }: posada.efecto: no existe el efecto: ${ definicion.posada.efecto }`);
+		}
 		if (definicion.tipo === Tipo.FEATURE && definicion.peligro && !efectos.has(definicion.peligro.efecto)) {
 			errores.push(`${ ruta }: ${ definicion.id }: peligro.efecto: no existe el efecto: ${ definicion.peligro.efecto }`);
 		}
@@ -755,6 +762,8 @@ function referenciasInvalidas(ubicados: DatoUbicado[], validos: DefinicionUbicad
 			validarReferencia(definicion, ruta, 'rebrota.a', definicion.rebrota?.a, Tipo.FEATURE);
 			// AGR-2 de `specs/archivo/55-agricultura-y-conservacion.md`: la etapa que sigue.
 			validarReferencia(definicion, ruta, 'crece.a', definicion.crece?.a, Tipo.FEATURE);
+			// LPA-2 de `specs/archivo/62-locaciones-por-nivel.md`: el taller que reemplaza.
+			validarReferencia(definicion, ruta, 'taller.como', definicion.taller?.como, Tipo.FEATURE);
 		}
 		if (definicion.tipo === Tipo.FEATURE && definicion.cerradura) {
 			errores.push(...cerraduraDeContenedorInvalida(definicion, ruta, validarReferencia));

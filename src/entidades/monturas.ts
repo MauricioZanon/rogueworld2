@@ -23,6 +23,8 @@ export const COSTO_DEL_CARRO = 2;
 export const COSTO_DEL_CARRO_MONTADO = 1.25;
 
 const LEJOS = 'It\'s too far away.';
+/** Un paso con `cargaMaxima` (el respiradero del salón enano). */
+export const CON_ESA_CARGA = 'You can\'t squeeze through with that load.';
 
 /** El nombre de una entidad para los textos: `horse`, `wooden cart`. */
 export function nombreDe(entidad: Entidad): string {
@@ -182,7 +184,7 @@ export function motivoParaSoltarCarro(actor: Entidad): string | undefined {
 
 /**
  * Por qué el actor no puede entrar al tile con lo que lleva (MONM-5, CAR-3), o `undefined`: montado, el terreno que la montura no
- * pisa o un paso estrecho; con un carro, lo que el carro no admite. Sin montura ni carro, nunca. Lo usan `Avanzar`, los caminos y
+ * pisa o un paso estrecho; con más carga que la `cargaMaxima` del terreno; con un carro, lo que el carro no admite. Lo usan `Avanzar`, los caminos y
  * los motivos de la interfaz.
  */
 export function motivoParaNoLlevar(actor: Entidad, tile: Tile): string | undefined {
@@ -191,6 +193,9 @@ export function motivoParaNoLlevar(actor: Entidad, tile: Tile): string | undefin
 		if (!puedePisar(montura, tile.terrenoEfectivo)) return `Your ${ nombreDe(montura) } won't go there.`;
 		if (tile.terreno?.flags.has('ESTRECHO')) return `You can't ride through the ${ nombreDe(tile.terreno) }.`;
 	}
+	// Un paso angosto (LPD-1 de `specs/archivo/62-locaciones-por-nivel.md`): con demasiada carga no se pasa.
+	const { cargaMaxima } = tile.terreno ?? {};
+	if (cargaMaxima !== undefined && pesoCargado(actor) > (cargaMaxima * Stats.valor(actor, 'pesoMaximo')) + MARGEN_DE_PESO) return CON_ESA_CARGA;
 	const delCarro = tileDelCarro(actor);
 	if (delCarro) return motivoParaNoAdmitirCarro(tile, carroDe(delCarro), delCarro);
 	return undefined;

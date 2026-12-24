@@ -159,6 +159,10 @@
 				"type": "boolean",
 				"const": true
 			},
+			"sobre": {
+				"type": "string",
+				"pattern": "^[a-z][a-z0-9_]*$"
+			},
 			"skill": {
 				"type": "string",
 				"pattern": "^[a-z][a-z0-9_]*$"

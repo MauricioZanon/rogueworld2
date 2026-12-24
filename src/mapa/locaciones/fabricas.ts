@@ -15,6 +15,19 @@ import { PosicionLocal } from '../Posicion';
 import RuinasFactory from '../ruinas/RuinasFactory';
 import RuinasSumergidasFactory from '../sumergidas/RuinasSumergidasFactory';
 import TorreFactory from '../torre/TorreFactory';
+import CabanaFactory from '../cabana/CabanaFactory';
+import MolinoFactory from '../molino/MolinoFactory';
+import PuestoFactory from '../puesto/PuestoFactory';
+import FortinFactory from '../fortin/FortinFactory';
+import AldeaSaqueadaFactory from '../saqueada/AldeaSaqueadaFactory';
+import GuaridaDelTrolFactory from '../guaridaDelTrol/GuaridaDelTrolFactory';
+import PuebloFactory from '../pueblo/PuebloFactory';
+import FortalezaGoblinFactory from '../fortaleza/FortalezaGoblinFactory';
+import TumuloFactory from '../tumulo/TumuloFactory';
+import TorreDelHechiceroFactory from '../torreDelHechicero/TorreDelHechiceroFactory';
+import SalonEnanoFactory from '../salonEnano/SalonEnanoFactory';
+import NidoDeGuivernosFactory from '../nido/NidoDeGuivernosFactory';
+import CiudadelaFactory from '../ciudadela/CiudadelaFactory';
 import { conFactor, ContextoDeFabrica, Fabrica } from './contexto';
 import { NombreDeFabrica } from './nombresDeFabricas';
 
@@ -52,6 +65,20 @@ export const FABRICAS: Record<NombreDeFabrica, Fabrica> = {
 	sumergidas: (contexto) => new RuinasSumergidasFactory(contexto).construir(),
 	pantano: (contexto) => new PantanoMalditoFactory(contexto).construir(),
 	boveda: (contexto) => new BovedaArcanaFactory(contexto).construir(),
+	// Las de `specs/archivo/62-locaciones-por-nivel.md`.
+	cabana: (contexto) => new CabanaFactory(contexto).construir(),
+	molino: (contexto) => new MolinoFactory(contexto).construir(),
+	puesto: (contexto) => new PuestoFactory(contexto).construir(),
+	fortin: (contexto) => new FortinFactory(contexto).construir(),
+	saqueada: (contexto) => new AldeaSaqueadaFactory(contexto).construir(),
+	guarida_del_trol: (contexto) => new GuaridaDelTrolFactory(contexto).construir(),
+	pueblo: (contexto) => new PuebloFactory(contexto).construir(),
+	fortaleza: (contexto) => new FortalezaGoblinFactory(contexto).construir(),
+	tumulo: (contexto) => new TumuloFactory(contexto).construir(),
+	torre_del_hechicero: (contexto) => new TorreDelHechiceroFactory(contexto).construir(),
+	salon_enano: (contexto) => new SalonEnanoFactory(contexto).construir(),
+	nido: (contexto) => new NidoDeGuivernosFactory(contexto).construir(),
+	ciudadela: (contexto) => new CiudadelaFactory(contexto).construir(),
 };
 
 /** La posición del tile libre más cercano, como copia: las fábricas modifican la posición que reciben. */

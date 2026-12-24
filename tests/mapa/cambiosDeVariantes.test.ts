@@ -1,3 +1,4 @@
+import Definiciones from '../../src/entidades/Definiciones';
 import { createHash } from 'crypto';
 import { DatosCambio, DatosVariante } from '../../src/datos/esquemas/locaciones';
 import Acciones from '../../src/entidades/acciones/Acciones';
@@ -400,7 +401,8 @@ function huella(lineas: string[]): string {
  * después con la sal de la mina, la cebolla silvestre y el agua salada (`specs/archivo/55-agricultura-y-conservacion.md`). Las de la mina, con las
  * tablas de botín (`specs/archivo/57-niveles-del-mundo.md`): cambian el botín de su cámara y la sal, que se sortea después. Y las dos, con las vetas
  * de cobre y de estaño y el botín de `specs/archivo/60-materiales-y-equipo.md`. Las de la mina de nivel 3 o más,
- * con los necrófagos (`specs/archivo/61-criaturas.md`).
+ * con los necrófagos (`specs/archivo/61-criaturas.md`). Se toman con los catorce tipos de locación de entonces (`LAS_DE_ANTES`): con más tipos, el
+ * sorteo por peso los pone en otras regiones.
  */
 const HUELLAS_DE_ANTES = {
 	abandoned_mine: [
@@ -417,9 +419,18 @@ const HUELLAS_DE_ANTES = {
 	],
 };
 
+/** Los tipos de antes de `specs/archivo/62-locaciones-por-nivel.md`. */
+const LAS_DE_ANTES = [
+	'abandoned_farm', 'hermitage', 'cave', 'old_dungeon', 'graveyard', 'abandoned_mine', 'bandit_camp', 'ruined_tower', 'ancient_ruins', 'village', 'stone_circle',
+	'sunken_ruins', 'cursed_mire', 'arcane_vault',
+];
+
 describe('sin variante (VARE-3)', () => {
 
+	afterEach(() => Definiciones.recargar());
+
 	test.each(['abandoned_mine', 'graveyard'] as const)('%s | idéntica, tile por tile, a la de antes de las variantes', (tipo) => {
+		RegistroDeLocaciones.cargar(RegistroDeLocaciones.todos().filter(({ id }) => LAS_DE_ANTES.includes(id)));
 		usarVariantes({});
 		const huellas = HUELLAS_DE_ANTES[tipo].map((_, i) => {
 			mundo(`antes${ i }`);

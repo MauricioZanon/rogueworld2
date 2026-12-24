@@ -2011,6 +2011,29 @@
 		"tiempo": 7200
 	},
 	{
+		"id": "finish_forge",
+		"categoria": "muebles",
+		"resultado": {
+			"id": "forge"
+		},
+		"componentes": [
+			[
+				{
+					"id": "iron_ingot",
+					"cantidad": 4
+				}
+			]
+		],
+		"herramientas": [
+			{
+				"cualidad": "MARTILLAR"
+			}
+		],
+		"sobre": "unfinished_forge",
+		"verbo": "finish",
+		"tiempo": 1800
+	},
+	{
 		"id": "loom",
 		"categoria": "muebles",
 		"resultado": {

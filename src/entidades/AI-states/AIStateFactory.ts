@@ -3,10 +3,12 @@ import AIState from './AIState';
 import BuscandoAI from './BuscandoAI';
 import CuranderoAI from './CuranderoAI';
 import DeambularAI from './DeambularAI';
+import GuardianAI from './GuardianAI';
 import HuirAI from './HuirAI';
 import MagoAI from './MagoAI';
 import MeleeCombatAI from './MeleeCombatAI';
 import PlayerAI from './PlayerAI';
+import PuestoAI from './PuestoAI';
 import QuietoAI from './QuietoAI';
 import RandomWalkAI from './RandomWalkAI';
 import RutinaAI from './RutinaAI';
@@ -44,6 +46,10 @@ export namespace AIStateFactory {
 				return new DeambularAI();
 			case 'rutina':
 				return new RutinaAI();
+			case 'puesto':
+				return new PuestoAI();
+			case 'guardian':
+				return new GuardianAI();
 			default:
 				return null;
 		}

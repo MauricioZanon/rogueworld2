@@ -2,7 +2,7 @@ import { DatosEncargo } from '../../datos/esquemas/encargos';
 import { grupoDelChunk } from '../../mapa/fauna/Fauna';
 import { Locacion, locacionDeLaRegion } from '../../mapa/locaciones/locaciones';
 import { claveDeRegion, primerChunkDe, RegionPos, TAMAÑO_REGION } from '../../mapa/locaciones/regiones';
-import { nivelDelMundo } from '../../mapa/nivelDelMundo';
+import { limitar, nivelDelMundo } from '../../mapa/nivelDelMundo';
 import { ChunkPos, obtenerGlobal, toString } from '../../mapa/Posicion';
 import { RegistroDeFauna } from '../../mapa/registroDeFauna';
 import { cantidadAlAzar } from '../../utils/porPeso';
@@ -28,6 +28,10 @@ export const DISTANCIA_DE_ENCARGO = 3;
 export const CANAL_DE_ENCARGOS = 13;
 /** El id del tipo de locación de las aldeas. */
 export const TIPO_DE_LAS_ALDEAS = 'village';
+/** El de los pueblos (LPB-4 de `specs/archivo/62-locaciones-por-nivel.md`): también dan trabajo, y de más nivel. */
+export const TIPO_DE_LOS_PUEBLOS = 'town';
+/** Cuántos niveles más que el del lugar tiene lo que pide traer un pueblo. */
+export const NIVELES_DE_MAS_EN_UN_PUEBLO = 1;
 export const MS_POR_SEMANA = 7 * MS_POR_DIA_DE_JUEGO;
 
 /** Cuántos números distintos tiene cada semana de una aldea: uno por pregunta. */
@@ -41,9 +45,9 @@ export function semanaDe(transcurrido = Tiempo.obtenerTranscurrido()): number {
 	return Math.floor(transcurrido / MS_POR_SEMANA);
 }
 
-/** Si la locación es una aldea. */
+/** Si la locación es una aldea o un pueblo: los dos dan trabajo. */
 export function esAldea(locacion: Locacion | null | undefined): boolean {
-	return locacion?.tipo.id === TIPO_DE_LAS_ALDEAS;
+	return locacion?.tipo.id === TIPO_DE_LAS_ALDEAS || locacion?.tipo.id === TIPO_DE_LOS_PUEBLOS;
 }
 
 /** Lo que hace falta para armar los encargos de una aldea en una semana. */
@@ -86,7 +90,8 @@ function posibles(datos: DatosEncargo, indice: number, contexto: Contexto): Enca
 	switch (datos.tipo) {
 		case 'traer': {
 			// El del comienzo de la semana: el mismo aunque el mundo suba de nivel antes de que termine.
-			const nivel = nivelDelMundo(aldea.centro, semana * MS_POR_SEMANA);
+			const deMas = aldea.tipo.id === TIPO_DE_LOS_PUEBLOS ? NIVELES_DE_MAS_EN_UN_PUEBLO : 0;
+			const nivel = limitar(nivelDelMundo(aldea.centro, semana * MS_POR_SEMANA) + deMas);
 			const primera = TIRADAS_DE_ITEMS + (indice * TIRADAS_POR_MODELO);
 			return datos.items
 				.map(({ id: item, cantidad, porNivel = 0 }, i) => ({

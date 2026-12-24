@@ -1,7 +1,7 @@
 import { Tipo } from './Tipos';
 import {
 	DatosArma, DatosArmadura, DatosArrojadizo, DatosCalor, DatosCama, DatosCerradura, DatosCombate, DatosComercio, DatosContenedor, DatosCrece, DatosDesarmar, DatosCualidades, DatosInflamable, DatosLuzFeature, DatosLuzItem, DatosMecanismo, DatosMunicion,
-	DatosLazo, DatosLectura, DatosMaestro, DatosMontura, DatosPergamino, DatosNombre, DatosPaso, DatosPeligro, DatosRebrota, DatosRecoleccion, DatosRender, DatosRomper, DatosSantuario, DatosSemilla, DatosTranca, DatosUso
+	DatosLazo, DatosLectura, DatosMaestro, DatosMontura, DatosPergamino, DatosNombre, DatosPaso, DatosPeligro, DatosPosada, DatosAbreSellos, DatosGuarda, DatosRebrota, DatosRecoleccion, DatosRender, DatosRomper, DatosSantuario, DatosSemilla, DatosTaller, DatosTranca, DatosUso
 } from '../datos/esquemas/componentes';
 import type { DatosJefe, DatosReparacion } from '../datos/esquemas/definiciones';
 import { StatsComp } from './componentes/StatsComp';
@@ -38,6 +38,10 @@ export default class Entidad {
 	public cerrar?: string;
 	/** Un terreno: cuánto más tarda el próximo turno de quien entra en él (sin el campo, 1). */
 	public costoMovimiento?: number;
+	/** Un terreno: con qué fracción del peso máximo, como mucho, se pasa (ver `motivoParaNoLlevar` en `monturas.ts`). */
+	public cargaMaxima?: number;
+	/** Un terreno a merced del viento: cuando nieva, ahí es una ventisca (ver `tiempoDelCieloEn`). */
+	public expuesto?: true;
 	/** Un terreno intransitable: quién pasa igual (spec `specs/archivo/36-transitabilidad-por-actor.md`; ver `entidades/transitabilidad.ts`). */
 	public paso?: DatosPaso;
 	/**
@@ -81,6 +85,14 @@ export default class Entidad {
 	public desarmar?: DatosDesarmar;
 	/** Una feature: una cama, en la que dormir descansa más (ver `Necesidades.eficaciaDelDescanso`). */
 	public cama?: DatosCama;
+	/** Una feature: un taller que cuenta como otro, y más rápido (LPA-2 de `specs/archivo/62-locaciones-por-nivel.md`; ver `sirveDe` en `crafteo.ts`). */
+	public taller?: DatosTaller;
+	/** Un actor: alquila las camas de su posada (LPB-4 de la misma spec; ver `posada.ts`). Dato de la definición. */
+	public posada?: DatosPosada;
+	/** Un actor: abre los sellos de su torre (LPC-3 de `specs/archivo/62-locaciones-por-nivel.md`; ver `sellos.ts`). Dato de la definición. */
+	public abreSellos?: DatosAbreSellos;
+	/** Un actor: lo que cuida (LPC-3 de la misma spec; ver `GuardianAI`). Dato de la definición. */
+	public guarda?: DatosGuarda;
 	/** Una feature: da calor (ver `entidades/temperatura/temperatura.ts`). */
 	public calor?: DatosCalor;
 	/** Una feature: un contenedor, con los items de su tile adentro (ver `contenedores.ts`). */

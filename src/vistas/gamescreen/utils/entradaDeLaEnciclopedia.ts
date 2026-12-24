@@ -7,6 +7,7 @@ import { comoSeTrata } from '../../../entidades/efectos/tratamientos';
 import { sonEnemigosPorFaccion } from '../../../entidades/Facciones';
 import { DatosPeligro, TipoDeDaño } from '../../../datos/esquemas/componentes';
 import { entradasDeLocaciones, LocacionesDeLaEntrada } from '../../../entidades/mapaDelMundo/conocimiento';
+import { conArticulo } from '../../../entidades/herramientas';
 import { recoleccionesDe } from '../../../entidades/recoleccion';
 import { cumpleCondicion, puedePisar } from '../../../entidades/transitabilidad';
 import { RegistroDeBiomas } from '../../../mapa/biomas/RegistroDeBiomas';
@@ -145,6 +146,8 @@ function describirLugar(lugar: Entidad, lector: Entidad | null): string[] {
 		lineas.push(lugar.paso?.motivo ?? 'You can\'t walk through it.');
 	} else {
 		if ((lugar.costoMovimiento ?? 1) > 1) lineas.push('Slow to cross.');
+		if ((lugar.costoMovimiento ?? 1) < 1) lineas.push('Easy to walk on: you move faster.');
+		if (lugar.cargaMaxima !== undefined) lineas.push(`Too narrow for a heavy load: you can carry up to ${ Math.round(lugar.cargaMaxima * 100) }% of what you can bear.`);
 		// Los peligros que le tocan al lector (PELT-2 de `specs/archivo/36-transitabilidad-por-actor.md`): `You'll get soaked.`
 		lineas.push(...peligrosDe(lugar).filter(({ salvo }) => !lector || !salvo?.some((condicion) => cumpleCondicion(lector, condicion)))
 			.map(({ aviso }) => aviso));
@@ -187,7 +190,11 @@ function describirLugar(lugar: Entidad, lector: Entidad | null): string[] {
 	if (lugar.inflamable) lineas.push('It burns.');
 	if (lugar.luzComp) lineas.push('It gives light.');
 	if (lugar.calor) lineas.push('It gives warmth.');
-	if (lugar.cama) lineas.push('A bed: you rest better sleeping on it.');
+	if (lugar.cama) lineas.push(`A bed: you rest better sleeping on it.${ lugar.cama.pide ? ' You have to pay for it first.' : '' }`);
+	if (lugar.taller) {
+		const { nombre } = Definiciones.obtener(lugar.taller.como).nombreComp;
+		lineas.push(`It works as ${ conArticulo(nombre) }${ (lugar.taller.ritmo ?? 1) > 1 ? ', but faster' : '' }.`);
+	}
 	if (lugar.contenedor) lineas.push(`A container: holds up to ${ lugar.contenedor.capacidad } kg.`, ...describirConservacion(lugar.contenedor));
 	if (lugar.cerradura) lineas.push('Locked.');
 	if (lugar.santuario) {

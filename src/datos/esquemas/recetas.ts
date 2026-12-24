@@ -56,6 +56,11 @@ export const esquemaReceta = z.strictObject({
 	bajoTierra: z.literal(true).optional(),
 	/** Se construye pegado a un muro, no en diagonal (la chimenea, MUR-2 de `specs/archivo/56-refugio-y-base.md`). */
 	juntoAMuro: z.literal(true).optional(),
+	/**
+	 * Termina lo que ya está empezado (LPB-2 de `specs/archivo/62-locaciones-por-nivel.md`): se construye solo sobre esa feature, que reemplaza (la forja a medio
+	 * hacer de la aldea saqueada).
+	 */
+	sobre: esquemaId.optional(),
 	/** La skill de crafteo que practica y que la acelera. */
 	skill: esquemaId.optional(),
 	/** El nivel mínimo de la skill para hacerla (0 por defecto). */

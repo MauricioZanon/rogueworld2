@@ -222,6 +222,10 @@ export type EventosDeJuego = {
 	montura: { actor: Entidad; montura: Entidad; monta: boolean };
 	/** El actor le compró la montura al mercader por `precio` monedas (MONC-2). */
 	monturaComprada: { actor: Entidad; mercader: Entidad; montura: Entidad; precio: number };
+	/** El actor le pagó la noche al posadero (LPB-4 de `specs/archivo/62-locaciones-por-nivel.md`). */
+	camaAlquilada: { actor: Entidad; posadero: Entidad; precio: number };
+	/** El hechicero le abrió al actor los sellos de su torre (LPC-3 de la misma spec). */
+	selloAbierto: { actor: Entidad; dueño: Entidad; sellos: Tile[] };
 	/** El actor enganchó (`enganchado`) o soltó el carro (CAR-2). */
 	carro: { actor: Entidad; carro: Entidad; enganchado: boolean };
 	/** La sospecha del NPC llegó al máximo: descubrió al jugador (SIGN-3). */

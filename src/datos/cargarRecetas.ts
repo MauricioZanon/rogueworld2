@@ -91,6 +91,10 @@ export function cargarRecetas(archivos: ArchivoDeDatos[], { definiciones, existe
 		if (receta.terrenos && resultado?.tipo === Tipo.ITEM) error('terrenos', `${ id } es un item: no se construye en un terreno`);
 		if (receta.techa && resultado && !resultado.flags?.includes('TECHADO')) error('techa', `${ id } no está techado (le falta el flag TECHADO)`);
 		if (receta.juntoAMuro && resultado?.tipo === Tipo.ITEM) error('juntoAMuro', `${ id } es un item: no se construye`);
+		if (receta.sobre !== undefined) {
+			buscarReferida(error, 'sobre', receta.sobre, [Tipo.FEATURE], 'una feature');
+			if (resultado && resultado.tipo !== Tipo.FEATURE) error('sobre', `${ id } no es una feature: no puede reemplazar a otra`);
+		}
 		(receta.devuelve ?? []).forEach((devuelto, i) => {
 			const item = buscarReferida(error, `devuelve.${ i }.id`, devuelto.id, [Tipo.ITEM], 'un item');
 			if (item?.tipo === Tipo.ITEM && (devuelto.cantidad ?? 1) > 1 && !item.apilable) {

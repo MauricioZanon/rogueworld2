@@ -37,7 +37,8 @@ const INICIALES = [
 	'door_bar', 'plank_floor', 'roof', 'masonry_wall', 'snare', 'spiked_pit',
 	'straw_bed', 'wooden_chest', 'pantry', 'root_cellar', 'quern', 'workbench', 'furnace', 'fireplace', 'iron_ingot', 'anvil', 'nails',
 	// El carbón, el curtidero, las tablas y la aguja (spec `specs/archivo/60-materiales-y-equipo.md`).
-	'charcoal_kiln', 'tanning_rack', 'charcoal', 'planks', 'tanned_leather', 'bone_needle',
+	// `finish_forge` es de `specs/archivo/62-locaciones-por-nivel.md` (LPB-2).
+	'charcoal_kiln', 'finish_forge', 'tanning_rack', 'charcoal', 'planks', 'tanned_leather', 'bone_needle',
 ];
 
 function tile(x: number, y: number): Tile {

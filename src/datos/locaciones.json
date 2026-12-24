@@ -664,5 +664,341 @@
 			"simbolo": "A",
 			"color": "#a070ff"
 		}
+	},
+	{
+		"id": "hunters_cabin",
+		"nombre": "hunter's cabin",
+		"descripcion": "A roofed cabin with a hearth, a smoking rack and snares. Wolves hunt close by.",
+		"fabrica": "cabana",
+		"peso": 2,
+		"radio": 12,
+		"biomas": [
+			"forest",
+			"deep_forest",
+			"tundra"
+		],
+		"distancia": {
+			"min": 3
+		},
+		"rumor": {
+			"dicho": "a hunter left a cabin",
+			"pista": "There's a smoking rack and a good knife in it, if the wolves let you near."
+		},
+		"mapa": {
+			"simbolo": "L",
+			"color": "#c9a06a"
+		}
+	},
+	{
+		"id": "abandoned_mill",
+		"nombre": "abandoned mill",
+		"descripcion": "An old mill by the water. The wheat still ripens, and the millstone still turns.",
+		"fabrica": "molino",
+		"peso": 2,
+		"radio": 14,
+		"biomas": [
+			"meadow",
+			"hills"
+		],
+		"distancia": {
+			"min": 2,
+			"max": 17
+		},
+		"rumor": {
+			"dicho": "there's an abandoned mill",
+			"pista": "The wheat still ripens there. Take a light if you go down to the cellar."
+		},
+		"faccion": "predators",
+		"botin": "food",
+		"mapa": {
+			"simbolo": "W",
+			"color": "#f0d890"
+		}
+	},
+	{
+		"id": "waystation",
+		"nombre": "waystation",
+		"descripcion": "A plundered post by a short stretch of road. Its strongbox is still locked.",
+		"fabrica": "puesto",
+		"peso": 2,
+		"radio": 16,
+		"biomas": [
+			"meadow",
+			"forest",
+			"hills",
+			"shore"
+		],
+		"distancia": {
+			"min": 6,
+			"max": 17
+		},
+		"rumor": {
+			"dicho": "there's a plundered waystation by the road",
+			"pista": "The strongbox is still locked, and whoever has the key is hiding close by."
+		},
+		"faccion": "bandits",
+		"botin": "general",
+		"mapa": {
+			"simbolo": "P",
+			"color": "#d0b080"
+		}
+	},
+	{
+		"id": "deserter_fort",
+		"nombre": "deserter fort",
+		"descripcion": "A palisade with towers and barracks, held by deserters and their captain.",
+		"fabrica": "fortin",
+		"peso": 2,
+		"radio": 17,
+		"biomas": [
+			"hills",
+			"meadow",
+			"shore"
+		],
+		"distancia": {
+			"min": 12,
+			"max": 29
+		},
+		"rumor": {
+			"dicho": "deserters hold a fort",
+			"pista": "The gate is barred from the inside, but part of the wall has come down."
+		},
+		"faccion": "bandits",
+		"botin": "general",
+		"mapa": {
+			"simbolo": "K",
+			"color": "#d06a50"
+		}
+	},
+	{
+		"id": "ravaged_village",
+		"nombre": "ravaged village",
+		"descripcion": "A village someone burned to the ground. Ghouls feed among the ashes.",
+		"fabrica": "saqueada",
+		"peso": 2,
+		"radio": 16,
+		"biomas": [
+			"meadow",
+			"forest",
+			"hills"
+		],
+		"distancia": {
+			"min": 12,
+			"max": 23
+		},
+		"rumor": {
+			"dicho": "a ravaged village lies",
+			"pista": "Ghouls walk among the ashes, but the smith left a forge almost finished."
+		},
+		"faccion": "undead",
+		"botin": "general",
+		"mapa": {
+			"simbolo": "r",
+			"color": "#9a8f88"
+		}
+	},
+	{
+		"id": "troll_den",
+		"nombre": "troll den",
+		"descripcion": "An island in the cursed mire, littered with the bones of those who crossed it.",
+		"fabrica": "guarida_del_trol",
+		"peso": 3,
+		"radio": 14,
+		"biomas": [
+			"swamp"
+		],
+		"distancia": {
+			"min": 18,
+			"max": 35
+		},
+		"rumor": {
+			"dicho": "a troll lairs in the mire",
+			"pista": "Fire is the only thing it fears."
+		},
+		"faccion": "predators",
+		"botin": "general",
+		"mapa": {
+			"simbolo": "t",
+			"color": "#a8d04a"
+		}
+	},
+	{
+		"id": "town",
+		"nombre": "town",
+		"descripcion": "A walled town with a library, an inn, an alchemist and a master smith. Its gates close at night.",
+		"fabrica": "pueblo",
+		"peso": 1,
+		"radio": 25,
+		"biomas": [
+			"meadow",
+			"hills",
+			"shore",
+			"forest"
+		],
+		"distancia": {
+			"min": 12
+		},
+		"cadaRegiones": 5,
+		"rumor": {
+			"dicho": "there's a walled town",
+			"pista": "The gates close at night, but the guards open them to honest folk. Its library is worth the trip."
+		},
+		"botin": "general",
+		"mapa": {
+			"simbolo": "U",
+			"color": "#ffe08a"
+		}
+	},
+	{
+		"id": "goblin_stronghold",
+		"nombre": "goblin stronghold",
+		"descripcion": "A cave the goblins turned into a fortress, two levels deep. Their warchief rules from the bottom.",
+		"fabrica": "fortaleza",
+		"peso": 2,
+		"radio": 24,
+		"biomas": [
+			"hills",
+			"mountains"
+		],
+		"distancia": {
+			"min": 24,
+			"max": 35
+		},
+		"rumor": {
+			"dicho": "the goblins have a stronghold",
+			"pista": "Levers raise its gates, and there's a flooded way down for those who can hold their breath."
+		},
+		"faccion": "goblins",
+		"botin": "general",
+		"mapa": {
+			"simbolo": "g",
+			"color": "#8fd04a"
+		}
+	},
+	{
+		"id": "royal_barrow",
+		"nombre": "royal barrow",
+		"descripcion": "The burial mound of a king of old, sealed by magic. He does not rest.",
+		"fabrica": "tumulo",
+		"peso": 1,
+		"radio": 24,
+		"biomas": [
+			"meadow",
+			"tundra",
+			"hills"
+		],
+		"distancia": {
+			"min": 30,
+			"max": 35
+		},
+		"rumor": {
+			"dicho": "a king of old lies in a barrow",
+			"pista": "Magic seals the door, but the earth has caved in on one side. Take a good pick."
+		},
+		"faccion": "undead",
+		"botin": "general",
+		"mapa": {
+			"simbolo": "b",
+			"color": "#a8d8f0"
+		}
+	},
+	{
+		"id": "sorcerer_tower",
+		"nombre": "sorcerer tower",
+		"descripcion": "The home of a sorcerer who teaches fire and stone. Golems guard the sealed room.",
+		"fabrica": "torre_del_hechicero",
+		"peso": 1,
+		"radio": 12,
+		"biomas": [
+			"mountains",
+			"tundra",
+			"swamp"
+		],
+		"distancia": {
+			"min": 24,
+			"max": 41
+		},
+		"rumor": {
+			"dicho": "a sorcerer lives in a tower",
+			"pista": "The sorcerer teaches those who pay. The golems strike whoever enters the sealed room without leave."
+		},
+		"mapa": {
+			"simbolo": "Z",
+			"color": "#e08cf0"
+		}
+	},
+	{
+		"id": "dwarven_hall",
+		"nombre": "dwarven hall",
+		"descripcion": "A hall the dwarves carved under the mountain and then abandoned. The forge still burns.",
+		"fabrica": "salon_enano",
+		"peso": 3,
+		"radio": 24,
+		"biomas": [
+			"mountains"
+		],
+		"distancia": {
+			"min": 42
+		},
+		"rumor": {
+			"dicho": "there's a dwarven hall under the mountain",
+			"pista": "The stone door won't yield to iron, but there's a narrow vent for those who travel light."
+		},
+		"faccion": "constructs",
+		"botin": "general",
+		"mapa": {
+			"simbolo": "d",
+			"color": "#ffc84a"
+		}
+	},
+	{
+		"id": "wyvern_roost",
+		"nombre": "wyvern roost",
+		"descripcion": "A frozen peak where wyverns nest, on slopes that wear you down.",
+		"fabrica": "nido",
+		"peso": 3,
+		"radio": 16,
+		"biomas": [
+			"mountains"
+		],
+		"distancia": {
+			"min": 48
+		},
+		"rumor": {
+			"dicho": "wyverns nest on a peak",
+			"pista": "Dress warm and take an antidote. What they carry off, they keep in their nests."
+		},
+		"faccion": "predators",
+		"botin": "general",
+		"mapa": {
+			"simbolo": "Y",
+			"color": "#d8f0a0"
+		}
+	},
+	{
+		"id": "ruined_citadel",
+		"nombre": "ruined citadel",
+		"descripcion": "A fallen city of masonry, full of the dead, with a treasure room nobody has ever reached.",
+		"fabrica": "ciudadela",
+		"peso": 2,
+		"radio": 28,
+		"biomas": [
+			"hills",
+			"meadow",
+			"deep_forest"
+		],
+		"distancia": {
+			"min": 42
+		},
+		"rumor": {
+			"dicho": "a great citadel lies in ruins",
+			"pista": "Its treasure is behind a seal, living rock and black water. Few have gone past one of them."
+		},
+		"faccion": "undead",
+		"botin": "general",
+		"mapa": {
+			"simbolo": "q",
+			"color": "#e8e0d0"
+		}
 	}
 ]

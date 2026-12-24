@@ -5,6 +5,7 @@ import { aprenderRecetas } from '../crafteo/conocimiento';
 import type Entidad from '../Entidad';
 import { aprenderHechizos } from '../magia/conocimiento';
 import { leccionDe } from '../maestros';
+import { cambiarReputacion } from '../reputacion';
 
 /**
  * Aprender de un maestro (spec `specs/archivo/32-aldeas-npc-y-comercio.md`, MAE-2 y MAE-3). Si no se puede (`leccionesDe` da el motivo), devuelven
@@ -17,6 +18,7 @@ export function aprenderReceta(alumno: Entidad, maestro: Entidad, receta: string
 	if (!leccion || leccion.motivo) return false;
 	pagar(alumno, maestro, leccion.precio);
 	aprenderRecetas(alumno, [receta], undefined, maestro);
+	ganarConfianza(alumno, maestro);
 	return true;
 }
 
@@ -29,7 +31,14 @@ export function aprenderHechizo(alumno: Entidad, maestro: Entidad, hechizo: stri
 	if (!leccion || leccion.motivo) return false;
 	pagar(alumno, maestro, leccion.precio);
 	aprenderHechizos(alumno, [hechizo], { maestro });
+	ganarConfianza(alumno, maestro);
 	return true;
+}
+
+/** La reputación que da aprender de él (`maestro.reputacion`, LPC-3 de `specs/archivo/62-locaciones-por-nivel.md`): el hechicero confía en sus alumnos. */
+function ganarConfianza(alumno: Entidad, maestro: Entidad): void {
+	const cuanta = maestro.maestro?.reputacion;
+	if (cuanta && maestro.faccion !== undefined) cambiarReputacion(alumno, maestro.faccion, cuanta);
 }
 
 /**
@@ -44,6 +53,7 @@ export function tomarLeccion(alumno: Entidad, maestro: Entidad, skill: string): 
 	if (Actividades.motivoParaEmpezar(alumno, 'leccion', opciones) !== undefined) return false;
 	pagar(alumno, maestro, leccion.precio);
 	Actividades.empezar(alumno, 'leccion', opciones);
+	ganarConfianza(alumno, maestro);
 	Eventos.emitir('leccion', { alumno, maestro, skill: leccion.skill, nivel: leccion.nivel, precio: leccion.precio });
 	return true;
 }

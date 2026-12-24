@@ -1314,6 +1314,9 @@
 			"efecto": "marsh_sick",
 			"salvo": [
 				{
+					"flag": "DEL_PANTANO"
+				},
+				{
 					"efecto": "marsh_sick"
 				},
 				{
@@ -1470,5 +1473,138 @@
 			"gerundio": "Chopping down the willow",
 			"queda": "mud"
 		}
+	},
+	{
+		"id": "dirt_road",
+		"copiaDe": "floor",
+		"nombreComp": {
+			"nombre": "dirt road"
+		},
+		"descripcion": "A road beaten flat by carts and boots.",
+		"renderComp": {
+			"colorSimbolo": "#c0a070",
+			"colorFondo": "#5c4a34ff"
+		},
+		"costoMovimiento": 0.8
+	},
+	{
+		"id": "steep_slope",
+		"copiaDe": "floor",
+		"nombreComp": {
+			"nombre": "steep slope"
+		},
+		"descripcion": "Loose, steep scree. Every step slides half a step back.",
+		"renderComp": {
+			"simbolo": ",",
+			"colorSimbolo": "#c9cfd4",
+			"colorFondo": "#6f7880ff"
+		},
+		"costoMovimiento": 3,
+		"expuesto": true
+	},
+	{
+		"id": "windswept_snow",
+		"copiaDe": "floor",
+		"nombreComp": {
+			"nombre": "windswept snow"
+		},
+		"descripcion": "Packed snow on an open peak. When it snows here, it blows a blizzard.",
+		"renderComp": {
+			"colorSimbolo": "#dfe9f2",
+			"colorFondo": "#97a5b1ff"
+		},
+		"costoMovimiento": 1.5,
+		"expuesto": true
+	},
+	{
+		"id": "collapsed_passage",
+		"copiaDe": "rubble",
+		"nombreComp": {
+			"nombre": "collapsed passage"
+		},
+		"descripcion": "Packed earth and heavy slabs where a passage caved in. It takes a good pick.",
+		"renderComp": {
+			"colorSimbolo": "#c2a06a",
+			"colorFondo": "#3d3226ff"
+		},
+		"recoleccion": {
+			"accion": "Dig out the passage",
+			"gerundio": "Digging out the passage",
+			"herramienta": {
+				"cualidad": "CAVAR",
+				"nivel": 2
+			},
+			"tiempo": 600
+		}
+	},
+	{
+		"id": "narrow_vent",
+		"tipo": "TERRENO",
+		"nombreComp": {
+			"nombre": "narrow vent"
+		},
+		"descripcion": "A crack in the rock, barely wide enough for one person.",
+		"renderComp": {
+			"simbolo": ".",
+			"colorSimbolo": "#8fa0ad",
+			"colorFondo": "#1b1e22ff"
+		},
+		"flags": [
+			"PISO",
+			"ESTRECHO"
+		],
+		"costoMovimiento": 2,
+		"cargaMaxima": 0.75
+	},
+	{
+		"id": "barred_gate_north",
+		"tipo": "TERRENO",
+		"nombreComp": {
+			"nombre": "barred gate"
+		},
+		"descripcion": "A heavy town gate, barred on the inside. It opens again at dawn, or when the gatekeeper lets you in.",
+		"renderComp": {
+			"simbolo": "+",
+			"colorSimbolo": "#d8b070",
+			"colorFondo": "#4a3320ff"
+		},
+		"flags": [
+			"INTRANSITABLE",
+			"OPACO"
+		],
+		"tranca": {
+			"lado": "norte",
+			"queda": "open_gate_north"
+		}
+	},
+	{
+		"id": "barred_gate_south",
+		"copiaDe": "barred_gate_north",
+		"tranca": {
+			"lado": "sur",
+			"queda": "open_gate_south"
+		}
+	},
+	{
+		"id": "open_gate_north",
+		"tipo": "TERRENO",
+		"nombreComp": {
+			"nombre": "open gate"
+		},
+		"descripcion": "The gate of a town, wide enough for a cart.",
+		"renderComp": {
+			"simbolo": "'",
+			"colorSimbolo": "#d8b070",
+			"colorFondo": "#4d3b28ff"
+		},
+		"flags": [
+			"PISO"
+		],
+		"cerrar": "barred_gate_north"
+	},
+	{
+		"id": "open_gate_south",
+		"copiaDe": "open_gate_north",
+		"cerrar": "barred_gate_south"
 	}
 ]

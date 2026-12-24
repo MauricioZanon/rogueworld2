@@ -39,7 +39,7 @@ Hoy: el 1 es el soldado sin cambios; del 2 al 4, la espada larga, la cota de mal
 - `cripta`: el cementerio y su cripta; el jugador, al lado de la escalera. Los esqueletos del osario están detrás de los rastrillos de la palanca: los bots no los abren, así que termina en empate.
 - `manada`: un claro de pasto de radio 15 a las 22 h, con 3 lobos más uno por nivel a 9 tiles al norte.
 - `capitan`: el campamento con el capitán de los bandidos (nivel 4 o más).
-- `caudillo` y `tumulo`: el caudillo goblin (nivel 5 o más) y el señor del túmulo (6 o más), cada uno con los suyos al fondo de un salón de piedra con pilares (`salonDelJefe`): todavía no tienen su locación.
+- `fortin` (nivel 3 o más), `fortaleza` (5 o más) y `tumulo` (6 o más), de `specs/archivo/62-locaciones-por-nivel.md` (LPI-2): las locaciones de verdad, con su jefe. El fortín se ataca por la brecha, ya despejada; de la fortaleza se juega el nivel del caudillo, desde su escalera (el de arriba, vacío), y el túmulo, entero, por la entrada lateral (sin los pozos: el bot no los pisa). Su límite es más corto (`MAX_TURNOS_CONTRA_UN_JEFE`, 2000).
 
 ## El reporte (`npm run balance`)
 
@@ -57,7 +57,9 @@ Constantes con nombre (`UN_ENEMIGO_TIPICO`, `DOS_A_LA_VEZ`, `TRES_A_LA_VEZ`, `DO
 | 2 a la vez | gana 40 a 70 % | gana ≥ 80 % |
 | 3 a la vez | gana ≤ 15 % | gana ≥ 50 % |
 | 1 enemigo de nivel `N + 2` | gana ≤ 20 % | gana o escapa ≥ 70 % |
-| el jefe de nivel `N` (`JEFES_POR_NIVEL`: 4, 5 y 6) | gana ≤ 10 % | gana ≥ 40 % |
+| el jefe de nivel `N` (`JEFES_POR_NIVEL`: 4, 5, 6 y 8) | gana ≤ 10 % | gana ≥ 40 % |
+
+**Los jefes en su locación** (`CURVAS_DE_ESCENARIOS`, spec `specs/archivo/62-locaciones-por-nivel.md`): el fortín (nivel 3), la fortaleza (5) y el túmulo (6), con `PELEAS_DE_LOS_ESCENARIOS` (30) peleas y lo mismo que se pide contra el jefe solo. El reporte marca con `⚠` la fila del escenario que no las cumple.
 
 `curvas.test.ts` corre cada una con `PELEAS_DE_LAS_CURVAS` (100) peleas y `TOLERANCIA_DE_LAS_CURVAS` (10 puntos). Las que el contenido no puede pelear todavía (no hay enemigo típico del nivel, del nivel `N + 2` o jefe) son `test.todo` con lo que falta, y las que el contenido de hoy no cumple están en `CURVAS_PENDIENTES` (también `test.todo`, con lo que dan): el 64 las ajusta y vacía la lista. Van en el proyecto `balance` de Jest (`jest.balance.config.js`, `npm run test:balance`, ≈ 3 min), que corre en el CI pero no con `npm test` (`jest.config.js` lo ignora). Un test cambia los datos (el doble de daño del oso, con `spyOn` sobre `EntidadRepository.obtenerDefiniciones` y `Definiciones.recargar`) y comprueba que, contra un oso de nivel 3, el temerario sale de lo que da hoy (gana el 43 %; entre 40 y 70 %: los límites de `DOS_A_LA_VEZ`).
 
@@ -93,7 +95,7 @@ Quien más lo nota es el que pelea sin arma ni armadura, porque el dolor de cada
 
 Los tests de balance de antes (los monstruos, los animales, las razas, los traits y los personajes armados) pelean en la arena con el temerario, 100 veces: los duelos con el perfil de nivel 1 y lo demás con el jugador base (sin arma ni trasfondo) y sus opciones. Con turnos de verdad, contra tres goblins el jugador base ganaba el 92 % (con el bucle simplificado del 09, el 62 %; con las partes del cuerpo, el 59 %): los goblins huyen con poca vida y llegan de a uno.
 
-**Diciembre 2026**, con las criaturas (cada nivel tiene su enemigo típico, y los niveles 4, 5 y 6, un jefe). Las que no se cumplen están en `CURVAS_PENDIENTES`:
+**Diciembre 2026**, con las criaturas (cada nivel tiene su enemigo típico, y los niveles 4, 5, 6 y 8, un jefe). Las que no se cumplen están en `CURVAS_PENDIENTES`:
 
 | Nivel | Temerario | Prudente |
 |---|---|---|
@@ -101,6 +103,7 @@ Los tests de balance de antes (los monstruos, los animales, las razas, los trait
 | 6 (`cave_bear`) | uno, 90 % perdiendo el 49 %; dos, 0 % | uno, 66 %; dos, 4 % |
 | 7 (`wyvern`) | uno, 68 % perdiendo el 72 %; dos, 0 % | uno, 59 %; dos, 1 % |
 | 8 (`wyvern`) | uno, 97 % perdiendo el 30 %; dos, 4 % | uno, 75 %; dos, 1 % |
-| jefes, solos | capitán, 89 %; caudillo, 26 %; señor del túmulo, 5 % | capitán, 0 %; los otros dos, siempre empata |
+| jefes, solos | capitán, 89 %; caudillo, 26 %; señor del túmulo, 5 %; guiverno mayor, 35 % | capitán, 0 %; caudillo y señor del túmulo, siempre empata; guiverno mayor, 30 % |
+| jefes, en su locación | nunca gana (así se pide) | nunca gana |
 
 Lo que queda para el 64: dos enemigos a la vez son demasiado desde el nivel 3, el capitán solo es poco, y el prudente no sabe pelear contra un jefe.

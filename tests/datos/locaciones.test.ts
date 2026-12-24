@@ -79,6 +79,9 @@ describe('RegistroDeLocaciones (LOCD-3)', () => {
 			'sunken_ruins', 'cursed_mire',
 			// La bóveda arcana (MAGL-1 de `specs/archivo/38-contenido-magico.md`).
 			'arcane_vault',
+			// Las que llenan los niveles (spec `specs/archivo/62-locaciones-por-nivel.md`).
+			'hunters_cabin', 'abandoned_mill', 'waystation', 'deserter_fort', 'ravaged_village', 'troll_den', 'town', 'goblin_stronghold', 'royal_barrow', 'sorcerer_tower',
+			'dwarven_hall', 'wyvern_roost', 'ruined_citadel',
 		]);
 		expect(RegistroDeLocaciones.obtener('abandoned_farm').nombre).toBe('abandoned farm');
 		expect(RegistroDeLocaciones.existe('castillo')).toBe(false);

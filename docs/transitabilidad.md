@@ -9,3 +9,7 @@
 **Conteniendo la respiración** (`specs/archivo/47-variantes-de-locaciones.md`, punto 2): el paso del agua profunda y del pasaje inundado acepta el flag `JUGADOR`, y su peligro `drowning` (salvo a quien nada, en el agua profunda, o respira bajo el agua) daña 8 cada 10 s: un tramo corto cuesta vida y uno largo mata. Como es un peligro dañino, entrar pide confirmación (una vez: adentro no la repite), ningún camino automático lo cruza, un viaje nunca termina ahí y el clic en el agua profunda de al lado bebe en lugar de entrar. Los NPC que no nadan siguen sin entrar.
 
 **Los que vuelan** (`movimientoComp.vuela`: el murciélago gigante y el guiverno): cruzan el agua, el terreno no los frena (`costoDePisar`) y no les tocan los peligros ni las trampas. No cruzan muros. Ver Criaturas.
+
+**Los del pantano** (`specs/archivo/62-locaciones-por-nivel.md`): el flag `DEL_PANTANO` (el trol del pantano, el jefe de su guarida y la sanguijuela gigante) está en `salvo` del barro maldito: lo cruzan sin enfermarse.
+
+**Terrenos de las locaciones por nivel**: el camino (`dirt_road`) cuesta 0,8, menos que cualquier otro (el mínimo de `costoMovimiento`; el A* estima a 1 por paso, así que puede elegir un camino directo algo peor que el que aprovecha la ruta), y la ladera (`steep_slope`), 3.

@@ -497,6 +497,24 @@ export const esquemaDesarmar = z.strictObject({
 /** Una cama (COND-3): cuánto más rápido baja el cansancio durmiendo encima (1,5: la mitad más rápido). */
 export const esquemaCama = z.strictObject({
 	descanso: z.number().positive(),
+	/** El id del efecto que hay que tener para dormir en ella (LPB-4 de `specs/archivo/62-locaciones-por-nivel.md`): el de haberla pagado. */
+	pide: z.string().optional(),
+});
+
+/**
+ * Un taller que cuenta como otro (LPA-2 y LPD-1 de `specs/archivo/62-locaciones-por-nivel.md`): la muela del molino, como un molinillo; la forja enana, como
+ * una forja. `como`: el id de la feature que reemplaza en el `cerca` de una receta o de una reparación. `ritmo`: por cuánto divide el tiempo de lo
+ * que se hace ahí. Sin el campo, 1.
+ */
+export const esquemaTaller = z.strictObject({
+	como: z.string(),
+	ritmo: z.number().min(1).optional(),
+});
+
+/** Una posada (LPB-4 de la misma spec): lo que cobra la noche, en monedas, y el id del efecto que le da a quien paga. */
+export const esquemaPosada = z.strictObject({
+	precio: z.number().int().min(1),
+	efecto: z.string(),
 });
 
 /**
@@ -646,8 +664,28 @@ export const esquemaMaestro = z.strictObject({
 	hechizos: z.array(z.string()).min(1)
 		.refine((ids) => new Set(ids).size === ids.length, { error: 'un hechizo repetido' })
 		.optional(),
+	/** Cuánto sube la reputación del alumno con su facción por cada cosa que le enseña (LPC-3 de `specs/archivo/62-locaciones-por-nivel.md`). Sin el campo, nada. */
+	reputacion: z.number().int().positive().optional(),
 }).refine((maestro) => maestro.recetas !== undefined || maestro.skills !== undefined || maestro.hechizos !== undefined, {
 	error: 'no enseña nada: hace falta recetas, skills o hechizos',
+});
+
+/**
+ * El hechicero (LPC-3 de `specs/archivo/62-locaciones-por-nivel.md`): abre los sellos de su torre, a `radio` tiles o menos de su lugar de trabajo, a quien tiene al menos esa
+ * `reputacion` con su facción.
+ */
+export const esquemaAbreSellos = z.strictObject({
+	reputacion: z.number().int().min(-100).max(100),
+	radio: z.number().int().min(1),
+});
+
+/**
+ * Lo que cuida un guardián (el estado `guardian`, LPC-3 de la misma spec): los tiles a `radio` o menos de su lugar de trabajo. Ataca a quien
+ * entra ahí con menos de esa `reputacion` con su facción.
+ */
+export const esquemaGuarda = z.strictObject({
+	reputacion: z.number().int().min(-100).max(100),
+	radio: z.number().int().min(1),
 });
 
 export const esquemaMovimiento = z.strictObject({
@@ -774,6 +812,10 @@ export type DatosCrece = z.infer<typeof esquemaCrece>;
 export type DatosSemilla = z.infer<typeof esquemaSemilla>;
 export type DatosDesarmar = z.infer<typeof esquemaDesarmar>;
 export type DatosCama = z.infer<typeof esquemaCama>;
+export type DatosTaller = z.infer<typeof esquemaTaller>;
+export type DatosPosada = z.infer<typeof esquemaPosada>;
+export type DatosAbreSellos = z.infer<typeof esquemaAbreSellos>;
+export type DatosGuarda = z.infer<typeof esquemaGuarda>;
 export type DatosContenedor = z.infer<typeof esquemaContenedor>;
 export type DatosItemRecolectado = z.infer<typeof esquemaItemRecolectado>;
 export type DatosCerradura = z.infer<typeof esquemaCerradura>;

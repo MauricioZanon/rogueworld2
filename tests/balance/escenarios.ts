@@ -1,8 +1,10 @@
 import Acciones from '../../src/entidades/acciones/Acciones';
 import Actor from '../../src/entidades/Actor';
+import EntidadFactory from '../../src/entidades/EntidadFactory';
 import { sonEnemigos } from '../../src/entidades/Facciones';
+import FortalezaGoblinFactory from '../../src/mapa/fortaleza/FortalezaGoblinFactory';
+import FortinFactory from '../../src/mapa/fortin/FortinFactory';
 import { aplicarContenido } from '../../src/mapa/locaciones/aplicarContenido';
-import { encuentro, grupo } from '../../src/mapa/locaciones/encuentros';
 import { FABRICAS } from '../../src/mapa/locaciones/fabricas';
 import { Plano } from '../../src/mapa/locaciones/plano';
 import { RegistroDeLocaciones } from '../../src/mapa/locaciones/RegistroDeLocaciones';
@@ -10,7 +12,7 @@ import Mapa from '../../src/mapa/Mapa';
 import { usarTiempo } from '../../src/mapa/meteorologia/meteorologia';
 import { obtenerGlobal, PosicionLocal } from '../../src/mapa/Posicion';
 import Tile from '../../src/mapa/Tile';
-import { IdEntidad } from '../../src/types/types';
+import TumuloFactory from '../../src/mapa/tumulo/TumuloFactory';
 import { EventManager } from '../../src/utils/event-manager/eventManager';
 import { calcularFOV } from '../../src/utils/FOV/FOV';
 import { usarLuzNatural } from '../../src/utils/FOV/luz';
@@ -29,7 +31,7 @@ import BotAI from './BotAI';
 /** Los turnos del jugador después de los cuales un escenario es un empate (HBE-3). */
 export const MAX_TURNOS_DE_ESCENARIO = 20000;
 
-export const ESCENARIOS = ['campamento', 'cueva', 'cripta', 'manada', 'caudillo', 'capitan', 'tumulo'] as const;
+export const ESCENARIOS = ['campamento', 'cueva', 'cripta', 'manada', 'capitan', 'fortin', 'fortaleza', 'tumulo'] as const;
 export type IdEscenario = typeof ESCENARIOS[number];
 
 /** Los nombres para el reporte. */
@@ -38,9 +40,10 @@ export const NOMBRES_DE_ESCENARIOS: Record<IdEscenario, string> = {
 	cueva: 'goblin cave',
 	cripta: 'graveyard crypt',
 	manada: 'wolf pack at night',
-	caudillo: 'goblin warchief and his guard',
 	capitan: 'bandit captain\'s camp',
-	tumulo: 'barrow lord\'s court',
+	fortin: 'deserter fort',
+	fortaleza: 'goblin warchief\'s hall',
+	tumulo: 'royal barrow',
 };
 
 export type OpcionesDeEscenario = Pick<OpcionesDeArena, 'jugador' | 'politica' | 'maxTurnos'>;
@@ -64,20 +67,23 @@ const HORAS_HASTA_LA_NOCHE = 10;
 
 /** El primer nivel del mundo de cada jefe: con un nivel más bajo, el escenario se arma con ese (el jugador sigue siendo el de su nivel). */
 const NIVEL_DEL_CAPITAN = 4;
-const NIVEL_DEL_CAUDILLO = 5;
+const NIVEL_DEL_FORTIN = 3;
+const NIVEL_DE_LA_FORTALEZA = 5;
 const NIVEL_DEL_TUMULO = 6;
 
-/** El salón de un jefe: de `dx` -7 a 7 y, desde el jugador (`dy` 0) hacia el norte, hasta el jefe, al fondo. */
-const MITAD_DEL_SALON = 7;
-const FONDO_DEL_SALON = 16;
-/** Dónde están los pilares, que tapan la vista y las flechas: de los dos lados del salón. */
-const PILARES = [4, 8, 12];
+/**
+ * El límite de los de un jefe en su locación: se resuelven en menos de 300 turnos. El prudente a veces va y viene delante de un enemigo que no
+ * lo alcanza, y cada turno en un lugar grande cuesta: sin este límite, esa pelea lleva minutos.
+ */
+const MAX_TURNOS_CONTRA_UN_JEFE = 2000;
+/** Hasta dónde llega, en tiles desde el centro, lo que se construye bajo tierra. */
+const ALCANCE_BAJO_TIERRA = 30;
 
 /**
  * Lo que arma cada escenario: dónde empieza el jugador y la zona de la pelea, el radio de la locación en la superficie o, bajo tierra,
  * sus pisos (los de la estructura: quien sube la escalera, se fue).
  */
-type Armado = { entrada: PosicionLocal, radio: number, pisos?: ReadonlySet<Tile> };
+type Armado = { entrada: PosicionLocal, radio: number, pisos?: ReadonlySet<Tile>, maxTurnos?: number };
 
 const ARMAR: Record<IdEscenario, (nivel: number) => Armado> = {
 	campamento: (nivel) => {
@@ -100,22 +106,51 @@ const ARMAR: Record<IdEscenario, (nivel: number) => Armado> = {
 		Tiempo.avanzar(HORAS_HASTA_LA_NOCHE, 'hour');
 		return { entrada: { ...CENTRO }, radio: RADIO_DE_LA_PRADERA };
 	},
-	caudillo: (nivel) => salonDelJefe(encuentro('goblins', Math.max(nivel, NIVEL_DEL_CAUDILLO), undefined, 'jefe')),
 	// Desde el nivel 4, el grupo del campamento es el de un capitán.
 	capitan: (nivel) => ARMAR.campamento(Math.max(nivel, NIVEL_DEL_CAPITAN)),
-	tumulo: (nivel) => salonDelJefe(grupo('barrow_court', Math.max(nivel, NIVEL_DEL_TUMULO))),
+	// El fortín, por la brecha ya despejada (LPI-2 de `specs/archivo/62-locaciones-por-nivel.md`): el portón está trabado por dentro.
+	fortin: (nivel) => {
+		const fortin = new FortinFactory({ centro: { ...CENTRO }, nivel: Math.max(nivel, NIVEL_DEL_FORTIN), faccion: 'bandits' });
+		fortin.construir();
+		fortin.brecha.forEach((tile) => {
+			tile.terreno = EntidadFactory.obtenerDefinicion('dirt_floor');
+		});
+		return { entrada: new Plano(CENTRO).posicion(15, 1), radio: RegistroDeLocaciones.obtener('deserter_fort').radio, maxTurnos: MAX_TURNOS_CONTRA_UN_JEFE };
+	},
+	// El nivel de abajo de la fortaleza, desde la escalera: el de arriba, ya despejado.
+	fortaleza: (nivel) => {
+		const fortaleza = new FortalezaGoblinFactory({ centro: { ...CENTRO }, nivel: Math.max(nivel, NIVEL_DE_LA_FORTALEZA), faccion: 'goblins' });
+		fortaleza.construir();
+		fortaleza.enemigos.forEach((enemigo) => {
+			EventManager.quitar(enemigo);
+			Mapa.obtenerTile(enemigo.posicion).actor = null;
+		});
+		return bajoTierra(fortaleza.subidaDelFondo, 2);
+	},
+	// El túmulo entero, por la entrada lateral.
+	tumulo: (nivel) => {
+		const tumulo = new TumuloFactory({ centro: { ...CENTRO }, nivel: Math.max(nivel, NIVEL_DEL_TUMULO), faccion: 'undead' });
+		tumulo.construir();
+		// Sin los pozos del pasillo: los caminos los evitan (el jugador los pisa solo a propósito) y el bot se quedaría ahí.
+		tumulo.pozos.forEach((tile) => {
+			tile.feature = null;
+		});
+		return bajoTierra(tumulo.subidaLateral, 1);
+	},
 };
 
-/**
- * Los jefes que todavía no tienen su lugar en el mundo (el caudillo y el señor del túmulo, spec 62) se pelean en un salón de piedra bajo
- * tierra: el jugador, en la punta sur, y el jefe (el primero del grupo) con los suyos, al fondo.
- */
-function salonDelJefe(ids: readonly IdEntidad[]): Armado {
+/** Un subsuelo `dz` niveles abajo del centro, desde la escalera de subida: sus pisos son todos los que se pueden pisar en él. */
+function bajoTierra(subida: Tile, dz: number): Armado {
 	const plano = new Plano(CENTRO);
-	const { pisos } = plano.rectangulo(-MITAD_DEL_SALON - 1, -FONDO_DEL_SALON - 1, MITAD_DEL_SALON + 1, 1, 'stone_wall', 'stone_floor', 1);
-	PILARES.forEach((dy) => [-4, 4].forEach((dx) => plano.terreno(dx, -dy, 'stone_wall', 1)));
-	ids.forEach((id) => plano.actor(0, 1 - FONDO_DEL_SALON, id, 1, MITAD_DEL_SALON));
-	return { entrada: plano.posicion(0, 0, 1), radio: FONDO_DEL_SALON, pisos: new Set(pisos) };
+	const pisos = new Set<Tile>();
+	for (let dx = -ALCANCE_BAJO_TIERRA; dx <= ALCANCE_BAJO_TIERRA; dx++) {
+		for (let dy = -ALCANCE_BAJO_TIERRA; dy <= ALCANCE_BAJO_TIERRA; dy++) {
+			const tile = plano.tile(dx, dy, dz);
+			// La puerta de la cámara, cerrada, también es parte.
+			if (tile.terreno && (!tile.terreno.flags.has('INTRANSITABLE') || tile.terreno.abrir)) pisos.add(tile);
+		}
+	}
+	return { entrada: { ...subida.posicion }, radio: ALCANCE_BAJO_TIERRA, pisos, maxTurnos: MAX_TURNOS_CONTRA_UN_JEFE };
 }
 
 /** Una locación con subsuelo (la cueva, el cementerio): con lo de su variante (o de su tipo) y el jugador al lado de la escalera de subida. */
@@ -151,7 +186,7 @@ export function escenario(id: IdEscenario, nivel: number, opciones: OpcionesDeEs
 	usarLuzNatural(null);
 	// El tiempo que hace no es parte del escenario: siempre despejado.
 	usarTiempo('despejado');
-	const { entrada, radio, pisos } = ARMAR[id](nivel);
+	const { entrada, radio, pisos, maxTurnos } = ARMAR[id](nivel);
 	const jugador = crearJugador(opciones.jugador ?? nivel);
 	lugarDelJugador(entrada).actor = jugador;
 	if (pisos || id === 'manada') encenderUnaLuz(jugador);
@@ -176,7 +211,7 @@ export function escenario(id: IdEscenario, nivel: number, opciones: OpcionesDeEs
 			const { x, y, z } = obtenerGlobal(entidad.posicion);
 			return z === centro.z && Math.max(Math.abs(x - centro.x), Math.abs(y - centro.y)) <= radio;
 		},
-		maxTurnos: opciones.maxTurnos ?? MAX_TURNOS_DE_ESCENARIO,
+		maxTurnos: opciones.maxTurnos ?? maxTurnos ?? MAX_TURNOS_DE_ESCENARIO,
 	};
 }
 

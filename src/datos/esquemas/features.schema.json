@@ -77,7 +77,8 @@
 								"HIELO",
 								"PLATA",
 								"ENCANTADO",
-								"NO_MUERTO"
+								"NO_MUERTO",
+								"DEL_PANTANO"
 							]
 						}
 					},
@@ -492,10 +493,29 @@
 							"descanso": {
 								"type": "number",
 								"exclusiveMinimum": 0
+							},
+							"pide": {
+								"type": "string"
 							}
 						},
 						"required": [
 							"descanso"
+						],
+						"additionalProperties": false
+					},
+					"taller": {
+						"type": "object",
+						"properties": {
+							"como": {
+								"type": "string"
+							},
+							"ritmo": {
+								"type": "number",
+								"minimum": 1
+							}
+						},
+						"required": [
+							"como"
 						],
 						"additionalProperties": false
 					},
@@ -793,7 +813,8 @@
 								"HIELO",
 								"PLATA",
 								"ENCANTADO",
-								"NO_MUERTO"
+								"NO_MUERTO",
+								"DEL_PANTANO"
 							]
 						}
 					},
@@ -1191,6 +1212,22 @@
 							"descanso": {
 								"type": "number",
 								"exclusiveMinimum": 0
+							},
+							"pide": {
+								"type": "string"
+							}
+						},
+						"additionalProperties": false
+					},
+					"taller": {
+						"type": "object",
+						"properties": {
+							"como": {
+								"type": "string"
+							},
+							"ritmo": {
+								"type": "number",
+								"minimum": 1
 							}
 						},
 						"additionalProperties": false
@@ -1457,7 +1494,8 @@
 								"HIELO",
 								"PLATA",
 								"ENCANTADO",
-								"NO_MUERTO"
+								"NO_MUERTO",
+								"DEL_PANTANO"
 							]
 						}
 					},
@@ -1855,6 +1893,22 @@
 							"descanso": {
 								"type": "number",
 								"exclusiveMinimum": 0
+							},
+							"pide": {
+								"type": "string"
+							}
+						},
+						"additionalProperties": false
+					},
+					"taller": {
+						"type": "object",
+						"properties": {
+							"como": {
+								"type": "string"
+							},
+							"ritmo": {
+								"type": "number",
+								"minimum": 1
 							}
 						},
 						"additionalProperties": false

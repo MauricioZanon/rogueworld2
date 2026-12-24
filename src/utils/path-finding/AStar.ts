@@ -128,8 +128,9 @@ function validar(posicion: PosicionGlobal, nombre: string): void {
 }
 
 /**
- * Distancia octil: el costo mínimo de llegar con pasos ortogonales de 1 y diagonales de `COSTO_DIAGONAL`. Ningún paso
- * cuesta menos que eso (`costoMovimiento` es al menos 1), así que no sobrestima.
+ * Distancia octil: lo que cuesta llegar con pasos ortogonales de 1 y diagonales de `COSTO_DIAGONAL`. Salvo un camino (`costoMovimiento` 0,8,
+ * LPA-3 de `specs/archivo/62-locaciones-por-nivel.md`), ningún paso cuesta menos: con uno sobrestima un poco, y el camino que encuentra puede no aprovecharlo.
+ * Estimar todos los pasos a 0,8 haría revisar muchos más tiles en todas las búsquedas por un caso tan raro.
  */
 function distancia(a: PosicionGlobal, b: PosicionGlobal): number {
 	const dx = Math.abs(a.x - b.x);

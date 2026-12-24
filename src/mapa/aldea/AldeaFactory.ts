@@ -1,20 +1,9 @@
-import Actor, { OpcionesDeActor } from '../../entidades/Actor';
-import { nombreAlAzar } from '../../entidades/creacion/creacion';
-import EntidadFactory from '../../entidades/EntidadFactory';
-import { agregarAlInventario } from '../../entidades/inventario';
-import { prepararReposicion } from '../../entidades/reposicion';
-import { IdEntidad } from '../../types/types';
-import RNG from '../../utils/RNG/RNG';
-import { botin, TABLA_GENERAL } from '../locaciones/botin';
+import Actor from '../../entidades/Actor';
+import { TABLA_GENERAL } from '../locaciones/botin';
 import { ContextoDeFabrica } from '../locaciones/contexto';
 import { ItemDelPlano, Plano } from '../locaciones/plano';
 import Tile from '../Tile';
-
-/** Una casa: el rectángulo de sus paredes (los extremos incluidos) y su puerta, en una de ellas. */
-type Casa = { x0: number, y0: number, x1: number, y1: number, puerta: [number, number] };
-
-/** Un aldeano: quién es, su cama (su hogar), dónde trabaja y, si hace falta, qué más tiene alrededor. */
-type Vecino = { id: IdEntidad, cama: [number, number], trabajo: [number, number] };
+import { Casa, construirCasa, ponerVecino, Vecino } from './vecinos';
 
 /** La plaza: el rectángulo de tierra entre las dos filas de casas, con el pozo y el brasero. */
 const PLAZA = { x0: -13, y0: -5, x1: 13, y1: 5 };
@@ -50,12 +39,6 @@ const BARRILES: [number, number, ItemDelPlano[]][] = [
 const HORNO: [number, number] = [-2, -10];
 const YUNQUE: [number, number] = [2, -10];
 
-/** Las monedas por nivel de quien comercia (ALD-3). */
-const MONEDAS_POR_NIVEL: Partial<Record<IdEntidad, number>> = { merchant: 40, blacksmith: 20, healer: 20 };
-
-/** Las razas de los aldeanos, con su chance (ALD-2): casi siempre humanos. */
-const RAZAS: [string, number][] = [['human', 0.7], ['dwarf', 0.1], ['elf', 0.1], ['half_elf', 0.1]];
-
 /**
  * Una aldea (spec `specs/archivo/32-aldeas-npc-y-comercio.md`, ALD-2 y ALD-3): una plaza de tierra con un pozo y un brasero, tres casas al norte (la
  * tienda, la herrería y la casa del curandero) y tres al sur (el cuartel y dos casas), todas de madera con su puerta hacia la
@@ -85,7 +68,7 @@ export default class AldeaFactory {
 		}
 		this.pozo = p.feature(...POZO, 'well');
 		p.feature(...BRASERO, 'brazier');
-		CASAS.forEach((casa) => this.construirCasa(casa));
+		CASAS.forEach((casa) => this.casas.push(construirCasa(p, casa)));
 		VECINOS.forEach(({ cama }) => p.feature(...cama, 'straw_bed'));
 		BARRILES.forEach(([dx, dy, items]) => {
 			p.feature(dx, dy, 'barrel');
@@ -93,44 +76,10 @@ export default class AldeaFactory {
 		});
 		p.feature(...HORNO, 'furnace');
 		p.feature(...YUNQUE, 'anvil');
-		VECINOS.forEach((vecino) => this.ponerVecino(vecino));
+		VECINOS.forEach((vecino) => {
+			const aldeano = ponerVecino(p, vecino, this.nivel, this.tabla);
+			if (aldeano) this.aldeanos.push(aldeano);
+		});
 	}
 
-	private construirCasa({ x0, y0, x1, y1, puerta }: Casa): void {
-		const p = this.plano;
-		p.rectangulo(x0, y0, x1, y1, 'wooden_wall', 'wooden_floor');
-		const tile = p.terreno(...puerta, 'closed_door');
-		this.casas.push({ tile: p.tile(Math.round((x0 + x1) / 2), Math.round((y0 + y1) / 2)), puerta: tile });
-	}
-
-	/** El aldeano en su trabajo (o el tile libre más cercano), con su cama de hogar; los que comercian, con sus monedas. */
-	private ponerVecino({ id, cama, trabajo }: Vecino): void {
-		const p = this.plano;
-		const raza = razaAlAzar();
-		const opciones: OpcionesDeActor = { raza, nombre: nombreAlAzar(raza, (n) => RNG.getRandomHasta(n)) };
-		const aldeano = p.actor(...trabajo, id, 0, 3, (tile) => !tile.feature, opciones);
-		if (!aldeano) return;
-		aldeano.aiComp.hogar = p.posicion(...cama);
-		aldeano.aiComp.trabajo = p.posicion(...trabajo);
-		const monedas = (MONEDAS_POR_NIVEL[id] ?? 0) * this.nivel;
-		if (monedas > 0) agregarAlInventario(aldeano, EntidadFactory.crearItem('coin', monedas));
-		if (id === 'merchant') {
-			botin(this.tabla, this.nivel, 1 + this.nivel)
-				.forEach(({ id: item, cantidad }) => agregarAlInventario(aldeano, EntidadFactory.crearItem(item, cantidad)));
-		}
-		// Lo que repone cada semana: lo de sus datos y las monedas de su nivel, no el botín (RNM-1 de `specs/archivo/53-renovacion-del-mundo.md`).
-		if (aldeano.comercio) prepararReposicion(aldeano, monedas);
-		this.aldeanos.push(aldeano);
-	}
-
-}
-
-/** Una raza de `RAZAS` por su chance, con el `RNG`. */
-function razaAlAzar(): string {
-	let valor = RNG.getRandom();
-	for (const [raza, chance] of RAZAS) {
-		if (valor < chance) return raza;
-		valor -= chance;
-	}
-	return RAZAS[0][0];
 }

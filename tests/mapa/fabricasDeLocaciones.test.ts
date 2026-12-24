@@ -8,7 +8,7 @@ import ErmitaFactory from '../../src/mapa/ermita/ErmitaFactory';
 import GranjaFactory from '../../src/mapa/granja/GranjaFactory';
 import { ContextoDeFabrica } from '../../src/mapa/locaciones/contexto';
 import { crearDungeon, FABRICAS } from '../../src/mapa/locaciones/fabricas';
-import { ALCANCE_EN_SUPERFICIE } from '../../src/mapa/locaciones/locaciones';
+import { alcanceDe } from '../../src/mapa/locaciones/locaciones';
 import { FABRICAS_DE_LOCACIONES, NombreDeFabrica } from '../../src/mapa/locaciones/nombresDeFabricas';
 import Mapa from '../../src/mapa/Mapa';
 import MinaFactory from '../../src/mapa/mina/MinaFactory';
@@ -83,25 +83,34 @@ beforeEach(() => {
 
 describe('cada fábrica (LOCG-4, LOCN)', () => {
 
-	const NUEVAS: NombreDeFabrica[] = ['granja', 'ermita', 'campamento', 'mina', 'torre', 'ruinas', 'aldea', 'circulo', 'sumergidas', 'pantano', 'boveda'];
+	const NUEVAS: NombreDeFabrica[] = ['granja', 'ermita', 'campamento', 'mina', 'torre', 'ruinas', 'aldea', 'circulo', 'sumergidas', 'pantano', 'boveda',
+		// Las de `specs/archivo/62-locaciones-por-nivel.md`.
+		'cabana', 'molino', 'puesto', 'fortin', 'saqueada', 'guarida_del_trol', 'pueblo', 'fortaleza', 'tumulo', 'torre_del_hechicero', 'salon_enano', 'nido', 'ciudadela'];
 
 	test('están todas las de FABRICAS_DE_LOCACIONES', () => {
 		expect([...FABRICAS_DE_LOCACIONES].sort()).toEqual(['cementerio', 'cueva', 'dungeon', ...NUEVAS].sort());
 	});
 
-	test.each(NUEVAS.flatMap((fabrica) => SEMILLAS.map((semilla) => [fabrica, semilla])))('%s, semilla %s | lo que cambia en la superficie está a 15 tiles o menos del centro', (fabrica, semilla) => {
+	test.each(NUEVAS.flatMap((fabrica) => SEMILLAS.map((semilla) => [fabrica, semilla])))('%s, semilla %s | lo que cambia en la superficie está dentro de su alcance', (fabrica, semilla) => {
 		mundo(semilla);
 		FABRICAS[fabrica as NombreDeFabrica](contexto(3));
 
-		const margen = ALCANCE_EN_SUPERFICIE + 8;
+		const alcance = alcanceDe(fabrica);
+		const margen = alcance + 8;
+		const cambiados: string[] = [];
 		for (let dx = -margen; dx <= margen; dx++) {
 			for (let dy = -margen; dy <= margen; dy++) {
-				if (Math.max(Math.abs(dx), Math.abs(dy)) <= ALCANCE_EN_SUPERFICIE) continue;
+				if (Math.max(Math.abs(dx), Math.abs(dy)) <= alcance) continue;
 				const tile = tileRelativo(dx, dy);
 				const natural = contenidoNatural(tile.posicion);
-				expect([dx, dy, tile.terreno.id, tile.feature?.id ?? null, tile.items.length]).toEqual([dx, dy, natural.terreno.id, natural.feature?.id ?? null, natural.item ? 1 : 0]);
+				// Comparar sin `expect` en cada tile: son miles.
+				const hay = [tile.terreno.id, tile.feature?.id ?? null, tile.items.length].join('|');
+				const habia = [natural.terreno.id, natural.feature?.id ?? null, natural.item ? 1 : 0].join('|');
+				if (hay !== habia) cambiados.push(`${ dx },${ dy }: ${ hay } en lugar de ${ habia }`);
 			}
 		}
+
+		expect(cambiados).toEqual([]);
 	});
 
 	test.each(NUEVAS.flatMap((fabrica) => SEMILLAS.map((semilla) => [fabrica, semilla])))('%s, semilla %s | cada actor está en su tile, transitable; las escaleras bajan a una subida', (fabrica, semilla) => {
@@ -113,7 +122,7 @@ describe('cada fábrica (LOCG-4, LOCN)', () => {
 			expect(tile.actor).toBe(actor);
 			expect(transitable(tile)).toBe(true);
 		});
-		const margen = ALCANCE_EN_SUPERFICIE;
+		const margen = alcanceDe(fabrica);
 		for (let dx = -margen; dx <= margen; dx++) {
 			for (let dy = -margen; dy <= margen; dy++) {
 				if (tileRelativo(dx, dy).feature?.flags.has('BAJADA')) {

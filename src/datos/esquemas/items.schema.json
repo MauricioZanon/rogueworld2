@@ -77,7 +77,8 @@
 								"HIELO",
 								"PLATA",
 								"ENCANTADO",
-								"NO_MUERTO"
+								"NO_MUERTO",
+								"DEL_PANTANO"
 							]
 						}
 					},
@@ -1000,7 +1001,8 @@
 								"HIELO",
 								"PLATA",
 								"ENCANTADO",
-								"NO_MUERTO"
+								"NO_MUERTO",
+								"DEL_PANTANO"
 							]
 						}
 					},
@@ -1858,7 +1860,8 @@
 								"HIELO",
 								"PLATA",
 								"ENCANTADO",
-								"NO_MUERTO"
+								"NO_MUERTO",
+								"DEL_PANTANO"
 							]
 						}
 					},

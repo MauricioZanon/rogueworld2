@@ -1,19 +1,19 @@
 # Especificación: locaciones por nivel
 
-Punto 62 de la hoja de ruta (`hoja-de-ruta.md`). Hoy hay 14 tipos de locación, casi todos pensados para los primeros niveles: la granja, la ermita, la cueva, el dungeon, el cementerio, la mina, el campamento, la torre, las ruinas, la aldea, el círculo de piedras, las ruinas sumergidas, el pantano maldito y la bóveda. Pasado el nivel 5 no hay nada nuevo que buscar. Esta spec agrega **12 locaciones** repartidas desde el principio hasta el final de la partida. Cada una tiene:
+Punto 62 de la hoja de ruta (`../hoja-de-ruta.md`). Hoy hay 14 tipos de locación, casi todos pensados para los primeros niveles: la granja, la ermita, la cueva, el dungeon, el cementerio, la mina, el campamento, la torre, las ruinas, la aldea, el círculo de piedras, las ruinas sumergidas, el pantano maldito y la bóveda. Pasado el nivel 5 no hay nada nuevo que buscar. Esta spec agrega **12 locaciones** repartidas desde el principio hasta el final de la partida. Cada una tiene:
 
 - Una **razón para ir**: un recurso, un taller, un libro, un jefe o la entrada al subsuelo profundo.
 - Una **barrera** que pide uno de los sistemas: luz, llave, nadar, sello, fuerza o sigilo.
 
-Formato y flujo como en `archivo/mejoras-tecnicas.md`: requisitos con identificador, criterios de aceptación que se convierten en tests antes de implementar, diseño propuesto y fuera de alcance.
+Formato y flujo como en `mejoras-tecnicas.md`: requisitos con identificador, criterios de aceptación que se convierten en tests antes de implementar, diseño propuesto y fuera de alcance.
 
 | # | Especificación | Estado | Depende de |
 |---|---|---|---|
-| 1 | Niveles 1 y 2: la cabaña del cazador, el molino y el puesto de caminos | Pendiente | — |
-| 2 | Niveles 3 y 4: el fortín, la aldea saqueada, la guarida del trol y el pueblo | Pendiente | — |
-| 3 | Niveles 5 y 6: la fortaleza goblin, el túmulo real y la torre del hechicero | Pendiente | — |
-| 4 | Niveles 7 y 8: el salón enano, el nido de guivernos y la ciudadela | Pendiente | — |
-| 5 | Interfaz y escenarios | Pendiente | 1 a 4 |
+| 1 | Niveles 1 y 2: la cabaña del cazador, el molino y el puesto de caminos | Hecha | — |
+| 2 | Niveles 3 y 4: el fortín, la aldea saqueada, la guarida del trol y el pueblo | Hecha | — |
+| 3 | Niveles 5 y 6: la fortaleza goblin, el túmulo real y la torre del hechicero | Hecha | — |
+| 4 | Niveles 7 y 8: el salón enano, el nido de guivernos y la ciudadela | Hecha | — |
+| 5 | Interfaz y escenarios | Hecha | 1 a 4 |
 
 Depende de:
 

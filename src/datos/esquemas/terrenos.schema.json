@@ -77,7 +77,8 @@
 								"HIELO",
 								"PLATA",
 								"ENCANTADO",
-								"NO_MUERTO"
+								"NO_MUERTO",
+								"DEL_PANTANO"
 							]
 						}
 					},
@@ -103,7 +104,16 @@
 					},
 					"costoMovimiento": {
 						"type": "number",
-						"minimum": 1
+						"minimum": 0.8
+					},
+					"cargaMaxima": {
+						"type": "number",
+						"exclusiveMinimum": 0,
+						"maximum": 1
+					},
+					"expuesto": {
+						"type": "boolean",
+						"const": true
 					},
 					"inflamable": {
 						"type": "object",
@@ -581,7 +591,8 @@
 														"HIELO",
 														"PLATA",
 														"ENCANTADO",
-														"NO_MUERTO"
+														"NO_MUERTO",
+														"DEL_PANTANO"
 													]
 												}
 											},
@@ -653,7 +664,8 @@
 																"HIELO",
 																"PLATA",
 																"ENCANTADO",
-																"NO_MUERTO"
+																"NO_MUERTO",
+																"DEL_PANTANO"
 															]
 														}
 													},
@@ -727,7 +739,8 @@
 																	"HIELO",
 																	"PLATA",
 																	"ENCANTADO",
-																	"NO_MUERTO"
+																	"NO_MUERTO",
+																	"DEL_PANTANO"
 																]
 															}
 														},
@@ -853,7 +866,8 @@
 								"HIELO",
 								"PLATA",
 								"ENCANTADO",
-								"NO_MUERTO"
+								"NO_MUERTO",
+								"DEL_PANTANO"
 							]
 						}
 					},
@@ -879,7 +893,16 @@
 					},
 					"costoMovimiento": {
 						"type": "number",
-						"minimum": 1
+						"minimum": 0.8
+					},
+					"cargaMaxima": {
+						"type": "number",
+						"exclusiveMinimum": 0,
+						"maximum": 1
+					},
+					"expuesto": {
+						"type": "boolean",
+						"const": true
 					},
 					"inflamable": {
 						"type": "object",
@@ -1333,7 +1356,8 @@
 														"HIELO",
 														"PLATA",
 														"ENCANTADO",
-														"NO_MUERTO"
+														"NO_MUERTO",
+														"DEL_PANTANO"
 													]
 												}
 											},
@@ -1402,7 +1426,8 @@
 																"HIELO",
 																"PLATA",
 																"ENCANTADO",
-																"NO_MUERTO"
+																"NO_MUERTO",
+																"DEL_PANTANO"
 															]
 														}
 													},
@@ -1476,7 +1501,8 @@
 																	"HIELO",
 																	"PLATA",
 																	"ENCANTADO",
-																	"NO_MUERTO"
+																	"NO_MUERTO",
+																	"DEL_PANTANO"
 																]
 															}
 														},
@@ -1607,7 +1633,8 @@
 								"HIELO",
 								"PLATA",
 								"ENCANTADO",
-								"NO_MUERTO"
+								"NO_MUERTO",
+								"DEL_PANTANO"
 							]
 						}
 					},
@@ -1633,7 +1660,16 @@
 					},
 					"costoMovimiento": {
 						"type": "number",
-						"minimum": 1
+						"minimum": 0.8
+					},
+					"cargaMaxima": {
+						"type": "number",
+						"exclusiveMinimum": 0,
+						"maximum": 1
+					},
+					"expuesto": {
+						"type": "boolean",
+						"const": true
 					},
 					"inflamable": {
 						"type": "object",
@@ -2087,7 +2123,8 @@
 														"HIELO",
 														"PLATA",
 														"ENCANTADO",
-														"NO_MUERTO"
+														"NO_MUERTO",
+														"DEL_PANTANO"
 													]
 												}
 											},
@@ -2156,7 +2193,8 @@
 																"HIELO",
 																"PLATA",
 																"ENCANTADO",
-																"NO_MUERTO"
+																"NO_MUERTO",
+																"DEL_PANTANO"
 															]
 														}
 													},
@@ -2230,7 +2268,8 @@
 																	"HIELO",
 																	"PLATA",
 																	"ENCANTADO",
-																	"NO_MUERTO"
+																	"NO_MUERTO",
+																	"DEL_PANTANO"
 																]
 															}
 														},

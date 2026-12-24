@@ -7,8 +7,10 @@ import { Actividades } from '../../../entidades/actividades/Actividades';
 import { loQueHaceLaReceta } from '../../../entidades/crafteo/crafteo';
 import Definiciones from '../../../entidades/Definiciones';
 import { Leccion, TipoDeLeccion, idDeLeccion, leccionDe, leccionesDe, motivoParaNoAprender, motivoParaNoAprenderDe } from '../../../entidades/maestros';
+import { motivoParaNoAlquilar } from '../../../entidades/posada';
 import { presentacionDe } from '../../../entidades/mapaDelMundo/variantes';
 import { escucharRumor } from '../../../entidades/rumores';
+import { motivoParaNoAbrirSello } from '../../../entidades/sellos';
 import { reponer } from '../../../entidades/reposicion';
 import Mapa from '../../../mapa/Mapa';
 import { PosicionLocal } from '../../../mapa/Posicion';
@@ -27,7 +29,7 @@ import { turnoEnVentana } from './turnoEnVentana';
  */
 
 /** `montura:<id>`: comprar esa montura (MONI-3 de `specs/archivo/43-monturas-y-carros.md`). `cobrar:<id>`: cobrar ese encargo (ENI-1 de `specs/archivo/59-encargos.md`). */
-export type IdOpcionDeConversacion = 'comerciar' | 'aprender' | 'trabajo' | 'noticias' | 'adios' | `montura:${ string }` | `cobrar:${ string }`;
+export type IdOpcionDeConversacion = 'comerciar' | 'aprender' | 'alquilar' | 'sello' | 'trabajo' | 'noticias' | 'adios' | `montura:${ string }` | `cobrar:${ string }`;
 
 /** Las letras de las opciones para comprar monturas, en orden: no repiten las de las demás opciones. */
 const LETRAS_DE_MONTURAS = 'bcdefhijk';
@@ -89,6 +91,11 @@ export function opcionesDeConversacion(posicion: PosicionLocal): Opcion[] {
 			motivo: motivoParaComprarMontura(player, npc, id),
 		});
 	});
+	// La cama de la posada y los sellos del hechicero (LPB-4 y LPC-3 de `specs/archivo/62-locaciones-por-nivel.md`).
+	if (npc?.posada) {
+		opciones.push({ id: 'alquilar', letra: 'r', texto: `Rent a bed for the night (${ npc.posada.precio } c)`, motivo: motivoParaNoAlquilar(player, npc) });
+	}
+	if (npc?.abreSellos) opciones.push({ id: 'sello', letra: 'o', texto: 'Ask to open the sealed room', motivo: motivoParaNoAbrirSello(player, npc) });
 	if (npc) opciones.push(...opcionesParaCobrar(npc));
 	if (daTrabajo(npc)) opciones.push({ id: 'trabajo', letra: 'w', texto: 'Any work?' });
 	opciones.push({ id: 'noticias', letra: 'n', texto: 'Any news?' });
@@ -108,6 +115,10 @@ export function elegirEnConversacion(posicion: PosicionLocal, id: IdOpcionDeConv
 		comprarMontura(posicion, id.slice('montura:'.length));
 	} else if (id.startsWith('cobrar:')) {
 		cobrarEnConversacion(posicion, id.slice('cobrar:'.length));
+	} else if (id === 'alquilar') {
+		tratarEnConversacion(posicion, motivoParaNoAlquilar, (jugador) => Acciones.alquilarCama(jugador, npc));
+	} else if (id === 'sello') {
+		tratarEnConversacion(posicion, motivoParaNoAbrirSello, (jugador) => Acciones.abrirSello(jugador, npc));
 	} else if (id === 'trabajo') {
 		setVentana({ tipo: 'trabajo', posicion: { ...posicion } });
 	} else if (id === 'comerciar') {
@@ -128,13 +139,23 @@ export function elegirEnConversacion(posicion: PosicionLocal, id: IdOpcionDeConv
  */
 function comprarMontura(posicion: PosicionLocal, id: string): void {
 	const npc = npcEn(posicion);
+	tratarEnConversacion(
+		posicion, (jugador, mercader) => motivoParaComprarMontura(jugador, mercader, id), (jugador) => Acciones.comprarMontura(jugador, npc, id)
+	);
+}
+
+/** Hace algo con el NPC en esa posición: un turno con la conversación abierta o, si no se puede, la consola dice por qué. */
+function tratarEnConversacion(
+	posicion: PosicionLocal, motivoParaNoHacerlo: (jugador: Entidad, npc: Entidad) => string | undefined, hacer: (jugador: Entidad) => boolean
+): void {
+	const npc = npcEn(posicion);
 	if (!npc || !EventManager.esTurnoDelJugador()) return;
-	const motivo = motivoParaComprarMontura(useStore.getState().player, npc, id);
+	const motivo = motivoParaNoHacerlo(useStore.getState().player, npc);
 	if (motivo) {
 		avisar(motivo);
 		return;
 	}
-	turnoEnVentana((jugador) => Acciones.comprarMontura(jugador, npc, id), {
+	turnoEnVentana(hacer, {
 		cerrar: cerrarConversacion,
 		refrescar: () => useStore.getState().setVentana({ tipo: 'conversacion', posicion: { ...posicion } }),
 	});

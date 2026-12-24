@@ -81,7 +81,8 @@ export function sabeLaVariante(npc: Entidad, { region, variante }: Locacion): bo
 
 /**
  * Lo que cuenta el actor (ALDI-2): `They say there's a flooded cave to the north, not far from here.` (o `a cave`, si no sabe cuál es);
- * si es de las que tienen enemigos (`faccion`), también qué tan peligrosa es, por su nivel: `..., and that it's dangerous.`; sin locaciones cerca, `I haven't heard anything worth telling.`
+ * si es de las que tienen enemigos (`faccion`), también qué tan peligrosa es, por su nivel: `..., and that it's dangerous.`; si su tipo tiene un `rumor`
+ * en los datos (LPI-1 de `specs/archivo/62-locaciones-por-nivel.md`), con sus palabras y, al final, la pista para pasar su barrera (`Fire is the only thing it fears.`); sin locaciones cerca, `I haven't heard anything worth telling.`
  */
 export function rumorPara(actor: Entidad): string {
 	const locacion = locacionDelRumor(actor);
@@ -89,11 +90,12 @@ export function rumorPara(actor: Entidad): string {
 	const desde = obtenerGlobal(actor.posicion);
 	const hacia = obtenerGlobal(locacion.centro);
 	const { nombre } = sabeLaVariante(actor, locacion) ? locacion.variante : locacion.tipo;
-	const articulo = /^[aeiou]/i.test(nombre) ? 'an' : 'a';
 	const lejos = textoDeLaDistancia(Math.hypot(hacia.x - desde.x, hacia.y - desde.y));
 	const cuanto = lejos === 'far' ? 'far from here' : `${ lejos } from here`;
 	const peligro = locacion.tipo.faccion ? `, and that ${ DICHOS_DEL_PELIGRO[peligroDelNivel(locacion.nivel)] }` : '';
-	return `They say there's ${ articulo } ${ nombre } to the ${ nombreDeDireccion(desde, hacia) }, ${ cuanto }${ peligro }.`;
+	const { rumor } = locacion.tipo;
+	const que = rumor?.dicho ?? `there's ${ /^[aeiou]/i.test(nombre) ? 'an' : 'a' } ${ nombre }`;
+	return `They say ${ que } to the ${ nombreDeDireccion(desde, hacia) }, ${ cuanto }${ peligro }.${ rumor ? ` ${ rumor.pista }` : '' }`;
 }
 
 /** Lo que el oyente se lleva de un rumor (MAPC-3 de `specs/archivo/33-mapa-del-mundo.md`). */

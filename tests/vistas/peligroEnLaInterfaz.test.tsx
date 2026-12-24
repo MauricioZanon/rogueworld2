@@ -57,9 +57,12 @@ describe('el mapa y los rumores (NVU-2)', () => {
 			// Apenas afuera de ella: es la más cercana.
 			const { x, y } = obtenerGlobal(locacion.centro);
 			const npc = { idInstancia: 1, posicion: obtenerLocal({ x, y: y - (locacion.tipo.radio + 1), z: 0 }) } as unknown as Actor;
-			const rumor = rumorPara(npc);
+			const completo = rumorPara(npc);
 			const peligro = locacion.tipo.faccion ? peligroDelNivel(locacion.nivel) : 'ninguno';
 			vistos.add(peligro);
+			// Algunas terminan con la pista de su barrera (LPI-1 de `specs/archivo/62-locaciones-por-nivel.md`).
+			const { pista } = locacion.tipo.rumor ?? {};
+			const rumor = pista ? completo.slice(0, -pista.length - 1) : completo;
 			if (peligro === 'ninguno') expect(rumor).toMatch(/from here\.$/);
 			else expect(rumor.endsWith(DICHOS[peligro])).toBe(true);
 		};

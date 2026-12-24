@@ -29,6 +29,7 @@ import { vistaDelPersonaje } from '../../src/vistas/gamescreen/utils/describirPe
 import { describirTile } from '../../src/vistas/gamescreen/utils/describirTile';
 import { escucharAldea } from '../../src/vistas/gamescreen/utils/mensajesDeAldea';
 import { escucharAprendizaje } from '../../src/vistas/gamescreen/utils/mensajesDeAprendizaje';
+import { escucharMonturas } from '../../src/vistas/gamescreen/utils/mensajesDeMonturas';
 import { conTodoIluminado } from '../luzDePrueba';
 
 conTodoIluminado();
@@ -187,8 +188,41 @@ describe('la conversación (ALDI-2)', () => {
 
 		fireEvent.click(within(dialogo()).getByRole('option', { name: /Any news/ }));
 
-		expect(dialogo()).toHaveTextContent(/They say there's an? [a-z ]+ to the (north|northeast|east|southeast|south|southwest|west|northwest), (not far|a fair walk|far) from here(, and that [a-z' ]+)?\./);
+		// Las locaciones de `specs/archivo/62-locaciones-por-nivel.md` tienen su propio dicho.
+		expect(dialogo()).toHaveTextContent(/They say [a-z' ]+ to the (north|northeast|east|southeast|south|southwest|west|northwest), (not far|a fair walk|far) from here(, and that [a-z' ]+)?\./);
 		expect(dialogo()).toHaveTextContent(rumorPara(mercader));
+	});
+
+	test('el posadero (LPB-4 de `specs/archivo/62-locaciones-por-nivel.md`) | Rent a bed cobra y lo cuenta la consola; pagada, dice por qué no', () => {
+		tile(11, 10).actor = null;
+		const posadero = npcEn('innkeeper', 11, 10);
+		dejarDeEscuchar.push(escucharMonturas());
+		renderizar();
+		clic(tile(11, 10));
+
+		fireEvent.click(within(dialogo()).getByRole('option', { name: /Rent a bed for the night \(5 c\)/ }));
+
+		expect(monedasDe(jugador)).toBe(195);
+		expect(monedasDe(posadero)).toBeGreaterThanOrEqual(5);
+		expect(mensajes().join(' ')).toMatch(/bed/);
+		expect(within(dialogo()).getByRole('option', { name: /Rent a bed/ })).toHaveAttribute('aria-disabled', 'true');
+		expect(dialogo()).toHaveTextContent('You already paid for a bed.');
+	});
+
+	test('el hechicero (LPC-3) | abrir el cuarto sellado, con el motivo si no confía', () => {
+		tile(11, 10).actor = null;
+		npcEn('sorcerer', 11, 10);
+		poner(6, 12, 'sealed_door');
+		renderizar();
+		clic(tile(11, 10));
+		expect(within(dialogo()).getByRole('option', { name: /Ask to open the sealed room/ })).toHaveAttribute('aria-disabled', 'true');
+		expect(dialogo()).toHaveTextContent('Learn from them first.');
+
+		cambiarReputacion(jugador, 'sorcerers', 25);
+		clic(tile(11, 10));
+		fireEvent.click(within(dialogo()).getByRole('option', { name: /Ask to open the sealed room/ }));
+
+		expect(tile(6, 12).terreno.id).toBe('closed_door');
 	});
 
 	test('Goodbye | cierra la conversación', () => {
@@ -398,7 +432,7 @@ describe('las descripciones (ALDI-6)', () => {
 	test('la pantalla del personaje | la reputación con cada facción que no es implacable (RB-13)', () => {
 		const reputacion = (): string[] => vistaDelPersonaje(jugador).filter(({ grupo }) => grupo === 'Reputation').map(({ texto }) => texto);
 
-		expect(reputacion()).toEqual(['Goblins: -50 (hostile)', 'Villagers: 0 (neutral)', 'Animals: 0 (neutral)', 'Bandits: -50 (hostile)']);
+		expect(reputacion()).toEqual(['Goblins: -50 (hostile)', 'Villagers: 0 (neutral)', 'Animals: 0 (neutral)', 'Bandits: -50 (hostile)', 'Sorcerers: 0 (neutral)']);
 
 		cambiarReputacion(jugador, 'villagers', -50);
 
