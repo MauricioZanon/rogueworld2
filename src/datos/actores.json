@@ -2169,7 +2169,7 @@
 				"INT": 2,
 				"CUN": 6,
 				"WIS": 12,
-				"CON": 7
+				"CON": 5
 			},
 			"salud": {
 				"regeneracion": 0.5
@@ -2183,7 +2183,7 @@
 				"min": 3,
 				"max": 9
 			},
-			"armaduraNatural": 2,
+			"armaduraNatural": 4,
 			"alGolpear": [
 				{
 					"chance": 35,
@@ -3412,7 +3412,7 @@
 		"statsComp": {
 			"base": {
 				"STR": 23,
-				"DEX": 18,
+				"DEX": 17,
 				"CON": 17
 			}
 		},
