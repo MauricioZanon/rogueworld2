@@ -93,7 +93,8 @@ describe('pelear (HBA-2, HBA-3)', () => {
 		expect(resultado.golpesRecibidos).toBeGreaterThan(0);
 		expect(resultado.vidaPerdida).toBeGreaterThan(0);
 		expect(resultado.vidaPerdida).toBeLessThanOrEqual(1);
-		expect(resultado.partesDañadas).toEqual({});
+		// Las que quedaron malheridas, por su id.
+		expect(Array.isArray(resultado.partesDañadas)).toBe(true);
 	});
 
 	test('el límite de turnos | una pelea que no termina es un empate', () => {

@@ -211,12 +211,12 @@
 		},
 		"statsComp": {
 			"base": {
-				"STR": 6,
-				"DEX": 9,
+				"STR": 10,
+				"DEX": 10,
 				"INT": 5,
 				"CUN": 9,
 				"WIS": 10,
-				"CON": 2
+				"CON": 6
 			},
 			"salud": {
 				"regeneracion": 1
@@ -241,7 +241,7 @@
 			"idle": "randomWalk",
 			"combat": "meleeCombat",
 			"searching": "searching",
-			"huyeConVida": 0.3,
+			"huyeConVida": 0.35,
 			"radioDeAviso": 8
 		},
 		"cadaver": "goblin_corpse"
@@ -271,6 +271,12 @@
 		},
 		"aiComp": {
 			"combat": "aDistancia"
+		},
+		"statsComp": {
+			"base": {
+				"DEX": 7,
+				"CON": 5
+			}
 		}
 	},
 	{
@@ -329,12 +335,13 @@
 			"colorSimbolo": "#d8b04a"
 		},
 		"movimientoComp": {
-			"velocidad": 120
+			"velocidad": 110
 		},
 		"statsComp": {
 			"base": {
-				"DEX": 12,
-				"CUN": 11
+				"DEX": 8,
+				"CUN": 11,
+				"CON": 4
 			}
 		},
 		"aiComp": {
@@ -411,12 +418,12 @@
 		},
 		"statsComp": {
 			"base": {
-				"STR": 17,
-				"DEX": 15,
+				"STR": 18,
+				"DEX": 18,
 				"INT": 9,
 				"CUN": 11,
 				"WIS": 12,
-				"CON": 11
+				"CON": 15
 			},
 			"salud": {
 				"regeneracion": 1
@@ -461,12 +468,12 @@
 		},
 		"statsComp": {
 			"base": {
-				"STR": 9,
-				"DEX": 9,
+				"STR": 15,
+				"DEX": 11,
 				"INT": 8,
 				"CUN": 9,
 				"WIS": 10,
-				"CON": 3
+				"CON": 6
 			},
 			"salud": {
 				"regeneracion": 1
@@ -491,7 +498,7 @@
 			"idle": "quieto",
 			"combat": "meleeCombat",
 			"searching": "searching",
-			"huyeConVida": 0.25,
+			"huyeConVida": 0.15,
 			"radioDeAviso": 10
 		}
 	},
@@ -524,6 +531,13 @@
 		},
 		"aiComp": {
 			"combat": "aDistancia"
+		},
+		"statsComp": {
+			"base": {
+				"STR": 10,
+				"DEX": 9,
+				"CON": 4
+			}
 		}
 	},
 	{
@@ -629,12 +643,12 @@
 		},
 		"statsComp": {
 			"base": {
-				"STR": 16,
+				"STR": 15,
 				"DEX": 14,
 				"INT": 10,
 				"CUN": 10,
 				"WIS": 12,
-				"CON": 9
+				"CON": 4
 			},
 			"salud": {
 				"regeneracion": 1
@@ -658,11 +672,14 @@
 			]
 		},
 		"aiComp": {
-			"huyeConVida": 0.1
+			"huyeConVida": 0.4
 		},
 		"botin": {
 			"tabla": "medicine",
 			"cuantos": 1
+		},
+		"combateComp": {
+			"armaduraNatural": 1
 		}
 	},
 	{
@@ -671,19 +688,19 @@
 		"nombreComp": {
 			"nombre": "bandit captain"
 		},
-		"descripcion": "The leader of the gang. Shoots a crossbow first and draws a steel sword after.",
+		"descripcion": "The leader of the gang. Leaves the shooting to the others and comes at you behind a shield, steel sword in hand.",
 		"renderComp": {
 			"simbolo": "h",
 			"colorSimbolo": "#ff9a3c"
 		},
 		"statsComp": {
 			"base": {
-				"STR": 15,
-				"DEX": 16,
+				"STR": 17,
+				"DEX": 15,
 				"INT": 11,
 				"CUN": 13,
 				"WIS": 12,
-				"CON": 12
+				"CON": 11
 			},
 			"salud": {
 				"regeneracion": 1
@@ -702,16 +719,17 @@
 					"id": "bolt",
 					"cantidad": 12
 				},
-				"steel_longsword"
+				"crossbow"
 			],
 			"equipoInicial": [
-				"crossbow",
+				"steel_longsword",
+				"kite_shield",
 				"hardened_leather_cuirass",
 				"chain_coif"
 			]
 		},
 		"aiComp": {
-			"combat": "aDistancia",
+			"combat": "meleeCombat",
 			"radioDeAviso": 15
 		},
 		"jefe": {
@@ -1218,7 +1236,7 @@
 				"INT": 3,
 				"CUN": 4,
 				"WIS": 6,
-				"CON": 2
+				"CON": 3
 			},
 			"salud": {
 				"regeneracion": 0
@@ -1417,11 +1435,11 @@
 		"statsComp": {
 			"base": {
 				"STR": 11,
-				"DEX": 15,
+				"DEX": 13,
 				"INT": 10,
 				"CUN": 12,
 				"WIS": 14,
-				"CON": 5
+				"CON": 4
 			},
 			"salud": {
 				"regeneracion": 0
@@ -1433,8 +1451,8 @@
 		},
 		"combateComp": {
 			"dañoDesarmado": {
-				"min": 4,
-				"max": 9
+				"min": 3,
+				"max": 8
 			},
 			"tipoDeDaño": "frio",
 			"alGolpear": [
@@ -1859,8 +1877,8 @@
 		},
 		"combateComp": {
 			"dañoDesarmado": {
-				"min": 2,
-				"max": 5
+				"min": 3,
+				"max": 6
 			},
 			"tipoDeDaño": "perforacion",
 			"alGolpear": [
@@ -1963,8 +1981,8 @@
 		},
 		"combateComp": {
 			"dañoDesarmado": {
-				"min": 2,
-				"max": 5
+				"min": 3,
+				"max": 6
 			},
 			"tipoDeDaño": "perforacion",
 			"alGolpear": [
@@ -2089,16 +2107,16 @@
 			"colorSimbolo": "#6b4a2f"
 		},
 		"movimientoComp": {
-			"velocidad": 140
+			"velocidad": 100
 		},
 		"statsComp": {
 			"base": {
-				"STR": 16,
-				"DEX": 8,
+				"STR": 12,
+				"DEX": 12,
 				"INT": 2,
 				"CUN": 6,
 				"WIS": 10,
-				"CON": 12
+				"CON": 4
 			},
 			"salud": {
 				"regeneracion": 0.5
@@ -2111,10 +2129,10 @@
 		"combateComp": {
 			"dañoDesarmado": {
 				"min": 3,
-				"max": 8
+				"max": 5
 			},
 			"tipoDeDaño": "corte",
-			"armaduraNatural": 1,
+			"armaduraNatural": 4,
 			"alGolpear": [
 				{
 					"chance": 30,
@@ -2128,7 +2146,8 @@
 		},
 		"aiComp": {
 			"combat": "meleeCombat",
-			"rastrea": true
+			"rastrea": true,
+			"huyeConVida": 0.15
 		},
 		"cadaver": "bear_corpse"
 	},
@@ -2146,11 +2165,11 @@
 		"statsComp": {
 			"base": {
 				"STR": 18,
-				"DEX": 11,
+				"DEX": 15,
 				"INT": 2,
 				"CUN": 6,
 				"WIS": 12,
-				"CON": 13
+				"CON": 7
 			},
 			"salud": {
 				"regeneracion": 0.5
@@ -2161,8 +2180,8 @@
 		},
 		"combateComp": {
 			"dañoDesarmado": {
-				"min": 4,
-				"max": 10
+				"min": 3,
+				"max": 9
 			},
 			"armaduraNatural": 2,
 			"alGolpear": [
@@ -2175,7 +2194,13 @@
 				}
 			]
 		},
-		"cadaver": "cave_bear_corpse"
+		"cadaver": "cave_bear_corpse",
+		"movimientoComp": {
+			"velocidad": 120
+		},
+		"aiComp": {
+			"huyeConVida": 0.15
+		}
 	},
 	{
 		"id": "night_stalker",
@@ -2198,8 +2223,8 @@
 		},
 		"statsComp": {
 			"base": {
-				"STR": 12,
-				"DEX": 14,
+				"STR": 11,
+				"DEX": 13,
 				"INT": 2,
 				"CUN": 17,
 				"WIS": 14,
@@ -2256,12 +2281,12 @@
 		},
 		"statsComp": {
 			"base": {
-				"STR": 18,
-				"DEX": 17,
+				"STR": 20,
+				"DEX": 14,
 				"INT": 3,
 				"CUN": 10,
 				"WIS": 14,
-				"CON": 13
+				"CON": 6
 			},
 			"salud": {
 				"regeneracion": 0.5
@@ -2273,11 +2298,11 @@
 		},
 		"combateComp": {
 			"dañoDesarmado": {
-				"min": 5,
-				"max": 12
+				"min": 8,
+				"max": 14
 			},
 			"tipoDeDaño": "perforacion",
-			"armaduraNatural": 2,
+			"armaduraNatural": 3,
 			"alGolpear": [
 				{
 					"chance": 60,
@@ -2289,7 +2314,8 @@
 			"verbo": "stings"
 		},
 		"aiComp": {
-			"combat": "meleeCombat"
+			"combat": "meleeCombat",
+			"huyeConVida": 0.4
 		},
 		"cadaver": "wyvern_corpse"
 	},
@@ -2472,12 +2498,12 @@
 		},
 		"statsComp": {
 			"base": {
-				"STR": 9,
-				"DEX": 12,
+				"STR": 12,
+				"DEX": 14,
 				"INT": 2,
 				"CUN": 12,
 				"WIS": 10,
-				"CON": 5
+				"CON": 3
 			},
 			"salud": {
 				"regeneracion": 0.5
@@ -2489,7 +2515,7 @@
 		},
 		"combateComp": {
 			"dañoDesarmado": {
-				"min": 2,
+				"min": 3,
 				"max": 6
 			},
 			"tipoDeDaño": "perforacion",
@@ -2501,7 +2527,8 @@
 					]
 				}
 			],
-			"verbo": "bites"
+			"verbo": "bites",
+			"armaduraNatural": 4
 		},
 		"aiComp": {
 			"idle": "quieto",
@@ -2591,12 +2618,12 @@
 		},
 		"statsComp": {
 			"base": {
-				"STR": 20,
-				"DEX": 16,
+				"STR": 17,
+				"DEX": 14,
 				"INT": 3,
 				"CUN": 17,
 				"WIS": 12,
-				"CON": 22
+				"CON": 5
 			},
 			"salud": {
 				"regeneracion": 0.5
@@ -2608,8 +2635,8 @@
 		},
 		"combateComp": {
 			"dañoDesarmado": {
-				"min": 6,
-				"max": 13
+				"min": 5,
+				"max": 10
 			},
 			"tipoDeDaño": "contundente",
 			"armaduraNatural": 1,
@@ -2715,12 +2742,12 @@
 		},
 		"statsComp": {
 			"base": {
-				"STR": 16,
-				"DEX": 11,
+				"STR": 13,
+				"DEX": 10,
 				"INT": 4,
 				"CUN": 6,
 				"WIS": 10,
-				"CON": 7
+				"CON": 6
 			},
 			"salud": {
 				"regeneracion": 0.5
@@ -2862,16 +2889,16 @@
 			"colorSimbolo": "#c8b06a"
 		},
 		"movimientoComp": {
-			"velocidad": 70
+			"velocidad": 60
 		},
 		"statsComp": {
 			"base": {
 				"STR": 19,
-				"DEX": 16,
+				"DEX": 15,
 				"INT": 3,
 				"CUN": 4,
 				"WIS": 12,
-				"CON": 12
+				"CON": 3
 			},
 			"salud": {
 				"regeneracion": 0
@@ -2884,9 +2911,9 @@
 		"combateComp": {
 			"dañoDesarmado": {
 				"min": 7,
-				"max": 15
+				"max": 14
 			},
-			"armaduraNatural": 3,
+			"armaduraNatural": 2,
 			"resistencias": {
 				"corte": 0.25,
 				"perforacion": 0.25,
@@ -2899,7 +2926,8 @@
 			"idle": "quieto",
 			"combat": "meleeCombat",
 			"searching": "searching",
-			"incansable": true
+			"incansable": true,
+			"huyeConVida": 0.2
 		},
 		"botin": {
 			"tabla": "materials",
@@ -3353,8 +3381,9 @@
 		},
 		"statsComp": {
 			"base": {
-				"STR": 18,
-				"CON": 9
+				"STR": 15,
+				"CON": 8,
+				"DEX": 10
 			}
 		},
 		"inventarioComp": {},
@@ -3382,12 +3411,15 @@
 		},
 		"statsComp": {
 			"base": {
-				"STR": 20,
+				"STR": 23,
 				"DEX": 18,
-				"CON": 14
+				"CON": 17
 			}
 		},
 		"inventarioComp": {},
+		"aiComp": {
+			"huyeConVida": 0.15
+		},
 		"jefe": {
 			"nombre": "Veshkara the Pale",
 			"botin": {

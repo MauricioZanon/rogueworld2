@@ -13,6 +13,7 @@ import { agregarAlInventario } from '../../src/entidades/inventario';
 import Item from '../../src/entidades/Item';
 import { EFICACIA_AL_AIRE_LIBRE, Necesidades } from '../../src/entidades/necesidades/Necesidades';
 import { deserializar, serializar } from '../../src/entidades/serializacion';
+import { experienciaParaNivel } from '../../src/entidades/skills/niveles';
 import { Skills } from '../../src/entidades/skills/Skills';
 import Mapa from '../../src/mapa/Mapa';
 import { obtenerLocal } from '../../src/mapa/Posicion';
@@ -236,7 +237,7 @@ describe('construir (CONS-1 a CONS-4)', () => {
 		darle('stone_hammer');
 		expect(motivoParaNoCraftear(jugador, receta('hammer'))).toContain('to be next to an anvil');
 		poner(9, 10, 'dirt_floor', 'anvil');
-		jugador.skills = { smithing: 20 };
+		jugador.skills = { smithing: experienciaParaNivel(1) };
 		expect(motivoParaNoCraftear(jugador, receta('hammer'))).toBeUndefined();
 	});
 

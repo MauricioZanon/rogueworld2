@@ -317,7 +317,7 @@ describe('la actividad (CRA-4, CRA-6, CRA-7)', () => {
 		expect(cuantos('plant_fiber', items)).toBe(0);
 		// La herramienta no se gasta.
 		expect(tile(11, 10).items.map((item) => item.id)).toEqual(['stone_knife']);
-		expect(Skills.experiencia(jugador, 'woodworking')).toBe(15);
+		expect(Skills.experiencia(jugador, 'woodworking')).toBe(5);
 		expect(crafteos).toHaveLength(1);
 		expect(crafteos[0]).toMatchObject({ actor: jugador, receta: { id: 'stone_axe' }, enElSuelo: [] });
 		expect(crafteos[0].obtenidos.map((item) => item.id)).toEqual(['stone_axe']);

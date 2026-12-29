@@ -20,7 +20,7 @@
 
 **Práctica**: `practicarSigilo`, una vez por turno del jugador, si anda sigiloso y alguien que lo vigila lo ve sin haberlo descubierto (`quienesLoEstanNotando`).
 
-**Contenido**: la armadura (`sigilo` −2 por punto de estorbo: la cota de malla, −8; ver Stamina), el elfo (+2), el trait `light_footed` (+3), el trasfondo cazador (`stealth` 1) y el efecto `veiled` (+6, 10 minutos), que aplica el hechizo de sombra `shadow_veil` (del grimorio de sombra o de su pergamino). La `WIS` de los NPC es su percepción: el conejo y el ciervo, 14; el lobo, 12; el zombi y el esqueleto, 6; los demás, 10, salvo los que lanzan hechizos, que conservan la suya (también es su maná).
+**Contenido**: la armadura (`sigilo` −2 por punto de estorbo: la cota de malla, −6; ver Stamina), el elfo (+2), el trait `light_footed` (+3), el trasfondo cazador (`stealth` 1) y el efecto `veiled` (+6, 10 minutos), que aplica el hechizo de sombra `shadow_veil` (del grimorio de sombra o de su pergamino). La `WIS` de los NPC es su percepción: el conejo y el ciervo, 14; el lobo, 12; el zombi y el esqueleto, 6; los demás, 10, salvo los que lanzan hechizos, que conservan la suya (también es su maná).
 
 **Guardado**: `sigiloso` del actor, y `sospecha` y `pista` en su `ia`; los tres son opcionales. Un NPC que despierta de la simulación por cercanía empieza en 0 y sin pista.
 

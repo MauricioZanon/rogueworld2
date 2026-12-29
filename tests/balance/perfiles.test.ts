@@ -1,4 +1,5 @@
 import { itemEn, Ranura } from '../../src/entidades/equipo';
+import { EQUIPO, Escalon } from '../materiales/escalones';
 import { nivelDeExperiencia } from '../../src/entidades/skills/Skills';
 import { EventManager } from '../../src/utils/event-manager/eventManager';
 import { cargarPerfiles, jugadorDePerfil, NIVELES_DEL_MUNDO, perfilDeNivel } from './perfiles';
@@ -31,7 +32,7 @@ describe('cargar los perfiles (HBP-1, HBP-2)', () => {
 	test('lo que reemplaza el equipo del perfil | no lo lleva encima', () => {
 		const jugador = jugadorDePerfil(2);
 
-		expect(jugador.inventarioComp.items.map((item) => item.idDefinicion)).not.toContain('short_sword');
+		expect(jugador.inventarioComp.items.map((item) => item.idDefinicion)).not.toContain('stone_knife');
 		expect(jugador.inventarioComp.items.map((item) => item.idDefinicion)).not.toContain('leather_armor');
 	});
 
@@ -41,8 +42,35 @@ describe('cargar los perfiles (HBP-1, HBP-2)', () => {
 		expect(jugador.raza).toBe('human');
 		expect(jugador.trasfondo).toBe('deserter');
 		expect(jugador.atributos).toEqual({ STR: 2, CON: 2 });
-		expect(itemEn(jugador, 'manoPrincipal')?.idDefinicion).toBe('short_sword');
+		expect(itemEn(jugador, 'manoPrincipal')?.idDefinicion).toBe('bronze_sword');
 		expect(itemEn(jugador, 'torso')?.idDefinicion).toBe('leather_armor');
+	});
+
+});
+
+describe('lo que lleva cada uno (BPF-1 de `specs/archivo/64-balance-del-combate.md`)', () => {
+
+	/** Los escalones, y lo de antes de ellos (la espada larga y la cota de malla son de hierro). */
+	const ESCALONES: readonly Escalon[] = ['I', 'II', 'III', 'IV'];
+	const DE_ANTES: Readonly<Record<string, Escalon>> = { long_sword: 'II', chain_mail: 'II' };
+	const escalonDe = (id: string): number => ESCALONES.indexOf(DE_ANTES[id] ?? ESCALONES.find((escalon) => EQUIPO[escalon].includes(id)) ?? 'I');
+
+	test.each(NIVELES_DEL_MUNDO)('nivel %i | el arma y la armadura son de su escalón, y nada es de uno más alto', (nivel) => {
+		const jugador = jugadorDePerfil(nivel);
+		const suyo = Math.floor((nivel - 1) / 2);
+
+		expect(escalonDe(itemEn(jugador, 'manoPrincipal').idDefinicion)).toBe(suyo);
+		expect(escalonDe(itemEn(jugador, 'torso').idDefinicion)).toBe(suyo);
+		Object.values(jugador.inventarioComp.equipo).forEach((item) => expect(escalonDe(item.idDefinicion)).toBeLessThanOrEqual(suyo));
+	});
+
+	test.each(NIVELES_DEL_MUNDO)('nivel %i | vendas, una férula y, desde el 3, dos pociones o más', (nivel) => {
+		const { items } = jugadorDePerfil(nivel).inventarioComp;
+		const cuantos = (id: string): number => items.filter(({ idDefinicion }) => idDefinicion === id).reduce((total, { cantidad }) => total + cantidad, 0);
+
+		expect(cuantos('bandage')).toBeGreaterThanOrEqual(2);
+		expect(cuantos('splint')).toBe(1);
+		if (nivel >= 3) expect(cuantos('healing_potion')).toBeGreaterThanOrEqual(2);
 	});
 
 });

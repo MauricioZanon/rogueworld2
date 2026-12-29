@@ -183,11 +183,11 @@ describe('la cueva, el dungeon y el cementerio con el nivel (LOCF-1)', () => {
 		});
 	});
 
-	test('un cementerio de nivel 2 | 8 zombis', () => {
+	test('un cementerio de nivel 2 | 5 zombis', () => {
 		mundo('cementerio');
 		FABRICAS.cementerio(contexto(2));
 
-		expect(actores().filter((actor) => actor.id === 'zombie')).toHaveLength(8);
+		expect(actores().filter((actor) => actor.id === 'zombie')).toHaveLength(5);
 	});
 
 });

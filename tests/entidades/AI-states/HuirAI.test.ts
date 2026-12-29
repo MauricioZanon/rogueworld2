@@ -71,9 +71,9 @@ describe('enemigosALaVista y debeHuir (HUI-1, HUI-2)', () => {
 		expect(enemigosALaVista(goblin)).toEqual([cerca, lejos, jugador]);
 	});
 
-	test('el goblin | debe huir con 3 de 10 y no con 4; un esqueleto, nunca', () => {
-		expect(debeHuir(conVida(actorEn('goblin', 10, 3), 3))).toBe(true);
-		expect(debeHuir(conVida(actorEn('goblin', 11, 3), 4))).toBe(false);
+	test('el goblin | debe huir con 9 de 30 y no con 12; un esqueleto, nunca', () => {
+		expect(debeHuir(conVida(actorEn('goblin', 10, 3), 9))).toBe(true);
+		expect(debeHuir(conVida(actorEn('goblin', 11, 3), 12))).toBe(false);
 		expect(debeHuir(conVida(actorEn('skeleton', 12, 3), 1))).toBe(false);
 	});
 
@@ -81,8 +81,8 @@ describe('enemigosALaVista y debeHuir (HUI-1, HUI-2)', () => {
 
 describe('huir con poca vida (HUI-3, HUI-4)', () => {
 
-	test('un goblin con 3 de 10 en combate | pasa a flee, avisa y se aleja un paso en el mismo turno', () => {
-		const goblin = enCombate(conVida(actorEn('goblin', 4, 3), 3));
+	test('un goblin con 9 de 30 en combate | pasa a flee, avisa y se aleja un paso en el mismo turno', () => {
+		const goblin = enCombate(conVida(actorEn('goblin', 4, 3), 9));
 		verDesdeElJugador();
 		const huidas = escuchar('huida');
 
@@ -93,8 +93,8 @@ describe('huir con poca vida (HUI-3, HUI-4)', () => {
 		expect(huidas).toEqual([{ actor: goblin }]);
 	});
 
-	test('con 4 de 10 | sigue en combate y se acerca', () => {
-		const goblin = enCombate(conVida(actorEn('goblin', 4, 3), 4));
+	test('con 12 de 30 | sigue en combate y se acerca', () => {
+		const goblin = enCombate(conVida(actorEn('goblin', 4, 3), 12));
 		verDesdeElJugador();
 
 		turno(goblin);
@@ -113,7 +113,7 @@ describe('huir con poca vida (HUI-3, HUI-4)', () => {
 
 		test('con el jugador adyacente | lo ataca', () => {
 			jugador = actorEn('player', 5, 3);
-			const goblin = conVida(actorEn('goblin', 6, 3), 3);
+			const goblin = conVida(actorEn('goblin', 6, 3), 9);
 			goblin.aiComp.estadoActual = 'flee';
 			verDesdeElJugador();
 			const ataques = escuchar('ataque');
@@ -127,7 +127,7 @@ describe('huir con poca vida (HUI-3, HUI-4)', () => {
 
 		test('sin el jugador adyacente | espera', () => {
 			jugador = actorEn('player', 3, 3);
-			const goblin = conVida(actorEn('goblin', 6, 3), 3);
+			const goblin = conVida(actorEn('goblin', 6, 3), 9);
 			goblin.aiComp.estadoActual = 'flee';
 			verDesdeElJugador();
 			const ataques = escuchar('ataque');
@@ -142,7 +142,7 @@ describe('huir con poca vida (HUI-3, HUI-4)', () => {
 
 	test('huyendo sin ver al jugador y con 3 de vida | espera escondido', () => {
 		levantarPared(5, 0, 6);
-		const goblin = conVida(actorEn('goblin', 8, 3), 3);
+		const goblin = conVida(actorEn('goblin', 8, 3), 9);
 		goblin.aiComp.estadoActual = 'flee';
 		verDesdeElJugador();
 
@@ -152,9 +152,9 @@ describe('huir con poca vida (HUI-3, HUI-4)', () => {
 		expect(dondeEsta(goblin)).toEqual({ x: 8, y: 3 });
 	});
 
-	test('huyendo sin ver al jugador y con 4 de vida (regeneró) | vuelve a idle', () => {
+	test('huyendo sin ver al jugador y con 12 de vida (regeneró) | vuelve a idle', () => {
 		levantarPared(5, 0, 6);
-		const goblin = conVida(actorEn('goblin', 8, 3), 4);
+		const goblin = conVida(actorEn('goblin', 8, 3), 12);
 		goblin.aiComp.estadoActual = 'flee';
 		verDesdeElJugador();
 
@@ -164,7 +164,7 @@ describe('huir con poca vida (HUI-3, HUI-4)', () => {
 	});
 
 	test('un goblin en flee al que le disparan | sigue en flee (HUI-8)', () => {
-		const goblin = conVida(actorEn('goblin', 8, 3), 3);
+		const goblin = conVida(actorEn('goblin', 8, 3), 9);
 		goblin.aiComp.estadoActual = 'flee';
 		ponerEquipo(jugador, EntidadFactory.crearItem('short_bow'));
 		darle(jugador, 'arrow', 5);
@@ -210,21 +210,21 @@ describe('una presa: huir como estado de combate', () => {
 
 describe('curarse (HUI-5, HUI-6)', () => {
 
-	test('un goblin con 4 de vida y una poción | la bebe en vez de atacar', () => {
-		const goblin = enCombate(conVida(actorEn('goblin', 3, 3), 4));
+	test('un goblin con 12 de vida y una poción | la bebe en vez de atacar', () => {
+		const goblin = enCombate(conVida(actorEn('goblin', 3, 3), 12));
 		darle(goblin, 'healing_potion');
 		verDesdeElJugador();
 		const ataques = escuchar('ataque');
 
 		expect(turno(goblin)).toBe(true);
 
-		expect(goblin.statsComp.salud.actual).toBe(10);
+		expect(goblin.statsComp.salud.actual).toBe(30);
 		expect(cantidadDe(goblin, 'healing_potion')).toBe(0);
 		expect(ataques).toHaveLength(0);
 	});
 
-	test('con 6 de vida | ataca y no la bebe', () => {
-		const goblin = enCombate(conVida(actorEn('goblin', 3, 3), 6));
+	test('con 18 de vida | ataca y no la bebe', () => {
+		const goblin = enCombate(conVida(actorEn('goblin', 3, 3), 18));
 		darle(goblin, 'healing_potion');
 		verDesdeElJugador();
 		const ataques = escuchar('ataque');
@@ -235,15 +235,15 @@ describe('curarse (HUI-5, HUI-6)', () => {
 		expect(ataques).toHaveLength(1);
 	});
 
-	test('con 2 de vida y una poción | la bebe antes de huir', () => {
-		const goblin = enCombate(conVida(actorEn('goblin', 3, 3), 2));
+	test('con 6 de vida y una poción | la bebe antes de huir', () => {
+		const goblin = enCombate(conVida(actorEn('goblin', 3, 3), 6));
 		darle(goblin, 'healing_potion');
 		verDesdeElJugador();
 
 		turno(goblin);
 
 		expect(goblin.aiComp.estadoActual).toBe('combat');
-		expect(goblin.statsComp.salud.actual).toBe(10);
+		expect(goblin.statsComp.salud.actual).toBe(26);
 	});
 
 	test('envenenado, con la vida llena y un antídoto | lo usa', () => {
@@ -259,7 +259,7 @@ describe('curarse (HUI-5, HUI-6)', () => {
 	});
 
 	test('con la hierba ya aplicada | no usa otra', () => {
-		const goblin = enCombate(conVida(actorEn('goblin', 3, 3), 4));
+		const goblin = enCombate(conVida(actorEn('goblin', 3, 3), 12));
 		Efectos.aplicar(goblin, 'regenerating');
 		darle(goblin, 'healing_herb', 2);
 		verDesdeElJugador();
@@ -271,7 +271,7 @@ describe('curarse (HUI-5, HUI-6)', () => {
 
 	test('huyendo y con una hierba | la come', () => {
 		levantarPared(5, 0, 6);
-		const goblin = conVida(actorEn('goblin', 8, 3), 3);
+		const goblin = conVida(actorEn('goblin', 8, 3), 9);
 		goblin.aiComp.estadoActual = 'flee';
 		darle(goblin, 'healing_herb');
 		verDesdeElJugador();
@@ -283,10 +283,10 @@ describe('curarse (HUI-5, HUI-6)', () => {
 
 	describe('valorCurativo, itemParaCurar y necesitaCura', () => {
 
-		test('la poción (cura 20) a uno al que le faltan 7 | vale 7', () => {
-			const goblin = conVida(actorEn('goblin', 10, 3), 3);
+		test('la poción (cura 20) a uno al que le faltan 21 | vale 20', () => {
+			const goblin = conVida(actorEn('goblin', 10, 3), 9);
 
-			expect(valorCurativo(EntidadFactory.crearItem('healing_potion'), goblin)).toBe(7);
+			expect(valorCurativo(EntidadFactory.crearItem('healing_potion'), goblin)).toBe(20);
 		});
 
 		test('la hierba (10 en 30 s) | vale lo que falta, hasta 10; con regeneracion, 0', () => {
@@ -310,12 +310,12 @@ describe('curarse (HUI-5, HUI-6)', () => {
 		});
 
 		test('itemParaCurar | el que más le sirve; nada si ninguno sirve', () => {
-			const goblin = conVida(actorEn('goblin', 10, 3), 2);
+			const goblin = conVida(actorEn('goblin', 10, 3), 6);
 			darle(goblin, 'berry', 3);
 			const pocion = darle(goblin, 'healing_potion');
 
 			expect(itemParaCurar(goblin, goblin)).toBe(pocion);
-			conVida(goblin, 10);
+			conVida(goblin, 30);
 			expect(itemParaCurar(goblin, goblin)).toBeNull();
 		});
 
@@ -323,9 +323,9 @@ describe('curarse (HUI-5, HUI-6)', () => {
 			const goblin = actorEn('goblin', 10, 3);
 
 			expect(necesitaCura(goblin)).toBe(false);
-			conVida(goblin, 10 * UMBRAL_PARA_CURARSE);
+			conVida(goblin, 30 * UMBRAL_PARA_CURARSE);
 			expect(necesitaCura(goblin)).toBe(true);
-			conVida(goblin, 10);
+			conVida(goblin, 30);
 			Efectos.aplicar(goblin, 'poisoned');
 			expect(necesitaCura(goblin)).toBe(true);
 		});
@@ -338,7 +338,7 @@ describe('usar un item en otro (HUI-7)', () => {
 
 	test('el chamán con el goblin adyacente | le aplica la hierba al goblin y gasta una', () => {
 		const chaman = actorEn('goblin_shaman', 5, 3);
-		const goblin = conVida(actorEn('goblin', 6, 3), 4);
+		const goblin = conVida(actorEn('goblin', 6, 3), 12);
 		const hierba = chaman.inventarioComp.items.find((item) => item.idDefinicion === 'healing_herb');
 		const usos = escuchar('usar');
 
@@ -352,17 +352,17 @@ describe('usar un item en otro (HUI-7)', () => {
 
 	test('la poción a otro | lo cura a él', () => {
 		const chaman = actorEn('goblin_shaman', 5, 3);
-		const goblin = conVida(actorEn('goblin', 6, 3), 4);
+		const goblin = conVida(actorEn('goblin', 6, 3), 12);
 		const pocion = darle(chaman, 'healing_potion');
 
 		Acciones.usar(chaman, pocion, goblin);
 
-		expect(goblin.statsComp.salud.actual).toBe(10);
+		expect(goblin.statsComp.salud.actual).toBe(30);
 	});
 
 	test('a dos tiles | no hace nada y el motivo es que está lejos', () => {
 		const chaman = actorEn('goblin_shaman', 5, 3);
-		const goblin = conVida(actorEn('goblin', 7, 3), 4);
+		const goblin = conVida(actorEn('goblin', 7, 3), 12);
 		const hierba = chaman.inventarioComp.items.find((item) => item.idDefinicion === 'healing_herb');
 
 		expect(Acciones.usar(chaman, hierba, goblin)).toBe(false);
@@ -384,7 +384,7 @@ describe('usar un item en otro (HUI-7)', () => {
 describe('guardar y cargar', () => {
 
 	test('un goblin en flee | sigue en flee', () => {
-		const goblin = conVida(actorEn('goblin', 8, 3), 3);
+		const goblin = conVida(actorEn('goblin', 8, 3), 9);
 		goblin.aiComp.estadoActual = 'flee';
 		const datos = JSON.parse(JSON.stringify(serializar(goblin)));
 		tile(8, 3).actor = null;

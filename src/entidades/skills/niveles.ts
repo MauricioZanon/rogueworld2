@@ -6,9 +6,12 @@
 /** Ninguna skill pasa de este nivel. */
 export const NIVEL_MAXIMO_DE_SKILL = 10;
 
-/** La experiencia que hace falta para llegar al nivel: `10 × n × (n + 1)` (20 para el 1, 60 para el 2, 1100 para el 10). */
+/**
+ * La experiencia que hace falta para llegar al nivel: `16 × n² × (n + 1)` (32 para el 1, 192 para el 2, 2400 para el 5, 17 600 para el 10). Con lo que
+ * hace un jugador por día (`tests/balance/ritmo.ts`), el 5 lleva dos meses y el 10, más de un año (BPR de `specs/archivo/64-balance-del-combate.md`).
+ */
 export function experienciaParaNivel(nivel: number): number {
-	return 10 * nivel * (nivel + 1);
+	return 16 * nivel * nivel * (nivel + 1);
 }
 
 /** El mayor nivel (hasta el máximo) cuya experiencia no pasa de `experiencia`. */

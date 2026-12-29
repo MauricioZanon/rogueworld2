@@ -161,8 +161,8 @@ describe('chances y daño esperado (COM-5)', () => {
 
 describe('peligrosidad (PEL-1)', () => {
 
-	test('un goblin con la vida llena contra el jugador con la vida llena | masDebil', () => {
-		expect(peligrosidad(goblin, jugador)).toBe('masDebil');
+	test('un goblin con la vida llena contra el jugador con la vida llena y sin nada puesto | parejo', () => {
+		expect(peligrosidad(goblin, jugador)).toBe('parejo');
 	});
 
 	test('con el jugador a punto de morir | masFuerte o mortal', () => {

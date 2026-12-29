@@ -1,114 +1,240 @@
 [
 	{
 		"nivel": 1,
-		"descripcion": "Level 1: the recommended soldier, just created: short sword, leather armor and three bandages.",
-		"personaje": "soldier"
+		"descripcion": "Level 1: the first day, the recommended soldier just created, with a few stone spears to throw.",
+		"personaje": "soldier",
+		"inventario": [
+			"stone_spear",
+			"stone_spear",
+			"stone_spear",
+			{ "id": "splint", "cantidad": 1 },
+			{ "id": "healing_herb", "cantidad": 2 }
+		]
 	},
 	{
 		"nivel": 2,
-		"descripcion": "Level 2: a long sword and chain mail, a few days of fighting goblins and bandits.",
+		"descripcion": "Level 2: a week in, bronze gear from the village smith, combat skills around 2.",
 		"personaje": "soldier",
-		"skills": { "long_blades": 2, "dodge": 2 },
-		"equipo": { "manoPrincipal": "long_sword", "torso": "chain_mail", "cabeza": "leather_cap" },
-		"inventario": [{ "id": "healing_herb", "cantidad": 2 }]
+		"atributos": { "STR": 2, "CON": 2 },
+		"skills": {
+			"long_blades": 2,
+			"dodge": 2,
+			"shields": 1,
+			"throwing": 1,
+			"herbalism": 1,
+			"smithing": 1
+		},
+		"equipo": {
+			"manoPrincipal": "bronze_sword",
+			"manoSecundaria": "buckler",
+			"torso": "gambeson",
+			"cabeza": "bronze_helm",
+			"brazos": "leather_bracers",
+			"piernas": "leather_trousers",
+			"pies": "leather_boots"
+		},
+		"inventario": [
+			"stone_spear",
+			"stone_spear",
+			"stone_spear",
+			"stone_spear",
+			{ "id": "splint", "cantidad": 1 },
+			{ "id": "healing_herb", "cantidad": 3 }
+		]
 	},
 	{
 		"nivel": 3,
-		"descripcion": "Level 3: iron weapon, chain mail and a shield, a few days of hunting and smithing.",
+		"descripcion": "Level 3: about two weeks in, most of the iron kit but still the small shield, combat skills around 3.",
 		"personaje": "soldier",
-		"skills": { "long_blades": 3, "dodge": 3, "shields": 3 },
+		"atributos": { "STR": 2, "CON": 2 },
+		"skills": {
+			"long_blades": 3,
+			"dodge": 3,
+			"shields": 2,
+			"throwing": 2,
+			"herbalism": 1,
+			"smithing": 1
+		},
 		"equipo": {
 			"manoPrincipal": "long_sword",
-			"manoSecundaria": "wooden_shield",
+			"manoSecundaria": "buckler",
 			"torso": "chain_mail",
-			"cabeza": "leather_cap",
-			"piernas": "leather_trousers",
+			"cabeza": "chain_coif",
+			"brazos": "leather_bracers",
+			"piernas": "chain_leggings",
 			"pies": "leather_boots"
 		},
-		"inventario": [{ "id": "healing_herb", "cantidad": 3 }]
+		"inventario": [
+			{ "id": "javelin", "cantidad": 5 },
+			{ "id": "splint", "cantidad": 1 },
+			{ "id": "healing_herb", "cantidad": 2 },
+			"healing_potion",
+			"healing_potion"
+		]
 	},
 	{
 		"nivel": 4,
-		"descripcion": "Level 4: the full iron kit, seasoned in combat, with a healing potion for emergencies.",
+		"descripcion": "Level 4: about a month in, the full iron kit, combat skills around 4.",
 		"personaje": "soldier",
-		"atributos": { "STR": 3, "CON": 2 },
-		"skills": { "long_blades": 4, "dodge": 4, "shields": 4 },
+		"atributos": { "STR": 3, "CON": 3 },
+		"skills": {
+			"long_blades": 4,
+			"dodge": 4,
+			"shields": 3,
+			"throwing": 3,
+			"herbalism": 2,
+			"smithing": 2
+		},
 		"equipo": {
 			"manoPrincipal": "long_sword",
-			"manoSecundaria": "wooden_shield",
+			"manoSecundaria": "kite_shield",
 			"torso": "chain_mail",
-			"cabeza": "leather_cap",
-			"piernas": "leather_trousers",
+			"cabeza": "chain_coif",
+			"brazos": "leather_bracers",
+			"piernas": "chain_leggings",
 			"pies": "leather_boots"
 		},
-		"inventario": [{ "id": "healing_herb", "cantidad": 3 }, "healing_potion"]
+		"inventario": [
+			{ "id": "javelin", "cantidad": 6 },
+			{ "id": "splint", "cantidad": 1 },
+			{ "id": "healing_herb", "cantidad": 3 },
+			"healing_potion",
+			"healing_potion",
+			"healing_potion"
+		]
 	},
 	{
 		"nivel": 5,
-		"descripcion": "Level 5: the first steel, a brigandine and a kite shield, with potions and a ring of protection.",
+		"descripcion": "Level 5: about 2 months in, a steel sword and a brigandine from the forge, combat skills around 5.",
 		"personaje": "soldier",
-		"atributos": { "STR": 3, "CON": 3 },
-		"skills": { "long_blades": 5, "dodge": 5, "shields": 5 },
+		"atributos": { "STR": 4, "CON": 3 },
+		"skills": {
+			"long_blades": 5,
+			"dodge": 5,
+			"shields": 4,
+			"throwing": 4,
+			"herbalism": 3,
+			"smithing": 3
+		},
 		"equipo": {
 			"manoPrincipal": "steel_longsword",
 			"manoSecundaria": "kite_shield",
 			"torso": "brigandine",
 			"cabeza": "steel_helm",
+			"brazos": "steel_gauntlets",
 			"piernas": "chain_leggings",
-			"pies": "leather_boots",
-			"anillo": "ring_of_protection"
+			"pies": "leather_boots"
 		},
-		"inventario": [{ "id": "healing_herb", "cantidad": 3 }, "healing_potion", "healing_potion", "antidote"]
+		"inventario": [
+			{ "id": "javelin", "cantidad": 6 },
+			{ "id": "splint", "cantidad": 1 },
+			{ "id": "healing_herb", "cantidad": 3 },
+			"healing_potion",
+			"healing_potion",
+			"healing_potion",
+			"antidote"
+		]
 	},
 	{
 		"nivel": 6,
-		"descripcion": "Level 6: full steel plate, potions and the skills of a veteran.",
+		"descripcion": "Level 6: more than 3 months in, full steel plate, combat skills around 6.",
 		"personaje": "soldier",
-		"atributos": { "STR": 4, "CON": 3 },
-		"skills": { "long_blades": 6, "dodge": 6, "shields": 6 },
+		"atributos": { "STR": 4, "CON": 4 },
+		"skills": {
+			"long_blades": 6,
+			"dodge": 6,
+			"shields": 5,
+			"throwing": 5,
+			"herbalism": 4,
+			"smithing": 4
+		},
 		"equipo": {
 			"manoPrincipal": "steel_longsword",
 			"manoSecundaria": "kite_shield",
 			"torso": "plate_armor",
 			"cabeza": "steel_helm",
+			"brazos": "steel_gauntlets",
 			"piernas": "steel_greaves",
 			"pies": "leather_boots",
 			"anillo": "ring_of_protection"
 		},
-		"inventario": [{ "id": "healing_herb", "cantidad": 3 }, "healing_potion", "healing_potion", "healing_potion", "antidote"]
+		"inventario": [
+			{ "id": "javelin", "cantidad": 6 },
+			{ "id": "splint", "cantidad": 1 },
+			{ "id": "healing_herb", "cantidad": 3 },
+			"healing_potion",
+			"healing_potion",
+			"healing_potion",
+			"antidote"
+		]
 	},
 	{
 		"nivel": 7,
-		"descripcion": "Level 7: a mithril sword and shirt over the steel, and a ring of strength.",
+		"descripcion": "Level 7: about 5 months in, a mithril sword and shirt over the steel, combat skills around 7.",
 		"personaje": "soldier",
-		"atributos": { "STR": 4, "CON": 4 },
-		"skills": { "long_blades": 7, "dodge": 7, "shields": 7 },
+		"atributos": { "STR": 5, "CON": 4 },
+		"skills": {
+			"long_blades": 7,
+			"dodge": 7,
+			"shields": 6,
+			"throwing": 6,
+			"herbalism": 5,
+			"smithing": 5
+		},
 		"equipo": {
 			"manoPrincipal": "mithril_sword",
 			"manoSecundaria": "kite_shield",
 			"torso": "mithril_shirt",
 			"cabeza": "steel_helm",
+			"brazos": "steel_gauntlets",
 			"piernas": "steel_greaves",
 			"pies": "leather_boots",
 			"anillo": "ring_of_strength"
 		},
-		"inventario": [{ "id": "healing_herb", "cantidad": 3 }, "healing_potion", "healing_potion", "healing_potion", "antidote"]
+		"inventario": [
+			{ "id": "javelin", "cantidad": 8 },
+			{ "id": "splint", "cantidad": 1 },
+			{ "id": "healing_herb", "cantidad": 3 },
+			"healing_potion",
+			"healing_potion",
+			"healing_potion",
+			"healing_potion",
+			"antidote"
+		]
 	},
 	{
 		"nivel": 8,
-		"descripcion": "Level 8: magic metals from head to waist and a master's skills.",
+		"descripcion": "Level 8: about 8 months in, adamantine from head to waist, combat skills around 8.",
 		"personaje": "soldier",
 		"atributos": { "STR": 5, "CON": 5 },
-		"skills": { "long_blades": 8, "dodge": 8, "shields": 8 },
+		"skills": {
+			"long_blades": 8,
+			"dodge": 8,
+			"shields": 7,
+			"throwing": 7,
+			"herbalism": 6,
+			"smithing": 6
+		},
 		"equipo": {
 			"manoPrincipal": "mithril_sword",
 			"manoSecundaria": "adamantine_shield",
 			"torso": "adamantine_plate",
 			"cabeza": "adamantine_helm",
+			"brazos": "steel_gauntlets",
 			"piernas": "steel_greaves",
 			"pies": "leather_boots",
 			"anillo": "ring_of_strength"
 		},
-		"inventario": [{ "id": "healing_herb", "cantidad": 3 }, "healing_potion", "healing_potion", "healing_potion", "healing_potion", "antidote"]
+		"inventario": [
+			{ "id": "javelin", "cantidad": 8 },
+			{ "id": "splint", "cantidad": 1 },
+			{ "id": "healing_herb", "cantidad": 3 },
+			"healing_potion",
+			"healing_potion",
+			"healing_potion",
+			"healing_potion",
+			"healing_potion",
+			"antidote"
+		]
 	}
 ]

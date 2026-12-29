@@ -14,11 +14,11 @@ import { Stats } from './stats/stats';
  */
 
 /** Un ataque cuerpo a cuerpo, más el peso del arma en kg (STM-2). */
-export const GASTO_POR_ATAQUE = 2;
+export const GASTO_POR_ATAQUE = 1;
 /** Un disparo o algo arrojado. */
 export const GASTO_POR_DISPARO = 1;
 /** Esquivar un ataque. */
-export const GASTO_POR_ESQUIVA = 1;
+export const GASTO_POR_ESQUIVA = 0.5;
 /** Un paso caminando: menos de lo que se recupera en ese segundo. */
 export const GASTO_POR_PASO = 0.5;
 /** Un paso nadando, en lugar del de caminar. */

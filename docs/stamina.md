@@ -10,20 +10,20 @@ Hoy: el conejo y el ciervo, 200; el caballo, 180; el lobo, 160; el jabalí y el 
 
 ## Stamina (`entidades/stamina.ts`)
 
-Una reserva como el maná: `staminaDe(actor)` es `actor.stamina` (estado, con decimales; sin el campo, llena) recortada a `staminaMaxima` = 3 × `CON` + 2 × `STR` (el jugador base, 50). Un actor sin atributos no tiene, y los no muertos son incansables (`aiComp.incansable`): no gastan nada ni se cansan.
+Una reserva como el maná: `staminaDe(actor)` es `actor.stamina` (estado, con decimales; sin el campo, llena) recortada a `staminaMaxima` = 4 × `CON` + 2 × `STR` (el jugador base, 60). Un actor sin atributos no tiene, y los no muertos son incansables (`aiComp.incansable`): no gastan nada ni se cansan.
 
 **Qué gasta** (`gastarStamina(actor, cantidad, { caminando? })`):
 
 | Qué | Constante | Cuánto |
 |---|---|---|
-| un ataque cuerpo a cuerpo | `GASTO_POR_ATAQUE` | 2 + el peso del arma en kg |
+| un ataque cuerpo a cuerpo | `GASTO_POR_ATAQUE` | 1 + el peso del arma en kg |
 | un disparo o algo arrojado | `GASTO_POR_DISPARO` | 1 |
-| esquivar un ataque | `GASTO_POR_ESQUIVA` | 1 |
+| esquivar un ataque | `GASTO_POR_ESQUIVA` | 0,5 |
 | un paso caminando | `GASTO_POR_PASO` | 0,5 (montado, nada) |
 | un paso nadando | `GASTO_POR_PASO_NADANDO` | 2, en lugar del de caminar (lo que nada por naturaleza, como el pez, no lo paga) |
 | un paso corriendo | `GASTO_POR_PASO_CORRIENDO` | 3, en lugar del de caminar |
 
-Todo se multiplica por `multiplicadorDeGasto(actor)`: 1 + 0,05 por punto de estorbo + lo del encumbrance. Los ataques los cobra `golpear`; los pasos, `Avanzar`.
+Todo se multiplica por `multiplicadorDeGasto(actor)`: 1 + 0,03 por punto de estorbo + lo del encumbrance. Los ataques los cobra `golpear`; los pasos, `Avanzar`.
 
 **La recuperación** corre con el reloj: `regenerar` llama a `recuperarStamina`, que suma `recuperacionDeStamina` (1 + ⌊`CON` / 5⌋, no menos de 1) por segundo de juego, salvo en el turno en que gastó en otra cosa que caminar (`actor.gastoStamina`, que no se guarda). Caminar gasta menos de lo que se recupera. Un NPC que despierta de la simulación por cercanía tiene la stamina llena (`llenarStamina`).
 
@@ -31,7 +31,7 @@ Todo se multiplica por `multiplicadorDeGasto(actor)`: 1 + 0,05 por punto de esto
 
 ## Estorbo (`entidades/estorbo.ts`; en la interfaz, `Bulk`)
 
-`armaduraComp.estorbo` (entero de 0 a 10, opcional): la armadura de cuero y el escudo de madera, 1; la cota de malla, 4. El stat `estorbo` es la suma de lo puesto, y cada punto quita 1 de `esquiva` y 2 de `sigilo` y de `lanzarHechizos` (`STATS_POR_ESTORBO`, con la fuente `estorbo`) y sube 5 % el gasto de stamina. `Stats` suma esos modificadores en cada lectura: no se guardan.
+`armaduraComp.estorbo` (entero de 0 a 10, opcional): la armadura de cuero y el escudo de madera, 1; la cota de malla, 3. El stat `estorbo` es la suma de lo puesto, y cada punto quita 1 de `esquiva` y 2 de `sigilo` y de `lanzarHechizos` (`STATS_POR_ESTORBO`, con la fuente `estorbo`) y sube 3 % el gasto de stamina. `Stats` suma esos modificadores en cada lectura: no se guardan.
 
 ## Encumbrance (`entidades/encumbrance.ts`)
 

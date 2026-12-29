@@ -104,14 +104,14 @@ describe('la ventana del personaje (SKI-1, SKI-2)', () => {
 		expect(useStore.getState().ventana).toBeNull();
 	});
 
-	test('una skill con 40 de experiencia | nivel 1 a mitad de camino; resaltada, la práctica y lo que da', () => {
-		jugador.skills = { short_blades: 40 };
+	test('una skill con 112 de experiencia | nivel 1 a mitad de camino; resaltada, la práctica y lo que da', () => {
+		jugador.skills = { short_blades: 112 };
 		renderizar();
 		teclear('C');
 
 		fireEvent.click(linea(/Short blades 1 · 50 %/));
 
-		expect(ventanaPersonaje()).toHaveTextContent('Practice: 40 of 60 for level 2.');
+		expect(ventanaPersonaje()).toHaveTextContent('Practice: 112 of 192 for level 2.');
 		expect(ventanaPersonaje()).toHaveTextContent('Per level: +1 to Accuracy, +1 to Critical, when fighting with it.');
 		expect(ventanaPersonaje()).toHaveTextContent('At level 1: +1 to Accuracy, +1 to Critical.');
 		// Sin un arma corta en la mano, no la usa.
@@ -119,7 +119,7 @@ describe('la ventana del personaje (SKI-1, SKI-2)', () => {
 	});
 
 	test('una skill que aplica siempre | no dice que no la usa', () => {
-		jugador.skills = { dodge: 60 };
+		jugador.skills = { dodge: 192 };
 		renderizar();
 		teclear('C');
 
@@ -130,7 +130,7 @@ describe('la ventana del personaje (SKI-1, SKI-2)', () => {
 	});
 
 	test('una skill en el máximo | lo dice', () => {
-		jugador.skills = { dodge: 5000 };
+		jugador.skills = { dodge: 50000 };
 		renderizar();
 		teclear('C');
 
@@ -203,7 +203,7 @@ describe('el menú de acciones y la ayuda (SKI-1)', () => {
 describe('los avisos en la consola (SKI-3)', () => {
 
 	test('el jugador sube desarmado a 1 | lo dice', () => {
-		Skills.practicar(jugador, 'unarmed', 20);
+		Skills.practicar(jugador, 'unarmed', 32);
 
 		expect(mensajes()).toContain('Your unarmed skill rises to 1.');
 	});

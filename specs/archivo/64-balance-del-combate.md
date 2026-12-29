@@ -12,12 +12,21 @@ Formato y flujo como en `archivo/mejoras-tecnicas.md`: requisitos con identifica
 
 | # | Especificación | Estado | Depende de |
 |---|---|---|---|
-| 1 | Perfiles del jugador revisados | Pendiente | — |
-| 2 | Las criaturas en su curva | Pendiente | 1 |
-| 3 | El equipo en su escalón | Pendiente | 1 |
-| 4 | Los escenarios: temerario contra prudente | Pendiente | 2, 3 |
-| 5 | El ritmo de las skills | Pendiente | — |
-| 6 | La documentación del balance | Pendiente | 1 a 5 |
+| 1 | Perfiles del jugador revisados | Hecho | — |
+| 2 | Las criaturas en su curva | Hecho | 1 |
+| 3 | El equipo en su escalón | Hecho | 1 |
+| 4 | Los escenarios: temerario contra prudente | Hecho | 2, 3 |
+| 5 | El ritmo de las skills | Hecho | — |
+| 6 | La documentación del balance | Hecho | 1 a 5 |
+
+**Cómo quedó, donde no es como decía** (los números y los porqués, en `docs/balance.md`):
+
+- El temerario pierde contra uno del nivel `N + 1` solo donde ese nivel estrena un escalón de equipo (del 2 al 3, del 4 al 5 y del 6 al 7).
+- La vida que cuesta un duelo se le pide al enemigo típico de cada nivel; a las demás criaturas, que no sean más que un duelo.
+- Las peleas contra dos y tres son en una sala con un paso estrecho.
+- Los jefes no empiezan con skills: el esquema de los actores no las tiene, y su `DEX` hace lo mismo.
+- El ritmo de las skills se comprueba con una estimación de lo que se practica por día, hasta el simulador de días (65).
+- Se achicaron la cueva de goblins, la cripta y el túmulo.
 
 Depende de todo lo anterior de las fases 8 y 10 (48 a 51, 57, 60 a 63): se hace cuando el contenido está.
 

@@ -68,7 +68,7 @@ afterEach(() => {
 describe('la velocidad por especie (VEL-1)', () => {
 
 	test.each<[string, number]>([
-		['rabbit', 200], ['deer', 200], ['horse', 180], ['wolf', 160], ['boar', 150], ['fish', 150], ['bear', 140], ['mule', 130],
+		['rabbit', 200], ['deer', 200], ['horse', 180], ['wolf', 160], ['boar', 150], ['fish', 150], ['bear', 100], ['mule', 130],
 		['player', 100], ['goblin', 100], ['villager', 100], ['skeleton', 90], ['zombie', 70],
 	])('%s | %i', (id, esperada) => {
 		expect(velocidad(id as IdEntidad)).toBe(esperada);
@@ -102,22 +102,22 @@ describe('la velocidad por especie (VEL-1)', () => {
 
 describe('la stamina (STM-1 a STM-5)', () => {
 
-	test('el jugador | 50 de máxima, 3 por segundo, y empieza llena', () => {
-		expect(Stats.valor(jugador, 'staminaMaxima')).toBe(50);
+	test('el jugador | 60 de máxima, 3 por segundo, y empieza llena', () => {
+		expect(Stats.valor(jugador, 'staminaMaxima')).toBe(60);
 		expect(Stats.valor(jugador, 'recuperacionDeStamina')).toBe(3);
-		expect(staminaDe(jugador)).toBe(50);
+		expect(staminaDe(jugador)).toBe(60);
 		expect(jugador.stamina).toBeUndefined();
 	});
 
-	test.each<[string | null, number]>([[null, 2], ['short_sword', 3.5], ['axe', 4]])('atacar con %s | gasta 2 más el peso del arma', (arma, gasto) => {
+	test.each<[string | null, number]>([[null, 1], ['short_sword', 2.5], ['axe', 3]])('atacar con %s | gasta 1 más el peso del arma', (arma, gasto) => {
 		if (arma) ponerEquipo(jugador, crear(arma));
 
 		atacar();
 
-		expect(staminaDe(jugador)).toBe(50 - gasto);
+		expect(staminaDe(jugador)).toBe(60 - gasto);
 	});
 
-	test('el defensor que esquiva gasta 1; al que aciertan, nada', () => {
+	test('el defensor que esquiva gasta 0,5; al que aciertan, nada', () => {
 		atacar(0);
 		const goblin = tile(5, 4).actor;
 		const maxima = Stats.valor(goblin, 'staminaMaxima');
@@ -125,7 +125,7 @@ describe('la stamina (STM-1 a STM-5)', () => {
 
 		atacar(99);
 
-		expect(staminaDe(goblin)).toBeCloseTo(maxima - multiplicadorDeGasto(goblin));
+		expect(staminaDe(goblin)).toBeCloseTo(maxima - (0.5 * multiplicadorDeGasto(goblin)));
 	});
 
 	test('disparar | gasta 1', () => {
@@ -137,23 +137,23 @@ describe('la stamina (STM-1 a STM-5)', () => {
 
 		expect(Acciones.disparar(jugador, tile(8, 4), dadosFijos())).toBe(true);
 
-		expect(staminaDe(jugador)).toBe(49);
+		expect(staminaDe(jugador)).toBe(59);
 	});
 
-	test('diez ataques seguidos con el hacha | agitado; dos turnos sin gastar le devuelven 3 por segundo', () => {
+	test('dieciséis ataques seguidos con el hacha | agitado; dos turnos sin gastar le devuelven 3 por segundo', () => {
 		ponerEquipo(jugador, crear('axe'));
-		for (let i = 0; i < 10; i++) {
+		for (let i = 0; i < 16; i++) {
 			atacar();
 			regenerar(jugador, 1000);
 		}
-		expect(staminaDe(jugador)).toBe(10);
+		expect(staminaDe(jugador)).toBe(12);
 		expect(estaAgitado(jugador)).toBe(true);
 		expect(Efectos.tiene(jugador, 'winded')).toBe(true);
 
 		regenerar(jugador, 1000);
 		regenerar(jugador, 1000);
 
-		expect(staminaDe(jugador)).toBe(16);
+		expect(staminaDe(jugador)).toBe(18);
 		expect(Efectos.tiene(jugador, 'winded')).toBe(false);
 	});
 
@@ -174,7 +174,7 @@ describe('la stamina (STM-1 a STM-5)', () => {
 		tile(6, 4).terreno = EntidadFactory.obtenerDefinicion('deep_water');
 		expect(Acciones.avanzar(jugador, tile(4, 4), tile(5, 4))).toBe(true);
 		regenerar(jugador, 1000);
-		expect(staminaDe(jugador)).toBe(48);
+		expect(staminaDe(jugador)).toBe(58);
 
 		tile(7, 4).terreno = EntidadFactory.obtenerDefinicion('deep_water');
 		const pez = actorEn('fish' as IdEntidad, 6, 4);
@@ -200,7 +200,7 @@ describe('la stamina (STM-1 a STM-5)', () => {
 		Eventos.suscribir('efectoAplicado', ({ efecto }) => avisos.push(`+${ efecto.id }`));
 		Eventos.suscribir('efectoTerminado', ({ efecto }) => avisos.push(`-${ efecto.id }`));
 
-		[12, 10, 5, 0, 0, 3, 8, 13].forEach((valor) => fijarStamina(jugador, valor));
+		[14, 10, 5, 0, 0, 3, 8, 16].forEach((valor) => fijarStamina(jugador, valor));
 
 		expect(avisos).toEqual(['+winded', '-winded', '+spent', '-spent', '+winded', '-winded']);
 	});
@@ -218,7 +218,7 @@ describe('la stamina (STM-1 a STM-5)', () => {
 
 		curarDelTodo(jugador);
 
-		expect(staminaDe(jugador)).toBe(50);
+		expect(staminaDe(jugador)).toBe(60);
 		expect(Efectos.activos(jugador)).toEqual([]);
 	});
 
@@ -230,7 +230,7 @@ describe('la stamina (STM-1 a STM-5)', () => {
 
 		expect(staminaDe(copia)).toBe(12);
 		expect(Efectos.activos(copia).map(({ id }) => id)).toEqual(['winded']);
-		fijarStamina(copia, 50);
+		fijarStamina(copia, 60);
 		expect(Stats.valor(copia, 'punteria')).toBe(Stats.valor(jugador, 'DEX'));
 	});
 
@@ -238,15 +238,15 @@ describe('la stamina (STM-1 a STM-5)', () => {
 
 describe('el estorbo (ESB-1 a ESB-3)', () => {
 
-	test('la cota de malla | la esquiva baja 4, el sigilo 8 y lanzar hechizos 8; quitársela los devuelve', () => {
+	test('la cota de malla | la esquiva baja 3, el sigilo 6 y lanzar hechizos 6; quitársela los devuelve', () => {
 		const stats = ['esquiva', 'sigilo', 'lanzarHechizos'] as const;
 		const antes = stats.map((stat) => Stats.valor(jugador, stat));
 
 		ponerEquipo(jugador, crear('chain_mail'));
 
-		expect(Stats.valor(jugador, 'estorbo')).toBe(4);
-		expect(stats.map((stat, i) => antes[i] - Stats.valor(jugador, stat))).toEqual([4, 8, 8]);
-		expect(Stats.explicar(jugador, 'esquiva').partes).toContainEqual({ tipo: 'suma', valor: -4, nombre: 'bulk', fuente: 'estorbo' });
+		expect(Stats.valor(jugador, 'estorbo')).toBe(3);
+		expect(stats.map((stat, i) => antes[i] - Stats.valor(jugador, stat))).toEqual([3, 6, 6]);
+		expect(Stats.explicar(jugador, 'esquiva').partes).toContainEqual({ tipo: 'suma', valor: -3, nombre: 'bulk', fuente: 'estorbo' });
 
 		sacarEquipo(jugador, 'torso');
 
@@ -258,16 +258,16 @@ describe('el estorbo (ESB-1 a ESB-3)', () => {
 		ponerEquipo(jugador, crear('chain_mail'));
 		ponerEquipo(jugador, crear('wooden_shield'));
 
-		expect(Stats.valor(jugador, 'estorbo')).toBe(5);
+		expect(Stats.valor(jugador, 'estorbo')).toBe(4);
 	});
 
-	test('atacar con estorbo 4 | gasta 20 % más', () => {
+	test('atacar con estorbo 3 | gasta 9 % más', () => {
 		ponerEquipo(jugador, crear('chain_mail'));
 		ponerEquipo(jugador, crear('axe'));
 
 		atacar();
 
-		expect(staminaDe(jugador)).toBeCloseTo(50 - (4 * 1.2));
+		expect(staminaDe(jugador)).toBeCloseTo(60 - (3 * 1.09));
 	});
 
 });

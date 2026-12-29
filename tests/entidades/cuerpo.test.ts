@@ -496,16 +496,16 @@ describe('las fracturas (PCE-3 a PCE-5)', () => {
 
 describe('el dolor (DLR-1 a DLR-5)', () => {
 
-	test('un golpe de 10 | 20 de dolor (leve: -1 a los atributos y la percepción); en la cabeza, 30', () => {
+	test('un golpe de 20 | 20 de dolor (leve: -1 a los atributos y la percepción); en la cabeza, 30', () => {
 		const fuerza = Stats.valor(jugador, 'STR');
-		darUnGolpe(jugador, 'torso', 10);
+		darUnGolpe(jugador, 'torso', 20);
 		expect(jugador.dolor).toBe(20);
 		expect(nivelDeDolor(jugador)).toBe('leve');
 		expect(Stats.valor(jugador, 'STR')).toBe(fuerza - 1);
 		expect(Stats.valor(jugador, 'WIS')).toBe(jugador.statsComp.base.WIS);
 
 		delete jugador.dolor;
-		darUnGolpe(jugador, 'head', 10);
+		darUnGolpe(jugador, 'head', 20);
 		expect(jugador.dolor).toBe(30);
 	});
 

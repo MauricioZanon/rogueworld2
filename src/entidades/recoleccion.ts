@@ -39,7 +39,8 @@ export type Recurso = { parte: ParteDelTile; definicion: Entidad; recoleccion: D
 export type Obtenido = { obtenidos: Item[]; enElSuelo: Item[] };
 
 const MS_POR_SEGUNDO = 1000;
-const SEGUNDOS_POR_PUNTO_DE_PRACTICA = 60;
+/** Cuántos segundos de recolección dan un punto de práctica: con dos horas por día, el nivel 5 lleva dos meses (BPR-2 de `specs/archivo/64-balance-del-combate.md`). */
+const SEGUNDOS_POR_PUNTO_DE_PRACTICA = 180;
 const NADA = 'There\'s nothing to gather there.';
 
 /**
@@ -147,9 +148,9 @@ export function duracionDeRecoleccion(actor: Entidad, recoleccion: DatosRecolecc
 	return Math.round(tiempo * MS_POR_SEGUNDO * tiempoConHerramienta(actor, herramienta) * 100 / Stats.valor(actor, 'ritmoDeRecoleccion'));
 }
 
-/** Los puntos de práctica que da terminarlo (REC-7): uno por minuto del tiempo de los datos, al menos uno. */
+/** Los puntos de práctica que da terminarlo (REC-7): uno cada `SEGUNDOS_POR_PUNTO_DE_PRACTICA` del tiempo de los datos, con decimales. */
 export function puntosDePractica(recoleccion: DatosRecoleccion): number {
-	return Math.max(1, Math.round(recoleccion.tiempo / SEGUNDOS_POR_PUNTO_DE_PRACTICA));
+	return recoleccion.tiempo / SEGUNDOS_POR_PUNTO_DE_PRACTICA;
 }
 
 /**

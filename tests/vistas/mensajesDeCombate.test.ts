@@ -136,20 +136,20 @@ describe('mensajes de ataque (MSJ-1, MSJ-2, MSJ-3)', () => {
 		expect(textos()).toEqual(['You hit the goblin in the torso: 3 damage.']);
 	});
 
-	test('un goblin golpea al jugador | The goblin hits your torso: 2 damage.', () => {
+	test('un goblin golpea al jugador | The goblin hits your torso: 4 damage.', () => {
 		const goblin = con(3, 2, 'goblin').actor;
 
 		Acciones.atacar(goblin, Mapa.obtenerTile(jugador.posicion), dadosFijos({ tirada: 4 }));
 
-		expect(textos()).toEqual(['The goblin hits your torso: 2 damage.']);
+		expect(textos()).toEqual(['The goblin hits your torso: 4 damage.']);
 	});
 
-	test('un goblin golpea a un zombie a la vista | The goblin hits the zombie in the torso: 4 damage.', () => {
+	test('un goblin golpea a un zombie a la vista | The goblin hits the zombie in the torso: 6 damage.', () => {
 		const goblin = con(5, 5, 'goblin').actor;
 
 		Acciones.atacar(goblin, con(6, 5, 'zombie'), dadosFijos({ tirada: 6 }));
 
-		expect(textos()).toEqual(['The goblin hits the zombie in the torso: 4 damage.']);
+		expect(textos()).toEqual(['The goblin hits the zombie in the torso: 6 damage.']);
 	});
 
 	test('los fallos | You miss the goblin. / The goblin misses you. / The goblin misses the zombie.', () => {
@@ -214,7 +214,7 @@ describe('mensajes de ataque (MSJ-1, MSJ-2, MSJ-3)', () => {
 		expect(textos()).toEqual([]);
 
 		Acciones.atacar(con(5, 5, 'goblin').actor, con(5, 6, 'goblin'), dadosFijos({ tirada: 6 }));
-		expect(textos()).toEqual(['The goblin hits the goblin in the torso: 4 damage.']);
+		expect(textos()).toEqual(['The goblin hits the goblin in the torso: 6 damage.']);
 	});
 
 	test('lo que le pasa al jugador | se distingue por el texto, en segunda persona, y además por el color', () => {
@@ -245,8 +245,8 @@ describe('mensajes de ataque (MSJ-1, MSJ-2, MSJ-3)', () => {
 
 		Acciones.atacar(goblin, Mapa.obtenerTile(jugador.posicion), dadosFijos({ tirada: 4 }));
 
-		expect(textos()).toEqual(['The goblin hits your torso: 2 damage.']);
-		expect(colorDe('2 damage')).toBe(COLORES_CONSOLA.dañoRecibido);
+		expect(textos()).toEqual(['The goblin hits your torso: 4 damage.']);
+		expect(colorDe('4 damage')).toBe(COLORES_CONSOLA.dañoRecibido);
 	});
 
 	test('colores (COLC-2) | un neutral, en el color de neutral', () => {

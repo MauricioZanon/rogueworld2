@@ -173,7 +173,7 @@ describe('el grupo de un chunk (FAUM-1)', () => {
 	});
 
 	// NVA-1 y NVA-2 de `specs/archivo/57-niveles-del-mundo.md`.
-	test('por el nivel del mundo | en un bosque de nivel 1 hay lobos pero nunca osos; en uno de nivel 2 o 3, también osos', () => {
+	test('por el nivel del mundo | en un bosque de nivel 1 hay lobos pero nunca osos; en uno de nivel 3, también osos (en el 2 todavía no)', () => {
 		const porNivel = new Map<number, Set<string>>();
 		for (const semilla of ['a', 'b', 'c', 'd', 'e', 'f']) {
 			RNG.setSemilla(semilla);
@@ -190,7 +190,7 @@ describe('el grupo de un chunk (FAUM-1)', () => {
 
 		expect(porNivel.get(1).has('bear')).toBe(false);
 		expect(porNivel.get(1).has('wolf')).toBe(true);
-		expect(porNivel.get(2).has('bear')).toBe(true);
+		expect(porNivel.get(2).has('bear')).toBe(false);
 		expect(porNivel.get(3).has('bear')).toBe(true);
 	});
 

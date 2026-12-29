@@ -95,7 +95,7 @@
 			"colorSimbolo": "#d6dde4"
 		},
 		"peso": 1.5,
-		"durabilidad": 300,
+		"durabilidad": 480,
 		"valor": 40,
 		"cualidades": {
 			"CORTAR": 1,
@@ -103,8 +103,8 @@
 		},
 		"armaComp": {
 			"daño": {
-				"min": 3,
-				"max": 7
+				"min": 4,
+				"max": 8
 			},
 			"skill": "short_blades",
 			"alGolpear": [
@@ -128,8 +128,8 @@
 			"simbolo": ")",
 			"colorSimbolo": "#e8eef4"
 		},
-		"peso": 3,
-		"durabilidad": 300,
+		"peso": 2.5,
+		"durabilidad": 480,
 		"reparacion": {
 			"skill": "smithing",
 			"nivel": 4,
@@ -167,7 +167,7 @@
 		"armaComp": {
 			"daño": {
 				"min": 3,
-				"max": 8
+				"max": 9
 			},
 			"skill": "long_blades",
 			"alGolpear": [
@@ -256,7 +256,7 @@
 			"colorSimbolo": "#b5bcc4"
 		},
 		"peso": 2,
-		"durabilidad": 300,
+		"durabilidad": 480,
 		"valor": 25,
 		"cualidades": {
 			"TALAR": 2,
@@ -264,8 +264,8 @@
 		},
 		"armaComp": {
 			"daño": {
-				"min": 3,
-				"max": 8
+				"min": 4,
+				"max": 9
 			},
 			"skill": "axes",
 			"modificadores": [
@@ -297,7 +297,7 @@
 			"colorSimbolo": "#c9a46b"
 		},
 		"peso": 2.5,
-		"durabilidad": 300,
+		"durabilidad": 400,
 		"reparacion": {
 			"skill": "smithing",
 			"nivel": 2,
@@ -328,7 +328,7 @@
 		"armaComp": {
 			"daño": {
 				"min": 4,
-				"max": 9
+				"max": 8
 			},
 			"skill": "spears",
 			"dosManos": true,
@@ -369,7 +369,7 @@
 			"colorSimbolo": "#b8864b"
 		},
 		"peso": 1,
-		"durabilidad": 150,
+		"durabilidad": 400,
 		"valor": 30,
 		"armaComp": {
 			"daño": {
@@ -380,8 +380,8 @@
 			"dosManos": true,
 			"disparo": {
 				"daño": {
-					"min": 3,
-					"max": 7
+					"min": 4,
+					"max": 9
 				},
 				"alcance": 8,
 				"municion": [
@@ -520,7 +520,7 @@
 				"left_arm",
 				"right_arm"
 			],
-			"estorbo": 4
+			"estorbo": 3
 		}
 	},
 	{
@@ -4436,7 +4436,7 @@
 			"colorSimbolo": "#c98a4b"
 		},
 		"peso": 2,
-		"durabilidad": 150,
+		"durabilidad": 400,
 		"valor": 30,
 		"cualidades": {
 			"TALAR": 2,
@@ -4643,7 +4643,7 @@
 			"colorSimbolo": "#dfe8f2"
 		},
 		"peso": 2.5,
-		"durabilidad": 500,
+		"durabilidad": 600,
 		"valor": 160,
 		"cualidades": {
 			"TALAR": 3,
@@ -4685,7 +4685,7 @@
 			"colorSimbolo": "#c98a4b"
 		},
 		"peso": 0.5,
-		"durabilidad": 150,
+		"durabilidad": 400,
 		"valor": 18,
 		"cualidades": {
 			"CORTAR": 1,
@@ -4709,8 +4709,8 @@
 		},
 		"armaComp": {
 			"daño": {
-				"min": 2,
-				"max": 5
+				"min": 3,
+				"max": 6
 			},
 			"skill": "short_blades",
 			"alGolpear": [
@@ -4735,7 +4735,7 @@
 			"colorSimbolo": "#c98a4b"
 		},
 		"peso": 1.8,
-		"durabilidad": 150,
+		"durabilidad": 400,
 		"valor": 45,
 		"cualidades": {
 			"CORTAR": 1
@@ -4743,7 +4743,7 @@
 		"armaComp": {
 			"daño": {
 				"min": 3,
-				"max": 7
+				"max": 6
 			},
 			"skill": "long_blades",
 			"alGolpear": [
@@ -4768,7 +4768,7 @@
 			"colorSimbolo": "#c98a4b"
 		},
 		"peso": 2,
-		"durabilidad": 150,
+		"durabilidad": 400,
 		"valor": 32,
 		"armaComp": {
 			"daño": {
@@ -4789,7 +4789,7 @@
 			"colorSimbolo": "#c98a4b"
 		},
 		"peso": 2.5,
-		"durabilidad": 150,
+		"durabilidad": 400,
 		"valor": 26,
 		"arrojadizoComp": {
 			"daño": {
@@ -4809,8 +4809,8 @@
 		},
 		"armaComp": {
 			"daño": {
-				"min": 4,
-				"max": 9
+				"min": 3,
+				"max": 7
 			},
 			"skill": "spears",
 			"dosManos": true,
@@ -4836,11 +4836,11 @@
 			"colorSimbolo": "#b5bcc4"
 		},
 		"peso": 2.5,
-		"durabilidad": 300,
+		"durabilidad": 480,
 		"valor": 60,
 		"armaComp": {
 			"daño": {
-				"min": 3,
+				"min": 4,
 				"max": 8
 			},
 			"skill": "blunt_weapons"
@@ -4857,7 +4857,7 @@
 			"colorSimbolo": "#b5bcc4"
 		},
 		"peso": 2.8,
-		"durabilidad": 300,
+		"durabilidad": 480,
 		"valor": 55,
 		"arrojadizoComp": {
 			"daño": {
@@ -4877,8 +4877,8 @@
 		},
 		"armaComp": {
 			"daño": {
-				"min": 5,
-				"max": 10
+				"min": 4,
+				"max": 9
 			},
 			"skill": "spears",
 			"dosManos": true,
@@ -4904,7 +4904,7 @@
 			"colorSimbolo": "#dfe8f2"
 		},
 		"peso": 0.5,
-		"durabilidad": 500,
+		"durabilidad": 600,
 		"valor": 150,
 		"cualidades": {
 			"CORTAR": 1,
@@ -4928,8 +4928,8 @@
 		},
 		"armaComp": {
 			"daño": {
-				"min": 3,
-				"max": 8
+				"min": 5,
+				"max": 10
 			},
 			"skill": "short_blades",
 			"alGolpear": [
@@ -4954,7 +4954,7 @@
 			"colorSimbolo": "#f4f6ff"
 		},
 		"peso": 0.5,
-		"durabilidad": 400,
+		"durabilidad": 500,
 		"valor": 190,
 		"flags": [
 			"PLATA"
@@ -4981,8 +4981,8 @@
 		},
 		"armaComp": {
 			"daño": {
-				"min": 3,
-				"max": 7
+				"min": 4,
+				"max": 9
 			},
 			"skill": "short_blades",
 			"alGolpear": [
@@ -5006,8 +5006,8 @@
 			"simbolo": ")",
 			"colorSimbolo": "#dfe8f2"
 		},
-		"peso": 3,
-		"durabilidad": 500,
+		"peso": 2.5,
+		"durabilidad": 600,
 		"valor": 320,
 		"cualidades": {
 			"CORTAR": 1
@@ -5039,8 +5039,8 @@
 			"simbolo": ")",
 			"colorSimbolo": "#f4f6ff"
 		},
-		"peso": 2.8,
-		"durabilidad": 400,
+		"peso": 2.5,
+		"durabilidad": 500,
 		"valor": 380,
 		"flags": [
 			"PLATA"
@@ -5075,13 +5075,13 @@
 			"simbolo": ")",
 			"colorSimbolo": "#dfe8f2"
 		},
-		"peso": 4,
-		"durabilidad": 500,
+		"peso": 3.4,
+		"durabilidad": 600,
 		"valor": 300,
 		"armaComp": {
 			"daño": {
-				"min": 5,
-				"max": 14
+				"min": 4,
+				"max": 12
 			},
 			"skill": "axes",
 			"dosManos": true,
@@ -5113,13 +5113,13 @@
 			"simbolo": ")",
 			"colorSimbolo": "#dfe8f2"
 		},
-		"peso": 5,
-		"durabilidad": 500,
+		"peso": 3.5,
+		"durabilidad": 600,
 		"valor": 300,
 		"armaComp": {
 			"daño": {
 				"min": 5,
-				"max": 13
+				"max": 10
 			},
 			"skill": "blunt_weapons",
 			"dosManos": true,
@@ -5143,13 +5143,13 @@
 			"simbolo": "/",
 			"colorSimbolo": "#dfe8f2"
 		},
-		"peso": 4,
-		"durabilidad": 500,
+		"peso": 3.4,
+		"durabilidad": 600,
 		"valor": 320,
 		"armaComp": {
 			"daño": {
-				"min": 6,
-				"max": 14
+				"min": 5,
+				"max": 11
 			},
 			"skill": "spears",
 			"dosManos": true,
@@ -5199,8 +5199,8 @@
 		},
 		"armaComp": {
 			"daño": {
-				"min": 4,
-				"max": 10
+				"min": 6,
+				"max": 13
 			},
 			"skill": "short_blades",
 			"alGolpear": [
@@ -5233,7 +5233,7 @@
 		"armaComp": {
 			"daño": {
 				"min": 5,
-				"max": 13
+				"max": 14
 			},
 			"skill": "long_blades",
 			"alGolpear": [
@@ -5257,7 +5257,7 @@
 			"simbolo": ")",
 			"colorSimbolo": "#8c7bd8"
 		},
-		"peso": 6,
+		"peso": 3.5,
 		"durabilidad": 2000,
 		"valor": 2200,
 		"cualidades": {
@@ -5265,8 +5265,8 @@
 		},
 		"armaComp": {
 			"daño": {
-				"min": 8,
-				"max": 18
+				"min": 6,
+				"max": 14
 			},
 			"skill": "long_blades",
 			"dosManos": true,
@@ -5291,7 +5291,7 @@
 			"simbolo": ")",
 			"colorSimbolo": "#8c7bd8"
 		},
-		"peso": 3,
+		"peso": 2.5,
 		"durabilidad": 2000,
 		"valor": 1800,
 		"cualidades": {
@@ -5300,8 +5300,8 @@
 		},
 		"armaComp": {
 			"daño": {
-				"min": 6,
-				"max": 15
+				"min": 5,
+				"max": 14
 			},
 			"skill": "axes",
 			"alGolpear": [
@@ -5325,13 +5325,13 @@
 			"simbolo": ")",
 			"colorSimbolo": "#8c7bd8"
 		},
-		"peso": 8,
+		"peso": 3.5,
 		"durabilidad": 2000,
 		"valor": 2000,
 		"armaComp": {
 			"daño": {
-				"min": 8,
-				"max": 17
+				"min": 6,
+				"max": 13
 			},
 			"skill": "blunt_weapons",
 			"dosManos": true,
@@ -5376,8 +5376,8 @@
 		},
 		"armaComp": {
 			"daño": {
-				"min": 7,
-				"max": 16
+				"min": 6,
+				"max": 14
 			},
 			"skill": "spears",
 			"dosManos": true,
@@ -5403,7 +5403,7 @@
 			"colorSimbolo": "#b8864b"
 		},
 		"peso": 1.3,
-		"durabilidad": 200,
+		"durabilidad": 480,
 		"valor": 90,
 		"armaComp": {
 			"daño": {
@@ -5415,7 +5415,7 @@
 			"disparo": {
 				"daño": {
 					"min": 4,
-					"max": 8
+					"max": 10
 				},
 				"alcance": 12,
 				"municion": [
@@ -5447,7 +5447,7 @@
 			"colorSimbolo": "#9a8468"
 		},
 		"peso": 3.5,
-		"durabilidad": 250,
+		"durabilidad": 480,
 		"valor": 130,
 		"armaComp": {
 			"daño": {
@@ -5467,8 +5467,8 @@
 			"mitadDeSkill": true,
 			"disparo": {
 				"daño": {
-					"min": 4,
-					"max": 9
+					"min": 6,
+					"max": 12
 				},
 				"alcance": 10,
 				"municion": [
@@ -5498,7 +5498,7 @@
 			"colorSimbolo": "#d8b070"
 		},
 		"peso": 1.2,
-		"durabilidad": 350,
+		"durabilidad": 600,
 		"valor": 280,
 		"armaComp": {
 			"daño": {
@@ -5510,7 +5510,7 @@
 			"disparo": {
 				"daño": {
 					"min": 5,
-					"max": 9
+					"max": 11
 				},
 				"alcance": 12,
 				"municion": [
@@ -5542,7 +5542,7 @@
 			"colorSimbolo": "#b0b8c4"
 		},
 		"peso": 5.5,
-		"durabilidad": 400,
+		"durabilidad": 600,
 		"valor": 360,
 		"armaComp": {
 			"daño": {
@@ -5562,8 +5562,8 @@
 			"mitadDeSkill": true,
 			"disparo": {
 				"daño": {
-					"min": 6,
-					"max": 13
+					"min": 8,
+					"max": 16
 				},
 				"alcance": 10,
 				"municion": [
@@ -5605,7 +5605,7 @@
 			"disparo": {
 				"daño": {
 					"min": 6,
-					"max": 11
+					"max": 14
 				},
 				"alcance": 14,
 				"municion": [
@@ -5899,7 +5899,7 @@
 			"ranura": "piernas",
 			"armadura": 2,
 			"abrigo": 1,
-			"estorbo": 2
+			"estorbo": 1
 		}
 	},
 	{
@@ -6270,7 +6270,7 @@
 			"skill": {
 				"id": "unarmed",
 				"hasta": 2,
-				"puntos": 30
+				"puntos": 12
 			},
 			"tiempo": 3600
 		}
@@ -6292,7 +6292,7 @@
 			"skill": {
 				"id": "unarmed",
 				"hasta": 5,
-				"puntos": 60
+				"puntos": 36
 			},
 			"tiempo": 10800
 		}
@@ -6314,7 +6314,7 @@
 			"skill": {
 				"id": "unarmed",
 				"hasta": 8,
-				"puntos": 120
+				"puntos": 72
 			},
 			"tiempo": 21600
 		}
@@ -6336,7 +6336,7 @@
 			"skill": {
 				"id": "short_blades",
 				"hasta": 2,
-				"puntos": 30
+				"puntos": 12
 			},
 			"tiempo": 3600
 		}
@@ -6358,7 +6358,7 @@
 			"skill": {
 				"id": "short_blades",
 				"hasta": 5,
-				"puntos": 60
+				"puntos": 36
 			},
 			"tiempo": 10800
 		}
@@ -6380,7 +6380,7 @@
 			"skill": {
 				"id": "short_blades",
 				"hasta": 8,
-				"puntos": 120
+				"puntos": 72
 			},
 			"tiempo": 21600
 		}
@@ -6402,7 +6402,7 @@
 			"skill": {
 				"id": "long_blades",
 				"hasta": 2,
-				"puntos": 30
+				"puntos": 12
 			},
 			"tiempo": 3600
 		}
@@ -6424,7 +6424,7 @@
 			"skill": {
 				"id": "long_blades",
 				"hasta": 5,
-				"puntos": 60
+				"puntos": 36
 			},
 			"tiempo": 10800
 		}
@@ -6446,7 +6446,7 @@
 			"skill": {
 				"id": "long_blades",
 				"hasta": 8,
-				"puntos": 120
+				"puntos": 72
 			},
 			"tiempo": 21600
 		}
@@ -6468,7 +6468,7 @@
 			"skill": {
 				"id": "axes",
 				"hasta": 2,
-				"puntos": 30
+				"puntos": 12
 			},
 			"tiempo": 3600
 		}
@@ -6490,7 +6490,7 @@
 			"skill": {
 				"id": "axes",
 				"hasta": 5,
-				"puntos": 60
+				"puntos": 36
 			},
 			"tiempo": 10800
 		}
@@ -6512,7 +6512,7 @@
 			"skill": {
 				"id": "axes",
 				"hasta": 8,
-				"puntos": 120
+				"puntos": 72
 			},
 			"tiempo": 21600
 		}
@@ -6534,7 +6534,7 @@
 			"skill": {
 				"id": "blunt_weapons",
 				"hasta": 2,
-				"puntos": 30
+				"puntos": 12
 			},
 			"tiempo": 3600
 		}
@@ -6556,7 +6556,7 @@
 			"skill": {
 				"id": "blunt_weapons",
 				"hasta": 5,
-				"puntos": 60
+				"puntos": 36
 			},
 			"tiempo": 10800
 		}
@@ -6578,7 +6578,7 @@
 			"skill": {
 				"id": "blunt_weapons",
 				"hasta": 8,
-				"puntos": 120
+				"puntos": 72
 			},
 			"tiempo": 21600
 		}
@@ -6600,7 +6600,7 @@
 			"skill": {
 				"id": "spears",
 				"hasta": 2,
-				"puntos": 30
+				"puntos": 12
 			},
 			"tiempo": 3600
 		}
@@ -6622,7 +6622,7 @@
 			"skill": {
 				"id": "spears",
 				"hasta": 5,
-				"puntos": 60
+				"puntos": 36
 			},
 			"tiempo": 10800
 		}
@@ -6644,7 +6644,7 @@
 			"skill": {
 				"id": "spears",
 				"hasta": 8,
-				"puntos": 120
+				"puntos": 72
 			},
 			"tiempo": 21600
 		}
@@ -6666,7 +6666,7 @@
 			"skill": {
 				"id": "bows",
 				"hasta": 2,
-				"puntos": 30
+				"puntos": 12
 			},
 			"tiempo": 3600
 		}
@@ -6688,7 +6688,7 @@
 			"skill": {
 				"id": "bows",
 				"hasta": 5,
-				"puntos": 60
+				"puntos": 36
 			},
 			"tiempo": 10800
 		}
@@ -6710,7 +6710,7 @@
 			"skill": {
 				"id": "bows",
 				"hasta": 8,
-				"puntos": 120
+				"puntos": 72
 			},
 			"tiempo": 21600
 		}
@@ -6732,7 +6732,7 @@
 			"skill": {
 				"id": "throwing",
 				"hasta": 2,
-				"puntos": 30
+				"puntos": 12
 			},
 			"tiempo": 3600
 		}
@@ -6754,7 +6754,7 @@
 			"skill": {
 				"id": "throwing",
 				"hasta": 5,
-				"puntos": 60
+				"puntos": 36
 			},
 			"tiempo": 10800
 		}
@@ -6776,7 +6776,7 @@
 			"skill": {
 				"id": "throwing",
 				"hasta": 8,
-				"puntos": 120
+				"puntos": 72
 			},
 			"tiempo": 21600
 		}
@@ -6798,7 +6798,7 @@
 			"skill": {
 				"id": "shields",
 				"hasta": 2,
-				"puntos": 30
+				"puntos": 12
 			},
 			"tiempo": 3600
 		}
@@ -6820,7 +6820,7 @@
 			"skill": {
 				"id": "shields",
 				"hasta": 5,
-				"puntos": 60
+				"puntos": 36
 			},
 			"tiempo": 10800
 		}
@@ -6842,7 +6842,7 @@
 			"skill": {
 				"id": "shields",
 				"hasta": 8,
-				"puntos": 120
+				"puntos": 72
 			},
 			"tiempo": 21600
 		}
@@ -6864,7 +6864,7 @@
 			"skill": {
 				"id": "dodge",
 				"hasta": 2,
-				"puntos": 30
+				"puntos": 12
 			},
 			"tiempo": 3600
 		}
@@ -6886,7 +6886,7 @@
 			"skill": {
 				"id": "dodge",
 				"hasta": 5,
-				"puntos": 60
+				"puntos": 36
 			},
 			"tiempo": 10800
 		}
@@ -6908,7 +6908,7 @@
 			"skill": {
 				"id": "dodge",
 				"hasta": 8,
-				"puntos": 120
+				"puntos": 72
 			},
 			"tiempo": 21600
 		}
@@ -6930,7 +6930,7 @@
 			"skill": {
 				"id": "gathering",
 				"hasta": 2,
-				"puntos": 30
+				"puntos": 12
 			},
 			"tiempo": 3600
 		}
@@ -6952,7 +6952,7 @@
 			"skill": {
 				"id": "gathering",
 				"hasta": 5,
-				"puntos": 60
+				"puntos": 36
 			},
 			"tiempo": 10800
 		}
@@ -6974,7 +6974,7 @@
 			"skill": {
 				"id": "gathering",
 				"hasta": 8,
-				"puntos": 120
+				"puntos": 72
 			},
 			"tiempo": 21600
 		}
@@ -6996,7 +6996,7 @@
 			"skill": {
 				"id": "lockpicking",
 				"hasta": 2,
-				"puntos": 30
+				"puntos": 12
 			},
 			"tiempo": 3600
 		}
@@ -7018,7 +7018,7 @@
 			"skill": {
 				"id": "lockpicking",
 				"hasta": 5,
-				"puntos": 60
+				"puntos": 36
 			},
 			"tiempo": 10800
 		}
@@ -7040,7 +7040,7 @@
 			"skill": {
 				"id": "lockpicking",
 				"hasta": 8,
-				"puntos": 120
+				"puntos": 72
 			},
 			"tiempo": 21600
 		}
@@ -7062,7 +7062,7 @@
 			"skill": {
 				"id": "stealth",
 				"hasta": 2,
-				"puntos": 30
+				"puntos": 12
 			},
 			"tiempo": 3600
 		}
@@ -7084,7 +7084,7 @@
 			"skill": {
 				"id": "stealth",
 				"hasta": 5,
-				"puntos": 60
+				"puntos": 36
 			},
 			"tiempo": 10800
 		}
@@ -7106,7 +7106,7 @@
 			"skill": {
 				"id": "stealth",
 				"hasta": 8,
-				"puntos": 120
+				"puntos": 72
 			},
 			"tiempo": 21600
 		}
@@ -7128,7 +7128,7 @@
 			"skill": {
 				"id": "woodworking",
 				"hasta": 2,
-				"puntos": 30
+				"puntos": 12
 			},
 			"tiempo": 3600
 		}
@@ -7150,7 +7150,7 @@
 			"skill": {
 				"id": "woodworking",
 				"hasta": 5,
-				"puntos": 60
+				"puntos": 36
 			},
 			"tiempo": 10800
 		}
@@ -7172,7 +7172,7 @@
 			"skill": {
 				"id": "woodworking",
 				"hasta": 8,
-				"puntos": 120
+				"puntos": 72
 			},
 			"tiempo": 21600
 		}
@@ -7194,7 +7194,7 @@
 			"skill": {
 				"id": "tailoring",
 				"hasta": 2,
-				"puntos": 30
+				"puntos": 12
 			},
 			"tiempo": 3600
 		}
@@ -7216,7 +7216,7 @@
 			"skill": {
 				"id": "tailoring",
 				"hasta": 5,
-				"puntos": 60
+				"puntos": 36
 			},
 			"tiempo": 10800
 		}
@@ -7238,7 +7238,7 @@
 			"skill": {
 				"id": "tailoring",
 				"hasta": 8,
-				"puntos": 120
+				"puntos": 72
 			},
 			"tiempo": 21600
 		}
@@ -7260,7 +7260,7 @@
 			"skill": {
 				"id": "cooking",
 				"hasta": 2,
-				"puntos": 30
+				"puntos": 12
 			},
 			"tiempo": 3600
 		}
@@ -7282,7 +7282,7 @@
 			"skill": {
 				"id": "cooking",
 				"hasta": 5,
-				"puntos": 60
+				"puntos": 36
 			},
 			"tiempo": 10800
 		}
@@ -7304,7 +7304,7 @@
 			"skill": {
 				"id": "cooking",
 				"hasta": 8,
-				"puntos": 120
+				"puntos": 72
 			},
 			"tiempo": 21600
 		}
@@ -7326,7 +7326,7 @@
 			"skill": {
 				"id": "herbalism",
 				"hasta": 2,
-				"puntos": 30
+				"puntos": 12
 			},
 			"tiempo": 3600
 		}
@@ -7348,7 +7348,7 @@
 			"skill": {
 				"id": "herbalism",
 				"hasta": 5,
-				"puntos": 60
+				"puntos": 36
 			},
 			"tiempo": 10800
 		}
@@ -7370,7 +7370,7 @@
 			"skill": {
 				"id": "herbalism",
 				"hasta": 8,
-				"puntos": 120
+				"puntos": 72
 			},
 			"tiempo": 21600
 		}
@@ -7392,7 +7392,7 @@
 			"skill": {
 				"id": "smithing",
 				"hasta": 2,
-				"puntos": 30
+				"puntos": 12
 			},
 			"tiempo": 3600
 		}
@@ -7414,7 +7414,7 @@
 			"skill": {
 				"id": "smithing",
 				"hasta": 5,
-				"puntos": 60
+				"puntos": 36
 			},
 			"tiempo": 10800
 		}
@@ -7436,7 +7436,7 @@
 			"skill": {
 				"id": "smithing",
 				"hasta": 8,
-				"puntos": 120
+				"puntos": 72
 			},
 			"tiempo": 21600
 		}

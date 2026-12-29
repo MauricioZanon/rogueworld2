@@ -10,8 +10,8 @@
 		"miembros": [
 			{
 				"id": "goblin",
-				"cantidad": 6,
-				"porNivel": 1.5
+				"cantidad": 3,
+				"porNivel": 1
 			},
 			{
 				"id": "goblin_scout",
@@ -19,8 +19,7 @@
 			},
 			{
 				"id": "goblin_archer",
-				"cantidad": 2,
-				"porNivel": 0.5
+				"cantidad": 1
 			},
 			{
 				"id": "goblin_shaman",
@@ -39,7 +38,7 @@
 		"miembros": [
 			{
 				"id": "goblin",
-				"cantidad": 6,
+				"cantidad": 4,
 				"porNivel": 1
 			},
 			{
@@ -48,7 +47,7 @@
 			},
 			{
 				"id": "goblin_archer",
-				"cantidad": 3
+				"cantidad": 2
 			},
 			{
 				"id": "goblin_shaman",
@@ -381,8 +380,8 @@
 		"miembros": [
 			{
 				"id": "skeleton_warrior",
-				"cantidad": 3,
-				"porNivel": 1
+				"cantidad": 2,
+				"porNivel": 0.5
 			},
 			{
 				"id": "wraith",
@@ -421,8 +420,8 @@
 		"id": "crawler_nest",
 		"faccion": "predators",
 		"niveles": {
-			"min": 2,
-			"max": 5
+			"min": 4,
+			"max": 7
 		},
 		"peso": 5,
 		"miembros": [
@@ -441,8 +440,8 @@
 		"id": "cave_bear_den",
 		"faccion": "predators",
 		"niveles": {
-			"min": 5,
-			"max": 7
+			"min": 6,
+			"max": 8
 		},
 		"peso": 5,
 		"miembros": [

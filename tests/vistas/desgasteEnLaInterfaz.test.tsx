@@ -133,12 +133,12 @@ afterEach(() => {
 describe('el nombre y la descripción (DUI-1)', () => {
 
 	test.each([
-		['short_sword', 1, 'short sword', 'Durability 300/300.'],
-		['short_sword', 0.4, 'short sword (worn)', 'Durability 120/300: worn, -20% damage, 25% slower as a tool.'],
-		['short_sword', 0.2, 'short sword (badly worn)', 'Durability 60/300: badly worn, -40% damage, 50% slower as a tool.'],
-		['short_sword', 0, 'short sword (broken)', 'Durability 0/300: broken, useless until repaired.'],
+		['short_sword', 1, 'short sword', 'Durability 480/480.'],
+		['short_sword', 0.4, 'short sword (worn)', 'Durability 192/480: worn, -20% damage, 25% slower as a tool.'],
+		['short_sword', 0.2, 'short sword (badly worn)', 'Durability 96/480: badly worn, -40% damage, 50% slower as a tool.'],
+		['short_sword', 0, 'short sword (broken)', 'Durability 0/480: broken, useless until repaired.'],
 		['leather_armor', 0.4, 'leather armor (worn)', 'Durability 60/150: worn, armor 0 instead of 1.'],
-		['axe', 0.4, 'axe (worn)', 'Durability 120/300: worn, -20% damage, 25% slower as a tool.'],
+		['axe', 0.4, 'axe (worn)', 'Durability 192/480: worn, -20% damage, 25% slower as a tool.'],
 	])('%s al %d | %s', (id, fraccion, nombre, linea) => {
 		const item = darle(id, { fraccion });
 
@@ -152,12 +152,12 @@ describe('la consola (DUI-4)', () => {
 
 	test('se gasta, se rompe y ataca con ella rota | lo dice cada vez que pasa', () => {
 		const espada = puesto('short_sword', 0.5);
-		espada.durabilidad = 151;
+		espada.durabilidad = 241;
 		useStore.setState({ mensajesConsola: [] });
 
 		gastar(espada, jugador);
 		gastar(espada, jugador);
-		gastar(espada, jugador, 200);
+		gastar(espada, jugador, 300);
 		const goblin = yaLoDescubrio(EntidadFactory.crearEntidad('goblin'));
 		tile(3, 4).actor = goblin;
 		Acciones.atacar(jugador, tile(3, 4), dados({ tirada: 1 }));
@@ -240,7 +240,7 @@ describe('la pestaña Repair (DUI-2)', () => {
 		const opciones = screen.getAllByRole('option');
 		expect(opciones).toHaveLength(1);
 		expect(opciones[0].textContent).toContain('Short sword (worn), equipped');
-		expect(document.body.textContent).toContain('Durability 120/300: worn, -20% damage, 25% slower as a tool.');
+		expect(document.body.textContent).toContain('Durability 192/480: worn, -20% damage, 25% slower as a tool.');
 		expect(document.body.textContent).toMatch(/✗.*iron ingot/);
 	});
 

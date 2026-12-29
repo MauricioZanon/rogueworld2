@@ -173,7 +173,7 @@ describe('buscarTileLibreCercano', () => {
 describe('goblins de la cueva (B1)', () => {
 
 	// Antes del arreglo, 10 de estas 30 semillas dejaban goblins fuera del mapa.
-	test.each(Array.from({ length: 30 }, (_, i) => `s${ i }`))('semilla %s | 20 goblins, cada uno en su propio tile transitable', (semilla) => {
+	test.each(Array.from({ length: 30 }, (_, i) => `s${ i }`))('semilla %s | 6 goblins, cada uno en su propio tile transitable', (semilla) => {
 		RNG.setSemilla(semilla);
 		Mapa.reiniciar();
 		EventManager.reiniciar();
@@ -182,17 +182,17 @@ describe('goblins de la cueva (B1)', () => {
 
 		// En la cola también están los no muertos de la cripta.
 		const goblins = EventManager.obtenerActores().filter((actor) => actor.faccion === 'goblins');
-		expect(goblins).toHaveLength(20);
+		expect(goblins).toHaveLength(6);
 		const tiles = goblins.map((goblin) => Mapa.obtenerTile(goblin.posicion));
 		tiles.forEach((tile, i) => {
 			expect(tile.actor).toBe(goblins[i]);
 			expect(tile.terreno.flags.has('INTRANSITABLE')).toBe(false);
 		});
-		expect(new Set(tiles).size).toBe(20);
+		expect(new Set(tiles).size).toBe(6);
 	});
 
-	// IAD-4 de `specs/archivo/14-ia-ampliada.md`: uno de cada cinco es arquero y uno de cada diez, chamán.
-	test('la cueva | 12 goblins, 2 exploradores, 4 arqueros y 2 chamanes', () => {
+	// IAD-4 de `specs/archivo/14-ia-ampliada.md`: con los goblins van un explorador, un arquero y un chamán.
+	test('la cueva | 3 goblins, un explorador, un arquero y un chamán', () => {
 		RNG.setSemilla('s0');
 		Mapa.reiniciar();
 		EventManager.reiniciar();
@@ -200,10 +200,10 @@ describe('goblins de la cueva (B1)', () => {
 		crearMundoInicial();
 
 		const ids = EventManager.obtenerActores().filter((actor) => actor.faccion === 'goblins').map((actor) => actor.id);
-		expect(ids.filter((id) => id === 'goblin')).toHaveLength(12);
-		expect(ids.filter((id) => id === 'goblin_scout')).toHaveLength(2);
-		expect(ids.filter((id) => id === 'goblin_archer')).toHaveLength(4);
-		expect(ids.filter((id) => id === 'goblin_shaman')).toHaveLength(2);
+		expect(ids.filter((id) => id === 'goblin')).toHaveLength(3);
+		expect(ids.filter((id) => id === 'goblin_scout')).toHaveLength(1);
+		expect(ids.filter((id) => id === 'goblin_archer')).toHaveLength(1);
+		expect(ids.filter((id) => id === 'goblin_shaman')).toHaveLength(1);
 	});
 
 });
@@ -341,7 +341,7 @@ describe('mundo inicial', () => {
 		expect(subida.feature?.flags.has('SUBIDA')).toBe(true);
 		const cueva = new Set(alcanzables(subida));
 		const goblins = EventManager.obtenerActores().filter((actor) => actor.faccion === 'goblins');
-		expect(goblins).toHaveLength(20);
+		expect(goblins).toHaveLength(6);
 		goblins.forEach((goblin) => expect(cueva.has(Mapa.obtenerTile(goblin.posicion))).toBe(true));
 	});
 
