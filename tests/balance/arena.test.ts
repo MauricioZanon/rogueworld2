@@ -117,11 +117,13 @@ describe('simular (HBA-4)', () => {
 		expect(resumen.turnos.promedio).toBeGreaterThan(0);
 	});
 
-	test('cien peleas de nivel 1 contra un goblin | tardan menos de 5 s', () => {
+	// Por turno y no por pelea: desde el balance (64) una pelea dura casi el doble de turnos, y eso no es que la arena sea más lenta. En el CI, con los
+	// demás tests a la par, un turno tarda unos 3,7 ms.
+	test('cien peleas de nivel 1 contra un goblin | tardan menos de 6 ms por turno', () => {
 		const inicio = Date.now();
-		simular(() => crearArena({ enemigos: ['goblin'] }), 100, 'rapido');
+		const { turnos } = simular(() => crearArena({ enemigos: ['goblin'] }), 100, 'rapido');
 
-		expect(Date.now() - inicio).toBeLessThan(5000);
+		expect((Date.now() - inicio) / (turnos.promedio * 100)).toBeLessThan(6);
 	});
 
 });

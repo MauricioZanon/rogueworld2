@@ -26,6 +26,7 @@ Formato y flujo como en `archivo/mejoras-tecnicas.md`: requisitos con identifica
 - Las peleas contra dos y tres son en una sala con un paso estrecho.
 - Los jefes no empiezan con skills: el esquema de los actores no las tiene, y su `DEX` hace lo mismo.
 - El ritmo de las skills se comprueba con una estimación de lo que se practica por día, hasta el simulador de días (65).
+- El límite de tiempo de la arena (5 s cada cien peleas, HBA-4 de la 48) pasó a 6 ms por turno: las peleas duran casi el doble de turnos.
 - Se achicaron la cueva de goblins, la cripta y el túmulo.
 
 Depende de todo lo anterior de las fases 8 y 10 (48 a 51, 57, 60 a 63): se hace cuando el contenido está.

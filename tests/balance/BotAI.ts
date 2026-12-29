@@ -305,8 +305,13 @@ function caminable(jugador: Entidad, tile: Tile): boolean {
 	return puedePisar(jugador, tile.terreno) || !!tile.terreno?.abrir;
 }
 
+/** Los vecinos de cada tile ya preguntado: no cambian mientras exista el mapa, y buscarlos era un tercio de lo que tarda una pelea del prudente. */
+const VECINOS = new WeakMap<Tile, Tile[]>();
+
 function vecinos(tile: Tile): Tile[] {
-	return Mapa.obtenerTilesAdyacentes(tile.posicion);
+	const guardados = VECINOS.get(tile) ?? Mapa.obtenerTilesAdyacentes(tile.posicion);
+	VECINOS.set(tile, guardados);
+	return guardados;
 }
 
 /** Un paso estrecho: una puerta (o un tile `ESTRECHO`), un tile caminable con dos vecinos caminables o un hueco en una pared (cerrado a los dos lados). */
