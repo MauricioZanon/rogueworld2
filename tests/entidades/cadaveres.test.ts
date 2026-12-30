@@ -220,6 +220,8 @@ describe('carnear (CAD-3)', () => {
 	test('guardar y cargar con la carneada pausada | retomarla da lo mismo', () => {
 		darle('rusty_dagger');
 		const elTile = cadaverEn('rabbit', 11, 10);
+		// De a un paso: con los grandes, termina antes de pausarla.
+		EventManager.usarPasosGrandes(false);
 		carnear(elTile);
 		EventManager.avanzar({ pasosDeActividad: 5 });
 		Actividades.detener(jugador);

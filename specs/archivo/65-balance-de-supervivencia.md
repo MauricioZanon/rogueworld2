@@ -16,13 +16,13 @@ Formato y flujo como en `archivo/mejoras-tecnicas.md`: requisitos con identifica
 
 | # | Especificación | Estado | Depende de |
 |---|---|---|---|
-| 1 | El simulador de días | Pendiente | — |
-| 2 | El inicio | Pendiente | 1 |
-| 3 | El invierno | Pendiente | 1 |
-| 4 | Heridas y curación | Pendiente | 1 |
-| 5 | La economía | Pendiente | — |
-| 6 | La escasez del botín | Pendiente | — |
-| 7 | La documentación | Pendiente | 1 a 6 |
+| 1 | El simulador de días | Hecho | — |
+| 2 | El inicio | Hecho | 1 |
+| 3 | El invierno | Hecho | 1 |
+| 4 | Heridas y curación | Hecho | 1 |
+| 5 | La economía | Hecho | — |
+| 6 | La escasez del botín | Hecho | — |
+| 7 | La documentación | Hecho | 1 a 6 |
 
 Depende de todos los puntos 48 a 64. Va al final porque mide el juego entero.
 

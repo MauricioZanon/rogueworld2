@@ -58,6 +58,8 @@ export const POLITICAS_DE_SUPERVIVENCIA: readonly PoliticaDeSupervivencia[] = ['
 export const HAMBRE_POR_DIA = 1200;
 /** Los días de comida que quiere guardar el previsor (la decisión de la spec). */
 export const DIAS_DE_RESERVA = 30;
+/** Juntada la comida que quería, vuelve a juntar cuando le queda menos de esta parte. */
+const RESERVAS_QUE_ALCANZAN = 0.8;
 const MAXIMO_DE_DESPENSAS = 3;
 /** Con cuánta hambre, sed y frío (en minutos) se ocupa de eso. */
 const HAMBRE_PARA_COMER = 240;
@@ -169,6 +171,8 @@ export default class SupervivienteAI {
 	private readonly despensas: { posicion: PosicionLocal, minutos: number, llena: boolean }[] = [];
 	public pasosDeHoy = 0;
 	private busquedasDeHoy = 0;
+	/** Si está juntando comida: hasta tener la que quiere. */
+	private repone = true;
 	private sustosDeHoy = 0;
 	private ahumadero?: PosicionLocal;
 	/** Lo que no pudo construir al lado de la cama: no hay dónde. */
@@ -329,7 +333,7 @@ export default class SupervivienteAI {
 		const tiene = (...ids: string[]): boolean => ids.some((id) => activos.includes(id));
 		if (tiene('bleeding', 'fractured', 'wounded', 'infected', 'septic', 'poisoned')) {
 			const item = itemParaCurar(jugador, jugador);
-			if (item) return Acciones.usar(jugador, item);
+			if (item && Acciones.usar(jugador, item)) return true;
 		}
 		if (tiene('fractured')) {
 			const hecha = this.hacer(jugador, 'splint') ?? this.juntarPara(jugador, { branch: 2, plant_fiber: 2 });
@@ -643,11 +647,12 @@ export default class SupervivienteAI {
 			if (comida.usoComp.tiempo !== undefined) return this.empezar(jugador, 'comer', { item: comida.idInstancia });
 			return Acciones.usar(jugador, comida) || null;
 		}
-		// De la despensa, para varios días.
+		// Lo congelado se descongela al lado del fuego, antes de sacar más.
+		if (jugador.inventarioComp.items.some((item) => alivioDe(item) > 0 && item.congelado)) return this.irAlFuego(jugador, () => this.esperar(jugador, MS_POR_HORA));
+		// De la despensa, para varios días. Antes tira lo podrido que lleva, que ocupa el lugar.
+		if (this.tirarLoQueNoSirve(jugador)) return true;
 		const conComida = this.despensas.find(({ minutos }) => minutos > 0);
 		if (conComida) return this.ir(jugador, conComida.posicion, (actor) => this.sacarDeLaDespensa(actor, conComida));
-		// Lo congelado se descongela al lado del fuego.
-		if (jugador.inventarioComp.items.some((item) => alivioDe(item) > 0 && item.congelado)) return this.irAlFuego(jugador, () => this.esperar(jugador, MS_POR_HORA));
 		return null;
 	}
 
@@ -810,7 +815,10 @@ export default class SupervivienteAI {
 		// Lo que cazó no se deja, ni las flechas.
 		const cadaver = this.irPor(jugador, ['cadaver', 'flecha'], 25);
 		if (cadaver !== null) return cadaver;
-		if (lleva + this.guardado() >= this.comidaQueQuiere() || this.pasosDeHoy >= pasos) return null;
+		const tiene = lleva + this.guardado();
+		// Con las despensas llenas descansa, hasta que empiezan a bajar.
+		this.repone = tiene < this.comidaQueQuiere() * (this.repone ? 1 : RESERVAS_QUE_ALCANZAN);
+		if (!this.repone || this.pasosDeHoy >= pasos) return null;
 		if (this.aliviarLaCarga(jugador)) return true;
 		// Los animales a la vista primero: se van.
 		const presa = this.elegirPresa(jugador);

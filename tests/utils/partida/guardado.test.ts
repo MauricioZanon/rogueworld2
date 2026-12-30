@@ -483,6 +483,7 @@ describe('recolectar (spec herramientas-y-recoleccion)', () => {
 
 	/** Retoma la recolección pausada del jugador y avanza hasta terminarla, como el game loop. */
 	function retomarYTerminar(jugador: Entidad): void {
+		EventManager.usarPasosGrandes(false);
 		EventManager.avanzar();
 		EventManager.accionDelJugador((actor) => {
 			Actividades.retomar(actor);
@@ -502,6 +503,8 @@ describe('recolectar (spec herramientas-y-recoleccion)', () => {
 		arbol.feature = null;
 		arbol.terreno = EntidadFactory.obtenerDefinicion('tree');
 		agregarAlInventario(jugador, EntidadFactory.crearItem('axe'));
+		// De a un paso: con los grandes, talar termina enseguida.
+		EventManager.usarPasosGrandes(false);
 		EventManager.avanzar();
 		EventManager.accionDelJugador((actor) => ejecutarAccion(actor, arbol, 'recolectar') && false);
 		for (let i = 0; i < 3; i++) EventManager.avanzar({ pasosDeActividad: 20 });

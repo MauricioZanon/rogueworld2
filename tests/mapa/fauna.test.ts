@@ -117,7 +117,8 @@ describe('el grupo de un chunk (FAUM-1)', () => {
 				const grupo = grupoDelChunk({ cx, cy, cz: 0 });
 				if (!grupo) continue;
 				conteo.conGrupo++;
-				const especie = bioma.fauna.especies.find(({ id }) => id === grupo.id);
+				const nivel = nivelDelMundo({ cx, cy, cz: 0 });
+				const especie = bioma.fauna.especies.find(({ id, niveles }) => id === grupo.id && nivel >= (niveles?.min ?? 1) && nivel <= (niveles?.max ?? Infinity));
 				expect(especie).toBeDefined();
 				const { min, max } = typeof especie.cantidad === 'number' ? { min: especie.cantidad, max: especie.cantidad } : especie.cantidad;
 				expect(grupo.cantidad).toBeGreaterThanOrEqual(min);
@@ -172,8 +173,8 @@ describe('el grupo de un chunk (FAUM-1)', () => {
 		}
 	});
 
-	// NVA-1 y NVA-2 de `specs/archivo/57-niveles-del-mundo.md`.
-	test('por el nivel del mundo | en un bosque de nivel 1 hay lobos pero nunca osos; en uno de nivel 3, también osos (en el 2 todavía no)', () => {
+	// NVA-1 y NVA-2 de `specs/archivo/57-niveles-del-mundo.md`; los lobos, desde el nivel 2 (BSI-3 de `specs/archivo/65-balance-de-supervivencia.md`).
+	test('por el nivel del mundo | en un bosque de nivel 1 no hay lobos ni osos; en uno de nivel 2, lobos; en uno de nivel 3, también osos', () => {
 		const porNivel = new Map<number, Set<string>>();
 		for (const semilla of ['a', 'b', 'c', 'd', 'e', 'f']) {
 			RNG.setSemilla(semilla);
@@ -189,8 +190,9 @@ describe('el grupo de un chunk (FAUM-1)', () => {
 		}
 
 		expect(porNivel.get(1).has('bear')).toBe(false);
-		expect(porNivel.get(1).has('wolf')).toBe(true);
+		expect(porNivel.get(1).has('wolf')).toBe(false);
 		expect(porNivel.get(2).has('bear')).toBe(false);
+		expect(porNivel.get(2).has('wolf')).toBe(true);
 		expect(porNivel.get(3).has('bear')).toBe(true);
 	});
 

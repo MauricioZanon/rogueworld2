@@ -177,7 +177,7 @@ describe('la pantalla del personaje (PCI-2)', () => {
 			'Left leg: badly hurt · armor 1', 'Right leg: unhurt · armor 1', 'Pain: none',
 		]);
 		expect(lineas[4].detalle).toEqual([
-			'Damage: 18 of 30.', '-25 speed, can\'t run.', 'Its wounds will heal in about 4 days, sooner if you sleep or bandage it.',
+			'Damage: 18 of 30.', '-25 speed, can\'t run.', 'Its wounds will heal in about 5 days, sooner if you sleep or bandage it.',
 		]);
 	});
 
