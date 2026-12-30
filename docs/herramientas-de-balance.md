@@ -43,6 +43,25 @@ El prudente puede **retirarse** (`Pelea.retirada`): por la escalera, bajo tierra
 - `capitan`: el campamento con el capitán de los bandidos (nivel 4 o más).
 - `fortin` (nivel 3 o más), `fortaleza` (5 o más) y `tumulo` (6 o más), de `specs/archivo/62-locaciones-por-nivel.md` (LPI-2): las locaciones de verdad, con su jefe. El fortín se ataca por la brecha, ya despejada; de la fortaleza se juega el nivel del caudillo, desde su escalera (el de arriba, vacío), y el túmulo, entero, por la entrada lateral (sin los pozos: el bot no los pisa). Su límite es más corto (`MAX_TURNOS_CONTRA_UN_JEFE`, 2000).
 
+## El simulador de días (`tests/balance/simuladorDeDias.ts`, `SupervivienteAI.ts`)
+
+De `specs/archivo/65-balance-de-supervivencia.md`. `simularDias(opciones)` empieza una partida nueva y la juega con el bot superviviente, con el juego de verdad (el `EventManager` y sus pasos grandes, el mundo, la fauna, el clima), hasta que pasan los `dias` o se muere. Opciones: `semilla`, `dias`, `politica` (`previsor` o `al_dia`), `personaje` (por defecto, `soldier`) o `perfil` (el de un nivel o uno armado, como `VETERANO_DEL_VERANO`), `inicio` (`{ estacion, dia }`), `pozo` (`false`: bebe de los lagos) y `hasta(registro)`, para cortar al final de un día cuando ya se sabe lo que se quería.
+
+Devuelve `{ dias, vivo, causa }`, con un registro por día: la vida más baja, el peor umbral de cada necesidad, las partes dañadas, los días de comida que tiene, si estuvo enfermo, cuántas veces comió, bebió y durmió, lo que fabricó y los pasos. La misma semilla da el mismo registro.
+
+```ts
+const { dias, vivo } = simularDias({ semilla: 'una', dias: 30, inicio: { estacion: 'otono', dia: 1 }, perfil: VETERANO_DEL_VERANO });
+```
+
+**El bot** (`SupervivienteAI`) decide con lo que ve y lo que recuerda (`conocidos`), y solo hace cosas con `Acciones` y las actividades. Por orden: pelear o irse (con el prudente de `BotAI`), curarse, reponerse, calentarse o refrescarse, beber, comer, dormir de noche y trabajar: herramientas de piedra, una fogata cerca del agua, comida, un techo y ropa. El `previsor`, desde el 1 del otoño, llena hasta tres despensas de carne ahumada y cebollas (`DIAS_DE_RESERVA`, 30). Lo que hay que saber al leer sus números:
+
+- Conoce el pozo de la aldea del inicio (como quien ya jugó una partida) y acampa cerca, salvo con `pozo: false`.
+- No se aleja más de `DISTANCIA_SEGURA` (125 tiles) del inicio.
+- Camina `PASOS_POR_DIA` como mucho, más si tiene hambre o está guardando: el resto del día descansa. Es lo que hace que un día cueste segundos de cálculo; un jugador hace más.
+- No pone lazos (rinden menos que cazar), no explora locaciones y no comercia.
+
+**Cuánto tarda**: un día de descanso, de 2 a 4 segundos; uno de caza, de 5 a 15. Un mes, menos de dos minutos en promedio.
+
 ## El reporte (`npm run balance`)
 
 `node herramientas/balance.js [--nivel N] [--enemigo id] [--peleas N] [--semilla s]` corre `tests/balance/reporte.ts` con Jest (la configuración de `jest.balance.config.js`, con otro `testMatch`; las opciones van por variables de entorno `BALANCE_*`) y escribe `.balance/reporte.md` (ignorado por git). Por cada nivel: el perfil, una tabla con cada enemigo del nivel contra el perfil con los dos bots (victorias, muertes, empates, escapes, mediana de la vida perdida y de los turnos, consumibles por pelea), otra con los grupos de 2 y 3 del enemigo típico, la tabla de las curvas (lo que pide, lo que dio y `✓` o `⚠`) y la de los escenarios (una pelea por cada 100 de las demás, al menos una). Las filas que son una curva y quedan afuera llevan `⚠`. Con 1000 peleas y todos los niveles tarda varios minutos; `--nivel 1 --peleas 50`, ≈ 30 s.
@@ -56,9 +75,11 @@ Cada curva es una constante con nombre (`UN_ENEMIGO_TIPICO`, `DOS_A_LA_VEZ`, `EL
 - `curvas.test.ts` (niveles 1 a 4) y `curvasAltas.test.ts` (5 a 8), partidas para que corran a la vez. Un test de la primera duplica el daño de un enemigo (con `spyOn` sobre `EntidadRepository.obtenerDefiniciones` y `Definiciones.recargar`) y comprueba que las curvas lo notan.
 - `curvasDeCriaturas.test.ts`: cada criatura en su primer nivel (`criaturasPorNivel`), la fauna y los personajes armados.
 - `curvasDeEscenarios.test.ts` (niveles 1 y 2) y `curvasDeEscenariosAltos.test.ts` (4 a 6): las locaciones, por las muertes, con `PELEAS_DE_LOS_ESCENARIOS` (30).
+- `curvasDeSupervivencia*.test.ts` (la semana, el agua, el invierno al día y el del previsor, un archivo cada una para que corran a la vez): las de la supervivencia. `SEMILLAS=20 npx jest --config jest.balance.config.js curvasDeSupervivenciaPrevisor` las mide con otra cantidad de partidas.
+- `botin.test.ts` y `economia.test.ts`: lo que dan las locaciones y lo que valen las cosas (`locacionesDePrueba.ts` las construye).
 - `equipo.test.ts`: los escalones de daño, el estorbo y la durabilidad.
 
-Con `npm test` corre `ritmoDeSkills.test.ts`, que no pelea.
+Con `npm test` corren `ritmoDeSkills.test.ts`, que no pelea, `curacion.test.ts` (cuánto tarda en sanar cada herida) y `supervivencia.test.ts` (el simulador, dos días).
 
 ## `tests/entidades/balance.test.ts`
 

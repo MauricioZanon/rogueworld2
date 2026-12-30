@@ -5,7 +5,7 @@ import Definiciones from '../../src/entidades/Definiciones';
 import Entidad from '../../src/entidades/Entidad';
 import { biomaDelChunk } from '../../src/mapa/biomas/biomas';
 import { RegistroDeBiomas } from '../../src/mapa/biomas/RegistroDeBiomas';
-import { EXTRA_DE_DEPREDADORES_EN_INVIERNO, grupoDelChunk, poblar } from '../../src/mapa/fauna/Fauna';
+import { EXTRA_DE_DEPREDADORES_EN_INVIERNO, grupoDelChunk, poblar, PRESAS_EN_INVIERNO } from '../../src/mapa/fauna/Fauna';
 import { construirRegion, Locacion, locacionDeLaRegion } from '../../src/mapa/locaciones/locaciones';
 import Mapa from '../../src/mapa/Mapa';
 import { DIAS_POR_NIVEL_DE_AMENAZA, nivelDelMundo, NIVEL_MAXIMO_POR_TIEMPO, nivelPorTiempo } from '../../src/mapa/nivelDelMundo';
@@ -261,6 +261,28 @@ describe('el invierno (AMS-1)', () => {
 		const chunk = chunkDe('deer');
 
 		expect(grupoDelChunk(chunk, INVIERNO)).toEqual(grupoDelChunk(chunk, VERANO));
+	});
+
+	// BSN-1 de `specs/archivo/65-balance-de-supervivencia.md`.
+	test('los grupos de presas | en invierno queda una parte; los de depredadores, todos', () => {
+		// Un día del final del otoño: el mundo tiene el mismo nivel, así que solo cambia la estación.
+		const OTOÑO = 70 * DIA;
+		expect([estacionEn(OTOÑO), nivelPorTiempo(OTOÑO)]).toEqual(['otono', nivelPorTiempo(INVIERNO)]);
+		const deCada = { presas: { otoño: 0, invierno: 0 }, depredadores: { otoño: 0, invierno: 0 } };
+		for (let cx = -30; cx <= 30; cx++) {
+			for (let cy = -30; cy <= 30; cy++) {
+				const chunk = { cx, cy, cz: 0 };
+				const enOtoño = grupoDelChunk(chunk, OTOÑO);
+				if (!enOtoño) continue;
+				const cuenta = Definiciones.obtener(enOtoño.id).faccion === 'predators' ? deCada.depredadores : deCada.presas;
+				cuenta.otoño++;
+				if (grupoDelChunk(chunk, INVIERNO)) cuenta.invierno++;
+			}
+		}
+
+		expect(deCada.presas.otoño).toBeGreaterThan(100);
+		expect(deCada.presas.invierno / deCada.presas.otoño).toBeCloseTo(PRESAS_EN_INVIERNO, 1);
+		expect(deCada.depredadores.invierno).toBe(deCada.depredadores.otoño);
 	});
 
 	test('un chunk poblado en verano | no suma lobos al llegar el invierno', () => {

@@ -116,6 +116,8 @@ const HAMBRE_URGENTE = 1440;
 const HAMBRE_SIN_BASE = 720;
 /** Cuántas veces por día busca milenrama: si no puede juntarla (los brazos no le dan), no recorre el mundo. */
 const BUSQUEDAS_DE_MILENRAMA = 3;
+/** Cuántos pasos por día se aparta, como mucho, de enemigos que no lo vieron. */
+const SUSTOS_POR_DIA = 200;
 const DIAS_PARA_VOLVER = 3;
 const TURNOS_DE_CAZA = 60;
 const LARGO_DE_UN_TRAMO = 50;
@@ -141,6 +143,8 @@ const FEATURES: Readonly<Record<string, Cosa>> = {
 	berry_bush: 'bayas', wild_onion: 'cebollas', yarrow_plant: 'milenrama', loose_stones: 'piedras', campfire: 'fuego', snare: 'lazo', sprung_snare: 'lazo',
 };
 const MUROS = ['wooden_wall', 'brick_wall', 'iron_fence', 'palisade'];
+/** Lo que tira para cargar comida: hay más. */
+const PESO_MUERTO = ['log', 'stone', 'branch', 'antler', 'bone', 'hide', 'plant_fiber', 'splint'];
 /** Lo que deja en la base si no le entra un tronco. */
 const SOBRA_AL_CARGAR = ['onion', 'hide', 'bone', 'antler', 'stone', 'branch'];
 const LO_QUE_NO_USA = ['onion_seed', 'poppy', 'sinew'];
@@ -165,6 +169,7 @@ export default class SupervivienteAI {
 	private readonly despensas: { posicion: PosicionLocal, minutos: number, llena: boolean }[] = [];
 	public pasosDeHoy = 0;
 	private busquedasDeHoy = 0;
+	private sustosDeHoy = 0;
 	private ahumadero?: PosicionLocal;
 	/** Lo que no pudo construir al lado de la cama: no hay dónde. */
 	private readonly sinLugar = new Set<string>();
@@ -198,6 +203,7 @@ export default class SupervivienteAI {
 			this.dia = diaDeJuego();
 			this.pasosDeHoy = 0;
 			this.busquedasDeHoy = 0;
+			this.sustosDeHoy = 0;
 		}
 		this.inicio ??= { ...jugador.posicion };
 		this.mirar(jugador);
@@ -276,6 +282,7 @@ export default class SupervivienteAI {
 	// ---- Peligro y heridas ----
 
 	private pelear(jugador: Entidad, enemigos: readonly Entidad[]): Decision {
+		const iba = this.tarea?.destino;
 		this.tarea = undefined;
 		this.presa = undefined;
 		if (jugador.sigiloso) cambiarSigilo(jugador, false);
@@ -283,6 +290,9 @@ export default class SupervivienteAI {
 		if (!enemigos.some((enemigo) => loDescubrio(enemigo, jugador))) {
 			const { x, y } = obtenerGlobal(enemigos[0].posicion);
 			this.evitar(x, y, 5);
+			// Lo que iba a buscar por ahí, otro día: si no, da un paso atrás y vuelve, sin fin. Y si no puede dejarlo (el agua), sigue.
+			if (iba) this.descartar(iba);
+			if (this.sustosDeHoy++ > SUSTOS_POR_DIA) return null;
 			const salida = this.salidaDe(jugador, enemigos[0]);
 			return salida ? this.pasoHacia(jugador, salida) : null;
 		}
@@ -812,10 +822,10 @@ export default class SupervivienteAI {
 		return this.irPor(jugador, DE_COMER, hambriento ? 150 : 60) ?? this.explorar(jugador);
 	}
 
-	/** Si no le entra comida, deja los troncos y las piedras que lleva: hay más. */
+	/** Si no le entra comida, deja los troncos, las piedras y los huesos que lleva. */
 	private aliviarLaCarga(jugador: Entidad): boolean {
 		if (Stats.valor(jugador, 'pesoMaximo') - pesoCargado(jugador) >= PESO_PARA_LA_COMIDA) return false;
-		const deMas = deId(jugador, 'log') ?? deId(jugador, 'stone') ?? deId(jugador, 'branch');
+		const deMas = PESO_MUERTO.map((id) => deId(jugador, id)).find((item) => item !== undefined);
 		return !!deMas && Acciones.soltar(jugador, deMas);
 	}
 
