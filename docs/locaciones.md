@@ -41,7 +41,7 @@ Spec `specs/archivo/62-locaciones-por-nivel.md`. Trece tipos (el pueblo y doce m
 
 | Tipo | Nivel | Fábrica | Para qué | Barrera |
 |---|---|---|---|---|
-| `hunters_cabin` | 1 | `CabanaFactory` | un refugio con chimenea, ahumadero, lazos y un cuchillo de desollar | la manada de lobos que ronda (fauna del chunk) |
+| `hunters_cabin` | 1 | `CabanaFactory` | un refugio con chimenea, ahumadero, lazos y un cuchillo de desollar | el lobo que ronda (`LOBOS`), o la manada desde el nivel 2 (fauna del chunk) |
 | `abandoned_mill` | 1 | `MolinoFactory` | trigo maduro y la muela (`millstone`) | el sótano, a oscuras |
 | `waystation` | 2 | `PuestoFactory` | una caja fuerte y un tramo de camino | la llave la lleva el primer salteador |
 | `deserter_fort` | 3 | `FortinFactory` | el cofre del capitán (equipo de hierro) | el portón trabado por dentro o la brecha, que se despeja cavando |

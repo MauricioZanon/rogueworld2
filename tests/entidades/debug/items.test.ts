@@ -116,7 +116,7 @@ describe('Guardar y cargar', () => {
 
 });
 
-describe('Give the old starting items (BSI-2 de `specs/65-balance-de-supervivencia.md`)', () => {
+describe('Give the old starting items (BSI-2 de `specs/archivo/65-balance-de-supervivencia.md`)', () => {
 
 	test('da las piedras, las ramas, las herramientas, los pergaminos y la fibra que había en el claro', () => {
 		const antes = jugador.inventarioComp.items.reduce((total, { cantidad }) => total + cantidad, 0);

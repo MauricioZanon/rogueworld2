@@ -16,7 +16,7 @@ export { crearCementerio, crearCueva, crearDungeon } from '../locaciones/fabrica
 const POSICION_INICIAL_JUGADOR: PosicionLocal = { cx: 0, cy: 0, cz: 0, tx: 12, ty: 12 };
 /**
  * Un claro alrededor del inicio (columnas y filas del chunk 0,0, incluidas), para que el jugador empiece siempre en
- * POSICION_INICIAL_JUGADOR. No tiene nada más (BSI-1 de `specs/65-balance-de-supervivencia.md`): conserva el terreno natural y solo convierte
+ * POSICION_INICIAL_JUGADOR. No tiene nada más (BSI-1 de `specs/archivo/65-balance-de-supervivencia.md`): conserva el terreno natural y solo convierte
  * en piso lo intransitable (si no, sobre la tierra se vería un rectángulo de pasto alrededor del jugador).
  */
 const ZONA_INICIAL = { tx0: 5, ty0: 8, tx1: 24, ty1: 15 };

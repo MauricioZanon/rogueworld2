@@ -172,7 +172,7 @@ describe('los recursos al generar (RECG-2)', () => {
 
 });
 
-describe('el claro inicial (BSI-1 de `specs/65-balance-de-supervivencia.md`)', () => {
+describe('el claro inicial (BSI-1 de `specs/archivo/65-balance-de-supervivencia.md`)', () => {
 
 	/** Los terrenos y las features que da el bioma de la pradera, con el piso de lo que se despejó. */
 	const DE_LA_PRADERA = ['grass_floor', 'dirt_floor', 'stone_floor'];

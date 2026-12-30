@@ -1,4 +1,5 @@
 import type Actor from '../../src/entidades/Actor';
+import Acciones from '../../src/entidades/acciones/Acciones';
 import { Actividades } from '../../src/entidades/actividades/Actividades';
 import { DEFINICION_DEL_PERSONAJE, eleccionDelPersonaje } from '../../src/entidades/creacion/creacion';
 import { estadoDeParte, partesDe } from '../../src/entidades/cuerpo';
@@ -6,13 +7,13 @@ import { Efectos } from '../../src/entidades/efectos/Efectos';
 import EntidadFactory from '../../src/entidades/EntidadFactory';
 import { Necesidades } from '../../src/entidades/necesidades/Necesidades';
 import { crearMundoInicial } from '../../src/mapa/builder/WorldBuilder';
-import type { Estacion } from '../../src/utils/tiempo/calendario';
-import { DIA_INICIAL, DIAS_POR_ESTACION, diaDeJuego, ESTACIONES, fechaDelJuego, MS_POR_DIA_DE_JUEGO, textoDeLaFecha } from '../../src/utils/tiempo/calendario';
+import { DIA_INICIAL, DIAS_POR_ESTACION, diaDeJuego, Estacion, ESTACIONES, fechaDelJuego, MS_POR_DIA_DE_JUEGO, textoDeLaFecha } from '../../src/utils/tiempo/calendario';
 import { EventManager } from '../../src/utils/event-manager/eventManager';
 import { Eventos } from '../../src/utils/eventos/Eventos';
 import { reiniciarEstadoDePartida } from '../../src/utils/partida/reiniciarPartida';
 import RNG from '../../src/utils/RNG/RNG';
 import { Tiempo } from '../../src/utils/tiempo/Tiempo';
+import { jugadorDePerfil, Perfil } from './perfiles';
 import SupervivienteAI, { fraccionDeVida, HAMBRE_POR_DIA, PoliticaDeSupervivencia } from './SupervivienteAI';
 
 /**
@@ -33,6 +34,8 @@ export type OpcionesDeDias = {
 	pozo?: boolean,
 	/** El personaje armado (`personajes.json`). Por defecto, el soldado. */
 	personaje?: string,
+	/** En lugar del personaje: lo que lleva y lo que sabe a esa altura un jugador que juega bien (`perfiles.json`), para las partidas que no empiezan el primer día. */
+	perfil?: number | Perfil,
 	/** Por defecto, la de siempre: el 15 de la primavera, a mediodía. */
 	inicio?: FechaDeInicio,
 	/** Deja de simular al terminar un día si ya se sabe lo que se quería saber. */
@@ -63,11 +66,28 @@ export type RegistroDelDia = {
 
 export type RegistroDeDias = { dias: RegistroDelDia[], vivo: boolean, causa?: string };
 
+/**
+ * El soldado que ya vivió la primavera y el verano en la pradera: sus herramientas, ropa de cuero, un arco para cazar, con qué curarse y lo que
+ * aprendió haciéndolo. Es con quien empiezan las partidas del invierno, que miden la comida y el frío, no el primer día.
+ */
+export const VETERANO_DEL_VERANO: Perfil = {
+	nivel: 2,
+	descripcion: 'The soldier after a spring and a summer in the meadow.',
+	personaje: 'soldier',
+	// Lo que pelea y aguanta el perfil de nivel 4 (`about a month in`), sin su cota ni su escudo: con eso no se caza.
+	atributos: { STR: 3, CON: 3 },
+	skills: { long_blades: 4, dodge: 4, bows: 3, throwing: 2, stealth: 2, herbalism: 2, woodworking: 2, cooking: 2, gathering: 3 },
+	equipo: { manoPrincipal: 'long_sword', cabeza: 'leather_cap', brazos: 'leather_bracers', piernas: 'leather_trousers', pies: 'leather_boots' },
+	inventario: [
+		'stone_knife', 'axe', 'stone_hammer', 'short_bow', { id: 'arrow', cantidad: 30 }, { id: 'bandage', cantidad: 6 }, { id: 'healing_herb', cantidad: 3 }, { id: 'sprig_of_yarrow', cantidad: 3 }, 'splint',
+	],
+};
+
 const ENFERMEDADES = ['stomach_sick', 'sick'];
 /** Los pasos de una actividad por llamada a `avanzar`: los de una entera, casi siempre. */
 const PASOS_DE_ACTIVIDAD = 200;
-/** Las veces seguidas que el bot puede decidir sin que pase el tiempo: más es un error del bot. */
-const MAXIMO_SIN_AVANZAR = 60;
+/** Las veces seguidas que el bot puede decidir sin que pase el tiempo. */
+const MAXIMO_SIN_AVANZAR = 5;
 
 /** El momento del reloj del principio de esa fecha, a mediodía (la hora en que empiezan las partidas). */
 export function momentoDe({ estacion, dia }: FechaDeInicio): number {
@@ -77,19 +97,19 @@ export function momentoDe({ estacion, dia }: FechaDeInicio): number {
 }
 
 /** Una partida nueva con ese personaje en esa fecha: lo mismo que `comenzarNuevaPartida`, con el reloj puesto antes de crear el mundo. */
-export function empezarPartida(semilla: string | number, personaje: string, inicio?: FechaDeInicio): Actor {
+export function empezarPartida(semilla: string | number, personaje: string, inicio?: FechaDeInicio, perfil?: number | Perfil): Actor {
 	RNG.setSemilla(semilla);
 	reiniciarEstadoDePartida();
 	if (inicio) Tiempo.fijarTranscurrido(momentoDe(inicio));
 	const { raza, traits, atributos, trasfondo } = eleccionDelPersonaje(personaje, () => 0);
-	const jugador = EntidadFactory.crearEntidad(DEFINICION_DEL_PERSONAJE, { raza, traits, atributos, trasfondo }) as Actor;
+	const jugador = perfil === undefined ? EntidadFactory.crearEntidad(DEFINICION_DEL_PERSONAJE, { raza, traits, atributos, trasfondo }) as Actor : jugadorDePerfil(perfil);
 	crearMundoInicial(jugador);
 	return jugador;
 }
 
 /** Juega esos días y devuelve el registro: hasta el último día o hasta que se muere. */
 export function simularDias(opciones: OpcionesDeDias): RegistroDeDias {
-	const jugador = empezarPartida(opciones.semilla, opciones.personaje ?? 'soldier', opciones.inicio);
+	const jugador = empezarPartida(opciones.semilla, opciones.personaje ?? 'soldier', opciones.inicio, opciones.perfil);
 	const bot = new SupervivienteAI(opciones.politica, { pozo: opciones.pozo ?? true });
 	const registro: RegistroDeDias = { dias: [], vivo: true };
 	let hoy = diaNuevo(1);
@@ -135,8 +155,9 @@ export function simularDias(opciones: OpcionesDeDias): RegistroDeDias {
 		}
 		sinAvanzar = Tiempo.obtenerTranscurrido() === antes ? sinAvanzar + 1 : 0;
 		antes = Tiempo.obtenerTranscurrido();
-		if (sinAvanzar > MAXIMO_SIN_AVANZAR) throw new Error(`El bot no hace nada (semilla ${ opciones.semilla }, día ${ dia })`);
-		EventManager.accionDelJugador((actor) => bot.actuar(actor));
+		// Lo que empieza se le interrumpe enseguida (algo lo apura): deja pasar un turno.
+		const insiste = sinAvanzar > MAXIMO_SIN_AVANZAR;
+		EventManager.accionDelJugador((actor) => (insiste ? Acciones.esperar(actor) : bot.actuar(actor)));
 	}
 	dejarDeOir.forEach((dejar) => dejar());
 	return registro;

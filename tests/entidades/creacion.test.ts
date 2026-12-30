@@ -212,7 +212,7 @@ describe('crear: vista previa, avisos y azar (CRC-6, CRC-7)', () => {
 
 describe('el contenido (CRT)', () => {
 
-	test('lo justo para la primera noche (BSI-2 de `specs/65-balance-de-supervivencia.md`)', () => {
+	test('lo justo para la primera noche (BSI-2 de `specs/archivo/65-balance-de-supervivencia.md`)', () => {
 		const deCadaUno = [{ id: 'sin trasfondo', trasfondo: undefined }, ...RegistroDeTrasfondos.todos().map(({ id }) => ({ id, trasfondo: id }))];
 		deCadaUno.forEach(({ trasfondo }) => {
 			const jugador = EntidadFactory.crearEntidad('player', { raza: 'human', trasfondo });
