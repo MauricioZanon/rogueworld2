@@ -11,10 +11,11 @@ import { RegistroDeRazas } from '../../src/entidades/razas/RegistroDeRazas';
 import { RegistroDePersonajes } from '../../src/entidades/creacion/RegistroDePersonajes';
 import { vistaPreviaDelPersonaje } from '../../src/entidades/creacion/vistaPrevia';
 import EntidadFactory from '../../src/entidades/EntidadFactory';
-import { itemEn } from '../../src/entidades/equipo';
+import { itemEn, itemsEquipados } from '../../src/entidades/equipo';
 import { deserializar, serializar } from '../../src/entidades/serializacion';
 import { Skills } from '../../src/entidades/skills/Skills';
 import { Stats } from '../../src/entidades/stats/stats';
+import { RegistroDeTrasfondos } from '../../src/entidades/trasfondos/RegistroDeTrasfondos';
 import { motivoParaElegir, motivoParaQuitar } from '../../src/entidades/traits/eleccion';
 import Mapa from '../../src/mapa/Mapa';
 import { useStore } from '../../src/store/store';
@@ -210,6 +211,21 @@ describe('crear: vista previa, avisos y azar (CRC-6, CRC-7)', () => {
 });
 
 describe('el contenido (CRT)', () => {
+
+	test('lo justo para la primera noche (BSI-2 de `specs/65-balance-de-supervivencia.md`)', () => {
+		const deCadaUno = [{ id: 'sin trasfondo', trasfondo: undefined }, ...RegistroDeTrasfondos.todos().map(({ id }) => ({ id, trasfondo: id }))];
+		deCadaUno.forEach(({ trasfondo }) => {
+			const jugador = EntidadFactory.crearEntidad('player', { raza: 'human', trasfondo });
+			const cuantos = (id: string): number => jugador.inventarioComp.items.filter((item) => item.id === id).reduce((total, { cantidad }) => total + cantidad, 0);
+			expect([cuantos('bread'), cuantos('flask_of_water'), cuantos('torch'), cuantos('tinderbox')]).toEqual([1, 1, 2, 1]);
+			// Una venda, y las del acólito, que es de lo que sabe.
+			expect(cuantos('bandage')).toBe(trasfondo === 'acolyte' ? 4 : 1);
+			// Con qué defenderse, y ninguna herramienta de las que se hacen en una herrería.
+			const todo = [...jugador.inventarioComp.items, ...itemsEquipados(jugador)];
+			if (trasfondo) expect(todo.some((item) => item.armaComp)).toBe(true);
+			todo.forEach((item) => Object.values(item.cualidades ?? {}).forEach((nivel) => expect(nivel).toBeLessThan(2)));
+		});
+	});
 
 	test.each(RegistroDePersonajes.todos().map(({ id }) => id))('%s | una elección válida, sin avisos ni puntos de más', (id) => {
 		const eleccion = eleccionDelPersonaje(id, primero);

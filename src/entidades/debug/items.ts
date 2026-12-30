@@ -12,6 +12,7 @@ import { conoceHechizo } from '../magia/conocimiento';
 import { RegistroDeHechizos } from '../magia/RegistroDeHechizos';
 import Mapa from '../../mapa/Mapa';
 import { Tipo } from '../Tipos';
+import { ITEMS_DEL_CLARO } from './itemsDelClaro';
 import type { DatosHechizo } from '../../datos/esquemas/hechizos';
 import type { DatosReceta } from '../../datos/esquemas/recetas';
 
@@ -46,6 +47,11 @@ export function darItem(actor: Entidad, id: string, cantidad = 1, alSuelo = fals
 		return items;
 	}
 	return items.map((item) => agregarAlInventario(actor, item));
+}
+
+/** Le da lo que había en el claro del inicio (`ITEMS_DEL_CLARO`), para probar sin juntarlo (BSI-2 de `specs/65-balance-de-supervivencia.md`). */
+export function darItemsDelClaro(actor: Entidad): Item[] {
+	return ITEMS_DEL_CLARO.flatMap(({ id, cantidad }) => darItem(actor, id, cantidad));
 }
 
 /** Saca el item (la pila entera) del inventario, también si lo tiene puesto: primero se lo quita, con sus modificadores (DBGI-2). */

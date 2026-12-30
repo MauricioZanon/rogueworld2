@@ -125,13 +125,11 @@
 		"inventarioComp": {
 			"inicial": [
 				"bread",
+				"flask_of_water",
 				"torch",
 				"torch",
 				"tinderbox",
-				{
-					"id": "bandage",
-					"cantidad": 3
-				}
+				"bandage"
 			]
 		},
 		"necesidades": [

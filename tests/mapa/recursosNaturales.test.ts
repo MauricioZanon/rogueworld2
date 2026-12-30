@@ -172,33 +172,31 @@ describe('los recursos al generar (RECG-2)', () => {
 
 });
 
-describe('el claro inicial (RECG-4)', () => {
+describe('el claro inicial (BSI-1 de `specs/65-balance-de-supervivencia.md`)', () => {
 
-	/** Lo que hay en el claro inicial (de (8,10) a (17,13) del chunk 0,0). */
-	function delClaro(): Tile[] {
-		const tiles: Tile[] = [];
-		for (let tx = 8; tx <= 17; tx++) {
-			for (let ty = 10; ty <= 13; ty++) {
-				tiles.push(Mapa.obtenerTile({ cx: 0, cy: 0, cz: 0, tx, ty }));
-			}
-		}
-		return tiles;
-	}
+	/** Los terrenos y las features que da el bioma de la pradera, con el piso de lo que se despejó. */
+	const DE_LA_PRADERA = ['grass_floor', 'dirt_floor', 'stone_floor'];
 
-	test.each(['semilla 1', 'semilla 2', 42])('%s | hay un hacha, un pico y los cuatro recursos sueltos', (semilla) => {
+	test.each(['semilla 1', 'semilla 2', 42])('%s | es un claro de la pradera: sin herramientas, cofre ni muestrario', (semilla) => {
 		RNG.setSemilla(semilla);
 		const jugador: Entidad = EntidadFactory.crearEntidad('player');
 		crearMundoInicial(jugador);
-		const claro = delClaro();
 
+		const claro: Tile[] = [];
+		for (let tx = 5; tx <= 24; tx++) {
+			for (let ty = 8; ty <= 15; ty++) {
+				claro.push(Mapa.obtenerTile({ cx: 0, cy: 0, cz: 0, tx, ty }));
+			}
+		}
+		claro.forEach((tile) => {
+			expect(tile.estaLibre(jugador) || tile.actor === jugador).toBe(true);
+			expect(tile.items.every(({ id }) => id === 'branch')).toBe(true);
+			expect(tile.feature?.id).not.toBe('wooden_chest');
+			expect(DE_LA_PRADERA).toContain(tile.terreno.id);
+		});
 		const items = claro.flatMap((tile) => tile.items.map((item) => item.id));
-		expect(items).toContain('axe');
-		expect(items).toContain('pickaxe');
-		expect(items).toContain('branch');
-		const features = claro.map((tile) => tile.feature?.id);
-		expect(features).toContain('berry_bush');
-		expect(features).toContain('loose_stones');
-		expect(features).toContain('yarrow_plant');
+		expect(items).not.toContain('axe');
+		expect(items).not.toContain('pickaxe');
 	});
 
 });

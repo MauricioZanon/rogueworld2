@@ -266,23 +266,13 @@ describe('mundo inicial', () => {
 		crearMundoInicial(jugador);
 	}
 
-	/**
-	 * Las vetas de los metales mágicos (`specs/archivo/60-materiales-y-equipo.md`) y los terrenos del subsuelo profundo (`specs/archivo/63-subsuelo-profundo.md`)
-	 * no están en el muestrario: se buscan en lo profundo.
-	 */
-	const SOLO_EN_LO_PROFUNDO = [
-		'mithril_vein', 'orichalcum_vein', 'adamantine_vein', 'moss_floor', 'hot_rock_floor', 'magma', 'giant_mushroom', 'glowing_mushroom_column',
-	];
-
-	test.each(SEMILLAS)('semilla %s | el jugador empieza en (12,12) y ve un tile de cada terreno', (semilla) => {
+	test.each(SEMILLAS)('semilla %s | el jugador empieza en (12,12), en un claro sin muestrario de terrenos', (semilla) => {
 		crearMundo(semilla);
 
 		expect(obtenerGlobal(jugador.posicion)).toEqual({ x: 12, y: 12, z: 0 });
+		// Ningún muro construido, puerta, veta ni agua a la vista: solo lo que genera la superficie.
 		const terrenosVisibles = new Set([...jugador.visionComp.tilesVisibles].map((tile) => tile.terreno.id));
-		const terrenos = EntidadRepository.obtenerEntidades().filter((entidad) => entidad.tipo === Tipo.TERRENO);
-		expect(terrenos.length).toBeGreaterThan(0);
-		terrenos.filter(({ id }) => !SOLO_EN_LO_PROFUNDO.includes(id)).forEach((terreno) => expect(terrenosVisibles).toContain(terreno.id));
-		SOLO_EN_LO_PROFUNDO.forEach((id) => expect(terrenosVisibles).not.toContain(id));
+		['brick_wall', 'wooden_wall', 'closed_door', 'iron_vein', 'portcullis', 'sealed_door', 'ice', 'tilled_soil'].forEach((id) => expect(terrenosVisibles).not.toContain(id));
 	});
 
 	test.each(SEMILLAS)('semilla %s | el claro inicial conserva el terreno natural y solo convierte en piso lo intransitable', (semilla) => {
@@ -290,9 +280,8 @@ describe('mundo inicial', () => {
 		// El terreno de un chunk depende solo de la semilla y sus coordenadas: este es el de antes del claro.
 		const natural = crearChunk({ cx: 0, cy: 0, cz: 0 });
 
-		// Las filas 8 y 9 son el muestrario; el claro va de (5,8) a (24,13).
-		for (let tx = 8; tx <= 24; tx++) {
-			for (let ty = 10; ty <= 13; ty++) {
+		for (let tx = 5; tx <= 24; tx++) {
+			for (let ty = 8; ty <= 15; ty++) {
 				const antes = natural.obtenerTile({ tx, ty }).terreno;
 				const ahora = Mapa.obtenerTile({ cx: 0, cy: 0, cz: 0, tx, ty }).terreno;
 				expect(ahora.flags.has('INTRANSITABLE')).toBe(false);

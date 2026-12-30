@@ -7,7 +7,7 @@ import {
 	ESTADOS_DE_DEBUG, REPUTACION_MAXIMA, REPUTACION_MINIMA, cambiarEstadoDeIA, definicionesDeActores, fijarReputacion, matar, matarEnemigosVisibles, quitarDelMundo
 } from '../../../entidades/debug/actores';
 import { invulnerabilidadPrendida, usarInvulnerabilidad } from '../../../entidades/debug/interruptores';
-import { CANTIDAD_MAXIMA, aprenderHechizosSinReglas, aprenderRecetasSinReglas, darItem, definicionesDeItems, quitarItem } from '../../../entidades/debug/items';
+import { CANTIDAD_MAXIMA, aprenderHechizosSinReglas, aprenderRecetasSinReglas, darItem, darItemsDelClaro, definicionesDeItems, quitarItem } from '../../../entidades/debug/items';
 import { ATRIBUTO_MAXIMO, ATRIBUTO_MINIMO, alternarTrait, atributoBase, curarDelTodo, fijarAtributo, fijarMana, fijarSalud, revivir } from '../../../entidades/debug/jugador';
 import {
 	HORAS_MAXIMAS, adelantarHastaLaHora, adelantarHoras, cambiarDeNivel, dondeEsta, irALaLocacion, locacionesCercanas, nombreReal, revelarMapa, sePuedeElegirLaVariante, teletransportar
@@ -179,6 +179,10 @@ export default function VentanaDebug({ actor }: { actor?: PosicionLocal }): Reac
 			{ id: 'traits', grupo: jugador_, texto: 'Traits…', hacer: () => ir({ tipo: 'traits' }) },
 			{ id: 'items', grupo: items, texto: 'Spawn item…', hacer: () => ir({ tipo: 'items' }) },
 			{ id: 'quitarItem', grupo: items, texto: 'Remove item…', hacer: () => ir({ tipo: 'quitarItem' }) },
+			{ id: 'itemsDelClaro', grupo: items, texto: 'Give the old starting items', hacer: () => {
+				const dados = darItemsDelClaro(jugador);
+				hecho(`Got the old starting items: ${ dados.length } kinds.`);
+			} },
 			{ id: 'recetas', grupo: items, texto: 'Learn recipe…', hacer: () => ir({ tipo: 'recetas' }) },
 			{ id: 'todasLasRecetas', grupo: items, texto: 'Learn all recipes', hacer: () => {
 				hecho(`Learned ${ aprenderRecetasSinReglas(jugador).length } recipes.`);

@@ -57,12 +57,22 @@
 				{
 					"id": "wolf",
 					"peso": 50,
+					"cantidad": 1,
+					"niveles": {
+						"min": 2,
+						"max": 2
+					},
+					"distanciaMinima": 3
+				},
+				{
+					"id": "wolf",
+					"peso": 50,
 					"cantidad": {
 						"min": 2,
 						"max": 3
 					},
 					"niveles": {
-						"min": 1
+						"min": 3
 					},
 					"distanciaMinima": 3
 				},
@@ -193,12 +203,22 @@
 				{
 					"id": "wolf",
 					"peso": 20,
+					"cantidad": 1,
+					"niveles": {
+						"min": 2,
+						"max": 2
+					},
+					"distanciaMinima": 3
+				},
+				{
+					"id": "wolf",
+					"peso": 20,
 					"cantidad": {
 						"min": 2,
 						"max": 4
 					},
 					"niveles": {
-						"min": 1
+						"min": 3
 					},
 					"distanciaMinima": 3
 				},
@@ -456,12 +476,22 @@
 				{
 					"id": "wolf",
 					"peso": 50,
+					"cantidad": 1,
+					"niveles": {
+						"min": 2,
+						"max": 2
+					},
+					"distanciaMinima": 3
+				},
+				{
+					"id": "wolf",
+					"peso": 50,
 					"cantidad": {
 						"min": 2,
 						"max": 5
 					},
 					"niveles": {
-						"min": 1
+						"min": 3
 					},
 					"distanciaMinima": 3
 				},
@@ -599,12 +629,22 @@
 				{
 					"id": "wolf",
 					"peso": 20,
+					"cantidad": 1,
+					"niveles": {
+						"min": 2,
+						"max": 2
+					},
+					"distanciaMinima": 3
+				},
+				{
+					"id": "wolf",
+					"peso": 20,
 					"cantidad": {
 						"min": 2,
 						"max": 3
 					},
 					"niveles": {
-						"min": 1
+						"min": 3
 					},
 					"distanciaMinima": 3
 				},
@@ -732,12 +772,22 @@
 				{
 					"id": "wolf",
 					"peso": 30,
+					"cantidad": 1,
+					"niveles": {
+						"min": 2,
+						"max": 2
+					},
+					"distanciaMinima": 3
+				},
+				{
+					"id": "wolf",
+					"peso": 30,
 					"cantidad": {
 						"min": 3,
 						"max": 5
 					},
 					"niveles": {
-						"min": 1
+						"min": 3
 					},
 					"distanciaMinima": 3
 				},
@@ -914,12 +964,22 @@
 				{
 					"id": "wolf",
 					"peso": 12,
+					"cantidad": 1,
+					"niveles": {
+						"min": 2,
+						"max": 2
+					},
+					"distanciaMinima": 3
+				},
+				{
+					"id": "wolf",
+					"peso": 12,
 					"cantidad": {
 						"min": 2,
 						"max": 4
 					},
 					"niveles": {
-						"min": 1
+						"min": 3
 					},
 					"distanciaMinima": 3
 				},
@@ -1060,12 +1120,22 @@
 				{
 					"id": "wolf",
 					"peso": 12,
+					"cantidad": 1,
+					"niveles": {
+						"min": 2,
+						"max": 2
+					},
+					"distanciaMinima": 3
+				},
+				{
+					"id": "wolf",
+					"peso": 12,
 					"cantidad": {
 						"min": 2,
 						"max": 4
 					},
 					"niveles": {
-						"min": 1
+						"min": 3
 					},
 					"distanciaMinima": 3
 				},

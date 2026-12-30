@@ -23,9 +23,22 @@ export const IDS_SKILLS = Object.freeze({
 export class RegistroDeSkills {
 
 	private static skills = new Map<string, DatosSkill>();
+	/** Las que cambian cada stat, en el orden de los datos: se pregunta en cada lectura de un stat. */
+	private static porStat = new Map<string, readonly DatosSkill[]>();
 
 	public static cargar(skills: DatosSkill[]): void {
 		RegistroDeSkills.skills = new Map(skills.map((skill) => [skill.id, congelar(copiar(skill))]));
+		RegistroDeSkills.porStat.clear();
+	}
+
+	/** Las que dan una bonificación a ese stat, en el orden de los datos. */
+	public static queCambian(stat: string): readonly DatosSkill[] {
+		let skills = RegistroDeSkills.porStat.get(stat);
+		if (!skills) {
+			skills = RegistroDeSkills.todas().filter(({ porNivel }) => porNivel.some((bonificacion) => bonificacion.stat === stat));
+			RegistroDeSkills.porStat.set(stat, skills);
+		}
+		return skills;
 	}
 
 	/** Lanza `Skill desconocida: <id>` si no existe. */

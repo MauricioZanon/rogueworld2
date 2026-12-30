@@ -196,7 +196,7 @@ describe('un paso grande (PLT-2)', () => {
 		expect(pasado).toBeLessThan((3 * MINUTO) + 30_000);
 	});
 
-	test('un conejo que deambula | da como mucho TURNOS_POR_PASO_GRANDE turnos por paso, y se pone al día', () => {
+	test('un conejo que deambula | da TURNOS_DE_UN_ANIMAL_TRANQUILO turnos por paso, y se pone al día', () => {
 		const conejo = EntidadFactory.crearEntidad('rabbit');
 		const turnos = conIA(conejo);
 		colocar(conejo, en(14));
@@ -208,8 +208,8 @@ describe('un paso grande (PLT-2)', () => {
 
 		for (let i = 0; i < 5; i++) EventManager.avanzar({ pasosDeActividad: UN_PASO_DURMIENDO });
 
-		expect(turnos() - antes).toBeLessThanOrEqual(5 * EventManager.TURNOS_POR_PASO_GRANDE);
-		expect(turnos() - antes).toBeGreaterThanOrEqual(4 * EventManager.TURNOS_POR_PASO_GRANDE);
+		expect(turnos() - antes).toBeLessThanOrEqual(5 * EventManager.TURNOS_DE_UN_ANIMAL_TRANQUILO);
+		expect(turnos() - antes).toBeGreaterThanOrEqual(4 * EventManager.TURNOS_DE_UN_ANIMAL_TRANQUILO);
 		expect(conejo.aiComp.proximoTurno).toBeGreaterThanOrEqual(EventManager.obtenerTurnoActual());
 		// Tuvo hambre por los 5 minutos, no por los 50 segundos que actuó.
 		if (conejo.carencias?.hunger !== undefined) expect(Necesidades.carencia(conejo, 'hunger')).toBeGreaterThan(4);

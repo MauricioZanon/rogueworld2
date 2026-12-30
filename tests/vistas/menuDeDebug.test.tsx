@@ -155,6 +155,16 @@ describe('la ventana de debug (DBG-3, DBG-6)', () => {
 		expect(ultimoMensaje()).toBe('[debug] Fully healed.');
 	});
 
+	test('los items del claro del inicio | los da y lo dice en la consola', () => {
+		renderizar();
+		teclear('F9');
+
+		elegir(/Give the old starting items/);
+
+		expect(jugador.inventarioComp.items.map(({ id }) => id)).toEqual(expect.arrayContaining(['axe', 'pickaxe', 'scroll_of_light', 'scroll_of_fire_dart']));
+		expect(ultimoMensaje()).toMatch(/^\[debug\] Got the old starting items/);
+	});
+
 	test('Escape en un paso vuelve a la lista principal y, en ella, cierra la ventana', () => {
 		renderizar();
 		teclear('F9');

@@ -1,7 +1,7 @@
 import { DatosSkill } from '../../datos/esquemas/skills';
 import { estaRoto } from '../durabilidad';
 import type Entidad from '../Entidad';
-import type { Modificador } from '../stats/tipos';
+import type { Modificador, Stat } from '../stats/tipos';
 import { nivelDeExperiencia } from './niveles';
 import { IDS_SKILLS, RegistroDeSkills } from './RegistroDeSkills';
 
@@ -64,11 +64,11 @@ function conElArma(entidad: Entidad, skill: DatosSkill, modificadores: Modificad
 	return modificadores.map((modificador) => (modificador.stat === 'punteria' ? { ...modificador, valor: Math.floor(modificador.valor / 2) } : modificador));
 }
 
-/** Los modificadores de las skills con nivel que aplican ahora, en el orden de los datos. */
-export function modificadoresDeSkills(entidad: Entidad): Modificador[] {
+/** Los modificadores de las skills con nivel que aplican ahora, en el orden de los datos. Con `stat`, solo mira las que lo cambian. */
+export function modificadoresDeSkills(entidad: Entidad, stat?: Stat): Modificador[] {
 	const experiencias = entidad.skills;
 	if (!experiencias) return [];
-	return RegistroDeSkills.todas().flatMap((skill) => {
+	return (stat === undefined ? RegistroDeSkills.todas() : RegistroDeSkills.queCambian(stat)).flatMap((skill) => {
 		const nivel = nivelDeExperiencia(experiencias[skill.id] ?? 0);
 		return nivel > 0 && aplicaAhora(entidad, skill) ? conElArma(entidad, skill, modificadoresDeLaSkill(skill, nivel)) : [];
 	});

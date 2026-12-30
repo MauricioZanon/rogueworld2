@@ -269,7 +269,8 @@ describe('elegir la parte (PCI-5)', () => {
 	let venda: Item;
 
 	beforeEach(() => {
-		venda = jugador.inventarioComp.items.find(({ id }) => id === 'bandage') ?? darle('bandage', 3);
+		darle('bandage', 2);
+		venda = jugador.inventarioComp.items.find(({ id }) => id === 'bandage');
 		Efectos.aplicar(jugador, 'bleeding', { parte: 'left_leg' });
 		Efectos.aplicar(jugador, 'bleeding', { parte: 'left_arm' });
 		renderizar();

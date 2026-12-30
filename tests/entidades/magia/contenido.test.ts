@@ -1,6 +1,6 @@
 import EntidadFactory from '../../../src/entidades/EntidadFactory';
 import Mapa from '../../../src/mapa/Mapa';
-import { PERGAMINOS_INICIALES, crearDungeon, crearMundoInicial } from '../../../src/mapa/builder/WorldBuilder';
+import { crearDungeon } from '../../../src/mapa/builder/WorldBuilder';
 import { botin } from '../../../src/mapa/locaciones/botin';
 import { EventManager } from '../../../src/utils/event-manager/eventManager';
 import RNG from '../../../src/utils/RNG/RNG';
@@ -11,14 +11,6 @@ beforeEach(() => {
 	RNG.setSemilla('pergaminos');
 	Mapa.reiniciar();
 	EventManager.reiniciar();
-});
-
-test('en el claro del inicio | un pergamino de luz y uno de dardo de fuego', () => {
-	crearMundoInicial(EntidadFactory.crearEntidad('player'));
-
-	const ids = PERGAMINOS_INICIALES.flatMap(({ tx, ty }) => Mapa.obtenerTile({ cx: 0, cy: 0, cz: 0, tx, ty }).items.map((item) => item.idDefinicion));
-
-	expect(ids).toEqual(['scroll_of_light', 'scroll_of_fire_dart']);
 });
 
 test('en el dungeon | al menos un pergamino, en el suelo de una habitación', () => {
