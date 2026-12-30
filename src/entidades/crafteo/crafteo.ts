@@ -47,7 +47,8 @@ export type ComponenteDelPlan = {
 };
 
 const MS_POR_SEGUNDO = 1000;
-const SEGUNDOS_POR_PUNTO_DE_PRACTICA = 60;
+/** Cuántos segundos de crafteo dan un punto de práctica: el mismo ritmo que la recolección (BPR-2 de `specs/archivo/64-balance-del-combate.md`). */
+const SEGUNDOS_POR_PUNTO_DE_PRACTICA = 180;
 const NO_PUEDE = 'You can\'t craft.';
 /** Una receta que el actor no conoce (CON-4 de `specs/archivo/22-aprender-recetas.md`) o que no existe. */
 export const NO_LA_CONOCE = 'You don\'t know how to make that.';
@@ -343,9 +344,9 @@ export function duracionDeCrafteo(actor: Entidad, receta: Requisitos): number {
 	return Math.round(receta.tiempo * MS_POR_SEGUNDO * conHerramientas * 100 / ritmo);
 }
 
-/** Los puntos de práctica que da terminarla (CRA-7): uno por minuto del tiempo de los datos, al menos uno. */
+/** Los puntos de práctica que da terminarla (CRA-7): uno cada `SEGUNDOS_POR_PUNTO_DE_PRACTICA` del tiempo de los datos, con decimales. */
 export function puntosDePractica(receta: Requisitos): number {
-	return Math.max(1, Math.round(receta.tiempo / SEGUNDOS_POR_PUNTO_DE_PRACTICA));
+	return receta.tiempo / SEGUNDOS_POR_PUNTO_DE_PRACTICA;
 }
 
 /** El verbo de la receta en inglés: el de los datos o, por defecto, `make` (`build` para lo que se construye). */

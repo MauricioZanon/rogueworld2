@@ -59,8 +59,8 @@ describe('encuentro (ENU-2, ENU-3)', () => {
 
 	test.each([
 		['bandits', 1, { bandit: 2, bandit_archer: 1 }],
-		['goblins', 1, { goblin: 6, goblin_scout: 1, goblin_archer: 2, goblin_shaman: 1 }],
-		['goblins', 3, { goblin: 6, goblin_scout: 1, goblin_archer: 3, goblin_shaman: 1, hobgoblin: 2, war_wolf: 2 }],
+		['goblins', 1, { goblin: 3, goblin_scout: 1, goblin_archer: 1, goblin_shaman: 1 }],
+		['goblins', 3, { goblin: 4, goblin_scout: 1, goblin_archer: 2, goblin_shaman: 1, hobgoblin: 2, war_wolf: 2 }],
 		['predators', 1, { giant_bat: 4, giant_rat: 3, giant_spider: 1 }],
 		['predators', 8, { giant_bat: 11, giant_rat: 10, giant_spider: 8 }],
 	])('%s de nivel %i | los de hoy', (faccion, nivel, esperado) => {
@@ -192,7 +192,7 @@ describe('las fábricas (NVF)', () => {
 	test('un extra con un encuentro | esa cantidad de grupos de la facción, en vez de actores sueltos (NVF-3)', () => {
 		aplicarContenido(cueva(), { habitantes: { extra: [{ encuentro: 'goblins', cantidad: 2 }] } }, 1);
 
-		expect(conteo()).toEqual({ goblin: 12, goblin_scout: 2, goblin_archer: 4, goblin_shaman: 2 });
+		expect(conteo()).toEqual({ goblin: 6, goblin_scout: 2, goblin_archer: 2, goblin_shaman: 2 });
 	});
 
 	test('el factor | multiplica los grupos', () => {

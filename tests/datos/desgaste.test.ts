@@ -42,12 +42,12 @@ test.each([
 	expect(() => cargarCon(cambio)).toThrow(/cosa_que_se_gasta/);
 });
 
-test('la espada corta nueva | 300 de 300 (DUR-4)', () => {
+test('la espada corta nueva | 480 de 480 (DUR-4)', () => {
 	const espada = EntidadFactory.crearItem('short_sword' as IdEntidad);
 
 	expect(espada.durabilidad).toBeUndefined();
-	expect(espada.durabilidadMaxima).toBe(300);
-	expect(durabilidadDe(espada)).toBe(300);
+	expect(espada.durabilidadMaxima).toBe(480);
+	expect(durabilidadDe(espada)).toBe(480);
 	expect(fraccionDeDurabilidad(espada)).toBe(1);
 });
 

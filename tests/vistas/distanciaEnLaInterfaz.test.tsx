@@ -136,16 +136,16 @@ describe('el sidebar (DII-2, DII-6)', () => {
 		expect(screen.getByText(/Enter \/ t: throw/)).toBeInTheDocument();
 	});
 
-	test('el disparo del arma | Ranged 3–7 (10 arrows), sin flechas (no arrows) y sin arco, nada', () => {
+	test('el disparo del arma | Ranged 4–9 (10 arrows), sin flechas (no arrows) y sin arco, nada', () => {
 		expect(resumenDeCombate(jugador).distancia).toBeUndefined();
 
 		ponerEquipo(jugador, EntidadFactory.crearItem('short_bow'));
 
-		expect(resumenDeCombate(jugador).distancia).toBe('Ranged 3–7 (no arrows)');
+		expect(resumenDeCombate(jugador).distancia).toBe('Ranged 4–9 (no arrows)');
 
 		darle('arrow', 10);
 
-		expect(resumenDeCombate(jugador).distancia).toBe('Ranged 3–7 (10 arrows)');
+		expect(resumenDeCombate(jugador).distancia).toBe('Ranged 4–9 (10 arrows)');
 	});
 
 	test('la ventana de equipo muestra el disparo', () => {
@@ -155,7 +155,7 @@ describe('el sidebar (DII-2, DII-6)', () => {
 
 		act(() => useStore.getState().setVentana({ tipo: 'equipo' }));
 
-		expect(within(screen.getByRole('dialog', { name: 'Equipment' })).getByText('Ranged 3–7 (10 arrows)')).toBeInTheDocument();
+		expect(within(screen.getByRole('dialog', { name: 'Equipment' })).getByText('Ranged 4–9 (10 arrows)')).toBeInTheDocument();
 	});
 
 });
@@ -248,7 +248,7 @@ describe('el inventario (DII-4)', () => {
 describe('la descripción de los items (DII-5)', () => {
 
 	test('el arco y la piedra', () => {
-		expect(describirItem(EntidadFactory.crearItem('short_bow'))).toContain('Ranged: damage 3–7, range 8, shoots arrows.');
+		expect(describirItem(EntidadFactory.crearItem('short_bow'))).toContain('Ranged: damage 4–9, range 8, shoots arrows.');
 		expect(describirItem(EntidadFactory.crearItem('stone'))).toContain('Thrown: damage 1–3.');
 		expect(describirItem(EntidadFactory.crearItem('short_bow'))).toContain('Skill: bows.');
 	});

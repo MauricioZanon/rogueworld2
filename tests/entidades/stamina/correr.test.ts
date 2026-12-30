@@ -119,12 +119,12 @@ describe('dar un paso corriendo (CORR-2)', () => {
 
 		expect(paso()).toBe(true);
 		expect(jugador.aiComp.multiplicadorDeCosto).toBe(1);
-		expect(staminaDe(jugador)).toBe(49.5);
+		expect(staminaDe(jugador)).toBe(59.5);
 
 		cambiarCorrer(jugador, true);
 		expect(paso()).toBe(true);
 		expect(jugador.aiComp.multiplicadorDeCosto).toBe(0.5);
-		expect(staminaDe(jugador)).toBe(46.5);
+		expect(staminaDe(jugador)).toBe(56.5);
 
 		expect(radios).toEqual([2, 6]);
 	});
@@ -173,7 +173,7 @@ describe('viajar corriendo (CORR-5)', () => {
 		expect(motivos).toEqual([SIN_ALIENTO]);
 		expect(corre(jugador)).toBe(false);
 		expect(staminaDe(jugador)).toBeLessThan(5);
-		expect(distancia(jugador, { posicion: local(4, 4) } as Actor)).toBe(17);
+		expect(distancia(jugador, { posicion: local(4, 4) } as Actor)).toBe(20);
 	});
 
 });
@@ -239,12 +239,12 @@ describe('alejarse (los criterios de los puntos 1 y 5)', () => {
 	});
 
 	test('de un goblin | corriendo, se separa hasta quedarse sin aliento; después, no más (mientras no lo pierda de vista)', () => {
-		const distancias = huir('goblin', 26, true);
-		const sinAliento = 16;
+		const distancias = huir('goblin', 25, true);
+		const sinAliento = 20;
 
 		expect(distancias[sinAliento]).toBeGreaterThanOrEqual(distancias[0] + 6);
 		expect(corre(jugador)).toBe(false);
-		expect(distancias[25]).toBeLessThanOrEqual(distancias[sinAliento] + 1);
+		expect(distancias[24]).toBeLessThanOrEqual(distancias[sinAliento] + 1);
 	});
 
 });

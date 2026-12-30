@@ -47,8 +47,8 @@ describe('lo que da cada trasfondo (CRI-3)', () => {
 
 	test('el desertor | sin recetas', () => {
 		expect(describirTrasfondo(RegistroDeTrasfondos.obtener('deserter'))).toEqual([
-			'Starts with: a short sword (equipped) and a leather armor (equipped).',
-			'Skills: short blades 1, dodge 1.',
+			'Starts with: a bronze sword (equipped) and a leather armor (equipped).',
+			'Skills: long blades 1, dodge 1.',
 		]);
 	});
 
@@ -65,7 +65,7 @@ describe('el resumen del personaje (CRI-2)', () => {
 		expect(lineas[1]).toBe('STR 12  DEX 10  INT 10  CUN 10  WIS 10  CON 14');
 		expect(lineas[2]).toMatch(/^Health 70 · Vision 19/);
 		expect(lineas).toContain('Traits: robust.');
-		expect(lineas).toContain('Skills: short blades 1, dodge 1.');
+		expect(lineas).toContain('Skills: long blades 1, dodge 1.');
 		expect(puntos).toBe(0);
 		expect(avisos).toEqual([]);
 		expect(motivo).toBeUndefined();

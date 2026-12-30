@@ -109,7 +109,7 @@ describe('definiciones inmutables', () => {
 		}).toThrow(TypeError);
 		goblin.statsComp.salud.actual = 1;
 		expect(goblin.statsComp.salud.actual).toBe(1);
-		expect(EntidadFactory.crearEntidad('goblin').statsComp.salud.actual).toBe(10);
+		expect(EntidadFactory.crearEntidad('goblin').statsComp.salud.actual).toBe(30);
 	});
 
 });

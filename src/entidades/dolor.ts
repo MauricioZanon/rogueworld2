@@ -11,7 +11,7 @@ import type { Modificador, Stat } from './stats/tipos';
  */
 
 /** Cuánto dolor suma cada punto de daño de un golpe, y por cuánto se multiplica en la cabeza. */
-export const DOLOR_POR_DAÑO = 2;
+export const DOLOR_POR_DAÑO = 1;
 export const DOLOR_EN_LA_CABEZA = 1.5;
 export const DOLOR_MAXIMO = 100;
 /** Cuánto baja por minuto de juego. */

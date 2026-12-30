@@ -14,7 +14,7 @@ export const FUENTE_ESTORBO = 'estorbo';
 /** Lo que cambia cada stat por punto de estorbo (ESB-2). */
 export const STATS_POR_ESTORBO: Readonly<Partial<Record<Stat, number>>> = Object.freeze({ esquiva: -1, sigilo: -2, lanzarHechizos: -2 });
 /** Cuánto más cuesta todo lo que gasta stamina por cada punto de estorbo (ESB-3). */
-export const GASTO_POR_ESTORBO = 0.05;
+export const GASTO_POR_ESTORBO = 0.03;
 
 /** Lo que tiene puesto y estorba, en el orden de las ranuras. */
 export function itemsQueEstorban(actor: Entidad): Item[] {

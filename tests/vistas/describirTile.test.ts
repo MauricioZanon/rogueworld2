@@ -74,7 +74,7 @@ describe('describirTile (look)', () => {
 		nuevoTile(2).actor = jugador;
 		tile.actor = yaLoDescubrio(EntidadFactory.crearEntidad('goblin'));
 
-		expect(describirTile(tile, verTodo(tile), jugador)).toEqual(['Goblin', 'Carries: rusty dagger', 'Looks weaker than you', 'Dirt floor']);
+		expect(describirTile(tile, verTodo(tile), jugador)).toEqual(['Goblin', 'Carries: rusty dagger', 'Looks as strong as you', 'Dirt floor']);
 	});
 
 	test('un goblin con el jugador a punto de morir | parece más fuerte', () => {

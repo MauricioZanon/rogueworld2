@@ -140,7 +140,7 @@ describe('equipar (EQA-1, EQA-3)', () => {
 		expect(eventos).toEqual([{ actor: jugador, item: daga, ranura: 'manoPrincipal', quitados: [espada] }]);
 	});
 
-	test('la cota de malla | 2 de armadura en el torso y los brazos (no en el stat) y -4 a esquiva por el estorbo; cuesta 5 turnos', () => {
+	test('la cota de malla | 2 de armadura en el torso y los brazos (no en el stat) y -3 a esquiva por el estorbo; cuesta 5 turnos', () => {
 		const cota = darle(jugador, 'chain_mail');
 		const esquiva = Stats.valor(jugador, 'esquiva');
 
@@ -148,7 +148,7 @@ describe('equipar (EQA-1, EQA-3)', () => {
 
 		expect(['head', 'torso', 'left_arm', 'left_leg'].map((parte) => armaduraEn(jugador, parte))).toEqual([0, 2, 2, 0]);
 		expect(Stats.valor(jugador, 'armadura')).toBe(0);
-		expect(Stats.valor(jugador, 'esquiva')).toBe(esquiva - 4);
+		expect(Stats.valor(jugador, 'esquiva')).toBe(esquiva - 3);
 		expect(jugador.aiComp.multiplicadorDeCosto).toBe(5);
 	});
 
@@ -250,7 +250,7 @@ describe('el arma en el combate (EQC-1, EQC-3)', () => {
 		const espada = darle(jugador, 'short_sword');
 		Acciones.equipar(jugador, espada);
 
-		expect(ataqueDe(jugador)).toEqual({ daño: { min: 3, max: 7 }, arma: espada, tipo: 'cuerpoACuerpo', conFuerza: true, alGolpear: espada.armaComp.alGolpear });
+		expect(ataqueDe(jugador)).toEqual({ daño: { min: 4, max: 8 }, arma: espada, tipo: 'cuerpoACuerpo', conFuerza: true, alGolpear: espada.armaComp.alGolpear });
 	});
 
 	test('con dados fijos, un acierto con la espada corta y tirada 7 hace 7', () => {
@@ -264,7 +264,7 @@ describe('el arma en el combate (EQC-1, EQC-3)', () => {
 
 		const resultado = resolverAtaque(jugador, goblin, dados);
 
-		expect(tiradas).toEqual([[3, 7]]);
+		expect(tiradas).toEqual([[4, 8]]);
 		expect(resultado.daño).toBe(7);
 	});
 
@@ -281,8 +281,8 @@ describe('el arma en el combate (EQC-1, EQC-3)', () => {
 		expect(tiradas).toEqual([[1, 4]]);
 	});
 
-	test('el goblin pega lo mismo que antes del equipo: de 1 a 4 con la daga y STR 6', () => {
-		expect(rangoDeDaño(EntidadFactory.crearEntidad('goblin'))).toEqual({ min: 1, max: 4 });
+	test('el goblin | pega de 2 a 6 con la daga y STR 10', () => {
+		expect(rangoDeDaño(EntidadFactory.crearEntidad('goblin'))).toEqual({ min: 2, max: 6 });
 	});
 
 	test('el hacha resta 1 a la puntería', () => {
@@ -322,7 +322,7 @@ describe('guardar y cargar conserva el equipo (EQD-6)', () => {
 		expect(itemEn(copia, 'torso')).toMatchObject({ id: 'chain_mail', idInstancia: cota.idInstancia });
 		expect(armaduraEn(copia, 'torso')).toBe(2);
 		expect(Stats.valor(copia, 'esquiva')).toBe(Stats.valor(jugador, 'esquiva'));
-		expect(ataqueDe(copia).daño).toEqual({ min: 3, max: 7 });
+		expect(ataqueDe(copia).daño).toEqual({ min: 4, max: 8 });
 		expect(pesoCargado(copia)).toBeCloseTo(pesoCargado(jugador));
 	});
 

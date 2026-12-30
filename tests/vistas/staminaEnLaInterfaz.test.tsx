@@ -106,11 +106,11 @@ describe('el sidebar (STMI-1)', () => {
 
 	test('la stamina | con su explicación, y Winded al bajar del 25 %, Spent en 0', () => {
 		renderizar();
-		expect(screen.getByText(/^Stamina 50 \/ 50$/)).toHaveAttribute('title', expect.stringContaining('Recovers 3 per second'));
+		expect(screen.getByText(/^Stamina 60 \/ 60$/)).toHaveAttribute('title', expect.stringContaining('Recovers 3 per second'));
 
 		fijarStamina(jugador, 34);
 		sincronizar();
-		expect(screen.getByText(/^Stamina 34 \/ 50$/)).toBeInTheDocument();
+		expect(screen.getByText(/^Stamina 34 \/ 60$/)).toBeInTheDocument();
 		expect(screen.queryByText('Winded')).toBeNull();
 
 		fijarStamina(jugador, 12);
@@ -232,7 +232,7 @@ describe('la pantalla del personaje (STMI-3)', () => {
 
 		expect(linea('velocidad').texto).toBe('Speed 75 ▼');
 		expect(linea('velocidad').detalle).toContain('Speed 75: base 100, -25 (heavily encumbered)');
-		expect(linea('staminaMaxima').texto).toBe('Max stamina 50');
+		expect(linea('staminaMaxima').texto).toBe('Max stamina 60');
 		expect(linea('estorbo').detalle).toContain('Bulk 1: wooden shield 1');
 		expect(linea('encumbrance').texto).toBe('Encumbrance: heavily encumbered');
 		expect(linea('encumbrance').detalle[1]).toMatch(/^Load 38 \/ 30 kg \(heavily encumbered\): -25 speed/);
@@ -285,7 +285,7 @@ describe('la velocidad de los demás (VEL-2)', () => {
 	});
 
 	test.each([
-		['wolf', 'Very fast: you can\'t outrun it.'], ['bear', 'Fast: it can catch up with you.'], ['zombie', 'Slow: you can walk away from it.'],
+		['wolf', 'Very fast: you can\'t outrun it.'], ['cave_bear', 'Fast: it can catch up with you.'], ['zombie', 'Slow: you can walk away from it.'],
 	])('la enciclopedia, %s | %s', (id, texto) => {
 		expect(entradaDeLaEnciclopedia('criaturas', id, jugador).lineas).toContain(texto);
 	});

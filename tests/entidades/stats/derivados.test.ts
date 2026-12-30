@@ -44,8 +44,8 @@ describe('vida máxima (DER-1, DER-4, DER-8)', () => {
 
 	test.each([
 		['player', 50],
-		['goblin', 10],
-		['skeleton', 10],
+		['goblin', 30],
+		['skeleton', 15],
 		['zombie', 20],
 	] as const)('un %s nuevo | %i de vida máxima y de vida actual', (id, vida) => {
 		const actor = EntidadFactory.crearEntidad(id);

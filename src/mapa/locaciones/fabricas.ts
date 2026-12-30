@@ -34,11 +34,11 @@ import { conFactor, ContextoDeFabrica, Fabrica } from './contexto';
 import { NombreDeFabrica } from './nombresDeFabricas';
 
 /** Los grupos que deambulan por la cripta de un cementerio de nivel 1; cada nivel suma `GRUPOS_POR_NIVEL`. */
-const GRUPOS_DEL_CEMENTERIO = 6;
+const GRUPOS_DEL_CEMENTERIO = 3;
 /** Los grupos que suma cada nivel en un cementerio y en un dungeon (que en el nivel 1 no tiene ninguno). */
 const GRUPOS_POR_NIVEL = 2;
 /** La chance de que un nicho de la cripta tenga un guardián. */
-const CHANCE_DE_GUARDIAN_EN_NICHO = 0.3;
+const CHANCE_DE_GUARDIAN_EN_NICHO = 0.15;
 
 /**
  * Las fábricas de locaciones, por el nombre que usa `locaciones.json` (spec `specs/archivo/30-locaciones-procedurales.md`, LOCG-2, LOCF-1 y

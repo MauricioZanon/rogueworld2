@@ -55,13 +55,13 @@ beforeEach(() => {
 
 describe('leer un manual (LIBR-1)', () => {
 
-	test('el básico de herrería con herrería 0 | da 30 puntos por lectura; con herrería 2, no se puede', () => {
+	test('el básico de herrería con herrería 0 | da 12 puntos por lectura; con herrería 2, no se puede', () => {
 		const manual = darle('smiths_primer');
 		leer(manual);
-		expect(Skills.experiencia(jugador, 'smithing')).toBe(30 * Stats.valor(jugador, 'aprendizaje') / 100);
+		expect(Skills.experiencia(jugador, 'smithing')).toBe(12 * Stats.valor(jugador, 'aprendizaje') / 100);
 
 		// Releerlo sigue enseñando, sin pasar del nivel 2.
-		leer(manual);
+		while (Skills.nivel(jugador, 'smithing') < 2) leer(manual);
 		expect(Skills.experiencia(jugador, 'smithing')).toBe(experienciaParaNivel(2));
 		expect(motivoParaNoLeer(jugador, manual)).toBe(YA_ENSENO_TODO);
 		expect(YA_ENSENO_TODO).toBe('You\'ve learned all this book can teach you.');
@@ -70,7 +70,7 @@ describe('leer un manual (LIBR-1)', () => {
 
 	test('el aprendizaje | cambia los puntos', () => {
 		Stats.agregarModificador(jugador, { fuente: 'test', nombre: 'test', stat: 'aprendizaje', tipo: 'multiplicador', valor: 1.5 });
-		const puntos = 30 * Stats.valor(jugador, 'aprendizaje') / 100;
+		const puntos = 12 * Stats.valor(jugador, 'aprendizaje') / 100;
 
 		leer(darle('smiths_primer'));
 
@@ -80,7 +80,8 @@ describe('leer un manual (LIBR-1)', () => {
 	test('no baja a quien ya pasó el tope, y avisa al subir de nivel', () => {
 		const subidas: number[] = [];
 		Eventos.suscribir('skillSubio', ({ nivel }) => subidas.push(nivel));
-		leer(darle('smiths_primer'));
+		// Tres lecturas: 36 puntos, y el nivel 1 está a los 32.
+		for (let i = 0; i < 3; i++) leer(darle('smiths_primer'));
 		expect(subidas).toEqual([1]);
 
 		Skills.subirHasta(jugador, 'smithing', 7);
@@ -98,7 +99,7 @@ describe('los manuales (LIBR-2)', () => {
 
 		skills.forEach((id) => {
 			const suyos = manuales.filter(({ skill }) => skill.id === id).map(({ skill: { hasta, puntos }, tiempo }) => [hasta, puntos, tiempo]).sort(([a], [b]) => a - b);
-			expect([id, suyos]).toEqual([id, [[2, 30, HORA], [5, 60, 3 * HORA], [8, 120, 6 * HORA]]]);
+			expect([id, suyos]).toEqual([id, [[2, 12, HORA], [5, 36, 3 * HORA], [8, 72, 6 * HORA]]]);
 		});
 		expect(manuales).toHaveLength(skills.length * 3);
 	});

@@ -28,7 +28,7 @@ beforeEach(() => {
 describe('huyeConVida y radioDeAviso (IAD-1)', () => {
 
 	test('valores válidos | los acepta', () => {
-		expect(() => cargar({ huyeConVida: 0.3, radioDeAviso: 8 })).not.toThrow();
+		expect(() => cargar({ huyeConVida: 0.35, radioDeAviso: 8 })).not.toThrow();
 	});
 
 	test.each([
@@ -50,10 +50,10 @@ describe('huyeConVida y radioDeAviso (IAD-1)', () => {
 
 describe('el contenido (IAD-2, IAD-3)', () => {
 
-	test('el goblin | huye con el 30 % y avisa a 8 tiles', () => {
+	test('el goblin | huye con el 35 % y avisa a 8 tiles', () => {
 		const { aiComp } = Definiciones.obtener('goblin') as unknown as { aiComp: Record<string, unknown> };
 
-		expect(aiComp.huyeConVida).toBe(0.3);
+		expect(aiComp.huyeConVida).toBe(0.35);
 		expect(aiComp.radioDeAviso).toBe(8);
 	});
 
@@ -72,7 +72,7 @@ describe('el contenido (IAD-2, IAD-3)', () => {
 		expect(arquero.inventarioComp.items.find((item) => item.idDefinicion === 'arrow').cantidad).toBe(12);
 		expect(arquero.inventarioComp.items.some((item) => item.idDefinicion === 'rusty_dagger')).toBe(true);
 		expect((Definiciones.obtener('goblin_archer') as unknown as { aiComp: Record<string, unknown> }).aiComp)
-			.toMatchObject({ combat: 'aDistancia', huyeConVida: 0.3, radioDeAviso: 8 });
+			.toMatchObject({ combat: 'aDistancia', huyeConVida: 0.35, radioDeAviso: 8 });
 	});
 
 	test('el chamán goblin | la honda puesta, 10 piedras y 3 hierbas, y cura', () => {

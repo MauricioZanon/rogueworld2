@@ -308,7 +308,7 @@ describe('ponerse al día al despertar (DIA-1 a DIA-3)', () => {
 
 		llevarJugador(jugador, en(1, 0));
 
-		expect(goblin.statsComp.salud.actual).toBe(10 - Math.floor(transcurrido / 2000));
+		expect(goblin.statsComp.salud.actual).toBe(Stats.valor(goblin, 'saludMaxima') - Math.floor(transcurrido / 2000));
 		expect(Efectos.activos(goblin)[0].restante).toBe(20_000 - transcurrido);
 	});
 

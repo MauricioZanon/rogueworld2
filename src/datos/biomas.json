@@ -50,7 +50,7 @@
 					"peso": 50,
 					"cantidad": 1,
 					"niveles": {
-						"min": 2
+						"min": 3
 					},
 					"distanciaMinima": 3
 				},
@@ -84,8 +84,8 @@
 					"peso": 40,
 					"cantidad": 1,
 					"niveles": {
-						"min": 5,
-						"max": 7
+						"min": 6,
+						"max": 8
 					},
 					"distanciaMinima": 3
 				},
@@ -207,7 +207,7 @@
 					"peso": 15,
 					"cantidad": 1,
 					"niveles": {
-						"min": 2
+						"min": 3
 					},
 					"distanciaMinima": 3
 				}
@@ -478,7 +478,7 @@
 					"peso": 20,
 					"cantidad": 1,
 					"niveles": {
-						"min": 2
+						"min": 3
 					},
 					"distanciaMinima": 3
 				},
@@ -754,7 +754,7 @@
 					"peso": 20,
 					"cantidad": 1,
 					"niveles": {
-						"min": 2
+						"min": 3
 					},
 					"distanciaMinima": 3
 				},
@@ -928,7 +928,7 @@
 					"peso": 8,
 					"cantidad": 1,
 					"niveles": {
-						"min": 2
+						"min": 3
 					},
 					"distanciaMinima": 3
 				},
@@ -1074,7 +1074,7 @@
 					"peso": 8,
 					"cantidad": 1,
 					"niveles": {
-						"min": 2
+						"min": 3
 					},
 					"distanciaMinima": 3
 				}
@@ -1135,7 +1135,7 @@
 					"peso": 1,
 					"cantidad": 1,
 					"niveles": {
-						"min": 5
+						"min": 6
 					}
 				}
 			]
@@ -1380,6 +1380,9 @@
 					"cantidad": {
 						"min": 1,
 						"max": 3
+					},
+					"niveles": {
+						"min": 4
 					}
 				},
 				{
@@ -1387,7 +1390,7 @@
 					"peso": 15,
 					"cantidad": 1,
 					"niveles": {
-						"min": 5
+						"min": 6
 					}
 				}
 			]

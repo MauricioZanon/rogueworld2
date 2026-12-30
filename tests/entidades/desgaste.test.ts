@@ -120,12 +120,12 @@ describe('gastar (DUD-1)', () => {
 		Eventos.suscribir('itemGastado', ({ item, dueño }) => avisos.push(`gastado ${ item.id } ${ dueño.id }`));
 		Eventos.suscribir('itemRoto', ({ item, dueño }) => avisos.push(`roto ${ item.id } ${ dueño.id }`));
 		const espada = darle('short_sword', { fraccion: 0.5 });
-		espada.durabilidad = 151;
+		espada.durabilidad = 241;
 
 		gastar(espada, jugador);
 		gastar(espada, jugador, 100);
 		expect(avisos).toEqual(['gastado short_sword player']);
-		gastar(espada, jugador, 100);
+		gastar(espada, jugador, 200);
 		gastar(espada, jugador);
 
 		expect(espada.durabilidad).toBe(0);
@@ -149,7 +149,7 @@ describe('gastar (DUD-1)', () => {
 
 describe('pelear gasta (DUD-2)', () => {
 
-	test('diez golpes que aciertan | la espada queda en 290; diez que fallan, en 300', () => {
+	test('diez golpes que aciertan | la espada queda en 470; diez que fallan, en 480', () => {
 		const espada = puesto('short_sword');
 		const goblin = ponerGoblin();
 		const atacar = (tiradas = {}): void => {
@@ -161,9 +161,9 @@ describe('pelear gasta (DUD-2)', () => {
 		};
 
 		atacar(FALLA);
-		expect(durabilidadDe(espada)).toBe(300);
+		expect(durabilidadDe(espada)).toBe(480);
 		atacar();
-		expect(durabilidadDe(espada)).toBe(290);
+		expect(durabilidadDe(espada)).toBe(470);
 	});
 
 	test('un golpe en el torso con la armadura de cuero | la gasta; uno en la pierna, no', () => {
@@ -210,7 +210,7 @@ describe('pelear gasta (DUD-2)', () => {
 		for (let i = 0; i < 5; i++) Acciones.disparar(jugador, tile(1, 4));
 
 		expect(aciertos).toBeGreaterThan(0);
-		expect(durabilidadDe(arco)).toBe(150 - aciertos);
+		expect(durabilidadDe(arco)).toBe(400 - aciertos);
 	});
 
 });
@@ -222,11 +222,11 @@ describe('las herramientas (DUD-3)', () => {
 		const arbol = poner(5, 4, 'tree' as IdEntidad);
 
 		expect(Actividades.empezar(jugador, 'recolectar', { origen: arbol.posicion, parte: 'terreno', recurso: 'tree' })).toBe(true);
-		expect(durabilidadDe(hacha)).toBe(300);
+		expect(durabilidadDe(hacha)).toBe(480);
 		avanzarMientrasHaga();
 
 		expect(arbol.terreno.id).not.toBe('tree');
-		expect(durabilidadDe(hacha)).toBe(299);
+		expect(durabilidadDe(hacha)).toBe(479);
 	});
 
 	test('craftear | gasta la herramienta, también la del suelo', () => {
@@ -484,7 +484,7 @@ describe('guardar y cargar', () => {
 		const cargado = deserializar(datos);
 
 		expect(datos.inventario.map(({ durabilidad }: { durabilidad?: number }) => durabilidad)).toEqual([0, undefined]);
-		expect(cargado.inventarioComp.equipo.manoPrincipal.durabilidad).toBe(120);
+		expect(cargado.inventarioComp.equipo.manoPrincipal.durabilidad).toBe(192);
 		expect(cargado.inventarioComp.items.map(durabilidadDe)).toEqual([0, 300]);
 	});
 

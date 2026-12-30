@@ -39,7 +39,7 @@ test.each([
 	['hardened_leather_cuirass', 'torso', ['torso'], 2, 2, 2],
 	['bronze_helm', 'cabeza', ['head'], 2, 1, 1],
 	['chain_coif', 'cabeza', ['head'], 2, 1, 1],
-	['chain_leggings', 'piernas', PIERNAS, 2, 2, 1],
+	['chain_leggings', 'piernas', PIERNAS, 2, 1, 1],
 	['brigandine', 'torso', ['torso', ...BRAZOS], 4, 4, 3],
 	['steel_helm', 'cabeza', ['head'], 3, 1, 1],
 	['steel_gauntlets', 'brazos', BRAZOS, 3, 1, 1],

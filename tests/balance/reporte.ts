@@ -5,7 +5,7 @@ import { usarTiempo } from '../../src/mapa/meteorologia/meteorologia';
 import { usarLuzNatural } from '../../src/utils/FOV/luz';
 import { crearArena, ResumenDeSimulacion, simular } from './arena';
 import { Politica, POLITICAS } from './BotAI';
-import { Curva, CURVAS, CURVAS_DE_ESCENARIOS, describirCriterio, DOS_A_LA_VEZ, enemigosDelNivel, enemigoTipico, evaluar, Evaluacion, peleaDeLaCurva, TRES_A_LA_VEZ, UN_ENEMIGO_TIPICO } from './curvas';
+import { criteriosDeLaCriatura, Curva, CURVAS, CURVAS_DE_ESCENARIOS, describirCriterio, DOS_A_LA_VEZ, enemigosDelNivel, enemigoTipico, evaluar, Evaluacion, peleaDeLaCurva, TABIQUE, TOLERANCIA_DE_LAS_CURVAS, TRES_A_LA_VEZ } from './curvas';
 import { escenario, ESCENARIOS, NOMBRES_DE_ESCENARIOS } from './escenarios';
 import { NIVELES_DEL_MUNDO, perfilDeNivel } from './perfiles';
 
@@ -55,12 +55,12 @@ function fila(nombre: string, politica: Politica, resumen: ResumenDeSimulacion, 
 /** Las simulaciones ya hechas, por su clave: una fila de las curvas puede ser también una de las tablas. */
 const hechas = new Map<string, ResumenDeSimulacion>();
 
-function simularArena(nivel: number, enemigos: readonly IdEntidad[], politica: Politica, opciones: Opciones, conSalida = false): ResumenDeSimulacion {
-	const clave = `${ nivel } ${ enemigos.join('+') } ${ politica } ${ conSalida }`;
+function simularArena(nivel: number, enemigos: readonly IdEntidad[], politica: Politica, opciones: Opciones, sala: Pick<Curva, 'conSalida' | 'conPaso'> = { conSalida: false }): ResumenDeSimulacion {
+	const clave = `${ nivel } ${ enemigos.join('+') } ${ politica } ${ sala.conSalida } ${ !!sala.conPaso }`;
 	const hecha = hechas.get(clave);
 	if (hecha) return hecha;
 	const resumen = simular(
-		() => crearArena({ jugador: nivel, politica, enemigos, salidas: conSalida ? [{ x: -1, y: 7 }] : [] }),
+		() => crearArena({ jugador: nivel, politica, enemigos, salidas: sala.conSalida ? [{ x: -1, y: 7 }] : [], ...(sala.conPaso ? { tabique: TABIQUE } : {}) }),
 		opciones.peleas,
 		`${ opciones.semilla } ${ clave }`
 	);
@@ -68,9 +68,9 @@ function simularArena(nivel: number, enemigos: readonly IdEntidad[], politica: P
 	return resumen;
 }
 
-/** La marca de una fila que es una curva: `⚠` si queda afuera (sin tolerancia: el reporte tiene muchas peleas). */
-function marcaDeCurva(curva: Curva, politica: Politica, resumen: ResumenDeSimulacion): string {
-	return evaluar(curva.criterios[politica], resumen).cumple ? '' : '⚠';
+/** La marca de una fila a la que se le pide algo: `⚠` si queda afuera de los mismos límites que en los tests (con su tolerancia). */
+function marcaDe(criterios: Curva['criterios'] | null, politica: Politica, resumen: ResumenDeSimulacion): string {
+	return !criterios || evaluar(criterios[politica], resumen, TOLERANCIA_DE_LAS_CURVAS).cumple ? '' : '⚠';
 }
 
 function seccionDelNivel(nivel: number, opciones: Opciones): string[] {
@@ -85,8 +85,7 @@ function seccionDelNivel(nivel: number, opciones: Opciones): string[] {
 		lineas.push(ENCABEZADO, SEPARADOR);
 		enemigos.forEach((id) => POLITICAS.forEach((politica) => {
 			const resumen = simularArena(nivel, [id], politica, opciones);
-			const marca = id === enemigoTipico(nivel) ? marcaDeCurva(UN_ENEMIGO_TIPICO, politica, resumen) : '';
-			lineas.push(fila(id, politica, resumen, marca));
+			lineas.push(fila(id, politica, resumen, marcaDe(criteriosDeLaCriatura(id, nivel), politica, resumen)));
 		}));
 		lineas.push('');
 	}
@@ -97,8 +96,8 @@ function seccionDelNivel(nivel: number, opciones: Opciones): string[] {
 	} else {
 		lineas.push(ENCABEZADO, SEPARADOR);
 		([[2, DOS_A_LA_VEZ], [3, TRES_A_LA_VEZ]] as const).forEach(([cuantos, curva]) => POLITICAS.forEach((politica) => {
-			const resumen = simularArena(nivel, Array.from({ length: cuantos }, () => tipico), politica, opciones);
-			const marca = tipico === enemigoTipico(nivel) ? marcaDeCurva(curva, politica, resumen) : '';
+			const resumen = simularArena(nivel, Array.from({ length: cuantos }, () => tipico), politica, opciones, curva);
+			const marca = marcaDe(tipico === enemigoTipico(nivel) ? curva.criterios : null, politica, resumen);
 			lineas.push(fila(`${ cuantos } × ${ tipico }`, politica, resumen, marca));
 		}));
 		lineas.push('');
@@ -112,14 +111,15 @@ function seccionDelNivel(nivel: number, opciones: Opciones): string[] {
 function tablaDeCurvas(nivel: number, opciones: Opciones): string[] {
 	const lineas = ['### Target curves', '', '| Curve | Bot | Wants | Got | |', '|---|---|---|---|---|'];
 	CURVAS.forEach((curva) => POLITICAS.forEach((politica) => {
+		if (!curva.criterios[politica].length) return;
 		const quiere = curva.criterios[politica].map(describirCriterio).join(', ');
 		const enemigos = curva.enemigos(nivel);
 		if (!peleaDeLaCurva(curva, nivel, politica) || !enemigos) {
 			lineas.push(`| ${ curva.nombre } | ${ politica } | ${ quiere } | missing ${ curva.falta } | |`);
 			return;
 		}
-		const resumen = simularArena(nivel, enemigos, politica, opciones, curva.conSalida);
-		const evaluacion: Evaluacion = evaluar(curva.criterios[politica], resumen);
+		const resumen = simularArena(nivel, enemigos, politica, opciones, curva);
+		const evaluacion: Evaluacion = evaluar(curva.criterios[politica], resumen, TOLERANCIA_DE_LAS_CURVAS);
 		const obtenido = evaluacion.detalles.map((detalle) => detalle.replace(/ \(wants .*\)$/, '')).join(', ');
 		lineas.push(`| ${ curva.nombre } (${ enemigos.join(', ') }) | ${ politica } | ${ quiere } | ${ obtenido } | ${ evaluacion.cumple ? '✓' : '⚠' } |`);
 	}));
@@ -133,7 +133,7 @@ function tablaDeEscenarios(nivel: number, opciones: Opciones): string[] {
 	ESCENARIOS.forEach((id) => POLITICAS.forEach((politica) => {
 		const resumen = simular(() => escenario(id, nivel, { politica }), peleas, `${ opciones.semilla } escenario ${ id } ${ nivel } ${ politica }`);
 		const curva = CURVAS_DE_ESCENARIOS.find((una) => una.escenario === id && una.nivel === nivel);
-		lineas.push(fila(NOMBRES_DE_ESCENARIOS[id], politica, resumen, curva && !evaluar(curva.criterios[politica], resumen).cumple ? '⚠' : ''));
+		lineas.push(fila(NOMBRES_DE_ESCENARIOS[id], politica, resumen, marcaDe(curva?.criterios ?? null, politica, resumen)));
 	}));
 	lineas.push('');
 	return lineas;
@@ -146,7 +146,7 @@ test('el reporte de balance', () => {
 		'',
 		`${ opciones.peleas } fights per row, seed \`${ opciones.semilla }\`${ opciones.enemigo ? `, only ${ opciones.enemigo }` : '' }. `
 			+ 'Each fight is played by a bot with the profile of the level (`tests/balance/perfiles.json`). '
-			+ '⚠ marks what is outside the target curves (`tests/balance/curvas.ts`).',
+			+ `⚠ marks what is outside the target curves (\`tests/balance/curvas.ts\`) by more than ${ Math.round(TOLERANCIA_DE_LAS_CURVAS * 100) } points.`,
 		'',
 	];
 	opciones.niveles.forEach((nivel) => lineas.push(...seccionDelNivel(nivel, opciones)));

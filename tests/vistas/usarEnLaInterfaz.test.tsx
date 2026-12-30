@@ -239,7 +239,7 @@ describe('la descripción de los items (USOI-4)', () => {
 	test('la cota de malla | dónde se lleva, la armadura y el estorbo', () => {
 		const descripcion = describirItem(EntidadFactory.crearItem('chain_mail' as IdEntidad));
 
-		expect(descripcion).toEqual(expect.arrayContaining(['Worn on the torso.', 'Armor +2.', 'Bulk 4: -4 dodge, -8 stealth, -8 spellcasting, and everything that tires you costs 20 % more stamina.']));
+		expect(descripcion).toEqual(expect.arrayContaining(['Worn on the torso.', 'Armor +2.', 'Bulk 3: -3 dodge, -6 stealth, -6 spellcasting, and everything that tires you costs 9 % more stamina.']));
 	});
 
 	test('el pan | el efecto, con su duración y su descripción', () => {
@@ -253,8 +253,8 @@ describe('la descripción de los items (USOI-4)', () => {
 	});
 
 	test('las armas | de una o de dos manos, con su daño y sus modificadores', () => {
-		expect(describirItem(EntidadFactory.crearItem('short_sword'))).toContain('One-handed weapon: damage 3–7.');
-		expect(describirItem(EntidadFactory.crearItem('spear'))).toContain('Two-handed weapon: damage 4–9.');
+		expect(describirItem(EntidadFactory.crearItem('short_sword'))).toContain('One-handed weapon: damage 4–8.');
+		expect(describirItem(EntidadFactory.crearItem('spear'))).toContain('Two-handed weapon: damage 4–8.');
 		expect(describirItem(EntidadFactory.crearItem('axe'))).toContain('Accuracy -1.');
 	});
 

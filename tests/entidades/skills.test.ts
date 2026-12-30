@@ -63,13 +63,13 @@ beforeEach(() => {
 
 describe('nivel y experiencia (SKM-1)', () => {
 
-	test('la experiencia de cada nivel | 10 × n × (n + 1)', () => {
-		expect([0, 1, 2, 5, 10].map(experienciaParaNivel)).toEqual([0, 20, 60, 300, 1100]);
+	test('la experiencia de cada nivel | 16 × n² × (n + 1)', () => {
+		expect([0, 1, 2, 5, 10].map(experienciaParaNivel)).toEqual([0, 32, 192, 2400, 17600]);
 		expect(NIVEL_MAXIMO_DE_SKILL).toBe(10);
 	});
 
 	test.each([
-		[0, 0], [19, 0], [20, 1], [59, 1], [60, 2], [1100, 10], [5000, 10],
+		[0, 0], [31, 0], [32, 1], [191, 1], [192, 2], [17600, 10], [50000, 10],
 	])('con %d de experiencia | nivel %d', (experiencia, nivel) => {
 		jugador.skills = { short_blades: experiencia };
 
@@ -82,16 +82,16 @@ describe('nivel y experiencia (SKM-1)', () => {
 		expect(Skills.experiencia(jugador, 'axes')).toBe(0);
 	});
 
-	test('progreso con 40 | nivel 1, de 20 a 60, a mitad de camino', () => {
-		jugador.skills = { short_blades: 40 };
+	test('progreso con 112 | nivel 1, de 32 a 192, a mitad de camino', () => {
+		jugador.skills = { short_blades: 112 };
 
-		expect(Skills.progreso(jugador, 'short_blades')).toEqual({ nivel: 1, experiencia: 40, desde: 20, hasta: 60, fraccion: 0.5 });
+		expect(Skills.progreso(jugador, 'short_blades')).toEqual({ nivel: 1, experiencia: 112, desde: 32, hasta: 192, fraccion: 0.5 });
 	});
 
 	test('progreso en el máximo | sin próximo nivel', () => {
-		jugador.skills = { short_blades: 1100 };
+		jugador.skills = { short_blades: 17600 };
 
-		expect(Skills.progreso(jugador, 'short_blades')).toEqual({ nivel: 10, experiencia: 1100, desde: 1100, hasta: null, fraccion: 1 });
+		expect(Skills.progreso(jugador, 'short_blades')).toEqual({ nivel: 10, experiencia: 17600, desde: 17600, hasta: null, fraccion: 1 });
 	});
 
 });
@@ -134,41 +134,41 @@ describe('practicar (SKM-3)', () => {
 		expect(Skills.experiencia(jugador, 'short_blades')).toBeCloseTo(0.1);
 	});
 
-	test('20 prácticas desde 0 | sube a 1 una sola vez, en la vigésima', () => {
+	test('32 prácticas desde 0 | sube a 1 una sola vez, en la última', () => {
 		const subidas = escucharSubidas();
 
-		const resultados = Array.from({ length: 20 }, () => Skills.practicar(jugador, 'short_blades'));
+		const resultados = Array.from({ length: 32 }, () => Skills.practicar(jugador, 'short_blades'));
 
-		expect(resultados.slice(0, 19).every((resultado) => resultado === null)).toBe(true);
-		expect(resultados[19]).toBe(1);
+		expect(resultados.slice(0, 31).every((resultado) => resultado === null)).toBe(true);
+		expect(resultados[31]).toBe(1);
 		expect(subidas).toHaveLength(1);
 		expect(subidas[0].actor).toBe(jugador);
 		expect(subidas[0].skill.id).toBe('short_blades');
 		expect(subidas[0].nivel).toBe(1);
 	});
 
-	test('60 puntos de golpe | sube a 2 con un solo aviso', () => {
+	test('192 puntos de golpe | sube a 2 con un solo aviso', () => {
 		const subidas = escucharSubidas();
 
-		expect(Skills.practicar(jugador, 'short_blades', 60)).toBe(2);
+		expect(Skills.practicar(jugador, 'short_blades', 192)).toBe(2);
 		expect(subidas.map(({ nivel }) => nivel)).toEqual([2]);
 	});
 
 	test('en el nivel máximo | no cambia nada', () => {
-		jugador.skills = { short_blades: 1100 };
+		jugador.skills = { short_blades: 17600 };
 		const subidas = escucharSubidas();
 
 		expect(Skills.practicar(jugador, 'short_blades', 50)).toBeNull();
-		expect(Skills.experiencia(jugador, 'short_blades')).toBe(1100);
+		expect(Skills.experiencia(jugador, 'short_blades')).toBe(17600);
 		expect(subidas).toHaveLength(0);
 	});
 
 	test('no pasa de la experiencia del máximo', () => {
-		jugador.skills = { short_blades: 1090 };
+		jugador.skills = { short_blades: 17590 };
 
 		Skills.practicar(jugador, 'short_blades', 50);
 
-		expect(Skills.experiencia(jugador, 'short_blades')).toBe(1100);
+		expect(Skills.experiencia(jugador, 'short_blades')).toBe(17600);
 	});
 
 	test('una skill que no existe | error', () => {
@@ -365,12 +365,12 @@ describe('el contenido (SKC-2, SKC-3)', () => {
 		expect(EntidadFactory.crearItem('wooden_shield').armaduraComp.skill).toBe('shields');
 	});
 
-	test('la espada larga | daño 3–8, 3 kg, a una mano', () => {
+	test('la espada larga | daño 3–9, 2,5 kg, a una mano', () => {
 		const espada = EntidadFactory.crearItem('long_sword' as IdEntidad);
 
-		expect(espada.armaComp.daño).toEqual({ min: 3, max: 8 });
+		expect(espada.armaComp.daño).toEqual({ min: 3, max: 9 });
 		expect(espada.armaComp.dosManos).toBeUndefined();
-		expect(espada.peso).toBe(3);
+		expect(espada.peso).toBe(2.5);
 	});
 
 });

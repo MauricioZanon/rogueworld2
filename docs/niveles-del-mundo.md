@@ -45,7 +45,7 @@ Cada tipo de `locaciones.json` dice su `faccion` y su tabla de `botin`, que le l
 
 ## Fauna
 
-Cada especie de la `fauna` de un bioma puede tener `niveles` y `distanciaMinima` (en chunks del inicio): `grupoDelChunk` elige entre las que aceptan el nivel del chunk; si no hay ninguna, el chunk no tiene grupo. Los biomas del subsuelo tienen además `encuentros` (ver El subsuelo profundo). El lobo aparece desde los 3 chunks; el oso, desde el nivel 2; las bestias de los niveles altos están en Criaturas.
+Cada especie de la `fauna` de un bioma puede tener `niveles` y `distanciaMinima` (en chunks del inicio): `grupoDelChunk` elige entre las que aceptan el nivel del chunk; si no hay ninguna, el chunk no tiene grupo. Los biomas del subsuelo tienen además `encuentros` (ver El subsuelo profundo). El lobo aparece desde los 3 chunks; el oso, desde el nivel 3; las bestias de los niveles altos están en Criaturas.
 
 ## Interfaz
 

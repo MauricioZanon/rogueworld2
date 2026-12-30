@@ -58,6 +58,9 @@ describe('dos goblins y una venda (HBB-2, HBB-3)', () => {
 
 	test('el prudente | con poca vida y sangrando, usa la venda', () => {
 		const arena = arenaConDosGoblins('prudente');
+		// Sin las hierbas, que curan más.
+		const { inventarioComp } = arena.jugador;
+		inventarioComp.items = inventarioComp.items.filter((item) => item.idDefinicion !== 'healing_herb');
 
 		turnoDelJugador();
 
@@ -67,11 +70,11 @@ describe('dos goblins y una venda (HBB-2, HBB-3)', () => {
 
 });
 
-describe('un oso con el perfil de nivel 1 (HBB-3)', () => {
+describe('un oso de las cavernas con el perfil de nivel 1 (HBB-3)', () => {
 
 	function distanciaAlOsoDespuesDeUnTurno(politica: 'temerario' | 'prudente'): { antes: number, despues: number } {
 		RNG.setSemilla('oso');
-		const arena = crearArena({ politica, posicionDelJugador: { x: 4, y: 7 }, enemigos: [{ id: 'bear', x: 13, y: 7 }] });
+		const arena = crearArena({ politica, posicionDelJugador: { x: 4, y: 7 }, enemigos: [{ id: 'cave_bear', x: 13, y: 7 }], salidas: [{ x: -1, y: 7 }] });
 		const [oso] = arena.enemigos;
 		const antes = distanciaEntre(arena.jugador.posicion, oso.posicion);
 		// Solo el jugador: el oso queda donde está.
@@ -79,7 +82,7 @@ describe('un oso con el perfil de nivel 1 (HBB-3)', () => {
 		return { antes, despues: distanciaEntre(arena.jugador.posicion, oso.posicion) };
 	}
 
-	test('el prudente | se aleja', () => {
+	test('el prudente, con una salida | se aleja', () => {
 		const { antes, despues } = distanciaAlOsoDespuesDeUnTurno('prudente');
 
 		expect(despues).toBeGreaterThan(antes);
@@ -93,7 +96,7 @@ describe('un oso con el perfil de nivel 1 (HBB-3)', () => {
 
 	test('el temerario | lo ataca', () => {
 		RNG.setSemilla('oso');
-		const arena = crearArena({ politica: 'temerario', enemigos: ['bear'] });
+		const arena = crearArena({ politica: 'temerario', enemigos: ['cave_bear'] });
 		const atacados = anotarAtaquesDelJugador(arena);
 
 		pelear(arena);
@@ -127,8 +130,9 @@ describe('una puerta a 3 tiles y tres goblins (HBB-3)', () => {
 	test('el prudente | pelea desde la puerta: cada golpe que da, lo da en ella o al lado', () => {
 		const { arena, puerta } = arenaConPuerta();
 		const desde: number[] = [];
-		Eventos.suscribir('ataque', ({ atacante }) => {
-			if (atacante === arena.jugador) desde.push(distanciaEntre(atacante.posicion, arena.posicion(puerta.x, puerta.y)));
+		Eventos.suscribir('ataque', ({ atacante, objetivo, tipo }) => {
+			// Sin contar lo que arroja mientras se acercan ni a los que persigue porque huyen.
+			if (atacante === arena.jugador && tipo === 'cuerpoACuerpo' && objetivo.aiComp.estadoActual !== 'flee') desde.push(distanciaEntre(atacante.posicion, arena.posicion(puerta.x, puerta.y)));
 		});
 
 		pelear(arena);

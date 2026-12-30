@@ -50,7 +50,7 @@ Un actor con `jefe` (`{ nombre, botin: { tabla, cuantos } }`), ver `entidades/je
 
 | Jefe | Nombre | Dónde |
 |---|---|---|
-| `bandit_captain` | Rusk Halloway | los campamentos de bandidos desde el nivel 4 y el cuartel del fortín (`deserter_garrison`) |
+| `bandit_captain` | Rusk Halloway (pelea cuerpo a cuerpo, con espada y escudo) | los campamentos de bandidos desde el nivel 4 y el cuartel del fortín (`deserter_garrison`) |
 | `goblin_warchief` | Skarra Bonegrinder | el fondo de la fortaleza goblin (`warchiefs_guard`) |
 | `barrow_lord` | Othric Palehand | la cámara del túmulo real (`barrow_court`) |
 | `old_bog_troll` | Grandmother Mirebone | la guarida del trol (`troll_lair`) |
@@ -64,8 +64,8 @@ Un actor con `jefe` (`{ nombre, botin: { tabla, cuantos } }`), ver `entidades/je
 | `goblins` | `goblin_scout` (1 a 4), `hobgoblin` y `war_wolf` (3 a 8), `goblin_warchief` (5 a 8) |
 | `bandits` | `bandit_ambusher` (2 a 4), `bandit_veteran` (3 a 8), `deserter_knight` (5 a 8), `bandit_captain` (4 a 8) |
 | `undead` | `skeleton_warrior` y `ghoul` (3 a 8), `wraith` y `barrow_lord` (5 a 8) |
-| `predators`, en la superficie | `giant_boar` (3 a 5), `dire_wolf` (4 a 6), `night_stalker` (3 a 6), `cave_bear` (5 a 7), `wyvern` (7 y 8); en el pantano, `giant_leech` (1 a 3) y `bog_troll` (4 a 6) |
-| `predators`, en las cuevas | `cave_crawler` (2 a 5), `cave_bear` (5 a 7), `spider_queen` (5 a 8), `deep_lurker` |
+| `predators`, en la superficie | `giant_boar` (3 a 5), `dire_wolf` (4 a 6), `night_stalker` (3 a 6), `cave_bear` (6 a 8), `wyvern` (7 y 8); en el pantano, `giant_leech` (1 a 3) y `bog_troll` (4 a 6) |
+| `predators`, en las cuevas | `cave_crawler` (4 a 7), `cave_bear` (6 a 8), `spider_queen` (5 a 8), `deep_lurker` |
 | `troglodytes` | `troglodyte` (1 a 8), `troglodyte_shaman` (3 a 8) |
 | `constructs` | `rune_golem` |
 

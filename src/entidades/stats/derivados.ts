@@ -33,8 +33,8 @@ export const REGENERACION_DE_MANA_POR_WIS = 0.2;
 export const LANZAR_HECHIZOS_BASE = 70;
 export const LANZAR_HECHIZOS_POR_INT = 5;
 
-/** Cuánta stamina máxima da cada punto de `CON` y de `STR` (50 con 10 y 10). */
-export const STAMINA_POR_CON = 3;
+/** Cuánta stamina máxima da cada punto de `CON` y de `STR` (60 con 10 y 10). */
+export const STAMINA_POR_CON = 4;
 export const STAMINA_POR_STR = 2;
 /** La stamina que se recupera por segundo con `CON` 0, y cada cuántos puntos de `CON` se suma 1. */
 export const RECUPERACION_DE_STAMINA_BASE = 1;

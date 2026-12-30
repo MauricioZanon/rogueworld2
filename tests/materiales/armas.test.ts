@@ -44,12 +44,12 @@ beforeEach(() => {
 describe('las armas cuerpo a cuerpo (ARMA-1)', () => {
 
 	test.each([
-		['bronze_dagger', 'short_blades', 2, 5, false], ['steel_dagger', 'short_blades', 3, 8, false], ['silver_dagger', 'short_blades', 3, 7, false], ['mithril_dagger', 'short_blades', 4, 10, false],
-		['bronze_sword', 'long_blades', 3, 7, false], ['steel_longsword', 'long_blades', 4, 11, false], ['silver_sword', 'long_blades', 4, 10, false],
-		['mithril_sword', 'long_blades', 5, 13, false], ['adamantine_greatsword', 'long_blades', 8, 18, true],
-		['bronze_axe', 'axes', 3, 7, false], ['battle_axe', 'axes', 5, 14, true], ['adamantine_axe', 'axes', 6, 15, false],
-		['bronze_mace', 'blunt_weapons', 3, 6, false], ['iron_mace', 'blunt_weapons', 3, 8, false], ['war_hammer', 'blunt_weapons', 5, 13, true], ['adamantine_maul', 'blunt_weapons', 8, 17, true],
-		['bronze_spear', 'spears', 4, 9, true], ['iron_spear', 'spears', 5, 10, true], ['halberd', 'spears', 6, 14, true], ['mithril_spear', 'spears', 7, 16, true],
+		['bronze_dagger', 'short_blades', 3, 6, false], ['steel_dagger', 'short_blades', 5, 10, false], ['silver_dagger', 'short_blades', 4, 9, false], ['mithril_dagger', 'short_blades', 6, 13, false],
+		['bronze_sword', 'long_blades', 3, 6, false], ['steel_longsword', 'long_blades', 4, 11, false], ['silver_sword', 'long_blades', 4, 10, false],
+		['mithril_sword', 'long_blades', 5, 14, false], ['adamantine_greatsword', 'long_blades', 6, 14, true],
+		['bronze_axe', 'axes', 3, 7, false], ['battle_axe', 'axes', 4, 12, true], ['adamantine_axe', 'axes', 5, 14, false],
+		['bronze_mace', 'blunt_weapons', 3, 6, false], ['iron_mace', 'blunt_weapons', 4, 8, false], ['war_hammer', 'blunt_weapons', 5, 10, true], ['adamantine_maul', 'blunt_weapons', 6, 13, true],
+		['bronze_spear', 'spears', 3, 7, true], ['iron_spear', 'spears', 4, 9, true], ['halberd', 'spears', 5, 11, true], ['mithril_spear', 'spears', 6, 14, true],
 	] as [string, string, number, number, boolean][])('%s | %s, de %i a %i', (id, skill, min, max, dosManos) => {
 		const { armaComp, durabilidad } = definicion(id);
 

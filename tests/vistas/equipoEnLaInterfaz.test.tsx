@@ -209,7 +209,7 @@ describe('la ventana de equipo (EQI-1, EQI-2)', () => {
 
 		fireEvent.click(ranura(/Main hand/));
 		resaltarConFlechas(screen.getByRole('option', { name: /axe/ }));
-		expect(ventanaEquipo()).toHaveTextContent('Damage 3–8 (now 3–7)');
+		expect(ventanaEquipo()).toHaveTextContent('Damage 4–9 (now 4–8)');
 		expect(ventanaEquipo()).toHaveTextContent('Accuracy 9 (now 10)');
 		fireEvent.click(screen.getByRole('option', { name: /axe/ }));
 
@@ -242,9 +242,9 @@ describe('la comparación con lo equipado (EQI-4)', () => {
 		resaltarConFlechas(screen.getByRole('option', { name: /chain mail/ }));
 
 		expect(ventanaEquipo()).toHaveTextContent('Armor: Torso 2 (now 0), Arms 2 (now 0)');
-		expect(ventanaEquipo()).toHaveTextContent('Dodge 6 (now 10)');
+		expect(ventanaEquipo()).toHaveTextContent('Dodge 7 (now 10)');
 		// ESB-4 de `specs/archivo/49-stamina-encumbrance-y-velocidad.md`.
-		expect(ventanaEquipo()).toHaveTextContent('Bulk 4 (now 0)');
+		expect(ventanaEquipo()).toHaveTextContent('Bulk 3 (now 0)');
 		expect(ventanaEquipo()).not.toHaveTextContent(/Accuracy/);
 	});
 
@@ -254,7 +254,7 @@ describe('la comparación con lo equipado (EQI-4)', () => {
 		teclear('e');
 		fireEvent.click(ranura(/Main hand/));
 
-		expect(ventanaEquipo()).toHaveTextContent('Damage 3–7 (now 1–4)');
+		expect(ventanaEquipo()).toHaveTextContent('Damage 4–8 (now 1–4)');
 	});
 
 });
@@ -312,7 +312,7 @@ describe('el ataque y la armadura (EQI-6)', () => {
 
 		act(() => teclear('e'));
 
-		expect(within(ventanaEquipo()).getByText('Attack 3–7 (short sword)')).toBeInTheDocument();
+		expect(within(ventanaEquipo()).getByText('Attack 4–8 (short sword)')).toBeInTheDocument();
 		expect(within(ventanaEquipo()).getByText('Armor: Head 0, Torso 1, Arms 1, Legs 0')).toHaveAttribute('title', expect.stringContaining('(Armor 0: natural 0)'));
 	});
 

@@ -59,7 +59,7 @@ Lo que los trata trata **una** parte: `Acciones.usar(actor, item, objetivo, { pa
 
 ## Dolor
 
-`actor.dolor`, de 0 a 100. Cada punto de daño de un golpe suma 2 (3 en la cabeza) y baja 1 por minuto, pero nunca por debajo de la suma de los `dolor` de sus efectos (la fractura, 30; la infección, 15; la férula, 10). Los efectos con `calmante` no lo bajan: se restan de lo que siente (`dolorQueSiente`), y de eso sale el nivel.
+`actor.dolor`, de 0 a 100. Cada punto de daño de un golpe suma 1 (1,5 en la cabeza) y baja 1 por minuto, pero nunca por debajo de la suma de los `dolor` de sus efectos (la fractura, 30; la infección, 15; la férula, 10). Los efectos con `calmante` no lo bajan: se restan de lo que siente (`dolorQueSiente`), y de eso sale el nivel.
 
 | Nivel | Desde | Atributos (`STR`, `DEX`, `INT`, `CUN`, `percepcion`) | Impide |
 |---|---|---|---|

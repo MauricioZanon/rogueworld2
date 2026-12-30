@@ -27,7 +27,7 @@ Spec `specs/archivo/47-variantes-de-locaciones.md`. Una locación subterránea (
 - `bajar`: una escalera al segundo subsuelo, lo más al fondo que se llega (ver El subsuelo profundo).
 - `esparcir` (`feature`, `cantidad`, `en: 'agua'`, `items`): en pisos libres y alcanzables, o en agua poco profunda. Un fuego nunca tapa el único paso.
 
-**Contenido**: la cueva de goblins (`goblin_cave`, la de siempre: 20 goblins y 6 fogatas en el nivel 1), la inundada, la derrumbada, la guarida de bestias (lobos y un oso) y la profunda (`deep_cave`, desde el nivel 6: baja al subsuelo 2); el dungeon inundado, el derrumbado y el invadido por goblins (`factor` 0: sin no muertos); el cementerio cubierto de zarzas y el profanado (un nigromante en el osario); la mina inundada, la derrumbada y la embrujada.
+**Contenido**: la cueva de goblins (`goblin_cave`, la de siempre: un grupo de goblins, 6 en el nivel 1, y 6 fogatas), la inundada, la derrumbada, la guarida de bestias (lobos y un oso) y la profunda (`deep_cave`, desde el nivel 6: baja al subsuelo 2); el dungeon inundado, el derrumbado y el invadido por goblins (`factor` 0: sin no muertos); el cementerio cubierto de zarzas y el profanado (un nigromante en el osario); la mina inundada, la derrumbada y la embrujada.
 
 **Qué sabe el jugador**: la variante se descubre al entrar o por un rumor; hasta entonces, una cueva inundada es una `Cave` (ver Mapa del mundo).
 

@@ -9,6 +9,7 @@ import EntidadFactory from '../../src/entidades/EntidadFactory';
 import { ponerEquipo } from '../../src/entidades/equipo';
 import { agregarAlInventario } from '../../src/entidades/inventario';
 import Item from '../../src/entidades/Item';
+import { experienciaParaNivel } from '../../src/entidades/skills/niveles';
 import { Skills } from '../../src/entidades/skills/Skills';
 import { Stats } from '../../src/entidades/stats/stats';
 import { Tipo } from '../../src/entidades/Tipos';
@@ -258,7 +259,7 @@ describe('arrojar (DIS-3, DIS-5, DIS-7)', () => {
 
 	test('la puntería del ataque arrojado | tiene la bonificación de arrojar y no la del arma en la mano', () => {
 		ponerle(jugador, 'rusty_dagger');
-		jugador.skills = { throwing: 60 + 120, short_blades: 60 };
+		jugador.skills = { throwing: experienciaParaNivel(3), short_blades: experienciaParaNivel(2) };
 
 		const fuentes = Stats.explicar(vistaDelAtaque(jugador, 'arrojar'), 'punteria').partes
 			.flatMap((parte) => ('fuente' in parte ? [`${ parte.fuente } ${ parte.valor }`] : []));

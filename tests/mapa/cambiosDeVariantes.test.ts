@@ -350,10 +350,10 @@ describe('los enemigos de la fábrica (VARE-4)', () => {
 		expect(contar(0)).toBe(0);
 	});
 
-	test('el cementerio | con 0,5, la mitad de los zombis y 2 de los 3 esqueletos del osario; con 0, ninguno', () => {
+	test('el cementerio | con 0,5, la mitad de los zombis (2 de 3) y 2 de los 3 esqueletos del osario; con 0, ninguno', () => {
 		mundo('factor');
 		construir('cementerio', 1, 0.5);
-		expect(actores('zombie')).toHaveLength(3);
+		expect(actores('zombie')).toHaveLength(2);
 		expect(actores('skeleton').length).toBeGreaterThanOrEqual(2);
 
 		mundo('factor');
@@ -409,9 +409,10 @@ const HUELLAS_DE_ANTES = {
 		'ee2ba90245122b40', '03f7a685baf915ce', 'b19742d0b5dd099c', 'f45188aaeeb63547', '4c5af064f10ce3b7',
 		'8a0121c2813814a6', '2edbb83642cd84fe', 'faa50cd6875c8b1d', '11ad41e081407019', 'bc333339a9b86a12',
 	],
+	// Grabadas de nuevo al achicar sus grupos (`GRUPOS_DEL_CEMENTERIO`, BES-1 de `specs/archivo/64-balance-del-combate.md`).
 	graveyard: [
-		'3b9bb98361afe381', 'c346886c9700ce07', 'f7a18d7d1170462f', '138be751dbbaa034', '19b3ea8e4867fc85',
-		'091e22c3a99bfab1', '389c60f7b4112a91', '3770788f59618c6f', '58f01285174d986d', '5a8371bcf4ea8ce7',
+		'cdd058c5e7c4f025', 'f025d82ccb2976e7', 'b6a26ca431aa046d', '23bc98359751431f', 'bc8c1ab2aec037b6',
+		'7b33fe1ae407df33', 'dc56ada480a2342d', 'e1bdb0baa9b45387', '07269823fbdee518', 'a957099d10210cc3',
 	],
 	cueva: [
 		'02d9373c46f2aa01', '5d5f2f3e34da6a36', '2634d317b961e2ed', '763dfe82287502d6', 'ef1bd5871dbcbada',
@@ -532,13 +533,13 @@ describe('lo que tiene cada una (VARN-1)', () => {
 		return { estructura, ids };
 	}
 
-	test('goblin_cave | 20 goblins en el nivel 1; en el 3, 30 con hobgoblins y lobos de guerra, con 6 fogatas y 4 barriles', () => {
+	test('goblin_cave | 6 goblins en el nivel 1; en el 3, 12 con hobgoblins y lobos de guerra, con 6 fogatas y 4 barriles', () => {
 		const { ids, estructura } = cuenta('goblin_cave', 1);
-		expect(ids).toMatchObject({ goblin: 12, goblin_scout: 2, goblin_archer: 4, goblin_shaman: 2, campfire: 6, barrel: 4 });
+		expect(ids).toMatchObject({ goblin: 3, goblin_scout: 1, goblin_archer: 1, goblin_shaman: 1, campfire: 6, barrel: 4 });
 		const barriles = estructura.pisos.filter(({ feature }) => feature?.id === 'barrel').map(({ items }) => items.map(({ id }) => id).join('+')).sort();
 		expect(barriles).toEqual(['arrow', 'arrow', 'bread+berry', 'bread+berry']);
 
-		expect(cuenta('goblin_cave', 3).ids).toMatchObject({ goblin: 12, goblin_scout: 2, goblin_archer: 6, goblin_shaman: 2, hobgoblin: 4, war_wolf: 4 });
+		expect(cuenta('goblin_cave', 3).ids).toMatchObject({ goblin: 4, goblin_scout: 1, goblin_archer: 2, goblin_shaman: 1, hobgoblin: 2, war_wolf: 2 });
 	});
 
 	test('beast_den | 3 lobos y un oso en el fondo; ni goblins ni los animales de la cueva normal', () => {

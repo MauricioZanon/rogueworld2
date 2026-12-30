@@ -229,8 +229,8 @@ describe('recolectar (REC-4 a REC-7)', () => {
 		expect(troncos).toBeLessThanOrEqual(3);
 		expect(ramas).toBeGreaterThanOrEqual(2);
 		expect(ramas).toBeLessThanOrEqual(4);
-		// 600 s de tiempo en los datos: 10 puntos.
-		expect(Skills.experiencia(jugador, 'gathering')).toBe(10);
+		// 600 s de tiempo en los datos, a un punto cada 180.
+		expect(Skills.experiencia(jugador, 'gathering')).toBeCloseTo(600 / 180);
 		expect(recolecciones).toHaveLength(1);
 		expect(recolecciones[0]).toMatchObject({ actor: jugador, tile: arbol, recoleccion: { accion: 'Chop down the tree' } });
 	});
@@ -263,8 +263,8 @@ describe('recolectar (REC-4 a REC-7)', () => {
 		const bayas = cuantos('berry', jugador.inventarioComp.items);
 		expect(bayas).toBeGreaterThanOrEqual(3);
 		expect(bayas).toBeLessThanOrEqual(6);
-		// Al menos un punto de práctica, aunque dure menos de un minuto.
-		expect(Skills.experiencia(jugador, 'gathering')).toBe(1);
+		// 30 s: la parte de un punto que le toca.
+		expect(Skills.experiencia(jugador, 'gathering')).toBeCloseTo(30 / 180);
 	});
 
 	test('juntar las piedras sueltas | la feature desaparece', () => {
