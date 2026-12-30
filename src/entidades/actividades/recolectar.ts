@@ -27,7 +27,7 @@ function motivo(actor: Entidad, { origen, parte, recurso, cual }: OpcionesDeActi
 }
 
 /** Desde cuántos minutos recolectar es una actividad larga (se avanza en pasos grandes). */
-export const MINUTOS_PARA_SER_LARGA = 10;
+export const MINUTOS_PARA_SER_LARGA = 1;
 
 export const RECOLECTAR: DefinicionDeActividad = {
 	id: 'recolectar',

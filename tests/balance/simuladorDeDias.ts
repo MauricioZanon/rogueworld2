@@ -16,7 +16,7 @@ import { Tiempo } from '../../src/utils/tiempo/Tiempo';
 import SupervivienteAI, { fraccionDeVida, HAMBRE_POR_DIA, PoliticaDeSupervivencia } from './SupervivienteAI';
 
 /**
- * El simulador de días (BSV-1 a BSV-3 de `specs/65-balance-de-supervivencia.md`): una partida nueva que juega el bot superviviente
+ * El simulador de días (BSV-1 a BSV-3 de `specs/archivo/65-balance-de-supervivencia.md`): una partida nueva que juega el bot superviviente
  * (`SupervivienteAI`), con el juego de verdad (el `EventManager` y sus pasos grandes, el mundo, la fauna, el clima), y un registro de cómo le fue
  * cada día. Todo el azar sale de la semilla: la misma da el mismo registro.
  */
@@ -29,6 +29,8 @@ export type OpcionesDeDias = {
 	/** Cuántos días se juegan, si no se muere antes. */
 	dias: number,
 	politica?: PoliticaDeSupervivencia,
+	/** Si bebe del pozo de la aldea del inicio (por defecto, sí). El que no, bebe de los lagos, sin hervir. */
+	pozo?: boolean,
 	/** El personaje armado (`personajes.json`). Por defecto, el soldado. */
 	personaje?: string,
 	/** Por defecto, la de siempre: el 15 de la primavera, a mediodía. */
@@ -88,7 +90,7 @@ export function empezarPartida(semilla: string | number, personaje: string, inic
 /** Juega esos días y devuelve el registro: hasta el último día o hasta que se muere. */
 export function simularDias(opciones: OpcionesDeDias): RegistroDeDias {
 	const jugador = empezarPartida(opciones.semilla, opciones.personaje ?? 'soldier', opciones.inicio);
-	const bot = new SupervivienteAI(opciones.politica);
+	const bot = new SupervivienteAI(opciones.politica, { pozo: opciones.pozo ?? true });
 	const registro: RegistroDeDias = { dias: [], vivo: true };
 	let hoy = diaNuevo(1);
 	const primero = diaDeJuego();

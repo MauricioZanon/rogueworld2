@@ -38,10 +38,22 @@ export function traitsDe(entidad: Entidad): DatosTrait[] {
 }
 
 /** Los modificadores de sus traits (TRA-2), con su fuente y el nombre del trait, en el orden de `traitsDe`. */
-export function modificadoresDeTraits(entidad: Entidad): Modificador[] {
-	return traitsDe(entidad).flatMap((trait) => (trait.modificadores ?? []).map(({ stat, tipo, valor }) => ({
-		fuente: fuenteDelTrait(trait.id), nombre: trait.nombre, stat, tipo, valor,
-	})));
+export function modificadoresDeTraits(entidad: Entidad): readonly Modificador[] {
+	const traits = traitsDe(entidad);
+	return traits.length === 0 ? SIN_MODIFICADORES : traits.flatMap((trait) => modificadoresDelTrait(trait));
+}
+
+const SIN_MODIFICADORES: readonly Modificador[] = Object.freeze([]);
+/** Los de cada trait, por sus datos (que son otros al recargar): se leen con cada stat. */
+const porTrait = new WeakMap<DatosTrait, readonly Modificador[]>();
+
+function modificadoresDelTrait(trait: DatosTrait): readonly Modificador[] {
+	let suyos = porTrait.get(trait);
+	if (!suyos) {
+		suyos = (trait.modificadores ?? []).map(({ stat, tipo, valor }) => ({ fuente: fuenteDelTrait(trait.id), nombre: trait.nombre, stat, tipo, valor }));
+		porTrait.set(trait, suyos);
+	}
+	return suyos;
 }
 
 /** Lo que multiplican sus traits el ritmo al que crece la necesidad (TRA-3): 1 si ninguno dice nada. */

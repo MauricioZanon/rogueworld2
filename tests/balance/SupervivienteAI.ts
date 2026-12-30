@@ -38,7 +38,7 @@ import { Tiempo } from '../../src/utils/tiempo/Tiempo';
 import BotAI, { riesgo, VENTAJA_QUE_ALCANZA } from './BotAI';
 
 /**
- * El bot que vive solo (BSV-1 de `specs/65-balance-de-supervivencia.md`): el que juega los días del simulador (`simuladorDeDias.ts`). Decide con
+ * El bot que vive solo (BSV-1 de `specs/archivo/65-balance-de-supervivencia.md`): el que juega los días del simulador (`simuladorDeDias.ts`). Decide con
  * lo que sabría el jugador (lo que ve ahora y lo que recuerda haber visto) y solo hace cosas con `Acciones` y las actividades.
  *
  * Lo que hace, por orden: pelear o huir (el prudente de `BotAI`), curarse, calentarse, beber, comer, dormir de noche al lado de un fuego y,

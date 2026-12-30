@@ -8,6 +8,7 @@ import { avisarEncargosHechos } from '../../entidades/encargos/progreso';
 import { sufrirPeligro } from '../../entidades/peligros';
 import { avanzarLuces } from '../../entidades/luces';
 import Entidad from '../../entidades/Entidad';
+import { estaEnSuPuesto } from '../../entidades/AI-states/rutina';
 import { sonEnemigos } from '../../entidades/Facciones';
 import { Necesidades } from '../../entidades/necesidades/Necesidades';
 import { avanzarTemperatura } from '../../entidades/temperatura/temperatura';
@@ -69,10 +70,10 @@ export namespace EventManager {
 	/** Cuántos turnos da, como mucho, cada uno de los demás actores activos durante un paso grande (PLT-2). */
 	export const TURNOS_POR_PASO_GRANDE = 10;
 	/**
-	 * Lo mismo para un animal tranquilo que no es enemigo del jugador: deambula sin ir a ningún lado, y es quien más hay cerca en una espera larga
-	 * (BSV-3 de `specs/65-balance-de-supervivencia.md`).
+	 * Lo mismo para quien está tranquilo, no es enemigo del jugador y no va a ningún lado: un animal que deambula o un aldeano en su puesto. Son
+	 * los que más hay cerca en una espera larga (BSV-3 de `specs/archivo/65-balance-de-supervivencia.md`).
 	 */
-	export const TURNOS_DE_UN_ANIMAL_TRANQUILO = 1;
+	export const TURNOS_DE_UN_TRANQUILO = 1;
 	const MS_POR_HORA = 3_600_000;
 
 	/**
@@ -296,8 +297,8 @@ export namespace EventManager {
 	}
 
 	function turnosEnElPasoGrande(entidad: Entidad): number {
-		const tranquilo = entidad.aiComp.estadoActual === 'idle' && entidad.flags.has('ANIMAL') && !sonEnemigos(entidad, cola.find(esJugador) ?? entidad);
-		return tranquilo ? TURNOS_DE_UN_ANIMAL_TRANQUILO : TURNOS_POR_PASO_GRANDE;
+		const tranquilo = entidad.aiComp.estadoActual === 'idle' && (entidad.flags.has('ANIMAL') || estaEnSuPuesto(entidad)) && !sonEnemigos(entidad, cola.find(esJugador) ?? entidad);
+		return tranquilo ? TURNOS_DE_UN_TRANQUILO : TURNOS_POR_PASO_GRANDE;
 	}
 
 	/**

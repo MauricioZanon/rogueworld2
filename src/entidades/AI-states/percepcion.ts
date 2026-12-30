@@ -1,12 +1,20 @@
 import { distanciaEntre } from '../../mapa/Posicion';
 import { EventManager } from '../../utils/event-manager/eventManager';
-import { puedeVer } from '../../utils/FOV/FOV';
+import { alcanceDeLaVista, puedeVer } from '../../utils/FOV/FOV';
 import Acciones from '../acciones/Acciones';
 import { Estado } from '../componentes/AIComp';
 import Entidad from '../Entidad';
 import { Facciones, sonEnemigos } from '../Facciones';
 import { avisar } from './aviso';
 import { UMBRAL_DE_SOSPECHA, loDescubrio, olvidarAlJugador } from '../sigilo';
+
+/**
+ * A más distancia que esta (en tiles, Chebyshev), `puedeVer` dice siempre que no. Se mira antes que lo demás: casi todos los actores de la cola
+ * están más lejos, y saber si dos son enemigos cuesta mucho más que una resta.
+ */
+function alcancePosible(entidad: Entidad): number {
+	return entidad.visionComp ? alcanceDeLaVista(entidad) + 0.5 : -1;
+}
 
 /**
  * El enemigo más cercano que la entidad ve (ver `puedeVer` y `sonEnemigos`), o `null`. Busca entre los actores de la
@@ -16,10 +24,12 @@ import { UMBRAL_DE_SOSPECHA, loDescubrio, olvidarAlJugador } from '../sigilo';
 export function enemigoALaVista(entidad: Entidad): Entidad | null {
 	let masCercano: Entidad | null = null;
 	let distanciaMinima = Infinity;
+	const alcance = alcancePosible(entidad);
 	for (const otro of EventManager.obtenerCola()) {
-		if (!otro.posicion || !sonEnemigos(entidad, otro) || !loDescubrio(entidad, otro)) continue;
+		if (!otro.posicion) continue;
 		const distancia = distanciaEntre(entidad.posicion, otro.posicion);
-		if (distancia < distanciaMinima && puedeVer(entidad, otro)) {
+		if (distancia > alcance || distancia >= distanciaMinima) continue;
+		if (sonEnemigos(entidad, otro) && loDescubrio(entidad, otro) && puedeVer(entidad, otro)) {
 			masCercano = otro;
 			distanciaMinima = distancia;
 		}
@@ -32,8 +42,9 @@ export function enemigoALaVista(entidad: Entidad): Entidad | null {
  * en el orden de la cola. Al jugador, solo si lo descubrió (SIGN-4).
  */
 export function enemigosALaVista(entidad: Entidad): Entidad[] {
+	const alcance = alcancePosible(entidad);
 	return EventManager.obtenerCola()
-		.filter((otro) => otro.posicion && sonEnemigos(entidad, otro) && loDescubrio(entidad, otro) && puedeVer(entidad, otro))
+		.filter((otro) => otro.posicion && distanciaEntre(entidad.posicion, otro.posicion) <= alcance && sonEnemigos(entidad, otro) && loDescubrio(entidad, otro) && puedeVer(entidad, otro))
 		.map((otro, orden) => ({ otro, orden, distancia: distanciaEntre(entidad.posicion, otro.posicion) }))
 		.sort((a, b) => (a.distancia - b.distancia) || (a.orden - b.orden))
 		.map(({ otro }) => otro);
@@ -46,8 +57,9 @@ export function enemigosALaVista(entidad: Entidad): Entidad[] {
  */
 export function amenazasALaVista(entidad: Entidad): Entidad[] {
 	const distanciaDeHuida = entidad.aiComp?.distanciaDeHuida ?? 0;
+	const alcance = alcancePosible(entidad);
 	return EventManager.obtenerCola()
-		.filter((otro) => otro !== entidad && otro.posicion && loDescubrio(entidad, otro))
+		.filter((otro) => otro !== entidad && otro.posicion && distanciaEntre(entidad.posicion, otro.posicion) <= alcance && loDescubrio(entidad, otro))
 		.map((otro, orden) => ({ otro, orden, distancia: distanciaEntre(entidad.posicion, otro.posicion) }))
 		.filter(({ otro, distancia }) => (
 			sonEnemigos(entidad, otro)
