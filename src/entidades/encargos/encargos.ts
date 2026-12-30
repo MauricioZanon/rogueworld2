@@ -27,7 +27,7 @@ export type { Encargo, EncargoActivo } from './tipos';
 /** Cuántos se pueden tener a la vez. */
 export const MAXIMO_DE_ENCARGOS = 3;
 /** Las monedas que se pagan por cada nivel del objetivo, por el factor del tipo de encargo. */
-export const MONEDAS_POR_NIVEL = 20;
+export const MONEDAS_POR_NIVEL = 23;
 
 /** La aldea en la que vive el NPC (por su cama; sin ella, por donde está), o `null`: los de una ermita no dan encargos. */
 export function aldeaDe(npc: Entidad): Locacion | null {

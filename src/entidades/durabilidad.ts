@@ -18,6 +18,9 @@ export const PERDIDA_DE_DAÑO: Readonly<Record<EstadoDeDesgaste, number>> = Obje
 /** Por cuánto multiplica una herramienta el tiempo de lo que se hace con ella. Una rota no sirve (`nivelComoHerramienta`). */
 export const LENTITUD_POR_DESGASTE: Readonly<Record<EstadoDeDesgaste, number>> = Object.freeze({ entero: 1, gastado: 1.25, muyGastado: 1.5, roto: 1 });
 
+/** Qué parte de su valor se paga por él (BEC-1 de `specs/archivo/65-balance-de-supervivencia.md`). Roto vale lo que se le puede sacar. */
+export const VALOR_POR_DESGASTE: Readonly<Record<EstadoDeDesgaste, number>> = Object.freeze({ entero: 1, gastado: 0.7, muyGastado: 0.4, roto: 0.1 });
+
 /** Lo que hace falta de un item: también sirve una definición, que está siempre entera. */
 type Gastable = Partial<Pick<Item, 'durabilidad' | 'durabilidadMaxima'>>;
 

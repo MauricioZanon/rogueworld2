@@ -617,13 +617,13 @@ describe('la curación lenta (CUR-1 a CUR-3)', () => {
 	test('tratada | se cura una vez y media más rápido mientras dura la venda, y el tiempo que falta lo cuenta', () => {
 		lastimar(jugador, 'left_leg', 0.6);
 		const sinVenda = tiempoParaCurarse(jugador, 'left_leg');
-		expect(sinVenda).toBeCloseTo(4 * DIA, -1);
+		expect(sinVenda).toBeCloseTo(4.8 * DIA, -1);
 		Efectos.aplicar(jugador, 'tended', { parte: 'left_leg' });
-		expect(tiempoParaCurarse(jugador, 'left_leg')).toBeCloseTo(3.5 * DIA, -1);
+		expect(tiempoParaCurarse(jugador, 'left_leg')).toBeCloseTo(4.3 * DIA, -1);
 
 		curarPartes(jugador, DIA, false);
 
-		expect(dañoEnParte(jugador, 'left_leg') / resistenciaDeParte(jugador, 'left_leg')).toBeCloseTo(0.375);
+		expect(dañoEnParte(jugador, 'left_leg') / resistenciaDeParte(jugador, 'left_leg')).toBeCloseTo(0.4125);
 	});
 
 	test('fracturada | no se cura hasta entablillarla', () => {

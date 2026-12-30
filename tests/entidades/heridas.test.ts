@@ -150,7 +150,7 @@ describe('el sangrado y la herida con el tiempo (HERC-4)', () => {
 		expect(ids(jugador)).toEqual([]);
 	});
 
-	test('una herida sin tratar 1 h | se vuelve una infección, con evoluciono y sin terminado; 12 h después, una septicemia', () => {
+	test('una herida sin tratar 1 h | se vuelve una infección, con evoluciono y sin terminado; 40 h después, una septicemia', () => {
 		const evoluciones: string[] = [];
 		const terminados: string[] = [];
 		Eventos.suscribir('efectoEvoluciono', ({ efecto, siguiente }) => evoluciones.push(`${ efecto.id }>${ siguiente.id }`));
@@ -162,7 +162,7 @@ describe('el sangrado y la herida con el tiempo (HERC-4)', () => {
 
 		expect(ids(jugador)).toEqual(['infected']);
 		expect(Stats.valor(jugador, 'CON')).toBe(constitucion - 2);
-		Efectos.avanzar(jugador, 12 * HORA);
+		Efectos.avanzar(jugador, 40 * HORA);
 		expect(ids(jugador)).toEqual(['septic']);
 		expect(Stats.valor(jugador, 'CON')).toBe(constitucion - 4);
 		expect(evoluciones).toEqual(['wounded>infected', 'infected>septic']);
@@ -185,7 +185,7 @@ describe('el sangrado y la herida con el tiempo (HERC-4)', () => {
 
 		Efectos.avanzar(goblin, 2 * HORA);
 
-		expect(Efectos.activos(goblin)).toEqual([expect.objectContaining({ id: 'infected', restante: 11 * HORA })]);
+		expect(Efectos.activos(goblin)).toEqual([expect.objectContaining({ id: 'infected', restante: 39 * HORA })]);
 	});
 
 	test('la septicemia | mata con el tiempo, con su causa', () => {
@@ -193,7 +193,7 @@ describe('el sangrado y la herida con el tiempo (HERC-4)', () => {
 		Eventos.suscribir('muerte', (datos) => muertes.push(datos));
 		Efectos.aplicar(goblin, 'septic');
 
-		Efectos.avanzar(goblin, 2 * HORA);
+		Efectos.avanzar(goblin, 10 * HORA);
 
 		expect(muertes).toEqual([expect.objectContaining({ objetivo: goblin, causa: 'septic' })]);
 	});

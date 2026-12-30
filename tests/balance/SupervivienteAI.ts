@@ -28,6 +28,7 @@ import { calorCercano, partesDeLaSensacion } from '../../src/entidades/temperatu
 import { esPeligroso, puedePisar } from '../../src/entidades/transitabilidad';
 import { Direcciones } from '../../src/mapa/Direcciones';
 import { estaTechado, tieneApoyo } from '../../src/mapa/habitaciones';
+import { LOCACIONES_DEL_INICIO } from '../../src/mapa/locaciones/locacionesDelInicio';
 import Mapa from '../../src/mapa/Mapa';
 import { distanciaEntre, obtenerGlobal, obtenerLocal, PosicionGlobal, PosicionLocal, sonIguales } from '../../src/mapa/Posicion';
 import type Tile from '../../src/mapa/Tile';
@@ -78,19 +79,28 @@ const RADIO_DE_LO_CONSTRUIDO = 14;
 const PASO_DE_EXPLORACION = 28;
 /** Cuánto pesa, al explorar, no alejarse de la base (o del inicio) frente a caminar poco. */
 const APEGO = 1.5;
-/** El peligro crece con la distancia al inicio (`docs/niveles-del-mundo.md`): más lejos que esto no explora, salvo que le falte el agua. */
-const DISTANCIA_SEGURA = 140;
+/** El peligro crece con la distancia al inicio (`docs/niveles-del-mundo.md`): más lejos que esto no explora, salvo que no tenga de dónde beber. */
+const DISTANCIA_SEGURA = 125;
 /** Más riesgo que este (`riesgo` de `BotAI`) y no caza al animal. */
-const RIESGO_PARA_CAZAR = 0.45;
+const RIESGO_PARA_CAZAR = 0.3;
 /** Con menos vida que esto no caza y, con menos que la otra, descansa. */
-const VIDA_PARA_CAZAR = 0.75;
-const VIDA_PARA_SEGUIR = 0.7;
+const VIDA_PARA_CAZAR = 0.85;
+const VIDA_PARA_SEGUIR = 0.85;
 /** Con esta sed o esta hambre no se queda descansando. */
 const SED_URGENTE = 720;
 const HAMBRE_URGENTE = 1440;
+/** Con esta hambre, busca comida aunque todavía no tenga base. */
+const HAMBRE_SIN_BASE = 720;
+/** Cuántas veces por día busca milenrama: si no puede juntarla (los brazos no le dan), no recorre el mundo. */
+const BUSQUEDAS_DE_MILENRAMA = 3;
+const DIAS_PARA_VOLVER = 3;
 const TURNOS_DE_CAZA = 60;
 /** Los kilos libres que quiere al salir a buscar comida. */
 const PESO_PARA_LA_COMIDA = 6;
+/** La aldea que está siempre cerca del inicio, y dónde acampa el que bebe de su pozo: entre ella y el claro. */
+const ALDEA = LOCACIONES_DEL_INICIO.find(({ tipo }) => tipo === 'village').centro;
+const DISTANCIA_A_LA_ALDEA = 28;
+const CAMPAMENTO = obtenerLocal({ ...obtenerGlobal(ALDEA), x: obtenerGlobal(ALDEA).x - DISTANCIA_A_LA_ALDEA });
 const MS_POR_MINUTO = 60_000;
 const MS_POR_HORA = 60 * MS_POR_MINUTO;
 
@@ -107,7 +117,7 @@ type Cosa = 'agua' | 'barro' | 'bayas' | 'cebollas' | 'milenrama' | 'piedras' | 
 type Conocido = { cosa: Cosa, posicion: PosicionLocal, x: number, y: number };
 
 /** Adónde va y qué hace al llegar (al lado, o en el lugar). */
-type Tarea = { destino: PosicionLocal, encima: boolean, alLlegar: (jugador: Entidad) => boolean | null, pasos: number };
+type Tarea = { destino: PosicionLocal, encima: boolean, alLlegar: (jugador: Entidad) => boolean | null, pasos: number, limite: number };
 
 /** Lo que decidió: `true` si consumió el turno, `false` si empezó una actividad, `null` si no había nada que hacer. */
 type Decision = boolean | null;
@@ -121,12 +131,14 @@ export default class SupervivienteAI {
 	/** Los minutos de hambre que quita lo que tenía la despensa la última vez que la vio. */
 	public guardado = 0;
 	public pasosDeHoy = 0;
+	private busquedasDeHoy = 0;
 
 	/** Dónde empezó: hasta tener una base, explora alrededor. */
 	private inicio?: PosicionLocal;
 	private readonly conocidos = new Map<string, Conocido>();
 	private readonly descartados = new Map<string, number>();
-	private readonly explorados = new Set<string>();
+	/** Los lugares que ya recorrió, con el día: a los `DIAS_PARA_VOLVER` puede haber algo nuevo. */
+	private readonly explorados = new Map<string, number>();
 	private peligros: { x: number, y: number, hasta: number, radio: number }[] = [];
 	private tarea?: Tarea;
 	private camino: PosicionGlobal[] = [];
@@ -135,9 +147,13 @@ export default class SupervivienteAI {
 	private presa?: { animal: Entidad, turnos: number };
 	private ultimaMirada?: { posicion: PosicionLocal, momento: number };
 	private dia = -1;
+	/** Si sabe dónde está el pozo de la aldea del inicio. */
+	private readonly conoceElPozo: boolean;
 
-	public constructor(politica: PoliticaDeSupervivencia = 'previsor') {
+	/** Con `pozo`, sabe lo que cualquiera que ya jugó una partida: que al este del inicio hay una aldea con un pozo. Sin él, bebe de los lagos. */
+	public constructor(politica: PoliticaDeSupervivencia = 'previsor', { pozo = true }: { pozo?: boolean } = {}) {
 		this.politica = politica;
+		this.conoceElPozo = pozo;
 	}
 
 	/** Su turno: hace algo (`true` si lo consumió) o empieza una actividad (`false`). Nunca se queda sin decidir: si no, espera. */
@@ -145,6 +161,7 @@ export default class SupervivienteAI {
 		if (diaDeJuego() !== this.dia) {
 			this.dia = diaDeJuego();
 			this.pasosDeHoy = 0;
+			this.busquedasDeHoy = 0;
 		}
 		this.inicio ??= { ...jugador.posicion };
 		this.mirar(jugador);
@@ -197,7 +214,7 @@ export default class SupervivienteAI {
 		if (construido && !habitado && (!this.base || distanciaEntre(jugador.posicion, this.base) > 50)) this.evitar(construido.x, construido.y, Infinity, RADIO_DE_LO_CONSTRUIDO);
 		if (habitado) this.olvidarPeligros(jugador);
 		const { x, y } = obtenerGlobal(jugador.posicion);
-		this.explorados.add(claveDeExploracion(x, y));
+		this.explorados.set(claveDeExploracion(x, y), this.dia);
 	}
 
 	private evitar(x: number, y: number, dias: number, radio = RADIO_DEL_PELIGRO): void {
@@ -264,7 +281,7 @@ export default class SupervivienteAI {
 			const hecha = this.hacer(jugador, 'bandage');
 			if (hecha !== null) return hecha;
 		}
-		if (tiene('wounded', 'infected', 'septic') && !this.tarea) return this.irPor(jugador, ['milenrama'], 120);
+		if (tiene('wounded', 'infected', 'septic') && !this.tarea && this.busquedasDeHoy++ < BUSQUEDAS_DE_MILENRAMA) return this.irPor(jugador, ['milenrama'], 120);
 		return null;
 	}
 
@@ -320,8 +337,7 @@ export default class SupervivienteAI {
 
 	/** Se pone en camino: al llegar (al lado, o `encima`) hace lo que dice la tarea. */
 	private ir(jugador: Entidad, destino: PosicionLocal, alLlegar: Tarea['alLlegar'], encima = false): Decision {
-		if (process.env.TAR) { const g = obtenerGlobal(destino); const q = obtenerGlobal(jugador.posicion); process.stdout.write(`  T d${ this.dia } ${ horaDelDia().toFixed(1) } de ${ q.x },${ q.y } a ${ g.x },${ g.y } ${ new Error().stack.split('\n').slice(2, 5).map((l) => l.trim().split(' ')[1].split('.').pop()).join('<') } p${ this.pasosDeHoy }\n`); }
-		this.tarea = { destino: { ...destino }, encima, alLlegar, pasos: 0 };
+		this.tarea = { destino: { ...destino }, encima, alLlegar, pasos: 0, limite: 20 + (distanciaEntre(jugador.posicion, destino) * 4) };
 		return this.seguirConLaTarea(jugador);
 	}
 
@@ -334,7 +350,7 @@ export default class SupervivienteAI {
 			return tarea.alLlegar(jugador);
 		}
 		// Lo urgente primero: el frío y la sed no esperan a que termine de juntar bayas.
-		if (tarea.pasos++ > 20 + (distancia * 6)) {
+		if (tarea.pasos++ > tarea.limite) {
 			this.descartar(tarea.destino);
 			this.tarea = undefined;
 			return null;
@@ -359,9 +375,11 @@ export default class SupervivienteAI {
 
 	private descartar(posicion: PosicionLocal): void {
 		const { x, y } = obtenerGlobal(posicion);
-		this.descartados.set(`${ x },${ y }`, this.dia + 2);
-		this.explorados.add(claveDeExploracion(x, y));
 		this.destinoDelCamino = undefined;
+		// Al pozo se vuelve: si no llegó, es que había alguien en el camino.
+		if (this.conoceElPozo && distanciaEntre(posicion, ALDEA) <= 1) return;
+		this.descartados.set(`${ x },${ y }`, this.dia + 2);
+		this.explorados.set(claveDeExploracion(x, y), this.dia);
 	}
 
 	// ---- Lo que conoce ----
@@ -382,6 +400,8 @@ export default class SupervivienteAI {
 	}
 
 	private esPeligroso(x: number, y: number): boolean {
+		// En la aldea hay guardias: si es de donde bebe, siempre puede volver.
+		if (this.conoceElPozo && distanciaEntre(obtenerLocal({ x, y, z: 0 }), ALDEA) <= DISTANCIA_A_LA_ALDEA) return false;
 		return this.peligros.some((peligro) => peligro.hasta >= this.dia && Math.max(Math.abs(peligro.x - x), Math.abs(peligro.y - y)) < peligro.radio);
 	}
 
@@ -406,13 +426,14 @@ export default class SupervivienteAI {
 		return this.empezar(jugador, 'recolectar', { origen: tile.posicion, parte, recurso: definicion.id, cual });
 	}
 
-	/** Camina a un lugar que no conoce: el más cercano a donde está y a su base. */
+	/** Camina a un lugar que no conoce: el más cercano a donde está y a su base. Si le falta el agua, primero al pozo de la aldea. */
 	private explorar(jugador: Entidad): Decision {
+		const faltaElAgua = !this.masCercano(jugador, ['agua']);
+		if (this.conoceElPozo && faltaElAgua && distanciaEntre(jugador.posicion, ALDEA) > 10) return this.ir(jugador, ALDEA, () => null);
 		const { x, y } = obtenerGlobal(jugador.posicion);
 		const centro = obtenerGlobal(this.base ?? this.inicio);
 		const inicio = obtenerGlobal(this.inicio);
 		const seguro = (punto: { x: number, y: number }): boolean => Math.max(Math.abs(punto.x - inicio.x), Math.abs(punto.y - inicio.y)) <= DISTANCIA_SEGURA;
-		const faltaElAgua = !this.masCercano(jugador, ['agua']);
 		const [cx, cy] = [Math.round(x / PASO_DE_EXPLORACION), Math.round(y / PASO_DE_EXPLORACION)];
 		let mejor: { x: number, y: number } | null = null;
 		let menor = Infinity;
@@ -420,8 +441,8 @@ export default class SupervivienteAI {
 			for (let dx = -radio; dx <= radio; dx++) {
 				for (let dy = -radio; dy <= radio; dy++) {
 					const punto = { x: (cx + dx) * PASO_DE_EXPLORACION, y: (cy + dy) * PASO_DE_EXPLORACION };
-					if (this.explorados.has(claveDeExploracion(punto.x, punto.y)) || this.esPeligroso(punto.x, punto.y)) continue;
-					if (!faltaElAgua && !seguro(punto)) continue;
+					if ((this.explorados.get(claveDeExploracion(punto.x, punto.y)) ?? -Infinity) > this.dia - DIAS_PARA_VOLVER || this.esPeligroso(punto.x, punto.y)) continue;
+					if ((!faltaElAgua || this.conoceElPozo) && !seguro(punto)) continue;
 					const costo = Math.hypot(punto.x - x, punto.y - y) + (APEGO * Math.hypot(punto.x - centro.x, punto.y - centro.y));
 					if (costo >= menor) continue;
 					mejor = punto;
@@ -431,7 +452,7 @@ export default class SupervivienteAI {
 		}
 		if (!mejor) return null;
 		const destino = obtenerLocal({ ...mejor, z: 0 });
-		this.explorados.add(claveDeExploracion(mejor.x, mejor.y));
+		this.explorados.set(claveDeExploracion(mejor.x, mejor.y), this.dia);
 		return this.ir(jugador, destino, () => null);
 	}
 
@@ -479,8 +500,12 @@ export default class SupervivienteAI {
 	private prenderFuego(jugador: Entidad): Decision {
 		const hecho = this.hacer(jugador, 'campfire');
 		if (hecho !== null) return hecho;
-		const conRamas = cuantos(jugador, 'log') === 0;
-		return this.juntarPara(jugador, conRamas && !conQue(jugador, 'TALAR') ? { stone: 3, branch: 5 } : { stone: 3, log: 1 });
+		return this.juntarPara(jugador, this.materialesDelFuego(jugador));
+	}
+
+	private materialesDelFuego(jugador: Entidad): Record<string, number> {
+		const conRamas = cuantos(jugador, 'log') === 0 && (!conQue(jugador, 'TALAR') || cuantos(jugador, 'branch') >= 5);
+		return conRamas ? { stone: 3, branch: 5 } : { stone: 3, log: 1 };
 	}
 
 	private beber(jugador: Entidad): Decision {
@@ -618,7 +643,14 @@ export default class SupervivienteAI {
 		if (this.base) return null;
 		const agua = this.masCercano(jugador, ['agua']);
 		if (!agua) return this.pasosDeHoy < PASOS_POR_DIA * 5 ? this.explorar(jugador) : null;
-		if (distanciaEntre(jugador.posicion, agua.posicion) > 12) return this.ir(jugador, agua.posicion, () => null);
+		// Con hambre, primero comida: la base puede esperar.
+		if ((Necesidades.carencia(jugador, 'hunger') ?? 0) >= HAMBRE_SIN_BASE && this.pasosDeHoy < PASOS_POR_DIA) return null;
+		// Los materiales, antes de ir: así no va y viene.
+		const materiales = this.materialesDelFuego(jugador);
+		if (Object.entries(materiales).some(([id, cantidad]) => cuantos(jugador, id) < cantidad) && !this.masCercano(jugador, ['fuego'], 20)) return this.juntarPara(jugador, materiales);
+		// El pozo es de la aldea: acampa afuera, a unos pasos.
+		const campamento = distanciaEntre(agua.posicion, ALDEA) < DISTANCIA_A_LA_ALDEA ? CAMPAMENTO : agua.posicion;
+		if (distanciaEntre(jugador.posicion, campamento) > 12) return this.ir(jugador, campamento, () => null);
 		const fuego = this.masCercano(jugador, ['fuego'], 20);
 		if (!fuego) return this.prenderFuego(jugador);
 		this.base = { ...fuego.posicion };
@@ -641,10 +673,11 @@ export default class SupervivienteAI {
 			const guarda = this.guardar(jugador);
 			if (guarda !== null) return guarda;
 		}
+		const hambriento = (Necesidades.carencia(jugador, 'hunger') ?? 0) >= HAMBRE_SIN_BASE;
 		// Lo que cazó no se deja.
 		const cadaver = this.irPor(jugador, ['cadaver'], 25);
 		if (cadaver !== null) return cadaver;
-		if (lleva + this.guardado >= this.comidaQueQuiere() || this.pasosDeHoy >= PASOS_POR_DIA) return null;
+		if (lleva + this.guardado >= this.comidaQueQuiere() || this.pasosDeHoy >= PASOS_POR_DIA * (hambriento ? 2 : 1)) return null;
 		const aliviado = this.aliviarLaCarga(jugador);
 		if (aliviado) return true;
 		// Los animales a la vista primero: se van.
@@ -653,7 +686,7 @@ export default class SupervivienteAI {
 			this.presa = { animal: presa, turnos: 0 };
 			return this.cazar(jugador);
 		}
-		return this.irPor(jugador, DE_COMER, 60) ?? this.explorar(jugador);
+		return this.irPor(jugador, DE_COMER, hambriento ? 150 : 60) ?? this.explorar(jugador);
 	}
 
 	/** Si no le entra comida, deja los troncos y las piedras que lleva: hay más. */

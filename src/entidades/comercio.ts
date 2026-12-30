@@ -1,6 +1,7 @@
 import { distanciaEntre } from '../mapa/Posicion';
 import { duermeElNPC } from './AI-states/rutina';
 import { debeEntregar } from './encargos/paquete';
+import { VALOR_POR_DESGASTE, estadoDeDesgaste } from './durabilidad';
 import type Entidad from './Entidad';
 import { sonEnemigos } from './Facciones';
 import { agregarAlInventario, cantidadQuePuedeCargar, quitarDelInventario } from './inventario';
@@ -23,9 +24,13 @@ export function esMoneda(item: Item): boolean {
 	return item.id === ID_MONEDA;
 }
 
-/** Lo que vale una unidad del item (COMR-1): el `valor` de su definición, o 0 si no tiene o si está podrido. */
+/**
+ * Lo que vale una unidad del item (COMR-1): el `valor` de su definición, o 0 si no tiene o si está podrido. Uno que se gastó vale menos
+ * (`VALOR_POR_DESGASTE`), y al menos 1.
+ */
 export function valorDe(item: Item): number {
-	return item.podrido ? 0 : item.valor ?? 0;
+	if (item.podrido || !item.valor) return 0;
+	return Math.max(1, Math.round(item.valor * VALOR_POR_DESGASTE[estadoDeDesgaste(item)]));
 }
 
 /** Cuántas monedas lleva el actor en el inventario. */

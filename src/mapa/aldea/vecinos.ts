@@ -19,10 +19,15 @@ export type Casa = { x0: number, y0: number, x1: number, y1: number, puerta: [nu
 /** Un vecino: quién es, dónde trabaja y su cama (su hogar): sin ella (el que está siempre en su puesto), ninguna. */
 export type Vecino = { id: IdEntidad, cama?: [number, number], trabajo: [number, number] };
 
-/** Las monedas por nivel de quien comercia (ALD-3). */
+/** Las monedas por nivel de quien comercia (ALD-3): las que vuelve a tener cada semana (`reponer`). */
 const MONEDAS_POR_NIVEL: Partial<Record<IdEntidad, number>> = {
-	merchant: 40, blacksmith: 20, healer: 20, master_blacksmith: 40, librarian: 30, alchemist: 30, innkeeper: 10,
+	merchant: 30, blacksmith: 15, healer: 15, master_blacksmith: 40, librarian: 30, alchemist: 30, innkeeper: 10,
 };
+
+/** Las monedas por nivel que reponen en una semana, entre todos, esos vecinos: lo más que paga el lugar por lo que se le vende. */
+export function topeSemanalDe(vecinos: readonly Vecino[]): number {
+	return vecinos.reduce((total, { id }) => total + (MONEDAS_POR_NIVEL[id] ?? 0), 0);
+}
 
 /** Las razas de los aldeanos, con su chance (ALD-2): casi siempre humanos. */
 const RAZAS: [string, number][] = [['human', 0.7], ['dwarf', 0.1], ['elf', 0.1], ['half_elf', 0.1]];

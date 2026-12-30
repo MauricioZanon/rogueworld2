@@ -51,12 +51,12 @@ function delMercader(id: string): Item {
 
 describe('Precios (COMR-1)', () => {
 
-	test('una espada corta de valor 40 | se compra a 60 y se vende a 16', () => {
+	test('una espada corta de valor 110 | se compra a 165 y se vende a 22', () => {
 		const espada = EntidadFactory.crearItem('short_sword');
 
-		expect(valorDe(espada)).toBe(40);
-		expect(precioDeVenta(mercader, espada)).toBe(60);
-		expect(precioDeCompra(mercader, espada)).toBe(16);
+		expect(valorDe(espada)).toBe(110);
+		expect(precioDeVenta(mercader, espada)).toBe(165);
+		expect(precioDeCompra(mercader, espada)).toBe(22);
 	});
 
 	test('10 flechas de valor 1 | se compran a 20 y se venden a 10: el precio se redondea por unidad', () => {
@@ -159,8 +159,8 @@ describe('Comprar y vender (COMR-4)', () => {
 
 		expect(jugador.inventarioComp.items).not.toContain(espada);
 		expect(mercanciasDe(mercader)).toContain(espada);
-		expect(monedasDe(jugador)).toBe(16);
-		expect(monedasDe(mercader)).toBe(84);
+		expect(monedasDe(jugador)).toBe(22);
+		expect(monedasDe(mercader)).toBe(78);
 	});
 
 });
@@ -218,8 +218,8 @@ describe('Lo que no se puede (COMR-2, COMR-3)', () => {
 		const pago = precioDeCompra(mercader, cota);
 		Acciones.vender(jugador, mercader, darAlJugador('long_sword'));
 
-		expect(pago).toBe(48);
-		expect(monedasDe(mercader)).toBe(68);
+		expect(pago).toBe(69);
+		expect(monedasDe(mercader)).toBe(54);
 		Acciones.vender(jugador, mercader, darAlJugador('long_sword'));
 		expect(motivoParaNoVender(jugador, mercader, cota)).toBe('The merchant can\'t pay that much.');
 	});

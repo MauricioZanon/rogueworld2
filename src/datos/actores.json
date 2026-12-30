@@ -769,7 +769,7 @@
 		},
 		"comercio": {
 			"venta": 1.5,
-			"compra": 0.4,
+			"compra": 0.2,
 			"monturas": [
 				"horse",
 				"mule"
@@ -903,7 +903,7 @@
 		},
 		"comercio": {
 			"venta": 1.5,
-			"compra": 0.4
+			"compra": 0.2
 		},
 		"maestro": {
 			"recetas": [
@@ -1005,7 +1005,7 @@
 		},
 		"comercio": {
 			"venta": 1.5,
-			"compra": 0.4
+			"compra": 0.2
 		},
 		"maestro": {
 			"recetas": [
@@ -1098,7 +1098,7 @@
 		},
 		"comercio": {
 			"venta": 1.5,
-			"compra": 0.4
+			"compra": 0.2
 		},
 		"maestro": {
 			"skills": [
@@ -3077,7 +3077,7 @@
 		},
 		"comercio": {
 			"venta": 1.5,
-			"compra": 0.4
+			"compra": 0.2
 		},
 		"inventarioComp": {
 			"inicial": [
@@ -3138,7 +3138,7 @@
 		},
 		"comercio": {
 			"venta": 1.5,
-			"compra": 0.4
+			"compra": 0.2
 		},
 		"maestro": {
 			"recetas": [
@@ -3212,7 +3212,7 @@
 		},
 		"comercio": {
 			"venta": 1.5,
-			"compra": 0.4
+			"compra": 0.2
 		},
 		"posada": {
 			"precio": 5,
@@ -3288,7 +3288,7 @@
 		},
 		"comercio": {
 			"venta": 1.5,
-			"compra": 0.4
+			"compra": 0.2
 		},
 		"maestro": {
 			"skills": [

@@ -287,8 +287,8 @@ describe('el comercio (ALDI-3)', () => {
 		fireEvent.click(within(screen.getByRole('listbox', { name: 'You (sell)' })).getByRole('option', { name: /short sword/ }));
 
 		expect(mercader.inventarioComp.items).toContain(espada);
-		expect(monedasDe(jugador)).toBe(200 + 16);
-		expect(mensajes()[0]).toBe('You sell a short sword for 16 coins.');
+		expect(monedasDe(jugador)).toBe(200 + 22);
+		expect(mensajes()[0]).toBe('You sell a short sword for 22 coins.');
 	});
 
 	test('sin monedas | deshabilitado con el motivo', () => {
@@ -423,7 +423,7 @@ describe('las descripciones (ALDI-6)', () => {
 	});
 
 	test('un item con valor | dice cuánto vale; las monedas y lo que no vale, no', () => {
-		expect(describirItem(EntidadFactory.crearItem('short_sword'))).toContain('Value: 40 coins.');
+		expect(describirItem(EntidadFactory.crearItem('short_sword'))).toContain('Value: 110 coins.');
 		expect(describirItem(EntidadFactory.crearItem('arrow', 5))).toContain('Value: 1 coin each.');
 		expect(describirItem(EntidadFactory.crearItem('coin', 5)).some((linea) => linea.startsWith('Value'))).toBe(false);
 		expect(describirItem(EntidadFactory.crearItem('stone')).some((linea) => linea.startsWith('Value'))).toBe(false);

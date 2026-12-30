@@ -119,14 +119,14 @@ describe('botin (BTN-2)', () => {
 		expect(ids(4).has('frost_blade')).toBe(true);
 	});
 
-	test('cuántos y con qué cantidades | los pedidos, en su rango; las monedas, 5 por nivel', () => {
+	test('cuántos y con qué cantidades | los pedidos, en su rango; las monedas, más con el nivel', () => {
 		expect(botin('general', 3, 7)).toHaveLength(7);
 		Array.from({ length: 50 }, () => botin('ammunition', 1, 1)[0]).forEach(({ id, cantidad }) => {
 			expect(id).toBe('arrow');
-			expect(cantidad).toBeGreaterThanOrEqual(8);
-			expect(cantidad).toBeLessThanOrEqual(15);
+			expect(cantidad).toBeGreaterThanOrEqual(5);
+			expect(cantidad).toBeLessThanOrEqual(10);
 		});
-		expect([1, 5, 8, 9].map((nivel) => botin('coins', nivel, 1))).toEqual([5, 25, 40, 40].map((cantidad) => [{ id: 'coin', cantidad }]));
+		expect([1, 5, 8, 9].map((nivel) => botin('coins', nivel, 1))).toEqual([5, 20, 110, 110].map((cantidad) => [{ id: 'coin', cantidad }]));
 	});
 
 	test('una tabla que no existe | lanza un error', () => {

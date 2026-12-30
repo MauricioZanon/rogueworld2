@@ -93,15 +93,7 @@
 				"tabla": "weapons",
 				"peso": 3,
 				"niveles": {
-					"min": 2,
-					"max": 2
-				}
-			},
-			{
-				"tabla": "weapons",
-				"peso": 5,
-				"niveles": {
-					"min": 3
+					"min": 2
 				}
 			},
 			{
@@ -115,15 +107,7 @@
 				"tabla": "armor",
 				"peso": 3,
 				"niveles": {
-					"min": 2,
-					"max": 2
-				}
-			},
-			{
-				"tabla": "armor",
-				"peso": 5,
-				"niveles": {
-					"min": 3
+					"min": 2
 				}
 			},
 			{
@@ -190,8 +174,8 @@
 				"id": "bandage",
 				"peso": 1,
 				"cantidad": {
-					"min": 2,
-					"max": 3
+					"min": 1,
+					"max": 2
 				}
 			},
 			{
@@ -239,8 +223,8 @@
 				"id": "arrow",
 				"peso": 1,
 				"cantidad": {
-					"min": 8,
-					"max": 15
+					"min": 5,
+					"max": 10
 				}
 			},
 			{
@@ -1641,7 +1625,7 @@
 					"min": 2,
 					"max": 2
 				},
-				"cantidad": 10
+				"cantidad": 8
 			},
 			{
 				"id": "coin",
@@ -1650,7 +1634,7 @@
 					"min": 3,
 					"max": 3
 				},
-				"cantidad": 15
+				"cantidad": 9
 			},
 			{
 				"id": "coin",
@@ -1659,7 +1643,7 @@
 					"min": 4,
 					"max": 4
 				},
-				"cantidad": 20
+				"cantidad": 12
 			},
 			{
 				"id": "coin",
@@ -1668,7 +1652,7 @@
 					"min": 5,
 					"max": 5
 				},
-				"cantidad": 25
+				"cantidad": 20
 			},
 			{
 				"id": "coin",
@@ -1686,7 +1670,7 @@
 					"min": 7,
 					"max": 7
 				},
-				"cantidad": 35
+				"cantidad": 80
 			},
 			{
 				"id": "coin",
@@ -1695,7 +1679,7 @@
 					"min": 8,
 					"max": 8
 				},
-				"cantidad": 40
+				"cantidad": 110
 			}
 		]
 	},

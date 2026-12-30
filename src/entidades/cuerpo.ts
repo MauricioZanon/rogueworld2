@@ -18,8 +18,11 @@ export type { EstadoDeParte };
  * guarda). Lo que las partes le cambian a los stats lo suma `Stats` (ver `partes.ts`).
  */
 
-/** Cuánto de su resistencia se cura una parte por día de juego (CUR-1). */
-export const CURACION_DE_PARTES = 0.15;
+/**
+ * Cuánto de su resistencia se cura una parte por día de juego (CUR-1). Durmiendo 8 horas por noche, una malherida tarda de 4 a 6 días, y
+ * tratada, un tercio menos (BSH-2 de `specs/archivo/65-balance-de-supervivencia.md`).
+ */
+export const CURACION_DE_PARTES = 0.125;
 /** Por cuánto se multiplica durmiendo y con la parte tratada (el efecto `tended`). */
 export const MULTIPLICADOR_DURMIENDO = 2;
 export const MULTIPLICADOR_TRATADA = 1.5;
