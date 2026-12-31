@@ -53,7 +53,7 @@ Devuelve `{ dias, vivo, causa }`, con un registro por día: la vida más baja, e
 const { dias, vivo } = simularDias({ semilla: 'una', dias: 30, inicio: { estacion: 'otono', dia: 1 }, perfil: VETERANO_DEL_VERANO });
 ```
 
-**El bot** (`SupervivienteAI`) decide con lo que ve y lo que recuerda (`conocidos`), y solo hace cosas con `Acciones` y las actividades. Por orden: pelear o irse (con el prudente de `BotAI`), curarse, reponerse, calentarse o refrescarse, beber, comer, dormir de noche y trabajar: herramientas de piedra, una fogata cerca del agua, comida, un techo y ropa. El `previsor`, desde el 1 del otoño, llena hasta tres despensas de carne ahumada y cebollas (`DIAS_DE_RESERVA`, 30). Lo que hay que saber al leer sus números:
+**El bot** (`SupervivienteAI`) decide con lo que ve y lo que recuerda (`conocidos`), y solo hace cosas con `Acciones` y las actividades. Por orden: pelear o irse (con el prudente de `BotAI`), curarse, reponerse, calentarse o refrescarse, beber, comer, dormir de noche y trabajar: herramientas de piedra, una fogata cerca del agua, comida, un techo y ropa. El `previsor`, desde el 1 del otoño, llena hasta tres despensas de carne ahumada y cebollas (`DIAS_DE_RESERVA`, 33). Lo que hay que saber al leer sus números:
 
 - Conoce el pozo de la aldea del inicio (como quien ya jugó una partida) y acampa cerca, salvo con `pozo: false`.
 - No se aleja más de `DISTANCIA_SEGURA` (125 tiles) del inicio.

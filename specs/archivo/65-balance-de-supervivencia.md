@@ -68,6 +68,7 @@ Lo que cambió respecto de lo escrito arriba, al medirlo:
 
 - **El invierno**: no hizo falta tocar la temperatura ni lo que crece el frío. Lo que obliga a prepararse es la comida: en invierno queda una parte de los grupos de presas (`PRESAS_EN_INVIERNO`). Para que guardar entrara en un otoño se agregaron recetas de a tandas (`batch_of_smoked_meat` y las demás).
 - **Las partidas del invierno** empiezan con un soldado que ya vivió la primavera y el verano (`VETERANO_DEL_VERANO`): con el del primer día, la curva medía los combates.
+- **Lo que dio el invierno preparado**: 8 de 8 partidas llegan a la primavera. El bot junta para 33 días y no sale a buscar comida después de las 17: lejos de la base, al oscurecer, lo mataba un `night_stalker`.
 - **El `previsor`** guarda carne ahumada y también cebollas, que aguantan todo el otoño.
 - **El bot** no pone lazos (atrapan un conejo cada varios días: rinden menos que cazar) y conoce el pozo de la aldea del inicio; el que bebe del lago es una opción.
 - **Los lobos** de los biomas templados aparecen desde el nivel 2, y en manada desde el 3: en la primera semana mataban más que el hambre.

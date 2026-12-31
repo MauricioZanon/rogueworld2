@@ -56,8 +56,8 @@ export const POLITICAS_DE_SUPERVIVENCIA: readonly PoliticaDeSupervivencia[] = ['
 
 /** Lo que come en un día, en minutos de hambre: 16 horas despierto y 8 durmiendo. */
 export const HAMBRE_POR_DIA = 1200;
-/** Los días de comida que quiere guardar el previsor (la decisión de la spec). */
-export const DIAS_DE_RESERVA = 30;
+/** Los días de comida que quiere guardar el previsor: los 30 del invierno (la decisión de la spec) y un margen, porque deja de juntar un poco antes. */
+export const DIAS_DE_RESERVA = 33;
 /** Juntada la comida que quería, vuelve a juntar cuando le queda menos de esta parte. */
 const RESERVAS_QUE_ALCANZAN = 0.9;
 const MAXIMO_DE_DESPENSAS = 3;
@@ -80,6 +80,8 @@ const MILENRAMAS_DE_REPUESTO = 3;
 /** Lo que junta el previsor para el invierno, cuando no crecen ni la milenrama ni el pasto. */
 const MILENRAMAS_PARA_EL_INVIERNO = 6;
 const VENDAS_PARA_EL_INVIERNO = 8;
+/** En el otoño oscurece temprano y de noche cazan otros (`night_stalker`): desde esta hora no sale a buscar comida, salvo con hambre. */
+const HORA_DE_VOLVER = 17;
 /** El fuego más lejos que esto no le sirve: prende otro. */
 const DISTANCIA_AL_FUEGO = 60;
 /** La cama, donde el calor del fuego llega apenas: más cerca, con el sol del otoño, se acalora. */
@@ -848,6 +850,7 @@ export default class SupervivienteAI {
 		// Con las despensas llenas descansa, hasta que empiezan a bajar.
 		this.repone = tiene < this.comidaQueQuiere() * (this.repone ? 1 : RESERVAS_QUE_ALCANZAN);
 		if (!this.repone || this.pasosDeHoy >= pasos) return null;
+		if (this.guardaParaElInvierno() && !hambriento && horaDelDia() >= HORA_DE_VOLVER) return null;
 		if (this.aliviarLaCarga(jugador)) return true;
 		// Los animales a la vista primero: se van.
 		const presa = this.elegirPresa(jugador);
