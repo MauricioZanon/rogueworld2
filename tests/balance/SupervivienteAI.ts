@@ -338,6 +338,11 @@ export default class SupervivienteAI {
 			const item = itemParaCurar(jugador, jugador);
 			if (item && Acciones.usar(jugador, item)) return true;
 		}
+		// La milenrama congelada no se come: primero, al lado del fuego.
+		if (tiene('infected', 'septic') && jugador.inventarioComp.items.some(({ id, congelado }) => id === 'sprig_of_yarrow' && congelado)) {
+			const descongela = this.irAlFuego(jugador, () => this.esperar(jugador, MS_POR_HORA));
+			if (descongela !== null) return descongela;
+		}
 		if (tiene('fractured')) {
 			const hecha = this.hacer(jugador, 'splint') ?? this.juntarPara(jugador, { branch: 2, plant_fiber: 2 });
 			if (hecha !== null) return hecha;

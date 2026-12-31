@@ -72,7 +72,9 @@ Lo que cambió respecto de lo escrito arriba, al medirlo:
 - **El bot** no pone lazos (atrapan un conejo cada varios días: rinden menos que cazar) y conoce el pozo de la aldea del inicio; el que bebe del lago es una opción.
 - **Los lobos** de los biomas templados aparecen desde el nivel 2, y en manada desde el 3: en la primera semana mataban más que el hambre.
 - **Con hambre o sed** es haber llegado al primer umbral (`hungry`, `thirsty`).
-- **Las semillas en el CI**: 20 en la primera semana, 10 en el agua y en el invierno al día y 3 en el del previsor, que tarda varios minutos cada una. `SEMILLAS=20` las mide todas.
+- **Las semillas en el CI**: 10 en la primera semana, 5 en el agua y en el invierno al día y 3 en el del previsor. Un mes simulado tarda de 3 a 6 minutos, no los 2 de BSV-3, y con 20 de cada una el CI pasaría de dos horas. Con `SEMILLAS=20` se miden las 20.
+- **La septicemia** deja descansar, esperar y dormir (cada pulso interrumpe): sin esperar al lado del fuego, la milenrama congelada que la cura no se podía descongelar.
+- **El oso de las cavernas** perdió un punto de fuerza: la curva de dos a la vez del nivel 6 estaba en el 33 % (pide de 40 a 70) y pasaba por la tolerancia. Con él da 50 %.
 
 ### Por qué este orden
 

@@ -60,7 +60,7 @@ const { dias, vivo } = simularDias({ semilla: 'una', dias: 30, inicio: { estacio
 - Camina `PASOS_POR_DIA` como mucho, más si tiene hambre o está guardando: el resto del día descansa. Es lo que hace que un día cueste segundos de cálculo; un jugador hace más.
 - No pone lazos (rinden menos que cazar), no explora locaciones y no comercia.
 
-**Cuánto tarda**: un día de descanso, de 2 a 4 segundos; uno de caza, de 5 a 15. Un mes, menos de dos minutos en promedio.
+**Cuánto tarda**: un día de descanso, de 2 a 6 segundos; uno de caza, de 5 a 15. Un mes, de 3 a 6 minutos. Por eso las curvas corren pocas semillas en el CI (10 la semana, 5 el agua y el invierno al día, 3 el del previsor): al cambiar algo de la supervivencia, medir con más (`SEMILLAS`).
 
 ## El reporte (`npm run balance`)
 

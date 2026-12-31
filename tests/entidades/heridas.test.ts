@@ -231,6 +231,16 @@ describe('no se descansa sangrando (HERC-5)', () => {
 		expect(Actividades.motivoParaEmpezar(jugador, 'descansar')).toBeUndefined();
 	});
 
+	test('con septicemia, que quita vida de a poco | se puede descansar, esperar y dormir', () => {
+		Efectos.aplicar(jugador, 'septic');
+		jugador.statsComp.salud.actual = 10;
+		jugador.carencias.fatigue = 1000;
+
+		expect(Actividades.motivoParaEmpezar(jugador, 'descansar')).toBeUndefined();
+		expect(Actividades.motivoParaEmpezar(jugador, 'esperar', { objetivo: 'horas', duracion: 60 * MINUTO })).toBeUndefined();
+		expect(Actividades.motivoParaEmpezar(jugador, 'dormir')).toBeUndefined();
+	});
+
 	test('descansando, empieza a sangrar y se pausa | no se puede retomar hasta vendarse', () => {
 		jugador.statsComp.salud.actual = 10;
 		Actividades.empezar(jugador, 'descansar');
