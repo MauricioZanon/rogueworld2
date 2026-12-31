@@ -1,7 +1,7 @@
 import Actor from '../../../src/entidades/Actor';
 import { recetasConocidas } from '../../../src/entidades/crafteo/conocimiento';
 import { RegistroDeRecetas } from '../../../src/entidades/crafteo/RegistroDeRecetas';
-import { aprenderHechizosSinReglas, aprenderRecetasSinReglas, darItem, definicionesDeItems, quitarItem } from '../../../src/entidades/debug/items';
+import { aprenderHechizosSinReglas, aprenderRecetasSinReglas, darItem, darItemsDelClaro, definicionesDeItems, quitarItem } from '../../../src/entidades/debug/items';
 import { fuenteDelEquipo, itemEn, itemsEquipados, ponerEquipo } from '../../../src/entidades/equipo';
 import EntidadFactory from '../../../src/entidades/EntidadFactory';
 import { pesoCargado } from '../../../src/entidades/inventario';
@@ -112,6 +112,20 @@ describe('Guardar y cargar', () => {
 		expect(cantidadDe(cargado, 'arrow')).toBe(cantidadDe(jugador, 'arrow'));
 		expect(recetasConocidas(cargado)).toHaveLength(RegistroDeRecetas.todas().length);
 		expect(hechizosConocidos(cargado)).toHaveLength(RegistroDeHechizos.todos().length);
+	});
+
+});
+
+describe('Give the old starting items (BSI-2 de `specs/archivo/65-balance-de-supervivencia.md`)', () => {
+
+	test('da las piedras, las ramas, las herramientas, los pergaminos y la fibra que había en el claro', () => {
+		const antes = jugador.inventarioComp.items.reduce((total, { cantidad }) => total + cantidad, 0);
+
+		darItemsDelClaro(jugador);
+
+		const cantidades = ['stone', 'branch', 'axe', 'pickaxe', 'scroll_of_light', 'scroll_of_fire_dart', 'plant_fiber'].map((id) => cantidadDe(jugador, id));
+		expect(cantidades).toEqual([5, 2, 1, 1, 1, 1, 8]);
+		expect(jugador.inventarioComp.items.reduce((total, { cantidad }) => total + cantidad, 0)).toBe(antes + 19);
 	});
 
 });

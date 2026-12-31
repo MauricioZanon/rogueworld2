@@ -135,8 +135,8 @@ describe('items en un tile (ITEM-3)', () => {
 
 describe('inventario (ITEM-4)', () => {
 
-	test('el jugador empieza con pan, dos antorchas, un yesquero y vendas; un goblin, con monedas (y la daga puesta); un esqueleto, con un hueso; un zombi no tiene inventario', () => {
-		expect(EntidadFactory.crearEntidad('player').inventarioComp.items.map((item) => item.id)).toEqual(['bread', 'torch', 'torch', 'tinderbox', 'bandage']);
+	test('el jugador empieza con pan, un frasco de agua, dos antorchas, un yesquero y una venda; un goblin, con monedas (y la daga puesta); un esqueleto, con un hueso; un zombi no tiene inventario', () => {
+		expect(EntidadFactory.crearEntidad('player').inventarioComp.items.map((item) => item.id)).toEqual(['bread', 'flask_of_water', 'torch', 'torch', 'tinderbox', 'bandage']);
 		expect(EntidadFactory.crearEntidad('goblin').inventarioComp.items.map((item) => item.id)).toEqual(['coin']);
 		expect(EntidadFactory.crearEntidad('skeleton').inventarioComp.items.map((item) => item.id)).toEqual(['bone']);
 		expect(EntidadFactory.crearEntidad('zombie').inventarioComp).toBeUndefined();

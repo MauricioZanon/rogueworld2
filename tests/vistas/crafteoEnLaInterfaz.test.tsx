@@ -251,8 +251,9 @@ describe('la pantalla (CRI-2)', () => {
 		]);
 		fireEvent.click(screen.getByRole('tab', { name: 'Food' }));
 		expect(opcionesVisibles()).toEqual([
-			'Piece of roasted meat', 'Piece of roasted fish', 'Roasted turnip', 'Flask of water', 'Flour', 'Porridge', 'Bread', 'Onion soup', '3 bowls of stew', 'Piece of smoked meat',
-			'Piece of smoked fish', 'Piece of dried meat', 'Handful of dried berries', 'Piece of salted meat',
+			'Piece of roasted meat', 'Piece of roasted fish', 'Roasted turnip', 'Flask of water', 'Flour', 'Porridge', 'Bread', 'Onion soup', '3 bowls of stew', 'Piece of smoked meat', '8 pieces of smoked meat',
+			'Piece of smoked fish', '8 pieces of smoked fish', 'Piece of dried meat', '8 pieces of dried meat',
+			'Handful of dried berries', '5 handfuls of dried berries', 'Piece of salted meat',
 		]);
 		fireEvent.click(screen.getByRole('tab', { name: 'All' }));
 		expect(opcionesVisibles()).toHaveLength(RegistroDeRecetas.todas().length);

@@ -20,8 +20,17 @@ export function razaDe(entidad: Entidad): DatosRaza | undefined {
 }
 
 /** Los modificadores de su raza (RAZ-2), con su fuente y el nombre de la raza, en el orden de los datos. */
-export function modificadoresDeRaza(entidad: Entidad): Modificador[] {
+export function modificadoresDeRaza(entidad: Entidad): readonly Modificador[] {
 	const raza = razaDe(entidad);
-	if (!raza) return [];
-	return (raza.modificadores ?? []).map(({ stat, tipo, valor }) => ({ fuente: fuenteDeLaRaza(raza.id), nombre: raza.nombre, stat, tipo, valor }));
+	if (!raza) return SIN_MODIFICADORES;
+	let suyos = porRaza.get(raza);
+	if (!suyos) {
+		suyos = (raza.modificadores ?? []).map(({ stat, tipo, valor }) => ({ fuente: fuenteDeLaRaza(raza.id), nombre: raza.nombre, stat, tipo, valor }));
+		porRaza.set(raza, suyos);
+	}
+	return suyos;
 }
+
+const SIN_MODIFICADORES: readonly Modificador[] = Object.freeze([]);
+/** Los de cada raza, por sus datos (que son otros al recargar): se leen con cada stat. */
+const porRaza = new WeakMap<DatosRaza, readonly Modificador[]>();

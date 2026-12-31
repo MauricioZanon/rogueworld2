@@ -58,5 +58,10 @@ export function terrenoEfectivoEn(terreno: Entidad, posicion: PosicionLocal, tra
  * misma clave no lo vuelve a calcular.
  */
 export function claveDelInvierno(transcurrido = Tiempo.obtenerTranscurrido()): string {
-	return `${ diaDeJuego(transcurrido) }|${ version }`;
+	const dia = diaDeJuego(transcurrido);
+	// Se pide por cada tile que se mira: la misma clave no se arma de nuevo.
+	if (ultimaClave.dia !== dia || ultimaClave.version !== version) ultimaClave = { dia, version, clave: `${ dia }|${ version }` };
+	return ultimaClave.clave;
 }
+
+let ultimaClave = { dia: NaN, version: NaN, clave: '' };

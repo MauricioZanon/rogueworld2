@@ -14,6 +14,7 @@ export * from './tipos';
 /** Margen para los errores de redondeo al multiplicar decimales (12 × 1.15...). */
 const EPSILON = 1e-9;
 
+const SIN_FUENTES: readonly string[] = [];
 /** Los stats que se leen con un decimal. */
 const CON_DECIMAL: ReadonlySet<Stat> = new Set<Stat>(['recuperacionDeStamina']);
 
@@ -26,7 +27,7 @@ export const Stats = {
 
 	/** El valor efectivo: `(base + sumas) × multiplicadores`, redondeado hacia abajo (ver `redondear`) y nunca menor que el mínimo. */
 	valor(entidad: Entidad, stat: Stat): number {
-		return explicar(entidad, stat).valor;
+		return soloElValor(entidad, stat);
 	},
 
 	/** El valor y de dónde sale: la base y cada modificador, en el orden en que se agregaron. */
@@ -56,6 +57,31 @@ export const Stats = {
 
 };
 
+/**
+ * El `valor` de `explicar`, sin armar la explicación: la misma cuenta, en el mismo orden. Se lee decenas de veces por turno de cada actor, y con las
+ * partes y sus textos era un tercio de lo que tardaba un turno.
+ */
+function soloElValor(entidad: Entidad, stat: Stat): number {
+	const { valor: base, minimo } = baseDe(entidad, stat);
+	const escudoInutil = stat === 'esquiva' ? fuentesDelEscudoInutil(entidad, () => soloElValor(entidad, 'saludMaxima')) : SIN_FUENTES;
+	let suma = base;
+	let producto = 1;
+	const contar = (modificadores: readonly Modificador[], salvo: readonly string[]): void => {
+		for (const { stat: suStat, tipo, valor, fuente } of modificadores) {
+			if (suStat !== stat || salvo.includes(fuente)) continue;
+			if (tipo === 'suma') suma += valor;
+			else producto *= valor;
+		}
+	};
+	contar(modificadoresDeRaza(entidad), SIN_FUENTES);
+	contar(modificadoresDeTraits(entidad), SIN_FUENTES);
+	if (entidad.modificadores) contar(entidad.modificadores, escudoInutil);
+	contar(modificadoresDeSkills(entidad, stat), escudoInutil);
+	contar(modificadoresPorLoQueLleva(entidad, stat), SIN_FUENTES);
+	contar(modificadoresPorLoQueSufre(entidad, stat), SIN_FUENTES);
+	return Math.max(minimo, redondear(stat, suma * producto));
+}
+
 function explicar(entidad: Entidad, stat: Stat): ExplicacionDeStat {
 	const { valor: base, descripcion, minimo } = baseDe(entidad, stat);
 	const partes: ParteDeStat[] = [{ tipo: 'base', valor: base, descripcion }];
@@ -82,9 +108,9 @@ function explicar(entidad: Entidad, stat: Stat): ExplicacionDeStat {
  * (ESB-2) y el encumbrance, que solo cambia la `velocidad` (CRG-1). Lo que vende un mercader no lo lleva encima.
  */
 function modificadoresPorLoQueLleva(entidad: Entidad, stat: Stat): Modificador[] {
-	if (STATS_POR_ESTORBO[stat]) return modificadoresDelEstorbo(stat, explicar(entidad, 'estorbo').valor);
+	if (STATS_POR_ESTORBO[stat]) return modificadoresDelEstorbo(stat, soloElValor(entidad, 'estorbo'));
 	if (stat !== 'velocidad' || !entidad.inventarioComp || entidad.comercio) return [];
-	return modificadoresDeEncumbrance(nivelPorCarga(pesoCargado(entidad), explicar(entidad, 'pesoMaximo').valor));
+	return modificadoresDeEncumbrance(nivelPorCarga(pesoCargado(entidad), soloElValor(entidad, 'pesoMaximo')));
 }
 
 /**
@@ -92,13 +118,13 @@ function modificadoresPorLoQueLleva(entidad: Entidad, stat: Stat): Modificador[]
  * máxima, de la que sale la resistencia de las partes, no depende de ninguno de los dos.
  */
 function modificadoresPorLoQueSufre(entidad: Entidad, stat: Stat): Modificador[] {
-	return [...modificadoresDelCuerpo(entidad, stat, () => explicar(entidad, 'saludMaxima').valor), ...modificadoresDelDolor(entidad, stat)];
+	return [...modificadoresDelCuerpo(entidad, stat, () => soloElValor(entidad, 'saludMaxima')), ...modificadoresDelDolor(entidad, stat)];
 }
 
 /** Sin la esquiva del escudo si el actor no lo puede levantar (PCC-2): la del escudo y la de su skill. */
 function sinElEscudoInutil(entidad: Entidad, stat: Stat, modificadores: Modificador[]): Modificador[] {
 	if (stat !== 'esquiva') return modificadores;
-	const fuentes = fuentesDelEscudoInutil(entidad, () => explicar(entidad, 'saludMaxima').valor);
+	const fuentes = fuentesDelEscudoInutil(entidad, () => soloElValor(entidad, 'saludMaxima'));
 	return fuentes.length ? modificadores.filter(({ fuente }) => !fuentes.includes(fuente)) : modificadores;
 }
 
@@ -132,7 +158,8 @@ function baseDe(entidad: Entidad, stat: Stat): { valor: number, descripcion: str
 		return { valor, descripcion: `base ${ valor }`, minimo: 0 };
 	}
 	const derivado = DERIVADOS[stat];
-	return { ...derivado.base(entidad, (atributo) => Stats.valor(entidad, atributo)), minimo: derivado.minimo };
+	const { valor, descripcion } = derivado.base(entidad, (atributo) => Stats.valor(entidad, atributo));
+	return { valor, descripcion, minimo: derivado.minimo };
 }
 
 /** La salud actual no puede pasar de la máxima: si un modificador la bajó, la actual baja con ella. */

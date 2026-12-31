@@ -1,6 +1,6 @@
 import Actor from '../../entidades/Actor';
 import { esDeDia } from '../../entidades/AI-states/rutina';
-import { Casa, construirCasa, ponerVecino, Vecino } from '../aldea/vecinos';
+import { Casa, construirCasa, ponerVecino, topeSemanalDe, Vecino } from '../aldea/vecinos';
 import { TABLA_GENERAL } from '../locaciones/botin';
 import { ContextoDeFabrica } from '../locaciones/contexto';
 import { ItemDelPlano, Plano } from '../locaciones/plano';
@@ -46,6 +46,8 @@ const VECINOS: Vecino[] = [
 	{ id: 'villager', cama: [10, 17], trabajo: [3, -4] },
 	{ id: 'villager', cama: [18, 17], trabajo: [-2, -4] },
 ];
+/** Las monedas por nivel que gasta el pueblo, como mucho, en una semana (BEC-2 de `specs/archivo/65-balance-de-supervivencia.md`). */
+export const TOPE_SEMANAL_DEL_PUEBLO = topeSemanalDe(VECINOS);
 /** Las camas de la posada. */
 const CAMAS: [number, number][] = [[-18, -4], [-18, -2], [-18, 2], [-18, 4]];
 /** Los estantes de la biblioteca. */

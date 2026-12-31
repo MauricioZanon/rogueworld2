@@ -41,6 +41,12 @@ const MS_POR_DIA = 24 * 3_600_000;
 /** Cuántos más tiene un grupo de depredadores de un chunk que se puebla en invierno (AMS-1 de `specs/archivo/58-amenaza-creciente.md`). */
 export const EXTRA_DE_DEPREDADORES_EN_INVIERNO = 1;
 
+/**
+ * Qué parte de los grupos de presas queda en un chunk de la superficie que se puebla en invierno (BSN-1 de `specs/archivo/65-balance-de-supervivencia.md`):
+ * las demás se fueron a donde hay pasto. Es lo que hace que no alcance con cazar cada día.
+ */
+export const PRESAS_EN_INVIERNO = 0.4;
+
 /** A cuántos tiles del jugador (Chebyshev), como mínimo, aparece alguien bajo tierra: los chunks se pueblan justo cuando baja. */
 const DISTANCIA_AL_JUGADOR = 8;
 /** Los pisos que quedan al excavar las paredes naturales del primer subsuelo. */
@@ -60,7 +66,7 @@ function tirada({ cx, cy, cz }: ChunkPos, cual: Tirada): number {
  * El grupo de animales del chunk (FAUM-1, BIOF-1) si se puebla en esa fecha, o `null`: con la chance de su bioma, una de sus especies por su peso
  * (entre las que aceptan el nivel del mundo del chunk en esa fecha y están a su `distanciaMinima` del inicio o más: NVA-1 y NVA-2 de
  * `specs/archivo/57-niveles-del-mundo.md`), una cantidad en su rango y un centro. Si la fecha es de invierno, los
- * depredadores son `EXTRA_DE_DEPREDADORES_EN_INVIERNO` más (AMS-1 de `specs/archivo/58-amenaza-creciente.md`). El grupo de un chunk ya poblado
+ * depredadores son `EXTRA_DE_DEPREDADORES_EN_INVIERNO` más (AMS-1 de `specs/archivo/58-amenaza-creciente.md`) y de las presas quedan `PRESAS_EN_INVIERNO`. El grupo de un chunk ya poblado
  * es el de su `pobladoEn` (AME-2). El chunk del inicio (y los de abajo) y los de un bioma sin fauna no tienen. No consume el `RNG`.
  */
 export function grupoDelChunk(chunk: ChunkPos, fecha = Tiempo.obtenerTranscurrido()): GrupoDeFauna | null {
@@ -75,7 +81,10 @@ export function grupoDelChunk(chunk: ChunkPos, fecha = Tiempo.obtenerTranscurrid
 	const especie = porPeso(especies, tirada(chunk, Tirada.ESPECIE));
 	const id = especie.id as IdEntidad;
 	// Bajo tierra no hay invierno.
-	const extra = cz === 0 && estacionEn(fecha) === 'invierno' && Definiciones.obtener(id).faccion === 'predators' ? EXTRA_DE_DEPREDADORES_EN_INVIERNO : 0;
+	const enInvierno = cz === 0 && estacionEn(fecha) === 'invierno';
+	const esDepredador = Definiciones.obtener(id).faccion === 'predators';
+	if (enInvierno && !esDepredador && tirada(chunk, Tirada.GRUPO) >= fauna.chance * PRESAS_EN_INVIERNO) return null;
+	const extra = enInvierno && esDepredador ? EXTRA_DE_DEPREDADORES_EN_INVIERNO : 0;
 	return {
 		id,
 		cantidad: cantidadAlAzar(especie.cantidad, () => tirada(chunk, Tirada.CANTIDAD)) + extra,

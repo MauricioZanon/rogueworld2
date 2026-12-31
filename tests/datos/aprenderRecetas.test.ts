@@ -90,8 +90,8 @@ describe('el contenido (APC-1 a APC-3)', () => {
 		expect(Definiciones.obtener('player').recetasIniciales).toEqual([
 			'stone_knife', 'stone_axe', 'torch', 'campfire', 'piece_of_roasted_meat',
 			// Cocinar y conservar (spec `specs/archivo/55-agricultura-y-conservacion.md`).
-			'piece_of_roasted_fish', 'roasted_turnip', 'boil_water', 'flour', 'porridge', 'piece_of_smoked_meat', 'piece_of_smoked_fish',
-			'piece_of_dried_meat', 'handful_of_dried_berries', 'piece_of_salted_meat',
+			'piece_of_roasted_fish', 'roasted_turnip', 'boil_water', 'flour', 'porridge', 'piece_of_smoked_meat', 'batch_of_smoked_meat', 'piece_of_smoked_fish', 'batch_of_smoked_fish',
+			'piece_of_dried_meat', 'batch_of_dried_meat', 'handful_of_dried_berries', 'batch_of_dried_berries', 'piece_of_salted_meat',
 			'bandage', 'splint',
 			// Las de construcción y las básicas de herrería (CONC-6, CONC-7 de `specs/archivo/23-construccion-y-muebles.md`).
 			'stone_hammer', 'palisade', 'wooden_wall', 'closed_door',

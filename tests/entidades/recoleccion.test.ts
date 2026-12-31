@@ -364,6 +364,10 @@ describe('recolectar (REC-4 a REC-7)', () => {
 
 describe('interrumpir y retomar (REC-4)', () => {
 
+	// De a un segundo por paso: con los grandes, veinte pasos alcanzan para terminar de talar.
+	beforeEach(() => EventManager.usarPasosGrandes(false));
+	afterEach(() => EventManager.usarPasosGrandes(true));
+
 	test('ver un goblin | la pausa; retomarla sigue con el progreso', () => {
 		darle('axe');
 		const arbol = poner(11, 10, 'tree');

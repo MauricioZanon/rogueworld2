@@ -88,6 +88,18 @@ describe('La rutina (RUT-2)', () => {
 		expect(duermeElNPC(aldeano)).toBe(false);
 	});
 
+	test('muy lejos de su trabajo (persiguió a alguien), con una pared en el medio | vuelve', () => {
+		excavarArea(0, 0, 130, 40);
+		// Una pared con el paso a un costado del camino recto: buscarlo desde el principio pasa de `MAX_NODOS_PERSECUCION`.
+		levantarPared(100, 0, 14);
+		levantarPared(100, 16, 40);
+		const guardia = aldeanoEn('guard', 2, 8, [120, 8], [120, 8]);
+
+		turnos(guardia, 200);
+
+		expect(distanciaEntre(guardia.posicion, local(120, 8))).toBeLessThanOrEqual(RADIO_DE_TRABAJO);
+	});
+
 	test('una puerta cerrada en el camino | la abre y pasa', () => {
 		Tiempo.fijarTranscurrido(DE_NOCHE);
 		levantarPared(10, 0, 12);

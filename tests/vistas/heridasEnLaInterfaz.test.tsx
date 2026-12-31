@@ -202,8 +202,8 @@ describe('la comida podrida (HERI-5, HERI-6)', () => {
 
 describe('el contenido (HERI-7)', () => {
 
-	test('el jugador empieza con 3 vendas, y el chamán goblin lleva 2', () => {
-		expect(jugador.inventarioComp.items.find((item) => item.id === 'bandage').cantidad).toBe(3);
+	test('el jugador empieza con una venda, y el chamán goblin lleva 2', () => {
+		expect(jugador.inventarioComp.items.find((item) => item.id === 'bandage').cantidad).toBe(1);
 		expect(EntidadFactory.crearEntidad('goblin_shaman').inventarioComp.items.find((item) => item.id === 'bandage').cantidad).toBe(2);
 	});
 

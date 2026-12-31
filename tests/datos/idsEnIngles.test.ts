@@ -46,7 +46,8 @@ test('todo id | es el nombre visible en snake_case', () => {
 // Hervir el agua da el mismo frasco que se compra: el nombre de la receta dice qué se hace (AGU-2 de `specs/archivo/55-agricultura-y-conservacion.md`).
 // Techar da el piso techado, y se llama como lo que se construye (TCH-3 de `specs/archivo/56-refugio-y-base.md`).
 // Terminar la forja de la aldea saqueada da una forja (LPB-2 de `specs/archivo/62-locaciones-por-nivel.md`).
-const RECETAS_CON_NOMBRE_PROPIO = ['boil_water', 'roof', 'finish_forge'];
+// Las tandas del ahumadero y del secadero dan lo mismo que la de a uno (BSN-1 de `specs/archivo/65-balance-de-supervivencia.md`).
+const RECETAS_CON_NOMBRE_PROPIO = ['boil_water', 'batch_of_smoked_meat', 'batch_of_smoked_fish', 'batch_of_dried_meat', 'batch_of_dried_berries', 'roof', 'finish_forge'];
 
 test('el id de una receta | es el de lo que da, o su plural', () => {
 	const distintos = DATOS

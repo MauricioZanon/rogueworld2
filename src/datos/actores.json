@@ -125,13 +125,11 @@
 		"inventarioComp": {
 			"inicial": [
 				"bread",
+				"flask_of_water",
 				"torch",
 				"torch",
 				"tinderbox",
-				{
-					"id": "bandage",
-					"cantidad": 3
-				}
+				"bandage"
 			]
 		},
 		"necesidades": [
@@ -153,9 +151,13 @@
 			"flour",
 			"porridge",
 			"piece_of_smoked_meat",
+			"batch_of_smoked_meat",
 			"piece_of_smoked_fish",
+			"batch_of_smoked_fish",
 			"piece_of_dried_meat",
+			"batch_of_dried_meat",
 			"handful_of_dried_berries",
+			"batch_of_dried_berries",
 			"piece_of_salted_meat",
 			"bandage",
 			"splint",
@@ -771,7 +773,7 @@
 		},
 		"comercio": {
 			"venta": 1.5,
-			"compra": 0.4,
+			"compra": 0.2,
 			"monturas": [
 				"horse",
 				"mule"
@@ -905,7 +907,7 @@
 		},
 		"comercio": {
 			"venta": 1.5,
-			"compra": 0.4
+			"compra": 0.2
 		},
 		"maestro": {
 			"recetas": [
@@ -1007,7 +1009,7 @@
 		},
 		"comercio": {
 			"venta": 1.5,
-			"compra": 0.4
+			"compra": 0.2
 		},
 		"maestro": {
 			"recetas": [
@@ -1100,7 +1102,7 @@
 		},
 		"comercio": {
 			"venta": 1.5,
-			"compra": 0.4
+			"compra": 0.2
 		},
 		"maestro": {
 			"skills": [
@@ -2164,7 +2166,7 @@
 		},
 		"statsComp": {
 			"base": {
-				"STR": 18,
+				"STR": 17,
 				"DEX": 15,
 				"INT": 2,
 				"CUN": 6,
@@ -3079,7 +3081,7 @@
 		},
 		"comercio": {
 			"venta": 1.5,
-			"compra": 0.4
+			"compra": 0.2
 		},
 		"inventarioComp": {
 			"inicial": [
@@ -3140,7 +3142,7 @@
 		},
 		"comercio": {
 			"venta": 1.5,
-			"compra": 0.4
+			"compra": 0.2
 		},
 		"maestro": {
 			"recetas": [
@@ -3214,7 +3216,7 @@
 		},
 		"comercio": {
 			"venta": 1.5,
-			"compra": 0.4
+			"compra": 0.2
 		},
 		"posada": {
 			"precio": 5,
@@ -3290,7 +3292,7 @@
 		},
 		"comercio": {
 			"venta": 1.5,
-			"compra": 0.4
+			"compra": 0.2
 		},
 		"maestro": {
 			"skills": [

@@ -242,7 +242,7 @@
 		"nombre": "infected",
 		"descripcion": "Your wound is infected: -2 constitution. Left untreated, it will spread to your blood.",
 		"perjudicial": true,
-		"duracion": 43200,
+		"duracion": 144000,
 		"alVencer": "septic",
 		"modificadores": [
 			{
@@ -257,7 +257,7 @@
 	{
 		"id": "septic",
 		"nombre": "septic",
-		"descripcion": "The infection is in your blood: -4 constitution, and you lose 1 health every 2 minutes. You will die without treatment.",
+		"descripcion": "The infection is in your blood: -4 constitution, and you lose 1 health every 10 minutes. You will die without treatment.",
 		"perjudicial": true,
 		"modificadores": [
 			{
@@ -267,7 +267,7 @@
 			}
 		],
 		"periodico": {
-			"cada": 120,
+			"cada": 600,
 			"daño": 1
 		}
 	},

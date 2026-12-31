@@ -170,7 +170,7 @@ describe('dónde sale cada una', () => {
 
 describe('niveles 1 y 2 (punto 1)', () => {
 
-	test.each(SEMILLAS)('la cabaña, semilla %s | es un refugio con chimenea; el cofre tiene el cuchillo y las flechas; ronda una manada', (semilla) => {
+	test.each(SEMILLAS)('la cabaña, semilla %s | es un refugio con chimenea; el cofre tiene el cuchillo y las flechas; ronda un lobo, y en el nivel 4, una manada', (semilla) => {
 		mundo(semilla);
 		const cabana = new CabanaFactory(contexto(1));
 		cabana.construir();
@@ -180,9 +180,14 @@ describe('niveles 1 y 2 (punto 1)', () => {
 		expect(ids(cabana.cofre)).toEqual(expect.arrayContaining(['skinning_knife', 'arrow']));
 		expect(cabana.lazos.map(({ feature }) => feature.id)).toEqual(['snare', 'snare']);
 		expect(habitacionDe(tileRelativo(0, 0))).toMatchObject({ cerrada: true });
-		expect(cabana.lobos.length).toBeGreaterThanOrEqual(2);
+		expect(cabana.lobos).toHaveLength(1);
 		cabana.lobos.forEach((lobo) => expect(lobo.origen).toBeDefined());
 		expect(alcanzables(tileRelativo(0, 12), conPuertas).has(tileRelativo(0, 0))).toBe(true);
+
+		mundo(semilla);
+		const mayor = new CabanaFactory(contexto(4));
+		mayor.construir();
+		expect(mayor.lobos.length).toBeGreaterThanOrEqual(3);
 	});
 
 	test.each(SEMILLAS)('el molino, semilla %s | la muela, el trigo y, por la escalera, un sótano a oscuras con ratas y un cofre', (semilla) => {

@@ -159,11 +159,11 @@ describe('cuándo hay pasos grandes (PLT-1)', () => {
 		expect(EventManager.puedeDarPasoGrande(jugador)).toBe(false);
 	});
 
-	test('recolectar | larga solo si dura más de 10 minutos', () => {
-		jugador.actividad = { id: 'recolectar', transcurrido: 0, duracion: 10 * MINUTO };
+	test('recolectar | larga solo si dura más de un minuto', () => {
+		jugador.actividad = { id: 'recolectar', transcurrido: 0, duracion: MINUTO };
 		expect(Actividades.esLarga(jugador)).toBe(false);
 
-		jugador.actividad.duracion = 11 * MINUTO;
+		jugador.actividad.duracion = 2 * MINUTO;
 		expect(Actividades.esLarga(jugador)).toBe(true);
 	});
 
@@ -196,7 +196,7 @@ describe('un paso grande (PLT-2)', () => {
 		expect(pasado).toBeLessThan((3 * MINUTO) + 30_000);
 	});
 
-	test('un conejo que deambula | da como mucho TURNOS_POR_PASO_GRANDE turnos por paso, y se pone al día', () => {
+	test('un conejo que deambula | da TURNOS_DE_UN_TRANQUILO turnos por paso, y se pone al día', () => {
 		const conejo = EntidadFactory.crearEntidad('rabbit');
 		const turnos = conIA(conejo);
 		colocar(conejo, en(14));
@@ -208,8 +208,8 @@ describe('un paso grande (PLT-2)', () => {
 
 		for (let i = 0; i < 5; i++) EventManager.avanzar({ pasosDeActividad: UN_PASO_DURMIENDO });
 
-		expect(turnos() - antes).toBeLessThanOrEqual(5 * EventManager.TURNOS_POR_PASO_GRANDE);
-		expect(turnos() - antes).toBeGreaterThanOrEqual(4 * EventManager.TURNOS_POR_PASO_GRANDE);
+		expect(turnos() - antes).toBeLessThanOrEqual(5 * EventManager.TURNOS_DE_UN_TRANQUILO);
+		expect(turnos() - antes).toBeGreaterThanOrEqual(4 * EventManager.TURNOS_DE_UN_TRANQUILO);
 		expect(conejo.aiComp.proximoTurno).toBeGreaterThanOrEqual(EventManager.obtenerTurnoActual());
 		// Tuvo hambre por los 5 minutos, no por los 50 segundos que actuó.
 		if (conejo.carencias?.hunger !== undefined) expect(Necesidades.carencia(conejo, 'hunger')).toBeGreaterThan(4);

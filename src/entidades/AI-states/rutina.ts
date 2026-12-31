@@ -21,6 +21,15 @@ export function esDeDia(hora = horaDelDia()): boolean {
 	return hora >= HORA_DE_LEVANTARSE && hora < HORA_DE_ACOSTARSE;
 }
 
+/** Si el NPC con rutina ya está donde le toca a esta hora: en su cama de noche, cerca de su trabajo de día. */
+export function estaEnSuPuesto(actor: Entidad): boolean {
+	const { idle, estadoActual, hogar, trabajo } = actor.aiComp;
+	if (idle !== RUTINA || estadoActual !== 'idle') return false;
+	const deNoche = !esDeDia() && hogar;
+	const lugar = deNoche ? hogar : trabajo ?? hogar;
+	return !lugar || distanciaEntre(actor.posicion, lugar) <= (deNoche ? 0 : RADIO_DE_TRABAJO);
+}
+
 /**
  * Si el NPC duerme (RUT-3): su estado tranquilo es la rutina y está en él, es de noche, está en su hogar y nadie lo provocó.
  * Dormido no busca enemigos, no comercia ni enseña.

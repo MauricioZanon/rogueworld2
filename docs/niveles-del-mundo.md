@@ -14,7 +14,7 @@ El mundo se vuelve más peligroso con el tiempo, pero solo en lo que falta explo
 
 - **Lo generado queda con el nivel de su fecha**: una locación guarda el suyo al construirse, y un chunk, cuándo se pobló (`RegistroDeFauna.pobladoEn`, que no cambia y se guarda; en una partida de antes, sin el campo, 0). Todo lo que pregunte por un lugar que ya existe tiene que usar esa fecha, no la de ahora: `nivelDelMundo(chunk, pobladoEn)`, `grupoDelChunk(chunk, pobladoEn)`.
 - **Lo despejado queda despejado**: el tiempo no agrega enemigos en ningún lugar generado. Lo único que suma animales es la cría de un grupo con 2 o más vivos, hasta el tamaño que tuvo (ver Renovación del mundo).
-- **El invierno**: un grupo de la facción `predators` de un chunk que se puebla en invierno tiene `EXTRA_DE_DEPREDADORES_EN_INVIERNO` (1) más.
+- **El invierno**: un grupo de la facción `predators` de un chunk que se puebla en invierno tiene `EXTRA_DE_DEPREDADORES_EN_INVIERNO` (1) más. De los de presas queda una parte (`PRESAS_EN_INVIERNO`, 0,4): ver Fauna y caza.
 - **Fuera de alcance**: eventos que traen enemigos (van a tener su especificación), bandas errantes, ataques a la base y elegir la velocidad de la amenaza.
 
 Tests: `tests/amenaza/`.
@@ -45,7 +45,7 @@ Cada tipo de `locaciones.json` dice su `faccion` y su tabla de `botin`, que le l
 
 ## Fauna
 
-Cada especie de la `fauna` de un bioma puede tener `niveles` y `distanciaMinima` (en chunks del inicio): `grupoDelChunk` elige entre las que aceptan el nivel del chunk; si no hay ninguna, el chunk no tiene grupo. Los biomas del subsuelo tienen además `encuentros` (ver El subsuelo profundo). El lobo aparece desde los 3 chunks; el oso, desde el nivel 3; las bestias de los niveles altos están en Criaturas.
+Cada especie de la `fauna` de un bioma puede tener `niveles` y `distanciaMinima` (en chunks del inicio): `grupoDelChunk` elige entre las que aceptan el nivel del chunk; si no hay ninguna, el chunk no tiene grupo. Los biomas del subsuelo tienen además `encuentros` (ver El subsuelo profundo). El lobo aparece desde los 3 chunks y el nivel 2 (solo; en manada, desde el 3); el oso, desde el nivel 3; las bestias de los niveles altos están en Criaturas.
 
 ## Interfaz
 

@@ -212,12 +212,12 @@ describe('con el nivel (ALD-3)', () => {
 		return monedas(actor);
 	}
 
-	test.each([1, 3])('nivel %s | el mercader lleva 40 × nivel monedas más las suyas; el herrero y el curandero, 20 × nivel', (nivel) => {
+	test.each([1, 3])('nivel %s | el mercader lleva 30 × nivel monedas más las suyas; el herrero y el curandero, 15 × nivel', (nivel) => {
 		const fabrica = aldea('a1', nivel);
 		const de = (id: string): Actor => fabrica.aldeanos.find((aldeano) => aldeano.id === id);
-		expect(monedas(de('merchant'))).toBe(monedasIniciales('merchant') + 40 * nivel);
-		expect(monedas(de('blacksmith'))).toBe(monedasIniciales('blacksmith') + 20 * nivel);
-		expect(monedas(de('healer'))).toBe(monedasIniciales('healer') + 20 * nivel);
+		expect(monedas(de('merchant'))).toBe(monedasIniciales('merchant') + 30 * nivel);
+		expect(monedas(de('blacksmith'))).toBe(monedasIniciales('blacksmith') + 15 * nivel);
+		expect(monedas(de('healer'))).toBe(monedasIniciales('healer') + 15 * nivel);
 		expect(monedas(de('guard'))).toBe(monedasIniciales('guard'));
 	});
 

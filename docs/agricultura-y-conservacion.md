@@ -53,6 +53,8 @@ Son recetas de `cooking` (`recetas.json`, ver Recetas y crafteo): harina en el m
 | Secar 10 bayas | `drying_rack` | 12 h | 60 días |
 | Salar carne (2 de sal) | en cualquier lado | 30 min | 60 días |
 
+Ahumar y secar se pueden hacer **de a tanda** (`specs/archivo/65-balance-de-supervivencia.md`, BSN-1): `batch_of_smoked_meat`, `batch_of_smoked_fish` y `batch_of_dried_meat` hacen 8 piezas en lo que tarda una (el ahumado, con 3 troncos), y `batch_of_dried_berries`, 50 bayas. Las conoce el jugador desde el principio. De a una pieza, juntar comida para el invierno pedía más horas de las que tiene el otoño.
+
 La sal se cava de los depósitos (`salt_deposit`: 3 por mina, `MinaFactory.ponerSal`, y en la arena de la costa), que no vuelven, o se compra.
 
 ## Interfaz

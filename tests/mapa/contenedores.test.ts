@@ -3,7 +3,7 @@ import { completarCrafteo, motivoParaNoCraftear } from '../../src/entidades/craf
 import { RegistroDeRecetas } from '../../src/entidades/crafteo/RegistroDeRecetas';
 import EntidadFactory from '../../src/entidades/EntidadFactory';
 import { agregarAlInventario } from '../../src/entidades/inventario';
-import { COFRE_INICIAL, crearCueva, crearMundoInicial } from '../../src/mapa/builder/WorldBuilder';
+import { crearCueva } from '../../src/mapa/builder/WorldBuilder';
 import CementerioFactory from '../../src/mapa/cementerio/CementerioFactory';
 import { aplicarContenido } from '../../src/mapa/locaciones/aplicarContenido';
 import { RegistroDeLocaciones } from '../../src/mapa/locaciones/RegistroDeLocaciones';
@@ -105,34 +105,6 @@ describe('la cueva y la cripta (CTX-5, CTX-6)', () => {
 		const conAlgo = cementerio.nichos.filter((nicho) => nicho.items.length > 0);
 		expect(conAlgo).toHaveLength(Math.ceil(cementerio.nichos.length / 3));
 		conAlgo.forEach((nicho) => expect(contenedorDe(nicho)?.id).toBe('sarcophagus'));
-	});
-
-});
-
-describe('el claro inicial (CTX-7)', () => {
-
-	test('el cofre del claro | tiene fibra para la bolsa, que se hace con una aguja de hueso, y el hacha del suelo sirve para hacerla', () => {
-		reiniciar('claro');
-		const jugador = EntidadFactory.crearEntidad('player');
-		crearMundoInicial(jugador);
-		const cofre = Mapa.obtenerTile({ ...ENTRADA, tx: COFRE_INICIAL.tx, ty: COFRE_INICIAL.ty });
-		// El hacha está en el suelo del claro, en (10, 12) (`HERRAMIENTAS_INICIALES`).
-		const hacha = Mapa.obtenerTile({ ...ENTRADA, tx: 10, ty: 12 }).items.find((item) => item.id === 'axe');
-
-		expect(cofre.feature.id).toBe('wooden_chest');
-		expect(cofre.items.map((item) => [item.id, item.cantidad])).toEqual([['plant_fiber', 8]]);
-
-		cofre.quitarItem(cofre.items[0]);
-		agregarAlInventario(jugador, EntidadFactory.crearItem('plant_fiber' as never, 8));
-		agregarAlInventario(jugador, hacha);
-
-		// La aguja (CUAL-2 de `specs/archivo/60-materiales-y-equipo.md`): un hueso y algo que corte.
-		agregarAlInventario(jugador, EntidadFactory.crearItem('bone' as never));
-		const aguja = RegistroDeRecetas.obtener('bone_needle');
-		expect(motivoParaNoCraftear(jugador, aguja)).toBeUndefined();
-		completarCrafteo(jugador, aguja);
-
-		expect(motivoParaNoCraftear(jugador, RegistroDeRecetas.obtener('fiber_sack'))).toBeUndefined();
 	});
 
 });

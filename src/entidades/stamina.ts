@@ -103,6 +103,8 @@ export function esEfectoDeStamina(id: string): boolean {
 }
 
 function efectoQueLeToca(actor: Entidad): string | null {
+	// Llena, sin calcular la máxima: es lo de casi todos los actores en casi todos los turnos.
+	if (actor.stamina === undefined) return null;
 	if (estaExhausto(actor)) return EFECTO_EXHAUSTO;
 	return estaAgitado(actor) ? EFECTO_AGITADO : null;
 }

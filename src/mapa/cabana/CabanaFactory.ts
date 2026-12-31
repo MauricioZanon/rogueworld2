@@ -12,9 +12,9 @@ const PUERTA: [number, number] = [0, 2];
 const LAZOS: [number, number][] = [[-8, 4], [7, 6]];
 /** Dónde anda la manada (relativo al centro): cerca, pero fuera de la vista desde la puerta. */
 const MANADA: [number, number] = [-10, -11];
-/** Los lobos de la manada en el nivel 1, y cuántos más, como mucho, con los niveles. */
-const LOBOS = 2;
-const LOBOS_DE_MAS = 2;
+/** Los lobos que rondan en el nivel 1 (uno: es un duelo), y cuántos más, como mucho, con los niveles. */
+const LOBOS = 1;
+const LOBOS_DE_MAS = 3;
 
 /**
  * La cabaña de un cazador (LPA-1 de `specs/archivo/62-locaciones-por-nivel.md`): techada y con chimenea, así que es un refugio; afuera, un ahumadero y dos lazos; adentro, un cofre con un

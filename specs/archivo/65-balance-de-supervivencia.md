@@ -16,13 +16,13 @@ Formato y flujo como en `archivo/mejoras-tecnicas.md`: requisitos con identifica
 
 | # | Especificación | Estado | Depende de |
 |---|---|---|---|
-| 1 | El simulador de días | Pendiente | — |
-| 2 | El inicio | Pendiente | 1 |
-| 3 | El invierno | Pendiente | 1 |
-| 4 | Heridas y curación | Pendiente | 1 |
-| 5 | La economía | Pendiente | — |
-| 6 | La escasez del botín | Pendiente | — |
-| 7 | La documentación | Pendiente | 1 a 6 |
+| 1 | El simulador de días | Hecho | — |
+| 2 | El inicio | Hecho | 1 |
+| 3 | El invierno | Hecho | 1 |
+| 4 | Heridas y curación | Hecho | 1 |
+| 5 | La economía | Hecho | — |
+| 6 | La escasez del botín | Hecho | — |
+| 7 | La documentación | Hecho | 1 a 6 |
 
 Depende de todos los puntos 48 a 64. Va al final porque mide el juego entero.
 
@@ -61,6 +61,23 @@ Depende de todos los puntos 48 a 64. Va al final porque mide el juego entero.
   - El equipo del escalón del nivel aparece gastado (54) y en pocas piezas: una locación da en promedio menos de una pieza de equipo de su escalón.
   - Lo del escalón siguiente es raro: menos de una cada cinco locaciones.
 - **Nada nuevo en el guardado**.
+
+### Cómo quedó (diciembre 2026)
+
+Lo que cambió respecto de lo escrito arriba, al medirlo:
+
+- **El invierno**: no hizo falta tocar la temperatura ni lo que crece el frío. Lo que obliga a prepararse es la comida: en invierno queda una parte de los grupos de presas (`PRESAS_EN_INVIERNO`). Para que guardar entrara en un otoño se agregaron recetas de a tandas (`batch_of_smoked_meat` y las demás).
+- **Las partidas del invierno** empiezan con un soldado que ya vivió la primavera y el verano (`VETERANO_DEL_VERANO`): con el del primer día, la curva medía los combates.
+- **Lo que dio el invierno preparado**: 8 de 8 partidas llegan a la primavera. El bot junta para 33 días y no sale a buscar comida después de las 17: lejos de la base, al oscurecer, lo mataba un `night_stalker`.
+- **El `previsor`** guarda carne ahumada y también cebollas, que aguantan todo el otoño.
+- **El bot** no pone lazos (atrapan un conejo cada varios días: rinden menos que cazar) y conoce el pozo de la aldea del inicio; el que bebe del lago es una opción.
+- **Los lobos** de los biomas templados aparecen desde el nivel 2, y en manada desde el 3: en la primera semana mataban más que el hambre.
+- **Con hambre o sed** es haber llegado al primer umbral (`hungry`, `thirsty`).
+- **Las semillas en el CI**: 10 en la primera semana, 5 en el agua y en el invierno al día y 3 en el del previsor. Un mes simulado tarda de 3 a 6 minutos, no los 2 de BSV-3, y con 20 de cada una el CI pasaría de dos horas. Con `SEMILLAS=20` se miden las 20.
+- **La septicemia** deja descansar, esperar y dormir (cada pulso interrumpe): sin esperar al lado del fuego, la milenrama congelada que la cura no se podía descongelar.
+- **La milenrama** dura 30 días y no 5: en invierno no crece, y una herida infectada no tenía cura.
+- **Los guardias** que perseguían a alguien lejos no encontraban el camino de vuelta, se quedaban ahí para siempre y lo buscaban en cada turno. Ahora vuelven por tramos (`AI-states/ir.ts`).
+- **El oso de las cavernas** perdió un punto de fuerza: la curva de dos a la vez del nivel 6 estaba en el 33 % (pide de 40 a 70) y pasaba por la tolerancia. Con él da 50 %.
 
 ### Por qué este orden
 

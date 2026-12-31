@@ -106,17 +106,17 @@ describe('botin.json (BTN-1, BTN-3)', () => {
 		expect(errorCon(conBotin('rabbit', 'coins'))).toContain('rabbit: botin: falta inventarioComp');
 	});
 
-	/** Qué parte del botín general es de cada tabla, en % (`specs/archivo/60-materiales-y-equipo.md`, TALL-1: con más equipo, libros y materiales que antes). */
+	/** Qué parte del botín general es de cada tabla, en % (`specs/archivo/60-materiales-y-equipo.md`, TALL-1; el equipo, menos desde BBT-2 de `specs/archivo/65-balance-de-supervivencia.md`). */
 	const REPARTO: Record<string, number[]> = {
-		scrolls: [25, 32, 30, 28, 28, 28, 28, 28],
-		medicine: [25, 23, 13, 11, 11, 11, 11, 11],
-		magic: [0, 0, 9, 18, 18, 18, 18, 18],
-		weapons: [8, 10, 9, 8, 8, 8, 8, 8],
-		armor: [8, 10, 9, 8, 8, 8, 8, 8],
-		books: [8, 6, 15, 13, 13, 13, 13, 13],
-		tools: [8, 10, 7, 7, 7, 7, 7, 7],
-		materials: [8, 6, 4, 3, 3, 3, 3, 3],
-		ammunition: [8, 3, 4, 3, 3, 3, 3, 3],
+		scrolls: [25, 32, 32, 30, 30, 30, 30, 30],
+		medicine: [25, 23, 14, 12, 12, 12, 12, 12],
+		magic: [0, 0, 10, 19, 19, 19, 19, 19],
+		weapons: [8, 10, 6, 5, 5, 5, 5, 5],
+		armor: [8, 10, 6, 5, 5, 5, 5, 5],
+		books: [8, 6, 16, 14, 14, 14, 14, 14],
+		tools: [8, 10, 8, 7, 7, 7, 7, 7],
+		materials: [8, 6, 4, 4, 4, 4, 4, 4],
+		ammunition: [8, 3, 4, 4, 4, 4, 4, 4],
 	};
 
 	/** La chance exacta de cada item en un sorteo de la tabla. */

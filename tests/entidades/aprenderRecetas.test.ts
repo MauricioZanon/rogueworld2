@@ -30,7 +30,7 @@ conTodoIluminado();
 const SEGUNDO = 1000;
 const INICIALES = [
 	'stone_knife', 'stone_axe', 'torch', 'campfire', 'piece_of_roasted_meat', 'piece_of_roasted_fish', 'roasted_turnip', 'boil_water',
-	'flour', 'porridge', 'piece_of_smoked_meat', 'piece_of_smoked_fish', 'piece_of_dried_meat', 'handful_of_dried_berries', 'piece_of_salted_meat',
+	'flour', 'porridge', 'piece_of_smoked_meat', 'batch_of_smoked_meat', 'piece_of_smoked_fish', 'batch_of_smoked_fish', 'piece_of_dried_meat', 'batch_of_dried_meat', 'handful_of_dried_berries', 'batch_of_dried_berries', 'piece_of_salted_meat',
 	'bandage', 'splint', 'leather_cap', 'leather_boots', 'fiber_sack',
 	'stone_hammer', 'palisade', 'wooden_wall', 'closed_door',
 	// El techo, los muros, las trancas y las trampas (spec `specs/archivo/56-refugio-y-base.md`).

@@ -485,6 +485,38 @@
 		"tiempo": 14400
 	},
 	{
+		"id": "batch_of_smoked_meat",
+		"categoria": "comida",
+		"resultado": {
+			"id": "piece_of_smoked_meat",
+			"cantidad": 8
+		},
+		"componentes": [
+			[
+				{
+					"id": "chunk_of_raw_meat",
+					"cantidad": 8
+				}
+			],
+			[
+				{
+					"id": "log",
+					"cantidad": 3
+				},
+				{
+					"id": "mushroom_wood",
+					"cantidad": 3
+				}
+			]
+		],
+		"cerca": [
+			"smoking_rack"
+		],
+		"skill": "cooking",
+		"verbo": "smoke",
+		"tiempo": 14400
+	},
+	{
 		"id": "piece_of_smoked_fish",
 		"categoria": "comida",
 		"resultado": {
@@ -504,6 +536,38 @@
 				{
 					"id": "mushroom_wood",
 					"cantidad": 2
+				}
+			]
+		],
+		"cerca": [
+			"smoking_rack"
+		],
+		"skill": "cooking",
+		"verbo": "smoke",
+		"tiempo": 14400
+	},
+	{
+		"id": "batch_of_smoked_fish",
+		"categoria": "comida",
+		"resultado": {
+			"id": "piece_of_smoked_fish",
+			"cantidad": 8
+		},
+		"componentes": [
+			[
+				{
+					"id": "chunk_of_raw_fish",
+					"cantidad": 8
+				}
+			],
+			[
+				{
+					"id": "log",
+					"cantidad": 3
+				},
+				{
+					"id": "mushroom_wood",
+					"cantidad": 3
 				}
 			]
 		],
@@ -535,6 +599,28 @@
 		"tiempo": 43200
 	},
 	{
+		"id": "batch_of_dried_meat",
+		"categoria": "comida",
+		"resultado": {
+			"id": "piece_of_dried_meat",
+			"cantidad": 8
+		},
+		"componentes": [
+			[
+				{
+					"id": "chunk_of_raw_meat",
+					"cantidad": 8
+				}
+			]
+		],
+		"cerca": [
+			"drying_rack"
+		],
+		"skill": "cooking",
+		"verbo": "dry",
+		"tiempo": 43200
+	},
+	{
 		"id": "handful_of_dried_berries",
 		"categoria": "comida",
 		"resultado": {
@@ -545,6 +631,28 @@
 				{
 					"id": "berry",
 					"cantidad": 10
+				}
+			]
+		],
+		"cerca": [
+			"drying_rack"
+		],
+		"skill": "cooking",
+		"verbo": "dry",
+		"tiempo": 43200
+	},
+	{
+		"id": "batch_of_dried_berries",
+		"categoria": "comida",
+		"resultado": {
+			"id": "handful_of_dried_berries",
+			"cantidad": 5
+		},
+		"componentes": [
+			[
+				{
+					"id": "berry",
+					"cantidad": 50
 				}
 			]
 		],

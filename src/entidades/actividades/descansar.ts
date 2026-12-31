@@ -11,12 +11,18 @@ const MINUTO = 60_000;
 export const DURACIONES_DE_DESCANSO: readonly number[] = [5 * MINUTO, 30 * MINUTO, 60 * MINUTO];
 
 /**
+ * Cada cuántos segundos quita vida, como mucho, un efecto que no deja descansar. Los más lentos (la septicemia, que dura días) dejan: interrumpen
+ * con cada pulso, pero sin esperar no se podría descongelar la milenrama que la cura.
+ */
+const PULSO_QUE_NO_DEJA_DESCANSAR = 300;
+
+/**
  * Por qué no puede descansar ni dormir por sus efectos (HERC-5 de `specs/archivo/19-heridas-y-enfermedades.md`): con uno que le quita
- * vida periódicamente (`You can't rest while you're bleeding.`), porque el primer pulso lo interrumpiría. Lee los datos
+ * vida seguido (`You can't rest while you're bleeding.`), porque el primer pulso lo interrumpiría. Lee los datos
  * del registro y no de `Efectos`, que importa `Morir` (un ciclo con el `EventManager`, que importa las actividades).
  */
 export function motivoPorLosEfectos(actor: Entidad, verbo = 'rest'): string | undefined {
-	const efecto = (actor.efectos ?? []).map(({ id }) => RegistroDeEfectos.obtener(id)).find((datos) => datos.periodico?.daño);
+	const efecto = (actor.efectos ?? []).map(({ id }) => RegistroDeEfectos.obtener(id)).find(({ periodico }) => periodico?.daño && periodico.cada <= PULSO_QUE_NO_DEJA_DESCANSAR);
 	return efecto ? `You can't ${ verbo } while you're ${ efecto.nombre }.` : undefined;
 }
 

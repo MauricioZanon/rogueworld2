@@ -8,6 +8,8 @@ import { avisarEncargosHechos } from '../../entidades/encargos/progreso';
 import { sufrirPeligro } from '../../entidades/peligros';
 import { avanzarLuces } from '../../entidades/luces';
 import Entidad from '../../entidades/Entidad';
+import { estaEnSuPuesto } from '../../entidades/AI-states/rutina';
+import { sonEnemigos } from '../../entidades/Facciones';
 import { Necesidades } from '../../entidades/necesidades/Necesidades';
 import { avanzarTemperatura } from '../../entidades/temperatura/temperatura';
 import { asustarse } from '../../entidades/terror';
@@ -67,6 +69,11 @@ export namespace EventManager {
 	export const PASO_GRANDE = 60_000;
 	/** Cuántos turnos da, como mucho, cada uno de los demás actores activos durante un paso grande (PLT-2). */
 	export const TURNOS_POR_PASO_GRANDE = 10;
+	/**
+	 * Lo mismo para quien está tranquilo, no es enemigo del jugador y no va a ningún lado: un animal que deambula o un aldeano en su puesto. Son
+	 * los que más hay cerca en una espera larga (BSV-3 de `specs/archivo/65-balance-de-supervivencia.md`).
+	 */
+	export const TURNOS_DE_UN_TRANQUILO = 1;
 	const MS_POR_HORA = 3_600_000;
 
 	/**
@@ -276,7 +283,7 @@ export namespace EventManager {
 	function saltarSiYaActuo(entidad: Entidad): boolean {
 		if (!pasoGrande || entidad.aiComp.proximoTurno >= pasoGrande.hasta) return false;
 		const turnos = pasoGrande.turnos.get(entidad) ?? 0;
-		if (turnos < TURNOS_POR_PASO_GRANDE) {
+		if (turnos < turnosEnElPasoGrande(entidad)) {
 			pasoGrande.turnos.set(entidad, turnos + 1);
 			return false;
 		}
@@ -287,6 +294,11 @@ export namespace EventManager {
 		entidad.aiComp.proximoTurno = pasoGrande.hasta;
 		insertarOrdenado(entidad);
 		return true;
+	}
+
+	function turnosEnElPasoGrande(entidad: Entidad): number {
+		const tranquilo = entidad.aiComp.estadoActual === 'idle' && (entidad.flags.has('ANIMAL') || estaEnSuPuesto(entidad)) && !sonEnemigos(entidad, cola.find(esJugador) ?? entidad);
+		return tranquilo ? TURNOS_DE_UN_TRANQUILO : TURNOS_POR_PASO_GRANDE;
 	}
 
 	/**

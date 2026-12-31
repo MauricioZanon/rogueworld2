@@ -4,7 +4,7 @@
 		"nombre": "wanderer",
 		"descripcion": "You've lived off the roads and the woods, sleeping wherever night found you: you know what can be eaten.",
 		"items": [
-			"flask_of_water",
+			"stone_knife",
 			{ "id": "berry", "cantidad": 10 }
 		],
 		"skills": { "gathering": 1 }
@@ -29,7 +29,7 @@
 			{ "id": "iron_ingot", "cantidad": 2 },
 			{ "id": "nail", "cantidad": 5 }
 		],
-		"equipo": ["hammer"],
+		"equipo": ["stone_hammer"],
 		"skills": { "smithing": 1, "blunt_weapons": 1 },
 		"recetas": ["axe", "pickaxe"]
 	},
@@ -58,6 +58,7 @@
 		"nombre": "apprentice",
 		"descripcion": "You swept the floors of a hedge wizard's tower until he taught you a few words of power: light, and a spark.",
 		"items": [
+			"stone_knife",
 			{ "id": "scroll_of_fire_dart", "cantidad": 2 }
 		],
 		"skills": { "elements": 1 },

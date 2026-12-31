@@ -114,6 +114,24 @@ describe('las recetas (CNS-1, CNS-2)', () => {
 		componentes.forEach(([componente]) => expect(cuantos(componente)).toBe(0));
 	});
 
+	// Para el invierno (BSN-1 de `specs/archivo/65-balance-de-supervivencia.md`).
+	test.each<[string, string, string, [string, number][], number]>([
+		['batch_of_smoked_meat', 'piece_of_smoked_meat', 'smoking_rack', [['chunk_of_raw_meat', 8], ['log', 3]], 8],
+		['batch_of_smoked_fish', 'piece_of_smoked_fish', 'smoking_rack', [['chunk_of_raw_fish', 8], ['log', 3]], 8],
+		['batch_of_dried_meat', 'piece_of_dried_meat', 'drying_rack', [['chunk_of_raw_meat', 8]], 8],
+		['batch_of_dried_berries', 'handful_of_dried_berries', 'drying_rack', [['berry', 50]], 5],
+	])('%s | una tanda de %s, en lo que tarda una', (id, da, cerca, componentes, cantidad) => {
+		const receta = RegistroDeRecetas.obtener(id);
+		expect(receta.tiempo).toBe(RegistroDeRecetas.obtener(da).tiempo);
+		componentes.forEach(([componente, cuanto]) => darle(componente, cuanto));
+		tile(3, 3, 1).feature = Definiciones.obtener(cerca);
+
+		completarCrafteo(jugador, receta);
+
+		expect(cuantos(da)).toBe(cantidad);
+		componentes.forEach(([componente]) => expect(cuantos(componente)).toBe(0));
+	});
+
 });
 
 describe('la sal (CNS-3)', () => {

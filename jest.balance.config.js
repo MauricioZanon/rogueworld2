@@ -6,7 +6,7 @@ const base = require('./jest.config');
 module.exports = {
 	...base,
 	displayName: 'balance',
-	testMatch: ['<rootDir>/tests/balance/curvas*.test.ts', '<rootDir>/tests/balance/equipo.test.ts', '<rootDir>/tests/rendimiento/**/*.test.ts'],
+	testMatch: ['<rootDir>/tests/balance/curvas*.test.ts', '<rootDir>/tests/balance/{equipo,botin,economia}.test.ts', '<rootDir>/tests/rendimiento/**/*.test.ts'],
 	testPathIgnorePatterns: [],
 	// Cada curva son cien peleas, y el reporte, muchas más.
 	testTimeout: 10 * 60 * 1000,

@@ -1,6 +1,6 @@
 /**
  * Lo que hace por día de juego un jugador prudente que se dedica a algo (BPR-1 de `specs/archivo/64-balance-del-combate.md`): contra esto se miden la
- * duración de las skills y la de las armas. Es una estimación hasta que esté el simulador de días (`specs/65-balance-de-supervivencia.md`), que
+ * duración de las skills y la de las armas. Es una estimación hasta que esté el simulador de días (`specs/archivo/65-balance-de-supervivencia.md`), que
  * la reemplaza por lo que hace su bot.
  */
 

@@ -3,7 +3,7 @@ import { TABLA_GENERAL } from '../locaciones/botin';
 import { ContextoDeFabrica } from '../locaciones/contexto';
 import { ItemDelPlano, Plano } from '../locaciones/plano';
 import Tile from '../Tile';
-import { Casa, construirCasa, ponerVecino, Vecino } from './vecinos';
+import { Casa, construirCasa, ponerVecino, topeSemanalDe, Vecino } from './vecinos';
 
 /** La plaza: el rectángulo de tierra entre las dos filas de casas, con el pozo y el brasero. */
 const PLAZA = { x0: -13, y0: -5, x1: 13, y1: 5 };
@@ -28,6 +28,8 @@ const VECINOS: Vecino[] = [
 	{ id: 'villager', cama: [-2, 10], trabajo: [-3, 3] },
 	{ id: 'villager', cama: [11, 10], trabajo: [3, 3] },
 ];
+/** Las monedas por nivel que gasta la aldea, como mucho, en una semana (BEC-2 de `specs/archivo/65-balance-de-supervivencia.md`). */
+export const TOPE_SEMANAL_DE_LA_ALDEA = topeSemanalDe(VECINOS);
 
 /** Los muebles que no son camas: en la tienda y en las casas, barriles con comida; en la herrería, el horno y el yunque. */
 const BARRILES: [number, number, ItemDelPlano[]][] = [

@@ -178,8 +178,8 @@ describe('traer (ENX-1 y ENX-2)', () => {
 		expect(Acciones.cobrarEncargo(jugador, vecino, encargo)).toBe(true);
 
 		expect(cuantos('hide')).toBe(2);
-		expect(monedasDelEncargo(encargo)).toBe(60);
-		expect(monedasDe(jugador)).toBe(60);
+		expect(monedasDelEncargo(encargo)).toBe(69);
+		expect(monedasDe(jugador)).toBe(69);
 		expect(reputacionCon(jugador, 'villagers')).toBe(antes + 10);
 		expect(jugador.encargos).toEqual([]);
 	});
@@ -225,7 +225,7 @@ describe('cazar (ENX-1)', () => {
 		expect(hechos).toEqual([encargo]);
 
 		expect(Acciones.cobrarEncargo(jugador, vecino, encargo)).toBe(true);
-		expect(monedasDe(jugador)).toBe(40);
+		expect(monedasDe(jugador)).toBe(46);
 	});
 
 	test('un chunk sin poblar | todavía están todos', () => {
@@ -277,7 +277,7 @@ describe('despejar (ENX-1)', () => {
 		Eventos.suscribir('encargoCobrado', (datos) => cobrados.push(datos));
 		expect(Acciones.cobrarEncargo(jugador, vecino, encargo)).toBe(true);
 		expect(RNG.obtenerEstado()).toEqual(estado);
-		expect(monedasDe(jugador)).toBe(240);
+		expect(monedasDe(jugador)).toBe(276);
 		expect(cobrados).toHaveLength(1);
 		expect(cobrados[0].items).toHaveLength(1);
 	});
@@ -293,7 +293,7 @@ describe('llevar (ENX-2)', () => {
 		dar('parcel');
 		expect(Acciones.cobrarEncargo(jugador, vecino, encargo)).toBe(true);
 		expect(cuantos('parcel')).toBe(0);
-		expect(monedasDe(jugador)).toBe(20);
+		expect(monedasDe(jugador)).toBe(23);
 	});
 
 	test('en la aldea que lo dio | no', () => {
