@@ -91,7 +91,8 @@ describe('el tipo de locación (ALD-1)', () => {
 		RNG.setSemilla('a1');
 		comenzarNuevaPartida();
 		const aldeanos = EventManager.obtenerActores().filter((actor) => actor.faccion === 'villagers');
-		expect(aldeanos).toHaveLength(7);
+		// Además de los siete, el escudero que se ofrece en una de cada dos (spec `specs/66-seguidores.md`).
+		expect(aldeanos.filter(({ contrato }) => !contrato)).toHaveLength(7);
 		aldeanos.forEach((aldeano) => {
 			expect(EventManager.estaDormido(aldeano)).toBe(true);
 			expect(EventManager.obtenerCola()).not.toContain(aldeano);

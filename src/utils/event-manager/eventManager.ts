@@ -22,7 +22,7 @@ import { ponerAlDia } from '../../entidades/puestaAlDia';
 import { rearmarRegistroDeSeguidores, vaciarRegistroDeSeguidores } from '../../entidades/registroDeSeguidores';
 import { regenerar } from '../../entidades/regeneracion';
 import { actualizarSospecha, olvidarAlJugador, practicarSigilo } from '../../entidades/sigilo';
-import { quedarseEsperando } from '../../entidades/seguidores';
+import { quedarseEsperando, revisarSuVida } from '../../entidades/seguidores';
 import { cobrarYComer, pasarElDia } from '../../entidades/sustento';
 import { anotarLlegada, olvidarLlegada } from '../../entidades/volverALaAldea';
 import { hayHostilCerca } from '../../entidades/vigilancia';
@@ -458,6 +458,7 @@ export namespace EventManager {
 			reprogramar(entidad);
 			return;
 		}
+		revisarSuVida(entidad);
 		if (pierdeElTurnoPorElDolor(entidad)) return;
 		for (let intento = 0; intento < MAX_INTENTOS; intento++) {
 			if (estados[estadoActual].actuar(entidad)) break;

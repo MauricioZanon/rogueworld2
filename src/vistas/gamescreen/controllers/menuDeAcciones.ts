@@ -16,13 +16,15 @@ import { andaSigiloso, motivoParaNoAndarSigiloso } from '../../../entidades/sigi
 import { SIN_HECHIZOS } from './lanzar';
 import { NOMBRES_DE_DIRECCIONES } from '../utils/nombresDeDirecciones';
 import { PARTIDA_TERMINADA, SIN_AGUA_CERCA, aguaCerca, puertasParaCerrar, tilesParaRecolectar } from './accionesDelJugador';
+import { seguidoresDe } from '../../../entidades/seguidores';
+import { SIN_SEGUIDORES } from './controlOrdenes';
 import { COMANDOS } from './comandos';
 import { motivoParaNoAbrir } from './controlInventario';
 import { IdComando } from './teclas';
 
 /** Los comandos del menú de acciones (PANT-3): los comunes, que hacen lo mismo que su tecla. */
 export const COMANDOS_DEL_MENU: readonly IdComando[] = [
-	'esperar', 'esperarUnRato', 'descansar', 'dormir', 'recoger', 'transferir', 'recolectar', 'beber', 'craftear', 'construir', 'disparar', 'arrojar', 'lanzar', 'usar', 'luz', 'inventario', 'equipo', 'personaje', 'mapa', 'encargos', 'enciclopedia', 'mirar', 'sigilo', 'correr', 'cerrar', 'subir', 'bajar', 'ayuda', 'opciones',
+	'esperar', 'esperarUnRato', 'descansar', 'dormir', 'recoger', 'transferir', 'recolectar', 'beber', 'craftear', 'construir', 'disparar', 'arrojar', 'lanzar', 'usar', 'luz', 'inventario', 'equipo', 'personaje', 'mapa', 'encargos', 'enciclopedia', 'mirar', 'ordenes', 'sigilo', 'correr', 'cerrar', 'subir', 'bajar', 'ayuda', 'opciones',
 ];
 
 /** Los que se pueden usar con la partida terminada (PANT-4): solo muestran. */
@@ -85,6 +87,7 @@ export function motivosDelMenuDeAcciones(): MotivosDelMenuDeAcciones {
 	const agua = aguaCerca(player);
 	const motivoParaBeber = agua ? buscarAccion(player, agua, 'beber').motivo : SIN_AGUA_CERCA;
 	if (motivoParaBeber) motivos.beber = motivoParaBeber;
+	if (seguidoresDe(player).length === 0) motivos.ordenes = SIN_SEGUIDORES;
 	const motivoParaElSigilo = andaSigiloso(player) ? undefined : motivoParaNoAndarSigiloso(player);
 	if (motivoParaElSigilo) motivos.sigilo = motivoParaElSigilo;
 	const motivoParaCorrer = corre(player) ? undefined : motivoParaNoCorrer(player);
@@ -107,6 +110,7 @@ export function motivosDelMenuDeAcciones(): MotivosDelMenuDeAcciones {
 export const ACCIONES_DEL_LUGAR: ReadonlySet<IdAccionBase> = new Set<IdAccionBase>([
 	'recoger', 'abrirContenedor', 'subir', 'bajar', 'beber', 'recolectar', 'abrir', 'cerrar', 'abrirConLlave', 'cerrarConLlave', 'destrabar',
 	'forzarCerradura', 'forzarConPalanca', 'accionar', 'meditar', 'hablar', 'llenar', 'sembrar', 'trabar', 'rearmar',
+	'intercambiar', 'liberar', 'alimentar',
 ]);
 
 /** Las que, con el mismo texto, aparecen una sola vez (el agua de un río, los árboles de un bosque): la del tile más cercano. */

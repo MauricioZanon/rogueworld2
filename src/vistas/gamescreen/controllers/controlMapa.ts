@@ -16,6 +16,9 @@ import { llegaAlSegundoSubsuelo, Locacion } from '../../../mapa/locaciones/locac
 import { ChunkPos, obtenerGlobal } from '../../../mapa/Posicion';
 import { useStore } from '../../../store/store';
 import { EventManager } from '../../../utils/event-manager/eventManager';
+import { seguidoresDe } from '../../../entidades/seguidores';
+import { dondeEspera } from '../utils/describirSeguidor';
+import { COLORES_CONSOLA } from '../utils/MensajeConsola';
 import { textoDelPeligro } from '../utils/describirZona';
 import { PARTIDA_TERMINADA } from './accionesDelJugador';
 
@@ -36,6 +39,8 @@ export const SIMBOLO_DE_RUMOR = '?';
 export const SIMBOLO_DE_NOTA = '!';
 /** Donde hay que ir por un encargo (ENI-3 de `specs/archivo/59-encargos.md`). */
 export const SIMBOLO_DE_ENCARGO = '*';
+/** Donde espera un seguidor (SEI-5 de `specs/66-seguidores.md`), en cualquier nivel. */
+export const SIMBOLO_DE_SEGUIDOR = '&';
 /** Un chunk explorado del primer subsuelo, que es igual en todo el mundo. */
 export const SIMBOLO_DEL_SUBSUELO = '▒';
 /** Un chunk bajo tierra con una bajada o, si no, una subida que encontró (SUU-2 de `specs/archivo/63-subsuelo-profundo.md`). */
@@ -45,6 +50,7 @@ const COLOR_DE_ESCALERA = '#f0dc9c';
 const COLOR_DEL_JUGADOR = '#ffffff';
 const COLOR_DE_NOTA = '#ffeb3b';
 const COLOR_DE_ENCARGO = '#ff9d3b';
+const COLOR_DE_SEGUIDOR = COLORES_CONSOLA.aliado;
 const COLOR_DEL_SUBSUELO = '#8a7f70';
 
 /** Un punto del mapa: la columna de un chunk (el nivel es el del mapa). */
@@ -64,6 +70,8 @@ export type ConocimientoDelMapa = {
 	locaciones: Map<string, LocacionConocida>,
 	/** Lo que hay que hacer en cada chunk por los encargos sin cumplir, por su clave: `kill the wolves`. */
 	encargos: Map<string, string[]>,
+	/** Los seguidores que esperan en cada chunk, en cualquier nivel, por su clave: `Oda is waiting here.` */
+	seguidores: Map<string, string[]>,
 };
 
 /** Una celda dibujada: su chunk, el carácter y su color (sin color: no explorado, en blanco). */
@@ -82,6 +90,7 @@ export function conocimientoDelMapa(actor: Entidad): ConocimientoDelMapa {
 	return {
 		cz, jugador: { cx, cy }, explorados: chunksExplorados(actor, cz), descubiertos,
 		escaleras: cz === 0 ? new Map() : escalerasConocidas(actor, cz), locaciones, encargos: objetivosDeLosEncargos(actor),
+		seguidores: dondeEsperanLosSeguidores(actor, cz),
 	};
 }
 
@@ -101,6 +110,16 @@ function objetivosDeLosEncargos(actor: Entidad): Map<string, string[]> {
 		objetivos.set(clave, [...(objetivos.get(clave) ?? []), enFrase(nombreDelEncargo(actor, encargo))]);
 	});
 	return objetivos;
+}
+
+/** Dónde quedaron los seguidores que esperan (SEM-5). */
+function dondeEsperanLosSeguidores(actor: Entidad, cz: number): Map<string, string[]> {
+	const lugares = new Map<string, string[]>();
+	seguidoresDe(actor).filter(({ seguidor, posicion }) => posicion && seguidor.orden === 'esperar').forEach((seguidor) => {
+		const clave = claveDeChunk(seguidor.posicion);
+		lugares.set(clave, [...(lugares.get(clave) ?? []), dondeEspera(seguidor, cz)]);
+	});
+	return lugares;
 }
 
 /** Si el jugador conoce el terreno del chunk: lo exploró o, en la superficie, lo descubrió. */
@@ -139,13 +158,14 @@ export function vistaConElCursor(centro: PuntoDelMapa, cursor: PuntoDelMapa): Pu
 }
 
 /**
- * Lo que se dibuja en el chunk (MAPI-2), por prioridad: el jugador, el objetivo de un encargo (`*`), la locación conocida (su letra, o `?`
+ * Lo que se dibuja en el chunk (MAPI-2), por prioridad: el jugador, un seguidor que espera (`&`), el objetivo de un encargo (`*`), la locación conocida (su letra, o `?`
  * de oídas), la escalera que encontró, la nota y el bioma (en el primer subsuelo, `SIMBOLO_DEL_SUBSUELO`); sin nada de eso y sin explorar, en blanco.
  */
 export function celdaDelMapa(actor: Entidad, conocimiento: ConocimientoDelMapa, punto: PuntoDelMapa): CeldaDelMapa {
 	const { cx, cy } = punto;
 	const clave = claveDeChunk(punto);
 	if (cx === conocimiento.jugador.cx && cy === conocimiento.jugador.cy) return { cx, cy, simbolo: SIMBOLO_DEL_JUGADOR, color: COLOR_DEL_JUGADOR };
+	if (conocimiento.seguidores.has(clave)) return { cx, cy, simbolo: SIMBOLO_DE_SEGUIDOR, color: COLOR_DE_SEGUIDOR };
 	if (conocimiento.encargos.has(clave)) return { cx, cy, simbolo: SIMBOLO_DE_ENCARGO, color: COLOR_DE_ENCARGO };
 	const conocida = conocimiento.locaciones.get(clave);
 	if (conocida) {
@@ -187,6 +207,10 @@ export function leyendaDelMapa(conocimiento: ConocimientoDelMapa, celdas: CeldaD
 	};
 	celdas.flat().forEach((celda) => {
 		const clave = claveDeChunk(celda);
+		if (celda.simbolo === SIMBOLO_DE_SEGUIDOR && conocimiento.seguidores.has(clave)) {
+			agregar(extras, { simbolo: SIMBOLO_DE_SEGUIDOR, color: COLOR_DE_SEGUIDOR, texto: 'companion waiting' });
+			return;
+		}
 		// Por el chunk y no por el símbolo: la tundra también es un `*`, de otro color.
 		if (conocimiento.encargos.has(clave) && celda.simbolo !== SIMBOLO_DEL_JUGADOR) {
 			agregar(extras, { simbolo: SIMBOLO_DE_ENCARGO, color: COLOR_DE_ENCARGO, texto: 'Job target' });
@@ -268,6 +292,7 @@ export function describirChunk(actor: Entidad, conocimiento: ConocimientoDelMapa
 			lineas.push(mayuscula(nombre), descripcion);
 		}
 	}
+	lineas.push(...(conocimiento.seguidores.get(clave) ?? []));
 	(conocimiento.encargos.get(clave) ?? []).forEach((encargo) => lineas.push(`Job: ${ encargo }`));
 	lineas.push(textoDelPeligro(chunk));
 	const nota = notaEn(actor, chunk);

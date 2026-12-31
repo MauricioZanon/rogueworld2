@@ -2,7 +2,7 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import ConsolaVC from './ConsolaVC';
 import {
-	AccionPendiente, Apuntado, ClimaMostrado, Construccion, CursorDebug, EfectoMostrado, LuzMostrada, ManaMostrado, Mirada, NecesidadMostrada, SaludJugador, SigiloMostrado, StaminaMostrada, StatMostrado, TextoConTitulo, ZonaMostrada,
+	AccionPendiente, Apuntado, ClimaMostrado, Construccion, CursorDebug, EfectoMostrado, LuzMostrada, ManaMostrado, Mirada, NecesidadMostrada, SaludJugador, SeguidorMostrado, SigiloMostrado, StaminaMostrada, StatMostrado, TextoConTitulo, ZonaMostrada,
 	useStore
 } from '../../../store/store';
 import type { CuerpoMostrado } from '../utils/describirCuerpo';
@@ -38,6 +38,7 @@ export default function SideBarVC(): React.JSX.Element {
 	const luz: LuzMostrada | null = useStore((state) => state.luzJugador);
 	const sigilo: SigiloMostrado | null = useStore((state) => state.sigiloJugador);
 	const montura: string | null = useStore((state) => state.monturaJugador);
+	const seguidores: SeguidorMostrado[] = useStore((state) => state.seguidoresJugador);
 	const partidaTerminada: boolean = useStore((state) => state.partidaTerminada);
 	const mirada: Mirada | null = useStore((state) => state.mirada);
 	const apuntado: Apuntado | null = useStore((state) => state.apuntado);
@@ -152,6 +153,12 @@ export default function SideBarVC(): React.JSX.Element {
 					</div>
 				) }
 				{ montura && <div className="linea-del-sidebar montura-jugador"><span>{ montura }</span></div> }
+				{ seguidores.length > 0 && (
+					<div className="seguidores-jugador">
+						<div>Companions</div>
+						{ seguidores.map(({ id, texto, titulo, nivel }) => <div key={ id } className={ `necesidad-nivel-${ nivel }` } title={ titulo }>{ texto }</div>) }
+					</div>
+				) }
 				{ itemsAqui.length > 0 && <div className="items-aqui">Here: { itemsAqui.join(', ') }</div> }
 			</div>
 			{ mirada && (
@@ -188,8 +195,8 @@ export default function SideBarVC(): React.JSX.Element {
  * cursor, la chance de acertar o por qué no se puede, el alcance y las teclas del modo.
  */
 function PanelDeApuntado({ apuntado }: { apuntado: Apuntado }): React.JSX.Element {
-	const verbo = { disparar: 'shoot', arrojar: 'throw', hechizo: 'cast' }[apuntado.tipo];
-	const comando = apuntado.tipo === 'hechizo' ? 'lanzar' : apuntado.tipo;
+	const verbo = { disparar: 'shoot', arrojar: 'throw', hechizo: 'cast', orden: 'send them' }[apuntado.tipo];
+	const comando = ({ hechizo: 'lanzar', orden: 'ordenes' } as const)[apuntado.tipo as 'hechizo' | 'orden'] ?? (apuntado.tipo as 'disparar' | 'arrojar');
 	return (
 		<div className="mirada apuntado">
 			<div className="mirada-titulo">{ apuntado.titulo }</div>
@@ -197,7 +204,7 @@ function PanelDeApuntado({ apuntado }: { apuntado: Apuntado }): React.JSX.Elemen
 			{ apuntado.motivo
 				? <div className="apuntado-motivo">{ apuntado.motivo }</div>
 				: apuntado.chance && <div className="apuntado-chance">{ apuntado.chance }</div> }
-			<div>Range { apuntado.alcance }</div>
+			{ apuntado.alcance !== undefined && <div>Range { apuntado.alcance }</div> }
 			<div className="mirada-ayuda">
 				directions: move · Tab: next target · Enter / { teclaVisible(comando) }: { verbo } · { ESC }: cancel
 			</div>

@@ -18,6 +18,7 @@ import { RegistroDeRecetas } from '../../../entidades/crafteo/RegistroDeRecetas'
 import Entidad from '../../../entidades/Entidad';
 import { cambiarCorrer, corre, motivoParaNoCorrer } from '../../../entidades/correr';
 import { andaSigiloso, cambiarSigilo, motivoParaNoAndarSigiloso } from '../../../entidades/sigilo';
+import { jefeDe } from '../../../entidades/seguidores';
 import { esMontura, esSuya, motivoParaNoLlevar } from '../../../entidades/monturas';
 import { esPeligroso, peligroPara, puedePisar, terrenoDañino } from '../../../entidades/transitabilidad';
 import { trampaDe } from '../../../entidades/trampas';
@@ -29,7 +30,7 @@ import { useStore } from '../../../store/store';
 import { EventManager } from '../../../utils/event-manager/eventManager';
 import { describirParaElJugador } from '../utils/describirTile';
 import { MensajeConsola } from '../utils/MensajeConsola';
-import { lanzarConfirmado, recordarObjetivo } from './apuntar';
+import { lanzarConfirmado, mandarAtacar, recordarObjetivo } from './apuntar';
 import { empezarAConstruir } from './construir';
 import { abrirContenedores } from './controlContenedores';
 import { AtaqueAConfirmar, pedirConfirmacionDeAtaque } from './confirmarAtaque';
@@ -62,7 +63,7 @@ export function intentar(tile: Tile, id: IdAccion, { confirmado = false }: { con
 		return;
 	}
 	// Atacar a un neutral pide confirmación (ALDI-5 de `specs/archivo/32-aldeas-npc-y-comercio.md`).
-	if (aviso && !confirmado && (id === 'atacar' || id === 'disparar')) {
+	if (aviso && !confirmado && (id === 'atacar' || id === 'disparar' || id === 'ordenAtacar')) {
 		pedirConfirmacionDeAtaque(id, tile.posicion, aviso);
 		return;
 	}
@@ -83,6 +84,11 @@ export function intentar(tile: Tile, id: IdAccion, { confirmado = false }: { con
 	}
 	// Abrir un cofre abre la pantalla para pasar items (CTN-7 de `specs/archivo/24-contenedores.md`): no es un turno.
 	if (id === 'abrirContenedor') {
+		abrirContenedores(tile.posicion);
+		return;
+	}
+	// Pasarse cosas con un seguidor, la misma pantalla (SEL-5 de `specs/66-seguidores.md`).
+	if (id === 'intercambiar') {
 		abrirContenedores(tile.posicion);
 		return;
 	}
@@ -326,8 +332,17 @@ export function moverse(direccion: Direccion): void {
 		intentar(destino, 'montar');
 		return;
 	}
+	// A un cautivo o a un sabueso atado se lo suelta o se le da de comer (SEC-4, SEC-5 de `specs/66-seguidores.md`).
+	if (destino.actorVisible && player.visionComp?.tilesVisibles?.has(destino)) {
+		const conEl = accionesPosibles(player, destino).find(({ id }) => id === 'liberar' || id === 'alimentar');
+		if (conEl) {
+			intentar(destino, conEl.id);
+			return;
+		}
+	}
 	// Moverse contra alguien con quien se habla abre la conversación (ALDI-1 de `specs/archivo/32-aldeas-npc-y-comercio.md`).
-	if (destino.actorVisible && player.visionComp?.tilesVisibles?.has(destino) && !buscarAccion(player, destino, 'hablar').motivo) {
+	if (destino.actorVisible && jefeDe(destino.actorVisible) !== player && player.visionComp?.tilesVisibles?.has(destino)
+		&& !buscarAccion(player, destino, 'hablar').motivo) {
 		abrirConversacion(destino.posicion);
 		return;
 	}
@@ -407,6 +422,10 @@ export function entrarAlFuego(accion: 'mover' | 'caminar', posicion: PosicionLoc
 export function atacarConfirmado(accion: AtaqueAConfirmar, posicion: PosicionLocal, indice?: number, hechizo?: string): void {
 	if (accion === 'lanzar') {
 		if (hechizo) lanzarConfirmado(hechizo, posicion);
+		return;
+	}
+	if (accion === 'ordenAtacar') {
+		mandarAtacar(posicion, indice, { confirmado: true });
 		return;
 	}
 	const tile = Mapa.obtenerTile(posicion);

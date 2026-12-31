@@ -10,6 +10,8 @@ import { Leccion, TipoDeLeccion, idDeLeccion, leccionDe, leccionesDe, motivoPara
 import { motivoParaNoAlquilar } from '../../../entidades/posada';
 import { presentacionDe } from '../../../entidades/mapaDelMundo/variantes';
 import { escucharRumor } from '../../../entidades/rumores';
+import { esUnLiberado, motivoParaNoContratar, seContrata } from '../../../entidades/reclutar';
+import { motivoParaNoUnirse } from '../../../entidades/seguidores';
 import { motivoParaNoAbrirSello } from '../../../entidades/sellos';
 import { reponer } from '../../../entidades/reposicion';
 import Mapa from '../../../mapa/Mapa';
@@ -29,7 +31,7 @@ import { turnoEnVentana } from './turnoEnVentana';
  */
 
 /** `montura:<id>`: comprar esa montura (MONI-3 de `specs/archivo/43-monturas-y-carros.md`). `cobrar:<id>`: cobrar ese encargo (ENI-1 de `specs/archivo/59-encargos.md`). */
-export type IdOpcionDeConversacion = 'comerciar' | 'aprender' | 'alquilar' | 'sello' | 'trabajo' | 'noticias' | 'adios' | `montura:${ string }` | `cobrar:${ string }`;
+export type IdOpcionDeConversacion = 'comerciar' | 'aprender' | 'alquilar' | 'sello' | 'contratar' | 'unirse' | 'aCasa' | 'trabajo' | 'noticias' | 'adios' | `montura:${ string }` | `cobrar:${ string }`;
 
 /** Las letras de las opciones para comprar monturas, en orden: no repiten las de las demás opciones. */
 const LETRAS_DE_MONTURAS = 'bcdefhijk';
@@ -96,8 +98,16 @@ export function opcionesDeConversacion(posicion: PosicionLocal): Opcion[] {
 		opciones.push({ id: 'alquilar', letra: 'r', texto: `Rent a bed for the night (${ npc.posada.precio } c)`, motivo: motivoParaNoAlquilar(player, npc) });
 	}
 	if (npc?.abreSellos) opciones.push({ id: 'sello', letra: 'o', texto: 'Ask to open the sealed room', motivo: motivoParaNoAbrirSello(player, npc) });
+	// El que se contrata y el cautivo libre (SEC-3, SEC-5 de `specs/66-seguidores.md`).
+	if (npc && seContrata(npc)) {
+		const { precio, salario } = npc.contrato;
+		opciones.push({ id: 'contratar', letra: 'h', texto: `Hire (${ precio } c, then ${ salario } c a day)`, motivo: motivoParaNoContratar(player, npc) });
+	}
+	if (npc && esUnLiberado(npc)) {
+		opciones.push({ id: 'unirse', letra: 'c', texto: 'Come with me', motivo: motivoParaNoUnirse(npc, player) }, { id: 'aCasa', letra: 'm', texto: 'Go home' });
+	}
 	if (npc) opciones.push(...opcionesParaCobrar(npc));
-	if (daTrabajo(npc)) opciones.push({ id: 'trabajo', letra: 'w', texto: 'Any work?' });
+	if (daTrabajo(npc) && !npc.contrato) opciones.push({ id: 'trabajo', letra: 'w', texto: 'Any work?' });
 	opciones.push({ id: 'noticias', letra: 'n', texto: 'Any news?' });
 	opciones.push({ id: 'adios', letra: 'g', texto: 'Goodbye' });
 	return opciones;
@@ -119,6 +129,13 @@ export function elegirEnConversacion(posicion: PosicionLocal, id: IdOpcionDeConv
 		tratarEnConversacion(posicion, motivoParaNoAlquilar, (jugador) => Acciones.alquilarCama(jugador, npc));
 	} else if (id === 'sello') {
 		tratarEnConversacion(posicion, motivoParaNoAbrirSello, (jugador) => Acciones.abrirSello(jugador, npc));
+	} else if (id === 'contratar') {
+		tratarEnConversacion(posicion, motivoParaNoContratar, (jugador) => Acciones.contratar(jugador, npc));
+	} else if (id === 'unirse') {
+		tratarEnConversacion(posicion, (jugador, otro) => motivoParaNoUnirse(otro, jugador), (jugador) => Acciones.unirse(npc, jugador));
+	} else if (id === 'aCasa') {
+		tratarEnConversacion(posicion, () => undefined, (jugador) => Acciones.mandarACasa(jugador, npc));
+		cerrarConversacion();
 	} else if (id === 'trabajo') {
 		setVentana({ tipo: 'trabajo', posicion: { ...posicion } });
 	} else if (id === 'comerciar') {

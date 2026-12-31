@@ -1,5 +1,5 @@
 import type { ClaseDeSeguidor, DatosContrato } from '../datos/esquemas/componentes';
-import type { PosicionLocal } from '../mapa/Posicion';
+import { distanciaEntre, type PosicionLocal } from '../mapa/Posicion';
 import { diaDeCobro } from '../utils/tiempo/calendario';
 import { Tiempo } from '../utils/tiempo/Tiempo';
 import { Eventos } from '../utils/eventos/Eventos';
@@ -192,6 +192,21 @@ export function ordenar(actor: Entidad, orden: Orden, { lugar, objetivo }: { lug
 	return true;
 }
 
+/** Hasta cuántos tiles se oye una orden: es gritar dos palabras. */
+export const ALCANCE_DE_UNA_ORDEN = 20;
+
+/** Por qué el jefe no le puede dar órdenes, o `undefined`: no lo sigue o está tan lejos que no lo oye. */
+export function motivoParaNoOrdenar(jefe: Entidad, actor: Entidad): string | undefined {
+	if (jefeDe(actor) !== jefe) return `The ${ nombreDe(actor) } doesn't follow you.`;
+	const loOye = !!actor.posicion && !!jefe.posicion && distanciaEntre(jefe.posicion, actor.posicion) <= ALCANCE_DE_UNA_ORDEN;
+	return loOye ? undefined : `${ comoSeLlama(actor) } is too far away to hear you.`;
+}
+
+/** Los seguidores que oyen una orden de su jefe. */
+export function losQueOyen(jefe: Entidad): Entidad[] {
+	return seguidoresDe(jefe).filter((actor) => !motivoParaNoOrdenar(jefe, actor));
+}
+
 /** Se quedó atrás (SEM-2, SEM-5): espera donde está a que vuelvan. Avisa con `seguidorSeQueda`. Si ya esperaba, nada. */
 export function quedarseEsperando(actor: Entidad): void {
 	const jefe = jefeDe(actor);
@@ -204,6 +219,23 @@ export function quedarseEsperando(actor: Entidad): void {
 export function dejarDeAtacar(actor: Entidad): void {
 	const vinculo = actor.seguidor;
 	if (vinculo?.orden === 'atacar') ordenar(actor, vinculo.anterior ?? 'seguir', { lugar: vinculo.lugar });
+}
+
+/** Con qué parte de la vida se avisa que está malherido, y con cuál deja de estarlo. */
+const MALHERIDO = 0.25;
+const REPUESTO = 0.5;
+
+/** Avisa con `seguidorMalherido` cuando le queda poca vida (SEI-4), una vez hasta que se repone. La llama el `EventManager` en su turno. */
+export function revisarSuVida(actor: Entidad): void {
+	const vinculo = actor.seguidor;
+	const jefe = jefeDe(actor);
+	const salud = actor.statsComp?.salud;
+	if (!vinculo || !jefe || !salud) return;
+	const parte = salud.actual / Stats.valor(actor, 'saludMaxima');
+	if (parte > REPUESTO) delete vinculo.malherido;
+	if (parte > MALHERIDO || vinculo.malherido) return;
+	vinculo.malherido = true;
+	Eventos.emitir('seguidorMalherido', { actor, jefe });
 }
 
 /** El que venció a un jefe con nombre: ganan lealtad los que lo siguen (SEL-3), o su grupo si lo venció un seguidor. */

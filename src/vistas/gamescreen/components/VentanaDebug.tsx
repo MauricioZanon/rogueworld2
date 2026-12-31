@@ -6,6 +6,7 @@ import { RegistroDeRecetas } from '../../../entidades/crafteo/RegistroDeRecetas'
 import {
 	ESTADOS_DE_DEBUG, REPUTACION_MAXIMA, REPUTACION_MINIMA, cambiarEstadoDeIA, definicionesDeActores, fijarReputacion, matar, matarEnemigosVisibles, quitarDelMundo
 } from '../../../entidades/debug/actores';
+import { fijarLealtad, LEALTAD_MAXIMA, motivoParaUnirSinReglas, unirSinReglas } from '../../../entidades/debug/seguidores';
 import { invulnerabilidadPrendida, usarInvulnerabilidad } from '../../../entidades/debug/interruptores';
 import { CANTIDAD_MAXIMA, aprenderHechizosSinReglas, aprenderRecetasSinReglas, darItem, darItemsDelClaro, definicionesDeItems, quitarItem } from '../../../entidades/debug/items';
 import { ATRIBUTO_MAXIMO, ATRIBUTO_MINIMO, alternarTrait, atributoBase, curarDelTodo, fijarAtributo, fijarMana, fijarSalud, revivir } from '../../../entidades/debug/jugador';
@@ -74,7 +75,8 @@ type Paso =
 	| { tipo: 'actores' }
 	| { tipo: 'reputacion' }
 	| { tipo: 'faccion'; id: string }
-	| { tipo: 'estadoIA' };
+	| { tipo: 'estadoIA' }
+	| { tipo: 'lealtad' };
 
 /** Una opción de una lista del menú con lo que hace al elegirla. */
 type Herramienta = OpcionFiltrable & { hacer: () => void };
@@ -244,6 +246,11 @@ export default function VentanaDebug({ actor }: { actor?: PosicionLocal }): Reac
 			{ id: 'salud', texto: 'Set health…', hacer: () => ir({ tipo: 'salud' }) },
 			{ id: 'estadoIA', texto: 'AI state…', motivo: elegido.aiComp ? undefined : 'It has no AI.', hacer: () => ir({ tipo: 'estadoIA' }) },
 			{ id: 'efectos', texto: 'Effects…', hacer: () => ir({ tipo: 'efectos' }) },
+			{ id: 'seguir', texto: 'Make it follow you', motivo: motivoParaUnirSinReglas(elegido, jugador), hacer: () => {
+				unirSinReglas(elegido, jugador);
+				hecho(`${ nombre } follows you.`);
+			} },
+			{ id: 'lealtad', texto: 'Loyalty…', motivo: elegido.seguidor ? undefined : 'It follows no one.', hacer: () => ir({ tipo: 'lealtad' }) },
 			{ id: 'aca', texto: 'Teleport here', hacer: () => {
 				avisarDebug(teletransportar(jugador, elegido.posicion) ? `Teleported next to ${ nombre }.` : 'There\'s nowhere to stand near it.');
 				cerrarDebug();
@@ -298,6 +305,20 @@ export default function VentanaDebug({ actor }: { actor?: PosicionLocal }): Reac
 					/>
 				);
 			}
+			case 'lealtad':
+				return (
+					<SelectorDeNumero
+						etiqueta="Loyalty"
+						minimo={ 1 }
+						maximo={ LEALTAD_MAXIMA }
+						inicial={ objetivo.seguidor?.lealtad ?? 1 }
+						alConfirmar={ (valor) => {
+							fijarLealtad(objetivo, valor);
+							hecho(`Loyalty set to ${ valor }.`);
+						} }
+						alCancelar={ volver }
+					/>
+				);
 			case 'atributos':
 				return (
 					<ListaDeHerramientas etiqueta="Attributes" herramientas={ ATRIBUTOS.map((atributo): Herramienta => ({

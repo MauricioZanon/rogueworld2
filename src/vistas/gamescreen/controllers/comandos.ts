@@ -1,3 +1,4 @@
+import { abrirOrdenes } from './controlOrdenes';
 import { VentanaAbierta, useStore } from '../../../store/store';
 import { EventManager } from '../../../utils/event-manager/eventManager';
 import {
@@ -73,6 +74,8 @@ export const COMANDOS: Readonly<Record<IdComando, Comando>> = {
 	sigilo: { id: 'sigilo', nombre: 'Sneak', grupo: 'Actions', ejecutar: alternarSigilo },
 	// El modo correr (STMI-2 de `specs/archivo/49-stamina-encumbrance-y-velocidad.md`), también en el sidebar (`BotonDeCorrer`).
 	correr: { id: 'correr', nombre: 'Run', grupo: 'Actions', ejecutar: alternarCorrer },
+	// Las órdenes a los seguidores (SEI-1 de `specs/66-seguidores.md`): no gastan el turno.
+	ordenes: { id: 'ordenes', nombre: 'Orders', grupo: 'Actions', ejecutar: abrirOrdenes },
 	hechizo_1: hechizoDeLaBarra(1),
 	hechizo_2: hechizoDeLaBarra(2),
 	hechizo_3: hechizoDeLaBarra(3),

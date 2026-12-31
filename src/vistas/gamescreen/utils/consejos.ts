@@ -239,6 +239,11 @@ export const CONSEJOS: readonly Consejo[] = [
 		texto: 'Tip: The deep is pitch dark and only gets more dangerous. Bring light, food and a way back.',
 		disparador: { condicion: (jugador) => jugador.posicion?.cz > 1 },
 	},
+	{
+		id: 'seguidor',
+		texto: 'Tip: give orders with {ordenes}; it takes no time. Your companion eats from your pack, and hired ones want their pay every morning.',
+		disparador: alEvento('seguidorSeUnio', ({ jefe }) => delJugador(jefe)),
+	},
 ];
 
 const POR_ID = new Map(CONSEJOS.map((consejo) => [consejo.id, consejo]));
