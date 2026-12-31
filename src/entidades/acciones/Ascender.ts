@@ -4,6 +4,7 @@ import { actualizarVision } from '../../utils/FOV/FOV';
 import Entidad from '../Entidad';
 import { motivoParaNoUsarEscaleras } from '../monturas';
 import Acciones from './Acciones';
+import { llevarAlGrupo } from './llevarAlGrupo';
 
 /** Sube un nivel desde un feature con `SUBIDA`. No consume el turno si el otro extremo está bloqueado u ocupado. */
 export default (actor: Entidad): boolean => {
@@ -16,6 +17,7 @@ export default (actor: Entidad): boolean => {
 	const subio = Acciones.avanzar(actor, origen, destino);
 	if (subio) {
 		actualizarVision(actor);
+		if (actor.aiComp?.estaActivo !== false) llevarAlGrupo(actor, origen.posicion);
 	}
 	return subio;
 };

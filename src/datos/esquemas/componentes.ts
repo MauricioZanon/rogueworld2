@@ -517,6 +517,20 @@ export const esquemaPosada = z.strictObject({
 	efecto: z.string(),
 });
 
+/** De qué cupo ocupa un lugar un seguidor. */
+export const CLASES_DE_SEGUIDOR = ['persona', 'animal'] as const;
+
+/**
+ * Cómo sigue a alguien (SEG-1 de `specs/66-seguidores.md`; ver `entidades/seguidores.ts`): lo que cuesta al empezar y lo que cobra por día, en
+ * monedas (0: nada), de qué cupo ocupa un lugar y con cuánta lealtad empieza.
+ */
+export const esquemaContrato = z.strictObject({
+	precio: z.number().int().min(0),
+	salario: z.number().int().min(0),
+	clase: z.enum(CLASES_DE_SEGUIDOR),
+	lealtad: z.number().int().min(1).max(100),
+});
+
 /**
  * Un contenedor (spec `specs/archivo/24-contenedores.md`, CTD-1; ver `entidades/contenedores.ts`): los items de su tile están
  * adentro. `capacidad`: cuánto se puede guardar a propósito, en kg. `conservacion`: lo que multiplica a la velocidad con que se pudre
@@ -814,6 +828,8 @@ export type DatosDesarmar = z.infer<typeof esquemaDesarmar>;
 export type DatosCama = z.infer<typeof esquemaCama>;
 export type DatosTaller = z.infer<typeof esquemaTaller>;
 export type DatosPosada = z.infer<typeof esquemaPosada>;
+export type DatosContrato = z.infer<typeof esquemaContrato>;
+export type ClaseDeSeguidor = typeof CLASES_DE_SEGUIDOR[number];
 export type DatosAbreSellos = z.infer<typeof esquemaAbreSellos>;
 export type DatosGuarda = z.infer<typeof esquemaGuarda>;
 export type DatosContenedor = z.infer<typeof esquemaContenedor>;

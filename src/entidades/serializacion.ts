@@ -25,6 +25,8 @@ import { Atributo, Modificador, Stats } from './stats/stats';
 import { Tipo } from './Tipos';
 import { RegistroDeEncargos } from './encargos/RegistroDeEncargos';
 import type { EncargoActivo, EncargosTomados } from './encargos/tipos';
+import type { Seguidor } from './seguidores';
+import type { VueltaALaAldea } from './volverALaAldea';
 import type { NotaDelMapa } from './mapaDelMundo/notas';
 import { CATEGORIAS_DE_LA_ENCICLOPEDIA, CategoriaDeLaEnciclopedia, enciclopediaVacia, type RasgoDescubierto } from './enciclopedia/conocimiento';
 
@@ -131,6 +133,14 @@ export type ActorSerializado = {
 	montando?: ActorSerializado,
 	/** El `idInstancia` de su dueño, si es una montura con dueño (sin el campo, no tiene: MONM-8). */
 	dueño?: number,
+	/** A quién sigue, con qué orden y con cuánta lealtad (sin el campo, a nadie: SEG-2 de `specs/66-seguidores.md`). */
+	seguidor?: Seguidor,
+	/** Si está atado (sin el campo, no: SEC-5). */
+	atado?: true,
+	/** La aldea a la que vuelve (sin el campo, a ninguna: SEG-11). */
+	vuelve?: VueltaALaAldea,
+	/** El día en que el jugador trató con él por última vez (sin el campo, nunca: SEG-8). */
+	ultimoTrato?: number,
 	/** Dónde está el carro que arrastra (sin el campo, ninguno: CAR-5). La feature y lo de adentro se guardan con el chunk. */
 	arrastrando?: PosicionLocal,
 	/** La clave del chunk que lo pobló, si es un animal de la fauna (sin el campo, no se cría: RNF-1 de `specs/archivo/53-renovacion-del-mundo.md`). */
@@ -324,6 +334,18 @@ export function serializar(actor: Actor): ActorSerializado {
 	}
 	if (actor.dueño !== undefined) {
 		datos.dueño = actor.dueño;
+	}
+	if (actor.seguidor) {
+		datos.seguidor = copiar(actor.seguidor);
+	}
+	if (actor.atado) {
+		datos.atado = true;
+	}
+	if (actor.vuelve) {
+		datos.vuelve = copiar(actor.vuelve);
+	}
+	if (actor.ultimoTrato !== undefined) {
+		datos.ultimoTrato = actor.ultimoTrato;
 	}
 	if (actor.arrastrando) {
 		datos.arrastrando = { ...actor.arrastrando };
@@ -522,6 +544,20 @@ export function deserializar(datos: ActorSerializado): Actor {
 	}
 	if (datos.dueño !== undefined) {
 		actor.dueño = datos.dueño;
+	}
+	if (datos.seguidor && actor.aiComp) {
+		// El jefe se busca cuando están todos los actores (`rearmarRegistroDeSeguidores`).
+		actor.seguidor = copiar(datos.seguidor);
+		actor.aiComp.empezarASeguir();
+	}
+	if (datos.atado) {
+		actor.atado = true;
+	}
+	if (datos.vuelve) {
+		actor.vuelve = copiar(datos.vuelve);
+	}
+	if (datos.ultimoTrato !== undefined) {
+		actor.ultimoTrato = datos.ultimoTrato;
 	}
 	if (datos.arrastrando) {
 		actor.arrastrando = { ...datos.arrastrando };

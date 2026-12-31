@@ -12,6 +12,7 @@ import PuestoAI from './PuestoAI';
 import QuietoAI from './QuietoAI';
 import RandomWalkAI from './RandomWalkAI';
 import RutinaAI from './RutinaAI';
+import SeguidorAI, { ConCorreaAI } from './SeguidorAI';
 
 export namespace AIStateFactory {
 
@@ -50,9 +51,16 @@ export namespace AIStateFactory {
 				return new PuestoAI();
 			case 'guardian':
 				return new GuardianAI();
+			case 'seguidor':
+				return new SeguidorAI();
 			default:
 				return null;
 		}
+	}
+
+	/** Ese estado de pelea o de búsqueda, para quien sigue a alguien: no lo aleja de su jefe (SEO-2 de `specs/66-seguidores.md`). */
+	export function conCorrea(estado: AIState): AIState {
+		return new ConCorreaAI(estado);
 	}
 
 }

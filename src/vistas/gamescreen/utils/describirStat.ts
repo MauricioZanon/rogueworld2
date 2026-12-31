@@ -28,6 +28,8 @@ export const NOMBRES_DE_STATS: Record<Stat, string> = {
 	staminaMaxima: 'Max stamina',
 	recuperacionDeStamina: 'Stamina recovery',
 	estorbo: 'Bulk',
+	cupoDePersonas: 'People you can lead',
+	cupoDeAnimales: 'Animals you can lead',
 };
 
 /** De dónde sale el valor del stat, en una línea: `Fuerza 12: base 10, +2 (fuerza de gigante), ×1.5 (bendecido)`. */

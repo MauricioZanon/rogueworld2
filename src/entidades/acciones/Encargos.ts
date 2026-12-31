@@ -21,6 +21,9 @@ import { agregarAlInventario, quitarDelInventario } from '../inventario';
 import { anotarRumor, fueVisitada } from '../mapaDelMundo/conocimiento';
 import { entregar } from '../recoleccion';
 import { cambiarReputacion } from '../reputacion';
+import { PRACTICA_POR_ENCARGO } from '../seguidores';
+import { IDS_SKILLS } from '../skills/RegistroDeSkills';
+import { Skills } from '../skills/Skills';
 
 /**
  * Tomar y cobrar encargos (spec `specs/archivo/59-encargos.md`, ENR-2 y ENX-2). Los dos consumen el turno; si no se puede
@@ -67,6 +70,8 @@ export function cobrarEncargo(actor: Entidad, aldeano: Entidad, encargo: Encargo
 	const { enElSuelo } = entregar(actor, items);
 	Eventos.emitir('encargoCobrado', { actor, aldeano, encargo, monedas, items, enElSuelo });
 	cambiarReputacion(actor, FACCION_DE_LAS_ALDEAS, recompensa.reputacion);
+	// Quedar bien con la gente practica el trato (SEG-8 de `specs/66-seguidores.md`).
+	Skills.practicar(actor, IDS_SKILLS.trato, PRACTICA_POR_ENCARGO);
 	return true;
 }
 

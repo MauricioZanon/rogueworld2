@@ -52,7 +52,9 @@
 								"percepcion",
 								"staminaMaxima",
 								"recuperacionDeStamina",
-								"estorbo"
+								"estorbo",
+								"cupoDePersonas",
+								"cupoDeAnimales"
 							]
 						},
 						"tipo": {

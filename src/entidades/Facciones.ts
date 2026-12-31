@@ -1,5 +1,6 @@
 import { Actitud, DatosFaccion, RELACION_MAXIMA } from '../datos/esquemas/facciones';
 import Entidad from './Entidad';
+import { representante, sonDelMismoGrupo } from './registroDeSeguidores';
 import { RegistroDeRazas } from './razas/RegistroDeRazas';
 
 /**
@@ -66,9 +67,13 @@ export class Facciones {
 	/**
 	 * El número de la relación entre dos actores (RB-7): el máximo si son de la misma facción; con una facción implacable, la
 	 * base; si alguno tiene reputación propia con la facción del otro, la más baja de esas; si no, la base (`baseEntre`). No
-	 * cuenta las provocaciones (ver `sonEnemigos`).
+	 * cuenta las provocaciones (ver `sonEnemigos`). Un seguidor cuenta como su jefe, y los de un mismo grupo son aliados (SEG-4 de
+	 * `specs/66-seguidores.md`).
 	 */
-	public static valorEntre(a: Entidad, b: Entidad): number {
+	public static valorEntre(unActor: Entidad, otro: Entidad): number {
+		if (sonDelMismoGrupo(unActor, otro)) return RELACION_MAXIMA;
+		const a = representante(unActor);
+		const b = representante(otro);
 		if (a.faccion !== undefined && a.faccion === b.faccion) return RELACION_MAXIMA;
 		if (Facciones.esImplacable(a.faccion) || Facciones.esImplacable(b.faccion)) return baseEntre(a, b);
 		const propias = [reputacionPropia(a, b.faccion), reputacionPropia(b, a.faccion)].filter((valor): valor is number => valor !== undefined);
@@ -115,8 +120,12 @@ function relacionDeLaRaza(actor: Entidad, faccion?: string): number | undefined 
  * enemigo y el atacado todavía lo recuerda, CAZ-3 de `specs/archivo/18-fauna-y-caza.md`). Un actor no es enemigo de sí mismo.
  */
 export function sonEnemigos(a: Entidad, b: Entidad): boolean {
-	if (a === b) return false;
-	return Facciones.entre(a, b) === 'hostil' || loProvoco(a, b) || loProvoco(b, a);
+	if (a === b || sonDelMismoGrupo(a, b)) return false;
+	if (Facciones.entre(a, b) === 'hostil' || loProvoco(a, b) || loProvoco(b, a)) return true;
+	// Lo que provocó su jefe también es cosa de quien lo sigue.
+	const deA = representante(a);
+	const deB = representante(b);
+	return (deA !== a || deB !== b) && (loProvoco(deA, b) || loProvoco(deB, a));
 }
 
 /** Si `agresor` atacó a `atacado` y este lo recuerda (`aiComp.agresores`). */

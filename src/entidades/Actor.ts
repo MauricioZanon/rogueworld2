@@ -1,5 +1,5 @@
 import {
-	DatosAbreSellos, DatosCombate, DatosComercio, DatosGuarda, DatosIA, DatosMaestro, DatosMontura, DatosPosada, DatosRender
+	DatosAbreSellos, DatosCombate, DatosComercio, DatosContrato, DatosGuarda, DatosIA, DatosMaestro, DatosMontura, DatosPosada, DatosRender
 } from '../datos/esquemas/componentes';
 import type { DatosJefe } from '../datos/esquemas/definiciones';
 import { PosicionLocal } from '../mapa/Posicion';
@@ -21,8 +21,10 @@ import Entidad from './Entidad';
 import { RegistroDeRazas } from './razas/RegistroDeRazas';
 import { Atributo, Modificador, Stats, esAtributo } from './stats/stats';
 import { Tipo } from './Tipos';
+import type { Seguidor } from './seguidores';
 import { flagsConTraits, ordenarTraits, traitsDe } from './traits/traits';
 import { RegistroDeTrasfondos } from './trasfondos/RegistroDeTrasfondos';
+import type { VueltaALaAldea } from './volverALaAldea';
 
 /** Lo que se puede elegir al crear un actor (la creación de personaje: `specs/archivo/28-creacion-de-personaje.md`). */
 export type OpcionesDeActor = {
@@ -144,6 +146,14 @@ export default class Actor implements Entidad {
 	public montando?: Entidad;
 	/** El `idInstancia` de su dueño, si es una montura con dueño (MONM-1). */
 	public dueño?: number;
+	/** A quién sigue, con qué orden y con cuánta lealtad (ver `seguidores.ts`, SEG-2 de `specs/66-seguidores.md`). */
+	public seguidor?: Seguidor;
+	/** Atado: no hace nada hasta que lo liberan (SEC-4 y SEC-5 de la misma spec). */
+	public atado?: true;
+	/** Vuelve a una aldea (ver `volverALaAldea.ts`, SEG-11 de la misma spec). */
+	public vuelve?: VueltaALaAldea;
+	/** El día en que el jugador trató con él por última vez (SEG-8 de la misma spec). */
+	public ultimoTrato?: number;
 	/** Dónde está el carro que arrastra (CAR-1). */
 	public arrastrando?: PosicionLocal;
 	/** Un animal de la fauna: la clave del chunk que lo pobló, su zona de cría (RNF-1 de `specs/archivo/53-renovacion-del-mundo.md`). */
@@ -335,6 +345,11 @@ export default class Actor implements Entidad {
 	/** Si alquila las camas de su posada (ver `posada.ts`). */
 	public get posada(): DatosPosada | undefined {
 		return this.definicion.posada;
+	}
+
+	/** Si puede seguir a alguien: lo que cuesta, lo que cobra y con cuánta lealtad empieza (ver `seguidores.ts`). */
+	public get contrato(): DatosContrato | undefined {
+		return this.definicion.contrato;
 	}
 
 	/** Si le abre los sellos de su torre a quien confía (ver `sellos.ts`). */

@@ -2,7 +2,7 @@ import { IDS_CUALIDADES } from '../../entidades/cualidades';
 import { Tipo } from '../../entidades/Tipos';
 import { FLAGS } from '../../types/types';
 import {
-	esquemaAbreSellos, esquemaArma, esquemaArmadura, esquemaArrojadizo, esquemaCalor, esquemaCama, esquemaPosada, esquemaTaller, esquemaCerradura, esquemaCombate, esquemaComercio, esquemaContenedor, esquemaCrece, esquemaCualidades, esquemaDesarmar, esquemaGuarda, esquemaIA, esquemaInflamable, esquemaInventario, esquemaLuzFeature, esquemaMontura, esquemaMunicion,
+	esquemaAbreSellos, esquemaArma, esquemaArmadura, esquemaArrojadizo, esquemaCalor, esquemaCama, esquemaPosada, esquemaTaller, esquemaCerradura, esquemaCombate, esquemaComercio, esquemaContenedor, esquemaContrato, esquemaCrece, esquemaCualidades, esquemaDesarmar, esquemaGuarda, esquemaIA, esquemaInflamable, esquemaInventario, esquemaLuzFeature, esquemaMontura, esquemaMunicion,
 	esquemaLazo, esquemaLectura, esquemaLuzItem, esquemaMaestro, esquemaPergamino, esquemaMecanismo, esquemaMovimiento, esquemaNombre, esquemaPaso, esquemaPeligroDeFeature, esquemaPeligros, esquemaRebrota, esquemaRecoleccion, esquemaRecolecciones, esquemaRender, esquemaRomper, esquemaSantuario, esquemaSemilla, esquemaStats, esquemaTranca, esquemaUso,
 	esquemaVision
 } from './componentes';
@@ -258,6 +258,10 @@ export const esquemaActor = z.strictObject({
 	saludos: z.array(z.string().min(1)).min(1).optional(),
 	/** Alquila las camas de su posada (LPB-4 de `specs/archivo/62-locaciones-por-nivel.md`). Pide `inventarioComp`. */
 	posada: esquemaPosada.optional(),
+	/** Puede seguir a alguien (SEG-1 de `specs/66-seguidores.md`). Con `precio` o `salario`, pide `inventarioComp`. */
+	contrato: esquemaContrato.optional(),
+	/** El nivel con que empieza en cada skill (ids de `skills.json`): el mercenario. Sin el campo, en ninguna. */
+	skillsIniciales: z.record(esquemaId, z.number().int().min(1).max(10)).optional(),
 	/** Abre los sellos de su torre a quien se ganó su confianza (LPC-3 de `specs/archivo/62-locaciones-por-nivel.md`). */
 	abreSellos: esquemaAbreSellos.optional(),
 	/** Lo que cuida un guardián (LPC-3 de la misma spec): para el estado `guardian`. */
@@ -283,6 +287,9 @@ export const esquemaActor = z.strictObject({
 	}
 	if (actor.posada && !actor.inventarioComp) {
 		contexto.addIssue({ code: 'custom', path: ['posada'], message: 'falta inventarioComp: cobra con las monedas que lleva' });
+	}
+	if (actor.contrato && (actor.contrato.precio > 0 || actor.contrato.salario > 0) && !actor.inventarioComp) {
+		contexto.addIssue({ code: 'custom', path: ['contrato'], message: 'falta inventarioComp: cobra con las monedas que lleva' });
 	}
 	if ((actor.comercio || actor.maestro) && !actor.inventarioComp) {
 		contexto.addIssue({ code: 'custom', path: [actor.comercio ? 'comercio' : 'maestro'], message: 'falta inventarioComp: cobra y paga con las monedas que lleva' });

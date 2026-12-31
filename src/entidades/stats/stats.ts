@@ -4,6 +4,7 @@ import { modificadoresDeEncumbrance, nivelPorCarga, pesoCargado } from '../encum
 import { STATS_POR_ESTORBO, modificadoresDelEstorbo } from '../estorbo';
 import { fuentesDelEscudoInutil, modificadoresDelCuerpo } from '../partes';
 import { modificadoresDeRaza } from '../razas/razas';
+import { modificadoresPorElGrupo } from '../sigiloDelGrupo';
 import { modificadoresDeSkills } from '../skills/bonificaciones';
 import { modificadoresDeTraits } from '../traits/traits';
 import { DERIVADOS } from './derivados';
@@ -108,7 +109,11 @@ function explicar(entidad: Entidad, stat: Stat): ExplicacionDeStat {
  * (ESB-2) y el encumbrance, que solo cambia la `velocidad` (CRG-1). Lo que vende un mercader no lo lleva encima.
  */
 function modificadoresPorLoQueLleva(entidad: Entidad, stat: Stat): Modificador[] {
-	if (STATS_POR_ESTORBO[stat]) return modificadoresDelEstorbo(stat, soloElValor(entidad, 'estorbo'));
+	if (STATS_POR_ESTORBO[stat]) {
+		const delEstorbo = modificadoresDelEstorbo(stat, soloElValor(entidad, 'estorbo'));
+		// Quienes lo siguen lo hacen notar más (SEO-7 de `specs/66-seguidores.md`).
+		return stat === 'sigilo' ? [...delEstorbo, ...modificadoresPorElGrupo(entidad)] : delEstorbo;
+	}
 	if (stat !== 'velocidad' || !entidad.inventarioComp || entidad.comercio) return [];
 	return modificadoresDeEncumbrance(nivelPorCarga(pesoCargado(entidad), soloElValor(entidad, 'pesoMaximo')));
 }

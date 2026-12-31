@@ -10,6 +10,7 @@ import type Entidad from '../Entidad';
 import { Facciones } from '../Facciones';
 import { estaAgitado } from '../stamina';
 import { esPeligroso } from '../transitabilidad';
+import { tilesEnLaMira } from './grupo';
 
 /**
  * Pelear en grupo (spec `specs/archivo/51-ia-tactica.md`, puntos 1 y 6): de qué lado del enemigo se pone cada uno y cuándo retrocede a
@@ -74,12 +75,15 @@ function rodear(actor: Entidad, enemigo: Entidad, { aliados = aliadosEnCombate(a
 
 /** El camino del actor al tile sin pasar por encima de nadie (ni por el tile tapado) ni por lo que quema, o `null`. */
 function caminoLibre(actor: Entidad, destino: Tile, tapado?: Tile): PosicionGlobal[] | null {
-	return aStar(obtenerGlobal(actor.posicion), obtenerGlobal(destino.posicion), {
+	const buscar = (evitar?: ReadonlySet<Tile>): PosicionGlobal[] | null => aStar(obtenerGlobal(actor.posicion), obtenerGlobal(destino.posicion), {
 		maxNodos: MAX_NODOS_PERSECUCION,
 		atravesar: atravesarPara(actor),
-		puedePasar: (tile) => !tile.actor && tile !== tapado && !esPeligroso(actor, tile),
+		puedePasar: (tile) => !tile.actor && tile !== tapado && !esPeligroso(actor, tile) && !evitar?.has(tile),
 		actor,
 	});
+	// El paso de un arquero de su grupo, solo si no hay otro camino (SEO-8 de `specs/66-seguidores.md`).
+	const mira = tilesEnLaMira(actor);
+	return (mira.size > 0 && buscar(mira)) || buscar();
 }
 
 /** El primer paso del camino al tile que rodea a los demás actores, o `null` si no hay. */

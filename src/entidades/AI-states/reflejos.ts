@@ -2,6 +2,7 @@ import { Eventos } from '../../utils/eventos/Eventos';
 import Acciones from '../acciones/Acciones';
 import { motivoParaNoUsar } from '../acciones/Usar';
 import Entidad from '../Entidad';
+import { LEALTAD_BAJA } from '../seguidores';
 import { Stats } from '../stats/stats';
 import { itemParaCurar, necesitaCura } from './consumibles';
 import { hechizoParaCurarse } from './magiaDeLaIA';
@@ -18,10 +19,22 @@ import { cambiarEstado } from './percepcion';
  */
 export function debeHuir(actor: Entidad): boolean {
 	if (actor.jefe) return false;
-	const umbral = actor.aiComp?.huyeConVida;
+	const umbral = umbralDeHuida(actor);
 	const salud = actor.statsComp?.salud;
 	if (!umbral || !salud) return false;
 	return salud.actual > 0 && salud.actual <= umbral * Stats.valor(actor, 'saludMaxima');
+}
+
+/** Con qué fracción de la vida huye una persona que sigue a alguien, si sus datos no dicen otra cosa (SEO-6 de `specs/66-seguidores.md`). */
+export const HUYE_UN_SEGUIDOR = 0.25;
+/** Y la de un seguidor con la lealtad baja (SEL-4). */
+export const HUYE_UN_DESLEAL = 0.5;
+
+function umbralDeHuida(actor: Entidad): number | undefined {
+	const deSusDatos = actor.aiComp?.huyeConVida;
+	if (!actor.seguidor) return deSusDatos;
+	const umbral = deSusDatos ?? (actor.flags.has('ANIMAL') ? undefined : HUYE_UN_SEGUIDOR);
+	return actor.seguidor.lealtad < LEALTAD_BAJA ? Math.max(umbral ?? 0, HUYE_UN_DESLEAL) : umbral;
 }
 
 /**

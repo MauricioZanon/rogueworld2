@@ -18,7 +18,11 @@ export const ESTADOS: readonly string[] = [
 	'rutina',
 	'puesto',
 	'guardian',
+	'seguidor',
 ];
+
+/** El estado tranquilo de quien sigue a alguien (SEO-1 de `specs/66-seguidores.md`). */
+export const SEGUIDOR = 'seguidor';
 
 export function existeEstado(nombre: string): boolean {
 	return ESTADOS.includes(nombre);

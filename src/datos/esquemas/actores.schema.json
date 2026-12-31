@@ -356,7 +356,8 @@
 									"deambular",
 									"rutina",
 									"puesto",
-									"guardian"
+									"guardian",
+									"seguidor"
 								]
 							},
 							"combat": {
@@ -627,6 +628,52 @@
 							"efecto"
 						],
 						"additionalProperties": false
+					},
+					"contrato": {
+						"type": "object",
+						"properties": {
+							"precio": {
+								"type": "integer",
+								"minimum": 0,
+								"maximum": 9007199254740991
+							},
+							"salario": {
+								"type": "integer",
+								"minimum": 0,
+								"maximum": 9007199254740991
+							},
+							"clase": {
+								"type": "string",
+								"enum": [
+									"persona",
+									"animal"
+								]
+							},
+							"lealtad": {
+								"type": "integer",
+								"minimum": 1,
+								"maximum": 100
+							}
+						},
+						"required": [
+							"precio",
+							"salario",
+							"clase",
+							"lealtad"
+						],
+						"additionalProperties": false
+					},
+					"skillsIniciales": {
+						"type": "object",
+						"propertyNames": {
+							"type": "string",
+							"pattern": "^[a-z][a-z0-9_]*$"
+						},
+						"additionalProperties": {
+							"type": "integer",
+							"minimum": 1,
+							"maximum": 10
+						}
 					},
 					"abreSellos": {
 						"type": "object",
@@ -1071,7 +1118,8 @@
 									"deambular",
 									"rutina",
 									"puesto",
-									"guardian"
+									"guardian",
+									"seguidor"
 								]
 							},
 							"combat": {
@@ -1326,6 +1374,46 @@
 							}
 						},
 						"additionalProperties": false
+					},
+					"contrato": {
+						"type": "object",
+						"properties": {
+							"precio": {
+								"type": "integer",
+								"minimum": 0,
+								"maximum": 9007199254740991
+							},
+							"salario": {
+								"type": "integer",
+								"minimum": 0,
+								"maximum": 9007199254740991
+							},
+							"clase": {
+								"type": "string",
+								"enum": [
+									"persona",
+									"animal"
+								]
+							},
+							"lealtad": {
+								"type": "integer",
+								"minimum": 1,
+								"maximum": 100
+							}
+						},
+						"additionalProperties": false
+					},
+					"skillsIniciales": {
+						"type": "object",
+						"propertyNames": {
+							"type": "string",
+							"pattern": "^[a-z][a-z0-9_]*$"
+						},
+						"additionalProperties": {
+							"type": "integer",
+							"minimum": 1,
+							"maximum": 10
+						}
 					},
 					"abreSellos": {
 						"type": "object",
@@ -1750,7 +1838,8 @@
 									"deambular",
 									"rutina",
 									"puesto",
-									"guardian"
+									"guardian",
+									"seguidor"
 								]
 							},
 							"combat": {
@@ -2005,6 +2094,46 @@
 							}
 						},
 						"additionalProperties": false
+					},
+					"contrato": {
+						"type": "object",
+						"properties": {
+							"precio": {
+								"type": "integer",
+								"minimum": 0,
+								"maximum": 9007199254740991
+							},
+							"salario": {
+								"type": "integer",
+								"minimum": 0,
+								"maximum": 9007199254740991
+							},
+							"clase": {
+								"type": "string",
+								"enum": [
+									"persona",
+									"animal"
+								]
+							},
+							"lealtad": {
+								"type": "integer",
+								"minimum": 1,
+								"maximum": 100
+							}
+						},
+						"additionalProperties": false
+					},
+					"skillsIniciales": {
+						"type": "object",
+						"propertyNames": {
+							"type": "string",
+							"pattern": "^[a-z][a-z0-9_]*$"
+						},
+						"additionalProperties": {
+							"type": "integer",
+							"minimum": 1,
+							"maximum": 10
+						}
 					},
 					"abreSellos": {
 						"type": "object",
