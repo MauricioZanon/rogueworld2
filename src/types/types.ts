@@ -65,7 +65,7 @@ export const IDS_ENTIDADES = [
 	'rubble', 'brambles', 'portcullis', 'raised_portcullis', 'lever_up', 'lever_down', 'mausoleum_key', 'lockpick', 'crowbar',
 	'fletchers_handbook', 'herbal', 'leather_armor_pattern',
 	'wooden_chest', 'locked_wooden_chest', 'broken_chest', 'barrel', 'fiber_sack', 'leather_backpack',
-	'palisade', 'straw_bed', 'bandit', 'bandit_archer', 'bandit_captain', 'deserter_knight', 'goblin_warchief', 'barrow_lord', 'elder_wyvern', 'cave_bear', 'wyvern', 'iron_bound_chest', 'iron_key',
+	'palisade', 'straw_bed', 'squire', 'mercenary', 'veteran_mercenary', 'captive', 'hound', 'bandit', 'bandit_archer', 'bandit_captain', 'deserter_knight', 'goblin_warchief', 'barrow_lord', 'elder_wyvern', 'cave_bear', 'wyvern', 'iron_bound_chest', 'iron_key',
 	'villager', 'merchant', 'blacksmith', 'healer', 'guard', 'furnace', 'anvil',
 	'hermit', 'shrine_of_flame', 'shrine_of_life', 'shrine_of_thought', 'shrine_of_stone', 'shrine_of_shadow',
 	'tome_of_the_elements', 'book_of_the_mind', 'book_of_stone', 'black_grimoire',

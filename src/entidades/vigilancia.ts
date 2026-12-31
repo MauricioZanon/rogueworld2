@@ -1,6 +1,7 @@
 import { distanciaEntre } from '../mapa/Posicion';
 import Entidad from './Entidad';
 import { sonEnemigos } from './Facciones';
+import { rezagados } from './rezagados';
 
 /**
  * Lo que el jugador vigila mientras hace algo solo (seguir el camino del clic, una actividad larga): los enemigos que
@@ -10,13 +11,23 @@ import { sonEnemigos } from './Facciones';
 export type Observacion = {
 	enemigosVisibles: Set<Entidad>;
 	salud: number | undefined;
+	/** Los que lo siguen y quedaron lejos (SEM-4 de `specs/archivo/66-seguidores.md`): solo detienen a quien camina. */
+	rezagados: Set<Entidad>;
 };
+
+/**
+ * El primero de los que lo siguen que quedó lejos desde la observación anterior (SEM-4), o `undefined`: el que ya estaba lejos no lo vuelve a
+ * detener, así que retomar el camino lo deja atrás.
+ */
+export function rezagadoNuevo(anterior: Observacion | undefined, actual: Observacion): Entidad | undefined {
+	return anterior && [...actual.rezagados].find((seguidor) => !anterior.rezagados.has(seguidor));
+}
 
 /** Por qué se interrumpe: un enemigo nuevo a la vista (el más cercano) o, sin `enemigo`, que perdió vida. */
 export type Interrupcion = { enemigo?: Entidad };
 
 export function observar(entidad: Entidad): Observacion {
-	return { enemigosVisibles: enemigosVisibles(entidad), salud: entidad.statsComp?.salud?.actual };
+	return { enemigosVisibles: enemigosVisibles(entidad), salud: entidad.statsComp?.salud?.actual, rezagados: new Set(rezagados(entidad)) };
 }
 
 /**

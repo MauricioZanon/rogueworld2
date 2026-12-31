@@ -5,10 +5,12 @@ import Entidad from '../Entidad';
 import { Necesidades } from '../necesidades/Necesidades';
 import type { MetodoDeForzar } from '../acciones/Cerraduras';
 import type { ParteDelTile } from '../recoleccion';
-import { Observacion, buscarInterrupcion, enemigosVisibles, observar } from '../vigilancia';
+import { quedoAtras } from '../rezagados';
+import { Observacion, buscarInterrupcion, enemigosVisibles, observar, rezagadoNuevo } from '../vigilancia';
 import { BEBER, COMER } from './consumir';
 import { CRAFTEAR } from './craftear';
 import { DESARMAR } from './desarmar';
+import { LIBERAR } from './liberar';
 import { DESCANSAR } from './descansar';
 import { DORMIR } from './dormir';
 import { ESPERAR, ObjetivoDeEspera } from './esperar';
@@ -27,7 +29,7 @@ import { VIAJAR } from './viajar';
  * camino del clic (`vigilancia.ts`) y, detenidas, quedan pausadas con su progreso hasta que se retoman.
  */
 
-export type IdActividad = 'descansar' | 'comer' | 'beber' | 'dormir' | 'recolectar' | 'forzar' | 'romper' | 'craftear' | 'leer' | 'desarmar' | 'leccion'
+export type IdActividad = 'descansar' | 'comer' | 'beber' | 'dormir' | 'recolectar' | 'forzar' | 'romper' | 'craftear' | 'leer' | 'desarmar' | 'liberar' | 'leccion'
 	| 'viajar' | 'meditar' | 'esperar' | 'reparar';
 
 /**
@@ -144,6 +146,8 @@ export type DefinicionDeActividad = {
 	 * de las opciones: viajar se ve caminar igual que ir a un tile con el mouse.
 	 */
 	alRitmoDelCamino?: true;
+	/** Se detiene si uno de los que siguen al actor quedó lejos (viajar: SEM-4 de `specs/archivo/66-seguidores.md`). */
+	esperaAlGrupo?: true;
 };
 
 const DEFINICIONES: Readonly<Record<IdActividad, DefinicionDeActividad>> = {
@@ -157,6 +161,7 @@ const DEFINICIONES: Readonly<Record<IdActividad, DefinicionDeActividad>> = {
 	craftear: CRAFTEAR,
 	leer: LEER,
 	desarmar: DESARMAR,
+	liberar: LIBERAR,
 	leccion: LECCION,
 	viajar: VIAJAR,
 	meditar: MEDITAR,
@@ -256,6 +261,7 @@ export namespace Actividades {
 		const actual = observar(actor);
 		if (definicion.sinVista) actual.enemigosVisibles = new Set();
 		const interrupcion = buscarInterrupcion(actor, actividad.vigilancia, actual);
+		const vigiladoAntes = actividad.vigilancia;
 		actividad.vigilancia = actual;
 		const niveles = nivelesDe(actor);
 		const peor = necesidadQueEmpeoro(actor, actividad.niveles, niveles);
@@ -268,6 +274,12 @@ export namespace Actividades {
 		}
 		if (peor) {
 			pausar(actor, peor, {});
+			return false;
+		}
+		// Viajando, espera a los que lo siguen (SEM-4 de `specs/archivo/66-seguidores.md`).
+		const rezagado = definicion.esperaAlGrupo ? rezagadoNuevo(vigiladoAntes, actual) : undefined;
+		if (rezagado) {
+			pausar(actor, quedoAtras(rezagado), {});
 			return false;
 		}
 		const motivo = definicion.paso?.(actor, actividad);

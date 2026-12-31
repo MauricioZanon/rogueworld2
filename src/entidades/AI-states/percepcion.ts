@@ -7,6 +7,7 @@ import Entidad from '../Entidad';
 import { Facciones, sonEnemigos } from '../Facciones';
 import { avisar } from './aviso';
 import { UMBRAL_DE_SOSPECHA, loDescubrio, olvidarAlJugador } from '../sigilo';
+import { leToca, urgencia } from './grupo';
 
 /**
  * A más distancia que esta (en tiles, Chebyshev), `puedeVer` dice siempre que no. Se mira antes que lo demás: casi todos los actores de la cola
@@ -22,6 +23,8 @@ function alcancePosible(entidad: Entidad): number {
  * A igual distancia, el que actúa antes. Al jugador, solo si lo descubrió (`loDescubrio`, SIGN-4 de `specs/archivo/39-sigilo.md`).
  */
 export function enemigoALaVista(entidad: Entidad): Entidad | null {
+	// Quien sigue a alguien, al que le toca según su orden (SEO-2 a SEO-5 de `specs/archivo/66-seguidores.md`).
+	if (entidad.seguidor) return enemigosALaVista(entidad)[0] ?? null;
 	let masCercano: Entidad | null = null;
 	let distanciaMinima = Infinity;
 	const alcance = alcancePosible(entidad);
@@ -44,9 +47,9 @@ export function enemigoALaVista(entidad: Entidad): Entidad | null {
 export function enemigosALaVista(entidad: Entidad): Entidad[] {
 	const alcance = alcancePosible(entidad);
 	return EventManager.obtenerCola()
-		.filter((otro) => otro.posicion && distanciaEntre(entidad.posicion, otro.posicion) <= alcance && sonEnemigos(entidad, otro) && loDescubrio(entidad, otro) && puedeVer(entidad, otro))
-		.map((otro, orden) => ({ otro, orden, distancia: distanciaEntre(entidad.posicion, otro.posicion) }))
-		.sort((a, b) => (a.distancia - b.distancia) || (a.orden - b.orden))
+		.filter((otro) => otro.posicion && distanciaEntre(entidad.posicion, otro.posicion) <= alcance && sonEnemigos(entidad, otro) && loDescubrio(entidad, otro) && leToca(entidad, otro) && puedeVer(entidad, otro))
+		.map((otro, orden) => ({ otro, orden, distancia: distanciaEntre(entidad.posicion, otro.posicion), urgencia: urgencia(entidad, otro) }))
+		.sort((a, b) => (a.urgencia - b.urgencia) || (a.distancia - b.distancia) || (a.orden - b.orden))
 		.map(({ otro }) => otro);
 }
 

@@ -36,6 +36,11 @@ import { esTrabable, motivoParaTrabar } from './Trabar';
 import { frascoVacioDe, motivoParaNoLlenar } from './Llenar';
 import { motivoParaNoSembrar, semillasDe, TIERRA_LABRADA } from './Sembrar';
 import { hablaCon, motivoParaNoHablar } from '../conversacion';
+import { motivoParaNoAlimentar, motivoParaNoLiberar, seGanaConComida } from '../reclutar';
+import { comoSeLlama, jefeDe, losQueOyen, motivoParaNoOrdenar, ordenar } from '../seguidores';
+import { puedeCambiarDeLugar } from './CambiarDeLugar';
+import { motivoParaNoDespedir, motivoParaNoPasarse } from './Seguidores';
+import { Direcciones } from '../../mapa/Direcciones';
 import { Facciones } from '../Facciones';
 import { actorQueVe } from '../AI-states/emboscada';
 import { motivoParaNoAtacar, ofensaDeAtacar } from './motivoParaNoAtacar';
@@ -49,13 +54,15 @@ import { esPeligroso, puedePisar, terrenoDañino } from '../transitabilidad';
 /**
  * Lo que el jugador puede intentar sobre un tile. `mirar` es un modo de la vista, `arrojar` necesita que el jugador
  * elija qué (el inventario), `abrirContenedor` abre la pantalla para pasar items (spec `specs/archivo/24-contenedores.md`, CTN-7)
- * y `hablar`, la conversación (ALDI-1 de `specs/archivo/32-aldeas-npc-y-comercio.md`): la lógica no los ejecuta.
+ * y `hablar`, la conversación (ALDI-1 de `specs/archivo/32-aldeas-npc-y-comercio.md`), e `intercambiar`, la misma pantalla con lo que lleva un
+ * seguidor (SEL-5 de `specs/archivo/66-seguidores.md`): la lógica no los ejecuta.
  */
 export type IdAccionBase =
 	| 'caminar' | 'atacar' | 'disparar' | 'arrojar' | 'abrir' | 'cerrar' | 'recoger' | 'subir' | 'bajar' | 'esperar' | 'descansar' | 'beber'
 	| 'incendiar' | 'recolectar' | 'abrirConLlave' | 'cerrarConLlave' | 'destrabar' | 'forzarCerradura' | 'forzarConPalanca' | 'romper'
 	| 'accionar' | 'desarmar' | 'meditar' | 'lanzarSobre' | 'abrirContenedor' | 'hablar' | 'sigilo' | 'montar' | 'desmontar' | 'engancharCarro'
-	| 'soltarCarro' | 'llenar' | 'sembrar' | 'trabar' | 'rearmar' | 'mirar';
+	| 'soltarCarro' | 'llenar' | 'sembrar' | 'trabar' | 'rearmar' | 'cambiarDeLugar' | 'intercambiar' | 'ordenEsperar' | 'ordenSeguir' | 'ordenAtacar'
+	| 'despedir' | 'liberar' | 'alimentar' | 'mirar';
 
 /**
  * Una acción de un tile. Las que pueden ser varias en el mismo tile dicen cuál (spec `specs/archivo/55-agricultura-y-conservacion.md`):
@@ -80,6 +87,7 @@ function cualDe(id: IdAccion): string | undefined {
  */
 export const ACCIONES_SIN_TURNO: readonly IdAccionBase[] = [
 	'caminar', 'descansar', 'beber', 'recolectar', 'forzarCerradura', 'forzarConPalanca', 'romper', 'desarmar', 'meditar', 'sigilo',
+	'ordenEsperar', 'ordenSeguir', 'ordenAtacar', 'liberar',
 ];
 
 /**
@@ -91,6 +99,7 @@ export type AccionPosible = { id: IdAccion; texto: string; motivo?: string; avis
 
 const LEJOS = 'It\'s too far away.';
 const ENCIMA = 'You have to stand on it.';
+const NO_ES_UN_SEGUIDOR = 'You have no companion there.';
 
 /** El motivo de `buscarAccion` para una acción que el tile no tiene. */
 const NO_HAY: Record<IdAccionBase, AccionPosible> = {
@@ -129,6 +138,14 @@ const NO_HAY: Record<IdAccionBase, AccionPosible> = {
 	sembrar: { id: 'sembrar', texto: 'Sow', motivo: 'You can only sow on tilled soil.' },
 	trabar: { id: 'trabar', texto: 'Bar the door', motivo: 'You can only bar a closed door.' },
 	rearmar: { id: 'rearmar', texto: 'Reset the snare', motivo: 'There\'s no sprung snare there.' },
+	cambiarDeLugar: { id: 'cambiarDeLugar', texto: 'Swap places', motivo: 'There\'s nobody there who would.' },
+	intercambiar: { id: 'intercambiar', texto: 'Trade items', motivo: NO_ES_UN_SEGUIDOR },
+	ordenEsperar: { id: 'ordenEsperar', texto: 'Wait here', motivo: NO_ES_UN_SEGUIDOR },
+	ordenSeguir: { id: 'ordenSeguir', texto: 'Follow me', motivo: NO_ES_UN_SEGUIDOR },
+	ordenAtacar: { id: 'ordenAtacar', texto: 'Order: attack', motivo: 'There\'s nobody there.' },
+	despedir: { id: 'despedir', texto: 'Dismiss', motivo: NO_ES_UN_SEGUIDOR },
+	liberar: { id: 'liberar', texto: 'Free the captive', motivo: 'There\'s nobody to free there.' },
+	alimentar: { id: 'alimentar', texto: 'Feed it', motivo: 'There\'s nothing to feed there.' },
 	mirar: { id: 'mirar', texto: 'Look' },
 };
 
@@ -169,6 +186,7 @@ export function accionesPosibles(actor: Entidad, tile: Tile): AccionPosible[] {
 const NUNCA_POR_DEFECTO: readonly IdAccionBase[] = [
 	'mirar', 'arrojar', 'incendiar', 'recolectar', 'cerrarConLlave', 'forzarCerradura', 'forzarConPalanca', 'romper', 'desarmar', 'meditar',
 	'lanzarSobre', 'sigilo', 'engancharCarro', 'soltarCarro', 'llenar', 'sembrar', 'trabar', 'rearmar',
+	'intercambiar', 'ordenEsperar', 'ordenSeguir', 'ordenAtacar', 'despedir',
 ];
 
 /** La primera acción disponible que no sea de `NUNCA_POR_DEFECTO` ni tenga un aviso, o `null`. */
@@ -247,6 +265,14 @@ export function ejecutarAccion(actor: Entidad, tile: Tile, id: IdAccion): boolea
 		case 'sembrar': return Acciones.sembrar(actor, laSemilla(actor, id), tile);
 		case 'trabar': return Acciones.trabar(actor, tile);
 		case 'rearmar': return Acciones.rearmar(actor, tile);
+		case 'cambiarDeLugar': return Acciones.bump(actor, Direcciones.obtenerDireccionDesde(actor.posicion, tile.posicion));
+		case 'intercambiar': return false;
+		case 'ordenEsperar': return ordenar(tile.actor, 'esperar');
+		case 'ordenSeguir': return ordenar(tile.actor, 'seguir');
+		case 'ordenAtacar': return losQueOyen(actor).filter((seguidor) => ordenar(seguidor, 'atacar', { objetivo: tile.actor })).length > 0;
+		case 'despedir': return Acciones.despedir(actor, tile.actor);
+		case 'liberar': return Actividades.empezar(actor, 'liberar', { origen: tile.posicion });
+		case 'alimentar': return Acciones.alimentar(actor, tile.actor);
 		case 'mirar': return false;
 	}
 }
@@ -307,6 +333,7 @@ function enOtroTile(actor: Entidad, tile: Tile, distancia: number): AccionPosibl
 		if (esMontura(otro) && esSuya(otro, actor)) {
 			acciones.push({ id: 'montar', texto: `Ride the ${ nombre }`, motivo: motivoParaMontar(actor, otro) });
 		}
+		acciones.push(...conElSeguidor(actor, tile, otro));
 		// Hablar va antes que atacar: es el clic sobre un aldeano (ALDI-1 de `specs/archivo/32-aldeas-npc-y-comercio.md`).
 		if (hablaCon(actor, otro)) {
 			const motivo = motivoParaNoHablar(actor, otro);
@@ -322,6 +349,8 @@ function enOtroTile(actor: Entidad, tile: Tile, distancia: number): AccionPosibl
 			acciones.push(conAviso(disparar(actor, tile, nombre)));
 		}
 		acciones.push(conAviso({ id: 'arrojar', texto: `Throw something at the ${ nombre }…`, motivo: motivoParaArrojarle(actor, otro) }));
+		// Mandar a los seguidores contra él (SEI-2 de `specs/archivo/66-seguidores.md`).
+		if (losQueOyen(actor).length > 0 && !motivoParaNoAtacar(actor, otro)) acciones.push(conAviso({ ...NO_HAY.ordenAtacar, motivo: undefined }));
 	}
 	if (tile.terreno?.abrir) {
 		acciones.push({ ...NO_HAY.abrir, motivo: adyacente ? motivoParaNoAbrir(actor, tile) : LEJOS });
@@ -362,6 +391,32 @@ function enOtroTile(actor: Entidad, tile: Tile, distancia: number): AccionPosibl
 		acciones.push({ id: 'incendiar', texto, motivo: motivoParaNoIncendiar(actor, tile) });
 	}
 	return acciones;
+}
+
+/**
+ * Lo que se hace con un seguidor propio (SEI-2 de `specs/archivo/66-seguidores.md`): cambiar de lugar, que es lo que hace el clic, pasarse cosas, las
+ * órdenes y despedirlo; con uno que todavía no sigue a nadie, soltarlo o darle de comer (SEC-4, SEC-5).
+ */
+function conElSeguidor(actor: Entidad, tile: Tile, otro: Entidad): AccionPosible[] {
+	const nombre = nombreDe(otro);
+	const conMotivo = (accion: AccionPosible, motivo: string | undefined): AccionPosible => ({ ...accion, motivo });
+	if (seGanaConComida(otro)) {
+		return [conMotivo({ id: 'alimentar', texto: `Feed the ${ nombre }` }, motivoParaNoAlimentar(actor, otro))];
+	}
+	if (otro.atado) {
+		const motivo = motivoParaNoLiberar(actor, otro) ?? Actividades.motivoParaEmpezar(actor, 'liberar', { origen: tile.posicion });
+		return [conMotivo({ id: 'liberar', texto: `Free the ${ nombre }` }, motivo)];
+	}
+	if (jefeDe(otro) !== actor) return [];
+	const alLado = distanciaEntre(actor.posicion, tile.posicion) === 1;
+	const quien = comoSeLlama(otro, { enMedio: true });
+	return [
+		...(alLado ? [conMotivo({ id: 'cambiarDeLugar', texto: `Swap places with ${ quien }` }, puedeCambiarDeLugar(actor, tile) ? undefined : 'You can\'t swap places there.')] : []),
+		conMotivo(NO_HAY.intercambiar, motivoParaNoPasarse(actor, otro)),
+		conMotivo(NO_HAY.ordenEsperar, motivoParaNoOrdenar(actor, otro)),
+		conMotivo(NO_HAY.ordenSeguir, motivoParaNoOrdenar(actor, otro)),
+		conMotivo({ id: 'despedir', texto: `Dismiss ${ quien }` }, motivoParaNoDespedir(actor, otro)),
+	];
 }
 
 /** Empezar o dejar de andar sigiloso (SIGI-1 de `specs/archivo/39-sigilo.md`): un modo, no consume el turno. */

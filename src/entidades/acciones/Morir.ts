@@ -12,6 +12,7 @@ import { descubrirRasgo } from '../enciclopedia/descubrirRasgo';
 import type Item from '../Item';
 import { itemsEquipados, ranuraDe, sacarEquipo } from '../equipo';
 import { vaALevantarse } from '../rasgos';
+import { desvincular } from '../seguidores';
 
 /** El campo `jefe` del evento `muerte` (CRJ-3 de `specs/archivo/61-criaturas.md`), solo si murió uno. */
 export function comoJefe(muerto: Entidad): { jefe?: true } {
@@ -61,6 +62,8 @@ export default (entidad: Entidad, tipoDeDaño?: TipoDeDaño): void => {
 		entidad.aiComp.estaActivo = false;
 	}
 	EventManager.quitar(entidad);
+	// Un seguidor muere para siempre (SEG-7 de `specs/archivo/66-seguidores.md`).
+	desvincular(entidad, 'muerte');
 	// Si era de los que pide un encargo del jugador (ENX-1 de `specs/archivo/59-encargos.md`).
 	anotarMuerte(entidad);
 	if (entidad.flags.has('JUGADOR')) {

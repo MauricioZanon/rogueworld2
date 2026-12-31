@@ -140,7 +140,7 @@ export default function VentanaContenedores({ vista }: Props): React.JSX.Element
 			<div className="crafteo-categorias" role="tablist" aria-label="Places">
 				{ vista.lugares.map((otro, i) => (
 					<button
-						key={ `${ otro.posicion.cx },${ otro.posicion.cy },${ otro.posicion.tx },${ otro.posicion.ty }` }
+						key={ `${ otro.seguidor ?? '' } ${ otro.posicion.cx },${ otro.posicion.cy },${ otro.posicion.tx },${ otro.posicion.ty }` }
 						role="tab"
 						aria-selected={ i === vista.elegido }
 						className={ 'crafteo-categoria' + (i === vista.elegido ? ' elegida' : '') }

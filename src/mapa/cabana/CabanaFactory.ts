@@ -1,6 +1,7 @@
 import Actor from '../../entidades/Actor';
 import { obtenerGlobal, toString } from '../Posicion';
 import { TABLA_GENERAL } from '../locaciones/botin';
+import { ponerAcompañante } from '../locaciones/compañia';
 import { ContextoDeFabrica } from '../locaciones/contexto';
 import { Plano } from '../locaciones/plano';
 import Tile from '../Tile';
@@ -12,6 +13,8 @@ const PUERTA: [number, number] = [0, 2];
 const LAZOS: [number, number][] = [[-8, 4], [7, 6]];
 /** Dónde anda la manada (relativo al centro): cerca, pero fuera de la vista desde la puerta. */
 const MANADA: [number, number] = [-10, -11];
+/** Donde está atado el sabueso. */
+const SABUESO: [number, number] = [6, 3];
 /** Los lobos que rondan en el nivel 1 (uno: es un duelo), y cuántos más, como mucho, con los niveles. */
 const LOBOS = 1;
 const LOBOS_DE_MAS = 3;
@@ -29,6 +32,7 @@ export default class CabanaFactory {
 	public cofre: Tile | null = null;
 	public readonly lazos: Tile[] = [];
 	public readonly lobos: Actor[] = [];
+	public sabueso: Actor | null = null;
 	private readonly plano: Plano;
 	private readonly nivel: number;
 	private readonly tabla: string;
@@ -54,6 +58,9 @@ export default class CabanaFactory {
 		p.items(6, -2, [{ id: 'piece_of_dried_meat' }, { id: 'piece_of_dried_meat' }]);
 		LAZOS.forEach(([dx, dy]) => this.lazos.push(p.feature(dx, dy, 'snare')));
 		this.ponerLobos();
+		// El perro del cazador, atado afuera (SEC-4 de `specs/archivo/66-seguidores.md`).
+		this.sabueso = ponerAcompañante(p, 'hound', SABUESO);
+		if (this.sabueso) this.sabueso.atado = true;
 	}
 
 	private ponerLobos(): void {

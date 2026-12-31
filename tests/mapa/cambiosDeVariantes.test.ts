@@ -405,10 +405,11 @@ function huella(lineas: string[]): string {
  * sorteo por peso los pone en otras regiones.
  */
 const HUELLAS_DE_ANTES = {
-	// Grabadas de nuevo al ajustar las tablas de botín (BBT-2 de `specs/archivo/65-balance-de-supervivencia.md`).
+	// Grabadas de nuevo al ajustar las tablas de botín (BBT-2 de `specs/archivo/65-balance-de-supervivencia.md`) y al sumarles los manuales de
+	// `speechcraft` y `animal_handling` (`specs/archivo/66-seguidores.md`).
 	abandoned_mine: [
 		'dbc755ed862094c3', 'e23b43e37fbbb4a6', '90bddc2d462e0f3e', 'a92592ccfebba362', 'd8bedd1154e56e4f',
-		'4c15399b642522f9', '4d2f3fac3d114ae9', '5feaf3bcc799959d', '395ea2e142877a8f', 'f88317b4f216d4ca',
+		'4c15399b642522f9', 'a35b17b93fde0f81', '5feaf3bcc799959d', 'b700a6643493be7d', 'f88317b4f216d4ca',
 	],
 	// Grabadas de nuevo al achicar sus grupos (`GRUPOS_DEL_CEMENTERIO`, BES-1 de `specs/archivo/64-balance-del-combate.md`).
 	graveyard: [

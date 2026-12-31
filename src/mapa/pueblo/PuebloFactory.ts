@@ -2,6 +2,7 @@ import Actor from '../../entidades/Actor';
 import { esDeDia } from '../../entidades/AI-states/rutina';
 import { Casa, construirCasa, ponerVecino, topeSemanalDe, Vecino } from '../aldea/vecinos';
 import { TABLA_GENERAL } from '../locaciones/botin';
+import { mercenarioDelNivel, ponerRecluta } from '../locaciones/compañia';
 import { ContextoDeFabrica } from '../locaciones/contexto';
 import { ItemDelPlano, Plano } from '../locaciones/plano';
 import Tile from '../Tile';
@@ -48,6 +49,8 @@ const VECINOS: Vecino[] = [
 ];
 /** Las monedas por nivel que gasta el pueblo, como mucho, en una semana (BEC-2 de `specs/archivo/65-balance-de-supervivencia.md`). */
 export const TOPE_SEMANAL_DEL_PUEBLO = topeSemanalDe(VECINOS);
+/** Dónde espera, en la posada, el que se contrata. */
+const MERCENARIO: [number, number] = [-12, 2];
 /** Las camas de la posada. */
 const CAMAS: [number, number][] = [[-18, -4], [-18, -2], [-18, 2], [-18, 4]];
 /** Los estantes de la biblioteca. */
@@ -70,6 +73,7 @@ export default class PuebloFactory {
 	public readonly portones: Tile[] = [];
 	public readonly vecinos: Actor[] = [];
 	public readonly camasDeLaPosada: Tile[] = [];
+	public mercenario: Actor | null = null;
 	public forja: Tile | null = null;
 	public pozo: Tile | null = null;
 	private readonly plano: Plano;
@@ -102,6 +106,8 @@ export default class PuebloFactory {
 			const puesto = ponerVecino(p, vecino, this.nivel, this.tabla);
 			if (puesto) this.vecinos.push(puesto);
 		});
+		// En la posada, alguien que se contrata (SEC-1 de `specs/archivo/66-seguidores.md`).
+		this.mercenario = ponerRecluta(p, mercenarioDelNivel(this.nivel), MERCENARIO, this.vecinos.find(({ id }) => id === 'innkeeper'));
 	}
 
 	/** La muralla y los portones, que a la noche se construyen ya trabados. La tranca, del lado de adentro. */

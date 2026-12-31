@@ -5,6 +5,7 @@ import { Actividades } from '../actividades/Actividades';
 import { duerme } from '../actividades/durmiendo';
 import Entidad from '../Entidad';
 import { Facciones } from '../Facciones';
+import { jefeDe } from '../registroDeSeguidores';
 
 /**
  * El actor grita para avisar a sus aliados de un enemigo (AVI-1 de `specs/archivo/14-ia-ampliada.md`). Si tiene `radioDeAviso`, los
@@ -17,6 +18,9 @@ import { Facciones } from '../Facciones';
 export function avisar(actor: Entidad, enemigo: Entidad): void {
 	const radio = actor.aiComp?.radioDeAviso;
 	if (!radio || !actor.posicion || !enemigo.posicion) return;
+	// Un seguidor no despierta a su jefe (SEO-9 de `specs/archivo/66-seguidores.md`): nadie monta guardia.
+	const jefe = jefeDe(actor);
+	if (jefe && (duerme(jefe) || jefe.actividad?.id === 'descansar')) return;
 	const avisados: Entidad[] = [];
 	for (const otro of EventManager.obtenerCola()) {
 		if (!puedeSerAvisado(actor, otro, radio)) continue;
@@ -35,7 +39,7 @@ export function avisar(actor: Entidad, enemigo: Entidad): void {
 }
 
 function puedeSerAvisado(actor: Entidad, otro: Entidad, radio: number): boolean {
-	if (otro === actor || !otro.aiComp || !otro.posicion || otro.flags.has('JUGADOR')) return false;
+	if (otro === actor || otro.atado || !otro.aiComp || !otro.posicion || otro.flags.has('JUGADOR')) return false;
 	// Un emboscador oculto no deja su lugar (IAE-3 de `specs/archivo/51-ia-tactica.md`).
 	if (otro.aiComp.oculto) return false;
 	if (otro.aiComp.estadoActual !== 'idle' && otro.aiComp.estadoActual !== 'searching') return false;

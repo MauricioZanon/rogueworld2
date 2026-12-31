@@ -228,5 +228,29 @@
 				"valor": 10
 			}
 		]
+	},
+	{
+		"id": "speechcraft",
+		"nombre": "speechcraft",
+		"descripcion": "Dealing with people: how many will follow you. Improves by trading, by finishing jobs for the villages and by treating your companions well.",
+		"aplica": "siempre",
+		"porNivel": [
+			{
+				"stat": "cupoDePersonas",
+				"valor": 0.25
+			}
+		]
+	},
+	{
+		"id": "animal_handling",
+		"nombre": "animal handling",
+		"descripcion": "Winning over animals and keeping them by your side: how many will follow you. Improves by gaining one and by feeding those you have.",
+		"aplica": "siempre",
+		"porNivel": [
+			{
+				"stat": "cupoDeAnimales",
+				"valor": 0.25
+			}
+		]
 	}
 ]

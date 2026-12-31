@@ -502,6 +502,16 @@
  * LOS ENCARGOS (spec `specs/archivo/59-encargos.md`, ENI-1 y ENI-2): los que ofrece una aldea y los activos. Con un tamaño fijo, para que no
  * cambie con el encargo resaltado ni al elegir uno.
  */
+.ventana.ventana-ordenes {
+    width: 32rem;
+    max-width: 95%;
+}
+
+.ventana.ventana-ordenes .ordenes-detalle {
+    color: #999;
+    margin-bottom: 0.5rem;
+}
+
 .ventana.ventana-encargos {
     width: 44rem;
     max-width: 95%;

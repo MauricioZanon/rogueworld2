@@ -35,7 +35,7 @@ export type GrupoDelPersonaje = typeof GRUPOS_DEL_PERSONAJE[number];
 
 const STATS_DE_COMBATE: readonly Stat[] = ['punteria', 'esquiva', 'armadura', 'critico', 'staminaMaxima', 'recuperacionDeStamina', 'estorbo'];
 const STATS_DE_SIGILO: readonly Stat[] = ['sigilo', 'percepcion'];
-const OTROS_STATS: readonly Stat[] = ['saludMaxima', 'pesoMaximo', 'velocidad', 'rangoVision', 'visionEnLaOscuridad', 'aprendizaje', 'ritmoDeRecoleccion', 'forzarCerraduras', 'ritmoDeCrafteo', 'alerta', 'abrigo', 'manaMaximo', 'regeneracionDeMana', 'lanzarHechizos'];
+const OTROS_STATS: readonly Stat[] = ['saludMaxima', 'pesoMaximo', 'velocidad', 'rangoVision', 'visionEnLaOscuridad', 'aprendizaje', 'ritmoDeRecoleccion', 'forzarCerraduras', 'ritmoDeCrafteo', 'alerta', 'abrigo', 'manaMaximo', 'regeneracionDeMana', 'lanzarHechizos', 'cupoDePersonas', 'cupoDeAnimales'];
 
 /** Qué hace cada stat, en una frase para el jugador. */
 export const DESCRIPCIONES_DE_STATS: Record<Stat, string> = {
@@ -68,6 +68,8 @@ export const DESCRIPCIONES_DE_STATS: Record<Stat, string> = {
 	staminaMaxima: 'Fighting, running and swimming spend stamina. With less than a quarter you are winded, and with none, spent: you hit and dodge worse.',
 	recuperacionDeStamina: 'How much stamina you recover each second, unless you fought, ran or swam.',
 	estorbo: 'How much your armor gets in the way. Each point takes 1 dodge, 2 stealth and 2 spellcasting, and makes everything that tires you cost 5 % more stamina.',
+	cupoDePersonas: 'How many people can follow you at once. Speechcraft raises it.',
+	cupoDeAnimales: 'How many animals can follow you at once, not counting the ones you ride. Animal handling raises it.',
 };
 
 /** Cuándo da su bonificación cada tipo de skill, al final de `Por nivel: ...`. */

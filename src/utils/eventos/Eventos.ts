@@ -224,6 +224,24 @@ export type EventosDeJuego = {
 	monturaComprada: { actor: Entidad; mercader: Entidad; montura: Entidad; precio: number };
 	/** El actor le pagó la noche al posadero (LPB-4 de `specs/archivo/62-locaciones-por-nivel.md`). */
 	camaAlquilada: { actor: Entidad; posadero: Entidad; precio: number };
+	/** El actor empezó a seguir al jefe (SEG-5 de `specs/archivo/66-seguidores.md`). */
+	seguidorSeUnio: { actor: Entidad; jefe: Entidad };
+	/** El actor dejó de seguirlo, vivo (SEG-5, SEL-4): lo despidió o perdió la lealtad. */
+	seguidorSeFue: { actor: Entidad; jefe: Entidad; motivo: 'despedido' | 'lealtad' };
+	/** Murió un seguidor (SEG-7). Después, `muerte`. */
+	seguidorMurio: { actor: Entidad; jefe: Entidad };
+	/** Un día de cobro del seguidor (SEL-1, SEL-2): si cobró (sin el campo, no cobra) y si comió. */
+	diaDelSeguidor: { actor: Entidad; jefe: Entidad; cobro?: boolean; comio: boolean };
+	/** El seguidor quedó con la vida en un cuarto o menos (SEI-4). */
+	seguidorMalherido: { actor: Entidad; jefe: Entidad };
+	/** El seguidor se queda donde está y espera (SEM-2, SEM-5): no pasó por la escalera, o quedó lejos. */
+	seguidorSeQueda: { actor: Entidad; jefe: Entidad };
+	/** Llegó a la aldea el que volvía (SEG-11): con `premio`, un cautivo que liberó el jugador. */
+	llegoALaAldea: { actor: Entidad; destino: PosicionLocal; premio?: true };
+	/** Se pasaron un item entre el jefe y un seguidor (SEL-5): la pila donde quedó y cuántos. */
+	pasarle: { de: Entidad; a: Entidad; item: Item; cantidad: number };
+	/** Liberó a un cautivo (SEC-5). */
+	liberado: { actor: Entidad; cautivo: Entidad };
 	/** El hechicero le abrió al actor los sellos de su torre (LPC-3 de la misma spec). */
 	selloAbierto: { actor: Entidad; dueño: Entidad; sellos: Tile[] };
 	/** El actor enganchó (`enganchado`) o soltó el carro (CAR-2). */
@@ -270,7 +288,7 @@ export type EventosDeJuego = {
 	 * recibió daño (sin `enemigo`) o porque el próximo paso quema (`fuego`). No se emite cuando el camino se descarta
 	 * por un obstáculo.
 	 */
-	caminoInterrumpido: { actor: Entidad; enemigo?: Entidad; fuego?: true };
+	caminoInterrumpido: { actor: Entidad; enemigo?: Entidad; fuego?: true; rezagado?: Entidad };
 	/** El actor terminó una actividad (ver `Actividades`): ya no la tiene. */
 	actividadTerminada: { actor: Entidad; actividad: DefinicionDeActividad };
 	/**

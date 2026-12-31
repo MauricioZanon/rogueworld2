@@ -2,6 +2,7 @@ import Actor from '../../entidades/Actor';
 import EntidadFactory from '../../entidades/EntidadFactory';
 import { agregarAlInventario } from '../../entidades/inventario';
 import { TABLA_GENERAL } from '../locaciones/botin';
+import { ponerCautivo } from '../locaciones/compañia';
 import { ContextoDeFabrica } from '../locaciones/contexto';
 import { ItemDelPlano, Plano } from '../locaciones/plano';
 import Tile from '../Tile';
@@ -14,6 +15,8 @@ const BARRILES: [number, number, ItemDelPlano[]][] = [
 	[-5, -5, [{ id: 'bread' }, { id: 'bread' }, { id: 'berry', cantidad: 6 }]],
 	[5, -5, [{ id: 'arrow', cantidad: 15 }]],
 ];
+/** Donde tienen al cautivo, lejos del portón. */
+const CAUTIVO: [number, number] = [3, -5];
 const COFRE = { dx: 0, dy: -5 };
 /** Donde esperan los del grupo, por su orden: alrededor de la fogata y, los que sobran, cerca del portón. */
 const PUESTOS: [number, number][] = [[-1, -2], [2, -1], [1, 2], [-2, 1], [0, 5], [-4, 0], [4, 0], [-2, -4], [2, 4]];
@@ -30,6 +33,7 @@ export default class CampamentoFactory {
 	public fogata: Tile | null = null;
 	public cofre: Tile | null = null;
 	public readonly enemigos: Actor[] = [];
+	public cautivo: Actor | null = null;
 	private readonly plano: Plano;
 	private readonly nivel: number;
 	private readonly faccion: string;
@@ -56,6 +60,8 @@ export default class CampamentoFactory {
 		this.cofre = p.feature(COFRE.dx, COFRE.dy, 'iron_bound_chest');
 		p.botin(COFRE.dx, COFRE.dy, this.tabla, this.nivel, 1 + this.nivel);
 		this.ponerEnemigos();
+		// Uno de cada dos tiene a alguien atado en el fondo (SEC-5 de `specs/archivo/66-seguidores.md`).
+		this.cautivo = ponerCautivo(p, CAUTIVO);
 	}
 
 	/**

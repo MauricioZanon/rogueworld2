@@ -22,6 +22,7 @@ import VentanaInventario from './VentanaInventario';
 import VentanaLecciones from './VentanaLecciones';
 import VentanaMapa from './VentanaMapa';
 import VentanaOpciones from './VentanaOpciones';
+import VentanaOrdenes from './VentanaOrdenes';
 import VentanaPersonaje from './VentanaPersonaje';
 import VentanaRecogerParte from './VentanaRecogerParte';
 import VentanaTrabajo from './VentanaTrabajo';
@@ -81,6 +82,8 @@ export default function CapaDeVentanas(): React.JSX.Element | null {
 			return <VentanaTrabajo posicion={ ventana.posicion } />;
 		case 'encargos':
 			return <VentanaEncargos />;
+		case 'ordenes':
+			return <VentanaOrdenes />;
 		case 'crafteo':
 			return <VentanaCrafteo />;
 		case 'enciclopedia':

@@ -466,6 +466,12 @@ function skillsDeEquipoInvalidas(validos: DefinicionUbicada[], skills: Map<strin
 				if (!skills.has(id)) errores.push(`${ ruta }: ${ definicion.id }: maestro.skills.${ i }.id: no existe la skill: ${ id }`);
 			});
 		}
+		// Y con las que empieza (SEC-1 de `specs/archivo/66-seguidores.md`).
+		if (definicion.tipo === Tipo.ACTOR) {
+			Object.keys(definicion.skillsIniciales ?? {}).filter((id) => !skills.has(id)).forEach((id) => {
+				errores.push(`${ ruta }: ${ definicion.id }: skillsIniciales.${ id }: no existe la skill: ${ id }`);
+			});
+		}
 		if (definicion.tipo !== Tipo.ITEM) return;
 		// La que enseña un manual (LIBR-1 de `specs/archivo/60-materiales-y-equipo.md`), lo mismo.
 		const ensenada = definicion.lecturaComp?.skill?.id;

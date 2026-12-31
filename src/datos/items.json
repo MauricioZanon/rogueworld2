@@ -7112,6 +7112,138 @@
 		}
 	},
 	{
+		"id": "hagglers_primer",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "haggler's primer"
+		},
+		"descripcion": "Say hello, ask about the family, and only then mention the price.",
+		"renderComp": {
+			"simbolo": "?",
+			"colorSimbolo": "#a8785a"
+		},
+		"peso": 0.4,
+		"valor": 40,
+		"lecturaComp": {
+			"skill": {
+				"id": "speechcraft",
+				"hasta": 2,
+				"puntos": 12
+			},
+			"tiempo": 3600
+		}
+	},
+	{
+		"id": "captains_handbook",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "captain's handbook"
+		},
+		"descripcion": "How to keep a company fed, paid and on your side.",
+		"renderComp": {
+			"simbolo": "?",
+			"colorSimbolo": "#a8785a"
+		},
+		"peso": 0.6,
+		"valor": 140,
+		"lecturaComp": {
+			"skill": {
+				"id": "speechcraft",
+				"hasta": 5,
+				"puntos": 36
+			},
+			"tiempo": 10800
+		}
+	},
+	{
+		"id": "book_of_the_silver_tongue",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "book of the silver tongue"
+		},
+		"descripcion": "It reads like a letter from an old friend who wants something.",
+		"renderComp": {
+			"simbolo": "?",
+			"colorSimbolo": "#a8785a"
+		},
+		"peso": 1,
+		"valor": 400,
+		"lecturaComp": {
+			"skill": {
+				"id": "speechcraft",
+				"hasta": 8,
+				"puntos": 72
+			},
+			"tiempo": 21600
+		}
+	},
+	{
+		"id": "kennel_primer",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "kennel primer"
+		},
+		"descripcion": "Feed them first, scold them never. With tooth marks on the cover.",
+		"renderComp": {
+			"simbolo": "?",
+			"colorSimbolo": "#7f8a5a"
+		},
+		"peso": 0.4,
+		"valor": 40,
+		"lecturaComp": {
+			"skill": {
+				"id": "animal_handling",
+				"hasta": 2,
+				"puntos": 12
+			},
+			"tiempo": 3600
+		}
+	},
+	{
+		"id": "houndmasters_handbook",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "houndmaster's handbook"
+		},
+		"descripcion": "Whistles, leads and patience, in that order.",
+		"renderComp": {
+			"simbolo": "?",
+			"colorSimbolo": "#7f8a5a"
+		},
+		"peso": 0.6,
+		"valor": 140,
+		"lecturaComp": {
+			"skill": {
+				"id": "animal_handling",
+				"hasta": 5,
+				"puntos": 36
+			},
+			"tiempo": 10800
+		}
+	},
+	{
+		"id": "book_of_beasts_and_bonds",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "book of beasts and bonds"
+		},
+		"descripcion": "Written by someone who preferred them to people.",
+		"renderComp": {
+			"simbolo": "?",
+			"colorSimbolo": "#7f8a5a"
+		},
+		"peso": 1,
+		"valor": 400,
+		"lecturaComp": {
+			"skill": {
+				"id": "animal_handling",
+				"hasta": 8,
+				"puntos": 72
+			},
+			"tiempo": 21600
+		}
+	},
+	{
 		"id": "carpenters_primer",
 		"tipo": "ITEM",
 		"nombreComp": {

@@ -86,12 +86,14 @@ export default class EntidadFactory {
 	}
 
 	/**
-	 * La experiencia del nivel inicial de cada skill (CRP-3): el de su raza más el de su trasfondo. La usan `crearEntidad` y la
+	 * La experiencia del nivel inicial de cada skill (CRP-3): el de su raza más el de su trasfondo, o el de su
+	 * definición (`skillsIniciales`) si es mayor. La usan `crearEntidad` y la
 	 * vista previa de la creación de personaje.
 	 */
 	public static darSkillsIniciales(actor: Actor): void {
-		Object.entries(nivelesIniciales(actor.raza, actor.trasfondo)).forEach(([skill, nivel]) => {
-			actor.skills[skill] = experienciaParaNivel(nivel);
+		const suyos = actor.definicion.skillsIniciales ?? {};
+		Object.entries({ ...suyos, ...nivelesIniciales(actor.raza, actor.trasfondo) }).forEach(([skill, nivel]) => {
+			actor.skills[skill] = experienciaParaNivel(Math.max(nivel, suyos[skill] ?? 0));
 		});
 	}
 

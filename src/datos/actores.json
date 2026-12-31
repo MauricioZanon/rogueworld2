@@ -868,6 +868,8 @@
 				"foragers_primer",
 				"tinkers_guide_to_locks",
 				"poachers_primer",
+				"hagglers_primer",
+				"kennel_primer",
 				"carpenters_primer",
 				"tailors_primer",
 				"hearth_cookbook",
@@ -3099,6 +3101,8 @@
 				"woodland_almanac",
 				"burglars_handbook",
 				"night_watchers_handbook",
+				"captains_handbook",
+				"houndmasters_handbook",
 				"journeyman_joiners_manual",
 				"guild_tailors_manual",
 				"innkeepers_cookbook",
@@ -3429,5 +3433,289 @@
 				"cuantos": 3
 			}
 		}
+	},
+	{
+		"id": "squire",
+		"copiaDe": "villager_base",
+		"nombreComp": {
+			"nombre": "squire"
+		},
+		"descripcion": "A youngster with a club and more courage than skill. Will follow whoever pays and feeds them.",
+		"renderComp": {
+			"simbolo": "@",
+			"colorSimbolo": "#9fbf7a"
+		},
+		"statsComp": {
+			"base": {
+				"STR": 11,
+				"DEX": 10,
+				"INT": 10,
+				"CUN": 10,
+				"WIS": 10,
+				"CON": 10
+			},
+			"salud": {
+				"regeneracion": 0.5
+			}
+		},
+		"contrato": {
+			"precio": 20,
+			"salario": 4,
+			"clase": "persona",
+			"lealtad": 60
+		},
+		"skillsIniciales": {
+			"blunt_weapons": 1
+		},
+		"inventarioComp": {
+			"inicial": [
+				"bread",
+				{
+					"id": "bandage",
+					"cantidad": 1
+				}
+			],
+			"equipoInicial": [
+				"club",
+				"gambeson"
+			]
+		},
+		"aiComp": {
+			"idle": "rutina",
+			"combat": "meleeCombat",
+			"searching": "searching",
+			"radioDeAviso": 12
+		},
+		"saludos": [
+			"Take me with you. I can fight. Mostly.",
+			"I'm not staying here to pull turnips all my life.",
+			"I've been practicing with this club."
+		]
+	},
+	{
+		"id": "mercenary",
+		"copiaDe": "villager_base",
+		"nombreComp": {
+			"nombre": "mercenary"
+		},
+		"descripcion": "A sword for hire, paid by the day. Fights as long as the coins keep coming.",
+		"renderComp": {
+			"simbolo": "@",
+			"colorSimbolo": "#c08a5a"
+		},
+		"statsComp": {
+			"base": {
+				"STR": 12,
+				"DEX": 12,
+				"INT": 10,
+				"CUN": 11,
+				"WIS": 10,
+				"CON": 12
+			},
+			"salud": {
+				"regeneracion": 0.5
+			}
+		},
+		"contrato": {
+			"precio": 60,
+			"salario": 10,
+			"clase": "persona",
+			"lealtad": 50
+		},
+		"skillsIniciales": {
+			"long_blades": 3,
+			"shields": 3
+		},
+		"inventarioComp": {
+			"inicial": [
+				"bread",
+				"bread",
+				{
+					"id": "bandage",
+					"cantidad": 2
+				}
+			],
+			"equipoInicial": [
+				"long_sword",
+				"wooden_shield",
+				"chain_mail",
+				"leather_cap"
+			]
+		},
+		"aiComp": {
+			"idle": "puesto",
+			"combat": "meleeCombat",
+			"searching": "searching",
+			"radioDeAviso": 12
+		},
+		"saludos": [
+			"Coins first, then we talk.",
+			"I've buried three employers. None of them paid late.",
+			"My sword is for hire, and it's not cheap."
+		]
+	},
+	{
+		"id": "veteran_mercenary",
+		"copiaDe": "mercenary",
+		"nombreComp": {
+			"nombre": "veteran mercenary",
+			"plural": "veteran mercenaries"
+		},
+		"descripcion": "Has fought in more wars than they care to remember, and is still here to charge for it.",
+		"renderComp": {
+			"colorSimbolo": "#d8b070"
+		},
+		"statsComp": {
+			"base": {
+				"STR": 14,
+				"DEX": 13,
+				"INT": 10,
+				"CUN": 13,
+				"WIS": 11,
+				"CON": 16
+			},
+			"salud": {
+				"regeneracion": 0.5
+			}
+		},
+		"contrato": {
+			"precio": 200,
+			"salario": 25,
+			"clase": "persona",
+			"lealtad": 50
+		},
+		"skillsIniciales": {
+			"long_blades": 5,
+			"shields": 5
+		},
+		"inventarioComp": {
+			"inicial": [
+				"bread",
+				"bread",
+				{
+					"id": "bandage",
+					"cantidad": 3
+				}
+			],
+			"equipoInicial": [
+				"steel_longsword",
+				"kite_shield",
+				"brigandine",
+				"steel_helm"
+			]
+		}
+	},
+	{
+		"id": "captive",
+		"copiaDe": "villager_base",
+		"nombreComp": {
+			"nombre": "captive"
+		},
+		"descripcion": "Someone from the villages, taken on the road. They would give anything to go home.",
+		"renderComp": {
+			"simbolo": "@",
+			"colorSimbolo": "#a89a8a"
+		},
+		"statsComp": {
+			"base": {
+				"STR": 10,
+				"DEX": 10,
+				"INT": 10,
+				"CUN": 10,
+				"WIS": 10,
+				"CON": 9
+			},
+			"salud": {
+				"regeneracion": 0.5
+			}
+		},
+		"contrato": {
+			"precio": 0,
+			"salario": 0,
+			"clase": "persona",
+			"lealtad": 70
+		},
+		"inventarioComp": {
+			"inicial": []
+		},
+		"aiComp": {
+			"idle": "rutina",
+			"combat": "meleeCombat",
+			"searching": "searching",
+			"radioDeAviso": 8
+		},
+		"saludos": [
+			"Thank the gods. I thought nobody would come.",
+			"I can walk. Just get me away from here.",
+			"They took everything I had."
+		]
+	},
+	{
+		"id": "hound",
+		"copiaDe": "animal",
+		"nombreComp": {
+			"nombre": "hound"
+		},
+		"descripcion": "A lean hunting dog, tied up and underfed. It would follow whoever gave it meat.",
+		"flags": [
+			"ANIMAL",
+			"NADA"
+		],
+		"renderComp": {
+			"simbolo": "d",
+			"colorSimbolo": "#b08a5a"
+		},
+		"movimientoComp": {
+			"velocidad": 150
+		},
+		"statsComp": {
+			"base": {
+				"STR": 9,
+				"DEX": 13,
+				"INT": 3,
+				"CUN": 8,
+				"WIS": 13,
+				"CON": 7
+			},
+			"salud": {
+				"regeneracion": 0.5
+			}
+		},
+		"visionComp": {
+			"rango": 12,
+			"enLaOscuridad": 8
+		},
+		"combateComp": {
+			"dañoDesarmado": {
+				"min": 3,
+				"max": 6
+			},
+			"tipoDeDaño": "perforacion",
+			"alGolpear": [
+				{
+					"chance": 25,
+					"efectos": [
+						"bleeding",
+						"wounded"
+					]
+				}
+			],
+			"verbo": "bites"
+		},
+		"contrato": {
+			"precio": 0,
+			"salario": 0,
+			"clase": "animal",
+			"lealtad": 60
+		},
+		"inventarioComp": {
+			"inicial": []
+		},
+		"aiComp": {
+			"combat": "meleeCombat",
+			"huyeConVida": 0.25,
+			"rastrea": true
+		},
+		"cadaver": "wolf_corpse"
 	}
 ]

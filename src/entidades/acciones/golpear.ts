@@ -20,6 +20,8 @@ import { itemEn, itemsEquipados } from '../equipo';
 import { estadoPorDaño } from '../partes';
 import { sonEnemigos } from '../Facciones';
 import type Item from '../Item';
+import { jefeDe, representante, sonDelMismoGrupo } from '../registroDeSeguidores';
+import { LEALTAD_POR_UN_GOLPE, cambiarLealtad, celebrar } from '../seguidores';
 import { IDS_SKILLS } from '../skills/RegistroDeSkills';
 import { Skills } from '../skills/Skills';
 import { cambiarReputacion, PERDIDA_POR_ATAQUE } from '../reputacion';
@@ -81,6 +83,8 @@ export function golpear(atacante: Entidad, tile: Tile, resultado: ResultadoDeAta
 	if (mata) {
 		Morir(objetivo, tipoDeDaño);
 		Eventos.emitir('muerte', { atacante, objetivo, tile, ...(causa ? { causa } : {}), ...comoJefe(objetivo) });
+		// Vencieron juntos a un jefe (SEL-3 de `specs/archivo/66-seguidores.md`).
+		if (objetivo.jefe) celebrar(atacante);
 		return;
 	}
 	// Las heridas del golpe (HERC-3 de `specs/archivo/19-heridas-y-enfermedades.md`), que avisan con `efectoAplicado`.
@@ -128,7 +132,10 @@ function fracturar(objetivo: Entidad, parte: string, critico: boolean): void {
  */
 export function ofenderYProvocar(atacante: Entidad, objetivo: Entidad): void {
 	const ofendida = ofensaDeAtacar(atacante, objetivo);
-	if (ofendida) cambiarReputacion(atacante, ofendida, -PERDIDA_POR_ATAQUE);
+	// Lo que hace un seguidor lo paga su jefe, que se lo ordenó (SEO-5 de `specs/archivo/66-seguidores.md`).
+	if (ofendida) cambiarReputacion(representante(atacante), ofendida, -PERDIDA_POR_ATAQUE);
+	// Un golpe sin querer del jefe le cuesta lealtad (SEG-6, SEL-3); en 0, se va.
+	if (jefeDe(objetivo) === atacante) cambiarLealtad(objetivo, LEALTAD_POR_UN_GOLPE);
 	provocar(objetivo, atacante);
 	defenderse(objetivo);
 	revelar(atacante, 'ataque');
@@ -142,8 +149,9 @@ export function ofenderYProvocar(atacante: Entidad, objetivo: Entidad): void {
 function provocar(atacado: Entidad, atacante: Entidad): void {
 	const ia = atacado.aiComp;
 	const id = (atacante as { idInstancia?: number }).idInstancia;
-	if (!ia || atacado.flags.has('JUGADOR') || id === undefined || sonEnemigos(atacado, atacante)) return;
-	ia.agresores = [...(ia.agresores ?? []), id];
+	if (!ia || atacado.flags.has('JUGADOR') || id === undefined || sonEnemigos(atacado, atacante) || sonDelMismoGrupo(atacado, atacante)) return;
+	const jefe = representante(atacante) as { idInstancia?: number };
+	ia.agresores = [...(ia.agresores ?? []), id, ...(jefe.idInstancia !== id ? [jefe.idInstancia] : [])];
 }
 
 /** Lo que practica quien recibe un ataque: la esquiva y la skill de cada armadura puesta que tenga una. */
@@ -162,7 +170,7 @@ function practicarDefensa(defensor: Entidad): void {
  */
 export function buscarAlAtacante(defensor: Entidad, atacante: Entidad): void {
 	const ia = defensor.aiComp;
-	if (!ia || defensor.flags.has('JUGADOR') || !atacante.posicion) return;
+	if (!ia || defensor.flags.has('JUGADOR') || !atacante.posicion || sonDelMismoGrupo(defensor, atacante)) return;
 	ia.ultimaPosicionVista = { ...atacante.posicion };
 	if (ia.estadoActual === 'combat' || ia.estadoActual === 'flee') return;
 	ia.busqueda = undefined;

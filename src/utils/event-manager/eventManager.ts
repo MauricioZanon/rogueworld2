@@ -19,8 +19,12 @@ import { ChunkPos, toString } from '../../mapa/Posicion';
 import Tile from '../../mapa/Tile';
 import { revisarLoQueLleva } from '../../entidades/perecedero';
 import { ponerAlDia } from '../../entidades/puestaAlDia';
+import { rearmarRegistroDeSeguidores, vaciarRegistroDeSeguidores } from '../../entidades/registroDeSeguidores';
 import { regenerar } from '../../entidades/regeneracion';
 import { actualizarSospecha, olvidarAlJugador, practicarSigilo } from '../../entidades/sigilo';
+import { quedarseEsperando, revisarSuVida } from '../../entidades/seguidores';
+import { cobrarYComer, pasarElDia } from '../../entidades/sustento';
+import { anotarLlegada, olvidarLlegada } from '../../entidades/volverALaAldea';
 import { hayHostilCerca } from '../../entidades/vigilancia';
 import { RADIO_DE_SIMULACION as RADIO } from '../../mapa/radioDeSimulacion';
 import { RegistroDeFuegos } from '../../mapa/registroDeFuegos';
@@ -37,6 +41,8 @@ import { Tiempo } from '../tiempo/Tiempo';
 export type Poblador = (chunks: ChunkPos[], centro: ChunkPos) => void;
 /** Lo que se hace con el jugador al actualizar la zona activa (ver `usarAlCambiarDeZona`). */
 export type AlCambiarDeZona = (jugador: Entidad) => void;
+/** Lo que se hace una vez por hora de juego (ver `usarAlPasarLaHora`). */
+export type AlPasarLaHora = (jugador: Entidad | null) => void;
 
 /**
  * Cola de turnos. Las entidades actúan en orden creciente de `aiComp.proximoTurno` (a igual turno, la que
@@ -107,6 +113,11 @@ export namespace EventManager {
 	 */
 	let alCambiarDeZona: AlCambiarDeZona | null = null;
 	/**
+	 * Lo que se hace una vez por hora de juego y puede construir el mundo: los que vuelven a una aldea y llegan (`llegarALasAldeas`, SEG-11 de
+	 * `specs/archivo/66-seguidores.md`). Lo pone quien arma la partida, como el poblador.
+	 */
+	let alPasarLaHoraDelMundo: AlPasarLaHora | null = null;
+	/**
 	 * Los turnos del jugador que empezaron (NTUR-1 de `specs/archivo/mejoras-de-interfaz.md`) y si el último ya terminó: el
 	 * jugador consumió el turno y ahora actúan los demás. Solo para la vista: no se guarda.
 	 */
@@ -136,6 +147,11 @@ export namespace EventManager {
 			if (tileActivo(tile)) return false;
 		}
 		return !hayHostilCerca(jugador, cola, puedeVer);
+	}
+
+	/** Empieza a usar eso una vez por hora de juego (o nada, con `null`). `reiniciar` lo quita. */
+	export function usarAlPasarLaHora(nuevo: AlPasarLaHora | null): void {
+		alPasarLaHoraDelMundo = nuevo;
 	}
 
 	/** Empieza a usar ese poblador (o ninguno, con `null`). `reiniciar` lo quita. */
@@ -385,12 +401,15 @@ export namespace EventManager {
 	export function reiniciar(): void {
 		cola.length = 0;
 		dormidos.clear();
+		// Quién sigue a quién es de los actores de la cola (SEG-3 de `specs/archivo/66-seguidores.md`).
+		vaciarRegistroDeSeguidores();
 		turnoActual = 0;
 		terminada = false;
 		centro = null;
 		revisionPendiente = false;
 		poblador = null;
 		alCambiarDeZona = null;
+		alPasarLaHoraDelMundo = null;
 		conPasosGrandes = true;
 		pasoGrande = null;
 		turnosDelJugador = 0;
@@ -405,6 +424,7 @@ export namespace EventManager {
 	 */
 	export function restaurar(actores: Entidad[], turno: number): void {
 		reiniciar();
+		rearmarRegistroDeSeguidores(actores);
 		turnoActual = turno;
 		const jugador = actores.find(esJugador);
 		centro = jugador?.posicion ? chunkDe(jugador.posicion) : null;
@@ -433,6 +453,12 @@ export namespace EventManager {
 		actualizarSospecha(entidad);
 		const { estadoActual, estados } = entidad.aiComp;
 		entidad.aiComp.multiplicadorDeCosto = 1;
+		// Atado, no hace nada (SEC-5 de `specs/archivo/66-seguidores.md`).
+		if (entidad.atado) {
+			reprogramar(entidad);
+			return;
+		}
+		revisarSuVida(entidad);
 		if (pierdeElTurnoPorElDolor(entidad)) return;
 		for (let intento = 0; intento < MAX_INTENTOS; intento++) {
 			if (estados[estadoActual].actuar(entidad)) break;
@@ -476,6 +502,9 @@ export namespace EventManager {
 		Mapa.refrescarInvierno();
 		// Los encargos que vencieron fallan (ENX-3 de `specs/archivo/59-encargos.md`).
 		vencerEncargos(obtenerJugador());
+		// Los que lo siguen cobran y comen (SEL-1 y SEL-2 de `specs/archivo/66-seguidores.md`); los que quedaron lejos, al volver.
+		pasarElDia(obtenerJugador(), (seguidor) => cola.includes(seguidor));
+		alPasarLaHoraDelMundo?.(obtenerJugador());
 	}
 
 	/**
@@ -559,6 +588,9 @@ export namespace EventManager {
 	/** La saca de la cola y la guarda con los dormidos de su chunk. Su `proximoTurno` queda como estaba. */
 	function dormir(entidad: Entidad): void {
 		quitar(entidad);
+		// Si volvía a una aldea, llega por fecha (SEG-11 de `specs/archivo/66-seguidores.md`).
+		anotarLlegada(entidad);
+		quedarseEsperando(entidad);
 		const clave = toString(entidad.posicion);
 		const lista = dormidos.get(clave);
 		if (lista) {
@@ -577,6 +609,7 @@ export namespace EventManager {
 			for (const entidad of lista) {
 				// Del jugador no se acuerda: empieza sin sospecha ni pista (SIGN-7 de `specs/archivo/39-sigilo.md`).
 				olvidarAlJugador(entidad);
+				olvidarLlegada(entidad);
 				ponerAlDia(entidad, turnoActual - entidad.aiComp.proximoTurno, { descansado: true });
 				// Un efecto (el veneno) lo puede haber matado al ponerse al día: `Morir` lo desactivó (DIA-2).
 				if (!entidad.aiComp.estaActivo) continue;
@@ -584,6 +617,8 @@ export namespace EventManager {
 				entidad.aiComp.proximoTurno = Math.max(entidad.aiComp.proximoTurno, turnoActual);
 				refrescarCamino(entidad);
 				insertarOrdenado(entidad);
+				// Cobra y come lo de los días que esperó (SEM-5 de `specs/archivo/66-seguidores.md`).
+				cobrarYComer(entidad, { ausente: true });
 			}
 		}
 	}

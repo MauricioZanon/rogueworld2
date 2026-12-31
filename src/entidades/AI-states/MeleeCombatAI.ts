@@ -1,6 +1,6 @@
 import { Direcciones } from '../../mapa/Direcciones';
 import Mapa from '../../mapa/Mapa';
-import { PosicionLocal, distanciaEntre, obtenerGlobal, obtenerLocal } from '../../mapa/Posicion';
+import { PosicionGlobal, PosicionLocal, distanciaEntre, obtenerGlobal, obtenerLocal } from '../../mapa/Posicion';
 import Tile from '../../mapa/Tile';
 import { aStar } from '../../utils/path-finding/AStar';
 import Acciones from '../acciones/Acciones';
@@ -10,6 +10,7 @@ import { esPeligroso } from '../transitabilidad';
 import AIState from './AIState';
 import { sonEnemigos } from '../Facciones';
 import { cambiarEstado, enemigoALaVista } from './percepcion';
+import { leSirveCambiar, tilesEnLaMira } from './grupo';
 import { TURNOS_DE_BUSQUEDA } from './BuscandoAI';
 import { debeAcechar, pasoDeAcecho, retirarseConLaManada } from './manada';
 import { reaccionar } from './reflejos';
@@ -67,7 +68,7 @@ export function perseguir(entidad: Entidad): boolean {
 		return cambiarEstado(entidad, 'searching');
 	}
 	if (paso.actor && !sonEnemigos(entidad, paso.actor)) {
-		return Acciones.esperar(entidad);
+		return cambiarConElDelPaso(entidad, paso) || Acciones.esperar(entidad);
 	}
 	// Si en el paso hay un enemigo (el perseguido u otro), `bump` lo ataca.
 	return Acciones.bump(entidad, Direcciones.obtenerDireccionDesde(entidad.posicion, paso.posicion));
@@ -89,10 +90,16 @@ function pelearEnGrupo(entidad: Entidad, enemigo: Entidad, aliados: Entidad[]): 
 	const alrededor = pasoParaRodear(entidad, enemigo, { aliados });
 	if (alrededor) return irA(entidad, alrededor);
 	const paso = siguientePaso(entidad, enemigo.posicion);
+	if (paso?.actor && cambiarConElDelPaso(entidad, paso)) return true;
 	if (!paso || (paso.actor ? !sonEnemigos(entidad, paso.actor) : tapaAUnAliado(entidad, paso, enemigo, aliados))) {
 		return Acciones.esperar(entidad);
 	}
 	return irA(entidad, paso);
+}
+
+/** Cambia de lugar con el compañero que le cierra el paso, si no está peleando (SEM-1 de `specs/archivo/66-seguidores.md`). Devuelve si lo hizo. */
+function cambiarConElDelPaso(entidad: Entidad, paso: Tile): boolean {
+	return leSirveCambiar(entidad, paso.actor) && irA(entidad, paso);
 }
 
 function irA(entidad: Entidad, tile: Tile): boolean {
@@ -111,11 +118,14 @@ export function siguientePaso(entidad: Entidad, destino: PosicionLocal): Tile | 
 		return Mapa.obtenerTile(destino);
 	}
 	const tileDestino = Mapa.obtenerTile(destino);
-	const camino = aStar(obtenerGlobal(origen), obtenerGlobal(destino), {
+	const buscar = (evitar?: ReadonlySet<Tile>): PosicionGlobal[] | null => aStar(obtenerGlobal(origen), obtenerGlobal(destino), {
 		maxNodos: MAX_NODOS_PERSECUCION,
 		atravesar: atravesarPara(entidad),
-		puedePasar: (tile) => tile === tileDestino || !esPeligroso(entidad, tile),
+		puedePasar: (tile) => tile === tileDestino || (!esPeligroso(entidad, tile) && !evitar?.has(tile)),
 		actor: entidad,
 	});
+	// El paso de un arquero de su grupo, solo si no hay otro camino (SEO-8 de `specs/archivo/66-seguidores.md`).
+	const mira = tilesEnLaMira(entidad);
+	const camino = (mira.size > 0 && buscar(mira)) || buscar();
 	return camino ? Mapa.obtenerTile(obtenerLocal(camino[0])) : null;
 }

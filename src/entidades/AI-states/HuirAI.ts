@@ -1,10 +1,15 @@
 import { Direcciones } from '../../mapa/Direcciones';
+import Mapa from '../../mapa/Mapa';
 import { distanciaEntre } from '../../mapa/Posicion';
+import Tile from '../../mapa/Tile';
 import Acciones from '../acciones/Acciones';
 import { corriendoSiPuede } from '../correr';
 import Entidad from '../Entidad';
 import AIState from './AIState';
 import { sonEnemigos } from '../Facciones';
+import { jefeDe } from '../registroDeSeguidores';
+import { esPeligroso } from '../transitabilidad';
+import { DISTANCIA_AL_SEGUIR } from './grupo';
 import { amenazasALaVista, cambiarEstado } from './percepcion';
 import { seReponeEscondido } from './manada';
 import { curarse, debeHuir } from './reflejos';
@@ -30,14 +35,16 @@ export default class HuirAI implements AIState {
 
 		const amenazas = amenazasALaVista(entidad);
 		if (!amenazas.length) {
-			if (entidad.aiComp.estadoActual === 'flee' && (debeHuir(entidad) || seReponeEscondido(entidad))) {
+			// Quien sigue a alguien no se queda escondido: vuelve con él (SEO-6 de `specs/archivo/66-seguidores.md`).
+			if (entidad.aiComp.estadoActual === 'flee' && !entidad.seguidor && (debeHuir(entidad) || seReponeEscondido(entidad))) {
 				return Acciones.esperar(entidad);
 			}
 			entidad.aiComp.ultimaPosicionVista = undefined;
 			return cambiarEstado(entidad, 'idle');
 		}
 
-		const paso = pasoParaAlejarse(entidad, amenazas);
+		if (estaASalvoConSuJefe(entidad, amenazas)) return Acciones.esperar(entidad);
+		const paso = pasoHaciaSuJefe(entidad, amenazas) ?? pasoParaAlejarse(entidad, amenazas);
 		if (paso) {
 			return corriendoSiPuede(entidad, () => Acciones.bump(entidad, Direcciones.obtenerDireccionDesde(entidad.posicion, paso.posicion)));
 		}
@@ -48,4 +55,28 @@ export default class HuirAI implements AIState {
 		return Acciones.esperar(entidad);
 	}
 
+}
+
+/** A más tiles que estos de la amenaza más cercana, el que huyó hasta su jefe se queda con él. */
+const DISTANCIA_A_SALVO = 5;
+
+/** Si el seguidor que huye ya está al lado de su jefe y lejos de lo que lo amenaza (SEO-6 de `specs/archivo/66-seguidores.md`). */
+function estaASalvoConSuJefe(entidad: Entidad, [amenaza]: Entidad[]): boolean {
+	const jefe = jefeDe(entidad);
+	return !!jefe?.posicion && distanciaEntre(entidad.posicion, jefe.posicion) <= DISTANCIA_AL_SEGUIR
+		&& distanciaEntre(entidad.posicion, amenaza.posicion) > DISTANCIA_A_SALVO;
+}
+
+/** El paso libre que acerca al seguidor a su jefe sin acercarlo a lo que lo amenaza, o `null` si no hay o ya está con él. */
+function pasoHaciaSuJefe(entidad: Entidad, amenazas: Entidad[]): Tile | null {
+	const jefe = jefeDe(entidad);
+	if (!jefe?.posicion) return null;
+	const actual = distanciaEntre(entidad.posicion, jefe.posicion);
+	if (actual <= DISTANCIA_AL_SEGUIR || actual === Infinity) return null;
+	const aLaMasCercana = (tile: Tile): number => Math.min(...amenazas.map(({ posicion }) => distanciaEntre(tile.posicion, posicion)));
+	const ahora = aLaMasCercana(Mapa.obtenerTile(entidad.posicion));
+	return Direcciones.TODAS
+		.map((direccion) => Mapa.obtenerTile(entidad.posicion, direccion))
+		.filter((tile) => tile.estaLibre(entidad) && !esPeligroso(entidad, tile) && aLaMasCercana(tile) >= Math.max(2, ahora) && distanciaEntre(tile.posicion, jefe.posicion) < actual)
+		.sort((a, b) => aLaMasCercana(b) - aLaMasCercana(a))[0] ?? null;
 }

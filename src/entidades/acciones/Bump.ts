@@ -4,6 +4,8 @@ import Tile from '../../mapa/Tile';
 import { actualizarVision } from '../../utils/FOV/FOV';
 import { estaOculto, revelar } from '../AI-states/emboscada';
 import Entidad from '../Entidad';
+import { sonDelMismoGrupo } from '../registroDeSeguidores';
+import CambiarDeLugar from './CambiarDeLugar';
 import { atacaAlMoverse } from './motivoParaNoAtacar';
 import { comoAtravesar } from './puertas';
 import Acciones from './Acciones';
@@ -21,6 +23,10 @@ export default (actor: Entidad, direccion: Direccion): boolean => {
 		// Se choca con un emboscador que no veía: pierde el paso, y el otro, la sorpresa (IAE-3 de `specs/archivo/51-ia-tactica.md`).
 		revelar(tileDestino.actor, 'pisado');
 		return true;
+	}
+	if (tileDestino.actor && sonDelMismoGrupo(actor, tileDestino.actor)) {
+		// Un compañero nunca traba el paso (SEM-1 de `specs/archivo/66-seguidores.md`).
+		return CambiarDeLugar(actor, tileDestino);
 	}
 	if (tileDestino.actor) {
 		return atacaAlMoverse(actor, tileDestino.actor) && Acciones.atacar(actor, tileDestino);

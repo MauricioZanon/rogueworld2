@@ -39,10 +39,12 @@ export type Mirada = { posicion: PosicionLocal; descripcion: string[] };
  * jugador sabe del tile (`describirTile`), la chance de acertar (`62% to hit`) o, si no se puede, por qué, y el alcance.
  */
 export type Apuntado = {
-	tipo: 'disparar' | 'arrojar' | 'hechizo';
+	tipo: 'disparar' | 'arrojar' | 'hechizo' | 'orden';
 	indiceItem?: number;
 	/** Lanzando (HEZI-4 de `specs/archivo/34-mana-y-hechizos.md`): el id del hechizo. */
 	hechizo?: string;
+	/** Mandando a un seguidor (SEI-1 de `specs/archivo/66-seguidores.md`): su `idInstancia`. */
+	seguidor?: number;
 	posicion: PosicionLocal;
 	trayectoria: PosicionLocal[];
 	/** Lanzando, los tiles que alcanzaría el hechizo (el área o la línea), que el mapa marca. */
@@ -51,7 +53,8 @@ export type Apuntado = {
 	descripcion: string[];
 	chance?: string;
 	motivo?: string;
-	alcance: number;
+	/** Sin el campo, no tiene límite (mandar a un seguidor). */
+	alcance?: number;
 };
 
 /**
@@ -162,6 +165,8 @@ export type ItemParaPasar = {
 export type LugarMostrado = {
 	posicion: PosicionLocal; pestaña: string; titulo: string; items: ItemParaPasar[];
 	capacidad?: { peso: number; maximo: number }; motivo?: string;
+	/** Si no es un lugar sino un seguidor de al lado (SEL-5 de `specs/archivo/66-seguidores.md`), su `idInstancia`. */
+	seguidor?: number;
 };
 
 /**
@@ -240,7 +245,7 @@ export type VentanaAbierta =
 	 * La confirmación de atacar a un neutral (ALDI-5): con la acción, el tile y, para arrojar, el item en esa posición del
 	 * inventario.
 	 */
-	| { tipo: 'atacarNeutral'; accion: 'atacar' | 'disparar' | 'arrojar' | 'lanzar'; posicion: PosicionLocal; pregunta: string; indice?: number; hechizo?: string }
+	| { tipo: 'atacarNeutral'; accion: 'atacar' | 'disparar' | 'arrojar' | 'lanzar' | 'ordenAtacar'; posicion: PosicionLocal; pregunta: string; indice?: number; hechizo?: string }
 	/** Los hechizos que el jugador puede lanzar (HEZI-3 de `specs/archivo/34-mana-y-hechizos.md`): lee al jugador al dibujarse. */
 	| { tipo: 'hechizos' }
 	| { tipo: 'descansar' }
@@ -254,6 +259,8 @@ export type VentanaAbierta =
 	| { tipo: 'trabajo'; posicion: PosicionLocal }
 	/** Los encargos activos del jugador (ENI-2 de la misma spec): lo lee al dibujarse. */
 	| { tipo: 'encargos' }
+	/** Las órdenes a los seguidores (SEI-1 de `specs/archivo/66-seguidores.md`): los lee al dibujarse. */
+	| { tipo: 'ordenes' }
 	/** La pantalla de crafteo (CRI-1 de `specs/archivo/21-recetas-y-crafteo.md`): lee al jugador al dibujarse. */
 	| { tipo: 'crafteo'; categoria?: CategoriaDeReceta }
 	/**
@@ -301,6 +308,12 @@ export type StaminaMostrada = { actual: number; max: number; explicacion: string
  * pergaminos (APHI-1 de `specs/archivo/35-aprender-hechizos.md`).
  */
 export type HechizoEnLaBarra = { id: string; nombre: string; conocido: boolean; cantidad: number; costo: number; motivo?: string; titulo: string };
+
+/**
+ * Un seguidor como lo muestra el sidebar (SEI-3 de `specs/archivo/66-seguidores.md`): `Oda, mercenary: 34/40, following`, con el nivel del color de su
+ * vida (0, bien; 3, malherido) y, en el `title`, su lealtad, lo que cobra y si comió.
+ */
+export type SeguidorMostrado = TextoConTitulo & { id: number; nivel: number };
 
 /** Con qué ve el jugador, como lo muestra el sidebar (`Light: torch (52 min)`), y su `title` (LUZI-6). */
 export type LuzMostrada = { texto: string; titulo: string };
@@ -402,6 +415,10 @@ type State = {
 	/** Lo que monta y el carro que arrastra el jugador (`monturaParaElSidebar`: `Riding: horse`), o `null`. Lo copia el game loop cuando cambia. */
 	monturaJugador: string | null;
 	setMonturaJugador: (montura: string | null) => void;
+
+	/** Los que siguen al jugador (`seguidoresParaElSidebar`). Los copia el game loop cuando cambian. */
+	seguidoresJugador: SeguidorMostrado[];
+	setSeguidoresJugador: (seguidores: SeguidorMostrado[]) => void;
 
 	/** Copia de `EventManager.partidaTerminada()`: murió el jugador. */
 	partidaTerminada: boolean;
@@ -507,6 +524,9 @@ export const useStore = create<State>((set) => ({
 
 	luzJugador: null,
 	setLuzJugador: (luzJugador: LuzMostrada | null) => set(() => ({ luzJugador })),
+
+	seguidoresJugador: [],
+	setSeguidoresJugador: (seguidoresJugador: SeguidorMostrado[]) => set(() => ({ seguidoresJugador })),
 
 	sigiloJugador: null,
 	setSigiloJugador: (sigiloJugador: SigiloMostrado | null) => set(() => ({ sigiloJugador })),

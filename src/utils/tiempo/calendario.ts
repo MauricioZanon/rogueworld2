@@ -66,6 +66,19 @@ export function momentoDelAño(transcurrido = Tiempo.obtenerTranscurrido()): num
 	return ((dias % DIAS_POR_AÑO) + DIAS_POR_AÑO) % DIAS_POR_AÑO;
 }
 
+/** El número del día de juego, que cambia a medianoche: para lo que pasa una vez por día. */
+export function numeroDeDia(transcurrido = Tiempo.obtenerTranscurrido()): number {
+	return Math.floor(diasDesdeElPrincipio(transcurrido));
+}
+
+/** A qué hora cobran y comen los seguidores (SEL-1 y SEL-2 de `specs/archivo/66-seguidores.md`): una después de levantarse los aldeanos. */
+export const HORA_DE_COBRAR = 8;
+
+/** Cuántas veces fueron las `HORA_DE_COBRAR`: el número del día de cobro. */
+export function diaDeCobro(transcurrido = Tiempo.obtenerTranscurrido()): number {
+	return Math.floor(diasDesdeElPrincipio(transcurrido) - (HORA_DE_COBRAR / 24));
+}
+
 /** La hora del día, con decimales (de 0 a 24). */
 export function horaDelDia(transcurrido = Tiempo.obtenerTranscurrido()): number {
 	const dias = diasDesdeElPrincipio(transcurrido);

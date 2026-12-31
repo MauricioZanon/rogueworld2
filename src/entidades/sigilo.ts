@@ -9,6 +9,7 @@ import { cambiarCorrer } from './correr';
 import type Entidad from './Entidad';
 import { sonEnemigos } from './Facciones';
 import { motivoParaNoAndarSigilosoAsi } from './monturas';
+import { jefeDe } from './registroDeSeguidores';
 import { IDS_SKILLS } from './skills/RegistroDeSkills';
 import { Skills } from './skills/Skills';
 import { Stats } from './stats/stats';
@@ -111,8 +112,23 @@ export function esPresa(npc: Entidad): boolean {
  * máximo. Con otro actor que no es el jugador, siempre: entre NPC se descubren en el acto.
  */
 export function loDescubrio(npc: Entidad, jugador: Entidad): boolean {
-	if (!esJugador(jugador)) return true;
+	if (!esJugador(jugador)) {
+		const jefe = aQuienSeLeEsconde(npc, jugador);
+		return !jefe || loDescubrio(npc, jefe);
+	}
 	return !vigilaAlJugador(npc, jugador) || sospechaDe(npc) >= SOSPECHA_MAXIMA;
+}
+
+/** A cuántos tiles o menos de un jefe sigiloso no se descubre a un seguidor antes que a él (SEO-7 de `specs/archivo/66-seguidores.md`). */
+export const DISTANCIA_PARA_ESCONDERSE = 3;
+
+/** El jefe sigiloso con el que se esconde el actor, si lo sigue tranquilo y a su lado; si no, `undefined`: se lo ve como a cualquiera. */
+function aQuienSeLeEsconde(npc: Entidad, actor: Entidad): Entidad | undefined {
+	const jefe = jefeDe(actor);
+	if (!jefe?.posicion || !actor.posicion || !andaSigiloso(jefe) || jefe === npc || jefeDe(npc) === jefe) return undefined;
+	const { orden } = actor.seguidor ?? {};
+	if ((orden !== 'seguir' && orden !== 'proteger') || actor.aiComp?.estadoActual !== 'idle') return undefined;
+	return distanciaEntre(actor.posicion, jefe.posicion) <= DISTANCIA_PARA_ESCONDERSE ? jefe : undefined;
 }
 
 /** Lo que el jugador nota de un NPC que lo vigila y todavía no lo descubrió (SIGI-3 y SIGI-4). */

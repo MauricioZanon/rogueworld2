@@ -11,9 +11,9 @@ import { useStore } from '../../../store/store';
  * `specs/archivo/34-mana-y-hechizos.md`). Al aceptar, `atacarConfirmado` (`accionesDelJugador.ts`).
  */
 
-export type AtaqueAConfirmar = 'atacar' | 'disparar' | 'arrojar' | 'lanzar';
+export type AtaqueAConfirmar = 'atacar' | 'disparar' | 'arrojar' | 'lanzar' | 'ordenAtacar';
 
-const VERBOS: Record<Exclude<AtaqueAConfirmar, 'lanzar'>, string> = { atacar: 'Attack', disparar: 'Shoot at', arrojar: 'Throw something at' };
+const VERBOS: Record<Exclude<AtaqueAConfirmar, 'lanzar'>, string> = { atacar: 'Attack', disparar: 'Shoot at', arrojar: 'Throw something at', ordenAtacar: 'Order an attack on' };
 
 /** El aviso de atacar al actor del tile en esa posición (`The villagers will turn hostile.`), si lo hay. */
 export function avisoAlAtacarEn(jugador: Entidad, posicion: PosicionLocal): string | undefined {
@@ -23,7 +23,7 @@ export function avisoAlAtacarEn(jugador: Entidad, posicion: PosicionLocal): stri
 
 /**
  * Abre la pregunta (`Attack the villager? The villagers will turn hostile.`). Para arrojar, `indice` es el item del
- * inventario.
+ * inventario; para mandar a un seguidor, su `idInstancia` (sin él, a todos).
  */
 export function pedirConfirmacionDeAtaque(accion: Exclude<AtaqueAConfirmar, 'lanzar'>, posicion: PosicionLocal, aviso: string, indice?: number): void {
 	const actor = Mapa.obtenerTile(posicion).actor;

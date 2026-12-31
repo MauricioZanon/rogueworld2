@@ -1,5 +1,6 @@
 import { DatosIA } from '../../datos/esquemas/componentes';
 import { PosicionLocal } from '../../mapa/Posicion';
+import { SEGUIDOR } from '../AI-states/estados';
 import AIState from '../AI-states/AIState';
 import { AIStateFactory } from '../AI-states/AIStateFactory';
 import type Entidad from '../Entidad';
@@ -87,8 +88,10 @@ export default class AIComp {
 	public encontroElRastro = false;
 	/** Adónde va a esconderse fuera de su horario, o `null` si no hay dónde (ver `horario.ts`). No se guarda. */
 	public refugio?: PosicionLocal | null;
-	/** Datos: el nombre de su estado tranquilo (`rutina`, `randomWalk`...). */
-	public readonly idle: string;
+	/** El nombre de su estado tranquilo (`rutina`, `randomWalk`...): el de los datos o, mientras sigue a alguien, `seguidor`. */
+	public idle: string;
+	/** Mientras sigue a alguien: los estados de sus datos, a los que vuelve. */
+	private propios?: { idle: string, estados: ColeccionEstados };
 
 	/** Los estados que no existen usan el estado `idle` en su lugar. */
 	public constructor (infoEstados: DatosIA) {
@@ -106,6 +109,31 @@ export default class AIComp {
 		this.horario = infoEstados.horario;
 		this.incansable = !!infoEstados.incansable;
 		this.oculto = this.emboscada;
+	}
+
+	/**
+	 * Empieza a seguir a alguien (SEO-1 de `specs/archivo/66-seguidores.md`): tranquilo, hace lo que le ordenan; pelea, busca y huye con los estados de sus
+	 * datos, sin alejarse de su jefe (`ConCorreaAI`).
+	 */
+	public empezarASeguir(): void {
+		if (this.propios) return;
+		this.propios = { idle: this.idle, estados: { ...this.estados } };
+		this.oculto = false;
+		this.idle = SEGUIDOR;
+		this.estados = {
+			idle: AIStateFactory.getState(SEGUIDOR),
+			combat: AIStateFactory.conCorrea(this.propios.estados.combat),
+			searching: AIStateFactory.conCorrea(this.propios.estados.searching),
+			flee: this.propios.estados.flee,
+		};
+	}
+
+	/** Deja de seguir a alguien: vuelve a la IA de sus datos. */
+	public dejarDeSeguir(): void {
+		if (!this.propios) return;
+		this.idle = this.propios.idle;
+		this.estados = this.propios.estados;
+		this.propios = undefined;
 	}
 
 }

@@ -23,8 +23,8 @@ Depende de los seguidores (66: el vínculo, llevar un animal y el sabueso), de l
 
 ### Decisiones de diseño (diciembre 2026)
 
-- **Manso no es mascota**: el ganado no pelea ni recibe órdenes. Usa el vínculo de los seguidores (66) con una `clase` nueva, `ganado`, que solo entiende `seguir` (para llevarlo) y `esperar`. No ocupa el cupo de una persona y un animal: tiene el suyo, `GANADO_QUE_SIGUE` (3).
-- **La confianza** es del animal con el jugador, de 0 a 100, y sube con comida: poca cada vez y con horas en el medio. No hay una skill nueva ni una tirada: lo que cuesta es tiempo y comida, y no espantarlo.
+- **Manso no es mascota**: el ganado no pelea ni recibe órdenes. Usa el vínculo de los seguidores (66) con una `clase` nueva, `ganado`, que solo entiende `seguir` (para llevarlo) y `esperar`. No ocupa el cupo de personas ni el de animales: tiene el suyo, `GANADO_QUE_SIGUE` (3).
+- **La confianza** es del animal con el jugador, de 0 a 100, y sube con comida: poca cada vez y con horas en el medio. No hay una tirada: lo que cuesta es tiempo y comida, y no espantarlo. La skill `animal_handling` (66) la acelera: cada comida suma un 5 % más por nivel. Amansar uno la practica (`PRACTICA_POR_GANARSE_UN_ANIMAL`).
 - **El corral se calcula por fecha**, como las plantas y los lazos: lo que comieron, lo que dieron y las crías se resuelven al volver, día por día. Nada corre mientras el jugador está lejos, y no consume el `RNG` (`CANAL_DE_GANADO`, 20).
 - **Los depredadores no atacan el corral.** Un lobo no caza ganado, como hoy no caza ciervos: nada viene a la base (ver Decisiones de la hoja de ruta). El enemigo del corral es el invierno.
 - **El ganado no hace innecesaria la caza ni la huerta**: es una tercera fuente, estable y lenta, que cuesta materiales y forraje (punto 5).

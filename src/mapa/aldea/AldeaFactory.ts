@@ -1,5 +1,6 @@
 import Actor from '../../entidades/Actor';
 import { TABLA_GENERAL } from '../locaciones/botin';
+import { hayCompañia, ponerRecluta } from '../locaciones/compañia';
 import { ContextoDeFabrica } from '../locaciones/contexto';
 import { ItemDelPlano, Plano } from '../locaciones/plano';
 import Tile from '../Tile';
@@ -31,6 +32,9 @@ const VECINOS: Vecino[] = [
 /** Las monedas por nivel que gasta la aldea, como mucho, en una semana (BEC-2 de `specs/archivo/65-balance-de-supervivencia.md`). */
 export const TOPE_SEMANAL_DE_LA_ALDEA = topeSemanalDe(VECINOS);
 
+/** Donde pasa el día el escudero, en la plaza. */
+const ESCUDERO: [number, number] = [-2, 2];
+
 /** Los muebles que no son camas: en la tienda y en las casas, barriles con comida; en la herrería, el horno y el yunque. */
 const BARRILES: [number, number, ItemDelPlano[]][] = [
 	[-7, -10, [{ id: 'bread' }, { id: 'bread' }, { id: 'flask_of_water', cantidad: 2 }]],
@@ -51,6 +55,7 @@ export default class AldeaFactory {
 
 	public readonly casas: { tile: Tile, puerta: Tile }[] = [];
 	public readonly aldeanos: Actor[] = [];
+	public escudero: Actor | null = null;
 	public pozo: Tile | null = null;
 	private readonly plano: Plano;
 	private readonly nivel: number;
@@ -82,6 +87,10 @@ export default class AldeaFactory {
 			const aldeano = ponerVecino(p, vecino, this.nivel, this.tabla);
 			if (aldeano) this.aldeanos.push(aldeano);
 		});
+		// Una de cada dos tiene a un joven que quiere irse (SEC-1 de `specs/archivo/66-seguidores.md`).
+		if (hayCompañia(p.posicion(0, 0))) {
+			this.escudero = ponerRecluta(p, 'squire', ESCUDERO, this.aldeanos.find(({ id }) => id === 'merchant'));
+		}
 	}
 
 }

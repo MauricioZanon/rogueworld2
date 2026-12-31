@@ -14,6 +14,7 @@ import { necesidadesParaElSidebar, sonLasMismasNecesidades } from './describirNe
 import { describirStat, statsParaElSidebar } from './describirStat';
 import { luzParaElSidebar } from './describirLuz';
 import { monturaParaElSidebar } from './describirMontura';
+import { seguidoresParaElSidebar } from './describirSeguidor';
 import { sigiloParaElSidebar } from './describirSigilo';
 import { staminaParaElSidebar } from './describirStamina';
 import { describirParaElJugador } from './describirTile';
@@ -70,6 +71,7 @@ export function sincronizarSidebar(): void {
 	sincronizarLuz();
 	sincronizarSigilo();
 	sincronizarMontura();
+	sincronizarSeguidores();
 	sincronizarClima();
 	const momento = momentoDelDia();
 	if (momento !== estado.momentoDelDia) {
@@ -159,6 +161,16 @@ function sincronizarMontura(): void {
 	if (montura !== monturaJugador) {
 		setMonturaJugador(montura);
 	}
+}
+
+/** Los que siguen al jugador (SEI-3 de `specs/archivo/66-seguidores.md`): cambian con cada golpe, cada orden y cada día. */
+function sincronizarSeguidores(): void {
+	const { player, seguidoresJugador, setSeguidoresJugador } = useStore.getState();
+	if (!player?.posicion) return;
+	const seguidores = seguidoresParaElSidebar(player);
+	const iguales = seguidores.length === seguidoresJugador.length
+		&& seguidores.every(({ id, texto, titulo }, i) => id === seguidoresJugador[i].id && texto === seguidoresJugador[i].texto && titulo === seguidoresJugador[i].titulo);
+	if (!iguales) setSeguidoresJugador(seguidores);
 }
 
 /**

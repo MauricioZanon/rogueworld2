@@ -19,6 +19,7 @@ import RNG, { EstadoDelRNG } from '../RNG/RNG';
 import { Tiempo } from '../tiempo/Tiempo';
 import { MODOS_DE_PARTIDA, ModoDePartida, obtenerModo, usarModo } from './modo';
 import { reiniciarEstadoDePartida } from './reiniciarPartida';
+import { pasarLaHoraEnLasAldeas } from '../../mapa/locaciones/llegadas';
 import { resumirMemoria } from '../../entidades/mapaDelMundo/conocimiento';
 
 /**
@@ -267,6 +268,7 @@ export function restaurarPartida(datos: unknown): Actor {
 			throw new Error('The saved game has no player');
 		}
 		EventManager.restaurar(actores, partida.turnoActual);
+		EventManager.usarAlPasarLaHora(pasarLaHoraEnLasAldeas);
 		EventManager.usarPoblador(poblarMundo);
 		EventManager.usarAlCambiarDeZona(resumirMemoria);
 		// `deserializar` reservó los ids que reconstruyó; el guardado puede tener uno mayor.

@@ -66,6 +66,8 @@ const ACCIONES_DE_INTERACCION: ReadonlySet<IdAccion> = new Set<IdAccion>([
 	'montar', 'desmontar', 'engancharCarro', 'soltarCarro',
 	// Trabar una puerta y rearmar un lazo (REFI-2 de `specs/archivo/56-refugio-y-base.md`).
 	'trabar', 'rearmar',
+	// Un seguidor, un cautivo o un sabueso (SEI-2 de `specs/archivo/66-seguidores.md`).
+	'intercambiar', 'liberar', 'alimentar',
 ]);
 
 /**

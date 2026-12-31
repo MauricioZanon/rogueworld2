@@ -127,7 +127,9 @@
 															"percepcion",
 															"staminaMaxima",
 															"recuperacionDeStamina",
-															"estorbo"
+															"estorbo",
+															"cupoDePersonas",
+															"cupoDeAnimales"
 														]
 													},
 													"tipo": {
@@ -204,7 +206,9 @@
 															"percepcion",
 															"staminaMaxima",
 															"recuperacionDeStamina",
-															"estorbo"
+															"estorbo",
+															"cupoDePersonas",
+															"cupoDeAnimales"
 														]
 													},
 													"tipo": {
@@ -281,7 +285,9 @@
 															"percepcion",
 															"staminaMaxima",
 															"recuperacionDeStamina",
-															"estorbo"
+															"estorbo",
+															"cupoDePersonas",
+															"cupoDeAnimales"
 														]
 													},
 													"tipo": {

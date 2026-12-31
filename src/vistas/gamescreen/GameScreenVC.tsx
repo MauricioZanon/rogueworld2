@@ -43,6 +43,9 @@ import { escucharCorrer } from './utils/mensajesDeCorrer';
 import { escucharSigilo } from './utils/mensajesDeSigilo';
 import { escucharMonturas } from './utils/mensajesDeMonturas';
 import { escucharConsejos } from './utils/consejos';
+import { bordesDeSeguidores } from './utils/bordesDeSeguidores';
+import { COLORES_CONSOLA } from './utils/MensajeConsola';
+import { escucharSeguidores } from './utils/mensajesDeSeguidores';
 import { marcasDeSospecha } from './utils/marcasDeSospecha';
 import { CELDAS_DEL_MAPA, Grilla, ajustarGrilla, celdaEnLaGrilla, posicionEnCanvas } from './utils/celdas';
 import { olvidarMovimientoDelPuntero, registrarMovimientoDelPuntero, sincronizarTooltip } from './utils/tooltip';
@@ -99,6 +102,9 @@ const ALFA_VISTA_PREVIA = 0.6;
  * a la derecha de cada celda (así no tapa el símbolo del NPC), y con qué están dibujadas.
  */
 let capaDeSospecha: PIXI.Container;
+/** El borde de los seguidores del jugador (SEI-5 de `specs/archivo/66-seguidores.md`), y con qué está dibujado. */
+let bordesDeAliados: PIXI.Graphics;
+let bordesDibujados = '';
 let sospechaDibujada = '';
 const COLORES_DE_SOSPECHA = { '?': '#ffe75c', '!': '#ffa62b' } as const;
 /** El alto de la marca, en fracción de la celda. */
@@ -157,6 +163,7 @@ export default function GameScreenVC(): React.JSX.Element {
 	useEffect(() => escucharCorrer(), []);
 	useEffect(() => escucharMonturas(), []);
 	useEffect(() => escucharTrampas(), []);
+	useEffect(() => escucharSeguidores(), []);
 	// Los consejos de primera vez (CONS-6 de `specs/archivo/25-ayuda-en-el-juego.md`).
 	useEffect(() => escucharConsejos(), []);
 	// Cerrar la ventana guarda la partida en curso (PART-4).
@@ -203,6 +210,7 @@ export default function GameScreenVC(): React.JSX.Element {
 		}
 		dibujarTiles();
 		dibujarElTiempo();
+		dibujarSeguidores();
 		dibujarSospechas();
 		dibujarCursor();
 		// El tile bajo el mouse puede cambiar sin moverlo (lo que hay en el tile); al pasar el turno sin moverlo, el tooltip se va.
@@ -250,6 +258,7 @@ export default function GameScreenVC(): React.JSX.Element {
 		trayectoriaDibujada = '';
 		construccionDibujada = '';
 		sospechaDibujada = '';
+		bordesDibujados = '';
 		señalada = null;
 	}
 
@@ -315,6 +324,9 @@ export default function GameScreenVC(): React.JSX.Element {
 		capaDelTiempo = new PIXI.Graphics();
 		capaDelTiempo.eventMode = 'none';
 		app.stage.addChild(capaDelTiempo);
+		bordesDeAliados = new PIXI.Graphics();
+		bordesDeAliados.eventMode = 'none';
+		app.stage.addChild(bordesDeAliados);
 		capaDeSospecha = new PIXI.Container();
 		capaDeSospecha.eventMode = 'none';
 		app.stage.addChild(capaDeSospecha);
@@ -435,6 +447,17 @@ export default function GameScreenVC(): React.JSX.Element {
 			marca.position.set(tamañoTiles * (celda.i + 1), tamañoTiles * celda.j);
 			capaDeSospecha.addChild(marca);
 		}
+	}
+
+	/** Un borde del color de los aliados en la celda de cada seguidor que el jugador ve. Solo se redibuja si cambió alguna celda. */
+	function dibujarSeguidores(): void {
+		const { player, verTodo } = useStore.getState();
+		const celdas = bordesDeSeguidores(player, verTodo).map((posicion) => celdaEnPantalla(player, posicion)).filter((celda) => celda !== null);
+		const clave = celdas.map(({ i, j }) => `${ i },${ j }`).join(';');
+		if (clave === bordesDibujados) return;
+		bordesDibujados = clave;
+		bordesDeAliados.clear().lineStyle({ width: Math.max(1, Math.round(tamañoTiles / 12)), color: COLORES_CONSOLA.aliado, alignment: 0 });
+		celdas.forEach(({ i, j }) => bordesDeAliados.drawRect(tamañoTiles * i, tamañoTiles * j, tamañoTiles, tamañoTiles));
 	}
 
 	/**

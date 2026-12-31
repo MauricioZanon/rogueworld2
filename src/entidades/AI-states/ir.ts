@@ -15,7 +15,7 @@ const TRAMO = 20;
 const TRAMO_MINIMO = 8;
 
 /** Hasta dónde ir ahora: el destino o, si está lejos, el tile que se pueda pisar de un tramo en línea recta. */
-function finDelTramo(entidad: Entidad, destino: PosicionLocal): PosicionLocal {
+export function finDelTramo(entidad: Entidad, destino: PosicionLocal): PosicionLocal {
 	const distancia = distanciaEntre(entidad.posicion, destino);
 	if (distancia <= TRAMO || entidad.posicion.cz !== destino.cz) return destino;
 	const desde = obtenerGlobal(entidad.posicion);

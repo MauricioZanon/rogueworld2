@@ -2,6 +2,7 @@ import Actor from '../../entidades/Actor';
 import EntidadFactory from '../../entidades/EntidadFactory';
 import { agregarAlInventario } from '../../entidades/inventario';
 import { TABLA_GENERAL } from '../locaciones/botin';
+import { ponerCautivo } from '../locaciones/compañia';
 import { ContextoDeFabrica } from '../locaciones/contexto';
 import { Plano } from '../locaciones/plano';
 import { obtenerGlobal } from '../Posicion';
@@ -63,6 +64,7 @@ export default class FortalezaGoblinFactory {
 	/** El caudillo y su guardia, en el nivel de abajo. */
 	public readonly guardia: Actor[] = [];
 	private readonly plano: Plano;
+	public cautivo: Actor | null = null;
 	private readonly nivel: number;
 	private readonly faccion: string;
 	private readonly tabla: string;
@@ -147,6 +149,8 @@ export default class FortalezaGoblinFactory {
 			dz: 2, rol: 'jefe', puestos: PUESTOS_DEL_CAUDILLO, aceptar: this.enLaSala(SALON_DEL_CAUDILLO),
 		}));
 		if (this.guardia.length) agregarAlInventario(this.guardia[0], EntidadFactory.crearItem('iron_key'));
+		// En una de cada dos, alguien atado en el salón del caudillo (SEC-5 de `specs/archivo/66-seguidores.md`).
+		this.cautivo = ponerCautivo(p, COFRE_DEL_CAUDILLO, { dz: 2, aceptar: this.enLaSala(SALON_DEL_CAUDILLO) });
 	}
 
 	private sala({ x0, y0, x1, y1 }: Sala, dz: number): void {

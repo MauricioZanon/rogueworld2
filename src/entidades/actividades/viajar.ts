@@ -4,8 +4,10 @@ import Mapa from '../../mapa/Mapa';
 import { PosicionLocal, distanciaEntre, obtenerGlobal } from '../../mapa/Posicion';
 import Tile from '../../mapa/Tile';
 import Acciones from '../acciones/Acciones';
+import { puedeCambiarDeLugar } from '../acciones/CambiarDeLugar';
 import { comoAtravesar } from '../acciones/puertas';
 import type Entidad from '../Entidad';
+import { sonDelMismoGrupo } from '../registroDeSeguidores';
 import { esPeligroso } from '../transitabilidad';
 import { caminoDelViaje, destinoCercaDe, motivoParaIrA, recuerda, seViajaPor, seViajaPorLaPosicion } from '../mapaDelMundo/caminoDelViaje';
 // Solo tipos: `Actividades` importa este archivo para armar sus definiciones.
@@ -39,13 +41,13 @@ function llego(actor: Entidad, actividad: Actividad): boolean {
 	if (distancia === 0) return true;
 	if (distancia > 1) return false;
 	const destino = Mapa.obtenerTile(actividad.origen);
-	return !!destino.actor || !seViajaPor(actor, destino);
+	return (!!destino.actor && !puedeCambiarDeLugar(actor, destino)) || !seViajaPor(actor, destino);
 }
 
 /** Un tile con un actor que el viajero ve: lo rodea. */
 function ocupadoALaVista(actor: Entidad): (tile: Tile) => boolean {
 	const visibles = actor.visionComp?.tilesVisibles;
-	return (tile) => !!tile.actorVisible && tile.actorVisible !== actor && !!visibles?.has(tile);
+	return (tile) => !!tile.actorVisible && tile.actorVisible !== actor && !sonDelMismoGrupo(actor, tile.actorVisible) && !!visibles?.has(tile);
 }
 
 /** Un paso hacia el tile de al lado (o abrir la puerta que lo cierra): si consumió el turno. */
@@ -100,9 +102,9 @@ function paso(actor: Entidad, actividad: Actividad): string | void {
 		}
 	}
 	let siguiente = Mapa.obtenerTile(camino[0]);
-	if (siguiente.actorVisible && !mismaPosicion(camino[0], destino)) {
+	if (siguiente.actorVisible && !puedeCambiarDeLugar(actor, siguiente) && !mismaPosicion(camino[0], destino)) {
 		camino = caminoDelViaje(actor, destino, ocupadoALaVista(actor));
-		if (!camino?.length || Mapa.obtenerTile(camino[0]).actorVisible) {
+		if (!camino?.length || (Mapa.obtenerTile(camino[0]).actorVisible && !puedeCambiarDeLugar(actor, Mapa.obtenerTile(camino[0])))) {
 			delete actividad.camino;
 			return CAMINO_BLOQUEADO;
 		}
@@ -146,4 +148,5 @@ export const VIAJAR: DefinicionDeActividad = {
 	progreso,
 	paso,
 	alRitmoDelCamino: true,
+	esperaAlGrupo: true,
 };

@@ -100,6 +100,7 @@ Cada sistema del juego tiene un archivo en `docs/` con lo que hace y cómo está
 - El subsuelo profundo (`docs/subsuelo-profundo.md`): los niveles 2 a 5, sus biomas, las escaleras, las vetas mágicas, quién vive ahí y sus locaciones.
 - Niveles del mundo (`docs/niveles-del-mundo.md`): el peligro de cada lugar, la amenaza que crece con el tiempo en lo que falta explorar, los grupos de enemigos (`encuentros.json`) y las tablas de botín (`botin.json`) por nivel.
 - Mapa del mundo (`docs/mapa-del-mundo.md`): lo explorado, rumores, notas y viajar.
+- Seguidores (`docs/seguidores.md`): quién acompaña al jugador, el cupo, las órdenes, cambiar de lugar, el sueldo, la lealtad y de dónde salen.
 - Monturas y carros (`docs/monturas-y-carros.md`): montar, desmontar, comprar una montura, arrastrar un carro y los pasos estrechos.
 - Jugar desde la consola (`docs/jugar-desde-la-consola.md`): abrir el juego, mandarle teclas y clics y sacar capturas, sin jugar a mano.
 - Ayuda en el juego (`docs/ayuda-en-el-juego.md`): las descripciones de los datos, lo que conoce el personaje, la enciclopedia, examinar y los consejos de primera vez.

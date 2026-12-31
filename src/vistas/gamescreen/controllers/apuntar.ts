@@ -4,6 +4,9 @@ import { motivoParaNoLanzar } from '../../../entidades/acciones/Lanzar';
 import {
 	alcanceDeArrojar, armaADistancia, ataqueParaApuntar, chanceADistancia, motivoParaNoArrojar, motivoParaNoDisparar, municionPara
 } from '../../../entidades/distancia';
+import type Actor from '../../../entidades/Actor';
+import { motivoParaNoAtacar } from '../../../entidades/acciones/motivoParaNoAtacar';
+import { comoSeLlama, losQueOyen, ordenar } from '../../../entidades/seguidores';
 import Entidad from '../../../entidades/Entidad';
 import type Item from '../../../entidades/Item';
 import { alcanzados, chanceDeLanzar, esDañino } from '../../../entidades/magia/hechizos';
@@ -30,7 +33,7 @@ import { IdComando } from './teclas';
  */
 
 /** Qué se está apuntando: disparar, arrojar el item en esa posición del inventario o lanzar el hechizo. */
-type Modo = Pick<Apuntado, 'tipo' | 'indiceItem' | 'hechizo'>;
+type Modo = Pick<Apuntado, 'tipo' | 'indiceItem' | 'hechizo' | 'seguidor'>;
 
 /** El último actor al que el jugador le disparó o le arrojó algo: el cursor empieza en él si lo sigue viendo. */
 let ultimoObjetivo: Entidad | null = null;
@@ -87,11 +90,18 @@ export function empezarAApuntarHechizo(idHechizo: string): void {
 	apuntar({ tipo: 'hechizo', hechizo: idHechizo }, esDañino(hechizo) ? posicionInicial(player) : player.posicion);
 }
 
+/** Mandar a un seguidor contra alguien (SEI-1 de `specs/archivo/66-seguidores.md`): el cursor empieza en el enemigo más cercano. */
+export function empezarAMandarAtacar(seguidor: number): void {
+	const { player } = useStore.getState();
+	apuntar({ tipo: 'orden', seguidor }, posicionInicial(player));
+}
+
 /**
  * Los comandos cuya tecla confirma el modo (o, con su botón, lo cancela): el de disparar o arrojar o, lanzando, `lanzar` y el del
  * lugar del hechizo en la barra.
  */
 export function comandosDelApuntado(apuntado: Apuntado): IdComando[] {
+	if (apuntado.tipo === 'orden') return ['ordenes'];
 	if (apuntado.tipo !== 'hechizo') return [apuntado.tipo];
 	const lugar = hechizosDeLaBarra(useStore.getState().player).findIndex(({ hechizo }) => hechizo.id === apuntado.hechizo);
 	return lugar < 0 ? ['lanzar'] : ['lanzar', `hechizo_${ lugar + 1 }` as IdComando];
@@ -101,7 +111,7 @@ export function comandosDelApuntado(apuntado: Apuntado): IdComando[] {
 export function apuntarA(posicion: PosicionLocal): void {
 	const { apuntado } = useStore.getState();
 	if (!apuntado) return;
-	apuntar({ tipo: apuntado.tipo, indiceItem: apuntado.indiceItem, hechizo: apuntado.hechizo }, posicion);
+	apuntar({ tipo: apuntado.tipo, indiceItem: apuntado.indiceItem, hechizo: apuntado.hechizo, seguidor: apuntado.seguidor }, posicion);
 }
 
 /** Mueve el cursor un tile en esa dirección. */
@@ -139,6 +149,10 @@ export function confirmarApuntado(): void {
 		confirmarHechizo(player, apuntado.hechizo, tile);
 		return;
 	}
+	if (apuntado.tipo === 'orden') {
+		mandarAtacar(tile.posicion, apuntado.seguidor);
+		return;
+	}
 	// A un neutral, antes se confirma (ALDI-5 de `specs/archivo/32-aldeas-npc-y-comercio.md`).
 	const aviso = avisoAlAtacarEn(player, tile.posicion);
 	if (aviso) {
@@ -174,6 +188,31 @@ export function lanzarConfirmado(idHechizo: string, posicion: PosicionLocal): vo
 	EventManager.accionDelJugador((jugador) => Acciones.lanzar(jugador, comoLanzar(jugador, idHechizo), tile));
 }
 
+/**
+ * Manda al seguidor (o, sin él, a todos los que lo oyen) contra el que está en esa posición, sin gastar el turno (SEO-5). A un neutral, antes se
+ * confirma, como atacarlo.
+ */
+export function mandarAtacar(posicion: PosicionLocal, seguidor?: number, { confirmado = false } = {}): void {
+	if (EventManager.partidaTerminada()) return;
+	const { player } = useStore.getState();
+	const aviso = confirmado ? undefined : avisoAlAtacarEn(player, posicion);
+	if (aviso) {
+		pedirConfirmacionDeAtaque('ordenAtacar', posicion, aviso, seguidor);
+		return;
+	}
+	const objetivo = Mapa.obtenerTile(posicion).actorVisible;
+	if (!objetivo) return;
+	losQueOyen(player).filter((actor) => seguidor === undefined || (actor as Actor).idInstancia === seguidor)
+		.forEach((actor) => ordenar(actor, 'atacar', { objetivo }));
+}
+
+/** Por qué no se puede mandar a nadie contra lo que hay en el tile, o `undefined`. */
+function motivoDeLaOrden(jugador: Entidad, tile: Tile): string | undefined {
+	const objetivo = jugador.visionComp?.tilesVisibles?.has(tile) ? tile.actorVisible : null;
+	if (!objetivo || objetivo === jugador) return 'There\'s nobody to attack there.';
+	return motivoParaNoAtacar(jugador, objetivo);
+}
+
 /** Sale del modo apuntar sin hacer nada. */
 export function cancelarApuntado(): void {
 	useStore.getState().setApuntado(null);
@@ -200,6 +239,7 @@ function itemDelModo(jugador: Entidad, modo: Modo): Item | undefined {
 
 function motivoDelModo(jugador: Entidad, modo: Modo, tile: Tile, item: Item | undefined): string | undefined {
 	if (modo.tipo === 'disparar') return motivoParaNoDisparar(jugador, tile);
+	if (modo.tipo === 'orden') return motivoDeLaOrden(jugador, tile);
 	if (modo.tipo === 'hechizo') return motivoParaNoLanzar(jugador, comoLanzar(jugador, modo.hechizo), tile);
 	return item ? motivoParaNoArrojar(jugador, item, tile) : 'You aren\'t carrying it.';
 }
@@ -212,6 +252,15 @@ function apuntar(modo: Modo, posicion: PosicionLocal): void {
 		return;
 	}
 	const tile = Mapa.obtenerTile(posicion);
+	if (modo.tipo === 'orden') {
+		const motivoDeOrden = motivoDeLaOrden(player, tile);
+		const seguidor = losQueOyen(player).find((actor) => (actor as Actor).idInstancia === modo.seguidor);
+		setApuntado({
+			...modo, posicion: { ...posicion }, trayectoria: [], titulo: seguidor ? `Sending ${ comoSeLlama(seguidor, { enMedio: true }) }` : 'Order: attack',
+			descripcion: describirParaElJugador(posicion, player), ...(motivoDeOrden ? { motivo: motivoDeOrden } : {}),
+		});
+		return;
+	}
 	const item = itemDelModo(player, modo);
 	const motivo = motivoDelModo(player, modo, tile, item);
 	const ataque = ataqueParaApuntar(player, item, tile.actorVisible);

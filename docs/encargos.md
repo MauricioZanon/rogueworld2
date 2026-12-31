@@ -30,3 +30,5 @@ Spec `specs/archivo/59-encargos.md`. Las aldeas piden cosas y pagan por ellas: e
 - El mapa del mundo marca los objetivos (`lugares.ts`: `chunkDelObjetivo`) con un `*` naranja, `Job target` en la leyenda. La tundra también es un `*`, casi blanco: la leyenda los separa por el chunk, no por el símbolo.
 
 **En los pueblos** (`specs/archivo/62-locaciones-por-nivel.md`): `esAldea` acepta también un `town`, que ofrece y paga encargos de `NIVELES_DE_MAS_EN_UN_PUEBLO` (1) nivel más.
+
+Cobrar un encargo practica `speechcraft` (ver Seguidores).

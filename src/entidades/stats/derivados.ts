@@ -40,6 +40,9 @@ export const STAMINA_POR_STR = 2;
 export const RECUPERACION_DE_STAMINA_BASE = 1;
 export const CON_POR_PUNTO_DE_RECUPERACION = 5;
 
+/** A cuántas personas y a cuántos animales puede llevar cualquiera (SEG-8 y SEG-9 de `specs/archivo/66-seguidores.md`). */
+export const CUPO_BASE = 1;
+
 type BaseDerivada ={ valor: number, descripcion: string };
 
 type Derivado = {
@@ -239,6 +242,16 @@ export const DERIVADOS: Record<StatDerivado, Derivado> = {
 				descripcion: items.map((item) => `${ item.nombreComp.nombre } ${ item.armaduraComp.estorbo }`).join(' + ') || 'base 0',
 			};
 		},
+		minimo: 0,
+	},
+	// Cuántos lo pueden seguir (spec `specs/archivo/66-seguidores.md`; ver `entidades/seguidores.ts`): las skills `speechcraft` y `animal_handling`
+	// los suben.
+	cupoDePersonas: {
+		base: () => ({ valor: CUPO_BASE, descripcion: `base ${ CUPO_BASE }` }),
+		minimo: 0,
+	},
+	cupoDeAnimales: {
+		base: () => ({ valor: CUPO_BASE, descripcion: `base ${ CUPO_BASE }` }),
 		minimo: 0,
 	},
 };

@@ -1,6 +1,6 @@
 import { Tipo } from './Tipos';
 import {
-	DatosArma, DatosArmadura, DatosArrojadizo, DatosCalor, DatosCama, DatosCerradura, DatosCombate, DatosComercio, DatosContenedor, DatosCrece, DatosDesarmar, DatosCualidades, DatosInflamable, DatosLuzFeature, DatosLuzItem, DatosMecanismo, DatosMunicion,
+	DatosArma, DatosArmadura, DatosArrojadizo, DatosCalor, DatosCama, DatosCerradura, DatosCombate, DatosComercio, DatosContenedor, DatosContrato, DatosCrece, DatosDesarmar, DatosCualidades, DatosInflamable, DatosLuzFeature, DatosLuzItem, DatosMecanismo, DatosMunicion,
 	DatosLazo, DatosLectura, DatosMaestro, DatosMontura, DatosPergamino, DatosNombre, DatosPaso, DatosPeligro, DatosPosada, DatosAbreSellos, DatosGuarda, DatosRebrota, DatosRecoleccion, DatosRender, DatosRomper, DatosSantuario, DatosSemilla, DatosTaller, DatosTranca, DatosUso
 } from '../datos/esquemas/componentes';
 import type { DatosJefe, DatosReparacion } from '../datos/esquemas/definiciones';
@@ -17,6 +17,9 @@ import type { Actividad } from './actividades/Actividades';
 import type { RegionPos } from '../mapa/locaciones/regiones';
 import type { EncargoActivo, EncargosTomados } from './encargos/tipos';
 import type { NotaDelMapa } from './mapaDelMundo/notas';
+import type { Recluta } from '../mapa/locaciones/compañia';
+import type { Seguidor } from './seguidores';
+import type { VueltaALaAldea } from './volverALaAldea';
 import type { Enciclopedia, RasgoDescubierto } from './enciclopedia/conocimiento';
 
 export default class Entidad {
@@ -89,6 +92,20 @@ export default class Entidad {
 	public taller?: DatosTaller;
 	/** Un actor: alquila las camas de su posada (LPB-4 de la misma spec; ver `posada.ts`). Dato de la definición. */
 	public posada?: DatosPosada;
+	/** Un actor: puede seguir a alguien (SEG-1 de `specs/archivo/66-seguidores.md`; ver `seguidores.ts`). Dato de la definición. */
+	public contrato?: DatosContrato;
+	/** Un actor: el nivel con que empieza en cada skill. Dato de la definición. */
+	public skillsIniciales?: Readonly<Record<string, number>>;
+	/** Un actor: a quién sigue, con qué orden y con cuánta lealtad (SEG-2 de la misma spec). Estado de la instancia. */
+	public seguidor?: Seguidor;
+	/** Un actor: atado, no hace nada hasta que lo liberan (SEC-4 y SEC-5 de la misma spec). Estado de la instancia: se guarda si es `true`. */
+	public atado?: true;
+	/** Un actor: vuelve a una aldea (SEG-11 de la misma spec; ver `volverALaAldea.ts`). Estado de la instancia. */
+	public vuelve?: VueltaALaAldea;
+	/** Un actor: el día en que el jugador trató con él por última vez (SEG-8 de la misma spec). Estado de la instancia. */
+	public ultimoTrato?: number;
+	/** Un vecino: quién se ofrece para acompañar al jugador en su aldea (SEC-2 de `specs/archivo/66-seguidores.md`). Estado: se guarda. */
+	public recluta?: Recluta;
 	/** Un actor: abre los sellos de su torre (LPC-3 de `specs/archivo/62-locaciones-por-nivel.md`; ver `sellos.ts`). Dato de la definición. */
 	public abreSellos?: DatosAbreSellos;
 	/** Un actor: lo que cuida (LPC-3 de la misma spec; ver `GuardianAI`). Dato de la definición. */

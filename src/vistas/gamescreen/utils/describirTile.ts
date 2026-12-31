@@ -13,6 +13,7 @@ import { sonEnemigos } from '../../../entidades/Facciones';
 import Item from '../../../entidades/Item';
 import { pistasParaElPeligro, pistasParaPasar } from '../../../entidades/magia/barreras';
 import { esSuya } from '../../../entidades/monturas';
+import { jefeDe } from '../../../entidades/registroDeSeguidores';
 import { NivelDeSospecha, nivelDeSospecha } from '../../../entidades/sigilo';
 import { estaAgitado } from '../../../entidades/stamina';
 import { peligrosPara, puedePisar } from '../../../entidades/transitabilidad';
@@ -60,7 +61,9 @@ export function describirTile(tile: Tile, vision: VisionComp, jugador?: Entidad)
 			lineas.push(TEXTOS_DE_PELIGROSIDAD[peligrosidad(actor, jugador)]);
 		}
 		// Un animal tranquilo no ataca (FAUI-1 de `specs/archivo/18-fauna-y-caza.md`): el jugador decide si lo caza.
-		if (jugador && actor !== jugador && !sonEnemigos(actor, jugador)) {
+		if (jugador && actor !== jugador && jefeDe(actor) === jugador) {
+			lineas.push('Your companion');
+		} else if (jugador && actor !== jugador && !sonEnemigos(actor, jugador)) {
 			lineas.push('Not hostile');
 		}
 	}
@@ -171,6 +174,7 @@ function describirActor(actor: Entidad, jugador?: Entidad): string {
 		sospecha ? TEXTOS_DE_SOSPECHA[sospecha] : null,
 		jugador && actor !== jugador && actor.statsComp ? velocidadComparada(actor, jugador) : null,
 		jugador && esSuya(actor, jugador) ? 'yours' : null,
+		actor.atado ? 'tied up' : null,
 	].filter((estado) => estado);
 	const titulo = actor.nombrePropio ? nombreConOficio(actor) : nombre(actor);
 	return estados.length ? `${ titulo } (${ estados.join(', ') })` : titulo;

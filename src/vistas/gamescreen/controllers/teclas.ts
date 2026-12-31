@@ -8,7 +8,7 @@ import { esDesarrollo } from '../../../utils/desarrollo';
 export const IDS_COMANDOS = [
 	'mover_norte', 'mover_noreste', 'mover_este', 'mover_sudeste',
 	'mover_sur', 'mover_sudoeste', 'mover_oeste', 'mover_noroeste',
-	'esperar', 'esperarUnRato', 'descansar', 'dormir', 'retomar', 'recoger', 'transferir', 'disparar', 'arrojar', 'lanzar', 'usar', 'comer', 'beber', 'luz', 'incendiar', 'recolectar', 'craftear', 'construir', 'desarmar', 'interactuar', 'inventario', 'equipo', 'personaje', 'mapa', 'enciclopedia', 'encargos', 'soltar', 'mirar', 'cerrar', 'subir', 'bajar', 'sigilo', 'correr',
+	'esperar', 'esperarUnRato', 'descansar', 'dormir', 'retomar', 'recoger', 'transferir', 'disparar', 'arrojar', 'lanzar', 'usar', 'comer', 'beber', 'luz', 'incendiar', 'recolectar', 'craftear', 'construir', 'desarmar', 'interactuar', 'inventario', 'equipo', 'personaje', 'mapa', 'enciclopedia', 'encargos', 'ordenes', 'soltar', 'mirar', 'cerrar', 'subir', 'bajar', 'sigilo', 'correr',
 	'hechizo_1', 'hechizo_2', 'hechizo_3', 'hechizo_4', 'hechizo_5', 'hechizo_6', 'hechizo_7', 'hechizo_8', 'hechizo_9',
 	'acciones', 'ayuda', 'opciones',
 	// Solo en desarrollo (ver `comandoDisponible`).
@@ -82,6 +82,8 @@ export const TECLAS_POR_DEFECTO: MapaDeTeclas = {
 	enciclopedia: ['K'],
 	// Los encargos activos (ENI-2 de `specs/archivo/59-encargos.md`).
 	encargos: ['J'],
+	// Las órdenes a los seguidores (SEI-1 de `specs/archivo/66-seguidores.md`).
+	ordenes: ['O'],
 	soltar: ['d'],
 	mirar: ['x'],
 	cerrar: ['c'],

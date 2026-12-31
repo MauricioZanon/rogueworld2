@@ -16,7 +16,7 @@ No hay un jefe del grupo: cada actor decide con lo que ve. Solo la emboscada usa
 
 ## Rodear (`tactica.ts`)
 
-`perseguir` (`MeleeCombatAI`, que también usan los que pelean a distancia cuando se acercan) cambia solo si el actor ve aliados en combate (`aliadosEnCombate`); solo, va derecho al enemigo con el A\* de siempre.
+`perseguir` (`MeleeCombatAI`, que también usan los que pelean a distancia cuando se acercan) cambia solo si el actor ve aliados en combate (`aliadosEnCombate`); solo, va derecho al enemigo con el A\* de siempre. Para quien sigue a alguien, su jefe cuenta si tiene a un enemigo al lado (ver Seguidores).
 
 - `tileParaRodear(actor, enemigo)`: de los tiles libres al lado del enemigo, el que tiene menos aliados al lado y, a igualdad, el más cercano por el A\* (`MAX_NODOS_PERSECUCION`, 500). El camino rodea a los demás actores y lo que quema.
 - Sin ninguno, se acerca hasta 2 tiles sin pararse donde dejaría a un aliado sin camino (`tapaAUnAliado`). En un pasillo pelean de a uno.
