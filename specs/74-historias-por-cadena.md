@@ -32,6 +32,7 @@ Depende de los encargos (59), de los seguidores (66: escoltar a alguien), de tra
 - **Lo que cambia, cambia para siempre**: un lugar despejado que ahora trabaja, una reputación, alguien que se queda a vivir. Todo con el estado que ya existe.
 - **Nada llega a la puerta del jugador**: los enemigos de una historia están en los lugares de la historia.
 - **El azar**: qué aldea ofrece cuál sale de la posición (`CANAL_DE_HISTORIAS`, 25); los nombres, de `RNG.conSecuencia` con la clave de la historia. No consume el `RNG`.
+- **El balance no es parte de esta especificación**: los números son un punto de partida. No se miden ni se ajustan acá, y no se agregan tests ni perfiles en `tests/balance/`: el balance se hace más adelante, todo junto. Si algo de este punto rompe una curva que ya existe, se avisa y se sigue.
 - **Guardar y cargar conserva** la historia en curso, sus papeles, sus decisiones y las terminadas; campos opcionales: no cambia `VERSION_DEL_GUARDADO`.
 
 ### Por qué este orden

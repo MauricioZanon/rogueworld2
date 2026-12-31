@@ -29,6 +29,7 @@ Depende del guardado (08), de las locaciones (30) y los niveles del mundo (57), 
 - **El azar**: el lugar sale de `getAleatorioDePosicion` con `CANAL_DEL_LEGADO` (21); no consume el `RNG`.
 - **El modo explorador no deja legado** al morir (se vuelve a cargar), y tampoco una partida en la que se abrió el menú de debug.
 - **Se puede apagar**: una partida nueva pregunta si el mundo recuerda a los caídos, prendido por defecto si hay alguno.
+- **El balance no es parte de esta especificación**: los números son un punto de partida. No se miden ni se ajustan acá, y no se agregan tests ni perfiles en `tests/balance/`: el balance se hace más adelante, todo junto. Si algo de este punto rompe una curva que ya existe, se avisa y se sigue.
 - **Guardar y cargar conserva** los hechos de la partida y el caído que le tocó; campos opcionales: no cambia `VERSION_DEL_GUARDADO`.
 
 ### Por qué este orden
@@ -108,7 +109,7 @@ Archivos: `src/utils/partida/nuevaPartida.ts`, `src/utils/partida/guardado.ts`, 
 | el hambre, la sed, el frío, una herida, un animal | un **campamento**: una fogata apagada, un esqueleto (`remains`) y sus cosas alrededor |
 | un no muerto, un nigromante, la magia o bajo tierra | una tumba abierta y su **espectro**, el `fallen_hero`, que lleva sus pertenencias |
 
-- **CAI-4**: `fallen_hero`: un no muerto con el nombre, las skills de combate y las armas del caído. Sus atributos son los de su nivel del mundo, no los que tenía, para que sea una pelea justa ahí: un duelo del nivel, como cualquier criatura (`docs/balance.md`). `soloLoDaña` no: se le puede pegar. No ronda: espera en su tumba. Vencido, `Your predecessor can rest now.`
+- **CAI-4**: `fallen_hero`: un no muerto con el nombre, las skills de combate y las armas del caído. Sus atributos son los de su nivel del mundo, no los que tenía, para que sea una pelea de ese lugar, como cualquier otra criatura. `soloLoDaña` no: se le puede pegar. No ronda: espera en su tumba. Vencido, `Your predecessor can rest now.`
 - **CAI-5**: Las pertenencias están gastadas (`gastarBotin`) y nunca son de un escalón más alto que el del nivel del lugar: una de más se cambia por su equivalente. Un item que ya no existe en los datos se descarta.
 - **CAI-6**: Leer la lápida, revisar los restos o vencer al espectro lo marca encontrado en la partida y en el salón (`marcarEncontrado`, con el nombre de quien lo encontró). Es un hecho de la partida nueva (`Found the grave of Oda.`).
 - **CAI-7**: **El rumor**: en las aldeas a 3 regiones o menos, `Any news?` puede dar el suyo: `They say a traveler named Oda fell to the wolves, up in the hills to the north.` Lo marca en el mapa.

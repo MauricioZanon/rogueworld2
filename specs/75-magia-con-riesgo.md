@@ -17,7 +17,6 @@ Formato y flujo como en `archivo/mejoras-tecnicas.md`: requisitos con identifica
 | 3 | Objetos sin identificar | Pendiente | — |
 | 4 | Objetos malditos | Pendiente | 3 |
 | 5 | Contenido e interfaz | Pendiente | 1 a 4 |
-| 6 | Balance | Pendiente | 1 a 4 |
 
 Depende de los seguidores (66: el vínculo, de qué lado está y la IA), de la magia (34, 35, 38), de las criaturas (61: levantarse de un cadáver) y del botín (57). Si están el robo (72) y las historias (74), la gente que ve levantar un muerto lo cuenta como un delito.
 
@@ -30,6 +29,7 @@ Depende de los seguidores (66: el vínculo, de qué lado está y la IA), de la m
 - **Lo que ya existe no cambia**: los objetos de una partida guardada están identificados, y los comunes (armas, armaduras, comida) nunca necesitan identificarse. Solo anillos, amuletos y pergaminos, y las armas encantadas.
 - **El necromante levanta lo que haya**: también a un seguidor muerto en esa pelea. Quemar los cuerpos, que hoy solo sirve con el trol, pasa a ser una costumbre.
 - **El azar**: qué objeto está sin identificar o maldito sale de la secuencia de la locación que lo puso, como el desgaste del botín. Lo que se rebela y lo que falla, del `RNG`.
+- **El balance no es parte de esta especificación**: los números son un punto de partida. No se miden ni se ajustan acá, y no se agregan tests ni perfiles en `tests/balance/`: el balance se hace más adelante, todo junto. Si algo de este punto rompe una curva que ya existe, se avisa y se sigue.
 - **Guardar y cargar conserva** el tiempo que le queda a cada invocado, el maná reservado, lo que está sin identificar y lo que el jugador ya conoce; campos opcionales: no cambia `VERSION_DEL_GUARDADO`.
 
 ### Por qué este orden
@@ -38,7 +38,7 @@ Depende de los seguidores (66: el vínculo, de qué lado está y la IA), de la m
 2. **Levantar muertos**: invocar, con un cadáver.
 3. **Sin identificar**: independiente de lo anterior.
 4. **Maldito**: lo que hace que identificar importe.
-5. **El contenido y la interfaz** y 6. **el balance**.
+5. **El contenido y la interfaz**.
 
 ---
 
@@ -165,24 +165,6 @@ Archivos: `src/datos/items.json`, `src/datos/actores.json`, `src/datos/botin.jso
 
 - La enciclopedia no revela qué es un objeto que el jugador nunca identificó.
 - Todos los objetos malditos tienen una descripción que no miente, sin identificar y ya identificados.
-
----
-
-## 6. Balance
-
-Archivos: `tests/balance/curvasDeSeguidores.test.ts`, `tests/balance/BotAI.ts`, `tests/balance/botin.test.ts`, `docs/balance.md`.
-
-### Requisitos
-
-- **MRB-1**: Un invocado de su nivel de skill sube las victorias contra dos típicos entre 10 y 20 puntos, menos que un mercenario (66), y con mercenario e invocado juntos, no más de 35.
-- **MRB-2**: Una pelea con un nigromante y cadáveres alrededor es entre 10 y 20 puntos más difícil que hoy. Con los cuerpos quemados, igual que hoy.
-- **MRB-3**: En 100 locaciones de nivel 3 a 6, sale maldito menos de un objeto cada seis.
-- **MRB-4**: Con cada objeto maldito, un perfil de su nivel no queda ni 15 puntos mejor ni 15 peor en un duelo que sin él.
-
-### Criterios de aceptación
-
-- Las curvas de siempre, con el botín identificado, no cambian.
-- `npm run test:balance` incluye las cuatro reglas.
 
 ### Fuera de alcance
 

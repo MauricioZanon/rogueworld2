@@ -19,7 +19,7 @@ Formato y flujo como en `archivo/mejoras-tecnicas.md`: requisitos con identifica
 | 3 | Los delitos y la guardia | Pendiente | 1, 2 |
 | 4 | La cárcel | Pendiente | 3 |
 | 5 | El reducidor | Pendiente | 2 |
-| 6 | Interfaz y balance | Pendiente | 1 a 5 |
+| 6 | Interfaz | Pendiente | 1 a 5 |
 
 Depende del sigilo (39), de las cerraduras (20), de los contenedores (24), de las aldeas y el pueblo (32, 62) y de la reputación. Con los seguidores (66), un cómplice cuenta; sin ellos, no cambia nada.
 
@@ -33,7 +33,8 @@ Depende del sigilo (39), de las cerraduras (20), de los contenedores (24), de la
 - **Matar a un aldeano no se arregla con plata.** Sigue valiendo lo de hoy (−50 de reputación y la facción hostil), y suma una deuda que no se paga con una multa.
 - **Solo hay ley en la aldea y en el pueblo**. En un campamento, una torre o una ruina, lo que se encuentra es de quien lo encuentra.
 - **El azar**: las tiradas del robo y de quién mira usan el `RNG` (son del turno del jugador). Nada más.
-- **Robar no reemplaza a trabajar**: todo lo que se puede robar en un lugar está contado contra el tope semanal de sus mercaderes (punto 6).
+- **Robar no reemplaza a trabajar**: lo que hay para robar en un lugar es poco, y casi nada se repone (ROB-6).
+- **El balance no es parte de esta especificación**: los números son un punto de partida. No se miden ni se ajustan acá, y no se agregan tests ni perfiles en `tests/balance/`: el balance se hace más adelante, todo junto. Si algo de este punto rompe una curva que ya existe, se avisa y se sigue.
 - **Guardar y cargar conserva** de quién es cada item, los delitos de cada lugar, la condena en curso y lo confiscado; campos opcionales: no cambia `VERSION_DEL_GUARDADO`.
 
 ### Por qué este orden
@@ -43,7 +44,7 @@ Depende del sigilo (39), de las cerraduras (20), de los contenedores (24), de la
 3. **La guardia**: qué pasa después.
 4. **La cárcel**: una de las salidas.
 5. **El reducidor**: para qué sirve lo robado.
-6. **La interfaz y el balance**.
+6. **La interfaz**.
 
 ---
 
@@ -167,9 +168,9 @@ Archivos: `src/datos/actores.json`, `src/mapa/pueblo/PuebloFactory.ts`, `src/ent
 
 ---
 
-## 6. Interfaz y balance
+## 6. Interfaz
 
-Archivos: `src/vistas/gamescreen/components/VentanaArresto.tsx` (nuevo), `src/vistas/gamescreen/components/VentanaRobar.tsx` (nuevo), `src/vistas/gamescreen/components/VentanaContenedores.tsx`, `src/vistas/gamescreen/utils/describirTile.ts`, `src/vistas/gamescreen/utils/mensajesDeCrimen.ts` (nuevo), `src/vistas/gamescreen/utils/describirPersonaje.ts`, `src/vistas/gamescreen/utils/consejos.ts`, `tests/balance/economia.test.ts`.
+Archivos: `src/vistas/gamescreen/components/VentanaArresto.tsx` (nuevo), `src/vistas/gamescreen/components/VentanaRobar.tsx` (nuevo), `src/vistas/gamescreen/components/VentanaContenedores.tsx`, `src/vistas/gamescreen/utils/describirTile.ts`, `src/vistas/gamescreen/utils/mensajesDeCrimen.ts` (nuevo), `src/vistas/gamescreen/utils/describirPersonaje.ts`, `src/vistas/gamescreen/utils/consejos.ts`.
 
 ### Requisitos
 
@@ -178,11 +179,9 @@ Archivos: `src/vistas/gamescreen/components/VentanaArresto.tsx` (nuevo), `src/vi
 - **CRM-3**: `Pick the merchant's pocket` está solo en el menú contextual: nunca es la acción por defecto ni la del clic, y no aparece en la conversación.
 - **CRM-4**: La pantalla del personaje, junto a la reputación, lista dónde lo buscan y cuánto debe; el mapa del mundo lo dice en ese lugar.
 - **CRM-5**: La consola: `You steal a loaf of bread.`, `The healer saw you!`, `You owe the village 45 coins.` Consejo `robo`, al mirar por primera vez una cosa ajena.
-- **CRM-6**: **Balance**: vaciar todas las casas de una aldea sin que nadie lo vea, vendido al reducidor, da menos que los tres encargos de una semana de su nivel, y una sola vez. Los bolsillos, menos que `TOPE_SEMANAL_DE_LA_ALDEA` por semana.
 
 ### Criterios de aceptación
 
-- El test de economía suma lo robable de 20 aldeas y 5 pueblos y cumple las dos cuentas.
 - Ninguna tecla de siempre roba sin que el texto de la acción lo diga antes.
 
 ### Fuera de alcance

@@ -18,7 +18,6 @@ Formato y flujo como en `archivo/mejoras-tecnicas.md`: requisitos con identifica
 | 3 | El rey hueco | Pendiente | 2 |
 | 4 | Los tres desenlaces | Pendiente | 3 |
 | 5 | Interfaz | Pendiente | 1 a 4 |
-| 6 | Balance | Pendiente | 1 a 4 |
 
 Depende de los jefes (61), del subsuelo profundo (63), del motor de las historias (74), del legado (69: la crónica y las sombras) y de levantar muertos (75). Conviene hacerlo último: usa casi todo lo anterior.
 
@@ -32,6 +31,7 @@ Depende de los jefes (61), del subsuelo profundo (63), del motor de las historia
 - **Los tres desenlaces valen lo mismo**: cada uno da algo que los otros no, y cambia el mundo. El juego no dice cuál es el bueno.
 - **Morir ahí es morir**: en el modo normal, la partida se termina como siempre, con su crónica.
 - **El azar**: dónde está la puerta sale de la posición (`CANAL_DEL_FINAL`, 27); el nivel 6 se construye con `RNG.conSecuencia`. La pelea usa el `RNG`.
+- **El balance no es parte de esta especificación**: los números son un punto de partida. No se miden ni se ajustan acá, y no se agregan tests ni perfiles en `tests/balance/`: el balance se hace más adelante, todo junto. Si algo de este punto rompe una curva que ya existe, se avisa y se sigue.
 - **Guardar y cargar conserva** las llaves dadas, el estado de la puerta y del nivel 6, la fase del jefe, el desenlace y lo que cambió; campos opcionales: no cambia `VERSION_DEL_GUARDADO`.
 
 ### Por qué este orden
@@ -40,7 +40,7 @@ Depende de los jefes (61), del subsuelo profundo (63), del motor de las historia
 2. **La puerta y el lugar**.
 3. **El jefe**.
 4. **Los desenlaces**.
-5. **La interfaz** y 6. **el balance**.
+5. **La interfaz**.
 
 ---
 
@@ -170,24 +170,6 @@ Archivos: `src/vistas/gamescreen/components/VentanaDesenlace.tsx` (nuevo), `src/
 
 - Leyendo solo el diario se sabe qué hacer en cualquier momento de la historia.
 - La ventana del desenlace se puede cerrar y volver a abrir tocando el corazón.
-
----
-
-## 6. Balance
-
-Archivos: `tests/balance/finales.test.ts` (nuevo), `tests/balance/perfiles.json`, `docs/balance.md`.
-
-### Requisitos
-
-- **FIB-1**: Con el perfil del nivel 8 y el bot prudente, sin acompañante: con las tres cámaras hechas, gana entre 40 y 60 %; con ninguna, menos de 15 %. Con un veterano al lado, 15 puntos más como mucho.
-- **FIB-2**: Ninguna fase se lleva más de la mitad de las muertes.
-- **FIB-3**: Un perfil de magia y uno de sigilo, que se agregan al del nivel 8, ganan a menos de 15 puntos del de siempre.
-- **FIB-4**: Juntar las llaves y bajar es de 60 a 120 días de juego para quien va directo. La estimación sale de las distancias y del ritmo de `docs/balance.md`.
-
-### Criterios de aceptación
-
-- El test arma la pelea del trono sin construir el mundo y termina en menos de dos minutos con 50 peleas.
-- Los desenlaces no cambian las curvas de las criaturas de siempre, salvo lo que dice cada uno.
 
 ### Fuera de alcance
 

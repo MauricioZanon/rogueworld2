@@ -17,18 +17,18 @@ Formato y flujo como en `archivo/mejoras-tecnicas.md`: requisitos con identifica
 | 3 | Las runas | Pendiente | 2 |
 | 4 | De dónde salen y quién las usa | Pendiente | 1, 3 |
 | 5 | Interfaz | Pendiente | 1 a 4 |
-| 6 | Balance | Pendiente | 1 a 4 |
 
-Depende de los materiales y el equipo (60), del subsuelo profundo (63), de la alquimia (38), de las criaturas (61) y del balance (64). No depende de ningún punto nuevo.
+Depende de los materiales y el equipo (60), del subsuelo profundo (63), de la alquimia (38) y de las criaturas (61). No depende de ningún punto nuevo.
 
 ### Decisiones de diseño (diciembre 2026)
 
 - **La calidad no existe**: dos espadas iguales siguen siendo iguales, las haya hecho quien las haya hecho. Una runa es otra cosa: algo que se agrega, con un efecto fijo y con nombre, igual para todos. Nada depende de la skill de quien fabrica ni de una tirada.
 - **Una runa por objeto, para siempre.** Se puede borrar, y se pierde. Un objeto encantado (`ENCANTADO`) no la acepta: ya es lo que es.
 - **Una sola cosa untada a la vez**: afilar o envenenar. Lo nuevo reemplaza a lo anterior.
-- **Una runa vale medio escalón**, no uno entero (punto 6). Es la diferencia entre dos espadas de acero, no la forma de saltarse el mithril.
+- **Una runa vale medio escalón**, no uno entero. Es la diferencia entre dos espadas de acero, no la forma de saltarse el mithril.
 - **El veneno no mata solo**: acorta una pelea contra lo que está vivo, y no le hace nada a un muerto, un esqueleto o un gólem.
 - **Con el azar que ya hay**: los efectos al golpear son las tiradas de `alGolpear`, con el `RNG` de la pelea. Las gemas son `recursos` de los biomas.
+- **El balance no es parte de esta especificación**: los números son un punto de partida. No se miden ni se ajustan acá, y no se agregan tests ni perfiles en `tests/balance/`: el balance se hace más adelante, todo junto. Si algo de este punto rompe una curva que ya existe, se avisa y se sigue.
 - **Guardar y cargar conserva** la runa y lo untado de cada item (también en `esquemaItem` de `guardado.ts`, que descarta lo que no conoce); campos opcionales: no cambia `VERSION_DEL_GUARDADO`.
 
 ### Por qué este orden
@@ -37,7 +37,7 @@ Depende de los materiales y el equipo (60), del subsuelo profundo (63), de la al
 2. **Las gemas**: el material.
 3. **Las runas**.
 4. **El contenido**: quién las vende, quién las lleva y quién envenena al jugador.
-5. **La interfaz** y 6. **el balance**, que es la parte delicada.
+5. **La interfaz**.
 
 ---
 
@@ -144,7 +144,7 @@ Archivos: `src/datos/botin.json`, `src/datos/actores.json`, `src/mapa/locaciones
 
 ### Criterios de aceptación
 
-- Cien locaciones de nivel 5 dan menos de una pieza con runa cada cuatro (`tests/balance/botin.test.ts`).
+- Una entrada con `runa: true` da siempre el item con una runa de las que admite, la misma con la misma semilla.
 - El arma del caudillo goblin tiene la misma runa en dos partidas con distinta semilla.
 
 ---
@@ -165,23 +165,6 @@ Archivos: `src/vistas/gamescreen/utils/describirItem.ts`, `src/vistas/gamescreen
 
 - La comparación de la ventana de equipo cuenta la runa y lo untado de los dos lados.
 - Con una runa que no conoce, el objeto encontrado la muestra igual: se sabe lo que hace, no cómo grabarla.
-
----
-
-## 6. Balance
-
-Archivos: `tests/balance/equipo.test.ts`, `tests/balance/perfiles.json`, `docs/balance.md`.
-
-### Requisitos
-
-- **RVB-1**: Contra la armadura típica de su nivel, un arma con la mejor runa para ese enemigo hace entre 8 y 15 % más de daño por turno (contando el cansancio); afilada, entre 5 y 12 % en los escalones I a III, y menos en el IV. El arma del escalón siguiente, sin nada, sigue siendo mejor.
-- **RVB-2**: Un frasco de veneno en un duelo del nivel ahorra entre 10 y 25 % de la vida que se pierde. Con el `deadly_poison`, hasta 30 %.
-- **RVB-3**: Los perfiles de los niveles 5 a 8 llevan una runa en el arma y una en la armadura, y las curvas de las criaturas no salen de su rango. Si salen, se cambia la runa, no la criatura.
-
-### Criterios de aceptación
-
-- `equipo.test.ts` comprueba las tres reglas para todas las armas y todas las runas.
-- Los arcos y las ballestas también las cumplen, con una runa en el arma y la munición untada.
 
 ### Fuera de alcance
 

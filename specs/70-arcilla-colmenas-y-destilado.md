@@ -16,7 +16,7 @@ Formato y flujo como en `archivo/mejoras-tecnicas.md`: requisitos con identifica
 | 2 | Las colmenas | Pendiente | — |
 | 3 | Fermentar y destilar | Pendiente | 1, 2 |
 | 4 | El frasco de fuego | Pendiente | 3 |
-| 5 | Interfaz y balance | Pendiente | 1 a 4 |
+| 5 | Interfaz y contenido | Pendiente | 1 a 4 |
 
 Depende de la agricultura y la conservación (55), de la renovación del mundo (53), del refugio (56) y de los materiales (60). No depende de ningún punto nuevo.
 
@@ -29,6 +29,7 @@ Depende de la agricultura y la conservación (55), de la renovación del mundo (
 - **Fermentar es esperar**, no una actividad: una feature que madura con los días (el mismo mecanismo que `rebrota`), y el jugador hace otra cosa mientras.
 - **El frasco de fuego es fuerte, caro y peligroso**: prende lo que hay, también a quien lo tira y a su casa.
 - **Nada consume el `RNG`**: los yacimientos y los panales silvestres son `recursos` de los biomas.
+- **El balance no es parte de esta especificación**: los números son un punto de partida. No se miden ni se ajustan acá, y no se agregan tests ni perfiles en `tests/balance/`: el balance se hace más adelante, todo junto. Si algo de este punto rompe una curva que ya existe, se avisa y se sigue.
 - **Guardar y cargar conserva** hasta cuándo se calculó cada colmena, sus panales y si sigue viva, con el tile; campos opcionales: no cambia `VERSION_DEL_GUARDADO`.
 
 ### Por qué este orden
@@ -37,7 +38,7 @@ Depende de la agricultura y la conservación (55), de la renovación del mundo (
 2. **Las colmenas**: la miel, para el hidromiel.
 3. **Fermentar y destilar**: usa las dos.
 4. **El frasco de fuego**: lo que sale del alambique.
-5. **La interfaz y el balance**.
+5. **La interfaz y el contenido**: quién vende y dónde aparece lo nuevo.
 
 ---
 
@@ -142,21 +143,20 @@ Archivos: `src/datos/items.json`, `src/datos/recetas.json`, `src/datos/esquemas/
 
 ---
 
-## 5. Interfaz y balance
+## 5. Interfaz y contenido
 
-Archivos: `src/vistas/gamescreen/utils/describirTile.ts`, `src/vistas/gamescreen/utils/describirItem.ts`, `src/vistas/gamescreen/utils/describirColmena.ts` (nuevo), `src/vistas/gamescreen/controllers/apuntar.ts`, `src/vistas/gamescreen/utils/mensajesDeRecoleccion.ts`, `src/vistas/gamescreen/utils/consejos.ts`, `src/datos/actores.json`, `src/datos/botin.json`, `tests/balance/`.
+Archivos: `src/vistas/gamescreen/utils/describirTile.ts`, `src/vistas/gamescreen/utils/describirItem.ts`, `src/vistas/gamescreen/utils/describirColmena.ts` (nuevo), `src/vistas/gamescreen/controllers/apuntar.ts`, `src/vistas/gamescreen/utils/mensajesDeRecoleccion.ts`, `src/vistas/gamescreen/utils/consejos.ts`, `src/datos/actores.json`, `src/datos/botin.json`.
 
 ### Requisitos
 
 - **ACD-1**: Mirar una colmena: `3 honeycombs. The bees need 2 to get through the winter.` y `Few flowers around here.` Mirar un barril: `Mead, ready in about 6 days.`
 - **ACD-2**: Sacar panales sin humo pide confirmar (`The bees will sting you. Light a torch first.`). Sacar de más en otoño, también: `Too few will be left for the winter.`
 - **ACD-3**: Apuntar con un frasco de fuego marca los tiles que van a arder y avisa si el jugador, un seguidor (66) o algo suyo queda adentro.
-- **ACD-4**: El mercader vende miel y velas; el posadero, hidromiel; el alquimista compra y enseña lo destilado. Tres entradas en `botin.json`, con pesos revisados en `general`.
-- **ACD-5**: **Balance**: un frasco de fuego cuesta entre 20 y 30 monedas de materiales y vale en la arena como un `scroll_of_fire_dart` contra uno y como dos contra tres juntos. Dos colmenas atendidas dan menos de un quinto de la comida del año. Ninguna receta de este punto se compra y se revende con ganancia (`economia.test.ts`).
+- **ACD-4**: El mercader vende miel y velas; el posadero, hidromiel; el alquimista compra y enseña lo destilado. Tres entradas en `botin.json`.
 
 ### Criterios de aceptación
 
-- `tests/materiales/dondeSeConsigue.test.ts` y los de economía pasan con lo nuevo.
+- `tests/materiales/dondeSeConsigue.test.ts` pasa con lo nuevo.
 - La enciclopedia dice de cada feature nueva qué da y cuándo, sin textos escritos a mano que repitan las reglas.
 
 ### Fuera de alcance

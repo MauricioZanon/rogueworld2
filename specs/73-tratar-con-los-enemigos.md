@@ -32,6 +32,7 @@ Depende de las facciones y la reputación (`archivo/reputacion-bidireccional.md`
 - **La cuenta no cierra para estar bien con todos**: se puede ser neutral con las tres facciones, y aliado de una o dos. Es a propósito.
 - **Nada viene a buscar al jugador**: los enemigos no mandan emisarios, no cobran deudas ni atacan aldeas. Todo pasa donde ellos están.
 - **El azar**: la respuesta a un parlamento usa el `RNG` (es el turno del jugador). Lo que tiene cada mercado y los encargos salen de la posición y la semana (`CANAL_DE_TRATOS`, 24), como los de las aldeas.
+- **El balance no es parte de esta especificación**: los números son un punto de partida. No se miden ni se ajustan acá, y no se agregan tests ni perfiles en `tests/balance/`: el balance se hace más adelante, todo junto. Si algo de este punto rompe una curva que ya existe, se avisa y se sigue.
 - **Guardar y cargar conserva** las treguas, los salvoconductos, los peajes pagados y los encargos con su facción; campos opcionales: no cambia `VERSION_DEL_GUARDADO`.
 
 ### Por qué este orden
@@ -161,7 +162,7 @@ Archivos: `src/datos/locaciones.json`, `src/mapa/mercadoGoblin/MercadoGoblinFact
 
 - `goblin_market` cumple los tests de los planos y se llega a todo lo que vende.
 - Un `outcast` recién creado camina entre goblins sin que lo ataquen y habla con el mercader de la aldea.
-- Los personajes armados y las curvas de los demás trasfondos no cambian.
+- Los personajes armados y los demás trasfondos no cambian.
 
 ---
 

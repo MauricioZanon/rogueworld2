@@ -17,7 +17,7 @@ Formato y flujo como en `archivo/mejoras-tecnicas.md`: requisitos con identifica
 | 2 | El corral, el comedero y el forraje | Pendiente | 1 |
 | 3 | Lo que dan y las crías | Pendiente | 2 |
 | 4 | El lobezno | Pendiente | 1 |
-| 5 | Interfaz y balance | Pendiente | 1 a 4 |
+| 5 | Interfaz | Pendiente | 1 a 4 |
 
 Depende de los seguidores (66: el vínculo, llevar un animal y el sabueso), de la fauna (18), de la renovación del mundo (53), de la agricultura (55) y del refugio (56).
 
@@ -27,8 +27,9 @@ Depende de los seguidores (66: el vínculo, llevar un animal y el sabueso), de l
 - **La confianza** es del animal con el jugador, de 0 a 100, y sube con comida: poca cada vez y con horas en el medio. No hay una tirada: lo que cuesta es tiempo y comida, y no espantarlo. La skill `animal_handling` (66) la acelera: cada comida suma un 5 % más por nivel. Amansar uno la practica (`PRACTICA_POR_GANARSE_UN_ANIMAL`).
 - **El corral se calcula por fecha**, como las plantas y los lazos: lo que comieron, lo que dieron y las crías se resuelven al volver, día por día. Nada corre mientras el jugador está lejos, y no consume el `RNG` (`CANAL_DE_GANADO`, 20).
 - **Los depredadores no atacan el corral.** Un lobo no caza ganado, como hoy no caza ciervos: nada viene a la base (ver Decisiones de la hoja de ruta). El enemigo del corral es el invierno.
-- **El ganado no hace innecesaria la caza ni la huerta**: es una tercera fuente, estable y lenta, que cuesta materiales y forraje (punto 5).
+- **El ganado no hace innecesaria la caza ni la huerta**: es una tercera fuente, estable y lenta, que cuesta materiales y forraje.
 - **Machos y hembras no se distinguen**: dos adultos bien alimentados de la misma especie crían.
+- **El balance no es parte de esta especificación**: los números son un punto de partida. No se miden ni se ajustan acá, y no se agregan tests ni perfiles en `tests/balance/`: el balance se hace más adelante, todo junto. Si algo de este punto rompe una curva que ya existe, se avisa y se sigue.
 - **Guardar y cargar conserva** la confianza, el dueño, lo que cada animal tiene para dar, cuándo comió y cuándo nació, y hasta cuándo se calculó cada uno; campos opcionales: no cambia `VERSION_DEL_GUARDADO`.
 
 ### Por qué este orden
@@ -37,7 +38,7 @@ Depende de los seguidores (66: el vínculo, llevar un animal y el sabueso), de l
 2. **El corral y el forraje**: dónde vive y qué come.
 3. **Lo que dan**: para qué sirve.
 4. **El lobezno**: la confianza, usada para otra cosa.
-5. **La interfaz y el balance**.
+5. **La interfaz**.
 
 ---
 
@@ -143,20 +144,18 @@ Archivos: `src/datos/actores.json`, `src/datos/locaciones.json`, `src/mapa/cueva
 
 ---
 
-## 5. Interfaz y balance
+## 5. Interfaz
 
-Archivos: `src/entidades/acciones/accionesPosibles.ts`, `src/vistas/gamescreen/utils/describirTile.ts`, `src/vistas/gamescreen/utils/describirGanado.ts` (nuevo), `src/vistas/gamescreen/utils/mensajesDeGanado.ts` (nuevo), `src/vistas/gamescreen/controllers/conversacion.ts`, `src/vistas/gamescreen/utils/consejos.ts`, `tests/balance/`.
+Archivos: `src/entidades/acciones/accionesPosibles.ts`, `src/vistas/gamescreen/utils/describirTile.ts`, `src/vistas/gamescreen/utils/describirGanado.ts` (nuevo), `src/vistas/gamescreen/utils/mensajesDeGanado.ts` (nuevo), `src/vistas/gamescreen/controllers/conversacion.ts`, `src/vistas/gamescreen/utils/consejos.ts`.
 
 ### Requisitos
 
 - **GNI-1**: Mirar un animal domable dice cuánto confía (`wary`, `curious`, `trusting`, `tame`) y, después de haberle dado de comer una vez, qué le gusta. El menú contextual: `Feed the goat`, `Lead`, `Leave here`, `Milk`, `Shear`, `Slaughter`. Moverse contra un manso cambia de lugar con él (como SEM-1 del 66).
 - **GNI-2**: Mirar el comedero o la tranquera resume el corral: `5 animals. Fodder for about 12 days.` y, si no es cerrado, `The pen isn't closed.`
 - **GNI-3**: La consola, al volver: `Your sheep had a lamb while you were away.`, `Two hens starved.`, una línea por cosa. `The goat is no longer afraid of you.` Consejo `corral`, al amansar el primero, y `forraje`, al empezar el otoño con ganado.
-- **GNI-4**: **Balance**: un corral de 2 cabras y 4 gallinas, atendido cada día de primavera a otoño, da un tercio de lo que come el jugador; guardar forraje para que pasen el invierno pide de 2 a 3 días de trabajo del otoño. El bot de supervivencia no cría: estas cuentas van en un test propio, con los datos.
 
 ### Criterios de aceptación
 
-- El test de las cuentas lee los datos y falla si un cambio las saca del rango.
 - Con el corral abierto, la interfaz lo dice antes de que se vaya un animal.
 
 ### Fuera de alcance
