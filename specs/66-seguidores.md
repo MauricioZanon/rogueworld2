@@ -63,8 +63,8 @@ Archivos: `src/datos/esquemas/componentes.ts`, `src/datos/esquemas/definiciones.
 - **SEG-2**: `actor.seguidor`: `{ de, orden, lugar?, objetivo?, lealtad, desde, pagadoHasta?, comidoHasta }`. `orden` es `seguir`, `esperar`, `proteger` o `atacar`; `lugar`, la posición de `esperar`; `objetivo`, el `idInstancia` de `atacar`.
 - **SEG-3**: `registroDeSeguidores.ts`, sin dependencias: el jefe de cada seguidor y los seguidores de cada jefe (`jefeDe`, `seguidoresDe`), por `idInstancia`. Se llena al unirse y al cargar, y lo vacía `reiniciarEstadoDePartida`. Lo usan `Facciones` y la percepción, que no pueden importar el `EventManager`.
 - **SEG-4**: `Facciones.entre` y `sonEnemigos` reemplazan a un seguidor por su jefe antes de comparar. El jefe y sus seguidores, y dos seguidores del mismo jefe, son aliados. `agresores` sigue valiendo por encima, como hoy.
-- **SEG-5**: `Acciones.unirse(actor, jefe)` y `Acciones.despedir(jefe, actor)`: un turno. Unirse pide lugar en el cupo de su `clase` (`You can't lead any more people.`, `You can't handle any more animals.`), que el otro no siga a nadie y no sea enemigo. Despedido, vuelve a su facción y a la IA de sus datos, sin `hogar` si no lo tenía: camina hasta la aldea más cercana y se queda ahí.
-- **SEG-6**: `motivoParaNoAtacar` da `That's your companion.` para un seguidor propio. Atacarlo a propósito (la confirmación de siempre) rompe el vínculo en el acto y lo hace un agresor.
+- **SEG-5**: `Acciones.unirse(actor, jefe)` y `Acciones.despedir(jefe, actor)`: un turno. Unirse pide lugar en el cupo de su `clase` (`You can't lead any more people.`, `You can't handle any more animals.`), que el otro no siga a nadie y no sea enemigo. Despedido, vuelve a su facción y a la IA de sus datos, sin `hogar` si no lo tenía: vuelve a la aldea más cercana (SEG-11).
+- **SEG-6**: `motivoParaNoAtacar` da `That's your companion.` para un seguidor propio. No hay confirmación que lo permita: para separarse está `Dismiss`. Un golpe sin querer (un arma de área) baja la lealtad (SEL-3) y no lo hace un agresor.
 - **SEG-7**: `Morir` de un seguidor quita el vínculo y emite `seguidorMurio`. La muerte del jefe no termina nada más: la partida ya terminó.
 - **SEG-8**: **El carisma y las personas**. `CHA` (`Charisma`) es un atributo más: está en `ATRIBUTOS`, se reparte en la creación con los mismos puntos y costos, y lo aceptan las razas, los traits y los efectos. Un actor cuyos datos no lo dicen tiene 10. El stat derivado `cupoDePersonas` sale de él:
 
@@ -76,6 +76,7 @@ Archivos: `src/datos/esquemas/componentes.ts`, `src/datos/esquemas/definiciones.
 | 16 o más | 3 |
 
 - **SEG-9**: **La skill y los animales**. `animal_handling` (`aplica: 'siempre'`) suma 0,25 por nivel al stat derivado `cupoDeAnimales`, que empieza en 1 y se redondea hacia abajo: 1 animal hasta el nivel 3, 2 desde el 4 y 3 desde el 8. Se practica cuidándolos: `PRACTICA_POR_ANIMAL` (20) por día por cada animal que siguió y comió, y `PRACTICA_POR_GANARSE_UN_ANIMAL` (40) al unir uno. El trasfondo `hunter` no cambia.
+- **SEG-11**: **Volver a la aldea** (el despedido, el que se va y el cautivo liberado): camina hacia ella mientras está activo. Los actores lejanos se duermen y no se mueven, así que al dormirse se anota cuándo llega (la distancia, a su paso) y pasada esa fecha se lo da por llegado: aparece ahí, sin simular el viaje. Se guarda.
 - **SEG-10**: Si un cupo baja con el grupo completo (se quitó un item, terminó un efecto), nadie se va: no se puede sumar a otro hasta volver a tener lugar.
 
 ### Criterios de aceptación
@@ -145,15 +146,15 @@ Archivos: `src/entidades/seguidores.ts`, `src/entidades/acciones/Seguidores.ts`,
 
 - **SEL-1**: **El sueldo**: a las 8 de cada día (`HORA_DE_LEVANTARSE` + 1), el que cobra toma su `salario` de las monedas del jefe. Si no alcanza, `LEALTAD_POR_NO_COBRAR` (−20) y la deuda no se acumula. El día en que se une ya está pago.
 - **SEL-2**: **La comida**: una vez por día come hasta sumar `COMIDA_POR_DIA` (600) de alivio de hambre: primero de lo que lleva él y después de lo que lleva el jefe a 3 tiles o menos, sin tocar lo podrido ni lo que hace mal, y lo que se pudre antes, primero. Si no llega a la mitad, `LEALTAD_POR_NO_COMER` (−10) y `hungry` hasta el día siguiente. Un animal carnívoro come carne cruda sin enfermarse.
-- **SEL-3**: **Lo demás**: un golpe del jefe, −15 (además de lo que pasa si fue a propósito: SEG-6); un día pago y comido, +1; matar a un jefe con nombre juntos, +10.
-- **SEL-4**: En 0, se va: rompe el vínculo, conserva lo que tiene puesto y vuelve a su aldea (`Oda has had enough. They leave.`). Por debajo de `LEALTAD_BAJA` (25) huye con la mitad de la vida. No roba ni ataca al jefe.
+- **SEL-3**: **Lo demás**: un golpe del jefe, −15; un día pago y comido, +1; matar a un jefe con nombre juntos, +10.
+- **SEL-4**: En 0, se va: rompe el vínculo, conserva lo que tiene puesto y vuelve a la aldea (SEG-11; `Oda has had enough. They leave.`). Por debajo de `LEALTAD_BAJA` (25) huye con la mitad de la vida. No roba ni ataca al jefe.
 - **SEL-5**: **Pasarse cosas**: con el seguidor al lado, su inventario es un lugar más de la ventana de contenedores, con su `pesoMaximo` como límite. Un turno por pasada, como hoy. Lo que se le da es suyo mientras lo lleve; pedírselo no cuesta lealtad, salvo lo que tenía al llegar, que no lo da.
 - **SEL-6**: **Se equipa solo**: al recibir un arma, una armadura o un escudo mejor que lo puesto (más `dañoEsperado` contra un enemigo típico, más armadura en la parte), se lo pone en su próximo turno tranquilo. Usa solo lo que su skill y su cuerpo permiten. Un animal no usa equipo.
 - **SEL-7**: Practica las skills de combate como cualquier actor (`golpear` ya lo hace). Un escudero empieza peor que un mercenario y puede alcanzarlo.
 
 ### Criterios de aceptación
 
-- Con 5 monedas y un mercenario de 10 por día, a la mañana no cobra y la lealtad baja 20; cinco mañanas así, y se va.
+- Con 5 monedas y un mercenario de 10 por día, a la mañana no cobra y la lealtad baja 20; tres mañanas así, y se va (empieza con 50).
 - Con pan en la mochila del jugador, el escudero come y la lealtad sube 1.
 - Darle una cota de malla al escudero con armadura de cuero hace que se la ponga.
 - Tres días en que durmió lejos se cobran al volver, no antes.
@@ -175,12 +176,13 @@ Archivos: `src/datos/actores.json`, `src/datos/locaciones.json`, `src/mapa/puebl
 | `hound` | la cabaña del cazador | nada; se queda con quien le da carne | rápido, muerde, sigue rastros, ve de noche |
 | `captive` | un campamento o una fortaleza goblin de cada dos | nada | sin equipo; una persona de la facción `villagers` |
 
+  La lealtad con que empiezan: 50 los mercenarios, 60 el escudero y el sabueso, 70 el cautivo.
 - **SEC-2**: Cuál hay y su raza, nombre y arma salen de la posición de la locación y `CANAL_DE_SEGUIDORES`. Contratado o muerto, el siguiente se ofrece a los 30 días (con la reposición de los mercaderes). El mercenario de un pueblo de nivel 5 o más es un `veteran_mercenary` (acero, skills 5; 200 y 25 por día).
 - **SEC-3**: `Acciones.contratar(actor, otro)`: `motivoParaNoContratar` (no se ofrece, las monedas, el cupo, reputación por debajo de 0), paga el `precio` y lo une. En la conversación, `Hire (60 c, then 10 c a day)`.
 - **SEC-4**: El sabueso está atado afuera de la cabaña, flaco. Darle un `chunk_of_raw_meat` (un turno, `Feed the hound`) lo une. Sin comida, gruñe y no se deja tocar; no ataca.
 - **SEC-5**: **El cautivo** está atado (`actor.atado`) en el fondo de la locación: no actúa, no es enemigo de nadie y los de ahí no lo atacan. `Acciones.liberar(actor, otro)`, la actividad `liberar` de 10 s, con un enemigo a la vista no se puede. Libre, la conversación da dos salidas:
   - `Come with me`: sigue sin sueldo, con lealtad 70. Come como los demás.
-  - `Go home`: camina hasta la aldea más cercana. Al llegar, o si el jugador lo acompaña, +10 de reputación con `villagers`, una vez.
+  - `Go home`: vuelve a la aldea más cercana (SEG-11). Al llegar, aunque el jugador esté lejos, +10 de reputación con `villagers`, una vez.
 - **SEC-6**: Los bandidos y los goblins no usan al cautivo de rehén ni lo matan: si el jugador se va, sigue ahí.
 
 ### Criterios de aceptación
@@ -188,7 +190,7 @@ Archivos: `src/datos/actores.json`, `src/datos/locaciones.json`, `src/mapa/puebl
 - El mismo pueblo, con la misma semilla, ofrece al mismo mercenario, también después de guardar y cargar.
 - Con −10 de reputación con `villagers` no se puede contratar a nadie.
 - Liberar al cautivo del campamento con un bandido a la vista dice por qué no; sin nadie, tarda 10 s y después habla.
-- Mandarlo a su casa sube la reputación 10 cuando llega.
+- Mandarlo a su casa sube la reputación 10 cuando llega, también si el jugador se fue para otro lado.
 
 ---
 
@@ -220,11 +222,11 @@ Archivos: `tests/balance/arena.ts`, `tests/balance/perfiles.json`, `tests/balanc
 
 - **SEB-1**: La arena acepta `aliados` (ids o funciones que los crean), que se unen al jugador, con la orden `seguir`. `ResultadoDePelea` dice cuántos murieron.
 - **SEB-2**: Lo que tienen que dar, con el prudente y el perfil del nivel de cada uno (el escudero en el 1 y 2, el mercenario en el 3 y 4, el veterano del 5 al 7):
-  - Contra dos típicos del nivel, el acompañante sube las victorias entre 15 y 30 puntos.
+  - Contra dos típicos del nivel, el acompañante sube las victorias del temerario entre 15 y 30 puntos (el prudente ya gana 80 % o más: no hay lugar para medirlo).
   - Contra uno típico de dos niveles más, no pasan de 50 %.
   - En un duelo del nivel, el seguidor muere menos de 1 de cada 20 veces, y en un escenario completo de locación, entre 1 de cada 10 y 1 de cada 4.
 - **SEB-4**: Con el cupo completo (tres personas, `CHA` 16), contra tres típicos del nivel, el prudente no pasa de 90 % de victorias, y contra uno de dos niveles más, de 60 %.
-- **SEB-3**: El costo: la semana de un mercenario (sueldo y comida) es entre un quinto y un tercio de lo que dan los tres encargos de esa semana en su nivel (`tests/balance/economia.test.ts`).
+- **SEB-3**: El costo: la semana de un mercenario (sueldo y comida) es entre un quinto y un tercio de lo que dan los tres encargos de esa semana en su nivel (`tests/balance/economia.test.ts`). Al escudero se le pide desde el nivel 2: en el 1, solo el pan se lleva la mitad de esos encargos.
 
 ### Criterios de aceptación
 
