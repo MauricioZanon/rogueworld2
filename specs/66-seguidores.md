@@ -28,14 +28,16 @@ Depende de las facciones y la reputación (32), del pueblo y la posada (62), de 
 
 - **Un seguidor es un actor común con un vínculo**: `actor.seguidor` (`{ de, orden, lealtad, ... }`), donde `de` es el `idInstancia` de su jefe. No hay una clase nueva. Tiene stats, inventario, equipo, partes del cuerpo y stamina como cualquiera.
   - El `dueño` de las monturas (43) no cambia: una montura no recibe órdenes ni pelea.
-- **Cupo**: `CUPO_DE_SEGUIDORES`, una persona y un animal a la vez. Las monturas no cuentan. Un grupo más grande haría de la pelea un trámite y del pasillo un atasco.
+- **Cupo**: cuántos se pueden llevar depende del personaje, y se cuenta aparte (SEG-8 y SEG-9). Las **personas**, del carisma (`CHA`, un atributo nuevo). Los **animales**, de una skill nueva, `animal_handling`. Un personaje común lleva una persona y un animal; uno dedicado, hasta tres de cada uno. Las monturas no cuentan. El grupo grande se paga con puntos de creación, meses de práctica, sueldos y comida.
 - **Está del lado de su jefe**: para las relaciones, un seguidor cuenta como su jefe (`Facciones.entre` y `sonEnemigos` usan a quien representa). Quien es enemigo del jugador lo es de su seguidor, y al revés. Su facción de origen no importa mientras siga.
 - **Órdenes**, cuatro: `seguir` (por defecto), `esperar`, `proteger` y `atacar`. Dar una no consume el turno del jugador: es gritar dos palabras. Sin micromanejo: el seguidor elige sus golpes, se cura con lo que lleva y huye si no da más, con la IA que ya existe.
+- **Nadie monta guardia**: dormir o descansar con seguidores tiene el mismo riesgo que hacerlo solo. El refugio (56) sigue valiendo lo que vale.
+- **Nunca traban el paso**: el jugador cambia de lugar con cualquier seguidor suyo, y los seguidores, entre ellos (SEM-1).
 - **El azar**: quién se ofrece en cada pueblo y dónde hay un cautivo salen de `getAleatorioDePosicion` con `CANAL_DE_SEGUIDORES` (18): no consumen el `RNG`. En la pelea usa el `RNG`, como cualquier actor.
 - **La lealtad** va de 0 a 100. Baja si no cobra, si no come o si el jugador le pega; sube despacio con los días buenos. En 0 se va. No hay más ánimo que ese número.
 - **Come como la mitad del jugador** (`COMIDA_POR_DIA`, 600 minutos de hambre: dos panes) y no tiene sed ni cansancio propios. Darle las necesidades completas obligaría a cuidar dos personajes con la misma pantalla.
 - **La muerte es para siempre.** Deja su cadáver y lo que llevaba, como todos. No hay resurrección (el 75 levanta cuerpos, no personas).
-- **El seguidor no carnea, no craftea, no construye ni abre cofres.** Lo que hace es pelear, cargar y vigilar.
+- **El seguidor no carnea, no craftea, no construye ni abre cofres.** Lo que hace es pelear y cargar.
 - **No alcanza con contratarlo para ganar**: el objetivo es que un seguidor de su nivel valga como bajar un nivel del mundo, no más (ver punto 7).
 - **Guardar y cargar conserva** el vínculo, la orden, el lugar o el objetivo de la orden, la lealtad, lo pagado y lo comido, y si un cautivo sigue atado; campos opcionales: no cambia `VERSION_DEL_GUARDADO`.
 
@@ -53,23 +55,36 @@ Depende de las facciones y la reputación (32), del pueblo y la posada (62), de 
 
 ## 1. Datos, vínculo y de qué lado está
 
-Archivos: `src/datos/esquemas/componentes.ts`, `src/datos/esquemas/definiciones.ts`, `src/datos/actores.json`, `src/entidades/seguidores.ts` (nuevo), `src/entidades/registroDeSeguidores.ts` (nuevo), `src/entidades/Facciones.ts`, `src/entidades/acciones/Seguidores.ts` (nuevo), `src/entidades/acciones/Acciones.ts`, `src/entidades/acciones/motivoParaNoAtacar.ts`, `src/entidades/serializacion.ts`.
+Archivos: `src/datos/esquemas/componentes.ts`, `src/datos/esquemas/definiciones.ts`, `src/datos/actores.json`, `src/datos/skills.json`, `src/entidades/stats/tipos.ts`, `src/entidades/stats/derivados.ts`, `src/entidades/creacion/puntos.ts`, `src/vistas/gamescreen/utils/describirPersonaje.ts`, `src/entidades/seguidores.ts` (nuevo), `src/entidades/registroDeSeguidores.ts` (nuevo), `src/entidades/Facciones.ts`, `src/entidades/acciones/Seguidores.ts` (nuevo), `src/entidades/acciones/Acciones.ts`, `src/entidades/acciones/motivoParaNoAtacar.ts`, `src/entidades/serializacion.ts`.
 
 ### Requisitos
 
-- **SEG-1**: Un actor acepta `contrato` `{ precio, salario, clase, lealtad }`: lo que cuesta al empezar, lo que cobra por día (0: no cobra), `clase` (`persona` o `animal`: el cupo que ocupa) y la lealtad con que empieza. `precio` o `salario` mayores que 0 piden `inventarioComp`. Se valida al cargar.
+- **SEG-1**: Un actor acepta `contrato` `{ precio, salario, clase, lealtad }`: lo que cuesta al empezar, lo que cobra por día (0: no cobra), `clase` (`persona` o `animal`: de qué cupo ocupa un lugar) y la lealtad con que empieza. `precio` o `salario` mayores que 0 piden `inventarioComp`. Se valida al cargar.
 - **SEG-2**: `actor.seguidor`: `{ de, orden, lugar?, objetivo?, lealtad, desde, pagadoHasta?, comidoHasta }`. `orden` es `seguir`, `esperar`, `proteger` o `atacar`; `lugar`, la posición de `esperar`; `objetivo`, el `idInstancia` de `atacar`.
 - **SEG-3**: `registroDeSeguidores.ts`, sin dependencias: el jefe de cada seguidor y los seguidores de cada jefe (`jefeDe`, `seguidoresDe`), por `idInstancia`. Se llena al unirse y al cargar, y lo vacía `reiniciarEstadoDePartida`. Lo usan `Facciones` y la percepción, que no pueden importar el `EventManager`.
 - **SEG-4**: `Facciones.entre` y `sonEnemigos` reemplazan a un seguidor por su jefe antes de comparar. El jefe y sus seguidores, y dos seguidores del mismo jefe, son aliados. `agresores` sigue valiendo por encima, como hoy.
-- **SEG-5**: `Acciones.unirse(actor, jefe)` y `Acciones.despedir(jefe, actor)`: un turno. Unirse pide lugar en el cupo (`You already have a companion.`), que el otro no siga a nadie y no sea enemigo. Despedido, vuelve a su facción y a la IA de sus datos, sin `hogar` si no lo tenía: camina hasta la aldea más cercana y se queda ahí.
+- **SEG-5**: `Acciones.unirse(actor, jefe)` y `Acciones.despedir(jefe, actor)`: un turno. Unirse pide lugar en el cupo de su `clase` (`You can't lead any more people.`, `You can't handle any more animals.`), que el otro no siga a nadie y no sea enemigo. Despedido, vuelve a su facción y a la IA de sus datos, sin `hogar` si no lo tenía: camina hasta la aldea más cercana y se queda ahí.
 - **SEG-6**: `motivoParaNoAtacar` da `That's your companion.` para un seguidor propio. Atacarlo a propósito (la confirmación de siempre) rompe el vínculo en el acto y lo hace un agresor.
 - **SEG-7**: `Morir` de un seguidor quita el vínculo y emite `seguidorMurio`. La muerte del jefe no termina nada más: la partida ya terminó.
+- **SEG-8**: **El carisma y las personas**. `CHA` (`Charisma`) es un atributo más: está en `ATRIBUTOS`, se reparte en la creación con los mismos puntos y costos, y lo aceptan las razas, los traits y los efectos. Un actor cuyos datos no lo dicen tiene 10. El stat derivado `cupoDePersonas` sale de él:
+
+| `CHA` | Personas |
+|---|---|
+| 7 o menos | 0 |
+| 8 a 12 | 1 |
+| 13 a 15 | 2 |
+| 16 o más | 3 |
+
+- **SEG-9**: **La skill y los animales**. `animal_handling` (`aplica: 'siempre'`) suma 0,25 por nivel al stat derivado `cupoDeAnimales`, que empieza en 1 y se redondea hacia abajo: 1 animal hasta el nivel 3, 2 desde el 4 y 3 desde el 8. Se practica cuidándolos: `PRACTICA_POR_ANIMAL` (20) por día por cada animal que siguió y comió, y `PRACTICA_POR_GANARSE_UN_ANIMAL` (40) al unir uno. El trasfondo `hunter` no cambia.
+- **SEG-10**: Si un cupo baja con el grupo completo (se quitó un item, terminó un efecto), nadie se va: no se puede sumar a otro hasta volver a tener lugar.
 
 ### Criterios de aceptación
 
 - Un goblin ataca al mercenario del jugador, y el mercenario al goblin; con +40 de reputación con los goblins, ninguno de los dos.
 - Los guardias de una aldea hostil al jugador atacan a su seguidor aunque sea de `villagers`; al despedirlo, dejan de hacerlo.
-- Con un escudero, no se puede contratar un mercenario, pero sí tener un sabueso.
+- Con `CHA` 10 y un escudero, no se puede contratar un mercenario, pero sí tener un sabueso; con `CHA` 13, entran los dos; con `CHA` 7, ninguno.
+- Con `animal_handling` 3 se lleva un animal, y con 4, dos.
+- Una partida guardada antes de que existiera `CHA` se carga con 10.
 - Guardar y cargar conserva el vínculo, la orden y la lealtad.
 
 ---
@@ -88,14 +103,14 @@ Archivos: `src/entidades/AI-states/SeguidorAI.ts` (nuevo), `src/entidades/AI-sta
 - **SEO-6**: Huye con la vida de su `huyeConVida` (por defecto, 0,25 para una persona), hacia donde está el jefe si se puede. Se cura con lo que lleva (`curarse`, en `reflejos.ts`) y usa vendas fuera de combate.
 - **SEO-7**: **El sigilo**: mientras `seguir` o `proteger` a 3 tiles o menos de un jefe que anda sigiloso, un NPC no descubre al seguidor antes que al jefe. A cambio, el grupo se nota más: `SIGILO_POR_SEGUIDOR` (−8 de `sigilo` al jefe por cada uno, −3 si es un animal), con la fuente `seguidor`.
 - **SEO-8**: Un seguidor no pisa por decisión propia un tile que quema, un terreno peligroso ni el paso de un arquero amigo si hay otro camino. Un arma de área del jugador lo alcanza como a cualquiera.
-- **SEO-9**: Un seguidor despierto **monta guardia**: si ve a un enemigo mientras el jefe duerme, descansa o hace una actividad larga, lo avisa, y la interrumpe con el motivo de siempre. Con él al lado, la tirada de despertarse de noche no hace falta si él lo vio.
+- **SEO-9**: **No monta guardia**: mientras el jefe duerme o descansa, el que tiene la orden `seguir` o `proteger` se queda a su lado y se comporta como en `esperar`. No avisa ni interrumpe la actividad: al jugador lo despierta lo mismo que cuando está solo (el daño, los gritos y la tirada de `alerta`).
 
 ### Criterios de aceptación
 
 - El jugador camina 20 tiles por un pasillo con una vuelta y el mercenario lo sigue sin quedarse trabado.
 - Con `esperar`, el seguidor no se mueve aunque el jugador se vaya a otra habitación; después de matar a una rata que lo atacó, vuelve a su lugar.
 - Con `atacar`, va al arquero del fondo y no al goblin de al lado; muerto el arquero, vuelve a `seguir`.
-- Un lobo que se acerca de noche despierta al jugador dormido si el sabueso lo ve.
+- Con un lobo cerca de noche, la chance de que el jugador dormido se despierte es la misma con sabueso que sin él.
 - Con dos seguidores, el jugador sigiloso se nota antes que solo.
 
 ---
@@ -106,7 +121,8 @@ Archivos: `src/entidades/acciones/Bump.ts`, `src/entidades/acciones/Descender.ts
 
 ### Requisitos
 
-- **SEM-1**: **Cambiar de lugar**: moverse contra un seguidor propio intercambia los dos tiles, con el costo del paso, si cada uno puede pisar el del otro. Es lo que evita quedar encerrado en un pasillo. Los caminos del clic y del viaje pasan por encima de él.
+- **SEM-1**: **Cambiar de lugar**: moverse contra un seguidor propio intercambia los dos tiles, con el costo del paso, si cada uno puede pisar el del otro. Vale con cualquier orden y también en medio de una pelea, y el seguidor no pierde su turno. Es lo que evita quedar encerrado en un pasillo. Los caminos del clic y del viaje pasan por encima de él.
+  - **Entre seguidores** del mismo jefe también: el que avanza cambia con el que le cierra el paso, si ese no está peleando con alguien al lado. Un par no se cambia dos veces en el mismo turno del jefe, para que no se queden yendo y viniendo.
 - **SEM-2**: **Las escaleras**: al subir o bajar, van con el jefe los que tienen la orden `seguir` o `proteger`, están a `DISTANCIA_PARA_PASAR` (3) tiles o menos y no tienen un enemigo al lado. Aparecen en un tile libre al lado de la llegada (`lugarLibreAlLado`); sin lugar, se quedan. Los que quedan pasan a `esperar` ahí: `Your mercenary stays behind.`
 - **SEM-3**: **Lo que no cruza**: agua profunda, magma, un pasaje inundado o un respiradero se le aplican como a cualquiera (`puedePisar`, `cargaMaxima`). Si el jefe cruza y él no puede, espera en la orilla. Un caballo le saca ventaja: no hay montura para seguidores.
 - **SEM-4**: **Los viajes**: el camino del clic y `viajar` se cortan si un seguidor con la orden `seguir` quedó a más de `DISTANCIA_PARA_ESPERARLO` (8) tiles: `You stop: your squire has fallen behind.` Retomar sigue igual, así que se lo puede dejar atrás a propósito.
@@ -114,7 +130,8 @@ Archivos: `src/entidades/acciones/Bump.ts`, `src/entidades/acciones/Descender.ts
 
 ### Criterios de aceptación
 
-- En un pasillo de un tile, el jugador camina hacia su seguidor y cambian de lugar.
+- En un pasillo de un tile, el jugador camina hacia su seguidor y cambian de lugar, también con un enemigo a la vista.
+- En un pasillo sin salida con tres seguidores detrás, el jugador sale sin que nadie quede trabado, y los tres lo siguen.
 - Bajar con el mercenario a 2 tiles lo lleva abajo; a 10 tiles, se queda arriba esperando y el mapa lo marca.
 - Viajar con un escudero malherido de una pierna se corta cuando queda lejos.
 
@@ -206,6 +223,7 @@ Archivos: `tests/balance/arena.ts`, `tests/balance/perfiles.json`, `tests/balanc
   - Contra dos típicos del nivel, el acompañante sube las victorias entre 15 y 30 puntos.
   - Contra uno típico de dos niveles más, no pasan de 50 %.
   - En un duelo del nivel, el seguidor muere menos de 1 de cada 20 veces, y en un escenario completo de locación, entre 1 de cada 10 y 1 de cada 4.
+- **SEB-4**: Con el cupo completo (tres personas, `CHA` 16), contra tres típicos del nivel, el prudente no pasa de 90 % de victorias, y contra uno de dos niveles más, de 60 %.
 - **SEB-3**: El costo: la semana de un mercenario (sueldo y comida) es entre un quinto y un tercio de lo que dan los tres encargos de esa semana en su nivel (`tests/balance/economia.test.ts`).
 
 ### Criterios de aceptación
@@ -215,4 +233,4 @@ Archivos: `tests/balance/arena.ts`, `tests/balance/perfiles.json`, `tests/balanc
 
 ### Fuera de alcance
 
-Grupos de más de una persona y un animal, monturas para los seguidores, romances o historias personales (las de las cadenas son del 74), subirles los atributos, que construyan o trabajen en la base, dejarlos de guardia en una casa para que defiendan de ataques (no hay ataques a la base) y que se pueda jugar con otro personaje al morir.
+Más de tres personas o tres animales, que el carisma cambie los precios o la reputación, monturas para los seguidores, romances o historias personales (las de las cadenas son del 74), subirles los atributos, que construyan o trabajen en la base, dejarlos de guardia en una casa para que defiendan de ataques (no hay ataques a la base) y que se pueda jugar con otro personaje al morir.
