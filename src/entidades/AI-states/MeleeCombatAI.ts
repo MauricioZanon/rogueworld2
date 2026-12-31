@@ -97,7 +97,7 @@ function pelearEnGrupo(entidad: Entidad, enemigo: Entidad, aliados: Entidad[]): 
 	return irA(entidad, paso);
 }
 
-/** Cambia de lugar con el compañero que le cierra el paso, si no está peleando (SEM-1 de `specs/66-seguidores.md`). Devuelve si lo hizo. */
+/** Cambia de lugar con el compañero que le cierra el paso, si no está peleando (SEM-1 de `specs/archivo/66-seguidores.md`). Devuelve si lo hizo. */
 function cambiarConElDelPaso(entidad: Entidad, paso: Tile): boolean {
 	return leSirveCambiar(entidad, paso.actor) && irA(entidad, paso);
 }
@@ -124,7 +124,7 @@ export function siguientePaso(entidad: Entidad, destino: PosicionLocal): Tile | 
 		puedePasar: (tile) => tile === tileDestino || (!esPeligroso(entidad, tile) && !evitar?.has(tile)),
 		actor: entidad,
 	});
-	// El paso de un arquero de su grupo, solo si no hay otro camino (SEO-8 de `specs/66-seguidores.md`).
+	// El paso de un arquero de su grupo, solo si no hay otro camino (SEO-8 de `specs/archivo/66-seguidores.md`).
 	const mira = tilesEnLaMira(entidad);
 	const camino = (mira.size > 0 && buscar(mira)) || buscar();
 	return camino ? Mapa.obtenerTile(obtenerLocal(camino[0])) : null;

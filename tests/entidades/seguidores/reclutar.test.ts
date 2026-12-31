@@ -29,7 +29,7 @@ import { alguienEn, conMonedas, hacer, mundoConJugador, seguidorEn } from './gru
 
 conTodoIluminado();
 
-/** De dónde salen (punto 5 de `specs/66-seguidores.md`) y pasarse cosas (SEL-5). */
+/** De dónde salen (punto 5 de `specs/archivo/66-seguidores.md`) y pasarse cosas (SEL-5). */
 
 const DIA = 24 * 3_600_000;
 const CENTROS: PosicionLocal[] = Array.from({ length: 12 }, (_, i) => ({ cx: 40 + (i * 7), cy: 40, cz: 0, tx: 12, ty: 12 }));

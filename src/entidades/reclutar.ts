@@ -10,7 +10,7 @@ import { sonEnemigos } from './Facciones';
 import type Item from './Item';
 
 /**
- * Conseguir a alguien que siga al jugador (spec `specs/66-seguidores.md`, punto 5): contratarlo, darle de comer o liberarlo, y por qué no se
+ * Conseguir a alguien que siga al jugador (spec `specs/archivo/66-seguidores.md`, punto 5): contratarlo, darle de comer o liberarlo, y por qué no se
  * puede. Sin dependencias de `Acciones`: las acciones están en `acciones/Seguidores.ts`.
  */
 

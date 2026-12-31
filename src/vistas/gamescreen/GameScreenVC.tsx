@@ -102,7 +102,7 @@ const ALFA_VISTA_PREVIA = 0.6;
  * a la derecha de cada celda (así no tapa el símbolo del NPC), y con qué están dibujadas.
  */
 let capaDeSospecha: PIXI.Container;
-/** El borde de los seguidores del jugador (SEI-5 de `specs/66-seguidores.md`), y con qué está dibujado. */
+/** El borde de los seguidores del jugador (SEI-5 de `specs/archivo/66-seguidores.md`), y con qué está dibujado. */
 let bordesDeAliados: PIXI.Graphics;
 let bordesDibujados = '';
 let sospechaDibujada = '';

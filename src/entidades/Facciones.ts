@@ -68,7 +68,7 @@ export class Facciones {
 	 * El número de la relación entre dos actores (RB-7): el máximo si son de la misma facción; con una facción implacable, la
 	 * base; si alguno tiene reputación propia con la facción del otro, la más baja de esas; si no, la base (`baseEntre`). No
 	 * cuenta las provocaciones (ver `sonEnemigos`). Un seguidor cuenta como su jefe, y los de un mismo grupo son aliados (SEG-4 de
-	 * `specs/66-seguidores.md`).
+	 * `specs/archivo/66-seguidores.md`).
 	 */
 	public static valorEntre(unActor: Entidad, otro: Entidad): number {
 		if (sonDelMismoGrupo(unActor, otro)) return RELACION_MAXIMA;
@@ -121,7 +121,7 @@ function relacionDeLaRaza(actor: Entidad, faccion?: string): number | undefined 
  */
 export function sonEnemigos(a: Entidad, b: Entidad): boolean {
 	if (a === b || sonDelMismoGrupo(a, b)) return false;
-	// Un cautivo atado no es enemigo de nadie (SEC-5 de `specs/66-seguidores.md`).
+	// Un cautivo atado no es enemigo de nadie (SEC-5 de `specs/archivo/66-seguidores.md`).
 	if (a.atado || b.atado) return false;
 	if (Facciones.entre(a, b) === 'hostil' || loProvoco(a, b) || loProvoco(b, a)) return true;
 	// Lo que provocó su jefe también es cosa de quien lo sigue.

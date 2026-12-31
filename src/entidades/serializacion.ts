@@ -134,7 +134,7 @@ export type ActorSerializado = {
 	montando?: ActorSerializado,
 	/** El `idInstancia` de su dueño, si es una montura con dueño (sin el campo, no tiene: MONM-8). */
 	dueño?: number,
-	/** A quién sigue, con qué orden y con cuánta lealtad (sin el campo, a nadie: SEG-2 de `specs/66-seguidores.md`). */
+	/** A quién sigue, con qué orden y con cuánta lealtad (sin el campo, a nadie: SEG-2 de `specs/archivo/66-seguidores.md`). */
 	seguidor?: Seguidor,
 	/** Si está atado (sin el campo, no: SEC-5). */
 	atado?: true,
@@ -142,7 +142,7 @@ export type ActorSerializado = {
 	vuelve?: VueltaALaAldea,
 	/** El día en que el jugador trató con él por última vez (sin el campo, nunca: SEG-8). */
 	ultimoTrato?: number,
-	/** Un vecino: quién se ofrece en su aldea (SEC-2 de `specs/66-seguidores.md`). */
+	/** Un vecino: quién se ofrece en su aldea (SEC-2 de `specs/archivo/66-seguidores.md`). */
 	recluta?: Recluta,
 	/** Dónde está el carro que arrastra (sin el campo, ninguno: CAR-5). La feature y lo de adentro se guardan con el chunk. */
 	arrastrando?: PosicionLocal,

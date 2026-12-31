@@ -82,7 +82,7 @@ export const TECLAS_POR_DEFECTO: MapaDeTeclas = {
 	enciclopedia: ['K'],
 	// Los encargos activos (ENI-2 de `specs/archivo/59-encargos.md`).
 	encargos: ['J'],
-	// Las órdenes a los seguidores (SEI-1 de `specs/66-seguidores.md`).
+	// Las órdenes a los seguidores (SEI-1 de `specs/archivo/66-seguidores.md`).
 	ordenes: ['O'],
 	soltar: ['d'],
 	mirar: ['x'],

@@ -25,7 +25,7 @@ export default (actor: Entidad, direccion: Direccion): boolean => {
 		return true;
 	}
 	if (tileDestino.actor && sonDelMismoGrupo(actor, tileDestino.actor)) {
-		// Un compañero nunca traba el paso (SEM-1 de `specs/66-seguidores.md`).
+		// Un compañero nunca traba el paso (SEM-1 de `specs/archivo/66-seguidores.md`).
 		return CambiarDeLugar(actor, tileDestino);
 	}
 	if (tileDestino.actor) {

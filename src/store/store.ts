@@ -43,7 +43,7 @@ export type Apuntado = {
 	indiceItem?: number;
 	/** Lanzando (HEZI-4 de `specs/archivo/34-mana-y-hechizos.md`): el id del hechizo. */
 	hechizo?: string;
-	/** Mandando a un seguidor (SEI-1 de `specs/66-seguidores.md`): su `idInstancia`. */
+	/** Mandando a un seguidor (SEI-1 de `specs/archivo/66-seguidores.md`): su `idInstancia`. */
 	seguidor?: number;
 	posicion: PosicionLocal;
 	trayectoria: PosicionLocal[];
@@ -165,7 +165,7 @@ export type ItemParaPasar = {
 export type LugarMostrado = {
 	posicion: PosicionLocal; pestaña: string; titulo: string; items: ItemParaPasar[];
 	capacidad?: { peso: number; maximo: number }; motivo?: string;
-	/** Si no es un lugar sino un seguidor de al lado (SEL-5 de `specs/66-seguidores.md`), su `idInstancia`. */
+	/** Si no es un lugar sino un seguidor de al lado (SEL-5 de `specs/archivo/66-seguidores.md`), su `idInstancia`. */
 	seguidor?: number;
 };
 
@@ -259,7 +259,7 @@ export type VentanaAbierta =
 	| { tipo: 'trabajo'; posicion: PosicionLocal }
 	/** Los encargos activos del jugador (ENI-2 de la misma spec): lo lee al dibujarse. */
 	| { tipo: 'encargos' }
-	/** Las órdenes a los seguidores (SEI-1 de `specs/66-seguidores.md`): los lee al dibujarse. */
+	/** Las órdenes a los seguidores (SEI-1 de `specs/archivo/66-seguidores.md`): los lee al dibujarse. */
 	| { tipo: 'ordenes' }
 	/** La pantalla de crafteo (CRI-1 de `specs/archivo/21-recetas-y-crafteo.md`): lee al jugador al dibujarse. */
 	| { tipo: 'crafteo'; categoria?: CategoriaDeReceta }
@@ -310,7 +310,7 @@ export type StaminaMostrada = { actual: number; max: number; explicacion: string
 export type HechizoEnLaBarra = { id: string; nombre: string; conocido: boolean; cantidad: number; costo: number; motivo?: string; titulo: string };
 
 /**
- * Un seguidor como lo muestra el sidebar (SEI-3 de `specs/66-seguidores.md`): `Oda, mercenary: 34/40, following`, con el nivel del color de su
+ * Un seguidor como lo muestra el sidebar (SEI-3 de `specs/archivo/66-seguidores.md`): `Oda, mercenary: 34/40, following`, con el nivel del color de su
  * vida (0, bien; 3, malherido) y, en el `title`, su lealtad, lo que cobra y si comió.
  */
 export type SeguidorMostrado = TextoConTitulo & { id: number; nivel: number };

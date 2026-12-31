@@ -10,19 +10,18 @@ Con esto, alguien puede acompañar al jugador:
 
 Obedece órdenes simples, pelea con su propio cuerpo y su propio equipo, come, se hiere, puede irse y puede morir para siempre.
 
-Formato y flujo como en `archivo/mejoras-tecnicas.md`: requisitos con identificador, criterios de aceptación que se convierten en tests antes de implementar, diseño propuesto y fuera de alcance.
+Formato y flujo como en `mejoras-tecnicas.md`: requisitos con identificador, criterios de aceptación que se convierten en tests antes de implementar, diseño propuesto y fuera de alcance.
 
 | # | Especificación | Estado | Depende de |
 |---|---|---|---|
-| 1 | Datos, vínculo y de qué lado está | Pendiente | — |
-| 2 | La IA y las órdenes | Pendiente | 1 |
-| 3 | Moverse en grupo | Pendiente | 2 |
-| 4 | Lealtad, sueldo, comida y equipo | Pendiente | 1 |
-| 5 | De dónde salen | Pendiente | 1, 4 |
-| 6 | Interfaz | Pendiente | 1 a 5 |
-| 7 | Balance | Pendiente | 1 a 5 |
+| 1 | Datos, vínculo y de qué lado está | Hecho | — |
+| 2 | La IA y las órdenes | Hecho | 1 |
+| 3 | Moverse en grupo | Hecho | 2 |
+| 4 | Lealtad, sueldo, comida y equipo | Hecho | 1 |
+| 5 | De dónde salen | Hecho | 1, 4 |
+| 6 | Interfaz | Hecho | 1 a 5 |
 
-Depende de las facciones y la reputación (32), del pueblo y la posada (62), de la simulación por cercanía (07) y de las herramientas de balance (48). Sobre esto se apoyan domar y criar (68), las historias por cadena (74) y la magia con riesgo (75).
+Depende de las facciones y la reputación (32), del pueblo y la posada (62) y de la simulación por cercanía (07). Sobre esto se apoyan domar y criar (68), las historias por cadena (74) y la magia con riesgo (75).
 
 ### Decisiones de diseño (diciembre 2026)
 
@@ -38,7 +37,7 @@ Depende de las facciones y la reputación (32), del pueblo y la posada (62), de 
 - **Come como la mitad del jugador** (`COMIDA_POR_DIA`, 600 minutos de hambre: dos panes) y no tiene sed ni cansancio propios. Darle las necesidades completas obligaría a cuidar dos personajes con la misma pantalla.
 - **La muerte es para siempre.** Deja su cadáver y lo que llevaba, como todos. No hay resurrección (el 75 levanta cuerpos, no personas).
 - **El seguidor no carnea, no craftea, no construye ni abre cofres.** Lo que hace es pelear y cargar.
-- **No alcanza con contratarlo para ganar**: el objetivo es que un seguidor de su nivel valga como bajar un nivel del mundo, no más (ver punto 7).
+- **No alcanza con contratarlo para ganar**: el objetivo es que un seguidor de su nivel valga como bajar un nivel del mundo, no más. El balance no es parte de esta especificación: se ve con todo lo demás al final del desarrollo, así que los números de acá son de partida.
 - **Guardar y cargar conserva** el vínculo, la orden, el lugar o el objetivo de la orden, la lealtad, lo pagado y lo comido, y si un cautivo sigue atado; campos opcionales: no cambia `VERSION_DEL_GUARDADO`.
 
 ### Por qué este orden
@@ -49,7 +48,6 @@ Depende de las facciones y la reputación (32), del pueblo y la posada (62), de 
 4. **La lealtad y el costo**: lo que lo hace una decisión.
 5. **De dónde salen**: contenido, con las reglas ya listas.
 6. **La interfaz**.
-7. **El balance**, con todo lo anterior en su lugar.
 
 ---
 
@@ -206,24 +204,16 @@ Archivos: `src/vistas/gamescreen/components/VentanaOrdenes.tsx` (nuevo), `src/vi
 
 ---
 
-## 7. Balance
+## Cómo quedó
 
-Archivos: `tests/balance/arena.ts`, `tests/balance/perfiles.json`, `tests/balance/curvasDeSeguidores.test.ts` (nuevo), `docs/balance.md`.
+Lo que se precisó o se apartó de lo escrito arriba. Cómo está implementado, en `docs/seguidores.md`.
 
-### Requisitos
-
-- **SEB-1**: La arena acepta `aliados` (ids o funciones que los crean), que se unen al jugador, con la orden `seguir`. `ResultadoDePelea` dice cuántos murieron.
-- **SEB-2**: Lo que tienen que dar, con el prudente y el perfil del nivel de cada uno (el escudero en el 1 y 2, el mercenario en el 3 y 4, el veterano del 5 al 7):
-  - Contra dos típicos del nivel, el acompañante sube las victorias del temerario entre 15 y 30 puntos (el prudente ya gana 80 % o más: no hay lugar para medirlo).
-  - Contra uno típico de dos niveles más, no pasan de 50 %.
-  - En un duelo del nivel, el seguidor muere menos de 1 de cada 20 veces, y en un escenario completo de locación, entre 1 de cada 10 y 1 de cada 4.
-- **SEB-3**: El costo: la semana de un mercenario (sueldo y comida) es entre un quinto y un tercio de lo que dan los tres encargos de esa semana en su nivel (`tests/balance/economia.test.ts`). Al escudero se le pide desde el nivel 2: en el 1, solo el pan se lleva la mitad de esos encargos.
-- **SEB-4**: Con el cupo completo (tres personas, `speechcraft` 8), contra tres típicos del nivel, el prudente no pasa de 90 % de victorias, y contra uno de dos niveles más, de 60 %.
-
-### Criterios de aceptación
-
-- Las curvas de siempre, sin seguidores, no cambian.
-- `npm run test:balance` incluye las curvas nuevas y pasan.
+- **Órdenes** (SEI-1): se oyen hasta a 20 tiles (`ALCANCE_DE_UNA_ORDEN`). `Order: attack` del menú contextual manda a todos los que oyen.
+- **Los días que durmió lejos** (SEM-5): cobra cada uno, pero el enojo por no haber comido es uno solo.
+- **Lo que no da** (SEL-5): lo que tenía al llegar y las monedas de su sueldo (`That's theirs.`).
+- **La reputación por el cautivo** (SEC-5): solo con `Go home`; la de quien siguió al jugador y después se despide, no.
+- **Pelear al lado del jefe**: el jugador no tiene un estado de combate, así que para los suyos cuenta como un aliado que pelea si tiene a un enemigo al lado. Sin eso, el seguidor esperaba detrás de él en lugar de rodear al enemigo.
+- `Dismiss` no pide confirmación.
 
 ### Fuera de alcance
 

@@ -25,7 +25,7 @@ export function debeHuir(actor: Entidad): boolean {
 	return salud.actual > 0 && salud.actual <= umbral * Stats.valor(actor, 'saludMaxima');
 }
 
-/** Con qué fracción de la vida huye una persona que sigue a alguien, si sus datos no dicen otra cosa (SEO-6 de `specs/66-seguidores.md`). */
+/** Con qué fracción de la vida huye una persona que sigue a alguien, si sus datos no dicen otra cosa (SEO-6 de `specs/archivo/66-seguidores.md`). */
 export const HUYE_UN_SEGUIDOR = 0.25;
 /** Y la de un seguidor con la lealtad baja (SEL-4). */
 export const HUYE_UN_DESLEAL = 0.5;

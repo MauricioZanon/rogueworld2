@@ -34,7 +34,7 @@ function mundo(semilla: string): void {
 }
 
 /** Cuántos actores de cada id hay. */
-/** Cuántos hay de cada uno; sin decir cuáles, los de la cola menos el cautivo (spec `specs/66-seguidores.md`), que no sale de los grupos. */
+/** Cuántos hay de cada uno; sin decir cuáles, los de la cola menos el cautivo (spec `specs/archivo/66-seguidores.md`), que no sale de los grupos. */
 function conteo(actores: readonly { id: string }[] = EventManager.obtenerActores().filter(({ id }) => id !== 'captive')): Record<string, number> {
 	const cuenta: Record<string, number> = {};
 	actores.forEach(({ id }) => { cuenta[id] = (cuenta[id] ?? 0) + 1; });

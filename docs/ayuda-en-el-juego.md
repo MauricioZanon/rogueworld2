@@ -37,3 +37,5 @@ Se guarda en `entidades/serializacion.ts` (`enciclopedia`, opcional: solo las ca
 Lo visto no es de la partida sino del jugador: va en las opciones (`utils/opciones/Opciones.ts`, `consejos: { activos, vistos }` en `localStorage`; `consejos()`, `cambiarConsejos`, `vioElConsejo`, `marcarConsejoVisto`, `consejosVistos`, `olvidarConsejos`); al cargar, un id que no existe se ignora con un aviso sin descartar el resto. La ventana de opciones tiene la sección `Tips`: `Show tips: on/off` (botón o `t`) y `Show all tips again` (botón o `r`). La ayuda (`?`) agrega al final la sección `Tips` con los consejos vistos, con las teclas en uso.
 
 **Tests**: `tests/datos/descripcionDeDefiniciones.test.ts`, `tests/datos/descripciones.test.ts`, `tests/entidades/enciclopedia.test.ts`, `tests/vistas/enciclopediaEnLaInterfaz.test.tsx` y `tests/vistas/consejos.test.tsx`.
+
+El consejo `seguidor` aparece al conseguir el primero (ver Seguidores).

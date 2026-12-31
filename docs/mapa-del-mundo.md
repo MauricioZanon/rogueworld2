@@ -13,3 +13,5 @@
 **Las locaciones de los niveles** (`specs/archivo/62-locaciones-por-nivel.md`): cada una tiene su letra, distinta de las demás (algunas son minúsculas), y su rumor da la pista de su barrera. Ver Locaciones.
 
 **Bajo tierra** (`specs/archivo/63-subsuelo-profundo.md`, SUU-2): del nivel 2 para abajo, el mapa muestra los biomas del subsuelo y solo las locaciones de ese nivel, más, en el 2, las de la superficie que llegan hasta ahí (el salón enano, la fortaleza goblin). La descripción del chunk dice la profundidad y las escaleras encontradas (`You found a way down here.`).
+
+Un `&` marca dónde espera un seguidor (ver Seguidores), y viajar se corta si uno que sigue al jugador quedó atrás.

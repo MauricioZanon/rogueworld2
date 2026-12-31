@@ -16,7 +16,7 @@ import { alguienEn, conMonedas, mundoConJugador, seguidorEn } from './grupoDePru
 
 conTodoIluminado();
 
-/** El vínculo y de qué lado está un seguidor (punto 1 de `specs/66-seguidores.md`). */
+/** El vínculo y de qué lado está un seguidor (punto 1 de `specs/archivo/66-seguidores.md`). */
 
 let jugador: Actor;
 

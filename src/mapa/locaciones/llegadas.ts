@@ -15,7 +15,7 @@ import { quienEs } from './compañia';
 import { construirRegion, locacionDeLaRegion } from './locaciones';
 import { regionDe } from './regiones';
 
-/** Lo que sube la reputación con las aldeas cuando llega un cautivo que el jugador liberó (SEC-5 de `specs/66-seguidores.md`). */
+/** Lo que sube la reputación con las aldeas cuando llega un cautivo que el jugador liberó (SEC-5 de `specs/archivo/66-seguidores.md`). */
 export const REPUTACION_POR_UN_CAUTIVO = 10;
 /** Hasta cuántos tiles del centro se busca lugar para el que llega. */
 const RADIO_PARA_LLEGAR = 12;

@@ -112,7 +112,7 @@ export default class AIComp {
 	}
 
 	/**
-	 * Empieza a seguir a alguien (SEO-1 de `specs/66-seguidores.md`): tranquilo, hace lo que le ordenan; pelea, busca y huye con los estados de sus
+	 * Empieza a seguir a alguien (SEO-1 de `specs/archivo/66-seguidores.md`): tranquilo, hace lo que le ordenan; pelea, busca y huye con los estados de sus
 	 * datos, sin alejarse de su jefe (`ConCorreaAI`).
 	 */
 	public empezarASeguir(): void {

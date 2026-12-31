@@ -6,7 +6,7 @@ import { Stats } from '../../../entidades/stats/stats';
 import type { SeguidorMostrado } from '../../../store/store';
 import { diaDeCobro } from '../../../utils/tiempo/calendario';
 
-/** Cómo se muestra un seguidor en el sidebar, la ventana de órdenes y el mapa (SEI-1, SEI-3 de `specs/66-seguidores.md`). */
+/** Cómo se muestra un seguidor en el sidebar, la ventana de órdenes y el mapa (SEI-1, SEI-3 de `specs/archivo/66-seguidores.md`). */
 
 const ESTADOS: Record<Orden, string> = { seguir: 'following', esperar: 'waiting', proteger: 'guarding you', atacar: 'attacking' };
 

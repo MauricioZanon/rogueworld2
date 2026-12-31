@@ -62,7 +62,7 @@ export default (entidad: Entidad, tipoDeDaño?: TipoDeDaño): void => {
 		entidad.aiComp.estaActivo = false;
 	}
 	EventManager.quitar(entidad);
-	// Un seguidor muere para siempre (SEG-7 de `specs/66-seguidores.md`).
+	// Un seguidor muere para siempre (SEG-7 de `specs/archivo/66-seguidores.md`).
 	desvincular(entidad, 'muerte');
 	// Si era de los que pide un encargo del jugador (ENX-1 de `specs/archivo/59-encargos.md`).
 	anotarMuerte(entidad);

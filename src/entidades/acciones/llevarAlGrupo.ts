@@ -6,7 +6,7 @@ import type Entidad from '../Entidad';
 import { lugarLibreAlLado } from '../monturas';
 import { quedarseEsperando, seguidoresDe } from '../seguidores';
 
-/** A cuántos tiles o menos de su jefe tiene que estar un seguidor para pasar con él por una escalera (SEM-2 de `specs/66-seguidores.md`). */
+/** A cuántos tiles o menos de su jefe tiene que estar un seguidor para pasar con él por una escalera (SEM-2 de `specs/archivo/66-seguidores.md`). */
 export const DISTANCIA_PARA_PASAR = 3;
 
 /**

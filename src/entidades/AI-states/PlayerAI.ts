@@ -28,7 +28,7 @@ export default class PlayerAI implements AIState {
 			Eventos.emitir('caminoInterrumpido', { actor: entidad, ...interrupcion });
 			return this.descartarCamino(entidad);
 		}
-		// Uno de los que lo siguen quedó lejos (SEM-4 de `specs/66-seguidores.md`).
+		// Uno de los que lo siguen quedó lejos (SEM-4 de `specs/archivo/66-seguidores.md`).
 		if (rezagado) {
 			Eventos.emitir('caminoInterrumpido', { actor: entidad, rezagado });
 			return this.descartarCamino(entidad);

@@ -29,3 +29,5 @@ Spec `specs/archivo/62-locaciones-por-nivel.md` (LPB-4). `mapa/pueblo/PuebloFact
 **La posada** (`entidades/posada.ts`, `Acciones.alquilarCama`): un actor con `posada` (`{ precio, efecto }`) cobra y da el efecto (`lodged`, 18 h). Las camas `inn_bed` lo piden (`cama.pide`): sin él, `You haven't paid for this bed. Talk to the innkeeper.` En la conversación, `Rent a bed for the night (5 c)`. El evento es `camaAlquilada`.
 
 **Los rumores** de las locaciones con `rumor` en los datos (LPI-1) usan sus palabras y terminan con la pista de su barrera: `They say a troll lairs in the mire to the south, far from here, and that nobody comes back from it. Fire is the only thing it fears.`
+
+**Los que se ofrecen** (ver Seguidores): una aldea de cada dos tiene un escudero, y la posada de cada pueblo, un mercenario. Se contratan hablando con ellos; `pasarLaHoraEnLasAldeas` (`mapa/locaciones/llegadas.ts`) trae al siguiente a los 30 días y recibe a los que vuelven.

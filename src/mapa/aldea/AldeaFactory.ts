@@ -87,7 +87,7 @@ export default class AldeaFactory {
 			const aldeano = ponerVecino(p, vecino, this.nivel, this.tabla);
 			if (aldeano) this.aldeanos.push(aldeano);
 		});
-		// Una de cada dos tiene a un joven que quiere irse (SEC-1 de `specs/66-seguidores.md`).
+		// Una de cada dos tiene a un joven que quiere irse (SEC-1 de `specs/archivo/66-seguidores.md`).
 		if (hayCompañia(p.posicion(0, 0))) {
 			this.escudero = ponerRecluta(p, 'squire', ESCUDERO, this.aldeanos.find(({ id }) => id === 'merchant'));
 		}

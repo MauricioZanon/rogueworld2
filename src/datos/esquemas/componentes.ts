@@ -521,7 +521,7 @@ export const esquemaPosada = z.strictObject({
 export const CLASES_DE_SEGUIDOR = ['persona', 'animal'] as const;
 
 /**
- * Cómo sigue a alguien (SEG-1 de `specs/66-seguidores.md`; ver `entidades/seguidores.ts`): lo que cuesta al empezar y lo que cobra por día, en
+ * Cómo sigue a alguien (SEG-1 de `specs/archivo/66-seguidores.md`; ver `entidades/seguidores.ts`): lo que cuesta al empezar y lo que cobra por día, en
  * monedas (0: nada), de qué cupo ocupa un lugar y con cuánta lealtad empieza.
  */
 export const esquemaContrato = z.strictObject({

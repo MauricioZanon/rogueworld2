@@ -6,7 +6,7 @@ import type Item from './Item';
 import { claseDe } from './registroDeSeguidores';
 
 /**
- * Lo que un seguidor se pone solo (SEL-6 de `specs/66-seguidores.md`): un arma con la que pega más que con la que tiene, o una armadura o un
+ * Lo que un seguidor se pone solo (SEL-6 de `specs/archivo/66-seguidores.md`): un arma con la que pega más que con la que tiene, o una armadura o un
  * escudo que protege más que lo que se quitaría. Un animal no usa equipo.
  */
 

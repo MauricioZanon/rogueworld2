@@ -92,7 +92,7 @@ export default class Entidad {
 	public taller?: DatosTaller;
 	/** Un actor: alquila las camas de su posada (LPB-4 de la misma spec; ver `posada.ts`). Dato de la definición. */
 	public posada?: DatosPosada;
-	/** Un actor: puede seguir a alguien (SEG-1 de `specs/66-seguidores.md`; ver `seguidores.ts`). Dato de la definición. */
+	/** Un actor: puede seguir a alguien (SEG-1 de `specs/archivo/66-seguidores.md`; ver `seguidores.ts`). Dato de la definición. */
 	public contrato?: DatosContrato;
 	/** Un actor: el nivel con que empieza en cada skill. Dato de la definición. */
 	public skillsIniciales?: Readonly<Record<string, number>>;
@@ -104,7 +104,7 @@ export default class Entidad {
 	public vuelve?: VueltaALaAldea;
 	/** Un actor: el día en que el jugador trató con él por última vez (SEG-8 de la misma spec). Estado de la instancia. */
 	public ultimoTrato?: number;
-	/** Un vecino: quién se ofrece para acompañar al jugador en su aldea (SEC-2 de `specs/66-seguidores.md`). Estado: se guarda. */
+	/** Un vecino: quién se ofrece para acompañar al jugador en su aldea (SEC-2 de `specs/archivo/66-seguidores.md`). Estado: se guarda. */
 	public recluta?: Recluta;
 	/** Un actor: abre los sellos de su torre (LPC-3 de `specs/archivo/62-locaciones-por-nivel.md`; ver `sellos.ts`). Dato de la definición. */
 	public abreSellos?: DatosAbreSellos;

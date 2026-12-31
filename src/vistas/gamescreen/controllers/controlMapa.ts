@@ -39,7 +39,7 @@ export const SIMBOLO_DE_RUMOR = '?';
 export const SIMBOLO_DE_NOTA = '!';
 /** Donde hay que ir por un encargo (ENI-3 de `specs/archivo/59-encargos.md`). */
 export const SIMBOLO_DE_ENCARGO = '*';
-/** Donde espera un seguidor (SEI-5 de `specs/66-seguidores.md`), en cualquier nivel. */
+/** Donde espera un seguidor (SEI-5 de `specs/archivo/66-seguidores.md`), en cualquier nivel. */
 export const SIMBOLO_DE_SEGUIDOR = '&';
 /** Un chunk explorado del primer subsuelo, que es igual en todo el mundo. */
 export const SIMBOLO_DEL_SUBSUELO = '▒';

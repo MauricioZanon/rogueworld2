@@ -163,7 +163,7 @@ function sincronizarMontura(): void {
 	}
 }
 
-/** Los que siguen al jugador (SEI-3 de `specs/66-seguidores.md`): cambian con cada golpe, cada orden y cada día. */
+/** Los que siguen al jugador (SEI-3 de `specs/archivo/66-seguidores.md`): cambian con cada golpe, cada orden y cada día. */
 function sincronizarSeguidores(): void {
 	const { player, seguidoresJugador, setSeguidoresJugador } = useStore.getState();
 	if (!player?.posicion) return;

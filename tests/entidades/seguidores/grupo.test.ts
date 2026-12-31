@@ -12,7 +12,7 @@ import { alguienEn, hacer, mundoConJugador, seguidorEn } from './grupoDePrueba';
 
 conTodoIluminado();
 
-/** Moverse en grupo (punto 3 de `specs/66-seguidores.md`). */
+/** Moverse en grupo (punto 3 de `specs/archivo/66-seguidores.md`). */
 
 let jugador: Actor;
 
@@ -133,4 +133,18 @@ it('el que queda a más de dos chunks se duerme y espera (SEM-5)', () => {
 	hacer((actor) => Acciones.esperar(actor));
 	expect(EventManager.estaDormido(mercenario)).toBe(true);
 	expect(mercenario.seguidor.orden).toBe('esperar');
+});
+
+describe('pelear al lado del jefe', () => {
+	it('con su jefe entre él y el enemigo, da la vuelta para pegarle en lugar de esperar detrás', () => {
+		jugador = mundoConJugador();
+		const mercenario = seguidorEn(jugador, 'mercenary', 4, 5);
+		const goblin = alguienEn('goblin', 6, 5);
+		let distanciaMinima = Infinity;
+		for (let i = 0; i < 4 && goblin.aiComp.estaActivo; i++) {
+			hacer((actor) => Acciones.esperar(actor));
+			if (goblin.posicion) distanciaMinima = Math.min(distanciaMinima, distancia(mercenario, goblin));
+		}
+		expect(distanciaMinima).toBe(1);
+	});
 });

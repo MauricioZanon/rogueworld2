@@ -14,7 +14,7 @@ export function motivoParaNoAtacar(actor: Entidad, otro: Entidad): string | unde
 	if (otro === actor) return 'You can\'t attack yourself.';
 	// La montura propia (MONM-7 de `specs/archivo/43-monturas-y-carros.md`).
 	if (esSuya(otro, actor)) return `That's your ${ nombreDe(otro) }.`;
-	// Un compañero (SEG-6 de `specs/66-seguidores.md`): para separarse, se lo despide.
+	// Un compañero (SEG-6 de `specs/archivo/66-seguidores.md`): para separarse, se lo despide.
 	if (sonDelMismoGrupo(actor, otro)) return 'That\'s your companion.';
 	if (sonEnemigos(actor, otro)) return undefined;
 	if (Facciones.entre(actor, otro) === 'aliado') return 'It\'s your ally.';

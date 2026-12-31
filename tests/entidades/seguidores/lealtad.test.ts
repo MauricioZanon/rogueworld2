@@ -14,7 +14,7 @@ import { conMonedas, mundoConJugador, seguidorEn } from './grupoDePrueba';
 
 conTodoIluminado();
 
-/** El sueldo, la comida, la lealtad y el equipo (punto 4 de `specs/66-seguidores.md`). */
+/** El sueldo, la comida, la lealtad y el equipo (punto 4 de `specs/archivo/66-seguidores.md`). */
 
 const DIA = 24 * 3_600_000;
 let jugador: Actor;

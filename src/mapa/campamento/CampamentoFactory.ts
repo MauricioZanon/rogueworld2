@@ -60,7 +60,7 @@ export default class CampamentoFactory {
 		this.cofre = p.feature(COFRE.dx, COFRE.dy, 'iron_bound_chest');
 		p.botin(COFRE.dx, COFRE.dy, this.tabla, this.nivel, 1 + this.nivel);
 		this.ponerEnemigos();
-		// Uno de cada dos tiene a alguien atado en el fondo (SEC-5 de `specs/66-seguidores.md`).
+		// Uno de cada dos tiene a alguien atado en el fondo (SEC-5 de `specs/archivo/66-seguidores.md`).
 		this.cautivo = ponerCautivo(p, CAUTIVO);
 	}
 

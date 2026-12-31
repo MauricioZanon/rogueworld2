@@ -36,7 +36,7 @@ import { alguienEn, conMonedas, mundoConJugador, seguidorEn } from '../entidades
 
 conTodoIluminado();
 
-/** Los seguidores en la interfaz (punto 6 de `specs/66-seguidores.md`). El jugador empieza en (5, 5). */
+/** Los seguidores en la interfaz (punto 6 de `specs/archivo/66-seguidores.md`). El jugador empieza en (5, 5). */
 
 let jugador: Actor;
 let dejarDeEscuchar: () => void;

@@ -55,7 +55,7 @@ import { esPeligroso, puedePisar, terrenoDañino } from '../transitabilidad';
  * Lo que el jugador puede intentar sobre un tile. `mirar` es un modo de la vista, `arrojar` necesita que el jugador
  * elija qué (el inventario), `abrirContenedor` abre la pantalla para pasar items (spec `specs/archivo/24-contenedores.md`, CTN-7)
  * y `hablar`, la conversación (ALDI-1 de `specs/archivo/32-aldeas-npc-y-comercio.md`), e `intercambiar`, la misma pantalla con lo que lleva un
- * seguidor (SEL-5 de `specs/66-seguidores.md`): la lógica no los ejecuta.
+ * seguidor (SEL-5 de `specs/archivo/66-seguidores.md`): la lógica no los ejecuta.
  */
 export type IdAccionBase =
 	| 'caminar' | 'atacar' | 'disparar' | 'arrojar' | 'abrir' | 'cerrar' | 'recoger' | 'subir' | 'bajar' | 'esperar' | 'descansar' | 'beber'
@@ -349,7 +349,7 @@ function enOtroTile(actor: Entidad, tile: Tile, distancia: number): AccionPosibl
 			acciones.push(conAviso(disparar(actor, tile, nombre)));
 		}
 		acciones.push(conAviso({ id: 'arrojar', texto: `Throw something at the ${ nombre }…`, motivo: motivoParaArrojarle(actor, otro) }));
-		// Mandar a los seguidores contra él (SEI-2 de `specs/66-seguidores.md`).
+		// Mandar a los seguidores contra él (SEI-2 de `specs/archivo/66-seguidores.md`).
 		if (losQueOyen(actor).length > 0 && !motivoParaNoAtacar(actor, otro)) acciones.push(conAviso({ ...NO_HAY.ordenAtacar, motivo: undefined }));
 	}
 	if (tile.terreno?.abrir) {
@@ -394,7 +394,7 @@ function enOtroTile(actor: Entidad, tile: Tile, distancia: number): AccionPosibl
 }
 
 /**
- * Lo que se hace con un seguidor propio (SEI-2 de `specs/66-seguidores.md`): cambiar de lugar, que es lo que hace el clic, pasarse cosas, las
+ * Lo que se hace con un seguidor propio (SEI-2 de `specs/archivo/66-seguidores.md`): cambiar de lugar, que es lo que hace el clic, pasarse cosas, las
  * órdenes y despedirlo; con uno que todavía no sigue a nadie, soltarlo o darle de comer (SEC-4, SEC-5).
  */
 function conElSeguidor(actor: Entidad, tile: Tile, otro: Entidad): AccionPosible[] {

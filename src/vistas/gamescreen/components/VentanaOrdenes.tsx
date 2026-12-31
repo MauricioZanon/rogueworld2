@@ -10,7 +10,7 @@ import { describirSeguidor, nombreDelSeguidor } from '../utils/describirSeguidor
 const TECLA_SIGUIENTE: Tecla = 'Tab';
 
 /**
- * Las órdenes a los seguidores (SEI-1 de `specs/66-seguidores.md`): una pestaña por cada uno (un clic o Tab), cómo está y las cuatro órdenes, con `1` a
+ * Las órdenes a los seguidores (SEI-1 de `specs/archivo/66-seguidores.md`): una pestaña por cada uno (un clic o Tab), cómo está y las cuatro órdenes, con `1` a
  * `4`. Elegir una cierra la ventana. Su tecla también la cierra.
  */
 export default function VentanaOrdenes(): React.JSX.Element {

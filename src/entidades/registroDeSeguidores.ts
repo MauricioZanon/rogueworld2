@@ -1,7 +1,7 @@
 import type Entidad from './Entidad';
 
 /**
- * Quién sigue a quién (SEG-3 de `specs/66-seguidores.md`), por `idInstancia`. Se deduce de `actor.seguidor`: se llena al unirse y al cargar,
+ * Quién sigue a quién (SEG-3 de `specs/archivo/66-seguidores.md`), por `idInstancia`. Se deduce de `actor.seguidor`: se llena al unirse y al cargar,
  * y lo vacía `reiniciarEstadoDePartida`. Sin dependencias: lo usan `Facciones`, `Stats` y la percepción, que no pueden importar el
  * `EventManager`.
  */

@@ -224,7 +224,7 @@ export type EventosDeJuego = {
 	monturaComprada: { actor: Entidad; mercader: Entidad; montura: Entidad; precio: number };
 	/** El actor le pagó la noche al posadero (LPB-4 de `specs/archivo/62-locaciones-por-nivel.md`). */
 	camaAlquilada: { actor: Entidad; posadero: Entidad; precio: number };
-	/** El actor empezó a seguir al jefe (SEG-5 de `specs/66-seguidores.md`). */
+	/** El actor empezó a seguir al jefe (SEG-5 de `specs/archivo/66-seguidores.md`). */
 	seguidorSeUnio: { actor: Entidad; jefe: Entidad };
 	/** El actor dejó de seguirlo, vivo (SEG-5, SEL-4): lo despidió o perdió la lealtad. */
 	seguidorSeFue: { actor: Entidad; jefe: Entidad; motivo: 'despedido' | 'lealtad' };

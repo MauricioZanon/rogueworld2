@@ -87,7 +87,7 @@ export function intentar(tile: Tile, id: IdAccion, { confirmado = false }: { con
 		abrirContenedores(tile.posicion);
 		return;
 	}
-	// Pasarse cosas con un seguidor, la misma pantalla (SEL-5 de `specs/66-seguidores.md`).
+	// Pasarse cosas con un seguidor, la misma pantalla (SEL-5 de `specs/archivo/66-seguidores.md`).
 	if (id === 'intercambiar') {
 		abrirContenedores(tile.posicion);
 		return;
@@ -332,7 +332,7 @@ export function moverse(direccion: Direccion): void {
 		intentar(destino, 'montar');
 		return;
 	}
-	// A un cautivo o a un sabueso atado se lo suelta o se le da de comer (SEC-4, SEC-5 de `specs/66-seguidores.md`).
+	// A un cautivo o a un sabueso atado se lo suelta o se le da de comer (SEC-4, SEC-5 de `specs/archivo/66-seguidores.md`).
 	if (destino.actorVisible && player.visionComp?.tilesVisibles?.has(destino)) {
 		const conEl = accionesPosibles(player, destino).find(({ id }) => id === 'liberar' || id === 'alimentar');
 		if (conEl) {

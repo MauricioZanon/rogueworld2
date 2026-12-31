@@ -5,7 +5,7 @@ import { Eventos } from '../../../utils/eventos/Eventos';
 import { COLORES_CONSOLA, MensajeConsola } from './MensajeConsola';
 
 /**
- * Publica en la consola lo que hay que saber de los seguidores del jugador (SEI-4 de `specs/66-seguidores.md`), y no cada golpe de lejos: quién se
+ * Publica en la consola lo que hay que saber de los seguidores del jugador (SEI-4 de `specs/archivo/66-seguidores.md`), y no cada golpe de lejos: quién se
  * une y quién se va, si no cobra o no come, si está malherido, si se queda atrás, si muere, lo que se pasan y el cautivo que llegó a su casa.
  * Devuelve la función que deja de escuchar (pensada para el `useEffect` de la pantalla de juego).
  */

@@ -20,7 +20,7 @@ import { curarse, reaccionar } from './reflejos';
 import { pasoLibreHacia } from './tactica';
 
 /**
- * El estado tranquilo de quien sigue a alguien (`seguidor`, SEO-1 a SEO-5 de `specs/66-seguidores.md`). En su turno: enfrenta al enemigo que
+ * El estado tranquilo de quien sigue a alguien (`seguidor`, SEO-1 a SEO-5 de `specs/archivo/66-seguidores.md`). En su turno: enfrenta al enemigo que
  * le toca (`leToca`), se cura con lo que lleva, se pone lo mejor que tiene (SEL-6) y hace lo que le ordenaron: ir detrás de su jefe,
  * quedarse en su lugar o ir a atacar a alguien.
  */

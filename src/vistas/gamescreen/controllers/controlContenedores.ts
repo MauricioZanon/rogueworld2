@@ -32,7 +32,7 @@ import { turnoEnVentana } from './turnoEnVentana';
  * jugador pierde vida, la pantalla se cierra y la consola lo dice, como el camino del clic.
  */
 
-/** Uno de los lados de la pantalla: un lugar (el suelo, un contenedor) o un seguidor de al lado (SEL-5 de `specs/66-seguidores.md`). */
+/** Uno de los lados de la pantalla: un lugar (el suelo, un contenedor) o un seguidor de al lado (SEL-5 de `specs/archivo/66-seguidores.md`). */
 type Lado = { tile: Tile, seguidor?: undefined } | { tile?: undefined, seguidor: Actor };
 
 /** Los lugares cercanos y, después, los seguidores de al lado con los que se puede pasar cosas. */

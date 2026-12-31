@@ -90,7 +90,7 @@ export function empezarAApuntarHechizo(idHechizo: string): void {
 	apuntar({ tipo: 'hechizo', hechizo: idHechizo }, esDañino(hechizo) ? posicionInicial(player) : player.posicion);
 }
 
-/** Mandar a un seguidor contra alguien (SEI-1 de `specs/66-seguidores.md`): el cursor empieza en el enemigo más cercano. */
+/** Mandar a un seguidor contra alguien (SEI-1 de `specs/archivo/66-seguidores.md`): el cursor empieza en el enemigo más cercano. */
 export function empezarAMandarAtacar(seguidor: number): void {
 	const { player } = useStore.getState();
 	apuntar({ tipo: 'orden', seguidor }, posicionInicial(player));

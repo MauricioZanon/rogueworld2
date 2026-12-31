@@ -7,7 +7,7 @@ import type Tile from '../Tile';
 import type { Plano } from './plano';
 
 /**
- * Quién puede acompañar al jugador en cada locación (spec `specs/66-seguidores.md`, punto 5). Si hay alguien, quién es, su raza y su nombre
+ * Quién puede acompañar al jugador en cada locación (spec `specs/archivo/66-seguidores.md`, punto 5). Si hay alguien, quién es, su raza y su nombre
  * salen del centro de la locación y de `CANAL_DE_SEGUIDORES`: no consumen el `RNG`, y son los mismos con la misma semilla.
  */
 

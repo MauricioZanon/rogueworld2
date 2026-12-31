@@ -15,7 +15,7 @@ import { mandarALaAldea } from './volverALaAldea';
 export { claseDe, jefeDe, seguidoresDe, sonDelMismoGrupo } from './registroDeSeguidores';
 
 /**
- * Los seguidores (spec `specs/66-seguidores.md`): el vínculo de un actor con su jefe, los cupos, las órdenes y la lealtad. Un seguidor es un
+ * Los seguidores (spec `specs/archivo/66-seguidores.md`): el vínculo de un actor con su jefe, los cupos, las órdenes y la lealtad. Un seguidor es un
  * actor común con `actor.seguidor`. Sin dependencias de `Acciones` ni del `EventManager`: las acciones están en `acciones/Seguidores.ts`, lo que
  * cobra y come, en `sustento.ts`, y lo que hace en su turno, en `AI-states/SeguidorAI.ts`.
  */

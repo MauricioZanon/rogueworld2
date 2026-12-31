@@ -70,7 +70,7 @@ export function cobrarEncargo(actor: Entidad, aldeano: Entidad, encargo: Encargo
 	const { enElSuelo } = entregar(actor, items);
 	Eventos.emitir('encargoCobrado', { actor, aldeano, encargo, monedas, items, enElSuelo });
 	cambiarReputacion(actor, FACCION_DE_LAS_ALDEAS, recompensa.reputacion);
-	// Quedar bien con la gente practica el trato (SEG-8 de `specs/66-seguidores.md`).
+	// Quedar bien con la gente practica el trato (SEG-8 de `specs/archivo/66-seguidores.md`).
 	Skills.practicar(actor, IDS_SKILLS.trato, PRACTICA_POR_ENCARGO);
 	return true;
 }

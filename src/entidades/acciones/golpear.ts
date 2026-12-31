@@ -83,7 +83,7 @@ export function golpear(atacante: Entidad, tile: Tile, resultado: ResultadoDeAta
 	if (mata) {
 		Morir(objetivo, tipoDeDaño);
 		Eventos.emitir('muerte', { atacante, objetivo, tile, ...(causa ? { causa } : {}), ...comoJefe(objetivo) });
-		// Vencieron juntos a un jefe (SEL-3 de `specs/66-seguidores.md`).
+		// Vencieron juntos a un jefe (SEL-3 de `specs/archivo/66-seguidores.md`).
 		if (objetivo.jefe) celebrar(atacante);
 		return;
 	}
@@ -132,7 +132,7 @@ function fracturar(objetivo: Entidad, parte: string, critico: boolean): void {
  */
 export function ofenderYProvocar(atacante: Entidad, objetivo: Entidad): void {
 	const ofendida = ofensaDeAtacar(atacante, objetivo);
-	// Lo que hace un seguidor lo paga su jefe, que se lo ordenó (SEO-5 de `specs/66-seguidores.md`).
+	// Lo que hace un seguidor lo paga su jefe, que se lo ordenó (SEO-5 de `specs/archivo/66-seguidores.md`).
 	if (ofendida) cambiarReputacion(representante(atacante), ofendida, -PERDIDA_POR_ATAQUE);
 	// Un golpe sin querer del jefe le cuesta lealtad (SEG-6, SEL-3); en 0, se va.
 	if (jefeDe(objetivo) === atacante) cambiarLealtad(objetivo, LEALTAD_POR_UN_GOLPE);

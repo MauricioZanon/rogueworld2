@@ -146,7 +146,7 @@ export type DefinicionDeActividad = {
 	 * de las opciones: viajar se ve caminar igual que ir a un tile con el mouse.
 	 */
 	alRitmoDelCamino?: true;
-	/** Se detiene si uno de los que siguen al actor quedó lejos (viajar: SEM-4 de `specs/66-seguidores.md`). */
+	/** Se detiene si uno de los que siguen al actor quedó lejos (viajar: SEM-4 de `specs/archivo/66-seguidores.md`). */
 	esperaAlGrupo?: true;
 };
 
@@ -276,7 +276,7 @@ export namespace Actividades {
 			pausar(actor, peor, {});
 			return false;
 		}
-		// Viajando, espera a los que lo siguen (SEM-4 de `specs/66-seguidores.md`).
+		// Viajando, espera a los que lo siguen (SEM-4 de `specs/archivo/66-seguidores.md`).
 		const rezagado = definicion.esperaAlGrupo ? rezagadoNuevo(vigiladoAntes, actual) : undefined;
 		if (rezagado) {
 			pausar(actor, quedoAtras(rezagado), {});

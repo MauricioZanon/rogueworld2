@@ -149,7 +149,7 @@ export default class FortalezaGoblinFactory {
 			dz: 2, rol: 'jefe', puestos: PUESTOS_DEL_CAUDILLO, aceptar: this.enLaSala(SALON_DEL_CAUDILLO),
 		}));
 		if (this.guardia.length) agregarAlInventario(this.guardia[0], EntidadFactory.crearItem('iron_key'));
-		// En una de cada dos, alguien atado en el salón del caudillo (SEC-5 de `specs/66-seguidores.md`).
+		// En una de cada dos, alguien atado en el salón del caudillo (SEC-5 de `specs/archivo/66-seguidores.md`).
 		this.cautivo = ponerCautivo(p, COFRE_DEL_CAUDILLO, { dz: 2, aceptar: this.enLaSala(SALON_DEL_CAUDILLO) });
 	}
 

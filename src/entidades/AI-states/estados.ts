@@ -21,7 +21,7 @@ export const ESTADOS: readonly string[] = [
 	'seguidor',
 ];
 
-/** El estado tranquilo de quien sigue a alguien (SEO-1 de `specs/66-seguidores.md`). */
+/** El estado tranquilo de quien sigue a alguien (SEO-1 de `specs/archivo/66-seguidores.md`). */
 export const SEGUIDOR = 'seguidor';
 
 export function existeEstado(nombre: string): boolean {

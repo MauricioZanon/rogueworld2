@@ -98,7 +98,7 @@ export function opcionesDeConversacion(posicion: PosicionLocal): Opcion[] {
 		opciones.push({ id: 'alquilar', letra: 'r', texto: `Rent a bed for the night (${ npc.posada.precio } c)`, motivo: motivoParaNoAlquilar(player, npc) });
 	}
 	if (npc?.abreSellos) opciones.push({ id: 'sello', letra: 'o', texto: 'Ask to open the sealed room', motivo: motivoParaNoAbrirSello(player, npc) });
-	// El que se contrata y el cautivo libre (SEC-3, SEC-5 de `specs/66-seguidores.md`).
+	// El que se contrata y el cautivo libre (SEC-3, SEC-5 de `specs/archivo/66-seguidores.md`).
 	if (npc && seContrata(npc)) {
 		const { precio, salario } = npc.contrato;
 		opciones.push({ id: 'contratar', letra: 'h', texto: `Hire (${ precio } c, then ${ salario } c a day)`, motivo: motivoParaNoContratar(player, npc) });

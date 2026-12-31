@@ -10,7 +10,7 @@ import { jefeDe, seguidoresDe, sonDelMismoGrupo } from '../registroDeSeguidores'
 import { andaSigiloso, loDescubrio } from '../sigilo';
 
 /**
- * Lo que decide un seguidor con lo que ve (spec `specs/66-seguidores.md`, punto 2): a quién enfrenta según su orden, hasta dónde se aleja y con
+ * Lo que decide un seguidor con lo que ve (spec `specs/archivo/66-seguidores.md`, punto 2): a quién enfrenta según su orden, hasta dónde se aleja y con
  * quién cambia de lugar. Sin dependencias de `Acciones`: las acciones las hacen `SeguidorAI` y los estados de combate.
  */
 

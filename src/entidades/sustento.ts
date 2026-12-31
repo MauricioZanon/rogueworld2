@@ -13,7 +13,7 @@ import { IDS_SKILLS } from './skills/RegistroDeSkills';
 import { Skills } from './skills/Skills';
 
 /**
- * Lo que cobra y come un seguidor (SEL-1 a SEL-3 de `specs/66-seguidores.md`): una vez por día, a las `HORA_DE_COBRAR`. No usa el `RNG`.
+ * Lo que cobra y come un seguidor (SEL-1 a SEL-3 de `specs/archivo/66-seguidores.md`): una vez por día, a las `HORA_DE_COBRAR`. No usa el `RNG`.
  */
 
 /** El hambre (en minutos) que tiene que aliviar por día: dos panes. */

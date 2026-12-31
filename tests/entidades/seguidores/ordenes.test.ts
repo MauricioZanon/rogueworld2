@@ -12,7 +12,7 @@ import { alguienEn, hacer, mundoConJugador, seguidorEn } from './grupoDePrueba';
 
 conTodoIluminado();
 
-/** Lo que hace un seguidor con cada orden (punto 2 de `specs/66-seguidores.md`). */
+/** Lo que hace un seguidor con cada orden (punto 2 de `specs/archivo/66-seguidores.md`). */
 
 let jugador: Actor;
 

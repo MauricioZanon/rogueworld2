@@ -106,7 +106,7 @@ export default class PuebloFactory {
 			const puesto = ponerVecino(p, vecino, this.nivel, this.tabla);
 			if (puesto) this.vecinos.push(puesto);
 		});
-		// En la posada, alguien que se contrata (SEC-1 de `specs/66-seguidores.md`).
+		// En la posada, alguien que se contrata (SEC-1 de `specs/archivo/66-seguidores.md`).
 		this.mercenario = ponerRecluta(p, mercenarioDelNivel(this.nivel), MERCENARIO, this.vecinos.find(({ id }) => id === 'innkeeper'));
 	}
 

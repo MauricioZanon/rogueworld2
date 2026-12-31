@@ -3,7 +3,7 @@ import { jefeDe, LEALTAD_MAXIMA, vincular } from '../seguidores';
 
 export { LEALTAD_MAXIMA };
 
-/** Los seguidores desde el menú de debug (SEI-6 de `specs/66-seguidores.md`). */
+/** Los seguidores desde el menú de debug (SEI-6 de `specs/archivo/66-seguidores.md`). */
 
 /** Por qué no lo puede unir, o `undefined`: el debug no mira el cupo, la facción ni el precio. */
 export function motivoParaUnirSinReglas(actor: Entidad, jefe: Entidad): string | undefined {

@@ -114,7 +114,7 @@ export namespace EventManager {
 	let alCambiarDeZona: AlCambiarDeZona | null = null;
 	/**
 	 * Lo que se hace una vez por hora de juego y puede construir el mundo: los que vuelven a una aldea y llegan (`llegarALasAldeas`, SEG-11 de
-	 * `specs/66-seguidores.md`). Lo pone quien arma la partida, como el poblador.
+	 * `specs/archivo/66-seguidores.md`). Lo pone quien arma la partida, como el poblador.
 	 */
 	let alPasarLaHoraDelMundo: AlPasarLaHora | null = null;
 	/**
@@ -401,7 +401,7 @@ export namespace EventManager {
 	export function reiniciar(): void {
 		cola.length = 0;
 		dormidos.clear();
-		// Quién sigue a quién es de los actores de la cola (SEG-3 de `specs/66-seguidores.md`).
+		// Quién sigue a quién es de los actores de la cola (SEG-3 de `specs/archivo/66-seguidores.md`).
 		vaciarRegistroDeSeguidores();
 		turnoActual = 0;
 		terminada = false;
@@ -453,7 +453,7 @@ export namespace EventManager {
 		actualizarSospecha(entidad);
 		const { estadoActual, estados } = entidad.aiComp;
 		entidad.aiComp.multiplicadorDeCosto = 1;
-		// Atado, no hace nada (SEC-5 de `specs/66-seguidores.md`).
+		// Atado, no hace nada (SEC-5 de `specs/archivo/66-seguidores.md`).
 		if (entidad.atado) {
 			reprogramar(entidad);
 			return;
@@ -502,7 +502,7 @@ export namespace EventManager {
 		Mapa.refrescarInvierno();
 		// Los encargos que vencieron fallan (ENX-3 de `specs/archivo/59-encargos.md`).
 		vencerEncargos(obtenerJugador());
-		// Los que lo siguen cobran y comen (SEL-1 y SEL-2 de `specs/66-seguidores.md`); los que quedaron lejos, al volver.
+		// Los que lo siguen cobran y comen (SEL-1 y SEL-2 de `specs/archivo/66-seguidores.md`); los que quedaron lejos, al volver.
 		pasarElDia(obtenerJugador(), (seguidor) => cola.includes(seguidor));
 		alPasarLaHoraDelMundo?.(obtenerJugador());
 	}
@@ -588,7 +588,7 @@ export namespace EventManager {
 	/** La saca de la cola y la guarda con los dormidos de su chunk. Su `proximoTurno` queda como estaba. */
 	function dormir(entidad: Entidad): void {
 		quitar(entidad);
-		// Si volvía a una aldea, llega por fecha (SEG-11 de `specs/66-seguidores.md`).
+		// Si volvía a una aldea, llega por fecha (SEG-11 de `specs/archivo/66-seguidores.md`).
 		anotarLlegada(entidad);
 		quedarseEsperando(entidad);
 		const clave = toString(entidad.posicion);
@@ -617,7 +617,7 @@ export namespace EventManager {
 				entidad.aiComp.proximoTurno = Math.max(entidad.aiComp.proximoTurno, turnoActual);
 				refrescarCamino(entidad);
 				insertarOrdenado(entidad);
-				// Cobra y come lo de los días que esperó (SEM-5 de `specs/66-seguidores.md`).
+				// Cobra y come lo de los días que esperó (SEM-5 de `specs/archivo/66-seguidores.md`).
 				cobrarYComer(entidad, { ausente: true });
 			}
 		}

@@ -111,7 +111,7 @@ function explicar(entidad: Entidad, stat: Stat): ExplicacionDeStat {
 function modificadoresPorLoQueLleva(entidad: Entidad, stat: Stat): Modificador[] {
 	if (STATS_POR_ESTORBO[stat]) {
 		const delEstorbo = modificadoresDelEstorbo(stat, soloElValor(entidad, 'estorbo'));
-		// Quienes lo siguen lo hacen notar más (SEO-7 de `specs/66-seguidores.md`).
+		// Quienes lo siguen lo hacen notar más (SEO-7 de `specs/archivo/66-seguidores.md`).
 		return stat === 'sigilo' ? [...delEstorbo, ...modificadoresPorElGrupo(entidad)] : delEstorbo;
 	}
 	if (stat !== 'velocidad' || !entidad.inventarioComp || entidad.comercio) return [];

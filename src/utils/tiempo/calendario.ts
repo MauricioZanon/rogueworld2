@@ -71,7 +71,7 @@ export function numeroDeDia(transcurrido = Tiempo.obtenerTranscurrido()): number
 	return Math.floor(diasDesdeElPrincipio(transcurrido));
 }
 
-/** A qué hora cobran y comen los seguidores (SEL-1 y SEL-2 de `specs/66-seguidores.md`): una después de levantarse los aldeanos. */
+/** A qué hora cobran y comen los seguidores (SEL-1 y SEL-2 de `specs/archivo/66-seguidores.md`): una después de levantarse los aldeanos. */
 export const HORA_DE_COBRAR = 8;
 
 /** Cuántas veces fueron las `HORA_DE_COBRAR`: el número del día de cobro. */

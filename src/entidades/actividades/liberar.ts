@@ -6,7 +6,7 @@ import { motivoParaNoLiberar } from '../reclutar';
 // Solo tipos: `Actividades` importa este archivo para armar sus definiciones.
 import type { DefinicionDeActividad, OpcionesDeActividad } from './Actividades';
 
-/** Cuánto tarda en cortar las ataduras de un cautivo (SEC-5 de `specs/66-seguidores.md`), en ms de juego. */
+/** Cuánto tarda en cortar las ataduras de un cautivo (SEC-5 de `specs/archivo/66-seguidores.md`), en ms de juego. */
 export const TIEMPO_DE_LIBERAR = 10_000;
 
 function motivo(actor: Entidad, { origen }: OpcionesDeActividad): string | undefined {

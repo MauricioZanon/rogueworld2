@@ -258,7 +258,7 @@ export const esquemaActor = z.strictObject({
 	saludos: z.array(z.string().min(1)).min(1).optional(),
 	/** Alquila las camas de su posada (LPB-4 de `specs/archivo/62-locaciones-por-nivel.md`). Pide `inventarioComp`. */
 	posada: esquemaPosada.optional(),
-	/** Puede seguir a alguien (SEG-1 de `specs/66-seguidores.md`). Con `precio` o `salario`, pide `inventarioComp`. */
+	/** Puede seguir a alguien (SEG-1 de `specs/archivo/66-seguidores.md`). Con `precio` o `salario`, pide `inventarioComp`. */
 	contrato: esquemaContrato.optional(),
 	/** El nivel con que empieza en cada skill (ids de `skills.json`): el mercenario. Sin el campo, en ninguna. */
 	skillsIniciales: z.record(esquemaId, z.number().int().min(1).max(10)).optional(),

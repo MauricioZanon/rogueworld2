@@ -11,7 +11,7 @@ import { rezagados } from './rezagados';
 export type Observacion = {
 	enemigosVisibles: Set<Entidad>;
 	salud: number | undefined;
-	/** Los que lo siguen y quedaron lejos (SEM-4 de `specs/66-seguidores.md`): solo detienen a quien camina. */
+	/** Los que lo siguen y quedaron lejos (SEM-4 de `specs/archivo/66-seguidores.md`): solo detienen a quien camina. */
 	rezagados: Set<Entidad>;
 };
 

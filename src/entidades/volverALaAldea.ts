@@ -9,7 +9,7 @@ import { VELOCIDAD_BASE } from './stats/derivados';
 import { Stats } from './stats/stats';
 
 /**
- * Volver a una aldea (SEG-11 de `specs/66-seguidores.md`): el despedido, el que se va y el cautivo liberado. Mientras está activo camina: la aldea
+ * Volver a una aldea (SEG-11 de `specs/archivo/66-seguidores.md`): el despedido, el que se va y el cautivo liberado. Mientras está activo camina: la aldea
  * pasa a ser su `trabajo`, y su rutina lo lleva. Los actores lejanos no se mueven, así que al dormirse se anota cuándo llega y, pasada esa fecha,
  * `llegarALasAldeas` (`mapa/locaciones/llegadas.ts`) lo pone ahí. Acá no hay nada que construya el mundo: lo usa el `EventManager`.
  */

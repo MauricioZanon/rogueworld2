@@ -58,7 +58,7 @@ export default class CabanaFactory {
 		p.items(6, -2, [{ id: 'piece_of_dried_meat' }, { id: 'piece_of_dried_meat' }]);
 		LAZOS.forEach(([dx, dy]) => this.lazos.push(p.feature(dx, dy, 'snare')));
 		this.ponerLobos();
-		// El perro del cazador, atado afuera (SEC-4 de `specs/66-seguidores.md`).
+		// El perro del cazador, atado afuera (SEC-4 de `specs/archivo/66-seguidores.md`).
 		this.sabueso = ponerAcompañante(p, 'hound', SABUESO);
 		if (this.sabueso) this.sabueso.atado = true;
 	}

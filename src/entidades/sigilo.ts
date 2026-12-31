@@ -119,7 +119,7 @@ export function loDescubrio(npc: Entidad, jugador: Entidad): boolean {
 	return !vigilaAlJugador(npc, jugador) || sospechaDe(npc) >= SOSPECHA_MAXIMA;
 }
 
-/** A cuántos tiles o menos de un jefe sigiloso no se descubre a un seguidor antes que a él (SEO-7 de `specs/66-seguidores.md`). */
+/** A cuántos tiles o menos de un jefe sigiloso no se descubre a un seguidor antes que a él (SEO-7 de `specs/archivo/66-seguidores.md`). */
 export const DISTANCIA_PARA_ESCONDERSE = 3;
 
 /** El jefe sigiloso con el que se esconde el actor, si lo sigue tranquilo y a su lado; si no, `undefined`: se lo ve como a cualquiera. */

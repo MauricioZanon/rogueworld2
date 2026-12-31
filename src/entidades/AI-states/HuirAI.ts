@@ -35,7 +35,7 @@ export default class HuirAI implements AIState {
 
 		const amenazas = amenazasALaVista(entidad);
 		if (!amenazas.length) {
-			// Quien sigue a alguien no se queda escondido: vuelve con él (SEO-6 de `specs/66-seguidores.md`).
+			// Quien sigue a alguien no se queda escondido: vuelve con él (SEO-6 de `specs/archivo/66-seguidores.md`).
 			if (entidad.aiComp.estadoActual === 'flee' && !entidad.seguidor && (debeHuir(entidad) || seReponeEscondido(entidad))) {
 				return Acciones.esperar(entidad);
 			}
@@ -60,7 +60,7 @@ export default class HuirAI implements AIState {
 /** A más tiles que estos de la amenaza más cercana, el que huyó hasta su jefe se queda con él. */
 const DISTANCIA_A_SALVO = 5;
 
-/** Si el seguidor que huye ya está al lado de su jefe y lejos de lo que lo amenaza (SEO-6 de `specs/66-seguidores.md`). */
+/** Si el seguidor que huye ya está al lado de su jefe y lejos de lo que lo amenaza (SEO-6 de `specs/archivo/66-seguidores.md`). */
 function estaASalvoConSuJefe(entidad: Entidad, [amenaza]: Entidad[]): boolean {
 	const jefe = jefeDe(entidad);
 	return !!jefe?.posicion && distanciaEntre(entidad.posicion, jefe.posicion) <= DISTANCIA_AL_SEGUIR

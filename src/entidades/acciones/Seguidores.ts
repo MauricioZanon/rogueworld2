@@ -11,7 +11,7 @@ import { desvincular, jefeDe, motivoParaNoUnirse, vincular } from '../seguidores
 import { mandarALaAldea } from '../volverALaAldea';
 
 /**
- * Las acciones sobre los seguidores (spec `specs/66-seguidores.md`). Cada una es un turno; si no se puede, devuelve `false` sin hacer nada. Las
+ * Las acciones sobre los seguidores (spec `specs/archivo/66-seguidores.md`). Cada una es un turno; si no se puede, devuelve `false` sin hacer nada. Las
  * órdenes no son acciones: `ordenar` (`seguidores.ts`) no gasta el turno.
  */
 

@@ -1119,6 +1119,22 @@
 				}
 			},
 			{
+				"id": "hagglers_primer",
+				"peso": 0.25,
+				"niveles": {
+					"min": 1,
+					"max": 3
+				}
+			},
+			{
+				"id": "kennel_primer",
+				"peso": 0.25,
+				"niveles": {
+					"min": 1,
+					"max": 3
+				}
+			},
+			{
 				"id": "carpenters_primer",
 				"peso": 0.25,
 				"niveles": {
@@ -1263,6 +1279,22 @@
 				}
 			},
 			{
+				"id": "captains_handbook",
+				"peso": 0.25,
+				"niveles": {
+					"min": 3,
+					"max": 5
+				}
+			},
+			{
+				"id": "houndmasters_handbook",
+				"peso": 0.25,
+				"niveles": {
+					"min": 3,
+					"max": 5
+				}
+			},
+			{
 				"id": "journeyman_joiners_manual",
 				"peso": 0.25,
 				"niveles": {
@@ -1400,6 +1432,22 @@
 			},
 			{
 				"id": "book_of_the_unseen_step",
+				"peso": 0.25,
+				"niveles": {
+					"min": 5,
+					"max": 7
+				}
+			},
+			{
+				"id": "book_of_the_silver_tongue",
+				"peso": 0.25,
+				"niveles": {
+					"min": 5,
+					"max": 7
+				}
+			},
+			{
+				"id": "book_of_beasts_and_bonds",
 				"peso": 0.25,
 				"niveles": {
 					"min": 5,

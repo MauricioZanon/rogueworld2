@@ -58,7 +58,7 @@ export namespace AIStateFactory {
 		}
 	}
 
-	/** Ese estado de pelea o de búsqueda, para quien sigue a alguien: no lo aleja de su jefe (SEO-2 de `specs/66-seguidores.md`). */
+	/** Ese estado de pelea o de búsqueda, para quien sigue a alguien: no lo aleja de su jefe (SEO-2 de `specs/archivo/66-seguidores.md`). */
 	export function conCorrea(estado: AIState): AIState {
 		return new ConCorreaAI(estado);
 	}

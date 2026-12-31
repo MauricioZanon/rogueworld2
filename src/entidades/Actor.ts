@@ -147,7 +147,7 @@ export default class Actor implements Entidad {
 	public montando?: Entidad;
 	/** El `idInstancia` de su dueño, si es una montura con dueño (MONM-1). */
 	public dueño?: number;
-	/** A quién sigue, con qué orden y con cuánta lealtad (ver `seguidores.ts`, SEG-2 de `specs/66-seguidores.md`). */
+	/** A quién sigue, con qué orden y con cuánta lealtad (ver `seguidores.ts`, SEG-2 de `specs/archivo/66-seguidores.md`). */
 	public seguidor?: Seguidor;
 	/** Atado: no hace nada hasta que lo liberan (SEC-4 y SEC-5 de la misma spec). */
 	public atado?: true;

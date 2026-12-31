@@ -18,7 +18,7 @@ import { jefeDe } from '../registroDeSeguidores';
 export function avisar(actor: Entidad, enemigo: Entidad): void {
 	const radio = actor.aiComp?.radioDeAviso;
 	if (!radio || !actor.posicion || !enemigo.posicion) return;
-	// Un seguidor no despierta a su jefe (SEO-9 de `specs/66-seguidores.md`): nadie monta guardia.
+	// Un seguidor no despierta a su jefe (SEO-9 de `specs/archivo/66-seguidores.md`): nadie monta guardia.
 	const jefe = jefeDe(actor);
 	if (jefe && (duerme(jefe) || jefe.actividad?.id === 'descansar')) return;
 	const avisados: Entidad[] = [];

@@ -13,7 +13,7 @@ import Avanzar from './Avanzar';
 const ultimoCambio = new WeakMap<Entidad, { con: Entidad, turno: number }>();
 
 /**
- * Si el actor puede cambiar de lugar con el compañero de ese tile (SEM-1 de `specs/66-seguidores.md`): su jefe, siempre que cada uno pueda pisar
+ * Si el actor puede cambiar de lugar con el compañero de ese tile (SEM-1 de `specs/archivo/66-seguidores.md`): su jefe, siempre que cada uno pueda pisar
  * el tile del otro; otro seguidor, además, si el compañero no pelea con alguien al lado y no cambiaron ya en este turno del jefe. Nadie le
  * cambia el lugar a su jefe.
  */

@@ -8,7 +8,7 @@ import { MensajeConsola } from '../utils/MensajeConsola';
 import { empezarAMandarAtacar } from './apuntar';
 
 /**
- * Las órdenes a los seguidores (SEI-1 de `specs/66-seguidores.md`): la ventana del comando `ordenes`. Dar una no gasta el turno: cierra la ventana y el
+ * Las órdenes a los seguidores (SEI-1 de `specs/archivo/66-seguidores.md`): la ventana del comando `ordenes`. Dar una no gasta el turno: cierra la ventana y el
  * seguidor la cumple en los suyos.
  */
 

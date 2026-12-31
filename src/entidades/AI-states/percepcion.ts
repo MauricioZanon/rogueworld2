@@ -23,7 +23,7 @@ function alcancePosible(entidad: Entidad): number {
  * A igual distancia, el que actúa antes. Al jugador, solo si lo descubrió (`loDescubrio`, SIGN-4 de `specs/archivo/39-sigilo.md`).
  */
 export function enemigoALaVista(entidad: Entidad): Entidad | null {
-	// Quien sigue a alguien, al que le toca según su orden (SEO-2 a SEO-5 de `specs/66-seguidores.md`).
+	// Quien sigue a alguien, al que le toca según su orden (SEO-2 a SEO-5 de `specs/archivo/66-seguidores.md`).
 	if (entidad.seguidor) return enemigosALaVista(entidad)[0] ?? null;
 	let masCercano: Entidad | null = null;
 	let distanciaMinima = Infinity;
