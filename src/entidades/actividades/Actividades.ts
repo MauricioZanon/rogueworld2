@@ -10,6 +10,7 @@ import { Observacion, buscarInterrupcion, enemigosVisibles, observar, rezagadoNu
 import { BEBER, COMER } from './consumir';
 import { CRAFTEAR } from './craftear';
 import { DESARMAR } from './desarmar';
+import { LIBERAR } from './liberar';
 import { DESCANSAR } from './descansar';
 import { DORMIR } from './dormir';
 import { ESPERAR, ObjetivoDeEspera } from './esperar';
@@ -28,7 +29,7 @@ import { VIAJAR } from './viajar';
  * camino del clic (`vigilancia.ts`) y, detenidas, quedan pausadas con su progreso hasta que se retoman.
  */
 
-export type IdActividad = 'descansar' | 'comer' | 'beber' | 'dormir' | 'recolectar' | 'forzar' | 'romper' | 'craftear' | 'leer' | 'desarmar' | 'leccion'
+export type IdActividad = 'descansar' | 'comer' | 'beber' | 'dormir' | 'recolectar' | 'forzar' | 'romper' | 'craftear' | 'leer' | 'desarmar' | 'liberar' | 'leccion'
 	| 'viajar' | 'meditar' | 'esperar' | 'reparar';
 
 /**
@@ -160,6 +161,7 @@ const DEFINICIONES: Readonly<Record<IdActividad, DefinicionDeActividad>> = {
 	craftear: CRAFTEAR,
 	leer: LEER,
 	desarmar: DESARMAR,
+	liberar: LIBERAR,
 	leccion: LECCION,
 	viajar: VIAJAR,
 	meditar: MEDITAR,

@@ -121,6 +121,8 @@ function relacionDeLaRaza(actor: Entidad, faccion?: string): number | undefined 
  */
 export function sonEnemigos(a: Entidad, b: Entidad): boolean {
 	if (a === b || sonDelMismoGrupo(a, b)) return false;
+	// Un cautivo atado no es enemigo de nadie (SEC-5 de `specs/66-seguidores.md`).
+	if (a.atado || b.atado) return false;
 	if (Facciones.entre(a, b) === 'hostil' || loProvoco(a, b) || loProvoco(b, a)) return true;
 	// Lo que provocó su jefe también es cosa de quien lo sigue.
 	const deA = representante(a);

@@ -39,7 +39,7 @@ export function avisar(actor: Entidad, enemigo: Entidad): void {
 }
 
 function puedeSerAvisado(actor: Entidad, otro: Entidad, radio: number): boolean {
-	if (otro === actor || !otro.aiComp || !otro.posicion || otro.flags.has('JUGADOR')) return false;
+	if (otro === actor || otro.atado || !otro.aiComp || !otro.posicion || otro.flags.has('JUGADOR')) return false;
 	// Un emboscador oculto no deja su lugar (IAE-3 de `specs/archivo/51-ia-tactica.md`).
 	if (otro.aiComp.oculto) return false;
 	if (otro.aiComp.estadoActual !== 'idle' && otro.aiComp.estadoActual !== 'searching') return false;

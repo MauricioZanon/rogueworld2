@@ -25,6 +25,7 @@ import { Atributo, Modificador, Stats } from './stats/stats';
 import { Tipo } from './Tipos';
 import { RegistroDeEncargos } from './encargos/RegistroDeEncargos';
 import type { EncargoActivo, EncargosTomados } from './encargos/tipos';
+import type { Recluta } from '../mapa/locaciones/compañia';
 import type { Seguidor } from './seguidores';
 import type { VueltaALaAldea } from './volverALaAldea';
 import type { NotaDelMapa } from './mapaDelMundo/notas';
@@ -141,6 +142,8 @@ export type ActorSerializado = {
 	vuelve?: VueltaALaAldea,
 	/** El día en que el jugador trató con él por última vez (sin el campo, nunca: SEG-8). */
 	ultimoTrato?: number,
+	/** Un vecino: quién se ofrece en su aldea (SEC-2 de `specs/66-seguidores.md`). */
+	recluta?: Recluta,
 	/** Dónde está el carro que arrastra (sin el campo, ninguno: CAR-5). La feature y lo de adentro se guardan con el chunk. */
 	arrastrando?: PosicionLocal,
 	/** La clave del chunk que lo pobló, si es un animal de la fauna (sin el campo, no se cría: RNF-1 de `specs/archivo/53-renovacion-del-mundo.md`). */
@@ -343,6 +346,9 @@ export function serializar(actor: Actor): ActorSerializado {
 	}
 	if (actor.vuelve) {
 		datos.vuelve = copiar(actor.vuelve);
+	}
+	if (actor.recluta) {
+		datos.recluta = copiar(actor.recluta);
 	}
 	if (actor.ultimoTrato !== undefined) {
 		datos.ultimoTrato = actor.ultimoTrato;
@@ -555,6 +561,9 @@ export function deserializar(datos: ActorSerializado): Actor {
 	}
 	if (datos.vuelve) {
 		actor.vuelve = copiar(datos.vuelve);
+	}
+	if (datos.recluta) {
+		actor.recluta = copiar(datos.recluta);
 	}
 	if (datos.ultimoTrato !== undefined) {
 		actor.ultimoTrato = datos.ultimoTrato;

@@ -17,6 +17,7 @@ import type { Actividad } from './actividades/Actividades';
 import type { RegionPos } from '../mapa/locaciones/regiones';
 import type { EncargoActivo, EncargosTomados } from './encargos/tipos';
 import type { NotaDelMapa } from './mapaDelMundo/notas';
+import type { Recluta } from '../mapa/locaciones/compañia';
 import type { Seguidor } from './seguidores';
 import type { VueltaALaAldea } from './volverALaAldea';
 import type { Enciclopedia, RasgoDescubierto } from './enciclopedia/conocimiento';
@@ -103,6 +104,8 @@ export default class Entidad {
 	public vuelve?: VueltaALaAldea;
 	/** Un actor: el día en que el jugador trató con él por última vez (SEG-8 de la misma spec). Estado de la instancia. */
 	public ultimoTrato?: number;
+	/** Un vecino: quién se ofrece para acompañar al jugador en su aldea (SEC-2 de `specs/66-seguidores.md`). Estado: se guarda. */
+	public recluta?: Recluta;
 	/** Un actor: abre los sellos de su torre (LPC-3 de `specs/archivo/62-locaciones-por-nivel.md`; ver `sellos.ts`). Dato de la definición. */
 	public abreSellos?: DatosAbreSellos;
 	/** Un actor: lo que cuida (LPC-3 de la misma spec; ver `GuardianAI`). Dato de la definición. */

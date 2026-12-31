@@ -35,7 +35,7 @@ import Rearmar from './Rearmar';
 import Recargar from './Recargar';
 import Recoger from './Recoger';
 import Reparar from './Reparar';
-import { despedir, unirse } from './Seguidores';
+import { alimentar, contratar, darle, despedir, liberar, mandarACasa, pedirle, unirse } from './Seguidores';
 import Sembrar from './Sembrar';
 import Soltar from './Soltar';
 import Trabar from './Trabar';
@@ -68,6 +68,12 @@ export default {
 	comprarMontura: (actor: Entidad, mercader: Entidad, id: string): boolean => comprarMontura(actor, mercader, id),
 	cerrarConLlave: (actor: Entidad, tile: Tile): boolean => cerrarConLlave(actor, tile),
 	descender: Descender,
+	alimentar: (actor: Entidad, otro: Entidad): boolean => alimentar(actor, otro),
+	contratar: (actor: Entidad, otro: Entidad): boolean => contratar(actor, otro),
+	darle: (jefe: Entidad, actor: Entidad, item: Item, cantidad?: number): boolean => darle(jefe, actor, item, cantidad),
+	liberar: (actor: Entidad, otro: Entidad): boolean => liberar(actor, otro),
+	mandarACasa: (actor: Entidad, otro: Entidad): boolean => mandarACasa(actor, otro),
+	pedirle: (jefe: Entidad, actor: Entidad, item: Item, cantidad?: number): boolean => pedirle(jefe, actor, item, cantidad),
 	despedir: (jefe: Entidad, actor: Entidad): boolean => despedir(jefe, actor),
 	desmontar: (actor: Entidad): boolean => desmontar(actor),
 	destrabar: (actor: Entidad, tile: Tile): boolean => Destrabar(actor, tile),

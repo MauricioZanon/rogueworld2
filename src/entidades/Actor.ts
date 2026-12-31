@@ -21,6 +21,7 @@ import Entidad from './Entidad';
 import { RegistroDeRazas } from './razas/RegistroDeRazas';
 import { Atributo, Modificador, Stats, esAtributo } from './stats/stats';
 import { Tipo } from './Tipos';
+import type { Recluta } from '../mapa/locaciones/compañia';
 import type { Seguidor } from './seguidores';
 import { flagsConTraits, ordenarTraits, traitsDe } from './traits/traits';
 import { RegistroDeTrasfondos } from './trasfondos/RegistroDeTrasfondos';
@@ -154,6 +155,8 @@ export default class Actor implements Entidad {
 	public vuelve?: VueltaALaAldea;
 	/** El día en que el jugador trató con él por última vez (SEG-8 de la misma spec). */
 	public ultimoTrato?: number;
+	/** Un vecino: quién se ofrece en su aldea (SEC-2 de la misma spec). */
+	public recluta?: Recluta;
 	/** Dónde está el carro que arrastra (CAR-1). */
 	public arrastrando?: PosicionLocal;
 	/** Un animal de la fauna: la clave del chunk que lo pobló, su zona de cría (RNF-1 de `specs/archivo/53-renovacion-del-mundo.md`). */

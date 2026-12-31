@@ -3,7 +3,7 @@ import EntidadFactory from '../../entidades/EntidadFactory';
 import { IdEntidad } from '../../types/types';
 import Tile from '../Tile';
 import { construirLasDelInicio, poblarMundo } from '../locaciones/locaciones';
-import { llegarALasAldeas } from '../locaciones/llegadas';
+import { pasarLaHoraEnLasAldeas } from '../locaciones/llegadas';
 import Mapa from '../Mapa';
 import { PosicionLocal } from '../Posicion';
 import { calcularFOV } from '../../utils/FOV/FOV';
@@ -44,7 +44,7 @@ export function crearMundoInicial(jugador?: Entidad): void {
 		// medida que entran en la zona activa (FAUM-3).
 		EventManager.usarPoblador(poblarMundo);
 		EventManager.usarAlCambiarDeZona(resumirMemoria);
-		EventManager.usarAlPasarLaHora(llegarALasAldeas);
+		EventManager.usarAlPasarLaHora(pasarLaHoraEnLasAldeas);
 		// Los actores lejanos del jugador (los del nivel 1) se duermen hasta que se acerque; los chunks cercanos se pueblan.
 		EventManager.actualizarCercania();
 		// Después de poblar: los chunks que genera cambian la luz, y el FOV se volvería a calcular en el primer turno.

@@ -453,6 +453,11 @@ export namespace EventManager {
 		actualizarSospecha(entidad);
 		const { estadoActual, estados } = entidad.aiComp;
 		entidad.aiComp.multiplicadorDeCosto = 1;
+		// Atado, no hace nada (SEC-5 de `specs/66-seguidores.md`).
+		if (entidad.atado) {
+			reprogramar(entidad);
+			return;
+		}
 		if (pierdeElTurnoPorElDolor(entidad)) return;
 		for (let intento = 0; intento < MAX_INTENTOS; intento++) {
 			if (estados[estadoActual].actuar(entidad)) break;

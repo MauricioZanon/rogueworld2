@@ -10,7 +10,7 @@ import { sonEnemigos } from './Facciones';
 
 /** Si el actor habla con el otro (tiene `saludos`) y no son enemigos: entonces tiene la acción `hablar`. */
 export function hablaCon(actor: Entidad, otro: Entidad): boolean {
-	return Boolean(otro.saludos?.length) && otro !== actor && !sonEnemigos(actor, otro);
+	return Boolean(otro.saludos?.length) && !otro.atado && otro !== actor && !sonEnemigos(actor, otro);
 }
 
 /** Por qué no puede hablar con el otro ahora (lejos, dormido, hostil), o `undefined`. */

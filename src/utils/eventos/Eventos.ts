@@ -238,6 +238,8 @@ export type EventosDeJuego = {
 	seguidorSeQueda: { actor: Entidad; jefe: Entidad };
 	/** Llegó a la aldea el que volvía (SEG-11): con `premio`, un cautivo que liberó el jugador. */
 	llegoALaAldea: { actor: Entidad; destino: PosicionLocal; premio?: true };
+	/** Se pasaron un item entre el jefe y un seguidor (SEL-5): la pila donde quedó y cuántos. */
+	pasarle: { de: Entidad; a: Entidad; item: Item; cantidad: number };
 	/** Liberó a un cautivo (SEC-5). */
 	liberado: { actor: Entidad; cautivo: Entidad };
 	/** El hechicero le abrió al actor los sellos de su torre (LPC-3 de la misma spec). */
