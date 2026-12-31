@@ -62,6 +62,18 @@ Depende de todos los puntos 48 a 64. Va al final porque mide el juego entero.
   - Lo del escalón siguiente es raro: menos de una cada cinco locaciones.
 - **Nada nuevo en el guardado**.
 
+### Cómo quedó (diciembre 2026)
+
+Lo que cambió respecto de lo escrito arriba, al medirlo:
+
+- **El invierno**: no hizo falta tocar la temperatura ni lo que crece el frío. Lo que obliga a prepararse es la comida: en invierno queda una parte de los grupos de presas (`PRESAS_EN_INVIERNO`). Para que guardar entrara en un otoño se agregaron recetas de a tandas (`batch_of_smoked_meat` y las demás).
+- **Las partidas del invierno** empiezan con un soldado que ya vivió la primavera y el verano (`VETERANO_DEL_VERANO`): con el del primer día, la curva medía los combates.
+- **El `previsor`** guarda carne ahumada y también cebollas, que aguantan todo el otoño.
+- **El bot** no pone lazos (atrapan un conejo cada varios días: rinden menos que cazar) y conoce el pozo de la aldea del inicio; el que bebe del lago es una opción.
+- **Los lobos** de los biomas templados aparecen desde el nivel 2, y en manada desde el 3: en la primera semana mataban más que el hambre.
+- **Con hambre o sed** es haber llegado al primer umbral (`hungry`, `thirsty`).
+- **Las semillas en el CI**: 20 en la primera semana, 10 en el agua y en el invierno al día y 3 en el del previsor, que tarda varios minutos cada una. `SEMILLAS=20` las mide todas.
+
 ### Por qué este orden
 
 1. **El simulador**: lo que mide lo demás.

@@ -59,7 +59,7 @@ export const HAMBRE_POR_DIA = 1200;
 /** Los días de comida que quiere guardar el previsor (la decisión de la spec). */
 export const DIAS_DE_RESERVA = 30;
 /** Juntada la comida que quería, vuelve a juntar cuando le queda menos de esta parte. */
-const RESERVAS_QUE_ALCANZAN = 0.8;
+const RESERVAS_QUE_ALCANZAN = 0.9;
 const MAXIMO_DE_DESPENSAS = 3;
 /** Con cuánta hambre, sed y frío (en minutos) se ocupa de eso. */
 const HAMBRE_PARA_COMER = 240;
@@ -77,6 +77,9 @@ const CALOR_AL_LADO_DEL_FUEGO = 26;
 const ROPA = ['cabeza', 'pies', 'piernas'] as const;
 /** Las ramitas de milenrama que lleva por las dudas: una herida se infecta y en invierno no hay. */
 const MILENRAMAS_DE_REPUESTO = 3;
+/** Lo que junta el previsor para el invierno, cuando no crecen ni la milenrama ni el pasto. */
+const MILENRAMAS_PARA_EL_INVIERNO = 6;
+const VENDAS_PARA_EL_INVIERNO = 8;
 /** El fuego más lejos que esto no le sirve: prende otro. */
 const DISTANCIA_AL_FUEGO = 60;
 /** La cama, donde el calor del fuego llega apenas: más cerca, con el sol del otoño, se acalora. */
@@ -87,7 +90,7 @@ const PASOS_ENTRE_MIRADAS = 6;
 /** Cuántos pasos camina por día buscando comida, como mucho: el resto del día trabaja en la base o descansa. */
 const PASOS_POR_DIA = 600;
 /** Lo mismo cuando junta para el invierno: el previsor aprovecha el día. */
-const PASOS_POR_DIA_AL_GUARDAR = 1800;
+const PASOS_POR_DIA_AL_GUARDAR = 2500;
 /** Lo que lleva una tanda del ahumadero (`batch_of_smoked_meat`), y con cuánta carne cruda ya la prende. */
 const CARNES_POR_TANDA = 8;
 /** Lo que le tiene que faltar a la carne cruda para pudrirse, a temperatura normal, para que espere a la próxima tanda. */
@@ -742,7 +745,8 @@ export default class SupervivienteAI {
 		if (this.tirarLoQueNoSirve(jugador)) return true;
 		return this.hacerHerramientas(jugador)
 			?? this.fundarLaBase(jugador)
-			?? (cuantos(jugador, 'sprig_of_yarrow') < MILENRAMAS_DE_REPUESTO ? this.irPor(jugador, ['milenrama'], 40) : null)
+			?? (this.guardaParaElInvierno() && cuantos(jugador, 'bandage') < VENDAS_PARA_EL_INVIERNO ? this.hacer(jugador, 'bandage') ?? this.cortarPasto(jugador) : null)
+			?? (cuantos(jugador, 'sprig_of_yarrow') < (this.guardaParaElInvierno() ? MILENRAMAS_PARA_EL_INVIERNO : MILENRAMAS_DE_REPUESTO) ? this.irPor(jugador, ['milenrama'], 40) : null)
 			?? (this.guardaParaElInvierno() ? this.mejorarLaBase(jugador) : null)
 			?? this.buscarComida(jugador)
 			?? this.mejorarLaBase(jugador)
