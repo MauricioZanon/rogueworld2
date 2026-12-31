@@ -74,6 +74,7 @@ Lo que cambió respecto de lo escrito arriba, al medirlo:
 - **Con hambre o sed** es haber llegado al primer umbral (`hungry`, `thirsty`).
 - **Las semillas en el CI**: 10 en la primera semana, 5 en el agua y en el invierno al día y 3 en el del previsor. Un mes simulado tarda de 3 a 6 minutos, no los 2 de BSV-3, y con 20 de cada una el CI pasaría de dos horas. Con `SEMILLAS=20` se miden las 20.
 - **La septicemia** deja descansar, esperar y dormir (cada pulso interrumpe): sin esperar al lado del fuego, la milenrama congelada que la cura no se podía descongelar.
+- **La milenrama** dura 30 días y no 5: en invierno no crece, y una herida infectada no tenía cura.
 - **El oso de las cavernas** perdió un punto de fuerza: la curva de dos a la vez del nivel 6 estaba en el 33 % (pide de 40 a 70) y pasaba por la tolerancia. Con él da 50 %.
 
 ### Por qué este orden

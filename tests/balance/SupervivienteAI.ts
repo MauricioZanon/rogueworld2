@@ -123,6 +123,8 @@ const HAMBRE_SIN_BASE = 720;
 const BUSQUEDAS_DE_MILENRAMA = 3;
 /** Cuántos pasos por día se aparta, como mucho, de enemigos que no lo vieron. */
 const SUSTOS_POR_DIA = 200;
+/** Cuántos turnos sin que ninguno de los dos se mueva hacen que deje a un enemigo que no lo alcanza (un río en el medio), y por cuánto. */
+const TURNOS_FRENTE_A_FRENTE = 15;
 const DIAS_PARA_VOLVER = 3;
 const TURNOS_DE_CAZA = 60;
 const LARGO_DE_UN_TRAMO = 50;
@@ -177,6 +179,8 @@ export default class SupervivienteAI {
 	/** Si está juntando comida: hasta tener la que quiere. */
 	private repone = true;
 	private sustosDeHoy = 0;
+	/** El enemigo al que mira sin que nadie se mueva, y hasta cuándo no le hace caso. */
+	private frente?: { enemigo: Entidad, suLugar: PosicionLocal, miLugar: PosicionLocal, turnos: number, ignorarHasta: number };
 	private ahumadero?: PosicionLocal;
 	/** Lo que no pudo construir al lado de la cama: no hay dónde. */
 	private readonly sinLugar = new Set<string>();
@@ -288,11 +292,27 @@ export default class SupervivienteAI {
 
 	// ---- Peligro y heridas ----
 
+	/** Si el enemigo más cercano y él llevan un rato quietos y separados: no hay camino, y esperarlo sería para siempre. */
+	private noLoAlcanza(jugador: Entidad, enemigo: Entidad): boolean {
+		const ahora = Tiempo.obtenerTranscurrido();
+		if (distanciaEntre(enemigo.posicion, jugador.posicion) <= 1) return false;
+		const { frente } = this;
+		if (frente?.enemigo === enemigo && ahora < frente.ignorarHasta) return true;
+		if (frente?.enemigo !== enemigo || !sonIguales(frente.suLugar, enemigo.posicion) || !sonIguales(frente.miLugar, jugador.posicion)) {
+			this.frente = { enemigo, suLugar: { ...enemigo.posicion }, miLugar: { ...jugador.posicion }, turnos: 0, ignorarHasta: 0 };
+			return false;
+		}
+		if (++frente.turnos < TURNOS_FRENTE_A_FRENTE) return false;
+		frente.ignorarHasta = ahora + MS_POR_HORA;
+		return true;
+	}
+
 	private pelear(jugador: Entidad, enemigos: readonly Entidad[]): Decision {
 		const iba = this.tarea?.destino;
 		this.tarea = undefined;
 		this.presa = undefined;
 		if (jugador.sigiloso) cambiarSigilo(jugador, false);
+		if (this.noLoAlcanza(jugador, enemigos[0])) return null;
 		// Si todavía no lo descubrieron, se va por donde vino; si no puede, sigue con lo suyo.
 		if (!enemigos.some((enemigo) => loDescubrio(enemigo, jugador))) {
 			const { x, y } = obtenerGlobal(enemigos[0].posicion);

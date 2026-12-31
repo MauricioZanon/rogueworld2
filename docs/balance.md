@@ -59,6 +59,7 @@ La mide el **simulador de días** (`simularDias`, ver Herramientas de balance): 
 
 - **Las partidas del invierno** empiezan con `VETERANO_DEL_VERANO`: el soldado con lo que tendría después de la primavera y el verano. Con el del primer día, medían las peleas y no el invierno.
 - **De qué se guarda**: la carne ahumada (30 días, y cuatro veces más en una despensa con el fresco del otoño) y las cebollas silvestres (21 días). Asada, la carne dura 3 días.
+- **Los remedios también se guardan**: las vendas y la milenrama salen de plantas que en invierno no dan. Sin ellas, lo que mata al que se preparó es una herida infectada.
 - **Lo que hace duro el invierno** no es la temperatura (con ropa de cuero, un techo y una fogata se pasa) sino la comida: las plantas no dan, y de los grupos de presas queda una parte (`PRESAS_EN_INVIERNO`, en `Fauna.ts`).
 
 ## Las heridas
@@ -108,6 +109,7 @@ Las de la supervivencia (spec 65):
 | los lobos de la pradera | en manada desde el principio | ninguno en el nivel 1, uno en el 2, manada desde el 3 | la primera semana se moría por los lobos, no por la escasez |
 | ahumar y secar | de a una pieza | además, de a tandas de 8 | guardar para 30 días pedía más horas de las que tiene el otoño |
 | `septic` | 1 de vida cada 2 min | cada 10 min, y deja descansar | no daba tiempo a buscar la cura, ni dejaba esperar a que se descongelara |
+| `perecedero` de `sprig_of_yarrow` | 5 días | 30 (seca) | en invierno no crece y no había con qué curar una infección: se junta en el otoño, como la comida |
 | `STR` de `cave_bear` | 18 | 17 | dos a la vez en el nivel 6 daba 33 % de victorias (pide de 40 a 70): estaba al borde desde el 64 |
 | `MONEDAS_POR_NIVEL` de los encargos | 20 | 23 | los tres de la semana no llegaban a la comida y la posada |
 

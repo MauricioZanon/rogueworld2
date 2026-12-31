@@ -874,7 +874,7 @@
 		"peso": 0.02,
 		"apilable": true,
 		"valor": 2,
-		"perecedero": 432000,
+		"perecedero": 2592000,
 		"usoComp": {
 			"verbo": "comer",
 			"quitaEfectos": [
