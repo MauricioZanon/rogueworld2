@@ -55,7 +55,7 @@ Depende de las facciones y la reputación (32), del pueblo y la posada (62), de 
 
 ## 1. Datos, vínculo y de qué lado está
 
-Archivos: `src/datos/esquemas/componentes.ts`, `src/datos/esquemas/definiciones.ts`, `src/datos/actores.json`, `src/datos/skills.json`, `src/entidades/stats/tipos.ts`, `src/entidades/stats/derivados.ts`, `src/entidades/creacion/puntos.ts`, `src/vistas/gamescreen/utils/describirPersonaje.ts`, `src/entidades/seguidores.ts` (nuevo), `src/entidades/registroDeSeguidores.ts` (nuevo), `src/entidades/Facciones.ts`, `src/entidades/acciones/Seguidores.ts` (nuevo), `src/entidades/acciones/Acciones.ts`, `src/entidades/acciones/motivoParaNoAtacar.ts`, `src/entidades/serializacion.ts`.
+Archivos: `src/datos/esquemas/componentes.ts`, `src/datos/esquemas/definiciones.ts`, `src/datos/actores.json`, `src/datos/skills.json`, `src/datos/traits.json`, `src/datos/items.json`, `src/entidades/stats/tipos.ts`, `src/entidades/stats/derivados.ts`, `src/entidades/creacion/puntos.ts`, `src/vistas/gamescreen/utils/describirPersonaje.ts`, `src/entidades/seguidores.ts` (nuevo), `src/entidades/registroDeSeguidores.ts` (nuevo), `src/entidades/Facciones.ts`, `src/entidades/acciones/Seguidores.ts` (nuevo), `src/entidades/acciones/Acciones.ts`, `src/entidades/acciones/motivoParaNoAtacar.ts`, `src/entidades/serializacion.ts`.
 
 ### Requisitos
 
@@ -75,9 +75,11 @@ Archivos: `src/datos/esquemas/componentes.ts`, `src/datos/esquemas/definiciones.
 | 13 a 15 | 2 |
 | 16 o más | 3 |
 
+  En la creación se llega a 14 como mucho: para los tres hace falta algo más. Lo dan el trait `charismatic` (+2, con su contrario, `gruff`, −2) y un item, `silver_brooch` (+1), en el botín del nivel 4 en adelante.
+
 - **SEG-9**: **La skill y los animales**. `animal_handling` (`aplica: 'siempre'`) suma 0,25 por nivel al stat derivado `cupoDeAnimales`, que empieza en 1 y se redondea hacia abajo: 1 animal hasta el nivel 3, 2 desde el 4 y 3 desde el 8. Se practica cuidándolos: `PRACTICA_POR_ANIMAL` (20) por día por cada animal que siguió y comió, y `PRACTICA_POR_GANARSE_UN_ANIMAL` (40) al unir uno. El trasfondo `hunter` no cambia.
-- **SEG-11**: **Volver a la aldea** (el despedido, el que se va y el cautivo liberado): camina hacia ella mientras está activo. Los actores lejanos se duermen y no se mueven, así que al dormirse se anota cuándo llega (la distancia, a su paso) y pasada esa fecha se lo da por llegado: aparece ahí, sin simular el viaje. Se guarda.
 - **SEG-10**: Si un cupo baja con el grupo completo (se quitó un item, terminó un efecto), nadie se va: no se puede sumar a otro hasta volver a tener lugar.
+- **SEG-11**: **Volver a la aldea** (el despedido, el que se va y el cautivo liberado): camina hacia ella mientras está activo. Los actores lejanos se duermen y no se mueven, así que al dormirse se anota cuándo llega (la distancia, a su paso) y pasada esa fecha se lo da por llegado: aparece ahí, sin simular el viaje. Se guarda.
 
 ### Criterios de aceptación
 
@@ -225,8 +227,8 @@ Archivos: `tests/balance/arena.ts`, `tests/balance/perfiles.json`, `tests/balanc
   - Contra dos típicos del nivel, el acompañante sube las victorias del temerario entre 15 y 30 puntos (el prudente ya gana 80 % o más: no hay lugar para medirlo).
   - Contra uno típico de dos niveles más, no pasan de 50 %.
   - En un duelo del nivel, el seguidor muere menos de 1 de cada 20 veces, y en un escenario completo de locación, entre 1 de cada 10 y 1 de cada 4.
-- **SEB-4**: Con el cupo completo (tres personas, `CHA` 16), contra tres típicos del nivel, el prudente no pasa de 90 % de victorias, y contra uno de dos niveles más, de 60 %.
 - **SEB-3**: El costo: la semana de un mercenario (sueldo y comida) es entre un quinto y un tercio de lo que dan los tres encargos de esa semana en su nivel (`tests/balance/economia.test.ts`). Al escudero se le pide desde el nivel 2: en el 1, solo el pan se lleva la mitad de esos encargos.
+- **SEB-4**: Con el cupo completo (tres personas, `CHA` 16), contra tres típicos del nivel, el prudente no pasa de 90 % de victorias, y contra uno de dos niveles más, de 60 %.
 
 ### Criterios de aceptación
 
