@@ -28,7 +28,7 @@ Depende de las facciones y la reputación (32), del pueblo y la posada (62), de 
 
 - **Un seguidor es un actor común con un vínculo**: `actor.seguidor` (`{ de, orden, lealtad, ... }`), donde `de` es el `idInstancia` de su jefe. No hay una clase nueva. Tiene stats, inventario, equipo, partes del cuerpo y stamina como cualquiera.
   - El `dueño` de las monturas (43) no cambia: una montura no recibe órdenes ni pelea.
-- **Cupo**: cuántos se pueden llevar depende del personaje, y se cuenta aparte (SEG-8 y SEG-9). Las **personas**, del carisma (`CHA`, un atributo nuevo). Los **animales**, de una skill nueva, `animal_handling`. Un personaje común lleva una persona y un animal; uno dedicado, hasta tres de cada uno. Las monturas no cuentan. El grupo grande se paga con puntos de creación, meses de práctica, sueldos y comida.
+- **Cupo**: cuántos se pueden llevar depende del personaje, y se cuenta aparte (SEG-8 y SEG-9). Las **personas**, de una skill social nueva, `speechcraft`. Los **animales**, de otra, `animal_handling`. Un personaje común lleva una persona y un animal; uno dedicado, hasta tres de cada uno. Las monturas no cuentan. El grupo grande se paga con meses de práctica, sueldos y comida.
 - **Está del lado de su jefe**: para las relaciones, un seguidor cuenta como su jefe (`Facciones.entre` y `sonEnemigos` usan a quien representa). Quien es enemigo del jugador lo es de su seguidor, y al revés. Su facción de origen no importa mientras siga.
 - **Órdenes**, cuatro: `seguir` (por defecto), `esperar`, `proteger` y `atacar`. Dar una no consume el turno del jugador: es gritar dos palabras. Sin micromanejo: el seguidor elige sus golpes, se cura con lo que lleva y huye si no da más, con la IA que ya existe.
 - **Nadie monta guardia**: dormir o descansar con seguidores tiene el mismo riesgo que hacerlo solo. El refugio (56) sigue valiendo lo que vale.
@@ -55,7 +55,7 @@ Depende de las facciones y la reputación (32), del pueblo y la posada (62), de 
 
 ## 1. Datos, vínculo y de qué lado está
 
-Archivos: `src/datos/esquemas/componentes.ts`, `src/datos/esquemas/definiciones.ts`, `src/datos/actores.json`, `src/datos/skills.json`, `src/datos/traits.json`, `src/datos/items.json`, `src/entidades/stats/tipos.ts`, `src/entidades/stats/derivados.ts`, `src/entidades/creacion/puntos.ts`, `src/vistas/gamescreen/utils/describirPersonaje.ts`, `src/entidades/seguidores.ts` (nuevo), `src/entidades/registroDeSeguidores.ts` (nuevo), `src/entidades/Facciones.ts`, `src/entidades/acciones/Seguidores.ts` (nuevo), `src/entidades/acciones/Acciones.ts`, `src/entidades/acciones/motivoParaNoAtacar.ts`, `src/entidades/serializacion.ts`.
+Archivos: `src/datos/esquemas/componentes.ts`, `src/datos/esquemas/definiciones.ts`, `src/datos/actores.json`, `src/datos/skills.json`, `src/entidades/stats/tipos.ts`, `src/entidades/stats/derivados.ts`, `src/vistas/gamescreen/utils/describirPersonaje.ts`, `src/entidades/seguidores.ts` (nuevo), `src/entidades/registroDeSeguidores.ts` (nuevo), `src/entidades/Facciones.ts`, `src/entidades/acciones/Seguidores.ts` (nuevo), `src/entidades/acciones/Acciones.ts`, `src/entidades/acciones/motivoParaNoAtacar.ts`, `src/entidades/serializacion.ts`.
 
 ### Requisitos
 
@@ -66,17 +66,7 @@ Archivos: `src/datos/esquemas/componentes.ts`, `src/datos/esquemas/definiciones.
 - **SEG-5**: `Acciones.unirse(actor, jefe)` y `Acciones.despedir(jefe, actor)`: un turno. Unirse pide lugar en el cupo de su `clase` (`You can't lead any more people.`, `You can't handle any more animals.`), que el otro no siga a nadie y no sea enemigo. Despedido, vuelve a su facción y a la IA de sus datos, sin `hogar` si no lo tenía: vuelve a la aldea más cercana (SEG-11).
 - **SEG-6**: `motivoParaNoAtacar` da `That's your companion.` para un seguidor propio. No hay confirmación que lo permita: para separarse está `Dismiss`. Un golpe sin querer (un arma de área) baja la lealtad (SEL-3) y no lo hace un agresor.
 - **SEG-7**: `Morir` de un seguidor quita el vínculo y emite `seguidorMurio`. La muerte del jefe no termina nada más: la partida ya terminó.
-- **SEG-8**: **El carisma y las personas**. `CHA` (`Charisma`) es un atributo más: está en `ATRIBUTOS`, se reparte en la creación con los mismos puntos y costos, y lo aceptan las razas, los traits y los efectos. Un actor cuyos datos no lo dicen tiene 10. El stat derivado `cupoDePersonas` sale de él:
-
-| `CHA` | Personas |
-|---|---|
-| 7 o menos | 0 |
-| 8 a 12 | 1 |
-| 13 a 15 | 2 |
-| 16 o más | 3 |
-
-  En la creación se llega a 14 como mucho: para los tres hace falta algo más. Lo dan el trait `charismatic` (+2, con su contrario, `gruff`, −2) y un item, `silver_brooch` (+1), en el botín del nivel 4 en adelante.
-
+- **SEG-8**: **La skill y las personas**. `speechcraft` (`aplica: 'siempre'`) suma 0,25 por nivel al stat derivado `cupoDePersonas`, que empieza en 1 y se redondea hacia abajo: 1 persona hasta el nivel 3, 2 desde el 4 y 3 desde el 8. Se practica tratando con la gente: `PRACTICA_POR_TRATO` (5) la primera vez en el día que se comercia con cada persona, `PRACTICA_POR_ENCARGO` (30) al cobrar un encargo, `PRACTICA_POR_CONTRATAR` (40) al sumar a una persona y `PRACTICA_POR_PERSONA` (20) por día por cada una que siguió, cobró (si cobra) y comió. Hablar solo no practica.
 - **SEG-9**: **La skill y los animales**. `animal_handling` (`aplica: 'siempre'`) suma 0,25 por nivel al stat derivado `cupoDeAnimales`, que empieza en 1 y se redondea hacia abajo: 1 animal hasta el nivel 3, 2 desde el 4 y 3 desde el 8. Se practica cuidándolos: `PRACTICA_POR_ANIMAL` (20) por día por cada animal que siguió y comió, y `PRACTICA_POR_GANARSE_UN_ANIMAL` (40) al unir uno. El trasfondo `hunter` no cambia.
 - **SEG-10**: Si un cupo baja con el grupo completo (se quitó un item, terminó un efecto), nadie se va: no se puede sumar a otro hasta volver a tener lugar.
 - **SEG-11**: **Volver a la aldea** (el despedido, el que se va y el cautivo liberado): camina hacia ella mientras está activo. Los actores lejanos se duermen y no se mueven, así que al dormirse se anota cuándo llega (la distancia, a su paso) y pasada esa fecha se lo da por llegado: aparece ahí, sin simular el viaje. Se guarda.
@@ -85,9 +75,9 @@ Archivos: `src/datos/esquemas/componentes.ts`, `src/datos/esquemas/definiciones.
 
 - Un goblin ataca al mercenario del jugador, y el mercenario al goblin; con +40 de reputación con los goblins, ninguno de los dos.
 - Los guardias de una aldea hostil al jugador atacan a su seguidor aunque sea de `villagers`; al despedirlo, dejan de hacerlo.
-- Con `CHA` 10 y un escudero, no se puede contratar un mercenario, pero sí tener un sabueso; con `CHA` 13, entran los dos; con `CHA` 7, ninguno.
+- Con `speechcraft` 3 y un escudero, no se puede contratar un mercenario, pero sí tener un sabueso; con `speechcraft` 4, entran los dos.
+- Comerciar diez veces en un día con el mismo mercader practica `speechcraft` una sola vez.
 - Con `animal_handling` 3 se lleva un animal, y con 4, dos.
-- Una partida guardada antes de que existiera `CHA` se carga con 10.
 - Guardar y cargar conserva el vínculo, la orden y la lealtad.
 
 ---
@@ -228,7 +218,7 @@ Archivos: `tests/balance/arena.ts`, `tests/balance/perfiles.json`, `tests/balanc
   - Contra uno típico de dos niveles más, no pasan de 50 %.
   - En un duelo del nivel, el seguidor muere menos de 1 de cada 20 veces, y en un escenario completo de locación, entre 1 de cada 10 y 1 de cada 4.
 - **SEB-3**: El costo: la semana de un mercenario (sueldo y comida) es entre un quinto y un tercio de lo que dan los tres encargos de esa semana en su nivel (`tests/balance/economia.test.ts`). Al escudero se le pide desde el nivel 2: en el 1, solo el pan se lleva la mitad de esos encargos.
-- **SEB-4**: Con el cupo completo (tres personas, `CHA` 16), contra tres típicos del nivel, el prudente no pasa de 90 % de victorias, y contra uno de dos niveles más, de 60 %.
+- **SEB-4**: Con el cupo completo (tres personas, `speechcraft` 8), contra tres típicos del nivel, el prudente no pasa de 90 % de victorias, y contra uno de dos niveles más, de 60 %.
 
 ### Criterios de aceptación
 
@@ -237,4 +227,4 @@ Archivos: `tests/balance/arena.ts`, `tests/balance/perfiles.json`, `tests/balanc
 
 ### Fuera de alcance
 
-Más de tres personas o tres animales, que el carisma cambie los precios o la reputación, monturas para los seguidores, romances o historias personales (las de las cadenas son del 74), subirles los atributos, que construyan o trabajen en la base, dejarlos de guardia en una casa para que defiendan de ataques (no hay ataques a la base) y que se pueda jugar con otro personaje al morir.
+Más de tres personas o tres animales, que `speechcraft` cambie los precios o la reputación, monturas para los seguidores, romances o historias personales (las de las cadenas son del 74), subirles los atributos, que construyan o trabajen en la base, dejarlos de guardia en una casa para que defiendan de ataques (no hay ataques a la base) y que se pueda jugar con otro personaje al morir.
