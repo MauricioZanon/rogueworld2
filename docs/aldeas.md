@@ -22,6 +22,8 @@ El herrero vende y enseña lo de los escalones I y II, y el mercader, los minera
 
 Spec `specs/archivo/62-locaciones-por-nivel.md` (LPB-4). `mapa/pueblo/PuebloFactory.ts`, el tipo `town`: uno por cada 5 × 5 regiones (ver Locaciones). Es una aldea grande (comparte con ella `mapa/aldea/vecinos.ts`: `construirCasa` y `ponerVecino`) dentro de una muralla de mampostería con dos portones, y la facción es la misma, `villagers`. Quince vecinos: además de los oficios de la aldea, el `librarian`, el `master_blacksmith`, el `alchemist`, el `innkeeper` y los dos `gatekeeper`. Da encargos como una aldea, un nivel más altos (ver Encargos).
 
+**Volver de lejos** (`AI-states/ir.ts`): a más de `TRAMO` (20) tiles, `ir` camina por tramos en línea recta: el camino entero no entra en `MAX_NODOS_PERSECUCION`, y un guardia que persiguió a alguien lejos no volvía.
+
 **Los portones** (`open_gate_*`, `barred_gate_*`: puertas con `tranca` del lado de adentro): el portero está siempre en su puesto (el estado `puesto`, `AI-states/PuestoAI.ts`; el posadero, también). De noche traba el portón y le abre a quien se acerca a `DISTANCIA_PARA_ABRIRLE` (2) tiles, si sabe abrir puertas y no es hostil; cuando se va, lo vuelve a trabar.
 
 **La posada** (`entidades/posada.ts`, `Acciones.alquilarCama`): un actor con `posada` (`{ precio, efecto }`) cobra y da el efecto (`lodged`, 18 h). Las camas `inn_bed` lo piden (`cama.pide`): sin él, `You haven't paid for this bed. Talk to the innkeeper.` En la conversación, `Rent a bed for the night (5 c)`. El evento es `camaAlquilada`.
