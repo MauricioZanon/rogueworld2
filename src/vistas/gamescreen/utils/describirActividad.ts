@@ -1,4 +1,4 @@
-import { Actividades, Progreso } from '../../../entidades/actividades/Actividades';
+import { Actividad, Actividades, Progreso } from '../../../entidades/actividades/Actividades';
 import Entidad from '../../../entidades/Entidad';
 
 const SEGUNDO = 1000;
@@ -41,7 +41,7 @@ export function describirActividad(actor: Entidad): ActividadMostrada | null {
 	if (!actividad) return null;
 	const { verbo, gerundio } = Actividades.nombres(actividad);
 	const progreso = Actividades.progreso(actor);
-	const detalle = detalleDelProgreso(progreso);
+	const detalle = [detalleDelProgreso(progreso), ...cuantasPiezas(actividad)].join(', ');
 	const enCurso = actividad.pausa === undefined;
 	const mostrada: ActividadMostrada = {
 		nombre: enCurso ? gerundio : mayuscula(verbo),
@@ -55,6 +55,11 @@ export function describirActividad(actor: Entidad): ActividadMostrada | null {
 		if (motivo) mostrada.motivoParaRetomar = motivo;
 	}
 	return mostrada;
+}
+
+/** Pescando, cuántas piezas van (PEI-3 de `specs/archivo/67-pesca-y-botes.md`): `2 fish so far`. */
+function cuantasPiezas({ pesca }: Actividad): string[] {
+	return pesca ? [`${ pesca.piezas || 'no' } fish so far`] : [];
 }
 
 function detalleDelProgreso(progreso: Progreso): string {

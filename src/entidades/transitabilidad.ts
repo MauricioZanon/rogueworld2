@@ -1,4 +1,6 @@
 import type { DatosCondicion, DatosPeligro } from '../datos/esquemas/componentes';
+import { tileCargado } from '../mapa/chunksCargados';
+import { sonIguales } from '../mapa/Posicion';
 import type Tile from '../mapa/Tile';
 import { efectosConcedidos } from './efectos/concedidos';
 import { RegistroDeEfectos } from './efectos/RegistroDeEfectos';
@@ -27,10 +29,30 @@ export function cumpleCondicion(actor: Entidad, condicion: DatosCondicion): bool
 /**
  * Si el actor puede pisar el terreno (TRA-4): si está limitado (`soloPor`), el terreno tiene alguno de esos flags; y el
  * terreno no es intransitable o el actor cumple alguna condición de su `paso`. Quien vuela, además, cruza cualquier agua (CRR-5 de
- * `specs/archivo/61-criaturas.md`). No mira si hay otro actor (`Tile.estaLibre`).
+ * `specs/archivo/61-criaturas.md`). Embarcado, va por donde flota su bote. No mira si hay otro actor (`Tile.estaLibre`).
  */
 export function puedePisar(actor: Entidad, terreno: Entidad | null | undefined): boolean {
 	if (!terreno) return false;
+	return boteDe(actor) ? admiteBotes(terreno) : pisaAPie(actor, terreno);
+}
+
+/**
+ * El bote en el que va el actor (BOT-2 de `specs/archivo/67-pesca-y-botes.md`), o `undefined`: está donde dice `navegando`, que es donde está él.
+ */
+export function boteDe(actor: Entidad): Entidad | undefined {
+	const { navegando, posicion } = actor;
+	if (!navegando || !posicion || !sonIguales(navegando, posicion)) return undefined;
+	const feature = tileCargado(navegando)?.feature;
+	return feature?.bote ? feature : undefined;
+}
+
+/** Si un bote flota en el terreno (BOT-3 de la misma): agua con superficie, ni hielo ni un pasaje inundado. */
+export function admiteBotes(terreno: Entidad | null | undefined): boolean {
+	return !!terreno?.flags.has('AGUA') && !terreno.sumergido;
+}
+
+/** `puedePisar` sin contar el bote: si el actor puede estar ahí por su cuenta. */
+export function pisaAPie(actor: Entidad, terreno: Entidad): boolean {
 	const soloPor = actor.movimientoComp?.soloPor;
 	if (soloPor && !soloPor.some((flag) => terreno.flags.has(flag))) return false;
 	if (!terreno.flags.has('INTRANSITABLE')) return true;
@@ -39,8 +61,13 @@ export function puedePisar(actor: Entidad, terreno: Entidad | null | undefined):
 	return !!terreno.paso?.con?.some((condicion) => cumpleCondicion(actor, condicion));
 }
 
-/** Lo que le cuesta al actor entrar al terreno, en pasos: su `costoMovimiento`, o 1 si vuela (CRR-5 de `specs/archivo/61-criaturas.md`). */
+/**
+ * Lo que le cuesta al actor entrar al terreno, en pasos: su `costoMovimiento`, 1 si vuela (CRR-5 de `specs/archivo/61-criaturas.md`) o el `costo` del
+ * bote en que va (BOT-3 de `specs/archivo/67-pesca-y-botes.md`).
+ */
 export function costoDePisar(actor: Entidad | undefined, terreno: Entidad | null | undefined): number {
+	const bote = actor && boteDe(actor);
+	if (bote) return bote.bote.costo;
 	return actor && vuela(actor) ? 1 : terreno?.costoMovimiento ?? 1;
 }
 
@@ -57,9 +84,12 @@ export function peligrosPara(actor: Entidad, tile: Tile): DatosPeligro[] {
 	return peligrosDelTerreno(actor, tile.terrenoEfectivo);
 }
 
-/** Los peligros del terreno para el actor (`peligrosPara`), sin el tile: para las consultas sin cargar el chunk. Al que vuela no lo tocan. */
+/**
+ * Los peligros del terreno para el actor (`peligrosPara`), sin el tile: para las consultas sin cargar el chunk. Al que vuela no lo tocan, ni los del
+ * agua al que va en un bote.
+ */
 export function peligrosDelTerreno(actor: Entidad, terreno: Entidad | null | undefined): DatosPeligro[] {
-	if (vuela(actor)) return [];
+	if (vuela(actor) || (boteDe(actor) && admiteBotes(terreno))) return [];
 	const peligros = [terreno?.peligro ?? []].flat()
 		.filter(({ salvo }) => !salvo?.some((condicion) => cumpleCondicion(actor, condicion)));
 	return peligros.length > 1 ? [...peligros.filter(esDañino), ...peligros.filter((peligro) => !esDañino(peligro))] : peligros;

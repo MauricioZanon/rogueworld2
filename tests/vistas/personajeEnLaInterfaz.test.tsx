@@ -96,7 +96,7 @@ describe('la ventana del personaje (SKI-1, SKI-2)', () => {
 		['Attributes', 'Combat', 'Other', 'Skills'].forEach((grupo) => {
 			expect(ventanaPersonaje()).toHaveTextContent(grupo);
 		});
-		expect(within(ventanaPersonaje()).getAllByRole('option')).toHaveLength(5 + 7 + 6 + 7 + 2 + 17 + 25);
+		expect(within(ventanaPersonaje()).getAllByRole('option')).toHaveLength(5 + 7 + 6 + 7 + 2 + 18 + 26);
 		expect(jugador.aiComp.proximoTurno).toBe(turno);
 
 		teclear('Escape');

@@ -3,7 +3,8 @@ import { DatosSkill } from '../../datos/esquemas/skills';
 /**
  * Las skills que el código usa por su id: un test verifica que existan en los datos con el `aplica` que se espera.
  * `unarmed` es la skill del ataque sin arma; `dodge`, la que se practica al recibir un ataque; `throwing`, la de
- * arrojar un item (ver `entidades/distancia.ts`); `gathering`, la que se practica al recolectar (ver `entidades/recoleccion.ts`); `stealth`, la que se practica andando
+ * arrojar un item (ver `entidades/distancia.ts`); `gathering`, la que se practica al recolectar (ver `entidades/recoleccion.ts`); `fishing`, la que
+ * se practica con la caña (ver `entidades/pesca.ts`); `stealth`, la que se practica andando
  * sigiloso y con los golpes a traición (ver `entidades/sigilo.ts`); `speechcraft` y
  * `animal_handling`, las que se practican tratando con la gente y cuidando animales (ver `entidades/seguidores.ts`).
  */
@@ -12,6 +13,7 @@ export const IDS_SKILLS = Object.freeze({
 	esquiva: 'dodge',
 	arrojar: 'throwing',
 	recoleccion: 'gathering',
+	pesca: 'fishing',
 	cerrajeria: 'lockpicking',
 	sigilo: 'stealth',
 	trato: 'speechcraft',

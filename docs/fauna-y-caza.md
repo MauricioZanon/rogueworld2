@@ -21,3 +21,5 @@
 **Bajo techo no aparecen** (`specs/archivo/62-locaciones-por-nivel.md`): `ponerAnimal` busca un tile sin techo, así que un grupo cuyo centro cae en un pueblo no aparece adentro de una casa.
 
 **En el subsuelo** (`specs/archivo/63-subsuelo-profundo.md`): `poblar` puebla también los chunks de abajo, con la `fauna` de su bioma y, según sus `encuentros`, un grupo de enemigos. Solo aparecen en el terreno natural, lejos de las escaleras y a 8 tiles o más del jugador. El pez ciego (`blind_fish`) es el pez del lago subterráneo. No hay un depredador más en invierno.
+
+**Peces y hielo** (ver Pesca y botes): los `fish` que se ven son aparte de los que se pescan. Cuando se hiela su agua, salen del mapa, y no aparecen otros hasta que se derrite.

@@ -24,7 +24,10 @@ export function escucharMonturas(): () => void {
 			if (esElJugador(actor)) avisar(`The ${ nombreDe(dueño) } whispers a word, and the seal fades.`);
 		}),
 		Eventos.suscribir('carro', ({ actor, carro, enganchado }) => {
-			if (esElJugador(actor)) avisar(`You ${ enganchado ? 'hitch' : 'unhitch' } the ${ nombreDe(carro) }.`);
+			if (!esElJugador(actor)) return;
+			// Un bote no se engancha: se arrastra (BOT-6 de `specs/archivo/67-pesca-y-botes.md`).
+			const [engancha, suelta] = carro.bote ? ['start dragging', 'let go of'] : ['hitch', 'unhitch'];
+			avisar(`You ${ enganchado ? engancha : suelta } the ${ nombreDe(carro) }.`);
 		}),
 	];
 	return () => dejarDeEscuchar.forEach((dejar) => dejar());

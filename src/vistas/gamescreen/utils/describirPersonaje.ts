@@ -35,7 +35,7 @@ export type GrupoDelPersonaje = typeof GRUPOS_DEL_PERSONAJE[number];
 
 const STATS_DE_COMBATE: readonly Stat[] = ['punteria', 'esquiva', 'armadura', 'critico', 'staminaMaxima', 'recuperacionDeStamina', 'estorbo'];
 const STATS_DE_SIGILO: readonly Stat[] = ['sigilo', 'percepcion'];
-const OTROS_STATS: readonly Stat[] = ['saludMaxima', 'pesoMaximo', 'velocidad', 'rangoVision', 'visionEnLaOscuridad', 'aprendizaje', 'ritmoDeRecoleccion', 'forzarCerraduras', 'ritmoDeCrafteo', 'alerta', 'abrigo', 'manaMaximo', 'regeneracionDeMana', 'lanzarHechizos', 'cupoDePersonas', 'cupoDeAnimales'];
+const OTROS_STATS: readonly Stat[] = ['saludMaxima', 'pesoMaximo', 'velocidad', 'rangoVision', 'visionEnLaOscuridad', 'aprendizaje', 'ritmoDeRecoleccion', 'pesca', 'forzarCerraduras', 'ritmoDeCrafteo', 'alerta', 'abrigo', 'manaMaximo', 'regeneracionDeMana', 'lanzarHechizos', 'cupoDePersonas', 'cupoDeAnimales'];
 
 /** Qué hace cada stat, en una frase para el jugador. */
 export const DESCRIPCIONES_DE_STATS: Record<Stat, string> = {
@@ -56,6 +56,7 @@ export const DESCRIPCIONES_DE_STATS: Record<Stat, string> = {
 	critico: 'The chance, in %, that a blow deals double damage.',
 	aprendizaje: 'How much you learn when practicing a skill, in %.',
 	ritmoDeRecoleccion: 'How fast you chop, dig and gather, in %: the higher it is, the less time it takes.',
+	pesca: 'How much it adds, in %, to the chance of a bite each time you try. Fishing raises it.',
 	forzarCerraduras: 'Your skill at picking locks, in %: the lock\'s difficulty is taken from it.',
 	ritmoDeCrafteo: 'How fast you craft, in %: each crafting skill adds to it only for its own recipes.',
 	alerta: 'The chance, in %, of waking up each moment an enemy is near while you sleep.',

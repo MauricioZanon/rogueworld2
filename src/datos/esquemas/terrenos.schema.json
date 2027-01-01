@@ -165,7 +165,8 @@
 													"HERVIR",
 													"CARNEAR",
 													"COSER",
-													"ASERRAR"
+													"ASERRAR",
+													"PESCAR"
 												]
 											},
 											"nivel": {
@@ -220,6 +221,11 @@
 															"additionalProperties": false
 														}
 													]
+												},
+												"chance": {
+													"type": "number",
+													"exclusiveMinimum": 0,
+													"exclusiveMaximum": 1
 												}
 											},
 											"required": [
@@ -247,6 +253,9 @@
 									"superficie": {
 										"type": "boolean",
 										"const": true
+									},
+									"pone": {
+										"type": "string"
 									}
 								},
 								"required": [
@@ -286,7 +295,8 @@
 														"HERVIR",
 														"CARNEAR",
 														"COSER",
-														"ASERRAR"
+														"ASERRAR",
+														"PESCAR"
 													]
 												},
 												"nivel": {
@@ -341,6 +351,11 @@
 																"additionalProperties": false
 															}
 														]
+													},
+													"chance": {
+														"type": "number",
+														"exclusiveMinimum": 0,
+														"exclusiveMaximum": 1
 													}
 												},
 												"required": [
@@ -368,6 +383,9 @@
 										"superficie": {
 											"type": "boolean",
 											"const": true
+										},
+										"pone": {
+											"type": "string"
 										}
 									},
 									"required": [
@@ -387,6 +405,10 @@
 						"maximum": 1
 					},
 					"aguaSalada": {
+						"type": "boolean",
+						"const": true
+					},
+					"sumergido": {
 						"type": "boolean",
 						"const": true
 					},
@@ -481,7 +503,8 @@
 											"HERVIR",
 											"CARNEAR",
 											"COSER",
-											"ASERRAR"
+											"ASERRAR",
+											"PESCAR"
 										]
 									},
 									"nivel": {
@@ -983,7 +1006,8 @@
 													"HERVIR",
 													"CARNEAR",
 													"COSER",
-													"ASERRAR"
+													"ASERRAR",
+													"PESCAR"
 												]
 											},
 											"nivel": {
@@ -1038,6 +1062,11 @@
 															"additionalProperties": false
 														}
 													]
+												},
+												"chance": {
+													"type": "number",
+													"exclusiveMinimum": 0,
+													"exclusiveMaximum": 1
 												}
 											},
 											"required": [
@@ -1065,6 +1094,9 @@
 									"superficie": {
 										"type": "boolean",
 										"const": true
+									},
+									"pone": {
+										"type": "string"
 									}
 								},
 								"required": [
@@ -1104,7 +1136,8 @@
 														"HERVIR",
 														"CARNEAR",
 														"COSER",
-														"ASERRAR"
+														"ASERRAR",
+														"PESCAR"
 													]
 												},
 												"nivel": {
@@ -1159,6 +1192,11 @@
 																"additionalProperties": false
 															}
 														]
+													},
+													"chance": {
+														"type": "number",
+														"exclusiveMinimum": 0,
+														"exclusiveMaximum": 1
 													}
 												},
 												"required": [
@@ -1186,6 +1224,9 @@
 										"superficie": {
 											"type": "boolean",
 											"const": true
+										},
+										"pone": {
+											"type": "string"
 										}
 									},
 									"required": [
@@ -1205,6 +1246,10 @@
 						"maximum": 1
 					},
 					"aguaSalada": {
+						"type": "boolean",
+						"const": true
+					},
+					"sumergido": {
 						"type": "boolean",
 						"const": true
 					},
@@ -1287,7 +1332,8 @@
 											"HERVIR",
 											"CARNEAR",
 											"COSER",
-											"ASERRAR"
+											"ASERRAR",
+											"PESCAR"
 										]
 									},
 									"nivel": {
@@ -1776,7 +1822,8 @@
 													"HERVIR",
 													"CARNEAR",
 													"COSER",
-													"ASERRAR"
+													"ASERRAR",
+													"PESCAR"
 												]
 											},
 											"nivel": {
@@ -1831,6 +1878,11 @@
 															"additionalProperties": false
 														}
 													]
+												},
+												"chance": {
+													"type": "number",
+													"exclusiveMinimum": 0,
+													"exclusiveMaximum": 1
 												}
 											},
 											"required": [
@@ -1858,6 +1910,9 @@
 									"superficie": {
 										"type": "boolean",
 										"const": true
+									},
+									"pone": {
+										"type": "string"
 									}
 								},
 								"required": [
@@ -1897,7 +1952,8 @@
 														"HERVIR",
 														"CARNEAR",
 														"COSER",
-														"ASERRAR"
+														"ASERRAR",
+														"PESCAR"
 													]
 												},
 												"nivel": {
@@ -1952,6 +2008,11 @@
 																"additionalProperties": false
 															}
 														]
+													},
+													"chance": {
+														"type": "number",
+														"exclusiveMinimum": 0,
+														"exclusiveMaximum": 1
 													}
 												},
 												"required": [
@@ -1979,6 +2040,9 @@
 										"superficie": {
 											"type": "boolean",
 											"const": true
+										},
+										"pone": {
+											"type": "string"
 										}
 									},
 									"required": [
@@ -1998,6 +2062,10 @@
 						"maximum": 1
 					},
 					"aguaSalada": {
+						"type": "boolean",
+						"const": true
+					},
+					"sumergido": {
 						"type": "boolean",
 						"const": true
 					},
@@ -2080,7 +2148,8 @@
 											"HERVIR",
 											"CARNEAR",
 											"COSER",
-											"ASERRAR"
+											"ASERRAR",
+											"PESCAR"
 										]
 									},
 									"nivel": {

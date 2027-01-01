@@ -28,6 +28,9 @@ const MS_POR_DIA = 24 * MS_POR_HORA;
 /** A qué hora empieza el amanecer (`Dawn`) y el atardecer (`Dusk`): los tramos de la luz natural de `Tiempo`. */
 export const HORA_DEL_AMANECER = 5;
 export const HORA_DEL_ANOCHECER = 18;
+/** A qué hora termina el amanecer y a qué hora termina el atardecer: empieza la noche. */
+export const FIN_DEL_AMANECER = 8;
+export const HORA_DE_LA_NOCHE = 21;
 /** La partida empieza a mediodía: las horas que ya pasaron del primer día. */
 const HORA_INICIAL = 12;
 export const MS_POR_DIA_DE_JUEGO = MS_POR_DIA;
@@ -170,9 +173,19 @@ export function textoDeLaFecha({ año, estacion, dia }: FechaDelJuego): string {
  */
 export function momentoDelDia(hora = horaDelDia()): string {
 	if (hora < HORA_DEL_AMANECER) return 'Night';
-	if (hora < 8) return 'Dawn';
+	if (hora < FIN_DEL_AMANECER) return 'Dawn';
 	if (hora < 12) return 'Morning';
 	if (hora < HORA_DEL_ANOCHECER) return 'Afternoon';
-	if (hora < 21) return 'Dusk';
+	if (hora < HORA_DE_LA_NOCHE) return 'Dusk';
 	return 'Night';
+}
+
+/** Si es de noche: entre el atardecer y el amanecer. */
+export function esDeNoche(hora = horaDelDia()): boolean {
+	return hora < HORA_DEL_AMANECER || hora >= HORA_DE_LA_NOCHE;
+}
+
+/** Si amanece o anochece. */
+export function esElCrepusculo(hora = horaDelDia()): boolean {
+	return (hora >= HORA_DEL_AMANECER && hora < FIN_DEL_AMANECER) || (hora >= HORA_DEL_ANOCHECER && hora < HORA_DE_LA_NOCHE);
 }

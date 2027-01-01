@@ -742,6 +742,10 @@ function referenciasInvalidas(ubicados: DatoUbicado[], validos: DefinicionUbicad
 				errores.push(`${ ruta }: ${ definicion.id }: semillaComp.cultivo: ${ brote.id } no es un cultivo (le falta crece)`);
 			}
 		}
+		if (definicion.tipo === Tipo.ITEM) {
+			// PSC-3 de `specs/archivo/67-pesca-y-botes.md`: la carnada que sirve para un solo pez.
+			validarReferencia(definicion, ruta, 'cebo.para', definicion.cebo?.para, Tipo.ITEM);
+		}
 		if (definicion.tipo === Tipo.TERRENO || definicion.tipo === Tipo.FEATURE || definicion.tipo === Tipo.ITEM) {
 			errores.push(...recoleccionInvalida(definicion, ruta, validarReferencia));
 		}
@@ -851,9 +855,16 @@ function barrerasInvalidas(terreno: DefinicionTerreno, ruta: string, validarRefe
 function recoleccionInvalida(definicion: DefinicionTerreno | DefinicionFeature | DefinicionItem, ruta: string, validarReferencia: ValidarReferencia): string[] {
 	// Con una lista, el campo dice cuál (`recoleccion.1.queda`).
 	const enLista = Array.isArray(definicion.recoleccion);
-	const errores = recoleccionesDe(definicion).flatMap((recoleccion, i) => (
-		transformacionInvalida(definicion, enLista ? `recoleccion.${ i }` : 'recoleccion', recoleccion, ruta, validarReferencia)
-	));
+	const errores: string[] = [];
+	errores.push(...recoleccionesDe(definicion).flatMap((recoleccion, i) => {
+		const campo = enLista ? `recoleccion.${ i }` : 'recoleccion';
+		// HIE-2 de `specs/archivo/67-pesca-y-botes.md`: el terreno sigue como estaba, con una feature encima.
+		validarReferencia(definicion, ruta, `${ campo }.pone`, recoleccion.pone, Tipo.FEATURE);
+		if (recoleccion.pone !== undefined && definicion.tipo === Tipo.FEATURE) {
+			errores.push(`${ ruta }: ${ definicion.id }: ${ campo }.pone: solo un terreno pone una feature`);
+		}
+		return transformacionInvalida(definicion, campo, recoleccion, ruta, validarReferencia);
+	}));
 	// Lo que se desarma (COND-2 de `specs/archivo/23-construccion-y-muebles.md`) sigue las mismas reglas.
 	if (definicion.tipo !== Tipo.ITEM) {
 		errores.push(...transformacionInvalida(definicion, 'desarmar', definicion.desarmar, ruta, validarReferencia));
@@ -865,7 +876,7 @@ function recoleccionInvalida(definicion: DefinicionTerreno | DefinicionFeature |
 function transformacionInvalida(
 	definicion: DefinicionTerreno | DefinicionFeature | DefinicionItem,
 	campo: string,
-	datos: { da: { id: string; cantidad?: number | { min: number; max: number } }[]; queda?: string } | undefined,
+	datos: { da: { id: string; cantidad?: number | { min: number; max: number } }[]; queda?: string; pone?: string } | undefined,
 	ruta: string,
 	validarReferencia: ValidarReferencia
 ): string[] {
@@ -879,7 +890,7 @@ function transformacionInvalida(
 		}
 	});
 	validarReferencia(definicion, ruta, `${ campo }.queda`, datos.queda, definicion.tipo);
-	if (definicion.tipo === Tipo.TERRENO && datos.queda === undefined && !definicion.pisoEquivalente) {
+	if (definicion.tipo === Tipo.TERRENO && datos.queda === undefined && datos.pone === undefined && !definicion.pisoEquivalente) {
 		errores.push(`${ ruta }: ${ definicion.id }: ${ campo }.queda: falta: sin pisoEquivalente, hay que decir en qué terreno queda`);
 	}
 	return errores;

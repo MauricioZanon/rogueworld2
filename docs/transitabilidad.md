@@ -13,3 +13,5 @@
 **Los del pantano** (`specs/archivo/62-locaciones-por-nivel.md`): el flag `DEL_PANTANO` (el trol del pantano, el jefe de su guarida y la sanguijuela gigante) está en `salvo` del barro maldito: lo cruzan sin enfermarse.
 
 **Terrenos de las locaciones por nivel**: el camino (`dirt_road`) cuesta 0,8, menos que cualquier otro (el mínimo de `costoMovimiento`; el A* estima a 1 por paso, así que puede elegir un camino directo algo peor que el que aprovecha la ruta), y la ladera (`steep_slope`), 3.
+
+**En un bote** (`specs/archivo/67-pesca-y-botes.md`): con `actor.navegando` en su posición, `boteDe(actor)` da el bote, y `puedePisar`, `costoDePisar` y los peligros del terreno pasan a ser los suyos: solo va por donde `admiteBotes` (agua, sin hielo ni pasajes inundados), cuesta `bote.costo` y no moja ni ahoga. `pisaAPie(actor, terreno)` es la regla sin el bote. Ver Pesca y botes.

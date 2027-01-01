@@ -233,6 +233,33 @@
 				}
 			]
 		},
+		"pesca": {
+			"poblacion": {
+				"min": 10,
+				"max": 20
+			},
+			"especies": [
+				{
+					"id": "trout",
+					"peso": 5,
+					"estaciones": [
+						"primavera",
+						"verano",
+						"otono"
+					],
+					"horas": "dia"
+				},
+				{
+					"id": "dead_fish",
+					"peso": 2,
+					"estaciones": [
+						"primavera",
+						"verano",
+						"otono"
+					]
+				}
+			]
+		},
 		"tiempo": {
 			"temperatura": {
 				"primavera": 9,
@@ -279,13 +306,52 @@
 				}
 			]
 		},
+		"pesca": {
+			"poblacion": {
+				"min": 8,
+				"max": 16
+			},
+			"especies": [
+				{
+					"id": "trout",
+					"peso": 6,
+					"horas": "dia"
+				},
+				{
+					"id": "pike",
+					"peso": 4,
+					"estaciones": [
+						"otono",
+						"invierno"
+					],
+					"soloProfunda": true
+				},
+				{
+					"id": "eel",
+					"peso": 4,
+					"estaciones": [
+						"primavera",
+						"verano",
+						"otono"
+					],
+					"horas": "noche"
+				},
+				{
+					"id": "dead_fish",
+					"peso": 1
+				}
+			]
+		},
 		"tiempo": {
 			"temperatura": {
 				"primavera": 11,
 				"verano": 20,
 				"otono": 11,
 				"invierno": -2
-			}
+			},
+			"seHiela": [
+				"invierno"
+			]
 		},
 		"mapa": {
 			"simbolo": "~",
@@ -408,6 +474,33 @@
 						"min": 1,
 						"max": 2
 					}
+				}
+			]
+		},
+		"pesca": {
+			"poblacion": {
+				"min": 16,
+				"max": 28
+			},
+			"especies": [
+				{
+					"id": "eel",
+					"peso": 3,
+					"estaciones": [
+						"primavera",
+						"verano",
+						"otono"
+					],
+					"horas": "noche"
+				},
+				{
+					"id": "dead_fish",
+					"peso": 2,
+					"estaciones": [
+						"primavera",
+						"verano",
+						"otono"
+					]
 				}
 			]
 		},
@@ -683,6 +776,33 @@
 				}
 			]
 		},
+		"pesca": {
+			"poblacion": {
+				"min": 14,
+				"max": 24
+			},
+			"especies": [
+				{
+					"id": "eel",
+					"peso": 4,
+					"estaciones": [
+						"primavera",
+						"verano",
+						"otono"
+					],
+					"horas": "noche"
+				},
+				{
+					"id": "dead_fish",
+					"peso": 2,
+					"estaciones": [
+						"primavera",
+						"verano",
+						"otono"
+					]
+				}
+			]
+		},
 		"tiempo": {
 			"temperatura": {
 				"primavera": 14,
@@ -851,6 +971,23 @@
 				}
 			]
 		},
+		"pesca": {
+			"poblacion": {
+				"min": 10,
+				"max": 20
+			},
+			"especies": [
+				{
+					"id": "dead_fish",
+					"peso": 1,
+					"estaciones": [
+						"primavera",
+						"verano",
+						"otono"
+					]
+				}
+			]
+		},
 		"tiempo": {
 			"temperatura": {
 				"primavera": 10,
@@ -1014,6 +1151,23 @@
 				}
 			]
 		},
+		"pesca": {
+			"poblacion": {
+				"min": 10,
+				"max": 20
+			},
+			"especies": [
+				{
+					"id": "dead_fish",
+					"peso": 1,
+					"estaciones": [
+						"primavera",
+						"verano",
+						"otono"
+					]
+				}
+			]
+		},
 		"tiempo": {
 			"temperatura": {
 				"primavera": 11,
@@ -1147,6 +1301,23 @@
 						"min": 3
 					},
 					"distanciaMinima": 3
+				}
+			]
+		},
+		"pesca": {
+			"poblacion": {
+				"min": 10,
+				"max": 20
+			},
+			"especies": [
+				{
+					"id": "dead_fish",
+					"peso": 1,
+					"estaciones": [
+						"primavera",
+						"verano",
+						"otono"
+					]
 				}
 			]
 		},
@@ -1285,6 +1456,18 @@
 					"niveles": {
 						"min": 5
 					}
+				}
+			]
+		},
+		"pesca": {
+			"poblacion": {
+				"min": 8,
+				"max": 16
+			},
+			"especies": [
+				{
+					"id": "dead_fish",
+					"peso": 1
 				}
 			]
 		},

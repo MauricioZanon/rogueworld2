@@ -36,6 +36,8 @@ Alguien puede acompañar al jugador (spec `specs/archivo/66-seguidores.md`): un 
 - **Rezagados** (`rezagados.ts`): el camino y el viaje se cortan si uno quedó a más de 8 tiles; retomar sigue igual.
 - **Dormido**, pasa a `esperar`. Al volver se pone al día.
 
+**En la balsa** (ver Pesca y botes): uno que está al lado y sigue al jugador sube con él (`actor.pasajero`): no está en el mapa ni en la cola. Los días a bordo los cobra y los come al bajar.
+
 ## Sueldo, comida y lealtad
 
 `sustento.ts`, una vez por día a las 8: toma el `salario` de las monedas del jefe y come 600 minutos de hambre (dos panes), primero de lo suyo y después de lo que lleva el jefe a 3 tiles o menos.

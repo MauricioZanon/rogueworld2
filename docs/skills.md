@@ -5,3 +5,5 @@
 Con una ballesta (`mitadDeSkill`), la skill suma la mitad a la puntería (`conElArma`). `practicar` acepta un nivel tope (`hasta`), el de los manuales: ver Aprender recetas y Materiales y equipo.
 
 **Tratar con otros** (ver Seguidores): `speechcraft` y `animal_handling` dan lugar para llevar a más personas y más animales. Como las demás, cada una tiene sus tres manuales.
+
+**Pescar** (ver Pesca y botes): `fishing` suma 4 al stat `pesca` por nivel, y se practica con las horas de caña, pique o no. Tiene sus tres manuales.

@@ -7,6 +7,7 @@ import type Entidad from '../Entidad';
 import { sonEnemigos } from '../Facciones';
 import { Necesidades } from '../necesidades/Necesidades';
 import { Stats } from '../stats/stats';
+import { boteDe } from '../transitabilidad';
 // Solo tipos: `Actividades` importa este archivo para armar sus definiciones.
 import type { DefinicionDeActividad, Progreso } from './Actividades';
 import { motivoPorLosEfectos } from './descansar';
@@ -63,6 +64,8 @@ export const DORMIR: DefinicionDeActividad = {
 		if (pide && !Efectos.tiene(actor, pide)) return SIN_PAGAR_LA_CAMA;
 		// Montado no se duerme (MONM-6 de `specs/archivo/43-monturas-y-carros.md`).
 		if (actor.montando) return 'Dismount first.';
+		// Ni en un bote (BOT-4 de `specs/archivo/67-pesca-y-botes.md`).
+		if (boteDe(actor)) return 'You can\'t sleep on a raft.';
 		// DLR-3 de `specs/archivo/50-partes-del-cuerpo.md`.
 		return motivoPorLosEfectos(actor) ?? (leDuele(actor, 'muyFuerte') ? DEMASIADO_DOLOR_PARA_DORMIR : undefined);
 	},

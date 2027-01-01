@@ -55,6 +55,8 @@ Spec `specs/archivo/62-locaciones-por-nivel.md`. Trece tipos (el pueblo y doce m
 | `wyvern_roost` | 8 | `NidoDeGuivernosFactory` | los nidos | la ladera (`steep_slope`), el frío y la ventisca |
 | `ruined_citadel` | 8 | `CiudadelaFactory` | la cámara, con el mejor botín | un sello, roca viva y un pasaje inundado, los tres |
 
+También de nivel 1, la casilla del pescador (`fishing_shack`, `PesqueraFactory`), en lagos y costas: ver Pesca y botes.
+
 Lo que tienen de nuevo los datos y el reparto:
 
 - `cadaRegiones` (el pueblo, 5): el tipo no entra en el sorteo por peso. Hay uno por cada cuadrado de ese lado de regiones, en la primera (en un orden que sale de la semilla) cuyo centro acepta (`esSuRegion`). En un cuadrado sin lugar, ninguno.

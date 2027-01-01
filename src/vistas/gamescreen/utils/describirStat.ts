@@ -16,6 +16,7 @@ export const NOMBRES_DE_STATS: Record<Stat, string> = {
 	critico: 'Critical',
 	aprendizaje: 'Learning',
 	ritmoDeRecoleccion: 'Gathering speed',
+	pesca: 'Fishing',
 	forzarCerraduras: 'Lockpicking',
 	ritmoDeCrafteo: 'Crafting speed',
 	alerta: 'Alertness',

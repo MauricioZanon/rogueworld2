@@ -110,11 +110,11 @@ export function motivosDelMenuDeAcciones(): MotivosDelMenuDeAcciones {
 export const ACCIONES_DEL_LUGAR: ReadonlySet<IdAccionBase> = new Set<IdAccionBase>([
 	'recoger', 'abrirContenedor', 'subir', 'bajar', 'beber', 'recolectar', 'abrir', 'cerrar', 'abrirConLlave', 'cerrarConLlave', 'destrabar',
 	'forzarCerradura', 'forzarConPalanca', 'accionar', 'meditar', 'hablar', 'llenar', 'sembrar', 'trabar', 'rearmar',
-	'intercambiar', 'liberar', 'alimentar',
+	'intercambiar', 'liberar', 'alimentar', 'pescar', 'embarcar', 'desembarcar',
 ]);
 
 /** Las que, con el mismo texto, aparecen una sola vez (el agua de un río, los árboles de un bosque): la del tile más cercano. */
-const UNA_SOLA_VEZ: ReadonlySet<IdAccionBase> = new Set<IdAccionBase>(['beber', 'recolectar', 'llenar', 'sembrar']);
+const UNA_SOLA_VEZ: ReadonlySet<IdAccionBase> = new Set<IdAccionBase>(['beber', 'recolectar', 'llenar', 'sembrar', 'pescar', 'desembarcar']);
 
 /** Los comandos del menú que hacen una acción del lugar: si la acción está en `Here`, el comando no se repite (MENL-2). */
 const COMANDOS_DEL_LUGAR: Partial<Record<IdComando, readonly IdAccion[]>> = {

@@ -102,6 +102,7 @@ Cada sistema del juego tiene un archivo en `docs/` con lo que hace y cómo está
 - Mapa del mundo (`docs/mapa-del-mundo.md`): lo explorado, rumores, notas y viajar.
 - Seguidores (`docs/seguidores.md`): quién acompaña al jugador, el cupo, las órdenes, cambiar de lugar, el sueldo, la lealtad y de dónde salen.
 - Monturas y carros (`docs/monturas-y-carros.md`): montar, desmontar, comprar una montura, arrastrar un carro y los pasos estrechos.
+- Pesca y botes (`docs/pesca-y-botes.md`): los peces de cada agua, la caña, la carnada, la nasa, el hoyo en el hielo y la balsa.
 - Jugar desde la consola (`docs/jugar-desde-la-consola.md`): abrir el juego, mandarle teclas y clics y sacar capturas, sin jugar a mano.
 - Ayuda en el juego (`docs/ayuda-en-el-juego.md`): las descripciones de los datos, lo que conoce el personaje, la enciclopedia, examinar y los consejos de primera vez.
 - Balance (`docs/balance.md`): qué tan difícil tiene que ser cada pelea, los perfiles, el ritmo de las skills y cómo agregar una criatura o un arma.

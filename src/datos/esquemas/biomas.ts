@@ -1,4 +1,4 @@
-import { esquemaCantidadRecolectada, esquemaColor, esquemaItemRecolectado } from './componentes';
+import { esquemaCantidadRecolectada, esquemaColor, esquemaEstaciones, esquemaItemRecolectado } from './componentes';
 import { esquemaId } from './definiciones';
 import { esquemaNiveles } from './niveles';
 import { z } from './zod';
@@ -110,6 +110,25 @@ const esquemaEspecie = z.strictObject({
 	distanciaMinima: z.number().int().min(0).optional(),
 });
 
+/** Un pez del agua del bioma (PEZ-1 de `specs/archivo/67-pesca-y-botes.md`): un item, con su peso entre los que pican. */
+const esquemaPez = z.strictObject({
+	id: esquemaId,
+	peso: z.number().positive(),
+	/** En qué estaciones pica. Sin el campo, en todas; bajo tierra no hay. */
+	estaciones: esquemaEstaciones.optional(),
+	/** Solo de día o solo de noche. Sin el campo, siempre. */
+	horas: z.enum(['dia', 'noche']).optional(),
+	/** Solo en agua profunda. */
+	soloProfunda: z.literal(true).optional(),
+});
+
+/** La pesca del bioma: cuántos peces tiene un chunk todo de agua suya (uno con menos agua, en proporción) y cuáles. */
+const esquemaPesca = z.strictObject({
+	poblacion: z.strictObject({ min: z.number().int().min(1), max: z.number().int().min(1) })
+		.refine(({ min, max }) => min <= max, { error: 'el mínimo no puede ser mayor que el máximo', path: ['min'] }),
+	especies: z.array(esquemaPez).min(1),
+});
+
 /** Cómo se ve un bioma en el mapa del mundo (spec `specs/archivo/33-mapa-del-mundo.md`, MAPD-1): un solo carácter y su color. */
 const esquemaMapaDelBioma = z.strictObject({
 	simbolo: z.string().refine((simbolo) => [...simbolo].length === 1, { error: 'tiene que ser un solo carácter' }),
@@ -131,6 +150,11 @@ const esquemaTiempoDelBioma = z.strictObject({
 		otono: z.number(),
 		invierno: z.number(),
 	}), z.number()]),
+	/**
+	 * En qué estaciones se hiela su agua, sin mirar la temperatura (HIE-1 de `specs/archivo/67-pesca-y-botes.md`; ver `mapa/invierno.ts`): el lago,
+	 * todo el invierno. En las demás, y sin el campo, decide `UMBRAL_DE_HIELO`.
+	 */
+	seHiela: esquemaEstaciones.optional(),
 });
 
 /**
@@ -163,6 +187,8 @@ export const esquemaBioma = z.strictObject({
 		chance: z.number().gt(0).max(1),
 		especies: z.array(esquemaEspecie).min(1),
 	}).optional(),
+	/** Los peces de su agua (PEZ-1 de `specs/archivo/67-pesca-y-botes.md`). Sin el campo, no hay. */
+	pesca: esquemaPesca.optional(),
 	/**
 	 * Los grupos de enemigos de `encuentros.json` que andan por él (SUH-2 de `specs/archivo/63-subsuelo-profundo.md`): la chance de que un chunk
 	 * tenga uno y sus facciones, con la misma chance cada una. Solo en el subsuelo.
@@ -187,6 +213,11 @@ export const esquemaBioma = z.strictObject({
 	if (bioma.subsuelo) {
 		if (!bioma.profundidad) error(['profundidad'], 'un bioma del subsuelo tiene que decir en qué niveles aparece');
 		if (bioma.cercaDe) error(['cercaDe'], 'un bioma del subsuelo no puede tener cercaDe');
+		if (bioma.tiempo?.seHiela) error(['tiempo', 'seHiela'], 'bajo tierra no hay estaciones');
+		bioma.pesca?.especies.forEach(({ estaciones, horas }, i) => {
+			if (estaciones) error(['pesca', 'especies', i, 'estaciones'], 'bajo tierra no hay estaciones');
+			if (horas) error(['pesca', 'especies', i, 'horas'], 'bajo tierra no hay día ni noche');
+		});
 		Object.entries(bioma.recursos ?? {}).forEach(([terreno, recursos]) => recursos.forEach(({ item }, i) => {
 			if (item) error(['recursos', terreno, i, 'item'], 'un bioma del subsuelo no pone items en el suelo');
 		}));
@@ -207,3 +238,4 @@ export type TiempoDelBioma = z.infer<typeof esquemaTiempoDelBioma>;
 export type ClimaDelBioma = NonNullable<DatosBioma['clima']>;
 export type CercaDelBioma = NonNullable<DatosBioma['cercaDe']>;
 export type EspecieDelBioma = z.infer<typeof esquemaEspecie>;
+export type PezDelBioma = z.infer<typeof esquemaPez>;

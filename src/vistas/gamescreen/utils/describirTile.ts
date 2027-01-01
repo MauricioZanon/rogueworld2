@@ -28,6 +28,7 @@ import { MS_POR_DIA_DE_JUEGO, NOMBRES_DE_ESTACIONES } from '../../../utils/tiemp
 import { describirCultivo } from './describirCultivo';
 import { loQueLleva } from './describirEquipo';
 import { textoDelHechizoQueEnsena } from './describirItem';
+import { describirLosPeces } from './describirPesca';
 import { velocidadComparada } from './describirVelocidad';
 import { queSeVe } from './queSeVe';
 
@@ -91,6 +92,8 @@ export function describirTile(tile: Tile, vision: VisionComp, jugador?: Entidad)
 		if (jugador && terreno.paso && !puedePisar(jugador, terreno)) lineas.push(terreno.paso.motivo);
 		// Y qué hechizo lo abriría, lo dejaría pasar o lo protegería (BMI-1 de `specs/archivo/37-barreras-magicas.md`): sabe qué buscar.
 		if (jugador) lineas.push(...pistasParaPasar(jugador, terreno));
+		// Cuántos peces quedan (PEI-4 de `specs/archivo/67-pesca-y-botes.md`), también bajo el hielo.
+		if (jugador) lineas.push(...describirLosPeces(tile, jugador));
 		if (jugador) lineas.push(...peligrosPara(jugador, tile).map(({ aviso }) => aviso), ...pistasParaElPeligro(jugador, tile));
 	}
 	// De qué lado está la tranca de una puerta trabada (BARI-4 de `specs/archivo/20-cerraduras-y-barreras.md`).

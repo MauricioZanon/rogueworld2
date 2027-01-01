@@ -1,6 +1,6 @@
 import { Tipo } from './Tipos';
 import {
-	DatosArma, DatosArmadura, DatosArrojadizo, DatosCalor, DatosCama, DatosCerradura, DatosCombate, DatosComercio, DatosContenedor, DatosContrato, DatosCrece, DatosDesarmar, DatosCualidades, DatosInflamable, DatosLuzFeature, DatosLuzItem, DatosMecanismo, DatosMunicion,
+	DatosArma, DatosArmadura, DatosArrojadizo, DatosBote, DatosCalor, DatosCama, DatosCebo, DatosNasa, DatosCerradura, DatosCombate, DatosComercio, DatosContenedor, DatosContrato, DatosCrece, DatosDesarmar, DatosCualidades, DatosInflamable, DatosLuzFeature, DatosLuzItem, DatosMecanismo, DatosMunicion,
 	DatosLazo, DatosLectura, DatosMaestro, DatosMontura, DatosPergamino, DatosNombre, DatosPaso, DatosPeligro, DatosPosada, DatosAbreSellos, DatosGuarda, DatosRebrota, DatosRecoleccion, DatosRender, DatosRomper, DatosSantuario, DatosSemilla, DatosTaller, DatosTranca, DatosUso
 } from '../datos/esquemas/componentes';
 import type { DatosJefe, DatosReparacion } from '../datos/esquemas/definiciones';
@@ -60,6 +60,10 @@ export default class Entidad {
 	/** Una feature: un lazo, y uno disparado, en qué queda al rearmarlo (ver `mapa/trampas.ts`, de la misma spec). */
 	public lazo?: DatosLazo;
 	public rearma?: string;
+	/** Una feature: una nasa, un hoyo en el hielo y un bote (spec `specs/archivo/67-pesca-y-botes.md`; ver `mapa/pesca/` y `botes.ts`). */
+	public nasa?: DatosNasa;
+	public hoyo?: true;
+	public bote?: DatosBote;
 	/** Una feature: cuántos turnos pierde quien cae en ella (ver `entidades/trampas.ts`). */
 	public atrapa?: number;
 	/** Una feature: vuelve a crecer (ver `mapa/rebrotes.ts`, spec `specs/archivo/53-renovacion-del-mundo.md`). */
@@ -69,6 +73,8 @@ export default class Entidad {
 	/** Un terreno del que se bebe: la chance de enfermarse, y si es agua salada, que no se bebe (ver `agua.ts`, HRV-1 de la misma spec). */
 	public aguaSucia?: number;
 	public aguaSalada?: true;
+	/** Un terreno de agua sin superficie (un pasaje inundado): no se pesca ni flota una balsa (BOT-3 de `specs/archivo/67-pesca-y-botes.md`). */
+	public sumergido?: true;
 	/** Un terreno: arde (ver `entidades/fuego/Fuego.ts`). */
 	public inflamable?: DatosInflamable;
 	/**
@@ -172,6 +178,8 @@ export default class Entidad {
 	public valor?: number;
 	/** Un item: cuántos usos aguanta entero (ver `durabilidad.ts`). Sin el campo, no se gasta. */
 	public durabilidad?: number;
+	/** Un item: sirve de carnada (ver `pesca.ts`, PSC-3 de `specs/archivo/67-pesca-y-botes.md`). */
+	public cebo?: DatosCebo;
 	/** Un item: cómo se repara, si no tiene receta (ver `reparacion.ts`). */
 	public reparacion?: DatosReparacion;
 	/** Un actor: compra y vende (un mercader, ver `comercio.ts`). Dato de la definición. */
@@ -224,6 +232,10 @@ export default class Entidad {
 	public montando?: Entidad;
 	/** Un actor: el `idInstancia` de su dueño, si es una montura con dueño (MONM-1). Estado de la instancia. */
 	public dueño?: number;
+	/** Un actor: dónde está el bote en el que está embarcado, que es donde está él (BOT-2 de `specs/archivo/67-pesca-y-botes.md`). Estado de la instancia. */
+	public navegando?: PosicionLocal;
+	/** Un actor embarcado: el seguidor que lleva, fuera del mapa mientras tanto (BOT-5 de la misma spec). Estado de la instancia. */
+	public pasajero?: Entidad;
 	/** Un actor: dónde está el carro que arrastra (CAR-1). Estado de la instancia. */
 	public arrastrando?: PosicionLocal;
 	/** Un animal de la fauna: la clave del chunk que lo pobló, su zona de cría (RNF-1 de `specs/archivo/53-renovacion-del-mundo.md`). */

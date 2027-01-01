@@ -18,6 +18,8 @@ export const CUALIDADES = {
 	CARNEAR: { verbo: 'butcher', herramienta: 'a butchering knife' },
 	COSER: { verbo: 'sew', herramienta: 'a needle' },
 	ASERRAR: { verbo: 'saw', herramienta: 'a saw' },
+	// Pescar (spec `specs/archivo/67-pesca-y-botes.md`, PSC-1).
+	PESCAR: { verbo: 'fish', herramienta: 'a fishing rod' },
 } as const;
 
 export type Cualidad = keyof typeof CUALIDADES;

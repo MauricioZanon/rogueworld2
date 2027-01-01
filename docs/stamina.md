@@ -21,6 +21,7 @@ Una reserva como el maná: `staminaDe(actor)` es `actor.stamina` (estado, con de
 | esquivar un ataque | `GASTO_POR_ESQUIVA` | 0,5 |
 | un paso caminando | `GASTO_POR_PASO` | 0,5 (montado, nada) |
 | un paso nadando | `GASTO_POR_PASO_NADANDO` | 2, en lugar del de caminar (lo que nada por naturaleza, como el pez, no lo paga) |
+| un paso en la balsa | `GASTO_POR_PASO_REMANDO` | 1, en lugar del de caminar (ver Pesca y botes) |
 | un paso corriendo | `GASTO_POR_PASO_CORRIENDO` | 3, en lugar del de caminar |
 
 Todo se multiplica por `multiplicadorDeGasto(actor)`: 1 + 0,03 por punto de estorbo + lo del encumbrance. Los ataques los cobra `golpear`; los pasos, `Avanzar`.

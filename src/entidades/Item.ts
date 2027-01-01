@@ -1,5 +1,5 @@
 import {
-	DatosArma, DatosArmadura, DatosArrojadizo, DatosCualidades, DatosLectura, DatosLuzItem, DatosMunicion, DatosNombre, DatosPergamino, DatosRecoleccion, DatosRender, DatosSemilla, DatosUso
+	DatosArma, DatosArmadura, DatosArrojadizo, DatosCebo, DatosCualidades, DatosLectura, DatosLuzItem, DatosMunicion, DatosNombre, DatosPergamino, DatosRecoleccion, DatosRender, DatosSemilla, DatosUso
 } from '../datos/esquemas/componentes';
 import type { DatosReparacion } from '../datos/esquemas/definiciones';
 import { Flag } from '../types/types';
@@ -190,6 +190,11 @@ export default class Item {
 	/** Cuántos usos aguanta entero, o `undefined` si no se gasta. */
 	public get durabilidadMaxima(): number | undefined {
 		return this.definicion.durabilidad;
+	}
+
+	/** Si sirve de carnada: cuánto suma y para qué pez (ver `pesca.ts`). */
+	public get cebo(): DatosCebo | undefined {
+		return this.definicion.cebo;
 	}
 
 	/** Cómo se repara, si no tiene receta (ver `reparacion.ts`). */

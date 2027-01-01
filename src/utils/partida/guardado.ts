@@ -10,6 +10,7 @@ import { TAMAÑO_CHUNK } from '../../mapa/Chunk';
 import { descubrirLaVariante, poblarMundo } from '../../mapa/locaciones/locaciones';
 import Mapa from '../../mapa/Mapa';
 import { ChunkPos, PosicionLocal } from '../../mapa/Posicion';
+import { ChunkPescado, RegistroDePesca } from '../../mapa/pesca/registroDePesca';
 import { ChunkPoblado, RegistroDeFauna } from '../../mapa/registroDeFauna';
 import { RegionesConstruidas } from '../../mapa/regionesConstruidas';
 import { ChunkSerializado, restaurarChunks, serializarChunks } from '../../mapa/serializacionMapa';
@@ -62,6 +63,8 @@ export type PartidaGuardada = {
 	 * última cría (RNF-2 de `specs/archivo/53-renovacion-del-mundo.md`).
 	 */
 	fauna?: ChunkPoblado[],
+	/** Los chunks donde se pescó y que todavía no se recuperaron, si hay alguno (PEZ-3 de `specs/archivo/67-pesca-y-botes.md`). */
+	pesca?: ChunkPescado[],
 	/**
 	 * Las regiones cuya locación ya se construyó, si hay alguna (LOCG-5 de `specs/archivo/30-locaciones-procedurales.md`), y con qué variante (VAR-4
 	 * de `specs/archivo/47-variantes-de-locaciones.md`): sin el campo, se construyó antes de que hubiera variantes. Y con qué nivel (NVM-2 de
@@ -121,6 +124,7 @@ const esquemaPartida = z.object({
 		fuegos: z.array(z.object({ posicion: z.object({ x: entero, y: entero, z: entero }), restante: z.number() })),
 	}).optional(),
 	fauna: z.array(z.object({ cx: entero, cy: entero, cz: entero, pobladoEn: z.number().optional(), criaEn: z.number().optional() })).optional(),
+	pesca: z.array(z.object({ cx: entero, cy: entero, cz: entero, quedan: entero.min(0), desde: z.number() })).optional(),
 	locaciones: z.array(z.object({ rx: entero, ry: entero, cz: entero.optional(), variante: z.string().nullable().optional(), nivel: entero.optional() })).optional(),
 });
 
@@ -139,6 +143,7 @@ export function capturarPartida(): PartidaGuardada {
 		chunks: serializarChunks(),
 		...(fuego.fuegos.length ? { fuego } : {}),
 		...(RegistroDeFauna.todos().length ? { fauna: RegistroDeFauna.todos() } : {}),
+		...(RegistroDePesca.todos().length ? { pesca: RegistroDePesca.todos() } : {}),
 		...(RegionesConstruidas.todas().length ? { locaciones: RegionesConstruidas.todas() } : {}),
 	};
 }
@@ -257,6 +262,8 @@ export function restaurarPartida(datos: unknown): Actor {
 		restaurarChunks(partida.chunks);
 		// Después de los chunks: las features de los fuegos ya están en sus tiles.
 		if (partida.fuego) Fuego.restaurar(partida.fuego);
+		// Antes de cargar ningún chunk: al cargarlo se revisan sus nasas, que sacan peces.
+		partida.pesca?.forEach((chunk) => RegistroDePesca.fijar(chunk, chunk.quedan, chunk.desde));
 		// Antes de cualquier revisión de la cercanía: los chunks que ya tenían fauna no se vuelven a poblar.
 		partida.fauna?.forEach((chunk) => RegistroDeFauna.marcar(chunk, chunk.pobladoEn, chunk.criaEn));
 		// Lo mismo con las locaciones: lo que construyeron está en los chunks.

@@ -72,9 +72,13 @@ export function recoleccionesDe(definicion: Entidad): readonly DatosRecoleccion[
 	return definicion.recolecciones ?? (definicion.recoleccion ? [definicion.recoleccion] : []);
 }
 
-/** Si ese recurso se puede sacar en ese tile: arar (`superficie`), solo en la superficie y sin una feature encima. */
-function sirveEn(tile: Tile, recoleccion: DatosRecoleccion): boolean {
-	return !recoleccion.superficie || (tile.posicion.cz === 0 && !tile.feature);
+/**
+ * Si ese recurso se puede sacar en ese tile: arar (`superficie`), solo en la superficie y sin una feature encima; el hoyo en el hielo (`pone`),
+ * sin una feature encima y con agua dulce debajo (HIE-2 de `specs/archivo/67-pesca-y-botes.md`).
+ */
+function sirveEn(tile: Tile, { superficie, pone }: DatosRecoleccion): boolean {
+	if (pone !== undefined) return !tile.feature && tile.terreno.flags.has('AGUA') && !tile.terreno.aguaSalada;
+	return !superficie || (tile.posicion.cz === 0 && !tile.feature);
 }
 
 /**
@@ -185,10 +189,12 @@ function podredumbreDe(item: Item | null): number | undefined {
 
 /**
  * En qué queda (REC-5): el terreno, en `queda` o en su `pisoEquivalente`; la feature, en `queda` o en nada; el item
- * desaparece (CAD-3). Los ids se validaron al cargar.
+ * desaparece (CAD-3). Con `pone`, el terreno sigue igual, con esa feature encima. Los ids se validaron al cargar.
  */
-function transformar(tile: Tile, parte: ParteDelTile, definicion: Entidad, { queda }: DatosRecoleccion): void {
-	if (parte === 'item') {
+function transformar(tile: Tile, parte: ParteDelTile, definicion: Entidad, { queda, pone }: DatosRecoleccion): void {
+	if (pone !== undefined) {
+		tile.feature = EntidadFactory.obtenerDefinicion(pone as IdEntidad);
+	} else if (parte === 'item') {
 		tile.quitarItem(itemRecolectable(tile, definicion.id));
 	} else if (parte === 'terreno') {
 		tile.terreno = EntidadFactory.obtenerDefinicion((queda ?? definicion.pisoEquivalente) as IdEntidad);
@@ -202,7 +208,8 @@ function transformar(tile: Tile, parte: ParteDelTile, definicion: Entidad, { que
  * `podredumbre` (la del cadáver), lo perecedero empieza con ella (PUD-4).
  */
 function dar(actor: Entidad, da: DatosItemRecolectado[], podredumbre?: number): Obtenido {
-	return entregar(actor, da.map(({ id, cantidad }) => {
+	// Lo que no siempre sale (la lombriz) tira su chance antes que la cantidad.
+	return entregar(actor, da.filter(({ chance }) => chance === undefined || RNG.getRandom() < chance).map(({ id, cantidad }) => {
 		const item = EntidadFactory.crearItem(id as IdEntidad, tirar(cantidad));
 		if (podredumbre !== undefined && item.podredumbre !== undefined) item.podredumbre = podredumbre;
 		return item;

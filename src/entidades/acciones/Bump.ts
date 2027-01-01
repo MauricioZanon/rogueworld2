@@ -4,7 +4,9 @@ import Tile from '../../mapa/Tile';
 import { actualizarVision } from '../../utils/FOV/FOV';
 import { estaOculto, revelar } from '../AI-states/emboscada';
 import Entidad from '../Entidad';
+import { motivoParaNoEmbarcar } from '../botes';
 import { sonDelMismoGrupo } from '../registroDeSeguidores';
+import { admiteBotes, boteDe } from '../transitabilidad';
 import CambiarDeLugar from './CambiarDeLugar';
 import { atacaAlMoverse } from './motivoParaNoAtacar';
 import { comoAtravesar } from './puertas';
@@ -30,6 +32,14 @@ export default (actor: Entidad, direccion: Direccion): boolean => {
 	}
 	if (tileDestino.actor) {
 		return atacaAlMoverse(actor, tileDestino.actor) && Acciones.atacar(actor, tileDestino);
+	}
+	// El jugador sube al bote del agua y baja a la orilla al ir hacia ellos (BOT-2 de `specs/archivo/67-pesca-y-botes.md`).
+	if (actor.flags.has('JUGADOR')) {
+		if (boteDe(actor)) {
+			if (!admiteBotes(tileDestino.terrenoEfectivo)) return Acciones.desembarcar(actor, tileDestino);
+		} else if (!motivoParaNoEmbarcar(actor, tileDestino)) {
+			return Acciones.embarcar(actor, tileDestino);
+		}
 	}
 	switch (comoAtravesar(actor, tileDestino)) {
 		case 'abrir': return Acciones.abrir(actor, tileDestino);

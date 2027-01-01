@@ -19,6 +19,7 @@ import { LECCION } from './leccion';
 import { LEER } from './leer';
 import { MEDITAR } from './meditar';
 import { RECOLECTAR } from './recolectar';
+import { EstadoDeLaPesca, PESCAR } from './pescar';
 import { REPARAR } from './reparar';
 import { ROMPER } from './romper';
 import { VIAJAR } from './viajar';
@@ -30,7 +31,7 @@ import { VIAJAR } from './viajar';
  */
 
 export type IdActividad = 'descansar' | 'comer' | 'beber' | 'dormir' | 'recolectar' | 'forzar' | 'romper' | 'craftear' | 'leer' | 'desarmar' | 'liberar' | 'leccion'
-	| 'viajar' | 'meditar' | 'esperar' | 'reparar';
+	| 'viajar' | 'meditar' | 'esperar' | 'reparar' | 'pescar';
 
 /**
  * Una actividad en curso o pausada: estado del actor (`actor.actividad`). Los tiempos son milisegundos de juego.
@@ -47,7 +48,7 @@ export type Actividad = {
 	item?: number;
 	/**
 	 * Beber del agua: la posición del tile con agua (el del actor o uno de al lado). Recolectar: la del recurso. Forzar y
-	 * romper: la de la puerta. Craftear una feature (la fogata): el tile donde va.
+	 * romper: la de la puerta. Craftear una feature (la fogata): el tile donde va. Pescar: el del agua.
 	 */
 	origen?: PosicionLocal;
 	/** Recolectar y desarmar: de qué parte del tile es el recurso o lo que se desarma. */
@@ -72,6 +73,8 @@ export type Actividad = {
 	objetivo?: ObjetivoDeEspera;
 	/** Esperar hasta el amanecer o el anochecer: el momento del reloj (`Tiempo.obtenerTranscurrido`) en que termina. */
 	hasta?: number;
+	/** Pescar: las piezas, el intento en curso y el anzuelo (spec `specs/archivo/67-pesca-y-botes.md`, PSC-4). */
+	pesca?: EstadoDeLaPesca;
 	/** Viajar: el camino que sigue. No se guarda: se recalcula al retomar o al cargar (MAPV-4). */
 	camino?: PosicionLocal[];
 	/** Lo que veía el actor en su paso anterior. No se guarda: se vuelve a tomar en el primer paso. */
@@ -167,6 +170,7 @@ const DEFINICIONES: Readonly<Record<IdActividad, DefinicionDeActividad>> = {
 	meditar: MEDITAR,
 	esperar: ESPERAR,
 	reparar: REPARAR,
+	pescar: PESCAR,
 };
 
 const ENEMIGOS_A_LA_VISTA = 'There are enemies in sight.';

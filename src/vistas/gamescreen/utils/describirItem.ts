@@ -21,6 +21,7 @@ import { Skills } from '../../../entidades/skills/Skills';
 import type { Stat } from '../../../entidades/stats/stats';
 import { useStore } from '../../../store/store';
 import { duracionLegible } from './describirActividad';
+import { describirParaPescar, dondeSePesca } from './describirPesca';
 import { describirDurabilidad } from './describirDesgaste';
 import { describirHechizo, nombreDeLaEscuela } from './describirHechizo';
 import { nombresDePartes } from './describirCuerpo';
@@ -123,6 +124,7 @@ function lineasDelItem(item: Entidad, lector: Entidad | null, instancia?: Item):
 	if (item.municionComp) {
 		lineas.push(`Ammunition: damage +${ item.municionComp.daño }.`);
 	}
+	lineas.push(...describirParaPescar(item));
 	if (item.flags.has('PLATA')) {
 		lineas.push('Silver: deals more damage to the undead.');
 	}
@@ -134,6 +136,7 @@ function lineasDelItem(item: Entidad, lector: Entidad | null, instancia?: Item):
 		lineas.push(describirCualidades(item.cualidades));
 	}
 	if (!instancia) {
+		lineas.push(...dondeSePesca(item.id));
 		if (item.perecedero !== undefined) lineas.push(`Perishable: keeps about ${ textoDeDias(item.perecedero * MS_POR_SEGUNDO) }, longer somewhere cold.`);
 		if (item.durabilidad !== undefined) lineas.push(`Durability ${ item.durabilidad }.`);
 		lineas.push(`Weighs ${ redondear(item.peso ?? 0) } kg.`);

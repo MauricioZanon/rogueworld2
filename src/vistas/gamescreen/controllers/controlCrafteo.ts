@@ -20,6 +20,7 @@ import { duracionLegible } from '../utils/describirActividad';
 import { describirConservacion } from '../utils/describirCultivo';
 import { describirDurabilidad } from '../utils/describirDesgaste';
 import { describirItem } from '../utils/describirItem';
+import { describirParaPescar } from '../utils/describirPesca';
 import { describirTrampa } from '../utils/describirTrampa';
 import { motivoParaRepararAhora } from './controlInventario';
 
@@ -238,7 +239,7 @@ function describirResultado(receta: DatosReceta): string[] {
 	if (construido.abrir) lineas.push('A door: it opens and closes.');
 	if (construido.luzComp) lineas.push(`Gives light (radius ${ construido.luzComp.radio }).`);
 	if (construido.contenedor) lineas.push(`Holds up to ${ construido.contenedor.capacidad } kg.`, ...describirConservacion(construido.contenedor));
-	lineas.push(...describirTrampa(construido));
+	lineas.push(...describirTrampa(construido), ...describirParaPescar(construido));
 	if (construido.cama) lineas.push(`Sleeping on it rests you ${ Math.round((construido.cama.descanso - 1) * 100) }% faster.`);
 	const lasPiden = RegistroDeRecetas.todas().filter((otra) => otra.cerca?.some((taller) => sirveDe(construido, taller)));
 	if (lasPiden.length) lineas.push(`Needed nearby to make: ${ lasPiden.map(nombreDeLaReceta).join(', ') }.`);

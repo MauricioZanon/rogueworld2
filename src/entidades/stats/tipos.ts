@@ -3,7 +3,7 @@ export const ATRIBUTOS = ['STR', 'DEX', 'INT', 'CUN', 'WIS', 'CON'] as const;
 
 /** Los stats que se calculan con una fórmula (ver `derivados.ts`). */
 export const STATS_DERIVADOS = [
-	'saludMaxima', 'pesoMaximo', 'velocidad', 'rangoVision', 'visionEnLaOscuridad', 'punteria', 'esquiva', 'armadura', 'critico', 'aprendizaje', 'ritmoDeRecoleccion', 'forzarCerraduras', 'ritmoDeCrafteo', 'alerta', 'abrigo', 'manaMaximo', 'regeneracionDeMana', 'lanzarHechizos', 'sigilo', 'percepcion',
+	'saludMaxima', 'pesoMaximo', 'velocidad', 'rangoVision', 'visionEnLaOscuridad', 'punteria', 'esquiva', 'armadura', 'critico', 'aprendizaje', 'ritmoDeRecoleccion', 'pesca', 'forzarCerraduras', 'ritmoDeCrafteo', 'alerta', 'abrigo', 'manaMaximo', 'regeneracionDeMana', 'lanzarHechizos', 'sigilo', 'percepcion',
 	'staminaMaxima', 'recuperacionDeStamina', 'estorbo', 'cupoDePersonas', 'cupoDeAnimales',
 ] as const;
 

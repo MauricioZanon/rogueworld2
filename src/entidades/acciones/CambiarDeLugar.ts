@@ -6,7 +6,7 @@ import { peleaConAlguien } from '../AI-states/grupo';
 import type Entidad from '../Entidad';
 import { motivoParaNoLlevar, lugarLibreAlLado } from '../monturas';
 import { jefeDe, sonDelMismoGrupo } from '../registroDeSeguidores';
-import { esPeligroso, puedePisar } from '../transitabilidad';
+import { boteDe, esPeligroso, puedePisar } from '../transitabilidad';
 import Avanzar from './Avanzar';
 
 /** Con quién cambió cada seguidor por última vez y en qué turno del jugador: un par no se cambia dos veces en el mismo. No se guarda. */
@@ -20,6 +20,8 @@ const ultimoCambio = new WeakMap<Entidad, { con: Entidad, turno: number }>();
 export function puedeCambiarDeLugar(actor: Entidad, destino: Tile): boolean {
 	const otro = destino.actor;
 	if (!otro || !actor.posicion || !sonDelMismoGrupo(actor, otro) || jefeDe(actor) === otro) return false;
+	// Desde un bote, no: el otro quedaría en el agua.
+	if (boteDe(actor)) return false;
 	const origen = Mapa.obtenerTile(actor.posicion);
 	if (!puedePisar(actor, destino.terrenoEfectivo) || !puedePisar(otro, origen.terrenoEfectivo) || motivoParaNoLlevar(actor, destino)) return false;
 	if (jefeDe(otro) === actor) return true;

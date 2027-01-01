@@ -1805,6 +1805,86 @@
 		}
 	},
 	{
+		"id": "fish_trap",
+		"tipo": "FEATURE",
+		"nombreComp": {
+			"nombre": "fish trap"
+		},
+		"descripcion": "A basket of woven branches: fish swim in and can't find the way out. It works on its own, unless the water freezes.",
+		"renderComp": {
+			"simbolo": "¢",
+			"colorSimbolo": "#c9b26a"
+		},
+		"nasa": {
+			"horas": 12,
+			"chance": 0.5,
+			"maximo": 3
+		},
+		"contenedor": {
+			"capacidad": 4,
+			"conservacion": 0,
+			"soloSacar": true
+		},
+		"desarmar": {
+			"tiempo": 60,
+			"da": [
+				{
+					"id": "plant_fiber",
+					"cantidad": 3
+				},
+				{
+					"id": "branch",
+					"cantidad": 4
+				}
+			]
+		}
+	},
+	{
+		"id": "ice_hole",
+		"tipo": "FEATURE",
+		"nombreComp": {
+			"nombre": "ice hole"
+		},
+		"descripcion": "Dark water under a hand of ice. You can fish and drink from it, until it freezes over.",
+		"renderComp": {
+			"simbolo": "○",
+			"colorSimbolo": "#0f3350"
+		},
+		"hoyo": true
+	},
+	{
+		"id": "raft",
+		"tipo": "FEATURE",
+		"nombreComp": {
+			"nombre": "raft"
+		},
+		"descripcion": "Logs tied together. It carries you, a companion and your load across the water.",
+		"renderComp": {
+			"simbolo": "╪",
+			"colorSimbolo": "#b5895a"
+		},
+		"contenedor": {
+			"capacidad": 80
+		},
+		"bote": {
+			"costo": 1.5,
+			"pasajeros": 1
+		},
+		"desarmar": {
+			"tiempo": 240,
+			"da": [
+				{
+					"id": "log",
+					"cantidad": 5
+				},
+				{
+					"id": "plant_fiber",
+					"cantidad": 4
+				}
+			]
+		}
+	},
+	{
 		"id": "millstone",
 		"tipo": "FEATURE",
 		"nombreComp": {

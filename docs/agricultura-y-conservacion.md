@@ -69,3 +69,5 @@ La sal se cava de los depósitos (`salt_deposit`: 3 por mina, `MinaFactory.poner
 `VERSION_DEL_GUARDADO` 7: `migrarDe6` convierte `vence` a `podredumbre` y `revisadoEn`. Los tests están en `tests/agricultura/`; `usarMediaDePrueba` (`mapa/invierno.ts`) fija la temperatura media, con un número o una función de la posición y el momento.
 
 **El molino** (`specs/archivo/62-locaciones-por-nivel.md`): la muela de un molino abandonado (`millstone`) sirve de molinillo y muele cuatro veces más rápido; al lado hay un campo de trigo maduro. Ver Locaciones.
+
+**Con los lagos helados** se bebe y se llenan frascos por un hoyo en el hielo, con la suciedad del agua de abajo: ver Pesca y botes.

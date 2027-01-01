@@ -31,6 +31,7 @@ import Lanzar, { TiradasDeHechizo } from './Lanzar';
 import Llenar from './Llenar';
 import Morir from './Morir';
 import { comprarMontura, desmontar, engancharCarro, montar, soltarCarro } from './Montar';
+import { desembarcar, embarcar } from './Navegar';
 import Rearmar from './Rearmar';
 import Recargar from './Recargar';
 import Recoger from './Recoger';
@@ -75,11 +76,13 @@ export default {
 	mandarACasa: (actor: Entidad, otro: Entidad): boolean => mandarACasa(actor, otro),
 	pedirle: (jefe: Entidad, actor: Entidad, item: Item, cantidad?: number): boolean => pedirle(jefe, actor, item, cantidad),
 	despedir: (jefe: Entidad, actor: Entidad): boolean => despedir(jefe, actor),
+	desembarcar: (actor: Entidad, tile: Tile): boolean => desembarcar(actor, tile),
 	desmontar: (actor: Entidad): boolean => desmontar(actor),
 	destrabar: (actor: Entidad, tile: Tile): boolean => Destrabar(actor, tile),
 	desequipar: Desequipar,
 	disparar: Disparar,
 	empezarReparacion: (actor: Entidad, item: Item): boolean => Reparar(actor, item),
+	embarcar: (actor: Entidad, tile: Tile): boolean => embarcar(actor, tile),
 	encender: Encender,
 	engancharCarro: (actor: Entidad, tile: Tile): boolean => engancharCarro(actor, tile),
 	equipar: Equipar,

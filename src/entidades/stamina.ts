@@ -23,6 +23,8 @@ export const GASTO_POR_ESQUIVA = 0.5;
 export const GASTO_POR_PASO = 0.5;
 /** Un paso nadando, en lugar del de caminar. */
 export const GASTO_POR_PASO_NADANDO = 2;
+/** En un bote (BOT-3 de `specs/archivo/67-pesca-y-botes.md`). */
+export const GASTO_POR_PASO_REMANDO = 1;
 /** Un paso corriendo, en lugar del de caminar. */
 export const GASTO_POR_PASO_CORRIENDO = 3;
 /** Por debajo de esta fracción de la máxima, el actor está agitado (STM-4). */

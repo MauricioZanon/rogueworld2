@@ -180,13 +180,13 @@ describe('la locación de cada región (LOCR-2, LOCR-3)', () => {
 		RegistroDeLocaciones.delSubsuelo().forEach(({ id }) => expect(tipos).not.toContain(id));
 	});
 
-	test('a menos de 6 chunks del inicio | solo granjas, ermitas, cabañas y molinos, fuera de las fijas', () => {
+	test('a menos de 6 chunks del inicio | solo granjas, ermitas, cabañas, molinos y casillas de pescadores, fuera de las fijas', () => {
 		const semillas = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'];
 		semillas.forEach((semilla) => {
 			RNG.setSemilla(semilla);
 			regiones(2).filter((region) => !esFija(region)).map(locacionDeLaRegion)
 				.filter((locacion) => locacion && locacion.distancia < 6)
-				.forEach((locacion) => expect(['abandoned_farm', 'hermitage', 'hunters_cabin', 'abandoned_mill']).toContain(locacion.tipo.id));
+				.forEach((locacion) => expect(['abandoned_farm', 'hermitage', 'hunters_cabin', 'abandoned_mill', 'fishing_shack']).toContain(locacion.tipo.id));
 		});
 	});
 

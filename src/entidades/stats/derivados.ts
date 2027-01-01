@@ -136,6 +136,12 @@ export const DERIVADOS: Record<StatDerivado, Derivado> = {
 		base: () => ({ valor: RITMO_DE_RECOLECCION_BASE, descripcion: `base ${ RITMO_DE_RECOLECCION_BASE }` }),
 		minimo: 10,
 	},
+	// Lo que suma a la chance de que pique un pez, en % (ver `entidades/pesca.ts`): la skill `fishing` lo sube (PSC-2 de
+	// `specs/archivo/67-pesca-y-botes.md`).
+	pesca: {
+		base: () => ({ valor: 0, descripcion: 'base 0' }),
+		minimo: 0,
+	},
 	// La chance de forzar una cerradura con una ganzúa, antes de su dificultad (ver `acciones/Cerraduras.ts`), en %: la skill
 	// `lockpicking` lo sube (spec `specs/archivo/20-cerraduras-y-barreras.md`, BARD-6).
 	forzarCerraduras: {

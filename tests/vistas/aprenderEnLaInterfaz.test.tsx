@@ -112,7 +112,7 @@ describe('la pantalla de crafteo (API-1)', () => {
 		const ids = (): string[] => recetasParaLaPantalla(jugador, { categoria: null, busqueda: '' }).map(({ id }) => id);
 
 		expect(ids()).not.toContain('short_bow');
-		expect(ids()).toHaveLength(52);
+		expect(ids()).toHaveLength(54);
 		aprenderRecetas(jugador, ['short_bow']);
 		expect(ids()).toContain('short_bow');
 	});
@@ -222,7 +222,7 @@ describe('la consola (API-4)', () => {
 		Skills.practicar(jugador, 'woodworking', experienciaParaNivel(1));
 
 		expect(mensajes().slice(0, 2)).toEqual([
-			'With practice, you figure out how to make a stone spear, arrows, a smoking rack, a drying rack, a wooden cart and a wooden shield.',
+			'With practice, you figure out how to make a stone spear, arrows, a raft, a smoking rack, a drying rack, a wooden cart and a wooden shield.',
 			'Your woodworking skill rises to 1.',
 		]);
 	});
@@ -243,7 +243,7 @@ describe('la pantalla del personaje (API-5)', () => {
 
 		const carpinteria = vistaDelPersonaje(jugador).find((linea) => linea.id === 'skill:woodworking');
 
-		expect(carpinteria.detalle).toContain('Practice teaches: stone spear (level 1), arrows (level 1, known), smoking rack (level 1), drying rack (level 1), wooden cart (level 1), wooden shield (level 1), short bow (level 2), loom (level 2), longbow (level 4), composite bow (level 7).');
+		expect(carpinteria.detalle).toContain('Practice teaches: stone spear (level 1), arrows (level 1, known), raft (level 1), smoking rack (level 1), drying rack (level 1), wooden cart (level 1), wooden shield (level 1), short bow (level 2), loom (level 2), longbow (level 4), composite bow (level 7).');
 		const herbolaria = vistaDelPersonaje(jugador).find((linea) => linea.id === 'skill:herbalism');
 		expect(herbolaria.detalle.join(' ')).not.toContain('Practice teaches');
 	});

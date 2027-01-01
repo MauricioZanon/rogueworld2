@@ -405,6 +405,12 @@ export const esquemaItemRecolectado = z.strictObject({
 	cantidad: esquemaCantidadRecolectada.optional(),
 });
 
+/** Lo que da una recolección: puede no salir siempre. */
+const esquemaLoQueDa = esquemaItemRecolectado.extend({
+	/** La chance (de 0 a 1) de que salga: la lombriz al labrar (PSC-3 de `specs/archivo/67-pesca-y-botes.md`). Sin el campo, sale siempre. */
+	chance: z.number().gt(0).lt(1).optional(),
+});
+
 /**
  * Lo que se saca de un terreno o una feature (spec `specs/archivo/17-herramientas-y-recoleccion.md`, RECD-2; ver
  * `entidades/recoleccion.ts`): con qué, cuánto tarda, qué da y en qué se convierte.
@@ -422,7 +428,7 @@ export const esquemaRecoleccion = z.strictObject({
 	/** Segundos de juego que lleva con una herramienta del nivel pedido y sin práctica. */
 	tiempo: z.number().positive(),
 	/** Los items que da (ids de items; apilables si pueden salir más de uno). Puede estar vacío. */
-	da: z.array(esquemaItemRecolectado),
+	da: z.array(esquemaLoQueDa),
 	/**
 	 * El id en que se convierte: un terreno, si el recurso es de un terreno (sin el campo, su `pisoEquivalente`); una
 	 * feature, si es de una feature (sin el campo, desaparece).
@@ -438,7 +444,12 @@ export const esquemaRecoleccion = z.strictObject({
 	 * cualquier lado.
 	 */
 	superficie: z.literal(true).optional(),
-});
+	/**
+	 * La feature que aparece en el tile, cuyo terreno no cambia (HIE-2 de `specs/archivo/67-pesca-y-botes.md`): el hoyo en el hielo. Solo en un
+	 * terreno, sin una feature encima ni `queda`.
+	 */
+	pone: z.string().optional(),
+}).refine(({ pone, queda }) => pone === undefined || queda === undefined, { error: 'el terreno no cambia si pone una feature: no puede tener queda', path: ['pone'] });
 
 /** Uno o varios recursos del mismo lugar (AGR-1): el pasto se corta y se ara. El primero es el de siempre. */
 export const esquemaRecolecciones = z.union([
@@ -535,11 +546,12 @@ export const esquemaContrato = z.strictObject({
  * Un contenedor (spec `specs/archivo/24-contenedores.md`, CTD-1; ver `entidades/contenedores.ts`): los items de su tile están
  * adentro. `capacidad`: cuánto se puede guardar a propósito, en kg. `conservacion`: lo que multiplica a la velocidad con que se pudre
  * lo de adentro (PUD-3 de `specs/archivo/55-agricultura-y-conservacion.md`; ver `entidades/perecedero.ts`): la despensa, 0,5. Sin el
- * campo, 1.
+ * campo, 1; la nasa, 0: los peces siguen vivos. `soloSacar`: no se guarda nada en él (la nasa, NAS-2 de `specs/archivo/67-pesca-y-botes.md`).
  */
 export const esquemaContenedor = z.strictObject({
 	capacidad: z.number().positive(),
-	conservacion: z.number().positive().max(1).optional(),
+	conservacion: z.number().nonnegative().max(1).optional(),
+	soloSacar: z.literal(true).optional(),
 });
 
 /**
@@ -771,6 +783,28 @@ export const esquemaLazo = z.strictObject({
 	queda: z.string(),
 });
 
+/**
+ * Una nasa (NAS-1 de `specs/archivo/67-pesca-y-botes.md`; ver `mapa/pesca/nasas.ts`): cada `horas`, si en su chunk quedan peces, saca uno con esa
+ * `chance`, hasta tener `maximo` adentro. Pide `contenedor`.
+ */
+export const esquemaNasa = z.strictObject({
+	horas: z.number().positive(),
+	chance: z.number().positive().max(1),
+	maximo: z.number().int().positive(),
+});
+
+/** Un bote (BOT-1 de la misma spec; ver `entidades/botes.ts`): cuánto cuesta cada paso y cuántos lleva además de quien rema. Pide `contenedor`. */
+export const esquemaBote = z.strictObject({
+	costo: z.number().min(1),
+	pasajeros: z.number().int().min(0).max(1),
+});
+
+/** La carnada (PSC-3 de la misma spec; ver `entidades/pesca.ts`): cuánto suma a la chance, en %, y para qué pez (sin el campo, todos). */
+export const esquemaCebo = z.strictObject({
+	suma: z.number().positive(),
+	para: z.string().optional(),
+});
+
 /** Los peligros de un terreno: uno o una lista (el agua profunda moja a todos y ahoga a quien no nada; AGU-3 de `specs/archivo/47-variantes-de-locaciones.md`). */
 export const esquemaPeligros = z.union([esquemaPeligro, z.array(esquemaPeligro).min(1)]);
 
@@ -833,7 +867,7 @@ export type ClaseDeSeguidor = typeof CLASES_DE_SEGUIDOR[number];
 export type DatosAbreSellos = z.infer<typeof esquemaAbreSellos>;
 export type DatosGuarda = z.infer<typeof esquemaGuarda>;
 export type DatosContenedor = z.infer<typeof esquemaContenedor>;
-export type DatosItemRecolectado = z.infer<typeof esquemaItemRecolectado>;
+export type DatosItemRecolectado = z.infer<typeof esquemaLoQueDa>;
 export type DatosCerradura = z.infer<typeof esquemaCerradura>;
 export type DatosTranca = z.infer<typeof esquemaTranca>;
 export type LadoDeTranca = typeof LADOS_DE_TRANCA[number];
@@ -849,5 +883,8 @@ export type DatosPaso = z.infer<typeof esquemaPaso>;
 export type DatosPeligro = z.infer<typeof esquemaPeligro>;
 export type DatosPeligroDeFeature = z.infer<typeof esquemaPeligroDeFeature>;
 export type DatosLazo = z.infer<typeof esquemaLazo>;
+export type DatosNasa = z.infer<typeof esquemaNasa>;
+export type DatosBote = z.infer<typeof esquemaBote>;
+export type DatosCebo = z.infer<typeof esquemaCebo>;
 export type DatosInventario = z.infer<typeof esquemaInventario>;
 export type DatosItemInicial = z.infer<typeof esquemaItemInicial>;

@@ -6,6 +6,7 @@ import { FuentesDeLuz } from './fuentesDeLuz';
 import { restaurarChunk, serializarChunk, terrenoGuardado } from './serializacionMapa';
 import { RegistroDeFuegos } from './registroDeFuegos';
 import { RegistroDeFauna } from './registroDeFauna';
+import { RegistroDePesca } from './pesca/registroDePesca';
 import { RegistroDeCaidos } from './registroDeCaidos';
 import { RegistroDeRebrotes } from './registroDeRebrotes';
 import { rebrotarChunk } from './rebrotes';
@@ -61,7 +62,7 @@ export default class Mapa {
 				});
 			}
 			marcarCambioDeTerreno();
-			if (diferencia) avisarQueSeCargo(chunk);
+			if (diferencia || actores) avisarQueSeCargo(chunk);
 		}
 		return chunk;
 	}
@@ -211,6 +212,7 @@ export default class Mapa {
 		FuentesDeLuz.reiniciar();
 		RegistroDeFuegos.reiniciar();
 		RegistroDeFauna.reiniciar();
+		RegistroDePesca.reiniciar();
 		RegistroDeRebrotes.reiniciar();
 		RegistroDeCaidos.reiniciar();
 		RegionesConstruidas.reiniciar();

@@ -9,6 +9,7 @@ import { tileDelCarro } from './monturas';
 import { cambiarSigilo } from './sigilo';
 import { estaAgitado, estaExhausto } from './stamina';
 import { Stats } from './stats/stats';
+import { boteDe } from './transitabilidad';
 
 /**
  * Correr (spec `specs/archivo/49-stamina-encumbrance-y-velocidad.md`, punto 5): un modo del jugador, como andar sigiloso, que queda prendido
@@ -27,10 +28,11 @@ export const VISION_PARA_CORRER_A_OSCURAS = 2;
 export const SIN_ALIENTO = 'you need to catch your breath';
 
 /** Por qué no se puede correr. */
-export type MotivoParaNoCorrer = 'montado' | 'carro' | 'carga' | 'oscuridad' | 'stamina' | 'pierna';
+export type MotivoParaNoCorrer = 'montado' | 'bote' | 'carro' | 'carga' | 'oscuridad' | 'stamina' | 'pierna';
 
 export const TEXTOS_PARA_NO_CORRER: Readonly<Record<MotivoParaNoCorrer, string>> = Object.freeze({
 	montado: 'You can\'t run while riding.',
+	bote: 'You can\'t run on a raft.',
 	carro: 'You can\'t run with a cart.',
 	carga: 'You\'re carrying too much to run.',
 	oscuridad: 'It\'s too dark to run.',
@@ -45,6 +47,7 @@ export function corre(actor: Entidad): boolean {
 
 function queLeImpideCorrer(actor: Entidad): MotivoParaNoCorrer | undefined {
 	if (actor.montando) return 'montado';
+	if (boteDe(actor)) return 'bote';
 	if (impide(actor, 'correr')) return 'pierna';
 	if (tileDelCarro(actor)) return 'carro';
 	if (nivelDeEncumbrance(actor) === 'sobrecargado') return 'carga';

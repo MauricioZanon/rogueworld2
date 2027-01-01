@@ -1474,6 +1474,127 @@
 		}
 	},
 	{
+		"id": "trout",
+		"copiaDe": "dead_fish",
+		"nombreComp": {
+			"nombre": "trout"
+		},
+		"descripcion": "A speckled trout that bites by day, in lakes and hill streams. Clean it with a knife before cooking it.",
+		"renderComp": {
+			"simbolo": "%",
+			"colorSimbolo": "#c8a878"
+		},
+		"peso": 1.2,
+		"recoleccion": {
+			"accion": "Clean the trout",
+			"gerundio": "Cleaning the trout",
+			"herramienta": {
+				"cualidad": "CARNEAR",
+				"nivel": 1
+			},
+			"tiempo": 180,
+			"da": [
+				{
+					"id": "chunk_of_raw_fish",
+					"cantidad": 2
+				}
+			]
+		}
+	},
+	{
+		"id": "pike",
+		"copiaDe": "dead_fish",
+		"nombreComp": {
+			"nombre": "pike"
+		},
+		"descripcion": "A long pike, all teeth. It keeps to the deep water of the lakes, and bites in autumn and winter.",
+		"renderComp": {
+			"simbolo": "%",
+			"colorSimbolo": "#8fae6a"
+		},
+		"peso": 2.4,
+		"recoleccion": {
+			"accion": "Clean the pike",
+			"gerundio": "Cleaning the pike",
+			"herramienta": {
+				"cualidad": "CARNEAR",
+				"nivel": 1
+			},
+			"tiempo": 360,
+			"da": [
+				{
+					"id": "chunk_of_raw_fish",
+					"cantidad": 4
+				}
+			]
+		}
+	},
+	{
+		"id": "eel",
+		"copiaDe": "dead_fish",
+		"nombreComp": {
+			"nombre": "eel"
+		},
+		"descripcion": "A slippery eel. It bites at night, in lakes, swamps and along the shore, except in winter.",
+		"renderComp": {
+			"simbolo": "%",
+			"colorSimbolo": "#8a8f6a"
+		},
+		"peso": 1.3,
+		"recoleccion": {
+			"accion": "Clean the eel",
+			"gerundio": "Cleaning the eel",
+			"herramienta": {
+				"cualidad": "CARNEAR",
+				"nivel": 1
+			},
+			"tiempo": 270,
+			"da": [
+				{
+					"id": "chunk_of_raw_fish",
+					"cantidad": 3
+				}
+			]
+		}
+	},
+	{
+		"id": "worm",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "worm",
+			"plural": "worms"
+		},
+		"descripcion": "A fat earthworm, good bait for almost any fish. They come up when you till the soil.",
+		"renderComp": {
+			"simbolo": "~",
+			"colorSimbolo": "#c98a8a"
+		},
+		"peso": 0.01,
+		"apilable": true,
+		"valor": 1,
+		"cebo": {
+			"suma": 10
+		}
+	},
+	{
+		"id": "fishing_rod",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "fishing rod"
+		},
+		"descripcion": "A long branch, a line and a hook. Use it by the water, with bait if you have any.",
+		"renderComp": {
+			"simbolo": "/",
+			"colorSimbolo": "#b98a4e"
+		},
+		"peso": 1,
+		"durabilidad": 80,
+		"valor": 20,
+		"cualidades": {
+			"PESCAR": 1
+		}
+	},
+	{
 		"id": "deer_corpse",
 		"copiaDe": "corpse",
 		"nombreComp": {
@@ -2229,7 +2350,10 @@
 			},
 			"tiempo": 60
 		},
-		"perecedero": 86400
+		"perecedero": 86400,
+		"cebo": {
+			"suma": 10
+		}
 	},
 	{
 		"id": "chunk_of_raw_fish",
@@ -2253,7 +2377,11 @@
 			},
 			"tiempo": 60
 		},
-		"perecedero": 86400
+		"perecedero": 86400,
+		"cebo": {
+			"suma": 15,
+			"para": "pike"
+		}
 	},
 	{
 		"id": "hide",
@@ -7237,6 +7365,72 @@
 		"lecturaComp": {
 			"skill": {
 				"id": "animal_handling",
+				"hasta": 8,
+				"puntos": 72
+			},
+			"tiempo": 21600
+		}
+	},
+	{
+		"id": "anglers_primer",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "angler's primer"
+		},
+		"descripcion": "Where they hide, when they bite and why they won't. It smells of fish.",
+		"renderComp": {
+			"simbolo": "?",
+			"colorSimbolo": "#5a9ab0"
+		},
+		"peso": 0.4,
+		"valor": 40,
+		"lecturaComp": {
+			"skill": {
+				"id": "fishing",
+				"hasta": 2,
+				"puntos": 12
+			},
+			"tiempo": 3600
+		}
+	},
+	{
+		"id": "river_fishers_handbook",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "river fisher's handbook"
+		},
+		"descripcion": "Knots, floats and the reading of still water.",
+		"renderComp": {
+			"simbolo": "?",
+			"colorSimbolo": "#5a9ab0"
+		},
+		"peso": 0.6,
+		"valor": 140,
+		"lecturaComp": {
+			"skill": {
+				"id": "fishing",
+				"hasta": 5,
+				"puntos": 36
+			},
+			"tiempo": 10800
+		}
+	},
+	{
+		"id": "book_of_still_waters",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "book of still waters"
+		},
+		"descripcion": "A lifetime of waiting, written down by someone in no hurry at all.",
+		"renderComp": {
+			"simbolo": "?",
+			"colorSimbolo": "#5a9ab0"
+		},
+		"peso": 1,
+		"valor": 400,
+		"lecturaComp": {
+			"skill": {
+				"id": "fishing",
 				"hasta": 8,
 				"puntos": 72
 			},

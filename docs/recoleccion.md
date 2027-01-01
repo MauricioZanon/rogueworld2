@@ -11,3 +11,5 @@ Un recurso puede dar dos cosas en dos pasos con `queda`: el sauce (`willow`) da 
 Un terreno puede tener **varios recursos**: `recoleccion` en una lista (el pasto se corta o se ara). Al cargar, la definición tiene el primero en `recoleccion` y todos en `recolecciones` (`recoleccionesDe`); los del tile son `recursosDe(tile)`, y el segundo es la acción `recolectar:1` (la actividad guarda cuál en `cual`). Uno con `superficie: true` (arar) solo se hace en `z = 0` y sin una feature encima, y la tecla de recolectar lo deja para lo último: ver Agricultura, cocina y conservación.
 
 Terminar gasta la herramienta en 1; gastada tarda más (`tiempoConHerramienta`) y rota no cuenta como cualidad: ver Desgaste y reparación.
+
+**`pone`**: una recolección puede dejar una feature en lugar de cambiar el terreno: el hielo de un lago, un hoyo para pescar (`Dig a fishing hole`: ver Pesca y botes). La cualidad `PESCAR` es la de la caña. Un producto acepta `chance`: labrar la tierra a veces da una lombriz.

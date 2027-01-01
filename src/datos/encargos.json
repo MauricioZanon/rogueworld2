@@ -35,6 +35,14 @@
 				"porNivel": 2
 			},
 			{
+				"id": "trout",
+				"cantidad": {
+					"min": 2,
+					"max": 4
+				},
+				"porNivel": 1
+			},
+			{
 				"id": "sprig_of_yarrow",
 				"cantidad": {
 					"min": 5,

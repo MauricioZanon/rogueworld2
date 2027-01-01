@@ -2,6 +2,7 @@ import Acciones from '../../../entidades/acciones/Acciones';
 import {
 	ACCIONES_SIN_TURNO, IdAccion, accionBase, accionPorDefecto, accionesPosibles, buscarAccion, ejecutarAccion
 } from '../../../entidades/acciones/accionesPosibles';
+import { motivoParaNoEmbarcar } from '../../../entidades/botes';
 import { Actividades } from '../../../entidades/actividades/Actividades';
 import { aguaDe, motivoPorElAgua } from '../../../entidades/agua';
 import { motivoParaNoCerrar } from '../../../entidades/acciones/Cerrar';
@@ -87,6 +88,11 @@ export function intentar(tile: Tile, id: IdAccion, { confirmado = false }: { con
 		abrirContenedores(tile.posicion);
 		return;
 	}
+	// Pescar pregunta cuánto (PEI-3 de `specs/archivo/67-pesca-y-botes.md`).
+	if (id === 'pescar') {
+		useStore.getState().setVentana({ tipo: 'pescar', posicion: { ...tile.posicion } });
+		return;
+	}
 	// Pasarse cosas con un seguidor, la misma pantalla (SEL-5 de `specs/archivo/66-seguidores.md`).
 	if (id === 'intercambiar') {
 		abrirContenedores(tile.posicion);
@@ -150,6 +156,25 @@ export function esperarUnRato(objetivo: ObjetivoDeEspera, duracion?: number): vo
 		return false;
 	});
 	avisar(textoDeLaEspera(objetivo, duracion));
+}
+
+/**
+ * Empieza a pescar en esa agua ese rato (PEI-3 de `specs/archivo/67-pesca-y-botes.md`). No consume el turno: los pasos los da el `EventManager`. Si no se
+ * puede, dice por qué en la consola.
+ */
+export function pescarUnRato(origen: PosicionLocal, duracion: number): void {
+	if (!EventManager.esTurnoDelJugador()) return;
+	const opciones = { origen, duracion };
+	const motivo = Actividades.motivoParaEmpezar(useStore.getState().player, 'pescar', opciones);
+	if (motivo) {
+		avisar(motivo);
+		return;
+	}
+	EventManager.accionDelJugador((jugador) => {
+		Actividades.empezar(jugador, 'pescar', opciones);
+		return false;
+	});
+	avisar(`You fish for ${ textoDeHoras(duracion) }.`);
 }
 
 /**
@@ -322,8 +347,9 @@ export function moverse(direccion: Direccion): void {
 	const { player } = useStore.getState();
 	const destino = Mapa.obtenerTile(player.posicion, direccion);
 	// Un paso al fuego o a un peligro dañino pide confirmación (LUZI-4 de `specs/archivo/16-luz-y-fuego.md`, TRAU-3 de
-	// `specs/archivo/36-transitabilidad-por-actor.md`): `bump` entraría y lo dañaría. No dentro del mismo peligro (BMI-3).
-	if (pideConfirmarEntrada(player, destino) && destino.estaLibre(player)) {
+	// `specs/archivo/36-transitabilidad-por-actor.md`): `bump` entraría y lo dañaría. No dentro del mismo peligro (BMI-3), ni si hay un bote
+	// al que subir (BOT-2 de `specs/archivo/67-pesca-y-botes.md`).
+	if (pideConfirmarEntrada(player, destino) && destino.estaLibre(player) && motivoParaNoEmbarcar(player, destino)) {
 		useStore.getState().setVentana({ tipo: 'entrarAlFuego', accion: 'mover', posicion: { ...destino.posicion } });
 		return;
 	}

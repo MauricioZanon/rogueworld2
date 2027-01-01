@@ -4,13 +4,17 @@ import { Fuego } from '../fuego/Fuego';
 import Tile from '../../mapa/Tile';
 import { aStar } from '../../utils/path-finding/AStar';
 import { Actividades, OpcionesDeActividad } from '../actividades/Actividades';
+import { MINIMO_DE_PESCA } from '../actividades/pescar';
 import { aguaDe } from '../agua';
+import { boteDe, lugarParaDesembarcar, motivoParaNoDesembarcar, motivoParaNoEmbarcar } from '../botes';
 import { algoParaArrojar, armaADistancia, ataqueParaApuntar, chanceADistancia, motivoParaNoDisparar } from '../distancia';
 import { noPuedeEmpuñar, textoDeNoPuedeEmpuñar } from '../cuerpo';
 import Entidad from '../Entidad';
 import { itemEn } from '../equipo';
 import { cantidadQuePuedeCargar } from '../inventario';
 import type Item from '../Item';
+import { chanceDePescar, textoDeLaChance } from '../pesca';
+import { esAgua } from '../../mapa/pesca/pesca';
 import { motivoParaNoRecolectar, Recurso, recursosDe } from '../recoleccion';
 import { contenedorDe, motivoParaNoAlcanzar } from '../contenedores';
 import { desarmableDe, motivoParaNoDesarmar, nombreDelDesarmable } from '../construccion/desarmar';
@@ -55,14 +59,15 @@ import { esPeligroso, puedePisar, terrenoDañino } from '../transitabilidad';
  * Lo que el jugador puede intentar sobre un tile. `mirar` es un modo de la vista, `arrojar` necesita que el jugador
  * elija qué (el inventario), `abrirContenedor` abre la pantalla para pasar items (spec `specs/archivo/24-contenedores.md`, CTN-7)
  * y `hablar`, la conversación (ALDI-1 de `specs/archivo/32-aldeas-npc-y-comercio.md`), e `intercambiar`, la misma pantalla con lo que lleva un
- * seguidor (SEL-5 de `specs/archivo/66-seguidores.md`): la lógica no los ejecuta.
+ * seguidor (SEL-5 de `specs/archivo/66-seguidores.md`), y `pescar`, la ventana para elegir cuánto (PEI-3 de `specs/archivo/67-pesca-y-botes.md`): la
+ * lógica no los ejecuta.
  */
 export type IdAccionBase =
 	| 'caminar' | 'atacar' | 'disparar' | 'arrojar' | 'abrir' | 'cerrar' | 'recoger' | 'subir' | 'bajar' | 'esperar' | 'descansar' | 'beber'
 	| 'incendiar' | 'recolectar' | 'abrirConLlave' | 'cerrarConLlave' | 'destrabar' | 'forzarCerradura' | 'forzarConPalanca' | 'romper'
 	| 'accionar' | 'desarmar' | 'meditar' | 'lanzarSobre' | 'abrirContenedor' | 'hablar' | 'sigilo' | 'montar' | 'desmontar' | 'engancharCarro'
 	| 'soltarCarro' | 'llenar' | 'sembrar' | 'trabar' | 'rearmar' | 'cambiarDeLugar' | 'intercambiar' | 'ordenEsperar' | 'ordenSeguir' | 'ordenAtacar'
-	| 'despedir' | 'liberar' | 'alimentar' | 'mirar';
+	| 'despedir' | 'liberar' | 'alimentar' | 'pescar' | 'embarcar' | 'desembarcar' | 'mirar';
 
 /**
  * Una acción de un tile. Las que pueden ser varias en el mismo tile dicen cuál (spec `specs/archivo/55-agricultura-y-conservacion.md`):
@@ -146,6 +151,9 @@ const NO_HAY: Record<IdAccionBase, AccionPosible> = {
 	despedir: { id: 'despedir', texto: 'Dismiss', motivo: NO_ES_UN_SEGUIDOR },
 	liberar: { id: 'liberar', texto: 'Free the captive', motivo: 'There\'s nobody to free there.' },
 	alimentar: { id: 'alimentar', texto: 'Feed it', motivo: 'There\'s nothing to feed there.' },
+	pescar: { id: 'pescar', texto: 'Fish here', motivo: 'There\'s no water there.' },
+	embarcar: { id: 'embarcar', texto: 'Board the raft', motivo: 'There\'s nothing to board there.' },
+	desembarcar: { id: 'desembarcar', texto: 'Step off', motivo: 'You aren\'t on a raft.' },
 	mirar: { id: 'mirar', texto: 'Look' },
 };
 
@@ -186,7 +194,7 @@ export function accionesPosibles(actor: Entidad, tile: Tile): AccionPosible[] {
 const NUNCA_POR_DEFECTO: readonly IdAccionBase[] = [
 	'mirar', 'arrojar', 'incendiar', 'recolectar', 'cerrarConLlave', 'forzarCerradura', 'forzarConPalanca', 'romper', 'desarmar', 'meditar',
 	'lanzarSobre', 'sigilo', 'engancharCarro', 'soltarCarro', 'llenar', 'sembrar', 'trabar', 'rearmar',
-	'intercambiar', 'ordenEsperar', 'ordenSeguir', 'ordenAtacar', 'despedir',
+	'intercambiar', 'ordenEsperar', 'ordenSeguir', 'ordenAtacar', 'despedir', 'pescar',
 ];
 
 /** La primera acción disponible que no sea de `NUNCA_POR_DEFECTO` ni tenga un aviso, o `null`. */
@@ -273,6 +281,9 @@ export function ejecutarAccion(actor: Entidad, tile: Tile, id: IdAccion): boolea
 		case 'despedir': return Acciones.despedir(actor, tile.actor);
 		case 'liberar': return Actividades.empezar(actor, 'liberar', { origen: tile.posicion });
 		case 'alimentar': return Acciones.alimentar(actor, tile.actor);
+		case 'pescar': return false;
+		case 'embarcar': return Acciones.embarcar(actor, tile);
+		case 'desembarcar': return Acciones.desembarcar(actor, tile.actor === actor ? lugarParaDesembarcar(actor) : tile);
 		case 'mirar': return false;
 	}
 }
@@ -301,6 +312,11 @@ function enElPropioTile(actor: Entidad, tile: Tile): AccionPosible[] {
 	if (actor.montando) acciones.push({ ...NO_HAY.desmontar, motivo: motivoParaDesmontar(actor) });
 	const delCarro = tileDelCarro(actor);
 	if (delCarro) acciones.push(soltarCarro(carroDe(delCarro)));
+	// En un bote, bajar al primer lugar de al lado; nadando sobre uno, subir (BOT-2 de `specs/archivo/67-pesca-y-botes.md`).
+	const bote = boteDe(actor);
+	if (bote) acciones.push(desembarcar(bote, lugarParaDesembarcar(actor) ? undefined : 'There\'s no shore next to you.'));
+	else acciones.push(...embarcar(actor, tile));
+	acciones.push(...pescar(actor, tile));
 	acciones.push(...delAgua(actor, tile));
 	acciones.push(...recolectar(actor, tile));
 	acciones.push(...sembrar(actor, tile));
@@ -358,6 +374,8 @@ function enOtroTile(actor: Entidad, tile: Tile, distancia: number): AccionPosibl
 	if (tile.terreno?.cerrar) {
 		acciones.push({ ...NO_HAY.cerrar, motivo: adyacente ? motivoParaNoCerrar(actor, tile) : LEJOS });
 	}
+	// Antes de abrirlo: el clic sobre una balsa que flota al lado sube a ella (BOT-2 de `specs/archivo/67-pesca-y-botes.md`).
+	acciones.push(...embarcar(actor, tile));
 	// Un cofre al lado se abre con el clic, antes de caminar hasta él (CTN-7 de `specs/archivo/24-contenedores.md`).
 	if (contenedorDe(tile)) acciones.push(abrirContenedor(actor, tile));
 	acciones.push(...accionesDelCarro(actor, tile));
@@ -373,10 +391,14 @@ function enOtroTile(actor: Entidad, tile: Tile, distancia: number): AccionPosibl
 	if (!adyacente || !otro) {
 		acciones.push(caminar(actor, tile));
 	}
+	// Después de caminar: el clic en el agua de al lado sigue navegando, y en la orilla, donde el bote no va, baja.
+	const bote = boteDe(actor);
+	if (bote && adyacente) acciones.push(desembarcar(bote, motivoParaNoDesembarcar(actor, tile)));
 	if (!adyacente && tile.itemVisible) {
 		acciones.push({ id: 'recoger', texto: `Pick up ${ tile.itemVisible.nombreConCantidad() }`, motivo: ENCIMA });
 	}
 	if (!bebeAntes) acciones.push(...agua);
+	acciones.push(...pescar(actor, tile));
 	acciones.push(...recolectar(actor, tile));
 	acciones.push(...sembrar(actor, tile));
 	acciones.push(...romper(actor, tile));
@@ -433,11 +455,33 @@ function accionesDelCarro(actor: Entidad, tile: Tile): AccionPosible[] {
 	const elCarro = carroDe(tile);
 	if (!elCarro) return [];
 	if (tileDelCarro(actor) === tile) return [soltarCarro(elCarro)];
-	return [{ id: 'engancharCarro', texto: `Hitch the ${ nombreDe(elCarro) }`, motivo: motivoParaEngancharCarro(actor, tile) }];
+	// Un bote se arrastra por tierra igual (BOT-6 de `specs/archivo/67-pesca-y-botes.md`), pero el propio, no mientras se va en él.
+	if (elCarro.bote && boteDe(actor)) return [];
+	return [{
+		id: 'engancharCarro', texto: `${ elCarro.bote ? 'Drag' : 'Hitch' } the ${ nombreDe(elCarro) }`, motivo: motivoParaEngancharCarro(actor, tile),
+	}];
 }
 
 function soltarCarro(elCarro: Entidad): AccionPosible {
-	return { id: 'soltarCarro', texto: `Unhitch the ${ nombreDe(elCarro) }` };
+	return { id: 'soltarCarro', texto: `${ elCarro.bote ? 'Let go of' : 'Unhitch' } the ${ nombreDe(elCarro) }` };
+}
+
+/** Subir al bote del tile (`Board the raft`), con el motivo si no se puede. */
+function embarcar(actor: Entidad, tile: Tile): AccionPosible[] {
+	const bote = tile.feature?.bote ? tile.feature : undefined;
+	return bote ? [{ id: 'embarcar', texto: `Board the ${ nombreDe(bote) }`, motivo: motivoParaNoEmbarcar(actor, tile) }] : [];
+}
+
+function desembarcar(bote: Entidad, motivo: string | undefined): AccionPosible {
+	return { id: 'desembarcar', texto: `Step off the ${ nombreDe(bote) }`, motivo };
+}
+
+/** Pescar en el agua del tile (PEI-3 de `specs/archivo/67-pesca-y-botes.md`): con la chance si se puede, o con el motivo. */
+function pescar(actor: Entidad, tile: Tile): AccionPosible[] {
+	if (!esAgua(tile)) return [];
+	const motivo = Actividades.motivoParaEmpezar(actor, 'pescar', { origen: tile.posicion, duracion: MINIMO_DE_PESCA });
+	if (motivo) return [{ ...NO_HAY.pescar, motivo }];
+	return [{ id: 'pescar', texto: `${ NO_HAY.pescar.texto } (${ textoDeLaChance(chanceDePescar(actor, tile)) })` }];
 }
 
 /**

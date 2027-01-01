@@ -32,3 +32,5 @@ Spec `specs/archivo/59-encargos.md`. Las aldeas piden cosas y pagan por ellas: e
 **En los pueblos** (`specs/archivo/62-locaciones-por-nivel.md`): `esAldea` acepta también un `town`, que ofrece y paga encargos de `NIVELES_DE_MAS_EN_UN_PUEBLO` (1) nivel más.
 
 Cobrar un encargo practica `speechcraft` (ver Seguidores).
+
+**Lo que se puede pedir**: items apilables o perecederos. Los perecederos no apilables (la trucha de `bring_supplies`) se entregan de a uno.

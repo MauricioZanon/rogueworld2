@@ -145,6 +145,9 @@ export default class Actor implements Entidad {
 	public corriendo?: true;
 	/** La montura que está montando, fuera del mapa mientras tanto (ver `monturas.ts`, MONM-1 de `specs/archivo/43-monturas-y-carros.md`). */
 	public montando?: Entidad;
+	/** Dónde está el bote en el que va y el seguidor que lleva (ver `botes.ts`, BOT-2 y BOT-5 de `specs/archivo/67-pesca-y-botes.md`). */
+	public navegando?: PosicionLocal;
+	public pasajero?: Entidad;
 	/** El `idInstancia` de su dueño, si es una montura con dueño (MONM-1). */
 	public dueño?: number;
 	/** A quién sigue, con qué orden y con cuánta lealtad (ver `seguidores.ts`, SEG-2 de `specs/archivo/66-seguidores.md`). */

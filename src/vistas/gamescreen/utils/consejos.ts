@@ -7,6 +7,7 @@ import { itemsEquipados } from '../../../entidades/equipo';
 import { sonEnemigos } from '../../../entidades/Facciones';
 import { nivelDeEncumbrance } from '../../../entidades/inventario';
 import type Item from '../../../entidades/Item';
+import { cañaDe } from '../../../entidades/pesca';
 import { EFECTO_AGITADO } from '../../../entidades/stamina';
 import { Stats } from '../../../entidades/stats/stats';
 import { esMuro } from '../../../mapa/habitaciones';
@@ -243,6 +244,12 @@ export const CONSEJOS: readonly Consejo[] = [
 		id: 'seguidor',
 		texto: 'Tip: give orders with {ordenes}; it takes no time. Your companion eats from your pack, and hired ones want their pay every morning.',
 		disparador: alEvento('seguidorSeUnio', ({ jefe }) => delJugador(jefe)),
+	},
+	// PEI-5 de `specs/archivo/67-pesca-y-botes.md`: el primer invierno con una caña encima.
+	{
+		id: 'pescar',
+		texto: 'Tip: The lakes are frozen, but the fish are still there. Dig a hole in the ice to reach them.',
+		disparador: { condicion: (jugador) => jugador.posicion?.cz === 0 && estacionEn() === 'invierno' && !!cañaDe(jugador) },
 	},
 ];
 

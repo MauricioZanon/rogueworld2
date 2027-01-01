@@ -107,6 +107,15 @@
 		]
 	},
 	{
+		"id": "fishing",
+		"nombre": "fishing",
+		"descripcion": "Knowing where the fish are and when to pull. Improves with every hour you spend with a rod in the water.",
+		"aplica": "siempre",
+		"porNivel": [
+			{ "stat": "pesca", "valor": 4 }
+		]
+	},
+	{
 		"id": "lockpicking",
 		"nombre": "lockpicking",
 		"descripcion": "Opening locks with a lockpick. Improves each time you try to pick a lock.",

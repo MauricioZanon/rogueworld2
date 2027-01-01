@@ -108,6 +108,8 @@ function estaPodrido(item: Item): boolean {
 }
 
 function pasarElRato(item: Item, milisegundos: number, media: number, conCalor: boolean, conservacion: number): void {
+	// Los peces de una nasa siguen vivos: ni se pudren ni se congelan (NAS-2 de `specs/archivo/67-pesca-y-botes.md`).
+	if (conservacion === 0) return;
 	if (media < 0 && !conCalor) {
 		item.porDescongelar = DESCONGELAR;
 		return;

@@ -17,6 +17,9 @@ import { Tiempo } from '../utils/tiempo/Tiempo';
 /** Los tiles cuyo contenido cambió desde la última vez que se pidieron, o `todos` si fueron demasiados para guardarlos. */
 export type CambiosDeTiles = { todos: boolean; tiles: Set<Tile> };
 
+/** Lo que tiene que tener una feature para que el tile cuente desde cuándo está (`cambioEn`). */
+const CON_FECHA = ['rebrota', 'crece', 'lazo', 'rearma', 'nasa', 'hoyo'] as const;
+
 export default class Tile {
 	/**
 	 * Más modificaciones que esto entre dos frames (por ejemplo, al generar chunks) se tratan como "cambió todo".
@@ -58,7 +61,8 @@ export default class Tile {
 	/**
 	 * Cuándo cambió la feature a una que vuelve a crecer (`rebrota`) o a la etapa de un cultivo (`crece`), en ms de juego (RNR-2 de
 	 * `specs/archivo/53-renovacion-del-mundo.md`): lo pone el setter de `feature`, y se guarda con el chunk. En un lazo, hasta cuándo se
-	 * revisó; en uno disparado, cuándo atrapó, hasta que el jugador se entera (ver `mapa/trampas.ts`). Sin una de esas, `undefined`.
+	 * revisó; en uno disparado, cuándo atrapó, hasta que el jugador se entera (ver `mapa/trampas.ts`). En una nasa, hasta cuándo se revisó, y
+	 * en un hoyo en el hielo, cuándo se hizo (ver `mapa/pesca/`). Sin una de esas, `undefined`.
 	 */
 	public cambioEn?: number;
 
@@ -135,7 +139,6 @@ export default class Tile {
 	 */
 	public refrescarInvierno(): void {
 		if (!cambiaEnInvierno(this._terreno) || this.terrenoEfectivo === this._terrenoDibujado) return;
-		this.actualizarFondo();
 		this.actualizarGraficos();
 	}
 
@@ -153,8 +156,6 @@ export default class Tile {
 			throw new Error('Se intentó colocar una entidad no terreno en el slot de terreno ' + terreno.nombreComp.nombre);
 		}
 		this._claveDelEfectivo = null;
-		// Solo acá (y al cambiar el invierno): el fondo depende únicamente del terreno, y mover actores no debería recalcularlo.
-		this.actualizarFondo();
 		// Una puerta que se abre deja pasar la luz (LUZ-5 de `specs/archivo/16-luz-y-fuego.md`).
 		if (eraOpaco !== !!this._terreno?.flags.has('OPACO')) FuentesDeLuz.marcarCambio();
 		// El magma y los hongos luminosos dan luz (SUB-3 de `specs/archivo/63-subsuelo-profundo.md`).
@@ -183,7 +184,7 @@ export default class Tile {
 		// Una fogata, un fuego: se registran como fuentes de luz (LUZ-2 de `specs/archivo/16-luz-y-fuego.md`).
 		FuentesDeLuz.alCambiar(this, anterior, this._feature);
 		// Un arbusto cosechado cuenta los días desde ahora para volver a dar (RNR-2); un cultivo, para pasar de etapa.
-		if (this._feature?.rebrota || this._feature?.crece || this._feature?.lazo || this._feature?.rearma) {
+		if (this._feature && CON_FECHA.some((campo) => this._feature[campo])) {
 			this.cambioEn = Tiempo.obtenerTranscurrido();
 			if (this._chunk) RegistroDeRebrotes.agregar(this);
 		} else if (this.cambioEn !== undefined) {
@@ -324,6 +325,8 @@ export default class Tile {
 	private actualizarGraficos(): void {
 		this.registrarModificacion();
 		const terreno = this.terrenoEfectivo;
+		// El fondo depende únicamente del terreno efectivo: mover actores no lo recalcula, salvo que haya nevado o helado desde la última vez.
+		if (terreno !== this._terrenoDibujado) this.actualizarFondo();
 		this._terrenoDibujado = terreno;
 		const visible = this.loQueSeVe();
 		this.simbolo = visible?.renderComp.simbolo ?? '¿';

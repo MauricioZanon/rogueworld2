@@ -17,6 +17,7 @@ import RuinasSumergidasFactory from '../sumergidas/RuinasSumergidasFactory';
 import TorreFactory from '../torre/TorreFactory';
 import CabanaFactory from '../cabana/CabanaFactory';
 import MolinoFactory from '../molino/MolinoFactory';
+import PesqueraFactory from '../pesquera/PesqueraFactory';
 import PuestoFactory from '../puesto/PuestoFactory';
 import FortinFactory from '../fortin/FortinFactory';
 import AldeaSaqueadaFactory from '../saqueada/AldeaSaqueadaFactory';
@@ -81,6 +82,8 @@ export const FABRICAS: Record<NombreDeFabrica, Fabrica> = {
 	salon_enano: (contexto) => new SalonEnanoFactory(contexto).construir(),
 	nido: (contexto) => new NidoDeGuivernosFactory(contexto).construir(),
 	ciudadela: (contexto) => new CiudadelaFactory(contexto).construir(),
+	// La de `specs/archivo/67-pesca-y-botes.md`.
+	pesquera: (contexto) => new PesqueraFactory(contexto).construir(),
 	// Las del subsuelo profundo (`specs/archivo/63-subsuelo-profundo.md`): su centro ya está bajo tierra.
 	ruinas_enanas: (contexto) => new RuinasEnanasFactory(contexto).construir(),
 	nido_de_aranas: (contexto) => new NidoDeAranasFactory(contexto).construir(),

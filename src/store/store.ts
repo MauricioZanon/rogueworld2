@@ -251,6 +251,8 @@ export type VentanaAbierta =
 	| { tipo: 'descansar' }
 	/** Cuánto esperar (PLW-2 de `specs/archivo/52-partidas-largas.md`). */
 	| { tipo: 'esperar' }
+	/** Cuánto pescar en el agua de esa posición (PEI-3 de `specs/archivo/67-pesca-y-botes.md`). */
+	| { tipo: 'pescar'; posicion: PosicionLocal }
 	| { tipo: 'equipo' }
 	| { tipo: 'personaje' }
 	/** El mapa del mundo (MAPI-1 de `specs/archivo/33-mapa-del-mundo.md`): lee al jugador al abrirse; con `centro`, empieza con el cursor en ese chunk. */

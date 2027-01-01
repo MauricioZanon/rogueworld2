@@ -162,6 +162,7 @@
 			"bandage",
 			"splint",
 			"stone_hammer",
+			"fishing_rod",
 			"palisade",
 			"wooden_wall",
 			"closed_door",
@@ -170,6 +171,7 @@
 			"roof",
 			"masonry_wall",
 			"snare",
+			"fish_trap",
 			"spiked_pit",
 			"straw_bed",
 			"workbench",
@@ -822,6 +824,11 @@
 				"leather_boots",
 				"fiber_sack",
 				"shovel",
+				"fishing_rod",
+				{
+					"id": "worm",
+					"cantidad": 20
+				},
 				{
 					"id": "empty_flask",
 					"cantidad": 3
@@ -870,6 +877,7 @@
 				"poachers_primer",
 				"hagglers_primer",
 				"kennel_primer",
+				"anglers_primer",
 				"carpenters_primer",
 				"tailors_primer",
 				"hearth_cookbook",
@@ -3103,6 +3111,7 @@
 				"night_watchers_handbook",
 				"captains_handbook",
 				"houndmasters_handbook",
+				"river_fishers_handbook",
 				"journeyman_joiners_manual",
 				"guild_tailors_manual",
 				"innkeepers_cookbook",

@@ -743,6 +743,30 @@
 		}
 	},
 	{
+		"id": "fishing_shack",
+		"nombre": "fishing shack",
+		"descripcion": "A shack by the water, with a pier, a raft and a couple of fish traps. Nobody has fished here in a while.",
+		"fabrica": "pesquera",
+		"peso": 2,
+		"radio": 12,
+		"biomas": [
+			"lake",
+			"shore"
+		],
+		"distancia": {
+			"min": 3
+		},
+		"rumor": {
+			"dicho": "there's a shack by the water",
+			"pista": "Whoever fished there left in a hurry, and left the raft behind."
+		},
+		"botin": "food",
+		"mapa": {
+			"simbolo": "f",
+			"color": "#8fc4d8"
+		}
+	},
+	{
 		"id": "waystation",
 		"nombre": "waystation",
 		"descripcion": "A plundered post by a short stretch of road. Its strongbox is still locked.",

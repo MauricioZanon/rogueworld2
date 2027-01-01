@@ -11,6 +11,7 @@ import type Entidad from '../Entidad';
 import EntidadFactory from '../EntidadFactory';
 import { herramientaPara, motivoSinHerramienta, tiempoConHerramienta } from '../herramientas';
 import { Obtenido, entregar } from '../recoleccion';
+import { boteDe } from '../transitabilidad';
 
 /**
  * Desarmar (spec `specs/archivo/23-construccion-y-muebles.md`, punto 3): un terreno o una feature con `desarmar` (un muro, una puerta, un
@@ -65,6 +66,11 @@ function motivoPara(actor: Entidad, tile: Tile, desarmable: Desarmable | null): 
 	if (!actor.posicion || distanciaEntre(actor.posicion, tile.posicion) > 1) return LEJOS;
 	if (!desarmable) return NADA_QUE_DESARMAR;
 	if (tile.actor && tile.actor !== actor) return `The ${ tile.actor.nombreComp?.nombre ?? tile.actor.id } is in the way.`;
+	const { definicion } = desarmable;
+	const nombre = definicion.nombreComp?.nombre ?? definicion.id;
+	if (definicion.bote && boteDe(actor) && tile.actor === actor) return `Step off the ${ nombre } first.`;
+	// Lo del agua, helada, no se saca (NAS-3 de `specs/archivo/67-pesca-y-botes.md`).
+	if ((definicion.bote || definicion.nasa) && tile.terrenoEfectivo.flags.has('HIELO')) return `The ${ nombre } is stuck in the ice.`;
 	const { herramienta } = desarmable.desarmar;
 	return herramienta ? motivoSinHerramienta(actor, herramienta.cualidad, herramienta.nivel) : undefined;
 }

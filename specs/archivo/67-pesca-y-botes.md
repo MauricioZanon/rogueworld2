@@ -1,6 +1,6 @@
 # Especificación: pesca y botes
 
-Punto 67 de la hoja de ruta (`hoja-de-ruta.md`). Abre la fase 13, «oficios». Hoy el agua es un obstáculo: los peces se atrapan a golpes, un lago se rodea, y en invierno, cuando la caza baja a menos de la mitad (`PRESAS_EN_INVIERNO`), quien no guardó comida no tiene a qué dedicarle el día.
+Punto 67 de la hoja de ruta (`../hoja-de-ruta.md`). Abre la fase 13, «oficios». Hoy el agua es un obstáculo: los peces se atrapan a golpes, un lago se rodea, y en invierno, cuando la caza baja a menos de la mitad (`PRESAS_EN_INVIERNO`), quien no guardó comida no tiene a qué dedicarle el día.
 
 Con esto, el agua da de comer y se cruza:
 
@@ -9,15 +9,15 @@ Con esto, el agua da de comer y se cruza:
 - Un **hoyo en el hielo** de un lago, la única forma de pescar en invierno. Los peces son los mismos que el resto del año: lo que cuesta es llegar a ellos.
 - Una **balsa**, que hace de un lago un camino.
 
-Formato y flujo como en `archivo/mejoras-tecnicas.md`: requisitos con identificador, criterios de aceptación que se convierten en tests antes de implementar, diseño propuesto y fuera de alcance.
+Formato y flujo como en `mejoras-tecnicas.md`: requisitos con identificador, criterios de aceptación que se convierten en tests antes de implementar, diseño propuesto y fuera de alcance.
 
 | # | Especificación | Estado | Depende de |
 |---|---|---|---|
-| 1 | Los peces de cada agua | Pendiente | — |
-| 2 | La caña y la skill | Pendiente | 1 |
-| 3 | La nasa y el hielo | Pendiente | 1, 2 |
-| 4 | La balsa | Pendiente | — |
-| 5 | Contenido e interfaz | Pendiente | 1 a 4 |
+| 1 | Los peces de cada agua | Hecho | — |
+| 2 | La caña y la skill | Hecho | 1 |
+| 3 | La nasa y el hielo | Hecho | 1, 2 |
+| 4 | La balsa | Hecho | — |
+| 5 | Contenido e interfaz | Hecho | 1 a 4 |
 
 Depende de la renovación del mundo (53: el invierno en el terreno y el cálculo por fecha), de los lazos (56) y de las monturas y carros (43: cómo se arrastra una feature). Con los seguidores (66), uno sube a la balsa; sin ellos, no cambia nada.
 
@@ -168,6 +168,20 @@ Archivos: `src/datos/locaciones.json`, `src/mapa/pesquera/PesqueraFactory.ts` (n
 
 - `fishing_shack` cumple los tests de los planos de las locaciones por nivel.
 - Con una caña, mirar el agua dice cuántos peces quedan, y baja de `plenty` a `none` al pescarlos todos.
+
+---
+
+## Cómo quedó
+
+Lo que se precisó o se apartó de lo escrito arriba. Cómo está implementado, en `docs/pesca-y-botes.md`.
+
+- **Subir y bajar** (BOT-2): también moviéndose contra la balsa y hacia la orilla, además del menú y el clic.
+- **El lago subterráneo** (PEZ-4) da `dead_fish`: el pez ciego es un actor, no un item.
+- **Los encargos** (PEI-2) solo aceptaban items apilables. Ahora también los perecederos, que se entregan de a uno: hacía falta para pedir `trout`.
+- **El pasajero** (BOT-5) cobra y come los días que pasó a bordo al bajar.
+- **La caña y la nasa** las sabe hacer el jugador de entrada; la balsa se aprende con carpintería 1.
+- **El panel de la actividad** (PEI-3): el sidebar no muestra las actividades, así que cuántas piezas van está en `describirActividad` y cada captura sale en la consola.
+- **La casilla en el medio de un lago** (PEI-1): un vado sale hacia el oeste, para poder llegar a pie si hay tierra cerca.
 
 ### Fuera de alcance
 

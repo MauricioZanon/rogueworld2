@@ -107,6 +107,7 @@ export function cargarBiomas(
 			});
 		});
 		(bioma.fauna?.especies ?? []).forEach(({ id }, i) => revisar(`fauna.especies.${ i }.id`, id, Tipo.ACTOR));
+		(bioma.pesca?.especies ?? []).forEach(({ id }, i) => revisar(`pesca.especies.${ i }.id`, id, Tipo.ITEM));
 		(bioma.encuentros?.facciones ?? []).forEach((id, i) => {
 			if (!facciones.has(id)) errores.push(`${ prefijo }: encuentros.facciones.${ i }: no existe la facción: ${ id }`);
 		});

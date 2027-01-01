@@ -18,6 +18,7 @@ import { RegionPos } from '../../src/mapa/locaciones/regiones';
 import Mapa from '../../src/mapa/Mapa';
 import MolinoFactory from '../../src/mapa/molino/MolinoFactory';
 import NidoDeGuivernosFactory from '../../src/mapa/nido/NidoDeGuivernosFactory';
+import PesqueraFactory from '../../src/mapa/pesquera/PesqueraFactory';
 import { obtenerGlobal, obtenerLocal, PosicionLocal } from '../../src/mapa/Posicion';
 import PuebloFactory from '../../src/mapa/pueblo/PuebloFactory';
 import PuestoFactory from '../../src/mapa/puesto/PuestoFactory';
@@ -41,7 +42,7 @@ const HORA = 3_600_000;
 
 /** Cada una con el nivel desde el que aparece. */
 const NIVELES: [string, number][] = [
-	['hunters_cabin', 1], ['abandoned_mill', 1], ['waystation', 2], ['deserter_fort', 3], ['ravaged_village', 3], ['troll_den', 4], ['town', 3],
+	['hunters_cabin', 1], ['abandoned_mill', 1], ['fishing_shack', 1], ['waystation', 2], ['deserter_fort', 3], ['ravaged_village', 3], ['troll_den', 4], ['town', 3],
 	['goblin_stronghold', 5], ['royal_barrow', 6], ['sorcerer_tower', 5], ['dwarven_hall', 8], ['wyvern_roost', 8], ['ruined_citadel', 8],
 ];
 
@@ -134,7 +135,7 @@ describe('dónde sale cada una', () => {
 	test.each(NIVELES)('%s | la distancia mínima de los datos es la de su nivel, %d', (id, nivel) => {
 		const { distancia } = RegistroDeLocaciones.obtener(id);
 		// Las del nivel 1 no salen encima del inicio (la cabaña, donde ya hay lobos); el nido, más allá del nivel 8.
-		expect(distancia.min).toBe({ hunters_cabin: 3, abandoned_mill: 2, wyvern_roost: 48 }[id] ?? 6 * (nivel - 1));
+		expect(distancia.min).toBe({ hunters_cabin: 3, abandoned_mill: 2, fishing_shack: 3, wyvern_roost: 48 }[id] ?? 6 * (nivel - 1));
 	});
 
 	test.each(NIVELES)('%s | con una semilla, se construye en un bioma que acepta y a una distancia de su nivel; con la misma semilla, el plano es el mismo', (id) => {
@@ -164,6 +165,29 @@ describe('dónde sale cada una', () => {
 		expect(RegistroDeLocaciones.obtener('town').cadaRegiones).toBe(5);
 		expect(new Set(pueblos).size).toBe(pueblos.length);
 		expect(pueblos.length).toBeGreaterThan(0.8 * 64);
+	});
+
+});
+
+describe('la casilla del pescador (PEI-1 de `specs/archivo/67-pesca-y-botes.md`)', () => {
+
+	test.each(SEMILLAS)('semilla %s | la caña, el manual y la carnada; el muelle, la balsa y las nasas; se llega desde afuera y no hay enemigos', (semilla) => {
+		mundo(semilla);
+		const casilla = new PesqueraFactory(contexto(1));
+		casilla.construir();
+
+		expect(ids(casilla.cofre)).toEqual(expect.arrayContaining(['anglers_primer', 'worm', 'fishing_rod']));
+		expect(casilla.cofre.items.find(({ id }) => id === 'fishing_rod').durabilidad).toBeLessThan(20);
+		expect(casilla.nasas.map(({ feature, terreno }) => [feature.id, terreno.id])).toEqual([['fish_trap', 'shallow_water'], ['fish_trap', 'shallow_water']]);
+		expect(casilla.balsa.feature.id).toBe('raft');
+		expect(casilla.balsa.terreno.flags.has('AGUA')).toBe(true);
+		expect(habitacionDe(tileRelativo(-5, 0))).toMatchObject({ cerrada: true });
+		const desdeAfuera = alcanzables(tileRelativo(-12, 0), conPuertas);
+		expect(desdeAfuera.has(casilla.cofre)).toBe(true);
+		// Desde la punta del muelle se sube a la balsa.
+		expect(casilla.muelle.every((tile) => desdeAfuera.has(tile))).toBe(true);
+		expect(casilla.muelle.some((tile) => Math.max(Math.abs(tile.posicion.tx - casilla.balsa.posicion.tx), Math.abs(tile.posicion.ty - casilla.balsa.posicion.ty)) === 1)).toBe(true);
+		expect(EventManager.obtenerActores()).toHaveLength(0);
 	});
 
 });

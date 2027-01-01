@@ -25,7 +25,7 @@ type Referencias = {
 
 /**
  * Valida los encargos (`esquemaEncargo`, spec `specs/archivo/59-encargos.md`, ENG-1): cada uno con su esquema, que los ids no se repitan y que
- * existan los items que piden (apilables: se piden varios), la facción que se caza y la tabla de botín de su recompensa. No lanza errores:
+ * existan los items que piden (apilables o perecederos: se piden varios), la facción que se caza y la tabla de botín de su recompensa. No lanza errores:
  * los devuelve para que `cargarDefiniciones` los informe junto a los de las definiciones.
  */
 export function cargarEncargos(archivos: ArchivoDeDatos[], { definiciones, facciones, tablas }: Referencias): EncargosCargados {
@@ -42,7 +42,8 @@ export function cargarEncargos(archivos: ArchivoDeDatos[], { definiciones, facci
 			const item = definiciones.get(id);
 			if (item?.tipo !== Tipo.ITEM) {
 				errores.push(`${ prefijo }: items.${ i }.id: no existe el item: ${ id }`);
-			} else if (!item.apilable) {
+			} else if (!item.apilable && item.perecedero === undefined) {
+				// Los perecederos que no se apilan (un pescado) se entregan de a uno.
 				errores.push(`${ prefijo }: items.${ i }.id: ${ id } no es apilable: no se pueden pedir varios`);
 			}
 		});

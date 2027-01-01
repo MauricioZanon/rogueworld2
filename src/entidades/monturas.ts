@@ -5,7 +5,7 @@ import type Tile from '../mapa/Tile';
 import type Entidad from './Entidad';
 import { CARGA_MAXIMA, MARGEN_DE_PESO, pesoCargado } from './encumbrance';
 import { Stats } from './stats/stats';
-import { esPeligroso, puedePisar } from './transitabilidad';
+import { admiteBotes, boteDe, esPeligroso, puedePisar } from './transitabilidad';
 
 /**
  * Las monturas y los carros (spec `specs/archivo/43-monturas-y-carros.md`): quién monta qué, adónde no se puede ir montado o arrastrando un
@@ -61,6 +61,7 @@ export function motivoParaMontar(actor: Entidad, otro: Entidad): string | undefi
 	if (!actor.posicion || !otro.posicion || otro.posicion.cz !== actor.posicion.cz || distanciaEntre(actor.posicion, otro.posicion) !== 1) return LEJOS;
 	if (actor.montando) return 'You are already riding.';
 	if (actor.arrastrando) return 'Unhitch the cart first.';
+	if (boteDe(actor)) return 'Step off the raft first.';
 	return undefined;
 }
 
@@ -100,22 +101,29 @@ export function motivoParaDesmontar(actor: Entidad): string | undefined {
 /** Por qué el actor no puede usar las escaleras montado o con un carro (MONM-6, CAR-3), o `undefined`. */
 export function motivoParaNoUsarEscaleras(actor: Entidad): string | undefined {
 	if (actor.montando) return 'You can\'t take the stairs while riding.';
-	if (tileDelCarro(actor)) return 'You can\'t take the cart on the stairs.';
+	if (tileDelCarro(actor)) return `You can't take the ${ carroOBote(actor) } on the stairs.`;
 	return undefined;
 }
 
 /** Por qué el actor no puede andar sigiloso montado o con un carro (MONM-6, CAR-4), o `undefined`. */
 export function motivoParaNoAndarSigilosoAsi(actor: Entidad): string | undefined {
 	if (actor.montando) return 'You can\'t sneak while riding.';
-	if (tileDelCarro(actor)) return 'You can\'t sneak with a cart.';
+	if (boteDe(actor)) return 'You can\'t sneak on a raft.';
+	if (tileDelCarro(actor)) return `You can't sneak with a ${ carroOBote(actor) }.`;
 	return undefined;
 }
 
 // --- El carro ---
 
-/** La feature carro del tile (MOND-4), o `null`. */
+/** La feature carro del tile (MOND-4) o el bote, que se arrastra por tierra igual (BOT-6 de `specs/archivo/67-pesca-y-botes.md`), o `null`. */
 export function carroDe(tile: Tile): Entidad | null {
-	return tile.feature?.carro ? tile.feature : null;
+	return tile.feature?.carro || tile.feature?.bote ? tile.feature : null;
+}
+
+/** Cómo se nombra lo que arrastra el actor: `cart` o `raft`. */
+function carroOBote(actor: Entidad): string {
+	const carro = carroDe(tileDelCarro(actor));
+	return carro.bote ? nombreDe(carro) : 'cart';
 }
 
 /**
@@ -150,6 +158,8 @@ export function motivoParaNoAdmitirCarro(tile: Tile, carro: Entidad, tileDelProp
 	const terreno = tile.terrenoEfectivo;
 	if (!terreno) return `The ${ nombre } can't go there.`;
 	if (terreno.flags.has('ESTRECHO')) return `The ${ nombre } won't fit through the ${ nombreDe(terreno) }.`;
+	// Un bote, además, flota.
+	if (carro.bote && admiteBotes(terreno)) return tile.feature && tile !== tileDelPropio ? `The ${ nombre } can't go over the ${ nombreDe(tile.feature) }.` : undefined;
 	if (terreno.flags.has('INTRANSITABLE') || (terreno.costoMovimiento ?? 1) > 1) return `The ${ nombre } can't go over the ${ nombreDe(terreno) }.`;
 	if (tile.feature && tile !== tileDelPropio) return `The ${ nombre } can't go over the ${ nombreDe(tile.feature) }.`;
 	return undefined;
@@ -168,9 +178,10 @@ export function motivoParaEngancharCarro(actor: Entidad, tile: Tile): string | u
 	const carro = carroDe(tile);
 	if (!carro) return 'There\'s no cart there.';
 	if (!actor.posicion || tile.posicion.cz !== actor.posicion.cz || distanciaEntre(actor.posicion, tile.posicion) !== 1) {
-		return distanciaEntre(actor.posicion, tile.posicion) === 0 ? 'Step off the cart first.' : LEJOS;
+		return distanciaEntre(actor.posicion, tile.posicion) === 0 ? `Step off the ${ carro.bote ? nombreDe(carro) : 'cart' } first.` : LEJOS;
 	}
-	if (tileDelCarro(actor)) return 'You are already pulling a cart.';
+	if (boteDe(actor)) return 'Step off the raft first.';
+	if (tileDelCarro(actor)) return `You are already pulling a ${ carroOBote(actor) }.`;
 	if (!admiteCarro(Mapa.obtenerTile(actor.posicion), carro)) return `The ${ nombreDe(carro) } can't follow you from here.`;
 	return undefined;
 }
@@ -188,6 +199,9 @@ export function motivoParaSoltarCarro(actor: Entidad): string | undefined {
  * los motivos de la interfaz.
  */
 export function motivoParaNoLlevar(actor: Entidad, tile: Tile): string | undefined {
+	// Embarcado, el bote va con él: por el agua y sin pasar por encima de otra feature (BOT-3 de `specs/archivo/67-pesca-y-botes.md`).
+	const bote = boteDe(actor);
+	if (bote) return admiteBotes(tile.terrenoEfectivo) && !tile.feature ? undefined : `Your ${ nombreDe(bote) } can't go there.`;
 	const montura = actor.montando;
 	if (montura) {
 		if (!puedePisar(montura, tile.terrenoEfectivo)) return `Your ${ nombreDe(montura) } won't go there.`;

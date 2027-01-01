@@ -2,7 +2,7 @@ import { IDS_CUALIDADES } from '../../entidades/cualidades';
 import { Tipo } from '../../entidades/Tipos';
 import { FLAGS } from '../../types/types';
 import {
-	esquemaAbreSellos, esquemaArma, esquemaArmadura, esquemaArrojadizo, esquemaCalor, esquemaCama, esquemaPosada, esquemaTaller, esquemaCerradura, esquemaCombate, esquemaComercio, esquemaContenedor, esquemaContrato, esquemaCrece, esquemaCualidades, esquemaDesarmar, esquemaGuarda, esquemaIA, esquemaInflamable, esquemaInventario, esquemaLuzFeature, esquemaMontura, esquemaMunicion,
+	esquemaAbreSellos, esquemaArma, esquemaArmadura, esquemaArrojadizo, esquemaBote, esquemaCalor, esquemaCama, esquemaCebo, esquemaNasa, esquemaPosada, esquemaTaller, esquemaCerradura, esquemaCombate, esquemaComercio, esquemaContenedor, esquemaContrato, esquemaCrece, esquemaCualidades, esquemaDesarmar, esquemaGuarda, esquemaIA, esquemaInflamable, esquemaInventario, esquemaLuzFeature, esquemaMontura, esquemaMunicion,
 	esquemaLazo, esquemaLectura, esquemaLuzItem, esquemaMaestro, esquemaPergamino, esquemaMecanismo, esquemaMovimiento, esquemaNombre, esquemaPaso, esquemaPeligroDeFeature, esquemaPeligros, esquemaRebrota, esquemaRecoleccion, esquemaRecolecciones, esquemaRender, esquemaRomper, esquemaSantuario, esquemaSemilla, esquemaStats, esquemaTranca, esquemaUso,
 	esquemaVision
 } from './componentes';
@@ -108,6 +108,10 @@ export const esquemaTerreno = z.strictObject({
 	aguaSucia: z.number().positive().max(1).optional(),
 	/** El agua del mar (HRV-1): no se bebe ni llena un frasco. */
 	aguaSalada: z.literal(true).optional(),
+	/**
+	 * El agua llega hasta el techo (BOT-3 de `specs/archivo/67-pesca-y-botes.md`), un pasaje inundado: sin superficie, no se pesca ni flota una balsa.
+	 */
+	sumergido: z.literal(true).optional(),
 	/** Cerrada con llave (spec `specs/archivo/20-cerraduras-y-barreras.md`, BARD-1): se abre con su llave o se fuerza. */
 	cerradura: esquemaCerradura.optional(),
 	/** Una puerta cerrada que se cierra con llave: el id del terreno con `cerradura` en que se convierte. */
@@ -187,6 +191,12 @@ export const esquemaFeature = z.strictObject({
 	lazo: esquemaLazo.optional(),
 	/** Un lazo disparado: la feature en que queda al rearmarlo (TRP-1). */
 	rearma: esquemaId.optional(),
+	/** Una nasa (NAS-1 de `specs/archivo/67-pesca-y-botes.md`): los peces que atrapa quedan adentro. Pide `contenedor`. */
+	nasa: esquemaNasa.optional(),
+	/** Un hoyo en el hielo (HIE-2 de la misma spec; ver `mapa/pesca/hoyos.ts`): se pesca y se bebe del agua de abajo, y se cierra solo. */
+	hoyo: z.literal(true).optional(),
+	/** Un bote (BOT-1 de la misma spec; ver `entidades/botes.ts`): se mueve por el agua con quien está encima. Pide `contenedor`. */
+	bote: esquemaBote.optional(),
 	/** Una trampa (TRP-3): lo que le hace a quien entra. */
 	peligro: esquemaPeligroDeFeature.optional(),
 	/** Cuántos turnos pierde quien cae en la trampa (TRP-3). Pide `peligro`. */
@@ -200,6 +210,12 @@ export const esquemaFeature = z.strictObject({
 	}
 	if (feature.cerradura && !feature.contenedor) {
 		contexto.addIssue({ code: 'custom', path: ['cerradura'], message: 'solo un contenedor (un cofre) puede tener cerradura' });
+	}
+	if (feature.nasa && !feature.contenedor) {
+		contexto.addIssue({ code: 'custom', path: ['nasa'], message: 'una nasa tiene que ser un contenedor: los peces quedan adentro' });
+	}
+	if (feature.bote && !feature.contenedor) {
+		contexto.addIssue({ code: 'custom', path: ['bote'], message: 'un bote tiene que ser un contenedor: lleva los items de su tile' });
 	}
 	if (feature.carro && !feature.contenedor) {
 		contexto.addIssue({ code: 'custom', path: ['carro'], message: 'un carro tiene que ser un contenedor: lleva los items de su tile' });
@@ -347,7 +363,12 @@ export const esquemaItem = z.strictObject({
 	durabilidad: z.number().int().min(1).optional(),
 	/** Cómo se repara, si no tiene receta (DUR-2). */
 	reparacion: esquemaReparacion.optional(),
+	/** Sirve de carnada (PSC-3 de `specs/archivo/67-pesca-y-botes.md`; ver `entidades/pesca.ts`). */
+	cebo: esquemaCebo.optional(),
 }).superRefine((item, contexto) => {
+	if (item.recoleccion?.pone !== undefined) {
+		contexto.addIssue({ code: 'custom', path: ['recoleccion', 'pone'], message: 'solo un terreno pone una feature' });
+	}
 	if (item.durabilidad !== undefined && item.apilable) {
 		contexto.addIssue({ code: 'custom', path: ['durabilidad'], message: 'un item con durabilidad no puede ser apilable: cada uno tiene la suya' });
 	}

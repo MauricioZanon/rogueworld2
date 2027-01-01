@@ -230,7 +230,7 @@ export function seConstruye(receta: DatosReceta): boolean {
 
 /**
  * Por qué el actor no puede construir en ese tile (CONS-2), o `undefined` si puede: tiene que estar al lado (no el
- * propio), tener piso sin agua y no tener feature, actor ni items; con la `receta`, además, ser de sus `terrenos` si los pide (con `bajoTierra`,
+ * propio), tener piso sin agua (o el agua de sus `terrenos`, sin helar: la nasa y la balsa de `specs/archivo/67-pesca-y-botes.md`) y no tener feature, actor ni items; con la `receta`, además, ser de sus `terrenos` si los pide (con `bajoTierra`,
  * en la superficie: PUD-3 de `specs/archivo/55-agricultura-y-conservacion.md`), tener un muro al lado (`juntoAMuro`) y no ser ya lo que
  * construye. La que `techa` tiene sus propias reglas (`motivoParaTechar`), y la que va `sobre` algo empezado pide esa feature en lugar de ninguna.
  */
@@ -241,7 +241,9 @@ export function motivoParaConstruirEn(actor: Entidad, tile: Tile, receta?: Datos
 	if (distancia > 1) return LEJOS;
 	if (receta?.techa) return motivoParaTechar(tile);
 	const { terreno } = tile;
-	if (!terreno?.flags.has('PISO') || terreno.flags.has('AGUA')) return `You can't build on the ${ nombreDe(terreno) }.`;
+	const enElAgua = !!terreno?.flags.has('AGUA') && !!receta?.terrenos?.includes(terreno.id);
+	if (!enElAgua && (!terreno?.flags.has('PISO') || terreno.flags.has('AGUA'))) return `You can't build on the ${ nombreDe(terreno) }.`;
+	if (enElAgua && tile.terrenoEfectivo !== terreno) return 'The water is frozen.';
 	if (receta?.sobre) {
 		if (tile.feature?.id !== receta.sobre) return soloSobre(receta);
 	} else if (tile.feature) {

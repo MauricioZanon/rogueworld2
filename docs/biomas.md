@@ -19,3 +19,5 @@ Spec `specs/archivo/63-subsuelo-profundo.md`; cuáles son y qué tienen, en El s
 **La elección**: `biomaDelSubsuelo(posicion)` da el primero, en el orden de los datos, que está en ese nivel y acepta `climaDelSubsuelo` (dos campos de `getRuidoSuave`, canales 10 y 11, corridos en cada nivel). Si ninguno lo acepta, el último de ese nivel. No hay mezcla en los bordes: `biomaDelTile`, `biomaDeLaZona` y `biomaDelChunk` dan el mismo bajo tierra.
 
 **El terreno** (`mapa/builder/terrenoNatural.ts`): `recursoNatural(bioma, posicion, azar)`, el mismo para la superficie y el subsuelo.
+
+**Pesca y hielo**: un bioma acepta `pesca` (los peces de su agua) y `tiempo.seHiela` (las estaciones en que se hiela sin mirar la temperatura): ver Pesca y botes.

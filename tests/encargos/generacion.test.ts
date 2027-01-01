@@ -104,7 +104,8 @@ describe('encargosDeLaAldea (ENG-2)', () => {
 		todos.forEach((encargo) => {
 			expect(encargo.nivel).toBeGreaterThanOrEqual(1);
 			if (encargo.tipo === 'traer') {
-				expect(Definiciones.obtener(encargo.objetivo.item).apilable).toBe(true);
+				const { apilable, perecedero } = Definiciones.obtener(encargo.objetivo.item);
+				expect(apilable || perecedero !== undefined).toBe(true);
 				expect(encargo.objetivo.cantidad).toBeGreaterThan(0);
 			} else if (encargo.tipo === 'cazar') {
 				const { chunk, especie } = encargo.objetivo;

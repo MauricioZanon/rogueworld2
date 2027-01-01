@@ -85,7 +85,8 @@ describe('cada fábrica (LOCG-4, LOCN)', () => {
 
 	const NUEVAS: NombreDeFabrica[] = ['granja', 'ermita', 'campamento', 'mina', 'torre', 'ruinas', 'aldea', 'circulo', 'sumergidas', 'pantano', 'boveda',
 		// Las de `specs/archivo/62-locaciones-por-nivel.md`.
-		'cabana', 'molino', 'puesto', 'fortin', 'saqueada', 'guarida_del_trol', 'pueblo', 'fortaleza', 'tumulo', 'torre_del_hechicero', 'salon_enano', 'nido', 'ciudadela'];
+		'cabana', 'molino', 'puesto', 'fortin', 'saqueada', 'guarida_del_trol', 'pueblo', 'fortaleza', 'tumulo', 'torre_del_hechicero', 'salon_enano', 'nido', 'ciudadela',
+		'pesquera'];
 	/** Las que se construyen en el subsuelo profundo (SUH-3 de `specs/archivo/63-subsuelo-profundo.md`): las prueba `tests/subsuelo/habitantes.test.ts`. */
 	const DEL_SUBSUELO: NombreDeFabrica[] = ['ruinas_enanas', 'nido_de_aranas'];
 
@@ -134,7 +135,7 @@ describe('cada fábrica (LOCG-4, LOCN)', () => {
 		}
 	});
 
-	test.each(['granja', 'circulo'] as const)('%s | no tiene actores', (fabrica) => {
+	test.each(['granja', 'circulo', 'pesquera'] as const)('%s | no tiene actores', (fabrica) => {
 		SEMILLAS.forEach((semilla) => {
 			mundo(semilla);
 			FABRICAS[fabrica](contexto(5));

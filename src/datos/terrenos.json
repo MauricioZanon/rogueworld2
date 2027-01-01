@@ -69,7 +69,12 @@
 					"nivel": 1
 				},
 				"tiempo": 300,
-				"da": [],
+				"da": [
+					{
+						"id": "worm",
+						"chance": 0.33
+					}
+				],
 				"queda": "tilled_soil",
 				"superficie": true
 			}
@@ -97,7 +102,12 @@
 				"nivel": 1
 			},
 			"tiempo": 300,
-			"da": [],
+			"da": [
+				{
+					"id": "worm",
+					"chance": 0.33
+				}
+			],
 			"queda": "tilled_soil",
 			"superficie": true
 		},
@@ -1276,7 +1286,8 @@
 			],
 			"aviso": "There's no air down there: you'll have to hold your breath."
 		},
-		"aguaSucia": 0.1
+		"aguaSucia": 0.1,
+		"sumergido": true
 	},
 	{
 		"id": "magma",
@@ -1329,7 +1340,18 @@
 		"flags": [
 			"HIELO"
 		],
-		"costoMovimiento": 1.5
+		"costoMovimiento": 1.5,
+		"recoleccion": {
+			"accion": "Dig a fishing hole",
+			"gerundio": "Digging a hole in the ice",
+			"herramienta": {
+				"cualidad": "CAVAR",
+				"nivel": 1
+			},
+			"tiempo": 1800,
+			"da": [],
+			"pone": "ice_hole"
+		}
 	},
 	{
 		"id": "sand",
@@ -1424,7 +1446,12 @@
 				"nivel": 1
 			},
 			"tiempo": 300,
-			"da": [],
+			"da": [
+				{
+					"id": "worm",
+					"chance": 0.33
+				}
+			],
 			"queda": "tilled_soil",
 			"superficie": true
 		}

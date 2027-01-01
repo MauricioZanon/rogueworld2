@@ -24,6 +24,7 @@ import VentanaMapa from './VentanaMapa';
 import VentanaOpciones from './VentanaOpciones';
 import VentanaOrdenes from './VentanaOrdenes';
 import VentanaPersonaje from './VentanaPersonaje';
+import VentanaPescar from './VentanaPescar';
 import VentanaRecogerParte from './VentanaRecogerParte';
 import VentanaTrabajo from './VentanaTrabajo';
 import { Partida } from '../../../utils/partida/Partida';
@@ -72,6 +73,8 @@ export default function CapaDeVentanas(): React.JSX.Element | null {
 			return <VentanaDescansar />;
 		case 'esperar':
 			return <VentanaEsperar />;
+		case 'pescar':
+			return <VentanaPescar posicion={ ventana.posicion } />;
 		case 'equipo':
 			return <VentanaEquipo />;
 		case 'personaje':

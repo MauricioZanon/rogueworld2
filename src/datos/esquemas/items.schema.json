@@ -162,6 +162,7 @@
 												"critico",
 												"aprendizaje",
 												"ritmoDeRecoleccion",
+												"pesca",
 												"forzarCerraduras",
 												"ritmoDeCrafteo",
 												"alerta",
@@ -375,6 +376,7 @@
 												"critico",
 												"aprendizaje",
 												"ritmoDeRecoleccion",
+												"pesca",
 												"forzarCerraduras",
 												"ritmoDeCrafteo",
 												"alerta",
@@ -619,7 +621,8 @@
 								"HERVIR",
 								"CARNEAR",
 								"COSER",
-								"ASERRAR"
+								"ASERRAR",
+								"PESCAR"
 							]
 						},
 						"additionalProperties": {
@@ -654,7 +657,8 @@
 											"HERVIR",
 											"CARNEAR",
 											"COSER",
-											"ASERRAR"
+											"ASERRAR",
+											"PESCAR"
 										]
 									},
 									"nivel": {
@@ -709,6 +713,11 @@
 													"additionalProperties": false
 												}
 											]
+										},
+										"chance": {
+											"type": "number",
+											"exclusiveMinimum": 0,
+											"exclusiveMaximum": 1
 										}
 									},
 									"required": [
@@ -736,6 +745,9 @@
 							"superficie": {
 								"type": "boolean",
 								"const": true
+							},
+							"pone": {
+								"type": "string"
 							}
 						},
 						"required": [
@@ -894,7 +906,8 @@
 												"HERVIR",
 												"CARNEAR",
 												"COSER",
-												"ASERRAR"
+												"ASERRAR",
+												"PESCAR"
 											]
 										},
 										"nivel": {
@@ -925,6 +938,22 @@
 						"required": [
 							"componentes",
 							"tiempo"
+						],
+						"additionalProperties": false
+					},
+					"cebo": {
+						"type": "object",
+						"properties": {
+							"suma": {
+								"type": "number",
+								"exclusiveMinimum": 0
+							},
+							"para": {
+								"type": "string"
+							}
+						},
+						"required": [
+							"suma"
 						],
 						"additionalProperties": false
 					}
@@ -1086,6 +1115,7 @@
 												"critico",
 												"aprendizaje",
 												"ritmoDeRecoleccion",
+												"pesca",
 												"forzarCerraduras",
 												"ritmoDeCrafteo",
 												"alerta",
@@ -1286,6 +1316,7 @@
 												"critico",
 												"aprendizaje",
 												"ritmoDeRecoleccion",
+												"pesca",
 												"forzarCerraduras",
 												"ritmoDeCrafteo",
 												"alerta",
@@ -1506,7 +1537,8 @@
 								"HERVIR",
 								"CARNEAR",
 								"COSER",
-								"ASERRAR"
+								"ASERRAR",
+								"PESCAR"
 							]
 						},
 						"additionalProperties": {
@@ -1541,7 +1573,8 @@
 											"HERVIR",
 											"CARNEAR",
 											"COSER",
-											"ASERRAR"
+											"ASERRAR",
+											"PESCAR"
 										]
 									},
 									"nivel": {
@@ -1592,6 +1625,11 @@
 													"additionalProperties": false
 												}
 											]
+										},
+										"chance": {
+											"type": "number",
+											"exclusiveMinimum": 0,
+											"exclusiveMaximum": 1
 										}
 									},
 									"required": [
@@ -1619,6 +1657,9 @@
 							"superficie": {
 								"type": "boolean",
 								"const": true
+							},
+							"pone": {
+								"type": "string"
 							}
 						},
 						"additionalProperties": false
@@ -1757,7 +1798,8 @@
 												"HERVIR",
 												"CARNEAR",
 												"COSER",
-												"ASERRAR"
+												"ASERRAR",
+												"PESCAR"
 											]
 										},
 										"nivel": {
@@ -1783,6 +1825,19 @@
 							"tiempo": {
 								"type": "number",
 								"exclusiveMinimum": 0
+							}
+						},
+						"additionalProperties": false
+					},
+					"cebo": {
+						"type": "object",
+						"properties": {
+							"suma": {
+								"type": "number",
+								"exclusiveMinimum": 0
+							},
+							"para": {
+								"type": "string"
 							}
 						},
 						"additionalProperties": false
@@ -1949,6 +2004,7 @@
 												"critico",
 												"aprendizaje",
 												"ritmoDeRecoleccion",
+												"pesca",
 												"forzarCerraduras",
 												"ritmoDeCrafteo",
 												"alerta",
@@ -2149,6 +2205,7 @@
 												"critico",
 												"aprendizaje",
 												"ritmoDeRecoleccion",
+												"pesca",
 												"forzarCerraduras",
 												"ritmoDeCrafteo",
 												"alerta",
@@ -2369,7 +2426,8 @@
 								"HERVIR",
 								"CARNEAR",
 								"COSER",
-								"ASERRAR"
+								"ASERRAR",
+								"PESCAR"
 							]
 						},
 						"additionalProperties": {
@@ -2404,7 +2462,8 @@
 											"HERVIR",
 											"CARNEAR",
 											"COSER",
-											"ASERRAR"
+											"ASERRAR",
+											"PESCAR"
 										]
 									},
 									"nivel": {
@@ -2455,6 +2514,11 @@
 													"additionalProperties": false
 												}
 											]
+										},
+										"chance": {
+											"type": "number",
+											"exclusiveMinimum": 0,
+											"exclusiveMaximum": 1
 										}
 									},
 									"required": [
@@ -2482,6 +2546,9 @@
 							"superficie": {
 								"type": "boolean",
 								"const": true
+							},
+							"pone": {
+								"type": "string"
 							}
 						},
 						"additionalProperties": false
@@ -2620,7 +2687,8 @@
 												"HERVIR",
 												"CARNEAR",
 												"COSER",
-												"ASERRAR"
+												"ASERRAR",
+												"PESCAR"
 											]
 										},
 										"nivel": {
@@ -2646,6 +2714,19 @@
 							"tiempo": {
 								"type": "number",
 								"exclusiveMinimum": 0
+							}
+						},
+						"additionalProperties": false
+					},
+					"cebo": {
+						"type": "object",
+						"properties": {
+							"suma": {
+								"type": "number",
+								"exclusiveMinimum": 0
+							},
+							"para": {
+								"type": "string"
 							}
 						},
 						"additionalProperties": false

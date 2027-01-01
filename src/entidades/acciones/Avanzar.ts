@@ -9,10 +9,11 @@ import { sufrirPeligro } from '../peligros';
 import { hacerRuidoLeve } from '../ruido';
 import { COSTO_SIGILOSO, RUIDO_DE_PASOS, andaSigiloso } from '../sigilo';
 import { RUIDO_DE_CASCOS, carroQueArrastra, haceRuidoDeCascos, motivoParaNoLlevar, multiplicadorDeMovimiento } from '../monturas';
-import { GASTO_POR_PASO, GASTO_POR_PASO_CORRIENDO, GASTO_POR_PASO_NADANDO, gastarStamina } from '../stamina';
-import { costoDePisar, esPeligroso, seNada, vuela } from '../transitabilidad';
+import { GASTO_POR_PASO, GASTO_POR_PASO_CORRIENDO, GASTO_POR_PASO_NADANDO, GASTO_POR_PASO_REMANDO, gastarStamina } from '../stamina';
+import { boteDe, costoDePisar, esPeligroso, seNada, vuela } from '../transitabilidad';
 import CaerEnTrampa from './CaerEnTrampa';
 import { arrastrarCarro } from './Montar';
+import { llevarElBote } from './Navegar';
 
 /**
  * Mueve al actor al tile de destino. Devuelve `false` (no consume el turno) si el destino es intransitable para él u ocupado
@@ -40,11 +41,14 @@ export default (actor: Entidad, tileOrigen: Tile, tileDestino: Tile): boolean =>
 	}
 	// Antes de moverse: si ya no puede correr (está a oscuras, cargó de más), este paso lo da caminando.
 	const corriendo = correEstePaso(actor);
+	// Embarcado, el bote va con él (BOT-3 de `specs/archivo/67-pesca-y-botes.md`): lo mueve antes de mirar el costo y los peligros.
+	const navega = !!boteDe(actor);
 	// Solo se vacía el origen si el actor está ahí: si no, se borraría del mapa a otro actor.
 	if (tileOrigen.actor === actor) {
 		tileOrigen.actor = null;
 	}
 	tileDestino.actor = actor;
+	if (navega) llevarElBote(actor, tileOrigen, tileDestino);
 	if (actor.aiComp) {
 		const tiempo = tipoDeTiempoEn(tileDestino.posicion);
 		const sigilo = andaSigiloso(actor) ? COSTO_SIGILOSO : 1;
@@ -74,11 +78,13 @@ export default (actor: Entidad, tileOrigen: Tile, tileDestino: Tile): boolean =>
 
 /**
  * La stamina que gasta el paso (STM-2): la de correr, la de nadar (un pez no se cansa de nadar) o la de caminar, que no corta la
- * recuperación. Montado, nada: camina la montura.
+ * recuperación. Montado, nada: camina la montura. En un bote, la de remar.
  */
 function cansarse(actor: Entidad, tile: Tile, corriendo: boolean): void {
 	if (actor.montando) return;
-	if (corriendo) {
+	if (boteDe(actor)) {
+		gastarStamina(actor, GASTO_POR_PASO_REMANDO);
+	} else if (corriendo) {
 		gastarStamina(actor, GASTO_POR_PASO_CORRIENDO);
 		descansarSiNoDaMas(actor);
 	} else if (seNada(tile.terrenoEfectivo) && !actor.movimientoComp?.soloPor && !vuela(actor)) {

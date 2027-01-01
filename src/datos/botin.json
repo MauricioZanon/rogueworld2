@@ -1135,6 +1135,14 @@
 				}
 			},
 			{
+				"id": "anglers_primer",
+				"peso": 0.25,
+				"niveles": {
+					"min": 1,
+					"max": 3
+				}
+			},
+			{
 				"id": "carpenters_primer",
 				"peso": 0.25,
 				"niveles": {
@@ -1295,6 +1303,14 @@
 				}
 			},
 			{
+				"id": "river_fishers_handbook",
+				"peso": 0.25,
+				"niveles": {
+					"min": 3,
+					"max": 5
+				}
+			},
+			{
 				"id": "journeyman_joiners_manual",
 				"peso": 0.25,
 				"niveles": {
@@ -1448,6 +1464,14 @@
 			},
 			{
 				"id": "book_of_beasts_and_bonds",
+				"peso": 0.25,
+				"niveles": {
+					"min": 5,
+					"max": 7
+				}
+			},
+			{
+				"id": "book_of_still_waters",
 				"peso": 0.25,
 				"niveles": {
 					"min": 5,

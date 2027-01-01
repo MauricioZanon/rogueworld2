@@ -19,6 +19,7 @@ import { ChunkPos, toString } from '../../mapa/Posicion';
 import Tile from '../../mapa/Tile';
 import { revisarLoQueLleva } from '../../entidades/perecedero';
 import { ponerAlDia } from '../../entidades/puestaAlDia';
+import { revisarElBote } from '../../entidades/acciones/Navegar';
 import { rearmarRegistroDeSeguidores, vaciarRegistroDeSeguidores } from '../../entidades/registroDeSeguidores';
 import { regenerar } from '../../entidades/regeneracion';
 import { actualizarSospecha, olvidarAlJugador, practicarSigilo } from '../../entidades/sigilo';
@@ -29,6 +30,8 @@ import { hayHostilCerca } from '../../entidades/vigilancia';
 import { RADIO_DE_SIMULACION as RADIO } from '../../mapa/radioDeSimulacion';
 import { RegistroDeFuegos } from '../../mapa/registroDeFuegos';
 import { rebrotarCargados } from '../../mapa/rebrotes';
+import { revisarElHielo } from '../../mapa/pesca/hielo';
+import { avisarDeLasNasas, revisarNasasCargadas } from '../../mapa/pesca/nasas';
 import { avisarDeLosLazos, revisarLazosCargados } from '../../mapa/trampas';
 import { VELOCIDAD_BASE } from '../../entidades/stats/derivados';
 import { Stats } from '../../entidades/stats/stats';
@@ -498,8 +501,12 @@ export namespace EventManager {
 		rebrotarCargados();
 		// Los lazos atrapan solos (TRP-2 de `specs/archivo/56-refugio-y-base.md`).
 		revisarLazosCargados();
+		// Y las nasas (NAS-1 de `specs/archivo/67-pesca-y-botes.md`).
+		revisarNasasCargadas();
 		// Y el terreno nevado o helado se redibuja si cambió el día (RNI-3).
 		Mapa.refrescarInvierno();
+		// Los hoyos en el hielo se cierran, y los peces se van del agua que se heló (HIE-3 y HIE-6 de la misma).
+		revisarElHielo();
 		// Los encargos que vencieron fallan (ENX-3 de `specs/archivo/59-encargos.md`).
 		vencerEncargos(obtenerJugador());
 		// Los que lo siguen cobran y comen (SEL-1 y SEL-2 de `specs/archivo/66-seguidores.md`); los que quedaron lejos, al volver.
@@ -527,6 +534,7 @@ export namespace EventManager {
 		regenerar(entidad, costo);
 		// Termina el turno en el fuego o en una fogata: se quema (o se le renueva la quemadura) antes de sus efectos.
 		Fuego.quemarSiHaceFalta(entidad);
+		revisarElBote(entidad);
 		// Y en el agua, se moja (PELT-3 de `specs/archivo/36-transitabilidad-por-actor.md`).
 		sufrirPeligro(entidad);
 		Efectos.avanzar(entidad, costo);
@@ -554,6 +562,7 @@ export namespace EventManager {
 			revisarSiHaceFalta();
 			// Se entera de lo que cayó en sus lazos (REFI-3 de `specs/archivo/56-refugio-y-base.md`).
 			avisarDeLosLazos(entidad);
+			avisarDeLasNasas(entidad);
 			// Y de los encargos que cumplió con lo que murió (ENI-4 de `specs/archivo/59-encargos.md`).
 			avisarEncargosHechos(entidad);
 		} else if (estaCerca(entidad)) {

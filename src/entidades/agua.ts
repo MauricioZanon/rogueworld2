@@ -2,7 +2,7 @@ import type Tile from '../mapa/Tile';
 
 /**
  * El agua de un tile (spec `specs/archivo/55-agricultura-y-conservacion.md`, HRV-1): la de su feature (el pozo) o la de su terreno (el lago, el
- * barro, el mar). Se bebe (`actividades/consumir.ts`) y, si no es barro, llena un frasco (`acciones/Llenar.ts`).
+ * barro, el mar; también la de abajo del hielo, por un hoyo). Se bebe (`actividades/consumir.ts`) y, si no es barro, llena un frasco (`acciones/Llenar.ts`).
  */
 export type Agua = {
 	/** La chance (de 0 a 1) de que beberla enferme: 0, la del pozo. */
@@ -27,7 +27,8 @@ export function aguaDe(tile: Tile): Agua | null {
 		suciedad: terreno.aguaSucia ?? 0,
 		salada: !!terreno.aguaSalada,
 		// El terreno efectivo del agua helada, el hielo, no es agua.
-		helada: esAgua && !tile.terrenoEfectivo?.flags.has('AGUA'),
+		// Por un hoyo en el hielo se llega a la de abajo (HIE-5 de `specs/archivo/67-pesca-y-botes.md`).
+		helada: esAgua && !tile.terrenoEfectivo?.flags.has('AGUA') && !feature?.hoyo,
 		llenaFrascos: esAgua,
 	};
 }

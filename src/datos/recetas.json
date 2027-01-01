@@ -1095,6 +1095,41 @@
 		"tiempo": 300
 	},
 	{
+		"id": "fishing_rod",
+		"categoria": "herramientas",
+		"resultado": {
+			"id": "fishing_rod"
+		},
+		"componentes": [
+			[
+				{
+					"id": "branch"
+				}
+			],
+			[
+				{
+					"id": "plant_fiber",
+					"cantidad": 3
+				}
+			],
+			[
+				{
+					"id": "nail"
+				},
+				{
+					"id": "bone"
+				}
+			]
+		],
+		"herramientas": [
+			{
+				"cualidad": "CORTAR"
+			}
+		],
+		"skill": "woodworking",
+		"tiempo": 600
+	},
+	{
 		"id": "palisade",
 		"categoria": "construccion",
 		"resultado": {
@@ -1317,6 +1352,66 @@
 			]
 		],
 		"tiempo": 300
+	},
+	{
+		"id": "fish_trap",
+		"categoria": "construccion",
+		"resultado": {
+			"id": "fish_trap"
+		},
+		"terrenos": [
+			"shallow_water",
+			"salt_water"
+		],
+		"componentes": [
+			[
+				{
+					"id": "branch",
+					"cantidad": 6
+				}
+			],
+			[
+				{
+					"id": "plant_fiber",
+					"cantidad": 6
+				}
+			]
+		],
+		"tiempo": 900
+	},
+	{
+		"id": "raft",
+		"categoria": "construccion",
+		"resultado": {
+			"id": "raft"
+		},
+		"terrenos": [
+			"shallow_water",
+			"deep_water",
+			"salt_water"
+		],
+		"componentes": [
+			[
+				{
+					"id": "log",
+					"cantidad": 8
+				},
+				{
+					"id": "mushroom_wood",
+					"cantidad": 8
+				}
+			],
+			[
+				{
+					"id": "plant_fiber",
+					"cantidad": 10
+				}
+			]
+		],
+		"skill": "woodworking",
+		"nivel": 1,
+		"conPractica": 1,
+		"tiempo": 3600
 	},
 	{
 		"id": "spiked_pit",

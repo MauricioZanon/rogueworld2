@@ -17,6 +17,8 @@ import { encuentro } from '../locaciones/encuentros';
 import { crearHabitante } from '../locaciones/habitantes';
 import Mapa from '../Mapa';
 import { distanciaAlInicio, nivelDelMundo } from '../nivelDelMundo';
+import { elAguaSeHielaEn } from '../invierno';
+import { viveEnElAgua } from '../pesca/hielo';
 import { ChunkPos, obtenerGlobal, obtenerLocal, PosicionLocal, toString } from '../Posicion';
 import { RegistroDeFauna } from '../registroDeFauna';
 import Tile from '../Tile';
@@ -161,6 +163,7 @@ function seAparece(tile: Tile): boolean {
 /** Pone un animal del grupo en el tile libre más cercano a `cerca` que pueda pisar sin peligro, con su `origen`. Devuelve si pudo. */
 function ponerAnimal(grupo: GrupoDeFauna, chunk: ChunkPos, cerca: PosicionLocal): Entidad | null {
 	const especie = Definiciones.obtener(grupo.id);
+	if (estaBajoElHielo(grupo)) return null;
 	// Libre para su especie y sin peligro para ella (TRAI-4 de `specs/archivo/36-transitabilidad-por-actor.md`): un pez, en el agua.
 	const tile = Mapa.buscarTileLibreCercano(cerca, TAMAÑO_CHUNK, (candidato) => seAparece(candidato) && !esPeligroso(especie, candidato), especie);
 	if (!tile) return null;
@@ -168,6 +171,19 @@ function ponerAnimal(grupo: GrupoDeFauna, chunk: ChunkPos, cerca: PosicionLocal)
 	animal.origen = toString(chunk);
 	tile.actor = animal;
 	return animal;
+}
+
+/** Si es un grupo de peces y su agua está helada en esa fecha (HIE-6 de `specs/archivo/67-pesca-y-botes.md`): no aparecen hasta que se derrita. */
+function estaBajoElHielo({ id, centro }: GrupoDeFauna, fecha = Tiempo.obtenerTranscurrido()): boolean {
+	return elAguaSeHielaEn(centro, fecha) && viveEnElAgua(Definiciones.obtener(id));
+}
+
+/** Si el agua del grupo de peces estuvo helada algún día entre las dos fechas. */
+function seHeloEntre(grupo: GrupoDeFauna, desde: number, hasta: number): boolean {
+	for (let momento = desde; momento < hasta; momento += MS_POR_DIA) {
+		if (estaBajoElHielo(grupo, momento)) return true;
+	}
+	return false;
 }
 
 function estaCercaDelJugador(tile: Tile): boolean {
@@ -201,7 +217,7 @@ export function periodoDeCria(desde: number): number {
 /**
  * La cría de un chunk ya poblado (RNF-3, RNF-4): por cada período de cría desde la última (`RegistroDeFauna.criaEn`), si de la especie de
  * su grupo quedan vivos 2 o más con ese origen, y menos que los del grupo, aparece uno más cerca del centro del grupo. Con 0 o 1, no
- * aparece nunca más. El grupo es el de la fecha en que se pobló (AME-2 de `specs/archivo/58-amenaza-creciente.md`). Anota la fecha del último período. `vivos` es `contarVivos`, que actualiza. Sin el `RNG`: el lugar sale de
+ * aparece nunca más, salvo los peces de un lago, que vuelven con el deshielo (HIE-6 de `specs/archivo/67-pesca-y-botes.md`). El grupo es el de la fecha en que se pobló (AME-2 de `specs/archivo/58-amenaza-creciente.md`). Anota la fecha del último período. `vivos` es `contarVivos`, que actualiza. Sin el `RNG`: el lugar sale de
  * `getAleatorioDePosicion` con la fecha.
  */
 export function criar(chunk: ChunkPos, vivos: Map<string, number> = contarVivos(), ahora = Tiempo.obtenerTranscurrido()): void {
@@ -217,6 +233,13 @@ export function criar(chunk: ChunkPos, vivos: Map<string, number> = contarVivos(
 		return;
 	}
 	const clave = claveDeCria(toString(chunk), grupo.id);
+	// Los peces: bajo el hielo no crían, y con el deshielo vuelve el grupo entero.
+	if (estaBajoElHielo(grupo, ahora)) return;
+	if (viveEnElAgua(Definiciones.obtener(grupo.id)) && seHeloEntre(grupo, desde, ahora)) {
+		for (let cuantos = vivos.get(clave) ?? 0; cuantos < grupo.cantidad && ponerAnimal(grupo, chunk, grupo.centro); cuantos++) vivos.set(clave, cuantos + 1);
+		RegistroDeFauna.fijarCria(chunk, ahora);
+		return;
+	}
 	let momento = desde;
 	for (let periodo = periodoDeCria(momento); momento + periodo <= ahora; periodo = periodoDeCria(momento)) {
 		momento += periodo;

@@ -184,6 +184,17 @@ export type EventosDeJuego = {
 	rearmar: { actor: Entidad; tile: Tile };
 	/** El jugador se enteró de que un lazo atrapó un animal (REFI-3): `presa` es la definición del animal. */
 	lazoAtrapo: { tile: Tile; presa: Entidad };
+	/** Un actor sacó un pez con la caña (PSC-4 de `specs/archivo/67-pesca-y-botes.md`). `enElSuelo`: no lo podía cargar y quedó en su tile. */
+	pescar: { actor: Entidad; tile: Tile; pez: Item; enElSuelo: boolean };
+	/** Un actor dejó sin peces la zona donde pescaba (PSC-5 de la misma). */
+	sinPeces: { actor: Entidad; tile: Tile };
+	/** El jugador se enteró de que una nasa atrapó algo (PEI-5 de la misma): `cuantos` peces tiene. */
+	nasaConPeces: { tile: Tile; cuantos: number };
+	/** Un hoyo en el hielo que el jugador ve se cerró (HIE-3 de la misma). */
+	hoyoCerrado: { tile: Tile };
+	/** Un actor subió al bote del tile o bajó de él (BOT-2 de la misma): `pasajero`, el seguidor que va con él, si hay. */
+	embarcar: { actor: Entidad; tile: Tile; pasajero?: Entidad };
+	desembarcar: { actor: Entidad; tile: Tile; pasajero?: Entidad };
 	/**
 	 * Un actor cayó en la trampa del tile (TRP-3): `trampa` es su definición, y `parte`, la pierna lastimada (sin ella, un cuerpo sin partes). Si lo
 	 * mata, después `muerte`.

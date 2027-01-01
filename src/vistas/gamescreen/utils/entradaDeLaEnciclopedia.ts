@@ -14,6 +14,7 @@ import { RegistroDeBiomas } from '../../../mapa/biomas/RegistroDeBiomas';
 import { RegistroDeLocaciones } from '../../../mapa/locaciones/RegistroDeLocaciones';
 import { describirConservacion, listaDeEstaciones } from './describirCultivo';
 import { describirDefinicionDeItem, describirModificador, textoDelHechizoQueEnsena } from './describirItem';
+import { describirParaPescar } from './describirPesca';
 import { describirTrampa } from './describirTrampa';
 import { velocidadDeLaEspecie } from './describirVelocidad';
 import { COLORES_CONSOLA } from './MensajeConsola';
@@ -153,15 +154,21 @@ function describirLugar(lugar: Entidad, lector: Entidad | null): string[] {
 			.map(({ aviso }) => aviso));
 	}
 	lineas.push(...describirElAgua(lugar));
-	recoleccionesDe(lugar).forEach(({ herramienta, da, estaciones, superficie }) => {
+	recoleccionesDe(lugar).forEach(({ herramienta, da, estaciones, superficie, pone }) => {
 		const con = herramienta ? `with ${ CUALIDADES[herramienta.cualidad].herramienta }` : 'by hand';
 		const items = da.map(({ id }) => {
 			const { nombre, plural } = Definiciones.obtener(id).nombreComp;
 			return plural ?? nombre;
 		});
-		// Arar no da nada: deja la tierra labrada (AGR-1 de `specs/archivo/55-agricultura-y-conservacion.md`).
-		if (superficie && !items.length) {
-			lineas.push(`You can till it ${ con } to sow seeds, on the surface.`);
+		// El hielo de un lago: el hoyo para pescar (HIE-2 de `specs/archivo/67-pesca-y-botes.md`).
+		if (pone) {
+			lineas.push(`You can dig a hole in it ${ con } over a lake, to fish or drink.`);
+			return;
+		}
+		// Arar deja la tierra labrada (AGR-1 de `specs/archivo/55-agricultura-y-conservacion.md`) y, a veces, da una lombriz.
+		if (superficie) {
+			const ademas = items.length ? ` It turns up ${ items.join(' and ') } now and then.` : '';
+			lineas.push(`You can till it ${ con } to sow seeds, on the surface.${ ademas }`);
 			return;
 		}
 		lineas.push(items.length ? `Gather ${ con }: ${ items.join(', ') }.` : `Gather ${ con }.`);
@@ -183,7 +190,7 @@ function describirLugar(lugar: Entidad, lector: Entidad | null): string[] {
 	// Un techo, lo que se techa y las trampas (`specs/archivo/56-refugio-y-base.md`).
 	if (lugar.flags.has('TECHADO')) lineas.push('It has a roof: the weather doesn\'t reach you here.');
 	if (lugar.alTechar) lineas.push('You can build a roof over it.');
-	lineas.push(...describirTrampa(lugar));
+	lineas.push(...describirTrampa(lugar), ...describirParaPescar(lugar));
 	if (lugar.romper?.aguantaGolpes) lineas.push('The undead can\'t break it down.');
 	if (lugar.desarmar) lineas.push(lugar.desarmar.nombre ? `You can take the ${ lugar.desarmar.nombre } apart.` : 'You can take it apart.');
 	if (lugar.flags.has('QUEMA')) lineas.push('It burns whoever stands on it.');

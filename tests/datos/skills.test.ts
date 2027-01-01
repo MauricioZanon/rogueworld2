@@ -111,7 +111,7 @@ describe('los datos del juego (SKD-3, SKD-4)', () => {
 		const ids = RegistroDeSkills.todas().map(({ id }) => id);
 
 		expect(ids).toEqual(cargados.skills.map(({ id }) => id));
-		expect(ids).toEqual(['unarmed', 'short_blades', 'long_blades', 'axes', 'blunt_weapons', 'spears', 'bows', 'throwing', 'shields', 'dodge', 'gathering', 'lockpicking', 'stealth', 'woodworking', 'tailoring', 'cooking', 'herbalism', 'smithing', 'elements', 'life', 'mind', 'earth', 'shadow', 'speechcraft', 'animal_handling']);
+		expect(ids).toEqual(['unarmed', 'short_blades', 'long_blades', 'axes', 'blunt_weapons', 'spears', 'bows', 'throwing', 'shields', 'dodge', 'gathering', 'fishing', 'lockpicking', 'stealth', 'woodworking', 'tailoring', 'cooking', 'herbalism', 'smithing', 'elements', 'life', 'mind', 'earth', 'shadow', 'speechcraft', 'animal_handling']);
 		expect(Object.isFrozen(RegistroDeSkills.obtener('dodge').porNivel[0])).toBe(true);
 	});
 

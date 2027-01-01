@@ -23,3 +23,5 @@
 **Interfaz**: `describirTile` (`Wooden floor, under a roof`, el aviso del pozo), el sidebar (`Weather: Rain (sheltered), 15 °C`, `Warm room`), `Bar the door` y `Reset the snare` en el menú contextual, interactuar y el menú de acciones, `utils/mensajesDeTrampas.ts` (`Your snare has caught a rabbit.`, `The zombie falls into the spiked pit!`), `utils/describirTrampa.ts` (la enciclopedia y la pantalla de crafteo) y el consejo `techo`, al construir el primer muro en la superficie. Todas las recetas de este sistema las conoce el jugador desde el principio.
 
 **Refugios ya hechos** (`specs/archivo/62-locaciones-por-nivel.md`): la cabaña del cazador es una habitación cerrada con chimenea, sin enemigos propios. Ver Locaciones.
+
+**Nasas**: los lazos del agua (`fish_trap`), por fecha como ellos, en `mapa/pesca/nasas.ts`: ver Pesca y botes.

@@ -126,13 +126,19 @@ export function arrastrarCarro(actor: Entidad, desde: Tile, hasta: Tile): void {
 		Eventos.emitir('carro', { actor, carro, enganchado: false });
 		return;
 	}
+	pasarConLoDeEncima(desde, hasta);
+	actor.arrastrando = { ...hasta.posicion };
+}
+
+/** Pasa la feature de `desde` y los items de su tile a `hasta`; los que había en el suelo de `hasta` quedan en `desde`. */
+export function pasarConLoDeEncima(desde: Tile, hasta: Tile): void {
+	const { feature } = desde;
 	const adentro = [...desde.items];
 	const enElSuelo = [...hasta.items];
 	adentro.forEach((item) => desde.quitarItem(item));
 	enElSuelo.forEach((item) => hasta.quitarItem(item));
 	desde.feature = null;
-	hasta.feature = carro;
+	hasta.feature = feature;
 	adentro.forEach((item) => hasta.agregarItem(item));
 	enElSuelo.forEach((item) => desde.agregarItem(item));
-	actor.arrastrando = { ...hasta.posicion };
 }

@@ -32,9 +32,9 @@ const INICIALES = [
 	'stone_knife', 'stone_axe', 'torch', 'campfire', 'piece_of_roasted_meat', 'piece_of_roasted_fish', 'roasted_turnip', 'boil_water',
 	'flour', 'porridge', 'piece_of_smoked_meat', 'batch_of_smoked_meat', 'piece_of_smoked_fish', 'batch_of_smoked_fish', 'piece_of_dried_meat', 'batch_of_dried_meat', 'handful_of_dried_berries', 'batch_of_dried_berries', 'piece_of_salted_meat',
 	'bandage', 'splint', 'leather_cap', 'leather_boots', 'fiber_sack',
-	'stone_hammer', 'palisade', 'wooden_wall', 'closed_door',
+	'stone_hammer', 'fishing_rod', 'palisade', 'wooden_wall', 'closed_door',
 	// El techo, los muros, las trancas y las trampas (spec `specs/archivo/56-refugio-y-base.md`).
-	'door_bar', 'plank_floor', 'roof', 'masonry_wall', 'snare', 'spiked_pit',
+	'door_bar', 'plank_floor', 'roof', 'masonry_wall', 'snare', 'fish_trap', 'spiked_pit',
 	'straw_bed', 'wooden_chest', 'pantry', 'root_cellar', 'quern', 'workbench', 'furnace', 'fireplace', 'iron_ingot', 'anvil', 'nails',
 	// El carbón, el curtidero, las tablas y la aguja (spec `specs/archivo/60-materiales-y-equipo.md`).
 	// `finish_forge` es de `specs/archivo/62-locaciones-por-nivel.md` (LPB-2).
@@ -126,10 +126,10 @@ describe('practicar enseña (CON-3)', () => {
 		expect(conoceReceta(jugador, receta('arrows'))).toBe(true);
 		expect(conoceReceta(jugador, receta('short_bow'))).toBe(false);
 		// El escudo de madera, el carro (MOND-4 de `specs/archivo/43-monturas-y-carros.md`), el ahumadero y el secadero (CNS-1 de
-		// `specs/archivo/55-agricultura-y-conservacion.md`) también son de carpintería 1.
+		// `specs/archivo/55-agricultura-y-conservacion.md`) y la balsa (BOT-1 de `specs/archivo/67-pesca-y-botes.md`) también son de carpintería 1.
 		expect(aprendidas).toHaveLength(1);
 		expect(aprendidas[0].actor).toBe(jugador);
-		expect(aprendidas[0].recetas.map(({ id }) => id)).toEqual(['stone_spear', 'arrows', 'smoking_rack', 'drying_rack', 'wooden_cart', 'wooden_shield']);
+		expect(aprendidas[0].recetas.map(({ id }) => id)).toEqual(['stone_spear', 'arrows', 'raft', 'smoking_rack', 'drying_rack', 'wooden_cart', 'wooden_shield']);
 		expect(aprendidas[0].skill?.id).toBe('woodworking');
 		expect(orden).toEqual(['skillSubio', 'aprenderRecetas']);
 		// Se deduce del nivel: no queda entre las aprendidas.
@@ -139,11 +139,11 @@ describe('practicar enseña (CON-3)', () => {
 	test('subir dos niveles de una vez | enseña las de los dos', () => {
 		Skills.practicar(jugador, 'woodworking', experienciaParaNivel(2));
 
-		expect(aprendidas[0].recetas.map(({ id }) => id)).toEqual(['stone_spear', 'short_bow', 'arrows', 'smoking_rack', 'drying_rack', 'wooden_cart', 'wooden_shield', 'loom']);
+		expect(aprendidas[0].recetas.map(({ id }) => id)).toEqual(['stone_spear', 'short_bow', 'arrows', 'raft', 'smoking_rack', 'drying_rack', 'wooden_cart', 'wooden_shield', 'loom']);
 	});
 
 	test('una receta que ya conocía leyendo | no se vuelve a avisar al subir', () => {
-		aprenderRecetas(jugador, ['stone_spear', 'arrows', 'smoking_rack', 'drying_rack', 'wooden_cart', 'wooden_shield']);
+		aprenderRecetas(jugador, ['stone_spear', 'arrows', 'raft', 'smoking_rack', 'drying_rack', 'wooden_cart', 'wooden_shield']);
 		aprendidas.length = 0;
 
 		Skills.practicar(jugador, 'woodworking', experienciaParaNivel(1));

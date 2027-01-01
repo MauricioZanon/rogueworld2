@@ -59,11 +59,13 @@ export function nombreDelLugar(tile: Tile): string {
 
 /**
  * Por qué el actor no puede tocar los items del tile (CTN-3), o `undefined`: lejos (sirve el propio o uno al lado), un
- * terreno que no se pisa, otro actor encima o un contenedor cerrado con llave.
+ * terreno que no se pisa (salvo lo que lleva una balsa), una nasa atrapada en el hielo (NAS-3 de `specs/archivo/67-pesca-y-botes.md`), otro actor
+ * encima o un contenedor cerrado con llave.
  */
 export function motivoParaNoAlcanzar(actor: Entidad, tile: Tile): string | undefined {
 	if (!actor.posicion || distanciaEntre(actor.posicion, tile.posicion) > 1) return LEJOS;
-	if (tile.terreno?.flags.has('INTRANSITABLE')) return 'You can\'t reach there.';
+	if (tile.terrenoEfectivo?.flags.has('INTRANSITABLE') && !tile.feature?.bote) return 'You can\'t reach there.';
+	if (tile.feature?.nasa && tile.terrenoEfectivo?.flags.has('HIELO')) return `The ${ nombreDelLugar(tile) } is stuck in the ice.`;
 	if (tile.actor && tile.actor !== actor) return `The ${ tile.actor.nombreComp?.nombre ?? tile.actor.id } is in the way.`;
 	if (estaCerradoConLlave(tile)) return `The ${ nombreDelLugar(tile) } is locked.`;
 	return undefined;
@@ -71,11 +73,12 @@ export function motivoParaNoAlcanzar(actor: Entidad, tile: Tile): string | undef
 
 /**
  * Por qué el actor no puede dejar esa cantidad del item en el tile (CTN-5), o `undefined`: el de `motivoParaNoAlcanzar`
- * o, en un contenedor, que no entra (`The wooden chest is full.`).
+ * o, en un contenedor, que no entra (`The wooden chest is full.`) o que de él solo se saca (la nasa).
  */
 export function motivoParaNoGuardar(actor: Entidad, tile: Tile, item: Item, cantidad = item.cantidad): string | undefined {
 	const motivo = motivoParaNoAlcanzar(actor, tile);
 	if (motivo) return motivo;
+	if (contenedorDe(tile)?.contenedor.soloSacar) return `You can only take things out of the ${ nombreDelLugar(tile) }.`;
 	return cantidadQueEntra(tile, item) < cantidad ? `The ${ nombreDelLugar(tile) } is full.` : undefined;
 }
 

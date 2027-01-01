@@ -3,6 +3,7 @@ import { IdAccion, accionesPosibles } from '../../../entidades/acciones/acciones
 import { cantidadQuePuedeCargar } from '../../../entidades/inventario';
 import type Entidad from '../../../entidades/Entidad';
 import type Item from '../../../entidades/Item';
+import { SIN_CAÑA } from '../../../entidades/pesca';
 import Mapa from '../../../mapa/Mapa';
 import { PosicionLocal } from '../../../mapa/Posicion';
 import Tile from '../../../mapa/Tile';
@@ -68,17 +69,21 @@ const ACCIONES_DE_INTERACCION: ReadonlySet<IdAccion> = new Set<IdAccion>([
 	'trabar', 'rearmar',
 	// Un seguidor, un cautivo o un sabueso (SEI-2 de `specs/archivo/66-seguidores.md`).
 	'intercambiar', 'liberar', 'alimentar',
+	// Subir a un bote, bajar de él y pescar (PEI-3 de `specs/archivo/67-pesca-y-botes.md`).
+	'embarcar', 'desembarcar', 'pescar',
 ]);
 
 /**
  * Los tiles que el jugador ve, el suyo y los de al lado, con algo para hacer con el comando interactuar (BARI-2 de
  * `specs/archivo/20-cerraduras-y-barreras.md`): abrir, cerrar, abrir o cerrar con llave, destrabar, forzar, romper, accionar. Cuentan
- * también los que solo tienen acciones bloqueadas: el menú dice por qué.
+ * también los que solo tienen acciones bloqueadas: el menú dice por qué. El agua, solo si lleva una caña.
  */
 export function tilesParaInteractuar(jugador: Entidad): Tile[] {
 	const visibles = jugador.visionComp?.tilesVisibles;
 	return [Mapa.obtenerTile(jugador.posicion), ...Mapa.obtenerTilesAdyacentes(jugador.posicion)]
-		.filter((tile) => visibles?.has(tile) && accionesPosibles(jugador, tile).some(({ id }) => ACCIONES_DE_INTERACCION.has(id)));
+		.filter((tile) => visibles?.has(tile) && accionesPosibles(jugador, tile).some(({ id, motivo }) => (
+			ACCIONES_DE_INTERACCION.has(id) && !(id === 'pescar' && motivo === SIN_CAÑA)
+		)));
 }
 
 /**

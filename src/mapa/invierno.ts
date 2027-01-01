@@ -1,14 +1,17 @@
 import Definiciones from '../entidades/Definiciones';
 import type Entidad from '../entidades/Entidad';
-import { diaDeJuego } from '../utils/tiempo/calendario';
+import { diaDeJuego, estacionEn } from '../utils/tiempo/calendario';
 import { Tiempo } from '../utils/tiempo/Tiempo';
+import { biomaDelTile } from './biomas/biomas';
+import { RegistroDeBiomas } from './biomas/RegistroDeBiomas';
 import { temperaturaMediaDelDia } from './meteorologia/meteorologia';
 import { PosicionLocal } from './Posicion';
 
 /**
  * El invierno en el terreno (spec `specs/archivo/53-renovacion-del-mundo.md`, punto 4), sin estado: con la temperatura media del día de
  * un lugar de la superficie bajo `UMBRAL_DE_NIEVE`, un terreno con `enInvierno` (el pasto) se ve y se comporta como ese otro (la
- * nieve); bajo `UMBRAL_DE_HIELO`, uno con `alHelarse` (el agua), como ese (el hielo). El terreno de verdad, el que se guarda y el que
+ * nieve); bajo `UMBRAL_DE_HIELO`, uno con `alHelarse` (el agua), como ese (el hielo). El agua de un bioma con `tiempo.seHiela` (el lago)
+ * es hielo todas esas estaciones, sin mirar la temperatura (HIE-1 de `specs/archivo/67-pesca-y-botes.md`). El terreno de verdad, el que se guarda y el que
  * usan construir y cavar, no cambia: lo que cambia es el **terreno efectivo**, que leen el movimiento, la transitabilidad, el A*, el
  * dibujo, la descripción, la recolección y beber (`Tile.terrenoEfectivo`, que lo guarda por día).
  */
@@ -36,20 +39,35 @@ export function mediaDelDia(posicion: PosicionLocal, transcurrido = Tiempo.obten
 	return mediaDePrueba ? mediaDePrueba(posicion, transcurrido) : temperaturaMediaDelDia(posicion, transcurrido);
 }
 
+/**
+ * Si el agua que se hiela (`alHelarse`) es hielo en ese lugar de la superficie (RNI-2, HIE-1): por la estación, en el bioma de ese tile, o por
+ * la media del día. La media de los tests manda sobre la estación.
+ */
+export function elAguaSeHielaEn(posicion: PosicionLocal, transcurrido = Tiempo.obtenerTranscurrido()): boolean {
+	if (posicion.cz !== 0) return false;
+	return (!mediaDePrueba && seHielaPorLaEstacion(posicion, transcurrido)) || mediaDelDia(posicion, transcurrido) < UMBRAL_DE_HIELO;
+}
+
+function seHielaPorLaEstacion(posicion: PosicionLocal, transcurrido: number): boolean {
+	const estacion = estacionEn(transcurrido);
+	// El bioma del tile se calcula solo en las estaciones en que alguno se hiela.
+	if (!RegistroDeBiomas.todos().some(({ tiempo }) => tiempo?.seHiela?.includes(estacion))) return false;
+	return !!biomaDelTile(posicion).tiempo?.seHiela?.includes(estacion);
+}
+
 /** Si el invierno puede cambiar el terreno: tiene `enInvierno` o `alHelarse`. */
 export function cambiaEnInvierno(terreno: Entidad | null | undefined): boolean {
 	return !!(terreno?.enInvierno || terreno?.alHelarse);
 }
 
 /**
- * El terreno efectivo (RNI-2): en la superficie, con la media del día bajo `UMBRAL_DE_HIELO` y `alHelarse`, ese; bajo
+ * El terreno efectivo (RNI-2): en la superficie, con `alHelarse` y el agua helada (`elAguaSeHielaEn`), ese; con la media del día bajo
  * `UMBRAL_DE_NIEVE` y `enInvierno`, ese; si no, el terreno. Bajo tierra, siempre el terreno.
  */
 export function terrenoEfectivoEn(terreno: Entidad, posicion: PosicionLocal, transcurrido = Tiempo.obtenerTranscurrido()): Entidad {
 	if (!cambiaEnInvierno(terreno) || posicion.cz !== 0) return terreno;
-	const media = mediaDelDia(posicion, transcurrido);
-	if (terreno.alHelarse && media < UMBRAL_DE_HIELO) return Definiciones.obtener(terreno.alHelarse);
-	if (terreno.enInvierno && media < UMBRAL_DE_NIEVE) return Definiciones.obtener(terreno.enInvierno);
+	if (terreno.alHelarse && elAguaSeHielaEn(posicion, transcurrido)) return Definiciones.obtener(terreno.alHelarse);
+	if (terreno.enInvierno && mediaDelDia(posicion, transcurrido) < UMBRAL_DE_NIEVE) return Definiciones.obtener(terreno.enInvierno);
 	return terreno;
 }
 

@@ -144,6 +144,9 @@ export type ActorSerializado = {
 	ultimoTrato?: number,
 	/** Un vecino: quién se ofrece en su aldea (SEC-2 de `specs/archivo/66-seguidores.md`). */
 	recluta?: Recluta,
+	/** Dónde está el bote en el que va y a quién lleva (sin los campos, no va en ninguno: BOT-2 y BOT-5 de `specs/archivo/67-pesca-y-botes.md`). */
+	navegando?: PosicionLocal,
+	pasajero?: ActorSerializado,
 	/** Dónde está el carro que arrastra (sin el campo, ninguno: CAR-5). La feature y lo de adentro se guardan con el chunk. */
 	arrastrando?: PosicionLocal,
 	/** La clave del chunk que lo pobló, si es un animal de la fauna (sin el campo, no se cría: RNF-1 de `specs/archivo/53-renovacion-del-mundo.md`). */
@@ -334,6 +337,12 @@ export function serializar(actor: Actor): ActorSerializado {
 	}
 	if (actor.montando) {
 		datos.montando = serializar(actor.montando as Actor);
+	}
+	if (actor.navegando) {
+		datos.navegando = { ...actor.navegando };
+	}
+	if (actor.pasajero) {
+		datos.pasajero = serializar(actor.pasajero as Actor);
 	}
 	if (actor.dueño !== undefined) {
 		datos.dueño = actor.dueño;
@@ -547,6 +556,12 @@ export function deserializar(datos: ActorSerializado): Actor {
 	}
 	if (datos.montando) {
 		actor.montando = deserializar(datos.montando);
+	}
+	if (datos.navegando) {
+		actor.navegando = { ...datos.navegando };
+	}
+	if (datos.pasajero) {
+		actor.pasajero = deserializar(datos.pasajero);
 	}
 	if (datos.dueño !== undefined) {
 		actor.dueño = datos.dueño;

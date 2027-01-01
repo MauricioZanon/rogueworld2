@@ -30,7 +30,8 @@ export function vaciarRegistroDeSeguidores(): void {
 export function rearmarRegistroDeSeguidores(actores: readonly Entidad[]): void {
 	vinculos.clear();
 	const porId = new Map(actores.map((actor) => [idDe(actor), actor]));
-	actores.filter(({ seguidor }) => seguidor).forEach((actor) => {
+	// Y los que van en el bote de alguien, fuera de la cola (BOT-5 de `specs/archivo/67-pesca-y-botes.md`).
+	actores.flatMap((actor) => (actor.pasajero ? [actor, actor.pasajero] : [actor])).filter(({ seguidor }) => seguidor).forEach((actor) => {
 		const jefe = porId.get(actor.seguidor.de);
 		if (jefe) anotarSeguidor(actor, jefe);
 		else {

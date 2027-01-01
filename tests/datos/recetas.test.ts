@@ -48,9 +48,9 @@ describe('las recetas de los datos (RCD-1, RCD-2)', () => {
 			// Las mochilas (CTX-3 de `specs/archivo/24-contenedores.md`).
 			'fiber_sack', 'leather_backpack',
 			// Construcción y herrería (spec `specs/archivo/23-construccion-y-muebles.md`, punto 5).
-			'stone_hammer', 'palisade', 'wooden_wall', 'closed_door',
+			'stone_hammer', 'fishing_rod', 'palisade', 'wooden_wall', 'closed_door',
 			// El techo, los muros, las trancas y las trampas (spec `specs/archivo/56-refugio-y-base.md`).
-			'door_bar', 'plank_floor', 'roof', 'masonry_wall', 'snare', 'spiked_pit',
+			'door_bar', 'plank_floor', 'roof', 'masonry_wall', 'snare', 'fish_trap', 'raft', 'spiked_pit',
 			'straw_bed', 'wooden_chest',
 			// La despensa, el sótano, el molino de mano, el ahumadero y el secadero (spec `specs/archivo/55-agricultura-y-conservacion.md`).
 			'pantry', 'root_cellar', 'quern', 'smoking_rack', 'drying_rack',
