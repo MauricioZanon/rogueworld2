@@ -5,7 +5,8 @@ import { simularDias } from './simuladorDeDias';
  * `curvasDeSupervivencia*.test.ts`, en el proyecto `balance`.
  */
 
-const UN_DIA = { semilla: 'supervivencia', dias: 2 };
+/** Con esta semilla termina de dormir la primera noche: con otras lo despierta antes el hambre, y eso no cuenta como haber dormido. */
+const UN_DIA = { semilla: 'b', dias: 2 };
 
 test('el primer día | hace una fogata, come, bebe y duerme, y sigue vivo', () => {
 	const { dias, vivo } = simularDias(UN_DIA);

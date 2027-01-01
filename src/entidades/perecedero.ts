@@ -83,10 +83,10 @@ export function lugarDelActor(actor: Entidad): DondeEsta {
 
 /**
  * Suma lo que se pudrió desde `revisadoEn` (PUD-1): el tiempo de cada día, por el factor de su temperatura media en el lugar y por la
- * `conservacion` del contenedor. Un día bajo 0 °C lo congela y no lo pudre; al subir (o al lado del calor), primero se descongela.
+ * `conservacion` del contenedor. Un día bajo 0 °C lo congela y no lo pudre; al subir (o al lado del calor), primero se descongela. Hasta
+ * `ahora`: un momento anterior, para lo que se calcula por fecha.
  */
-export function revisar(item: Item, lugar = lugarDe(item)): void {
-	const ahora = Tiempo.obtenerTranscurrido();
+export function revisar(item: Item, lugar = lugarDe(item), ahora = Tiempo.obtenerTranscurrido()): void {
 	if (item.revisadoEn === undefined || ahora <= item.revisadoEn) return;
 	let momento = item.revisadoEn;
 	item.revisadoEn = ahora;
@@ -169,6 +169,13 @@ export function revisarLoQueLleva(actor: Entidad): void {
 export function podrido(item: Item): boolean {
 	if (item.perecedero === undefined) return false;
 	revisar(item);
+	return estaPodrido(item);
+}
+
+/** Si ya estaba podrido en ese momento (el forraje de un corral, COR-6 de `specs/archivo/68-domar-y-criar.md`). */
+export function podridoEn(item: Item, momento: number): boolean {
+	if (item.perecedero === undefined) return false;
+	revisar(item, lugarDe(item), momento);
 	return estaPodrido(item);
 }
 

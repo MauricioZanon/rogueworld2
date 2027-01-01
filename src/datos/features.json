@@ -1128,6 +1128,33 @@
 		}
 	},
 	{
+		"id": "trough",
+		"tipo": "FEATURE",
+		"nombreComp": {
+			"nombre": "trough"
+		},
+		"descripcion": "A long wooden box for fodder. The animals of the pen eat from it when the grass is not enough.",
+		"renderComp": {
+			"simbolo": "U",
+			"colorSimbolo": "#b88a54"
+		},
+		"contenedor": {
+			"capacidad": 30
+		},
+		"desarmar": {
+			"herramienta": {
+				"cualidad": "MARTILLAR",
+				"nivel": 1
+			},
+			"tiempo": 120,
+			"da": [
+				{
+					"id": "log"
+				}
+			]
+		}
+	},
+	{
 		"id": "root_cellar",
 		"tipo": "FEATURE",
 		"nombreComp": {

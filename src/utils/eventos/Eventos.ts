@@ -15,6 +15,7 @@ import Entidad from '../../entidades/Entidad';
 import type Item from '../../entidades/Item';
 import type { Ranura } from '../../entidades/ranuras';
 import type { MetodoDeForzar } from '../../entidades/acciones/Cerraduras';
+import type { NovedadDelGanado } from '../../mapa/corrales';
 import type { Locacion } from '../../mapa/locaciones/locaciones';
 import type { IdTiempo } from '../../mapa/meteorologia/meteorologia';
 import type { PosicionLocal } from '../../mapa/Posicion';
@@ -251,6 +252,18 @@ export type EventosDeJuego = {
 	llegoALaAldea: { actor: Entidad; destino: PosicionLocal; premio?: true };
 	/** Se pasaron un item entre el jefe y un seguidor (SEL-5): la pila donde quedó y cuántos. */
 	pasarle: { de: Entidad; a: Entidad; item: Item; cantidad: number };
+	/** Un animal quedó manso (DOM-5 de `specs/archivo/68-domar-y-criar.md`): `jefe` es quien lo amansó. */
+	amansado: { actor: Entidad; jefe: Entidad };
+	/** Un animal comió lo que le dio el actor, de la mano o del suelo, y sigue sin ser manso (DOM-3). */
+	alimentado: { actor: Entidad; animal: Entidad; item: Item; enElSuelo?: true };
+	/** Lo que le pasó al ganado de ese jefe en los días que se calcularon (GNI-3): `ausente`, mientras no estaba. */
+	novedadesDelGanado: { jefe: Entidad; novedades: NovedadDelGanado[]; ausente: boolean };
+	/** El actor ordeñó o esquiló a un animal (GAN-2): qué sacó y cuánto. `enElSuelo`: no lo podía cargar todo. */
+	sacado: { actor: Entidad; animal: Entidad; id: string; cantidad: number; enElSuelo: boolean };
+	/** El actor faenó a un animal suyo (DOM-8). */
+	faenado: { actor: Entidad; animal: Entidad };
+	/** El actor le compró un animal al mercader por `precio` monedas (DOM-6). */
+	ganadoComprado: { actor: Entidad; mercader: Entidad; animal: Entidad; precio: number };
 	/** Liberó a un cautivo (SEC-5). */
 	liberado: { actor: Entidad; cautivo: Entidad };
 	/** El hechicero le abrió al actor los sellos de su torre (LPC-3 de la misma spec). */

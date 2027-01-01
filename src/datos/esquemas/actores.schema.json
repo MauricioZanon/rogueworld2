@@ -357,7 +357,8 @@
 									"rutina",
 									"puesto",
 									"guardian",
-									"seguidor"
+									"seguidor",
+									"ganado"
 								]
 							},
 							"combat": {
@@ -548,6 +549,13 @@
 								"items": {
 									"type": "string"
 								}
+							},
+							"ganado": {
+								"minItems": 1,
+								"type": "array",
+								"items": {
+									"type": "string"
+								}
 							}
 						},
 						"required": [
@@ -660,6 +668,172 @@
 							"salario",
 							"clase",
 							"lealtad"
+						],
+						"additionalProperties": false
+					},
+					"domable": {
+						"type": "object",
+						"properties": {
+							"come": {
+								"minItems": 1,
+								"type": "array",
+								"items": {
+									"type": "string"
+								}
+							},
+							"confianza": {
+								"type": "number",
+								"exclusiveMinimum": 0,
+								"maximum": 100
+							}
+						},
+						"required": [
+							"come",
+							"confianza"
+						],
+						"additionalProperties": false
+					},
+					"ganado": {
+						"type": "object",
+						"properties": {
+							"pasto": {
+								"type": "integer",
+								"minimum": 1,
+								"maximum": 9007199254740991
+							},
+							"forraje": {
+								"type": "object",
+								"propertyNames": {
+									"type": "string"
+								},
+								"additionalProperties": {
+									"type": "number",
+									"exclusiveMinimum": 0
+								}
+							},
+							"precio": {
+								"type": "integer",
+								"minimum": 1,
+								"maximum": 9007199254740991
+							},
+							"cria": {
+								"type": "object",
+								"properties": {
+									"nombre": {
+										"type": "string",
+										"pattern": "\\S"
+									},
+									"plural": {
+										"type": "string",
+										"pattern": "\\S"
+									},
+									"dias": {
+										"type": "integer",
+										"minimum": 1,
+										"maximum": 9007199254740991
+									},
+									"cadaver": {
+										"type": "string"
+									}
+								},
+								"required": [
+									"nombre",
+									"plural",
+									"dias",
+									"cadaver"
+								],
+								"additionalProperties": false
+							}
+						},
+						"required": [
+							"pasto",
+							"forraje",
+							"precio",
+							"cria"
+						],
+						"additionalProperties": false
+					},
+					"produce": {
+						"type": "object",
+						"properties": {
+							"da": {
+								"type": "string"
+							},
+							"cantidad": {
+								"type": "integer",
+								"minimum": 1,
+								"maximum": 9007199254740991
+							},
+							"cada": {
+								"type": "integer",
+								"minimum": 1,
+								"maximum": 9007199254740991
+							},
+							"estaciones": {
+								"minItems": 1,
+								"type": "array",
+								"items": {
+									"type": "string",
+									"enum": [
+										"primavera",
+										"verano",
+										"otono",
+										"invierno"
+									]
+								}
+							},
+							"maximo": {
+								"type": "integer",
+								"minimum": 1,
+								"maximum": 9007199254740991
+							},
+							"herramienta": {
+								"type": "string",
+								"enum": [
+									"CORTAR",
+									"TALAR",
+									"CAVAR",
+									"GANZUA",
+									"HACER_PALANCA",
+									"MARTILLAR",
+									"HERVIR",
+									"CARNEAR",
+									"COSER",
+									"ASERRAR",
+									"PESCAR"
+								]
+							},
+							"usa": {
+								"type": "string"
+							},
+							"accion": {
+								"type": "object",
+								"properties": {
+									"verbo": {
+										"type": "string",
+										"pattern": "\\S"
+									},
+									"gerundio": {
+										"type": "string",
+										"pattern": "\\S"
+									},
+									"tiempo": {
+										"type": "number",
+										"exclusiveMinimum": 0
+									}
+								},
+								"required": [
+									"verbo",
+									"gerundio",
+									"tiempo"
+								],
+								"additionalProperties": false
+							}
+						},
+						"required": [
+							"da",
+							"cada",
+							"maximo"
 						],
 						"additionalProperties": false
 					},
@@ -1119,7 +1293,8 @@
 									"rutina",
 									"puesto",
 									"guardian",
-									"seguidor"
+									"seguidor",
+									"ganado"
 								]
 							},
 							"combat": {
@@ -1302,6 +1477,13 @@
 								"items": {
 									"type": "string"
 								}
+							},
+							"ganado": {
+								"minItems": 1,
+								"type": "array",
+								"items": {
+									"type": "string"
+								}
 							}
 						},
 						"additionalProperties": false
@@ -1399,6 +1581,146 @@
 								"type": "integer",
 								"minimum": 1,
 								"maximum": 100
+							}
+						},
+						"additionalProperties": false
+					},
+					"domable": {
+						"type": "object",
+						"properties": {
+							"come": {
+								"minItems": 1,
+								"type": "array",
+								"items": {
+									"type": "string"
+								}
+							},
+							"confianza": {
+								"type": "number",
+								"exclusiveMinimum": 0,
+								"maximum": 100
+							}
+						},
+						"additionalProperties": false
+					},
+					"ganado": {
+						"type": "object",
+						"properties": {
+							"pasto": {
+								"type": "integer",
+								"minimum": 1,
+								"maximum": 9007199254740991
+							},
+							"forraje": {
+								"type": "object",
+								"propertyNames": {
+									"type": "string"
+								},
+								"additionalProperties": {
+									"type": "number",
+									"exclusiveMinimum": 0
+								}
+							},
+							"precio": {
+								"type": "integer",
+								"minimum": 1,
+								"maximum": 9007199254740991
+							},
+							"cria": {
+								"type": "object",
+								"properties": {
+									"nombre": {
+										"type": "string",
+										"pattern": "\\S"
+									},
+									"plural": {
+										"type": "string",
+										"pattern": "\\S"
+									},
+									"dias": {
+										"type": "integer",
+										"minimum": 1,
+										"maximum": 9007199254740991
+									},
+									"cadaver": {
+										"type": "string"
+									}
+								},
+								"additionalProperties": false
+							}
+						},
+						"additionalProperties": false
+					},
+					"produce": {
+						"type": "object",
+						"properties": {
+							"da": {
+								"type": "string"
+							},
+							"cantidad": {
+								"type": "integer",
+								"minimum": 1,
+								"maximum": 9007199254740991
+							},
+							"cada": {
+								"type": "integer",
+								"minimum": 1,
+								"maximum": 9007199254740991
+							},
+							"estaciones": {
+								"minItems": 1,
+								"type": "array",
+								"items": {
+									"type": "string",
+									"enum": [
+										"primavera",
+										"verano",
+										"otono",
+										"invierno"
+									]
+								}
+							},
+							"maximo": {
+								"type": "integer",
+								"minimum": 1,
+								"maximum": 9007199254740991
+							},
+							"herramienta": {
+								"type": "string",
+								"enum": [
+									"CORTAR",
+									"TALAR",
+									"CAVAR",
+									"GANZUA",
+									"HACER_PALANCA",
+									"MARTILLAR",
+									"HERVIR",
+									"CARNEAR",
+									"COSER",
+									"ASERRAR",
+									"PESCAR"
+								]
+							},
+							"usa": {
+								"type": "string"
+							},
+							"accion": {
+								"type": "object",
+								"properties": {
+									"verbo": {
+										"type": "string",
+										"pattern": "\\S"
+									},
+									"gerundio": {
+										"type": "string",
+										"pattern": "\\S"
+									},
+									"tiempo": {
+										"type": "number",
+										"exclusiveMinimum": 0
+									}
+								},
+								"additionalProperties": false
 							}
 						},
 						"additionalProperties": false
@@ -1839,7 +2161,8 @@
 									"rutina",
 									"puesto",
 									"guardian",
-									"seguidor"
+									"seguidor",
+									"ganado"
 								]
 							},
 							"combat": {
@@ -2022,6 +2345,13 @@
 								"items": {
 									"type": "string"
 								}
+							},
+							"ganado": {
+								"minItems": 1,
+								"type": "array",
+								"items": {
+									"type": "string"
+								}
 							}
 						},
 						"additionalProperties": false
@@ -2119,6 +2449,146 @@
 								"type": "integer",
 								"minimum": 1,
 								"maximum": 100
+							}
+						},
+						"additionalProperties": false
+					},
+					"domable": {
+						"type": "object",
+						"properties": {
+							"come": {
+								"minItems": 1,
+								"type": "array",
+								"items": {
+									"type": "string"
+								}
+							},
+							"confianza": {
+								"type": "number",
+								"exclusiveMinimum": 0,
+								"maximum": 100
+							}
+						},
+						"additionalProperties": false
+					},
+					"ganado": {
+						"type": "object",
+						"properties": {
+							"pasto": {
+								"type": "integer",
+								"minimum": 1,
+								"maximum": 9007199254740991
+							},
+							"forraje": {
+								"type": "object",
+								"propertyNames": {
+									"type": "string"
+								},
+								"additionalProperties": {
+									"type": "number",
+									"exclusiveMinimum": 0
+								}
+							},
+							"precio": {
+								"type": "integer",
+								"minimum": 1,
+								"maximum": 9007199254740991
+							},
+							"cria": {
+								"type": "object",
+								"properties": {
+									"nombre": {
+										"type": "string",
+										"pattern": "\\S"
+									},
+									"plural": {
+										"type": "string",
+										"pattern": "\\S"
+									},
+									"dias": {
+										"type": "integer",
+										"minimum": 1,
+										"maximum": 9007199254740991
+									},
+									"cadaver": {
+										"type": "string"
+									}
+								},
+								"additionalProperties": false
+							}
+						},
+						"additionalProperties": false
+					},
+					"produce": {
+						"type": "object",
+						"properties": {
+							"da": {
+								"type": "string"
+							},
+							"cantidad": {
+								"type": "integer",
+								"minimum": 1,
+								"maximum": 9007199254740991
+							},
+							"cada": {
+								"type": "integer",
+								"minimum": 1,
+								"maximum": 9007199254740991
+							},
+							"estaciones": {
+								"minItems": 1,
+								"type": "array",
+								"items": {
+									"type": "string",
+									"enum": [
+										"primavera",
+										"verano",
+										"otono",
+										"invierno"
+									]
+								}
+							},
+							"maximo": {
+								"type": "integer",
+								"minimum": 1,
+								"maximum": 9007199254740991
+							},
+							"herramienta": {
+								"type": "string",
+								"enum": [
+									"CORTAR",
+									"TALAR",
+									"CAVAR",
+									"GANZUA",
+									"HACER_PALANCA",
+									"MARTILLAR",
+									"HERVIR",
+									"CARNEAR",
+									"COSER",
+									"ASERRAR",
+									"PESCAR"
+								]
+							},
+							"usa": {
+								"type": "string"
+							},
+							"accion": {
+								"type": "object",
+								"properties": {
+									"verbo": {
+										"type": "string",
+										"pattern": "\\S"
+									},
+									"gerundio": {
+										"type": "string",
+										"pattern": "\\S"
+									},
+									"tiempo": {
+										"type": "number",
+										"exclusiveMinimum": 0
+									}
+								},
+								"additionalProperties": false
 							}
 						},
 						"additionalProperties": false

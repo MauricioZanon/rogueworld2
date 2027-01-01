@@ -184,7 +184,7 @@ function detalleDeLosRequisitos(actor: Entidad, receta: Requisitos): string[] {
 		requisitos.push(`${ tiene ? SI : NO } ${ textoDeLaHerramienta(cualidad, nivel) }`);
 	});
 	if (receta.encender) requisitos.push(`${ tieneConQueEncenderCerca(actor) ? SI : NO } ${ textoDeEncender() }`);
-	if (receta.cerca) requisitos.push(`${ tieneCerca(actor, receta) ? SI : NO } ${ conMayuscula(textoDeCerca(receta.cerca)) }`);
+	if (receta.cerca) requisitos.push(`${ tieneCerca(actor, receta) ? SI : NO } ${ conMayuscula(textoDeCerca(receta.cerca, receta.alSol)) }`);
 	if (requisitos.length) lineas.push('Needs:', ...requisitos);
 	if (receta.skill) {
 		const nombre = RegistroDeSkills.obtener(receta.skill).nombre;

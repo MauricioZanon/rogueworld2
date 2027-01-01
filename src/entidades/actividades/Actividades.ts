@@ -7,6 +7,7 @@ import type { MetodoDeForzar } from '../acciones/Cerraduras';
 import type { ParteDelTile } from '../recoleccion';
 import { quedoAtras } from '../rezagados';
 import { Observacion, buscarInterrupcion, enemigosVisibles, observar, rezagadoNuevo } from '../vigilancia';
+import { FAENAR, SACAR } from './atenderGanado';
 import { BEBER, COMER } from './consumir';
 import { CRAFTEAR } from './craftear';
 import { DESARMAR } from './desarmar';
@@ -31,7 +32,7 @@ import { VIAJAR } from './viajar';
  */
 
 export type IdActividad = 'descansar' | 'comer' | 'beber' | 'dormir' | 'recolectar' | 'forzar' | 'romper' | 'craftear' | 'leer' | 'desarmar' | 'liberar' | 'leccion'
-	| 'viajar' | 'meditar' | 'esperar' | 'reparar' | 'pescar';
+	| 'viajar' | 'meditar' | 'esperar' | 'reparar' | 'pescar' | 'sacar' | 'faenar';
 
 /**
  * Una actividad en curso o pausada: estado del actor (`actor.actividad`). Los tiempos son milisegundos de juego.
@@ -48,7 +49,8 @@ export type Actividad = {
 	item?: number;
 	/**
 	 * Beber del agua: la posición del tile con agua (el del actor o uno de al lado). Recolectar: la del recurso. Forzar y
-	 * romper: la de la puerta. Craftear una feature (la fogata): el tile donde va. Pescar: el del agua.
+	 * romper: la de la puerta. Craftear una feature (la fogata): el tile donde va. Pescar: el del agua. Ordeñar, esquilar y faenar: el del
+	 * animal.
 	 */
 	origen?: PosicionLocal;
 	/** Recolectar y desarmar: de qué parte del tile es el recurso o lo que se desarma. */
@@ -171,6 +173,8 @@ const DEFINICIONES: Readonly<Record<IdActividad, DefinicionDeActividad>> = {
 	esperar: ESPERAR,
 	reparar: REPARAR,
 	pescar: PESCAR,
+	sacar: SACAR,
+	faenar: FAENAR,
 };
 
 const ENEMIGOS_A_LA_VISTA = 'There are enemies in sight.';

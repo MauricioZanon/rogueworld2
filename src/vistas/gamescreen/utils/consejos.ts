@@ -8,6 +8,7 @@ import { sonEnemigos } from '../../../entidades/Facciones';
 import { nivelDeEncumbrance } from '../../../entidades/inventario';
 import type Item from '../../../entidades/Item';
 import { cañaDe } from '../../../entidades/pesca';
+import { ganadoDe } from '../../../entidades/registroDeSeguidores';
 import { EFECTO_AGITADO } from '../../../entidades/stamina';
 import { Stats } from '../../../entidades/stats/stats';
 import { esMuro } from '../../../mapa/habitaciones';
@@ -250,6 +251,17 @@ export const CONSEJOS: readonly Consejo[] = [
 		id: 'pescar',
 		texto: 'Tip: The lakes are frozen, but the fish are still there. Dig a hole in the ice to reach them.',
 		disparador: { condicion: (jugador) => jugador.posicion?.cz === 0 && estacionEn() === 'invierno' && !!cañaDe(jugador) },
+	},
+	// Los dos, GNI-3 de `specs/archivo/68-domar-y-criar.md`.
+	{
+		id: 'corral',
+		texto: 'Tip: Fence in some grass for your animals, with a gate. They graze until winter; a trough holds the rest of their food.',
+		disparador: { condicion: (jugador) => ganadoDe(jugador).length > 0 },
+	},
+	{
+		id: 'forraje',
+		texto: 'Tip: Grass won\'t feed your animals in winter. Dry plant fiber into hay and fill the trough while you can.',
+		disparador: { condicion: (jugador) => estacionEn() === 'otono' && ganadoDe(jugador).length > 0 },
 	},
 ];
 

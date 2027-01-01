@@ -11,6 +11,8 @@ Alguien puede acompañar al jugador (spec `specs/archivo/66-seguidores.md`): un 
 - **Cupo**: los stats `cupoDePersonas` y `cupoDeAnimales` empiezan en 1 y suben 0,25 por nivel de `speechcraft` y de `animal_handling`: dos desde el nivel 4 y tres desde el 8. Si un cupo baja, nadie se va. `speechcraft` se practica comerciando (una vez por día con cada persona, `practicarElTrato`), cobrando encargos, contratando y con cada día bueno; `animal_handling`, ganándose un animal y con cada día en que comió.
 - **Acciones** (`acciones/Seguidores.ts`): `unirse`, `despedir`, `contratar`, `alimentar` y las de liberar a un cautivo. Dar una orden no es una acción: no gasta el turno.
 
+- **El ganado manso** usa este mismo vínculo, con las órdenes `seguir` y `esperar`, pero no es un compañero: `seguidoresDe` no lo trae (`ganadoDe`, sí). Ver Domar y criar.
+
 ## Las órdenes y la IA
 
 `AI-states/SeguidorAI.ts` reemplaza al `idle` de los datos mientras dura el vínculo, y `ConCorreaAI` envuelve a sus estados de combate y búsqueda: el arquero dispara y el mago lanza, sin alejarse de más. Lo que decide con lo que ve está en `AI-states/grupo.ts` (`correaDe`, `leToca`, `estaLejos`).

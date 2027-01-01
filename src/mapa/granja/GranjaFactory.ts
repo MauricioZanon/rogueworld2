@@ -11,12 +11,14 @@ const EN_EL_BARRIL: ItemDelPlano[] = [{ id: 'bread' }, { id: 'bread' }, { id: 'b
 const SEMILLAS: ItemDelPlano[] = [{ id: 'wheat_seed', cantidad: 6 }, { id: 'turnip_seed', cantidad: 6 }, { id: 'onion_seed', cantidad: 6 }];
 /** El huerto: la empalizada (los extremos incluidos) y el portón, en el medio del lado sur. */
 const HUERTO = { x0: 1, y0: -6, x1: 9, y1: 3, porton: 5 };
+/** Dónde están las gallinas: entre las filas de arbustos. */
+const GALLINAS = [{ x: 4, y: -3 }, { x: 7, y: -1 }, { x: 3, y: 1 }];
 /** Las filas de arbustos del huerto (una sí y una no) y su chance de seguir en pie. */
 const FILAS_DEL_HUERTO = [-4, -2, 0];
 const CHANCE_DE_ARBUSTO = 0.8;
 
 /**
- * Una granja abandonada (spec `specs/archivo/30-locaciones-procedurales.md`, LOCN-3), sin enemigos: al oeste del centro, una casa de madera con
+ * Una granja abandonada (spec `specs/archivo/30-locaciones-procedurales.md`, LOCN-3), sin enemigos, con tres gallinas sueltas: al oeste del centro, una casa de madera con
  * puerta, una cama, un barril con comida y un cofre con una herramienta; al este, un huerto cercado con filas de arbustos de
  * bayas; y un pozo frente a la casa.
  */
@@ -43,6 +45,7 @@ export default class GranjaFactory {
 		this.construirCasa();
 		this.pozo = this.plano.feature(-6, 2, 'well');
 		this.construirHuerto();
+		this.soltarGallinas();
 	}
 
 	private construirCasa(): void {
@@ -66,6 +69,11 @@ export default class GranjaFactory {
 				if (RNG.getRandom() < CHANCE_DE_ARBUSTO) this.arbustos.push(p.feature(dx, dy, 'berry_bush'));
 			}
 		});
+	}
+
+	/** Las gallinas que quedaron, sueltas en el huerto (DOM-1 de `specs/archivo/68-domar-y-criar.md`). Al final: lo demás queda donde estaba. */
+	private soltarGallinas(): void {
+		GALLINAS.forEach(({ x, y }) => this.plano.actor(x, y, 'hen'));
 	}
 
 }

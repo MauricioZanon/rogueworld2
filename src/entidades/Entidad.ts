@@ -1,7 +1,7 @@
 import { Tipo } from './Tipos';
 import {
-	DatosArma, DatosArmadura, DatosArrojadizo, DatosBote, DatosCalor, DatosCama, DatosCebo, DatosNasa, DatosCerradura, DatosCombate, DatosComercio, DatosContenedor, DatosContrato, DatosCrece, DatosDesarmar, DatosCualidades, DatosInflamable, DatosLuzFeature, DatosLuzItem, DatosMecanismo, DatosMunicion,
-	DatosLazo, DatosLectura, DatosMaestro, DatosMontura, DatosPergamino, DatosNombre, DatosPaso, DatosPeligro, DatosPosada, DatosAbreSellos, DatosGuarda, DatosRebrota, DatosRecoleccion, DatosRender, DatosRomper, DatosSantuario, DatosSemilla, DatosTaller, DatosTranca, DatosUso
+	DatosArma, DatosArmadura, DatosArrojadizo, DatosBote, DatosCalor, DatosCama, DatosCebo, DatosNasa, DatosCerradura, DatosCombate, DatosComercio, DatosContenedor, DatosContrato, DatosCrece, DatosDesarmar, DatosCualidades, DatosDomable, DatosGanado, DatosInflamable, DatosLuzFeature, DatosLuzItem, DatosMecanismo, DatosMunicion,
+	DatosLazo, DatosLectura, DatosMaestro, DatosMontura, DatosPergamino, DatosNombre, DatosPaso, DatosPeligro, DatosPosada, DatosProduce, DatosAbreSellos, DatosGuarda, DatosRebrota, DatosRecoleccion, DatosRender, DatosRomper, DatosSantuario, DatosSemilla, DatosTaller, DatosTranca, DatosUso
 } from '../datos/esquemas/componentes';
 import type { DatosJefe, DatosReparacion } from '../datos/esquemas/definiciones';
 import { StatsComp } from './componentes/StatsComp';
@@ -18,6 +18,8 @@ import type { RegionPos } from '../mapa/locaciones/regiones';
 import type { EncargoActivo, EncargosTomados } from './encargos/tipos';
 import type { NotaDelMapa } from './mapaDelMundo/notas';
 import type { Recluta } from '../mapa/locaciones/compañia';
+import type { Confianza } from './domar';
+import type { EstadoDelGanado } from './ganado';
 import type { Seguidor } from './seguidores';
 import type { VueltaALaAldea } from './volverALaAldea';
 import type { Enciclopedia, RasgoDescubierto } from './enciclopedia/conocimiento';
@@ -100,6 +102,18 @@ export default class Entidad {
 	public posada?: DatosPosada;
 	/** Un actor: puede seguir a alguien (SEG-1 de `specs/archivo/66-seguidores.md`; ver `seguidores.ts`). Dato de la definición. */
 	public contrato?: DatosContrato;
+	/** Un actor: se amansa con comida (DOM-2 de `specs/archivo/68-domar-y-criar.md`; ver `domar.ts`). Dato de la definición. */
+	public domable?: DatosDomable;
+	/** Un actor: es un animal de corral, lo que come y su cría (puntos 2 y 3 de la misma spec; ver `ganado.ts`). Dato de la definición. */
+	public ganado?: DatosGanado;
+	/** Un actor: lo que da en el corral (GAN-1 de la misma spec). Dato de la definición. */
+	public produce?: DatosProduce;
+	/** Un actor: cuánto confía en el jugador (DOM-3 de la misma spec). Estado de la instancia. */
+	public confianza?: Confianza;
+	/** Un animal de corral manso: lo que comió, lo que tiene para dar y hasta qué día se calculó (GAN-2). Estado de la instancia. */
+	public corral?: EstadoDelGanado;
+	/** Un animal que nació en el corral: cuándo, en ms de juego (GAN-3). Estado de la instancia. */
+	public nacioEn?: number;
 	/** Un actor: el nivel con que empieza en cada skill. Dato de la definición. */
 	public skillsIniciales?: Readonly<Record<string, number>>;
 	/** Un actor: a quién sigue, con qué orden y con cuánta lealtad (SEG-2 de la misma spec). Estado de la instancia. */

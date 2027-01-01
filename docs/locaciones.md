@@ -74,3 +74,5 @@ Los tests están en `tests/mapa/locacionesPorNivel.test.ts` (los planos), `tests
 Los tipos con `subsuelo: true` (`profundidad` `{ min, max }`, `debajoDe` opcional) están del `cz` 2 para abajo, en regiones propias de cada nivel (`RegionPos.cz`). `RegistroDeLocaciones.deLaSuperficie()` y `delSubsuelo()` los separan. `locacionEn` y el mapa del mundo miran las del nivel en que está el jugador. Ver El subsuelo profundo.
 
 **Acompañantes** (`mapa/locaciones/compañia.ts`, ver Seguidores): el escudero, el mercenario, el sabueso de la cabaña y el cautivo de un campamento o una fortaleza goblin los ponen las fábricas, con `CANAL_DE_SEGUIDORES`, sin consumir el `RNG`.
+
+**La granja abandonada** tiene tres gallinas sueltas en el huerto (`specs/archivo/68-domar-y-criar.md`; ver Domar y criar).

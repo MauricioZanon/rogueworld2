@@ -90,18 +90,18 @@ describe('el contenido (APC-1 a APC-3)', () => {
 		expect(Definiciones.obtener('player').recetasIniciales).toEqual([
 			'stone_knife', 'stone_axe', 'torch', 'campfire', 'piece_of_roasted_meat',
 			// Cocinar y conservar (spec `specs/archivo/55-agricultura-y-conservacion.md`).
-			'piece_of_roasted_fish', 'roasted_turnip', 'boil_water', 'flour', 'porridge', 'piece_of_smoked_meat', 'batch_of_smoked_meat', 'piece_of_smoked_fish', 'batch_of_smoked_fish',
-			'piece_of_dried_meat', 'batch_of_dried_meat', 'handful_of_dried_berries', 'batch_of_dried_berries', 'piece_of_salted_meat',
+			'piece_of_roasted_fish', 'roasted_turnip', 'fried_egg', 'boil_water', 'flour', 'porridge', 'piece_of_smoked_meat', 'batch_of_smoked_meat', 'piece_of_smoked_fish', 'batch_of_smoked_fish',
+			'piece_of_dried_meat', 'batch_of_dried_meat', 'bundles_of_hay', 'handful_of_dried_berries', 'batch_of_dried_berries', 'piece_of_salted_meat',
 			'bandage', 'splint',
 			// Las de construcción y las básicas de herrería (CONC-6, CONC-7 de `specs/archivo/23-construccion-y-muebles.md`).
-			'stone_hammer', 'fishing_rod', 'palisade', 'wooden_wall', 'closed_door',
+			'stone_hammer', 'fishing_rod', 'palisade', 'wooden_wall', 'closed_door', 'fence', 'closed_fence_gate',
 			// El techo, los muros, las trancas y las trampas (spec `specs/archivo/56-refugio-y-base.md`).
 			'door_bar', 'plank_floor', 'roof', 'masonry_wall', 'snare', 'fish_trap', 'spiked_pit',
 			'straw_bed', 'workbench', 'furnace', 'fireplace', 'iron_ingot', 'anvil', 'nails',
 			// El cofre y la bolsa de fibra (CTX-3 de `specs/archivo/24-contenedores.md`).
 			'wooden_chest',
 			// La despensa, el sótano y el molino de mano (spec `specs/archivo/55-agricultura-y-conservacion.md`).
-			'pantry', 'root_cellar', 'quern',
+			'pantry', 'trough', 'root_cellar', 'quern',
 			'fiber_sack',
 			// La ropa de abrigo básica (CLIN-5 de `specs/archivo/31-clima-y-temperatura.md`).
 			'leather_cap', 'leather_boots',

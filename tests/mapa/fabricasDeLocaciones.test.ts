@@ -135,12 +135,15 @@ describe('cada fábrica (LOCG-4, LOCN)', () => {
 		}
 	});
 
-	test.each(['granja', 'circulo', 'pesquera'] as const)('%s | no tiene actores', (fabrica) => {
+	test.each([
+		// Las gallinas que quedaron (DOM-1 de `specs/archivo/68-domar-y-criar.md`).
+		['granja', 'tres gallinas', ['hen', 'hen', 'hen']], ['circulo', 'ningún actor', []], ['pesquera', 'ningún actor', []],
+	] as const)('%s | %s', (fabrica, _quienes, ids) => {
 		SEMILLAS.forEach((semilla) => {
 			mundo(semilla);
 			FABRICAS[fabrica](contexto(5));
 
-			expect(actores()).toHaveLength(0);
+			expect(actores().map(({ id }) => id)).toEqual(ids);
 		});
 	});
 

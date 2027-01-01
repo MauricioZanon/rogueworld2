@@ -3,6 +3,7 @@ import AIState from './AIState';
 import BuscandoAI from './BuscandoAI';
 import CuranderoAI from './CuranderoAI';
 import DeambularAI from './DeambularAI';
+import GanadoAI from './GanadoAI';
 import GuardianAI from './GuardianAI';
 import HuirAI from './HuirAI';
 import MagoAI from './MagoAI';
@@ -53,6 +54,8 @@ export namespace AIStateFactory {
 				return new GuardianAI();
 			case 'seguidor':
 				return new SeguidorAI();
+			case 'ganado':
+				return new GanadoAI();
 			default:
 				return null;
 		}

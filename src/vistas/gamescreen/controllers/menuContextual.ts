@@ -69,6 +69,8 @@ const ACCIONES_DE_INTERACCION: ReadonlySet<IdAccion> = new Set<IdAccion>([
 	'trabar', 'rearmar',
 	// Un seguidor, un cautivo o un sabueso (SEI-2 de `specs/archivo/66-seguidores.md`).
 	'intercambiar', 'liberar', 'alimentar',
+	// El ganado (GNI-1 de `specs/archivo/68-domar-y-criar.md`).
+	'llevar', 'dejarAqui', 'sacar', 'faenar',
 	// Subir a un bote, bajar de él y pescar (PEI-3 de `specs/archivo/67-pesca-y-botes.md`).
 	'embarcar', 'desembarcar', 'pescar',
 ]);

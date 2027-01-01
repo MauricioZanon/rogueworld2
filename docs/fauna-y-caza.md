@@ -23,3 +23,5 @@
 **En el subsuelo** (`specs/archivo/63-subsuelo-profundo.md`): `poblar` puebla también los chunks de abajo, con la `fauna` de su bioma y, según sus `encuentros`, un grupo de enemigos. Solo aparecen en el terreno natural, lejos de las escaleras y a 8 tiles o más del jugador. El pez ciego (`blind_fish`) es el pez del lago subterráneo. No hay un depredador más en invierno.
 
 **Peces y hielo** (ver Pesca y botes): los `fish` que se ven son aparte de los que se pescan. Cuando se hiela su agua, salen del mapa, y no aparecen otros hasta que se derrite.
+
+**Los que se amansan** (`specs/archivo/68-domar-y-criar.md`): la cabra (colinas y montañas), la oveja (pradera) y la gallina (la granja abandonada) son presas asustadizas que, con comida, pasan a ser del jugador. Ver Domar y criar.

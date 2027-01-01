@@ -1,25 +1,23 @@
 # Especificación: domar y criar
 
-Punto 68 de la hoja de ruta (`hoja-de-ruta.md`), de la fase 12, «compañía». Hoy un animal es carne que camina o una montura que se compra. La base, además, solo guarda cosas: una vez cosechado y ahumado, no hay nada vivo que cuidar ni que dé algo mañana.
+Punto 68 de la hoja de ruta (`../hoja-de-ruta.md`), de la fase 12, «compañía». Hoy un animal es carne que camina o una montura que se compra. La base, además, solo guarda cosas: una vez cosechado y ahumado, no hay nada vivo que cuidar ni que dé algo mañana.
 
 Con esto:
 
 - Un animal **toma confianza** con comida y paciencia, hasta quedar manso.
 - Un **corral** da leche, huevos, lana y crías.
 - El ganado come: en invierno hace falta **forraje** guardado.
-- Un **lobezno** criado desde cachorro termina siendo un compañero.
 
-Formato y flujo como en `archivo/mejoras-tecnicas.md`: requisitos con identificador, criterios de aceptación que se convierten en tests antes de implementar, diseño propuesto y fuera de alcance.
+Formato y flujo como en `mejoras-tecnicas.md`: requisitos con identificador, criterios de aceptación que se convierten en tests antes de implementar, diseño propuesto y fuera de alcance.
 
 | # | Especificación | Estado | Depende de |
 |---|---|---|---|
-| 1 | Los animales nuevos y la confianza | Pendiente | — |
-| 2 | El corral, el comedero y el forraje | Pendiente | 1 |
-| 3 | Lo que dan y las crías | Pendiente | 2 |
-| 4 | El lobezno | Pendiente | 1 |
-| 5 | Interfaz | Pendiente | 1 a 4 |
+| 1 | Los animales nuevos y la confianza | Hecho | — |
+| 2 | El corral, el comedero y el forraje | Hecho | 1 |
+| 3 | Lo que dan y las crías | Hecho | 2 |
+| 4 | Interfaz | Hecho | 1 a 3 |
 
-Depende de los seguidores (66: el vínculo, llevar un animal y el sabueso), de la fauna (18), de la renovación del mundo (53), de la agricultura (55) y del refugio (56).
+Depende de los seguidores (66: el vínculo y llevar un animal), de la fauna (18), de la renovación del mundo (53), de la agricultura (55) y del refugio (56).
 
 ### Decisiones de diseño (diciembre 2026)
 
@@ -37,8 +35,7 @@ Depende de los seguidores (66: el vínculo, llevar un animal y el sabueso), de l
 1. **La confianza**: cómo se consigue un animal.
 2. **El corral y el forraje**: dónde vive y qué come.
 3. **Lo que dan**: para qué sirve.
-4. **El lobezno**: la confianza, usada para otra cosa.
-5. **La interfaz**.
+4. **La interfaz**.
 
 ---
 
@@ -56,12 +53,12 @@ Archivos: `src/datos/actores.json`, `src/datos/biomas.json`, `src/datos/items.js
 | `sheep` | pradera; el mercader | asustadiza y lenta |
 | `hen` | la granja abandonada; el mercader | muy asustadiza; cuerpo `simple` |
 
-- **DOM-2**: Un actor acepta `domable`: `{ come: [ids], confianza, clase }`. `come` son los items que le gustan, `confianza` cuánto suma cada comida y `clase`, `ganado` o `animal` (66). El ciervo, el jabalí y el conejo no son domables.
+- **DOM-2**: Un actor acepta `domable`: `{ come: [ids], confianza }`. `come` son los items que le gustan y `confianza`, cuánto suma cada comida. Solo son domables los tres de DOM-1: ni el ciervo, el jabalí y el conejo, ni los lobos, los osos y las demás bestias.
 - **DOM-3**: `actor.confianza` (`{ de, valor, comioEn }`). Se le da de comer de dos formas:
   - **Dejar comida** en el suelo a 6 tiles o menos de un animal tranquilo que la ve: va, la come y suma la mitad. Si el jugador está a la vista y sin sigilo a menos de su `distanciaDeHuida`, no se acerca.
   - **De la mano** (`Acciones.alimentar`, al lado, un turno): suma `confianza` entera. Con menos de `CONFIANZA_PARA_LA_MANO` (30), huye antes.
 - **DOM-4**: Solo cuenta una comida cada `HORAS_ENTRE_COMIDAS` (8). Pierde 5 por cada día sin verlo y todo si el jugador le pega. Con la `confianza` de sus datos (`goat` 15, `sheep` 20, `hen` 25), lleva de 2 a 4 días.
-- **DOM-5**: Con confianza, la `distanciaDeHuida` ante el jugador baja en proporción, hasta 0 en 100. En 100 queda **manso** (`Eventos.emitir('amansado')`): toma el vínculo de seguidor con su `clase` y la orden `esperar`, no huye más del jugador y pasa a ser suyo.
+- **DOM-5**: Con confianza, la `distanciaDeHuida` ante el jugador baja en proporción, hasta 0 en 100. En 100 queda **manso** (`Eventos.emitir('amansado')`): toma el vínculo de seguidor con la clase `ganado` y la orden `esperar`, no huye más del jugador y pasa a ser suyo.
 - **DOM-6**: **Comprado, ya es manso**: `comercio.ganado` (ids) del mercader de la aldea, como `comercio.monturas`: gallina 12, oveja 40 y cabra 45 monedas.
 - **DOM-7**: `Lead` y `Leave here` dan las órdenes `seguir` y `esperar` a un manso de al lado. Siguen al paso, sin bajar escaleras, hasta `GANADO_QUE_SIGUE` (3) a la vez. Con un enemigo a la vista, huyen y después vuelven.
 - **DOM-8**: `Slaughter` faena a un manso de al lado (una actividad de 1 min, sin pelea) y deja su cadáver. Atacarlo es otra cosa: pide confirmar y espanta a los demás a 6 tiles (−30 de confianza).
@@ -126,25 +123,7 @@ Archivos: `src/datos/actores.json`, `src/datos/items.json`, `src/datos/recetas.j
 
 ---
 
-## 4. El lobezno
-
-Archivos: `src/datos/actores.json`, `src/datos/locaciones.json`, `src/mapa/cueva/CuevaFactory.ts`, `src/entidades/domar.ts`, `src/entidades/seguidores.ts`.
-
-### Requisitos
-
-- **LOB-1**: `wolf_pup`: en la guarida de bestias (`beast_den`), uno al fondo en una de cada dos. No pelea ni huye. Se lo puede alzar (`Pick up the pup`: pasa a ser un seguidor de clase `animal`) después de que no queden lobos adultos a la vista.
-- **LOB-2**: Come carne cruda todos los días. Con `DIAS_PARA_CRECER` (30) comido casi siempre (3 faltas como mucho), se vuelve `tame_wolf`: un seguidor de clase `animal`, más fuerte y menos fiel que el sabueso (lealtad 60, y un golpe del jefe le quita el doble). Con más faltas, se escapa una noche.
-- **LOB-3**: Los aldeanos no reciben a un lobo: con él a la vista, un mercader no comercia (`Not with that beast here.`). Esperando afuera, sí. Los lobos salvajes lo atacan igual que al jugador.
-- **LOB-4**: Los lobos adultos, los osos y las demás bestias no se doman.
-
-### Criterios de aceptación
-
-- El lobezno de una guarida con la misma semilla está siempre en el mismo lugar.
-- A los 30 días con comida es un lobo que obedece órdenes; con 5 días sin comer, se fue.
-
----
-
-## 5. Interfaz
+## 4. Interfaz
 
 Archivos: `src/entidades/acciones/accionesPosibles.ts`, `src/vistas/gamescreen/utils/describirTile.ts`, `src/vistas/gamescreen/utils/describirGanado.ts` (nuevo), `src/vistas/gamescreen/utils/mensajesDeGanado.ts` (nuevo), `src/vistas/gamescreen/controllers/conversacion.ts`, `src/vistas/gamescreen/utils/consejos.ts`.
 
@@ -160,4 +139,4 @@ Archivos: `src/entidades/acciones/accionesPosibles.ts`, `src/vistas/gamescreen/u
 
 ### Fuera de alcance
 
-Que los depredadores ataquen el corral, enfermedades del ganado, razas y rasgos heredados, distinguir machos y hembras, vacas y caballos criados (la montura se compra), arados tirados por animales, estiércol, apicultura (es del 70) y vender ganado criado a los mercaderes por más que su carne.
+Domar o criar depredadores (lobos, osos), que los depredadores ataquen el corral, enfermedades del ganado, razas y rasgos heredados, distinguir machos y hembras, vacas y caballos criados (la montura se compra), arados tirados por animales, estiércol, apicultura (es del 70) y vender ganado criado a los mercaderes por más que su carne.

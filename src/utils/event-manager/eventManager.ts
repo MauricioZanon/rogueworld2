@@ -13,6 +13,7 @@ import { sonEnemigos } from '../../entidades/Facciones';
 import { Necesidades } from '../../entidades/necesidades/Necesidades';
 import { avanzarTemperatura } from '../../entidades/temperatura/temperatura';
 import { asustarse } from '../../entidades/terror';
+import { revisarGanado } from '../../mapa/corrales';
 import { levantarCaidos } from '../../mapa/caidos';
 import Mapa from '../../mapa/Mapa';
 import { ChunkPos, toString } from '../../mapa/Posicion';
@@ -221,6 +222,8 @@ export namespace EventManager {
 			}
 		}
 		despertarChunks(chunks.map(toString));
+		// Todo el corral junto, cuando ya despertaron los de todos sus chunks (GAN-2 de `specs/archivo/68-domar-y-criar.md`).
+		revisarGanado(ganadoActivo(), { ausente: true });
 		// Los que crea entran a la cola: los que quedaron en un chunk de afuera (los de una locación que se construyó lejos,
 		// en la superficie con el jugador bajo tierra) se duermen ya, como al empezar el próximo `avanzar`.
 		if (poblador) {
@@ -488,6 +491,11 @@ export namespace EventManager {
 		}
 	}
 
+	/** El ganado manso de la cola. */
+	function ganadoActivo(): Entidad[] {
+		return cola.filter(({ corral }) => corral);
+	}
+
 	/** Cuántas horas de juego enteras pasaron desde el principio. */
 	function horaDeJuego(): number {
 		return Math.floor(Tiempo.obtenerTranscurrido() / MS_POR_HORA);
@@ -511,6 +519,8 @@ export namespace EventManager {
 		vencerEncargos(obtenerJugador());
 		// Los que lo siguen cobran y comen (SEL-1 y SEL-2 de `specs/archivo/66-seguidores.md`); los que quedaron lejos, al volver.
 		pasarElDia(obtenerJugador(), (seguidor) => cola.includes(seguidor));
+		// El ganado come, da y cría (GAN-2 de `specs/archivo/68-domar-y-criar.md`); el que quedó lejos, al volver.
+		revisarGanado(ganadoActivo());
 		alPasarLaHoraDelMundo?.(obtenerJugador());
 	}
 

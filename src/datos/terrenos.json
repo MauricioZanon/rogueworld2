@@ -704,6 +704,45 @@
 		}
 	},
 	{
+		"id": "fence",
+		"copiaDe": "wall",
+		"nombreComp": {
+			"nombre": "fence"
+		},
+		"descripcion": "A low wooden fence. You can see over it, and livestock will not jump it.",
+		"renderComp": {
+			"simbolo": "‡",
+			"colorSimbolo": "#b88a54",
+			"colorFondo": "#2f3a20ff"
+		},
+		"flags": [
+			"INTRANSITABLE"
+		],
+		"inflamable": {
+			"duracion": 90,
+			"propagacion": 0.02,
+			"alQuemarse": "ash_floor"
+		},
+		"romper": {
+			"tiempo": 120,
+			"queda": "dirt_floor",
+			"aguantaGolpes": true
+		},
+		"desarmar": {
+			"herramienta": {
+				"cualidad": "MARTILLAR",
+				"nivel": 1
+			},
+			"tiempo": 120,
+			"da": [
+				{
+					"id": "log"
+				}
+			],
+			"queda": "dirt_floor"
+		}
+	},
+	{
 		"id": "masonry_wall",
 		"copiaDe": "wall",
 		"nombreComp": {
@@ -859,6 +898,79 @@
 				"nivel": 1
 			},
 			"tiempo": 180,
+			"da": [
+				{
+					"id": "log"
+				}
+			],
+			"queda": "dirt_floor"
+		}
+	},
+	{
+		"id": "closed_fence_gate",
+		"copiaDe": "door",
+		"nombreComp": {
+			"nombre": "closed fence gate"
+		},
+		"descripcion": "The gate of a pen. Animals can't open it.",
+		"renderComp": {
+			"simbolo": "+",
+			"colorSimbolo": "#b88a54",
+			"colorFondo": "#2f3a20ff"
+		},
+		"flags": [
+			"INTRANSITABLE",
+			"ESTRECHO"
+		],
+		"inflamable": {
+			"duracion": 90,
+			"propagacion": 0.02,
+			"alQuemarse": "ash_floor"
+		},
+		"romper": {
+			"tiempo": 120,
+			"queda": "dirt_floor",
+			"aguantaGolpes": true
+		},
+		"abrir": "open_fence_gate",
+		"desarmar": {
+			"herramienta": {
+				"cualidad": "MARTILLAR",
+				"nivel": 1
+			},
+			"tiempo": 120,
+			"da": [
+				{
+					"id": "log"
+				}
+			],
+			"queda": "dirt_floor"
+		}
+	},
+	{
+		"id": "open_fence_gate",
+		"copiaDe": "open_door",
+		"nombreComp": {
+			"nombre": "open fence gate"
+		},
+		"descripcion": "The gate of a pen, wide open. Hungry animals will wander off.",
+		"renderComp": {
+			"simbolo": "'",
+			"colorSimbolo": "#b88a54",
+			"colorFondo": "#2f3a20ff"
+		},
+		"cerrar": "closed_fence_gate",
+		"inflamable": {
+			"duracion": 90,
+			"propagacion": 0.02,
+			"alQuemarse": "ash_floor"
+		},
+		"desarmar": {
+			"herramienta": {
+				"cualidad": "MARTILLAR",
+				"nivel": 1
+			},
+			"tiempo": 120,
 			"da": [
 				{
 					"id": "log"

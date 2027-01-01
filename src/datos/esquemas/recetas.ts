@@ -48,6 +48,8 @@ export const esquemaReceta = z.strictObject({
 	encender: z.literal(true).optional(),
 	/** Features de las que tiene que haber una en el tile del actor o al lado (alternativas): el fuego para cocinar. */
 	cerca: z.array(esquemaId).min(1, { error: 'tiene que tener al menos una feature' }).optional(),
+	/** Con `cerca`: también se puede a la intemperie, al sol (el heno, COR-5 de `specs/archivo/68-domar-y-criar.md`). */
+	alSol: z.literal(true).optional(),
 	/**
 	 * Lo que se construye: los terrenos donde va (el lazo, en el pasto o en el bosque). Sin el campo, donde se pueda construir.
 	 */
@@ -77,6 +79,9 @@ export const esquemaReceta = z.strictObject({
 }).superRefine((receta, contexto) => {
 	if (receta.nivel !== undefined && receta.skill === undefined) {
 		contexto.addIssue({ code: 'custom', path: ['nivel'], message: 'pide una skill: sin skill no hay nivel' });
+	}
+	if (receta.alSol && !receta.cerca) {
+		contexto.addIssue({ code: 'custom', path: ['alSol'], message: 'pide cerca: sin ella ya se hace en cualquier lado' });
 	}
 	if (receta.bajoTierra && !receta.terrenos) {
 		contexto.addIssue({ code: 'custom', path: ['bajoTierra'], message: 'pide terrenos: sin ellos ya va en cualquiera' });

@@ -9,6 +9,7 @@ import Entidad from '../Entidad';
 import { anotarMuerte } from '../encargos/progreso';
 import EntidadFactory from '../EntidadFactory';
 import { descubrirRasgo } from '../enciclopedia/descubrirRasgo';
+import { cadaverDe } from '../ganado';
 import type Item from '../Item';
 import { itemsEquipados, ranuraDe, sacarEquipo } from '../equipo';
 import { vaALevantarse } from '../rasgos';
@@ -48,8 +49,9 @@ export default (entidad: Entidad, tipoDeDaño?: TipoDeDaño): void => {
 		tile.actor = null;
 	}
 	// El id se validó al cargar: es un item que no se apila.
-	if (entidad.cadaver) {
-		const cadaver = EntidadFactory.crearItem(entidad.cadaver as IdEntidad);
+	const idDelCadaver = cadaverDe(entidad);
+	if (idDelCadaver) {
+		const cadaver = EntidadFactory.crearItem(idDelCadaver as IdEntidad);
 		if (vaALevantarse(entidad, tipoDeDaño)) marcarCaido(cadaver, entidad);
 		tile.agregarItem(cadaver);
 	}

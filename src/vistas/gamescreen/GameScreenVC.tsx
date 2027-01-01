@@ -46,6 +46,7 @@ import { escucharMonturas } from './utils/mensajesDeMonturas';
 import { escucharConsejos } from './utils/consejos';
 import { bordesDeSeguidores } from './utils/bordesDeSeguidores';
 import { COLORES_CONSOLA } from './utils/MensajeConsola';
+import { escucharGanado } from './utils/mensajesDeGanado';
 import { escucharSeguidores } from './utils/mensajesDeSeguidores';
 import { marcasDeSospecha } from './utils/marcasDeSospecha';
 import { CELDAS_DEL_MAPA, Grilla, ajustarGrilla, celdaEnLaGrilla, posicionEnCanvas } from './utils/celdas';
@@ -166,6 +167,7 @@ export default function GameScreenVC(): React.JSX.Element {
 	useEffect(() => escucharTrampas(), []);
 	useEffect(() => escucharPesca(), []);
 	useEffect(() => escucharSeguidores(), []);
+	useEffect(() => escucharGanado(), []);
 	// Los consejos de primera vez (CONS-6 de `specs/archivo/25-ayuda-en-el-juego.md`).
 	useEffect(() => escucharConsejos(), []);
 	// Cerrar la ventana guarda la partida en curso (PART-4).

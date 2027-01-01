@@ -673,6 +673,29 @@
 		}
 	},
 	{
+		"id": "wool_coat",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "wool coat"
+		},
+		"renderComp": {
+			"simbolo": "[",
+			"colorSimbolo": "#e8e0d0"
+		},
+		"peso": 2,
+		"durabilidad": 120,
+		"valor": 60,
+		"armaduraComp": {
+			"ranura": "torso",
+			"cubre": [
+				"torso",
+				"left_arm",
+				"right_arm"
+			],
+			"abrigo": 14
+		}
+	},
+	{
 		"id": "bone",
 		"tipo": "ITEM",
 		"nombreComp": {
@@ -1400,6 +1423,22 @@
 		"apilable": true
 	},
 	{
+		"id": "bundle_of_hay",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "bundle of hay",
+			"plural": "bundles of hay"
+		},
+		"descripcion": "Dried grass, tied up. Goats and sheep live on it through the winter.",
+		"renderComp": {
+			"simbolo": "\"",
+			"colorSimbolo": "#d8c068"
+		},
+		"peso": 1,
+		"apilable": true,
+		"valor": 1
+	},
+	{
 		"id": "chunk_of_iron_ore",
 		"tipo": "ITEM",
 		"nombreComp": {
@@ -1741,6 +1780,231 @@
 						"min": 1,
 						"max": 2
 					}
+				}
+			]
+		}
+	},
+	{
+		"id": "goat_corpse",
+		"copiaDe": "corpse",
+		"nombreComp": {
+			"nombre": "goat corpse"
+		},
+		"renderComp": {
+			"simbolo": "%",
+			"colorSimbolo": "#d8cdb8"
+		},
+		"peso": 35,
+		"recoleccion": {
+			"accion": "Butcher the goat corpse",
+			"gerundio": "Butchering the goat corpse",
+			"herramienta": {
+				"cualidad": "CARNEAR",
+				"nivel": 1
+			},
+			"tiempo": 1200,
+			"da": [
+				{
+					"id": "chunk_of_raw_meat",
+					"cantidad": {
+						"min": 4,
+						"max": 6
+					}
+				},
+				{
+					"id": "hide",
+					"cantidad": 1
+				},
+				{
+					"id": "bone",
+					"cantidad": {
+						"min": 2,
+						"max": 4
+					}
+				},
+				{
+					"id": "sinew",
+					"cantidad": {
+						"min": 1,
+						"max": 2
+					}
+				}
+			]
+		}
+	},
+	{
+		"id": "kid_corpse",
+		"copiaDe": "corpse",
+		"nombreComp": {
+			"nombre": "kid corpse"
+		},
+		"renderComp": {
+			"simbolo": "%",
+			"colorSimbolo": "#d8cdb8"
+		},
+		"peso": 12,
+		"recoleccion": {
+			"accion": "Butcher the kid corpse",
+			"gerundio": "Butchering the kid corpse",
+			"herramienta": {
+				"cualidad": "CARNEAR",
+				"nivel": 1
+			},
+			"tiempo": 600,
+			"da": [
+				{
+					"id": "chunk_of_raw_meat",
+					"cantidad": {
+						"min": 2,
+						"max": 3
+					}
+				},
+				{
+					"id": "bone",
+					"cantidad": {
+						"min": 1,
+						"max": 2
+					}
+				}
+			]
+		}
+	},
+	{
+		"id": "sheep_corpse",
+		"copiaDe": "corpse",
+		"nombreComp": {
+			"nombre": "sheep corpse"
+		},
+		"renderComp": {
+			"simbolo": "%",
+			"colorSimbolo": "#f0ece0"
+		},
+		"peso": 45,
+		"recoleccion": {
+			"accion": "Butcher the sheep corpse",
+			"gerundio": "Butchering the sheep corpse",
+			"herramienta": {
+				"cualidad": "CARNEAR",
+				"nivel": 1
+			},
+			"tiempo": 1500,
+			"da": [
+				{
+					"id": "chunk_of_raw_meat",
+					"cantidad": {
+						"min": 4,
+						"max": 8
+					}
+				},
+				{
+					"id": "hide",
+					"cantidad": 1
+				},
+				{
+					"id": "bone",
+					"cantidad": {
+						"min": 2,
+						"max": 4
+					}
+				},
+				{
+					"id": "wool",
+					"cantidad": 1
+				}
+			]
+		}
+	},
+	{
+		"id": "lamb_corpse",
+		"copiaDe": "corpse",
+		"nombreComp": {
+			"nombre": "lamb corpse"
+		},
+		"renderComp": {
+			"simbolo": "%",
+			"colorSimbolo": "#f0ece0"
+		},
+		"peso": 15,
+		"recoleccion": {
+			"accion": "Butcher the lamb corpse",
+			"gerundio": "Butchering the lamb corpse",
+			"herramienta": {
+				"cualidad": "CARNEAR",
+				"nivel": 1
+			},
+			"tiempo": 750,
+			"da": [
+				{
+					"id": "chunk_of_raw_meat",
+					"cantidad": {
+						"min": 2,
+						"max": 4
+					}
+				},
+				{
+					"id": "bone",
+					"cantidad": {
+						"min": 1,
+						"max": 2
+					}
+				}
+			]
+		}
+	},
+	{
+		"id": "hen_corpse",
+		"copiaDe": "corpse",
+		"nombreComp": {
+			"nombre": "hen corpse"
+		},
+		"renderComp": {
+			"simbolo": "%",
+			"colorSimbolo": "#d8b48a"
+		},
+		"peso": 2,
+		"recoleccion": {
+			"accion": "Butcher the hen corpse",
+			"gerundio": "Butchering the hen corpse",
+			"herramienta": {
+				"cualidad": "CARNEAR",
+				"nivel": 1
+			},
+			"tiempo": 300,
+			"da": [
+				{
+					"id": "chunk_of_raw_meat",
+					"cantidad": 2
+				},
+				{
+					"id": "bone",
+					"cantidad": 1
+				}
+			]
+		}
+	},
+	{
+		"id": "chick_corpse",
+		"copiaDe": "corpse",
+		"nombreComp": {
+			"nombre": "chick corpse"
+		},
+		"renderComp": {
+			"simbolo": "%",
+			"colorSimbolo": "#e8d070"
+		},
+		"peso": 0.5,
+		"recoleccion": {
+			"accion": "Butcher the chick corpse",
+			"gerundio": "Butchering the chick corpse",
+			"herramienta": {
+				"cualidad": "CARNEAR",
+				"nivel": 1
+			},
+			"tiempo": 150,
+			"da": [
+				{
+					"id": "chunk_of_raw_meat",
+					"cantidad": 1
 				}
 			]
 		}
@@ -2842,6 +3106,107 @@
 			"tiempo": 60
 		},
 		"perecedero": 345600
+	},
+	{
+		"id": "egg",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "egg",
+			"plural": "eggs"
+		},
+		"descripcion": "A hen's egg. Better fried, or in a stew.",
+		"renderComp": {
+			"simbolo": "o",
+			"colorSimbolo": "#f0e6d0"
+		},
+		"peso": 0.06,
+		"apilable": true,
+		"valor": 1,
+		"usoComp": {
+			"verbo": "comer",
+			"alivia": {
+				"hunger": 30
+			},
+			"tiempo": 15
+		},
+		"perecedero": 1209600
+	},
+	{
+		"id": "fried_egg",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "fried egg",
+			"plural": "fried eggs"
+		},
+		"descripcion": "An egg fried over the fire.",
+		"renderComp": {
+			"simbolo": "o",
+			"colorSimbolo": "#ffd860"
+		},
+		"peso": 0.06,
+		"apilable": true,
+		"valor": 2,
+		"usoComp": {
+			"verbo": "comer",
+			"alivia": {
+				"hunger": 120
+			},
+			"tiempo": 30
+		},
+		"perecedero": 172800
+	},
+	{
+		"id": "flask_of_milk",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "flask of milk",
+			"plural": "flasks of milk"
+		},
+		"descripcion": "Fresh goat's milk. It turns in a couple of days, unless you make cheese with it.",
+		"renderComp": {
+			"simbolo": "!",
+			"colorSimbolo": "#f8f4e8"
+		},
+		"peso": 0.5,
+		"apilable": true,
+		"valor": 4,
+		"usoComp": {
+			"verbo": "beber",
+			"alivia": {
+				"hunger": 100,
+				"thirst": 180
+			},
+			"tiempo": 10,
+			"deja": "empty_flask"
+		},
+		"perecedero": 172800
+	},
+	{
+		"id": "wheel_of_cheese",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "wheel of cheese",
+			"plural": "wheels of cheese"
+		},
+		"descripcion": "A small wheel of hard goat cheese. It keeps for months: the best food for the road.",
+		"renderComp": {
+			"simbolo": "%",
+			"colorSimbolo": "#f0d070"
+		},
+		"peso": 0.3,
+		"apilable": true,
+		"valor": 20,
+		"usoComp": {
+			"verbo": "comer",
+			"efectos": [
+				"well_fed"
+			],
+			"alivia": {
+				"hunger": 480
+			},
+			"tiempo": 60
+		},
+		"perecedero": 10368000
 	},
 	{
 		"id": "piece_of_smoked_meat",
@@ -4451,6 +4816,23 @@
 		"peso": 0.4,
 		"apilable": true,
 		"valor": 8
+	},
+	{
+		"id": "wool",
+		"tipo": "ITEM",
+		"nombreComp": {
+			"nombre": "wool",
+			"plural": "bundles of wool",
+			"incontable": true
+		},
+		"descripcion": "Raw sheep's wool, to weave into cloth or sew into a warm coat.",
+		"renderComp": {
+			"simbolo": "~",
+			"colorSimbolo": "#f0ece0"
+		},
+		"peso": 0.2,
+		"apilable": true,
+		"valor": 3
 	},
 	{
 		"id": "tanned_leather",

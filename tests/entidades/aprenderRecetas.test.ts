@@ -29,16 +29,17 @@ conTodoIluminado();
 
 const SEGUNDO = 1000;
 const INICIALES = [
-	'stone_knife', 'stone_axe', 'torch', 'campfire', 'piece_of_roasted_meat', 'piece_of_roasted_fish', 'roasted_turnip', 'boil_water',
+	'stone_knife', 'stone_axe', 'torch', 'campfire', 'piece_of_roasted_meat', 'piece_of_roasted_fish', 'roasted_turnip', 'fried_egg', 'boil_water',
 	'flour', 'porridge', 'piece_of_smoked_meat', 'batch_of_smoked_meat', 'piece_of_smoked_fish', 'batch_of_smoked_fish', 'piece_of_dried_meat', 'batch_of_dried_meat', 'handful_of_dried_berries', 'batch_of_dried_berries', 'piece_of_salted_meat',
 	'bandage', 'splint', 'leather_cap', 'leather_boots', 'fiber_sack',
-	'stone_hammer', 'fishing_rod', 'palisade', 'wooden_wall', 'closed_door',
+	'stone_hammer', 'fishing_rod', 'palisade', 'wooden_wall', 'closed_door', 'fence', 'closed_fence_gate',
+	// La cerca, la tranquera, el comedero, los fardos y el huevo frito son de `specs/archivo/68-domar-y-criar.md`.
 	// El techo, los muros, las trancas y las trampas (spec `specs/archivo/56-refugio-y-base.md`).
 	'door_bar', 'plank_floor', 'roof', 'masonry_wall', 'snare', 'fish_trap', 'spiked_pit',
-	'straw_bed', 'wooden_chest', 'pantry', 'root_cellar', 'quern', 'workbench', 'furnace', 'fireplace', 'iron_ingot', 'anvil', 'nails',
+	'straw_bed', 'wooden_chest', 'pantry', 'trough', 'root_cellar', 'quern', 'workbench', 'furnace', 'fireplace', 'iron_ingot', 'anvil', 'nails',
 	// El carbón, el curtidero, las tablas y la aguja (spec `specs/archivo/60-materiales-y-equipo.md`).
 	// `finish_forge` es de `specs/archivo/62-locaciones-por-nivel.md` (LPB-2).
-	'charcoal_kiln', 'finish_forge', 'tanning_rack', 'charcoal', 'planks', 'tanned_leather', 'bone_needle',
+	'charcoal_kiln', 'finish_forge', 'tanning_rack', 'charcoal', 'planks', 'bundles_of_hay', 'tanned_leather', 'bone_needle',
 ];
 
 function tile(x: number, y: number): Tile {

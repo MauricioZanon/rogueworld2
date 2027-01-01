@@ -1,5 +1,5 @@
 import {
-	DatosAbreSellos, DatosCombate, DatosComercio, DatosContrato, DatosGuarda, DatosIA, DatosMaestro, DatosMontura, DatosPosada, DatosRender
+	DatosAbreSellos, DatosCombate, DatosComercio, DatosContrato, DatosDomable, DatosGanado, DatosGuarda, DatosIA, DatosMaestro, DatosMontura, DatosPosada, DatosProduce, DatosRender
 } from '../datos/esquemas/componentes';
 import type { DatosJefe } from '../datos/esquemas/definiciones';
 import { PosicionLocal } from '../mapa/Posicion';
@@ -22,6 +22,8 @@ import { RegistroDeRazas } from './razas/RegistroDeRazas';
 import { Atributo, Modificador, Stats, esAtributo } from './stats/stats';
 import { Tipo } from './Tipos';
 import type { Recluta } from '../mapa/locaciones/compañia';
+import type { Confianza } from './domar';
+import type { EstadoDelGanado } from './ganado';
 import type { Seguidor } from './seguidores';
 import { flagsConTraits, ordenarTraits, traitsDe } from './traits/traits';
 import { RegistroDeTrasfondos } from './trasfondos/RegistroDeTrasfondos';
@@ -152,6 +154,12 @@ export default class Actor implements Entidad {
 	public dueño?: number;
 	/** A quién sigue, con qué orden y con cuánta lealtad (ver `seguidores.ts`, SEG-2 de `specs/archivo/66-seguidores.md`). */
 	public seguidor?: Seguidor;
+	/** Cuánto confía en el jugador (ver `domar.ts`, DOM-3 de `specs/archivo/68-domar-y-criar.md`). */
+	public confianza?: Confianza;
+	/** Un animal de corral manso: lo que comió y lo que tiene para dar (ver `ganado.ts`, GAN-2 de la misma spec). */
+	public corral?: EstadoDelGanado;
+	/** Un animal que nació en el corral: cuándo, en ms de juego (GAN-3). */
+	public nacioEn?: number;
 	/** Atado: no hace nada hasta que lo liberan (SEC-4 y SEC-5 de la misma spec). */
 	public atado?: true;
 	/** Vuelve a una aldea (ver `volverALaAldea.ts`, SEG-11 de la misma spec). */
@@ -356,6 +364,21 @@ export default class Actor implements Entidad {
 	/** Si puede seguir a alguien: lo que cuesta, lo que cobra y con cuánta lealtad empieza (ver `seguidores.ts`). */
 	public get contrato(): DatosContrato | undefined {
 		return this.definicion.contrato;
+	}
+
+	/** Si se amansa con comida: lo que le gusta y cuánta confianza le da (ver `domar.ts`). */
+	public get domable(): DatosDomable | undefined {
+		return this.definicion.domable;
+	}
+
+	/** Si es un animal de corral: lo que come y su cría (ver `ganado.ts`). */
+	public get ganado(): DatosGanado | undefined {
+		return this.definicion.ganado;
+	}
+
+	/** Lo que da en el corral. */
+	public get produce(): DatosProduce | undefined {
+		return this.definicion.produce;
 	}
 
 	/** Si le abre los sellos de su torre a quien confía (ver `sellos.ts`). */

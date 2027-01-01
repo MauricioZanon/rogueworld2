@@ -220,6 +220,30 @@
 		"tiempo": 180
 	},
 	{
+		"id": "fried_egg",
+		"categoria": "comida",
+		"resultado": {
+			"id": "fried_egg"
+		},
+		"componentes": [
+			[
+				{
+					"id": "egg"
+				}
+			]
+		],
+		"cerca": [
+			"campfire",
+			"brazier",
+			"fireplace",
+			"fire",
+			"furnace"
+		],
+		"skill": "cooking",
+		"verbo": "fry",
+		"tiempo": 120
+	},
+	{
 		"id": "boil_water",
 		"categoria": "comida",
 		"resultado": {
@@ -408,6 +432,10 @@
 				},
 				{
 					"id": "piece_of_dried_meat"
+				},
+				{
+					"id": "egg",
+					"cantidad": 2
 				}
 			],
 			[
@@ -453,6 +481,37 @@
 		"conPractica": 2,
 		"verbo": "cook",
 		"tiempo": 1800
+	},
+	{
+		"id": "wheel_of_cheese",
+		"categoria": "comida",
+		"resultado": {
+			"id": "wheel_of_cheese"
+		},
+		"componentes": [
+			[
+				{
+					"id": "flask_of_milk",
+					"cantidad": 4
+				}
+			],
+			[
+				{
+					"id": "salt",
+					"cantidad": 2
+				}
+			]
+		],
+		"devuelve": [
+			{
+				"id": "empty_flask",
+				"cantidad": 4
+			}
+		],
+		"skill": "cooking",
+		"nivel": 2,
+		"conPractica": 2,
+		"tiempo": 21600
 	},
 	{
 		"id": "piece_of_smoked_meat",
@@ -1016,6 +1075,30 @@
 		"tiempo": 3600
 	},
 	{
+		"id": "wool_coat",
+		"categoria": "ropa",
+		"resultado": {
+			"id": "wool_coat"
+		},
+		"componentes": [
+			[
+				{
+					"id": "wool",
+					"cantidad": 6
+				}
+			]
+		],
+		"herramientas": [
+			{
+				"cualidad": "COSER"
+			}
+		],
+		"skill": "tailoring",
+		"nivel": 1,
+		"conPractica": 1,
+		"tiempo": 3600
+	},
+	{
 		"id": "fiber_sack",
 		"categoria": "ropa",
 		"resultado": {
@@ -1221,6 +1304,74 @@
 		],
 		"skill": "woodworking",
 		"tiempo": 1200
+	},
+	{
+		"id": "fence",
+		"categoria": "construccion",
+		"resultado": {
+			"id": "fence"
+		},
+		"componentes": [
+			[
+				{
+					"id": "branch",
+					"cantidad": 2
+				}
+			],
+			[
+				{
+					"id": "log"
+				},
+				{
+					"id": "mushroom_wood"
+				}
+			]
+		],
+		"herramientas": [
+			{
+				"cualidad": "MARTILLAR"
+			}
+		],
+		"skill": "woodworking",
+		"tiempo": 300
+	},
+	{
+		"id": "closed_fence_gate",
+		"categoria": "construccion",
+		"resultado": {
+			"id": "closed_fence_gate"
+		},
+		"componentes": [
+			[
+				{
+					"id": "branch",
+					"cantidad": 2
+				}
+			],
+			[
+				{
+					"id": "log",
+					"cantidad": 2
+				},
+				{
+					"id": "mushroom_wood",
+					"cantidad": 2
+				}
+			],
+			[
+				{
+					"id": "plant_fiber",
+					"cantidad": 2
+				}
+			]
+		],
+		"herramientas": [
+			{
+				"cualidad": "MARTILLAR"
+			}
+		],
+		"skill": "woodworking",
+		"tiempo": 600
 	},
 	{
 		"id": "door_bar",
@@ -1524,6 +1675,32 @@
 		],
 		"skill": "woodworking",
 		"tiempo": 3000
+	},
+	{
+		"id": "trough",
+		"categoria": "muebles",
+		"resultado": {
+			"id": "trough"
+		},
+		"componentes": [
+			[
+				{
+					"id": "log",
+					"cantidad": 3
+				},
+				{
+					"id": "mushroom_wood",
+					"cantidad": 3
+				}
+			]
+		],
+		"herramientas": [
+			{
+				"cualidad": "MARTILLAR"
+			}
+		],
+		"skill": "woodworking",
+		"tiempo": 1800
 	},
 	{
 		"id": "root_cellar",
@@ -2438,6 +2615,10 @@
 				{
 					"id": "plant_fiber",
 					"cantidad": 6
+				},
+				{
+					"id": "wool",
+					"cantidad": 4
 				}
 			]
 		],
@@ -2448,6 +2629,28 @@
 		"conPractica": 1,
 		"verbo": "weave",
 		"tiempo": 1800
+	},
+	{
+		"id": "bundles_of_hay",
+		"categoria": "materiales",
+		"resultado": {
+			"id": "bundle_of_hay",
+			"cantidad": 4
+		},
+		"componentes": [
+			[
+				{
+					"id": "plant_fiber",
+					"cantidad": 8
+				}
+			]
+		],
+		"cerca": [
+			"drying_rack"
+		],
+		"alSol": true,
+		"verbo": "dry",
+		"tiempo": 43200
 	},
 	{
 		"id": "tanned_leather",

@@ -6,7 +6,8 @@ import { Eventos } from '../utils/eventos/Eventos';
 import type Entidad from './Entidad';
 import { sonEnemigos } from './Facciones';
 import { nombreDe } from './monturas';
-import { anotarSeguidor, borrarSeguidor, claseDe, jefeDe, seguidoresDe } from './registroDeSeguidores';
+import { nuevoEstadoDelGanado } from './ganado';
+import { anotarSeguidor, borrarSeguidor, claseDe, esGanado, jefeDe, seguidoresDe } from './registroDeSeguidores';
 import { IDS_SKILLS } from './skills/RegistroDeSkills';
 import { Skills } from './skills/Skills';
 import { Stats } from './stats/stats';
@@ -109,6 +110,10 @@ function idDe(actor: Entidad): number {
  * y comido. Lo practica el jefe. Emite `seguidorSeUnio`. No mira si puede (`motivoParaNoUnirse`).
  */
 export function vincular(actor: Entidad, jefe: Entidad): void {
+	if (esGanado(actor)) {
+		vincularGanado(actor, jefe);
+		return;
+	}
 	const contrato = contratoDe(actor);
 	const dia = diaDeCobro();
 	const items = [...(actor.inventarioComp?.items ?? []), ...Object.values(actor.inventarioComp?.equipo ?? {})];
@@ -119,19 +124,41 @@ export function vincular(actor: Entidad, jefe: Entidad): void {
 	delete actor.atado;
 	delete actor.vuelve;
 	anotarSeguidor(actor, jefe);
+	empezarTranquilo(actor);
+	const [skill, puntos] = contrato.clase === 'animal'
+		? [IDS_SKILLS.animales, PRACTICA_POR_GANARSE_UN_ANIMAL] as const
+		: [IDS_SKILLS.trato, PRACTICA_POR_CONTRATAR] as const;
+	Skills.practicar(jefe, skill, puntos);
+	Eventos.emitir('seguidorSeUnio', { actor, jefe });
+}
+
+/** Con la IA de quien sigue a alguien, y sin acordarse de nadie. */
+function empezarTranquilo(actor: Entidad): void {
 	const ia = actor.aiComp;
-	ia.empezarASeguir();
+	ia.empezarASeguir({ esGanado: esGanado(actor) });
 	ia.estadoActual = 'idle';
 	ia.agresores = undefined;
 	ia.ultimaPosicionVista = undefined;
 	ia.busqueda = undefined;
 	ia.pista = undefined;
 	ia.sospecha = 0;
-	const [skill, puntos] = contrato.clase === 'animal'
-		? [IDS_SKILLS.animales, PRACTICA_POR_GANARSE_UN_ANIMAL] as const
-		: [IDS_SKILLS.trato, PRACTICA_POR_CONTRATAR] as const;
-	Skills.practicar(jefe, skill, puntos);
-	Eventos.emitir('seguidorSeUnio', { actor, jefe });
+}
+
+/**
+ * El vínculo de un animal de corral manso (`specs/archivo/68-domar-y-criar.md`): es de su dueño, con toda la confianza, y se queda donde está. No
+ * cobra, no come de lo que lleva él ni ocupa un cupo. Ya no es de la zona que lo crió. No emite nada: avisa quien lo amansa o lo vende.
+ */
+function vincularGanado(actor: Entidad, jefe: Entidad): void {
+	const dia = diaDeCobro();
+	const ahora = Tiempo.obtenerTranscurrido();
+	actor.seguidor = {
+		de: idDe(jefe), orden: 'esperar', ...(actor.posicion ? { lugar: { ...actor.posicion } } : {}), lealtad: LEALTAD_MAXIMA, desde: ahora, dia, comidoHasta: dia, suyos: [],
+	};
+	actor.confianza = { ...actor.confianza, de: idDe(jefe), valor: LEALTAD_MAXIMA, vistoEn: ahora };
+	actor.corral = nuevoEstadoDelGanado(ahora);
+	delete actor.origen;
+	anotarSeguidor(actor, jefe);
+	empezarTranquilo(actor);
 }
 
 /** Por qué dejó de seguir: lo despidió su jefe, perdió la lealtad o murió. */
@@ -147,6 +174,12 @@ export function desvincular(actor: Entidad, motivo: MotivoDeSeparacion): void {
 	borrarSeguidor(actor);
 	delete actor.seguidor;
 	actor.aiComp.dejarDeSeguir();
+	// El ganado no era un compañero: no hay a quién avisar ni adónde volver.
+	if (esGanado(actor)) {
+		delete actor.corral;
+		if (motivo !== 'muerte') actor.aiComp.estadoActual = 'idle';
+		return;
+	}
 	if (motivo === 'muerte') {
 		Eventos.emitir('seguidorMurio', { actor, jefe });
 		return;

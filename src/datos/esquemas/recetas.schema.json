@@ -144,6 +144,10 @@
 					"pattern": "^[a-z][a-z0-9_]*$"
 				}
 			},
+			"alSol": {
+				"type": "boolean",
+				"const": true
+			},
 			"terrenos": {
 				"minItems": 1,
 				"type": "array",

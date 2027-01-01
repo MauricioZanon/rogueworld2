@@ -1,7 +1,7 @@
 import Entidad from '../Entidad';
 import { Facciones, sonEnemigos } from '../Facciones';
 import { esSuya, nombreDe } from '../monturas';
-import { sonDelMismoGrupo } from '../registroDeSeguidores';
+import { esGanado, sonDelMismoGrupo } from '../registroDeSeguidores';
 
 /**
  * Por qué el actor no puede atacar a otro (él mismo o un aliado), en una frase para el jugador, o `undefined` si puede.
@@ -15,8 +15,9 @@ export function motivoParaNoAtacar(actor: Entidad, otro: Entidad): string | unde
 	// La montura propia (MONM-7 de `specs/archivo/43-monturas-y-carros.md`).
 	if (esSuya(otro, actor)) return `That's your ${ nombreDe(otro) }.`;
 	// Un compañero (SEG-6 de `specs/archivo/66-seguidores.md`): para separarse, se lo despide.
-	if (sonDelMismoGrupo(actor, otro)) return 'That\'s your companion.';
-	if (sonEnemigos(actor, otro)) return undefined;
+	// A uno del ganado sí (DOM-8 de `specs/archivo/68-domar-y-criar.md`): se pide confirmar, y espanta a los demás.
+	if (sonDelMismoGrupo(actor, otro) && !esGanado(otro)) return 'That\'s your companion.';
+	if (sonEnemigos(actor, otro) || esGanado(otro)) return undefined;
 	if (Facciones.entre(actor, otro) === 'aliado') return 'It\'s your ally.';
 	return undefined;
 }
@@ -37,5 +38,6 @@ export function ofensaDeAtacar(actor: Entidad, otro: Entidad): string | undefine
  */
 export function atacaAlMoverse(actor: Entidad, otro: Entidad): boolean {
 	if (sonEnemigos(actor, otro)) return true;
+	if (sonDelMismoGrupo(actor, otro)) return false;
 	return actor.flags.has('JUGADOR') && otro.flags.has('ANIMAL') && motivoParaNoAtacar(actor, otro) === undefined;
 }

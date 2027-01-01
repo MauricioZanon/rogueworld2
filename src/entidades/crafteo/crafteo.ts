@@ -1,7 +1,7 @@
 import { DatosCantidadDeReceta, DatosReceta } from '../../datos/esquemas/recetas';
 import { Direcciones } from '../../mapa/Direcciones';
 import { itemsAccesibles } from '../contenedores';
-import { estaTechado, juntoAUnMuro, tieneApoyo } from '../../mapa/habitaciones';
+import { bajoTecho, estaTechado, juntoAUnMuro, tieneApoyo } from '../../mapa/habitaciones';
 import Mapa from '../../mapa/Mapa';
 import { PosicionLocal, distanciaEntre, obtenerGlobal, obtenerLocal } from '../../mapa/Posicion';
 import Tile from '../../mapa/Tile';
@@ -32,7 +32,7 @@ import { Tipo } from '../Tipos';
  */
 
 /** Lo que hace falta para hacer algo: lo de una receta sin lo que da. También lo que pide reparar (`reparacion.ts`). */
-export type Requisitos = Pick<DatosReceta, 'componentes' | 'herramientas' | 'encender' | 'cerca' | 'skill' | 'nivel' | 'tiempo'>;
+export type Requisitos = Pick<DatosReceta, 'componentes' | 'herramientas' | 'encender' | 'cerca' | 'alSol' | 'skill' | 'nivel' | 'tiempo'>;
 
 /** Un item cercano y dónde está: en el inventario (sin tile) o en el suelo de ese tile. */
 export type ItemCercano = { item: Item; tile: Tile | null };
@@ -224,11 +224,11 @@ export function textoDeEncender(): string {
 	return `something to light it with${ ejemplo ? ` (like ${ conArticulo(ejemplo.nombreComp.nombre) })` : '' }`;
 }
 
-/** `to be near a campfire, a brazier, a fire or a furnace`. */
-export function textoDeCerca(cerca: readonly string[]): string {
+/** `to be near a campfire, a brazier, a fire or a furnace`; con `alSol`, `to be near a drying rack or out in the open`. */
+export function textoDeCerca(cerca: readonly string[], alSol?: boolean): string {
 	const nombres = cerca.map((id) => cantidadDe(id));
 	const lista = nombres.length === 1 ? nombres[0] : `${ nombres.slice(0, -1).join(', ') } or ${ nombres[nombres.length - 1] }`;
-	return `to be near ${ lista }`;
+	return `to be near ${ lista }${ alSol ? ' or out in the open' : '' }`;
 }
 
 /** `woodworking 1`: la skill y el nivel que pide la receta. */
@@ -243,7 +243,7 @@ export function tieneElNivel(actor: Entidad, receta: Requisitos): boolean {
 
 /** Si tiene cerca una de las features que pide la receta (sin `cerca`, siempre): en un tile a su alcance. */
 export function tieneCerca(actor: Entidad, receta: Requisitos): boolean {
-	if (!receta.cerca) return true;
+	if (!receta.cerca || (receta.alSol && !!actor.posicion && !bajoTecho(actor.posicion))) return true;
 	return !!actor.posicion && tilesAlAlcance(actor).some(({ feature }) => feature && receta.cerca.some((id) => sirveDe(feature, id)));
 }
 
@@ -269,7 +269,7 @@ export function faltantes(actor: Entidad, receta: Requisitos): string[] {
 		if (nivelDeCualidadCerca(actor, cualidad) < nivel) faltan.push(textoDeLaHerramienta(cualidad, nivel));
 	});
 	if (receta.encender && !tieneConQueEncenderCerca(actor)) faltan.push(textoDeEncender());
-	if (!tieneCerca(actor, receta)) faltan.push(textoDeCerca(receta.cerca));
+	if (!tieneCerca(actor, receta)) faltan.push(textoDeCerca(receta.cerca, receta.alSol));
 	planDeReceta(actor, receta)
 		.filter(({ elegida }) => !elegida)
 		.forEach(({ alternativas }) => faltan.push(textoDelComponente(alternativas)));

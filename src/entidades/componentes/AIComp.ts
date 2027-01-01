@@ -1,6 +1,6 @@
 import { DatosIA } from '../../datos/esquemas/componentes';
 import { PosicionLocal } from '../../mapa/Posicion';
-import { SEGUIDOR } from '../AI-states/estados';
+import { GANADO, SEGUIDOR } from '../AI-states/estados';
 import AIState from '../AI-states/AIState';
 import { AIStateFactory } from '../AI-states/AIStateFactory';
 import type Entidad from '../Entidad';
@@ -113,12 +113,18 @@ export default class AIComp {
 
 	/**
 	 * Empieza a seguir a alguien (SEO-1 de `specs/archivo/66-seguidores.md`): tranquilo, hace lo que le ordenan; pelea, busca y huye con los estados de sus
-	 * datos, sin alejarse de su jefe (`ConCorreaAI`).
+	 * datos, sin alejarse de su jefe (`ConCorreaAI`). Un animal de corral (`esGanado`) nunca pelea: se queda donde lo dejan, sigue a su dueño o huye.
 	 */
-	public empezarASeguir(): void {
+	public empezarASeguir({ esGanado = false } = {}): void {
 		if (this.propios) return;
 		this.propios = { idle: this.idle, estados: { ...this.estados } };
 		this.oculto = false;
+		if (esGanado) {
+			const { flee } = this.propios.estados;
+			this.idle = GANADO;
+			this.estados = { idle: AIStateFactory.getState(GANADO), combat: flee, searching: flee, flee };
+			return;
+		}
 		this.idle = SEGUIDOR;
 		this.estados = {
 			idle: AIStateFactory.getState(SEGUIDOR),

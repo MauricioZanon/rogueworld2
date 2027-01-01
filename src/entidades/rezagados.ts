@@ -1,14 +1,14 @@
 import { distanciaEntre } from '../mapa/Posicion';
 import type Entidad from './Entidad';
 import { nombreDe } from './monturas';
-import { seguidoresDe } from './registroDeSeguidores';
+import { ganadoDe, seguidoresDe } from './registroDeSeguidores';
 
 /** A más tiles que estos del que lo sigue, el jefe se detiene a esperarlo (SEM-4). */
 export const DISTANCIA_PARA_ESPERARLO = 8;
 
-/** Los que siguen al jefe y quedaron lejos (SEM-4). */
+/** Los que siguen al jefe, también el ganado que lleva, y quedaron lejos (SEM-4). */
 export function rezagados(jefe: Entidad): Entidad[] {
-	return seguidoresDe(jefe).filter((seguidor) => (
+	return [...seguidoresDe(jefe), ...ganadoDe(jefe)].filter((seguidor) => (
 		seguidor.seguidor.orden === 'seguir' && !!seguidor.posicion && distanciaEntre(jefe.posicion, seguidor.posicion) > DISTANCIA_PARA_ESPERARLO
 	));
 }

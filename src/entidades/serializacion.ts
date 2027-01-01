@@ -26,6 +26,8 @@ import { Tipo } from './Tipos';
 import { RegistroDeEncargos } from './encargos/RegistroDeEncargos';
 import type { EncargoActivo, EncargosTomados } from './encargos/tipos';
 import type { Recluta } from '../mapa/locaciones/compañia';
+import type { Confianza } from './domar';
+import type { EstadoDelGanado } from './ganado';
 import type { Seguidor } from './seguidores';
 import type { VueltaALaAldea } from './volverALaAldea';
 import type { NotaDelMapa } from './mapaDelMundo/notas';
@@ -136,6 +138,12 @@ export type ActorSerializado = {
 	dueño?: number,
 	/** A quién sigue, con qué orden y con cuánta lealtad (sin el campo, a nadie: SEG-2 de `specs/archivo/66-seguidores.md`). */
 	seguidor?: Seguidor,
+	/** Cuánto confía en el jugador (sin el campo, nada: DOM-3 de `specs/archivo/68-domar-y-criar.md`). */
+	confianza?: Confianza,
+	/** Un animal de corral manso: lo que comió, lo que tiene para dar y hasta qué día se calculó (GAN-2 de la misma spec). */
+	corral?: EstadoDelGanado,
+	/** Cuándo nació, si nació en un corral (sin el campo, es adulto: GAN-3). */
+	nacioEn?: number,
 	/** Si está atado (sin el campo, no: SEC-5). */
 	atado?: true,
 	/** La aldea a la que vuelve (sin el campo, a ninguna: SEG-11). */
@@ -349,6 +357,15 @@ export function serializar(actor: Actor): ActorSerializado {
 	}
 	if (actor.seguidor) {
 		datos.seguidor = copiar(actor.seguidor);
+	}
+	if (actor.confianza) {
+		datos.confianza = { ...actor.confianza };
+	}
+	if (actor.corral) {
+		datos.corral = { ...actor.corral };
+	}
+	if (actor.nacioEn !== undefined) {
+		datos.nacioEn = actor.nacioEn;
 	}
 	if (actor.atado) {
 		datos.atado = true;
@@ -569,7 +586,16 @@ export function deserializar(datos: ActorSerializado): Actor {
 	if (datos.seguidor && actor.aiComp) {
 		// El jefe se busca cuando están todos los actores (`rearmarRegistroDeSeguidores`).
 		actor.seguidor = copiar(datos.seguidor);
-		actor.aiComp.empezarASeguir();
+		actor.aiComp.empezarASeguir({ esGanado: !!actor.ganado });
+	}
+	if (datos.confianza) {
+		actor.confianza = { ...datos.confianza };
+	}
+	if (datos.corral) {
+		actor.corral = { ...datos.corral };
+	}
+	if (datos.nacioEn !== undefined) {
+		actor.nacioEn = datos.nacioEn;
 	}
 	if (datos.atado) {
 		actor.atado = true;

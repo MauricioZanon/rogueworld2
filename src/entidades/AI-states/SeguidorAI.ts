@@ -50,6 +50,11 @@ function hacerLoSuyo(entidad: Entidad, jefe: Entidad): boolean {
 	if (orden === 'esperar') {
 		return lugar && distanciaEntre(entidad.posicion, lugar) > 0 ? caminar(entidad, lugar) : Acciones.esperar(entidad);
 	}
+	return seguirA(entidad, jefe);
+}
+
+/** Va detrás de su jefe hasta estar cerca, corriendo si él corre. */
+export function seguirA(entidad: Entidad, jefe: Entidad): boolean {
 	const distancia = distanciaEntre(entidad.posicion, jefe.posicion);
 	if (distancia <= 1 || (distancia <= DISTANCIA_AL_SEGUIR && puedeVer(entidad, jefe))) return Acciones.esperar(entidad);
 	return corre(jefe) ? corriendoSiPuede(entidad, () => caminar(entidad, jefe.posicion)) : caminar(entidad, jefe.posicion);
@@ -59,7 +64,7 @@ function hacerLoSuyo(entidad: Entidad, jefe: Entidad): boolean {
  * Un paso hacia ahí, abriendo las puertas del camino. Si alguien le cierra el paso, cambia con él si es un compañero y le sirve
  * (`leSirveCambiar`) o lo rodea; si no puede, espera.
  */
-function caminar(entidad: Entidad, destino: PosicionLocal): boolean {
+export function caminar(entidad: Entidad, destino: PosicionLocal): boolean {
 	const tramo = finDelTramo(entidad, destino);
 	const paso = siguientePaso(entidad, tramo);
 	if (!paso) return Acciones.esperar(entidad);

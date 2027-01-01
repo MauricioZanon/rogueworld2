@@ -30,7 +30,8 @@ describe('Datos de las aldeas (ALDD)', () => {
 			expect(definicion.saludos?.length).toBeGreaterThan(0);
 		});
 		// Vende las monturas (MOND-3 de `specs/archivo/43-monturas-y-carros.md`).
-		expect(Definiciones.obtener('merchant').comercio).toEqual({ venta: 1.5, compra: 0.2, monturas: ['horse', 'mule'] });
+		// Y el ganado (DOM-6 de `specs/archivo/68-domar-y-criar.md`).
+		expect(Definiciones.obtener('merchant').comercio).toEqual({ venta: 1.5, compra: 0.2, monturas: ['horse', 'mule'], ganado: ['hen', 'sheep', 'goat'] });
 		expect(Definiciones.obtener('blacksmith').maestro.skills).toEqual([{ id: 'smithing', hasta: 3 }]);
 		expect(Definiciones.obtener('guard').aiComp).toMatchObject({ idle: 'rutina', combat: 'meleeCombat' });
 		expect(Definiciones.obtener('villager').aiComp).toMatchObject({ idle: 'rutina', combat: 'huir' });

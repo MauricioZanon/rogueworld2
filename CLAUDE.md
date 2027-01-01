@@ -101,6 +101,7 @@ Cada sistema del juego tiene un archivo en `docs/` con lo que hace y cómo está
 - Niveles del mundo (`docs/niveles-del-mundo.md`): el peligro de cada lugar, la amenaza que crece con el tiempo en lo que falta explorar, los grupos de enemigos (`encuentros.json`) y las tablas de botín (`botin.json`) por nivel.
 - Mapa del mundo (`docs/mapa-del-mundo.md`): lo explorado, rumores, notas y viajar.
 - Seguidores (`docs/seguidores.md`): quién acompaña al jugador, el cupo, las órdenes, cambiar de lugar, el sueldo, la lealtad y de dónde salen.
+- Domar y criar (`docs/domar-y-criar.md`): amansar animales con comida, el corral y su forraje, la leche, los huevos, la lana y las crías.
 - Monturas y carros (`docs/monturas-y-carros.md`): montar, desmontar, comprar una montura, arrastrar un carro y los pasos estrechos.
 - Pesca y botes (`docs/pesca-y-botes.md`): los peces de cada agua, la caña, la carnada, la nasa, el hoyo en el hielo y la balsa.
 - Jugar desde la consola (`docs/jugar-desde-la-consola.md`): abrir el juego, mandarle teclas y clics y sacar capturas, sin jugar a mano.

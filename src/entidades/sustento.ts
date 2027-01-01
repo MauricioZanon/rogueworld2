@@ -7,7 +7,7 @@ import type Entidad from './Entidad';
 import { quitarDelInventario } from './inventario';
 import type Item from './Item';
 import { podrido, restanteParaPudrirse, revisarLoQueLleva } from './perecedero';
-import { jefeDe, seguidoresDe } from './registroDeSeguidores';
+import { esGanado, jefeDe, seguidoresDe } from './registroDeSeguidores';
 import { PRACTICA_POR_ANIMAL, PRACTICA_POR_PERSONA, cambiarLealtad, contratoDe } from './seguidores';
 import { IDS_SKILLS } from './skills/RegistroDeSkills';
 import { Skills } from './skills/Skills';
@@ -38,6 +38,8 @@ export function pasarElDia(jefe: Entidad | null, estaConEl: (seguidor: Entidad) 
  * comer, comió de lo que llevaba y, si no le alcanzó, el enojo es uno solo; esos días no practican el trato ni suben la lealtad.
  */
 export function cobrarYComer(actor: Entidad, { ausente = false } = {}): void {
+	// El ganado come en su corral (`mapa/corrales.ts`).
+	if (esGanado(actor)) return;
 	const hoy = diaDeCobro();
 	let pasoHambre = false;
 	while (actor.seguidor && actor.seguidor.dia < hoy) {

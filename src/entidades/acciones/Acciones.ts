@@ -7,6 +7,7 @@ import Abrir from './Abrir';
 import { abrirSello } from './AbrirSello';
 import Accionar from './Accionar';
 import { alquilarCama } from './AlquilarCama';
+import { comerDelSuelo, darDeComer } from './Alimentar';
 import Apagar from './Apagar';
 import Arrojar from './Arrojar';
 import Ascender from './Ascender';
@@ -16,6 +17,7 @@ import Bump from './Bump';
 import { abrirConLlave, cerrarConLlave } from './Cerraduras';
 import Cerrar from './Cerrar';
 import { comprar, vender } from './Comerciar';
+import { comprarGanado } from './ComprarGanado';
 import Descender from './Descender';
 import Destrabar from './Destrabar';
 import Desequipar from './Desequipar';
@@ -32,6 +34,7 @@ import Llenar from './Llenar';
 import Morir from './Morir';
 import { comprarMontura, desmontar, engancharCarro, montar, soltarCarro } from './Montar';
 import { desembarcar, embarcar } from './Navegar';
+import { faenar, sacar } from './Ordenar';
 import Rearmar from './Rearmar';
 import Recargar from './Recargar';
 import Recoger from './Recoger';
@@ -69,7 +72,11 @@ export default {
 	comprarMontura: (actor: Entidad, mercader: Entidad, id: string): boolean => comprarMontura(actor, mercader, id),
 	cerrarConLlave: (actor: Entidad, tile: Tile): boolean => cerrarConLlave(actor, tile),
 	descender: Descender,
-	alimentar: (actor: Entidad, otro: Entidad): boolean => alimentar(actor, otro),
+	alimentar: (actor: Entidad, otro: Entidad): boolean => (otro.domable ? darDeComer(actor, otro) : alimentar(actor, otro)),
+	comerDelSuelo: (animal: Entidad, tile: Tile, jugador?: Entidad): boolean => comerDelSuelo(animal, tile, jugador),
+	comprarGanado: (actor: Entidad, mercader: Entidad, id: string): boolean => comprarGanado(actor, mercader, id),
+	faenar: (actor: Entidad, animal: Entidad): boolean => faenar(actor, animal),
+	sacar: (actor: Entidad, animal: Entidad): boolean => sacar(actor, animal),
 	contratar: (actor: Entidad, otro: Entidad): boolean => contratar(actor, otro),
 	darle: (jefe: Entidad, actor: Entidad, item: Item, cantidad?: number): boolean => darle(jefe, actor, item, cantidad),
 	liberar: (actor: Entidad, otro: Entidad): boolean => liberar(actor, otro),

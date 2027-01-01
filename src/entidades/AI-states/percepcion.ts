@@ -5,6 +5,7 @@ import Acciones from '../acciones/Acciones';
 import { Estado } from '../componentes/AIComp';
 import Entidad from '../Entidad';
 import { Facciones, sonEnemigos } from '../Facciones';
+import { distanciaDeHuidaAnte } from '../domar';
 import { avisar } from './aviso';
 import { UMBRAL_DE_SOSPECHA, loDescubrio, olvidarAlJugador } from '../sigilo';
 import { leToca, urgencia } from './grupo';
@@ -56,17 +57,17 @@ export function enemigosALaVista(entidad: Entidad): Entidad[] {
 /**
  * Lo que la entidad ve y la hace huir (FAI-1 de `specs/archivo/18-fauna-y-caza.md`): sus enemigos y, si es asustadiza
  * (`aiComp.distanciaDeHuida`), los actores que no son sus aliados a esa distancia o menos. Del más cercano al más
- * lejano; a igual distancia, en el orden de la cola. Al jugador, solo si lo descubrió (SIGN-4).
+ * lejano; a igual distancia, en el orden de la cola. Al jugador, solo si lo descubrió (SIGN-4). Uno que se amansa se deja acercar por quien lo
+ * alimenta, y el ganado manso le huye a los enemigos de su dueño (`distanciaDeHuidaAnte`, DOM-5 de `specs/archivo/68-domar-y-criar.md`).
  */
 export function amenazasALaVista(entidad: Entidad): Entidad[] {
-	const distanciaDeHuida = entidad.aiComp?.distanciaDeHuida ?? 0;
 	const alcance = alcancePosible(entidad);
 	return EventManager.obtenerCola()
 		.filter((otro) => otro !== entidad && otro.posicion && distanciaEntre(entidad.posicion, otro.posicion) <= alcance && loDescubrio(entidad, otro))
 		.map((otro, orden) => ({ otro, orden, distancia: distanciaEntre(entidad.posicion, otro.posicion) }))
 		.filter(({ otro, distancia }) => (
 			sonEnemigos(entidad, otro)
-			|| (distancia <= distanciaDeHuida && Facciones.entre(entidad, otro) !== 'aliado')
+			|| (distancia <= distanciaDeHuidaAnte(entidad, otro) && Facciones.entre(entidad, otro) !== 'aliado')
 		) && puedeVer(entidad, otro))
 		.sort((a, b) => (a.distancia - b.distancia) || (a.orden - b.orden))
 		.map(({ otro }) => otro);

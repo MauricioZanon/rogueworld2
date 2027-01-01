@@ -723,6 +723,18 @@ function referenciasInvalidas(ubicados: DatoUbicado[], validos: DefinicionUbicad
 					errores.push(`${ ruta }: ${ definicion.id }: comercio.monturas.${ i }: ${ id } no es una montura (le falta montura)`);
 				}
 			});
+			// El ganado (`specs/archivo/68-domar-y-criar.md`): el que se vende, lo que come y lo que da.
+			(definicion.comercio?.ganado ?? []).forEach((id, i) => {
+				const animal = validarReferencia(definicion, ruta, `comercio.ganado.${ i }`, id, Tipo.ACTOR);
+				if (animal?.tipo === Tipo.ACTOR && !animal.ganado) {
+					errores.push(`${ ruta }: ${ definicion.id }: comercio.ganado.${ i }: ${ id } no es ganado (le falta ganado)`);
+				}
+			});
+			(definicion.domable?.come ?? []).forEach((id, i) => validarReferencia(definicion, ruta, `domable.come.${ i }`, id, Tipo.ITEM));
+			Object.keys(definicion.ganado?.forraje ?? {}).forEach((id) => validarReferencia(definicion, ruta, 'ganado.forraje', id, Tipo.ITEM));
+			validarReferencia(definicion, ruta, 'ganado.cria.cadaver', definicion.ganado?.cria.cadaver, Tipo.ITEM);
+			validarReferencia(definicion, ruta, 'produce.da', definicion.produce?.da, Tipo.ITEM);
+			validarReferencia(definicion, ruta, 'produce.usa', definicion.produce?.usa, Tipo.ITEM);
 		}
 		if (definicion.tipo === Tipo.ITEM) {
 			validarReferencia(definicion, ruta, 'luzComp.recarga', definicion.luzComp?.recarga, Tipo.ITEM);

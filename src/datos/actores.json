@@ -147,6 +147,7 @@
 			"piece_of_roasted_meat",
 			"piece_of_roasted_fish",
 			"roasted_turnip",
+			"fried_egg",
 			"boil_water",
 			"flour",
 			"porridge",
@@ -156,6 +157,7 @@
 			"batch_of_smoked_fish",
 			"piece_of_dried_meat",
 			"batch_of_dried_meat",
+			"bundles_of_hay",
 			"handful_of_dried_berries",
 			"batch_of_dried_berries",
 			"piece_of_salted_meat",
@@ -166,6 +168,8 @@
 			"palisade",
 			"wooden_wall",
 			"closed_door",
+			"fence",
+			"closed_fence_gate",
 			"door_bar",
 			"plank_floor",
 			"roof",
@@ -182,6 +186,7 @@
 			"nails",
 			"wooden_chest",
 			"pantry",
+			"trough",
 			"root_cellar",
 			"quern",
 			"fiber_sack",
@@ -768,7 +773,7 @@
 		"nombreComp": {
 			"nombre": "merchant"
 		},
-		"descripcion": "A trader who buys and sells goods, and horses and mules too.",
+		"descripcion": "A trader who buys and sells goods, horses, mules and tame livestock.",
 		"renderComp": {
 			"simbolo": "@",
 			"colorSimbolo": "#e6c35c"
@@ -779,6 +784,11 @@
 			"monturas": [
 				"horse",
 				"mule"
+			],
+			"ganado": [
+				"hen",
+				"sheep",
+				"goat"
 			]
 		},
 		"inventarioComp": {
@@ -1908,6 +1918,259 @@
 			"combat": "meleeCombat"
 		},
 		"cadaver": "boar_corpse"
+	},
+	{
+		"id": "goat",
+		"copiaDe": "animal",
+		"nombreComp": {
+			"nombre": "goat"
+		},
+		"descripcion": "A sure-footed, skittish animal of the high ground. Once tame, it gives milk.",
+		"renderComp": {
+			"simbolo": "q",
+			"colorSimbolo": "#d8cdb8"
+		},
+		"movimientoComp": {
+			"velocidad": 150
+		},
+		"statsComp": {
+			"base": {
+				"STR": 7,
+				"DEX": 12,
+				"INT": 2,
+				"CUN": 6,
+				"WIS": 13,
+				"CON": 5
+			},
+			"salud": {
+				"regeneracion": 0.5
+			}
+		},
+		"visionComp": {
+			"rango": 12,
+			"enLaOscuridad": 5
+		},
+		"combateComp": {
+			"dañoDesarmado": {
+				"min": 1,
+				"max": 4
+			},
+			"tipoDeDaño": "contundente",
+			"verbo": "butts"
+		},
+		"aiComp": {
+			"distanciaDeHuida": 5
+		},
+		"cadaver": "goat_corpse",
+		"domable": {
+			"come": [
+				"bundle_of_hay",
+				"turnip",
+				"onion",
+				"berry",
+				"wheat",
+				"bread"
+			],
+			"confianza": 15
+		},
+		"ganado": {
+			"pasto": 6,
+			"forraje": {
+				"bundle_of_hay": 1,
+				"turnip": 4,
+				"wheat": 6
+			},
+			"precio": 45,
+			"cria": {
+				"nombre": "kid",
+				"plural": "kids",
+				"dias": 40,
+				"cadaver": "kid_corpse"
+			}
+		},
+		"produce": {
+			"da": "flask_of_milk",
+			"cada": 1,
+			"estaciones": [
+				"primavera",
+				"verano",
+				"otono"
+			],
+			"maximo": 2,
+			"usa": "empty_flask",
+			"accion": {
+				"verbo": "Milk",
+				"gerundio": "Milking",
+				"tiempo": 120
+			}
+		}
+	},
+	{
+		"id": "sheep",
+		"copiaDe": "animal",
+		"nombreComp": {
+			"nombre": "sheep",
+			"plural": "sheep"
+		},
+		"descripcion": "A slow, timid grazing animal with a thick fleece. Once tame, it gives wool.",
+		"renderComp": {
+			"simbolo": "q",
+			"colorSimbolo": "#f0ece0"
+		},
+		"movimientoComp": {
+			"velocidad": 90
+		},
+		"statsComp": {
+			"base": {
+				"STR": 6,
+				"DEX": 8,
+				"INT": 2,
+				"CUN": 4,
+				"WIS": 11,
+				"CON": 6
+			},
+			"salud": {
+				"regeneracion": 0.5
+			}
+		},
+		"visionComp": {
+			"rango": 10,
+			"enLaOscuridad": 4
+		},
+		"combateComp": {
+			"dañoDesarmado": {
+				"min": 1,
+				"max": 2
+			},
+			"tipoDeDaño": "contundente",
+			"verbo": "butts"
+		},
+		"aiComp": {
+			"distanciaDeHuida": 5
+		},
+		"cadaver": "sheep_corpse",
+		"domable": {
+			"come": [
+				"bundle_of_hay",
+				"wheat",
+				"turnip",
+				"berry",
+				"bread"
+			],
+			"confianza": 20
+		},
+		"ganado": {
+			"pasto": 6,
+			"forraje": {
+				"bundle_of_hay": 1,
+				"turnip": 4,
+				"wheat": 6
+			},
+			"precio": 40,
+			"cria": {
+				"nombre": "lamb",
+				"plural": "lambs",
+				"dias": 40,
+				"cadaver": "lamb_corpse"
+			}
+		},
+		"produce": {
+			"da": "wool",
+			"cantidad": 3,
+			"cada": 60,
+			"estaciones": [
+				"primavera",
+				"verano"
+			],
+			"maximo": 1,
+			"herramienta": "CORTAR",
+			"accion": {
+				"verbo": "Shear",
+				"gerundio": "Shearing",
+				"tiempo": 600
+			}
+		}
+	},
+	{
+		"id": "hen",
+		"copiaDe": "animal",
+		"cuerpo": "simple",
+		"nombreComp": {
+			"nombre": "hen"
+		},
+		"descripcion": "A nervous bird that runs from everything. Once tame, it lays eggs.",
+		"renderComp": {
+			"simbolo": "k",
+			"colorSimbolo": "#d8b48a"
+		},
+		"movimientoComp": {
+			"velocidad": 120
+		},
+		"statsComp": {
+			"base": {
+				"STR": 1,
+				"DEX": 12,
+				"INT": 1,
+				"CUN": 4,
+				"WIS": 12,
+				"CON": 1
+			},
+			"salud": {
+				"regeneracion": 0.5
+			}
+		},
+		"visionComp": {
+			"rango": 8,
+			"enLaOscuridad": 2
+		},
+		"combateComp": {
+			"dañoDesarmado": {
+				"min": 1,
+				"max": 1
+			},
+			"tipoDeDaño": "perforacion",
+			"verbo": "pecks"
+		},
+		"aiComp": {
+			"distanciaDeHuida": 6
+		},
+		"cadaver": "hen_corpse",
+		"domable": {
+			"come": [
+				"wheat",
+				"wheat_seed",
+				"worm",
+				"berry",
+				"bread"
+			],
+			"confianza": 25
+		},
+		"ganado": {
+			"pasto": 2,
+			"forraje": {
+				"wheat": 1,
+				"turnip": 0.5,
+				"wheat_seed": 4,
+				"worm": 4
+			},
+			"precio": 12,
+			"cria": {
+				"nombre": "chick",
+				"plural": "chicks",
+				"dias": 20,
+				"cadaver": "chick_corpse"
+			}
+		},
+		"produce": {
+			"da": "egg",
+			"cada": 1,
+			"estaciones": [
+				"primavera",
+				"verano",
+				"otono"
+			],
+			"maximo": 5
+		}
 	},
 	{
 		"id": "giant_boar",

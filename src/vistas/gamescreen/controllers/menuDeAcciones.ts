@@ -111,7 +111,7 @@ export function motivosDelMenuDeAcciones(): MotivosDelMenuDeAcciones {
 export const ACCIONES_DEL_LUGAR: ReadonlySet<IdAccionBase> = new Set<IdAccionBase>([
 	'recoger', 'abrirContenedor', 'subir', 'bajar', 'beber', 'recolectar', 'abrir', 'cerrar', 'abrirConLlave', 'cerrarConLlave', 'destrabar',
 	'forzarCerradura', 'forzarConPalanca', 'accionar', 'meditar', 'hablar', 'llenar', 'sembrar', 'trabar', 'rearmar',
-	'intercambiar', 'liberar', 'alimentar', 'pescar', 'embarcar', 'desembarcar',
+	'intercambiar', 'liberar', 'alimentar', 'pescar', 'embarcar', 'desembarcar', 'llevar', 'dejarAqui', 'sacar', 'faenar',
 ]);
 
 /** Las que, con el mismo texto, aparecen una sola vez (el agua de un río, los árboles de un bosque): la del tile más cercano. */

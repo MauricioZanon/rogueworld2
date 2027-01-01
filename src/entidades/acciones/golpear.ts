@@ -12,6 +12,7 @@ import { dañoEnParte, estaFracturada, lastimarParte, impide, parteDe, piezasQue
 import { salvarAlInvulnerable } from '../debug/interruptores';
 import { gastar } from '../desgaste';
 import { dolerle } from '../dolor';
+import { traicionar } from '../domar';
 import { Efectos } from '../efectos/Efectos';
 import { IDS_EFECTOS } from '../efectos/RegistroDeEfectos';
 import { estaRoto } from '../durabilidad';
@@ -20,7 +21,7 @@ import { itemEn, itemsEquipados } from '../equipo';
 import { estadoPorDaño } from '../partes';
 import { sonEnemigos } from '../Facciones';
 import type Item from '../Item';
-import { jefeDe, representante, sonDelMismoGrupo } from '../registroDeSeguidores';
+import { esGanado, jefeDe, representante, sonDelMismoGrupo } from '../registroDeSeguidores';
 import { LEALTAD_POR_UN_GOLPE, cambiarLealtad, celebrar } from '../seguidores';
 import { IDS_SKILLS } from '../skills/RegistroDeSkills';
 import { Skills } from '../skills/Skills';
@@ -135,7 +136,9 @@ export function ofenderYProvocar(atacante: Entidad, objetivo: Entidad): void {
 	// Lo que hace un seguidor lo paga su jefe, que se lo ordenó (SEO-5 de `specs/archivo/66-seguidores.md`).
 	if (ofendida) cambiarReputacion(representante(atacante), ofendida, -PERDIDA_POR_ATAQUE);
 	// Un golpe sin querer del jefe le cuesta lealtad (SEG-6, SEL-3); en 0, se va.
-	if (jefeDe(objetivo) === atacante) cambiarLealtad(objetivo, LEALTAD_POR_UN_GOLPE);
+	if (jefeDe(objetivo) === atacante && !esGanado(objetivo)) cambiarLealtad(objetivo, LEALTAD_POR_UN_GOLPE);
+	// El animal que confiaba en él deja de confiar (DOM-4 y DOM-8 de `specs/archivo/68-domar-y-criar.md`).
+	traicionar(objetivo, atacante);
 	provocar(objetivo, atacante);
 	defenderse(objetivo);
 	revelar(atacante, 'ataque');

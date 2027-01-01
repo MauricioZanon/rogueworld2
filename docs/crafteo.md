@@ -13,3 +13,5 @@ Craftear gasta las herramientas que se usan y, si están gastadas, tarda más. L
 Las categorías `metales` (`Metalwork`: los lingotes) y `armeria` (`Arms & armor`: lo que se forja) son las de la herrería.
 
 **Talleres y recetas sobre algo** (`specs/archivo/62-locaciones-por-nivel.md`): `cerca` acepta también las features con `taller.como` igual a la que pide (`sirveDe`), y `duracionDeCrafteo` divide por el `ritmo` de la mejor (ver Materiales y equipo). Una receta con `sobre` (el id de una feature, validado al cargar) se construye en el tile de esa feature, que reemplaza, y en ningún otro: `You need to stand next to an unfinished forge.`
+
+**Al sol** (`specs/archivo/68-domar-y-criar.md`): una receta con `alSol` (pide `cerca`) se puede hacer también sin lo de `cerca` si el actor está a cielo abierto, sin un techo encima: el heno (`textoDeCerca`).

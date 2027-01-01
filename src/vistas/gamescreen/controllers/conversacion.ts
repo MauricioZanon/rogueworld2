@@ -1,4 +1,5 @@
 import Acciones from '../../../entidades/acciones/Acciones';
+import { motivoParaComprarGanado } from '../../../entidades/acciones/ComprarGanado';
 import { motivoParaComprarMontura, precioDeMontura } from '../../../entidades/acciones/Montar';
 import { motivoParaNoComerciar, monedasDe } from '../../../entidades/comercio';
 import { motivoParaNoHablar, nombreConOficio, saludoDe } from '../../../entidades/conversacion';
@@ -30,10 +31,13 @@ import { turnoEnVentana } from './turnoEnVentana';
  * tile y al jugador al dibujarse (el juego está en pausa mientras están abiertas).
  */
 
-/** `montura:<id>`: comprar esa montura (MONI-3 de `specs/archivo/43-monturas-y-carros.md`). `cobrar:<id>`: cobrar ese encargo (ENI-1 de `specs/archivo/59-encargos.md`). */
-export type IdOpcionDeConversacion = 'comerciar' | 'aprender' | 'alquilar' | 'sello' | 'contratar' | 'unirse' | 'aCasa' | 'trabajo' | 'noticias' | 'adios' | `montura:${ string }` | `cobrar:${ string }`;
+/**
+ * `montura:<id>`: comprar esa montura (MONI-3 de `specs/archivo/43-monturas-y-carros.md`). `ganado:<id>`: comprar ese animal (DOM-6 de
+ * `specs/archivo/68-domar-y-criar.md`). `cobrar:<id>`: cobrar ese encargo (ENI-1 de `specs/archivo/59-encargos.md`).
+ */
+export type IdOpcionDeConversacion = 'comerciar' | 'aprender' | 'alquilar' | 'sello' | 'contratar' | 'unirse' | 'aCasa' | 'trabajo' | 'noticias' | 'adios' | `montura:${ string }` | `ganado:${ string }` | `cobrar:${ string }`;
 
-/** Las letras de las opciones para comprar monturas, en orden: no repiten las de las demás opciones. */
+/** Las letras de las opciones para comprar monturas y ganado, en orden: no repiten las de las demás opciones. */
 const LETRAS_DE_MONTURAS = 'bcdefhijk';
 
 /** El NPC del tile en esa posición, si hay uno. */
@@ -76,7 +80,7 @@ export function loQueDice(posicion: PosicionLocal, respuesta?: string): string {
 }
 
 /**
- * Las opciones de la conversación (ALDI-2): `Trade` (si comercia), `Learn` (si enseña), una por cada montura que vende (`Buy a horse
+ * Las opciones de la conversación (ALDI-2): `Trade` (si comercia), `Learn` (si enseña), una por cada montura y cada animal que vende (`Buy a horse
  * (225 c)`, MONI-3 de `specs/archivo/43-monturas-y-carros.md`), una por cada encargo que paga su aldea (`Hand over 10 hides`, ENI-1 de `specs/archivo/59-encargos.md`), `Any work?` si es
  * de una aldea, `Any news?` y `Goodbye`, con el motivo si no se puede.
  */
@@ -91,6 +95,13 @@ export function opcionesDeConversacion(posicion: PosicionLocal): Opcion[] {
 		opciones.push({
 			id: `montura:${ id }`, letra: LETRAS_DE_MONTURAS[i], texto: `Buy a ${ nombre } (${ precioDeMontura(npc, id) } c)`,
 			motivo: motivoParaComprarMontura(player, npc, id),
+		});
+	});
+	(npc?.comercio?.ganado ?? []).forEach((id, i) => {
+		const { nombreComp, ganado } = Definiciones.obtener(id);
+		opciones.push({
+			id: `ganado:${ id }`, letra: LETRAS_DE_MONTURAS[(npc.comercio.monturas?.length ?? 0) + i], texto: `Buy a ${ nombreComp.nombre } (${ ganado.precio } c)`,
+			motivo: motivoParaComprarGanado(player, npc, id),
 		});
 	});
 	// La cama de la posada y los sellos del hechicero (LPB-4 y LPC-3 de `specs/archivo/62-locaciones-por-nivel.md`).
@@ -123,6 +134,9 @@ export function elegirEnConversacion(posicion: PosicionLocal, id: IdOpcionDeConv
 	}
 	if (id.startsWith('montura:')) {
 		comprarMontura(posicion, id.slice('montura:'.length));
+	} else if (id.startsWith('ganado:')) {
+		const animal = id.slice('ganado:'.length);
+		tratarEnConversacion(posicion, (jugador, mercader) => motivoParaComprarGanado(jugador, mercader, animal), (jugador) => Acciones.comprarGanado(jugador, npc, animal));
 	} else if (id.startsWith('cobrar:')) {
 		cobrarEnConversacion(posicion, id.slice('cobrar:'.length));
 	} else if (id === 'alquilar') {

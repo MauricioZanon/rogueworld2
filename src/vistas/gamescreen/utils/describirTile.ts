@@ -8,6 +8,7 @@ import Definiciones from '../../../entidades/Definiciones';
 import { Peligrosidad, peligrosidad } from '../../../entidades/combate';
 import { impide } from '../../../entidades/cuerpo';
 import { VisionComp } from '../../../entidades/componentes/VisionComp';
+import { esManso } from '../../../entidades/domar';
 import Entidad from '../../../entidades/Entidad';
 import { sonEnemigos } from '../../../entidades/Facciones';
 import Item from '../../../entidades/Item';
@@ -28,6 +29,7 @@ import { MS_POR_DIA_DE_JUEGO, NOMBRES_DE_ESTACIONES } from '../../../utils/tiemp
 import { describirCultivo } from './describirCultivo';
 import { loQueLleva } from './describirEquipo';
 import { textoDelHechizoQueEnsena } from './describirItem';
+import { describirCorral, describirDomable } from './describirGanado';
 import { describirLosPeces } from './describirPesca';
 import { velocidadComparada } from './describirVelocidad';
 import { queSeVe } from './queSeVe';
@@ -62,9 +64,10 @@ export function describirTile(tile: Tile, vision: VisionComp, jugador?: Entidad)
 			lineas.push(TEXTOS_DE_PELIGROSIDAD[peligrosidad(actor, jugador)]);
 		}
 		// Un animal tranquilo no ataca (FAUI-1 de `specs/archivo/18-fauna-y-caza.md`): el jugador decide si lo caza.
-		if (jugador && actor !== jugador && jefeDe(actor) === jugador) {
+		if (jugador && actor.domable) lineas.push(...describirDomable(actor, jugador));
+		if (jugador && actor !== jugador && jefeDe(actor) === jugador && !esManso(actor)) {
 			lineas.push('Your companion');
-		} else if (jugador && actor !== jugador && !sonEnemigos(actor, jugador)) {
+		} else if (jugador && actor !== jugador && !actor.domable && !sonEnemigos(actor, jugador)) {
 			lineas.push('Not hostile');
 		}
 	}
@@ -96,6 +99,8 @@ export function describirTile(tile: Tile, vision: VisionComp, jugador?: Entidad)
 		if (jugador) lineas.push(...describirLosPeces(tile, jugador));
 		if (jugador) lineas.push(...peligrosPara(jugador, tile).map(({ aviso }) => aviso), ...pistasParaElPeligro(jugador, tile));
 	}
+	// Cómo está el corral, desde el comedero o la tranquera (GNI-2 de `specs/archivo/68-domar-y-criar.md`).
+	lineas.push(...describirCorral(tile));
 	// De qué lado está la tranca de una puerta trabada (BARI-4 de `specs/archivo/20-cerraduras-y-barreras.md`).
 	if (tile.terreno?.tranca && jugador?.posicion) {
 		lineas.push(delLadoDeLaTranca(jugador.posicion, tile) ? 'The bar is on this side.' : 'It\'s barred from the other side.');

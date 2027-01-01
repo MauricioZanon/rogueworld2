@@ -18,6 +18,8 @@
 
 El herrero vende y enseña lo de los escalones I y II, y el mercader, los minerales comunes y los manuales básicos: ver Materiales y equipo.
 
+El mercader vende también ganado, ya manso (`comercio.ganado`, `Buy a hen (12 c)`): ver Domar y criar.
+
 ## El pueblo
 
 Spec `specs/archivo/62-locaciones-por-nivel.md` (LPB-4). `mapa/pueblo/PuebloFactory.ts`, el tipo `town`: uno por cada 5 × 5 regiones (ver Locaciones). Es una aldea grande (comparte con ella `mapa/aldea/vecinos.ts`: `construirCasa` y `ponerVecino`) dentro de una muralla de mampostería con dos portones, y la facción es la misma, `villagers`. Quince vecinos: además de los oficios de la aldea, el `librarian`, el `master_blacksmith`, el `alchemist`, el `innkeeper` y los dos `gatekeeper`. Da encargos como una aldea, un nivel más altos (ver Encargos).

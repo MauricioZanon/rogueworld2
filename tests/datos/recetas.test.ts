@@ -40,20 +40,22 @@ describe('las recetas de los datos (RCD-1, RCD-2)', () => {
 		expect(ids).toEqual([
 			'stone_knife', 'stone_axe', 'stone_spear', 'torch', 'campfire', 'piece_of_roasted_meat',
 			// Cocinar y conservar (spec `specs/archivo/55-agricultura-y-conservacion.md`).
-			'piece_of_roasted_fish', 'roasted_turnip', 'boil_water', 'flour', 'porridge', 'bread', 'onion_soup', 'stew', 'piece_of_smoked_meat', 'batch_of_smoked_meat',
+			'piece_of_roasted_fish', 'roasted_turnip', 'fried_egg', 'boil_water', 'flour', 'porridge', 'bread', 'onion_soup', 'stew', 'wheel_of_cheese', 'piece_of_smoked_meat', 'batch_of_smoked_meat',
 			'piece_of_smoked_fish', 'batch_of_smoked_fish', 'piece_of_dried_meat', 'batch_of_dried_meat', 'handful_of_dried_berries', 'batch_of_dried_berries', 'piece_of_salted_meat',
 			'bandage', 'splint', 'yarrow_poultice', 'willow_tea', 'short_bow', 'arrows', 'leather_armor',
 			// La ropa de abrigo (CLIN-5 de `specs/archivo/31-clima-y-temperatura.md`).
 			'leather_cap', 'leather_bracers', 'leather_boots', 'leather_trousers', 'hide_coat',
+			// La de lana y lo del corral (spec `specs/archivo/68-domar-y-criar.md`).
+			'wool_coat',
 			// Las mochilas (CTX-3 de `specs/archivo/24-contenedores.md`).
 			'fiber_sack', 'leather_backpack',
 			// Construcción y herrería (spec `specs/archivo/23-construccion-y-muebles.md`, punto 5).
-			'stone_hammer', 'fishing_rod', 'palisade', 'wooden_wall', 'closed_door',
+			'stone_hammer', 'fishing_rod', 'palisade', 'wooden_wall', 'closed_door', 'fence', 'closed_fence_gate',
 			// El techo, los muros, las trancas y las trampas (spec `specs/archivo/56-refugio-y-base.md`).
 			'door_bar', 'plank_floor', 'roof', 'masonry_wall', 'snare', 'fish_trap', 'raft', 'spiked_pit',
 			'straw_bed', 'wooden_chest',
 			// La despensa, el sótano, el molino de mano, el ahumadero y el secadero (spec `specs/archivo/55-agricultura-y-conservacion.md`).
-			'pantry', 'root_cellar', 'quern', 'smoking_rack', 'drying_rack',
+			'pantry', 'trough', 'root_cellar', 'quern', 'smoking_rack', 'drying_rack',
 			// El carro (MOND-4 de `specs/archivo/43-monturas-y-carros.md`).
 			'wooden_cart',
 			'workbench', 'furnace', 'fireplace', 'iron_ingot', 'anvil', 'nails', 'hammer', 'cooking_pot',
@@ -61,7 +63,7 @@ describe('las recetas de los datos (RCD-1, RCD-2)', () => {
 			// La alquimia (MAGA-4 y MAGA-5 de `specs/archivo/38-contenido-magico.md`).
 			'alchemy_bench', 'healing_potion', 'antidote', 'poppy_tincture', 'bitter_tonic', 'mana_potion', 'warming_draught', 'water_breathing_potion',
 			// Los metales, los talleres, las herramientas, las armas y las armaduras (spec `specs/archivo/60-materiales-y-equipo.md`).
-			'charcoal_kiln', 'forge', 'finish_forge', 'loom', 'tanning_rack', 'charcoal', 'planks', 'bolt_of_cloth', 'tanned_leather', 'copper_ingot', 'tin_ingot',
+			'charcoal_kiln', 'forge', 'finish_forge', 'loom', 'tanning_rack', 'charcoal', 'planks', 'bolt_of_cloth', 'bundles_of_hay', 'tanned_leather', 'copper_ingot', 'tin_ingot',
 			'bronze_ingot', 'silver_ingot', 'steel_ingot', 'mithril_ingot', 'orichalcum_ingot', 'adamantine_ingot', 'bone_needle', 'skinning_knife',
 			'bronze_axe', 'bronze_pickaxe', 'iron_saw', 'steel_needle', 'steel_saw', 'butchers_cleaver', 'smithing_hammer', 'steel_pickaxe', 'felling_axe',
 			'bronze_dagger', 'bronze_sword', 'bronze_mace', 'bronze_spear', 'iron_mace', 'iron_spear', 'steel_dagger', 'silver_dagger', 'steel_longsword',

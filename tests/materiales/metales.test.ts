@@ -183,7 +183,7 @@ describe('los talleres (MTL-2)', () => {
 
 	test('el carbón, la tela y el cuero curtido | piden su taller', () => {
 		expect(RegistroDeRecetas.obtener('charcoal')).toMatchObject({ componentes: [[{ id: 'log', cantidad: 4 }, { id: 'mushroom_wood', cantidad: 4 }]], cerca: ['charcoal_kiln'], tiempo: 8 * 3600 });
-		expect(RegistroDeRecetas.obtener('bolt_of_cloth')).toMatchObject({ componentes: [[{ id: 'plant_fiber', cantidad: 6 }]], cerca: ['loom'] });
+		expect(RegistroDeRecetas.obtener('bolt_of_cloth')).toMatchObject({ componentes: [[{ id: 'plant_fiber', cantidad: 6 }, { id: 'wool', cantidad: 4 }]], cerca: ['loom'] });
 		const curtir = RegistroDeRecetas.obtener('tanned_leather');
 		expect(curtir).toMatchObject({ cerca: ['tanning_rack'], tiempo: 24 * 3600 });
 		expect(curtir.componentes[0][0].id).toBe('hide');

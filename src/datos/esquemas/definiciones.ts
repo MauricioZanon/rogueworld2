@@ -2,7 +2,7 @@ import { IDS_CUALIDADES } from '../../entidades/cualidades';
 import { Tipo } from '../../entidades/Tipos';
 import { FLAGS } from '../../types/types';
 import {
-	esquemaAbreSellos, esquemaArma, esquemaArmadura, esquemaArrojadizo, esquemaBote, esquemaCalor, esquemaCama, esquemaCebo, esquemaNasa, esquemaPosada, esquemaTaller, esquemaCerradura, esquemaCombate, esquemaComercio, esquemaContenedor, esquemaContrato, esquemaCrece, esquemaCualidades, esquemaDesarmar, esquemaGuarda, esquemaIA, esquemaInflamable, esquemaInventario, esquemaLuzFeature, esquemaMontura, esquemaMunicion,
+	esquemaAbreSellos, esquemaArma, esquemaArmadura, esquemaArrojadizo, esquemaBote, esquemaCalor, esquemaCama, esquemaCebo, esquemaNasa, esquemaPosada, esquemaTaller, esquemaCerradura, esquemaCombate, esquemaComercio, esquemaContenedor, esquemaContrato, esquemaCrece, esquemaCualidades, esquemaDesarmar, esquemaDomable, esquemaGanado, esquemaGuarda, esquemaIA, esquemaInflamable, esquemaInventario, esquemaLuzFeature, esquemaMontura, esquemaMunicion, esquemaProduce,
 	esquemaLazo, esquemaLectura, esquemaLuzItem, esquemaMaestro, esquemaPergamino, esquemaMecanismo, esquemaMovimiento, esquemaNombre, esquemaPaso, esquemaPeligroDeFeature, esquemaPeligros, esquemaRebrota, esquemaRecoleccion, esquemaRecolecciones, esquemaRender, esquemaRomper, esquemaSantuario, esquemaSemilla, esquemaStats, esquemaTranca, esquemaUso,
 	esquemaVision
 } from './componentes';
@@ -276,6 +276,12 @@ export const esquemaActor = z.strictObject({
 	posada: esquemaPosada.optional(),
 	/** Puede seguir a alguien (SEG-1 de `specs/archivo/66-seguidores.md`). Con `precio` o `salario`, pide `inventarioComp`. */
 	contrato: esquemaContrato.optional(),
+	/** Se amansa con comida (DOM-2 de `specs/archivo/68-domar-y-criar.md`). Pide `ganado`. */
+	domable: esquemaDomable.optional(),
+	/** Es un animal de corral (puntos 2 y 3 de la misma spec): lo que come y su cría. */
+	ganado: esquemaGanado.optional(),
+	/** Lo que da en el corral (GAN-1 de la misma spec). Pide `ganado`. */
+	produce: esquemaProduce.optional(),
 	/** El nivel con que empieza en cada skill (ids de `skills.json`): el mercenario. Sin el campo, en ninguna. */
 	skillsIniciales: z.record(esquemaId, z.number().int().min(1).max(10)).optional(),
 	/** Abre los sellos de su torre a quien se ganó su confianza (LPC-3 de `specs/archivo/62-locaciones-por-nivel.md`). */
@@ -306,6 +312,15 @@ export const esquemaActor = z.strictObject({
 	}
 	if (actor.contrato && (actor.contrato.precio > 0 || actor.contrato.salario > 0) && !actor.inventarioComp) {
 		contexto.addIssue({ code: 'custom', path: ['contrato'], message: 'falta inventarioComp: cobra con las monedas que lleva' });
+	}
+	if (actor.domable && !actor.ganado) {
+		contexto.addIssue({ code: 'custom', path: ['domable'], message: 'falta ganado: en eso se convierte al amansarlo' });
+	}
+	if (actor.ganado && !(actor.domable && actor.cadaver)) {
+		contexto.addIssue({ code: 'custom', path: ['ganado'], message: 'falta domable o cadaver' });
+	}
+	if (actor.produce && !actor.ganado) {
+		contexto.addIssue({ code: 'custom', path: ['produce'], message: 'falta ganado: da según lo que come' });
 	}
 	if ((actor.comercio || actor.maestro) && !actor.inventarioComp) {
 		contexto.addIssue({ code: 'custom', path: [actor.comercio ? 'comercio' : 'maestro'], message: 'falta inventarioComp: cobra y paga con las monedas que lleva' });

@@ -6,6 +6,7 @@ import AIState from './AIState';
 import { emboscar } from './emboscar';
 import { refugiarse } from './horario';
 import { investigar } from './investigar';
+import { irPorLaComida } from './irPorLaComida';
 import { UMBRAL_DE_SOSPECHA, esPresa } from '../sigilo';
 import { amenazasALaVista, cambiarEstado, enemigoALaVista, entrarEnCombate } from './percepcion';
 
@@ -19,6 +20,7 @@ const DIRECCIONES = [NOROESTE, NORTE, NORESTE, OESTE, ESTE, SUDOESTE, SUR, SUDES
  * enemigo, entra en combate (avisa y pasa a su estado de combate); si no, si ve algo que lo asusta (`amenazasALaVista`:
  * quien no es su aliado, a su `distanciaDeHuida` o menos), huye; si no, da un paso al azar uno de cada tres turnos. Con sospecha
  * del jugador (`specs/archivo/39-sigilo.md`), una presa se queda atenta, quieta; un depredador va a investigar.
+ * Uno que se puede amansar va a comer lo que le dejaron (`irPorLaComida`, `specs/archivo/68-domar-y-criar.md`).
  * Un emboscador oculto espera a su presa (`emboscar`) y, fuera de su horario, se refugia (`refugiarse`):
  * `specs/archivo/51-ia-tactica.md`, puntos 4 y 5.
  */
@@ -34,6 +36,8 @@ export default class DeambularAI implements AIState {
 		if (amenazasALaVista(entidad).length) {
 			return cambiarEstado(entidad, 'flee');
 		}
+		const comida = irPorLaComida(entidad);
+		if (comida !== null) return comida;
 		if (esPresa(entidad)) {
 			if (entidad.aiComp.sospecha >= UMBRAL_DE_SOSPECHA) return Acciones.esperar(entidad);
 		} else {

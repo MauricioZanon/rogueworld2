@@ -25,3 +25,5 @@
 **Refugios ya hechos** (`specs/archivo/62-locaciones-por-nivel.md`): la cabaña del cazador es una habitación cerrada con chimenea, sin enemigos propios. Ver Locaciones.
 
 **Nasas**: los lazos del agua (`fish_trap`), por fecha como ellos, en `mapa/pesca/nasas.ts`: ver Pesca y botes.
+
+**Cercos y corrales** (`specs/archivo/68-domar-y-criar.md`): `corralDe` (`mapa/corrales.ts`) recorre como `habitacionDe`, pero sin pedir techo. Ver Domar y criar.

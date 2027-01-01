@@ -4,6 +4,7 @@ import { distanciaEntre } from '../../mapa/Posicion';
 import Tile from '../../mapa/Tile';
 import Acciones from '../acciones/Acciones';
 import { corriendoSiPuede } from '../correr';
+import { CONFIANZA_MAXIMA, confianzaDe, esManso } from '../domar';
 import Entidad from '../Entidad';
 import AIState from './AIState';
 import { sonEnemigos } from '../Facciones';
@@ -60,16 +61,22 @@ export default class HuirAI implements AIState {
 /** A más tiles que estos de la amenaza más cercana, el que huyó hasta su jefe se queda con él. */
 const DISTANCIA_A_SALVO = 5;
 
+/** Hacia quién huye: su jefe; el ganado, solo si lo está siguiendo y no es a él a quien le teme. */
+function conQuienVuelve(entidad: Entidad): Entidad | undefined {
+	const jefe = jefeDe(entidad);
+	return esManso(entidad) && (entidad.seguidor.orden !== 'seguir' || confianzaDe(entidad, jefe) < CONFIANZA_MAXIMA) ? undefined : jefe;
+}
+
 /** Si el seguidor que huye ya está al lado de su jefe y lejos de lo que lo amenaza (SEO-6 de `specs/archivo/66-seguidores.md`). */
 function estaASalvoConSuJefe(entidad: Entidad, [amenaza]: Entidad[]): boolean {
-	const jefe = jefeDe(entidad);
+	const jefe = conQuienVuelve(entidad);
 	return !!jefe?.posicion && distanciaEntre(entidad.posicion, jefe.posicion) <= DISTANCIA_AL_SEGUIR
 		&& distanciaEntre(entidad.posicion, amenaza.posicion) > DISTANCIA_A_SALVO;
 }
 
 /** El paso libre que acerca al seguidor a su jefe sin acercarlo a lo que lo amenaza, o `null` si no hay o ya está con él. */
 function pasoHaciaSuJefe(entidad: Entidad, amenazas: Entidad[]): Tile | null {
-	const jefe = jefeDe(entidad);
+	const jefe = conQuienVuelve(entidad);
 	if (!jefe?.posicion) return null;
 	const actual = distanciaEntre(entidad.posicion, jefe.posicion);
 	if (actual <= DISTANCIA_AL_SEGUIR || actual === Infinity) return null;

@@ -528,7 +528,7 @@ export const esquemaPosada = z.strictObject({
 	efecto: z.string(),
 });
 
-/** De qué cupo ocupa un lugar un seguidor. */
+/** De qué cupo ocupa un lugar quien sigue por un contrato. */
 export const CLASES_DE_SEGUIDOR = ['persona', 'animal'] as const;
 
 /**
@@ -540,6 +540,61 @@ export const esquemaContrato = z.strictObject({
 	salario: z.number().int().min(0),
 	clase: z.enum(CLASES_DE_SEGUIDOR),
 	lealtad: z.number().int().min(1).max(100),
+});
+
+/**
+ * Un animal que se amansa con comida (DOM-2 de `specs/archivo/68-domar-y-criar.md`; ver `entidades/domar.ts`): los items que le gustan y
+ * cuánta confianza suma cada comida (de 100). Al amansarlo es ganado (`esquemaGanado`).
+ */
+export const esquemaDomable = z.strictObject({
+	come: z.array(z.string()).min(1, { error: 'tiene que gustarle algo' })
+		.refine((ids) => new Set(ids).size === ids.length, { error: 'un item repetido' }),
+	confianza: z.number().positive().max(100),
+});
+
+/**
+ * Un animal de corral (punto 2 de la misma spec; ver `mapa/corrales.ts`).
+ */
+export const esquemaGanado = z.strictObject({
+	/** Cuántos tiles de pasto lo alimentan por día (COR-4). */
+	pasto: z.number().int().min(1),
+	/** Lo que come del comedero: cuántas unidades de cada item hacen una ración, la de un día (COR-5). */
+	forraje: z.record(z.string(), z.number().positive()),
+	/** Lo que cuesta comprarlo, en monedas: el precio final (DOM-6). */
+	precio: z.number().int().min(1),
+	/** La cría (GAN-3): cómo se llama, cada cuántos días nace una y el cadáver que deja mientras es `young`. */
+	cria: z.strictObject({
+		nombre: z.string().regex(/\S/, { error: 'no puede estar vacío' }),
+		plural: z.string().regex(/\S/, { error: 'no puede estar vacío' }),
+		dias: z.number().int().min(1),
+		cadaver: z.string(),
+	}),
+});
+
+/** Lo que da un animal de corral bien comido (GAN-1 de la misma spec; ver `entidades/ganado.ts`). */
+export const esquemaProduce = z.strictObject({
+	/** El item. */
+	da: z.string(),
+	/** Cuántas unidades da cada vez. Sin el campo, una. */
+	cantidad: z.number().int().min(1).optional(),
+	/** Cada cuántos días comido. */
+	cada: z.number().int().min(1),
+	/** En qué estaciones. Sin el campo, en todas. */
+	estaciones: esquemaEstaciones.optional(),
+	/** Cuántas veces guarda sin que se las saquen; lo que deja en el suelo, cuántas por animal. */
+	maximo: z.number().int().min(1),
+	/** La cualidad que hace falta para sacárselo, de nivel 1. */
+	herramienta: z.enum(IDS_CUALIDADES).optional(),
+	/** El item que se gasta por cada una (el frasco vacío). */
+	usa: z.string().optional(),
+	/** Cómo se lo saca: el verbo (`Milk`), lo que se está haciendo (`milking`) y los segundos que lleva. Sin el campo, lo deja en el suelo. */
+	accion: z.strictObject({
+		verbo: z.string().regex(/\S/, { error: 'no puede estar vacío' }),
+		gerundio: z.string().regex(/\S/, { error: 'no puede estar vacío' }),
+		tiempo: z.number().positive(),
+	}).optional(),
+}).refine(({ accion, herramienta, usa }) => !!accion || (!herramienta && !usa), {
+	error: 'lo que deja en el suelo no pide nada: herramienta y usa piden accion',
 });
 
 /**
@@ -660,6 +715,8 @@ export const esquemaComercio = z.strictObject({
 	 * ninguna.
 	 */
 	monturas: z.array(z.string()).min(1).optional(),
+	/** El ganado que vende, ya manso (DOM-6 de `specs/archivo/68-domar-y-criar.md`): ids de actores con `ganado`, a su `precio`. Sin el campo, ninguno. */
+	ganado: z.array(z.string()).min(1).optional(),
 });
 
 /**
@@ -864,6 +921,9 @@ export type DatosTaller = z.infer<typeof esquemaTaller>;
 export type DatosPosada = z.infer<typeof esquemaPosada>;
 export type DatosContrato = z.infer<typeof esquemaContrato>;
 export type ClaseDeSeguidor = typeof CLASES_DE_SEGUIDOR[number];
+export type DatosDomable = z.infer<typeof esquemaDomable>;
+export type DatosGanado = z.infer<typeof esquemaGanado>;
+export type DatosProduce = z.infer<typeof esquemaProduce>;
 export type DatosAbreSellos = z.infer<typeof esquemaAbreSellos>;
 export type DatosGuarda = z.infer<typeof esquemaGuarda>;
 export type DatosContenedor = z.infer<typeof esquemaContenedor>;

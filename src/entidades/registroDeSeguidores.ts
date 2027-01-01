@@ -46,16 +46,30 @@ export function jefeDe(actor: Entidad): Entidad | undefined {
 	return vinculos.size === 0 ? undefined : vinculos.get(idDe(actor))?.jefe;
 }
 
-/** Los que siguen al actor, en el orden en que se unieron. */
-export function seguidoresDe(jefe: Entidad): Entidad[] {
+function losDe(jefe: Entidad): Entidad[] {
 	if (vinculos.size === 0) return [];
 	const id = idDe(jefe);
 	return id === undefined ? [] : [...vinculos.values()].filter((vinculo) => idDe(vinculo.jefe) === id).map(({ seguidor }) => seguidor);
 }
 
-/** Por quién cuenta el actor en las relaciones (SEG-4): su jefe o, si no sigue a nadie, él. */
+/** Los que siguen al actor, en el orden en que se unieron. Sin el ganado, que no es un compañero (`ganadoDe`). */
+export function seguidoresDe(jefe: Entidad): Entidad[] {
+	return losDe(jefe).filter((actor) => !esGanado(actor));
+}
+
+/** El ganado manso del actor (`specs/archivo/68-domar-y-criar.md`): usa el mismo vínculo, pero no pelea ni ocupa un cupo. */
+export function ganadoDe(jefe: Entidad): Entidad[] {
+	return losDe(jefe).filter(esGanado);
+}
+
+/** Si es de una especie de corral, mansa o no. */
+export function esGanado(actor: Entidad): boolean {
+	return !!actor.ganado;
+}
+
+/** Por quién cuenta el actor en las relaciones (SEG-4): su jefe o, si no sigue a nadie, él. El ganado, siempre él: nadie lo ataca por su dueño. */
 export function representante(actor: Entidad): Entidad {
-	return jefeDe(actor) ?? actor;
+	return esGanado(actor) ? actor : jefeDe(actor) ?? actor;
 }
 
 /** Si los dos son del mismo grupo: un jefe y su seguidor, o dos seguidores del mismo jefe. */

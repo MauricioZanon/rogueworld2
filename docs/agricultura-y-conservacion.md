@@ -55,6 +55,8 @@ Son recetas de `cooking` (`recetas.json`, ver Recetas y crafteo): harina en el m
 
 Ahumar y secar se pueden hacer **de a tanda** (`specs/archivo/65-balance-de-supervivencia.md`, BSN-1): `batch_of_smoked_meat`, `batch_of_smoked_fish` y `batch_of_dried_meat` hacen 8 piezas en lo que tarda una (el ahumado, con 3 troncos), y `batch_of_dried_berries`, 50 bayas. Las conoce el jugador desde el principio. De a una pieza, juntar comida para el invierno pedía más horas de las que tiene el otoño.
 
+Del corral (`specs/archivo/68-domar-y-criar.md`, ver Domar y criar): el huevo dura 14 días, la leche, 2, y el queso (4 de leche y 2 de sal, 6 h), 120.
+
 La sal se cava de los depósitos (`salt_deposit`: 3 por mina, `MinaFactory.ponerSal`, y en la arena de la costa), que no vuelven, o se compra.
 
 ## Interfaz

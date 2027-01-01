@@ -360,7 +360,11 @@ export function moverse(direccion: Direccion): void {
 	}
 	// A un cautivo o a un sabueso atado se lo suelta o se le da de comer (SEC-4, SEC-5 de `specs/archivo/66-seguidores.md`).
 	if (destino.actorVisible && player.visionComp?.tilesVisibles?.has(destino)) {
-		const conEl = accionesPosibles(player, destino).find(({ id }) => id === 'liberar' || id === 'alimentar');
+		// Y a un animal que se amansa, si ahora come de la mano (GNI-1 de `specs/archivo/68-domar-y-criar.md`).
+		const { domable } = destino.actorVisible;
+		const conEl = accionesPosibles(player, destino).find(({ id, motivo }) => (
+			id === 'liberar' || (id === 'alimentar' && (!domable || (!motivo && jefeDe(destino.actorVisible) !== player)))
+		));
 		if (conEl) {
 			intentar(destino, conEl.id);
 			return;

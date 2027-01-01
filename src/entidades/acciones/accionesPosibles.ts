@@ -9,6 +9,9 @@ import { aguaDe } from '../agua';
 import { boteDe, lugarParaDesembarcar, motivoParaNoDesembarcar, motivoParaNoEmbarcar } from '../botes';
 import { algoParaArrojar, armaADistancia, ataqueParaApuntar, chanceADistancia, motivoParaNoDisparar } from '../distancia';
 import { noPuedeEmpuñar, textoDeNoPuedeEmpuñar } from '../cuerpo';
+import {
+	CONFIANZA_MAXIMA, confianzaDe, esManso, motivoParaNoDarleDeComer, motivoParaNoDejarlo, motivoParaNoLlevarlo, motivoParaNoManejarlo
+} from '../domar';
 import Entidad from '../Entidad';
 import { itemEn } from '../equipo';
 import { cantidadQuePuedeCargar } from '../inventario';
@@ -38,6 +41,7 @@ import { motivoParaNoIncendiar } from './Incendiar';
 import { motivoParaNoRearmar } from './Rearmar';
 import { esTrabable, motivoParaTrabar } from './Trabar';
 import { frascoVacioDe, motivoParaNoLlenar } from './Llenar';
+import { motivoParaNoSacarle } from './Ordenar';
 import { motivoParaNoSembrar, semillasDe, TIERRA_LABRADA } from './Sembrar';
 import { hablaCon, motivoParaNoHablar } from '../conversacion';
 import { motivoParaNoAlimentar, motivoParaNoLiberar, seGanaConComida } from '../reclutar';
@@ -67,7 +71,8 @@ export type IdAccionBase =
 	| 'incendiar' | 'recolectar' | 'abrirConLlave' | 'cerrarConLlave' | 'destrabar' | 'forzarCerradura' | 'forzarConPalanca' | 'romper'
 	| 'accionar' | 'desarmar' | 'meditar' | 'lanzarSobre' | 'abrirContenedor' | 'hablar' | 'sigilo' | 'montar' | 'desmontar' | 'engancharCarro'
 	| 'soltarCarro' | 'llenar' | 'sembrar' | 'trabar' | 'rearmar' | 'cambiarDeLugar' | 'intercambiar' | 'ordenEsperar' | 'ordenSeguir' | 'ordenAtacar'
-	| 'despedir' | 'liberar' | 'alimentar' | 'pescar' | 'embarcar' | 'desembarcar' | 'mirar';
+	| 'despedir' | 'liberar' | 'alimentar' | 'pescar' | 'embarcar' | 'desembarcar'
+	| 'llevar' | 'dejarAqui' | 'sacar' | 'faenar' | 'mirar';
 
 /**
  * Una acción de un tile. Las que pueden ser varias en el mismo tile dicen cuál (spec `specs/archivo/55-agricultura-y-conservacion.md`):
@@ -92,7 +97,7 @@ function cualDe(id: IdAccion): string | undefined {
  */
 export const ACCIONES_SIN_TURNO: readonly IdAccionBase[] = [
 	'caminar', 'descansar', 'beber', 'recolectar', 'forzarCerradura', 'forzarConPalanca', 'romper', 'desarmar', 'meditar', 'sigilo',
-	'ordenEsperar', 'ordenSeguir', 'ordenAtacar', 'liberar',
+	'ordenEsperar', 'ordenSeguir', 'ordenAtacar', 'liberar', 'llevar', 'dejarAqui', 'sacar', 'faenar',
 ];
 
 /**
@@ -105,6 +110,7 @@ export type AccionPosible = { id: IdAccion; texto: string; motivo?: string; avis
 const LEJOS = 'It\'s too far away.';
 const ENCIMA = 'You have to stand on it.';
 const NO_ES_UN_SEGUIDOR = 'You have no companion there.';
+const NO_ES_GANADO = 'You have no tame animal there.';
 
 /** El motivo de `buscarAccion` para una acción que el tile no tiene. */
 const NO_HAY: Record<IdAccionBase, AccionPosible> = {
@@ -151,6 +157,10 @@ const NO_HAY: Record<IdAccionBase, AccionPosible> = {
 	despedir: { id: 'despedir', texto: 'Dismiss', motivo: NO_ES_UN_SEGUIDOR },
 	liberar: { id: 'liberar', texto: 'Free the captive', motivo: 'There\'s nobody to free there.' },
 	alimentar: { id: 'alimentar', texto: 'Feed it', motivo: 'There\'s nothing to feed there.' },
+	llevar: { id: 'llevar', texto: 'Lead', motivo: NO_ES_GANADO },
+	dejarAqui: { id: 'dejarAqui', texto: 'Leave here', motivo: NO_ES_GANADO },
+	sacar: { id: 'sacar', texto: 'Milk or shear', motivo: NO_ES_GANADO },
+	faenar: { id: 'faenar', texto: 'Slaughter', motivo: NO_ES_GANADO },
 	pescar: { id: 'pescar', texto: 'Fish here', motivo: 'There\'s no water there.' },
 	embarcar: { id: 'embarcar', texto: 'Board the raft', motivo: 'There\'s nothing to board there.' },
 	desembarcar: { id: 'desembarcar', texto: 'Step off', motivo: 'You aren\'t on a raft.' },
@@ -194,7 +204,7 @@ export function accionesPosibles(actor: Entidad, tile: Tile): AccionPosible[] {
 const NUNCA_POR_DEFECTO: readonly IdAccionBase[] = [
 	'mirar', 'arrojar', 'incendiar', 'recolectar', 'cerrarConLlave', 'forzarCerradura', 'forzarConPalanca', 'romper', 'desarmar', 'meditar',
 	'lanzarSobre', 'sigilo', 'engancharCarro', 'soltarCarro', 'llenar', 'sembrar', 'trabar', 'rearmar',
-	'intercambiar', 'ordenEsperar', 'ordenSeguir', 'ordenAtacar', 'despedir', 'pescar',
+	'intercambiar', 'ordenEsperar', 'ordenSeguir', 'ordenAtacar', 'despedir', 'pescar', 'llevar', 'dejarAqui', 'sacar', 'faenar',
 ];
 
 /** La primera acción disponible que no sea de `NUNCA_POR_DEFECTO` ni tenga un aviso, o `null`. */
@@ -281,6 +291,10 @@ export function ejecutarAccion(actor: Entidad, tile: Tile, id: IdAccion): boolea
 		case 'despedir': return Acciones.despedir(actor, tile.actor);
 		case 'liberar': return Actividades.empezar(actor, 'liberar', { origen: tile.posicion });
 		case 'alimentar': return Acciones.alimentar(actor, tile.actor);
+		case 'llevar': return ordenar(tile.actor, 'seguir');
+		case 'dejarAqui': return ordenar(tile.actor, 'esperar');
+		case 'sacar': return Actividades.empezar(actor, 'sacar', { origen: tile.posicion });
+		case 'faenar': return Actividades.empezar(actor, 'faenar', { origen: tile.posicion });
 		case 'pescar': return false;
 		case 'embarcar': return Acciones.embarcar(actor, tile);
 		case 'desembarcar': return Acciones.desembarcar(actor, tile.actor === actor ? lugarParaDesembarcar(actor) : tile);
@@ -349,7 +363,7 @@ function enOtroTile(actor: Entidad, tile: Tile, distancia: number): AccionPosibl
 		if (esMontura(otro) && esSuya(otro, actor)) {
 			acciones.push({ id: 'montar', texto: `Ride the ${ nombre }`, motivo: motivoParaMontar(actor, otro) });
 		}
-		acciones.push(...conElSeguidor(actor, tile, otro));
+		acciones.push(...conElAnimal(actor, tile, otro), ...conElSeguidor(actor, tile, otro));
 		// Hablar va antes que atacar: es el clic sobre un aldeano (ALDI-1 de `specs/archivo/32-aldeas-npc-y-comercio.md`).
 		if (hablaCon(actor, otro)) {
 			const motivo = motivoParaNoHablar(actor, otro);
@@ -366,7 +380,7 @@ function enOtroTile(actor: Entidad, tile: Tile, distancia: number): AccionPosibl
 		}
 		acciones.push(conAviso({ id: 'arrojar', texto: `Throw something at the ${ nombre }…`, motivo: motivoParaArrojarle(actor, otro) }));
 		// Mandar a los seguidores contra él (SEI-2 de `specs/archivo/66-seguidores.md`).
-		if (losQueOyen(actor).length > 0 && !motivoParaNoAtacar(actor, otro)) acciones.push(conAviso({ ...NO_HAY.ordenAtacar, motivo: undefined }));
+		if (losQueOyen(actor).length > 0 && jefeDe(otro) !== actor && !motivoParaNoAtacar(actor, otro)) acciones.push(conAviso({ ...NO_HAY.ordenAtacar, motivo: undefined }));
 	}
 	if (tile.terreno?.abrir) {
 		acciones.push({ ...NO_HAY.abrir, motivo: adyacente ? motivoParaNoAbrir(actor, tile) : LEJOS });
@@ -429,7 +443,7 @@ function conElSeguidor(actor: Entidad, tile: Tile, otro: Entidad): AccionPosible
 		const motivo = motivoParaNoLiberar(actor, otro) ?? Actividades.motivoParaEmpezar(actor, 'liberar', { origen: tile.posicion });
 		return [conMotivo({ id: 'liberar', texto: `Free the ${ nombre }` }, motivo)];
 	}
-	if (jefeDe(otro) !== actor) return [];
+	if (jefeDe(otro) !== actor || esManso(otro)) return [];
 	const alLado = distanciaEntre(actor.posicion, tile.posicion) === 1;
 	const quien = comoSeLlama(otro, { enMedio: true });
 	return [
@@ -439,6 +453,35 @@ function conElSeguidor(actor: Entidad, tile: Tile, otro: Entidad): AccionPosible
 		conMotivo(NO_HAY.ordenSeguir, motivoParaNoOrdenar(actor, otro)),
 		conMotivo({ id: 'despedir', texto: `Dismiss ${ quien }` }, motivoParaNoDespedir(actor, otro)),
 	];
+}
+
+/**
+ * Lo que se hace con un animal que se amansa (GNI-1 de `specs/archivo/68-domar-y-criar.md`): darle de comer al que todavía no
+ * confía y, con uno propio, cambiar de lugar (el clic), llevarlo o dejarlo, ordeñarlo o esquilarlo y faenarlo.
+ */
+function conElAnimal(actor: Entidad, tile: Tile, otro: Entidad): AccionPosible[] {
+	if (!otro.domable) return [];
+	const nombre = nombreDe(otro);
+	const acciones: AccionPosible[] = [];
+	if (confianzaDe(otro, actor) < CONFIANZA_MAXIMA) {
+		acciones.push({ id: 'alimentar', texto: `Feed the ${ nombre }`, motivo: motivoParaNoDarleDeComer(actor, otro) });
+	}
+	if (!esManso(otro) || jefeDe(otro) !== actor) return acciones;
+	if (distanciaEntre(actor.posicion, tile.posicion) === 1) {
+		acciones.push({
+			id: 'cambiarDeLugar', texto: `Swap places with the ${ nombre }`, motivo: puedeCambiarDeLugar(actor, tile) ? undefined : 'You can\'t swap places there.',
+		});
+	}
+	acciones.push(otro.seguidor.orden === 'seguir'
+		? { ...NO_HAY.dejarAqui, motivo: motivoParaNoDejarlo(actor, otro) }
+		: { ...NO_HAY.llevar, motivo: motivoParaNoLlevarlo(actor, otro) });
+	if (otro.produce?.accion) {
+		acciones.push({
+			id: 'sacar', texto: otro.produce.accion.verbo, motivo: motivoParaNoSacarle(actor, otro) ?? Actividades.motivoParaEmpezar(actor, 'sacar', { origen: tile.posicion }),
+		});
+	}
+	acciones.push({ ...NO_HAY.faenar, motivo: motivoParaNoManejarlo(actor, otro) ?? Actividades.motivoParaEmpezar(actor, 'faenar', { origen: tile.posicion }) });
+	return acciones;
 }
 
 /** Empezar o dejar de andar sigiloso (SIGI-1 de `specs/archivo/39-sigilo.md`): un modo, no consume el turno. */
@@ -664,6 +707,8 @@ function delAgua(actor: Entidad, tile: Tile): AccionPosible[] {
  * facción ofendida. Si no, `undefined`.
  */
 export function avisoDeAtacar(actor: Entidad, otro: Entidad): string | undefined {
+	// Uno propio, del ganado (DOM-8 de `specs/archivo/68-domar-y-criar.md`).
+	if (esManso(otro) && jefeDe(otro) === actor) return `The ${ nombreDe(otro) } is yours. It won't be after this, and the others will be scared of you.`;
 	const faccion = ofensaDeAtacar(actor, otro);
 	if (faccion === undefined) return undefined;
 	const nombre = Facciones.obtener(faccion)?.nombre ?? faccion;
