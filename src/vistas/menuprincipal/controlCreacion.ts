@@ -48,11 +48,6 @@ export const NOMBRE_ALEATORIO = 'nombreAleatorio';
 export const EXPLICACION_DE_LOS_ATRIBUTOS = 'Lowering an attribute gives points; raising it costs 1 per point, 2 above +2.';
 export const PUNTOS_QUE_SE_PIERDEN = 'Unspent points are lost.';
 
-/** La pestaña que sigue a esa (después de la última, la primera). */
-export function pestañaSiguiente(pestaña: Pestaña): Pestaña {
-	return PESTAÑAS[(PESTAÑAS.indexOf(pestaña) + 1) % PESTAÑAS.length];
-}
-
 function mayuscula(texto: string): string {
 	return texto.charAt(0).toUpperCase() + texto.slice(1);
 }

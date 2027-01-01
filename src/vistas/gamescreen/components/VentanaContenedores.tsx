@@ -1,9 +1,10 @@
 import React, { useState } from 'react';
 import { ItemParaPasar, VistaContenedores } from '../../../store/store';
 import SelectorDeCantidad from '../../componentes/SelectorDeCantidad';
+import { TECLA_PESTAÑA, pasoDePestaña } from '../../componentes/tabs';
 import Ventana from '../../componentes/Ventana';
 import {
-	cerrarContenedores, elegirLugar, lugarSiguiente, pasarAlInventario, pasarAlLugar, tomarTodo
+	cerrarContenedores, elegirLugar, lugarAlPaso, pasarAlInventario, pasarAlLugar, tomarTodo
 } from '../controllers/controlContenedores';
 import { Tecla, comandoDeTecla, mostrarTecla, teclaVisible } from '../controllers/teclas';
 
@@ -18,13 +19,12 @@ const ARRIBA: Tecla[] = ['ArrowUp', 'Numpad8'];
 const ABAJO: Tecla[] = ['ArrowDown', 'Numpad2'];
 const IZQUIERDA: Tecla[] = ['ArrowLeft', 'Numpad4'];
 const DERECHA: Tecla[] = ['ArrowRight', 'Numpad6'];
-const TECLA_LUGAR: Tecla = 'Tab';
 
 type Props = { vista: VistaContenedores };
 
 /**
  * La pantalla de dos columnas de los contenedores (CTI-2, CTI-3 de `specs/archivo/24-contenedores.md`): a la izquierda el
- * inventario y a la derecha el lugar elegido (el suelo o un contenedor), con una pestaña por lugar (un clic o Tab). Las
+ * inventario y a la derecha el lugar elegido (el suelo o un contenedor), con una pestaña por lugar (un clic, Tab o Shift+Tab). Las
  * flechas arriba y abajo mueven el resaltado en la columna activa, izquierda y derecha cambian de columna (también el
  * mouse). Enter o un clic pasan el item resaltado al otro lado; de una pila, preguntan cuántas con el selector. La
  * tecla de recoger o `Take all` pasan todo lo del lugar. Lo que no entra está deshabilitado con el motivo. Cada pasada
@@ -76,16 +76,17 @@ export default function VentanaContenedores({ vista }: Props): React.JSX.Element
 		elegirLugar(i);
 	}
 
-	function resolverTecla(tecla: Tecla): boolean {
+	function resolverTecla(tecla: Tecla, evento: KeyboardEvent): boolean {
+		const paso = pasoDePestaña(tecla, evento);
 		const comando = comandoDeTecla(tecla);
 		if (comando === 'transferir') {
 			cerrarContenedores();
 		} else if (comando === 'recoger') {
 			tomarTodo();
-		} else if (tecla === TECLA_LUGAR) {
+		} else if (paso) {
 			setEligiendo(null);
 			setResaltados((anteriores) => ({ ...anteriores, lugar: 0 }));
-			lugarSiguiente();
+			lugarAlPaso(paso);
 		} else if (ARRIBA.includes(tecla) || ABAJO.includes(tecla)) {
 			const largo = listas[columna].length;
 			if (largo) resaltar(columna, (indice(columna) + (ARRIBA.includes(tecla) ? -1 : 1) + largo) % largo);
@@ -149,7 +150,7 @@ export default function VentanaContenedores({ vista }: Props): React.JSX.Element
 						{ otro.pestaña }
 					</button>
 				)) }
-				<span className="crafteo-ayuda">({ mostrarTecla(TECLA_LUGAR) })</span>
+				<span className="crafteo-ayuda">({ mostrarTecla(TECLA_PESTAÑA) })</span>
 			</div>
 			<div className="contenedores-columnas">
 				{ columnaDeItems(

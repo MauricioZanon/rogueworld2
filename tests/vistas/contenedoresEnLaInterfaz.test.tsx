@@ -132,6 +132,19 @@ describe('abrir la pantalla (CTI-1, CTI-2)', () => {
 		expect(within(pantalla()).getByText('0 / 60 kg')).toBeInTheDocument();
 	});
 
+	test('con tres lugares, Shift+Tab (MEN-1) | pasa al anterior', () => {
+		tile(11, 10).agregarItem(crear('stone'));
+		tile(9, 10).agregarItem(crear('stone'));
+		renderizar();
+		teclear('v');
+		const lugares = within(pantalla()).getAllByRole('tab').map((pestaña) => pestaña.textContent);
+		expect(lugares.length).toBeGreaterThan(2);
+
+		fireEvent.keyDown(window, { key: 'Tab', code: 'Tab', shiftKey: true });
+
+		expect(within(pantalla()).getByRole('tab', { selected: true })).toHaveTextContent(lugares[lugares.length - 1]);
+	});
+
 	test('el comando | está en la barra y en la ayuda, con sus teclas', () => {
 		expect(COMANDOS_DEL_MENU).toContain('transferir');
 		const acciones = seccionesDeLaAyuda().find(({ titulo }) => titulo === 'Actions');

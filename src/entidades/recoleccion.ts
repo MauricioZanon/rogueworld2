@@ -98,6 +98,16 @@ export function recursosDe(tile: Tile): Recurso[] {
 	return [];
 }
 
+/**
+ * El recurso del tile que se mina (MEN-5 de `specs/mejoras-menores.md`), o `null`: un terreno que cierra el paso y se abre cavando (una
+ * pared, una veta, un derrumbe).
+ */
+export function recursoParaMinar(tile: Tile): Recurso | null {
+	return recursosDe(tile).find(({ parte, definicion, recoleccion }) => (
+		parte === 'terreno' && definicion.flags.has('INTRANSITABLE') && recoleccion.herramienta?.cualidad === 'CAVAR'
+	)) ?? null;
+}
+
 /** El primer recurso del tile: el del comando recolectar. */
 export function recursoDe(tile: Tile): Recurso | null {
 	return recursosDe(tile)[0] ?? null;

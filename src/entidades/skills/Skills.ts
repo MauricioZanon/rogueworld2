@@ -56,6 +56,15 @@ export const Skills = {
 	},
 
 	/**
+	 * Si el actor la descubrió (MEN-4 de `specs/mejoras-menores.md`): tiene algún nivel o, al menos, el 1 % del primero, lo que se ve como avance. La
+	 * pantalla del personaje solo muestra estas. No es estado aparte: sale de la experiencia.
+	 */
+	descubierta(entidad: Entidad, id: string): boolean {
+		const { nivel, fraccion } = Skills.progreso(entidad, id);
+		return nivel > 0 || Math.floor(fraccion * 100) > 0;
+	},
+
+	/**
 	 * El actor practica la skill (SKM-3): suma `puntos × aprendizaje / 100` a su experiencia, sin pasar de la del nivel
 	 * `hasta` (por defecto, el máximo; un manual enseña hasta el suyo: LIBR-1 de `specs/archivo/60-materiales-y-equipo.md`). Si subió de nivel, emite `skillSubio` una vez, con el nivel nuevo, y lo devuelve; si no, `null`. No usa el
 	 * `RNG`. Lanza `Skill desconocida` si la skill no existe.
@@ -63,10 +72,12 @@ export const Skills = {
 	practicar(actor: Entidad, id: string, puntos = PRACTICA_POR_USO, hasta = NIVEL_MAXIMO_DE_SKILL): number | null {
 		const skill = RegistroDeSkills.obtener(id);
 		const antes = Skills.nivel(actor, id);
+		const conocida = Skills.descubierta(actor, id);
 		if (antes >= Math.min(hasta, NIVEL_MAXIMO_DE_SKILL)) return null;
 		const ganancia = puntos * Stats.valor(actor, 'aprendizaje') / 100;
 		const tope = experienciaParaNivel(Math.min(hasta, NIVEL_MAXIMO_DE_SKILL));
 		actor.skills = { ...(actor.skills ?? {}), [id]: Math.min(tope, redondear(Skills.experiencia(actor, id) + ganancia)) };
+		if (!conocida && Skills.descubierta(actor, id)) Eventos.emitir('skillDescubierta', { actor, skill });
 		const despues = Skills.nivel(actor, id);
 		if (despues === antes) return null;
 		Eventos.emitir('skillSubio', { actor, skill, nivel: despues });
@@ -84,7 +95,9 @@ export const Skills = {
 		const antes = Skills.nivel(actor, id);
 		const objetivo = Math.min(nivel, NIVEL_MAXIMO_DE_SKILL);
 		if (antes >= objetivo) return null;
+		const conocida = Skills.descubierta(actor, id);
 		actor.skills = { ...(actor.skills ?? {}), [id]: experienciaParaNivel(objetivo) };
+		if (!conocida) Eventos.emitir('skillDescubierta', { actor, skill });
 		Eventos.emitir('skillSubio', { actor, skill, nivel: objetivo });
 		avisarLoQueEnsenaLaPractica(actor, id, antes, objetivo);
 		return objetivo;

@@ -222,6 +222,10 @@ describe('la ventana (ENCV-2, ENCV-3)', () => {
 		expect(pestaña(/^Items/)).toHaveAttribute('aria-selected', 'true');
 		expect(opciones()).toEqual([expect.stringContaining('bread'), expect.stringContaining('short sword'), expect.stringContaining('torch')]);
 
+		// Shift+Tab vuelve (MEN-1 de `specs/mejoras-menores.md`).
+		fireEvent.keyDown(window, { key: 'Tab', code: 'Tab', shiftKey: true });
+		expect(pestaña(/^Creatures/)).toHaveAttribute('aria-selected', 'true');
+
 		fireEvent.click(pestaña(/^Effects/));
 		expect(ventana()).toHaveTextContent('You haven\'t seen any yet.');
 	});

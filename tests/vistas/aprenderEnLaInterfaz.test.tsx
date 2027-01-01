@@ -240,6 +240,7 @@ describe('la pantalla del personaje (API-5)', () => {
 
 	test('una skill de crafteo | dice qué recetas enseña con la práctica, marcando las conocidas', () => {
 		aprenderRecetas(jugador, ['arrows']);
+		jugador.skills = { woodworking: 10, herbalism: 10 };
 
 		const carpinteria = vistaDelPersonaje(jugador).find((linea) => linea.id === 'skill:woodworking');
 

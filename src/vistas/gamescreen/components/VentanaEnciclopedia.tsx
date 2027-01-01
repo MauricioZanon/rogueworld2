@@ -3,12 +3,11 @@ import { PESTAÑAS_DE_LA_ENCICLOPEDIA, PestañaDeLaEnciclopedia } from '../../..
 import { entradasDeLocaciones } from '../../../entidades/mapaDelMundo/conocimiento';
 import { useStore } from '../../../store/store';
 import ListaFiltrable, { OpcionFiltrable } from '../../componentes/ListaFiltrable';
+import { TECLA_PESTAÑA, pasoDePestaña, pestañaAlPaso } from '../../componentes/tabs';
 import Ventana from '../../componentes/Ventana';
-import { NOMBRES_DE_LAS_CATEGORIAS, categoriaSiguiente, entradasConocidas } from '../controllers/controlEnciclopedia';
+import { NOMBRES_DE_LAS_CATEGORIAS, entradasConocidas } from '../controllers/controlEnciclopedia';
 import { Tecla, mostrarTecla } from '../controllers/teclas';
 import { entradaDeLaEnciclopedia } from '../utils/entradaDeLaEnciclopedia';
-
-const TECLA_CATEGORIA: Tecla = 'Tab';
 
 export const SIN_ENTRADAS = 'You haven\'t seen any yet.';
 /** Las locaciones también se conocen de oídas. */
@@ -20,7 +19,7 @@ function cerrar(): void {
 
 /**
  * La enciclopedia (ENCV-2 de `specs/archivo/25-ayuda-en-el-juego.md`): una pestaña por categoría con cuántas entradas conoce el
- * personaje (un clic o Tab), una lista filtrable de las entradas ordenadas por nombre y, al lado, la resaltada con su
+ * personaje (un clic, Tab o Shift+Tab), una lista filtrable de las entradas ordenadas por nombre y, al lado, la resaltada con su
  * símbolo en su color. Abierta con un objetivo, empieza en su pestaña con esa entrada resaltada. Lee al jugador al
  * dibujarse; con la ventana abierta, el juego está en pausa. No cambia nada.
  */
@@ -46,12 +45,11 @@ export default function VentanaEnciclopedia(): React.JSX.Element {
 	});
 	const inicial = objetivo?.categoria === categoria ? Math.max(0, ids.indexOf(objetivo.id)) : 0;
 
-	function resolverTecla(tecla: Tecla): boolean {
-		if (tecla === TECLA_CATEGORIA) {
-			setCategoria(categoriaSiguiente(categoria, PESTAÑAS_DE_LA_ENCICLOPEDIA));
-			return true;
-		}
-		return false;
+	function resolverTecla(tecla: Tecla, evento: KeyboardEvent): boolean {
+		const paso = pasoDePestaña(tecla, evento);
+		if (!paso) return false;
+		setCategoria(pestañaAlPaso(PESTAÑAS_DE_LA_ENCICLOPEDIA, categoria, paso));
+		return true;
 	}
 
 	return (
@@ -68,7 +66,7 @@ export default function VentanaEnciclopedia(): React.JSX.Element {
 						{ NOMBRES_DE_LAS_CATEGORIAS[otra] } ({ entradasConocidas(jugador, otra, locaciones).length })
 					</button>
 				)) }
-				<span className="crafteo-ayuda">({ mostrarTecla(TECLA_CATEGORIA) })</span>
+				<span className="crafteo-ayuda">({ mostrarTecla(TECLA_PESTAÑA) })</span>
 			</div>
 			{ opciones.length
 				? <ListaFiltrable key={ categoria } etiqueta={ NOMBRES_DE_LAS_CATEGORIAS[categoria] } opciones={ opciones } alElegir={ () => undefined } detalleAlLado inicial={ inicial } />

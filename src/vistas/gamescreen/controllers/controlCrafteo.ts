@@ -1,14 +1,13 @@
 import { CATEGORIAS_DE_RECETAS, CategoriaDeReceta, DatosReceta } from '../../../datos/esquemas/recetas';
 import {
-	ComponenteDelPlan, Requisitos, cantidadDe, duracionDeCrafteo, motivoParaNoCraftear, nivelDeCualidadCerca, nombreDeLaReceta, planDeReceta,
-	seConstruye, sirveDe, textoDeCerca, textoDeEncender, textoDeLaHerramienta, textoDelComponente, tieneCerca, tieneElNivel
+	ComponenteDelPlan, FALTA, Requisitos, cantidadDe, conElAlcanceFijo, duracionDeCrafteo, motivoParaNoCraftear, nivelDeCualidadCerca, nombreDeLaReceta, planDeReceta,
+	seConstruye, sirveDe, textoDeCerca, textoDeEncender, textoDeLaHerramienta, textoDelComponente, tieneCerca, tieneConQueEncenderCerca, tieneElNivel
 } from '../../../entidades/crafteo/crafteo';
 import { recetasConocidas } from '../../../entidades/crafteo/conocimiento';
 import { RegistroDeRecetas } from '../../../entidades/crafteo/RegistroDeRecetas';
 import Definiciones from '../../../entidades/Definiciones';
 import type Entidad from '../../../entidades/Entidad';
 import Item from '../../../entidades/Item';
-import { tieneConQueEncender } from '../../../entidades/luces';
 import { itemsParaReparar, requisitosDeReparacion } from '../../../entidades/reparacion';
 import { itemsEquipados } from '../../../entidades/equipo';
 import { RegistroDeSkills } from '../../../entidades/skills/RegistroDeSkills';
@@ -102,12 +101,6 @@ export function categoriasDeLaPantalla(actor: Entidad): (CategoriaDeReceta | nul
 	return [null, ...CATEGORIAS_DE_RECETAS.filter((categoria) => conRecetas.has(categoria))];
 }
 
-/** La pestaña siguiente (Tab), dando la vuelta. */
-export function categoriaSiguiente(actor: Entidad, actual: PestañaDeCrafteo): PestañaDeCrafteo {
-	const categorias = pestañasDeLaPantalla(actor);
-	return categorias[(categorias.indexOf(actual) + 1) % categorias.length];
-}
-
 /** `All`, `Tools`..., `Repair`. */
 export function nombreDeLaCategoria(categoria: PestañaDeCrafteo): string {
 	if (categoria === PESTAÑA_REPARAR) return 'Repair';
@@ -126,7 +119,7 @@ function conMayuscula(texto: string): string {
  */
 export function recetasParaLaPantalla(actor: Entidad, { categoria, busqueda }: FiltroDeRecetas): RecetaMostrada[] {
 	const buscada = busqueda.trim().toLowerCase();
-	const mostradas = recetasConocidas(actor)
+	const mostradas = conElAlcanceFijo(actor, () => recetasConocidas(actor)
 		.filter((receta) => categoria === null || receta.categoria === categoria)
 		.filter((receta) => nombreDeLaReceta(receta).toLowerCase().includes(buscada))
 		.map((receta): RecetaMostrada => {
@@ -136,18 +129,27 @@ export function recetasParaLaPantalla(actor: Entidad, { categoria, busqueda }: F
 				texto: conMayuscula(nombreDeLaReceta(receta)),
 				grupo: motivo ? GRUPO_FALTA : GRUPO_SE_PUEDE,
 				...(motivo ? { motivo } : {}),
-				detalle: detalleDeLaReceta(actor, receta),
+				detalle: detalleDeLaReceta(actor, receta, motivo),
 			};
-		});
+		}));
 	return [...mostradas.filter(({ motivo }) => !motivo), ...mostradas.filter(({ motivo }) => motivo)];
 }
 
 /**
- * Lo que se ve al resaltar una receta (CRI-2): qué es lo que da, lo que gasta, las herramientas, lo que pide cerca y la
- * skill, cada línea con `✓` o `✗` (no solo un color), y cuánto tarda.
+ * Lo que se ve al resaltar una receta (CRI-2): primero lo que pide (MEN-7 de `specs/mejoras-menores.md`) —lo que gasta, las herramientas, lo
+ * que va cerca y la skill, cada línea con `✓` o `✗` (no solo un color)— y cuánto tarda; después, qué es lo que da. `motivo`, por qué no
+ * se puede ahora.
  */
-export function detalleDeLaReceta(actor: Entidad, receta: DatosReceta): string[] {
-	return [...describirResultado(receta), ...detalleDeLosRequisitos(actor, receta), ...loQueDevuelve(receta)];
+export function detalleDeLaReceta(actor: Entidad, receta: DatosReceta, motivo = motivoParaNoCraftear(actor, receta)): string[] {
+	return [
+		...lineaDelMotivo(motivo), ...detalleDeLosRequisitos(actor, receta), ...loQueDevuelve(receta),
+		`${ conMayuscula(nombreDeLaReceta(receta)) }:`, ...describirResultado(receta),
+	];
+}
+
+/** El motivo, si no es lo que falta, que ya sale de los requisitos: que no hay dónde construir, un enemigo a la vista. */
+function lineaDelMotivo(motivo: string | undefined): string[] {
+	return motivo && !motivo.startsWith(FALTA) ? [`${ NO } ${ motivo }`] : [];
 }
 
 /**
@@ -157,7 +159,7 @@ export function detalleDeLaReceta(actor: Entidad, receta: DatosReceta): string[]
 export function reparacionesParaLaPantalla(actor: Entidad, busqueda = ''): RecetaMostrada[] {
 	const buscada = busqueda.trim().toLowerCase();
 	const puestos = new Set(itemsEquipados(actor));
-	const mostradas = itemsParaReparar(actor)
+	const mostradas = conElAlcanceFijo(actor, () => itemsParaReparar(actor)
 		.filter((item) => item.nombreComp.nombre.toLowerCase().includes(buscada))
 		.map((item): RecetaMostrada => {
 			const motivo = motivoParaRepararAhora(actor, item);
@@ -166,9 +168,9 @@ export function reparacionesParaLaPantalla(actor: Entidad, busqueda = ''): Recet
 				texto: `${ conMayuscula(item.nombreConCantidad()) }${ puestos.has(item) ? ', equipped' : '' }`,
 				grupo: motivo ? GRUPO_FALTA : GRUPO_SE_REPARA,
 				...(motivo ? { motivo } : {}),
-				detalle: [describirDurabilidad(item), ...detalleDeLosRequisitos(actor, requisitosDeReparacion(item))],
+				detalle: [...lineaDelMotivo(motivo), describirDurabilidad(item), ...detalleDeLosRequisitos(actor, requisitosDeReparacion(item))],
 			};
-		});
+		}));
 	return [...mostradas.filter(({ motivo }) => !motivo), ...mostradas.filter(({ motivo }) => motivo)];
 }
 
@@ -181,7 +183,7 @@ function detalleDeLosRequisitos(actor: Entidad, receta: Requisitos): string[] {
 		const tiene = nivelDeCualidadCerca(actor, cualidad) >= nivel;
 		requisitos.push(`${ tiene ? SI : NO } ${ textoDeLaHerramienta(cualidad, nivel) }`);
 	});
-	if (receta.encender) requisitos.push(`${ tieneConQueEncender(actor) ? SI : NO } ${ textoDeEncender() }`);
+	if (receta.encender) requisitos.push(`${ tieneConQueEncenderCerca(actor) ? SI : NO } ${ textoDeEncender() }`);
 	if (receta.cerca) requisitos.push(`${ tieneCerca(actor, receta) ? SI : NO } ${ conMayuscula(textoDeCerca(receta.cerca)) }`);
 	if (requisitos.length) lineas.push('Needs:', ...requisitos);
 	if (receta.skill) {

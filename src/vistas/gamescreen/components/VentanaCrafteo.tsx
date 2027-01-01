@@ -2,16 +2,16 @@ import React, { useState } from 'react';
 import { itemQueLleva } from '../../../entidades/reparacion';
 import { useStore } from '../../../store/store';
 import ListaDeOpciones, { Opcion } from '../../componentes/ListaDeOpciones';
+import { TECLA_PESTAÑA, pasoDePestaña, pestañaAlPaso } from '../../componentes/tabs';
 import Ventana from '../../componentes/Ventana';
 import { craftear } from '../controllers/accionesDelJugador';
 import {
-	PESTAÑA_REPARAR, PISTA_PARA_APRENDER, PestañaDeCrafteo, categoriaSiguiente, nombreDeLaCategoria, pestañasDeLaPantalla, recetasParaLaPantalla,
+	PESTAÑA_REPARAR, PISTA_PARA_APRENDER, PestañaDeCrafteo, nombreDeLaCategoria, pestañasDeLaPantalla, recetasParaLaPantalla,
 	reparacionesParaLaPantalla
 } from '../controllers/controlCrafteo';
 import { repararItem } from '../controllers/controlInventario';
 import { Tecla, mostrarTecla } from '../controllers/teclas';
 
-const TECLA_CATEGORIA: Tecla = 'Tab';
 const TECLA_BORRAR: Tecla = 'Backspace';
 
 function cerrar(): void {
@@ -24,9 +24,9 @@ function escribe(tecla: Tecla): boolean {
 }
 
 /**
- * La pantalla de crafteo (spec `specs/archivo/21-recetas-y-crafteo.md`, CRI-2, CRI-3): pestañas de categorías (un clic o Tab), una búsqueda
+ * La pantalla de crafteo (spec `specs/archivo/21-recetas-y-crafteo.md`, CRI-2, CRI-3): pestañas de categorías (un clic, Tab o Shift+Tab), una búsqueda
  * que se escribe con el teclado (Backspace borra) y la lista de recetas, primero las que se pueden hacer; al resaltar
- * una, su detalle al lado. Solo las recetas que conoce, y debajo cómo se aprenden otras (API-1 de `specs/archivo/22-aprender-recetas.md`).
+ * una, lo que pide y qué es, al lado (también lo que falta, que no va en la lista: MEN-7 de `specs/mejoras-menores.md`). Solo las recetas que conoce, y debajo cómo se aprenden otras (API-1 de `specs/archivo/22-aprender-recetas.md`).
  * Elegir una (un clic o Enter) cierra la pantalla y empieza a hacerla (o, si se construye, entra en el modo construir:
  * `controllers/construir.ts`). Con algo gastado, la pestaña `Repair` lista lo que se puede reparar (DUI-2 de
  * `specs/archivo/54-desgaste-y-reparacion.md`), y elegirlo empieza a repararlo. Las opciones no tienen
@@ -57,9 +57,10 @@ export default function VentanaCrafteo(): React.JSX.Element {
 		}
 	}
 
-	function resolverTecla(tecla: Tecla): boolean {
-		if (tecla === TECLA_CATEGORIA) {
-			setCategoria(categoriaSiguiente(jugador, categoria));
+	function resolverTecla(tecla: Tecla, evento: KeyboardEvent): boolean {
+		const paso = pasoDePestaña(tecla, evento);
+		if (paso) {
+			setCategoria(pestañaAlPaso(pestañasDeLaPantalla(jugador), categoria, paso));
 			return true;
 		}
 		if (tecla === TECLA_BORRAR) {
@@ -87,14 +88,14 @@ export default function VentanaCrafteo(): React.JSX.Element {
 						{ nombreDeLaCategoria(otra) }
 					</button>
 				)) }
-				<span className="crafteo-ayuda">({ mostrarTecla(TECLA_CATEGORIA) })</span>
+				<span className="crafteo-ayuda">({ mostrarTecla(TECLA_PESTAÑA) })</span>
 			</div>
 			<div className="crafteo-busqueda" aria-live="polite">
 				Search: <span className="crafteo-texto-buscado">{ busqueda }</span>
 				<span className="crafteo-ayuda">{ busqueda ? ` (${ mostrarTecla(TECLA_BORRAR) } deletes)` : ' type to filter' }</span>
 			</div>
 			{ opciones.length
-				? <ListaDeOpciones key={ `${ categoria }-${ busqueda }` } etiqueta={ reparando ? 'Repairs' : 'Recipes' } opciones={ opciones } alElegir={ elegir } detalleAlLado />
+				? <ListaDeOpciones key={ `${ categoria }-${ busqueda }` } etiqueta={ reparando ? 'Repairs' : 'Recipes' } opciones={ opciones } alElegir={ elegir } detalleAlLado motivosEnElDetalle />
 				: <div className="crafteo-vacia">{ reparando ? 'Nothing to repair matches.' : 'No recipes match.' }</div> }
 			<div className="crafteo-pista">{ PISTA_PARA_APRENDER }</div>
 		</Ventana>

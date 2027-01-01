@@ -47,8 +47,8 @@ function detenerMenu(evento: React.MouseEvent): void {
 type Props = {
 	titulo: string;
 	alCerrar: () => void;
-	/** Las teclas que no usó ninguna lista del contenido. Devuelve si la usó. */
-	alPresionarTecla?: (tecla: Tecla) => boolean;
+	/** Las teclas que no usó ninguna lista del contenido, con su evento (para saber si es con shift). Devuelve si la usó. */
+	alPresionarTecla?: (tecla: Tecla, evento: KeyboardEvent) => boolean;
 	/** Para abrirla junto al cursor (el menú contextual) en vez de centrada, sin oscurecer el mapa. */
 	junto?: { punto: PuntoEnElMapa; separacion: number };
 	/** Una clase más para la ventana, para darle un tamaño propio (`ventana-personaje`, `ventana-inventario`). */
@@ -84,7 +84,7 @@ export default function Ventana({ titulo, alCerrar, alPresionarTecla, junto, cla
 			alCerrar();
 			return true;
 		}
-		return alPresionarTecla?.(tecla) ?? false;
+		return alPresionarTecla?.(tecla, evento) ?? false;
 	});
 
 	return (

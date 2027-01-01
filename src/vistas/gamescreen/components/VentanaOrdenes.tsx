@@ -2,15 +2,14 @@ import React, { useState } from 'react';
 import { seguidoresDe } from '../../../entidades/seguidores';
 import { useStore } from '../../../store/store';
 import ListaDeOpciones from '../../componentes/ListaDeOpciones';
+import { TECLA_PESTAÑA, indiceAlPaso, pasoDePestaña } from '../../componentes/tabs';
 import Ventana from '../../componentes/Ventana';
 import { cerrarOrdenes, darOrden, opcionesDeOrdenes } from '../controllers/controlOrdenes';
 import { Tecla, mostrarTecla, teclasDe } from '../controllers/teclas';
 import { describirSeguidor, nombreDelSeguidor } from '../utils/describirSeguidor';
 
-const TECLA_SIGUIENTE: Tecla = 'Tab';
-
 /**
- * Las órdenes a los seguidores (SEI-1 de `specs/archivo/66-seguidores.md`): una pestaña por cada uno (un clic o Tab), cómo está y las cuatro órdenes, con `1` a
+ * Las órdenes a los seguidores (SEI-1 de `specs/archivo/66-seguidores.md`): una pestaña por cada uno (un clic, Tab o Shift+Tab), cómo está y las cuatro órdenes, con `1` a
  * `4`. Elegir una cierra la ventana. Su tecla también la cierra.
  */
 export default function VentanaOrdenes(): React.JSX.Element {
@@ -18,9 +17,10 @@ export default function VentanaOrdenes(): React.JSX.Element {
 	const seguidores = seguidoresDe(useStore.getState().player);
 	const elegido = describirSeguidor(seguidores[Math.min(indice, seguidores.length - 1)]);
 
-	function resolverTecla(tecla: Tecla): boolean {
+	function resolverTecla(tecla: Tecla, evento: KeyboardEvent): boolean {
+		const paso = pasoDePestaña(tecla, evento);
 		if (teclasDe('ordenes').includes(tecla)) cerrarOrdenes();
-		else if (tecla === TECLA_SIGUIENTE) setIndice((indice + 1) % seguidores.length);
+		else if (paso) setIndice(indiceAlPaso(indice, seguidores.length, paso));
 		else return false;
 		return true;
 	}
@@ -40,7 +40,7 @@ export default function VentanaOrdenes(): React.JSX.Element {
 							{ nombreDelSeguidor(actor) }
 						</button>
 					)) }
-					<span className="crafteo-ayuda">({ mostrarTecla(TECLA_SIGUIENTE) })</span>
+					<span className="crafteo-ayuda">({ mostrarTecla(TECLA_PESTAÑA) })</span>
 				</div>
 			) }
 			<div className={ `necesidad-nivel-${ elegido.nivel }` }>{ elegido.texto }</div>

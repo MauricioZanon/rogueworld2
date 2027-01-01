@@ -276,6 +276,8 @@ export type EventosDeJuego = {
 	rastro: { actor: Entidad };
 	/** Un actor terminó de leer un manual que le enseña la skill (LIBR-1 de `specs/archivo/60-materiales-y-equipo.md`): antes del `skillSubio`, si sube. */
 	estudiar: { actor: Entidad; libro: Item; skill: DatosSkill };
+	/** El actor descubrió una skill, practicándola o con una lección (`Skills.descubierta`): antes del `skillSubio`, si además sube. */
+	skillDescubierta: { actor: Entidad; skill: DatosSkill };
 	/** Una skill del actor subió de nivel al practicarla (ver `Skills.practicar`): `nivel` es el nuevo. */
 	skillSubio: { actor: Entidad; skill: DatosSkill; nivel: number };
 	/**

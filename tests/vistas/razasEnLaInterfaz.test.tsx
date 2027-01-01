@@ -191,6 +191,8 @@ describe('la raza en la pantalla del personaje (RAI-3)', () => {
 			</MemoryRouter>
 		);
 		teclear('C');
+		// La raza, los traits y la reputación tienen su pestaña (MEN-3 de `specs/mejoras-menores.md`).
+		fireEvent.click(screen.getByRole('tab', { name: 'Background' }));
 		return screen.getByRole('dialog', { name: 'Character' });
 	}
 

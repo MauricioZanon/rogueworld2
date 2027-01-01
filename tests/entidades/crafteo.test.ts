@@ -1,7 +1,7 @@
 import { Actividades } from '../../src/entidades/actividades/Actividades';
 import Actor from '../../src/entidades/Actor';
 import {
-	duracionDeCrafteo, faltantes, itemsCercanos, lugaresParaConstruir, motivoParaNoCraftear, nivelDeCualidadCerca, planDeReceta
+	completarCrafteo, duracionDeCrafteo, faltantes, itemsCercanos, lugaresParaConstruir, motivoParaNoCraftear, nivelDeCualidadCerca, planDeReceta, tieneCerca, tieneConQueEncenderCerca
 } from '../../src/entidades/crafteo/crafteo';
 import { RegistroDeRecetas } from '../../src/entidades/crafteo/RegistroDeRecetas';
 import Entidad from '../../src/entidades/Entidad';
@@ -114,14 +114,65 @@ beforeEach(() => {
 
 describe('lo que hay cerca (CRA-1)', () => {
 
-	test('los items del inventario y del suelo del tile y de los de al lado | sí; los de más lejos, no', () => {
+	test('los items del inventario y del suelo hasta 6 tiles (MEN-6) | sí, del más cercano al más lejano; los de más lejos, no', () => {
 		const enLaMochila = darle('branch');
 		const aqui = enElSuelo(10, 10, 'stone');
 		const alLado = enElSuelo(11, 11, 'plant_fiber', 3);
-		enElSuelo(12, 10, 'log');
+		const enElBorde = enElSuelo(16, 4, 'log');
+		enElSuelo(17, 10, 'log');
 
-		expect(itemsCercanos(jugador).map(({ item }) => item)).toEqual([enLaMochila, aqui, alLado]);
-		expect(itemsCercanos(jugador).map(({ tile: elTile }) => elTile)).toEqual([null, tile(10, 10), tile(11, 11)]);
+		expect(itemsCercanos(jugador).map(({ item }) => item)).toEqual([enLaMochila, aqui, alLado, enElBorde]);
+		expect(itemsCercanos(jugador).map(({ tile: elTile }) => elTile)).toEqual([null, tile(10, 10), tile(11, 11), tile(16, 4)]);
+	});
+
+	test('un cofre a 5 tiles (MEN-6) | lo de adentro cuenta y se gasta; con llave, no', () => {
+		tile(15, 10).feature = EntidadFactory.obtenerDefinicion('wooden_chest');
+		const ramas = enElSuelo(15, 10, 'branch', 3);
+		darle('stone');
+		darle('plant_fiber', 2);
+
+		expect(motivoParaNoCraftear(jugador, receta('stone_knife'))).toBeUndefined();
+		completarCrafteo(jugador, receta('stone_knife'));
+		expect(ramas.cantidad).toBe(2);
+
+		tile(15, 10).feature = EntidadFactory.obtenerDefinicion('locked_wooden_chest');
+		expect(itemsCercanos(jugador).some(({ item }) => item === ramas)).toBe(false);
+	});
+
+	test('del otro lado de una pared o de una puerta cerrada (MEN-6) | no cuentan; con la puerta abierta, sí', () => {
+		for (let y = 0; y <= 20; y++) poner(12, y, 'stone_wall');
+		const rama = enElSuelo(13, 10, 'branch');
+		const cuenta = (): boolean => itemsCercanos(jugador).some(({ item }) => item === rama);
+		expect(cuenta()).toBe(false);
+
+		poner(12, 10, 'closed_door');
+		expect(cuenta()).toBe(false);
+
+		poner(12, 10, 'open_door');
+		expect(cuenta()).toBe(true);
+	});
+
+	test('una herramienta y un yesquero a 4 tiles (MEN-6) | sirven', () => {
+		enElSuelo(14, 10, 'stone_knife');
+		enElSuelo(14, 11, 'tinderbox');
+
+		expect(nivelDeCualidadCerca(jugador, 'CORTAR')).toBe(1);
+		expect(tieneConQueEncenderCerca(jugador)).toBe(true);
+	});
+
+	test('una fogata (MEN-6) | sirve hasta 6 tiles, también para encender; a 7 o detrás de una pared, no', () => {
+		const conFogata = { ...receta('stone_knife'), cerca: ['campfire'] };
+		const fogata = EntidadFactory.obtenerDefinicion('campfire');
+		tile(10, 17).feature = fogata;
+		expect(tieneCerca(jugador, conFogata)).toBe(false);
+		expect(tieneConQueEncenderCerca(jugador)).toBe(false);
+
+		tile(10, 16).feature = fogata;
+		expect(tieneCerca(jugador, conFogata)).toBe(true);
+		expect(tieneConQueEncenderCerca(jugador)).toBe(true);
+
+		for (let x = 0; x <= 20; x++) poner(x, 13, 'stone_wall');
+		expect(tieneCerca(jugador, conFogata)).toBe(false);
 	});
 
 	test('lo podrido | no cuenta', () => {
@@ -159,10 +210,10 @@ describe('qué falta (CRA-2, CRA-3)', () => {
 		expect(motivoParaNoCraftear(jugador, receta('stone_knife'))).toBe('Missing: 2 plant fibers.');
 	});
 
-	test('las ramas en el suelo de al lado | sirven; las de dos tiles más allá, no', () => {
+	test('las ramas en el suelo cerca | sirven; las de más de 6 tiles, no', () => {
 		darle('stone');
 		darle('plant_fiber', 2);
-		enElSuelo(12, 10, 'branch');
+		enElSuelo(17, 10, 'branch');
 
 		expect(motivoParaNoCraftear(jugador, receta('stone_knife'))).toBe('Missing: a branch.');
 		enElSuelo(11, 10, 'branch');
@@ -231,7 +282,7 @@ describe('qué falta (CRA-2, CRA-3)', () => {
 	test('la carne asada | solo junto al fuego, y la podrida no sirve', () => {
 		darle('chunk_of_raw_meat');
 
-		expect(motivoParaNoCraftear(jugador, receta('piece_of_roasted_meat'))).toBe('Missing: to be next to a campfire, a brazier, a fireplace, a fire or a furnace.');
+		expect(motivoParaNoCraftear(jugador, receta('piece_of_roasted_meat'))).toBe('Missing: to be near a campfire, a brazier, a fireplace, a fire or a furnace.');
 		poner(11, 11, 'dirt_floor', 'campfire');
 		expect(motivoParaNoCraftear(jugador, receta('piece_of_roasted_meat'))).toBeUndefined();
 		Tiempo.avanzar(2 * 86400 * SEGUNDO);
@@ -407,7 +458,7 @@ describe('la actividad (CRA-4, CRA-6, CRA-7)', () => {
 		EventManager.avanzar({ pasosDeActividad: 20 });
 		const rama = jugador.inventarioComp.items.find((item) => item.id === 'branch');
 		jugador.inventarioComp.items.splice(jugador.inventarioComp.items.indexOf(rama), 1);
-		enElSuelo(14, 10, 'branch');
+		enElSuelo(17, 10, 'branch');
 		EventManager.avanzar({ pasosDeActividad: 20 });
 
 		expect(jugador.actividad.pausa).toBe('Missing: a branch.');

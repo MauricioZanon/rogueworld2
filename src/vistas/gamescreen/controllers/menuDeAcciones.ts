@@ -10,6 +10,7 @@ import { PosicionLocal } from '../../../mapa/Posicion';
 import { MotivosDelMenuDeAcciones, useStore } from '../../../store/store';
 import { EventManager } from '../../../utils/event-manager/eventManager';
 import { motivoParaNoDisparar } from '../../../entidades/distancia';
+import { recursoParaMinar } from '../../../entidades/recoleccion';
 import { luzParaAlternar } from '../../../entidades/luces';
 import { hechizosDisponibles } from '../../../entidades/magia/pergaminos';
 import { andaSigiloso, motivoParaNoAndarSigiloso } from '../../../entidades/sigilo';
@@ -116,22 +117,26 @@ export const ACCIONES_DEL_LUGAR: ReadonlySet<IdAccionBase> = new Set<IdAccionBas
 /** Las que, con el mismo texto, aparecen una sola vez (el agua de un río, los árboles de un bosque): la del tile más cercano. */
 const UNA_SOLA_VEZ: ReadonlySet<IdAccionBase> = new Set<IdAccionBase>(['beber', 'recolectar', 'llenar', 'sembrar', 'pescar', 'desembarcar']);
 
+/** Minar, en el menú: no es una acción sobre un tile, porque la dirección se pide después de elegirla (MEN-5 de `specs/mejoras-menores.md`). */
+export const MINAR = 'minar';
+
 /** Los comandos del menú que hacen una acción del lugar: si la acción está en `Here`, el comando no se repite (MENL-2). */
-const COMANDOS_DEL_LUGAR: Partial<Record<IdComando, readonly IdAccion[]>> = {
+const COMANDOS_DEL_LUGAR: Partial<Record<IdComando, readonly (IdAccion | typeof MINAR)[]>> = {
 	recoger: ['recoger', 'abrirContenedor'],
 	cerrar: ['cerrar'],
 	subir: ['subir'],
 	bajar: ['bajar'],
 	beber: ['beber'],
-	recolectar: ['recolectar'],
+	recolectar: ['recolectar', MINAR],
 };
 
 /** Una acción del lugar: cuál, dónde y el texto para el menú, con la dirección si es en un tile de al lado (`Open the door (north)`). */
-export type AccionDelLugar = { accion: IdAccion; posicion: PosicionLocal; texto: string };
+export type AccionDelLugar = { accion: IdAccion | typeof MINAR; posicion: PosicionLocal; texto: string };
 
 /**
  * Lo que el jugador puede hacer ahora por estar donde está (MENL-1): las `ACCIONES_DEL_LUGAR` sin motivo (ni aviso) en su tile
- * y en los de al lado que ve, en ese orden. Con la partida terminada, nada.
+ * y en los de al lado que ve, en ese orden. Todo lo que se puede minar es una sola, `Mine`, sin dirección (MEN-5 de
+ * `specs/mejoras-menores.md`). Con la partida terminada, nada.
  */
 export function accionesDelLugar(jugador: Entidad): AccionDelLugar[] {
 	if (EventManager.partidaTerminada() || !jugador?.posicion) return [];
@@ -147,8 +152,13 @@ export function accionesDelLugar(jugador: Entidad): AccionDelLugar[] {
 	const vistas = new Set<string>();
 	for (const { tile, direccion } of lugares) {
 		if (!visibles?.has(tile)) continue;
+		const seMina = recursoParaMinar(tile) !== null;
 		for (const { id, texto, motivo, aviso } of accionesPosibles(jugador, tile)) {
 			if (motivo || aviso || !ACCIONES_DEL_LUGAR.has(accionBase(id))) continue;
+			if (accionBase(id) === 'recolectar' && seMina) {
+				if (!resultado.some(({ accion }) => accion === MINAR)) resultado.push({ accion: MINAR, posicion: { ...tile.posicion }, texto: 'Mine' });
+				continue;
+			}
 			if (UNA_SOLA_VEZ.has(accionBase(id))) {
 				if (vistas.has(`${ id }:${ texto }`)) continue;
 				vistas.add(`${ id }:${ texto }`);

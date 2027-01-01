@@ -33,6 +33,18 @@ import { diasSobrevividos, Tiempo } from '../../../utils/tiempo/Tiempo';
 export const GRUPOS_DEL_PERSONAJE = ['Race', 'Background', 'Traits', 'Reputation', 'Body', 'Attributes', 'Combat', 'Stealth', 'Other', 'Skills', 'Spells'] as const;
 export type GrupoDelPersonaje = typeof GRUPOS_DEL_PERSONAJE[number];
 
+/** Una pestaña de la pantalla del personaje (MEN-3 de `specs/mejoras-menores.md`): sus grupos y lo que dice sin ninguna línea. */
+export type PestañaDelPersonaje = { id: string; nombre: string; grupos: readonly GrupoDelPersonaje[]; vacia: string };
+
+/** Las pestañas, en orden. Cada grupo está en una sola (un test lo verifica). */
+export const PESTAÑAS_DEL_PERSONAJE: readonly PestañaDelPersonaje[] = [
+	{ id: 'stats', nombre: 'Stats', grupos: ['Attributes', 'Combat', 'Stealth', 'Other'], vacia: '' },
+	{ id: 'skills', nombre: 'Skills', grupos: ['Skills'], vacia: 'You haven\'t discovered any skills yet. You discover them by doing things.' },
+	{ id: 'cuerpo', nombre: 'Body', grupos: ['Body'], vacia: 'There\'s nothing to tell about your body.' },
+	{ id: 'origen', nombre: 'Background', grupos: ['Race', 'Background', 'Traits', 'Reputation'], vacia: 'There\'s nothing to tell about your past.' },
+	{ id: 'hechizos', nombre: 'Spells', grupos: ['Spells'], vacia: 'You don\'t know any spells yet.' },
+];
+
 const STATS_DE_COMBATE: readonly Stat[] = ['punteria', 'esquiva', 'armadura', 'critico', 'staminaMaxima', 'recuperacionDeStamina', 'estorbo'];
 const STATS_DE_SIGILO: readonly Stat[] = ['sigilo', 'percepcion'];
 const OTROS_STATS: readonly Stat[] = ['saludMaxima', 'pesoMaximo', 'velocidad', 'rangoVision', 'visionEnLaOscuridad', 'aprendizaje', 'ritmoDeRecoleccion', 'pesca', 'forzarCerraduras', 'ritmoDeCrafteo', 'alerta', 'abrigo', 'manaMaximo', 'regeneracionDeMana', 'lanzarHechizos', 'cupoDePersonas', 'cupoDeAnimales'];
@@ -104,7 +116,7 @@ export function lineasDeSupervivencia(transcurrido = Tiempo.obtenerTranscurrido(
 /**
  * Lo que muestra la pantalla del personaje (SKI-2): la raza, si tiene, con lo que cambia (RAI-3 de `specs/archivo/26-razas.md`), sus traits,
  * con los innatos marcados (TRI-3 de `specs/archivo/27-traits.md`), los stats
- * por grupo, con su valor y su explicación, y las skills de los datos con su nivel y su práctica. Solo lee al actor.
+ * por grupo, con su valor y su explicación, y las skills que descubrió (MEN-4 de `specs/mejoras-menores.md`) con su nivel y su práctica. Solo lee al actor.
  */
 export function vistaDelPersonaje(actor: Entidad): LineaDelPersonaje[] {
 	const raza = razaDe(actor);
@@ -129,7 +141,7 @@ export function vistaDelPersonaje(actor: Entidad): LineaDelPersonaje[] {
 		...STATS_DE_SIGILO.map((stat) => lineaDeStat(actor, stat, 'Stealth')),
 		lineaDeEncumbrance(actor),
 		...OTROS_STATS.map((stat) => lineaDeStat(actor, stat, 'Other')),
-		...RegistroDeSkills.todas().map((skill) => lineaDeSkill(actor, skill)),
+		...RegistroDeSkills.todas().filter(({ id }) => Skills.descubierta(actor, id)).map((skill) => lineaDeSkill(actor, skill)),
 		// Los hechizos que conoce (APHI-6 de `specs/archivo/35-aprender-hechizos.md`), con lo que se sabe de cada uno.
 		...hechizosConocidos(actor).map((hechizo): LineaDelPersonaje => ({
 			id: `hechizo:${ hechizo.id }`,

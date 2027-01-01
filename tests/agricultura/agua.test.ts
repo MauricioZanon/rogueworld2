@@ -280,7 +280,7 @@ describe('hervirla (HRV-4)', () => {
 	test('con la olla, junto a la fogata | un frasco de agua, en 5 minutos', () => {
 		const receta = RegistroDeRecetas.obtener('boil_water');
 		darle('flask_of_unboiled_water');
-		expect(motivoParaNoCraftear(jugador, receta)).toMatch(/^Missing: a tool to boil \(like a cooking pot\); to be next to a campfire/);
+		expect(motivoParaNoCraftear(jugador, receta)).toMatch(/^Missing: a tool to boil \(like a cooking pot\); to be near a campfire/);
 
 		darle('cooking_pot');
 		poner(3, 3, 'dirt_floor', 'campfire');

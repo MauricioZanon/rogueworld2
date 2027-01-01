@@ -1,9 +1,10 @@
-import { fireEvent, render } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import React from 'react';
 import { MemoryRouter, Route } from 'react-router-dom';
 import Actor from '../../src/entidades/Actor';
 import { Actividades } from '../../src/entidades/actividades/Actividades';
 import Entidad from '../../src/entidades/Entidad';
+import Definiciones from '../../src/entidades/Definiciones';
 import EntidadFactory from '../../src/entidades/EntidadFactory';
 import { agregarAlInventario } from '../../src/entidades/inventario';
 import Item from '../../src/entidades/Item';
@@ -18,7 +19,7 @@ import { calcularFOV } from '../../src/utils/FOV/FOV';
 import RNG from '../../src/utils/RNG/RNG';
 import { capturarTeclado, reiniciarTeclado } from '../../src/vistas/componentes/teclado';
 import CapaDeVentanas from '../../src/vistas/gamescreen/components/CapaDeVentanas';
-import { COMANDOS_DEL_MENU, motivosDelMenuDeAcciones } from '../../src/vistas/gamescreen/controllers/menuDeAcciones';
+import { COMANDOS_DEL_MENU, accionesDelLugar, motivosDelMenuDeAcciones } from '../../src/vistas/gamescreen/controllers/menuDeAcciones';
 import { opcionesDelMenu } from '../../src/vistas/gamescreen/controllers/menuContextual';
 import PlayerViewController from '../../src/vistas/gamescreen/controllers/PlayerViewController';
 import { teclasDe } from '../../src/vistas/gamescreen/controllers/teclas';
@@ -108,6 +109,78 @@ beforeEach(() => {
 
 afterEach(() => {
 	dejarDeEscuchar.forEach((dejar) => dejar());
+});
+
+describe('minar desde el menú de acciones (MEN-5 de `specs/mejoras-menores.md`)', () => {
+
+	/** El pico en la mochila y el menú abierto, con las paredes ya puestas. */
+	function abrirElMenu(): void {
+		jugador.inventarioComp.items.push(EntidadFactory.crearItem('pickaxe'));
+		calcularFOV(jugador);
+		renderizar();
+		useStore.getState().setVentana({ tipo: 'acciones' });
+	}
+
+	function elegirMinar(): void {
+		act(() => abrirElMenu());
+		fireEvent.click(screen.getByRole('option', { name: 'Mine' }));
+	}
+
+	test('rodeado de paredes | una sola opción, Mine, sin dirección; elegirla cierra el menú y pide la dirección', () => {
+		Mapa.obtenerTilesAdyacentes(jugador.posicion).forEach((otro) => {
+			otro.terreno = EntidadFactory.obtenerDefinicion('stone_wall');
+		});
+		act(() => abrirElMenu());
+
+		expect(screen.getAllByRole('option', { name: /Mine/ }).map((opcion) => opcion.textContent)).toEqual(['Mine']);
+		// Recolectar haría lo mismo: no se repite.
+		expect(screen.queryByRole('option', { name: /^Gather/ })).toBeNull();
+
+		fireEvent.click(screen.getByRole('option', { name: 'Mine' }));
+
+		expect(useStore.getState().ventana).toBeNull();
+		expect(useStore.getState().accionPendiente).toEqual({ accion: 'minar', pregunta: 'Mine in which direction?' });
+	});
+
+	test('la dirección de una pared, con el numpad | la mina, aunque haya otras', () => {
+		poner(5, 4, 'stone_wall');
+		const alSur = poner(4, 5, 'iron_vein');
+		elegirMinar();
+
+		fireEvent.keyDown(window, { key: '2', code: 'Numpad2' });
+
+		expect(useStore.getState().accionPendiente).toBeNull();
+		expect(jugador.actividad).toMatchObject({ id: 'recolectar', recurso: 'iron_vein', origen: { ...alSur.posicion } });
+	});
+
+	test('una dirección sin nada que minar | lo avisa y no empieza nada', () => {
+		poner(5, 4, 'stone_wall');
+		elegirMinar();
+
+		fireEvent.keyDown(window, { key: '4', code: 'Numpad4' });
+
+		expect(mensajes()[0]).toBe('You can\'t mine there.');
+		expect(jugador.actividad).toBeFalsy();
+	});
+
+	test('una veta que pide un pico mejor | dice cuál hace falta', () => {
+		poner(5, 4, 'stone_wall');
+		tile(3, 4).terreno = Definiciones.obtener('adamantine_vein');
+		elegirMinar();
+
+		fireEvent.keyDown(window, { key: '4', code: 'Numpad4' });
+
+		expect(mensajes()[0]).toBe('You need a better tool to dig, like a runic pickaxe.');
+		expect(jugador.actividad).toBeFalsy();
+	});
+
+	test('sin pico | Mine no está', () => {
+		poner(5, 4, 'stone_wall');
+		calcularFOV(jugador);
+
+		expect(accionesDelLugar(jugador).map(({ texto }) => texto)).not.toContain('Mine');
+	});
+
 });
 
 describe('el comando recolectar (RECI-1)', () => {
@@ -271,6 +344,7 @@ describe('las descripciones (RECI-5)', () => {
 	});
 
 	test('la pantalla del personaje | muestra el ritmo de recolección y la skill', () => {
+		jugador.skills = { gathering: 10 };
 		const lineas = vistaDelPersonaje(jugador);
 
 		expect(lineas.find((linea) => linea.id === 'ritmoDeRecoleccion')).toMatchObject({ grupo: 'Other', texto: 'Gathering speed 100' });

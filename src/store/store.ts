@@ -101,6 +101,8 @@ export type CursorDebug = {
  */
 export type ItemMostrado = {
 	indice: number; letra?: string; nombre: string; simbolo: string; color: string; cantidad: number; pesoUnitario: number;
+	/** El encabezado bajo el que va en la lista (MEN-2 de `specs/mejoras-menores.md`). */
+	categoria: string;
 	/** El id de su definición: su entrada de la enciclopedia (ENCV-5 de `specs/archivo/25-ayuda-en-el-juego.md`). */
 	idDefinicion: string;
 	descripcion: string[]; comparacion?: string[]; uso?: { verbo: VerboDeUso; motivo?: string };
@@ -354,7 +356,7 @@ export type ClimaMostrado = {
 export type MotivosDelMenuDeAcciones = Partial<Record<IdComando, string>>;
 
 /** Una dirección que se está pidiendo para una acción (qué puerta cerrar, qué desarmar), con lo que se le pide. */
-export type AccionPendiente = { accion: 'cerrar' | 'incendiar' | 'recolectar' | 'interactuar' | 'desarmar'; pregunta: string };
+export type AccionPendiente = { accion: 'cerrar' | 'incendiar' | 'recolectar' | 'minar' | 'interactuar' | 'desarmar'; pregunta: string };
 
 type State = {
 	player: Entidad,

@@ -20,6 +20,7 @@ import { PosicionLocal } from '../../../mapa/Posicion';
 import type Tile from '../../../mapa/Tile';
 import { ItemMostrado, VistaInventario, useStore } from '../../../store/store';
 import { EventManager } from '../../../utils/event-manager/eventManager';
+import { CATEGORIAS_DE_ITEMS, CategoriaDeItem, categoriaDeItem } from '../utils/categoriaDeItem';
 import { describirItem } from '../utils/describirItem';
 import { explicacionDeLaCarga, nombreDelEncumbrance } from '../utils/describirCarga';
 import { MensajeConsola } from '../utils/MensajeConsola';
@@ -338,7 +339,17 @@ function luzParaMostrar(jugador: Entidad, item: Item): ItemMostrado['luz'] {
 }
 
 /**
- * Lo que muestra la ventana: los items del modo, cada uno con la letra de su posición en el inventario (así no cambia
+ * Los items con su posición en el inventario y su categoría, en el orden en que se muestran (MEN-2 de `specs/mejoras-menores.md`): por categoría
+ * y, en cada una, en el del inventario.
+ */
+function porCategoria(items: readonly Item[]): { item: Item; indice: number; categoria: CategoriaDeItem }[] {
+	return items
+		.map((item, indice) => ({ item, indice, categoria: categoriaDeItem(item) }))
+		.sort((a, b) => CATEGORIAS_DE_ITEMS.indexOf(a.categoria) - CATEGORIAS_DE_ITEMS.indexOf(b.categoria) || a.indice - b.indice);
+}
+
+/**
+ * Lo que muestra la ventana: los items del modo, por categoría, cada uno con la letra de su lugar en la lista completa (así no cambia
  * entre modos), su descripción y, según lo que sea, la comparación con lo equipado y su uso.
  */
 function vistaDelInventario(jugador: Entidad, modo: Modo, objetivo?: PosicionLocal): VistaInventario {
@@ -348,8 +359,9 @@ function vistaDelInventario(jugador: Entidad, modo: Modo, objetivo?: PosicionLoc
 	return {
 		modo,
 		...(objetivo ? { objetivo: { posicion: { ...objetivo }, nombre: tileObjetivo.actorVisible?.nombreComp?.nombre } } : {}),
-		items: items.flatMap((item, i) => (seMuestraEn(modo, item) ? [{
-			indice: i,
+		items: porCategoria(items).flatMap(({ item, indice, categoria }, i) => (seMuestraEn(modo, item) ? [{
+			indice,
+			categoria,
 			letra: letras[i],
 			idDefinicion: item.idDefinicion,
 			nombre: item.nombreConCantidad(),

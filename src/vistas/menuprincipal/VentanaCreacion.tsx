@@ -3,15 +3,15 @@ import { personajeAleatorio } from '../../entidades/creacion/aleatorio';
 import { EleccionDePersonaje, conRaza, motivoContraElNombre, nombreAlAzar } from '../../entidades/creacion/creacion';
 import RNG from '../../utils/RNG/RNG';
 import ListaDeOpciones, { Opcion } from '../componentes/ListaDeOpciones';
+import { TECLA_PESTAÑA, pasoDePestaña, pestañaAlPaso } from '../componentes/tabs';
 import Ventana from '../componentes/Ventana';
 import { Tecla, mostrarTecla } from '../gamescreen/controllers/teclas';
 import {
 	EMPEZAR, NOMBRES_DE_PESTAÑAS, NOMBRE_ALEATORIO, PERSONAJE_ALEATORIO, PESTAÑAS, PUNTOS_QUE_SE_PIERDEN, Pestaña, alternarTrait,
-	opcionesDeRaza, opcionesDeTraits, opcionesDeTrasfondo, pestañaSiguiente, resumenDelPersonaje
+	opcionesDeRaza, opcionesDeTraits, opcionesDeTrasfondo, resumenDelPersonaje
 } from './controlCreacion';
 import RepartoDeAtributos from './RepartoDeAtributos';
 
-const TECLA_PESTAÑA: Tecla = 'Tab';
 const TECLA_BORRAR: Tecla = 'Backspace';
 const MAXIMO_AL_ESCRIBIR = 24;
 
@@ -26,7 +26,7 @@ type Props = {
 
 /**
  * La pantalla de creación (CRI-2 de `specs/archivo/28-creacion-de-personaje.md`): pestañas (`Race`, `Background`, `Attributes`, `Traits`,
- * `Name`; Tab pasa a la siguiente, un clic elige una) con el contenido de la pestaña y, al lado, siempre visible, el resumen del
+ * `Name`; Tab pasa a la siguiente y Shift+Tab a la anterior, un clic elige una) con el contenido de la pestaña y, al lado, siempre visible, el resumen del
  * personaje con los puntos y los avisos. Abajo, `Random character` y `Start the game` (deshabilitado con el motivo). En la
  * pestaña del nombre, lo que se escribe va al nombre (Backspace borra) y las opciones no tienen letras. Escape vuelve.
  */
@@ -40,9 +40,10 @@ export default function VentanaCreacion({ eleccion, alCambiar, alEmpezar, alVolv
 		alCambiar(personajeAleatorio(azar));
 	}
 
-	function resolverTecla(tecla: Tecla): boolean {
-		if (tecla === TECLA_PESTAÑA) {
-			setPestaña(pestañaSiguiente(pestaña));
+	function resolverTecla(tecla: Tecla, evento: KeyboardEvent): boolean {
+		const paso = pasoDePestaña(tecla, evento);
+		if (paso) {
+			setPestaña(pestañaAlPaso(PESTAÑAS, pestaña, paso));
 			return true;
 		}
 		if (pestaña !== 'nombre') return false;

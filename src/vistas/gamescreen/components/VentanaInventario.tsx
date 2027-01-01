@@ -40,7 +40,7 @@ const ACCIONES_DE_USO: Record<VerboDeUso, { texto: string; comando: IdComando }>
 };
 
 /**
- * El inventario (VENT-5): los items con sus letras y el peso; al resaltar uno se ve su descripción (USOI-4) en una
+ * El inventario (VENT-5): los items por categoría (MEN-2 de `specs/mejoras-menores.md`), con sus letras, y el peso; al resaltar uno se ve su descripción (USOI-4) en una
  * columna al lado de la lista, como en la pantalla del personaje: la ventana tiene un tamaño fijo. Viendo,
  * elegir un item muestra sus acciones (comer, beber o usar, si es usable (USOI-3); leer, si se lee (API-2 de
  * `specs/archivo/22-aprender-recetas.md`); lanzar, si es un pergamino (HEZI-5 de `specs/archivo/34-mana-y-hechizos.md`); equipar, si es equipable, con lo
@@ -63,6 +63,7 @@ export default function VentanaInventario({ vista }: Props): React.JSX.Element {
 	const opciones: Opcion[] = vista.items.map((item) => ({
 		id: String(item.indice),
 		letra: item.letra,
+		grupo: item.categoria,
 		texto: <><span style={ { color: item.color } }>{ item.simbolo }</span> { item.nombre }</>,
 		detalle: item.descripcion,
 		...(usando ? { motivo: item.uso?.motivo ?? item.lectura?.motivo ?? item.pergamino?.motivo } : {}),

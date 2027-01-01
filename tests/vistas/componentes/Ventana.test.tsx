@@ -135,7 +135,7 @@ describe('Ventana (VENT-2, VENT-4)', () => {
 
 		teclear('i');
 
-		expect(alPresionarTecla).toHaveBeenCalledWith('i');
+		expect(alPresionarTecla).toHaveBeenCalledWith('i', expect.objectContaining({ key: 'i' }));
 	});
 
 	test('un clic fuera | la cierra', () => {

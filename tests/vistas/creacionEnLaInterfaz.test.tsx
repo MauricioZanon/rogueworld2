@@ -175,6 +175,10 @@ describe('elegir un personaje y crearlo (CRI-1, CRI-2)', () => {
 		expect(screen.getByRole('tab', { name: 'Traits' })).toHaveAttribute('aria-selected', 'true');
 		fireEvent.click(within(screen.getByRole('listbox', { name: 'Traits' })).getByRole('option', { name: /Hawk eye/ }));
 		expect(resumen()).toHaveTextContent('Points left: 5');
+
+		// Shift+Tab vuelve (MEN-1 de `specs/mejoras-menores.md`).
+		fireEvent.keyDown(window, { key: 'Tab', code: 'Tab', shiftKey: true });
+		expect(screen.getByRole('tab', { name: 'Attributes' })).toHaveAttribute('aria-selected', 'true');
 	});
 
 	test('el nombre | se escribe; vacío, no se puede empezar', async () => {

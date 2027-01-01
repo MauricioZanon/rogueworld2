@@ -195,7 +195,7 @@ describe('los talleres (MTL-2)', () => {
 		darle('iron_ingot', 2);
 		darle('charcoal', 2);
 
-		expect(faltantes(jugador, RegistroDeRecetas.obtener('steel_ingot'))).toEqual(['to be next to a forge']);
+		expect(faltantes(jugador, RegistroDeRecetas.obtener('steel_ingot'))).toEqual(['to be near a forge']);
 	});
 
 	test('lo de las recetas de los escalones III y IV que se forja | gasta carbón', () => {

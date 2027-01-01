@@ -1,6 +1,6 @@
 import Acciones from '../../../entidades/acciones/Acciones';
 import {
-	ACCIONES_SIN_TURNO, IdAccion, accionBase, accionPorDefecto, accionesPosibles, buscarAccion, ejecutarAccion
+	ACCIONES_SIN_TURNO, IdAccion, accionBase, accionDeRecolectar, accionPorDefecto, accionesPosibles, buscarAccion, ejecutarAccion
 } from '../../../entidades/acciones/accionesPosibles';
 import { motivoParaNoEmbarcar } from '../../../entidades/botes';
 import { Actividades } from '../../../entidades/actividades/Actividades';
@@ -11,7 +11,7 @@ import { motivoParaNoIncendiar } from '../../../entidades/acciones/Incendiar';
 import { Fuego } from '../../../entidades/fuego/Fuego';
 import { luzParaAlternar } from '../../../entidades/luces';
 import { estuvoEnLoProfundo } from '../../../entidades/mapaDelMundo/conocimiento';
-import { recursoDe } from '../../../entidades/recoleccion';
+import { recursoDe, recursoParaMinar } from '../../../entidades/recoleccion';
 import { seConstruye } from '../../../entidades/crafteo/crafteo';
 import { contenedorDe } from '../../../entidades/contenedores';
 import { desarmableDe } from '../../../entidades/construccion/desarmar';
@@ -554,6 +554,23 @@ export function recolectarCerca(): void {
 	} else {
 		setAccionPendiente({ accion: 'recolectar', pregunta: `Gather in which direction? (${ teclaVisible('esperar') }: here)` });
 	}
+}
+
+const NO_SE_MINA = 'You can\'t mine there.';
+
+/** `Mine` en el menú de acciones (MEN-5 de `specs/mejoras-menores.md`): pide la dirección siempre, con `accionPendiente`. */
+export function pedirDondeMinar(): void {
+	if (!EventManager.esTurnoDelJugador()) return;
+	useStore.getState().setAccionPendiente({ accion: 'minar', pregunta: 'Mine in which direction?' });
+}
+
+/** Mina el tile de al lado en esa dirección (MEN-5) o, si no se puede, dice por qué en la consola. Es la actividad de recolectar. */
+export function minarHacia(direccion: Direccion): void {
+	const { player } = useStore.getState();
+	const tile = Mapa.obtenerTile(player.posicion, direccion);
+	const recurso = player.visionComp?.tilesVisibles?.has(tile) ? recursoParaMinar(tile) : null;
+	if (recurso) intentar(tile, accionDeRecolectar(recurso));
+	else avisar(NO_SE_MINA);
 }
 
 /**

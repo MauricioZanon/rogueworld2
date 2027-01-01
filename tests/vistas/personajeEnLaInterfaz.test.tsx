@@ -18,6 +18,7 @@ import CapaDeVentanas from '../../src/vistas/gamescreen/components/CapaDeVentana
 import PlayerViewController from '../../src/vistas/gamescreen/controllers/PlayerViewController';
 import { TECLAS_POR_DEFECTO, usarTeclas } from '../../src/vistas/gamescreen/controllers/teclas';
 import { describirItem } from '../../src/vistas/gamescreen/utils/describirItem';
+import { GRUPOS_DEL_PERSONAJE, PESTAÑAS_DEL_PERSONAJE } from '../../src/vistas/gamescreen/utils/describirPersonaje';
 import { escucharSkills } from '../../src/vistas/gamescreen/utils/mensajesDeSkills';
 import { sincronizarSidebar } from '../../src/vistas/gamescreen/utils/sincronizarSidebar';
 import { conTodoIluminado } from '../luzDePrueba';
@@ -54,6 +55,14 @@ function ventanaPersonaje(): HTMLElement {
 	return screen.getByRole('dialog', { name: 'Character' });
 }
 
+function elegirPestaña(nombre: string): void {
+	fireEvent.click(within(ventanaPersonaje()).getByRole('tab', { name: nombre }));
+}
+
+function pestañaElegida(): string {
+	return within(ventanaPersonaje()).getByRole('tab', { selected: true }).textContent;
+}
+
 function linea(nombre: RegExp): HTMLElement {
 	return within(ventanaPersonaje()).getByRole('option', { name: nombre });
 }
@@ -83,7 +92,7 @@ afterEach(() => dejarDeEscuchar());
 
 describe('la ventana del personaje (SKI-1, SKI-2)', () => {
 
-	test('C | abre la ventana con los stats y las habilidades, sin consumir el turno; Escape la cierra', () => {
+	test('C | abre la ventana con los stats, sin consumir el turno; Escape la cierra', () => {
 		renderizar();
 		const turno = jugador.aiComp.proximoTurno;
 
@@ -92,11 +101,10 @@ describe('la ventana del personaje (SKI-1, SKI-2)', () => {
 		expect(linea(/Strength 10/)).toBeInTheDocument();
 		expect(linea(/Accuracy 10/)).toBeInTheDocument();
 		expect(linea(/Learning 100/)).toBeInTheDocument();
-		expect(linea(/Short blades 0 · 0 %/)).toBeInTheDocument();
-		['Attributes', 'Combat', 'Other', 'Skills'].forEach((grupo) => {
+		['Attributes', 'Combat', 'Stealth', 'Other'].forEach((grupo) => {
 			expect(ventanaPersonaje()).toHaveTextContent(grupo);
 		});
-		expect(within(ventanaPersonaje()).getAllByRole('option')).toHaveLength(5 + 7 + 6 + 7 + 2 + 18 + 26);
+		expect(within(ventanaPersonaje()).getAllByRole('option')).toHaveLength(6 + 7 + 2 + 18);
 		expect(jugador.aiComp.proximoTurno).toBe(turno);
 
 		teclear('Escape');
@@ -109,6 +117,7 @@ describe('la ventana del personaje (SKI-1, SKI-2)', () => {
 		renderizar();
 		teclear('C');
 
+		elegirPestaña('Skills');
 		fireEvent.click(linea(/Short blades 1 · 50 %/));
 
 		expect(ventanaPersonaje()).toHaveTextContent('Practice: 112 of 192 for level 2.');
@@ -123,6 +132,7 @@ describe('la ventana del personaje (SKI-1, SKI-2)', () => {
 		renderizar();
 		teclear('C');
 
+		elegirPestaña('Skills');
 		fireEvent.click(linea(/Dodge 2/));
 
 		expect(ventanaPersonaje()).toHaveTextContent('At level 2: +2 to Dodge.');
@@ -134,6 +144,7 @@ describe('la ventana del personaje (SKI-1, SKI-2)', () => {
 		renderizar();
 		teclear('C');
 
+		elegirPestaña('Skills');
 		fireEvent.click(linea(/Dodge 10 · max/));
 
 		expect(ventanaPersonaje()).toHaveTextContent('Max level.');
@@ -172,6 +183,69 @@ describe('la ventana del personaje (SKI-1, SKI-2)', () => {
 		fireEvent.click(linea(/Strength 10/));
 
 		expect(useStore.getState().ventana).toEqual({ tipo: 'personaje' });
+	});
+
+});
+
+describe('las pestañas (MEN-1, MEN-3 de `specs/mejoras-menores.md`)', () => {
+
+	test('cada grupo está en una sola pestaña', () => {
+		expect(PESTAÑAS_DEL_PERSONAJE.flatMap(({ grupos }) => grupos).sort()).toEqual([...GRUPOS_DEL_PERSONAJE].sort());
+	});
+
+	test('Tab va a la siguiente y Shift+Tab a la anterior, dando la vuelta', () => {
+		renderizar();
+		teclear('C');
+		expect(pestañaElegida()).toBe('Stats');
+
+		fireEvent.keyDown(window, { key: 'Tab', code: 'Tab' });
+		expect(pestañaElegida()).toBe('Skills');
+
+		fireEvent.keyDown(window, { key: 'Tab', code: 'Tab', shiftKey: true });
+		fireEvent.keyDown(window, { key: 'Tab', code: 'Tab', shiftKey: true });
+		expect(pestañaElegida()).toBe('Spells');
+		expect(ventanaPersonaje()).toHaveTextContent('You don\'t know any spells yet.');
+	});
+
+});
+
+describe('las skills se descubren (MEN-4 de `specs/mejoras-menores.md`)', () => {
+
+	test('sin practicar nada, o con menos del 1 % | la pestaña no muestra ninguna y lo dice', () => {
+		jugador.skills = { dodge: 0.1 };
+		renderizar();
+		teclear('C');
+		elegirPestaña('Skills');
+
+		expect(within(ventanaPersonaje()).queryAllByRole('option')).toHaveLength(0);
+		expect(ventanaPersonaje()).toHaveTextContent('You haven\'t discovered any skills yet.');
+	});
+
+	test('con el primer 1 % | aparece esa sola, y la consola lo dice una vez', () => {
+		Skills.practicar(jugador, 'dodge', 0.1);
+		expect(mensajes()).toEqual([]);
+
+		Skills.practicar(jugador, 'dodge', 1);
+		Skills.practicar(jugador, 'dodge', 1);
+
+		expect(mensajes()).toEqual(['You discover a new skill: dodge.']);
+		renderizar();
+		teclear('C');
+		elegirPestaña('Skills');
+		expect(within(ventanaPersonaje()).getAllByRole('option')).toHaveLength(1);
+		expect(linea(/Dodge 0 · 6 %/)).toBeInTheDocument();
+	});
+
+	test('una lección de una que no conocía | la descubre y la sube', () => {
+		Skills.subirHasta(jugador, 'dodge', 1);
+
+		expect(mensajes()).toEqual(expect.arrayContaining(['You discover a new skill: dodge.', 'Your dodge skill rises to 1.']));
+	});
+
+	test('un goblin descubre una | no dice nada', () => {
+		Skills.practicar(EntidadFactory.crearEntidad('goblin'), 'dodge', 5);
+
+		expect(mensajes()).toEqual([]);
 	});
 
 });

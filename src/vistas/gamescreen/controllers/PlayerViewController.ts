@@ -5,7 +5,7 @@ import Tile from '../../../mapa/Tile';
 import { PuntoEnElMapa, useStore } from '../../../store/store';
 import { EventManager } from '../../../utils/event-manager/eventManager';
 import { Actividades } from '../../../entidades/actividades/Actividades';
-import { detenerActividad, hacerAccionPorDefecto, intentar, mirar } from './accionesDelJugador';
+import { detenerActividad, hacerAccionPorDefecto, intentar, minarHacia, mirar } from './accionesDelJugador';
 import { apuntarA, cancelarApuntado, comandosDelApuntado, confirmarApuntado, moverCursor, siguienteObjetivo } from './apuntar';
 import { COMANDOS } from './comandos';
 import { examinar } from './controlEnciclopedia';
@@ -92,6 +92,10 @@ export default class PlayerViewController {
 			return;
 		}
 		if (!direccion) return;
+		if (accion === 'minar') {
+			minarHacia(direccion);
+			return;
+		}
 		EventManager.accionDelJugador((jugador) => {
 			const tile = Mapa.obtenerTile(jugador.posicion, direccion);
 			return accionPendiente.accion === 'cerrar' ? Acciones.cerrar(jugador, tile) : Acciones.incendiar(jugador, tile);

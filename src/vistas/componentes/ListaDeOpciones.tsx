@@ -36,6 +36,8 @@ type Props = {
 	 * darle una altura (ver `.ventana-personaje`).
 	 */
 	detalleAlLado?: boolean;
+	/** El `detalle` ya dice por qué no se puede: el motivo no va al lado de cada opción deshabilitada (sigue en su `title` y al elegirla). */
+	motivosEnElDetalle?: boolean;
 };
 
 const ARRIBA: Tecla[] = ['ArrowUp', 'Numpad8'];
@@ -47,7 +49,7 @@ const ABAJO: Tecla[] = ['ArrowDown', 'Numpad2'];
  * el motivo se ve a su lado, en gris, y elegirla no la elige, solo lo repite debajo de la lista. El `detalle` de la
  * opción resaltada se ve debajo de la lista.
  */
-export default function ListaDeOpciones({ etiqueta, opciones, alElegir, inicial = 0, detalleAlLado = false }: Props): React.JSX.Element {
+export default function ListaDeOpciones({ etiqueta, opciones, alElegir, inicial = 0, detalleAlLado = false, motivosEnElDetalle = false }: Props): React.JSX.Element {
 
 	const [resaltada, setResaltada] = useState(inicial);
 	const [motivo, setMotivo] = useState<string | null>(null);
@@ -119,7 +121,7 @@ export default function ListaDeOpciones({ etiqueta, opciones, alElegir, inicial 
 							{ opcion.letra && <span className="opcion-letra">{ opcion.letra }) </span> }
 							<span className="opcion-texto">{ opcion.texto }</span>
 							{ opcion.teclas?.length > 0 && <span className="opcion-tecla"> ({ mostrarTecla(opcion.teclas[0]) })</span> }
-							{ opcion.motivo && <span className="opcion-motivo"> { opcion.motivo }</span> }
+							{ opcion.motivo && !motivosEnElDetalle && <span className="opcion-motivo"> { opcion.motivo }</span> }
 						</li>
 					</React.Fragment>
 				)) }

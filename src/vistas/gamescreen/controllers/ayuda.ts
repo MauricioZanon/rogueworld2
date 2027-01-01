@@ -38,6 +38,7 @@ export function seccionesDeLaAyuda(): SeccionDeAyuda[] {
 				texto: 'closes the window or leaves the mode you are in; if there is none, asks whether to save the game and go back to the menu.',
 			},
 			{ nombre: 'In a list', teclas: ['↑', '↓', 'Enter'], texto: 'or the option\'s letter, or a click.' },
+			{ nombre: 'In a window with tabs', teclas: [mostrarTecla('Tab')], texto: 'the next tab; with Shift, the previous one.' },
 			{ nombre: 'Crafting', teclas: [mostrarTecla('Tab')], texto: 'changes the category; type to search (Backspace deletes).' },
 			{ nombre: 'Encyclopedia', teclas: [mostrarTecla('Tab')], texto: 'changes the category; type to search. While looking, its key looks up what is under the cursor.' },
 		],

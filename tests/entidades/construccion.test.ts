@@ -228,14 +228,14 @@ describe('construir (CONS-1 a CONS-4)', () => {
 
 	test('el horno | habilita el lingote de hierro; el yunque, el martillo de hierro', () => {
 		darle('chunk_of_iron_ore', 2);
-		expect(motivoParaNoCraftear(jugador, receta('iron_ingot'))).toBe('Missing: to be next to a furnace.');
+		expect(motivoParaNoCraftear(jugador, receta('iron_ingot'))).toBe('Missing: to be near a furnace.');
 		poner(11, 10, 'dirt_floor', 'furnace');
 		expect(motivoParaNoCraftear(jugador, receta('iron_ingot'))).toBeUndefined();
 
 		darle('iron_ingot');
 		darle('branch');
 		darle('stone_hammer');
-		expect(motivoParaNoCraftear(jugador, receta('hammer'))).toContain('to be next to an anvil');
+		expect(motivoParaNoCraftear(jugador, receta('hammer'))).toContain('to be near an anvil');
 		poner(9, 10, 'dirt_floor', 'anvil');
 		jugador.skills = { smithing: experienciaParaNivel(1) };
 		expect(motivoParaNoCraftear(jugador, receta('hammer'))).toBeUndefined();

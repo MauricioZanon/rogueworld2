@@ -2,9 +2,10 @@ import React from 'react';
 import { useStore } from '../../../store/store';
 import ListaDeOpciones, { Opcion } from '../../componentes/ListaDeOpciones';
 import Ventana from '../../componentes/Ventana';
+import { pedirDondeMinar } from '../controllers/accionesDelJugador';
 import { COMANDOS } from '../controllers/comandos';
 import { elegirDelMenu } from '../controllers/menuContextual';
-import { COMANDOS_DEL_MENU, accionesDelLugar, comandoCubiertoPorElLugar, motivosDelMenuDeAcciones, nombreEnElMenu } from '../controllers/menuDeAcciones';
+import { COMANDOS_DEL_MENU, MINAR, accionesDelLugar, comandoCubiertoPorElLugar, motivosDelMenuDeAcciones, nombreEnElMenu } from '../controllers/menuDeAcciones';
 import PlayerViewController from '../controllers/PlayerViewController';
 import { IdComando, teclasDe } from '../controllers/teclas';
 
@@ -53,7 +54,8 @@ export default function VentanaAcciones(): React.JSX.Element {
 					cerrar();
 					if (id.startsWith(DEL_LUGAR)) {
 						const { accion, posicion } = lugar[Number(id.slice(DEL_LUGAR.length))];
-						elegirDelMenu(posicion, accion);
+						if (accion === MINAR) pedirDondeMinar();
+						else elegirDelMenu(posicion, accion);
 						return;
 					}
 					PlayerViewController.resolverBoton(id as IdComando);

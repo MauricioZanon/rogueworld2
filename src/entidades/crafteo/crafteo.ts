@@ -3,7 +3,7 @@ import { Direcciones } from '../../mapa/Direcciones';
 import { itemsAccesibles } from '../contenedores';
 import { estaTechado, juntoAUnMuro, tieneApoyo } from '../../mapa/habitaciones';
 import Mapa from '../../mapa/Mapa';
-import { PosicionLocal, distanciaEntre } from '../../mapa/Posicion';
+import { PosicionLocal, distanciaEntre, obtenerGlobal, obtenerLocal } from '../../mapa/Posicion';
 import Tile from '../../mapa/Tile';
 import { IdEntidad } from '../../types/types';
 import { Eventos } from '../../utils/eventos/Eventos';
@@ -26,8 +26,8 @@ import { Stats } from '../stats/stats';
 import { Tipo } from '../Tipos';
 
 /**
- * Craftear (spec `specs/archivo/21-recetas-y-crafteo.md`, punto 2): qué se puede hacer con lo que hay cerca (el inventario y el suelo del
- * tile del actor y de los de al lado), cuánto tarda y lo que pasa al terminar. El tiempo lo pasa la actividad `craftear`
+ * Craftear (spec `specs/archivo/21-recetas-y-crafteo.md`, punto 2): qué se puede hacer con lo que hay cerca (el inventario y el suelo de los
+ * tiles a 6 o menos, con sus contenedores), cuánto tarda y lo que pasa al terminar. El tiempo lo pasa la actividad `craftear`
  * (`actividades/craftear.ts`).
  */
 
@@ -50,6 +50,8 @@ const MS_POR_SEGUNDO = 1000;
 /** Cuántos segundos de crafteo dan un punto de práctica: el mismo ritmo que la recolección (BPR-2 de `specs/archivo/64-balance-del-combate.md`). */
 const SEGUNDOS_POR_PUNTO_DE_PRACTICA = 180;
 const NO_PUEDE = 'You can\'t craft.';
+/** Con lo que empieza el motivo de una receta a la que le falta algo. */
+export const FALTA = 'Missing: ';
 /** Una receta que el actor no conoce (CON-4 de `specs/archivo/22-aprender-recetas.md`) o que no existe. */
 export const NO_LA_CONOCE = 'You don\'t know how to make that.';
 export const SIN_LUGAR = 'There\'s no room next to you to build it.';
@@ -70,20 +72,69 @@ export function vistaDelCrafteo(actor: Entidad, receta: Requisitos): Entidad {
 	return vista;
 }
 
-/** El tile del actor y los de al lado, en ese orden (el de las direcciones). */
-function tilesCercanos(actor: Entidad): Tile[] {
-	return [Mapa.obtenerTile(actor.posicion), ...Direcciones.TODAS.map((direccion) => Mapa.obtenerTile(actor.posicion, direccion))];
+/** A cuántos tiles están los items, los fuegos y los talleres que se pueden usar para craftear (MEN-6 de `specs/mejoras-menores.md`). */
+export const RADIO_DEL_CRAFTEO = 6;
+
+/** Los tiles al alcance mientras dura `conElAlcanceFijo`. */
+let alcanceFijo: { actor: Entidad; tiles: readonly Tile[] } | null = null;
+
+/**
+ * Hace las cuentas de `cuentas` (las de todas las recetas de la pantalla) buscando los tiles al alcance del actor una sola vez. Solo para
+ * leer: en el medio, ni el actor ni el terreno pueden cambiar. Los items se leen cada vez.
+ */
+export function conElAlcanceFijo<T>(actor: Entidad, cuentas: () => T): T {
+	const anterior = alcanceFijo;
+	alcanceFijo = actor.posicion ? { actor, tiles: buscarTilesAlAlcance(actor) } : null;
+	try {
+		return cuentas();
+	} finally {
+		alcanceFijo = anterior;
+	}
+}
+
+/**
+ * Los tiles cuyos items, fuegos y talleres puede usar el actor: a `RADIO_DEL_CRAFTEO` o menos y a los que se llega sin salir del radio ni atravesar paredes o
+ * puertas cerradas (lo que hay en la habitación de al lado no cuenta). Del más cercano al más lejano: el propio, los de al lado en el orden
+ * de las direcciones y los demás.
+ */
+function tilesAlAlcance(actor: Entidad): readonly Tile[] {
+	return alcanceFijo?.actor === actor ? alcanceFijo.tiles : buscarTilesAlAlcance(actor);
+}
+
+function buscarTilesAlAlcance(actor: Entidad): Tile[] {
+	const centro = obtenerGlobal(actor.posicion);
+	const LADO = (2 * RADIO_DEL_CRAFTEO) + 1;
+	const vistos = new Uint8Array(LADO * LADO);
+	const anillos: Tile[][] = Array.from({ length: RADIO_DEL_CRAFTEO + 1 }, () => []);
+	const cola: { dx: number; dy: number }[] = [{ dx: 0, dy: 0 }];
+	vistos[(RADIO_DEL_CRAFTEO * LADO) + RADIO_DEL_CRAFTEO] = 1;
+	// La cola crece mientras se recorre.
+	for (const { dx, dy } of cola) {
+		const tile = Mapa.obtenerTile(obtenerLocal({ x: centro.x + dx, y: centro.y + dy, z: centro.z }));
+		anillos[Math.max(Math.abs(dx), Math.abs(dy))].push(tile);
+		// Un árbol o una pared se alcanzan, pero no se pasa por ellos. Del propio tile se sale siempre.
+		if ((dx || dy) && tile.terrenoEfectivo?.flags.has('INTRANSITABLE')) continue;
+		for (const { x, y } of Direcciones.TODAS) {
+			const otro = { dx: dx + x, dy: dy + y };
+			if (Math.max(Math.abs(otro.dx), Math.abs(otro.dy)) > RADIO_DEL_CRAFTEO) continue;
+			const indice = ((otro.dy + RADIO_DEL_CRAFTEO) * LADO) + otro.dx + RADIO_DEL_CRAFTEO;
+			if (vistos[indice]) continue;
+			vistos[indice] = 1;
+			cola.push(otro);
+		}
+	}
+	return anillos.flat();
 }
 
 /**
  * Los items que puede usar el actor como componentes (CRA-1): los de su inventario y, de arriba hacia abajo, los del
- * suelo de su tile y de los de al lado (también adentro de un cofre que no está cerrado con llave: CTN-8 de
- * `specs/archivo/24-contenedores.md`), sin los podridos. Lo que tiene puesto no.
+ * suelo de los tiles a su alcance (`tilesAlAlcance`; también adentro de un cofre que no está cerrado con llave: CTN-8 de
+ * `specs/archivo/24-contenedores.md`), del más cercano al más lejano, sin los podridos. Lo que tiene puesto no.
  */
 export function itemsCercanos(actor: Entidad): ItemCercano[] {
 	const cercanos: ItemCercano[] = (actor.inventarioComp?.items ?? []).map((item) => ({ item, tile: null }));
 	if (actor.posicion) {
-		tilesCercanos(actor).forEach((tile) => {
+		tilesAlAlcance(actor).forEach((tile) => {
 			[...itemsAccesibles(tile)].reverse().forEach((item) => cercanos.push({ item, tile }));
 		});
 	}
@@ -92,8 +143,14 @@ export function itemsCercanos(actor: Entidad): ItemCercano[] {
 
 /** Lo que puede usar como herramienta (CRA-1): lo que lleva, también puesto, y los items del suelo cercano. */
 function posiblesHerramientas(actor: Entidad): Item[] {
-	const enElSuelo = actor.posicion ? tilesCercanos(actor).flatMap((tile) => [...itemsAccesibles(tile)]) : [];
+	const enElSuelo = actor.posicion ? tilesAlAlcance(actor).flatMap((tile) => [...itemsAccesibles(tile)]) : [];
 	return [...(actor.inventarioComp ? [...actor.inventarioComp.items, ...itemsEquipados(actor)] : []), ...enElSuelo];
+}
+
+/** Si tiene con qué encender (`tieneConQueEncender`) o hay a su alcance un encendedor (el yesquero) o algo que quema (la fogata). */
+export function tieneConQueEncenderCerca(actor: Entidad): boolean {
+	return tieneConQueEncender(actor) || posiblesHerramientas(actor).some((item) => item.flags.has('ENCENDEDOR'))
+		|| (!!actor.posicion && tilesAlAlcance(actor).some((tile) => tile.quema()));
 }
 
 /** El mayor nivel de la cualidad entre lo que lleva el actor (también puesto) y los items del suelo cercano (CRA-1). */
@@ -167,11 +224,11 @@ export function textoDeEncender(): string {
 	return `something to light it with${ ejemplo ? ` (like ${ conArticulo(ejemplo.nombreComp.nombre) })` : '' }`;
 }
 
-/** `to be next to a campfire, a brazier, a fire or a furnace`. */
+/** `to be near a campfire, a brazier, a fire or a furnace`. */
 export function textoDeCerca(cerca: readonly string[]): string {
 	const nombres = cerca.map((id) => cantidadDe(id));
 	const lista = nombres.length === 1 ? nombres[0] : `${ nombres.slice(0, -1).join(', ') } or ${ nombres[nombres.length - 1] }`;
-	return `to be next to ${ lista }`;
+	return `to be near ${ lista }`;
 }
 
 /** `woodworking 1`: la skill y el nivel que pide la receta. */
@@ -184,10 +241,10 @@ export function tieneElNivel(actor: Entidad, receta: Requisitos): boolean {
 	return !receta.skill || Skills.nivel(actor, receta.skill) >= (receta.nivel ?? 0);
 }
 
-/** Si tiene cerca una de las features que pide la receta (sin `cerca`, siempre): en su tile o en uno de al lado. */
+/** Si tiene cerca una de las features que pide la receta (sin `cerca`, siempre): en un tile a su alcance. */
 export function tieneCerca(actor: Entidad, receta: Requisitos): boolean {
 	if (!receta.cerca) return true;
-	return !!actor.posicion && tilesCercanos(actor).some(({ feature }) => feature && receta.cerca.some((id) => sirveDe(feature, id)));
+	return !!actor.posicion && tilesAlAlcance(actor).some(({ feature }) => feature && receta.cerca.some((id) => sirveDe(feature, id)));
 }
 
 /** Si la feature es esa o un taller que cuenta como ella (LPA-2 de `specs/archivo/62-locaciones-por-nivel.md`): la muela del molino, como un molinillo. */
@@ -198,7 +255,7 @@ export function sirveDe(feature: Entidad, id: string): boolean {
 /** Por cuánto divide el tiempo de la receta el mejor taller que hay cerca de los que le sirven (el `ritmo` de su `taller`); sin ninguno, 1. */
 function ritmoDelTaller(actor: Entidad, { cerca }: Requisitos): number {
 	if (!cerca || !actor.posicion) return 1;
-	return Math.max(1, ...tilesCercanos(actor).map(({ feature }) => (feature?.taller && cerca.includes(feature.taller.como) ? feature.taller.ritmo ?? 1 : 1)));
+	return Math.max(1, ...tilesAlAlcance(actor).map(({ feature }) => (feature?.taller && cerca.includes(feature.taller.como) ? feature.taller.ritmo ?? 1 : 1)));
 }
 
 /**
@@ -211,7 +268,7 @@ export function faltantes(actor: Entidad, receta: Requisitos): string[] {
 	(receta.herramientas ?? []).forEach(({ cualidad, nivel = 1 }) => {
 		if (nivelDeCualidadCerca(actor, cualidad) < nivel) faltan.push(textoDeLaHerramienta(cualidad, nivel));
 	});
-	if (receta.encender && !tieneConQueEncender(actor)) faltan.push(textoDeEncender());
+	if (receta.encender && !tieneConQueEncenderCerca(actor)) faltan.push(textoDeEncender());
 	if (!tieneCerca(actor, receta)) faltan.push(textoDeCerca(receta.cerca));
 	planDeReceta(actor, receta)
 		.filter(({ elegida }) => !elegida)
@@ -316,7 +373,7 @@ export function motivoParaNoCraftear(actor: Entidad, receta: DatosReceta, origen
 	if (!actor.inventarioComp || !actor.posicion) return NO_PUEDE;
 	if (!conoceReceta(actor, receta)) return NO_LA_CONOCE;
 	const faltan = faltantes(actor, receta);
-	if (faltan.length) return `Missing: ${ faltan.join('; ') }.`;
+	if (faltan.length) return `${ FALTA }${ faltan.join('; ') }.`;
 	if (!seConstruye(receta)) return undefined;
 	if (origen) return motivoParaConstruirEn(actor, Mapa.obtenerTile(origen), receta);
 	if (lugaresParaConstruir(actor, receta).length) return undefined;

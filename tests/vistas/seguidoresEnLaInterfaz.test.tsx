@@ -106,6 +106,9 @@ describe('las órdenes (SEI-1)', () => {
 		renderizar();
 		teclear('O');
 		teclear('Tab');
+		// Ida y vuelta (MEN-1 de `specs/mejoras-menores.md`).
+		fireEvent.keyDown(window, { key: 'Tab', code: 'Tab', shiftKey: true });
+		teclear('Tab');
 		teclear('3');
 		expect([mercenario, sabueso].map(({ seguidor }) => seguidor.orden)).toEqual(['seguir', 'proteger']);
 		teclear('O');

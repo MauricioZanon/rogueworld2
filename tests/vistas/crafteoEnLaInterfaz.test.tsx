@@ -238,6 +238,27 @@ describe('la pantalla (CRI-2)', () => {
 		expect(screen.getByText('No recipes match.')).toBeTruthy();
 	});
 
+	test('lo que falta (MEN-7 de `specs/mejoras-menores.md`) | no va en la lista sino en el detalle, antes de qué es', () => {
+		renderizar();
+		teclear('m');
+
+		const primera = screen.getAllByRole('option', { selected: true })[0];
+		expect(primera.textContent).toBe('Stone knife');
+		const lineas = Array.from(document.querySelectorAll('.lista-detalle > div')).map((linea) => linea.textContent);
+		expect(lineas.slice(0, 2)).toEqual(['Components:', expect.stringMatching(/^✗ a stone/)]);
+		expect(lineas.indexOf('Stone knife:')).toBeGreaterThan(lineas.findIndex((linea) => linea.startsWith('Time:')));
+	});
+
+	test('Shift+Tab (MEN-1) | pasa a la categoría anterior', () => {
+		renderizar();
+		teclear('m');
+		const pestañas = screen.getAllByRole('tab').map((pestaña) => pestaña.textContent);
+
+		fireEvent.keyDown(window, { key: 'Tab', code: 'Tab', shiftKey: true });
+
+		expect(screen.getByRole('tab', { selected: true }).textContent).toBe(pestañas[pestañas.length - 1]);
+	});
+
 	test('Tab | pasa a la categoría siguiente; un clic en una pestaña la elige', () => {
 		renderizar();
 		teclear('m');
@@ -413,6 +434,7 @@ describe('el panel y la consola (CRI-4)', () => {
 describe('la pantalla del personaje (CRI-5)', () => {
 
 	test('muestra el ritmo de crafteo y las skills de crafteo', () => {
+		jugador.skills = { woodworking: 10, tailoring: 10, cooking: 10, herbalism: 10 };
 		const lineas = vistaDelPersonaje(jugador);
 
 		expect(lineas.find((linea) => linea.id === 'ritmoDeCrafteo')).toMatchObject({ grupo: 'Other', texto: 'Crafting speed 100' });

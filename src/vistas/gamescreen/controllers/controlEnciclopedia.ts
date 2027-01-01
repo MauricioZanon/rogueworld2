@@ -56,11 +56,6 @@ export function entradasConocidas(
 	return ids.sort((a, b) => nombres.get(a).localeCompare(nombres.get(b)) || a.localeCompare(b));
 }
 
-/** La pestaña siguiente (Tab), y de la última a la primera. */
-export function categoriaSiguiente(categoria: PestañaDeLaEnciclopedia, categorias: readonly PestañaDeLaEnciclopedia[]): PestañaDeLaEnciclopedia {
-	return categorias[(categorias.indexOf(categoria) + 1) % categorias.length];
-}
-
 /** Una cosa del tile que se puede buscar en la enciclopedia, con cómo se nombra en el menú (`the goblin`, `grass`). */
 export type CosaDelTile = ObjetivoDeLaEnciclopedia & { nombre: string };
 

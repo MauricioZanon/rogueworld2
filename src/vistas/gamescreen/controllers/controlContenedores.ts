@@ -17,6 +17,7 @@ import { PosicionLocal } from '../../../mapa/Posicion';
 import Tile from '../../../mapa/Tile';
 import { ItemParaPasar, LugarMostrado, VistaContenedores, useStore } from '../../../store/store';
 import { EventManager } from '../../../utils/event-manager/eventManager';
+import { PasoDePestaña, indiceAlPaso } from '../../componentes/tabs';
 import { describirItem } from '../utils/describirItem';
 import { nombreDelSeguidor } from '../utils/describirSeguidor';
 import { explicacionDeLaCarga, nombreDelEncumbrance } from '../utils/describirCarga';
@@ -103,10 +104,10 @@ export function elegirLugar(indice: number): void {
 	refrescar(indice);
 }
 
-/** Pasa al lugar siguiente (Tab), y del último al primero. */
-export function lugarSiguiente(): void {
+/** Pasa al lugar siguiente (Tab) o al anterior (Shift+Tab), dando la vuelta. */
+export function lugarAlPaso(paso: PasoDePestaña): void {
 	const vista = vistaAbierta();
-	if (vista) elegirLugar((vista.elegido + 1) % vista.lugares.length);
+	if (vista) elegirLugar(indiceAlPaso(vista.elegido, vista.lugares.length, paso));
 }
 
 /**

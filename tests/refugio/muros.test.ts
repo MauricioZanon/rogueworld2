@@ -168,10 +168,10 @@ describe('la chimenea (MUR-2)', () => {
 		expect(tile(11, 10).feature.id).toBe('fireplace');
 	});
 
-	test('al lado de una | se asa carne', () => {
+	test('cerca de una | se asa carne', () => {
 		const asar = RegistroDeRecetas.obtener('piece_of_roasted_meat');
 		darle('chunk_of_raw_meat');
-		expect(motivoParaNoCraftear(jugador, asar)).toMatch(/next to a campfire/);
+		expect(motivoParaNoCraftear(jugador, asar)).toMatch(/near a campfire/);
 		poner(11, 10, 'dirt_floor', 'fireplace');
 		expect(motivoParaNoCraftear(jugador, asar)).toBeUndefined();
 	});

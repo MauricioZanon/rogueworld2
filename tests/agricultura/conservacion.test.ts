@@ -103,7 +103,7 @@ describe('las recetas (CNS-1, CNS-2)', () => {
 		expect(receta).toMatchObject({ skill: 'cooking', tiempo: horas * 3600 });
 		componentes.forEach(([componente, cantidad]) => darle(componente, cantidad));
 		if (cerca) {
-			expect(motivoParaNoCraftear(jugador, receta)).toMatch(/to be next to/);
+			expect(motivoParaNoCraftear(jugador, receta)).toMatch(/to be near/);
 			tile(3, 3, 1).feature = Definiciones.obtener(cerca);
 		}
 

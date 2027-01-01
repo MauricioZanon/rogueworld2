@@ -490,12 +490,17 @@ function pescar(actor: Entidad, tile: Tile): AccionPosible[] {
  * cortarlo y ararlo (AGR-1 de `specs/archivo/55-agricultura-y-conservacion.md`).
  */
 function recolectar(actor: Entidad, tile: Tile): AccionPosible[] {
-	return recursosDe(tile).map((recurso, i) => {
+	return recursosDe(tile).map((recurso) => {
 		const motivo = motivoParaNoRecolectar(actor, tile, recurso)
 			?? Actividades.motivoParaEmpezar(actor, 'recolectar', opcionesDeRecolectar(tile, recurso));
-		const accion: AccionPosible = { id: i === 0 ? 'recolectar' : `recolectar:${ recurso.cual }`, texto: recurso.recoleccion.accion };
+		const accion: AccionPosible = { id: accionDeRecolectar(recurso), texto: recurso.recoleccion.accion };
 		return motivo ? { ...accion, motivo } : accion;
 	});
+}
+
+/** La acción de recolectar ese recurso: `recolectar` o, si no es el primero de los de su definición, `recolectar:<cual>`. */
+export function accionDeRecolectar({ cual }: Recurso): IdAccion {
+	return cual === 0 ? 'recolectar' : `recolectar:${ cual }`;
 }
 
 /** El recurso del tile de una acción `recolectar` (el primero) o `recolectar:<cual>`. */
