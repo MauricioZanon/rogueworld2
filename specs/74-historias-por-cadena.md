@@ -19,7 +19,7 @@ Formato y flujo como en `archivo/mejoras-tecnicas.md`: requisitos con identifica
 | 5 | La guerra de los dos jefes | Pendiente | 2 |
 | 6 | Interfaz | Pendiente | 1 a 5 |
 
-Depende de los encargos (59), de los seguidores (66: escoltar a alguien), de tratar con los enemigos (73: hablar con los jefes) y de los jefes (61). El final (76) usa su motor.
+Depende de los encargos (59), de los seguidores (66: escoltar a alguien), de tratar con los enemigos (73: hablar con los jefes) y de los jefes (61).
 
 ### Decisiones de diseño (diciembre 2026)
 
@@ -28,7 +28,7 @@ Depende de los encargos (59), de los seguidores (66: escoltar a alguien), de tra
 - **Las decisiones no avisan cuál es la buena.** Se elige con lo que se averiguó. Hay al menos dos finales que alguien podría preferir, y ninguno es un castigo por jugar distinto.
 - **Nada se vence solo**, salvo una escolta: una historia espera lo que haga falta. Los encargos tienen plazo; esto, no.
 - **Se puede fallar y sigue siendo una historia**: si muere quien había que traer, hay un paso para eso.
-- **Una a la vez**, y cada una, una vez por partida. En total se ofrecen hasta tres; con el final (76), cuatro.
+- **Una a la vez**, y cada una, una vez por partida. En total se ofrecen hasta tres.
 - **Lo que cambia, cambia para siempre**: un lugar despejado que ahora trabaja, una reputación, alguien que se queda a vivir. Todo con el estado que ya existe.
 - **Nada llega a la puerta del jugador**: los enemigos de una historia están en los lugares de la historia.
 - **El azar**: qué aldea ofrece cuál sale de la posición (`CANAL_DE_HISTORIAS`, 25); los nombres, de `RNG.conSecuencia` con la clave de la historia. No consume el `RNG`.
@@ -195,4 +195,4 @@ Archivos: `src/vistas/gamescreen/components/VentanaEncargos.tsx`, `src/vistas/ga
 
 ### Fuera de alcance
 
-Historias generadas por texto automático, más de una a la vez, romances, personajes que aparecen a buscar al jugador, voces y retratos, historias que duran toda la partida (es el 76), y un editor.
+Historias generadas por texto automático, más de una a la vez, romances, personajes que aparecen a buscar al jugador, voces y retratos, historias largas que no ocupan el lugar de otra, y un editor.

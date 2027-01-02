@@ -1,10 +1,10 @@
 # Especificación: legado
 
-Punto 69 de la hoja de ruta (`hoja-de-ruta.md`), de la fase 15, «lo desconocido y el final». Hoy, en el modo normal, morir borra la partida y no queda nada: ni qué se hizo, ni hasta dónde se llegó. La partida siguiente empieza como si la anterior no hubiera existido.
+Punto 69 de la hoja de ruta (`hoja-de-ruta.md`), de la fase 15, «lo desconocido». Hoy, en el modo normal, morir borra la partida y no queda nada: ni qué se hizo, ni hasta dónde se llegó. La partida siguiente empieza como si la anterior no hubiera existido.
 
 Con esto, una vida deja rastro:
 
-- Una **crónica** de lo que hizo el personaje, al morir o al ganar (76).
+- Una **crónica** de lo que hizo el personaje, al morir.
 - Un **salón de los caídos**, en el menú, con los personajes anteriores.
 - En la partida siguiente, la **tumba** del anterior, con algo suyo, o su **espectro**.
 
@@ -17,7 +17,7 @@ Formato y flujo como en `archivo/mejoras-tecnicas.md`: requisitos con identifica
 | 3 | El caído en la partida siguiente | Pendiente | 2 |
 | 4 | Interfaz | Pendiente | 1 a 3 |
 
-Depende del guardado (08), de las locaciones (30) y los niveles del mundo (57), y de los jefes (61). No depende de otro punto nuevo: los seguidores (66), las historias (74) y el final (76) suman sus hechos cuando existan.
+Depende del guardado (08), de las locaciones (30) y los niveles del mundo (57), y de los jefes (61). No depende de otro punto nuevo: los seguidores (66) y las historias (74) suman sus hechos cuando existan.
 
 ### Decisiones de diseño (diciembre 2026)
 
@@ -77,7 +77,7 @@ Archivos: `src/entidades/legado/cronica.ts` (nuevo), `src/utils/partida/almacen.
 
 ### Requisitos
 
-- **CRO-1**: `cronicaDe(jugador, final)`: `{ id, nombre, raza, trasfondo, dias, final: { tipo: 'muerte' | 'desenlace', causa, atacante?, lugar, bioma, nivel, cz }, skills, hechos, cuentas, pertenencias, encontradoPor? }`. `pertenencias` son hasta `PERTENENCIAS_DEL_CAIDO` (3) items: lo puesto y lo llevado de más valor, serializados, sin monedas, sin comida ni lo de un encargo.
+- **CRO-1**: `cronicaDe(jugador, muerte)`: `{ id, nombre, raza, trasfondo, dias, muerte: { causa, atacante?, lugar, bioma, nivel, cz }, skills, hechos, cuentas, pertenencias, encontradoPor? }`. `pertenencias` son hasta `PERTENENCIAS_DEL_CAIDO` (3) items: lo puesto y lo llevado de más valor, serializados, sin monedas, sin comida ni lo de un encargo.
 - **CRO-2**: `obtenerAlmacenDelLegado()`, con la misma forma que el de la partida (Electron, `localStorage` o memoria en los tests). `window.rogueworld.legado` en el `preload`. El archivo se escribe a un temporal y se renombra, como la partida.
 - **CRO-3**: `Legado.agregar(cronica)`: a lo sumo `MAXIMO_DE_CAIDOS` (20); al pasarse, se va el más viejo que ya fue encontrado y, si no hay, el más viejo. `leer`, `marcarEncontrado(id, por)`, `olvidar(id)`, `borrarTodo`.
 - **CRO-4**: `Partida.alTerminar` arma la crónica antes de borrar la partida. Primero se escribe el legado y después se borra: si la app se cierra en el medio, no se pierde ninguna de las dos cosas. Una crónica con el mismo `id` no se agrega dos veces.
@@ -131,7 +131,7 @@ Archivos: `src/vistas/menuprincipal/MainScreen.tsx`, `src/vistas/menuprincipal/S
 ### Requisitos
 
 - **LEI-1**: Al morir, `The chronicle of Oda` se abre después del último mensaje (una tecla la cierra y se puede volver a abrir): quién era, cuántos días vivió, cómo murió, los hechos por día y las cuentas (`Killed 41 creatures, most of them goblins.`). `Copy as text` la copia al portapapeles.
-- **LEI-2**: El menú principal tiene `Hall of the fallen` si hay alguno: la lista (nombre, raza, días, cómo terminó y, si corresponde, `Found by Bren.`) y al lado su crónica. `Forget` borra uno y `Forget everyone` todos, con confirmación.
+- **LEI-2**: El menú principal tiene `Hall of the fallen` si hay alguno: la lista (nombre, raza, días, cómo murió y, si corresponde, `Found by Bren.`) y al lado su crónica. `Forget` borra uno y `Forget everyone` todos, con confirmación.
 - **LEI-3**: La ventana de una partida nueva tiene `The world remembers the fallen: on/off`, con el nombre del que podría aparecer.
 - **LEI-4**: La pantalla del personaje muestra los hechos de la partida en curso, en `Your story so far`.
 - **LEI-5**: Mirar la lápida: `Here lies Oda, a dwarf smith. 43 days. Killed by a dire wolf.`

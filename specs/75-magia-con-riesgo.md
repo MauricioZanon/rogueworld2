@@ -1,6 +1,6 @@
 # Especificación: magia con riesgo
 
-Punto 75 de la hoja de ruta (`hoja-de-ruta.md`), de la fase 15, «lo desconocido y el final». Hoy la magia es una herramienta más: si sale mal, lastima un poco, y todo lo que se encuentra se sabe qué es desde el primer momento. Los magos no tienen aliados, y un nigromante no levanta muertos.
+Punto 75 de la hoja de ruta (`hoja-de-ruta.md`), de la fase 15, «lo desconocido». Hoy la magia es una herramienta más: si sale mal, lastima un poco, y todo lo que se encuentra se sabe qué es desde el primer momento. Los magos no tienen aliados, y un nigromante no levanta muertos.
 
 Con esto, la magia da más y cobra más:
 
